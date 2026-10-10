@@ -5,7 +5,11 @@ import { EXIDX, matchExercise, betterWeight, isAssisted } from '../lib/exercises
 import { lastBW, streakWeeks, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt } from '../lib/history.js'
 import { fmtNum, fmtDate, fmtVol, todayISO, isoOf, weekKey, weekStartOf, exerciseNameText } from '../lib/format.js'
 import { speedUnitOf, speedLabel, toSpeed } from '../lib/speed.js'
-import { t, exerciseNameFor, exerciseNameClass, getLang } from '../lib/i18n.js'
+import { t, tn, exerciseNameFor, exerciseNameClass, getLang, baseLang } from '../lib/i18n.js'
+import { toPersianDigits } from '../lib/persian-date.js'
+import { workoutMediaOf } from '../lib/media-refs.js'
+import { TEMPLATES, DEFAULT_TEMPLATE_ID } from '../lib/structuralBalanceTemplates.js'
+import { computeBalance } from '../lib/structuralBalance.js'
 import { bwSheet, goalSheet, calendarSheet, dayOverrideSheet, workoutDetailSheet, exerciseHistorySheet, WorkoutRow, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Heatmap from '../components/Heatmap.jsx'
@@ -27,6 +31,7 @@ import { anchorsByWorkout, resolveSetRir } from '../lib/recovery.js'
 import { Button, Segmented, SelectRow } from '../components/ui.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { isWarmupRow } from '../lib/workout-model.js'
+import { measurementEntryHasValues, toMeasurementDisplay } from '../lib/measurements.js'
 
 // Set 1 to 5 on the per-set chart — system colours, so each line keeps its hue in dark mode.
 const SET_COLORS = ['var(--blue)', 'var(--green)', 'var(--orange)', 'var(--purple)', 'var(--pink)']
@@ -124,6 +129,7 @@ function MuscleBalance({ S }) {
   const [weeklyExpanded, setWeeklyExpanded] = useState(false)
   const now = useNow()
   const lang = getLang()
+  const isFa = baseLang(lang) === 'fa'
   const workouts = S.workouts
   const bodyweightKg = useMemo(() => profileBodyweightKg(S), [S.bodyweight, S.unit])
   const fatigue = useMemo(() => fatigueOf(workouts, now, { bodyweightKg, unit: S.unit }), [workouts, now, bodyweightKg, S.unit])
@@ -218,9 +224,9 @@ function MuscleBalance({ S }) {
       options={[{ value: 'balance', label: t('Muscle balance') }, { value: 'fatigue', label: t('Fatigue') }, { value: 'strength', label: t('Strength') }]} />
     {view === 'balance' ? <>
       <div className="row between" style={{ marginBottom: 8 }}>
-        <h2 style={{ margin: 0 }}>{t('Muscle balance')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {on ? t('by hard sets') : t('by sets worked')}</span></h2>
+        <h2 style={{ margin: 0 }}>{isFa ? 'تعادل عضلانی' : t('Muscle balance')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {on ? (isFa ? 'بر مبنای ست‌های پرفشار' : t('by hard sets')) : (isFa ? 'بر مبنای ست‌های انجام‌شده' : t('by sets worked'))}</span></h2>
         {!weekly && rated && <Button size="sm" icon="gauge" style={on ? { color: 'var(--yellow)' } : undefined}
-          onClick={() => { setHard(h => !h); setSel(null) }}>{on ? t('Hard') : t('All')}</Button>}
+          onClick={() => { setHard(h => !h); setSel(null) }}>{on ? (isFa ? 'پرفشار' : t('Hard')) : (isFa ? 'همه' : t('All'))}</Button>}
       </div>
       <Segmented className="seg-range" value={win} onChange={v => { setWin(v); setSel(null); setWeeklyExpanded(false) }}
         options={[{ value: 7, label: t('Week') }, { value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 0, label: t('All') }]} />
@@ -375,31 +381,513 @@ function EffortCard({ S }) {
 // of a running rotation (lib/muscles.js loadOfWeeklyPlan). It used to sit on Plan; it is analysis,
 // so it lives here now, next to Muscle balance, and Plan links to it (/stats?focus=weekly-volume).
 const PLAN_VOLUME_ROWS = 5
-export function WeeklyPlanVolume({ S }) {
+export function WeeklyPlanVolume({ S, nav: navProp }) {
+  const navigate = useNavigate()
+  const nav = navProp || navigate
   const [all, setAll] = useState(false)
+  const isFa = baseLang(getLang()) === 'fa'
   const load = loadOfWeeklyPlan(S)
   const muscles = rankOf(load).worked
   const shown = all ? muscles : muscles.slice(0, PLAN_VOLUME_ROWS)
   const max = muscles.length ? load[muscles[0]] : 0
-  return <div className="card card-activity" id="weekly-volume" data-weekly-muscle-volume>
-    <h2 style={{ marginBottom: 2 }}>{t('Weekly muscle volume')}</h2>
-    <div className="muted small" style={{ marginBottom: 10 }}>{t('Planned sets per week, from your plan.')}</div>
-    {muscles.length ? shown.map(muscle => <div className="mrow" key={muscle}>
-      <span className="nm">{t(MUSCLE_NAME[muscle])}</span>
-      <span className="bar"><i style={{ width: Math.round(load[muscle] / max * 100) + '%' }} /></span>
-      <span className="v">{t('{0} sets', fmtNum(Math.round(load[muscle] * 10) / 10))}</span>
-    </div>) : <div className="muted small">{t('No muscle volume planned.')}</div>}
-    {muscles.length > PLAN_VOLUME_ROWS && <>
-      <div style={{ height: 8 }} />
-      <Button className="weekly-plan-toggle" trailingIcon={all ? 'chevronUp' : 'chevronDown'} aria-expanded={all}
-        onClick={() => setAll(v => !v)}>{t(all ? 'Show less' : 'Show more')}</Button>
-    </>}
-  </div>
+  const totalSets = Math.round(Object.values(load).reduce((sum, v) => sum + v, 0) * 10) / 10
+  const hasData = muscles.length > 0 && totalSets > 0
+
+  return (
+    <div className="card card-activity card-spec" id="weekly-volume" data-weekly-muscle-volume>
+      <div className="card-spec-header">
+        <div className="card-spec-header-right">
+          <span className="card-icon-squircle blue">
+            <Icon name="layers" />
+          </span>
+          <div>
+            <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'حجم برنامه‌ریزی‌شده هفتگی' : t('Weekly muscle volume')}</h2>
+            <div className="card-spec-sub">{isFa ? 'مجموع ست‌های طراحی‌شده برای هر عضله در برنامه هفتگی' : t('Planned sets per week, from your plan.')}</div>
+          </div>
+        </div>
+        <button
+          className="card-circle-open-btn"
+          onClick={() => hasData && muscles.length > PLAN_VOLUME_ROWS && setAll(v => !v)}
+          aria-expanded={all}
+          aria-label={t(all ? 'Show less' : 'Show more')}
+          type="button"
+          style={!hasData || muscles.length <= PLAN_VOLUME_ROWS ? { opacity: 0.5, cursor: 'default' } : { cursor: 'pointer' }}
+        >
+          <span className="sr-only">{t(all ? 'Show less' : 'Show more')}</span>
+          <span style={{ display: 'inline-flex', transition: 'transform 0.25s ease', transform: all ? (isFa ? 'rotate(-90deg)' : 'rotate(90deg)') : 'none' }}>
+            <Icon name="chevronRight" />
+          </span>
+        </button>
+      </div>
+
+      <div className="card-spec-metric-row">
+        <div className="card-spec-metric-val">
+          {hasData ? (isFa ? toPersianDigits(totalSets) : totalSets) : (isFa ? '۰' : '0')}
+          <span className="card-spec-metric-max"> {t('sets')}</span>
+        </div>
+        <div className={`card-spec-badge ${hasData ? 'blue' : 'gray'}`}>
+          <span className="card-spec-dot" />
+          {hasData ? (isFa ? 'برنامه فعال' : t('Active plan')) : (isFa ? 'بدون برنامه فعال' : t('No plan'))}
+        </div>
+      </div>
+      <div className="card-spec-metric-desc">
+        {hasData
+          ? (isFa ? 'ست‌های برنامه‌ریزی‌شده در هفته، تفکیک‌شده بر اساس گروه‌های عضلانی' : t('Planned sets per week, from your plan.'))
+          : (isFa ? 'هنوز برنامه‌ای برای این هفته تنظیم نشده است' : t('No routines scheduled for this week yet.'))}
+      </div>
+
+      {hasData ? (
+        <div className="card-spec-chart card-muscle-chart">
+          {shown.map(muscle => (
+            <div className="mrow" key={muscle}>
+              <span className="nm">{t(MUSCLE_NAME[muscle])}</span>
+              <span className="bar">
+                <i style={{ width: Math.round((load[muscle] / max) * 100) + '%' }} />
+              </span>
+              <span className="v">{t('{0} sets', fmtNum(Math.round(load[muscle] * 10) / 10))}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="card-spec-empty">
+          <div className="card-spec-empty-icon">
+            <Icon name="layers" />
+          </div>
+          <div className="card-spec-empty-title">
+            {isFa ? 'حجم تمرینی ثبت نشده' : t('No planned volume')}
+          </div>
+          <div className="card-spec-empty-sub">
+            {isFa ? 'با تنظیم روتین‌ها و روزهای تمرینی در صفحه برنامه، توزیع حجم عضلانی شما در اینجا محاسبه و نمایش داده می‌شود.' : t('Assign routines to days in your Plan to see weekly muscle volume distribution.')}
+          </div>
+          <button className="card-spec-empty-btn" onClick={() => nav('/plan')} type="button">
+            <Icon name="calendar" />
+            <span>{isFa ? 'رفتن به صفحه برنامه' : t('Go to Plan')}</span>
+          </button>
+        </div>
+      )}
+
+      <div className="card-spec-insight">
+        <Icon name="sparkles" />
+        <span>
+          {hasData
+            ? (muscles.length >= 2
+                ? (isFa
+                    ? `حجم عضلانی هفتگی شما توزیع مناسبی دارد؛ بیشترین تمرکز روی عضلات ${t(MUSCLE_NAME[muscles[0]])} و ${t(MUSCLE_NAME[muscles[1]])} قرار گرفته است.`
+                    : t('Weekly volume is well-distributed; highest focus is on {0} and {1}.', t(MUSCLE_NAME[muscles[0]]), t(MUSCLE_NAME[muscles[1]])))
+                : (isFa
+                    ? `بیشترین تمرکز هفتگی روی عضلات ${t(MUSCLE_NAME[muscles[0]])} متمرکز شده است.`
+                    : t('Highest focus is on {0}.', t(MUSCLE_NAME[muscles[0]]))))
+            : (isFa
+                ? 'با اختصاص روتین‌ها به روزهای هفته، هوش تحلیلی برنامه تعادل و حجم عضلات را ارزیابی خواهد کرد.'
+                : t('Assign routines to days to unlock muscle balance insights.'))}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function StructuralBalanceCard({ S, nav }) {
+  const isFa = baseLang(getLang()) === 'fa'
+  const templateId = Object.prototype.hasOwnProperty.call(TEMPLATES, S?.balanceTemplate) ? S.balanceTemplate : DEFAULT_TEMPLATE_ID
+  const template = TEMPLATES[templateId]
+  const results = useMemo(() => computeBalance(S, template), [S, template])
+
+  const scoredResults = results.filter(r => r.status !== 'no-data')
+  const hasData = scoredResults.length > 0
+  const balancedCount = results.filter(r => r.status === 'balanced').length
+  const borderlineCount = results.filter(r => r.status === 'borderline').length
+  const weakCount = results.filter(r => r.status === 'weak').length
+
+  const score = hasData
+    ? Math.round(((balancedCount * 100 + borderlineCount * 70 + weakCount * 35) / (scoredResults.length * 100)) * 100)
+    : null
+
+  const displayLifts = template.roles.slice(0, 4).map(role => {
+    const r = results.find(res => res.roleId === role.id)
+    const roleLabel = t(role.label).replace(/\s*\(anchor\)|\s*\(پایه\)/i, '')
+    const isScored = r && r.status !== 'no-data'
+    const pct = isScored ? Math.round(r.actualPct) : 0
+    const target = r ? r.targetPct : role.targetPct
+    const color = !isScored
+      ? 'var(--surface-3)'
+      : r.status === 'balanced'
+      ? 'var(--green)'
+      : r.status === 'borderline'
+      ? 'var(--yellow)'
+      : 'var(--red)'
+    return { name: roleLabel, pct, target, status: r?.status || 'no-data', color, isScored }
+  })
+
+  return (
+    <div className="card card-stress card-spec" {...tappable(() => nav('/structural-balance'))} style={{ cursor: 'pointer' }}>
+      <div className="card-spec-header">
+        <div className="card-spec-header-right">
+          <span className="card-icon-squircle blue">
+            <Icon name="gauge" />
+          </span>
+          <div>
+            <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'تعادل ساختاری عضلات' : t('Structural balance')}</h2>
+            <div className="card-spec-sub">{isFa ? 'ارزیابی توازن قدرت و هارمونی لیفت‌های اصلی' : t('See which lift is holding back the rest.')}</div>
+          </div>
+        </div>
+        <button
+          className="card-circle-open-btn"
+          onClick={e => { e.stopPropagation(); nav('/structural-balance') }}
+          aria-label={t('Open')}
+          type="button"
+        >
+          <span className="sr-only">{t('Open')}</span>
+          <Icon name="chevronRight" />
+        </button>
+      </div>
+
+      <div className="card-spec-metric-row">
+        <div className="card-spec-metric-val" style={{ color: hasData ? 'inherit' : 'var(--label-3)' }}>
+          {hasData ? (isFa ? toPersianDigits(score) : score) : '–'}
+          <span className="card-spec-metric-max"> / {isFa ? '۱۰۰' : '100'}</span>
+        </div>
+        <div
+          className={`card-spec-badge ${!hasData ? 'quiet' : score >= 80 ? 'green' : score >= 50 ? 'yellow' : 'red'}`}
+          style={!hasData ? { background: 'var(--surface-2)', color: 'var(--label-2)' } : undefined}
+        >
+          <span className="card-spec-dot" style={!hasData ? { background: 'var(--label-3)' } : undefined} />
+          {!hasData
+            ? (isFa ? 'بدون رکورد' : t('No data'))
+            : score >= 80
+            ? (isFa ? 'وضعیت متعادل' : t('Balanced'))
+            : score >= 50
+            ? (isFa ? 'وضعیت مرزی' : t('Borderline'))
+            : (isFa ? 'نیازمند تقویت' : t('Needs focus'))}
+        </div>
+      </div>
+      <div className="card-spec-metric-desc">
+        {!hasData
+          ? (isFa ? 'رکوردی برای حرکات این سیستم ثبت نشده؛ برای ارزیابی، تمرینات خود را ثبت کنید.' : t('Compare your lifts against a published ratio table to find the weak link.'))
+          : isFa
+          ? `${toPersianDigits(balancedCount)} از ${toPersianDigits(results.length)} حرکت در وضعیت متعادل قرار دارند.`
+          : `${balancedCount} of ${results.length} lifts balanced against target ratios.`}
+      </div>
+
+      <div className="card-spec-chart card-balance-chart">
+        {displayLifts.map((lift, i) => (
+          <div key={i} className="bal-bar-row">
+            <div className="bal-bar-info">
+              <span className="bal-bar-name">{lift.name}</span>
+              <span className="bal-bar-val" style={{ color: lift.isScored ? 'inherit' : 'var(--label-3)' }}>
+                {lift.isScored ? (isFa ? toPersianDigits(lift.pct) + '٪' : lift.pct + '%') : (isFa ? 'ثبت نشده' : '–')}
+              </span>
+            </div>
+            <div className="bal-bar-track">
+              <div
+                className="bal-bar-fill"
+                style={{ width: `${Math.min(100, Math.max(0, lift.pct))}%`, background: lift.color }}
+              />
+              <div
+                className="bal-bar-marker"
+                style={{ insetInlineStart: `${Math.min(100, Math.max(0, lift.target))}%` }}
+                title={isFa ? `نسبت هدف: ${toPersianDigits(lift.target)}٪` : `Target: ${lift.target}%`}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card-spec-insight">
+        <Icon name={hasData ? 'sparkles' : 'info'} />
+        <span>
+          {!hasData
+            ? (isFa
+                ? 'برای فعال‌سازی ارزیابی نسبت‌های قدرتی، رکوردهای حرکات اصلی را در جلسات تمرینی ثبت کنید.'
+                : t('Compare your lifts against a published ratio table to find the weak link.'))
+            : weakCount > 0
+            ? (isFa
+                ? `${toPersianDigits(weakCount)} حرکت نیاز به تقویت دارند؛ رفع این عدم تعادل‌ها بازدهی تمرین را بالا می‌برد.`
+                : `${weakCount} lift(s) identified as lagging behind standard ratios.`)
+            : (isFa
+                ? 'تعادل بالاتنه و پایین‌تنه هماهنگ است؛ روند اضافه بار تدریجی را ادامه دهید.'
+                : t('Balance between upper and lower body is on track; maintain progressive overload.'))}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function ProgressPhotosCard({ S, nav }) {
+  const isFa = baseLang(getLang()) === 'fa'
+  const count = useMemo(() => {
+    let c = 0
+    for (const w of S?.workouts || []) {
+      for (const m of workoutMediaOf(w)) {
+        if (m.kind !== 'video') c++
+      }
+    }
+    return c
+  }, [S?.workouts])
+
+  return (
+    <div className="card card-energy card-spec" {...tappable(() => nav('/progress-photos'))} style={{ cursor: 'pointer' }}>
+      <div className="card-spec-header">
+        <div className="card-spec-header-right">
+          <span className="card-icon-squircle peach">
+            <Icon name="camera" />
+          </span>
+          <div>
+            <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'تصاویر پیشرفت بدنی' : t('Progress photos')}</h2>
+            <div className="card-spec-sub">{isFa ? 'اسلایدر قبل/بعد و آرشیو تغییرات فیگور' : t('Every photo you kept with a workout, lined up by date.')}</div>
+          </div>
+        </div>
+        <button
+          className="card-circle-open-btn"
+          onClick={e => { e.stopPropagation(); nav('/progress-photos') }}
+          aria-label={t('Open')}
+          type="button"
+        >
+          <span className="sr-only">{t('Open')}</span>
+          <Icon name="chevronRight" />
+        </button>
+      </div>
+
+      <div className="card-spec-metric-row">
+        <div className="card-spec-metric-val">
+          {count > 0 ? (isFa ? `${toPersianDigits(count)} عکس` : `${count} photos`) : (isFa ? 'ثبت تصاویر' : t('No photos'))}
+        </div>
+        <div className="card-spec-badge orange">
+          <span className="card-spec-dot" />
+          {count >= 2 ? (isFa ? 'آماده مقایسه' : t('Ready')) : (isFa ? 'روند تغییرات' : t('Timeline'))}
+        </div>
+      </div>
+      <div className="card-spec-metric-desc">
+        {isFa ? 'مقایسه مستقیم عکس‌های قبل و بعد با اسلایدر کشویی' : t('Every photo you kept with a workout, lined up by date. Plus a before/after slider.')}
+      </div>
+
+      <div className="card-spec-chart card-photos-chart">
+        <div className="photos-comparison-preview" onClick={() => nav('/progress-photos')} role="button" tabIndex={0}>
+          <div className="photo-preview-half before">
+            <div className="photo-preview-tag">{isFa ? 'شروع (قبل)' : 'Before'}</div>
+            <div className="photo-silhouette-icon">
+              <Icon name="person" />
+            </div>
+            <span className="photo-preview-sub">{isFa ? 'فرم اولیه' : 'Start'}</span>
+          </div>
+          <div className="photo-preview-divider">
+            <span className="photo-preview-divider-badge">VS</span>
+          </div>
+          <div className="photo-preview-half after">
+            <div className="photo-preview-tag active">{isFa ? 'اکنون (بعد)' : 'After'}</div>
+            <div className="photo-silhouette-icon active">
+              <Icon name="person" />
+            </div>
+            <span className="photo-preview-sub active">{isFa ? 'تغییر فرم و تفکیک' : 'Current'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="card-spec-insight">
+        <Icon name="sparkles" />
+        <span>
+          {isFa
+            ? 'ثبت عکس هر ۲ الی ۴ هفته یک‌بار در شرایط نوری یکسان، بهترین راه سنجش عینی کاهش چربی و رشد عضلانی است.'
+            : t('Take photos every 2-4 weeks under consistent lighting for objective progress tracking.')}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function BodyMeasurementsCard({ S, nav }) {
+  const isFa = baseLang(getLang()) === 'fa'
+  const list = (S?.measurements || []).filter(e => measurementEntryHasValues(e))
+  const unit = S?.unit === 'lb' ? 'in' : 'cm'
+
+  if (!list.length) {
+    return (
+      <div className="card card-sleep card-spec" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
+        <div className="card-spec-header">
+          <div className="card-spec-header-right">
+            <span className="card-icon-squircle purple">
+              <Icon name="ruler" />
+            </span>
+            <div>
+              <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'اندازه‌گیری ابعاد و ترکیب بدن' : t('Body measurements')}</h2>
+              <div className="card-spec-sub">{isFa ? 'پایش تغییرات دور کمر، بازو، چربی و شاخص‌های آنتروپومتریک' : t('Waist, arms, body fat and anything else you measure, each with its own curve.')}</div>
+            </div>
+          </div>
+          <button
+            className="card-circle-open-btn"
+            onClick={e => { e.stopPropagation(); nav('/measurements') }}
+            aria-label={t('Open')}
+            type="button"
+          >
+            <span className="sr-only">{t('Open')}</span>
+            <Icon name="chevronRight" />
+          </button>
+        </div>
+
+        <div className="card-spec-empty">
+          <div className="card-spec-empty-icon purple">
+            <Icon name="ruler" />
+          </div>
+          <div className="card-spec-empty-title">
+            {isFa ? 'هنوز اندازه‌گیری ثبت نشده است' : t('No measurements logged')}
+          </div>
+          <div className="card-spec-empty-sub">
+            {isFa ? 'برای ردیابی تغییرات ابعاد بدن و ترکیب بدنی، اولین بررسی خود را ثبت کنید.' : t('Log your circumference or body composition to track your physical progress.')}
+          </div>
+          <button
+            type="button"
+            className="card-spec-empty-btn"
+            onClick={e => { e.stopPropagation(); nav('/measurements') }}
+          >
+            <Icon name="plus" />
+            <span>{isFa ? 'ثبت اولین اندازه‌گیری' : t('Log measurements')}</span>
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // Real data
+  const latest = list[list.length - 1]
+  const prev = list.length > 1 ? list[list.length - 2] : null
+
+  // Metric values
+  const waistCm = latest?.waist
+  const waist = waistCm != null ? toMeasurementDisplay(waistCm, S.unit) : null
+  const waistPrev = prev?.waist != null ? toMeasurementDisplay(prev.waist, S.unit) : null
+  const waistDelta = waist != null && waistPrev != null ? Math.round((waist - waistPrev) * 10) / 10 : null
+
+  const fat = latest?.bodyFat != null ? Math.round(latest.bodyFat * 10) / 10 : null
+  const armCm = latest?.upperArmRight ?? latest?.upperArmLeft
+  const arm = armCm != null ? toMeasurementDisplay(armCm, S.unit) : null
+
+  // Real sparkline points for waist (or body fat)
+  const sparkPoints = list
+    .map(e => ({
+      d: e.d,
+      v: e.waist != null ? toMeasurementDisplay(e.waist, S.unit) : (e.bodyFat != null ? e.bodyFat : null),
+    }))
+    .filter(p => p.v != null)
+    .slice(-7)
+
+  const hasSpark = sparkPoints.length >= 2
+  let polylinePts = ''
+  if (hasSpark) {
+    const vals = sparkPoints.map(p => p.v)
+    const minV = Math.min(...vals)
+    const maxV = Math.max(...vals)
+    const range = maxV - minV || 1
+    const plotMin = minV - range * 0.15
+    const plotMax = maxV + range * 0.15
+    const plotRange = plotMax - plotMin
+    polylinePts = sparkPoints.map((pt, i) => {
+      const x = 20 + (i / (sparkPoints.length - 1)) * 260
+      const y = 60 - ((pt.v - plotMin) / plotRange) * 45
+      return `${x},${y}`
+    }).join(' ')
+  }
+
+  return (
+    <div className="card card-sleep card-spec" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
+      <div className="card-spec-header">
+        <div className="card-spec-header-right">
+          <span className="card-icon-squircle purple">
+            <Icon name="ruler" />
+          </span>
+          <div>
+            <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'اندازه‌گیری ابعاد و ترکیب بدن' : t('Body measurements')}</h2>
+            <div className="card-spec-sub">{isFa ? 'پایش تغییرات دور کمر، بازو، چربی و شاخص‌های آنتروپومتریک' : t('Waist, arms, body fat and anything else you measure, each with its own curve.')}</div>
+          </div>
+        </div>
+        <button
+          className="card-circle-open-btn"
+          onClick={e => { e.stopPropagation(); nav('/measurements') }}
+          aria-label={t('Open')}
+          type="button"
+        >
+          <span className="sr-only">{t('Open')}</span>
+          <Icon name="chevronRight" />
+        </button>
+      </div>
+
+      <div className="card-spec-metric-row">
+        <div className="card-spec-metric-val" style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+          <span style={{ fontSize: 14, color: 'var(--label-2)', fontWeight: 600 }}>
+            {waist != null ? (isFa ? 'دور کمر:' : `${t('Waist')}:`) : (fat != null ? (isFa ? 'چربی بدن:' : `${t('Body fat')}:`) : (isFa ? 'آخرین ثبت:' : `${t('Latest')}:`))}
+          </span>
+          <span className="card-spec-num" style={{ fontSize: 24, fontWeight: 800 }}>
+            {waist != null ? (isFa ? toPersianDigits(waist) : waist) : (fat != null ? (isFa ? toPersianDigits(fat) : fat) : '–')}
+          </span>
+          <span className="card-spec-unit" style={{ fontSize: 13, color: 'var(--label-3)' }}>
+            {waist != null ? unit : (fat != null ? '%' : '')}
+          </span>
+        </div>
+        {waistDelta != null && (
+          <div className={`card-spec-badge ${waistDelta <= 0 ? 'good' : 'purple'}`}>
+            <span className="card-spec-dot" />
+            <span>
+              {waistDelta > 0 ? '+' : ''}{isFa ? toPersianDigits(waistDelta) : waistDelta} {unit}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="card-spec-metric-desc">
+        {isFa ? `${toPersianDigits(list.length)} تاریخ ثبت‌شده در تاریخچه` : `${list.length} check-ins recorded`}
+      </div>
+
+      {hasSpark && (
+        <div className="card-spec-chart card-measure-chart">
+          <svg viewBox="0 0 300 75" className="measure-sparkline-svg">
+            <line x1="15" y1="36" x2="285" y2="36" stroke="currentColor" strokeDasharray="4 4" className="measure-spark-guide" />
+            <polyline points={polylinePts} fill="none" stroke="var(--purple)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            {sparkPoints.map((pt, i) => {
+              const vals = sparkPoints.map(p => p.v)
+              const minV = Math.min(...vals), maxV = Math.max(...vals)
+              const range = maxV - minV || 1
+              const plotMin = minV - range * 0.15
+              const plotMax = maxV + range * 0.15
+              const x = 20 + (i / (sparkPoints.length - 1)) * 260
+              const y = 60 - ((pt.v - plotMin) / (plotMax - plotMin)) * 45
+              const isLatest = i === sparkPoints.length - 1
+              return (
+                <circle key={i} cx={x} cy={y} r={isLatest ? 4.5 : 3} fill={isLatest ? 'var(--purple)' : 'var(--surface)'} stroke="var(--purple)" strokeWidth="2" />
+              )
+            })}
+          </svg>
+        </div>
+      )}
+
+      <div className="measure-mini-tiles" style={{ marginTop: hasSpark ? 0 : 8 }}>
+        <div className="measure-mini-tile">
+          <span className="measure-mini-lbl">{isFa ? 'دور کمر' : t('Waist')}</span>
+          <span className="measure-mini-val" style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
+            <span>{waist != null ? (isFa ? toPersianDigits(waist) : waist) : '–'}</span>
+            {waist != null && <span style={{ fontSize: 10, color: 'var(--label-3)' }}>{unit}</span>}
+          </span>
+        </div>
+        <div className="measure-mini-tile">
+          <span className="measure-mini-lbl">{isFa ? 'دور بازو' : t('Arms')}</span>
+          <span className="measure-mini-val" style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
+            <span>{arm != null ? (isFa ? toPersianDigits(arm) : arm) : '–'}</span>
+            {arm != null && <span style={{ fontSize: 10, color: 'var(--label-3)' }}>{unit}</span>}
+          </span>
+        </div>
+        <div className="measure-mini-tile">
+          <span className="measure-mini-lbl">{isFa ? 'درصد چربی' : t('Body fat')}</span>
+          <span className="measure-mini-val" style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
+            <span>{fat != null ? (isFa ? toPersianDigits(fat) : fat) : '–'}</span>
+            {fat != null && <span style={{ fontSize: 10, color: 'var(--label-3)' }}>%</span>}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export default function Stats() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const isFa = baseLang(getLang()) === 'fa'
   const [range, setRange] = useState(90)
   // Plan's "Weekly muscle volume" row lands here (/stats?focus=weekly-volume). The router is a
   // HashRouter, so the query sits in the hash; the scroll waits a frame for the page's own
@@ -611,19 +1099,102 @@ export default function Stats() {
   if (showMax) exOpts.push({ value: 'max', label: t('Max reps') })
 
   return <>
-    <div className="hdr"><div><h1>{t('Stats')}</h1><div className="sub">{t('Progress & history')}</div></div>
-      <button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button></div>
+    <div className="hdr">
+      <div>
+        <h1>{isFa ? 'آمار و تحلیل عملکرد' : t('Stats')}</h1>
+        <div className="sub">{isFa ? 'پایش جامع پیشرفت، رکوردها و بار تمرینی' : t('Progress & history')}</div>
+      </div>
+      <button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')} title={t('History')}>
+        <Icon name="history" />
+      </button>
+    </div>
 
-    <div className="tiles">
-      <div className="tile"><div className="l"><Icon name="dumbbell" />{t('Workouts')}</div><div className="v">{workouts.length}</div></div>
-      <div className="tile"><div className="l"><Icon name="calendar" />{t('This month')}</div><div className="v">{monthW}</div></div>
-      <div className="tile"><div className="l"><Icon name="flame" />{t('Week streak')}</div><div className="v">{streakWeeks(S)}</div></div>
-      <div className="tile"><div className="l"><Icon name="scale" />{t('Weight 30d')}</div><div className="v" style={{ fontSize: 22, color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '–' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div></div>
+    <div className="home-metrics-grid" style={{ marginBottom: 16 }}>
+      <div className="metric-stat-card" {...tappable(() => nav('/history'))} style={{ cursor: 'pointer' }}>
+        <div className="metric-stat-top">
+          <div className="metric-stat-icon-wrap blue">
+            <Icon name="dumbbell" />
+          </div>
+          <span className="metric-stat-badge">{isFa ? 'کل جلسات' : t('Total')}</span>
+        </div>
+        <div className="metric-stat-body">
+          <div className="metric-stat-val-row">
+            <span className="metric-stat-num">{isFa ? toPersianDigits(workouts.length) : workouts.length}</span>
+            <span className="metric-stat-unit">{isFa ? 'جلسه' : t('Workouts')}</span>
+          </div>
+          <span className="metric-stat-lbl">{isFa ? 'تمرین‌های کامل‌شده' : t('Workouts')}</span>
+        </div>
+      </div>
 
+      <div className="metric-stat-card">
+        <div className="metric-stat-top">
+          <div className="metric-stat-icon-wrap green">
+            <Icon name="calendar" />
+          </div>
+          <span className="metric-stat-badge">{isFa ? 'این ماه' : t('This month')}</span>
+        </div>
+        <div className="metric-stat-body">
+          <div className="metric-stat-val-row">
+            <span className="metric-stat-num">{isFa ? toPersianDigits(monthW) : monthW}</span>
+            <span className="metric-stat-unit">{isFa ? 'جلسه' : t('Workouts')}</span>
+          </div>
+          <span className="metric-stat-lbl">{isFa ? 'جلسات ماه جاری' : t('This month')}</span>
+        </div>
+      </div>
+
+      <div className="metric-stat-card">
+        <div className="metric-stat-top">
+          <div className="metric-stat-icon-wrap orange">
+            <Icon name="flame" />
+          </div>
+          <span className="metric-stat-badge">{isFa ? 'پیوستگی' : t('Streak')}</span>
+        </div>
+        <div className="metric-stat-body">
+          <div className="metric-stat-val-row">
+            <span className="metric-stat-num">{isFa ? toPersianDigits(streakWeeks(S)) : streakWeeks(S)}</span>
+            <span className="metric-stat-unit">{isFa ? 'هفته' : t('Weeks')}</span>
+          </div>
+          <span className="metric-stat-lbl">{isFa ? 'استریک متوالی تمرین' : t('Week streak')}</span>
+        </div>
+      </div>
+
+      <div className="metric-stat-card" {...tappable(() => bwSheet())} style={{ cursor: 'pointer' }}>
+        <div className="metric-stat-top">
+          <div className="metric-stat-icon-wrap purple">
+            <Icon name="scale" />
+          </div>
+          {bwDelta30 !== null ? (
+            <span className="metric-stat-badge" style={{ color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>
+              {bwDelta30 > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(bwDelta30)) : fmtNum(bwDelta30)}
+            </span>
+          ) : (
+            <span className="metric-stat-badge">{isFa ? '۳۰ روز' : '30d'}</span>
+          )}
+        </div>
+        <div className="metric-stat-body">
+          <div className="metric-stat-val-row">
+            <span className="metric-stat-num" style={bwDelta30 !== null ? { color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) } : undefined}>
+              {bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + (isFa ? toPersianDigits(fmtNum(bwDelta30)) : fmtNum(bwDelta30))}
+            </span>
+            <span className="metric-stat-unit">{S.unit || 'kg'}</span>
+          </div>
+          <span className="metric-stat-lbl">{isFa ? 'تغییرات وزن ۳۰ روز گذشته' : t('Weight 30d')}</span>
+        </div>
+      </div>
     </div>
 
     <div className="card card-activity">
-      <h2>{t('Activity (last 12 months)')}</h2>
+      <div className="card-header">
+        <div className="card-title-wrap">
+          <span className="card-icon-squircle mint">
+            <Icon name="calendar" />
+          </span>
+          <div>
+            <h2 style={{ margin: 0, fontSize: 17 }}>{isFa ? 'فعالیت سالانه (۵۲ هفته)' : t('Activity (last 12 months)')}</h2>
+            <div className="muted small" style={{ marginTop: 2 }}>{isFa ? `${toPersianDigits(workouts.length)} تمرین ثبت‌شده` : `${workouts.length} ${t('Workouts')}`}</div>
+          </div>
+        </div>
+      </div>
       <Heatmap
         S={S}
         metric={S.heatmapMetric === 'vol' ? 'vol' : 'time'}
@@ -633,30 +1204,24 @@ export default function Stats() {
     </div>
 
     {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && <MuscleBalance S={S} />}
-    {S.routines.length > 0 && <WeeklyPlanVolume S={S} />}
-    {workouts.length > 0 && <div className="card row between" style={{ alignItems: 'center', gap: 12 }}>
-      <div style={{ minWidth: 0 }}><h2 style={{ margin: 0 }}>{t('Structural balance')}</h2>
-        <div className="muted small" style={{ marginTop: 4 }}>{t('See which lift is holding back the rest.')}</div></div>
-      <Button size="sm" variant="tinted" trailingIcon="chevronRight" style={{ flexShrink: 0 }} onClick={() => nav('/structural-balance')}>{t('Open')}</Button>
-    </div>}
-    {workouts.length > 0 && <div className="card row between" style={{ alignItems: 'center', gap: 12 }}>
-      <div style={{ minWidth: 0 }}><h2 style={{ margin: 0 }}>{t('Progress photos')}</h2>
-        <div className="muted small" style={{ marginTop: 4 }}>{t('Every photo you kept with a workout, lined up by date. Plus a before/after slider.')}</div></div>
-      <Button size="sm" variant="tinted" trailingIcon="chevronRight" style={{ flexShrink: 0 }} onClick={() => nav('/progress-photos')}>{t('Open')}</Button>
-    </div>}
-    <div className="card row between" style={{ alignItems: 'center', gap: 12 }}>
-      <div style={{ minWidth: 0 }}><h2 style={{ margin: 0 }}>{t('Body measurements')}</h2>
-        <div className="muted small" style={{ marginTop: 4 }}>{(S.measurements || []).length
-          ? t('Last check-in {0}', fmtDate(S.measurements[S.measurements.length - 1].d, true))
-          : t('Waist, arms, body fat and anything else you measure, each with its own curve.')}</div></div>
-      <Button size="sm" variant="tinted" trailingIcon="chevronRight" style={{ flexShrink: 0 }} onClick={() => nav('/measurements')}>{t('Open')}</Button>
-    </div>
+    <WeeklyPlanVolume S={S} nav={nav} />
+    {workouts.length > 0 && <StructuralBalanceCard S={S} nav={nav} />}
+    {workouts.length > 0 && <ProgressPhotosCard S={S} nav={nav} />}
+    <BodyMeasurementsCard S={S} nav={nav} />
     {(hasEffort(S) || hasEstimableEffort(S)) && <EffortCard S={S} />}
 
     <div className="cols">
       <div className="card card-energy">
-        <div className="row between bw-head" style={{ marginBottom: 8 }}>
-          <h2 style={{ margin: 0 }}>{t('Body weight')}</h2>
+        <div className="row between bw-head" style={{ marginBottom: 12, alignItems: 'center' }}>
+          <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+            <span className="card-icon-squircle peach">
+              <Icon name="scale" />
+            </span>
+            <div>
+              <h2 style={{ margin: 0 }}>{isFa ? 'روند و تغییرات وزن بدن' : t('Body weight')}</h2>
+              <div className="muted small" style={{ marginTop: 2 }}>{S.targetW ? (isFa ? `هدف: ${toPersianDigits(fmtNum(S.targetW))} ${S.unit}` : `${t('Goal')}: ${fmtNum(S.targetW)} ${S.unit}`) : (isFa ? 'ثبت و پایش پیوسته وزن' : '')}</div>
+            </div>
+          </div>
           <div className="row" style={{ gap: 8 }}>
             <Button size="sm" icon="target" style={S.targetW ? { color: 'var(--yellow)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
             <Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
@@ -672,7 +1237,15 @@ export default function Stats() {
       </div>
 
       <div className="card card-activity">
-        <h2>{t('Exercise progress')}</h2>
+        <div className="row" style={{ gap: 14, alignItems: 'center', marginBottom: 12 }}>
+          <span className="card-icon-squircle mint">
+            <Icon name="dumbbell" />
+          </span>
+          <div>
+            <h2 style={{ margin: 0 }}>{isFa ? 'پیشرفت و رکوردهای تمرینی' : t('Exercise progress')}</h2>
+            <div className="muted small" style={{ marginTop: 2 }}>{curEx ? (EXIDX[curEx] ? exerciseNameText(EXIDX[curEx]) : nameOf(curEx)) : ''}</div>
+          </div>
+        </div>
         {exHist.length ? <>
           <div className="sect-b" style={{ marginBottom: 10 }}>
             <SelectRow title={t('Exercise')} sheetTitle={t('Exercise progress')} value={curEx} onChange={setExId} stackedValue
@@ -720,12 +1293,28 @@ export default function Stats() {
       </div>
     </div>
 
-    {workouts.length > 0 && <>
-      <div className="row between" style={{ marginBottom: 10 }}>
-        <h4 className="sec" style={{ margin: 0 }}>{t('Recent workouts')}</h4>
-        <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={() => nav('/history')}>{t('All')} {workouts.length}</Button>
+    {workouts.length > 0 && (
+      <div className="recent-workouts-wrap" style={{ marginTop: 24, marginBottom: 12 }}>
+        <div className="row between" style={{ marginBottom: 12, alignItems: 'center' }}>
+          <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+            <span className="card-icon-squircle mini blue">
+              <Icon name="history" />
+            </span>
+            <div>
+              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{isFa ? 'تمرین‌های اخیر' : t('Recent workouts')}</h3>
+              <div className="dim small" style={{ marginTop: 1, fontSize: 12 }}>{isFa ? `${toPersianDigits(workouts.length)} جلسه ثبت‌شده در تاریخچه` : tn('{0} workout logged', '{0} workouts logged', workouts.length)}</div>
+            </div>
+          </div>
+          <Button size="sm" variant="tinted" trailingIcon="chevronRight" onClick={() => nav('/history')}>
+            {t('All')} ({workouts.length})
+          </Button>
+        </div>
+        <div className="list recent-workouts-list">
+          {[...workouts].reverse().slice(0, 6).map(w => (
+            <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />
+          ))}
+        </div>
       </div>
-      <div className="list">{[...workouts].reverse().slice(0, 6).map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>
-    </>}
+    )}
   </>
 }

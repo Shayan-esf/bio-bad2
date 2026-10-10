@@ -1,6 +1,6 @@
 import { queueView } from '../lib/queue.js'
 import { effectiveRoutineIds } from '../lib/history.js'
-import { fmtDate } from '../lib/format.js'
+import { fmtDate, trRoutineName } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 
@@ -27,9 +27,9 @@ export default function QueueRow({ S, today, onStart, managed }) {
   // whole week are a planner's copy, wrong for a pass with no coach and no week shape at all.
   const status = v.complete ? (managed ? t('Round complete') : t('Week complete, ask the coach'))
     : v.waiting ? (managed ? t('Next round starts {0}.', fmtDate(v.startsOn, true)) : t('Next week starts {0}', fmtDate(v.startsOn, true)))
-    : shownToday ? t('Next: {0}, today', next.name)
-    : next ? t('Next: {0}', next.name)
-    : t('Next: {0}', pinned.name + ' · ' + fmtDate(pinned.on, true))
+    : shownToday ? t('Next: {0}, today', trRoutineName(next.name))
+    : next ? t('Next: {0}', trRoutineName(next.name))
+    : t('Next: {0}', trRoutineName(pinned.name) + ' · ' + fmtDate(pinned.on, true))
   return <div className="queue">
     <div className="row between" style={{ marginBottom: 8 }}>
       {/* Your own loop is called 'Rotation' in the language on screen: its saved name is only ever
@@ -46,7 +46,7 @@ export default function QueueRow({ S, today, onStart, managed }) {
       {v.items.map((i, n) => <button key={n} className={'chip' + (i.state === 'next' ? ' on' : '')}
         disabled={i.state === 'done'} onClick={() => onStart(i.id)}
         style={{ display: 'inline-flex', alignItems: 'center', gap: 5, opacity: i.state === 'done' ? 0.55 : undefined }}>
-        {i.state === 'done' && <Icon name="check" />}{i.name}<span className={'dim' + (i.state === 'pinned' ? '' : ' qstate')}>{i.state === 'pinned' ? fmtDate(i.on, true) : word[i.state]}</span>
+        {i.state === 'done' && <Icon name="check" />}{trRoutineName(i.name)}<span className={'dim' + (i.state === 'pinned' ? '' : ' qstate')}>{i.state === 'pinned' ? fmtDate(i.on, true) : word[i.state]}</span>
       </button>)}
     </div>
     <div className="small muted queue-status" style={{ marginTop: 8 }}>{status}</div>

@@ -7,8 +7,9 @@ import { speedUnitOf } from '../lib/speed.js'
 import { formulaOf, FORMULA_NAMES } from '../lib/onerm.js'
 import { copyText } from '../lib/clipboard.js'
 import { useUI } from '../store/useUI.js'
-import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, fmtPlate } from '../lib/format.js'
+import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, SATURDAY, fmtPlate } from '../lib/format.js'
 import { inventoryFor, ownsPlates } from '../lib/plates.js'
+import { newProfile } from '../lib/equipment.js'
 import { dumbbellsOf } from '../lib/dumbbells.js'
 import { effortOf } from '../lib/history.js'
 import { figureOf } from '../lib/exercises.js'
@@ -70,7 +71,7 @@ export function SettingsRoute() {
 
 // "Mon" / "Sun" in the app's language, for the Plan & schedule row's preview.
 const shortWeekday = day => {
-  try { return new Intl.DateTimeFormat(dateLocale(), { weekday: 'short' }).format(new Date(2024, 0, day === 0 ? 7 : 1)) } catch { return day === 0 ? 'Sun' : 'Mon' }
+  try { return new Intl.DateTimeFormat(dateLocale(), { weekday: 'short' }).format(new Date(2024, 0, day === 0 ? 7 : day)) } catch { return day === 0 ? 'Sun' : day === 6 ? 'Sat' : 'Mon' }
 }
 
 // Running as an installed app (home-screen web app or the phone app): no install tip then.
@@ -411,7 +412,7 @@ export default function Settings({ page = null, find = null, via = null }) {
     workout: () => (S.restSec > 0 ? t('{0} rest', fmtRest(S.restSec)) : t('No rest timer')) + ' · ' + layoutLabel,
     alerts: () => [S.sound ? t('Sound') : null, canVibrate && S.vibrate !== false ? t('Vibrate') : null, S.timerFlash ? t('Flash') : null].filter(Boolean).join(' · ') || t('Silent'),
     reminders: () => (S.reminder?.on ? (S.reminder.time || DEF.reminder?.time || '') : t('Off')),
-    plan: () => (mode === 'rotation' ? t('Rotation') : t('Fixed Week')) + ' · ' + shortWeekday(weekStartOf(S) === SUNDAY ? 0 : 1),
+    plan: () => (mode === 'rotation' ? t('Rotation') : t('Fixed Week')) + ' · ' + shortWeekday(weekStartOf(S) === SUNDAY ? 0 : weekStartOf(S) === SATURDAY ? 6 : baseLang(lang) === 'fa' && S?.weekStart !== 0 ? 6 : 1),
     units: () => (S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : t('Everything')),
     look: () => themeLabel + ' · ' + accentLabel(S),
@@ -639,8 +640,16 @@ export default function Settings({ page = null, find = null, via = null }) {
             week" total follow it. Stored as a getDay() index (see lib/format.js). */}
         <Row icon="calendar" iconTint="var(--orange)" title={t('Week starts on')}>
           <Segmented className="seg-inline"
-            options={[{ value: MONDAY, label: t('Monday') }, { value: SUNDAY, label: t('Sunday') }]}
-            value={weekStartOf(S)} onChange={v => update(s => { s.weekStart = v })} />
+            options={baseLang(lang) === 'fa' ? [
+              { value: SATURDAY, label: t('Saturday') },
+              { value: MONDAY, label: t('Monday') },
+              { value: SUNDAY, label: t('Sunday') },
+            ] : [
+              { value: MONDAY, label: t('Monday') },
+              { value: SUNDAY, label: t('Sunday') },
+            ]}
+            value={S?.weekStart === SUNDAY ? SUNDAY : S?.weekStart === SATURDAY ? SATURDAY : baseLang(lang) === 'fa' && S?.weekStart !== MONDAY ? SATURDAY : weekStartOf(S)}
+            onChange={v => update(s => { s.weekStart = v })} />
         </Row>
       </Section>
       <Section>
@@ -717,11 +726,11 @@ export default function Settings({ page = null, find = null, via = null }) {
       <Section footer={DEMO || MOBILE || !user ? undefined : t('synced with your profile')}>
         <Row icon="moon" iconTint="var(--indigo)" title={t('Theme')}>
           <Segmented
-            className="seg-inline"
+            className="seg-inline seg-theme"
             options={[
-              { value: 'light', icon: 'sun', label: t('Light') },
-              { value: 'dark', icon: 'moon', label: t('Dark') },
-              { value: 'system', icon: 'gear', label: t('System') },
+              { value: 'light', icon: 'sun', 'aria-label': t('Light'), title: t('Light') },
+              { value: 'dark', icon: 'moon', 'aria-label': t('Dark'), title: t('Dark') },
+              { value: 'system', icon: 'mobile', 'aria-label': t('System'), title: t('System') },
             ]}
             value={S.theme || 'light'}
             onChange={v => update(s => { s.theme = v })}
@@ -813,29 +822,32 @@ export default function Settings({ page = null, find = null, via = null }) {
       {/* Updates. On Android the row is always there: it checks on demand and installs when a
           release is newer (checksum verified, see onUpdateRowClick). On the web the app updates
           with its server, so the row points at the APK for the phone instead. iOS has no APK. */}
-      <Section footer={MOBILE ? (android ? t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.')}>
-        <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={'v' + __APP_VERSION__} />
+      <Section footer={lang === 'fa'
+        ? 'به‌روزرسانی‌های بیو پاد به صورت خودکار یا از این بخش قابل بررسی و دریافت است.'
+        : (MOBILE ? (android ? t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.'))}>
+        <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={(lang === 'fa' ? 'بیو پاد v' : 'v') + __APP_VERSION__} />
         {MOBILE
           ? android && <Row icon="download" iconTint="var(--green)"
-              title={updateInfo?.hasUpdate ? t('Update to openGym v{0}', updateInfo.latestVersion) : t('Check for updates')}
-              subtitle={checking ? t('Checking…') : t('You have v{0}', __APP_VERSION__)}
+              title={updateInfo?.hasUpdate ? (lang === 'fa' ? `به‌روزرسانی به بیو پاد v${updateInfo.latestVersion}` : t('Update to openGym v{0}', updateInfo.latestVersion)) : t('Check for updates')}
+              subtitle={checking ? t('Checking…') : (lang === 'fa' ? `نسخه فعلی شما v${__APP_VERSION__}` : t('You have v{0}', __APP_VERSION__))}
               accessory="chevron"
               onClick={() => (updateInfo?.hasUpdate ? onUpdateRowClick() : checkNow())} />
-          : <Row icon="download" iconTint="var(--green)" title={t('Get the Android app')}
-              subtitle={t('Download the APK from opengym.ch')} accessory="chevron"
+          : <Row icon="download" iconTint="var(--green)" title={lang === 'fa' ? 'دریافت اپلیکیشن اندروید بیو پاد' : t('Get the Android app')}
+              subtitle={lang === 'fa' ? 'دانلود فایل نصبی (APK) بیو پاد' : t('Download the APK from opengym.ch')} accessory="chevron"
               onClick={() => window.open('https://opengym.ch/#download', '_blank', 'noopener')} />}
       </Section>
       {/* "Add to Home screen": not inside the phone app, and not once it is installed. */}
       {!MOBILE && !standalone() && <Section title={t('Tip')}>
         <Row icon="share" iconTint="var(--blue)"
           title={IS_ANDROID ? t('In Chrome: ⋮ menu → Add to Home screen') : t('In Safari: Share → Add to Home Screen')}
-          subtitle={t('to install openGym as a full-screen app.') + ' ' + (user ? t('Your data syncs with your profile. Sign in anywhere and it’s there.') : t('Guest data stays on this device, so export a backup now and then!'))} />
+          subtitle={(lang === 'fa' ? 'برای نصب بیو پاد به عنوان یک اپلیکیشن تمام‌صفحه.' : t('to install openGym as a full-screen app.')) + ' ' + (user ? t('Your data syncs with your profile. Sign in anywhere and it’s there.') : t('Guest data stays on this device, so export a backup now and then!'))} />
       </Section>}
       {/* The version, where the support template tells people to look for it. On the phone
           build there is no address bar and no about box, so without this there is no way to tell
           which build you are running, or whether an update actually installed. */}
-      <div className="dim small sp-version">
-        بیو پاد · BioPad v{__APP_VERSION__} · {t('free & open source (AGPL v3)')}<br />
+      <div className="dim small sp-version" style={{ textAlign: 'center', lineHeight: 1.8 }}>
+        <strong>بیو پاد · BioPad</strong> v{__APP_VERSION__}<br />
+        {lang === 'fa' ? 'سامانه هوشمند تمرین و مدیریت برنامه ورزشی' : t('free & open source (AGPL v3)')}<br />
         <a href="https://github.com/DuarteSantos8/openGym" target="_blank" rel="noopener">{t('Source code')}</a><br />
         {/* Attribution the media licence asks for word for word (agreement §8c), so it is not translated */}
         Exercise media © Aliaksandr Makatserchyk, <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a>, gymvisual.com.
@@ -918,14 +930,14 @@ export default function Settings({ page = null, find = null, via = null }) {
   }
 
   /* ---------------- the root ---------------- */
-  return <SettingsRoot S={S} update={update} ctx={ctx} preview={preview} open={open} user={user} sync={sync}
+  return <SettingsRoot S={S} update={update} ctx={ctx} preview={preview} open={open} user={user} sync={sync} lang={lang}
     home={() => nav('/home')} go={(hit) => {
       if (hit.page === 'coach') { nav('/coach/setup'); return }
       nav('/settings/' + hit.page, hit.isPage ? undefined : { state: hit.via ? { find: hit.title, via: hit.via } : { find: hit.title } })
     }} />
 }
 
-function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, go }) {
+function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, go, lang }) {
   // The router's key for this history entry (what useLocation().key reads), taken once.
   const [key] = useState(() => window.history.state?.key || null)
   const [q, setQ] = useState(() => (key && lastQuery.key === key ? lastQuery.q : ''))
@@ -941,10 +953,12 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, go }) {
     : { title: t('Guest'), sub: t('Your data lives on this device. Sign in to sync.') }
   const initial = user && !DEMO ? String(user.name || '?').trim().charAt(0).toUpperCase() : null
   return <div className="narrow">
-    <div className="sp-nav">
-      <button className="sp-back" onClick={home} aria-label={t('Home')}><Icon name="chevronLeft" /><span>{t('Home')}</span></button>
+    <div className="sp-root-header sp-root-hdr">
+      <h1 className="sp-root-title">{t('Settings')}</h1>
+      <button className="iconbtn sp-back" onClick={home} aria-label={t('Home')}>
+        <Icon name="chevronLeft" /><span className="sr-only">{t('Home')}</span>
+      </button>
     </div>
-    <h1 className="sp-root-title">{t('Settings')}</h1>
     <div className="sp-search">
       <SearchField value={q} onChange={e => set(e.target.value)} onClear={() => set('')}
         placeholder={t('Search…')} aria-label={t('Search settings')} inputMode="search" enterKeyHint="search" autoComplete="off" />
@@ -954,20 +968,20 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, go }) {
         <Row key={h.page + ':' + h.title} icon={h.icon} iconTint={h.tint} title={h.label} subtitle={h.trail} accessory="chevron" onClick={() => go(h)} />
       ))}
     </Section> : <div className="sp-empty">{t('No setting matches “{0}”.', q.trim())}</div>) : <>
-      <div className="card" style={{ padding: '12px 14px', marginBottom: 16 }}>
-        <div className="row between" style={{ gap: 12 }}>
-          <div className="row" style={{ gap: 9 }}>
-            <span className="lrow-i" style={{ '--tint': 'var(--purple)', width: 34, height: 34, fontSize: 16, borderRadius: 10 }}>
+      <div className="card card-sleep" style={{ padding: '16px 18px', marginBottom: 16 }}>
+        <div className="row between" style={{ gap: 12, alignItems: 'center' }}>
+          <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+            <span className="card-icon-squircle purple">
               <Icon name="palette" />
             </span>
-            <span style={{ fontSize: 15, fontWeight: 700 }}>{t('Theme')}</span>
+            <span style={{ fontSize: 16, fontWeight: 700 }}>{t('Theme')}</span>
           </div>
           <Segmented
-            className="seg-inline"
+            className="seg-inline seg-theme"
             options={[
-              { value: 'light', icon: 'sun', label: t('Light') },
-              { value: 'dark', icon: 'moon', label: t('Dark') },
-              { value: 'system', icon: 'gear', label: t('System') },
+              { value: 'light', icon: 'sun', 'aria-label': t('Light'), title: t('Light') },
+              { value: 'dark', icon: 'moon', 'aria-label': t('Dark'), title: t('Dark') },
+              { value: 'system', icon: 'mobile', 'aria-label': t('System'), title: t('System') },
             ]}
             value={S.theme || 'light'}
             onChange={v => update(s => { s.theme = v })}
@@ -987,7 +1001,7 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, go }) {
             value={preview[id]?.() || null} accessory="chevron" onClick={() => open(id)} className="sp-root-row" />)}
         </Section>
       ))}
-      <div className="dim small sp-version">openGym v{__APP_VERSION__}</div>
+      <div className="dim small sp-version">{lang === 'fa' ? 'بیو پاد · BioPad v' + __APP_VERSION__ : 'openGym v' + __APP_VERSION__}</div>
     </>}
   </div>
 }
@@ -1327,12 +1341,33 @@ function EquipmentCard({ S, update }) {
   return <Section title={t('Equipment')} footer={t('Filters the exercise library and picker, and flags routine exercises that need something you don’t have in the active profile.')}>
     <Row icon="plate" iconTint="var(--orange)" title={t('Plates')} subtitle={plateSummary} accessory="chevron" onClick={() => plateInventorySheet()} />
     <Row icon="dumbbell" iconTint="var(--teal)" title={t('Dumbbells')} subtitle={dumbbellSummary} accessory="chevron" onClick={() => dumbbellInventorySheet()} />
-    {profiles.length > 0 && <Row icon="kettlebell" iconTint="var(--acc)" title={t('Filter by equipment')}>
-      <Switch checked={!!S.equipFilterOn} onChange={v => update(s => { s.equipFilterOn = v })} />
-    </Row>}
+    <Row icon="kettlebell" iconTint="var(--acc)" title={t('Filter by equipment')}>
+      <Switch checked={!!S.equipFilterOn} onChange={v => update(s => {
+        s.equipFilterOn = v
+        if (v && (!s.equipProfiles || s.equipProfiles.length === 0)) {
+          const def = newProfile(t('General equipment'))
+          s.equipProfiles = [def]
+          s.activeEquipId = def.id
+        }
+      })} />
+    </Row>
     {profiles.length > 0 && <SelectRow icon="house" iconTint="var(--blue)" title={t('Active profile')}
-      value={S.activeEquipId || ''} onChange={v => update(s => { s.activeEquipId = v })}
+      value={S.activeEquipId || (profiles[0] && profiles[0].id) || ''} onChange={v => update(s => { s.activeEquipId = v })}
       options={profiles.map(p => ({ value: p.id, label: p.name }))} />}
+    {profiles.length === 0 && (
+      <Row icon="house" iconTint="var(--teal)" title={t('General equipment')}
+        subtitle={t('Tap to configure your general equipment')} accessory="chevron"
+        onClick={() => {
+          const def = newProfile(t('General equipment'))
+          update(s => {
+            s.equipProfiles = [def]
+            s.activeEquipId = def.id
+            s.equipFilterOn = true
+          })
+          equipmentProfileSheet(def)
+        }}
+      />
+    )}
     {profiles.map(p => (
       <Row key={p.id} icon="house" iconTint="var(--teal)" title={p.name}
         subtitle={t('{0} equipment types', p.equipment.length)} accessory="chevron"

@@ -22,7 +22,7 @@ export default function Library() {
   const S = useStore(s => s.S)
   const [q, setQ] = useState('')
   const [bp, setBp] = useState('')
-  const [eq, setEq] = useState('')
+  const [eq, setEq] = useState('dumbbell')
   const [cat, setCat] = useState('')
   const [onlyFavs, setOnlyFavs] = useState(false)
   const [advancedFilters, setAdvancedFilters] = useState({ eqs: [], bps: [], cats: [], onlyAvailableEq: false })
@@ -32,8 +32,30 @@ export default function Library() {
   const eqStrip = useRef(null)
   const moreRef = useAutoMore(() => setShown(s => s + 40))
   const profile = activeProfile(S)
+  const isFilteringProfile = !!(profile && !showAll)
   const allList = useMemo(() => allExercises(S), [S])
-  const eqList = useMemo(() => equipmentOf(allList), [allList])
+
+  // Filter exercises strictly by active equipment profile if active
+  const profileExercises = useMemo(() => {
+    return isFilteringProfile ? allList.filter(e => exAvailable(S, e)) : allList
+  }, [allList, isFilteringProfile, S])
+
+  // Only show equipment badges for equipment that exists in available kit
+  const eqList = useMemo(() => {
+    const raw = equipmentOf(profileExercises)
+    const priority = ['leverage machine', 'dumbbell', 'cable']
+    const first = priority.filter(p => raw.includes(p))
+    const rest = raw.filter(p => !priority.includes(p))
+    return [...first, ...rest]
+  }, [profileExercises])
+
+  // Filter body parts to those that have available exercises with current equipment
+  const availableBps = useMemo(() => {
+    if (!isFilteringProfile) return BODYPARTS
+    const bpsInKit = new Set(profileExercises.map(e => e.bp).filter(Boolean))
+    return BODYPARTS.filter(b => bpsInKit.has(b))
+  }, [isFilteringProfile, profileExercises])
+
   // Your own exercises, counted the way the list below shows them (allExercises puts every
   // custom entry in front of the catalogue; deleting one removes it from customEx outright).
   const ownCount = (S.customEx || []).filter(c => c && c.id).length
@@ -43,9 +65,17 @@ export default function Library() {
   const activeEqs = advancedFilters.eqs.length ? advancedFilters.eqs : (eq ? [eq] : [])
   const activeCats = advancedFilters.cats.length ? advancedFilters.cats : (cat ? [cat] : [])
 
+  const effectiveEqs = useMemo(() => {
+    return activeEqs.filter(e => eqList.includes(e))
+  }, [activeEqs, eqList])
+
+  const effectiveBps = useMemo(() => {
+    return activeBps.filter(b => availableBps.includes(b))
+  }, [activeBps, availableBps])
+
   const toggleBp = b => {
     setAdvancedFilters(prev => {
-      const cur = prev.bps.length ? prev.bps : (bp ? [bp] : [])
+      const cur = prev.bps.length ? prev.bps : (effectiveBps.length ? effectiveBps : [])
       const next = cur.includes(b) ? cur.filter(x => x !== b) : [...cur, b]
       setBp(next.length === 1 ? next[0] : '')
       return { ...prev, bps: next }
@@ -61,7 +91,7 @@ export default function Library() {
 
   const toggleEq = e => {
     setAdvancedFilters(prev => {
-      const cur = prev.eqs.length ? prev.eqs : (eq ? [eq] : [])
+      const cur = prev.eqs.length ? prev.eqs : (effectiveEqs.length ? effectiveEqs : [])
       const next = cur.includes(e) ? cur.filter(x => x !== e) : [...cur, e]
       setEq(next.length === 1 ? next[0] : '')
       return { ...prev, eqs: next }
@@ -75,11 +105,11 @@ export default function Library() {
     setShown(40)
   }
 
-  let baseList = allList
+  let baseList = profileExercises
 
   // 1. Muscle / Body part filter
-  if (activeBps.length) {
-    baseList = baseList.filter(e => e.bp && activeBps.includes(e.bp))
+  if (effectiveBps.length) {
+    baseList = baseList.filter(e => e.bp && effectiveBps.includes(e.bp))
   }
 
   // 2. Search query filter
@@ -89,11 +119,11 @@ export default function Library() {
   const base = activeCats.length ? inPart.filter(e => e.cat && activeCats.includes(e.cat)) : inPart
 
   // 4. Equipment filter (profile availability or specific equipment)
-  const onlyAvailable = advancedFilters.onlyAvailableEq || (profile && !showAll && !activeEqs.length)
-  const eqFiltered = onlyAvailable ? base.filter(e => exAvailable(S, e)) : base
+  const onlyAvailable = advancedFilters.onlyAvailableEq || (isFilteringProfile && !effectiveEqs.length)
+  const eqFiltered = (onlyAvailable && !isFilteringProfile) ? base.filter(e => exAvailable(S, e)) : base
 
   // 5. Specific equipment selection
-  const finalFiltered = activeEqs.length ? eqFiltered.filter(e => e.eq && activeEqs.includes(e.eq)) : eqFiltered
+  const finalFiltered = effectiveEqs.length ? eqFiltered.filter(e => e.eq && effectiveEqs.includes(e.eq)) : eqFiltered
 
   // 6. Saved / Bookmarked filter
   const favFiltered = onlyFavs ? finalFiltered.filter(e => isFav(S, e.id)) : finalFiltered
@@ -107,12 +137,12 @@ export default function Library() {
   const favCount = favIds(S).length
 
   // Live count in search bar when search or any filter is active
-  const hasFilterActive = !!(onlyFavs || activeBps.length || activeEqs.length || activeCats.length || advancedFilters.onlyAvailableEq)
+  const hasFilterActive = !!(onlyFavs || effectiveBps.length || effectiveEqs.length || activeCats.length || advancedFilters.onlyAvailableEq)
   const narrowed = !!(q.trim() || hasFilterActive)
 
   const qLate = useDeferredValue(q)
   const similar = q.trim() && qLate === q && f.length <= shown
-    ? similarExercises(allExercises(S).filter(e => (!activeBps.length || activeBps.includes(e.bp)) && (!profile || showAll || exAvailable(S, e))), q, f, f.length ? 12 : 30)
+    ? similarExercises(profileExercises.filter(e => (!effectiveBps.length || effectiveBps.includes(e.bp))), q, f, f.length ? 12 : 30)
     : []
 
   const activeFilterCount = activeBps.length +
@@ -180,7 +210,7 @@ export default function Library() {
       >
         <Icon name={onlyFavs ? 'bookmarkFill' : 'bookmark'} />
         <span className="btn-filter-label">{t('Favourites')}</span>
-        {favCount > 0 && <span className="btn-filter-badge">{fmtNum(favCount)}</span>}
+        {/* {favCount > 0 && <span className="btn-filter-badge">{fmtNum(favCount)}</span>} */}
       </button>
       <button
         className={'btn-filter-trigger' + (activeFilterCount > 0 ? ' on' : '')}
@@ -206,15 +236,15 @@ export default function Library() {
       {/* Row 1: Body parts (کجای بدن) */}
       <div className="chips bp-chips" ref={bpStrip}>
         <button
-          className={'chip nocap' + (!activeBps.length ? ' on' : '')}
+          className={'chip nocap' + (!effectiveBps.length ? ' on' : '')}
           onClick={clearBps}
         >
           {t('All')}
         </button>
-        {BODYPARTS.map(b => (
+        {availableBps.map(b => (
           <button
             key={b}
-            className={'chip' + (activeBps.includes(b) ? ' on' : '')}
+            className={'chip' + (effectiveBps.includes(b) ? ' on' : '')}
             onClick={() => toggleBp(b)}
           >
             {t(b)}
@@ -225,7 +255,7 @@ export default function Library() {
       {/* Row 2: Equipment (دستگاه‌ها و وسایل) */}
       <div className="chips eq-chips" ref={eqStrip}>
         <button
-          className={'chip nocap' + (!activeEqs.length ? ' on' : '')}
+          className={'chip nocap' + (!effectiveEqs.length ? ' on' : '')}
           onClick={clearEqs}
         >
           {t('All')}
@@ -233,7 +263,7 @@ export default function Library() {
         {eqList.map(e => (
           <button
             key={e}
-            className={'chip chip-eq' + (activeEqs.includes(e) ? ' on' : '')}
+            className={'chip chip-eq' + (effectiveEqs.includes(e) ? ' on' : '')}
             onClick={() => toggleEq(e)}
           >
             <Icon name={equipmentIcon(e)} />

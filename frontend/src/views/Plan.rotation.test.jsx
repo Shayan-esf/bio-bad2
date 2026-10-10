@@ -33,6 +33,7 @@ vi.mock('../lib/mobile.js', () => ({ MOBILE: false }))
 vi.mock('../lib/demo.js', () => ({ DEMO: false }))
 vi.mock('../lib/coach.js', () => ({ coachAvailable: () => false }))
 
+import { useUI } from '../store/useUI.js'
 import Plan from './Plan.jsx'
 import { menuSheet, confirmSheet } from '../sheets.jsx'
 import { todayISO, isoOf, fmtDate } from '../lib/format.js'
@@ -91,10 +92,14 @@ describe('Plan — How you train', () => {
     expect(host.textContent).toContain('No rotation yet.')
     // the subtitle stops saying "weekly" once you train in a loop
     expect(subtitle()).toBe('Your routines in a loop')
+
+    // Rotation explanation is inline in the component
+    expect(host.textContent).toContain('What is a workout rotation?')
+    expect(byLabel('Add routine to the rotation')).toBeTruthy()
   })
 
   it('the loop header can wrap so Add never runs off a 320 px screen', async () => {
-    mount({ scheduleMode: 'rotation' })
+    mount({ scheduleMode: 'rotation', rotation: saved, queue: live({ rotationId: 'r1' }) })
     const acts = host.querySelector('.rotation .plan-sec-h > .plan-sec-acts')
     expect(acts).toBeTruthy()
     expect(acts.querySelector('button[aria-label="Add routine to the rotation"]')).toBeTruthy()

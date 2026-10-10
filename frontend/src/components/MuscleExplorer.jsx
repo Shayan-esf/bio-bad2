@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store/useStore.js'
-import { BODYPARTS, allExercises, equipmentOf, searchExercises } from '../lib/exercises.js'
+import { allExercises, equipmentOf, searchExercises } from '../lib/exercises.js'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
 import { bestWeightFor } from '../lib/history.js'
 import { fmtNum, exCount } from '../lib/format.js'
@@ -21,7 +21,6 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan }) {
   const S = useStore(s => s.S)
   const [selected, setSelected] = useState(null)
   const [q, setQ] = useState('')
-  const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
   const [shown, setShown] = useState(40)
   const [showAll, setShowAll] = useState(false)   // ignore the active equipment profile for this session
@@ -38,15 +37,17 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan }) {
   ])), [catalog])
   const pick = muscle => { setSelected(muscle === selected ? null : muscle); setEq(''); setShown(40) }
   const targeted = selected ? catalog.filter(e => musclesOf(e)[selected]) : []
-  const base = searchExercises(targeted.filter(e => !bp || e.bp === bp), q)
-  const eqOpts = equipmentOf(base)
+  const base = searchExercises(targeted, q)
+  const rawEq = equipmentOf(base)
+  const priority = ['leverage machine', 'dumbbell', 'cable']
+  const eqOpts = [...priority.filter(p => rawEq.includes(p)), ...rawEq.filter(p => !priority.includes(p))]
   const eqOn = eqOpts.includes(eq) ? eq : ''
   // Favourites float to the top of whatever the filters left (issue #6), the rest keeps its order.
   const exercises = sortFavouritesFirst(eqOn ? base.filter(e => e.eq === eqOn) : base, S)
   const choose = ex => onPick ? onPick(ex) : onDetail(ex)
   // The live count and the × of the Library's search (#338): the count while a search or a
   // filter narrows the muscle's list, the × while there is text.
-  const narrowed = !!(q.trim() || bp || eqOn)
+  const narrowed = !!(q.trim() || eqOn)
 
   return <>
     {profile && <div className="small dim row" style={{ margin: '-4px 2px 10px', gap: 6, alignItems: 'center' }}>
@@ -78,13 +79,7 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan }) {
         {narrowed && <span className="search-count" role="status" aria-label={exCount(exercises.length)}>{fmtNum(exercises.length)}</span>}
         {q && <button className="clear" onClick={() => { setQ(''); setShown(40) }} aria-label={t('Clear')}><Icon name="xmark" /></button>}
       </div><ExerciseViewToggle /></div>
-      {/* Changing body part keeps the equipment filter (issue #71, same rule as Library): the
-          eqOn fallback above drops it only for this view if the new body part has nothing under
-          it, without forgetting the choice. "All" clears it, since it spans every body part. */}
-      <div className="chips" style={{ marginBottom: eqOpts.length > 1 ? 8 : 12 }}>
-        <button className={'chip nocap' + (!bp ? ' on' : '')} onClick={() => { setBp(''); setEq(''); setShown(40) }}>{t('All')}</button>
-        {BODYPARTS.map(b => <button key={b} className={'chip' + (bp === b ? ' on' : '')} onClick={() => { setBp(b); setShown(40) }}>{t(b)}</button>)}
-      </div>
+      {/* Filter by equipment only: the user already chose the muscle at the top */}
       {eqOpts.length > 1 && <div className="chips" style={{ marginBottom: 12 }}>
         <button className={'chip nocap' + (!eqOn ? ' on' : '')} onClick={() => { setEq(''); setShown(40) }}>{t('Any equipment')}</button>
         {eqOpts.map(x => <button key={x} className={'chip' + (eqOn === x ? ' on' : '')} onClick={() => { setEq(x); setShown(40) }}>{t(x)}</button>)}

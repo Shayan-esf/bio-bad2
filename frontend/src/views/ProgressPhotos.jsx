@@ -22,6 +22,7 @@ import { useMediaPicker } from '../components/CustomMediaField.jsx'
 import { CustomThumb, MediaView, useMediaUrl } from '../components/CustomMedia.jsx'
 import { Button } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
+import { toPersianDigits, isFaLang } from '../lib/persian-date.js'
 
 const toast = m => useUI.getState().toast(m)
 
@@ -169,14 +170,40 @@ export default function ProgressPhotos() {
     else if (res === 'gone') toast(t('Workout deleted'))
   }
 
-  return <>
-    <div className="hdr"><button className="iconbtn" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Progress photos')}</h1>
-        <div className="sub">{tn('{0} photo', '{0} photos', photos.length)}</div></div>
+  const isFa = isFaLang()
+
+  return <div className="narrow">
+    <div className="hdr">
+      <button className="iconbtn" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))} aria-label={t('Back')}>
+        <Icon name="chevronLeft" />
+      </button>
+      <div style={{ flex: 1, marginInlineStart: 12 }}>
+        <h1>{t('Progress photos')}</h1>
+        <div className="sub">{isFa ? `${toPersianDigits(photos.length)} عکس ثبت‌شده` : tn('{0} photo', '{0} photos', photos.length)}</div>
+      </div>
       {photos.length >= 2 && (comparing
         ? <Button size="sm" variant="ghost" onClick={cancelCompare}>{t('Cancel')}</Button>
         : <Button size="sm" variant="tinted" onClick={() => setComparing(true)}>{t('Compare')}</Button>)}
     </div>
+
+    {photos.length > 0 && !comparing && (
+      <div className="home-metrics-grid" style={{ marginBottom: 14 }}>
+        <div className="metric-stat-card">
+          <span className="metric-stat-val">{isFa ? toPersianDigits(photos.length) : photos.length}</span>
+          <span className="metric-stat-lbl">{t('Photos')}</span>
+        </div>
+        <div className="metric-stat-card">
+          <span className="metric-stat-val">{isFa ? toPersianDigits(groups.length) : groups.length}</span>
+          <span className="metric-stat-lbl">{t('Days')}</span>
+        </div>
+        <div className="metric-stat-card">
+          <span className="metric-stat-val" style={{ fontSize: 13, fontWeight: 700 }}>
+            {fmtDate(photos[0].d, true)}
+          </span>
+          <span className="metric-stat-lbl">{t('Latest')}</span>
+        </div>
+      </div>
+    )}
 
     {!comparing && showAdd && <div className="row" style={{ marginBottom: 16 }}>
       {today
@@ -192,8 +219,17 @@ export default function ProgressPhotos() {
     </div>}
 
     {!photos.length
-      ? <div className="empty"><div className="ico"><Icon name="image" /></div>
-          {t('No progress photos yet. The button above adds one to today, once today has a logged workout.')}
+      ? <div className="card card-spec-empty" style={{ margin: '14px 0' }}>
+          <div className="card-spec-empty-icon teal">
+            <Icon name="image" />
+          </div>
+          <div className="card-spec-empty-title">{t('No progress photos yet')}</div>
+          <div className="card-spec-empty-sub">
+            {t('No progress photos yet. The button above adds one to today, once today has a logged workout.')}
+          </div>
+          {today
+            ? <Button icon="camera" onClick={() => fileRef.current?.click()}>{t('Add a photo to today')}</Button>
+            : <Button icon="dumbbell" onClick={() => nav('/workout')}>{t('Log today’s workout to add a photo')}</Button>}
         </div>
       : groups.map(g => (
         <div key={g.d} style={{ marginBottom: 18 }}>
@@ -218,5 +254,5 @@ export default function ProgressPhotos() {
     {comparing && picked.length === 2 && <div className="pp-cta">
       <Button variant="primary" onClick={runCompare}>{t('Compare')}</Button>
     </div>}
-  </>
+  </div>
 }

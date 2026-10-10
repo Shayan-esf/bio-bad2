@@ -126,6 +126,8 @@ export function Segmented({ options, value, onChange, className = '' }) {
           key={o.value}
           className={o.value === value ? 'on' : ''}
           aria-pressed={o.value === value}
+          aria-label={o['aria-label'] || o.label || o.value}
+          title={o.title || o.label || o['aria-label'] || undefined}
           onClick={() => onChange(o.value)}
         >
           {o.icon && <Icon name={o.icon} />}

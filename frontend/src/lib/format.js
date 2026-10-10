@@ -1,5 +1,5 @@
 // Formatting + date helpers (ported from the vanilla app, unit taken from the store where needed).
-import { dateLocale, t, tn, exerciseNameFor, exerciseNameClass } from './i18n-core.js'
+import { dateLocale, t, tn, exerciseNameFor, exerciseNameClass, baseLang, getLang } from './i18n-core.js'
 export const todayISO = () => {
   const d = new Date()
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
@@ -17,6 +17,18 @@ export function fmtDate(iso, long, withYear = false) {
   const options = long ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' }
   if (withYear) options.year = 'numeric'
   return d.toLocaleDateString(dateLocale(), options)
+}
+
+export function fmtDayNum(input) {
+  const d = typeof input === 'string' ? new Date(input + 'T12:00:00') : input
+  if (baseLang(getLang()) === 'fa') {
+    try {
+      return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric' }).format(d)
+    } catch {
+      return d.getDate()
+    }
+  }
+  return d.getDate()
 }
 // A span of days, e.g. an import's first and last workout. The year is shown when the span
 // crosses one or lies outside the current year: "3 Feb – 21 Dec" over two years read as one.
@@ -43,6 +55,15 @@ export const capWords = s => String(s || '').replace(/(^|[\s(\-\/])(\p{Ll})/gu, 
 // (exerciseNameClass): for a toast, a dialog title or a picker label, which have no element of
 // their own to put the class on.
 export const exerciseNameText = ex => (exerciseNameClass(ex) ? capWords(exerciseNameFor(ex)) : exerciseNameFor(ex))
+
+// Localize routine names (including combined routines like "Pull Day + Push Day")
+export function trRoutineName(name) {
+  if (!name || typeof name !== 'string') return ''
+  if (name.includes(' + ')) {
+    return name.split(' + ').map(p => t(p.trim())).join(' + ')
+  }
+  return t(name)
+}
 /* How many decimals a weight is shown with. One is enough for plate-loadable numbers, but a
  * per-side figure from kg plates lands on .25 and .75 and reading those as .3 and .8 is the
  * complaint in issue #139 — as is microplate work. The setting is read here rather than passed
@@ -112,8 +133,9 @@ export function fmtDaysAgo(iso, dayIso = todayISO()) {
    else. */
 export const MONDAY = 1
 export const SUNDAY = 0
+export const SATURDAY = 6
 /** The profile's first weekday, defaulting to Monday for every state written before this. */
-export const weekStartOf = S => (S?.weekStart === SUNDAY ? SUNDAY : MONDAY)
+export const weekStartOf = S => (S?.weekStart === SUNDAY ? SUNDAY : S?.weekStart === SATURDAY ? SATURDAY : MONDAY)
 /** getDay() indices in display order — [1..6,0] for a Monday start, [0..6] for a Sunday one. */
 export const weekOrder = (ws = MONDAY) => Array.from({ length: 7 }, (_, i) => (ws + i) % 7)
 /** How many days a weekday sits past the start of its week. 0..6, so it doubles as a column. */

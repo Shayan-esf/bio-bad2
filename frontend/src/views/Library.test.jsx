@@ -78,7 +78,9 @@ describe('Library favourites', () => {
     const legs = EXDB.find(e => e.bp !== 'chest')
     mocks.S.favEx = [chest[4].id, legs.id]
     const host = render()
-    const chip = [...host.querySelectorAll('.chips .chip')].find(b => b.textContent === 'chest')
+    const allEqChip = [...host.querySelectorAll('.eq-chips .chip')].find(b => b.textContent.trim() === 'All')
+    if (allEqChip) act(() => allEqChip.click())
+    const chip = [...host.querySelectorAll('.bp-chips .chip')].find(b => b.textContent === 'chest')
     act(() => chip.click())
     const shown = names(host)
     expect(shown[0]).toBe(chest[4].n)
@@ -191,6 +193,8 @@ describe('Library saved / bookmarked exercises filter', () => {
     const fav = EXDB.slice(0, 3).map(e => e.id)
     mocks.S.favEx = fav
     const host = render()
+    const allEqChip = [...host.querySelectorAll('.eq-chips .chip')].find(b => b.textContent.trim() === 'All')
+    if (allEqChip) act(() => allEqChip.click())
     const favBtn = host.querySelector('.btn-fav-trigger')
     expect(favBtn).toBeTruthy()
     expect(favBtn.querySelector('.btn-filter-badge')?.textContent).toBe('3')
@@ -218,5 +222,25 @@ describe('Library saved / bookmarked exercises filter', () => {
     act(() => { favBtn.click() })
     expect(names(host).length).toBe(0)
     expect(host.querySelector('.empty')).toBeTruthy()
+  })
+})
+
+describe('Library equipment chips order and default', () => {
+  it('defaults to dumbbell selected, with leverage machine, dumbbell, and cable prioritized at the beginning', () => {
+    const host = render()
+    const eqChips = [...host.querySelectorAll('.eq-chips .chip')]
+    expect(eqChips.length).toBeGreaterThan(4)
+
+    // First chip is All (unselected by default because dumbbell is active)
+    expect(eqChips[0].textContent.trim()).toBe('All')
+    expect(eqChips[0].classList.contains('on')).toBe(false)
+
+    // The prioritized equipment chips are leverage machine, dumbbell, cable
+    expect(eqChips[1].textContent.trim()).toBe('leverage machine')
+    expect(eqChips[2].textContent.trim()).toBe('dumbbell')
+    expect(eqChips[3].textContent.trim()).toBe('cable')
+
+    // Dumbbell is selected by default
+    expect(eqChips[2].classList.contains('on')).toBe(true)
   })
 })

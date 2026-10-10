@@ -33,7 +33,7 @@ export { INSTR_LANGS, EXERCISE_NAME_LANGS }
 // Languages rendered right-to-left; i18n.js setLang applies the direction from this.
 export const RTL_LANGS = new Set(['ar', 'fa'])
 export const DATE_LOCALES = {
-  fa: 'fa-IR',
+  fa: 'fa-IR-u-ca-persian',
   en: 'en-GB',
   de: 'de',
   'de-CH': 'de-CH',

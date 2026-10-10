@@ -2,14 +2,14 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx, figureOf } from './lib/exercises.js'
-import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V } from './lib/equipment.js'
-import { fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
+import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V, equipmentIcon } from './lib/equipment.js'
+import { fmtDate, fmtDateRange, fmtNum, fmtDayNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
 import { usesBar, defaultBarWeight, hasBarOverride, isNoBar } from './lib/bar.js'
 import { PLATE_SIZES, pairsOf, ownsPlates, withPlatePairs, withStandardPlates, withLoadKind, loadKindFor, baseWeightFor, dropGrid } from './lib/plates.js'
 import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/effort.js'
 import { beep, vibrate } from './lib/sound.js'
-import { t, tn, dateLocale, instrFor, instrTranslated, descFor, exerciseNameFor, exerciseNameClass, getLang, useLang } from './lib/i18n.js'
+import { t, tn, dateLocale, instrFor, instrTranslated, descFor, exerciseNameFor, exerciseNameClass, getLang, useLang, baseLang } from './lib/i18n.js'
 import { nav, closeThenNav, navToWorkout } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
@@ -43,6 +43,7 @@ import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeig
 import { MOBILE, shareExport, shareExportBlob, printHtml } from './lib/mobile.js'
 import { speedUnitOf, toSpeed, fromSpeed } from './lib/speed.js'
 import { buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
+import { toPersianDigits } from './lib/persian-date.js'
 import { refillAfter } from './lib/rotation.js'
 import { isWarmupRow, hasCompletedWork } from './lib/workout-model.js'
 import { saveSessionAsRoutine } from './lib/session-routines.js'
@@ -1612,7 +1613,21 @@ function EquipmentProfileSheet({ profile, close }) {
   const update = useStore(s => s.update)
   const nameRef = useRef(null)
   const [checked, setChecked] = useState(new Set(profile ? profileEquipment(profile) : []))
+  const [q, setQ] = useState('')
+
   const toggle = k => setChecked(s => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n })
+  const selectAll = () => setChecked(new Set(ALL_EQUIPMENT))
+  const clearAll = () => setChecked(new Set())
+
+  const filteredList = useMemo(() => {
+    const search = q.trim().toLowerCase()
+    if (!search) return ALL_EQUIPMENT
+    return ALL_EQUIPMENT.filter(k => {
+      const translated = t(k).toLowerCase()
+      return k.toLowerCase().includes(search) || translated.includes(search)
+    })
+  }, [q])
+
   const save = () => {
     const name = (nameRef.current.value || '').trim()
     if (!name) { return }
@@ -1630,19 +1645,104 @@ function EquipmentProfileSheet({ profile, close }) {
     })
     close()
   }
+
   return <>
     <h3>{profile ? t('Edit profile') : t('New equipment profile')}</h3>
     <div className="muted small" style={{ marginBottom: 14 }}>
       {t('Name it after where you train (like "Home" or "Gym"), then tick what you’ve got there.')}
     </div>
     <TextField ref={nameRef} defaultValue={profile?.name || ''} placeholder={t('Profile name')} maxLength={40} />
-    <div style={{ height: 12 }} />
-    <div className="chips">
-      {ALL_EQUIPMENT.map(k => (
-        <button key={k} className={'chip' + (checked.has(k) ? ' on' : '')} onClick={() => toggle(k)}>{t(k)}</button>
-      ))}
+
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 8 }}>
+      <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--label-2)' }}>
+        {t('Equipment')} ({fmtNum(checked.size)} / {fmtNum(ALL_EQUIPMENT.length)})
+      </span>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <button
+          type="button"
+          onClick={selectAll}
+          style={{ fontSize: 12, fontWeight: 600, color: 'var(--acc)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+        >
+          {t('Select all')}
+        </button>
+        <span style={{ color: 'var(--border-hairline)', fontSize: 11 }}>•</span>
+        <button
+          type="button"
+          onClick={clearAll}
+          style={{ fontSize: 12, fontWeight: 600, color: 'var(--dim)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+        >
+          {t('Clear')}
+        </button>
+      </div>
     </div>
-    <div className="dim small" style={{ marginTop: 10 }}>
+
+    <div style={{ position: 'relative', marginBottom: 10 }}>
+      <input
+        className="input filter-search-input"
+        style={{ width: '100%', height: 38, fontSize: 13, paddingInlineStart: 34, paddingInlineEnd: q ? 32 : 12, borderRadius: 12, background: 'var(--surface-2)' }}
+        placeholder={t('Search…')}
+        value={q}
+        onChange={e => setQ(e.target.value)}
+      />
+      <Icon name="magnifier" style={{ position: 'absolute', insetInlineStart: 10, top: '50%', transform: 'translateY(-50%)', opacity: 0.5, pointerEvents: 'none', fontSize: 15 }} />
+      {q && (
+        <button
+          type="button"
+          onClick={() => setQ('')}
+          aria-label={t('Clear')}
+          style={{ position: 'absolute', insetInlineEnd: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--dim)', display: 'flex' }}
+        >
+          <Icon name="xmark" style={{ fontSize: 13 }} />
+        </button>
+      )}
+    </div>
+
+    <div
+      className="filter-items-list equip-sheet-list"
+      data-nodrag
+      style={{
+        maxHeight: 'min(360px, 44vh)',
+        overflowY: 'auto',
+        padding: 4,
+        borderRadius: 14,
+        background: 'var(--surface-2)',
+        border: '1px solid var(--border-hairline)',
+        WebkitOverflowScrolling: 'touch',
+      }}
+    >
+      {filteredList.length === 0 ? (
+        <div className="muted small" style={{ textAlign: 'center', padding: '24px 0' }}>
+          {t('No equipment found.')}
+        </div>
+      ) : (
+        filteredList.map(k => {
+          const on = checked.has(k)
+          return (
+            <div
+              key={k}
+              className={'filter-item-row' + (on ? ' selected' : '')}
+              onClick={() => toggle(k)}
+              role="checkbox"
+              aria-checked={on}
+              tabIndex={0}
+            >
+              <div className="filter-item-thumb">
+                <Icon name={equipmentIcon(k)} />
+              </div>
+              <div className="filter-item-content">
+                <div className="filter-item-name">{t(k)}</div>
+                <div className="filter-item-sub capitalize">{k}</div>
+              </div>
+              <div className={'filter-checkbox' + (on ? ' checked' : '')}>
+                {on && <Icon name="check" />}
+              </div>
+            </div>
+          )
+        })
+      )}
+    </div>
+
+    <div className="dim small" style={{ marginTop: 10, lineHeight: 1.4 }}>
       {t('Body-weight exercises are always available, unless they need a pull-up bar or a bench.')}
     </div>
     <div style={{ height: 14 }} /><Button variant="primary" onClick={save}>{t('Save')}</Button>
@@ -2635,82 +2735,299 @@ function WorkoutDetail({ w, close }) {
   // anywhere) renders flat.
   const groups = sessionSections(w.entries)
   const grouped = groups.length > 1 || (groups[0] && groups[0].rid && (w.routineIds || []).length > 1)
+  const dur = durPart(w.end - w.start)[0]
+  const totalSets = setsDone(w)
+  const routineObj = st.routines.find(r => (w.routineIds && w.routineIds.includes(r.id)) || r.id === w.routineId)
+  const routineGlyph = glyphOf(routineObj?.emoji)
+  const isFa = baseLang(getLang()) === 'fa'
+
+  // Calculate AI/System Workout Score & Quality
+  const qualityEval = useMemo(() => {
+    const debrief = (st.coach?.log || []).find(e => 
+      e.kind === 'debrief' && (e.workout?.id === w.id || e.proposalId === w.id || (e.workout && e.workout.d === w.d && e.workout.name === w.name))
+    )
+    
+    const entries = (w.entries || []).map(en => ({ ...en, sets: en.sets || [] }))
+    const done = entries.reduce((n, en) => n + en.sets.filter(s => s.done && !isWarmupRow(s)).length, 0)
+    
+    let planned = 0
+    if (routineObj && Array.isArray(routineObj.ex)) {
+      planned = routineObj.ex.reduce((n, e) => n + (e.sets?.length || 3), 0)
+    } else {
+      planned = entries.reduce((n, en) => n + en.sets.filter(s => !isWarmupRow(s)).length, 0)
+    }
+    
+    const prCount = (w.prs || []).length
+    const vol = Math.round(Number.isFinite(w.vol) ? w.vol : workoutVolume(w))
+    const minutes = w.end && w.start && w.end > w.start ? Math.round((w.end - w.start) / 60000) : null
+    const complete = planned > 0 ? done >= planned : done >= 6
+    
+    let scoreNum = debrief && Number.isFinite(debrief.score) ? debrief.score : null
+    
+    if (scoreNum == null) {
+      let base = 7.0
+      if (complete) base += 1.6
+      else if (planned > 0 && done / planned >= 0.8) base += 1.0
+      else if (done >= 6) base += 0.8
+      else base -= 0.5
+
+      if (prCount > 0) base += Math.min(1.2, prCount * 0.4)
+      if (vol > 0 && done >= 4) base += 0.4
+      if (minutes) {
+        if (minutes >= 30 && minutes <= 75) base += 0.3
+        else if (minutes > 90) base -= 0.3
+      }
+      scoreNum = Math.min(10, Math.max(5.0, Math.round(base * 10) / 10))
+    }
+    
+    let qualityLabel = ''
+    let qualityTone = 'good'
+    let summaryText = ''
+    
+    if (scoreNum >= 9.0) {
+      qualityLabel = isFa ? 'کیفیت فوق‌العاده' : t('Excellent session')
+      qualityTone = 'excellent'
+      summaryText = prCount > 0
+        ? (isFa ? `تمرین بسیار پربازده همراه با ${toPersianDigits(prCount)} رکورد شخصی جدید و تکمیل ${toPersianDigits(done)} ست مؤثر.` : `High performance session with ${prCount} new PRs and ${done} effective sets.`)
+        : (isFa ? `اجرای ۱۰۰٪ ست‌های برنامه‌ریزی‌شده (${toPersianDigits(done)} ست) با تمرکز و ریتم ایده‌آل.` : `100% completion of planned routine (${done} sets) with optimal focus.`)
+    } else if (scoreNum >= 7.8) {
+      qualityLabel = isFa ? 'کیفیت بسیار خوب' : t('Good session')
+      qualityTone = 'good'
+      summaryText = isFa
+        ? `تمرین منسجم و استاندارد؛ حجم و شدت مناسب برای تحریک هایپرتروفی و قدرت تثبیت شد.`
+        : `Consistent and well-executed session; stimulus target achieved.`
+    } else if (scoreNum >= 6.5) {
+      qualityLabel = isFa ? 'کیفیت استاندارد' : t('Solid session')
+      qualityTone = 'solid'
+      summaryText = isFa
+        ? `جلسه باثبات با انجام ${toPersianDigits(done)} ست؛ پیوستگی تمرینی حفظ شد.`
+        : `Solid session with ${done} sets completed; good training consistency.`
+    } else {
+      qualityLabel = isFa ? 'جلسه پرچالش' : t('Tough session')
+      qualityTone = 'tough'
+      summaryText = isFa
+        ? `جلسه پرفشار و سنگین؛ استراحت و تغذیه کافی برای جبران ذخایر انرژی توصیه می‌شود.`
+        : `Demanding session; prioritize rest and nutrition for complete recovery.`
+    }
+    
+    const formattedScore = scoreNum.toFixed(1).replace('.0', '')
+    
+    return {
+      score: scoreNum,
+      scoreFormatted: isFa ? toPersianDigits(formattedScore) : formattedScore,
+      qualityLabel,
+      qualityTone,
+      summaryText,
+      done,
+      planned,
+      prCount
+    }
+  }, [w, st, routineObj, isFa])
+
   return <>
-    <h3>{w.name}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), fmtVol(w.vol, st.unit), ...(w.bw ? [fmtNum(w.bw) + ' ' + st.unit] : [])].join(' · ')}</div>
-    {grouped ? groups.map(g => {
-      const r = g.rid ? st.routines.find(x => x.id === g.rid) : null
-      const items = g.items.map(i => w.entries[i])
-      const setN = items.reduce((n, e) => n + e.sets.filter(s => s.done && !isWarmupRow(s)).length, 0)
-      const vol = workoutVolume({ entries: items })
-      return <div key={g.rid || '__none'}>
-        <div className="row between" style={{ margin: '2px 0 8px', paddingBottom: 6, borderBottom: '1px solid var(--sep)' }}>
-          <div className="row" style={{ gap: 7, fontWeight: 600 }}>
-            {r && <Icon name={glyphOf(r.emoji)} />}{r ? r.name : t('Freestyle')}
+    {/* BioPad Athletic Hero Card */}
+    <div className="card card-activity wd-hero-card" style={{ marginBottom: 16 }}>
+      <div className="row between wd-hero-top" style={{ alignItems: 'flex-start', marginBottom: 14 }}>
+        <div className="row" style={{ gap: 12, alignItems: 'center', minWidth: 0 }}>
+          <span className="card-icon-squircle blue wd-hero-squircle">
+            <Icon name={routineGlyph || 'dumbbell'} />
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1.25 }}>{w.name}</h3>
+            <div className="dim small" style={{ marginTop: 3, fontSize: 13, color: 'var(--label-2)' }}>
+              {[fmtDate(w.d, true), ...(w.bw ? [fmtNum(w.bw) + ' ' + st.unit] : [])].join(' · ')}
+            </div>
           </div>
-          <div className="small dim">{t('{0} sets', setN)} · {fmtVol(vol, st.unit)}</div>
         </div>
-        {entryRows(g.units)}
+        {w.prs && w.prs.length > 0 && (
+          <span className="pr wd-pr-badge" style={{ flexShrink: 0, padding: '4px 10px', borderRadius: 9999 }}>
+            <Icon name="trophy" />{w.prs.length} PR
+          </span>
+        )}
       </div>
-    }) : entryRows(groups[0]?.units || [])}
+
+      {/* 4 Metric Tiles: Duration, Volume, Sets, Quality/Score */}
+      <div className="wd-stat-tiles-grid">
+        <div className="wd-stat-tile">
+          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
+            <Icon name="stopwatch" style={{ fontSize: 13, color: 'var(--blue)' }} />
+            <span>{t('Duration')}</span>
+          </div>
+          <div className="wd-tile-val">{dur || '—'}</div>
+        </div>
+
+        <div className="wd-stat-tile">
+          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
+            <Icon name="dumbbell" style={{ fontSize: 13, color: 'var(--acc)' }} />
+            <span>{t('Volume')}</span>
+          </div>
+          <div className="wd-tile-val">{fmtNum(w.vol)} <span className="wd-tile-unit">{st.unit}</span></div>
+        </div>
+
+        <div className="wd-stat-tile">
+          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
+            <Icon name="check" style={{ fontSize: 13, color: 'var(--green)' }} />
+            <span>{t('Sets')}</span>
+          </div>
+          <div className="wd-tile-val">{totalSets}</div>
+        </div>
+
+        <div className="wd-stat-tile wd-stat-score-tile">
+          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
+            <Icon name="sparkles" style={{ fontSize: 13, color: '#f59e0b' }} />
+            <span>{isFa ? 'امتیاز و کیفیت' : t('Score')}</span>
+          </div>
+          <div className="wd-tile-val wd-score-tile-val">
+            <span>{qualityEval.scoreFormatted}</span>
+            <span className="wd-tile-sub-score">/۱۰</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Exercise Breakdown */}
+    <div className="wd-exercises-section" style={{ marginBottom: 16 }}>
+      {grouped ? groups.map(g => {
+        const r = g.rid ? st.routines.find(x => x.id === g.rid) : null
+        const items = g.items.map(i => w.entries[i])
+        const setN = items.reduce((n, e) => n + e.sets.filter(s => s.done && !isWarmupRow(s)).length, 0)
+        const vol = workoutVolume({ entries: items })
+        return <div key={g.rid || '__none'} style={{ marginBottom: 12 }}>
+          <div className="row between" style={{ margin: '2px 0 8px', paddingBottom: 6, borderBottom: '1px solid var(--sep)' }}>
+            <div className="row" style={{ gap: 7, fontWeight: 600 }}>
+              {r && <Icon name={glyphOf(r.emoji)} />}{r ? r.name : t('Freestyle')}
+            </div>
+            <div className="small dim">{t('{0} sets', setN)} · {fmtVol(vol, st.unit)}</div>
+          </div>
+          {entryRows(g.units)}
+        </div>
+      }) : entryRows(groups[0]?.units || [])}
+    </div>
+
     {/* Progress photos and form-check videos: added and removed right here, on the saved record. */}
     <WorkoutMediaSection w={w} />
-    <div className="small muted" style={{ margin: '4px 0 6px' }}>{t('Session note')}</div>
-    <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note}
-      placeholder={t('How the session went as a whole.')}
-      onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
-    <div style={{ height: 14 }} />
-    {st.active && <p className="small muted">{t('Finish the current workout first.')}</p>}
+
+    {/* BioPad AI Session Evaluation & Quality Card */}
+    <div className="card wd-ai-eval-card" style={{ margin: '14px 0' }}>
+      <div className="row between wd-eval-header" style={{ alignItems: 'flex-start', marginBottom: 8 }}>
+        <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+          <span className="card-icon-squircle mini gold">
+            <Icon name="sparkles" />
+          </span>
+          <div>
+            <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 700, fontSize: 14 }}>
+                {isFa ? 'ارزیابی هوشمند کیفیت و عملکرد' : t('Session Quality & Rating')}
+              </span>
+              <span className={`wd-quality-tag ${qualityEval.qualityTone}`}>
+                {qualityEval.qualityLabel}
+              </span>
+            </div>
+            <div className="dim small" style={{ fontSize: 11.5, marginTop: 2 }}>
+              {isFa ? 'تحلیل خودکار کیفیت جلسه بر اساس ست‌ها، حجم و شدت تمرینی' : t('Automated analysis based on execution, sets and volume')}
+            </div>
+          </div>
+        </div>
+        <div className="wd-eval-score-badge">
+          <span className="wd-eval-score-num">{qualityEval.scoreFormatted}</span>
+          <span className="wd-eval-score-den">/۱۰</span>
+        </div>
+      </div>
+
+      <p className="wd-eval-summary-text" style={{ margin: '6px 0 10px', fontSize: 12.5, lineHeight: 1.55, color: 'var(--label-2)' }}>
+        {qualityEval.summaryText}
+      </p>
+
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <span className="wd-eval-chip">
+          <Icon name="check" style={{ fontSize: 11, color: 'var(--green)' }} />
+          <span>{isFa ? `${toPersianDigits(qualityEval.done)} ست انجام‌شده` : `${qualityEval.done} sets done`}</span>
+        </span>
+        {qualityEval.prCount > 0 && (
+          <span className="wd-eval-chip gold">
+            <Icon name="trophy" style={{ fontSize: 11, color: '#f59e0b' }} />
+            <span>{isFa ? `${toPersianDigits(qualityEval.prCount)} رکورد شخصی` : `${qualityEval.prCount} PRs`}</span>
+          </span>
+        )}
+        {w.vol > 0 && (
+          <span className="wd-eval-chip">
+            <Icon name="dumbbell" style={{ fontSize: 11, color: 'var(--acc)' }} />
+            <span>{isFa ? `${toPersianDigits(fmtNum(w.vol))} ${st.unit} بار کل` : `${fmtNum(w.vol)} ${st.unit}`}</span>
+          </span>
+        )}
+      </div>
+    </div>
+
+    {/* Session Note */}
+    <div className="wd-note-card" style={{ margin: '14px 0' }}>
+      <div className="row" style={{ gap: 6, alignItems: 'center', marginBottom: 6 }}>
+        <Icon name="note" style={{ fontSize: 14, color: 'var(--label-2)' }} />
+        <span className="small muted" style={{ fontWeight: 600 }}>{t('Session note')}</span>
+      </div>
+      <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note}
+        placeholder={t('How the session went as a whole.')}
+        onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
+    </div>
+
+    {st.active && <p className="small muted" style={{ margin: '6px 0 10px' }}>{t('Finish the current workout first.')}</p>}
+
     {/* The editor starts from the record as it is, so a note typed here goes in first — the same
         flush the date row does, and the unmount hook then has nothing left to write over it. */}
-    <Button icon="pencil" disabled={!!st.active} onClick={() => {
-      saveNote()
-      initial.current = latest.current.trim().slice(0, NOTE_MAX)
-      try { update(state => { editCompletedSession(state, w) }); closeThenNav(close, '/workout') }
-      catch (error) { toast(t(error.message)) }
-    }}>{t('Edit workout')}</Button>
-    <div style={{ height: 8 }} />
-    {/* The same exercises again, today, as a new session (#58): the rows read what was logged
-        in this workout. The record itself stays as it is. */}
-    <Button icon="reset" disabled={!!st.active} style={{ marginBottom: 8 }} onClick={() => {
-      saveNote()
-      initial.current = latest.current.trim().slice(0, NOTE_MAX)
-      repeatWorkout(w, close)
-    }}>{t('Repeat today')}</Button>
+    <div className="wd-primary-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
+      <Button icon="pencil" disabled={!!st.active} onClick={() => {
+        saveNote()
+        initial.current = latest.current.trim().slice(0, NOTE_MAX)
+        try { update(state => { editCompletedSession(state, w) }); closeThenNav(close, '/workout') }
+        catch (error) { toast(t(error.message)) }
+      }}>{t('Edit workout')}</Button>
+
+      {/* The same exercises again, today, as a new session (#58): the rows read what was logged
+          in this workout. The record itself stays as it is. */}
+      <Button icon="reset" disabled={!!st.active} onClick={() => {
+        saveNote()
+        initial.current = latest.current.trim().slice(0, NOTE_MAX)
+        repeatWorkout(w, close)
+      }}>{t('Repeat today')}</Button>
+    </div>
+
     {/* The note lives in a textarea that only writes on blur, and moving the workout re-keys a
         legacy record — so flush it first and stop the unmount hook writing it a second time. */}
-    <Button icon="calendar" style={{ marginBottom: 8 }} onClick={() => {
-      saveNote()
-      initial.current = latest.current.trim().slice(0, NOTE_MAX)
-      workoutDateSheet(w, close)
-    }}>{t('Change date & time')}</Button>
-    <Button icon="stopwatch" style={{ marginBottom: 8 }} onClick={() => {
-      saveNote()
-      initial.current = latest.current.trim().slice(0, NOTE_MAX)
-      workoutDurationSheet(w, close)
-    }}>{t('Change duration')}</Button>
-    <Button icon="plus" onClick={() => confirmSheet({
-      title: t('Save as routine?'),
-      message: t('Create an independent routine from these exercise targets. Your workout history is kept.'),
-      confirmText: t('Save'),
-      onConfirm: () => {
-        let id
-        try { update(s => { id = saveSessionAsRoutine(s, w, w.name) }) }
-        catch (e) { toast(t(e.message)); return }
-        close()
-        nav('/plan/r/' + id)
-      }
-    })}>{t('Save as routine')}</Button>
-    <div style={{ height: 8 }} />
-    <Button icon="copy" onClick={copyAsText}>{t('Copy as text')}</Button>
-    <div style={{ height: 8 }} />
-    <Button icon="share" onClick={shareAsImage}>{t('Share as image')}</Button>
-    <div style={{ height: 8 }} />
-    <Button icon="download" onClick={exportFit}>{t('Export as .fit file')}</Button>
-    <div style={{ height: 10 }} />
+    <div className="wd-tools-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 14 }}>
+      <Button icon="calendar" onClick={() => {
+        saveNote()
+        initial.current = latest.current.trim().slice(0, NOTE_MAX)
+        workoutDateSheet(w, close)
+      }}>{t('Change date & time')}</Button>
+
+      <Button icon="stopwatch" onClick={() => {
+        saveNote()
+        initial.current = latest.current.trim().slice(0, NOTE_MAX)
+        workoutDurationSheet(w, close)
+      }}>{t('Change duration')}</Button>
+
+      <Button icon="plus" onClick={() => confirmSheet({
+        title: t('Save as routine?'),
+        message: t('Create an independent routine from these exercise targets. Your workout history is kept.'),
+        confirmText: t('Save'),
+        onConfirm: () => {
+          let id
+          try { update(s => { id = saveSessionAsRoutine(s, w, w.name) }) }
+          catch (e) { toast(t(e.message)); return }
+          close()
+          nav('/plan/r/' + id)
+        }
+      })}>{t('Save as routine')}</Button>
+
+      <Button icon="share" onClick={shareAsImage}>{t('Share as image')}</Button>
+      <Button icon="copy" onClick={copyAsText}>{t('Copy as text')}</Button>
+      <Button icon="download" onClick={exportFit}>{t('Export as .fit file')}</Button>
+    </div>
+
     {/* Matched the way the edits above are, not by id: a workout from before ids has none, and
         filtering on `x.id !== undefined` took every other one of them with it. */}
-    <Button variant="danger" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.') + mediaGoesToo(S().workouts.find(x => sameWorkout(x, w))), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { s.workouts = s.workouts.filter(x => !sameWorkout(x, w)) }); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>
+    <div style={{ paddingTop: 4, borderTop: '1px solid var(--sep)' }}>
+      <Button variant="danger" icon="trash" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.') + mediaGoesToo(S().workouts.find(x => sameWorkout(x, w))), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { s.workouts = s.workouts.filter(x => !sameWorkout(x, w)) }); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>
+    </div>
   </>
 }
 // "Share as image" (#453): the card lib/workout-card.js lays out, painted in the theme and accent
@@ -2838,12 +3155,12 @@ function Calendar({ start, close }) {
       if (!ws) { close(); dayOverrideSheet(iso); return }
       if (ws.length === 1) { close(); workoutDetailSheet(ws[0]); return }
       close(); ui().openSheet(c2 => <><h3>{fmtDate(iso, true)}</h3><div className="list">{ws.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { c2(); workoutDetailSheet(w) }} />)}</div></>)
-    }}><span>{d}</span><i className={dotCls} /></button>)
+    }}><span>{fmtDayNum(new Date(y, mo, d))}</span><i className={dotCls} /></button>)
   }
   return <>
     <div className="row between" style={{ marginBottom: 2 }}>
       <button className="iconbtn" onClick={() => setCur(new Date(y, mo - 1, 1))} aria-label={t('Previous month')}><Icon name="chevronLeft" /></button>
-      <h3 style={{ margin: 0 }}>{t(MONTHS_LONG[mo])} {y}</h3>
+      <h3 style={{ margin: 0 }}>{baseLang(getLang()) === 'fa' ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { month: 'long', year: 'numeric' }).format(cur) : `${t(MONTHS_LONG[mo])} ${y}`}</h3>
       <button className="iconbtn" onClick={() => setCur(new Date(y, mo + 1, 1))} aria-label={t('Next month')}><Icon name="chevronRight" /></button>
     </div>
     <div className="small muted" style={{ textAlign: 'center' }}>{monthWs.length ? `${tn('{0} workout', '{0} workouts', monthWs.length)} · ${fmtDur(monthMs)} · ${fmtVol(monthVol, st.unit)}` : t('No workouts this month')}</div>
@@ -2863,12 +3180,25 @@ export const calendarSheet = start => ui().openSheet(close => <Calendar start={s
 /* shared small workout row (used in lists) */
 export function WorkoutRow({ w, onClick }) {
   const st = useStore(s => s.S)
-  const glyph = glyphOf((st.routines.find(r => r.id === w.routineId) || {}).emoji)
+  const glyph = glyphOf((st.routines.find(r => (w.routineIds && w.routineIds.includes(r.id)) || r.id === w.routineId) || {}).emoji)
   const mediaN = workoutMediaCount(w)
-  return <div className="item" {...tappable(onClick)}>
-    <span className="lrow-i" style={{ width: 34, height: 34, borderRadius: 8, fontSize: 19 }}><Icon name={glyph} /></span>
-    <div className="grow"><div className="tt">{w.name}</div>
-      <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), tn('{0} set', '{0} sets', setsDone(w)), fmtVol(w.vol, st.unit)].join(' · ')}</div></div>
+  const setN = setsDone(w)
+  const dur = durPart(w.end - w.start)[0]
+  return <div className="item workout-card-row" {...tappable(onClick)}>
+    <span className="card-icon-squircle mini blue wrow-squircle">
+      <Icon name={glyph || 'dumbbell'} />
+    </span>
+    <div className="grow" style={{ minWidth: 0 }}>
+      <div className="row between" style={{ alignItems: 'baseline', gap: 6 }}>
+        <div className="tt" style={{ fontWeight: 600 }}>{w.name}</div>
+        <div className="dim small wrow-date" style={{ flexShrink: 0, fontSize: 12 }}>{fmtDate(w.d, true)}</div>
+      </div>
+      <div className="ss wrow-metrics" style={{ marginTop: 4, display: 'flex', flexWrap: 'wrap', gap: '4px 6px', alignItems: 'center' }}>
+        {dur && <span className="wrow-pill"><Icon name="stopwatch" style={{ fontSize: 11 }} />{dur}</span>}
+        <span className="wrow-pill"><Icon name="check" style={{ fontSize: 11 }} />{tn('{0} set', '{0} sets', setN)}</span>
+        <span className="wrow-pill accent"><Icon name="dumbbell" style={{ fontSize: 11 }} />{fmtVol(w.vol, st.unit)}</span>
+      </div>
+    </div>
     {mediaN > 0 && <span className="wrow-media" title={tn('{0} photo or video', '{0} photos or videos', mediaN)} aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}><Icon name="image" />{mediaN}</span>}
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
     <Icon name="chevronRight" className="chev" />
@@ -3389,24 +3719,73 @@ const TREND = { 1: ['arrowUp', 'var(--green)'], 0: ['minus', 'var(--text-2)'], [
 function LastAndNext({ st, w }) {
   const rows = finishCompare(st, w)
   if (!rows.length) return null
+  const isFa = baseLang(getLang()) === 'fa'
   const nextWord = { up: t('step up'), hold: t('same again'), down: t('lighter'), deload: t('deload') }
-  return <div style={{ textAlign: 'start', marginBottom: 14 }}>
-    <h4 className="sec">{t('Last time and next time')}</h4>
-    <div className="list">{rows.map(row => {
-      const ex = EXIDX[row.id]
-      const tr = row.trend == null ? null : TREND[row.trend]
-      return <div key={row.id} className="item" style={{ display: 'block' }}>
-        <div className="row between" style={{ gap: 8 }}>
-          <span className={'tt ' + exerciseNameClass(ex)} style={{ fontWeight: 600 }}>{ex ? exerciseNameFor(ex) : row.id}</span>
-          {tr ? <span style={{ color: tr[1], display: 'inline-flex' }} aria-label={row.trend > 0 ? t('Up on last time') : row.trend < 0 ? t('Down on last time') : t('Same as last time')}><Icon name={tr[0]} /></span>
-            : <span className="tag nocap">{t('First time')}</span>}
+  return (
+    <div className="finish-card finish-progression-card">
+      <div className="finish-card-header">
+        <span className="card-icon-squircle mini blue">
+          <Icon name="chartLine" />
+        </span>
+        <div className="finish-card-header-text">
+          <div className="finish-card-title">{t('Last time and next time')}</div>
+          <div className="finish-card-sub">
+            {isFa ? 'مقایسه عملکرد و پیشنهاد وزنه جلسه بعد' : 'Session comparison & next targets'}
+          </div>
         </div>
-        <div className="small">{t('Today')}: {setsLine(row.today, st.unit)}</div>
-        {row.last && <div className="small dim">{t('Last time')}: {setsLine(row.last, st.unit)}</div>}
-        {row.next && <div className="small accent">{t('Next time')}: {row.next.w != null ? fmtNum(row.next.w) + ' ' + st.unit : ''}{row.next.w != null && row.next.r != null ? ' × ' : ''}{row.next.r != null ? row.next.r : ''} · {nextWord[row.next.kind]}</div>}
       </div>
-    })}</div>
-  </div>
+      <div className="finish-compare-list">
+        {rows.map(row => {
+          const ex = EXIDX[row.id]
+          const tr = row.trend == null ? null : TREND[row.trend]
+          return (
+            <div key={row.id} className="finish-compare-item">
+              <div className="finish-compare-row-top">
+                <span className={'tt ' + exerciseNameClass(ex)} style={{ fontWeight: 700, fontSize: 14 }}>
+                  {ex ? exerciseNameFor(ex) : row.id}
+                </span>
+                {tr ? (
+                  <span
+                    className={`finish-trend-badge ${row.trend > 0 ? 'up' : row.trend < 0 ? 'down' : 'hold'}`}
+                    style={{ color: tr[1] }}
+                    aria-label={row.trend > 0 ? t('Up on last time') : row.trend < 0 ? t('Down on last time') : t('Same as last time')}
+                  >
+                    <Icon name={tr[0]} />
+                  </span>
+                ) : (
+                  <span className="tag nocap" style={{ fontSize: 10.5 }}>{t('First time')}</span>
+                )}
+              </div>
+              <div className="finish-compare-lines">
+                <div className="finish-compare-line today">
+                  <span className="finish-line-tag">{t('Today')}</span>
+                  <span className="finish-line-val">{isFa ? toPersianDigits(setsLine(row.today, st.unit)) : setsLine(row.today, st.unit)}</span>
+                </div>
+                {row.last && (
+                  <div className="finish-compare-line last">
+                    <span className="finish-line-tag dim">{t('Last time')}</span>
+                    <span className="finish-line-val dim">{isFa ? toPersianDigits(setsLine(row.last, st.unit)) : setsLine(row.last, st.unit)}</span>
+                  </div>
+                )}
+                {row.next && (
+                  <div className="finish-compare-line next">
+                    <span className="finish-line-tag accent">{t('Next time')}</span>
+                    <span className="finish-line-val accent">
+                      {row.next.w != null ? (isFa ? `${toPersianDigits(fmtNum(row.next.w))} ${st.unit}` : `${fmtNum(row.next.w)} ${st.unit}`) : ''}
+                      {row.next.w != null && row.next.r != null ? ' × ' : ''}
+                      {row.next.r != null ? (isFa ? toPersianDigits(row.next.r) : row.next.r) : ''}
+                      {' · '}
+                      {nextWord[row.next.kind]}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
 }
 
 // The cardio of the session, which "Last time and next time" leaves out: minutes, speed and the
@@ -3414,43 +3793,201 @@ function LastAndNext({ st, w }) {
 function CardioDone({ st, w }) {
   const rows = finishCardio(w)
   if (!rows.length) return null
-  return <div style={{ textAlign: 'start', marginBottom: 14 }}>
-    <h4 className="sec">{t('Cardio')}</h4>
-    <div className="list">{rows.map((row, i) => {
-      const ex = EXIDX[row.id]
-      return <div key={i} className="item" style={{ display: 'block' }}>
-        <span className={'tt ' + exerciseNameClass(ex)} style={{ fontWeight: 600 }}>{ex ? exerciseNameFor(ex) : row.id}</span>
-        <div className="small">{row.sets.map(x => setLabel(row.id, x, row.target, speedUnitOf(st))).join('  ·  ')}</div>
+  return (
+    <div className="finish-card finish-cardio-card">
+      <div className="finish-card-header">
+        <span className="card-icon-squircle mini orange">
+          <Icon name="activity" />
+        </span>
+        <div className="finish-card-header-text">
+          <div className="finish-card-title">{t('Cardio')}</div>
+        </div>
       </div>
-    })}</div>
-  </div>
+      <div className="finish-compare-list">
+        {rows.map((row, i) => {
+          const ex = EXIDX[row.id]
+          return (
+            <div key={i} className="finish-compare-item">
+              <span className={'tt ' + exerciseNameClass(ex)} style={{ fontWeight: 700, fontSize: 14 }}>
+                {ex ? exerciseNameFor(ex) : row.id}
+              </span>
+              <div className="finish-cardio-detail">
+                {row.sets.map(x => setLabel(row.id, x, row.target, speedUnitOf(st))).join('  ·  ')}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
 }
 
 function FinishSummary({ w, prs, e1prs = [], close }) {
   const st = useStore(s => s.S)
-  return <div style={{ textAlign: 'center', padding: '8px 0' }}>
-    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)' }}><Icon name="trophy" /></div>
-    <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
-    <div className="tiles" style={{ textAlign: 'start' }}>
-      <div className="tile"><div className="l">{t('Duration')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtDur(w.end - w.start)}</div></div>
-      <div className="tile"><div className="l">{t('Volume')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtVol(w.vol, st.unit)}</div></div>
-      <div className="tile"><div className="l">{t('Sets')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{setsWorkCount(setsDone(w), workSetsDone(w))}</div></div>
-      <div className="tile"><div className="l">{t('PRs')}</div><div className="v" style={{ fontSize: 20 }}>{prs.length || '–'}</div></div>
+  const isFa = baseLang(getLang()) === 'fa'
+  const durationStr = w.end && w.start && w.end > w.start ? fmtDur(w.end - w.start) : '—'
+  const setsCount = setsWorkCount(setsDone(w), workSetsDone(w))
+  const volStr = fmtVol(w.vol, st.unit)
+  const prCount = prs.length + e1prs.length
+
+  return (
+    <div className="workout-finish-modal" role="dialog" aria-modal="true" aria-label={t('Workout complete!')}>
+      {/* BioPad Celebration Hero Header */}
+      <div className="finish-hero-section">
+        <div className="finish-trophy-squircle">
+          <Icon name="trophy" />
+        </div>
+        <h2 className="finish-hero-title">{t('Workout complete!')}</h2>
+        <div className="finish-hero-meta">
+          <span className="finish-meta-chip">
+            <Icon name="calendar" style={{ fontSize: 12, opacity: 0.7 }} />
+            <span>{fmtDate(w.d, true)}</span>
+          </span>
+          {durationStr !== '—' && (
+            <span className="finish-meta-chip">
+              <Icon name="clock" style={{ fontSize: 12, opacity: 0.7 }} />
+              <span>{isFa ? toPersianDigits(durationStr) : durationStr}</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* 4-Metric Grid in BioPad Athletic Design */}
+      <div className="finish-metrics-grid">
+        <div className="finish-metric-tile">
+          <div className="finish-metric-top">
+            <span className="card-icon-squircle mini blue finish-metric-squircle">
+              <Icon name="clock" />
+            </span>
+            <span className="finish-metric-label">{t('Duration')}</span>
+          </div>
+          <div className="finish-metric-value">
+            {isFa && durationStr !== '—' ? toPersianDigits(durationStr) : durationStr}
+          </div>
+        </div>
+
+        <div className="finish-metric-tile">
+          <div className="finish-metric-top">
+            <span className="card-icon-squircle mini mint finish-metric-squircle">
+              <Icon name="dumbbell" />
+            </span>
+            <span className="finish-metric-label">{t('Volume')}</span>
+          </div>
+          <div className="finish-metric-value">
+            {isFa ? toPersianDigits(volStr) : volStr}
+          </div>
+        </div>
+
+        <div className="finish-metric-tile">
+          <div className="finish-metric-top">
+            <span className="card-icon-squircle mini purple finish-metric-squircle">
+              <Icon name="layers" />
+            </span>
+            <span className="finish-metric-label">{t('Sets')}</span>
+          </div>
+          <div className="finish-metric-value">
+            {isFa ? toPersianDigits(setsCount) : setsCount}
+          </div>
+        </div>
+
+        <div className={`finish-metric-tile ${prCount > 0 ? 'pr-active' : ''}`}>
+          <div className="finish-metric-top">
+            <span className={`card-icon-squircle mini ${prCount > 0 ? 'orange' : 'lavender'} finish-metric-squircle`}>
+              <Icon name="trophy" />
+            </span>
+            <span className="finish-metric-label">{t('PRs')}</span>
+          </div>
+          <div className="finish-metric-value">
+            {prCount > 0 ? (isFa ? toPersianDigits(prCount) : prCount) : '—'}
+          </div>
+        </div>
+      </div>
+
+      {/* Personal Records Banner / List */}
+      {(prs.length > 0 || e1prs.length > 0) && (
+        <div className="finish-card finish-pr-card">
+          <div className="finish-card-header">
+            <span className="card-icon-squircle mini orange">
+              <Icon name="trophy" />
+            </span>
+            <div className="finish-card-header-text">
+              <div className="finish-card-title">{isFa ? 'رکوردهای شخصی جدید!' : t('New personal records!')}</div>
+              <div className="finish-card-sub">
+                {isFa ? `${toPersianDigits(prCount)} رکورد در این جلسه شکسته شد` : `${prCount} records achieved today`}
+              </div>
+            </div>
+          </div>
+          <div className="finish-pr-list">
+            {prs.map(id => (
+              <div key={id} className="finish-pr-row">
+                <span className="finish-pr-badge">
+                  <Icon name="trophy" style={{ fontSize: 11 }} />
+                  <span>{t('New PR')}</span>
+                </span>
+                <span className={'tt ' + exerciseNameClass(EXIDX[id])} style={{ fontWeight: 700, fontSize: 14 }}>
+                  {EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}
+                </span>
+              </div>
+            ))}
+            {e1prs.map(p => (
+              <div key={p.id} className="finish-pr-row">
+                <span className="finish-pr-badge e1rm">
+                  <Icon name="chartLine" style={{ fontSize: 11 }} />
+                  <span>{t('Best 1RM')}</span>
+                </span>
+                <span className={'tt ' + exerciseNameClass(EXIDX[p.id])} style={{ fontWeight: 700, fontSize: 14, flex: 1 }}>
+                  {EXIDX[p.id] ? exerciseNameFor(EXIDX[p.id]) : p.id}
+                </span>
+                <span className="finish-pr-e1rm-val">
+                  {isFa ? `${toPersianDigits(fmtNum(p.est))} ${st.unit}` : `${fmtNum(p.est)} ${st.unit}`}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Muscles Engaged / Trained Card */}
+      <div className="finish-card finish-muscles-card">
+        <div className="finish-card-header">
+          <span className="card-icon-squircle mini mint">
+            <Icon name="activity" />
+          </span>
+          <div className="finish-card-header-text">
+            <div className="finish-card-title">{t('What you just trained')}</div>
+            <div className="finish-card-sub">
+              {isFa ? 'توزیع فشار تمرینی روی عضلات بدن' : 'Muscle load and stimulation'}
+            </div>
+          </div>
+        </div>
+        <div className="finish-bodymap-box">
+          <BodyMap load={loadOfWorkouts([w])} body={st.body} />
+        </div>
+      </div>
+
+      {/* Progression Comparison */}
+      <LastAndNext st={st} w={w} />
+
+      {/* Cardio Summary */}
+      <CardioDone st={st} w={w} />
+
+      {/* Workout Media / Progress Photos */}
+      <div className="finish-card finish-media-card">
+        <WorkoutMediaSection w={w} hint />
+      </div>
+
+      {/* Celebratory CTA Action Button */}
+      <div className="finish-bottom-action">
+        <Button
+          variant="primary"
+          onClick={() => closeThenNav(close, '/home')}
+          style={{ width: '100%', height: 50, fontSize: 16.5, fontWeight: 700, borderRadius: 16 }}
+        >
+          {t('Nice!')}
+        </Button>
+      </div>
     </div>
-    {(prs.length > 0 || e1prs.length > 0) && <div style={{ textAlign: 'start', marginBottom: 12 }}>
-      {prs.map(id => <div key={id} className="small accent row" style={{ gap: 5 }}><Icon name="trophy" style={{ fontSize: 13 }} />{t('New PR:')} <span className={exerciseNameClass(EXIDX[id])}>{EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}</span></div>)}
-      {e1prs.map(p => <div key={p.id} className="small accent row" style={{ gap: 5 }}><Icon name="chartLine" style={{ fontSize: 13 }} />{t('Best estimated 1RM:')} <span className={exerciseNameClass(EXIDX[p.id])}>{EXIDX[p.id] ? exerciseNameFor(EXIDX[p.id]) : p.id}</span> · {fmtNum(p.est)} {st.unit}</div>)}
-    </div>}
-    <h4 className="sec" style={{ textAlign: 'start' }}>{t('What you just trained')}</h4>
-    <BodyMap load={loadOfWorkouts([w])} body={st.body} />
-    <div style={{ height: 14 }} />
-    <LastAndNext st={st} w={w} />
-    <CardioDone st={st} w={w} />
-    {/* The moment for a progress photo or the clip of a set: the workout is already saved, so
-        what is added here goes straight onto its record. */}
-    <div style={{ textAlign: 'start' }}><WorkoutMediaSection w={w} hint /></div>
-    <Button variant="primary" onClick={() => closeThenNav(close, '/home')}>{t('Nice!')}</Button>
-  </div>
+  )
 }
 export function finishWorkout() {
   if (S().active?.editingWorkoutId) { saveWorkoutEdits(); return }
@@ -3539,7 +4076,7 @@ function doFinishWorkout() {
   // into s.active, which is gone. What it held is not logged, like any set left unchecked.
   useUI.getState().stopWork()
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
-  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} close={close} />, { kind: 'center', locked: true })
+  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} close={close} />, { kind: 'center', cls: 'workout-finish-center', locked: true })
 }
 
 export { openExerciseFilterSheet as exerciseFilterSheet } from './components/ExerciseFilterSheet.jsx'

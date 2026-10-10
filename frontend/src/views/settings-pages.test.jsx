@@ -98,6 +98,14 @@ describe('the root', () => {
     expect(rowTitled('About & updates').querySelector('.lrow-v').textContent).toMatch(/^v\d|^vtest/)
   })
 
+  it('renders title and Home back button in a unified single row header', () => {
+    mount()
+    const hdr = host.querySelector('.sp-root-header')
+    expect(hdr).toBeTruthy()
+    expect(hdr.querySelector('.sp-root-title').textContent).toBe('Settings')
+    expect(hdr.querySelector('.sp-back').textContent).toBe('Home')
+  })
+
   it('marks the page rows so a long preview wraps instead of losing its second half', () => {
     mount()
     const rows = ['Workout', 'Timer alerts', 'Plan & schedule', 'Units & language', 'Look & Home'].map(rowTitled)

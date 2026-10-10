@@ -2,15 +2,20 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { DAYN, DAYS, weekOrder, weekStartOf, uid, exCount, routineCount, todayISO, fmtDate } from '../lib/format.js'
-import { t } from '../lib/i18n.js'
+import { DAYN, DAYS, weekOrder, weekStartOf, SATURDAY, uid, exCount, routineCount, todayISO, fmtDate, trRoutineName } from '../lib/format.js'
+import { t, baseLang, getLang } from '../lib/i18n.js'
 import {
   dayAssignSheet, starterPlanSheet, confirmSheet, menuSheet,
   planHasRoutines, exportPlanFile, printWholePlan, importPlanFile,
+  startFlow,
 } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
+import PlanImportModal from '../components/PlanImportModal.jsx'
 import { Button, Row, Section, Segmented } from '../components/ui.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
+import { toPersianDigits } from '../lib/persian-date.js'
+import { MUSCLE_NAME, muscleGroupsOf, inMuscleOrder } from '../lib/muscles.js'
+import { EXIDX } from '../lib/exercises.js'
 import { copyRoutine, deleteRoutine, restoreRoutine, routineSnapshot } from '../lib/routines.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
@@ -129,6 +134,7 @@ export default function Plan() {
   const coachMode = useStore(s => s.coachLocal?.mode)
   const user = useStore(s => s.user)
   const fileRef = useRef(null)
+  const [importModalOpen, setImportModalOpen] = useState(false)
   const [view, setViewState] = useState(readView)
   const setView = v => {
     setViewState(v)
@@ -150,7 +156,7 @@ export default function Plan() {
       items: [
         { icon: 'share', label: t('Export plan file'), sub: t('A small file a friend can import into their own openGym. Routines only, none of your workouts or weigh-ins.'), disabled: !has, onClick: exportPlanFile },
         { icon: 'note', label: t('Print / Save as PDF'), disabled: !has, onClick: printWholePlan },
-        { icon: 'download', label: t('Import a plan file'), onClick: () => fileRef.current?.click() },
+        { icon: 'download', label: t('Import a plan file'), onClick: () => setImportModalOpen(true) },
         { icon: 'clipboard', label: t('Load starter plan'), onClick: starterPlanSheet },
         showCoach && { icon: 'sparkles', label: t('Coach'), sub: t('Plan design and reviews, from your own training'), onClick: () => nav('/coach') },
       ],
@@ -163,7 +169,17 @@ export default function Plan() {
   return <div className="narrow plan">
     <div className="hdr">
       <div><h1>{t('Plan')}</h1><div className="sub">{mode === 'rotation' ? t('Your routines in a loop') : t('Your weekly routine')}</div></div>
-      <button className="iconbtn" onClick={openMenu} aria-label={t('Plan options')} title={t('Plan options')}><Icon name="share" /></button>
+      <div className="hdr-acts" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <button
+          className="iconbtn"
+          onClick={() => setImportModalOpen(true)}
+          aria-label={t('Import a plan file')}
+          title="درون‌ریزی برنامه (JSON / هوش مصنوعی)"
+        >
+          <Icon name="download" />
+        </button>
+        <button className="iconbtn" onClick={openMenu} aria-label={t('Plan options')} title={t('Plan options')}><Icon name="share" /></button>
+      </div>
     </div>
     <input ref={fileRef} type="file" accept="application/json,.json" onChange={pickFile} hidden />
     <Segmented className="plan-views" value={view} onChange={setView}
@@ -171,6 +187,7 @@ export default function Plan() {
     {view === 'routines'
       ? <Routines S={S} update={update} nav={nav} />
       : <Schedule S={S} update={update} nav={nav} mode={mode} />}
+    <PlanImportModal isOpen={importModalOpen} onClose={() => setImportModalOpen(false)} />
   </div>
 }
 
@@ -246,19 +263,28 @@ function Schedule({ S, update, nav, mode }) {
     onConfirm: () => update(s => saveRotation(s, seq, '')),
   })
 
-  const ws = weekStartOf(S)
+  const isFa = baseLang(getLang()) === 'fa'
+  const ws = isFa && S?.weekStart !== 0 ? SATURDAY : weekStartOf(S)
   const todayDow = new Date().getDay()
   const routineOf = id => S.routines.find(x => x.id === id)
   const dayRoutines = d => [].concat(S.week[d] || []).map(routineOf).filter(Boolean)
   // One weekday: what is on it at a glance, and a tap to change it (dayAssignSheet picks one
   // routine, several for a combined day, or a rest day).
   const dayRow = (d, rs = dayRoutines(d)) => {
-    return <div key={d} className="item plan-day" data-day={d} aria-label={t(DAYN[d])} {...tappable(() => dayAssignSheet(d))}>
-      <span className={'plan-day-n' + (d === todayDow ? ' today' : '')} aria-hidden="true">{t(DAYS[d])}</span>
-      <span className={'lrow-i' + (rs.length ? '' : ' rest')}><Icon name={rs.length ? glyphOf(rs[0].emoji) : 'moon'} /></span>
+    const isRest = !rs.length
+    const isToday = d === todayDow
+    return <div key={d} className={'item plan-day' + (isRest ? ' is-rest' : ' is-active') + (isToday ? ' is-today' : '')} data-day={d} aria-label={t(DAYN[d])} {...tappable(() => dayAssignSheet(d))}>
+      <span className={'plan-day-n' + (isToday ? ' today' : '')} aria-hidden="true">{t(DAYS[d])}</span>
+      <span className={'lrow-i' + (isRest ? ' rest' : ' active-plan-glyph')}><Icon name={isRest ? 'moon' : glyphOf(rs[0].emoji)} /></span>
       <div className="grow">
-        <div className="tt">{rs.length ? deriveSessionName(rs.map(r => r.name)) : t('Rest day')}</div>
-        <div className="ss">{rs.length === 1 ? exCount(rs[0].ex.length) : rs.length ? routineCount(rs.length) : t('Tap to plan something')}</div>
+        <div className="tt" style={{ fontWeight: isRest ? 500 : 700 }}>{rs.length ? deriveSessionName(rs.map(r => trRoutineName(r.name))) : t('Rest day')}</div>
+        <div className="ss">
+          {rs.length === 1
+            ? <span className="day-ex-chip">{exCount(rs[0].ex.length)}</span>
+            : rs.length
+              ? <span className="day-ex-chip">{routineCount(rs.length)}</span>
+              : t('Tap to plan something')}
+        </div>
       </div>
       <Icon name="chevronRight" className="chev" />
     </div>
@@ -273,17 +299,23 @@ function Schedule({ S, update, nav, mode }) {
   const editing = editLoop && !external
 
   return <>
-    <Section className="plan-mode" footer={mode === 'rotation'
-      ? t('Routines in a loop. Whatever is next stays next until you train it, whatever the day.')
-      : t('The same routines on the same weekdays, every week.')}>
-      <Row icon="repeat" iconTint="var(--orange)" title={t('How you train')}>
-        {/* A planner's own queue is not this app's to switch off: text, not a control. */}
+    <div className="card card-activity plan-mode plan-mode-card" style={{ marginBottom: 18 }}>
+      <div className="row between" style={{ alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 10 }}>
+        <div className="row" style={{ gap: 12, alignItems: 'center' }}>
+          <span className="card-icon-squircle mint"><Icon name="repeat" /></span>
+          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em' }}>{t('How you train')}</h3>
+        </div>
         {external
           ? <span className="small dim plan-mode-locked">{t('Rotation')} · {t('Externally managed')}</span>
           : <Segmented className="seg-inline" value={mode} onChange={setMode}
               options={[{ value: 'week', label: t('Fixed Week') }, { value: 'rotation', label: t('Rotation') }]} />}
-      </Row>
-    </Section>
+      </div>
+      <p style={{ margin: 0, fontSize: 13, color: 'var(--label-2)', lineHeight: 1.45 }}>
+        {mode === 'rotation'
+          ? t('Routines in a loop. Whatever is next stays next until you train it, whatever the day.')
+          : t('The same routines on the same weekdays, every week.')}
+      </p>
+    </div>
 
     {!S.routines.length && <div className="empty plan-empty">
       <div className="ico"><Icon name="clipboard" /></div>{t('No routines yet.')}<br />{t('Make one, or grab the starter plan to get going.')}
@@ -305,31 +337,36 @@ function Schedule({ S, update, nav, mode }) {
       <p className="sect-f">{t('Want two routines on one day? Tap the day and pick both.')}</p>
     </> : <div className="rotation">
       <div className="row between plan-sec-h">
-        <h4 className="sec">{t('The loop')}{external && <span className="tag" style={{ marginInlineStart: 8 }}>{t('Externally managed')}</span>}</h4>
+        <div className="row" style={{ alignItems: 'center', gap: 6 }}>
+          <h4 className="sec" style={{ margin: 0 }}>{t('The loop')}{external && <span className="tag" style={{ marginInlineStart: 8 }}>{t('Externally managed')}</span>}</h4>
+        </div>
         {/* A coach's own queue is read-only here: the one way to change what it holds is to
             adopt it first ("Use this rotation" below), never a tap on one of its rows. */}
         {!external && <div className="row plan-sec-acts" style={{ gap: 6 }}>
           {seq.length > 0 && <button className="plan-textbtn" aria-pressed={editLoop} onClick={() => setEditLoop(e => !e)}>{editLoop ? t('Done') : t('Edit')}</button>}
-          <Button size="sm" variant="tinted" icon="plus" aria-label={t('Add routine to the rotation')}
-            disabled={S.routines.every(r => seq.includes(r.id))} onClick={addToSeq}>{t('Add')}</Button>
+          {seq.length > 0 && <Button size="sm" variant="tinted" icon="plus" aria-label={t('Add routine to the rotation')}
+            disabled={S.routines.every(r => seq.includes(r.id))} onClick={addToSeq}>{t('Add')}</Button>}
         </div>}
       </div>
       {seq.length ? <div className="list plan-loop" ref={loopReorder.listRef}>
         {seq.map((id, i) => {
           const r = routineOf(id)
           const item = qv?.items[i]
+          const isNext = item?.state === 'next'
+          const isDone = item?.state === 'done'
           // The loop's swipe is remove-only (v1.3.11): a routine is in the loop once, so there is
           // nothing to copy. The row the reorder measures is the swipe's outer element.
           const reorderProps = { 'data-reorder-row': '', style: loopReorder.rowStyle(i) }
-          const row = <div {...(swipe ? {} : { key: id, ...reorderProps })} className={'item rotation-row' + (item?.state === 'done' ? ' is-done' : '')}>
+          const row = <div {...(swipe ? {} : { key: id, ...reorderProps })} className={'item rotation-row' + (isDone ? ' is-done' : '') + (isNext ? ' is-next' : '')}>
             {editing && <button className="plan-minus" aria-label={t('Remove {0}', r?.name ?? id)} title={t('Remove')}
               onClick={() => takeOut(id)}><Icon name="minus" /></button>}
-            <span className={'plan-order' + (item?.state === 'next' ? ' next' : '')}>{item?.state === 'done' ? <Icon name="check" /> : i + 1}</span>
-            <span className="lrow-i"><Icon name={glyphOf(r?.emoji)} /></span>
+            <span className={'plan-order' + (isNext ? ' next' : '')}>{isDone ? <Icon name="check" /> : i + 1}</span>
+            <span className={'lrow-i' + (isNext ? ' active-loop-icon' : '')}><Icon name={glyphOf(r?.emoji)} /></span>
             <div className="grow" style={{ minWidth: 0 }}>
-              <div className="tt">{r?.name ?? id}</div>
+              <div className="tt" style={{ fontWeight: 700 }}>{r?.name ?? id}</div>
               <div className="ss">{item ? stateWord(item) : r ? exCount(r.ex.length) : ''}</div>
             </div>
+            {isNext && <span className="active-chip" style={{ fontSize: 11, padding: '2px 8px' }}>{t('Up next')}</span>}
             {editing && seq.length > 1 && <button className="plan-handle" aria-label={t('Move {0}', r?.name ?? id)} title={t('Drag to reorder')}
               {...loopReorder.handle(i)}><Icon name="chevronsUpDown" /></button>}
           </div>
@@ -338,7 +375,86 @@ function Schedule({ S, update, nav, mode }) {
               onDelete={() => takeOut(id)}>{row}</SwipeRow>
             : row
         })}
-      </div> : <div className="empty">{t('No rotation yet. Add routines in the order you want to train them. The first one you haven’t logged stays up next.')}</div>}
+      </div> : <div className="empty plan-empty-loop" style={{
+        background: 'var(--surface)',
+        borderRadius: 22,
+        border: '1px solid var(--border-hairline)',
+        padding: '24px 20px',
+        textAlign: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 12
+      }}>
+        <div className="ico" style={{
+          width: 46,
+          height: 46,
+          borderRadius: 15,
+          background: 'rgba(21, 93, 252, 0.1)',
+          color: 'var(--brand-blue)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: 22,
+          marginBottom: 2
+        }}>
+          <Icon name="repeat" />
+        </div>
+        <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--label)' }}>
+          {t('What is a workout rotation?')}
+        </div>
+        <span className="sr-only">{t('No rotation yet.')}</span>
+        <div style={{ fontSize: 13, color: 'var(--label-2)', maxWidth: 350, lineHeight: 1.55 }}>
+          {isFa
+            ? 'روشی منعطف برای اجرای پیوسته روتین‌ها بدون نیاز به روزهای ثابت تقویم. هر زمان تمرین کنید، نوبت بعدی روی صفحه اصلی آماده است و هیچ جلسه‌ای نمی‌سوزد.'
+            : t('A flexible way to train without fixed weekdays. Routines follow a continuous order: miss a day, and your next routine simply waits for your next workout.')}
+        </div>
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 7,
+          width: '100%',
+          maxWidth: 340,
+          background: 'var(--surface-2)',
+          padding: '10px 14px',
+          borderRadius: 14,
+          fontSize: 12.5,
+          lineHeight: 1.45,
+          color: 'var(--label)',
+          textAlign: isFa ? 'right' : 'left'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ color: 'var(--brand-blue)', fontSize: 14, flex: 'none' }}><Icon name="play" /></span>
+            <span>{isFa ? 'پیشروی خودکار صف با هر جلسه ثبت‌شده' : t('Automatic queue progression with every logged session')}</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ color: 'var(--green)', fontSize: 14, flex: 'none' }}><Icon name="repeat" /></span>
+            <span>{isFa ? 'تکرار مداوم چرخه پس از اتمام تمام روتین‌ها' : t('Loop automatically restarts from the beginning once done')}</span>
+          </div>
+        </div>
+        <Button
+          size="md"
+          variant="primary"
+          icon="plus"
+          aria-label={t('Add routine to the rotation')}
+          disabled={S.routines.every(r => seq.includes(r.id))}
+          onClick={addToSeq}
+          style={{
+            background: 'var(--brand-blue, var(--acc))',
+            color: '#fff',
+            borderRadius: 14,
+            padding: '10px 24px',
+            fontWeight: 700,
+            fontSize: 14,
+            boxShadow: '0 4px 16px rgba(21, 93, 252, 0.32)',
+            border: 'none',
+            cursor: 'pointer',
+            marginTop: 4
+          }}
+        >
+          {t('Add')}
+        </Button>
+      </div>}
       {seq.length > 0 && <p className="sect-f">
         {qv ? (qv.waiting ? t('Next round starts {0}.', fmtDate(qv.startsOn, true)) : t('{0} of {1} done this round.', doneCount, qv.items.length)) + ' ' : ''}
         {external ? '' : editing ? t('Drag to reorder. Tap the minus to take one out.') : t('Trained out of order? Just pick another routine on Home.')}
@@ -365,10 +481,26 @@ function Schedule({ S, update, nav, mode }) {
 
     {/* Weekly muscle volume is analysis: it moved to Stats, next to Muscle balance. Stats only
         shows that card once there is a routine, so the link waits for one too. */}
-    {S.routines.length > 0 && <Section className="plan-link">
-      <Row icon="chart" iconTint="var(--indigo)" title={t('Weekly muscle volume')} subtitle={t('Now in Stats, next to Muscle balance')}
-        accessory="chevron" onClick={() => nav('/stats?focus=weekly-volume')} />
-    </Section>}
+    {S.routines.length > 0 && <div className="card tappable plan-link plan-link-card" style={{ marginTop: 24, cursor: 'pointer' }} {...tappable(() => nav('/stats?focus=weekly-volume'))}>
+      <div className="row between" style={{ alignItems: 'center' }}>
+        <div className="row" style={{ gap: 12, alignItems: 'center' }}>
+          <span className="card-icon-squircle blue"><Icon name="chart" /></span>
+          <div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--label)' }}>{t('Weekly muscle volume')}</div>
+            <div className="small muted" style={{ marginTop: 2 }}>{t('Now in Stats, next to Muscle balance')}</div>
+          </div>
+        </div>
+        <button
+          className="card-circle-open-btn"
+          aria-label={t('Weekly muscle volume')}
+          onClick={e => { e.stopPropagation(); nav('/stats?focus=weekly-volume') }}
+          type="button"
+        >
+          <span className="sr-only">{t('Weekly muscle volume')}</span>
+          <Icon name="chevronRight" className="chev" style={{ fontSize: 18 }} />
+        </button>
+      </div>
+    </div>}
   </>
 }
 
@@ -379,6 +511,8 @@ function Routines({ S, update, nav }) {
   const [flash, setFlash] = useState(null)
   const swipe = workoutControls(S).swipeSets
   const routines = S.routines
+  const isFa = baseLang(getLang()) === 'fa'
+
   // The order of this list is the order of `S.routines`, and every other screen reads the same
   // array (the Start screen, the day sheets, the routine pickers), so moving a routine here moves
   // it everywhere (#142). Reordering lives behind Edit, like on an iPhone.
@@ -412,11 +546,54 @@ function Routines({ S, update, nav }) {
     } })
   }
   // The weekdays a routine is on, short, in the order the week runs.
-  const order = weekOrder(weekStartOf(S))
+  const ws = isFa && S?.weekStart !== 0 ? SATURDAY : weekStartOf(S)
+  const order = weekOrder(ws)
   const daysOf = id => order.filter(d => [].concat(S.week[d] || []).includes(id)).map(d => t(DAYS[d]))
-  const sub = r => [exCount(r.ex.length), daysOf(r.id).join(', ')].filter(Boolean).join(' · ')
+
+  // Total summary stats
+  const totalExercises = routines.reduce((sum, r) => sum + (r.ex?.length || 0), 0)
+  const totalSets = routines.reduce((sum, r) => sum + (r.ex || []).reduce((sAcc, x) => sAcc + (x.sets?.length || 0), 0), 0)
+
+  const squircleColor = r => {
+    const n = (r.name || '').toLowerCase()
+    if (n.includes('فشاری') || n.includes('push') || n.includes('chest') || n.includes('سینه')) return 'blue'
+    if (n.includes('کششی') || n.includes('pull') || n.includes('back') || n.includes('پشت')) return 'peach'
+    if (n.includes('پا') || n.includes('leg') || n.includes('squat')) return 'mint'
+    return 'purple'
+  }
+
+  const routineMuscles = r => {
+    const set = new Set()
+    for (const item of r.ex || []) {
+      const def = EXIDX[item.id]
+      if (def) {
+        for (const m of muscleGroupsOf(def)) {
+          set.add(m)
+        }
+      }
+    }
+    return inMuscleOrder([...set]).slice(0, 3)
+  }
 
   return <>
+    {/* Summary Metric Stats for Routines */}
+    {routines.length > 0 && (
+      <div className="plan-routines-summary">
+        <div className="plan-routine-stat">
+          <span className="plan-routine-stat-val">{isFa ? toPersianDigits(routines.length) : routines.length}</span>
+          <span className="plan-routine-stat-lbl">{isFa ? 'روتین ورزشی' : t('Routines')}</span>
+        </div>
+        <div className="plan-routine-stat">
+          <span className="plan-routine-stat-val">{isFa ? toPersianDigits(totalExercises) : totalExercises}</span>
+          <span className="plan-routine-stat-lbl">{isFa ? 'کل حرکات' : t('Exercises')}</span>
+        </div>
+        <div className="plan-routine-stat">
+          <span className="plan-routine-stat-val">{isFa ? toPersianDigits(totalSets) : totalSets}</span>
+          <span className="plan-routine-stat-lbl">{isFa ? 'مجموع ست‌ها' : t('Sets')}</span>
+        </div>
+      </div>
+    )}
+
     <div className="row between plan-sec-h plan-routines-bar">
       {routines.length > 0
         ? <button className="plan-textbtn" aria-pressed={edit} onClick={() => setEdit(e => !e)}>{edit ? t('Done') : t('Edit')}</button>
@@ -427,17 +604,70 @@ function Routines({ S, update, nav }) {
       {edit
         ? <div className="list routine-list plan-routines is-editing" ref={reorder.listRef}>{routines.map((r, i) =>
           <div key={r.id} data-reorder-row className="item plan-routine" style={reorder.rowStyle(i)}>
-            <button className="plan-minus" aria-label={t('Delete {0}', r.name)} title={t('Delete routine')} onClick={() => remove(r)}><Icon name="minus" /></button>
-            <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
-            <div className="grow"><div className="tt">{r.name}</div><div className="ss">{sub(r)}</div></div>
-            {routines.length > 1 && <button className="plan-handle" aria-label={t('Move {0}', r.name)} title={t('Drag to reorder')}
-              {...reorder.handle(i)}><Icon name="chevronsUpDown" /></button>}
+            <div className="routine-card-main">
+              <button className="plan-minus" aria-label={t('Delete {0}', r.name)} title={t('Delete routine')} onClick={() => remove(r)}><Icon name="minus" /></button>
+              <span className={`card-icon-squircle mini ${squircleColor(r)}`}>
+                <Icon name={glyphOf(r.emoji)} />
+              </span>
+              <div className="routine-card-info" style={{ marginInlineStart: 8 }}>
+                <div className="tt routine-card-title">{trRoutineName(r.name)}</div>
+                <div className="routine-card-days">
+                  {daysOf(r.id).length ? daysOf(r.id).join('، ') : (isFa ? 'بدون زمان‌بندی هفتگی' : t('Unscheduled'))}
+                </div>
+              </div>
+              {routines.length > 1 && <button className="plan-handle" aria-label={t('Move {0}', r.name)} title={t('Drag to reorder')}
+                {...reorder.handle(i)}><Icon name="chevronsUpDown" /></button>}
+            </div>
           </div>)}</div>
         : <div className="list routine-list plan-routines">{routines.map(r => {
-          const row = <div key={r.id} className="item plan-routine" {...tappable(() => nav('/plan/r/' + r.id))}>
-            <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
-            <div className="grow"><div className="tt">{r.name}</div><div className="ss">{sub(r)}</div></div>
-            <Icon name="chevronRight" className="chev" /></div>
+          const setsCount = (r.ex || []).reduce((acc, x) => acc + (x.sets?.length || 0), 0)
+          const scheduledDays = daysOf(r.id)
+          const muscles = routineMuscles(r)
+          const color = squircleColor(r)
+
+          const row = (
+            <div key={r.id} className="item plan-routine" {...tappable(() => nav('/plan/r/' + r.id))}>
+              <div className="routine-card-main">
+                <span className={`card-icon-squircle mini ${color}`}>
+                  <Icon name={glyphOf(r.emoji)} />
+                </span>
+
+                <div className="routine-card-info">
+                  <div className="tt routine-card-title">{trRoutineName(r.name)}</div>
+                  <div className="routine-card-days">
+                    <Icon name="calendar" style={{ fontSize: 13, opacity: 0.7 }} />
+                    <span>{scheduledDays.length ? scheduledDays.join('، ') : (isFa ? 'بدون زمان‌بندی هفتگی' : t('Unscheduled'))}</span>
+                  </div>
+                </div>
+
+                <div className="card-circle-open-btn sm" style={{ pointerEvents: 'none' }}>
+                  <Icon name="chevronRight" />
+                </div>
+              </div>
+
+              <div className="routine-card-chips">
+                <span className="routine-meta-chip highlight">
+                  <Icon name="dumbbell" />
+                  {isFa ? `${toPersianDigits(r.ex.length)} حرکت` : `${r.ex.length} ${t('exercises')}`}
+                </span>
+                <span className="routine-meta-chip">
+                  <Icon name="layers" />
+                  {isFa ? `${toPersianDigits(setsCount)} ست` : `${setsCount} ${t('sets')}`}
+                </span>
+                {muscles.length > 0 && (
+                  <span className="routine-meta-chip muscle">
+                    {muscles.map(m => t(MUSCLE_NAME[m])).join(' · ')}
+                  </span>
+                )}
+                {r.ex.length === 0 && (
+                  <span className="routine-meta-chip empty">
+                    {isFa ? 'نیاز به افزودن حرکت' : t('Empty')}
+                  </span>
+                )}
+              </div>
+            </div>
+          )
+
           // Swipe (v1.3.11, Settings → Swipe actions): toward the start deletes with an Undo,
           // toward the end duplicates. Edit's minus and the routine's own page stay the way in
           // for a keyboard and a screen reader.
@@ -454,3 +684,102 @@ function Routines({ S, update, nav }) {
     </>}
   </>
 }
+
+export function RotationInfoSheet({ close }) {
+  return (
+    <div className="rotation-info-sheet" style={{ padding: '4px 0 16px' }}>
+      <div className="row" style={{ alignItems: 'center', gap: 12, marginBottom: 16 }}>
+        <span
+          className="card-icon-squircle mint"
+          style={{
+            width: 44,
+            height: 44,
+            fontSize: 22,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 14,
+            flexShrink: 0,
+          }}
+        >
+          <Icon name="repeat" />
+        </span>
+        <div>
+          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{t('What is a workout rotation?')}</h3>
+          <p className="dim" style={{ margin: '2px 0 0', fontSize: 13 }}>
+            {t('A flexible way to train without fixed weekdays')}
+          </p>
+        </div>
+      </div>
+
+      <div
+        className="sect-b"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 14,
+          padding: '16px',
+          borderRadius: 16,
+          background: 'var(--surface)',
+          border: '1px solid var(--surface-3)',
+          marginBottom: 16,
+        }}
+      >
+        <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+          <span style={{ color: 'var(--brand-blue, var(--acc))', fontSize: 20, marginTop: 2, flexShrink: 0 }}>
+            <Icon name="calendar" />
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 3, color: 'var(--label)' }}>
+              {t('Train on your own schedule')}
+            </div>
+            <div className="dim" style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--label-2)' }}>
+              {t(
+                'Instead of locking routines to specific days (e.g. Saturdays or Mondays), routines follow a continuous order. Miss a day? No worries, your next routine simply waits for your next workout.'
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+          <span style={{ color: 'var(--acc)', fontSize: 20, marginTop: 2, flexShrink: 0 }}>
+            <Icon name="chevronsUpDown" />
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 3, color: 'var(--label)' }}>
+              {t('Automatic queue progression')}
+            </div>
+            <div className="dim" style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--label-2)' }}>
+              {t(
+                'Whenever you complete and log a workout, the app automatically advances to the next routine in line. The one up next stays ready on your Home screen.'
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+          <span style={{ color: 'var(--green, #30d158)', fontSize: 20, marginTop: 2, flexShrink: 0 }}>
+            <Icon name="repeat" />
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 3, color: 'var(--label)' }}>
+              {t('Seamless loop')}
+            </div>
+            <div className="dim" style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--label-2)' }}>
+              {t(
+                'Once you finish all routines in the rotation, the round is complete and the loop restarts from the first routine automatically.'
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Button variant="primary" style={{ width: '100%' }} onClick={close}>
+        {t('Got it')}
+      </Button>
+    </div>
+  )
+}
+
+export const rotationInfoSheet = () => useUI.getState().openSheet(close => <RotationInfoSheet close={close} />)
+

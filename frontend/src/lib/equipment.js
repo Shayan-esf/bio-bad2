@@ -38,9 +38,9 @@ export const ALL_EQUIPMENT = (() => {
 const ALWAYS_AVAILABLE = 'body weight'
 
 export function activeProfile(S) {
-  if (!S.equipFilterOn) return null
-  const profiles = S.equipProfiles || []
-  return profiles.find(p => p.id === S.activeEquipId) || null
+  if (!S?.equipFilterOn) return null
+  const profiles = S?.equipProfiles || []
+  return profiles.find(p => p.id === S?.activeEquipId) || profiles[0] || null
 }
 
 // Whether an exercise is usable under the active profile. With filtering off, or no profile
@@ -75,4 +75,22 @@ export function eqAvailable(equipment, ex) {
 
 export function newProfile(name) {
   return { id: 'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, equipment: [], accV: ACC_V }
+}
+
+export function equipmentIcon(eq) {
+  if (!eq) return 'dumbbell'
+  const low = eq.toLowerCase()
+  if (low.includes('barbell') || low.includes('trap bar')) return 'barbell'
+  if (low.includes('dumbbell')) return 'dumbbell'
+  if (low.includes('kettlebell') || low.includes('clubbell') || low.includes('macebell')) return 'kettlebell'
+  if (low.includes('cable') || low.includes('machine') || low.includes('smith') || low.includes('sled') || low.includes('assisted')) return 'machine'
+  if (low.includes('body weight')) return 'figureStrength'
+  if (low.includes('band')) return 'repeat'
+  if (low.includes('pull-up') || low.includes('pullup')) return 'pullup'
+  if (low.includes('bench')) return 'layout'
+  if (low.includes('bike') || low.includes('skierg') || low.includes('elliptical') || low.includes('stepmill')) return 'bike'
+  if (low.includes('ball') || low.includes('plate') || low.includes('weighted')) return 'plate'
+  if (low.includes('roller')) return 'ruler'
+  if (low.includes('rope')) return 'steps'
+  return 'dumbbell'
 }

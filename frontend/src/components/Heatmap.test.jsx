@@ -112,3 +112,20 @@ it.each([0, 1])('retains week start %i when switching the activity metric', week
   expect(dayLabels()).toEqual(labels)
   expect(host.textContent).toContain('More volume')
 })
+
+it('switches to Persian Solar Hijri calendar and labels when language is fa', async () => {
+  const { setLang } = await import('../lib/i18n.js')
+  await setLang('fa')
+  try {
+    render(undefined)
+    expect(dayLabels()).toEqual(['ش', '', 'د', '', 'چ', '', 'ج'])
+    const monthsText = [...host.querySelectorAll('.hm-months span')].map(s => s.textContent).filter(Boolean)
+    const persianMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند']
+    expect(monthsText.some(m => persianMonths.includes(m))).toBe(true)
+    expect(host.querySelector('.hm-inspector')).toBeTruthy()
+    expect(host.querySelector('.hm-summary-bar')).toBeTruthy()
+  } finally {
+    await setLang('en')
+  }
+})
+

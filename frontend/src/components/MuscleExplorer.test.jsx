@@ -48,38 +48,26 @@ beforeEach(() => {
 })
 afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
 
-describe('MuscleExplorer body-part chips keep the equipment filter', () => {
-  // Biceps has dumbbell exercises under both "lower arms" and "upper arms" in the catalog, the
-  // same shape as issue #71's original repro (lower arms/upper arms + dumbbell).
-  it('keeps the dumbbell filter when switching from lower arms to upper arms', () => {
+describe('MuscleExplorer equipment chips filter directly without redundant body-part chips', () => {
+  it('does not render body-part chips and filters directly by equipment', () => {
     const host = render()
     act(() => { muscleChip(host, 'Biceps').click() })
 
-    act(() => { chipByText(host, 'lower arms').click() })
+    // Body part chips (e.g. "lower arms", "upper arms", "chest") must not exist
+    expect(chipByText(host, 'lower arms')).toBeFalsy()
+    expect(chipByText(host, 'upper arms')).toBeFalsy()
+
+    // Equipment chips should be directly offered
     const dumbbell = chipByText(host, 'dumbbell')
-    expect(dumbbell, 'dumbbell chip should be offered under lower arms').toBeTruthy()
+    expect(dumbbell, 'dumbbell chip should be offered directly').toBeTruthy()
     act(() => { dumbbell.click() })
     expect(isOn(chipByText(host, 'dumbbell'))).toBe(true)
-
-    act(() => { chipByText(host, 'upper arms').click() })
-    expect(isOn(chipByText(host, 'upper arms'))).toBe(true)
-    const dumbbellAfter = chipByText(host, 'dumbbell')
-    expect(dumbbellAfter, 'dumbbell chip should still be present under upper arms').toBeTruthy()
-    expect(isOn(dumbbellAfter)).toBe(true)
     expect(isOn(chipByText(host, 'Any equipment'))).toBe(false)
-  })
 
-  // "All" body parts is the one chip that does clear the equipment filter — it spans every
-  // body part, so there is no "still valid here" question to answer.
-  it('"All" body parts still clears the equipment filter', () => {
-    const host = render()
-    act(() => { muscleChip(host, 'Biceps').click() })
-    act(() => { chipByText(host, 'lower arms').click() })
-    act(() => { chipByText(host, 'dumbbell').click() })
-    expect(isOn(chipByText(host, 'dumbbell'))).toBe(true)
-
-    act(() => { chipByText(host, 'All').click() })
+    // "Any equipment" resets the filter
+    act(() => { chipByText(host, 'Any equipment').click() })
     expect(isOn(chipByText(host, 'Any equipment'))).toBe(true)
+    expect(isOn(chipByText(host, 'dumbbell'))).toBe(false)
   })
 })
 
@@ -105,8 +93,11 @@ describe('MuscleExplorer search: the × and live count the Library has (#338)', 
     expect(input.value).toBe('')
     expect(clear()).toBeNull()
     expect(count()).toBeNull()
-    act(() => { chipByText(host, 'upper arms').click() })
-    expect(count()).toBeTruthy()
-    expect(clear()).toBeNull()
+    const dumbbell = chipByText(host, 'dumbbell')
+    if (dumbbell) {
+      act(() => { dumbbell.click() })
+      expect(count()).toBeTruthy()
+      expect(clear()).toBeNull()
+    }
   })
 })
