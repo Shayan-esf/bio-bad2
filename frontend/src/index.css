@@ -1,116 +1,193 @@
 /* ============================================================================
-   openGym — design system
+   Ever Health Design System (سیستم طراحی بیوپاد)
    ----------------------------------------------------------------------------
-   Rebuilt around four rules, each aimed at a specific "generated" tell in the
-   previous sheet:
-
-   1. ONE TYPE SCALE, MOSTLY REGULAR WEIGHT. The old sheet set font-weight 700/800
-      on nearly every element, which flattens hierarchy — when everything shouts,
-      position is the only cue left. Here weight carries meaning: 600 for a title,
-      400 for its content, and size does the rest.
-   2. A NEUTRAL SURFACE RAMP. Cards are near-neutral greys a few points apart, not
-      saturated blue-greys. Colour is spent only on the accent and on status.
-   3. HAIRLINES, NOT BORDERS. Separators are sub-pixel and inset past the icon
-      rail, so a list reads as one object instead of a stack of outlined boxes.
-   4. MOTION THAT ACKNOWLEDGES, NOT ANIMATES. Presses scale ~2%, transitions run
-      140–220ms on an ease-out curve. Nothing bounces or slides for decoration.
+   The Luminescent Sanctuary & Clinical Warmth
+   Iranian Persian RTL luxury health & biometric design system.
+   - Pearl Alabaster Canvas: #F5F7FB
+   - Luminescent Floating Cards: #FFFFFF with hairline borders and 24px radius
+   - Atmospheric Corner Glows: radial fades indicating biometric domains
+   - Hero Value & Denominator Anchor: 900 Black values + 500 Medium unit
+   - Hero Action: High-contrast deep black #0A090A
+   - Floating Pill Navigation Rail with 16px sigma blur
    ========================================================================== */
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
-  /* surfaces — dark is the default */
-  --bg:        #000000;
-  --bg-el:     #0e0e10;   /* elevated backdrop (sheets, bars) */
-  --surface:   #1c1c1e;   /* card / grouped-list fill */
-  --surface-2: #2c2c2e;   /* pressed + nested fill */
-  --surface-3: #3a3a3c;   /* controls (segmented track, switch off) */
+  /* surfaces — Ever Health Pearl Alabaster Canvas & Pure White Card standard */
+  --bg:            #f5f7fb;   /* Pearl Alabaster Canvas */
+  --bg-el:         #ffffff;   /* elevated backdrop */
+  --surface:       #ffffff;   /* Primary Card Surface */
+  --surface-2:     #f9fafb;   /* Nested Subcard / Insight Surface */
+  --surface-3:     #f3f4f6;   /* Input & Muted Chip Surface */
+  --surface-input: #f7f7f7;
 
-  /* text */
-  --label:     #ffffff;
-  --label-2:   rgba(235,235,245,.60);
-  --label-3:   rgba(235,235,245,.32);
-  --label-4:   rgba(235,235,245,.18);
+  /* text / ink */
+  --label:         #0a090a;   /* Ink Primary */
+  --label-2:       #6b7280;   /* Ink Secondary */
+  --label-3:       #9ca3af;   /* Ink Muted */
+  --label-4:       rgba(10, 9, 10, 0.12);
 
-  /* lines */
-  --sep:       rgba(84,84,88,.60);
-  --sep-op:    rgba(84,84,88,.34);   /* for edges sitting over blur */
-  --hair:      .5px;
+  /* lines & glass */
+  --sep:           rgba(0, 0, 0, 0.04);
+  --sep-op:        rgba(0, 0, 0, 0.04);
+  --hair:          1px;
+  --border-hairline: rgba(0, 0, 0, 0.04);
+  --border-glass:    rgba(255, 255, 255, 0.85);
 
-  /* system palette (iOS dark values) */
-  --blue:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
-  --yellow:#ffd60a; --teal:#40c8e0; --indigo:#5e5ce6; --pink:#ff375f;
-  --purple:#bf5af2; --mint:#63e6e2; --brown:#ac8e68; --grey:#8e8e93;
+  /* primary action & brand */
+  --primary-action: #0a090a;
+  --on-primary:     #ffffff;
+  --brand-blue:     #155dfc;
 
-  /* accent (per-account, synced) */
-  --acc:  var(--green);
-  --acc-2:#248a3d;
-  --on-acc:#000000;
-  --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
-  --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
+  /* 5 atmospheric category glows */
+  --glow-sleep:           #f3e8ff;
+  --glow-sleep-accent:    #7131f5;
+  --glow-stress:          #e0f2fe;
+  --glow-stress-accent:   #41b0f1;
+  --glow-energy:          #ffedd5;
+  --glow-energy-accent:   #ff9f0a;
+  --glow-cycle:           #fce7f3;
+  --glow-cycle-accent:    #ff2d55;
+  --glow-activity:        #dcfce7;
+  --glow-activity-accent: #4dce7c;
 
-  /* geometry */
-  --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px; --r-card:14px;
-  --pad:16px;
-  --icon-stroke:1.7;
+  /* semantic status tokens */
+  --status-good-bg:       #eaf9f1;
+  --status-good-text:     #15803d;
+  --status-medium-bg:     #fef3c7;
+  --status-medium-text:   #b45309;
+  --status-high-bg:       #fee2e2;
+  --status-high-text:     #b91c1c;
+  --status-neutral-bg:    #f3f4f6;
+  --status-neutral-text:  #374151;
+
+  /* system palette */
+  --blue:   #155dfc;
+  --green:  #4dce7c;
+  --red:    #ef4444;
+  --orange: #ff9f0a;
+  --yellow: #f59e0b;
+  --teal:   #06b6d4;
+  --indigo: #6366f1;
+  --pink:   #ec4899;
+  --purple: #8b5cf6;
+  --mint:   #10b981;
+  --brown:  #a16207;
+  --grey:   #9ca3af;
+
+  /* accent */
+  --acc:      #0a090a;
+  --acc-2:    #262626;
+  --on-acc:   #ffffff;
+  --acc-soft: rgba(10, 9, 10, 0.06);
+  --acc-line: rgba(10, 9, 10, 0.14);
+
+  /* geometry per DESIGN.md */
+  --r-card:    24px;
+  --r-subcard: 16px;
+  --r-tile:    14px;
+  --r-pill:    9999px;
+  --r-xl:      28px;
+  --r-lg:      20px;
+  --r:         16px;
+  --r-sm:      10px;
+  --pad:       16px;
+  --icon-stroke: 1.8;
+
+  /* card elevations & borders */
+  --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+  --card-border: 1px solid rgba(0, 0, 0, 0.04);
+  --card-glow:   var(--glow-activity);
 
   /* motion */
-  --ease:cubic-bezier(.32,.72,0,1);
-  --fast:140ms; --med:220ms;
+  --ease: cubic-bezier(.32,.72,0,1);
+  --fast: 140ms; --med: 220ms;
 
-  /* The system bars the page is drawn under. env() is all a browser and the iOS app give; the
-     Android WebView reports only the camera cutout there, and on Android 15, which draws the app
-     under the status and navigation bars, the app passes the bars themselves as --native-sat and
-     --native-sab (MainActivity.java). The larger one wins, so a WebView that learns to report
-     the bars does not count them twice. */
-  --sab:max(env(safe-area-inset-bottom,0px),var(--native-sab,0px));
-  --sat:max(env(safe-area-inset-top,0px),var(--native-sat,0px));
-  /* height of the connection indicator under the status bar, 0 while there is none — set by
-     components/SyncBanner.jsx. Whatever starts at the top of the screen starts below it. */
-  --conn:0px;
+  --sab: max(env(safe-area-inset-bottom,0px),var(--native-sab,0px));
+  --sat: max(env(safe-area-inset-top,0px),var(--native-sat,0px));
+  --conn: 0px;
 }
 
 :root[data-theme="light"] {
-  --bg:        #f2f2f7;
-  --bg-el:     #f7f7fa;
-  --surface:   #ffffff;
-  --surface-2: #ececef;
-  --surface-3: #e3e3e8;
+  --bg:            #f5f7fb;
+  --bg-el:         #ffffff;
+  --surface:       #ffffff;
+  --surface-2:     #f9fafb;
+  --surface-3:     #f3f4f6;
+  --surface-input: #f7f7f7;
 
-  --label:     #000000;
-  --label-2:   rgba(60,60,67,.60);
-  --label-3:   rgba(60,60,67,.30);
-  --label-4:   rgba(60,60,67,.16);
+  --label:         #0a090a;
+  --label-2:       #6b7280;
+  --label-3:       #9ca3af;
+  --label-4:       rgba(10, 9, 10, 0.12);
 
-  --sep:       rgba(60,60,67,.29);
-  --sep-op:    rgba(60,60,67,.20);
+  --sep:           rgba(0, 0, 0, 0.04);
+  --sep-op:        rgba(0, 0, 0, 0.04);
+  --border-hairline: rgba(0, 0, 0, 0.04);
+  --border-glass:    rgba(255, 255, 255, 0.85);
 
-  --blue:#007aff; --green:#34c759; --red:#ff3b30; --orange:#ff9500;
-  --yellow:#ffcc00; --teal:#30b0c7; --indigo:#5856d6; --pink:#ff2d55;
-  --purple:#af52de; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
-  --acc-2:#248a3d;
-  --on-acc:#ffffff;
+  --primary-action: #0a090a;
+  --on-primary:     #ffffff;
+  --on-acc:         #ffffff;
+
+  --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+  --card-border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
-/* accents — Apple's system colours, so a recolour never looks off-system */
-:root[data-accent="lime"]  { --acc:var(--green);  --acc-2:#248a3d; --on-acc:#000 }
-:root[data-accent="sky"]   { --acc:var(--blue);   --acc-2:#0060df; --on-acc:#fff }
-:root[data-accent="orange"]{ --acc:var(--orange); --acc-2:#c76b00; --on-acc:#000 }
-:root[data-accent="violet"]{ --acc:var(--purple); --acc-2:#8944ab; --on-acc:#fff }
-:root[data-accent="pink"]  { --acc:var(--pink);   --acc-2:#d70036; --on-acc:#fff }
-:root[data-accent="red"]   { --acc:var(--red);    --acc-2:#d70015; --on-acc:#fff }
-:root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --on-acc:#000 }
-:root[data-accent="gold"]  { --acc:var(--yellow); --acc-2:#b25000; --on-acc:#000; --knob-ring:rgba(0,0,0,.28) }
-/* Label colour on a filled accent button is picked per accent by measured contrast,
-   not by taste. Button text is 17px/600, so the AA bar is 3:1 (large text). White on
-   the light-theme green is 2.22:1 and on teal 2.57:1 — both fail, and green is the
-   DEFAULT accent, so every primary button in light mode was failing. Black scores
-   9.46 / 8.16 there. Blue, purple, pink and red keep white (3.5–4.1:1), which both
-   passes and matches the platform convention. */
-:root[data-theme="light"][data-accent="lime"],
-:root[data-theme="light"][data-accent="teal"]  { --on-acc:#000 }
-:root[data-theme="light"][data-accent="sky"],
-:root[data-theme="light"][data-accent="violet"],
-:root[data-theme="light"][data-accent="pink"],
+:root[data-theme="dark"] {
+  --bg:            #09090b;
+  --bg-el:         #121217;
+  --surface:       #17181f;
+  --surface-2:     #21222c;
+  --surface-3:     #2c2d3a;
+  --surface-input: #1b1c25;
+
+  --label:         #f9fafb;
+  --label-2:       #9ca3af;
+  --label-3:       #6b7280;
+  --label-4:       rgba(249, 250, 251, 0.14);
+
+  --sep:           rgba(255, 255, 255, 0.06);
+  --sep-op:        rgba(255, 255, 255, 0.04);
+  --border-hairline: rgba(255, 255, 255, 0.06);
+  --border-glass:    rgba(255, 255, 255, 0.08);
+
+  --primary-action: #ffffff;
+  --on-primary:     #0a090a;
+  --acc:            #ffffff;
+  --acc-2:          #e5e5e5;
+  --on-acc:         #0a090a;
+  --acc-soft:       rgba(255, 255, 255, 0.1);
+  --acc-line:       rgba(255, 255, 255, 0.2);
+
+  --card-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4), 0 2px 8px -1px rgba(0, 0, 0, 0.3);
+  --card-border: 1px solid rgba(255, 255, 255, 0.06);
+
+  --status-good-bg:      rgba(77, 206, 124, 0.18);
+  --status-good-text:    #4dce7c;
+  --status-medium-bg:    rgba(245, 158, 11, 0.18);
+  --status-medium-text:  #fbbf24;
+  --status-high-bg:      rgba(239, 68, 68, 0.18);
+  --status-high-text:    #f87171;
+  --status-neutral-bg:   rgba(107, 114, 128, 0.18);
+  --status-neutral-text: #d1d5db;
+}
+
+/* accents */
+:root[data-accent="lime"]   { --acc:#15803d;  --acc-2:#166534; --on-acc:#fff }
+:root[data-accent="sky"]    { --acc:#155dfc;  --acc-2:#1d4ed8; --on-acc:#fff }
+:root[data-accent="orange"] { --acc:#ea580c;  --acc-2:#c2410c; --on-acc:#fff }
+:root[data-accent="violet"] { --acc:#7c3aed;  --acc-2:#6d28d9; --on-acc:#fff }
+:root[data-accent="pink"]   { --acc:#db2777;  --acc-2:#be185d; --on-acc:#fff }
+:root[data-accent="red"]    { --acc:#dc2626;  --acc-2:#b91c1c; --on-acc:#fff }
+:root[data-accent="teal"]   { --acc:#0d9488;  --acc-2:#0f766e; --on-acc:#fff }
+:root[data-accent="gold"]   { --acc:#d97706;  --acc-2:#b45309; --on-acc:#fff; --knob-ring:rgba(0,0,0,.28) }
+:root[data-accent="black"]  { --acc:#0a090a;  --acc-2:#262626; --on-acc:#fff }
+
+:root[data-theme="light"][data-accent="lime"]  { --on-acc:#fff }
+:root[data-theme="light"][data-accent="sky"]   { --on-acc:#fff }
+:root[data-theme="light"][data-accent="violet"]{ --on-acc:#fff }
+:root[data-theme="light"][data-accent="pink"]  { --on-acc:#fff }
 :root[data-theme="light"][data-accent="red"]   { --on-acc:#fff }
 
 /* ---------------------------------------------------------------- fonts -- */
@@ -250,18 +327,18 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 
 /* ---------------------------------------------------------------- layout -- */
 #app{
-  padding:calc(var(--sat) + var(--conn) + 8px) var(--pad) calc(88px + var(--sab));
+  padding:calc(var(--sat) + var(--conn) + 10px) var(--pad) calc(108px + var(--sab));
   max-width:560px;margin:0 auto;
 }
 /* Android 15 with the keyboard up: room to scroll the last field on a page above the keys.
    The tab bar stays where it is, under the keyboard, rather than riding up on it. */
-:root[data-native-kb] #app,:root[data-native-kb] body.resting #app,:root[data-native-kb] body.no-tabbar.resting #app{padding-bottom:calc(88px + var(--native-kb))}
+:root[data-native-kb] #app,:root[data-native-kb] body.resting #app,:root[data-native-kb] body.no-tabbar.resting #app{padding-bottom:calc(108px + var(--native-kb))}
 /* Keep the last workout controls clear of the mobile overlays without adding a second
    screenful of blank scroll space. The stacked rest timer needs the larger reserve. */
-body.resting #app{padding-bottom:calc(166px + var(--sab))}
+body.resting #app{padding-bottom:calc(176px + var(--sab))}
 /* The workout screen has no tab bar (App.jsx): only the docked rest bar, when it is there. */
-body.no-tabbar #app{padding-bottom:calc(24px + var(--sab))}
-body.no-tabbar.resting #app{padding-bottom:calc(96px + var(--sab))}
+body.no-tabbar #app{padding-bottom:calc(28px + var(--sab))}
+body.no-tabbar.resting #app{padding-bottom:calc(100px + var(--sab))}
 .workout-end-spacer{height:0}
 @keyframes viewfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #app.vfade{animation:viewfade var(--med) var(--ease)}
@@ -306,22 +383,11 @@ button.conn:active{filter:brightness(1.12)}
 }
 /* large title, the way a nav bar does it */
 .hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
-/* The title block gives way, the button on the right never does: a flex item will not shrink
-   below its longest word, so "Упражнения" at 34px or "Hi Bartholomew_Jones" used to push the
-   gear / "By muscle" past the screen edge. Two things follow from letting it shrink. Below 420px
-   — every phone width we test — the title drops a step to 30px, because the 95 to 125px the
-   Library button leaves the Polish and Russian titles is less than half of "Ćwiczenia" or
-   "Упражнения" at 34px and they came apart into three lines; at 30px all 14 packs take two at
-   most. And a word that still does not fit is broken with overflow-wrap:break-word, which moves
-   the whole word to the next line first and breaks it only if it does not fit there either —
-   `anywhere` broke "Bartholomew_Jones" mid-word even at 412px, where a line of its own was
-   waiting for it. hyphens:auto goes with them: the hyphen costs a character's worth of width in
-   a box this tight, and that is what turned "Упражнения" into "Упра / жнен / ия". */
 .hdr>div{min-width:0}
 .hdr>.btn{flex:none}
-.hdr h1{font-size:34px;line-height:1.06;font-weight:700;letter-spacing:-.028em;overflow-wrap:break-word}
+.hdr h1{font-size:34px;line-height:1.15;font-weight:900;letter-spacing:-.025em;overflow-wrap:break-word;color:var(--label)}
 @media (max-width:420px){.hdr h1{font-size:30px}}
-.hdr .sub{color:var(--label-2);font-size:15px;letter-spacing:-.006em;margin-top:4px}
+.hdr .sub{color:var(--label-2);font-size:13px;font-weight:500;letter-spacing:0;margin-top:4px}
 /* Library: the count line runs under the title row at full width instead of beside the "By muscle"
    button, which left it ~200px on a phone: the catalogue count plus your own exercises stays one
    line in every language. The ellipsis is only the safety net (the strings are kept short), and
@@ -331,16 +397,14 @@ button.conn:active{filter:brightness(1.12)}
 @media (max-width:360px){.hdr.lib-hdr>.sub.lib-count{white-space:normal;overflow:visible;text-overflow:clip}}
 
 .iconbtn{
-  width:36px;height:36px;border-radius:50%;flex:none;
-  background:var(--surface);color:var(--label);
+  width:38px;height:38px;border-radius:12px;flex:none;
+  background:var(--surface-3);color:var(--label);
   display:flex;align-items:center;justify-content:center;font-size:18px;
+  border:var(--card-border);
   transition:background var(--fast),transform var(--fast);
 }
 .iconbtn:active{background:var(--surface-2);transform:scale(.92)}
-/* invisible hit-area extension: these look right at their size but fall short of a
-   finger-sized target, so the pseudo element widens what the tap lands on without
-   changing the painted box. Segmented buttons sit flush against each other, so they
-   only grow vertically or the neighbour would steal the edge of the tap. */
+/* invisible hit-area extension */
 .iconbtn,.chip,.seg button,.helpbtn{position:relative}
 .iconbtn::before,.chip::before,.seg button::before,.helpbtn::before{content:'';position:absolute;inset:-6px}
 .seg button::before{inset:-6px 0}
@@ -348,98 +412,103 @@ button.conn:active{filter:brightness(1.12)}
 .iconbtn:disabled{opacity:.32}
 
 h4.sec{
-  font-size:13px;font-weight:400;letter-spacing:-.004em;color:var(--label-2);
+  font-size:14px;font-weight:600;letter-spacing:-.005em;color:var(--label-2);
   text-transform:none;margin:22px 0 8px;padding:0 4px;
-}
-.card h2{
-  font-size:13px;font-weight:400;letter-spacing:-.004em;color:var(--label-2);
-  text-transform:none;margin:0 0 12px;
 }
 .divider{height:var(--hair);background:var(--sep);margin:14px 0;border:0}
 .row{display:flex;align-items:center;gap:12px}
 .row.between{justify-content:space-between}
-/* The body-weight card header (Home and Stats): title on the left, Goal + Log on the right. In
-   German the title and the two buttons ("Ziel", "+ Eintragen") outgrow a 320px card by about
-   55px, so the button pair may drop to a second line — still flush right, hence the auto margin. */
+/* The body-weight card header (Home and Stats): title on the left, Goal + Log on the right. */
 .bw-head{flex-wrap:wrap;row-gap:8px}
 .bw-head>.row{margin-inline-start:auto}
 
 /* ----------------------------------------------------------------- card -- */
 .card{
-  background:var(--surface);border-radius:var(--r-card);
-  padding:16px;margin-bottom:12px;
+  position:relative;background:var(--surface);border-radius:var(--r-card);
+  border:var(--card-border);box-shadow:var(--card-shadow);
+  padding:18px;margin-bottom:14px;overflow:hidden;
 }
-.card .big{font-size:30px;font-weight:600;letter-spacing:-.026em;line-height:1.1}
+.card::before{
+  content:'';position:absolute;top:-40px;inset-inline-end:-40px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,var(--card-glow,var(--glow-activity)) 0%,transparent 70%);
+  opacity:.65;pointer-events:none;z-index:0;filter:blur(24px);
+}
+:root[data-theme="dark"] .card::before{opacity:.22;filter:blur(32px)}
+.card>*{position:relative;z-index:1}
+.card h2{
+  font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--label);
+  text-transform:none;margin:0 0 12px;
+}
+.card .big{font-size:32px;font-weight:900;letter-spacing:-.025em;line-height:1.15;color:var(--label)}
+.card .big .muted,.card .big .unit,.card .big .denom{
+  font-size:14px;font-weight:500;color:var(--label-2);margin-inline-start:4px;
+}
+
+/* Category atmospheric glows */
+.card-sleep{--card-glow:var(--glow-sleep)}
+.card-stress{--card-glow:var(--glow-stress)}
+.card-energy{--card-glow:var(--glow-energy)}
+.card-cycle{--card-glow:var(--glow-cycle)}
+.card-activity{--card-glow:var(--glow-activity)}
+
+/* ------------------------------------------------------ insight subcard -- */
+.insight-subcard,.subcard{
+  background:var(--surface-2);border-radius:var(--r-subcard);
+  padding:12px 14px;border:1px solid var(--border-hairline);margin-top:14px;
+  display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:500;
+  line-height:1.6;color:var(--label);
+}
+.insight-subcard .insight-star{
+  color:var(--glow-sleep-accent);font-size:15px;flex:none;line-height:1.2;
+}
 
 /* ------------------------------------------------------ inset group list -- */
 .sect{margin-bottom:22px}
 .sect-t{
-  font-size:13px;font-weight:400;color:var(--label-2);
-  letter-spacing:-.004em;padding:0 4px 7px;display:block;
+  font-size:16px;font-weight:700;color:var(--label);
+  letter-spacing:-.01em;padding:0 4px 8px;display:block;
 }
-.sect-b{background:var(--surface);border-radius:var(--r-card);overflow:hidden}
-.sect-f{font-size:13px;color:var(--label-2);padding:7px 4px 0;line-height:1.38}
+.sect-b{
+  background:var(--surface);border-radius:var(--r-card);
+  border:var(--card-border);box-shadow:var(--card-shadow);
+  overflow:hidden;
+}
+.sect-f{font-size:12px;color:var(--label-2);padding:7px 4px 0;line-height:1.42}
 
 .lrow{
-  display:flex;align-items:center;gap:12px;width:100%;text-align: start;
-  padding:11px 14px;min-height:46px;position:relative;color:var(--label);
+  display:flex;align-items:center;gap:12px;width:100%;text-align:start;
+  padding:13px 16px;min-height:52px;position:relative;color:var(--label);
   background:none;
 }
 /* hairline starts after the icon rail so the list reads as one object */
 .lrow+.lrow::before{
-  content:'';position:absolute;inset-inline-start:14px;inset-inline-end:0;top:0;height:var(--hair);background:var(--sep);
+  content:'';position:absolute;inset-inline-start:16px;inset-inline-end:0;top:0;height:var(--hair);background:var(--sep);
 }
-.lrow:has(.lrow-i)+.lrow:has(.lrow-i)::before{inset-inline-start:55px}
+.lrow:has(.lrow-i)+.lrow:has(.lrow-i)::before{inset-inline-start:64px}
 .lrow.tap:active{background:var(--surface-2)}
 .lrow-i{
-  width:29px;height:29px;border-radius:7px;flex:none;font-size:18px;
+  width:36px;height:36px;border-radius:12px;flex:none;font-size:18px;
   display:flex;align-items:center;justify-content:center;
-  background:var(--tint,var(--acc));color:#fff;
+  background:color-mix(in srgb,var(--tint,var(--brand-blue)) 14%,var(--surface-3));
+  color:var(--tint,var(--brand-blue));
 }
-/* The title column never shrinks below its own longest word. With a basis of 0 and min-width:0 it
-   only got what a capped value left over, and on a 320px phone "Progression" (96px) was painted over
-   by "Linear progression" in a 37px box; min-width:auto — the flex default — is exactly the floor
-   that case wants. A fixed 104px floor fixed that row and starved the rest: the backfill sheet's Date
-   and Start-time rows have nothing but the title to give, so the floor shoved their fixed-width
-   .timef off a 320px screen, and a short title like "Routine" (63px) took 104px away from the value
-   beside it until "Freies Training" ellipsised. Asking only for the longest word takes nothing a row
-   did not already owe the title. .lrow-t does not ellipsise on purpose — long settings titles wrap
-   onto a second line — and the value next to it shrinks and ellipsises instead (below). */
 .lrow-m{flex:1;min-width:auto;display:flex;flex-direction:column;gap:1px}
-.lrow-t{font-size:17px;letter-spacing:-.012em;line-height:1.25}
-.lrow-s{font-size:13px;color:var(--label-2);line-height:1.3}
-/* Settings → Account ID: a machine string, so a machine face, small, and free to break anywhere
-   rather than push the row past a phone's edge. */
+.lrow-t{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.lrow-s{font-size:13px;color:var(--label-2);line-height:1.35}
 .acct-id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
-/* flex:none would let a long value ("Follow the routine (Linear progression)") run straight
-   through the title next to it, since the title's column only holds out for its longest word.
-   Letting the value shrink and ellipsise instead keeps the two out of each other's way.
-   The cap is max-width, not flex-basis: .lrow-m is flex:1, so its basis is 0 and it absorbs
-   none of the shrink — a long value would otherwise take the whole row and squeeze the title
-   to 21px. A basis of 45% fixes that but reserves the space even for "3", costing the title
-   141px on the rows that need it most. A cap does neither. */
-.lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:0 1 auto;max-width:55%;min-width:0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align: end}
+.lrow-v{color:var(--label-2);font-size:15px;letter-spacing:-.01em;flex:0 1 auto;max-width:55%;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:end}
 .lrow-c{color:var(--label);font-size:15px;flex:none;--icon-stroke:2.4}
-.lrow-k{color:var(--acc);font-size:17px;flex:none;--icon-stroke:2.4}
+.lrow-k{color:var(--brand-blue);font-size:17px;flex:none;--icon-stroke:2.4}
 .lrow.danger,.lrow.danger .lrow-t{color:var(--red)}
-/* A warning under a settings row reads at subtitle size: a sentence, not a row title. */
 .lrow.backup-lost .lrow-t{font-size:13px;line-height:1.3;color:var(--label-2);letter-spacing:0}
-/* The Stats exercise name gets its own line so long names cannot run into the title.
-   Two columns only — label/value on the left, chevron on the right — so this is for rows
-   WITHOUT an icon. `.lrow-i` is not placed here; on a row that has one it would auto-place
-   into the grid and push the layout around. Give it a leading column before using this
-   anywhere else. */
 .lrow.lrow-stack-value{
   display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
 }
 .lrow.lrow-stack-value .lrow-m{grid-column:1;grid-row:1}
 .lrow.lrow-stack-value .lrow-v{grid-column:1;grid-row:2;width:100%;max-width:none;text-align:start}
 .lrow.lrow-stack-value .lrow-c{grid-column:2;grid-row:1 / span 2;align-self:center}
-/* an (i) before a row's control: painted small and dim so the control stays the loud thing,
-   but with a finger-sized target like everything else — the padding is the hit area and the
-   vertical negative margin keeps it from making the row taller. The horizontal ones pull the
-   hit area back under the row's own 12px gap instead of adding to it. */
 .helpbtn{
   color:var(--label-3);font-size:16px;background:none;line-height:0;flex:none;
   margin-block:-11px;margin-inline:-4px -2px;padding:11px 4px;
@@ -448,87 +517,161 @@ h4.sec{
 
 /* -------------------------------------------------------------- buttons -- */
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;
-  padding:14px 18px;border-radius:var(--r);font-size:17px;font-weight:600;
-  letter-spacing:-.012em;background:var(--surface-2);color:var(--label);
-  transition:transform var(--fast) var(--ease),background var(--fast),opacity var(--fast);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:14px 18px;min-height:48px;border-radius:var(--r-subcard);font-size:16px;font-weight:700;
+  letter-spacing:-.01em;background:var(--surface-3);color:var(--label);
+  border:1px solid transparent;
+  transition:transform var(--fast) var(--ease),background var(--fast),box-shadow var(--fast),opacity var(--fast);
 }
 .btn .icn{font-size:19px}
-.btn:active{transform:scale(.975)}
-.btn.primary{background:var(--acc);color:var(--on-acc)}
-.btn.primary:active{background:var(--acc-2)}
-.btn.tinted{background:var(--acc-soft);color:var(--acc)}
-.btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
-.btn.ghost,.btn.plain{background:none;color:var(--acc);font-weight:400}
+.btn:active{transform:scale(.98)}
+.btn.primary{
+  background:var(--primary-action,#0a090a);color:var(--on-primary,#ffffff);
+  min-height:52px;
+  box-shadow:0 4px 16px -2px rgba(10,9,10,.18);
+}
+:root[data-theme="dark"] .btn.primary{
+  background:#ffffff;color:#0a090a;
+  box-shadow:0 4px 16px -2px rgba(255,255,255,.18);
+}
+.btn.primary:active{background:color-mix(in srgb,var(--primary-action,#0a090a) 85%,#888)}
+.btn.tinted{background:var(--surface-3);color:var(--label)}
+.btn.danger{background:var(--status-high-bg);color:var(--status-high-text)}
+.btn.ghost,.btn.plain{background:none;color:var(--brand-blue);font-weight:600}
 .btn.ghost:active,.btn.plain:active{background:var(--surface-2)}
-.btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
+.btn.sm{padding:8px 14px;min-height:38px;width:auto;font-size:14px;border-radius:var(--r-tile);gap:6px}
 .btn.sm .icn{font-size:16px}
-.btn.xs{padding:5px 10px;width:auto;font-size:13px;border-radius:7px;gap:4px}
+.btn.xs{padding:5px 10px;min-height:30px;width:auto;font-size:12px;border-radius:8px;gap:4px}
 .btn:disabled{opacity:.32;pointer-events:none}
 .weekly-volume-toggle{padding-block:0}
 .weekly-volume-toggle .icn{transition:transform var(--fast) var(--ease)}
 .weekly-volume-toggle[aria-expanded="true"] .icn{transform:rotate(180deg)}
 
 /* ----------------------------------------------------------- tab bar ----- */
-/* Nearly opaque, and deliberately so. At the old 72% the page read straight through the bar
-   and the labels had to compete with whatever was scrolling behind them — nobody needs to read
-   the content under a navigation bar. 94% keeps a hint of movement behind the glass without
-   letting text through. The blur is also down from 24px to 10px: this is a fixed element, so
-   the WebView recomposites the blurred region on every scroll frame, and on Android that is
-   the single most expensive thing on the screen. See @supports below for the no-blur case. */
+/* Floating Pill Navigation Bar with Start Button on Right per user reference */
 #tabbar{
-  position:fixed;inset-inline-start:0;inset-inline-end:0;bottom:0;z-index:50;
-  display:flex;justify-content:space-around;align-items:flex-end;
-  padding:7px 6px calc(6px + var(--sab));
-  background:color-mix(in srgb,var(--bg-el) 94%,transparent);
-  -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);
-  border-top:var(--hair) solid var(--sep-op);
+  position:fixed;left:50%;right:auto;bottom:calc(14px + var(--sab));z-index:50;
+  transform:translateX(-50%);width:calc(100% - 28px);max-width:440px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 6px;
+  background:#eff1f5;
+  background:rgba(239,241,245,.96);
+  border-radius:9999px;
+  border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 10px 30px -4px rgba(10,9,10,.08),0 2px 6px -1px rgba(10,9,10,.04);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  box-sizing:border-box;
 }
-:root[data-theme="light"] #tabbar{background:rgba(249,249,251,.94)}
-#tabbar button{
-  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
-  color:var(--label-3);font-size:10px;font-weight:500;letter-spacing:.005em;padding-top:3px;
-  transition:color var(--fast);
+:root[data-theme="dark"] #tabbar{
+  background:rgba(22,23,29,.94);
+  border-color:rgba(255,255,255,.08);
+  box-shadow:0 12px 36px -6px rgba(0,0,0,.6),0 4px 14px -2px rgba(0,0,0,.4);
 }
-/* The inactive tint is semi-transparent, so wherever two strokes cross inside an
-   icon (the calendar's hangers over its frame, the divider's caps on its sides)
-   the alpha doubled up and the icon read as a stack of loose layers. Carrying the
-   fade on the <svg> instead of in the stroke colour flattens the icon first and
-   fades it as one shape — and it does that for every icon, not just this one. */
-#tabbar button .icn{font-size:25px;--icon-stroke:1.65;color:var(--label)}
-#tabbar button.on{color:var(--acc)}
-#tabbar button.on .icn{--icon-stroke:2;color:inherit;opacity:1}
-/* A connection problem while the banner is switched off (Settings → Show connection status):
-   a dot on the Home tab and on the Settings gear. */
+
+/* Regular tabs: transparent with outline icon and clean label */
+#tabbar button:not(.start){
+  flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;color:#8e8e93;font-size:11px;font-weight:500;letter-spacing:0;
+  padding:6px 4px;border-radius:9999px;
+  transition:all .2s cubic-bezier(.16,1,.3,1);position:relative;
+  background:transparent;border:none;cursor:pointer;
+}
+#tabbar button:not(.start):active{transform:scale(.94)}
+#tabbar button:not(.start) .icn{font-size:20px;--icon-stroke:1.8;color:#8e8e93;transition:color var(--fast),transform var(--fast)}
+:root[data-theme="dark"] #tabbar button:not(.start){color:#71717a}
+:root[data-theme="dark"] #tabbar button:not(.start) .icn{color:#71717a}
+
+/* Active Tab: elevated pure-white pill matching reference image */
+#tabbar button:not(.start).on{
+  flex:1.15;
+  background:#ffffff;color:#000000;
+  box-shadow:0 4px 14px -1px rgba(10,9,10,.08),0 1px 3px rgba(10,9,10,.04);
+  padding:6px 12px;border-radius:9999px;
+}
+:root[data-theme="dark"] #tabbar button:not(.start).on{
+  background:#272834;color:#ffffff;
+  box-shadow:0 4px 14px -1px rgba(0,0,0,.5);
+}
+#tabbar button:not(.start).on .icn{color:#000000;--icon-stroke:2.2}
+#tabbar button:not(.start).on span:last-child{color:#000000;font-weight:800;font-size:11.5px}
+:root[data-theme="dark"] #tabbar button:not(.start).on .icn{color:#ffffff}
+:root[data-theme="dark"] #tabbar button:not(.start).on span:last-child{color:#ffffff}
+
 #tabbar .tab-ic{position:relative;display:inline-flex}
 .tab-dot{
   position:absolute;top:-1px;right:-3px;width:8px;height:8px;border-radius:50%;
   background:var(--orange);box-shadow:0 0 0 2px var(--bg-el);pointer-events:none;
 }
 .iconbtn .tab-dot{top:5px;right:5px;box-shadow:0 0 0 2px var(--bg)}
-#tabbar button.start{margin-top:-24px}
-#tabbar button.start .cir{
-  width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--on-acc);
-  display:flex;align-items:center;justify-content:center;position:relative;
-  box-shadow:0 6px 18px -4px color-mix(in srgb,var(--acc) 55%,transparent);
-  transition:transform var(--fast) var(--ease);
+
+/* Start Button: prominent black circle with text underneath */
+#tabbar button.start{
+  flex:0 0 auto;min-width:58px;padding:2px 4px;margin:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:transparent;border:none;cursor:pointer;
 }
-#tabbar button.start:active .cir{transform:scale(.93)}
-#tabbar button.start .cir .icn{font-size:26px;--icon-stroke:2;color:inherit;opacity:1}
-#tabbar button.start span{color:var(--acc);font-weight:600}
+#tabbar button.start .cir{
+  width:44px;height:44px;border-radius:50%;background:#000000;color:#ffffff;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  box-shadow:0 4px 14px rgba(0,0,0,.3);
+  margin-top:-6px;
+  transition:transform var(--fast) var(--ease),box-shadow var(--fast);
+}
+:root[data-theme="dark"] #tabbar button.start .cir{
+  background:#ffffff;color:#000000;
+  box-shadow:0 4px 14px rgba(255,255,255,.25);
+}
+#tabbar button.start:active .cir{transform:scale(.92)}
+#tabbar button.start .cir .icn{font-size:20px;--icon-stroke:2.2;color:inherit;opacity:1}
+#tabbar button.start > span:not(.cir){
+  font-size:11px;font-weight:800;color:#000000;margin-top:2px;line-height:1.1;
+}
+:root[data-theme="dark"] #tabbar button.start > span:not(.cir){color:#ffffff}
 #tabbar button.start .tab-time{font-variant-numeric:tabular-nums}
-/* `.cir` is itself a <span>, so the label rules above and below reach it too and
-   outrank the `.cir` block — which is how the running state ended up painting an
-   orange play glyph onto an orange disc. Both states restate their own colour.
-   The disc is orange in either theme, so its glyph is black, not `--on-acc`. */
-#tabbar button.start .cir{color:var(--on-acc)}
-#tabbar button.start.rec .cir{background:var(--orange);color:#000;box-shadow:0 6px 18px -4px color-mix(in srgb,var(--orange) 55%,transparent)}
-#tabbar button.start.rec span{color:var(--orange)}
+#tabbar button.start.rec .cir{
+  background:var(--orange);color:#ffffff;
+  box-shadow:0 4px 16px rgba(255,159,10,.45);
+}
+#tabbar button.start.rec > span:not(.cir){color:var(--orange)}
 #tabbar button.start.rec .cir::after{
   content:'';position:absolute;inset:0;border-radius:50%;
   border:2px solid var(--orange);animation:ping 1.9s var(--ease) infinite;
 }
 @keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.45);opacity:0}}
+
+/* LTR tab ordering: Home, Plan, Stats, Library, Start */
+#tabbar > button:nth-of-type(1){order:1}
+#tabbar > button:nth-of-type(2){order:2}
+#tabbar > button:nth-of-type(4){order:3}
+#tabbar > button:nth-of-type(5){order:4}
+#tabbar > button.start{order:5}
+
+/* RTL tab ordering: Start on physical RIGHT, Home, Plan, Stats, Library on physical LEFT */
+html[dir="rtl"] #tabbar > button.start,
+html:lang(fa) #tabbar > button.start,
+html:lang(ar) #tabbar > button.start{
+  order:1;
+}
+html[dir="rtl"] #tabbar > button:nth-of-type(1),
+html:lang(fa) #tabbar > button:nth-of-type(1),
+html:lang(ar) #tabbar > button:nth-of-type(1){
+  order:2;
+}
+html[dir="rtl"] #tabbar > button:nth-of-type(2),
+html:lang(fa) #tabbar > button:nth-of-type(2),
+html:lang(ar) #tabbar > button:nth-of-type(2){
+  order:3;
+}
+html[dir="rtl"] #tabbar > button:nth-of-type(4),
+html:lang(fa) #tabbar > button:nth-of-type(4),
+html:lang(ar) #tabbar > button:nth-of-type(4){
+  order:4;
+}
+html[dir="rtl"] #tabbar > button:nth-of-type(5),
+html:lang(fa) #tabbar > button:nth-of-type(5),
+html:lang(ar) #tabbar > button:nth-of-type(5){
+  order:5;
+}
 
 /* NOTE on every backdrop-filter pair in this file: the -webkit- line comes first and the
    standard property last, which is the order a prefixed/standard pair wants — whichever is
@@ -546,32 +689,38 @@ h4.sec{
 }
 
 /* ------------------------------------------------------------ week strip -- */
-.week{display:flex;justify-content:space-between;gap:4px}
+.week{display:flex;justify-content:space-between;gap:6px}
 .wday{
-  flex:1;text-align:center;padding:8px 2px 9px;border-radius:10px;
-  background:none;border:none;transition:background var(--fast);
+  flex:1;text-align:center;padding:8px 2px 10px;border-radius:var(--r-tile);
+  background:none;border:none;transition:background var(--fast),transform var(--fast);
 }
-.wday .lbl{font-size:11px;color:var(--label-3);font-weight:500;text-transform:uppercase;letter-spacing:.03em}
-.wday .num{font-size:17px;font-weight:400;margin:4px 0;letter-spacing:-.012em}
+.wday .lbl{font-size:11px;color:var(--label-3);font-weight:600;text-transform:uppercase;letter-spacing:0}
+.wday .num{font-size:17px;font-weight:600;margin:4px 0;letter-spacing:-.01em}
 .wday .dot{width:5px;height:5px;border-radius:50%;background:transparent;margin:0 auto}
 .wday .dot.plan{background:var(--label-3)}
 .wday .dot.ovr{background:var(--orange)}
-.wday .dot.done{background:var(--acc)}
+.wday .dot.done{background:var(--brand-blue)}
 /* a day off with a note on it (#261, lib/day-notes.js): the same colour on every calendar */
-.wday .dot.noted{background:var(--indigo)}
+.wday .dot.noted{background:var(--purple)}
 .wday:active{background:var(--surface-2)}
 .wday.today .num{
-  background:var(--acc);color:var(--on-acc);font-weight:600;
-  width:31px;height:31px;border-radius:50%;display:flex;align-items:center;
+  background:var(--primary-action,#0a090a);color:var(--on-primary,#ffffff);font-weight:800;
+  width:32px;height:32px;border-radius:12px;display:flex;align-items:center;
   justify-content:center;margin:2px auto;
+  box-shadow:0 4px 12px rgba(10,9,10,.16);
+}
+:root[data-theme="dark"] .wday.today .num{
+  background:#ffffff;color:#0a090a;
+  box-shadow:0 4px 12px rgba(255,255,255,.16);
 }
 
 /* ----------------------------------------------------------------- list -- */
-.list{display:flex;flex-direction:column;gap:8px}
+.list{display:flex;flex-direction:column;gap:10px}
 .item{
   display:flex;align-items:center;gap:12px;background:var(--surface);
-  border-radius:var(--r-card);padding:10px 12px;min-height:60px;
-  transition:background var(--fast);text-align: start;width:100%;
+  border-radius:var(--r-subcard);border:var(--card-border);padding:12px 14px;min-height:60px;
+  box-shadow:var(--card-shadow);
+  transition:background var(--fast),transform var(--fast);text-align:start;width:100%;
 }
 .item:active{background:var(--surface-2)}
 .routine-list{position:relative}
@@ -620,11 +769,17 @@ h4.sec{
 .item .item-open>span{display:block}
 .chev{color:var(--label);flex:none;font-size:15px;--icon-stroke:2.4}
 .tag{
-  display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);
-  color:var(--label-2);border-radius:6px;padding:3px 7px;font-size:12px;
-  font-weight:500;text-transform:capitalize;
+  display:inline-flex;align-items:center;gap:5px;background:var(--status-neutral-bg);
+  color:var(--status-neutral-text);border-radius:var(--r-pill);padding:4px 10px;font-size:11px;
+  font-weight:700;text-transform:capitalize;line-height:1.2;
 }
-.tag.acc{background:var(--acc-soft);color:var(--acc)}
+.tag:not(.nocap):not(.sidepill):not(.no-dot)::before{
+  content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex:none;
+}
+.tag.acc,.tag.good,.tag.done{background:var(--status-good-bg);color:var(--status-good-text)}
+.tag.warn,.tag.medium{background:var(--status-medium-bg);color:var(--status-medium-text)}
+.tag.danger,.tag.high{background:var(--status-high-bg);color:var(--status-high-text)}
+.tag.neutral{background:var(--status-neutral-bg);color:var(--status-neutral-text)}
 /* Left / Right on a per-side row: one width for both (#322). The two hidden words share the
    visible one's grid cell, so the pill is as wide as the longer word. */
 .tag.sidepill{display:inline-grid;justify-items:center;flex:none}
@@ -635,9 +790,8 @@ h4.sec{
    the accent "chosen" tag at the row's end, which means "already in a routine or the log" */
 .fav-star{color:var(--yellow);font-size:12px;display:inline-block;margin-inline-end:5px;vertical-align:-1px}
 .fav-btn{margin-top:-4px;flex:none}
-/* One long word (a German custom name) wraps instead of pushing the star off the screen. */
 .exdetail-name{min-width:0;overflow-wrap:anywhere}
-.exdetail-sub{min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.3;margin-top:2px;opacity:.7}
+.exdetail-sub{min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.3;margin-top:2px;opacity:.7;text-align:start}
 .fav-btn.on{color:var(--yellow)}
 /* Exercise cards (S.exerciseView 'cards', ExerciseViewToggle): the Library, the picker and the
    muscle explorer as a grid of pictures with the name underneath — two across on a phone, more
@@ -686,6 +840,8 @@ h4.sec{
   .search-row>.btn-filter-trigger{padding:0 10px}
   .btn-filter-label{display:none}
 }
+.library-chips-wrap{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.library-chips-wrap .chips{padding:2px 4px;margin-bottom:0}
 .pareto-chips{align-items:center}
 .pareto-divider{width:1px;height:20px;background:var(--border,rgba(120,120,128,.2));margin:0 4px;flex:none}
 .chip.chip-eq{display:inline-flex;align-items:center;gap:6px}
@@ -713,13 +869,13 @@ h4.sec{
    whole row up by 4px and left it there. Vertical slop is clipped by the strip anyway. */
 .chips .chip::before{top:0;bottom:0}
 .chip{
-  flex:none;padding:6px 13px;border-radius:99px;background:var(--surface);
-  font-size:14px;font-weight:400;color:var(--label);text-transform:capitalize;
-  letter-spacing:-.006em;transition:background var(--fast),color var(--fast);
+  flex:none;padding:7px 14px;border-radius:var(--r-pill);background:var(--surface-3);
+  font-size:13px;font-weight:600;color:var(--label-2);text-transform:capitalize;
+  letter-spacing:-.006em;border:1px solid var(--border-hairline);transition:background var(--fast),color var(--fast),box-shadow var(--fast);
 }
 .chip:active{background:var(--surface-2)}
-.chip.on{background:var(--acc);color:var(--on-acc);font-weight:500}
-.chip.on .dim{color:color-mix(in srgb,var(--on-acc) 62%,transparent)}
+.chip.on{background:var(--primary-action,#0a090a);color:var(--on-primary,#ffffff);font-weight:700;border-color:transparent;box-shadow:0 2px 8px rgba(10,9,10,.14)}
+.chip.on .dim{color:color-mix(in srgb,var(--on-primary,#ffffff) 62%,transparent)}
 .chip .qstate{text-transform:none}
 /* On a phone these rows scroll by swipe. On a pointer device lib/hchips.js lets you
    click-drag anywhere on the row to pull it along; a grab cursor on rows that actually
@@ -736,12 +892,12 @@ body.chips-dragging *{cursor:inherit}
 
 /* --- text field --- */
 .field,.input{
-  width:100%;background:var(--surface);border:none;border-radius:var(--r);
-  padding:13px 15px;font-size:17px;letter-spacing:-.012em;outline:none;
-  transition:box-shadow var(--fast);
+  width:100%;background:var(--surface-input,#f7f7f7);border:1px solid var(--border-hairline);border-radius:var(--r-subcard);
+  padding:13px 16px;font-size:16px;font-weight:500;letter-spacing:-.01em;outline:none;
+  transition:box-shadow var(--fast),border-color var(--fast);
 }
 .field::placeholder,.input::placeholder{color:var(--label-3)}
-.field:focus,.input:focus{box-shadow:inset 0 0 0 2px var(--acc)}
+.field:focus,.input:focus{box-shadow:0 0 0 2px var(--brand-blue,#155dfc);border-color:transparent}
 .field.area,textarea.input{min-height:92px;resize:vertical;line-height:1.42}
 .measure-date{display:block;margin-bottom:14px}
 .measure-date>span,.measure-field>span:first-child{display:block;color:var(--label-2);font-size:13px;margin:0 2px 6px}
@@ -826,8 +982,10 @@ body.chips-dragging *{cursor:inherit}
    for an own colour; it is transparent everywhere else. */
 .sw.on .knob{box-shadow:0 0 0 1px var(--knob-ring,transparent),0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
 .sw.on .knob{transform:translateX(20px)}
+html[dir="rtl"] .sw.on .knob,html:lang(fa) .sw.on .knob,html:lang(ar) .sw.on .knob{transform:translateX(-20px)}
 .sw:active .knob{width:31px}
 .sw.on:active .knob{transform:translateX(16px)}
+html[dir="rtl"] .sw.on:active .knob,html:lang(fa) .sw.on:active .knob,html:lang(ar) .sw.on:active .knob{transform:translateX(-16px)}
 .sw:disabled{opacity:.4}
 
 /* --- segmented control --- */
@@ -837,27 +995,31 @@ body.chips-dragging *{cursor:inherit}
    padding box, which is what the thumb needs. */
 .seg{
   position:relative;display:flex;
-  background:var(--surface-3);border-radius:9px;padding:2px;isolation:isolate;
+  background:var(--surface-3);border-radius:var(--r-pill);padding:4px;isolation:isolate;
 }
 .seg>button{flex:1 1 0;min-width:0}
-:root[data-theme="light"] .seg{background:rgba(118,118,128,.12)}
+:root[data-theme="light"] .seg{background:var(--surface-3)}
 .seg-sel{
-  position:absolute;z-index:0;top:2px;bottom:2px;inset-inline-start:2px;
-  width:calc((100% - 4px)/var(--n));
+  position:absolute;z-index:0;top:4px;bottom:4px;inset-inline-start:4px;
+  width:calc((100% - 8px)/var(--n));
   transform:translateX(calc(100% * var(--i)));
-  background:var(--surface);border-radius:7px;
-  box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06);
+  background:var(--surface);border-radius:var(--r-pill);
+  box-shadow:0 2px 8px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
   transition:transform var(--med) var(--ease);
 }
+html[dir="rtl"] .seg-sel,html:lang(fa) .seg-sel,html:lang(ar) .seg-sel{
+  transform:translateX(calc(-100% * var(--i)));
+}
 :root[data-theme="light"] .seg-sel{background:#fff}
+:root[data-theme="dark"] .seg-sel{background:var(--surface-2);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .seg button{
-  position:relative;z-index:1;padding:6px 8px;font-size:14px;font-weight:500;
+  position:relative;z-index:1;padding:6px 12px;font-size:13px;font-weight:600;
   letter-spacing:-.006em;color:var(--label);display:flex;align-items:center;
-  justify-content:center;gap:5px;min-height:30px;transition:opacity var(--fast);
+  justify-content:center;gap:6px;min-height:32px;transition:opacity var(--fast),color var(--fast);
 }
 .seg button .icn{font-size:16px}
-.seg button:not(.on){color:var(--label-2);font-weight:400}
-.seg button:active{opacity:.5}
+.seg button:not(.on){color:var(--label-2);font-weight:500}
+.seg button:active{opacity:.6}
 /* sitting in a list row: shrink to content instead of filling the row. The control never
    shrinks below its labels, so a row whose title and control do not both fit — most translated
    packs at 390px: "Übungs-Animationen" against "Voll · Klein · Aus" — wraps the control onto its
@@ -896,7 +1058,7 @@ body.chips-dragging *{cursor:inherit}
 .stp-l{font-size:13px;color:var(--label-2);text-align:center}
 .stp{
   display:flex;align-items:center;background:var(--surface-2);
-  border-radius:10px;overflow:hidden;min-width:0;
+  border-radius:var(--r-subcard);border:1px solid var(--border-hairline);overflow:hidden;min-width:0;
 }
 .stp button{
   width:40px;height:44px;flex:none;color:var(--label);font-size:16px;
@@ -1516,15 +1678,18 @@ body.chips-dragging *{cursor:inherit}
    no tab bar (body.no-tabbar, App.jsx), the bar is docked to the bottom edge; anywhere else it
    sits just above the tab bar. */
 #timer{
-  position:fixed;inset-inline-start:12px;inset-inline-end:12px;bottom:calc(88px + var(--sab));z-index:60;
-  /* nearly opaque: the set rows underneath were reading through the old 82% and made the
-     clock hard to pick out mid-set. The blur stays, so it still sits above the page. */
-  background:color-mix(in srgb,var(--surface) 97%,transparent);
-  -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);
-  border-radius:var(--r-lg);padding:12px 12px 10px;overflow:hidden;
+  position:fixed;inset-inline-start:12px;inset-inline-end:12px;bottom:calc(100px + var(--sab));z-index:60;
+  background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-radius:var(--r-card);border:1px solid var(--border-glass);padding:12px 14px 10px;overflow:hidden;
   display:flex;align-items:center;gap:10px;
-  box-shadow:0 12px 34px -8px rgba(0,0,0,.55);
+  box-shadow:0 12px 34px -8px rgba(10,9,10,.12);
   animation:slideup var(--med) var(--ease);
+}
+:root[data-theme="dark"] #timer{
+  background:rgba(23,24,31,.92);
+  border-color:rgba(255,255,255,.08);
+  box-shadow:0 12px 34px -8px rgba(0,0,0,.6);
 }
 @keyframes slideup{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
 #timer .bar{position:absolute;top:0;inset-inline-start:0;inset-inline-end:0;height:3px;background:var(--surface-3)}
@@ -1604,8 +1769,9 @@ body.no-tabbar #timer.working{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   touch-action:none;overscroll-behavior:none;
 }
 .sheet{
-  position:absolute;inset-inline-start:0;inset-inline-end:0;bottom:0;background:var(--bg-el);
-  border-radius:var(--r-xl) var(--r-xl) 0 0;
+  position:absolute;inset-inline-start:0;inset-inline-end:0;bottom:0;background:var(--surface);
+  border-radius:28px 28px 0 0;border-top:1px solid var(--border-glass);
+  box-shadow:0 -12px 36px -4px rgba(10,9,10,.12);
   padding:8px 18px calc(20px + var(--sab));
   /* A tall sheet stops short of the status bar / Dynamic Island: every cap carries the top
      safe-area inset, which the layout viewport does not (viewport-fit=cover). */
@@ -1613,6 +1779,10 @@ body.no-tabbar #timer.working{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   overflow-y:auto;scroll-padding-bottom:calc(20px + var(--sab));
   animation:sheetup .34s var(--ease);
   overscroll-behavior:contain;touch-action:pan-y;will-change:transform;
+}
+:root[data-theme="dark"] .sheet{
+  border-top-color:rgba(255,255,255,.08);
+  box-shadow:0 -12px 36px -4px rgba(0,0,0,.6);
 }
 .sheet:has(.picker-search){
   bottom:max(var(--picker-keyboard-bottom,0px),var(--native-kb,0px));
@@ -2034,11 +2204,8 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
   .tiles{grid-template-columns:repeat(4,1fr)}
   .cols .tiles,.center .tiles{grid-template-columns:1fr 1fr}   /* a 300px dialog has no room for four */
   #tabbar{
-    left:50%;right:auto;bottom:16px;transform:translateX(-50%);width:520px;
-    border:var(--hair) solid var(--sep-op);border-radius:var(--r-xl);
-    padding:7px 10px 9px;box-shadow:0 12px 40px -10px rgba(0,0,0,.5);
+    left:50%;right:auto;bottom:18px;transform:translateX(-50%);width:calc(100% - 32px);max-width:440px;
   }
-  #tabbar button.start{margin-top:-26px}
   .sheet{left:50%;right:auto;margin-left:-320px;width:640px;border-radius:var(--r-xl) var(--r-xl) 0 0}
   .center{width:340px}
   #timer{left:50%;right:auto;margin-left:-260px;width:520px;bottom:112px}
@@ -2225,4 +2392,485 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 [dir="rtl"] [data-icon="chevronLeft"],
 [dir="rtl"] [data-icon="chevronRight"]{transform:scaleX(-1)}
 /* Segmented control: flex order reverses, so the sliding indicator moves the other way. */
-[dir="rtl"] .seg-sel{transform:translateX(calc(-100% 
+[dir="rtl"] .seg-sel{transform:translateX(calc(-100% * var(--i)))}
+/* Numbers and dates inside Arabic text still read left-to-right. */
+[dir="rtl"] .num,[dir="rtl"] input[type="number"]{direction:ltr}
+/* Superset edge stripe points at the inline start (the right, in RTL). */
+[dir="rtl"] .item.in-ss,[dir="rtl"] .wd-ss{box-shadow:inset -3px 0 0 var(--acc)}
+/* Slider: the thumb is offset from inline-start, which is the right edge in RTL, so the
+   half-width centering shift points the other way. */
+[dir="rtl"] .sld-knob{transform:translateX(50%)}
+[dir="rtl"] .sld.dragging .sld-knob{transform:translateX(50%) scale(1.14)}
+/* Switch: the knob rests at inline-start (the right, in RTL), so "on" travels the other
+   way — the physical +20px would push it out of the track. */
+[dir="rtl"] .sw.on .knob{transform:translateX(-20px)}
+[dir="rtl"] .sw.on:active .knob{transform:translateX(-16px)}
+/* Chronological grids keep their left-to-right order: heatmap weeks and calendar
+   weekdays would otherwise mirror. */
+[dir="rtl"] .hm-wrap,[dir="rtl"] .cal-grid{direction:ltr}
+/* Tight tracking is tuned for Latin; Arabic is a connected script and gets none. */
+[dir="rtl"] *{letter-spacing:0}
+.exfix-link{display:inline-flex;align-items:center;gap:5px;margin:14px 0 4px;color:var(--label-3);text-decoration:none}
+.list .similar-label{margin:16px 2px 6px;grid-column:1/-1}
+
+/* -------------------- ExerciseFilterSheet (Ever Health / Biopod) -------------------- */
+.filter-sheet-container{display:flex;flex-direction:column;min-height:0;padding-bottom:calc(56px + var(--sab,0px))}
+.filter-sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.filter-close-btn{
+  width:36px;height:36px;border-radius:50%;background:var(--surface-2);
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--label-1);font-size:16px;border:none;cursor:pointer;transition:background var(--fast);
+}
+.filter-close-btn:hover{background:var(--surface-3)}
+.filter-sheet-title{font-size:18px;font-weight:800;margin:0;color:var(--label-1)}
+.filter-header-count{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--surface-2);color:var(--label-2)}
+
+/* Equipment Profile Box */
+.filter-profile-box{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;
+  background:var(--surface-2);border:1.5px solid transparent;margin-bottom:14px;
+  cursor:pointer;transition:background var(--fast),border-color var(--fast);
+}
+:root[data-theme="light"] .filter-profile-box{background:#f9fafb;border-color:rgba(0,0,0,.05)}
+.filter-profile-box.active{border-color:var(--acc);background:var(--acc-soft)}
+.filter-profile-icon{
+  width:38px;height:38px;border-radius:12px;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--acc);flex:none;
+}
+.filter-profile-info{flex:1;min-width:0}
+.filter-profile-title{font-size:14px;font-weight:700;color:var(--label-1);margin-bottom:2px}
+.filter-profile-sub{font-size:11.5px;color:var(--label-3)}
+
+/* Segmented Dimension Tabs */
+.filter-dim-tabs{display:flex;gap:6px;padding:4px;background:var(--surface-2);border-radius:14px;margin-bottom:14px}
+:root[data-theme="light"] .filter-dim-tabs{background:#f3f4f6}
+.filter-dim-tab{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  height:38px;padding:0 8px;border-radius:10px;background:transparent;
+  border:none;font-size:13px;font-weight:600;color:var(--label-2);cursor:pointer;
+  transition:all var(--fast);
+}
+.filter-dim-tab.on{background:var(--surface);color:var(--label-1);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+:root[data-theme="light"] .filter-dim-tab.on{background:#fff}
+.filter-tab-badge{
+  display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;
+  padding:0 4px;border-radius:99px;background:var(--acc);color:var(--on-acc,#fff);
+  font-size:10px;font-weight:700;line-height:1;
+}
+
+/* Tab Content & Search */
+.filter-tab-body{flex:1;overflow-y:visible}
+.filter-search-wrap{position:relative;margin-bottom:12px}
+.filter-search-input{height:40px;padding-inline-start:14px;padding-inline-end:36px;border-radius:12px;background:var(--surface-2);font-size:13px}
+:root[data-theme="light"] .filter-search-input{background:#f7f7f7}
+
+/* Items List */
+.filter-items-list{display:flex;flex-direction:column;gap:6px}
+.filter-item-row{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;
+  background:var(--surface);border:1px solid transparent;cursor:pointer;
+  transition:background var(--fast),border-color var(--fast);
+}
+:root[data-theme="light"] .filter-item-row{background:#fff;border-color:rgba(0,0,0,.03)}
+.filter-item-row:hover{background:var(--surface-2)}
+.filter-item-row.selected{background:var(--acc-soft);border-color:rgba(var(--acc-rgb),.25)}
+.filter-item-thumb{
+  width:38px;height:38px;border-radius:50%;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--label-1);flex:none;
+}
+:root[data-theme="light"] .filter-item-thumb{background:#f3f4f6}
+.filter-item-row.selected .filter-item-thumb{background:var(--acc);color:var(--on-acc,#fff)}
+.filter-item-content{flex:1;min-width:0}
+.filter-item-name{font-size:14px;font-weight:700;color:var(--label-1)}
+.filter-item-sub{font-size:11px;color:var(--label-3);margin-top:1px}
+.filter-item-count{font-size:11.5px;font-weight:600;color:var(--label-3);padding:2px 8px;border-radius:99px;background:var(--surface-2);flex:none}
+.filter-checkbox{
+  width:22px;height:22px;border-radius:7px;border:1.5px solid var(--label-4,#d1d5db);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;flex:none;transition:all .15s ease;
+}
+.filter-checkbox.checked{background:var(--acc);border-color:var(--acc)}
+
+/* Sticky Footer */
+.filter-sheet-footer{
+  position:sticky;bottom:calc(-20px - var(--sab,0px));margin:16px -18px calc(-20px - var(--sab,0px));
+  padding:12px 18px calc(14px + var(--sab,0px));background:var(--bg-el);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);display:flex;gap:10px;z-index:10;
+}
+:root[data-theme="light"] .filter-sheet-footer{background:rgba(255,255,255,.92)}
+.filter-reset-btn{
+  flex:1;height:48px;border-radius:14px;background:var(--surface-2);
+  color:var(--label-2);font-size:14px;font-weight:600;border:none;cursor:pointer;transition:background var(--fast);
+}
+:root[data-theme="light"] .filter-reset-btn{background:#f3f4f6;color:#4b5563}
+.filter-reset-btn:hover{background:var(--surface-3)}
+.filter-apply-btn{
+  flex:2;height:48px;border-radius:14px;background:var(--ink,#0a090a);
+  color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer;transition:opacity var(--fast);
+}
+:root[data-theme="dark"] .filter-apply-btn{background:var(--acc);color:var(--on-acc,#fff)}
+.filter-apply-btn:hover{opacity:.92}
+
+/* ==========================================================================
+   Media Fullscreen Modal & Controls
+   ========================================================================== */
+.exmedia-fs-btn {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  cursor: pointer;
+  z-index: 5;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.exmedia-fs-btn:hover {
+  background: rgba(0, 0, 0, 0.85);
+  transform: scale(1.08);
+}
+
+.fs-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 999999;
+  background: #ffffff;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+:root[data-theme="dark"] .fs-modal-backdrop {
+  background: #09090b;
+  color: #f8fafc;
+}
+
+.fs-modal-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  justify-content: space-between;
+  align-items: stretch;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.fs-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14px + var(--sat, 0px)) 20px 10px;
+  flex: none;
+  z-index: 10;
+}
+
+.fs-circle-btn.fs-close-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: none;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+:root[data-theme="dark"] .fs-circle-btn.fs-close-btn {
+  background: #27272a;
+  color: #f8fafc;
+}
+.fs-circle-btn.fs-close-btn:hover {
+  transform: scale(1.05);
+  filter: brightness(0.95);
+}
+
+.fs-modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  max-width: 65%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fs-top-spacer {
+  width: 44px;
+  flex: none;
+}
+
+.fs-media-container {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+
+.fs-media-element {
+  max-width: 90vw;
+  max-height: 62vh;
+  max-height: 62dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.fs-modal-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 20px calc(24px + var(--sab, 0px));
+  flex: none;
+  z-index: 10;
+  background: inherit;
+}
+
+.fs-ctrl-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.15s ease;
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.fs-ctrl-btn * {
+  pointer-events: none;
+}
+:root[data-theme="dark"] .fs-ctrl-btn {
+  background: #27272a;
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.fs-ctrl-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(0.97);
+}
+.fs-ctrl-btn:active {
+  transform: translateY(0) scale(0.92);
+}
+.fs-ctrl-btn.active {
+  background: var(--ink, #0a090a);
+  color: #ffffff;
+  border-color: transparent;
+}
+:root[data-theme="dark"] .fs-ctrl-btn.active {
+  background: var(--acc, #3b82f6);
+  color: #ffffff;
+}
+.fs-ctrl-btn.fs-speed-btn {
+  font-size: 15px;
+  font-family: inherit;
+}
+.fs-badge {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  background: var(--acc, #ef4444);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 99px;
+}
+
+/* ==========================================================================
+   Exact Muscle Targeting & Body Anatomy Map
+   ========================================================================== */
+.ex-muscle-section {
+  margin: 18px 0;
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+}
+.ex-bodymap-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 0 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.ex-bodymap {
+  width: 100%;
+  max-width: 320px;
+}
+/* Primary target: vivid Red (l4) */
+.ex-bodymap .bm-m.l4 {
+  fill: #ef4444 !important;
+}
+/* Secondary target: vivid Blue (l2, l1, l3) */
+.ex-bodymap .bm-m.l2,
+.ex-bodymap .bm-m.l1,
+.ex-bodymap .bm-m.l3 {
+  fill: #3b82f6 !important;
+}
+
+.ex-muscle-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ex-muscle-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ex-muscle-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--label);
+}
+.ex-muscle-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ex-muscle-dot.primary {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+.ex-muscle-dot.secondary {
+  background: #3b82f6;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+}
+.ex-muscle-title {
+  font-weight: 700;
+}
+.ex-muscle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline-start: 19px;
+}
+.ex-muscle-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--label-2);
+}
+.ex-muscle-name {
+  font-weight: 600;
+}
+.ex-muscle-en {
+  font-size: 11.5px;
+  color: var(--label-3);
+  font-family: inherit;
+}
+
+/* ==========================================================================
+   Similar Exercises Cards Section
+   ========================================================================== */
+.ex-similar-section {
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+.similar-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.similar-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.similar-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--label-4);
+}
+.similar-card:active {
+  transform: translateY(0);
+}
+.similar-card-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--surface-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.similar-card-thumb .thumb,
+.similar-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+.similar-card-info {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.similar-card-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.similar-card-sub {
+  font-size: 11px;
+  color: var(--label-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+

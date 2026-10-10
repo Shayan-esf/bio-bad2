@@ -2244,4 +2244,10 @@ export default {
   'Your sports watch, calling you back.': 'A sportórád visszahív.',
   'Coach wants you back on the bar.': 'Az edző visszavár a rúdhoz.',
   'Gentle, for headphones or a quiet room.': 'Halk, fülhallgatóhoz vagy csendes helyre.',
+  "Filter": "Szűrő",
+  "Filters": "Szűrők",
+  "Show results": "Eredmények megjelenítése",
+  "Category": "Kategória",
+  "Categories": "Kategóriák",
+  "Workout type": "Edzés típusa",
 }

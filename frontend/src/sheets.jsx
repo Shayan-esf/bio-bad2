@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
-import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx } from './lib/exercises.js'
+import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx, figureOf } from './lib/exercises.js'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V } from './lib/equipment.js'
 import { fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
@@ -29,7 +29,7 @@ import BodyMap from './components/BodyMap.jsx'
 import MuscleExplorer from './components/MuscleExplorer.jsx'
 import ExerciseViewToggle from './components/ExerciseViewToggle.jsx'
 import { sameMuscleFirst, swapMuscleOf } from './lib/similar-exercises.js'
-import { exerciseMuscleSnapshot, loadOfWorkouts, MUSCLES, MUSCLE_NAME, muscleWeightsOf, normalizeMuscleGroups, hasExplicitMuscleMetadata, inMuscleOrder } from './lib/muscles.js'
+import { exerciseMuscleSnapshot, loadOfWorkouts, MUSCLES, MUSCLE_NAME, muscleWeightsOf, normalizeMuscleGroups, hasExplicitMuscleMetadata, inMuscleOrder, canonicalMuscle } from './lib/muscles.js'
 import { parseImport, mergeImport } from './lib/import-csv.js'
 import { importHevyData, HevyApiError, HEVY_DEV_SETTINGS, mergeHevyRoutines } from './lib/import-hevy.js'
 import { buildPlanBundle, parsePlan, mergePlan, printPlan, planPrintHTML } from './lib/plan-share.js'
@@ -981,19 +981,58 @@ function ExerciseDetail({ ex, close }) {
     update(s => { on = toggleFav(s, ex.id) })
     toast(on ? t('Added to favourites') : t('Removed from favourites'))
   }
+
+  const primaryMuscles = useMemo(() => {
+    const list = ex.primaries?.length ? ex.primaries : (ex.tg ? [ex.tg] : (ex.bp ? [ex.bp] : []))
+    return list.filter(Boolean)
+  }, [ex])
+
+  const secondaryMuscles = useMemo(() => {
+    const priSlugs = primaryMuscles.map(canonicalMuscle).filter(Boolean)
+    const raw = ex.secondaries?.length ? ex.secondaries : smOf(ex)
+    const list = Array.isArray(raw) ? raw : (raw ? [raw] : [])
+    return list.filter(m => {
+      const slug = canonicalMuscle(m)
+      return slug && !priSlugs.includes(slug)
+    })
+  }, [ex, primaryMuscles])
+
+  const muscleLoad = useMemo(() => {
+    const load = {}
+    primaryMuscles.forEach(m => {
+      const slug = canonicalMuscle(m)
+      if (slug) load[slug] = 10
+    })
+    secondaryMuscles.forEach(m => {
+      const slug = canonicalMuscle(m)
+      if (slug && !load[slug]) load[slug] = 2
+    })
+    return load
+  }, [primaryMuscles, secondaryMuscles])
+
+  const similarExs = useMemo(() => {
+    const all = allExercises(st)
+    let list = sameMuscleFirst(all, ex)
+    if (list.length < 4 && ex.bp) {
+      const bpList = all.filter(e => e && e.id !== ex.id && e.bp === ex.bp && !list.some(s => s.id === e.id))
+      list = [...list, ...bpList]
+    }
+    return list.slice(0, 6)
+  }, [st, ex])
+
   return <>
     <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
       <div style={{ minWidth: 0, flex: 1 }}>
         <h3 className={'exdetail-name ' + exerciseNameClass(ex)}>{exerciseNameFor(ex, false)}</h3>
         {ex?.n && exerciseNameFor(ex, false).toLowerCase() !== ex.n.toLowerCase() && (
-          <div className="exdetail-sub capitalize" dir="ltr" style={{ textAlign: 'inherit' }}>
-            {ex.n}
+          <div className="exdetail-sub capitalize">
+            <span dir="ltr">{ex.n}</span>
           </div>
         )}
       </div>
       <button className={'iconbtn fav-btn' + (fav ? ' on' : '')} aria-pressed={fav}
         aria-label={fav ? t('Remove from favourites') : t('Add to favourites')} onClick={flipFav}>
-        <Icon name={fav ? 'starFill' : 'star'} />
+        <Icon name={fav ? 'bookmarkFill' : 'bookmark'} />
       </button>
     </div>
 
@@ -1024,7 +1063,92 @@ function ExerciseDetail({ ex, close }) {
         calculator would answer "your 1RM is 23 kg" about a number that gets smaller as you get
         stronger (issue #232). Cardio has none for the same kind of reason. */}
     {!isCardio(ex) && !isAssisted(ex) && <OneRM ex={ex} />}
+
+    {/* Exact muscle targeting section matching anatomical breakdown */}
+    {(primaryMuscles.length > 0 || secondaryMuscles.length > 0) && (
+      <div className="ex-muscle-section">
+        <h4 className="sec">{t('Muscles')}</h4>
+        <div className="ex-bodymap-wrap">
+          <BodyMap
+            load={muscleLoad}
+            thresholds={[{ at: 1, level: 2 }, { at: 10, level: 4 }]}
+            body={figureOf(st)}
+            className="ex-bodymap"
+          />
+        </div>
+        <div className="ex-muscle-breakdown">
+          {primaryMuscles.length > 0 && (
+            <div className="ex-muscle-group">
+              <div className="ex-muscle-heading">
+                <span className="ex-muscle-dot primary" />
+                <span className="ex-muscle-title">{t('Primary target')}</span>
+              </div>
+              <div className="ex-muscle-list">
+                {primaryMuscles.map((m, i) => {
+                  const slug = canonicalMuscle(m)
+                  const name = t(MUSCLE_NAME[slug] || MUSCLE_NAME[m] || m)
+                  const rawEn = MUSCLE_NAME[slug] || m
+                  return (
+                    <div key={i} className="ex-muscle-item">
+                      <span className="ex-muscle-name">{name}</span>
+                      {getLang() === 'fa' && rawEn && rawEn.toLowerCase() !== name.toLowerCase() && (
+                        <span className="ex-muscle-en" dir="ltr">{rawEn}</span>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+          {secondaryMuscles.length > 0 && (
+            <div className="ex-muscle-group">
+              <div className="ex-muscle-heading">
+                <span className="ex-muscle-dot secondary" />
+                <span className="ex-muscle-title">{t('Also trains')}</span>
+              </div>
+              <div className="ex-muscle-list">
+                {secondaryMuscles.map((m, i) => {
+                  const slug = canonicalMuscle(m)
+                  const name = t(MUSCLE_NAME[slug] || MUSCLE_NAME[m] || m)
+                  const rawEn = MUSCLE_NAME[slug] || m
+                  return (
+                    <div key={i} className="ex-muscle-item">
+                      <span className="ex-muscle-name">{name}</span>
+                      {getLang() === 'fa' && rawEn && rawEn.toLowerCase() !== name.toLowerCase() && (
+                        <span className="ex-muscle-en" dir="ltr">{rawEn}</span>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+
     {instrFor(ex).length > 0 &&<><h4 className="sec">{t('How to')}{getLang() !== 'en' && !instrTranslated(ex) && <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}> · {t('instructions in English')}</span>}</h4><ol className="steps-list">{instrFor(ex).map((s, i) => <li key={i}>{s}</li>)}</ol></>}
+
+    {/* Similar Exercises Cards Section */}
+    {similarExs.length > 0 && (
+      <div className="ex-similar-section">
+        <h4 className="sec">{t('Similar exercises')}</h4>
+        <div className="similar-cards-grid">
+          {similarExs.map(item => (
+            <div key={item.id} className="similar-card" {...tappable(() => { close(); exerciseDetailSheet(item) })}>
+              <div className="similar-card-thumb">
+                <Thumb ex={item} />
+              </div>
+              <div className="similar-card-info">
+                <div className={`similar-card-name ${exerciseNameClass(item)}`}>{exerciseNameFor(item)}</div>
+                <div className="similar-card-sub">{t(MUSCLE_NAME[item.tg] || item.tg || item.bp)} · {t(item.eq)}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
     {/* The catalogue is community-edited (catalogue/README.md): a wrong muscle, a clumsy step or a
         missing translation is one tap from an issue that already names the exercise. */}
     {!isCustomEx(ex) && !ex.missing && <a className="small dim exfix-link" target="_blank" rel="noopener"
@@ -1332,8 +1456,8 @@ function ExercisePicker({ onPick, title, close, like }) {
     ? similarExercises((profile && !showAll ? all.filter(e => exAvailable(st, e)) : all).filter(e => bp === SAME || !bp || e.bp === bp), q, f, f.length ? 12 : 30)
     : []
   const pickRow = e => <div key={e.id} className="item" {...tappable(() => onPick(e))}>
-        <Thumb ex={e} /><div className="grow"><div className={`tt ${exerciseNameClass(e)}`}>{isFav(st, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</div></div>
-        {/* Accent tag = already in a routine/log ("Chosen"); the yellow star by the name = favourite. */}
+        <Thumb ex={e} /><div className="grow"><div className={`tt ${exerciseNameClass(e)}`}>{isFav(st, e.id) && <Icon name="bookmarkFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</div></div>
+        {/* Accent tag = already in a routine/log ("Chosen"); the bookmark by the name = favourite. */}
         {usage[e.id] && <span className="tag acc"><Icon name="starFill" /></span>}
         {/* A "+" glyph reads as "add this now" — it used to just open the same detail sheet as
             tapping the row, so it added nothing until you'd scrolled past the sets/reps config
@@ -1374,7 +1498,7 @@ function ExercisePicker({ onPick, title, close, like }) {
         those are cross-body-part views where a stale equipment filter would be confusing. */}
     <div className="chips" ref={bpStrip} style={{ margin: eqOpts.length > 1 ? '10px 0 6px' : '10px 0' }}>
       {likeTg && <button className={'chip nocap' + (bp === SAME ? ' on' : '')} onClick={() => { setBp(SAME); setShown(50) }}><Icon name="figureStrength" style={{ fontSize: 12, display: 'inline-block', marginInlineEnd: 4, verticalAlign: '-1px' }} />{t('Same muscle: {0}', t(MUSCLE_NAME[likeTg] || likeTg))}</button>}
-      {favCount > 0 && <button className={'chip' + (bp === '☆' ? ' on' : '')} onClick={() => { setBp('☆'); setEq(''); setShown(50) }}><Icon name="starFill" className="fav-star" />{t('Favourites')} ({favCount})</button>}
+      {favCount > 0 && <button className={'chip' + (bp === '☆' ? ' on' : '')} onClick={() => { setBp('☆'); setEq(''); setShown(50) }}><Icon name="bookmarkFill" className="fav-star" />{t('Favourites')} ({favCount})</button>}
       {chosenCount > 0 && <button className={'chip' + (bp === '★' ? ' on' : '')} onClick={() => { setBp('★'); setEq(''); setShown(50) }}><Icon name="starFill" style={{ fontSize: 12, display: 'inline-block', marginInlineEnd: 4, verticalAlign: '-1px' }} />{t('Chosen')} ({chosenCount})</button>}
       <button className={'chip nocap' + (!bp ? ' on' : '')} onClick={() => { setBp(''); setShown(50) }}>{t('All')}</button>
       {BODYPARTS.map(b => <button key={b} className={'chip' + (bp === b ? ' on' : '')} onClick={() => { setBp(b); setShown(50) }}>{t(b)}</button>)}

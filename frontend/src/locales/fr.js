@@ -2241,4 +2241,10 @@ export default {
   'Your sports watch, calling you back.': 'Ta montre de sport te rappelle.',
   'Coach wants you back on the bar.': 'Le coach te veut de retour à la barre.',
   'Gentle, for headphones or a quiet room.': 'Tout doux, pour un casque ou une pièce calme.',
+  "Filter": "Filtre",
+  "Filters": "Filtres",
+  "Show results": "Afficher les résultats",
+  "Category": "Catégorie",
+  "Categories": "Catégories",
+  "Workout type": "Type d'entraînement",
 }

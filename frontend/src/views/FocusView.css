@@ -7,7 +7,7 @@
 .focus-superset-nav{display:flex;margin-left:auto}
 .focus-superset-nav button{display:grid;place-items:center;width:44px;height:44px;color:var(--label-2)}
 .focus-superset-nav button:disabled{opacity:.3}
-.focus-card{padding:16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--acc-line)}
+.focus-card{padding:18px;border-radius:var(--r-card);background:var(--surface);border:var(--card-border);box-shadow:var(--card-shadow)}
 .focus-card-header{display:flex;align-items:center;gap:6px;padding-bottom:12px;border-bottom:var(--hair) solid var(--sep)}
 .focus-card-header h2{flex:1;font-size:20px;line-height:1.2;text-transform:capitalize}
 .focus-warmup{font-size:16px}

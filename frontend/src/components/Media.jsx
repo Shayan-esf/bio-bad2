@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { imgSrc, gifSrc, isVideoSrc, isCustomEx, figureOf } from '../lib/exercises.js'
 import { useStore } from '../store/useStore.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
@@ -13,20 +14,212 @@ export default function Media(p) {
   return isCustomEx(p.ex) ? <CustomMedia {...p} /> : <BuiltinMedia {...p} />
 }
 
-// Big autoplaying animation; tap toggles to the still frame. `compact` shrinks it (superset cards).
-// `minimizable` (workout view) adds a persistent minimize/expand control so the animation stops
-// eating the screen; the chosen size is saved to settings and carries across exercises and
-// future workouts (issue #12). Settings can also turn workout media off entirely
-// (gifSize 'off') — then nothing renders here and the exercise card closes up, exactly like
-// an exercise without media. Any other/legacy value behaves as 'full'.
+function MediaFullscreenModal({ ex, body, onClose }) {
+  const [playing, setPlaying] = useState(true)
+  const [speed, setSpeed] = useState(1)
+  const [zoom, setZoom] = useState(1)
+  const [gifKey, setGifKey] = useState(0)
+  const videoRef = useRef(null)
+
+  const isVid = isVideoSrc(gifSrc(ex, body))
+  const mediaUrl = gifSrc(ex, body)
+  const posterUrl = imgSrc(ex, body)
+
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    v.muted = true
+    v.defaultMuted = true
+    v.setAttribute('muted', '')
+    v.setAttribute('playsinline', '')
+    v.setAttribute('webkit-playsinline', 'true')
+    v.playbackRate = speed
+    const p = v.play?.()
+    if (p && typeof p.then === 'function') {
+      p.then(() => setPlaying(true)).catch(() => setPlaying(false))
+    }
+  }, [isVid, mediaUrl])
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = speed
+      videoRef.current.defaultPlaybackRate = speed
+    }
+  }, [speed])
+
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    const onPlay = () => setPlaying(true)
+    const onPause = () => setPlaying(false)
+    v.addEventListener('play', onPlay)
+    v.addEventListener('pause', onPause)
+    return () => {
+      v.removeEventListener('play', onPlay)
+      v.removeEventListener('pause', onPause)
+    }
+  }, [isVid, mediaUrl])
+
+  const togglePlay = e => {
+    e?.preventDefault?.()
+    e?.stopPropagation?.()
+    const v = videoRef.current
+    if (isVid && v) {
+      if (v.paused) {
+        v.muted = true
+        v.setAttribute('muted', '')
+        v.play?.().then(() => setPlaying(true)).catch(() => {})
+      } else {
+        v.pause()
+        setPlaying(false)
+      }
+    } else {
+      setPlaying(p => !p)
+    }
+  }
+
+  const cycleSpeed = e => {
+    e?.preventDefault?.()
+    e?.stopPropagation?.()
+    const speeds = [0.5, 1, 1.5, 2]
+    const next = speeds[(speeds.indexOf(speed) + 1) % speeds.length]
+    setSpeed(next)
+    const v = videoRef.current
+    if (v) {
+      v.playbackRate = next
+      v.defaultPlaybackRate = next
+    }
+  }
+
+  const cycleZoom = e => {
+    e?.preventDefault?.()
+    e?.stopPropagation?.()
+    const zooms = [1, 1.4, 1.8, 2.2]
+    const next = zooms[(zooms.indexOf(zoom) + 1) % zooms.length]
+    setZoom(next)
+  }
+
+  const replay = e => {
+    e?.preventDefault?.()
+    e?.stopPropagation?.()
+    const v = videoRef.current
+    if (isVid && v) {
+      v.currentTime = 0
+      v.muted = true
+      v.setAttribute('muted', '')
+      v.play?.().then(() => setPlaying(true)).catch(() => {})
+    } else {
+      setGifKey(k => k + 1)
+      setPlaying(true)
+    }
+  }
+
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [onClose])
+
+  const modal = (
+    <div className="fs-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="fs-modal-content" onClick={e => e.stopPropagation()}>
+        <div className="fs-modal-top">
+          <button type="button" className="fs-circle-btn fs-close-btn" onClick={onClose} aria-label={t('Close')}>
+            <Icon name="xmark" />
+          </button>
+          <div className="fs-modal-title">{exerciseNameFor(ex, false)}</div>
+          <div className="fs-top-spacer" />
+        </div>
+
+        <div className="fs-media-container" onClick={togglePlay}>
+          {isVid ? (
+            <video
+              ref={videoRef}
+              key={mediaUrl}
+              style={{ transform: `scale(${zoom})`, transition: 'transform 0.2s ease' }}
+              className="fs-media-element"
+              src={mediaUrl}
+              poster={posterUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+            />
+          ) : (
+            <img
+              key={gifKey}
+              style={{ transform: `scale(${zoom})`, transition: 'transform 0.2s ease' }}
+              className="fs-media-element"
+              src={playing ? (gifKey ? `${mediaUrl}?k=${gifKey}` : mediaUrl) : posterUrl}
+              alt={exerciseNameFor(ex, false)}
+            />
+          )}
+        </div>
+
+        <div className="fs-modal-bottom">
+          <button
+            type="button"
+            className="fs-ctrl-btn"
+            onClick={togglePlay}
+            title={playing ? t('tap to pause') : t('tap to play')}
+            aria-label={playing ? 'Pause' : 'Play'}
+          >
+            <Icon name={playing ? 'pause' : 'play'} />
+          </button>
+          <button
+            type="button"
+            className={`fs-ctrl-btn fs-speed-btn${speed !== 1 ? ' active' : ''}`}
+            onClick={cycleSpeed}
+            title={t('Speed')}
+            aria-label="Speed"
+          >
+            {speed}x
+          </button>
+          <button
+            type="button"
+            className={`fs-ctrl-btn${zoom > 1 ? ' active' : ''}`}
+            onClick={cycleZoom}
+            title={t('Zoom')}
+            aria-label="Zoom"
+          >
+            <Icon name="magnifier" />
+            {zoom > 1 && <span className="fs-badge">{zoom}x</span>}
+          </button>
+          <button
+            type="button"
+            className="fs-ctrl-btn"
+            onClick={replay}
+            title={t('Reset')}
+            aria-label="Reset"
+          >
+            <Icon name="repeat" />
+          </button>
+          <button
+            type="button"
+            className="fs-ctrl-btn"
+            onClick={e => { e.preventDefault(); e.stopPropagation(); onClose(); }}
+            title={t('Close')}
+            aria-label="Close"
+          >
+            <Icon name="minimize" />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal
+}
+
 function BuiltinMedia({ ex, id, compact, minimizable }) {
   const [playing, setPlaying] = useState(true)
-  // 'gif' → the animation failed, the still is showing; 'all' → the still failed too. Media is
-  // fetched from wherever the build points (a mount, a CDN): a dropped connection, an expired
-  // session on a gated instance or a CDN hiccup used to leave the browser's broken-image glyph
-  // on a white block. Now the still stands in for the animation, a neutral tile stands in for
-  // both, and a tap tries again — no text, so nothing new to translate.
   const [failed, setFailed] = useState(null)
+  const [fullscreen, setFullscreen] = useState(false)
   const gifSize = useStore(s => s.S.gifSize)
   const body = useStore(s => figureOf(s.S))
   const update = useStore(s => s.update)
@@ -41,24 +234,38 @@ function BuiltinMedia({ ex, id, compact, minimizable }) {
     setPlaying(p => !p)
   }
   return (
-    <div className={'exmedia' + (compact ? ' compact' : '') + (mini ? ' mini' : '') + (failed === 'all' ? ' broken' : '')} id={id} onClick={onTap}>
-      {failed === 'all'
-        ? <div className="exmedia-x"><Icon name="dumbbell" /></div>
-        : showGif && isVideoSrc(gifSrc(ex, body))
-          ? <video ref={autoplayMuted} className="catvid" src={gifSrc(ex, body)} poster={imgSrc(ex, body)} autoPlay muted loop playsInline disablePictureInPicture
-              aria-label={exerciseNameFor(ex)} onError={onError} />
-          : <img decoding="async" draggable={false} src={showGif ? gifSrc(ex, body) : imgSrc(ex, body)} alt={exerciseNameFor(ex)} onError={onError} />}
-      {minimizable && (
-        <button className="giftoggle" onClick={toggleSize}>
-          <Icon name={mini ? 'expand' : 'minimize'} />{mini ? t('Expand') : t('Minimize')}
-        </button>
-      )}
-      {!mini && !failed && (
-        <span className="gifhint">
-          <Icon name={playing ? 'pause' : 'play'} />{playing ? t('tap to pause') : t('tap to play')}
-        </span>
-      )}
-    </div>
+    <>
+      <div className={'exmedia' + (compact ? ' compact' : '') + (mini ? ' mini' : '') + (failed === 'all' ? ' broken' : '')} id={id} onClick={onTap}>
+        {failed === 'all'
+          ? <div className="exmedia-x"><Icon name="dumbbell" /></div>
+          : showGif && isVideoSrc(gifSrc(ex, body))
+            ? <video ref={autoplayMuted} className="catvid" src={gifSrc(ex, body)} poster={imgSrc(ex, body)} autoPlay muted loop playsInline disablePictureInPicture
+                aria-label={exerciseNameFor(ex)} onError={onError} />
+            : <img decoding="async" draggable={false} src={showGif ? gifSrc(ex, body) : imgSrc(ex, body)} alt={exerciseNameFor(ex)} onError={onError} />}
+        {minimizable && (
+          <button className="giftoggle" onClick={toggleSize}>
+            <Icon name={mini ? 'expand' : 'minimize'} />{mini ? t('Expand') : t('Minimize')}
+          </button>
+        )}
+        {!mini && !failed && (
+          <button
+            className="exmedia-fs-btn"
+            type="button"
+            onClick={e => { e.stopPropagation(); setFullscreen(true) }}
+            aria-label={t('Fullscreen')}
+            title={t('Fullscreen')}
+          >
+            <Icon name="expand" />
+          </button>
+        )}
+        {!mini && !failed && (
+          <span className="gifhint">
+            <Icon name={playing ? 'pause' : 'play'} />{playing ? t('tap to pause') : t('tap to play')}
+          </span>
+        )}
+      </div>
+      {fullscreen && <MediaFullscreenModal ex={ex} body={body} onClose={() => setFullscreen(false)} />}
+    </>
   )
 }
 

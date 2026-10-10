@@ -185,3 +185,38 @@ describe('Library similar exercises', () => {
     expect(new Set(all).size).toBe(all.length)
   })
 })
+
+describe('Library saved / bookmarked exercises filter', () => {
+  it('filters to only saved exercises when bookmark button is clicked', () => {
+    const fav = EXDB.slice(0, 3).map(e => e.id)
+    mocks.S.favEx = fav
+    const host = render()
+    const favBtn = host.querySelector('.btn-fav-trigger')
+    expect(favBtn).toBeTruthy()
+    expect(favBtn.querySelector('.btn-filter-badge')?.textContent).toBe('3')
+
+    // Click to filter by favourites
+    act(() => { favBtn.click() })
+    expect(favBtn.classList.contains('on')).toBe(true)
+    const list = names(host)
+    expect(list.length).toBe(3)
+    for (const id of fav) {
+      const ex = EXDB.find(e => e.id === id)
+      expect(list).toContain(ex.n)
+    }
+
+    // Click again to unfilter
+    act(() => { favBtn.click() })
+    expect(favBtn.classList.contains('on')).toBe(false)
+    expect(names(host).length).toBeGreaterThan(3)
+  })
+
+  it('shows empty state when bookmark button is clicked with no saved exercises', () => {
+    mocks.S.favEx = []
+    const host = render()
+    const favBtn = host.querySelector('.btn-fav-trigger')
+    act(() => { favBtn.click() })
+    expect(names(host).length).toBe(0)
+    expect(host.querySelector('.empty')).toBeTruthy()
+  })
+})

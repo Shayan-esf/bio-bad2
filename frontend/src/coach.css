@@ -16,7 +16,8 @@
 .ob-choices{display:flex;flex-direction:column;gap:10px}
 .ob-choice{
   display:flex;align-items:center;gap:14px;width:100%;text-align:left;
-  padding:16px 18px;border-radius:var(--r-lg);background:var(--surface);
+  padding:16px 18px;border-radius:var(--r-subcard);background:var(--surface);
+  box-shadow:var(--card-shadow);
   font-size:17px;letter-spacing:-.012em;color:var(--label);
   border:1.5px solid transparent;transition:border-color var(--fast),background var(--fast),transform var(--fast)
 }

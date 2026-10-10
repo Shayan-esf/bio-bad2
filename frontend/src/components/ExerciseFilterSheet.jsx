@@ -48,7 +48,12 @@ export default function ExerciseFilterSheet({
   const [eqSearch, setEqSearch] = useState('')
   const [selectedEqs, setSelectedEqs] = useState(() => new Set(initialFilters.eqs || []))
   const [selectedBps, setSelectedBps] = useState(() => new Set(initialFilters.bps || []))
-  const [selectedCats, setSelectedCats] = useState(() => new Set(initialFilters.cats || []))
+  const [selectedCats, setSelectedCats] = useState(() => {
+    if (initialFilters.cats && initialFilters.cats.length > 0) {
+      return new Set(initialFilters.cats)
+    }
+    return new Set(['strength'])
+  })
   const [onlyAvailableEq, setOnlyAvailableEq] = useState(() => !!initialFilters.onlyAvailableEq)
 
   const profile = activeProfile(S)
@@ -129,7 +134,7 @@ export default function ExerciseFilterSheet({
   const resetAll = () => {
     setSelectedEqs(new Set())
     setSelectedBps(new Set())
-    setSelectedCats(new Set())
+    setSelectedCats(new Set(['strength']))
     setOnlyAvailableEq(false)
   }
 

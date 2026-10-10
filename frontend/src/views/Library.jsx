@@ -1,4 +1,4 @@
-import { useDeferredValue, useRef, useState } from 'react'
+import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { EXDB, BODYPARTS, allExercises, equipmentOf, categoriesOf, searchExercises, similarExercises } from '../lib/exercises.js'
@@ -14,28 +14,8 @@ import ExerciseViewToggle from '../components/ExerciseViewToggle.jsx'
 import { Button } from '../components/ui.jsx'
 import { tappable, useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
 import { useAutoMore } from '../lib/use-auto-more.js'
-import { isFav, sortFavouritesFirst } from '../lib/favourites.js'
-
-import { useDeferredValue, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useStore } from '../store/useStore.js'
-import { EXDB, BODYPARTS, allExercises, equipmentOf, categoriesOf, searchExercises, similarExercises } from '../lib/exercises.js'
-import { MUSCLE_NAME } from '../lib/muscles.js'
-import { activeProfile, exAvailable } from '../lib/equipment.js'
-import { bestWeightFor } from '../lib/history.js'
-import { fmtNum, exCount } from '../lib/format.js'
-import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
-import { Thumb } from '../components/Media.jsx'
-import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets.jsx'
-import Icon from '../components/Icon.jsx'
-import ExerciseViewToggle from '../components/ExerciseViewToggle.jsx'
-import { Button } from '../components/ui.jsx'
-import { tappable, useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
-import { useAutoMore } from '../lib/use-auto-more.js'
-import { isFav, sortFavouritesFirst } from '../lib/favourites.js'
+import { favIds, isFav, sortFavouritesFirst } from '../lib/favourites.js'
 import { openExerciseFilterSheet, equipmentIcon } from '../components/ExerciseFilterSheet.jsx'
-
-const PARETO_EQ = ['body weight', 'dumbbell', 'barbell', 'cable']
 
 export default function Library() {
   const nav = useNavigate()
@@ -44,12 +24,16 @@ export default function Library() {
   const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
   const [cat, setCat] = useState('')
+  const [onlyFavs, setOnlyFavs] = useState(false)
   const [advancedFilters, setAdvancedFilters] = useState({ eqs: [], bps: [], cats: [], onlyAvailableEq: false })
   const [showAll, setShowAll] = useState(false)   // ignore the active equipment profile for this session
   const [shown, setShown] = useState(40)
   const bpStrip = useRef(null)
+  const eqStrip = useRef(null)
   const moreRef = useAutoMore(() => setShown(s => s + 40))
   const profile = activeProfile(S)
+  const allList = useMemo(() => allExercises(S), [S])
+  const eqList = useMemo(() => equipmentOf(allList), [allList])
   // Your own exercises, counted the way the list below shows them (allExercises puts every
   // custom entry in front of the catalogue; deleting one removes it from customEx outright).
   const ownCount = (S.customEx || []).filter(c => c && c.id).length
@@ -59,7 +43,39 @@ export default function Library() {
   const activeEqs = advancedFilters.eqs.length ? advancedFilters.eqs : (eq ? [eq] : [])
   const activeCats = advancedFilters.cats.length ? advancedFilters.cats : (cat ? [cat] : [])
 
-  let baseList = allExercises(S)
+  const toggleBp = b => {
+    setAdvancedFilters(prev => {
+      const cur = prev.bps.length ? prev.bps : (bp ? [bp] : [])
+      const next = cur.includes(b) ? cur.filter(x => x !== b) : [...cur, b]
+      setBp(next.length === 1 ? next[0] : '')
+      return { ...prev, bps: next }
+    })
+    setShown(40)
+  }
+
+  const clearBps = () => {
+    setBp('')
+    setAdvancedFilters(prev => ({ ...prev, bps: [] }))
+    setShown(40)
+  }
+
+  const toggleEq = e => {
+    setAdvancedFilters(prev => {
+      const cur = prev.eqs.length ? prev.eqs : (eq ? [eq] : [])
+      const next = cur.includes(e) ? cur.filter(x => x !== e) : [...cur, e]
+      setEq(next.length === 1 ? next[0] : '')
+      return { ...prev, eqs: next }
+    })
+    setShown(40)
+  }
+
+  const clearEqs = () => {
+    setEq('')
+    setAdvancedFilters(prev => ({ ...prev, eqs: [] }))
+    setShown(40)
+  }
+
+  let baseList = allList
 
   // 1. Muscle / Body part filter
   if (activeBps.length) {
@@ -79,13 +95,19 @@ export default function Library() {
   // 5. Specific equipment selection
   const finalFiltered = activeEqs.length ? eqFiltered.filter(e => e.eq && activeEqs.includes(e.eq)) : eqFiltered
 
+  // 6. Saved / Bookmarked filter
+  const favFiltered = onlyFavs ? finalFiltered.filter(e => isFav(S, e.id)) : finalFiltered
+
   // Favourites float to top
-  const f = sortFavouritesFirst(finalFiltered, S)
+  const f = sortFavouritesFirst(favFiltered, S)
 
   useRevealActiveChip(bpStrip, bp)
+  useRevealActiveChip(eqStrip, eq)
+
+  const favCount = favIds(S).length
 
   // Live count in search bar when search or any filter is active
-  const hasFilterActive = !!(activeBps.length || activeEqs.length || activeCats.length || advancedFilters.onlyAvailableEq)
+  const hasFilterActive = !!(onlyFavs || activeBps.length || activeEqs.length || activeCats.length || advancedFilters.onlyAvailableEq)
   const narrowed = !!(q.trim() || hasFilterActive)
 
   const qLate = useDeferredValue(q)
@@ -93,9 +115,9 @@ export default function Library() {
     ? similarExercises(allExercises(S).filter(e => (!activeBps.length || activeBps.includes(e.bp)) && (!profile || showAll || exAvailable(S, e))), q, f, f.length ? 12 : 30)
     : []
 
-  const activeFilterCount = (advancedFilters.bps.length || (bp ? 1 : 0)) +
-    (advancedFilters.eqs.length || (eq ? 1 : 0)) +
-    (advancedFilters.cats.length || (cat ? 1 : 0)) +
+  const activeFilterCount = activeBps.length +
+    activeEqs.length +
+    activeCats.length +
     (advancedFilters.onlyAvailableEq ? 1 : 0)
 
   const openFilters = () => {
@@ -109,19 +131,9 @@ export default function Library() {
       },
       onApply: next => {
         setAdvancedFilters(next)
-        if (next.bps.length === 1 && !next.eqs.length && !next.cats.length) {
-          setBp(next.bps[0])
-          setEq('')
-          setCat('')
-        } else if (next.eqs.length === 1 && !next.bps.length && !next.cats.length) {
-          setEq(next.eqs[0])
-          setBp('')
-          setCat('')
-        } else {
-          setBp('')
-          setEq('')
-          setCat('')
-        }
+        setBp(next.bps.length === 1 ? next.bps[0] : '')
+        setEq(next.eqs.length === 1 ? next.eqs[0] : '')
+        setCat(next.cats.length === 1 ? next.cats[0] : '')
         setShown(40)
       }
     })
@@ -131,6 +143,7 @@ export default function Library() {
     setBp('')
     setEq('')
     setCat('')
+    setOnlyFavs(false)
     setAdvancedFilters({ eqs: [], bps: [], cats: [], onlyAvailableEq: false })
     setShown(40)
   }
@@ -139,7 +152,7 @@ export default function Library() {
     const best = bestWeightFor(S, e.id)
     return <div key={e.id} className="item" {...tappable(() => exerciseDetailSheet(e))}>
       <Thumb ex={e} />
-      <div className="grow"><div className={`tt ${exerciseNameClass(e)}`}>{isFav(S, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</div></div>
+      <div className="grow"><div className={`tt ${exerciseNameClass(e)}`}>{isFav(S, e.id) && <Icon name="bookmarkFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</div></div>
       {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}
       <Button size="sm" variant="tinted" icon="plus" onClick={ev => { ev.stopPropagation(); addToRoutineSheet(e) }}>{t('Plan')}</Button>
     </div>
@@ -159,6 +172,17 @@ export default function Library() {
         {q && <button className="clear" onClick={() => { setQ(''); setShown(40) }} aria-label={t('Clear')}><Icon name="xmark" /></button>}
       </div>
       <button
+        className={'btn-filter-trigger btn-fav-trigger' + (onlyFavs ? ' on' : '')}
+        onClick={() => { setOnlyFavs(v => !v); setShown(40) }}
+        aria-label={t('Favourites')}
+        title={t('Favourites')}
+        aria-pressed={onlyFavs}
+      >
+        <Icon name={onlyFavs ? 'bookmarkFill' : 'bookmark'} />
+        <span className="btn-filter-label">{t('Favourites')}</span>
+        {favCount > 0 && <span className="btn-filter-badge">{fmtNum(favCount)}</span>}
+      </button>
+      <button
         className={'btn-filter-trigger' + (activeFilterCount > 0 ? ' on' : '')}
         onClick={openFilters}
         aria-label={t('Filter')}
@@ -177,48 +201,46 @@ export default function Library() {
         {showAll ? t('Filter by "{0}"', profile.name) : t('Show all equipment')}
       </button>
     </div>}
-    {/* Single clean Pareto 80/20 quick-access horizontal strip */}
-    <div className="chips pareto-chips" ref={bpStrip} style={{ marginBottom: 12 }}>
-      <button
-        className={'chip nocap' + (!activeBps.length && !activeEqs.length && !activeCats.length ? ' on' : '')}
-        onClick={clearAllFilters}
-      >
-        {t('All')}
-      </button>
-      {BODYPARTS.map(b => (
+    {/* Two distinct stacked chip rows: 1. Body parts (کجای بدن), 2. Equipment (دستگاه‌ها و وسایل) */}
+    <div className="library-chips-wrap" style={{ marginBottom: 12 }}>
+      {/* Row 1: Body parts (کجای بدن) */}
+      <div className="chips bp-chips" ref={bpStrip}>
         <button
-          key={b}
-          className={'chip' + ((bp === b || (advancedFilters.bps.length === 1 && advancedFilters.bps[0] === b)) ? ' on' : '')}
-          onClick={() => {
-            const isCurrent = bp === b || (advancedFilters.bps.length === 1 && advancedFilters.bps[0] === b)
-            setBp(isCurrent ? '' : b)
-            setEq('')
-            setCat('')
-            setAdvancedFilters({ eqs: [], bps: [], cats: [], onlyAvailableEq: false })
-            setShown(40)
-          }}
+          className={'chip nocap' + (!activeBps.length ? ' on' : '')}
+          onClick={clearBps}
         >
-          {t(b)}
+          {t('All')}
         </button>
-      ))}
-      <div className="pareto-divider" aria-hidden="true" />
-      {PARETO_EQ.map(e => (
+        {BODYPARTS.map(b => (
+          <button
+            key={b}
+            className={'chip' + (activeBps.includes(b) ? ' on' : '')}
+            onClick={() => toggleBp(b)}
+          >
+            {t(b)}
+          </button>
+        ))}
+      </div>
+
+      {/* Row 2: Equipment (دستگاه‌ها و وسایل) */}
+      <div className="chips eq-chips" ref={eqStrip}>
         <button
-          key={e}
-          className={'chip chip-eq' + ((eq === e || (advancedFilters.eqs.length === 1 && advancedFilters.eqs[0] === e)) ? ' on' : '')}
-          onClick={() => {
-            const isCurrent = eq === e || (advancedFilters.eqs.length === 1 && advancedFilters.eqs[0] === e)
-            setEq(isCurrent ? '' : e)
-            setBp('')
-            setCat('')
-            setAdvancedFilters({ eqs: [], bps: [], cats: [], onlyAvailableEq: false })
-            setShown(40)
-          }}
+          className={'chip nocap' + (!activeEqs.length ? ' on' : '')}
+          onClick={clearEqs}
         >
-          <Icon name={equipmentIcon(e)} />
-          <span>{t(e)}</span>
+          {t('All')}
         </button>
-      ))}
+        {eqList.map(e => (
+          <button
+            key={e}
+            className={'chip chip-eq' + (activeEqs.includes(e) ? ' on' : '')}
+            onClick={() => toggleEq(e)}
+          >
+            <Icon name={equipmentIcon(e)} />
+            <span>{t(e)}</span>
+          </button>
+        ))}
+      </div>
     </div>
     <div className={'list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')}>
       <div className="item ex-new" {...tappable(() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim()))}>
@@ -226,7 +248,14 @@ export default function Library() {
         <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, and a photo or video if you like')}</div></div><Icon name="plus" className="chev" />
       </div>
       {f.slice(0, shown).map(row)}
-      {f.length === 0 && !similar.length && <div className="empty"><div className="ico"><Icon name="magnifier" /></div>{t('No match')}</div>}
+      {f.length === 0 && !similar.length && (
+        <div className="empty">
+          <div className="ico"><Icon name={onlyFavs ? 'bookmark' : 'magnifier'} /></div>
+          {onlyFavs
+            ? t('No favourites yet. Tap the star on an exercise to add one.')
+            : t('No match')}
+        </div>
+      )}
       {similar.length > 0 && <h4 className="sec similar-label">{f.length ? t('Similar exercises') : t('No exact match. These come close:')}</h4>}
       {similar.map(row)}
     </div>

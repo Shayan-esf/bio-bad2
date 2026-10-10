@@ -405,7 +405,7 @@ export default function Settings({ page = null, find = null, via = null }) {
   const layout = ['list', 'compact', 'focus'].includes(S.workoutView) ? S.workoutView : 'cards'
   const layoutLabel = { cards: t('Cards'), list: t('List'), compact: t('Compact') }[layout]
   const activeProfile = (S.equipProfiles || []).find(p => p.id === S.activeEquipId)
-  const themeLabel = { dark: t('Dark'), light: t('Light'), system: t('System') }[S.theme || 'dark'] || t('Dark')
+  const themeLabel = { dark: t('Dark'), light: t('Light'), system: t('System') }[S.theme || 'light'] || t('Light')
   // The value a root row shows, so most questions are answered without opening the page.
   const preview = {
     workout: () => (S.restSec > 0 ? t('{0} rest', fmtRest(S.restSec)) : t('No rest timer')) + ' · ' + layoutLabel,
@@ -661,7 +661,7 @@ export default function Settings({ page = null, find = null, via = null }) {
         {ctx.nameLang && <>
           <Row icon="globe" iconTint="var(--purple)" title={t('English exercise names')}
             subtitle={t('Show the English name in parentheses next to the translated one.')}>
-            <Switch checked={S.enParens?.[baseLang(lang)] ?? true}
+            <Switch checked={S.enParens?.[baseLang(lang)] ?? (baseLang(lang) === 'fa' ? false : true)}
               disabled={S.enOnly?.[baseLang(lang)] === true}
               onChange={v => update(s => { s.enParens = { ...(s.enParens || {}), [baseLang(lang)]: v } })} />
           </Row>
@@ -719,11 +719,11 @@ export default function Settings({ page = null, find = null, via = null }) {
           <Segmented
             className="seg-inline"
             options={[
-              { value: 'dark', icon: 'moon', label: t('Dark') },
               { value: 'light', icon: 'sun', label: t('Light') },
+              { value: 'dark', icon: 'moon', label: t('Dark') },
               { value: 'system', icon: 'gear', label: t('System') },
             ]}
-            value={S.theme || 'dark'}
+            value={S.theme || 'light'}
             onChange={v => update(s => { s.theme = v })}
           />
         </Row>
@@ -835,7 +835,7 @@ export default function Settings({ page = null, find = null, via = null }) {
           build there is no address bar and no about box, so without this there is no way to tell
           which build you are running, or whether an update actually installed. */}
       <div className="dim small sp-version">
-        openGym v{__APP_VERSION__} · {t('free & open source (AGPL v3)')}<br />
+        بیو پاد · BioPad v{__APP_VERSION__} · {t('free & open source (AGPL v3)')}<br />
         <a href="https://github.com/DuarteSantos8/openGym" target="_blank" rel="noopener">{t('Source code')}</a><br />
         {/* Attribution the media licence asks for word for word (agreement §8c), so it is not translated */}
         Exercise media © Aliaksandr Makatserchyk, <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a>, gymvisual.com.
@@ -918,14 +918,14 @@ export default function Settings({ page = null, find = null, via = null }) {
   }
 
   /* ---------------- the root ---------------- */
-  return <SettingsRoot ctx={ctx} preview={preview} open={open} user={user} sync={sync}
+  return <SettingsRoot S={S} update={update} ctx={ctx} preview={preview} open={open} user={user} sync={sync}
     home={() => nav('/home')} go={(hit) => {
       if (hit.page === 'coach') { nav('/coach/setup'); return }
       nav('/settings/' + hit.page, hit.isPage ? undefined : { state: hit.via ? { find: hit.title, via: hit.via } : { find: hit.title } })
     }} />
 }
 
-function SettingsRoot({ ctx, preview, open, user, sync, home, go }) {
+function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, go }) {
   // The router's key for this history entry (what useLocation().key reads), taken once.
   const [key] = useState(() => window.history.state?.key || null)
   const [q, setQ] = useState(() => (key && lastQuery.key === key ? lastQuery.q : ''))
@@ -954,6 +954,26 @@ function SettingsRoot({ ctx, preview, open, user, sync, home, go }) {
         <Row key={h.page + ':' + h.title} icon={h.icon} iconTint={h.tint} title={h.label} subtitle={h.trail} accessory="chevron" onClick={() => go(h)} />
       ))}
     </Section> : <div className="sp-empty">{t('No setting matches “{0}”.', q.trim())}</div>) : <>
+      <div className="card" style={{ padding: '12px 14px', marginBottom: 16 }}>
+        <div className="row between" style={{ gap: 12 }}>
+          <div className="row" style={{ gap: 9 }}>
+            <span className="lrow-i" style={{ '--tint': 'var(--purple)', width: 34, height: 34, fontSize: 16, borderRadius: 10 }}>
+              <Icon name="palette" />
+            </span>
+            <span style={{ fontSize: 15, fontWeight: 700 }}>{t('Theme')}</span>
+          </div>
+          <Segmented
+            className="seg-inline"
+            options={[
+              { value: 'light', icon: 'sun', label: t('Light') },
+              { value: 'dark', icon: 'moon', label: t('Dark') },
+              { value: 'system', icon: 'gear', label: t('System') },
+            ]}
+            value={S.theme || 'light'}
+            onChange={v => update(s => { s.theme = v })}
+          />
+        </div>
+      </div>
       <Section>
         <button className="lrow tap sp-acct" onClick={() => open('account')}>
           <span className={'sp-avatar' + (initial ? ' on' : '')} aria-hidden="true">{initial || <Icon name="personCircle" />}</span>

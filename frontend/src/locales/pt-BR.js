@@ -1403,4 +1403,11 @@ export const PT_BR_OVERRIDES = {
   'Gentle, for headphones or a quiet room.': 'Suave, para fones de ouvido ou um lugar silencioso.',
 }
 
-export default { ...pt, ...PT_BR_OVERRIDES }
+export default { ...pt, ...PT_BR_OVERRIDES,
+  "Filter": "Filtro",
+  "Filters": "Filtros",
+  "Show results": "Mostrar resultados",
+  "Category": "Categoria",
+  "Categories": "Categorias",
+  "Workout type": "Tipo de treino",
+}

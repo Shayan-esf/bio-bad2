@@ -213,7 +213,7 @@ function MuscleBalance({ S }) {
     {completionSummary}
   </>
 
-  return <div className="card">
+  return <div className="card card-sleep">
     <Segmented className="seg-range" value={view} onChange={setView}
       options={[{ value: 'balance', label: t('Muscle balance') }, { value: 'fatigue', label: t('Fatigue') }, { value: 'strength', label: t('Strength') }]} />
     {view === 'balance' ? <>
@@ -332,7 +332,7 @@ function EffortCard({ S }) {
   // Bins run hardest-first in both scales: RIR 0 and RPE 10 are the same set.
   const binLabel = b => kind === 'rpe' ? (b.tail ? '≤ 6' : String(10 - b.rir)) : (b.tail ? b.rir + '+' : String(b.rir))
 
-  return <div className="card">
+  return <div className="card card-stress">
     <h2>{t('Effort')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {t('how close to failure')}{estimated ? ' · ' + t('estimated') : ''}</span></h2>
     <Segmented className="seg-range" value={win} onChange={setWin}
       options={[{ value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
@@ -381,7 +381,7 @@ export function WeeklyPlanVolume({ S }) {
   const muscles = rankOf(load).worked
   const shown = all ? muscles : muscles.slice(0, PLAN_VOLUME_ROWS)
   const max = muscles.length ? load[muscles[0]] : 0
-  return <div className="card" id="weekly-volume" data-weekly-muscle-volume>
+  return <div className="card card-activity" id="weekly-volume" data-weekly-muscle-volume>
     <h2 style={{ marginBottom: 2 }}>{t('Weekly muscle volume')}</h2>
     <div className="muted small" style={{ marginBottom: 10 }}>{t('Planned sets per week, from your plan.')}</div>
     {muscles.length ? shown.map(muscle => <div className="mrow" key={muscle}>
@@ -622,7 +622,7 @@ export default function Stats() {
 
     </div>
 
-    <div className="card">
+    <div className="card card-activity">
       <h2>{t('Activity (last 12 months)')}</h2>
       <Heatmap
         S={S}
@@ -654,7 +654,7 @@ export default function Stats() {
     {(hasEffort(S) || hasEstimableEffort(S)) && <EffortCard S={S} />}
 
     <div className="cols">
-      <div className="card">
+      <div className="card card-energy">
         <div className="row between bw-head" style={{ marginBottom: 8 }}>
           <h2 style={{ margin: 0 }}>{t('Body weight')}</h2>
           <div className="row" style={{ gap: 8 }}>
@@ -671,7 +671,7 @@ export default function Stats() {
         </div>}
       </div>
 
-      <div className="card">
+      <div className="card card-activity">
         <h2>{t('Exercise progress')}</h2>
         {exHist.length ? <>
           <div className="sect-b" style={{ marginBottom: 10 }}>

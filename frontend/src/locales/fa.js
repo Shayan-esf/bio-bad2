@@ -1203,8 +1203,8 @@ export default {
   'Remove from favourites': 'حذف از علاقه‌مندی‌ها',
   'Added to favourites': 'به علاقه‌مندی‌ها اضافه شد',
   'Removed from favourites': 'از علاقه‌مندی‌ها حذف شد',
-  'Favourites': 'علاقه‌مندی‌ها',
-  'No favourites yet. Tap the star on an exercise to add one.': 'هنوز موردی در علاقه‌مندی‌ها نیست. ستاره کنار هر حرکت را برای افزودن لمس کنید.',
+  'Favourites': 'نشان‌شده‌ها',
+  'No favourites yet. Tap the star on an exercise to add one.': 'هنوز حرکتی نشان نشده است. ستاره کنار هر حرکت را برای افزودن لمس کنید.',
   'Set up your weekly routine to get going, or grab a ready-made starter plan.': 'برنامه هفتگی خود را تنظیم کنید یا از برنامه‌های آماده شروع کنید.',
   'Load starter plan': 'بارگذاری برنامه آماده',
   'Choose starter plan': 'انتخاب برنامه آماده',
@@ -2256,5 +2256,11 @@ export default {
   'Ding-dong. Rest is over, class is in.': 'دینگ‌دانگ. استراحت تمام شد، وقت ست بعدیه.',
   'Your sports watch, calling you back.': 'ساعت ورزشی‌تان شما را فرا می‌خواند.',
   'Coach wants you back on the bar.': 'مربی می‌خواهد به میله هالتر برگردید.',
-  'Gentle, for headphones or a quiet room.': 'ملایم، مناسب هدفون یا محیط خلوت.'
+  'Gentle, for headphones or a quiet room.': 'ملایم، مناسب هدفون یا محیط خلوت.',
+  "Filter": "فیلتر",
+  "Filters": "فیلترها",
+  "Show results": "مشاهده نتایج",
+  "Category": "دسته‌بندی",
+  "Categories": "دسته‌بندی‌ها",
+  "Workout type": "نوع تمرین",
 }
