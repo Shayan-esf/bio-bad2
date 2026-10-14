@@ -69,7 +69,7 @@ export default function PlanView() {
               : (mode === 'rotation' ? t('Your routines in a loop') : t('Your weekly routine'))}
           </div>
         </div>
-        <div className="hdr-acts" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div className="hdr-acts flex flex-none items-center gap-2">
           <button
             className="iconbtn"
             onClick={() => setImportModalOpen(true)}

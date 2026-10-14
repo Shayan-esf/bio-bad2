@@ -1,14 +1,16 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../../store/core/useStore.js'
-import { EXDB, BODYPARTS, allExercises, equipmentOf, categoriesOf, searchExercises, similarExercises } from '../../../lib/exercise/exercises.js'
+import { EXDB, BODYPARTS, allExercises, equipmentOf, searchExercises, similarExercises } from '../../../lib/exercise/exercises.js'
 import { activeProfile, exAvailable } from '../../../lib/exercise/equipment.js'
-import { tn, t } from '../../../lib/i18n/i18n.js'
+import { tn, t, baseLang, getLang } from '../../../lib/i18n/i18n.js'
+import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import { useRevealActiveChip } from '../../../lib/hooks/use-sheet-keyboard.js'
 import { useAutoMore } from '../../../lib/hooks/use-auto-more.js'
 import { favIds, isFav, sortFavouritesFirst } from '../../../lib/exercise/favourites.js'
 import { openExerciseFilterSheet } from '../../../components/exercises/ExerciseFilterSheet.jsx'
 import { Button } from '../../../components/ui/controls.jsx'
+import Icon from '../../../components/ui/Icon.jsx'
 
 // Sub-features
 import ExerciseFilterBar from '../features/filter-search/ExerciseFilterBar.jsx'
@@ -18,8 +20,9 @@ export default function ExercisesView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const [q, setQ] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
   const [bp, setBp] = useState('')
-  const [eq, setEq] = useState('dumbbell')
+  const [eq, setEq] = useState('')
   const [cat, setCat] = useState('')
   const [onlyFavs, setOnlyFavs] = useState(false)
   const [advancedFilters, setAdvancedFilters] = useState({ eqs: [], bps: [], cats: [], onlyAvailableEq: false })
@@ -65,6 +68,12 @@ export default function ExercisesView() {
   }, [activeBps, availableBps])
 
   const toggleBp = b => {
+    if (!b) {
+      setBp('')
+      setAdvancedFilters(prev => ({ ...prev, bps: [] }))
+      setShown(40)
+      return
+    }
     setAdvancedFilters(prev => {
       const cur = prev.bps.length ? prev.bps : (effectiveBps.length ? effectiveBps : [])
       const next = cur.includes(b) ? cur.filter(x => x !== b) : [...cur, b]
@@ -75,6 +84,12 @@ export default function ExercisesView() {
   }
 
   const toggleEq = e => {
+    if (!e) {
+      setEq('')
+      setAdvancedFilters(prev => ({ ...prev, eqs: [] }))
+      setShown(40)
+      return
+    }
     setAdvancedFilters(prev => {
       const cur = prev.eqs.length ? prev.eqs : (effectiveEqs.length ? effectiveEqs : [])
       const next = cur.includes(e) ? cur.filter(x => x !== e) : [...cur, e]
@@ -141,29 +156,49 @@ export default function ExercisesView() {
     setShown(40)
   }
 
+  const isFa = baseLang(getLang()) === 'fa'
+
   return (
     <>
-      <div className="hdr lib-hdr">
-        <div><h1>{t('Exercises')}</h1></div>
-        <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
-        <div className="sub lib-count">
-          {ownCount
-            ? tn('{1} animated exercises + 1 of your own', '{1} animated exercises + {0} of your own', ownCount, EXDB.length)
-            : t('{0} exercises with animations', EXDB.length)}
+      {/* 1. Header: Integrated Title, Count Badge, and Search Action Button */}
+      <header className="w-full flex items-center justify-between gap-3 mb-3.5" dir={isFa ? 'rtl' : 'ltr'}>
+        <div className="flex items-center gap-2.5 min-w-0 text-start">
+          <h1 className="text-2xl font-black text-[var(--label)] m-0 tracking-tight leading-none">
+            {isFa ? 'بانک حرکات' : t('Exercises')}
+          </h1>
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--surface-3)] border border-black/5 dark:border-white/5 text-[11px] font-bold text-[var(--label-2)] tabular-nums leading-none">
+            {isFa ? `${toPersianDigits(EXDB.length)} حرکت` : t('{0} exercises', EXDB.length)}
+          </span>
         </div>
-      </div>
+
+        <button
+          type="button"
+          onClick={() => setSearchOpen(v => !v)}
+          aria-label={t('Search exercises…')}
+          aria-expanded={searchOpen || !!q}
+          title={t('Search exercises…')}
+          className={`iconbtn ${searchOpen || q ? 'on' : ''}`}
+        >
+          <Icon name={searchOpen && !q ? 'xmark' : 'magnifier'} />
+        </button>
+      </header>
 
       <ExerciseFilterBar
         q={q}
         setQ={setQ}
+        searchOpen={searchOpen}
+        setSearchOpen={setSearchOpen}
+        onOpenMuscles={() => nav('/muscles')}
         bp={bp}
         toggleBp={toggleBp}
         availableBps={availableBps}
         bpStrip={bpStrip}
+        selectedBps={effectiveBps}
         eq={eq}
         toggleEq={toggleEq}
         eqList={eqList}
         eqStrip={eqStrip}
+        selectedEqs={effectiveEqs}
         onlyFavs={onlyFavs}
         setOnlyFavs={setOnlyFavs}
         favCount={favCount}
@@ -179,6 +214,7 @@ export default function ExercisesView() {
         exercises={f}
         shown={shown}
         moreRef={moreRef}
+        onMore={() => setShown(s => s + 40)}
         similar={similar}
         q={q}
       />

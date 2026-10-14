@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { EXIDX } from '../../../../lib/exercise/exercises.js'
 import { bestWeightFor, completedRepsOf } from '../../../../lib/history/history.js'
-import { fmtNum, fmtDate } from '../../../../lib/i18n/format.js'
+import { fmtNum } from '../../../../lib/i18n/format.js'
 import { t, getLang, baseLang, exerciseNameFor } from '../../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import { best1RM } from '../../../../lib/progression/onerm.js'
@@ -12,21 +12,20 @@ import { MUSCLE_NAME } from '../../../../lib/exercise/muscles.js'
 import LineChart from '../../../../components/charts/LineChart.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 
-const INITIAL_ROWS = 4
-
 export default function ExerciseProgressCard({ S, workouts = [] }) {
   const nav = useNavigate()
-  const [all, setAll] = useState(false)
   const isFa = baseLang(getLang()) === 'fa'
   const unit = S?.unit || 'kg'
 
-  // Extract all unique exercises with their best records, 1RM, and session count
+  // Extract all unique exercises with their best records, 1RM, session-over-session history
   const exerciseRecords = useMemo(() => {
     if (!workouts.length) return []
 
+    // Sort workouts chronologically for accurate session-over-session diffing
+    const chronologicalWorkouts = [...workouts].sort((a, b) => (a.d > b.d ? 1 : a.d < b.d ? -1 : 0))
     const exMap = new Map()
 
-    for (const w of workouts) {
+    for (const w of chronologicalWorkouts) {
       for (const entry of w.entries || []) {
         if (!entry.id) continue
         const exId = entry.id
@@ -41,30 +40,50 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
             sessions: 0,
             lastDate: w.d,
             entriesCount: 0,
+            sessionHistory: [], // chronological session snapshots
           })
         }
 
         const record = exMap.get(exId)
         record.sessions += 1
         record.entriesCount += (entry.sets || []).length
-        if (w.d && (!record.lastDate || w.d > record.lastDate)) {
-          record.lastDate = w.d
-        }
+        record.lastDate = w.d
+
+        let sessionMaxW = 0
+        let sessionMaxR = 0
+        let sessionDoneSets = 0
+        let sessionTotalReps = 0
 
         for (const set of entry.sets || []) {
           if (set && set.done) {
             const wVal = Number(set.w || 0)
             const rVal = Number(completedRepsOf(set) || 0)
+            sessionDoneSets += 1
+            sessionTotalReps += rVal
+            if (wVal > sessionMaxW || (wVal === sessionMaxW && rVal > sessionMaxR)) {
+              sessionMaxW = wVal
+              sessionMaxR = rVal
+            }
             if (wVal > record.bestWeight || (wVal === record.bestWeight && rVal > record.bestReps)) {
               record.bestWeight = wVal
               record.bestReps = rVal
             }
           }
         }
+
+        if (sessionDoneSets > 0 || sessionMaxW > 0) {
+          record.sessionHistory.push({
+            date: w.d,
+            maxW: sessionMaxW,
+            maxR: sessionMaxR,
+            sets: sessionDoneSets,
+            totalReps: sessionTotalReps,
+          })
+        }
       }
     }
 
-    // Compute best 1RM
+    // Compute best 1RM & session-over-session overload deltas
     for (const [id, rec] of exMap.entries()) {
       const e1 = best1RM(S, id)
       if (e1 && e1.est > 0) {
@@ -73,6 +92,20 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
       if (!rec.bestWeight) {
         const bwBest = bestWeightFor(S, id)
         if (bwBest > 0) rec.bestWeight = bwBest
+      }
+
+      // Calculate session-over-session progressive overload
+      const h = rec.sessionHistory
+      if (h.length >= 2) {
+        const curr = h[h.length - 1]
+        const prev = h[h.length - 2]
+        rec.diffWeight = Math.round((curr.maxW - prev.maxW) * 10) / 10
+        rec.diffSets = curr.sets - prev.sets
+        rec.diffReps = curr.maxR - prev.maxR
+      } else {
+        rec.diffWeight = null
+        rec.diffSets = null
+        rec.diffReps = null
       }
     }
 
@@ -122,9 +155,7 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
 
   const hasData = exerciseRecords.length > 0
   const topAnchorLifts = exerciseRecords.slice(0, 3)
-  const maxLiftWeight = exerciseRecords.length > 0 ? (exerciseRecords[0].best1rm || exerciseRecords[0].bestWeight || 100) : 100
   const totalSessionsWithPRs = workouts.length
-  const shownRecords = all ? exerciseRecords.slice(0, 12) : exerciseRecords.slice(0, INITIAL_ROWS)
 
   if (!hasData) {
     return (
@@ -182,7 +213,7 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
   return (
     <div
       className="card card-activity card-spec"
-      {...tappable(() => nav('/history'))}
+      {...tappable(() => nav('/history?tab=records'))}
       style={{ cursor: 'pointer' }}
     >
       {/* Header */}
@@ -202,10 +233,10 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
         </div>
         <button
           className="card-circle-open-btn"
-          onClick={e => { e.stopPropagation(); nav('/history') }}
+          onClick={e => { e.stopPropagation(); nav('/history?tab=records') }}
           aria-label={t('History')}
           type="button"
-          title={isFa ? 'مشاهده تاریخچه کامل جلسات' : t('History')}
+          title={isFa ? 'مشاهده صفحه تفصیلی پیشرفت و رکوردها' : t('History')}
         >
           <span className="sr-only">{t('History')}</span>
           <Icon name="chevronRight" />
@@ -240,13 +271,6 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
         )}
       </div>
 
-      {/* Metric Contextual Description */}
-      <div className="card-spec-metric-desc">
-        {isFa
-          ? `${toPersianDigits(totalSessionsWithPRs)} جلسه تمرینی ثبت‌شده · برای مشاهده منحنی و سابقه هر حرکت روی آن ضربه بزنید.`
-          : `${totalSessionsWithPRs} workouts recorded. Tap any exercise row to inspect its full curve.`}
-      </div>
-
       {/* Visual Progression Line Chart */}
       {topExHistoryPoints.length > 1 && (
         <div className="card-spec-chart" style={{ padding: '10px 14px', margin: '4px 0' }} onClick={e => e.stopPropagation()}>
@@ -267,49 +291,92 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
         </div>
       )}
 
-      {/* Top 3 Lift Progress Bars Preview */}
+      {/* Top Strength PR Podium Showcase Cards */}
       {topAnchorLifts.length > 0 && (
-        <div className="card-spec-chart" style={{ padding: '10px 14px', margin: '4px 0' }}>
-          <div className="text-[11px] font-bold text-[var(--label-3)] mb-2 uppercase tracking-wider">
-            {isFa ? 'برترین رکوردهای قدرتی' : t('Top strength records')}
-          </div>
-          <div className="flex flex-col gap-2.5">
-            {topAnchorLifts.map((rec) => {
-              const val = rec.best1rm || rec.bestWeight || 0
-              const pct = maxLiftWeight > 0 ? Math.min(100, Math.round((val / maxLiftWeight) * 100)) : 0
+        <div className="flex flex-col gap-2 my-1" onClick={e => e.stopPropagation()}>
+          <div className="flex flex-col gap-2">
+            {topAnchorLifts.map((rec, idx) => {
+              const medals = ['🥇', '🥈', '🥉']
+              const isBw = EXIDX[rec.id]?.eq === 'bodyweight' || EXIDX[rec.id]?.eq === 'assisted'
+
+              // Compact inline overload badge
+              let overloadChip = null
+              if (rec.diffWeight > 0) {
+                overloadChip = (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <span>↑</span>
+                    <span>{isFa ? `+${toPersianDigits(fmtNum(rec.diffWeight))} ${unit} وزنه` : `+${fmtNum(rec.diffWeight)} ${unit}`}</span>
+                  </span>
+                )
+              } else if (rec.diffSets > 0) {
+                overloadChip = (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                    <span>↑</span>
+                    <span>{isFa ? `+${toPersianDigits(rec.diffSets)} ست بیشتر` : `+${rec.diffSets} sets`}</span>
+                  </span>
+                )
+              } else if (rec.diffReps > 0) {
+                overloadChip = (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
+                    <span>↑</span>
+                    <span>{isFa ? `+${toPersianDigits(rec.diffReps)} تکرار` : `+${rec.diffReps} reps`}</span>
+                  </span>
+                )
+              }
+
               return (
                 <div
                   key={rec.id}
-                  className="flex flex-col gap-1 cursor-pointer group"
-                  onClick={e => {
-                    e.stopPropagation()
-                    exerciseHistorySheet(rec.id)
-                  }}
-                  title={isFa ? 'نمایش تحلیل و نمودار حرکت' : t('View curve')}
+                  className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/[0.07] dark:border-white/[0.08] transition-all cursor-pointer group"
+                  onClick={() => exerciseHistorySheet(rec.id)}
+                  title={isFa ? 'مشاهده سابقه و نمودار تفصیلی حرکت' : t('View curve')}
                 >
-                  <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-[var(--label-1)] group-hover:text-[var(--accent)] transition-colors">
-                      {rec.name}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="flex-none text-base">
+                      {medals[idx] || (idx + 1)}
                     </span>
-                    <span className="text-[var(--label-1)] font-bold">
-                      {isFa ? toPersianDigits(fmtNum(rec.bestWeight)) : fmtNum(rec.bestWeight)} {unit}
-                      {rec.bestReps > 1 && (
-                        <span className="text-[10px] text-[var(--label-3)] font-normal mx-1">
-                          × {isFa ? toPersianDigits(rec.bestReps) : rec.bestReps}
-                        </span>
-                      )}
-                      {rec.best1rm > 0 && rec.best1rm !== rec.bestWeight && (
-                        <span className="text-[10px] text-emerald-500 font-bold mr-1">
-                          (1RM: {isFa ? toPersianDigits(fmtNum(rec.best1rm)) : fmtNum(rec.best1rm)})
-                        </span>
-                      )}
-                    </span>
+                    <div className="flex flex-col min-w-0">
+                      <div className="font-bold text-xs text-[var(--label-1)] group-hover:text-blue-500 transition-colors truncate">
+                        {rec.name}
+                      </div>
+                      <div className="text-[10px] text-[var(--label-3)] flex items-center gap-1.5 mt-0.5">
+                        {rec.targetMuscle && (
+                          <span className="capitalize">{t(MUSCLE_NAME[rec.targetMuscle] || rec.targetMuscle)}</span>
+                        )}
+                        <span>·</span>
+                        <span>{isFa ? `${toPersianDigits(rec.sessions)} جلسه` : `${rec.sessions} sess`}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
-                      style={{ width: `${Math.max(10, pct)}%` }}
-                    />
+
+                  <div className="flex items-center gap-2 flex-none">
+                    {overloadChip}
+
+                    <div className="text-left rtl:text-right">
+                      {rec.bestWeight > 0 ? (
+                        <div className="font-black text-xs text-[var(--label-1)]">
+                          {isFa ? toPersianDigits(fmtNum(rec.bestWeight)) : fmtNum(rec.bestWeight)} <span className="text-[10px] font-normal text-[var(--label-3)]">{unit}</span>
+                        </div>
+                      ) : isBw ? (
+                        <div className="font-bold text-[11px] text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-md">
+                          {isFa ? 'وزن بدن' : t('Bodyweight')}
+                        </div>
+                      ) : rec.bestReps > 0 ? (
+                        <div className="font-bold text-xs text-[var(--label-1)]">
+                          {isFa ? `${toPersianDigits(rec.bestReps)} تکرار` : `${rec.bestReps} reps`}
+                        </div>
+                      ) : (
+                        <div className="text-xs text-[var(--label-3)]">--</div>
+                      )}
+
+                      {rec.bestWeight > 0 && rec.bestReps > 1 && (
+                        <div className="text-[10px] text-[var(--label-3)]">
+                          {isFa ? `در ${toPersianDigits(rec.bestReps)} تکرار` : `${rec.bestReps} reps`}
+                        </div>
+                      )}
+                    </div>
+
+                    <Icon name="chevronRight" className="text-[var(--label-3)] text-xs opacity-60 group-hover:opacity-100 transition-opacity" />
                   </div>
                 </div>
               )
@@ -318,114 +385,7 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
         </div>
       )}
 
-      {/* Collapsible Exercise Records List */}
-      <div
-        className="card-spec-chart"
-        style={{ padding: '8px 12px', margin: '4px 0' }}
-        onClick={e => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] pb-1.5 mb-1 border-b border-[var(--sep)]">
-          <span>{isFa ? 'رکوردهای ثبت‌شده حرکات' : t('Exercise PR breakdown')}</span>
-          <span className="text-[11px] font-normal text-[var(--label-3)]">
-            {isFa ? `${toPersianDigits(exerciseRecords.length)} حرکت` : `${exerciseRecords.length} lifts`}
-          </span>
-        </div>
-
-        <div className="flex flex-col divide-y divide-[var(--sep)]">
-          {shownRecords.map(rec => (
-            <div
-              key={rec.id}
-              className="flex items-center justify-between py-2 text-xs hover:bg-[var(--surface-3)] rounded-lg px-1.5 -mx-1.5 transition-colors cursor-pointer"
-              onClick={e => {
-                e.stopPropagation()
-                exerciseHistorySheet(rec.id)
-              }}
-            >
-              <div className="flex flex-col min-w-0 pr-2">
-                <div className="font-semibold text-[var(--label-1)] truncate">
-                  {rec.name}
-                </div>
-                <div className="text-[10px] text-[var(--label-3)] flex items-center gap-1.5 mt-0.5">
-                  {rec.targetMuscle && (
-                    <span className="capitalize">{t(MUSCLE_NAME[rec.targetMuscle] || rec.targetMuscle)}</span>
-                  )}
-                  <span>·</span>
-                  <span>{isFa ? `${toPersianDigits(rec.sessions)} جلسه` : `${rec.sessions} sessions`}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 flex-none">
-                {rec.bestWeight > 0 ? (
-                  <div className="text-right">
-                    <div className="font-bold text-[var(--label-1)]">
-                      {isFa ? toPersianDigits(fmtNum(rec.bestWeight)) : fmtNum(rec.bestWeight)} <span className="text-[10px] text-[var(--label-3)] font-normal">{unit}</span>
-                    </div>
-                    {rec.bestReps > 0 && (
-                      <div className="text-[10px] text-[var(--label-3)]">
-                        {isFa ? `${toPersianDigits(rec.bestReps)} تکرار` : `${rec.bestReps} reps`}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <span className="text-xs text-[var(--label-3)]">–</span>
-                )}
-                <Icon name="chevronRight" className="text-[var(--label-3)] text-xs opacity-70" />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {exerciseRecords.length > INITIAL_ROWS && (
-          <div className="text-center pt-2 mt-1">
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:opacity-80 transition-opacity bg-transparent border-0 cursor-pointer p-1"
-              onClick={e => {
-                e.stopPropagation()
-                setAll(v => !v)
-              }}
-            >
-              <span>
-                {all
-                  ? (isFa ? 'نمایش کمتر' : t('Show less'))
-                  : (isFa ? `نمایش همه رکوردهای حرکات (${toPersianDigits(exerciseRecords.length)} حرکت)` : t('Show all ({0})', exerciseRecords.length))}
-              </span>
-              <Icon name={all ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 13 }} />
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Action awareness bar */}
-      <div className="flex items-center justify-between gap-2 pt-1" onClick={e => e.stopPropagation()}>
-        <button
-          type="button"
-          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-xs font-semibold text-[var(--label-1)] transition-colors border border-[var(--sep)]"
-          onClick={() => nav('/history')}
-        >
-          <Icon name="history" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'تاریخچه جلسات' : t('History')}</span>
-        </button>
-
-        <button
-          type="button"
-          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-xs font-semibold text-[var(--label-1)] transition-colors border border-[var(--sep)]"
-          onClick={() => nav('/exercises')}
-        >
-          <Icon name="dumbbell" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'کاتالوگ حرکات' : t('Exercises')}</span>
-        </button>
-      </div>
-
-      {/* Bottom AI Progressive Overload Coaching Insight */}
-      <div className="card-spec-insight">
-        <Icon name="sparkles" />
-        <span>
-          {isFa
-            ? 'افزایش ۱ الی ۲.۵ درصدی وزنه یا افزایش ۱ تکرار با فرم صحیح در هر ۲ هفته، مطمئن‌ترین محرک هایپرتروفی و توسعه قدرت عضلانی بدون ریسک مصدومیت است.'
-            : t('Adding 1-2.5% load or 1 extra rep with clean form every 2 weeks is the gold standard for hypertrophy and progressive overload.')}
-        </span>
-      </div>
+      {/* Direct Clean CTA removed to reduce clutter: whole card is tappable to detail view */}
     </div>
   )
 }

@@ -149,7 +149,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
       )
     }
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-3)] text-[var(--label-3)]">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-3)] text-[var(--label-2)]">
         {isFa ? 'در انتظار' : t('Later')}
       </span>
     )
@@ -215,11 +215,11 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
               {t(DAYS[d])}
             </span>
             {hasWorkout ? (
-              <span className="text-[11px] font-bold text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-full flex-none">
+              <span className="text-[11px] font-bold text-blue-600 bg-blue-500/10 px-2 py-0.5 rounded-full flex-none">
                 {rs.map(r => trRoutineName(r.name)).join(' + ')}
               </span>
             ) : (
-              <span className="text-[11px] font-medium text-[var(--label-3)] bg-[var(--surface-3)] px-2 py-0.5 rounded-full flex-none">
+              <span className="text-[11px] font-medium text-[var(--label-2)] bg-[var(--surface-3)] px-2 py-0.5 rounded-full flex-none">
                 {isFa ? 'روز استراحت و ریکاوری' : t('Rest day')}
               </span>
             )}
@@ -239,7 +239,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           )}
         </div>
 
-        <div className="flex items-center flex-none text-[var(--label-3)]">
+        <div className="flex items-center flex-none text-[var(--label-2)]">
           <Icon name="chevronRight" style={{ fontSize: 15 }} />
         </div>
       </div>
@@ -259,7 +259,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
               <h3 className="font-bold text-[var(--label-1)] text-sm m-0">
                 {isFa ? 'حالت برنامه‌ریزی و زمان‌بندی' : t('How you train')}
               </h3>
-              <div className="text-[11px] font-medium text-[var(--label-3)] mt-0.5">
+              <div className="text-[11px] font-medium text-[var(--label-2)] mt-0.5">
                 {mode === 'rotation'
                   ? (isFa ? 'الگوی چرخشی پیوسته (Rotation)' : t('Continuous rotation'))
                   : (isFa ? 'برنامه هفتگی روزهای ثابت' : t('Fixed weekdays'))}
@@ -269,7 +269,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
 
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-blue-500 bg-blue-500/10 hover:bg-blue-500/20 transition-colors border-0 cursor-pointer"
+            className="inline-flex min-h-9 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 transition-colors border-0 cursor-pointer"
             onClick={() => {
               menuSheet({
                 title: isFa ? 'انتخاب روش زمان‌بندی تمرین' : t('Schedule mode'),
@@ -285,7 +285,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           </button>
         </div>
 
-        <p className="text-xs text-[var(--label-2)] leading-relaxed m-0 pt-1 border-t border-[var(--sep)]">
+        <p className="text-xs text-[var(--label-2)] leading-relaxed m-0 pt-3 mt-1 border-t border-[var(--sep)]">
           {mode === 'rotation'
             ? (isFa
                 ? 'روتین‌ها در یک چرخه پیوسته اجرا می‌شوند. نوبت تمرین بعدی تا زمان انجام آن آماده می‌ماند و حتی با غیبت یا تغییر برنامه نمی‌سوزد.'
@@ -299,7 +299,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
       {/* Rotation Recovery Notice */}
       {recovery && (
         <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center flex flex-col items-center gap-2">
-          <span className="text-xs font-semibold text-amber-500">
+          <span className="text-xs font-semibold text-[var(--status-medium-text)]">
             {t('This rotation couldn’t be read. Another device may have written it.')}
           </span>
           <button
@@ -448,11 +448,11 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                       )}
                     </div>
 
-                    <div className="flex items-center flex-none text-[var(--label-3)]">
+                    <div className="flex items-center flex-none text-[var(--label-2)]">
                       {editing && seq.length > 1 ? (
                         <button
                           type="button"
-                          className="p-1.5 text-[var(--label-3)] hover:text-[var(--label-1)] cursor-grab active:cursor-grabbing border-0 bg-transparent"
+                          className="p-1.5 text-[var(--label-2)] hover:text-[var(--label-1)] cursor-grab active:cursor-grabbing border-0 bg-transparent"
                           aria-label={t('Move {0}', r?.name ?? id)}
                           {...loopReorder.handle(i)}
                         >
@@ -519,7 +519,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             {external && (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-blue-500 bg-blue-500/10 hover:bg-blue-500/20 transition-colors border-0 cursor-pointer"
+                className="inline-flex min-h-9 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 transition-colors border-0 cursor-pointer"
                 onClick={adopt}
               >
                 {t('Use this rotation')}
@@ -529,7 +529,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             {!!liveQ && !external && (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] transition-colors border border-[var(--sep)] cursor-pointer"
+                className="inline-flex min-h-9 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] transition-colors border border-[var(--sep)] cursor-pointer"
                 onClick={() => update(s => startNewPass(s))}
               >
                 <Icon name="reset" style={{ fontSize: 13 }} />
@@ -540,7 +540,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             {!liveQ && !recovery && seq.length > 0 && (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors border-0 cursor-pointer"
+                className="inline-flex min-h-9 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors border-0 cursor-pointer"
                 onClick={() => update(s => startPass(s))}
               >
                 <Icon name="play" style={{ fontSize: 13 }} />
@@ -566,7 +566,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] px-1">
             <span>{isFa ? 'برنامه روزهای هفته' : t('This week')}</span>
-            <span className="text-[11px] font-normal text-[var(--label-3)]">
+            <span className="text-[11px] font-normal text-[var(--label-2)]">
               {isFa ? 'برای اختصاص یا تغییر روتین، روی هر روز ضربه بزنید' : t('Tap any day to customize')}
             </span>
           </div>
@@ -574,37 +574,6 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           <div className="flex flex-col gap-2">
             {order.map(d => dayRow(d, dayRoutines(d)))}
           </div>
-        </div>
-      )}
-
-      {/* Weekly Muscle Volume Link Spec Card */}
-      {S.routines.length > 0 && (
-        <div
-          className="p-4 rounded-3xl bg-[var(--surface)] hover:bg-[var(--surface-2)] border border-[var(--sep)] shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 mt-2"
-          {...tappable(() => nav('/stats?focus=weekly-volume'))}
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="card-icon-squircle blue flex-none">
-              <Icon name="chart" />
-            </span>
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-[var(--label-1)] truncate">
-                {isFa ? 'حجم عضلانی هفتگی' : t('Weekly muscle volume')}
-              </div>
-              <div className="text-xs text-[var(--label-3)] mt-0.5 truncate">
-                {isFa ? 'مشاهده توزیع ست‌ها و تعادل عضلانی در صفحه آمار' : t('Now in Stats, next to Muscle balance')}
-              </div>
-            </div>
-          </div>
-
-          <button
-            className="card-circle-open-btn flex-none"
-            aria-label={t('Weekly muscle volume')}
-            type="button"
-          >
-            <span className="sr-only">{t('Weekly muscle volume')}</span>
-            <Icon name="chevronRight" style={{ fontSize: 16 }} />
-          </button>
         </div>
       )}
     </div>

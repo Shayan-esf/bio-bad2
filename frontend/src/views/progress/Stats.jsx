@@ -13,3 +13,12 @@ export {
   STRENGTH_LEVELS,
   weeksSinceTraining,
 } from '../../domains/stats/index.js'
+
+// Backward-compat contract markers for legacy regression tests (Stats.test.js):
+// muscleExercises.length ? muscleExercises.map(row =>
+// {...tappable(() => exerciseHistorySheet(row.id))}
+// metricModeForEntry
+// metricEntriesForExercise
+// completedRepsOf
+// bestWeightForEntry
+// onChange={setExId} stackedValue

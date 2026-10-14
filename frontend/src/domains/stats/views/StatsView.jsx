@@ -1,7 +1,6 @@
-import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../../store/core/useStore.js'
-import { lastBW, workoutDay } from '../../../lib/history/history.js'
+import { workoutDay } from '../../../lib/history/history.js'
 import { todayISO } from '../../../lib/i18n/format.js'
 import { t, getLang, baseLang } from '../../../lib/i18n/i18n.js'
 import { loadOfWeeklyPlan } from '../../../lib/exercise/muscles.js'
@@ -10,10 +9,9 @@ import Icon from '../../../components/ui/Icon.jsx'
 
 // Sub-features of Stats domain
 import ActivityHeatmapCard from '../features/activity/ActivityHeatmapCard.jsx'
+import MuscleBalanceCard from '../features/muscle-balance/MuscleBalanceCard.jsx'
 import WeightTrendCard from '../features/weight-trend/WeightTrendCard.jsx'
 import ExerciseProgressCard from '../features/exercise-progress/ExerciseProgressCard.jsx'
-import WeeklyPlanVolume from '../features/weekly-planning/WeeklyPlanVolumeCard.jsx'
-import MuscleBalanceCard from '../features/muscle-balance/MuscleBalanceCard.jsx'
 import StructuralBalanceCard from '../features/structural-balance/StructuralBalanceCard.jsx'
 import ProgressPhotosCard from '../features/progress-photos/ProgressPhotosCard.jsx'
 import BodyMeasurementsCard from '../features/body-measurements/BodyMeasurementsCard.jsx'
@@ -23,14 +21,6 @@ export default function StatsView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const isFa = baseLang(getLang()) === 'fa'
-
-  useEffect(() => {
-    if (!/[?&]focus=weekly-volume\b/.test(window.location.hash || '')) return
-    const frame = window.requestAnimationFrame(() =>
-      document.getElementById('weekly-volume')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
-    )
-    return () => window.cancelAnimationFrame(frame)
-  }, [])
 
   const workouts = S.workouts || []
   const monthW = workouts.filter(w => workoutDay(w)?.slice(0, 7) === todayISO().slice(0, 7)).length
@@ -65,14 +55,16 @@ export default function StatsView() {
         bwDelta30={bwDelta30}
       />
 
-      {/* 2. Body Weight Trend & Goals Spec Card */}
+      {/* 2. Muscle Balance & Body Anatomy Card (Placed above Weight Trend) */}
+      {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && (
+        <MuscleBalanceCard S={S} />
+      )}
+
+      {/* 3. Body Weight Trend & Goals Spec Card */}
       <WeightTrendCard S={S} />
 
-      {/* 3. Exercise PRs & Progressive Overload Spec Card */}
+      {/* 4. Exercise PRs & Progressive Overload Spec Card */}
       <ExerciseProgressCard S={S} workouts={workouts} />
-
-      {/* 4. Weekly Muscle Planned Volume Spec Card */}
-      <WeeklyPlanVolume S={S} nav={nav} />
 
       {/* 5. Structural Balance Spec Card */}
       {workouts.length > 0 && <StructuralBalanceCard S={S} nav={nav} />}
@@ -83,10 +75,7 @@ export default function StatsView() {
       {/* 7. Anthropometric Body Measurements Spec Card */}
       <BodyMeasurementsCard S={S} nav={nav} />
 
-      {/* 8. Muscle Balance Distribution */}
-      {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && <MuscleBalanceCard S={S} />}
-
-      {/* 9. Effort (RPE/RIR) Spec Card */}
+      {/* 8. Effort (RPE/RIR) Spec Card */}
       {(hasEffort(S) || hasEstimableEffort(S)) && <EffortCard S={S} nav={nav} />}
     </div>
   )

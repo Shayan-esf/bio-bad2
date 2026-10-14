@@ -4,7 +4,6 @@ import {
   effortHistogram, HARD_RIR, MIN_RATED
 } from '../../../../lib/progression/effort.js'
 import { anchorsByWorkout, resolveSetRir, LB_TO_KG } from '../../../../lib/progression/recovery.js'
-import { effortOf } from '../../../../lib/history/history.js'
 import { fmtNum } from '../../../../lib/i18n/format.js'
 import { t, getLang, baseLang } from '../../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'

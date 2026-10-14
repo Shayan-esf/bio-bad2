@@ -43,40 +43,81 @@ export default function WeightTrendCard({ S }) {
 
   const shownEntries = all ? recentEntries.slice(0, 10) : recentEntries.slice(0, INITIAL_ROWS)
 
-  // SVG Trend Sparkline
+  const [selectedIdx, setSelectedIdx] = useState(null)
+
+  // SVG Trend Sparkline & Visual Trajectory (works even for 1 weigh-in!)
   const sparkPoints = useMemo(() => {
-    if (list.length < 2) return null
-    const pts = list.slice(-14).map((b, i) => ({
-      d: b.d,
-      w: Number(b.w),
-      idx: i
-    }))
-    const weights = pts.map(p => p.w)
-    const minW = Math.min(...weights)
-    const maxW = Math.max(...weights)
-    const span = maxW - minW || 1
-    const padMin = minW - span * 0.15
-    const padMax = maxW + span * 0.15
-    const range = padMax - padMin
+    if (!list.length) return null
 
-    const width = 280
-    const height = 75
-    const coords = pts.map((p, i) => {
-      const x = 15 + (i / (pts.length - 1)) * (width - 30)
-      const y = height - 12 - ((p.w - padMin) / range) * (height - 24)
-      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, w: p.w, d: p.d }
-    })
+    const width = 290
+    const height = 80
 
-    const polyline = coords.map(c => `${c.x},${c.y}`).join(' ')
-    const area = `${coords[0].x},${height} ` + coords.map(c => `${c.x},${c.y}`).join(' ') + ` ${coords[coords.length - 1].x},${height}`
+    // Case A: Multiple weigh-ins
+    if (list.length >= 2) {
+      const pts = list.slice(-14).map((b, i) => ({
+        d: b.d,
+        w: Number(b.w),
+        idx: i
+      }))
+      const weights = pts.map(p => p.w)
+      if (targetW) weights.push(targetW)
+      const minW = Math.min(...weights)
+      const maxW = Math.max(...weights)
+      const span = maxW - minW || 1
+      const padMin = minW - span * 0.15
+      const padMax = maxW + span * 0.15
+      const range = padMax - padMin
 
-    // Target reference line Y
-    let targetY = null
-    if (targetW && targetW >= padMin && targetW <= padMax) {
-      targetY = height - 12 - ((targetW - padMin) / range) * (height - 24)
+      const coords = pts.map((p, i) => {
+        const x = 16 + (i / (pts.length - 1)) * (width - 32)
+        const y = height - 16 - ((p.w - padMin) / range) * (height - 30)
+        return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, w: p.w, d: p.d, idx: i }
+      })
+
+      const polyline = coords.map(c => `${c.x},${c.y}`).join(' ')
+      const area = `${coords[0].x},${height} ` + coords.map(c => `${c.x},${c.y}`).join(' ') + ` ${coords[coords.length - 1].x},${height}`
+
+      // Target reference line Y
+      let targetY = null
+      if (targetW && targetW >= padMin && targetW <= padMax) {
+        targetY = height - 16 - ((targetW - padMin) / range) * (height - 30)
+      }
+
+      return { isSingle: false, coords, polyline, area, minW, maxW, targetY, width, height }
     }
 
-    return { coords, polyline, area, minW, maxW, targetY }
+    // Case B: Exactly 1 weigh-in -> Connect to target weight or baseline
+    const curW = Number(list[0].w)
+    const goalW = targetW || (curW > 80 ? curW - 5 : curW + 3)
+    const minW = Math.min(curW, goalW)
+    const maxW = Math.max(curW, goalW)
+    const span = maxW - minW || 2
+    const padMin = minW - span * 0.25
+    const padMax = maxW + span * 0.25
+    const range = padMax - padMin
+
+    const y1 = height - 16 - ((curW - padMin) / range) * (height - 30)
+    const y2 = height - 16 - ((goalW - padMin) / range) * (height - 30)
+
+    const coords = [
+      { x: 25, y: Math.round(y1 * 10) / 10, w: curW, d: list[0].d, idx: 0, isCurrent: true },
+      { x: width - 25, y: Math.round(y2 * 10) / 10, w: goalW, d: null, idx: 1, isTarget: true }
+    ]
+
+    const polyline = `${coords[0].x},${coords[0].y} ${coords[1].x},${coords[1].y}`
+    const area = `${coords[0].x},${height} ${coords[0].x},${coords[0].y} ${coords[1].x},${coords[1].y} ${coords[1].x},${height}`
+
+    return {
+      isSingle: true,
+      coords,
+      polyline,
+      area,
+      minW,
+      maxW,
+      targetY: targetW ? y2 : null,
+      width,
+      height
+    }
   }, [list, targetW])
 
   if (!hasData) {
@@ -227,67 +268,120 @@ export default function WeightTrendCard({ S }) {
 
       {/* Sparkline Area Chart */}
       {sparkPoints && (
-        <div className="card-spec-chart card-weight-chart" style={{ padding: '8px 12px 10px', position: 'relative' }}>
-          <svg viewBox="0 0 280 75" className="w-full h-[70px] overflow-visible block">
-            <defs>
-              <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--peach)" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="var(--peach)" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
-
-            {/* Target line */}
-            {sparkPoints.targetY != null && (
-              <line
-                x1="15"
-                y1={sparkPoints.targetY}
-                x2="265"
-                y2={sparkPoints.targetY}
-                stroke="#3b82f6"
-                strokeWidth="1.5"
-                strokeDasharray="4 3"
-                opacity="0.7"
-              />
+        <div className="card-spec-chart card-weight-chart" style={{ padding: '10px 14px 12px', position: 'relative' }}>
+          <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)] mb-2">
+            <span>{sparkPoints.isSingle ? (isFa ? 'مسیر رسیدن به هدف' : t('Target trajectory')) : (isFa ? 'روند نوسانات وزنی' : t('Weight trend'))}</span>
+            {targetW && (
+              <span className="text-blue-500 font-semibold flex items-center gap-1">
+                <span className="w-2 h-0.5 bg-blue-500 inline-block border-t border-dashed" />
+                {isFa ? `هدف: ${toPersianDigits(fmtNum(targetW))} ${unit}` : `Target: ${fmtNum(targetW)} ${unit}`}
+              </span>
             )}
+          </div>
 
-            {/* Area fill */}
-            <polygon points={sparkPoints.area} fill="url(#weightAreaGrad)" />
+          <div className="relative w-full">
+            <svg viewBox={`0 0 ${sparkPoints.width} ${sparkPoints.height}`} className="w-full h-[85px] overflow-visible block">
+              <defs>
+                <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--peach)" stopOpacity="0.4" />
+                  <stop offset="100%" stopColor="var(--peach)" stopOpacity="0.0" />
+                </linearGradient>
+                <linearGradient id="targetGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="var(--peach)" />
+                  <stop offset="100%" stopColor="#3b82f6" />
+                </linearGradient>
+              </defs>
 
-            {/* Trend line */}
-            <polyline
-              points={sparkPoints.polyline}
-              fill="none"
-              stroke="var(--peach)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Data Points */}
-            {sparkPoints.coords.map((c, i) => {
-              const isLast = i === sparkPoints.coords.length - 1
-              return (
-                <circle
-                  key={i}
-                  cx={c.x}
-                  cy={c.y}
-                  r={isLast ? 4.5 : 2.5}
-                  fill={isLast ? 'var(--peach)' : 'var(--surface)'}
-                  stroke="var(--peach)"
-                  strokeWidth="2"
+              {/* Target line */}
+              {sparkPoints.targetY != null && (
+                <line
+                  x1="12"
+                  y1={sparkPoints.targetY}
+                  x2={sparkPoints.width - 12}
+                  y2={sparkPoints.targetY}
+                  stroke="#3b82f6"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 3"
+                  opacity="0.75"
                 />
-              )
-            })}
-          </svg>
+              )}
+
+              {/* Area fill */}
+              <polygon points={sparkPoints.area} fill="url(#weightAreaGrad)" />
+
+              {/* Trend line */}
+              <polyline
+                points={sparkPoints.polyline}
+                fill="none"
+                stroke={sparkPoints.isSingle ? 'url(#targetGrad)' : 'var(--peach)'}
+                strokeWidth="2.5"
+                strokeDasharray={sparkPoints.isSingle ? '5 3' : 'none'}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+
+              {/* Data Points */}
+              {sparkPoints.coords.map((c, i) => {
+                const isSelected = selectedIdx === i
+                const isLast = i === sparkPoints.coords.length - 1
+                const isTarget = c.isTarget
+
+                return (
+                  <g
+                    key={i}
+                    onClick={e => {
+                      e.stopPropagation()
+                      setSelectedIdx(selectedIdx === i ? null : i)
+                    }}
+                    className="cursor-pointer"
+                  >
+                    <circle
+                      cx={c.x}
+                      cy={c.y}
+                      r={isSelected ? 6 : isLast || isTarget ? 5 : 3}
+                      fill={isTarget ? '#3b82f6' : isLast ? 'var(--peach)' : 'var(--surface)'}
+                      stroke={isTarget ? '#3b82f6' : 'var(--peach)'}
+                      strokeWidth={isSelected ? 3 : 2}
+                      className="transition-all"
+                    />
+                    {/* Tooltip on selected or single point */}
+                    {(isSelected || sparkPoints.isSingle) && (
+                      <g>
+                        <rect
+                          x={Math.max(4, Math.min(sparkPoints.width - 64, c.x - 30))}
+                          y={Math.max(2, c.y - 24)}
+                          width="60"
+                          height="18"
+                          rx="6"
+                          fill="var(--label-1)"
+                          opacity="0.9"
+                        />
+                        <text
+                          x={Math.max(34, Math.min(sparkPoints.width - 34, c.x))}
+                          y={Math.max(14, c.y - 11)}
+                          textAnchor="middle"
+                          fill="var(--bg)"
+                          fontSize="9.5"
+                          fontWeight="bold"
+                        >
+                          {isFa ? toPersianDigits(fmtNum(c.w)) : fmtNum(c.w)} {unit}
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                )
+              })}
+            </svg>
+          </div>
 
           {/* Mini Summary Stats Row */}
-          <div className="grid grid-cols-3 gap-2 pt-2 mt-1 border-t border-[var(--sep)] text-center">
+          <div className="grid grid-cols-3 gap-2 pt-2.5 mt-2 border-t border-[var(--sep)] text-center">
             <div>
               <div className="text-[10px] text-[var(--label-3)] font-semibold">
                 {isFa ? 'میانگین ۷ روزه' : t('7-day avg')}
               </div>
               <div className="text-xs font-bold text-[var(--label-1)] mt-0.5">
-                {latestWeekAvg ? (isFa ? toPersianDigits(fmtNum(latestWeekAvg)) : fmtNum(latestWeekAvg)) : '–'} {unit}
+                {latestWeekAvg ? (isFa ? toPersianDigits(fmtNum(latestWeekAvg)) : fmtNum(latestWeekAvg)) : (latest ? (isFa ? toPersianDigits(fmtNum(latest.w)) : fmtNum(latest.w)) : '–')} {unit}
               </div>
             </div>
             <div>
@@ -302,22 +396,24 @@ export default function WeightTrendCard({ S }) {
               >
                 {weekDelta != null ? (
                   `${weekDelta > 0 ? '+' : ''}${isFa ? toPersianDigits(fmtNum(weekDelta)) : fmtNum(weekDelta)} ${unit}`
-                ) : '–'}
+                ) : (isFa ? 'ثبت اولیه' : '–')}
               </div>
             </div>
             <div>
               <div className="text-[10px] text-[var(--label-3)] font-semibold">
-                {isFa ? 'تغییر کل دوره' : t('Total change')}
+                {targetW ? (isFa ? 'مانده تا هدف' : t('To goal')) : (isFa ? 'تغییر کل دوره' : t('Total change'))}
               </div>
               <div
                 className="text-xs font-bold mt-0.5"
                 style={{
-                  color: totalDelta == null ? 'var(--label-1)' : totalDelta > 0 ? 'var(--orange)' : 'var(--green)'
+                  color: goalDelta != null ? (goalDelta > 0 ? 'var(--orange)' : 'var(--green)') : 'var(--label-1)'
                 }}
               >
-                {totalDelta != null ? (
+                {goalDelta != null ? (
+                  `${goalDelta > 0 ? '-' : '+'}${isFa ? toPersianDigits(fmtNum(Math.abs(goalDelta))) : fmtNum(Math.abs(goalDelta))} ${unit}`
+                ) : totalDelta != null ? (
                   `${totalDelta > 0 ? '+' : ''}${isFa ? toPersianDigits(fmtNum(totalDelta)) : fmtNum(totalDelta)} ${unit}`
-                ) : '–'}
+                ) : (isFa ? '–' : '–')}
               </div>
             </div>
           </div>
@@ -385,36 +481,6 @@ export default function WeightTrendCard({ S }) {
             </button>
           </div>
         )}
-      </div>
-
-      {/* Action awareness bar */}
-      <div className="flex items-center justify-between gap-2 pt-1" onClick={e => e.stopPropagation()}>
-        <button
-          type="button"
-          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-xs font-semibold text-[var(--label-1)] transition-colors border border-[var(--sep)]"
-          onClick={() => bwSheet()}
-        >
-          <Icon name="plus" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'ثبت وزن' : t('Log')}</span>
-        </button>
-
-        <button
-          type="button"
-          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-xs font-semibold text-[var(--label-1)] transition-colors border border-[var(--sep)]"
-          onClick={() => goalSheet()}
-        >
-          <Icon name="target" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'تنظیم هدف' : t('Goal')}</span>
-        </button>
-
-        <button
-          type="button"
-          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-xs font-semibold text-[var(--label-1)] transition-colors border border-[var(--sep)]"
-          onClick={() => weighInsSheet()}
-        >
-          <Icon name="history" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'تحلیل کامل' : t('History')}</span>
-        </button>
       </div>
 
       {/* Bottom AI Biometrics Coaching Insight */}

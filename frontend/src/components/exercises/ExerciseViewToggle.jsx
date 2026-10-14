@@ -2,13 +2,18 @@ import { useStore } from '../../store/core/useStore.js'
 import { t } from '../../lib/i18n/i18n.js'
 import Icon from '../ui/Icon.jsx'
 
-// The button beside the search field that switches the exercise lists (Library, picker, muscle
-// explorer) between rows and picture cards. Not in the header: on a phone the Library header
-// already leaves its title little room next to "By muscle" (Library.test.jsx), while the search
-// row is full-width everywhere a list is, and sits right above the list it changes.
-export default function ExerciseViewToggle() {
+export default function ExerciseViewToggle({ className = '' }) {
   const cards = useStore(s => s.S.exerciseView === 'cards')
   const update = useStore(s => s.update)
-  return <button className={'iconbtn ex-view-btn' + (cards ? ' on' : '')} aria-label={t('Cards')} aria-pressed={cards}
-    onClick={() => update(s => { s.exerciseView = cards ? 'list' : 'cards' })}><Icon name="grid" /></button>
+  return (
+    <button
+      type="button"
+      className={`iconbtn ${cards ? 'on' : ''} ${className}`}
+      aria-label={t('Cards')}
+      aria-pressed={cards}
+      onClick={() => update(s => { s.exerciseView = cards ? 'list' : 'cards' })}
+    >
+      <Icon name="grid" />
+    </button>
+  )
 }

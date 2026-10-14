@@ -1,5 +1,5 @@
 import { useStore } from '../../../../store/core/useStore.js'
-import { workoutDetailSheet, calendarSheet, dayOverrideSheet, bwSheet, bwDeltaColor, weighInsSheet } from '../../../../sheets.jsx'
+import { workoutDetailSheet, calendarSheet, dayOverrideSheet, bwDeltaColor, weighInsSheet } from '../../../../sheets.jsx'
 import { lastBW, streakWeeks, workoutDay } from '../../../../lib/history/history.js'
 import { fmtNum } from '../../../../lib/i18n/format.js'
 import { t, getLang, baseLang } from '../../../../lib/i18n/i18n.js'

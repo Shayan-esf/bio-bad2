@@ -51,6 +51,7 @@ export default function TabBar({ onStart }) {
 
   return (
     <nav id="tabbar">
+      <div className="tabbar-dock-bg" aria-hidden="true" />
       <Tab active={on('home')} icon="today" label={t('Home')} dot={trouble} onClick={() => nav('/home')} />
       <Tab active={on('plan')} icon="calendar" label={t('Plan')} onClick={() => nav('/plan')} />
       {/* On the workout screen itself there is nothing to resume, so the button reads as the

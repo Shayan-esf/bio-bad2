@@ -115,29 +115,29 @@ export default function RoutineManagementSection({ S, update, nav }) {
       {/* Hero Summary Metric Cards */}
       {routines.length > 0 && (
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
+          <div className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
             <span className="text-xl font-extrabold text-[var(--label-1)]">
               {isFa ? toPersianDigits(routines.length) : routines.length}
             </span>
-            <span className="text-[11px] font-semibold text-[var(--label-3)] mt-0.5">
+            <span className="text-[11px] font-semibold text-[var(--label-2)] mt-0.5">
               {isFa ? 'روتین ورزشی' : t('Routines')}
             </span>
           </div>
 
-          <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
+          <div className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
             <span className="text-xl font-extrabold text-[var(--label-1)]">
               {isFa ? toPersianDigits(totalExercises) : totalExercises}
             </span>
-            <span className="text-[11px] font-semibold text-[var(--label-3)] mt-0.5">
+            <span className="text-[11px] font-semibold text-[var(--label-2)] mt-0.5">
               {isFa ? 'حرکت تمرینی' : t('Exercises')}
             </span>
           </div>
 
-          <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
+          <div className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
             <span className="text-xl font-extrabold text-emerald-500">
               {isFa ? toPersianDigits(totalSets) : totalSets}
             </span>
-            <span className="text-[11px] font-semibold text-[var(--label-3)] mt-0.5">
+            <span className="text-[11px] font-semibold text-[var(--label-2)] mt-0.5">
               {isFa ? 'مجموع ست‌ها' : t('Sets')}
             </span>
           </div>
@@ -179,7 +179,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
           <div className="text-base font-bold text-[var(--label-1)]">
             {isFa ? 'هنوز روتینی ایجاد نشده است' : t('No routines yet.')}
           </div>
-          <div className="text-xs text-[var(--label-3)] max-w-xs leading-relaxed">
+          <div className="text-xs text-[var(--label-2)] max-w-xs leading-relaxed">
             {isFa
               ? 'یک روتین جدید بسازید یا برنامه پیش‌فرض استاندارد را برای شروع بارگذاری کنید.'
               : t('Make one, or grab the starter plan to get going.')}
@@ -229,26 +229,36 @@ export default function RoutineManagementSection({ S, update, nav }) {
               </span>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-[var(--label-1)] text-sm truncate">
-                    {trRoutineName(r.name)}
-                  </span>
-                  <div className="flex items-center gap-1.5 flex-none text-[11px] font-semibold text-[var(--label-3)]">
-                    <span className="px-2 py-0.5 rounded-md bg-[var(--surface-2)]">
-                      {isFa ? `${toPersianDigits(exCountNum)} حرکت` : exCount(exCountNum)}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-bold text-[var(--label-1)] text-sm truncate">
+                      {trRoutineName(r.name)}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-[var(--surface-2)] text-emerald-500">
-                      {isFa ? `${toPersianDigits(setsCount)} ست` : `${setsCount} sets`}
-                    </span>
+                    {days.length > 0 && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 flex-none">
+                        <Icon name="calendar" style={{ fontSize: 10 }} />
+                        <span>{days.join('، ')}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-none text-[11px] font-semibold text-[var(--label-2)]">
+                    {exCountNum > 0 ? (
+                      <>
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--surface-2)]">
+                          {isFa ? `${toPersianDigits(exCountNum)} حرکت` : exCount(exCountNum)}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--surface-2)] text-emerald-500">
+                          {isFa ? `${toPersianDigits(setsCount)} ست` : `${setsCount} sets`}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-[var(--status-medium-text)] text-[10.5px] font-bold">
+                        {isFa ? '+ افزودن حرکات' : t('+ Add exercises')}
+                      </span>
+                    )}
                   </div>
                 </div>
-
-                {days.length > 0 && (
-                  <div className="text-[11px] font-medium text-[var(--label-3)] mt-1 flex items-center gap-1">
-                    <Icon name="calendar" style={{ fontSize: 11 }} />
-                    <span className="truncate">{days.join('، ')}</span>
-                  </div>
-                )}
 
                 {muscles.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
@@ -264,7 +274,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
                 )}
               </div>
 
-              <div className="flex items-center flex-none text-[var(--label-3)]">
+              <div className="flex items-center flex-none text-[var(--label-2)]">
                 {edit ? (
                   <button
                     type="button"
@@ -275,7 +285,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
                     <Icon name="chevronsUpDown" style={{ fontSize: 18 }} />
                   </button>
                 ) : (
-                  <div className="w-7 h-7 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-3)]">
+                  <div className="w-7 h-7 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)]">
                     <Icon name="chevronRight" style={{ fontSize: 14 }} />
                   </div>
                 )}

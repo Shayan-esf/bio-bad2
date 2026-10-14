@@ -192,6 +192,11 @@ const P = {
   chat: <path d="M5.6 4.8h12.8a2.2 2.2 0 0 1 2.2 2.2v8a2.2 2.2 0 0 1-2.2 2.2H11l-4.4 3.4v-3.4h-1a2.2 2.2 0 0 1-2.2-2.2V7a2.2 2.2 0 0 1 2.2-2.2Z" />,
 }
 
+// Aliases for common synonyms
+P.search = P.magnifier
+P.sliderVertical = P.slider
+P.resume = P.play
+
 export const ICON_NAMES = Object.keys(P)
 
 /**

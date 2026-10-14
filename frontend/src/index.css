@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* The app themes from `data-theme` on <html> (the settings switch), not from the OS.
+   Tailwind v4's stock `dark:` follows prefers-color-scheme, so the two disagreed
+   whenever they were set differently — measured with the OS dark and the app light,
+   `dark:text-blue-400` was drawing #60A5FA on the light canvas at 2.54:1. Re-anchoring
+   the variant here makes every `dark:` in the app track the same switch `:root[data-theme]`
+   styles every other component from. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ============================================================================
    Ever Health Design System (سیستم طراحی بیوپاد)
    ----------------------------------------------------------------------------
@@ -346,11 +354,19 @@
 }
 
 /* ---------------------------------------------------------------- reset -- */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent
+/* `@import "tailwindcss"` above puts every utility inside a cascade layer, and CSS that
+   is NOT in a layer beats all layered CSS regardless of specificity. These resets are
+   Tailwind's own preflight again, so unlayered they silently outranked every `p-*`,
+   `px-*`, `py-*` and `m-*` in the app — the paddings were declared and computed to 0.
+   In `@layer base` they still win over preflight (same layer, later) but no longer
+   beat `@layer utilities`, which is what the pages are written with. */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent
+  }
 }
 
 /* Hide default chunky browser scrollbars across the application while preserving touch & wheel scrolling */
@@ -405,30 +421,37 @@ html:lang(fa) body {
   letter-spacing: 0;
 }
 
-button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  cursor: pointer;
-  letter-spacing: inherit
-}
+/* The same layering rule as the `*` reset above: these are element resets that must not
+   outrank `@layer utilities`, or `text-*`, `bg-*`, `font-*` and `border-*` on a `<button>`
+   compute back to the inherited value. Unlayered component rules still beat them. */
+@layer base {
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+    letter-spacing: inherit
+  }
 
-input,
-select,
-textarea {
-  font: inherit;
-  color: var(--label);
-  letter-spacing: inherit
-}
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: var(--label);
+    letter-spacing: inherit
+  }
 
-img {
-  max-width: 100%
-}
+  /* Also layered: left unlayered it outranks `max-w-*` on an image the same way the
+     button resets outrank `text-*`. */
+  img {
+    max-width: 100%
+  }
 
-a {
-  color: var(--acc);
-  text-decoration: none
+  a {
+    color: var(--acc);
+    text-decoration: none
+  }
 }
 
 :focus {
@@ -826,6 +849,18 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronLeft"] {
 .iconbtn:active {
   background: var(--surface-2);
   transform: scale(.92)
+}
+
+.iconbtn.on,
+.iconbtn[aria-pressed="true"] {
+  background: var(--primary-action, #0a090a);
+  color: var(--on-primary, #ffffff);
+}
+
+:root[data-theme="dark"] .iconbtn.on,
+:root[data-theme="dark"] .iconbtn[aria-pressed="true"] {
+  background: #ffffff;
+  color: #0a090a;
 }
 
 /* invisible hit-area extension */
@@ -1585,76 +1620,107 @@ h4.sec {
 }
 
 /* ----------------------------------------------------------- tab bar ----- */
-/* BioPad Floating Navigation Bar with Standalone Action FAB on the Right */
+/* Modern Floating Navigation Dock (Inspired by Pill Dock & Detached FAB) */
 #tabbar {
   position: fixed;
   left: 50%;
   right: auto;
-  bottom: calc(14px + var(--sab));
+  bottom: calc(12px + var(--sab));
   z-index: 50;
   transform: translateX(-50%);
-  width: calc(100% - 24px);
-  max-width: 480px;
+  width: calc(100% - 20px);
+  max-width: 520px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  justify-content: flex-start;
+  gap: 0;
   padding: 0;
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   pointer-events: none;
   box-sizing: border-box;
 }
 
-/* Floating White Capsule specifically for the 4 navigation tabs */
+#tabbar > * {
+  pointer-events: auto;
+}
+
 #tabbar::before {
-  content: '';
+  display: none !important;
+}
+
+/* Standalone White Capsule Pill Dock behind the 5 tabs */
+.tabbar-dock-bg {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 0;
-  right: 66px;
-  background: #ffffff;
-  background: rgba(255, 255, 255, .95);
-  border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, .04);
-  box-shadow: 0 10px 30px -4px rgba(10, 9, 10, .08), 0 2px 6px -1px rgba(10, 9, 10, .03);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
   z-index: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 32px -4px rgba(10, 9, 10, 0.10), 0 2px 8px -1px rgba(10, 9, 10, 0.04);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
   pointer-events: none;
 }
 
-:root[data-theme="dark"] #tabbar::before {
-  background: rgba(22, 23, 29, .94);
-  border-color: rgba(255, 255, 255, .08);
-  box-shadow: 0 12px 36px -6px rgba(0, 0, 0, .6), 0 4px 14px -2px rgba(0, 0, 0, .4);
+:root[data-theme="dark"] .tabbar-dock-bg {
+  background: rgba(22, 23, 29, 0.94);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 40px -6px rgba(0, 0, 0, 0.65), 0 4px 16px -2px rgba(0, 0, 0, 0.45);
 }
 
-#tabbar>button {
-  pointer-events: auto
+/* In RTL: Standalone black circle on the RIGHT, white pill dock to the LEFT of it */
+[dir="rtl"] #tabbar .tabbar-dock-bg,
+html[dir="rtl"] #tabbar .tabbar-dock-bg {
+  right: 64px;
+  left: 0;
 }
 
-/* Regular 5 tabs: outline icon and clean label */
+[dir="rtl"] #tabbar button.start,
+html[dir="rtl"] #tabbar button.start {
+  order: -1;
+  margin-inline-end: 12px;
+  margin-inline-start: 0;
+}
+
+/* In LTR: Standalone black circle on the RIGHT, white pill dock to the LEFT of it */
+[dir="ltr"] #tabbar .tabbar-dock-bg,
+html:not([dir="rtl"]) #tabbar .tabbar-dock-bg {
+  left: 0;
+  right: 64px;
+}
+
+[dir="ltr"] #tabbar button.start,
+html:not([dir="rtl"]) #tabbar button.start {
+  order: 10;
+  margin-inline-start: 12px;
+  margin-inline-end: 0;
+}
+
+/* Regular tabs: outline icon and clean label */
 #tabbar button:not(.start) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex: 1 1 0;
   min-width: 0;
-  height: 56px;
+  height: 52px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: var(--label-2, #6b7280);
+  color: #9ca3af;
   font-size: 10.5px;
   font-weight: 500;
   letter-spacing: 0;
-  padding: 4px 1px;
+  padding: 4px 2px;
   border-radius: 9999px;
-  transition: color var(--fast) var(--ease);
+  transition: all var(--fast) var(--ease);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -1662,36 +1728,45 @@ h4.sec {
 }
 
 #tabbar button:not(.start):active {
-  transform: scale(.94)
+  transform: scale(.94);
 }
 
 #tabbar button:not(.start) .icn {
-  font-size: 19px;
-  --icon-stroke: 1.8;
-  color: var(--label-2, #6b7280);
-  transition: color var(--fast)
+  font-size: 20px;
+  --icon-stroke: 1.6;
+  color: #9ca3af;
+  transition: color var(--fast), transform var(--fast);
+}
+
+#tabbar button:not(.start) span:last-child {
+  color: #9ca3af;
+  transition: color var(--fast), font-weight var(--fast);
 }
 
 :root[data-theme="dark"] #tabbar button:not(.start) {
-  color: #9ca3af
+  color: #6b7280;
 }
 
 :root[data-theme="dark"] #tabbar button:not(.start) .icn {
-  color: #9ca3af
+  color: #6b7280;
 }
 
-/* Active Tab: elevated pure-white inner pill with breathing room */
+:root[data-theme="dark"] #tabbar button:not(.start) span:last-child {
+  color: #6b7280;
+}
+
+/* Active Tab: elevated pure-white inner pill with distinctly DARK icon and label */
 #tabbar button:not(.start).on {
-  color: var(--label, #0a090a);
+  color: #0a090a;
 }
 
 #tabbar button:not(.start).on::before {
   content: '';
   position: absolute;
-  inset: 4px 3px;
+  inset: 4px 4px;
   background: #ffffff;
   border-radius: 9999px;
-  box-shadow: 0 3px 12px -1px rgba(10, 9, 10, .09), 0 1px 3px rgba(10, 9, 10, .04);
+  box-shadow: 0 3px 12px -1px rgba(10, 9, 10, .12), 0 1px 3px rgba(10, 9, 10, .05);
   z-index: -1;
 }
 
@@ -1700,28 +1775,41 @@ h4.sec {
   box-shadow: 0 4px 14px -1px rgba(0, 0, 0, .5);
 }
 
+#tabbar button:not(.start).on .tab-ic {
+  background: transparent !important;
+  box-shadow: none !important;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  color: #0a090a !important;
+}
+
 #tabbar button:not(.start).on .icn {
-  color: var(--label, #0a090a);
-  --icon-stroke: 2.3
+  color: #0a090a !important;
+  --icon-stroke: 2.3;
 }
 
 #tabbar button:not(.start).on span:last-child {
-  color: var(--label, #0a090a);
+  color: #0a090a !important;
   font-weight: 800;
-  font-size: 11.5px
+  font-size: 10.5px;
+}
+
+:root[data-theme="dark"] #tabbar button:not(.start).on .tab-ic {
+  color: #ffffff !important;
 }
 
 :root[data-theme="dark"] #tabbar button:not(.start).on .icn {
-  color: #ffffff
+  color: #ffffff !important;
 }
 
 :root[data-theme="dark"] #tabbar button:not(.start).on span:last-child {
-  color: #ffffff
+  color: #ffffff !important;
 }
 
 #tabbar .tab-ic {
   position: relative;
-  display: inline-flex
+  display: inline-flex;
 }
 
 .tab-dot {
@@ -1739,14 +1827,14 @@ h4.sec {
 .iconbtn .tab-dot {
   top: 5px;
   right: 5px;
-  box-shadow: 0 0 0 2px var(--bg)
+  box-shadow: 0 0 0 2px var(--bg);
 }
 
-/* Standalone Black Circular Action Button (FAB) on the Physical Right */
+/* Standalone Detached Action Button (FAB Circle matching user mock) */
 #tabbar button.start {
-  flex: 0 0 56px;
-  width: 56px;
-  height: 56px;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
   padding: 0;
   margin: 0;
   border-radius: 50%;
@@ -1758,11 +1846,12 @@ h4.sec {
   cursor: pointer;
   position: relative;
   z-index: 2;
+  box-sizing: border-box;
 }
 
 #tabbar button.start .cir {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: #0a090a;
   color: #ffffff;
@@ -1770,25 +1859,25 @@ h4.sec {
   align-items: center;
   justify-content: center;
   position: relative;
-  box-shadow: 0 8px 24px -2px rgba(10, 9, 10, .35), 0 2px 6px rgba(10, 9, 10, .18);
+  box-shadow: 0 8px 24px -2px rgba(10, 9, 10, .45), 0 2px 6px rgba(10, 9, 10, .25);
   transition: transform var(--fast) var(--ease), box-shadow var(--fast);
 }
 
 :root[data-theme="dark"] #tabbar button.start .cir {
   background: #ffffff;
   color: #0a090a;
-  box-shadow: 0 8px 24px -2px rgba(255, 255, 255, .25);
+  box-shadow: 0 8px 24px -2px rgba(255, 255, 255, .35);
 }
 
 #tabbar button.start:active .cir {
-  transform: scale(.92)
+  transform: scale(.92);
 }
 
 #tabbar button.start .cir .icn {
-  font-size: 24px;
+  font-size: 22px;
   --icon-stroke: 2.2;
   color: inherit;
-  opacity: 1
+  opacity: 1;
 }
 
 /* Accessible Visually Hidden Label for button.start (keeps test assertions green) */
@@ -1805,7 +1894,7 @@ h4.sec {
 }
 
 #tabbar button.start .tab-time {
-  font-variant-numeric: tabular-nums
+  font-variant-numeric: tabular-nums;
 }
 
 #tabbar button.start.rec .cir {
@@ -1815,7 +1904,7 @@ h4.sec {
 }
 
 #tabbar button.start.rec>span:not(.cir) {
-  color: var(--orange)
+  color: var(--orange);
 }
 
 #tabbar button.start.rec .cir::after {
@@ -1824,81 +1913,19 @@ h4.sec {
   inset: 0;
   border-radius: 50%;
   border: 2px solid var(--orange, #ff9500);
-  animation: ping 1.9s var(--ease) infinite;
+  animation: tabbar-ping 1.9s var(--ease) infinite;
 }
 
-@keyframes ping {
+@keyframes tabbar-ping {
   0% {
     transform: scale(1);
-    opacity: .7
+    opacity: .7;
   }
 
   100% {
     transform: scale(1.45);
-    opacity: 0
+    opacity: 0;
   }
-}
-
-/* LTR tab ordering: Home, Plan, Calorie, Stats, Library on left, Start on right */
-#tabbar>button:nth-of-type(1) {
-  order: 1
-}
-
-#tabbar>button:nth-of-type(2) {
-  order: 2
-}
-
-#tabbar>button:nth-of-type(4) {
-  order: 3
-}
-
-#tabbar>button:nth-of-type(5) {
-  order: 4
-}
-
-#tabbar>button:nth-of-type(6) {
-  order: 5
-}
-
-#tabbar>button.start {
-  order: 6
-}
-
-/* RTL tab ordering: Start on physical RIGHT (order 1), then Home, Plan, Calorie, Stats, Library on physical LEFT */
-html[dir="rtl"] #tabbar>button.start,
-html:lang(fa) #tabbar>button.start,
-html:lang(ar) #tabbar>button.start {
-  order: 1;
-}
-
-html[dir="rtl"] #tabbar>button:nth-of-type(1),
-html:lang(fa) #tabbar>button:nth-of-type(1),
-html:lang(ar) #tabbar>button:nth-of-type(1) {
-  order: 2;
-}
-
-html[dir="rtl"] #tabbar>button:nth-of-type(2),
-html:lang(fa) #tabbar>button:nth-of-type(2),
-html:lang(ar) #tabbar>button:nth-of-type(2) {
-  order: 3;
-}
-
-html[dir="rtl"] #tabbar>button:nth-of-type(4),
-html:lang(fa) #tabbar>button:nth-of-type(4),
-html:lang(ar) #tabbar>button:nth-of-type(4) {
-  order: 4;
-}
-
-html[dir="rtl"] #tabbar>button:nth-of-type(5),
-html:lang(fa) #tabbar>button:nth-of-type(5),
-html:lang(ar) #tabbar>button:nth-of-type(5) {
-  order: 5;
-}
-
-html[dir="rtl"] #tabbar>button:nth-of-type(6),
-html:lang(fa) #tabbar>button:nth-of-type(6),
-html:lang(ar) #tabbar>button:nth-of-type(6) {
-  order: 6;
 }
 
 /* NOTE on every backdrop-filter pair in this file: the -webkit- line comes first and the
@@ -13164,4 +13191,471 @@ html[dir="rtl"] .sp-root-header .sp-back [data-icon="chevronLeft"] {
 
 :root[data-theme="light"] .finish-bottom-action {
   background: linear-gradient(to top, var(--bg) 80%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* ============================================================================
+   Records & PRs tab (History → پیشرفت و رکوردهای تمرینی)
+   Rebuilt on the Ever Health card language: pearl canvas, 24px floating cards
+   with hairline borders and an atmospheric corner glow, hero value + muted
+   denomination, an insight subcard at the foot of every card. Replaces the raw
+   Tailwind scaffold (nested rounded boxes, hard-coded blue/green/amber) that
+   read as a different product next to the Stats screen.
+   ========================================================================== */
+
+.rec-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---- segmented tab rail: reuses the app's own .seg / .seg-sel thumb ---- */
+.rec-tabs {
+  margin-bottom: 2px;
+}
+
+.rec-tabs.seg > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--label-3);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  border-radius: var(--r-pill);
+  transition: color var(--fast);
+  position: relative;
+  z-index: 1;
+}
+
+.rec-tabs.seg > button .icn {
+  font-size: 14px;
+}
+
+.rec-tabs.seg > button.on {
+  color: var(--label);
+}
+
+/* ---- overview strip: one card, three hero readings on a hairline baseline ---- */
+.rec-overview {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: stretch;
+  gap: 0;
+}
+
+.rec-overview-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding-inline: 2px;
+}
+
+.rec-overview-lbl {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--label-3);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rec-overview-lbl .icn {
+  font-size: 12px;
+  flex: none;
+}
+
+.rec-overview-val {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rec-overview-num {
+  font-size: 25px;
+  font-weight: 900;
+  color: var(--label-1);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-overview-num.accent {
+  color: var(--brand-blue);
+}
+
+.rec-overview-unit {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+
+.rec-overview-sub {
+  font-size: 10.5px;
+  color: var(--label-3);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rec-overview-sep {
+  width: 1px;
+  background: var(--sep);
+  margin: 2px 12px;
+}
+
+/* ---- search field ---- */
+.rec-search {
+  position: relative;
+}
+
+.rec-search .icn {
+  position: absolute;
+  inset-inline-start: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  color: var(--label-3);
+  pointer-events: none;
+}
+
+.rec-search input.input {
+  padding-inline-start: 42px;
+  padding-inline-end: 42px;
+  font-size: 14px;
+}
+
+.rec-search-clear {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface-3);
+  color: var(--label-2);
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rec-search-clear:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+/* ---- exercise rows ---- */
+.rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rec-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  background: var(--surface);
+  border-radius: var(--r-subcard);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  padding: 14px;
+  text-align: start;
+  width: 100%;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform var(--fast) var(--ease), background var(--fast), box-shadow var(--fast);
+}
+
+.rec-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 150px;
+  height: 120px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[dir="rtl"] .rec-row::before {
+  right: 0;
+  background: radial-gradient(circle 130px at 100% 0%, var(--rec-glow, rgba(21, 93, 252, 0.16)) 0%, transparent 72%);
+}
+
+[dir="ltr"] .rec-row::before,
+:root:not([dir="rtl"]) .rec-row::before {
+  left: 0;
+  background: radial-gradient(circle 130px at 0% 0%, var(--rec-glow, rgba(21, 93, 252, 0.16)) 0%, transparent 72%);
+}
+
+.rec-row > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rec-row:active {
+  background: var(--surface-2);
+  transform: scale(0.995);
+}
+
+/* a lift that gained weight, sets or reps this session carries the activity glow */
+.rec-row.progressed {
+  --rec-glow: rgba(16, 185, 129, 0.22);
+}
+
+.rec-row-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rec-row-id {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.rec-row-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex: none;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+
+.rec-row-thumb-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  color: var(--label-3);
+  background: var(--surface-2);
+}
+
+.rec-row-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--label-1);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rec-row-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.rec-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2.5px 7px;
+  border-radius: 7px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.rec-tag.muscle {
+  background: rgba(21, 93, 252, 0.10);
+  color: var(--brand-blue);
+}
+
+.rec-tag.eq {
+  background: var(--surface-3);
+  color: var(--label-2);
+}
+
+/* hero value + muted denomination, Denom Anchor rule */
+.rec-row-pr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  text-align: end;
+}
+
+.rec-row-pr-val {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-row-pr-num {
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--label-1);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.rec-row-pr-unit {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+
+.rec-row-pr-cap {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--label-3);
+  margin-top: 2px;
+}
+
+.rec-row-bw {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand-blue);
+  background: rgba(21, 93, 252, 0.10);
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+
+/* ---- session-over-session delta strip ---- */
+.rec-delta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--sep);
+}
+
+.rec-delta-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rec-delta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.rec-delta-chip .icn {
+  font-size: 11px;
+}
+
+.rec-delta-chip.up {
+  background: var(--status-good-bg);
+  color: var(--status-good-text);
+}
+
+.rec-delta-chip.down {
+  background: var(--status-medium-bg);
+  color: var(--status-medium-text);
+}
+
+.rec-delta-chip.neutral {
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-text);
+}
+
+.rec-delta-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--label-3);
+}
+
+.rec-delta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand-blue);
+  flex: none;
+}
+
+.rec-delta-link .icn {
+  font-size: 10px;
+}
+
+/* ---- recent-session timeline ---- */
+.rec-timeline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+
+.rec-timeline::-webkit-scrollbar {
+  display: none;
+}
+
+.rec-timeline-lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--label-3);
+  flex: none;
+}
+
+.rec-tl-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.rec-tl-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--label-1);
+  background: var(--surface-3);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rec-tl-val.muted {
+  font-weight: 600;
+  color: var(--label-2);
+}
+
+.rec-tl-sep {
+  color: var(--label-3);
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+/* ---- empty state sits on the same card shell ---- */
+.rec-empty {
+  gap: 10px;
 }
