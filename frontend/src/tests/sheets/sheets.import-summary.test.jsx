@@ -2,8 +2,8 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { importFromApp } from '../../sheets.jsx'
 import { fmtDateRange } from '../../lib/i18n/format.js'
 

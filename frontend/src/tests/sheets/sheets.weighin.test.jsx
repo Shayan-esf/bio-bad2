@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { startFlow } from '../../sheets.jsx'
 
 // Start opens the quick weigh-in unless Settings → During a workout → "Weigh in before

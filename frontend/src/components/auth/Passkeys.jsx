@@ -4,8 +4,8 @@
 // server's (api/passkeys-store.js, api/device-link.js and the passkeys block in api/server.js):
 // what needs proof, the last way in, how long a code lives. This only words them.
 import { useEffect, useRef, useState } from 'react'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t, tn } from '../../lib/i18n/i18n.js'
 import { dateLocale } from '../../lib/i18n/i18n-core.js'
 import { api, webauthnOK, createPasskey } from '../../lib/api/api.js'

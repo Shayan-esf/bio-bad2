@@ -2,8 +2,8 @@
 // everything on this device, or connect to a self-hosted openGym server instead. See
 // lib/sync/remote.js for the pairing flow this hands off to.
 import { useState, useRef, useEffect } from 'react'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t } from '../../lib/i18n/i18n.js'
 import Icon from '../../components/ui/Icon.jsx'
 import { Button } from '../../components/ui/controls.jsx'

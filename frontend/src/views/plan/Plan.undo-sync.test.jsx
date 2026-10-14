@@ -4,8 +4,8 @@
 // must not take it away again, whichever copy the merge counts as newer, and it keeps its place
 // in the list and on its weekdays. An edit another device made meanwhile still wins its field.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEF, useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { deleteRoutineWithUndo } from './Plan.jsx'
 import { mergeStates, stampChange } from '../../lib/sync/sync-merge.js'
 

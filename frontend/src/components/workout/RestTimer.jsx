@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t } from '../../lib/i18n/i18n.js'
 import { REST_MAX } from '../../lib/progression/duration.js'
 import { durationSheet } from '../ui/DurationWheel.jsx'

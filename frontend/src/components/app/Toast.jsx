@@ -1,4 +1,4 @@
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 import Icon from '../ui/Icon.jsx'
 
 // The one toast. Mostly text; with an action (the Undo after a set is removed) it carries a button

@@ -10,7 +10,7 @@ import { fatigueStateOf } from '../../lib/progression/recovery-view.js'
 import Stats from './Stats.jsx'
 import Modals from '../../components/app/Modals.jsx'
 import { bindUI } from '../../components/ui/controls.jsx'
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 
 const DAY = 86400000
 const HOUR = 3600000
@@ -28,7 +28,7 @@ const mocks = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('../../store/useStore.js', () => ({
+vi.mock('../../store/core/useStore.js', () => ({
   useStore: selector => selector({ S: mocks.S }),
 }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))

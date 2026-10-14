@@ -14,7 +14,7 @@ vi.mock('../../lib/media/media-ingest.js', () => {
   return { ingestMediaFile: async () => ({ blobs: [], warnings: [], media: { kind: 'image', hash: 'h' } }) }
 })
 vi.mock('../../lib/media/media-store.js', () => ({ mediaStore: { ready: async () => {}, persistent: true, put: async () => {} } }))
-vi.mock('../../store/useUI.js', () => {
+vi.mock('../../store/ui/useUI.js', () => {
   const useUI = sel => sel({ toast: h.toast })
   useUI.getState = () => ({ toast: h.toast })
   return { useUI }

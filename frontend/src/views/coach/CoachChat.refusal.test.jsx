@@ -24,12 +24,12 @@ const mocks = vi.hoisted(() => {
   return state
 })
 
-vi.mock('../../store/useStore.js', () => {
+vi.mock('../../store/core/useStore.js', () => {
   const useStore = selector => selector(mocks.storeSnapshot())
   useStore.getState = mocks.storeSnapshot
   return { useStore }
 })
-vi.mock('../../store/useUI.js', () => {
+vi.mock('../../store/ui/useUI.js', () => {
   const useUI = selector => (selector ? selector(mocks.uiSnapshot()) : mocks.uiSnapshot())
   useUI.getState = mocks.uiSnapshot
   return { useUI }

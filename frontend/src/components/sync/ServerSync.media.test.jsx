@@ -12,13 +12,13 @@ const mocks = vi.hoisted(() => ({
   sync: { status: 'offline', lastError: { status: 0, code: 'network' } },
   syncNow: null, signOut: null, syncMedia: null, MOBILE: false
 }))
-vi.mock('../../store/useStore.js', () => {
+vi.mock('../../store/core/useStore.js', () => {
   const snap = () => ({ sync: mocks.sync, syncNow: mocks.syncNow, signOut: mocks.signOut, config: null })
   const useStore = selector => (selector ? selector(snap()) : snap())
   useStore.getState = snap
   return { useStore }
 })
-vi.mock('../../store/useUI.js', () => {
+vi.mock('../../store/ui/useUI.js', () => {
   const snap = () => ({ toast: vi.fn(), openSheet: vi.fn() })
   const useUI = selector => (selector ? selector(snap()) : snap())
   useUI.getState = snap

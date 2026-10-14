@@ -10,8 +10,8 @@
 // a server URL. They are the owner's own: no Coach payload, MCP tool, plan file or "Copy as text"
 // reads `media`; only the zip backup carries the files.
 import { useEffect, useRef, useState } from 'react'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t } from '../../lib/i18n/i18n.js'
 import { workoutMediaOf, WORKOUT_MEDIA_MAX } from '../../lib/media/media-refs.js'
 import { addWorkoutMedia, removeWorkoutMedia } from '../../lib/media/workout-media.js'

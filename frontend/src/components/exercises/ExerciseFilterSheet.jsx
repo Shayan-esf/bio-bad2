@@ -3,7 +3,7 @@ import { t, tn } from '../../lib/i18n/i18n.js'
 import { BODYPARTS, CATEGORIES, EXDB, allExercises, equipmentOf, categoriesOf } from '../../lib/exercise/exercises.js'
 import { ALL_EQUIPMENT, activeProfile, exAvailable, profileEquipment, eqAvailable, equipmentIcon } from '../../lib/exercise/equipment.js'
 import { fmtNum } from '../../lib/i18n/format.js'
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 import Icon from '../ui/Icon.jsx'
 import { Button } from '../ui/controls.jsx'
 

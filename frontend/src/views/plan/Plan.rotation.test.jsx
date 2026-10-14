@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => {
   })
   return state
 })
-vi.mock('../../store/useStore.js', () => {
+vi.mock('../../store/core/useStore.js', () => {
   const useStore = selector => selector ? selector(mocks.snapshot()) : mocks.snapshot()
   useStore.getState = mocks.snapshot
   return { useStore }
@@ -33,7 +33,7 @@ vi.mock('../../lib/app/mobile.js', () => ({ MOBILE: false }))
 vi.mock('../../lib/app/demo.js', () => ({ DEMO: false }))
 vi.mock('../../lib/coach/coach.js', () => ({ coachAvailable: () => false }))
 
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 import Plan from './Plan.jsx'
 import { menuSheet, confirmSheet } from '../../sheets.jsx'
 import { todayISO, isoOf, fmtDate } from '../../lib/i18n/format.js'

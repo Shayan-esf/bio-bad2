@@ -13,7 +13,7 @@ vi.mock('../../components/media/Media.jsx', () => ({ Thumb: () => null }))
 vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
 
 import RoutineEdit from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/useStore.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
 import { exercisePicker, exConfigSheet } from '../../sheets.jsx'
 import { EXIDX } from '../../lib/exercise/exercises.js'
 

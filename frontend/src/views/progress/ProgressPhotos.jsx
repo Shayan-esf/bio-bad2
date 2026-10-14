@@ -11,8 +11,8 @@
 // api/media.js).
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t, tn } from '../../lib/i18n/i18n.js'
 import { fmtDate, todayISO } from '../../lib/i18n/format.js'
 import { workoutMediaOf, WORKOUT_MEDIA_MAX } from '../../lib/media/media-refs.js'

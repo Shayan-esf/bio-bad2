@@ -10,8 +10,8 @@ import { api } from '../api/api.js'
 import { DEMO } from '../app/demo.js'
 import { MOBILE } from '../app/mobile.js'
 import { t, getLang } from '../i18n/i18n.js'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 
 const POLL_MS = 3000        // a job is running: often enough to feel live
 const IDLE_MS = 60000       // a Coach screen is open but nothing is running

@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../../store/useStore.js'
+import { useStore } from '../../../store/core/useStore.js'
 import { EXDB, BODYPARTS, allExercises, equipmentOf, categoriesOf, searchExercises, similarExercises } from '../../../lib/exercise/exercises.js'
 import { activeProfile, exAvailable } from '../../../lib/exercise/equipment.js'
 import { tn, t } from '../../../lib/i18n/i18n.js'

@@ -5,7 +5,7 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { useStore } from '../../store/useStore.js'
+import { useStore } from '../../store/core/useStore.js'
 import { starterPlanSheet } from '../../sheets.jsx'
 import Home from '../today/Home.jsx'
 import Plan from './Plan.jsx'

@@ -4,8 +4,8 @@ import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { swapActiveWorkoutExercise } from '../../sheets.jsx'
 import { EXDB } from '../../lib/exercise/exercises.js'
-import { DEF, useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 
 const clone = value => JSON.parse(JSON.stringify(value))
 const ids = EXDB.slice(0, 3).map(exercise => exercise.id)

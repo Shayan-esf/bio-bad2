@@ -190,6 +190,37 @@ export default function BodyMeasurementsCard({ S, nav }) {
           </span>
         </div>
       </div>
+
+      {/* Action awareness bar */}
+      <div className="flex items-center justify-between gap-2 pt-1" onClick={e => e.stopPropagation()}>
+        <button
+          type="button"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-xs font-semibold text-[var(--label-1)] transition-colors border border-[var(--sep)]"
+          onClick={() => nav('/measurements')}
+        >
+          <Icon name="plus" style={{ fontSize: 13 }} />
+          <span>{isFa ? 'ثبت اندازه‌گیری' : t('Log')}</span>
+        </button>
+
+        <button
+          type="button"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-xs font-semibold text-[var(--label-1)] transition-colors border border-[var(--sep)]"
+          onClick={() => nav('/measurements')}
+        >
+          <Icon name="ruler" style={{ fontSize: 13 }} />
+          <span>{isFa ? 'نمودار تفکیکی اندام‌ها' : t('Body curves')}</span>
+        </button>
+      </div>
+
+      {/* Bottom AI Biometrics Coaching Insight */}
+      <div className="card-spec-insight">
+        <Icon name="sparkles" />
+        <span>
+          {isFa
+            ? 'اندازه‌گیری دور کمر، ران و بازوها تغییرات هایپرتروفی عضلانی و چربی‌سوزی را مستقل از نوسانات ترازوی وزن آشکار می‌سازد.'
+            : t('Circumference measurements track fat loss and muscle hypertrophy independently of scale weight shifts.')}
+        </span>
+      </div>
     </div>
   )
 }

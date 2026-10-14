@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useStore } from '../../store/useStore.js'
+import { useStore } from '../../store/core/useStore.js'
 import { exOr } from '../../lib/exercise/exercises.js'
 import { clampIncline, hasIncline, inclineFits, INCLINE_MAX, INCLINE_STEP } from '../../lib/workout/incline.js'
 import { exerciseNameFor, t } from '../../lib/i18n/i18n.js'

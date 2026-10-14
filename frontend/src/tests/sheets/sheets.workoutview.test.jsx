@@ -2,8 +2,8 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { beginWorkout, logPastWorkoutSheet } from '../../sheets.jsx'
 import { todayISO } from '../../lib/i18n/format.js'
 

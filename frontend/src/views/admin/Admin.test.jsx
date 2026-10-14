@@ -16,13 +16,13 @@ vi.mock('../../lib/api/api.js', () => ({
     return key in mocks.answers ? Promise.resolve(mocks.answers[key]) : Promise.reject(new Error('not found'))
   }
 }))
-vi.mock('../../store/useStore.js', () => {
+vi.mock('../../store/core/useStore.js', () => {
   const snap = () => ({ user: { id: 'adm', name: 'Admin', admin: true }, S: {} })
   const useStore = selector => selector ? selector(snap()) : snap()
   useStore.getState = snap
   return { useStore }
 })
-vi.mock('../../store/useUI.js', () => {
+vi.mock('../../store/ui/useUI.js', () => {
   const snap = () => ({ toast: () => {}, openSheet: render => mocks.sheets.push(render) })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap

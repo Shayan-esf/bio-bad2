@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/useStore.js'
+import { useStore } from '../../store/core/useStore.js'
 import { DEMO } from '../../lib/app/demo.js'
 import { t } from '../../lib/i18n/i18n.js'
 import { connectionView, actionLabel, syncNowWithToast, pairAgain, connectServer, signInAgain, useOnline } from './ServerSync.jsx'

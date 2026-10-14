@@ -47,7 +47,7 @@ vi.mock('../../lib/api/api.js', () => ({
   }
 }))
 
-vi.mock('../../store/useUI.js', () => {
+vi.mock('../../store/ui/useUI.js', () => {
   const snap = () => ({
     toast: (...a) => mocks.toast(...a),
     openSheet: render => { mocks.sheets.push(render); return { id: 's', close: () => {}, lock: () => {} } },

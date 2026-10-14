@@ -15,8 +15,8 @@ vi.mock('../../components/media/Media.jsx', () => ({ Thumb: () => null }))
 vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
 
 import RoutineEdit from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { EXIDX } from '../../lib/exercise/exercises.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

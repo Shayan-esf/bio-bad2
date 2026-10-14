@@ -12,8 +12,8 @@ vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), 
 vi.mock('../../components/media/Media.jsx', () => ({ Thumb: () => null }))
 vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
 
-import { DEF, useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { deleteRoutineWithUndo, takeOutOfLoop } from './Plan.jsx'
 import { removeRoutineExercise } from './RoutineEdit.jsx'
 import { mergeStates, stampChange } from '../../lib/sync/sync-merge.js'

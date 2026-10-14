@@ -17,8 +17,8 @@ vi.mock('../../components/media/Media.jsx', () => ({ Thumb: ({ ex }) => <span da
 vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
 
 import RoutineEdit, { ROUTINE_LONG_PRESS_MS, removeRoutineExercise } from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { closeOpenRow } from '../../lib/hooks/use-swipe-row.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

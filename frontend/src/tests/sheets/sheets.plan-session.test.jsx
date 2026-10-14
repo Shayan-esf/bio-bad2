@@ -6,8 +6,8 @@
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { beginWorkout, finishWorkout } from '../../sheets.jsx'
-import { DEF, useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { isWarmupRow } from '../../lib/workout/workout-model.js'
 
 const BENCH = '0025'

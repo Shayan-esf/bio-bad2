@@ -40,13 +40,13 @@ const update = vi.fn((mut, push = true) => {
   mocks.writes.push({ push })
 })
 
-vi.mock('../../store/useStore.js', () => {
+vi.mock('../../store/core/useStore.js', () => {
   const snap = () => ({ S: mocks.S, update })
   const useStore = selector => selector ? selector(snap()) : snap()
   useStore.getState = snap
   return { useStore }
 })
-vi.mock('../../store/useUI.js', () => {
+vi.mock('../../store/ui/useUI.js', () => {
   const snap = () => ({
     toast: (...a) => mocks.toast(...a),
     openSheet: render => { mocks.sheets.push(render); return { id: 's', close: () => {}, lock: () => {} } },

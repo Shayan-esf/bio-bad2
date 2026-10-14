@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { t } from '../../../../lib/i18n/i18n.js'
-import { useUI } from '../../../../store/useUI.js'
+import { useUI } from '../../../../store/ui/useUI.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 
 // Persian digit formatter

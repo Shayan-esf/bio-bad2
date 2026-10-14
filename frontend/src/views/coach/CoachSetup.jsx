@@ -11,8 +11,8 @@
 // progress line that reports real steps rather than a pretend byte counter.
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t } from '../../lib/i18n/i18n.js'
 import { MOBILE } from '../../lib/app/mobile.js'
 import { CATEGORY_TEXT } from '../../lib/coach/coach.js'

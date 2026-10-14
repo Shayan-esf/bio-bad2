@@ -8,7 +8,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 /* When Disconnect, Sign out or Sign out everywhere fails, the toast says what that action was and
    what still stands: "Sign out everywhere" was the only wording, whichever one had failed. */
 const mocks = vi.hoisted(() => ({ toast: null, disconnectServer: null, signOut: null, signOutAll: null }))
-vi.mock('../../store/useStore.js', () => {
+vi.mock('../../store/core/useStore.js', () => {
   const snap = () => ({
     sync: null, config: null, syncNow: async () => null,
     disconnectServer: (...a) => mocks.disconnectServer(...a),
@@ -19,7 +19,7 @@ vi.mock('../../store/useStore.js', () => {
   useStore.getState = snap
   return { useStore }
 })
-vi.mock('../../store/useUI.js', () => {
+vi.mock('../../store/ui/useUI.js', () => {
   const snap = () => ({ toast: m => mocks.toast(m), openSheet: vi.fn() })
   const useUI = selector => (selector ? selector(snap()) : snap())
   useUI.getState = snap

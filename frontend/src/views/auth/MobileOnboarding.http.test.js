@@ -3,8 +3,8 @@
 // http is not encrypted. Not for https://, a bare address (tried as https://) or the phone itself.
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../store/useStore.js', () => ({ useStore: () => ({}) }))
-vi.mock('../../store/useUI.js', () => ({ useUI: { getState: () => ({}) } }))
+vi.mock('../../store/core/useStore.js', () => ({ useStore: () => ({}) }))
+vi.mock('../../store/ui/useUI.js', () => ({ useUI: { getState: () => ({}) } }))
 vi.mock('../../sheets.jsx', () => ({ askAddDeviceData: () => {} }))
 vi.mock('../../components/ui/Icon.jsx', () => ({ default: () => null }))
 vi.mock('../../components/ui/controls.jsx', () => ({ Button: () => null }))

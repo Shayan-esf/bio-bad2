@@ -18,7 +18,7 @@
 // A link is only ever opened, after a tap, in a new browsing context without an opener or a
 // referrer. Nothing fetches it: no thumbnail, no favicon, no embed.
 import { useEffect, useRef, useState } from 'react'
-import { useStore } from '../../store/useStore.js'
+import { useStore } from '../../store/core/useStore.js'
 import { t, exerciseNameFor } from '../../lib/i18n/i18n.js'
 import { mediaOf, cleanUrl, linkKind } from '../../lib/media/media-refs.js'
 import { mediaStore } from '../../lib/media/media-store.js'

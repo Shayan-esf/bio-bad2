@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { imgSrc, gifSrc, isVideoSrc, isCustomEx, figureOf } from '../../lib/exercise/exercises.js'
-import { useStore } from '../../store/useStore.js'
+import { useStore } from '../../store/core/useStore.js'
 import { t, exerciseNameFor } from '../../lib/i18n/i18n.js'
 import Icon from '../ui/Icon.jsx'
 import CustomMedia, { CustomThumb } from './CustomMedia.jsx'

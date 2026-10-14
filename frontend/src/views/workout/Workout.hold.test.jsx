@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 // The end of a hold, against the real store and work timer: it sounds once. The chime and its
-// buzz pattern belong to the timer (store/useUI.js); the set it ticks adds neither its own beep,
+// buzz pattern belong to the timer (store/ui/useUI.js); the set it ticks adds neither its own beep,
 // which clipped the chime's first note, nor its short buzz, which cut the pattern off.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Workout from './Workout.jsx'
-import { DEF, useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { beep, chime, vibrate, alertBuzz } from '../../lib/app/sound.js'
 
 vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))

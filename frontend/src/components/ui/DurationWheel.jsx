@@ -19,7 +19,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { t } from '../../lib/i18n/i18n.js'
 import { vibrate } from '../../lib/app/sound.js'
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { REST_MAX, clampDuration, splitDuration, joinDuration, fmtDuration, durationText } from '../../lib/progression/duration.js'
 import { Button } from './controls.jsx'
 

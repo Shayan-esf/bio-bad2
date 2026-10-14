@@ -10,8 +10,8 @@
 // prefilled, and the last button saves instead of building.
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t } from '../../lib/i18n/i18n.js'
 import { DAYN } from '../../lib/i18n/format.js'
 import { EXDB } from '../../lib/exercise/exercises.js'

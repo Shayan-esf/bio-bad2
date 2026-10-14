@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useStore } from '../../store/useStore.js'
+import { useStore } from '../../store/core/useStore.js'
 import { allExercises, equipmentOf, searchExercises } from '../../lib/exercise/exercises.js'
 import { activeProfile, exAvailable } from '../../lib/exercise/equipment.js'
 import { bestWeightFor } from '../../lib/history/history.js'

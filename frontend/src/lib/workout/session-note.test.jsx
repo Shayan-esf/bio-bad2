@@ -5,8 +5,8 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { sessionNoteSheet, workoutDetailSheet } from '../../sheets.jsx'
 import { buildCompletedWorkout } from './finish-workout.js'
 

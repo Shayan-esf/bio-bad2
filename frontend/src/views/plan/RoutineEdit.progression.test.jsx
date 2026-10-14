@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RoutineEdit from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/useStore.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
 import { POLICY_DESC } from '../../lib/progression/progression.js'
 
 vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))

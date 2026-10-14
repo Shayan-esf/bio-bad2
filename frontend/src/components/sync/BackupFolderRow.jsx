@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { t } from '../../lib/i18n/i18n.js'
 import { backupFolder, chooseBackupFolder, resetBackupFolder, onBackupFolderChange } from '../../lib/app/mobile.js'
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { Row } from '../ui/controls.jsx'
 
 const DEFAULT_FOLDER = 'Documents/openGym'

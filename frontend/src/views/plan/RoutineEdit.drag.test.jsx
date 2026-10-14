@@ -13,7 +13,7 @@ vi.mock('../../components/media/Media.jsx', () => ({ Thumb: ({ ex }) => <span da
 vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
 
 import RoutineEdit, { ROUTINE_DRAG_SLOP, ROUTINE_LONG_PRESS_MS, reorderRoutineUnit } from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/useStore.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const clone = value => JSON.parse(JSON.stringify(value))

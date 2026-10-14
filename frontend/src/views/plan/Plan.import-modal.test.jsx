@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { DEF, useStore } from '../../store/useStore.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
 import Plan from './Plan.jsx'
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }))

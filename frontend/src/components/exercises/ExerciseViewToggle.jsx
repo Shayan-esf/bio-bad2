@@ -1,4 +1,4 @@
-import { useStore } from '../../store/useStore.js'
+import { useStore } from '../../store/core/useStore.js'
 import { t } from '../../lib/i18n/i18n.js'
 import Icon from '../ui/Icon.jsx'
 

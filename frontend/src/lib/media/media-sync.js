@@ -61,7 +61,7 @@ export function createMediaSync(deps = {}) {
     sha256: sha256Hex,
     allowed: () => prefetchAllowed(),
     now: () => Date.now(),
-    toast: msg => import('../../store/useUI.js').then(({ useUI }) => useUI.getState().toast(msg)).catch(() => {}),
+    toast: msg => import('../../store/ui/useUI.js').then(({ useUI }) => useUI.getState().toast(msg)).catch(() => {}),
     locks: globalThis.navigator?.locks,
     storage: (() => { try { return globalThis.localStorage } catch { return null } })(),
     // The phone's file mirror of the state (lib/app/mobile.js), read by the local clean-up: on a

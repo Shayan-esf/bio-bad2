@@ -10,8 +10,8 @@ import { createRoot } from 'react-dom/client'
 const h = vi.hoisted(() => ({ ingest: null }))
 vi.mock('../../lib/media/media-ingest.js', () => ({ ingestMediaFile: (...a) => h.ingest(...a) }))
 
-import { DEF, useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { _setLangState } from '../../lib/i18n/i18n-core.js'
 import { bindUI } from '../../components/ui/controls.jsx'
 import { createMediaStore, memoryBackend, _setMediaStore } from '../../lib/media/media-store.js'

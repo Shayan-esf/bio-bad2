@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../../store/useStore.js'
+import { useStore } from '../../../store/core/useStore.js'
 import {
   effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks,
   lastBW, workoutVolume, setsDone, workSetsDone

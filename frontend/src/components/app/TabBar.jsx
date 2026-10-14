@@ -1,12 +1,12 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/useStore.js'
+import { useStore } from '../../store/core/useStore.js'
 import { effectiveRoutineIds, effectiveRoutines } from '../../lib/history/history.js'
 import { todayISO } from '../../lib/i18n/format.js'
 import { t } from '../../lib/i18n/i18n.js'
 import Icon from '../ui/Icon.jsx'
 import Elapsed from '../ui/Elapsed.jsx'
 import { useConnectionTrouble } from '../sync/SyncBanner.jsx'
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 import CalorieModal from '../../domains/calorie/features/calorie-counter/CalorieCounterModal.jsx'
 
 // Module scope, not TabBar's render body. Declared inside it, `Tab` was a new function on every

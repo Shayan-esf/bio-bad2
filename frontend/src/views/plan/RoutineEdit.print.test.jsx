@@ -19,7 +19,7 @@ vi.mock('../../lib/app/mobile.js', async importOriginal => {
 })
 
 import RoutineEdit from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/useStore.js'
+import { DEF, useStore } from '../../store/core/useStore.js'
 import { printPlan } from '../../lib/workout/plan-share.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

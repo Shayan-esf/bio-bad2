@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useUI } from '../../store/useUI.js'
-import { useStore } from '../../store/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
 import { api } from '../../lib/api/api.js'
 import Icon from '../../components/ui/Icon.jsx'
 import { Button, Switch, TextArea, TextField } from '../../components/ui/controls.jsx'

@@ -1,5 +1,5 @@
-import { useStore } from '../../../../store/useStore.js'
-import { workoutDetailSheet, calendarSheet, dayOverrideSheet, bwSheet, bwDeltaColor } from '../../../../sheets.jsx'
+import { useStore } from '../../../../store/core/useStore.js'
+import { workoutDetailSheet, calendarSheet, dayOverrideSheet, bwSheet, bwDeltaColor, weighInsSheet } from '../../../../sheets.jsx'
 import { lastBW, streakWeeks, workoutDay } from '../../../../lib/history/history.js'
 import { fmtNum } from '../../../../lib/i18n/format.js'
 import { t, getLang, baseLang } from '../../../../lib/i18n/i18n.js'
@@ -10,100 +10,173 @@ import Heatmap from '../../../../components/charts/Heatmap.jsx'
 
 export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta30 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const streak = streakWeeks(S)
 
-  return <>
-    <div className="home-metrics-grid" style={{ marginBottom: 16 }}>
-      <div className="metric-stat-card" {...tappable(() => nav('/history'))} style={{ cursor: 'pointer' }}>
-        <div className="metric-stat-top">
-          <div className="metric-stat-icon-wrap blue">
-            <Icon name="dumbbell" />
+  return (
+    <>
+      {/* 4 Summary Stat Tiles */}
+      <div className="home-metrics-grid" style={{ marginBottom: 16 }}>
+        <div
+          className="metric-stat-card"
+          {...tappable(() => nav('/history'))}
+          style={{ cursor: 'pointer' }}
+          title={isFa ? 'مشاهده تاریخچه کامل' : t('History')}
+        >
+          <div className="metric-stat-top">
+            <div className="metric-stat-icon-wrap blue">
+              <Icon name="dumbbell" />
+            </div>
+            <span className="metric-stat-badge">{isFa ? 'کل جلسات' : t('Total')}</span>
           </div>
-          <span className="metric-stat-badge">{isFa ? 'کل جلسات' : t('Total')}</span>
+          <div className="metric-stat-body">
+            <div className="metric-stat-val-row">
+              <span className="metric-stat-num">{isFa ? toPersianDigits(workouts.length) : workouts.length}</span>
+              <span className="metric-stat-unit">{isFa ? 'جلسه' : t('Workouts')}</span>
+            </div>
+            <span className="metric-stat-lbl">{isFa ? 'تمرین‌های کامل‌شده' : t('Workouts')}</span>
+          </div>
         </div>
-        <div className="metric-stat-body">
-          <div className="metric-stat-val-row">
-            <span className="metric-stat-num">{isFa ? toPersianDigits(workouts.length) : workouts.length}</span>
-            <span className="metric-stat-unit">{isFa ? 'جلسه' : t('Workouts')}</span>
+
+        <div
+          className="metric-stat-card"
+          {...tappable(() => nav('/history'))}
+          style={{ cursor: 'pointer' }}
+          title={isFa ? 'جلسات ماه جاری' : t('This month')}
+        >
+          <div className="metric-stat-top">
+            <div className="metric-stat-icon-wrap green">
+              <Icon name="calendar" />
+            </div>
+            <span className="metric-stat-badge">{isFa ? 'این ماه' : t('This month')}</span>
           </div>
-          <span className="metric-stat-lbl">{isFa ? 'تمرین‌های کامل‌شده' : t('Workouts')}</span>
+          <div className="metric-stat-body">
+            <div className="metric-stat-val-row">
+              <span className="metric-stat-num">{isFa ? toPersianDigits(monthW) : monthW}</span>
+              <span className="metric-stat-unit">{isFa ? 'جلسه' : t('Workouts')}</span>
+            </div>
+            <span className="metric-stat-lbl">{isFa ? 'جلسات ماه جاری' : t('This month')}</span>
+          </div>
+        </div>
+
+        <div className="metric-stat-card">
+          <div className="metric-stat-top">
+            <div className="metric-stat-icon-wrap orange">
+              <Icon name="flame" />
+            </div>
+            <span className="metric-stat-badge">{isFa ? 'پیوستگی' : t('Streak')}</span>
+          </div>
+          <div className="metric-stat-body">
+            <div className="metric-stat-val-row">
+              <span className="metric-stat-num">{isFa ? toPersianDigits(streak) : streak}</span>
+              <span className="metric-stat-unit">{isFa ? 'هفته' : t('Weeks')}</span>
+            </div>
+            <span className="metric-stat-lbl">{isFa ? 'استریک متوالی تمرین' : t('Week streak')}</span>
+          </div>
+        </div>
+
+        <div
+          className="metric-stat-card"
+          {...tappable(() => weighInsSheet())}
+          style={{ cursor: 'pointer' }}
+          title={isFa ? 'مشاهده تاریخچه وزن' : t('All weigh-ins')}
+        >
+          <div className="metric-stat-top">
+            <div className="metric-stat-icon-wrap purple">
+              <Icon name="scale" />
+            </div>
+            {bwDelta30 !== null ? (
+              <span className="metric-stat-badge" style={{ color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>
+                {bwDelta30 > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(bwDelta30)) : fmtNum(bwDelta30)}
+              </span>
+            ) : (
+              <span className="metric-stat-badge">{isFa ? '۳۰ روز' : '30d'}</span>
+            )}
+          </div>
+          <div className="metric-stat-body">
+            <div className="metric-stat-val-row">
+              <span className="metric-stat-num" style={bwDelta30 !== null ? { color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) } : undefined}>
+                {bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + (isFa ? toPersianDigits(fmtNum(bwDelta30)) : fmtNum(bwDelta30))}
+              </span>
+              <span className="metric-stat-unit">{S.unit || 'kg'}</span>
+            </div>
+            <span className="metric-stat-lbl">{isFa ? 'تغییرات وزن ۳۰ روز گذشته' : t('Weight 30d')}</span>
+          </div>
         </div>
       </div>
 
-      <div className="metric-stat-card">
-        <div className="metric-stat-top">
-          <div className="metric-stat-icon-wrap green">
-            <Icon name="calendar" />
-          </div>
-          <span className="metric-stat-badge">{isFa ? 'این ماه' : t('This month')}</span>
-        </div>
-        <div className="metric-stat-body">
-          <div className="metric-stat-val-row">
-            <span className="metric-stat-num">{isFa ? toPersianDigits(monthW) : monthW}</span>
-            <span className="metric-stat-unit">{isFa ? 'جلسه' : t('Workouts')}</span>
-          </div>
-          <span className="metric-stat-lbl">{isFa ? 'جلسات ماه جاری' : t('This month')}</span>
-        </div>
-      </div>
-
-      <div className="metric-stat-card">
-        <div className="metric-stat-top">
-          <div className="metric-stat-icon-wrap orange">
-            <Icon name="flame" />
-          </div>
-          <span className="metric-stat-badge">{isFa ? 'پیوستگی' : t('Streak')}</span>
-        </div>
-        <div className="metric-stat-body">
-          <div className="metric-stat-val-row">
-            <span className="metric-stat-num">{isFa ? toPersianDigits(streakWeeks(S)) : streakWeeks(S)}</span>
-            <span className="metric-stat-unit">{isFa ? 'هفته' : t('Weeks')}</span>
-          </div>
-          <span className="metric-stat-lbl">{isFa ? 'استریک متوالی تمرین' : t('Week streak')}</span>
-        </div>
-      </div>
-
-      <div className="metric-stat-card" {...tappable(() => bwSheet())} style={{ cursor: 'pointer' }}>
-        <div className="metric-stat-top">
-          <div className="metric-stat-icon-wrap purple">
-            <Icon name="scale" />
-          </div>
-          {bwDelta30 !== null ? (
-            <span className="metric-stat-badge" style={{ color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>
-              {bwDelta30 > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(bwDelta30)) : fmtNum(bwDelta30)}
+      {/* 52-week Activity Heatmap Card */}
+      <div className="card card-activity card-spec">
+        <div className="card-spec-header">
+          <div className="card-spec-header-right">
+            <span className="card-icon-squircle mint">
+              <Icon name="calendar" />
             </span>
-          ) : (
-            <span className="metric-stat-badge">{isFa ? '۳۰ روز' : '30d'}</span>
-          )}
-        </div>
-        <div className="metric-stat-body">
-          <div className="metric-stat-val-row">
-            <span className="metric-stat-num" style={bwDelta30 !== null ? { color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) } : undefined}>
-              {bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + (isFa ? toPersianDigits(fmtNum(bwDelta30)) : fmtNum(bwDelta30))}
-            </span>
-            <span className="metric-stat-unit">{S.unit || 'kg'}</span>
+            <div>
+              <h2 className="card-spec-title" style={{ margin: 0 }}>
+                {isFa ? 'فعالیت سالانه (۵۲ هفته)' : t('Activity (last 12 months)')}
+              </h2>
+              <div className="card-spec-sub">
+                {isFa
+                  ? `${toPersianDigits(workouts.length)} تمرین ثبت‌شده در ۱۲ ماه اخیر`
+                  : `${workouts.length} workouts completed across last 12 months`}
+              </div>
+            </div>
           </div>
-          <span className="metric-stat-lbl">{isFa ? 'تغییرات وزن ۳۰ روز گذشته' : t('Weight 30d')}</span>
+          <button
+            className="card-circle-open-btn"
+            onClick={() => nav('/history')}
+            aria-label={t('History')}
+            type="button"
+            title={isFa ? 'مشاهده تاریخچه کامل' : t('History')}
+          >
+            <span className="sr-only">{t('History')}</span>
+            <Icon name="chevronRight" />
+          </button>
         </div>
-      </div>
-    </div>
 
-    <div className="card card-activity">
-      <div className="card-header">
-        <div className="card-title-wrap">
-          <span className="card-icon-squircle mint">
-            <Icon name="calendar" />
+        <div className="card-spec-metric-row">
+          <div className="card-spec-metric-val">
+            {isFa ? toPersianDigits(monthW) : monthW}
+            <span className="card-spec-metric-max"> / {isFa ? 'ماه جاری' : 'this month'}</span>
+          </div>
+          <div className="card-spec-badge green">
+            <span className="card-spec-dot" />
+            <span>
+              {streak > 0
+                ? (isFa ? `${toPersianDigits(streak)} هفته مداوم` : `${streak} wk streak`)
+                : (isFa ? 'شروع زنجیره جدید' : 'New streak')}
+            </span>
+          </div>
+        </div>
+
+        <div className="my-1">
+          <Heatmap
+            S={S}
+            metric={S.heatmapMetric === 'vol' ? 'vol' : 'time'}
+            onMetricChange={metric => useStore.getState().update(s => { s.heatmapMetric = metric })}
+            onDay={iso => {
+              const ws = workouts.filter(w => workoutDay(w) === iso)
+              if (ws.length === 1) workoutDetailSheet(ws[0])
+              else if (ws.length) calendarSheet(iso)
+              else dayOverrideSheet(iso)
+            }}
+          />
+        </div>
+
+        {/* Heatmap Coaching Insight */}
+        <div className="card-spec-insight">
+          <Icon name="sparkles" />
+          <span>
+            {streak >= 3
+              ? (isFa
+                  ? `عالی است! پیوستگی ${toPersianDigits(streak)} هفته‌ای شما پایه‌ای قوی برای سازگاری عصبی-عضلانی و پیشرفت بلندمدت است.`
+                  : `Great consistency! Your ${streak}-week streak ensures solid neuromuscular adaptations and progressive gains.`)
+              : (isFa
+                  ? 'پیوستگی منظم در تمرین هفتگی حتی با جلسات کوتاه‌تر، نتایج بهتری نسبت به تمرینات سنگین نامنظم دارد.'
+                  : t('Consistency in weekly training drives far better adaptations than sporadic high-volume sessions.'))}
           </span>
-          <div>
-            <h2 style={{ margin: 0, fontSize: 17 }}>{isFa ? 'فعالیت سالانه (۵۲ هفته)' : t('Activity (last 12 months)')}</h2>
-            <div className="muted small" style={{ marginTop: 2 }}>{isFa ? `${toPersianDigits(workouts.length)} تمرین ثبت‌شده` : `${workouts.length} ${t('Workouts')}`}</div>
-          </div>
         </div>
       </div>
-      <Heatmap
-        S={S}
-        metric={S.heatmapMetric === 'vol' ? 'vol' : 'time'}
-        onMetricChange={metric => useStore.getState().update(s => { s.heatmapMetric = metric })}
-        onDay={iso => { const ws = workouts.filter(w => workoutDay(w) === iso); if (ws.length === 1) workoutDetailSheet(ws[0]); else if (ws.length) calendarSheet(iso); else dayOverrideSheet(iso) }}
-      />
-    </div>
-  </>
+    </>
+  )
 }

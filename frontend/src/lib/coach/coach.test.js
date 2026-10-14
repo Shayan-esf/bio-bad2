@@ -595,7 +595,7 @@ describe('the gate has something real to read', () => {
     // call, so what matters is that the field exists and that something writes /api/config
     // into it — not the spelling of the expression that does it.
     const { readFileSync } = await import('node:fs')
-    const src = readFileSync(new URL('../../store/useStore.js', import.meta.url), 'utf8')
+    const src = readFileSync(new URL('../../store/core/useStore.js', import.meta.url), 'utf8')
     expect(src).toMatch(/\bconfig:\s*null\b/)
     expect(src).toMatch(/set\(\s*\{\s*config[:\s]/)
     expect(src).toMatch(/api\(['"]\/api\/config['"]\)/)

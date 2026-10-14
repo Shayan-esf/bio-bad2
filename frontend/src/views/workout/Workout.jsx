@@ -2,9 +2,9 @@ import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import SwipeCards from '../../components/ui/SwipeCards.jsx'
 import SwipeRow from '../../components/ui/SwipeRow.jsx'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/useStore.js'
+import { useStore } from '../../store/core/useStore.js'
 import { workoutControls } from '../../lib/workout/workout-controls.js'
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { exOr, betterWeight } from '../../lib/exercise/exercises.js'
 import { usesBar } from '../../lib/workout/bar.js'
 import { loadKindFor, baseWeightFor, inventoryFor, rowLoad, sameLoad, plateDelta, dropGrid } from '../../lib/workout/plates.js'
@@ -1619,7 +1619,7 @@ function ActiveWorkout() {
   }, [])
 
   // `quiet`: the hold that ticks this set has just ended with the chime and its buzz pattern
-  // (store/useUI.js). The tick's own beep would sound over the chime's first note and clip it,
+  // (store/ui/useUI.js). The tick's own beep would sound over the chime's first note and clip it,
   // and its short buzz would cut the pattern off: a new vibrate call replaces the running one.
   const toggle = (idx, i, side, { quiet = false, onFocusProgress } = {}) => {
     // Ticking a set ends the typing in that row: drop the keyboard before the rest timer, the

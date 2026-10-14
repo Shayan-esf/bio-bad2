@@ -12,8 +12,8 @@
 // photo to JPEG only when the page does not explicitly ask for HEIC, and every format is checked
 // on its bytes anyway.
 import { useEffect, useRef, useState } from 'react'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t } from '../../lib/i18n/i18n.js'
 import { mediaOf, fmtClip } from '../../lib/media/media-refs.js'
 import { mediaStore } from '../../lib/media/media-store.js'

@@ -1,5 +1,5 @@
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t } from '../../lib/i18n/i18n.js'
 import { effortOf } from '../../lib/history/history.js'
 import { workoutControls } from '../../lib/workout/workout-controls.js'

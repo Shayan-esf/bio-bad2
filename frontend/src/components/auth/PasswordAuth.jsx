@@ -8,8 +8,8 @@
 // themselves are the server's (api/password.js and the password block in api/server.js), this
 // only words them.
 import { useEffect, useRef, useState } from 'react'
-import { useStore, hasData } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore, hasData } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t } from '../../lib/i18n/i18n.js'
 import { dateLocale } from '../../lib/i18n/i18n-core.js'
 import { api, webauthnOK, passkeyAssertion, passwordLogin, passwordRegister, passwordResetRedeem } from '../../lib/api/api.js'

@@ -3,8 +3,8 @@
 // disconnect asks when the server has not got everything yet. The store decides the state
 // (useStore.js, `sync` — see statusOf there); this file only words it and offers what to do.
 import { useEffect, useState } from 'react'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t, tn } from '../../lib/i18n/i18n.js'
 import { fmtAgo, changeCount } from '../../lib/i18n/format.js'
 import { passkeyLogin, passkeyError, webauthnOK } from '../../lib/api/api.js'

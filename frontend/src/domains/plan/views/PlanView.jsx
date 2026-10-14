@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../../store/useStore.js'
-import { t } from '../../../lib/i18n/i18n.js'
+import { useStore } from '../../../store/core/useStore.js'
+import { t, baseLang, getLang } from '../../../lib/i18n/i18n.js'
 import {
   starterPlanSheet, menuSheet, planHasRoutines, exportPlanFile, printWholePlan, importPlanFile
 } from '../../../sheets.jsx'
@@ -56,17 +56,25 @@ export default function PlanView() {
   const pickFile = ev => { const f = ev.target.files[0]; ev.target.value = ''; importPlanFile(f) }
 
   const mode = scheduleModeOf(S)
+  const isFa = baseLang(getLang()) === 'fa'
 
   return (
     <div className="narrow plan">
       <div className="hdr">
-        <div><h1>{t('Plan')}</h1><div className="sub">{mode === 'rotation' ? t('Your routines in a loop') : t('Your weekly routine')}</div></div>
+        <div>
+          <h1>{isFa ? 'برنامه تمرینی' : t('Plan')}</h1>
+          <div className="sub">
+            {isFa
+              ? (mode === 'rotation' ? 'روتین‌های شما در یک چرخه پیوسته' : 'زمان‌بندی هفتگی روتین‌ها')
+              : (mode === 'rotation' ? t('Your routines in a loop') : t('Your weekly routine'))}
+          </div>
+        </div>
         <div className="hdr-acts" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <button
             className="iconbtn"
             onClick={() => setImportModalOpen(true)}
             aria-label={t('Import a plan file')}
-            title="درون‌ریزی برنامه (JSON / هوش مصنوعی)"
+            title={isFa ? 'درون‌ریزی برنامه (JSON / هوش مصنوعی)' : t('Import a plan file')}
           >
             <Icon name="download" />
           </button>
@@ -74,8 +82,15 @@ export default function PlanView() {
         </div>
       </div>
       <input ref={fileRef} type="file" accept="application/json,.json" onChange={pickFile} hidden />
-      <Segmented className="plan-views" value={view} onChange={setView}
-        options={[{ value: 'schedule', label: t('Schedule') }, { value: 'routines', label: t('Routines') }]} />
+      <Segmented
+        className="plan-views"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'schedule', label: isFa ? 'زمان‌بندی و چرخه' : t('Schedule') },
+          { value: 'routines', label: isFa ? 'مدیریت روتین‌ها' : t('Routines') }
+        ]}
+      />
       {view === 'routines'
         ? <RoutineManagementSection S={S} update={update} nav={nav} />
         : <WeeklyScheduleSection S={S} update={update} nav={nav} mode={mode} />}

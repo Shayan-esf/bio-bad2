@@ -93,7 +93,7 @@ export function beep(enabled, freq, dur, when) {
   try { tone(freq || 880, dur || 0.18, when || 0) } catch (e) { /* */ }
 }
 
-// The end of a rest or a hold (store/useUI.js). It used to be three of the beeps above and went
+// The end of a rest or a hold (store/ui/useUI.js). It used to be three of the beeps above and went
 // unheard under music (Discord: "Rest Timer Sound Notification too Quiet"): an exponential fade
 // from 0.35 is down to a tenth of that before the tone is half over. So this one
 //  - peaks at CHIME_PEAK instead of 0.35. The output clips above 1, and the notes are spaced so

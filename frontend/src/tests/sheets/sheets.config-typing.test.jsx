@@ -3,8 +3,8 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { EXDB } from '../../lib/exercise/exercises.js'
-import { useStore } from '../../store/useStore.js'
-import { useUI } from '../../store/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { exConfigSheet } from '../../sheets.jsx'
 
 // The exercise settings' number fields with a floor (a drop-set's drops and weight drop, a

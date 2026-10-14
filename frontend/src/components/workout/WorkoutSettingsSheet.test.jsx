@@ -3,8 +3,8 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorkoutSettings } from './WorkoutSettingsSheet.jsx'
-import { useUI } from '../../store/useUI.js'
-import { useStore } from '../../store/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 

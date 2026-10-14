@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { useUI } from '../../store/useUI.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { keyboardOpen } from '../../lib/app/viewport-guard.js'
 
 // Putting the page back after a sheet closes takes up to three goes (see the un-pin below): now,
