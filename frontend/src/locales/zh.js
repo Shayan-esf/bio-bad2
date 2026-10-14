@@ -1,4 +1,4 @@
-// Simplified Chinese UI strings. Keys are the English source strings (see lib/i18n.js).
+// Simplified Chinese UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   'Confirm': '确认',
   'Cancel': '取消',
@@ -1396,7 +1396,7 @@ export default {
   '{0} %': '{0}%',
   '{0} MB': '{0} MB',
   'Checksum not available, so not installing': '校验和不可用，所以不安装',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': '下一个：{0}，今天',
   'Next: {0}': '下一个：{0}',
   'Next week starts {0}': '下周于 {0} 开始',
@@ -1698,7 +1698,7 @@ export default {
   'Teal': '青色',
   'Yellow': '黄色',
   'Enter how long it took (at least 1 minute).': '请输入用时（至少 1 分钟）。',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': '此实例上尚未设置教练。',
   'The Coach is taking a rest day. Try again tomorrow.': '教练今天放休息日。明天再试吧。',
   'The Coach took too long and gave up.': '教练耗时太久，已放弃。',
@@ -1716,7 +1716,7 @@ export default {
   'Something went wrong on this phone.': '此手机上出了点问题。',
   'Coach week': '教练周',
   'Your loop': '你的循环',
-  // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
+  // Rotation (lib/workout/rotation.js) — an in-app alternative to the weekday plan.
   'Rotation': '轮换',
   'Fixed Week': '固定周',
   'Externally managed': '由外部管理',
@@ -1801,7 +1801,7 @@ export default {
   'This folder can’t be used for backups.': '此文件夹无法用于备份。',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym 无法再写入“{0}”，所以副本会重新保存到 Documents/openGym。重新选择该文件夹即可改回。',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym 无法再写入所选文件夹，所以副本会重新保存到 Documents/openGym。重新选择该文件夹即可改回。',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': '跳过计划训练时提醒我',
   'Nudge tone': '提醒语气',
   'Friendly': '友好',

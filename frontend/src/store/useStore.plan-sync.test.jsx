@@ -10,16 +10,16 @@
    buildCompletedWorkout), and every sync goes through the store. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../lib/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
+vi.mock('../lib/api/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
 const { toast } = vi.hoisted(() => ({ toast: vi.fn() }))
 vi.mock('./useUI.js', () => ({ useUI: { getState: () => ({ toast }) } }))
 
-import { api } from '../lib/api.js'
+import { api } from '../lib/api/api.js'
 import { DEF, useStore } from './useStore.js'
-import { buildCombinedEntries } from '../lib/session-merge.js'
-import { buildCompletedWorkout } from '../lib/finish-workout.js'
-import { convertWeight } from '../lib/units.js'
-import { isWarmupRow } from '../lib/workout-model.js'
+import { buildCombinedEntries } from '../lib/workout/session-merge.js'
+import { buildCompletedWorkout } from '../lib/workout/finish-workout.js'
+import { convertWeight } from '../lib/progression/units.js'
+import { isWarmupRow } from '../lib/workout/workout-model.js'
 
 const BENCH = '0025'   // barbell bench press — loaded, 2.5 kg step
 const PLAN_CHANGED = 'Plan changed, so starting from your new target.'

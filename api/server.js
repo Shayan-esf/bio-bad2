@@ -412,7 +412,7 @@ function cancelRestTimer(userId, deviceId) {
     if (deviceId ? k === restKey(userId, deviceId) : k.startsWith(userId + ':')) { clearTimeout(t); restTimers.delete(k); }
   }
 }
-// A device id is what the browser made up for itself (lib/push.js): one short token per browser
+// A device id is what the browser made up for itself (lib/app/push.js): one short token per browser
 // profile, nothing identifying. Anything else is treated as absent.
 const deviceIdOf = v => (typeof v === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(v) ? v : undefined);
 
@@ -1925,7 +1925,7 @@ const routes = {
     // (invite code field, "continue without account"), so those stay public.
     //
     // Every Coach consumer on the client side already requires a signed-in user before it looks
-    // at this block (lib/coach.js coachAvailable), so nothing that could render loses anything.
+    // at this block (lib/coach/coach.js coachAvailable), so nothing that could render loses anything.
     //
     // A signed-in caller always gets the key, even on an instance with no Coach, where it is
     // null. The client caches this answer for the page load and has to know whether the copy it
@@ -2244,7 +2244,7 @@ const routes = {
     // only moves forward: a write without it, or with an older one — a client from before it, a
     // backup restored over the profile — keeps the stored stamp. Otherwise every device that saw
     // the reset would take that copy for one older than the reset, and wipe it again on its next
-    // merge (frontend/src/lib/sync-merge.js).
+    // merge (frontend/src/lib/sync/sync-merge.js).
     const storedReset = Number(cur?.resetAt) || 0;
     if (storedReset > (Number(body.state.resetAt) || 0)) {
       body.state.resetAt = cur.resetAt;
@@ -2304,7 +2304,7 @@ const routes = {
     // otherwise put arbitrary fields into db.json, which every admin route reads back out.
     const keys = { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) };
     const deviceId = deviceIdOf(body.deviceId);
-    // An upsert: the client re-sends its subscription on every boot (lib/push.js) so a row this
+    // An upsert: the client re-sends its subscription on every boot (lib/app/push.js) so a row this
     // instance lost — pruned after a dead send, a rebuilt db.json — comes back without anyone
     // touching Settings. The same endpoint sent again keeps its original `created`.
     const prev = db.subs.find(s => s.endpoint === sub.endpoint);
@@ -2640,7 +2640,7 @@ const server = http.createServer(async (req, res) => {
       && APP_ORIGINS.has(origin);
     res.writeHead(204, {
       'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
-      // The CF-Access-* pair: a phone's Cloudflare Access service token (frontend lib/cf-access.js),
+      // The CF-Access-* pair: a phone's Cloudflare Access service token (frontend lib/api/cf-access.js),
       // for an Access application that passes OPTIONS through to the origin.
       'Access-Control-Allow-Headers': 'Content-Type, Authorization, CF-Access-Client-Id, CF-Access-Client-Secret',
       'Access-Control-Max-Age': '86400',

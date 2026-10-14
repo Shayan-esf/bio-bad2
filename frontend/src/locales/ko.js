@@ -1,4 +1,4 @@
-// Korean UI strings. Keys are the English source strings (see lib/i18n.js).
+// Korean UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   'Confirm': '확인',
   'Cancel': '취소',
@@ -1396,7 +1396,7 @@ export default {
   '{0} %': '{0}%',
   '{0} MB': '{0} MB',
   'Checksum not available, so not installing': '체크섬을 확인할 수 없어 설치하지 않습니다',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': '다음: {0}, 오늘',
   'Next: {0}': '다음: {0}',
   'Next week starts {0}': '다음 주는 {0}에 시작됩니다',
@@ -1698,7 +1698,7 @@ export default {
   'Teal': '청록',
   'Yellow': '노랑',
   'Enter how long it took (at least 1 minute).': '걸린 시간을 입력하세요(최소 1분).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': '이 인스턴스에는 코치가 설정되어 있지 않습니다.',
   'The Coach is taking a rest day. Try again tomorrow.': '코치가 오늘은 휴식일이에요. 내일 다시 시도하세요.',
   'The Coach took too long and gave up.': '코치가 너무 오래 걸려서 중단했습니다.',
@@ -1716,7 +1716,7 @@ export default {
   'Something went wrong on this phone.': '이 휴대폰에서 문제가 발생했습니다.',
   'Coach week': '코치 주간',
   'Your loop': '내 순환',
-  // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
+  // Rotation (lib/workout/rotation.js) — an in-app alternative to the weekday plan.
   'Rotation': '로테이션',
   'Fixed Week': '고정 주간',
   'Externally managed': '외부에서 관리됨',
@@ -1801,7 +1801,7 @@ export default {
   'This folder can’t be used for backups.': '이 폴더는 백업에 사용할 수 없습니다.',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym이 더 이상 “{0}”에 쓸 수 없어서 사본을 다시 Documents/openGym에 저장합니다. 그 폴더로 돌아가려면 다시 선택하세요.',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym이 더 이상 선택한 폴더에 쓸 수 없어서 사본을 다시 Documents/openGym에 저장합니다. 그 폴더로 돌아가려면 다시 선택하세요.',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': '계획된 운동을 건너뛰면 알려 주기',
   'Nudge tone': '알림 말투',
   'Friendly': '다정하게',

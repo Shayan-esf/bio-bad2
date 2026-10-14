@@ -2,11 +2,11 @@
 
 /* The update from v1.3.9 while that app still owed the server a change (QA retest 2026-10-06): its
    offline setting, plan and note changes were undone on the first sync when another device had
-   synced meanwhile, and pushed without stamps when none had. lib/sync-legacy.js. */
+   synced meanwhile, and pushed without stamps when none had. lib/sync/sync-legacy.js. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ api: null }))
-vi.mock('../lib/api.js', () => ({ api: (...a) => h.api(...a), setRemoteAuth: () => {} }))
+vi.mock('../lib/api/api.js', () => ({ api: (...a) => h.api(...a), setRemoteAuth: () => {} }))
 vi.mock('./useUI.js', () => ({ useUI: { getState: () => ({ toast: () => {}, stopRest: () => {}, abandonWork: () => {} }) } }))
 
 const clone = v => JSON.parse(JSON.stringify(v))
@@ -14,7 +14,7 @@ const T = Date.UTC(2026, 9, 6, 8)
 const W = (id, t) => ({ id, d: '2026-10-01', start: t, end: t + 3600e3, entries: [] })
 const OWNER = 'u1'
 
-// v1.3.9's fingerprint (lib/sync-changes.js at the v1.3.9 tag).
+// v1.3.9's fingerprint (lib/sync/sync-changes.js at the v1.3.9 tag).
 const NOT_CONTENT = new Set(['_ts', '_rev', 'active', 'workouts', 'bodyweight', 'routines', 'customEx'])
 const hash = v => { const s = JSON.stringify(v) ?? ''; let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0 } return x.toString(36) }
 function fp139(S) {

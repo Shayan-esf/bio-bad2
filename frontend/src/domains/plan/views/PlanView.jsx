@@ -1,0 +1,85 @@
+import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useStore } from '../../../store/useStore.js'
+import { t } from '../../../lib/i18n/i18n.js'
+import {
+  starterPlanSheet, menuSheet, planHasRoutines, exportPlanFile, printWholePlan, importPlanFile
+} from '../../../sheets.jsx'
+import Icon from '../../../components/ui/Icon.jsx'
+import PlanImportModal from '../../../components/plan/PlanImportModal.jsx'
+import { Segmented } from '../../../components/ui/controls.jsx'
+import { DEMO } from '../../../lib/app/demo.js'
+import { MOBILE } from '../../../lib/app/mobile.js'
+import { coachAvailable } from '../../../lib/coach/coach.js'
+import { scheduleModeOf } from '../../../lib/workout/rotation.js'
+
+// Sub-features
+import RoutineManagementSection from '../features/routine-management/RoutineManagementSection.jsx'
+import WeeklyScheduleSection from '../features/weekly-schedule/WeeklyScheduleSection.jsx'
+
+export const PLAN_VIEW_KEY = 'gym_plan_view'
+const readView = () => {
+  try { return localStorage.getItem(PLAN_VIEW_KEY) === 'routines' ? 'routines' : 'schedule' } catch { return 'schedule' }
+}
+
+export default function PlanView() {
+  const nav = useNavigate()
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const config = useStore(s => s.config)
+  const coachMode = useStore(s => s.coachLocal?.mode)
+  const user = useStore(s => s.user)
+  const fileRef = useRef(null)
+  const [importModalOpen, setImportModalOpen] = useState(false)
+  const [view, setViewState] = useState(readView)
+  const setView = v => {
+    setViewState(v)
+    try { localStorage.setItem(PLAN_VIEW_KEY, v) } catch { }
+  }
+
+  const showCoach = coachAvailable(config, user, { demo: DEMO, mobile: MOBILE, coachMode })
+
+  const openMenu = () => {
+    const has = planHasRoutines(S)
+    menuSheet({
+      title: t('Plan'),
+      subtitle: has ? null : t('Add an exercise to a routine first. An empty plan has nothing to share.'),
+      items: [
+        { icon: 'share', label: t('Export plan file'), sub: t('A small file a friend can import into their own openGym. Routines only, none of your workouts or weigh-ins.'), disabled: !has, onClick: exportPlanFile },
+        { icon: 'note', label: t('Print / Save as PDF'), disabled: !has, onClick: printWholePlan },
+        { icon: 'download', label: t('Import a plan file'), onClick: () => setImportModalOpen(true) },
+        { icon: 'clipboard', label: t('Load starter plan'), onClick: starterPlanSheet },
+        showCoach && { icon: 'sparkles', label: t('Coach'), sub: t('Plan design and reviews, from your own training'), onClick: () => nav('/coach') },
+      ],
+    })
+  }
+  const pickFile = ev => { const f = ev.target.files[0]; ev.target.value = ''; importPlanFile(f) }
+
+  const mode = scheduleModeOf(S)
+
+  return (
+    <div className="narrow plan">
+      <div className="hdr">
+        <div><h1>{t('Plan')}</h1><div className="sub">{mode === 'rotation' ? t('Your routines in a loop') : t('Your weekly routine')}</div></div>
+        <div className="hdr-acts" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button
+            className="iconbtn"
+            onClick={() => setImportModalOpen(true)}
+            aria-label={t('Import a plan file')}
+            title="درون‌ریزی برنامه (JSON / هوش مصنوعی)"
+          >
+            <Icon name="download" />
+          </button>
+          <button className="iconbtn" onClick={openMenu} aria-label={t('Plan options')} title={t('Plan options')}><Icon name="share" /></button>
+        </div>
+      </div>
+      <input ref={fileRef} type="file" accept="application/json,.json" onChange={pickFile} hidden />
+      <Segmented className="plan-views" value={view} onChange={setView}
+        options={[{ value: 'schedule', label: t('Schedule') }, { value: 'routines', label: t('Routines') }]} />
+      {view === 'routines'
+        ? <RoutineManagementSection S={S} update={update} nav={nav} />
+        : <WeeklyScheduleSection S={S} update={update} nav={nav} mode={mode} />}
+      <PlanImportModal isOpen={importModalOpen} onClose={() => setImportModalOpen(false)} />
+    </div>
+  )
+}

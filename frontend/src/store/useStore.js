@@ -1,309 +1,35 @@
 import { create } from 'zustand'
-import { api, setRemoteAuth } from '../lib/api.js'
-import { localTZ } from '../lib/format.js'
-import { t } from '../lib/i18n.js'
-import { registerCustom, healCustomEx } from '../lib/exercises.js'
-import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
-import { rememberDefaultLang } from '../lib/default-lang.js'
-import { guestAllowed } from '../lib/guest.js'
-import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, syncReminder, writeAutoBackup, writeJsonFile } from '../lib/mobile.js'
-import { initHealthSync, syncHealth } from '../lib/health-sync.js'
-import { refillIfComplete } from '../lib/rotation.js'
-import { liftLegacy } from '../lib/sync-legacy.js'
-import { mergeStates, localExtras, stampChange, highestStamp, stampRestore, stampReplace, inUnitOf, keepReset, resetIdsOf, mergeResetIds, entryKey } from '../lib/sync-merge.js'
-import { convertStateUnit } from '../lib/units.js'
-import { pendingRefCount, settleMedia, loadPending } from '../lib/media-owed.js'
-import { referencedHashes } from '../lib/media-refs.js'
-import { mediaStore, mediaStoreInUse } from '../lib/media-store.js'
-import { countChanges, syncFingerprint } from '../lib/sync-changes.js'
-import { saveWorkoutEdit, deleteEditedWorkout } from '../lib/session-edit.js'
-import { appBase } from '../lib/app-base.js'
-import { linkTokenFromSearch, stripLinkFromUrl } from '../lib/device-link.js'
-import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, renewToken } from '../lib/remote.js'
-import { loadCfAccess } from '../lib/cf-access.js'
-import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '../lib/coach-device.js'
-import { RTL_LANGS } from '../lib/i18n-core.js'
-import { DEFAULT_TEMPLATE_ID } from '../lib/structuralBalanceTemplates.js'
-
-import { WC_DEFAULT } from '../lib/workout-controls.js'
-import { sanitizeAccent } from '../lib/accent.js'
-
-const KEY = 'gym_state_v1'
-// Where the saved copy stands with the server: the revision it descends from, and its own `_ts`
-// at that moment. `rev` goes back to the server as `baseRev` on every push, so a write over a
-// document this device never saw is refused (409) instead of dropping another device's work;
-// `ts` tells a pull whether anything changed here since. Each tab keeps its own in memory (`meta`
-// in the store); this marker is written beside the saved copy for whichever tab loads it next.
-// See pushState/pullState.
-const SYNC_KEY = 'gym_sync'
-// Which write of the saved copy this is: a tab finds another tab's write by it (persist, joinSaved).
-const WID_KEY = 'gym_state_wid'
-// Whose copy that write was: the owner (gym_owner) the writing tab held, '' for a guest's. A tab
-// joins only a copy written under the owner it holds itself (joinSaved, syncFromSaved).
-const WID_OWNER_KEY = 'gym_state_owner'
-const DIRTY_KEY = 'gym_dirty'          // the saved copy owes the server a change
-// An owed copy an older app (v1.3.9) left behind: its first sync stamps what it changed
-// (lib/sync-legacy.js), holding the fingerprint that app last agreed on with the server.
-const LEGACY_KEY = 'gym_legacy_owed'
-const SYNCED_AT_KEY = 'gym_synced_at'  // when this device and the server last held the same copy
-const SYNCED_FP_KEY = 'gym_synced_fp'  // a fingerprint of that copy (lib/sync-changes.js)
-// Changes a forced sign-out or disconnect kept on this device, by server and account, until it
-// reaches that server as that account again. On a phone also a file beside the state mirror.
-const STASH_KEY = 'gym_stash'
-const STASH_FILE = 'opengym-stash.json'
-// A browser sign-out whose request never reached the server. The session cookie is HttpOnly, so
-// only the server's answer to /api/logout takes it out of the browser; until that answer comes,
-// boot sends the logout again instead of asking /api/me, which would sign the browser straight
-// back in with no passkey or password. Any sign-in replaces the cookie and clears the mark.
-const LOGOUT_OWED_KEY = 'gym_logout_owed'
-// A sign-in (or a phone's pairing) whose question about this device's own entries has not been
-// answered yet (adoptProfile): { uid, rejoined, alwaysAsk }. Until it is, nothing syncs — the copy
-// on this device may still be a guest's, and a pull or push in that window used to send it over the
-// account's profile (QA, v1.3.9: a phone's one workout replaced the twelve on the server while the
-// question was open). Kept in storage so an app killed with the question open asks it again on
-// the next start instead of pushing the copy it still holds.
-const ADOPT_KEY = 'gym_adopt'
-// Reads the mark with no argument, sets or clears it with one. Storage that cannot be read owes nothing.
-function logoutOwed(on) {
-  try {
-    if (on === undefined) return localStorage.getItem(LOGOUT_OWED_KEY) === '1'
-    if (on) localStorage.setItem(LOGOUT_OWED_KEY, '1'); else localStorage.removeItem(LOGOUT_OWED_KEY)
-  } catch { /* private mode with storage blocked */ }
-  return false
-}
-// Mobile build: whose copy the file mirror (lib/mobile.js, opengym-state.json) holds, and which
-// one — { owner, ts }, written after it (saveMirror). A device fact, so never inside S.
-const MIRROR_OWNER_FILE = 'opengym-state-owner.json'
-const CHECK_MIN_MS = 3000    // rev checks closer together than this are the same event (focus + visibility)
-const POLL_MS = 30000        // while the app is open and signed in, ask the server for its revision this often
-const AUTO_BACKUP_SOON_MS = 2000   // several photos picked at once make one backup
-// Whether `next` has a workout photo or video that `prev` had on none of its workouts.
-const workoutMediaHashes = S => (Array.isArray(S?.workouts) ? S.workouts : [])
-  .flatMap(w => (Array.isArray(w?.media) ? w.media.map(m => m?.hash).filter(h => typeof h === 'string' && h) : []))
-const gainedWorkoutMedia = (prev, next) => {
-  const had = new Set(workoutMediaHashes(prev))
-  return workoutMediaHashes(next).some(h => !had.has(h))
-}
-export const DEF = {
-  unit: 'kg', restSec: 90, restPauseSec: 15, sound: true, soundOnSilent: false, vibrateOnSilent: false, timerFlash: false, timedSetOvertime: false, keepAwake: true, lang: 'en',
-  theme: 'light', accent: 'lime', body: 'male', targetW: null,
-  bodyweight: [], routines: [], week: {}, dayPlan: {},
-  // A note per day off (#261): { [iso]: { tag, text, _ts } } (lib/day-notes.js). A noted day is
-  // excused from the missed-day nudge; each day merges on its own stamp (lib/sync-merge.js).
-  dayNotes: {},
-  // Body measurements (#82): one check-in per day, values in cm whatever the weight unit
-  // (lib/measurements.js); merged across devices like weigh-ins (lib/sync-merge.js).
-  measurements: [], measurementEnabled: null, customMeasurements: [],
-  queue: null,   // a planner's floating week (lib/queue.js) — via the API, or by this rotation feature (below)
-  // The in-app rotation's reusable definition — { id, sequence, label } (lib/rotation.js). Never
-  // a live queue: it only ever feeds `queue`, and `queue.rotationId` says the pass is managed here.
-  rotation: null,
-  // null | 'week' | 'rotation' — which of the two scheduling screens Home/Plan show. A live
-  // queue always wins regardless of this (scheduleModeOf, lib/rotation.js): the flag exists only
-  // to keep Rotation selected, and the weekday grid hidden, from the moment it's chosen in
-  // Settings/Plan through to the first routine being added — there's no queue yet to derive it from.
-  scheduleMode: null,
-  exWeights: {}, workouts: [], active: null, customEx: [], gifSize: 'full',
-  // Stats activity heatmap metric. Profiles without this key continue to open on time.
-  heatmapMetric: 'time',
-  // How the active workout is laid out — 'cards' (one exercise at a time with Prev/Next),
-  // 'list' (every exercise stacked and scrollable) or 'compact' (that stack stripped to just
-  // names and set rows — no media, tags, notes, last-time or progression line). Purely
-  // presentational: profiles written before this setting existed overlay onto DEF and keep the
-  // 'cards' behaviour. beginWorkout copies the value onto s.active, so the header ⋮ menu can
-  // override it for the running session without touching this saved default.
-  workoutView: 'cards',
-  // List and Compact fold a finished exercise into one line (Settings → Workout; #241). The
-  // workout's Layout menu can flip it for the running session (s.active.collapseCompleted).
-  collapseCompleted: false,
-  // How the Library, the exercise picker and the muscle explorer show exercises — 'list' (rows
-  // with a small thumbnail) or 'cards' (a grid of pictures with the name underneath). Switched
-  // by the button in those headers (ExerciseViewToggle); older profiles overlay onto the list.
-  exerciseView: 'list',
-  // Which controls the workout screen shows besides the sets themselves. The default is the
-  // lean layout: one "more" button per exercise and a menu on each set number. Every switch
-  // brings one of the old always-visible button groups back (Settings → During a workout).
-  wc: { ...WC_DEFAULT },
-  // One-time hints already shown to this profile, synced so each shows once per person rather
-  // than once per device: { swipeSets: true } after the first swipe-on-sets nudge (Workout.jsx).
-  hints: {},
-  // effort: which per-set effort scale is logged — 'none' | 'rir' | 'rpe'. null, not 'none', so
-  // that a profile which never chose (loaded state is overlaid on DEF, on every path: local,
-  // server pull, backup import) still falls back to the `showRir` boolean this replaced and
-  // keeps the column it had. See effortOf.
-  // nudge/tone: the missed-workout nudge (lib/nudge.js), opt-in, rides on the reminder.
-  reminder: { on: false, time: '08:00', tz: null, nudge: false, tone: 'friendly' }, effort: null, autoBackup: false,
-  // Equipment profiles (issue: filter Library/picker/routines by what you actually own —
-  // e.g. "Home" vs "Gym" — building on the session-only equipment filter from issue #6).
-  equipProfiles: [], activeEquipId: null, equipFilterOn: false,
-  // Standing per-exercise notes, keyed by exercise id: the gym-specific facts that are true
-  // every time you do the movement ("seat 4, pin 7"). Distinct from a routine's `note`, which
-  // belongs to one exercise in one plan, and from a session note, which belongs to one day.
-  exNotes: {},
-  // Favourite exercise ids (issue #6) — sorted to the top of the picker/Library. Personal, so
-  // it syncs with the profile but is never part of a shared plan bundle (lib/favourites.js).
-  favEx: [],
-  // First day of the week as a getDay() index — 1 Monday, 0 Sunday. Monday is the default so
-  // every profile written before this setting existed keeps the week it has been looking at.
-  // See lib/format.js: nothing reads this field directly, everything goes through the helpers.
-  weekStart: 1,
-  // Decimals on displayed weights: 1 by default, 2 for anyone loading quarter plates or
-  // microplates (issue #139). Display only — nothing is stored or rounded differently.
-  wdec: 1,
-  // Cardio speed shown in 'kmh' or 'mph'. null follows the weight unit (lb reads mph). Display
-  // only as well: every speed is stored in km/h (lib/speed.js).
-  speedUnit: null,
-  // Per-exercise bar weight overrides, keyed by exercise id, in the profile unit (see
-  // lib/bar.js). Personal equipment, so it syncs with the account but never travels in a
-  // shared plan. Logged weights stay the total — this only feeds the plate math.
-  barWeights: {},
-  // Plate inventory, per unit: { lb: { 45: 1, 35: 1, …, _ts }, kg: { … } } — pairs of each size
-  // you own (lib/plates.js), stamped with when the list was last changed so a sync keeps the
-  // later one (lib/sync-merge.js). Kept per unit: a 45 lb plate is not a 20.4 kg one, so a unit
-  // switch shows the other unit's inventory instead of converting this one. Absent for a unit,
-  // or a list with no sizes = the standard set, plenty of each. Display only, like barWeights.
-  plates: {},
-  // How an exercise is plate-loaded when the equipment does not say, keyed by exercise id:
-  // { kind: 'pairs' | 'single' | 'none' | null, _ts } (lib/plates.js loadKindFor). A plate-loaded
-  // leg press is 'single'; a barbell you never load plates on is 'none'. Absent or null = derived
-  // from the equipment. Stamped like the plate list, for the same reason.
-  loadKind: {},
-  // What a dumbbell or kettlebell weight means, keyed by exercise id: { mode: 'each' | 'total' |
-  // null, _ts } (lib/dumbbells.js). Absent or null = as entered, counted once, which is how every
-  // set was read before the choice existed. A routine slot can say its own (cfg.dbLoad).
-  dbLoad: {},
-  // The dumbbells you own, per unit: { kg: { weights: [3, 6, 8, …], _ts }, lb: { … } }
-  // (lib/dumbbells.js). Single bells, lightest first. Kept per unit and stamped like the plates;
-  // absent or empty = no list, and dumbbell lifts step by their increment as before.
-  dumbbells: {},
-  // Gym check-in cards (see views/CheckIn.jsx). Each is a membership
-  // code shown as a QR/barcode at the gym's turnstile — added by typing it, importing a photo
-  // of the card, or scanning it. We only ever keep the code's VALUE, never a photo: the image
-  // is regenerated from `value` every time it's shown (lib/qr.js). `fmt` is the barcode symbology
-  // ('qrcode' | 'ean13' | 'code128' | … — lower-cased BarcodeFormat) so it renders as the same
-  // kind of code the gym issued. Just data, so it syncs and backs up like everything else.
-  //   [{ id, label, value, fmt }]
-  gymCards: [],
-  // The card the check-in screen last settled on, so it reopens where you left it (handy when
-  // you have more than one gym). Holds a gymCards id, or null before any card exists / is chosen;
-  // a stale id (card since removed) is simply ignored by the view.
-  lastGymCardId: null,
-  // Whether the check-in feature is on at all (Settings toggle). Off hides the Home
-  // card and the /checkin route; the saved gymCards stay so turning it back on restores them.
-  // Defaults on; an older profile without the key reads as on (`!== false`).
-  checkIn: true,
-  // Whether the body-weight summary card is shown on Home. Off only hides that card: existing
-  // entries, Stats, imports and the separate pre-workout weigh-in flow keep working.
-  // Defaults on; an older profile without the key reads as on (`!== false`).
-  showWeightCard: true,
-  // Whether Start opens the quick weigh-in first (sheets.jsx startFlow, issue #137). Off starts
-  // the session straight away; weight can still be logged from Home/Stats. On here, so an
-  // older profile without the key reads as on (`!== false`) and keeps the step it had; a profile
-  // started from nothing begins with it off (freshState below, v1.3.11): most people weigh in at
-  // home in the morning, not at the gym, and the step cost a tap every workout.
-  weighIn: true,
-  // The connection banner at the top (components/SyncBanner.jsx, #369/#330). Off hides it; a
-  // stuck sync then shows as a dot on Home instead. Defaults on; an older profile without the
-  // key reads as on (`!== false`).
-  connStatus: true,
-  // Whether "Share as image" puts this session's muscle map on the card (sheets.jsx
-  // ShareWorkoutImage, #453). On by default; absent reads as on (`!== false`).
-  shareMap: true,
-  // The quiet line a device with no server shows ("On this phone only…", "Guest mode…", #454).
-  // That is a choice, not a fault, so its × hides it for good; a real problem still shows the bar.
-  // Defaults on; an older profile without the key reads as on (`!== false`).
-  connLocal: true,
-  // Where a planned session's reps come from (Settings → During a workout, lib/session-start.js):
-  // 'plan' opens at the routine's own sets × reps and lets history and progression decide the
-  // weight; 'last' carries the reps over from the last session, the way it always worked before.
-  // Absent reads as 'plan' too, which is what the MCP bridge sees on a raw state file.
-  startFrom: 'plan',
-  // Per-language choice for translated exercise names: whether the original English name is
-  // shown in parentheses next to the translation. Map { '<lang>': boolean }; a missing key
-  // (any profile written before this setting existed) reads as shown.
-  enParens: {},
-  // Per-language choice for translated exercise names: whether the translation is replaced
-  // entirely by the original English name. Independent of enParens and keyed by the same base
-  // language, so e.g. Italian can keep its parens while German pins names to English. Map
-  // { '<lang>': boolean }; a missing key reads as off (translation shown as usual).
-  enOnly: {},
-  // What the line under an exercise holds today's rows against (#173, views/Workout.jsx): 'last'
-  // is the last time in that routine, 'best' the best set of the exercise ever logged. Tapping
-  // the line switches it. Absent reads as 'last', the line as it always was.
-  logRef: 'last',
-  // Structural Balance (views/StructuralBalance.jsx): which built-in ratio template is active,
-  // and per-role exercise overrides keyed by `${templateId}:${roleId}` — see
-  // lib/structuralBalance.js's overrideKey(). An override (`{ id, _ts }`, `id: null` once
-  // cleared) replaces that role's curated exercise-id whitelist with a single user-chosen
-  // exercise id; the stamp is what lets a sync keep the choice made last (lib/sync-merge.js).
-  balanceTemplate: DEFAULT_TEMPLATE_ID, balanceOverrides: {},
-}
-const clone = o => JSON.parse(JSON.stringify(o))
-
-// First run on a device whose language renders right-to-left starts in that language
-// rather than English; the boot script in index.html mirrors this check for the
-// pre-paint direction. The choice is persisted like any other setting once the user
-// picks a language.
-const detectedLang = () => {
-  try {
-    const base = (navigator.language || '').toLowerCase().split('-')[0]
-    if (RTL_LANGS.has(base)) return base
-  } catch (e) { /* ignore */ }
-  return 'en'
-}
-
-// A copy started from nothing on this device. `langAuto` marks its language as one nobody has
-// picked yet, so the instance's DEFAULT_LANG or the browser's language may set it
-// (lib/default-lang.js, #303); picking one in Settings clears it. DEF does not carry the mark:
-// merged under a saved copy it would claim that every existing profile never chose.
-export function freshState() {
-  const s = clone(DEF)
-  s.lang = detectedLang()
-  s.langAuto = true
-  s.weighIn = false
-  // Exercise animations: Small (v1.3.11), a thumbnail beside the exercise name that a tap opens,
-  // so the first set is on screen without scrolling. DEF stays 'full' for a profile saved before.
-  s.gifSize = 'mini'
-  return s
-}
-
-// A copy that starts over on this device: Reset everything, or another account signing in here.
-// It is a new profile like freshState's (weigh-in off, small animations), but in the language
-// already on screen, and still marked as never picked when it never was.
-export function restartedState(cur) {
-  const s = freshState()
-  if (cur?.lang) { s.lang = cur.lang; s.langAuto = cur.langAuto === true }
-  return s
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) {
-      const saved = JSON.parse(raw)
-      const s = sanitizeAccent(Object.assign(clone(DEF), saved))
-      if (!saved.lang) s.lang = detectedLang()
-      return s
-    }
-  } catch (e) { /* ignore */ }
-  return freshState()
-}
-
-// Whether a copy holds anything of its own worth keeping over another: workouts, routines,
-// weigh-ins and custom exercises. A custom exercise is all a new guest may have made — with its
-// photo or video, which the server counts as unreferenced until the state that names it lands —
-// so a profile created from such a copy takes it at once, like one holding a workout.
-const hasData = st => !!((st.workouts || []).length || (st.routines || []).length || (st.bodyweight || []).length || (st.customEx || []).length || (st.measurements || []).length)
-
-// Decide whether a pulled account state may replace the local saved state. A local active workout
-// is deliberately carried forward: the server stores completed/saved state, while the in-progress
-// session belongs to the device that is currently running it.
-export function restoredStateFor(local, remote, dirty = false) {
-  if (!remote || (hasData(local) && (dirty || (remote._ts || 0) < (local._ts || 0)))) return null
-  const next = sanitizeAccent(Object.assign(clone(DEF), remote))
-  if (local.active) next.active = local.active
-  return next
-}
+import { api, setRemoteAuth } from '../lib/api/api.js'
+import { localTZ } from '../lib/i18n/format.js'
+import { t } from '../lib/i18n/i18n.js'
+import { registerCustom, healCustomEx } from '../lib/exercise/exercises.js'
+import { DEMO, DEMO_SEEDED } from '../lib/app/demo.js'
+import { rememberDefaultLang } from '../lib/i18n/default-lang.js'
+import { guestAllowed } from '../lib/app/guest.js'
+import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, syncReminder, writeAutoBackup, writeJsonFile } from '../lib/app/mobile.js'
+import { initHealthSync, syncHealth } from '../lib/app/health-sync.js'
+import { refillIfComplete } from '../lib/workout/rotation.js'
+import { liftLegacy } from '../lib/sync/sync-legacy.js'
+import { mergeStates, localExtras, stampChange, highestStamp, stampRestore, stampReplace, inUnitOf, keepReset, resetIdsOf, mergeResetIds, entryKey } from '../lib/sync/sync-merge.js'
+import { convertStateUnit } from '../lib/progression/units.js'
+import { pendingRefCount, settleMedia, loadPending } from '../lib/media/media-owed.js'
+import { referencedHashes } from '../lib/media/media-refs.js'
+import { mediaStore, mediaStoreInUse } from '../lib/media/media-store.js'
+import { countChanges, syncFingerprint } from '../lib/sync/sync-changes.js'
+import { saveWorkoutEdit, deleteEditedWorkout } from '../lib/workout/session-edit.js'
+import { appBase } from '../lib/api/app-base.js'
+import { linkTokenFromSearch, stripLinkFromUrl } from '../lib/api/device-link.js'
+import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, renewToken } from '../lib/sync/remote.js'
+import { loadCfAccess } from '../lib/api/cf-access.js'
+import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '../lib/coach/coach-device.js'
+import { sanitizeAccent } from '../lib/app/accent.js'
+import { createPersistence, readStoredSync, storedOwed } from './sync-marks.js'
+import {
+  KEY, SYNC_KEY, WID_KEY, WID_OWNER_KEY, DIRTY_KEY, LEGACY_KEY, SYNCED_AT_KEY, SYNCED_FP_KEY,
+  STASH_KEY, STASH_FILE, ADOPT_KEY, MIRROR_OWNER_FILE, CHECK_MIN_MS, POLL_MS, AUTO_BACKUP_SOON_MS,
+  logoutOwed, gainedWorkoutMedia, clone, DEF, freshState, restartedState, loadState, hasData, restoredStateFor,
+} from './state.js'
+export { DEF, freshState, restartedState, restoredStateFor, hasData } from './state.js'
 
 export const useStore = create((set, get) => {
   let pushTm = null
@@ -360,51 +86,10 @@ export const useStore = create((set, get) => {
   const setHold = on => { adoptHold = on; if (get()?.sync) setSync({ held: on }) }
   // The question is answered: sync as usual from here.
   const releaseAdopt = () => { setHold(false); writeAdopt(null) }
-  const readStoredSync = () => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || null } catch { return null } }
-  const storedOwed = () => { try { return localStorage.getItem(DIRTY_KEY) === '1' } catch { return false } }
 
-  /* Where the copy in memory stands with the server: the revision it descends from (`base`, as
-     { rev, ts }) and whether it owes the server a change (`owed`). Both belong to the copy, per
-     tab. The marker and the dirty flag in localStorage are shared by every tab of the browser:
-     a tab left open used to quote the revision ANOTHER tab had just synced, so the server saw a
-     current baseRev, took the stale copy without a 409, and the workout logged in the other tab
-     was gone (#283); and a tab that owed nothing read another tab's failed push as its own,
-     merged where it should have adopted, and brought back what the other tab had just deleted.
-     Every copy this store puts in place records where it stands; storage is only where a copy
-     loaded fresh (a new tab, a reload) learns it, which is why persist writes them beside it.
-     A copy set on the store directly, not through persist, has nothing recorded yet: it takes
-     what storage says the first time it is asked, and keeps that. */
-  const meta = new WeakMap()
-  const metaOf = (S = get().S) => {
-    let m = meta.get(S)
-    if (!m) { m = { base: readStoredSync(), owed: storedOwed() }; meta.set(S, m) }
-    return m
-  }
-  // The saved copy is not the one in memory: its last write was refused (storage full). The
-  // marker and the dirty flag then must not describe the copy in memory, or a restart loads the
-  // older saved copy as one in step with a newer revision, calls it synced, and its next push
-  // (a conditional one that matches) deletes from the server everything it received meanwhile.
-  // Until a write lands again the marker is left out (a restart merges, its first-sync path) and
-  // the copy stays owed.
-  let storeLag = false
-  const saveMarker = base => {
-    try {
-      if (!base || storeLag) { localStorage.removeItem(SYNC_KEY); return }
-      const v = JSON.stringify(base)
-      // Unchanged, it is not written again: other tabs react to this key moving (see below).
-      if (localStorage.getItem(SYNC_KEY) !== v) localStorage.setItem(SYNC_KEY, v)
-    } catch { /* storage refused — the copy in memory still knows */ }
-  }
-  const saveOwed = owed => { try { if (owed || storeLag) localStorage.setItem(DIRTY_KEY, '1'); else localStorage.removeItem(DIRTY_KEY) } catch { /* as above */ } }
-  // `wid`: the write id of the server's document at that revision (api/server.js PUT /api/data):
-  // the same `rev` after the server went back in time names a different document.
-  const writeSync = (rev, ts, wid) => {
-    const base = { rev, ts: ts || 0, ...(typeof wid === 'string' ? { wid } : {}) }
-    meta.set(get().S, { ...metaOf(), base })
-    saveMarker(base)
-  }
-  const dropSync = () => { meta.set(get().S, { ...metaOf(), base: null }); saveMarker(null) }
-  const markOwed = owed => { meta.set(get().S, { ...metaOf(), owed }); saveOwed(owed) }
+  // Where the copy in memory stands with the server — the per-tab bookkeeping, and the two
+  // storage flags every tab shares (sync-marks.js holds all of it).
+  const { meta, metaOf, saveMarker, saveOwed, writeSync, dropSync, markOwed, lagged, writeLanded, writeRefused } = createPersistence(get)
   // Whether anything here is still on its way to the server: a push that failed, one waiting in
   // the debounce or in flight, a change made while boot was pulling, or a copy changed since the
   // revision it descends from.
@@ -415,7 +100,7 @@ export const useStore = create((set, get) => {
   const owesOwn = () => metaOf().owed || pushPending || pushTm !== null || !!pushing || localChanged()
   const owes = () => owesOwn() || (adoptHold && hasData(get().S))
 
-  /* The connection as the screens show it (components/SyncBanner.jsx, Settings). The flags are set
+  /* The connection as the screens show it (components/sync/SyncBanner.jsx, Settings). The flags are set
      where each outcome is known; `status` is derived from them here, once, so no screen has to
      rank them:
        'local'   no server: a phone in local mode, a guest, nobody signed in
@@ -590,10 +275,10 @@ export const useStore = create((set, get) => {
       seenWid = wid
       seenOwner = readOwner()
       toldNoRoom = false
-      if (storeLag) { storeLag = false; saveMarker(base) }   // the saved copy is this one again
+      if (lagged()) writeLanded(base)   // the saved copy is this one again
     } catch (e) {
       saved = false
-      storeLag = true
+      writeRefused()
       try { localStorage.removeItem(SYNC_KEY) } catch { /* nothing to take back */ }
       if (!toldNoRoom) {
         toldNoRoom = true
@@ -664,14 +349,14 @@ export const useStore = create((set, get) => {
   schedulePoll()
 
   // Both copies changed: keep both sides' entries, let the newer copy decide the rest
-  // (lib/sync-merge.js), and remember the server's revision so the push that follows is
+  // (lib/sync/sync-merge.js), and remember the server's revision so the push that follows is
   // conditional on exactly the document that was merged. The merged copy is stamped — it is a
   // real change this device now holds — while `ts` in the base stays old, so a pull that
   // happens before the push lands still sees it as unsent.
   const mergeInto = (local, remote, rev) => {
     const ts = metaOf().base?.ts || 0
     // The first merge of an older app's owed copy: what that app changed besides its lists is
-    // stamped so the merge keeps it (lib/sync-legacy.js). When that cannot be told, the copy as
+    // stamped so the merge keeps it (lib/sync/sync-legacy.js). When that cannot be told, the copy as
     // it was is kept aside before the merge, to be saved from Settings, so nothing is lost.
     const legacy = readLegacy()
     if (legacy && legacy.owner === get().user?.id) {
@@ -684,7 +369,7 @@ export const useStore = create((set, get) => {
     merged.active = carryActive(local, merged)
     // A pass of this app's rotation that the merge left complete (each copy finished a session of
     // it, or one copy's refill lost to the other's older queue) starts its next pass here, as the
-    // finish that completed it would have (lib/rotation.js).
+    // finish that completed it would have (lib/workout/rotation.js).
     if (refillIfComplete(merged)) merged.edited = { ...(merged.edited || {}), queue: Math.max(Date.now(), highestStamp(merged) + 1) }
     persist(merged, false)
     if (rev == null) dropSync()
@@ -909,7 +594,7 @@ export const useStore = create((set, get) => {
 
   // Before a sign-out decides anything: the pull on its way has landed, and every push asked
   // for — including one queued behind the push in flight — has run. Then the photos and videos
-  // still waiting get one more try (lib/media-owed.js, at most a minute): they are owed exactly
+  // still waiting get one more try (lib/media/media-owed.js, at most a minute): they are owed exactly
   // like a change is.
   const settle = async () => {
     syncFromSaved()   // what another tab of this browser saved and has not sent counts too
@@ -956,7 +641,7 @@ export const useStore = create((set, get) => {
     // when the copy refers to no media any more: a photo removed in the last hour, or one whose
     // exercise was deleted, is still in the store until the local clean-up's grace has passed,
     // and on a shared device it must not outlast the sign-out. The app's sync opens the store at
-    // start (lib/media-sync.js), so there this always runs; only a store nothing has opened is
+    // start (lib/media/media-sync.js), so there this always runs; only a store nothing has opened is
     // left alone, since nothing can have been put into it.
     if (hadMedia || mediaStoreInUse()) {
       const since = Date.now()
@@ -1081,7 +766,7 @@ export const useStore = create((set, get) => {
   }
 
   // Back on the server and account a forced sign-out or disconnect left: the kept changes are
-  // merged in like a conflict (lib/sync-merge.js), marked owed and pushed, and the stash goes.
+  // merged in like a conflict (lib/sync/sync-merge.js), marked owed and pushed, and the stash goes.
   // If the push does not land, the copy itself owes them from here and nothing wipes it.
   const applyStash = async () => {
     const user = get().user
@@ -1288,7 +973,7 @@ export const useStore = create((set, get) => {
   S0.customEx = healCustomEx(S0.customEx)
   registerCustom(S0.customEx)
   // Which photos and videos are still waiting for the server, known before the first sign-out
-  // check has to ask (lib/media-owed.js). A copy without any leaves the media store unopened.
+  // check has to ask (lib/media/media-owed.js). A copy without any leaves the media store unopened.
   if (referencedHashes(S0).size) loadPending()
   meta.set(S0, { base: readStoredSync(), owed: storedOwed() })
   const user0 = (() => { try { return JSON.parse(localStorage.getItem('gym_user')) || null } catch { return null } })()
@@ -1312,7 +997,7 @@ export const useStore = create((set, get) => {
     // Never persisted: the code is good for minutes and belongs to this one visit.
     linkCode: null,
     // Mobile build only: how the Coach runs on this phone — { mode: 'off'|'server'|'byok',
-    // provider, model, baseUrl } from lib/coach-device.js. Never the key, never a proposal.
+    // provider, model, baseUrl } from lib/coach/coach-device.js. Never the key, never a proposal.
     coachLocal: null,
     async setCoachLocal(patch) {
       set({ coachLocal: coachDeviceSettings(await saveCoachDevice(patch)) })
@@ -1327,7 +1012,7 @@ export const useStore = create((set, get) => {
       // What the change removed, and which routines, workouts, settings and plan days it touched,
       // each with one time that comes after every stamp the copy already carries: a conflict then
       // keeps a removal and the edit made last, even from a device whose clock runs behind
-      // (lib/sync-merge.js stampChange).
+      // (lib/sync/sync-merge.js stampChange).
       S._ts = stampChange(prev, S, Date.now())
       persist(S, push)
       // A photo or video added to a workout is a change worth the day's backup too: the one
@@ -1338,7 +1023,7 @@ export const useStore = create((set, get) => {
         backupTm = setTimeout(() => { backupTm = null; get().autoBackupNow() }, AUTO_BACKUP_SOON_MS)
       }
     },
-    // An edit of a saved workout (lib/session-edit.js) is saved or dropped like any other change:
+    // An edit of a saved workout (lib/workout/session-edit.js) is saved or dropped like any other change:
     // the store's own sync takes it to the server, and a conflict on the way is settled by
     // mergeStates like one between two devices. A save that cannot happen throws before anything
     // is written, and the editor stays open with the edits.
@@ -1354,9 +1039,9 @@ export const useStore = create((set, get) => {
       get().update(S => { removed = deleteEditedWorkout(S) })
       return removed
     },
-    // Settings → unit. `convert` walks every stored weight into the new unit (lib/units.js); off,
+    // Settings → unit. `convert` walks every stored weight into the new unit (lib/progression/units.js); off,
     // only the label changes. Either way the choice is stamped (`unitSet`), so a merge with a
-    // copy still in the old unit brings that copy over rather than mixing the two (lib/sync-merge.js),
+    // copy still in the old unit brings that copy over rather than mixing the two (lib/sync/sync-merge.js),
     // and a conversion goes to the server at once, as an ordinary conditional push: another device
     // still logging in the old unit meets it on its very next push, and a copy it pushed first is
     // converted before it is merged in.
@@ -1371,7 +1056,7 @@ export const useStore = create((set, get) => {
     // Settings → Reset everything: a new profile (restartedState), stamped with when (`resetAt`).
     // Pushed as a replace, and the stamp is what makes it hold: a device that has not seen the
     // reset and still pushes a change of its own gets the 409, and its merge keeps only what that
-    // device made after the reset instead of bringing the whole profile back (lib/sync-merge.js).
+    // device made after the reset instead of bringing the whole profile back (lib/sync/sync-merge.js).
     //
     // With it goes `resetIds`, the names of every entry the reset wiped: this copy's, the earlier
     // resets' (a copy older than those too is still judged right), and the server's once it
@@ -1420,7 +1105,7 @@ export const useStore = create((set, get) => {
     // preferred, in the backup's unit), pushed against that revision like any other change, so a
     // workout logged meanwhile elsewhere, or here, is not lost either.
     //
-    // Either way the backup is a deliberate add-back (lib/sync-merge.js stampRestore): what it holds
+    // Either way the backup is a deliberate add-back (lib/sync/sync-merge.js stampRestore): what it holds
     // stays, though this device or the server recorded it as deleted since, and its settings and
     // plan are the latest choice, on every device. The replace goes against the revision the check
     // read (or this copy's own): a change another device synced meanwhile is merged in, not wiped.
@@ -1439,7 +1124,7 @@ export const useStore = create((set, get) => {
       if (!mergeWith?.state || !uid) {
         stampRestore(next, [cur, server], now)
         // …and like a reset of what it replaces: an unsent change of another device from before it
-        // no longer brings the replaced workouts back (lib/sync-merge.js stampReplace).
+        // no longer brings the replaced workouts back (lib/sync/sync-merge.js stampReplace).
         stampReplace(next, [cur, server].filter(Boolean), now)
         next._ts = now
         next.active = running
@@ -1669,7 +1354,7 @@ export const useStore = create((set, get) => {
     // version), and then only `owed` is known.
     //
     // `media` counts the custom exercises whose photo or video the server has not confirmed
-    // (lib/media-owed.js); present only when there are any, and they are owed on their own.
+    // (lib/media/media-owed.js); present only when there are any, and they are owed on their own.
     unsyncedChanges() {
       if (!get().user) return { owed: false, count: 0 }
       const media = pendingRefCount(get().S)
@@ -1694,7 +1379,7 @@ export const useStore = create((set, get) => {
       return all[stashKey(server, uid)]?.state || null
     },
     // Every photo and video file the stashes refer to: they are kept on this device for as long
-    // as the stash is (lib/media-sync.js localMediaGc, Reset everything).
+    // as the stash is (lib/media/media-sync.js localMediaGc, Reset everything).
     async stashedMediaHashes() {
       const all = await readStashes()
       return new Set(Object.values(all).flatMap(e => [...referencedHashes(e?.state)]))
@@ -1826,7 +1511,7 @@ export const useStore = create((set, get) => {
     // Demo build only: drop the seeded example profile back in (Settings → "Reset demo data").
     // Dynamic import so the generator never ships in a self-hosted bundle.
     async resetDemo() {
-      const { buildDemoState } = await import('../lib/demoSeed.js')
+      const { buildDemoState } = await import('../lib/app/demoSeed.js')
       markOwed(false)
       persist(Object.assign(clone(DEF), buildDemoState()), false)
       // The demo's photos and videos were only ever in this browser, and the reset takes them too.
@@ -1837,7 +1522,7 @@ export const useStore = create((set, get) => {
     async boot() {
       // Mobile build: no backend by default — restore from the file mirror (the durable copy;
       // localStorage may have been evicted since the last run) and go straight in. Unless this
-      // device was paired to a server ("connect to my server" mode, lib/remote.js), in which
+      // device was paired to a server ("connect to my server" mode, lib/sync/remote.js), in which
       // case it behaves exactly like the signed-in web flow below, straight from here.
       if (MOBILE) {
         const remote = await loadRemote()
@@ -1877,7 +1562,7 @@ export const useStore = create((set, get) => {
             // accepts — the pairing, this copy and the account all stay, and what is owed stays
             // owed. A refused token used to unpair the phone on the spot while it went on showing
             // the account: every change after that "synced" into the app's own files (see
-            // lib/api.js) and was gone on the next Disconnect. Now the screens say the server
+            // lib/api/api.js) and was gone on the next Disconnect. Now the screens say the server
             // refuses this phone, and pairing it again merges what it kept.
             get().setUser(remote.user || get().user)
             failed(e, { pending: owes() })
@@ -1922,12 +1607,12 @@ export const useStore = create((set, get) => {
       }
       // Opened from a device-link QR code (#95): the code comes off the address at once — a reload,
       // a bookmark or a shared screenshot of the address bar must not carry it around — and waits
-      // here for the sheet that redeems it (App.jsx, components/Passkeys.jsx).
+      // here for the sheet that redeems it (App.jsx, components/auth/Passkeys.jsx).
       const linkCode = linkTokenFromSearch(window.location.search)
       if (linkCode) { stripLinkFromUrl(); set({ linkCode }) }
       // Guests never authenticate, so an instance that turned guest mode off has no request to
       // refuse — the only way the switch reaches someone already inside is here, on their next
-      // boot. Ending the session needs a positive `allow_guest: false`; see lib/guest.js for why
+      // boot. Ending the session needs a positive `allow_guest: false`; see lib/app/guest.js for why
       // an unreachable server must not be allowed to lock anyone out (#42).
       const cfg = await get().loadConfig()
       if (!guestAllowed(cfg)) get().setGuest(false)
@@ -1979,5 +1664,3 @@ export const useStore = create((set, get) => {
     }
   }
 })
-
-export { hasData }

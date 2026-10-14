@@ -1,4 +1,4 @@
-// Arabic UI strings. Keys are the English source strings (see lib/i18n.js).
+// Arabic UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   'Confirm': 'تأكيد',
   'Cancel': 'إلغاء',
@@ -1743,7 +1743,7 @@ export default {
   'Teal': 'أزرق مخضر',
   'Yellow': 'أصفر',
   'Enter how long it took (at least 1 minute).': 'أدخل المدة التي استغرقها (دقيقة واحدة على الأقل).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': 'المدرب غير مُعدّ على هذا المثيل.',
   'The Coach is taking a rest day. Try again tomorrow.': 'المدرب في يوم راحة. حاول مرة أخرى غدًا.',
   'The Coach took too long and gave up.': 'استغرق المدرب وقتًا أطول من اللازم فتوقّف.',
@@ -1759,7 +1759,7 @@ export default {
   'The Coach isn’t set up on this phone. Check Settings → AI Coach.': 'المدرب غير مُعدّ على هذا الهاتف. تحقّق من الإعدادات ← مدرب الذكاء الاصطناعي.',
   'Your AI provider couldn’t answer.': 'تعذّر على مزوّد الذكاء الاصطناعي الخاص بك الرد.',
   'Something went wrong on this phone.': 'حدث خطأ ما على هذا الهاتف.',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'التالي: {0}، اليوم',
   'Next: {0}': 'التالي: {0}',
   'Next week starts {0}': 'يبدأ الأسبوع التالي {0}',
@@ -1853,7 +1853,7 @@ export default {
   'This folder can’t be used for backups.': 'لا يمكن استخدام هذا المجلد للنسخ الاحتياطية.',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'لم يعد بإمكان openGym الكتابة في «{0}»، لذا تُحفظ النسخ في Documents/openGym من جديد. اختر المجلد مرة أخرى للعودة إليه.',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'لم يعد بإمكان openGym الكتابة في المجلد المختار، لذا تُحفظ النسخ في Documents/openGym من جديد. اختر المجلد مرة أخرى للعودة إليه.',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': 'نبّهني عندما أفوّت تمرينًا مخططًا',
   'Nudge tone': 'نبرة التنبيه',
   'Friendly': 'ودود',

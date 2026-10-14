@@ -1,7 +1,7 @@
 // The server's half of the sync stamps. Hand-copied (not imported) from
-// frontend/src/lib/sync-merge.js, like queue.js: the same rules on both sides, kept as a small
+// frontend/src/lib/sync/sync-merge.js, like queue.js: the same rules on both sides, kept as a small
 // standalone module so it can be unit-tested without booting the server, and checked against the
-// frontend's copy by frontend/src/lib/sync-stamps-parity.test.js.
+// frontend's copy by frontend/src/lib/sync/sync-stamps-parity.test.js.
 //
 // The app stamps every change itself: `deleted` records what was removed and when, `edited` when
 // each setting and plan day was last changed, and every routine, custom exercise, profile, card

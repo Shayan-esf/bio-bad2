@@ -109,8 +109,8 @@ test('queue: a session whose routine was deleted is dropped; a missing startsOn 
 });
 
 // ---- pins: a per-date override naming a queue session re-dates it (pinState) ----
-// Mirrors the "pins —" block in frontend/src/lib/queue.test.js and the pin cases in
-// lib/history.test.js. Here `today` is always the date asked about (the reminder tick).
+// Mirrors the "pins —" block in frontend/src/lib/sync/queue.test.js and the pin cases in
+// lib/history/history.test.js. Here `today` is always the date asked about (the reminder tick).
 
 const own = { id: 'own', name: 'Core' };
 const W1 = { ids: ['r1', 'r2', 'r3'], since: 1000, startsOn: '2026-09-07', label: 'W1' };

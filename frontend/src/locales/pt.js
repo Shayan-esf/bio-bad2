@@ -1,4 +1,4 @@
-// Portuguese UI strings. Keys are the English source strings (see lib/i18n.js).
+// Portuguese UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   'Confirm': 'Confirmar',
   'Cancel': 'Cancelar',
@@ -1396,7 +1396,7 @@ export default {
   '{0} %': '{0} %',
   '{0} MB': '{0} MB',
   'Checksum not available, so not installing': 'Soma de verificação indisponível, por isso não foi instalado',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'A seguir: {0}, hoje',
   'Next: {0}': 'A seguir: {0}',
   'Next week starts {0}': 'A próxima semana começa a {0}',
@@ -1698,7 +1698,7 @@ export default {
   'Teal': 'Turquesa',
   'Yellow': 'Amarelo',
   'Enter how long it took (at least 1 minute).': 'Indica quanto tempo demorou (pelo menos 1 minuto).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': 'O Treinador não está configurado nesta instância.',
   'The Coach is taking a rest day. Try again tomorrow.': 'O Treinador está a tirar um dia de descanso. Tenta outra vez amanhã.',
   'The Coach took too long and gave up.': 'O Treinador demorou demasiado e desistiu.',
@@ -1716,7 +1716,7 @@ export default {
   'Something went wrong on this phone.': 'Algo correu mal neste telemóvel.',
   'Coach week': 'Semana do treinador',
   'Your loop': 'O teu ciclo',
-  // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
+  // Rotation (lib/workout/rotation.js) — an in-app alternative to the weekday plan.
   'Rotation': 'Rotação',
   'Fixed Week': 'Semana fixa',
   'Externally managed': 'Gerida externamente',
@@ -1801,7 +1801,7 @@ export default {
   'This folder can’t be used for backups.': 'Esta pasta não pode ser usada para cópias de segurança.',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'O openGym já não consegue escrever em «{0}», por isso as cópias voltam a ir para Documents/openGym. Escolhe a pasta de novo para voltar a ela.',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'O openGym já não consegue escrever na pasta escolhida, por isso as cópias voltam a ir para Documents/openGym. Escolhe a pasta de novo para voltar a ela.',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': 'Avisa-me quando eu falhar um treino planeado',
   'Nudge tone': 'Tom do aviso',
   'Friendly': 'Amigável',

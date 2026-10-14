@@ -5,7 +5,7 @@
 //
 //   node scripts/catalogue/import-legacy.mjs
 //
-// Reads frontend/src/lib/exercises-data.js (EXDB) with its muscle overlays, the instruction packs
+// Reads frontend/src/lib/exercise/exercises-data.js (EXDB) with its muscle overlays, the instruction packs
 // in frontend/src/instr/ and the exercise-name packs in frontend/src/exercise-names/. Every id
 // keeps its number: workouts, routines and records store ids, and none of them is touched.
 import fs from 'node:fs'
@@ -16,8 +16,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SRC = path.join(ROOT, 'frontend/src')
 const OUT = path.join(ROOT, 'catalogue')
 
-const { EXDB, CATALOGUE } = await import(pathToFileURL(path.join(SRC, 'lib/exercises.js')))
-const { exerciseMuscleMetadataFor } = await import(pathToFileURL(path.join(SRC, 'lib/exercise-muscle-batch-1.js')))
+const { EXDB, CATALOGUE } = await import(pathToFileURL(path.join(SRC, 'lib/exercise/exercises.js')))
+const { exerciseMuscleMetadataFor } = await import(pathToFileURL(path.join(SRC, 'lib/exercise/exercise-muscle-batch-1.js')))
 
 const packs = async dir => {
   const out = {}

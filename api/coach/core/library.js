@@ -14,7 +14,7 @@ export const libraryHas = id => LIB_BY_ID.has(id);
 export const libraryName = id => LIB_BY_ID.get(id)?.n || null;
 
 /* Whether the person's equipment covers a catalogue exercise. Body weight is never gated, the
-   same rule the app's own equipment profiles follow (frontend lib/equipment.js), and an id the
+   same rule the app's own equipment profiles follow (frontend lib/exercise/equipment.js), and an id the
    catalogue does not hold (one of their own exercises) is theirs to judge, not ours. No
    equipment stated means the whole catalogue. */
 const ALWAYS_AVAILABLE = 'body weight';

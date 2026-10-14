@@ -1,5 +1,5 @@
 // Missed-workout nudge — the server half. Hand-copied (not imported) from
-// frontend/src/lib/nudge.js, as queue.js is from lib/queue.js: see there for the three rules
+// frontend/src/lib/app/nudge.js, as queue.js is from lib/sync/queue.js: see there for the three rules
 // (WHEN 20:00, or 2 h after the reminder, until 21:30; WHICH day counts as missed; the back-off
 // after 3 missed days in a row). Kept out of server.js so it can be unit-tested without booting
 // the server; the tick in server.js adds what only it knows (the push subscription, a session
@@ -36,7 +36,7 @@ export function nudgeWindowOpen(reminderTime, hhmm) {
 const dayBefore = iso => new Date(Date.parse(iso + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
 const records = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
 const logged = (S, iso) => S.workouts.some(w => w.d === iso);
-// A day with a note on it (frontend lib/day-notes.js: a quick pick or a line of text) is excused:
+// A day with a note on it (frontend lib/workout/day-notes.js: a quick pick or a line of text) is excused:
 // never a missed day, never nudged or reminded about.
 const DAY_NOTE_TAGS = ['sick', 'travel', 'rest', 'injured'];
 export function excusedOn(S, iso) {

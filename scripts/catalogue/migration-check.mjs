@@ -16,10 +16,10 @@ const NEW = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../fr
 const [oldTree, ...files] = process.argv.slice(2)
 const OLD = path.resolve(oldTree, 'frontend/src')
 const load = async (root) => ({
-  ex: await import(pathToFileURL(path.join(root, 'lib/exercises.js'))),
-  hist: await import(pathToFileURL(path.join(root, 'lib/history.js'))),
-  orm: await import(pathToFileURL(path.join(root, 'lib/onerm.js'))),
-  mus: await import(pathToFileURL(path.join(root, 'lib/muscles.js'))),
+  ex: await import(pathToFileURL(path.join(root, 'lib/exercise/exercises.js'))),
+  hist: await import(pathToFileURL(path.join(root, 'lib/history/history.js'))),
+  orm: await import(pathToFileURL(path.join(root, 'lib/progression/onerm.js'))),
+  mus: await import(pathToFileURL(path.join(root, 'lib/exercise/muscles.js'))),
 })
 const o = await load(OLD), n = await load(NEW)
 

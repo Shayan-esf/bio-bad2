@@ -7,12 +7,12 @@
    plan as if the account had been reset. (QA 2026-10-06.) */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../lib/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
+vi.mock('../lib/api/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
 vi.mock('./useUI.js', () => ({ useUI: { getState: () => ({ toast: vi.fn() }) } }))
 
-import { api } from '../lib/api.js'
+import { api } from '../lib/api/api.js'
 import { DEF, useStore } from './useStore.js'
-import { mergeStates, stampEdits } from '../lib/sync-merge.js'
+import { mergeStates, stampEdits } from '../lib/sync/sync-merge.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const puts = () => api.mock.calls.filter(([, o]) => o?.method === 'PUT').map(([, o]) => JSON.parse(o.body))

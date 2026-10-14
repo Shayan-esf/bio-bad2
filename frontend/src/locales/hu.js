@@ -1,4 +1,4 @@
-// Hungarian UI strings. Keys are the English source strings (see lib/i18n.js).
+// Hungarian UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   // --- generic ---
   'Confirm': 'Megerősítés',
@@ -1396,7 +1396,7 @@ export default {
   '{0} %': '{0} %',
   '{0} MB': '{0} MB',
   'Checksum not available, so not installing': 'Ellenőrző összeg nem érhető el, így nincs telepítés',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'Következő: {0}, ma',
   'Next: {0}': 'Következő: {0}',
   'Next week starts {0}': 'A következő hét kezdete: {0}',
@@ -1698,7 +1698,7 @@ export default {
   'Teal': 'Türkiz',
   'Yellow': 'Sárga',
   'Enter how long it took (at least 1 minute).': 'Add meg, meddig tartott (legalább 1 perc).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': 'Az Edző nincs beállítva ezen a példányon.',
   'The Coach is taking a rest day. Try again tomorrow.': 'Az Edzőnek pihenőnapja van. Próbáld újra holnap.',
   'The Coach took too long and gave up.': 'Az Edző túl sokáig gondolkodott, és feladta.',
@@ -1716,7 +1716,7 @@ export default {
   'Something went wrong on this phone.': 'Hiba történt ezen a telefonon.',
   'Coach week': 'Edzői hét',
   'Your loop': 'A te köröd',
-  // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
+  // Rotation (lib/workout/rotation.js) — an in-app alternative to the weekday plan.
   'Rotation': 'Rotáció',
   'Fixed Week': 'Fix hét',
   'Externally managed': 'Külsőleg kezelt',
@@ -1801,7 +1801,7 @@ export default {
   'This folder can’t be used for backups.': 'Ez a mappa nem használható mentésekhez.',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'Az openGym már nem tud írni ide: „{0}”, így a másolatok ismét a Documents/openGym mappába kerülnek. Válaszd ki újra a mappát, hogy visszatérj hozzá.',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'Az openGym már nem tud írni a választott mappába, így a másolatok ismét a Documents/openGym mappába kerülnek. Válaszd ki újra a mappát, hogy visszatérj hozzá.',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': 'Bökj meg, ha kihagyok egy tervezett edzést',
   'Nudge tone': 'Bökés hangneme',
   'Friendly': 'Barátságos',

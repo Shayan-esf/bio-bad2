@@ -1,4 +1,4 @@
-// Ukrainian UI strings. Keys are the English source strings (see lib/i18n.js).
+// Ukrainian UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   'Confirm': 'Підтвердити',
   'Cancel': 'Скасувати',
@@ -1685,7 +1685,7 @@ export default {
   'Teal': 'Бірюзовий',
   'Yellow': 'Жовтий',
   'Enter how long it took (at least 1 minute).': 'Вкажи, скільки це тривало (щонайменше 1 хвилину).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': 'Тренер не налаштований на цьому сервері.',
   'The Coach is taking a rest day. Try again tomorrow.': 'У Тренера день відпочинку. Спробуй ще раз завтра.',
   'The Coach took too long and gave up.': 'Тренер думав занадто довго й здався.',
@@ -1701,7 +1701,7 @@ export default {
   'The Coach isn’t set up on this phone. Check Settings → AI Coach.': 'Тренер на цьому телефоні не налаштований. Перевір Налаштування → ШІ-тренер.',
   'Your AI provider couldn’t answer.': 'Твій постачальник ШІ не зміг відповісти.',
   'Something went wrong on this phone.': 'Щось пішло не так на цьому телефоні.',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'Далі: {0}, сьогодні',
   'Next: {0}': 'Далі: {0}',
   'Next week starts {0}': 'Наступний тиждень починається {0}',
@@ -1795,7 +1795,7 @@ export default {
   'This folder can’t be used for backups.': 'Цю папку не можна використовувати для резервних копій.',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym більше не може записувати в «{0}», тож копії знову зберігаються в Documents/openGym. Вибери папку ще раз, щоб повернутися до неї.',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym більше не може записувати у вибрану папку, тож копії знову зберігаються в Documents/openGym. Вибери папку ще раз, щоб повернутися до неї.',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': 'Нагадувати, якщо я пропускаю заплановане тренування',
   'Nudge tone': 'Тон нагадування',
   'Friendly': 'Дружній',

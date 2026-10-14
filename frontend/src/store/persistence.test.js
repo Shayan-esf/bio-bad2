@@ -11,7 +11,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   normalizeMeasurementsState, DEFAULT_MEASUREMENT_KEYS, measurementValue
-} from '../lib/measurements.js'
+} from '../lib/history/measurements.js'
 
 
 const { DEF, hasData } = await import('./useStore.js')

@@ -7,7 +7,7 @@ the upstream exercise dataset does not currently ship Portuguese instructions.
 ## Provenance and review status
 
 The translations are produced from the English instructions in
-`frontend/src/lib/exercises-data.js` with language-model assistance from OpenAI
+`frontend/src/lib/exercise/exercises-data.js` with language-model assistance from OpenAI
 Codex and, for larger structured batches, Anthropic Claude Code. They are
 original translations, not copied from another Portuguese exercise dataset.
 Each batch is structurally checked against the English source and audited for

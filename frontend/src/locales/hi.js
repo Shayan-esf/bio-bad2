@@ -1,4 +1,4 @@
-// Hindi UI strings. Keys are the English source strings (see lib/i18n.js).
+// Hindi UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   'Confirm': 'पुष्टि करें',
   'Cancel': 'रद्द करें',
@@ -1396,7 +1396,7 @@ export default {
   '{0} %': '{0}%',
   '{0} MB': '{0} MB',
   'Checksum not available, so not installing': 'चेकसम उपलब्ध नहीं, इसलिए इंस्टॉल नहीं किया गया',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'अगला: {0}, आज',
   'Next: {0}': 'अगला: {0}',
   'Next week starts {0}': 'अगला सप्ताह {0} से शुरू होगा',
@@ -1698,7 +1698,7 @@ export default {
   'Teal': 'फ़िरोज़ी',
   'Yellow': 'पीला',
   'Enter how long it took (at least 1 minute).': 'बताएँ कि इसमें कितना समय लगा (कम से कम 1 मिनट)।',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': 'इस इंस्टेंस पर कोच सेट नहीं है।',
   'The Coach is taking a rest day. Try again tomorrow.': 'आज कोच का रेस्ट डे है। कल फिर कोशिश करें।',
   'The Coach took too long and gave up.': 'कोच को बहुत देर लगी और उसने हार मान ली।',
@@ -1716,7 +1716,7 @@ export default {
   'Something went wrong on this phone.': 'इस फ़ोन पर कुछ गड़बड़ हो गई।',
   'Coach week': 'कोच का सप्ताह',
   'Your loop': 'आपका चक्र',
-  // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
+  // Rotation (lib/workout/rotation.js) — an in-app alternative to the weekday plan.
   'Rotation': 'रोटेशन',
   'Fixed Week': 'नियत सप्ताह',
   'Externally managed': 'बाहरी रूप से प्रबंधित',
@@ -1801,7 +1801,7 @@ export default {
   'This folder can’t be used for backups.': 'इस फ़ोल्डर को बैकअप के लिए इस्तेमाल नहीं किया जा सकता।',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym अब “{0}” में नहीं लिख सकता, इसलिए कॉपियाँ फिर से Documents/openGym में जाती हैं। वापस जाने के लिए फ़ोल्डर फिर से चुनें।',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym अब चुने गए फ़ोल्डर में नहीं लिख सकता, इसलिए कॉपियाँ फिर से Documents/openGym में जाती हैं। वापस जाने के लिए फ़ोल्डर फिर से चुनें।',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': 'जब मैं प्लान किया हुआ वर्कआउट छोड़ूँ तो मुझे याद दिलाएँ',
   'Nudge tone': 'संदेश का अंदाज़',
   'Friendly': 'दोस्ताना',

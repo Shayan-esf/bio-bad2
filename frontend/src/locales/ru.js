@@ -1,4 +1,4 @@
-// Russian UI strings. Keys are the English source strings (see lib/i18n.js).
+// Russian UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   'Confirm': 'Подтвердить',
   'Cancel': 'Отмена',
@@ -1367,7 +1367,7 @@ export default {
   '{0} %': '{0} %',
   '{0} MB': '{0} МБ',
   'Checksum not available, so not installing': 'Контрольная сумма недоступна, поэтому установка отменена',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'Далее: {0}, сегодня',
   'Next: {0}': 'Далее: {0}',
   'Next week starts {0}': 'Следующая неделя начнётся {0}',
@@ -1654,7 +1654,7 @@ export default {
   'Teal': 'Бирюзовый',
   'Yellow': 'Жёлтый',
   'Enter how long it took (at least 1 minute).': 'Укажите, сколько это длилось (не меньше 1 минуты).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': 'Тренер не настроен на этом сервере.',
   'The Coach is taking a rest day. Try again tomorrow.': 'У тренера выходной. Попробуйте ещё раз завтра.',
   'The Coach took too long and gave up.': 'Тренер думал слишком долго и сдался.',
@@ -1672,7 +1672,7 @@ export default {
   'Something went wrong on this phone.': 'На этом телефоне что-то пошло не так.',
   'Coach week': 'Неделя тренера',
   'Your loop': 'Ваш круг',
-  // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
+  // Rotation (lib/workout/rotation.js) — an in-app alternative to the weekday plan.
   'Rotation': 'Ротация',
   'Fixed Week': 'Фиксированная неделя',
   'Externally managed': 'Управляется извне',
@@ -1805,7 +1805,7 @@ export default {
   'This folder can’t be used for backups.': 'Эту папку нельзя использовать для резервных копий.',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym больше не может записывать в «{0}», поэтому копии снова сохраняются в Documents/openGym. Выберите папку заново, чтобы вернуться к ней.',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym больше не может записывать в выбранную папку, поэтому копии снова сохраняются в Documents/openGym. Выберите папку заново, чтобы вернуться к ней.',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': 'Напоминать, если я пропускаю запланированную тренировку',
   'Nudge tone': 'Тон напоминания',
   'Friendly': 'Дружелюбный',

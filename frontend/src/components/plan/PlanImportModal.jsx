@@ -1,0 +1,554 @@
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { useStore } from '../../store/useStore.js'
+import { useUI } from '../../store/useUI.js'
+import { t } from '../../lib/i18n/i18n.js'
+import { fmtNum } from '../../lib/i18n/format.js'
+import Icon from '../ui/Icon.jsx'
+import { mergePlan } from '../../lib/workout/plan-share.js'
+import { CATALOGUE } from '../../lib/exercise/exercises.js'
+import { activeProfile, profileEquipment, eqAvailable } from '../../lib/exercise/equipment.js'
+import { equipmentProfileSheet } from '../../sheets.jsx'
+import {
+  SPORTS_CONFIG,
+  downloadExercisesCatalog,
+  generateAiPrompt,
+  parseAndNormalizePlan
+} from '../../lib/workout/plan-importer.js'
+
+export default function PlanImportModal({ isOpen, onClose }) {
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
+
+  // Active equipment profile and count of available exercises
+  const activeProf = activeProfile(S)
+  const availableExercisesCount = useMemo(() => {
+    let list = CATALOGUE || []
+    if (activeProf || S?.equipFilterOn) {
+      const have = activeProf ? profileEquipment(activeProf) : []
+      list = list.filter(e => eqAvailable(have, e))
+    }
+    return list.length
+  }, [activeProf, S?.equipFilterOn])
+
+  // Discipline state - Default checked on بدنسازی (Bodybuilding)
+  const [isBodybuildingDefault, setIsBodybuildingDefault] = useState(true)
+  const [selectedSport, setSelectedSport] = useState('bodybuilding')
+
+  // Sample and Prompt states
+  const [copiedPrompt, setCopiedPrompt] = useState(false)
+  const [copiedJson, setCopiedJson] = useState(false)
+  const [showJsonPreview, setShowJsonPreview] = useState(false)
+
+  // Upload and parsing states
+  const [mode, setMode] = useState('file') // 'file' | 'paste'
+  const [pasteText, setPasteText] = useState('')
+  const [isDragging, setIsDragging] = useState(false)
+  const [fileName, setFileName] = useState('')
+  const [fileSize, setFileSize] = useState(0)
+  const [parsedResult, setParsedResult] = useState(null)
+  const [errorMessage, setErrorMessage] = useState('')
+  const [replaceSchedule, setReplaceSchedule] = useState(true)
+
+  const fileInputRef = useRef(null)
+
+  // Reset or initialize on open
+  useEffect(() => {
+    if (isOpen) {
+      setErrorMessage('')
+      setCopiedPrompt(false)
+      setCopiedJson(false)
+    }
+  }, [isOpen])
+
+  // Handle sport checkbox toggle
+  const handleBodybuildingToggle = (checked) => {
+    setIsBodybuildingDefault(checked)
+    if (checked) {
+      setSelectedSport('bodybuilding')
+    }
+  }
+
+  const handleSelectSport = (sportKey) => {
+    setSelectedSport(sportKey)
+    if (sportKey === 'bodybuilding') {
+      setIsBodybuildingDefault(true)
+    } else {
+      setIsBodybuildingDefault(false)
+    }
+  }
+
+  const activeSportConfig = SPORTS_CONFIG[selectedSport] || SPORTS_CONFIG.bodybuilding
+
+  // Copy AI prompt to clipboard
+  const handleCopyPrompt = async () => {
+    try {
+      const promptText = generateAiPrompt(selectedSport, S)
+      await navigator.clipboard.writeText(promptText)
+      setCopiedPrompt(true)
+      toast('دستور هوش مصنوعی کپی شد!')
+      setTimeout(() => setCopiedPrompt(false), 2500)
+    } catch {
+      toast('خطا در کپی پرامپت')
+    }
+  }
+
+  // Download filtered catalog tailored to equipment
+  const handleDownloadCatalog = async () => {
+    try {
+      await downloadExercisesCatalog(S, selectedSport)
+      toast(`بانک شناسه‌ها دانلود شد (${fmtNum(availableExercisesCount)} حرکت)`)
+    } catch {
+      toast('خطا در دانلود بانک شناسه‌ها')
+    }
+  }
+
+  // Copy sample JSON string
+  const handleCopySampleJson = async () => {
+    try {
+      const jsonStr = JSON.stringify(activeSportConfig.samplePlan, null, 2)
+      await navigator.clipboard.writeText(jsonStr)
+      setCopiedJson(true)
+      toast('متن نمونه JSON کپی شد!')
+      setTimeout(() => setCopiedJson(false), 2500)
+    } catch {
+      toast('خطا در کپی JSON')
+    }
+  }
+
+  // Process text or file content
+  const processJsonContent = useCallback((rawContent, srcName = '', srcSize = 0) => {
+    setErrorMessage('')
+    try {
+      const res = parseAndNormalizePlan(rawContent, S.unit || 'kg', selectedSport)
+      setParsedResult(res)
+      if (srcName) {
+        setFileName(srcName)
+        setFileSize(srcSize)
+      }
+      toast(`برنامه با موفقیت بررسی شد (${res.routineCount} روتین)`)
+    } catch (err) {
+      setParsedResult(null)
+      setErrorMessage(err.message || 'خطا در خواندن فایل برنامه')
+    }
+  }, [S.unit, selectedSport, toast])
+
+  // Handle file input change
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const content = event.target?.result
+      processJsonContent(content, file.name, file.size)
+    }
+    reader.onerror = () => {
+      setErrorMessage('خطا در باز کردن فایل.')
+    }
+    reader.readAsText(file)
+  }
+
+  // Drag and Drop handlers
+  const handleDragOver = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(true)
+  }
+
+  const handleDragLeave = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(false)
+  }
+
+  const handleDrop = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(false)
+
+    const file = e.dataTransfer.files?.[0]
+    if (!file) return
+
+    if (!file.name.endsWith('.json') && file.type !== 'application/json') {
+      setErrorMessage('لطفاً یک فایل با پسوند .json انتخاب کنید.')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const content = event.target?.result
+      processJsonContent(content, file.name, file.size)
+    }
+    reader.readAsText(file)
+  }
+
+  // Handle manual paste text change
+  const handlePasteChange = (e) => {
+    const val = e.target.value
+    setPasteText(val)
+    if (val.trim()) {
+      processJsonContent(val, 'متن الصاق‌شده')
+    } else {
+      setParsedResult(null)
+      setErrorMessage('')
+    }
+  }
+
+  // Final Import action
+  const handleApplyImport = () => {
+    if (!parsedResult?.bundle) return
+
+    update(s => {
+      mergePlan(s, parsedResult.bundle, { schedule: replaceSchedule })
+    })
+
+    toast(`برنامه با موفقیت اضافه شد (${parsedResult.routineCount} روتین جدید)`)
+    onClose()
+  }
+
+  if (!isOpen) return null
+
+  return (
+    <div className="plan-import-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="ایمپورت برنامه تمرینی">
+      <div className="plan-import-modal" onClick={e => e.stopPropagation()}>
+        {/* Grab bar for mobile feel */}
+        <div className="modal-grab-bar" />
+
+        {/* Modal Header */}
+        <div className="modal-hdr">
+          <div className="modal-hdr-text">
+            <div className="modal-badge">
+              <Icon name="sparkles" size={14} />
+              <span>هوش مصنوعی و پشتیبان</span>
+            </div>
+            <h2>درون‌ریزی برنامه تمرینی</h2>
+            <p className="modal-sub">قالب استاندارد JSON را بردارید، با هوش مصنوعی پر کنید و بارگذاری کنید.</p>
+          </div>
+          <button className="modal-close-btn" onClick={onClose} aria-label={t('Cancel')} title={t('Cancel')}>
+            <Icon name="xmark" />
+          </button>
+        </div>
+
+        <div className="modal-scroll-body">
+          {/* INTRO: Guidance on equipment & sport selection to optimize tokens */}
+          <div className="setup-guidance-card">
+            <div className="guidance-hdr">
+              <Icon name="info" size={17} />
+              <span>پیش از شروع: تنظیم تجهیزات جهت کاهش مصرف توکن</span>
+            </div>
+            <p>
+              برای دریافت بهترین بازخورد، ابتدا وسایل ورزشی در دسترستان (مانند دمبل، هالتر، کش، یا باشگاه) و نوع ورزش را مشخص کنید.
+              با محدود کردن تجهیزات، بانک شناسه‌ها دقیقاً بر اساس وسایل شما فیلتر می‌شود تا هوش مصنوعی حرکات غیرممکن ندهد و <strong>توکن بسیار کمتری در هوش مصنوعی مصرف شود</strong>.
+            </p>
+            <button
+              type="button"
+              className="guidance-equip-btn"
+              onClick={() => equipmentProfileSheet(activeProf || null)}
+            >
+              <Icon name="wrench" size={14} />
+              <span className="guidance-equip-btn-label">
+                {activeProf
+                  ? `پروفایل فعال: «${activeProf.name}» (${fmtNum(activeProf.equipment?.length || 0)} وسیله)`
+                  : 'تجهیزات: تمام وسایل فعال (تنظیم کنید)'}
+              </span>
+              <Icon name="pencil" size={13} className="guidance-equip-btn-edit-icon" />
+            </button>
+          </div>
+
+          {/* STEP 0: Discipline Selection */}
+          <div className="import-step-card discipline-card">
+            <div className="step-badge-row">
+              <span className="step-num">تنظیمات رشته</span>
+              <span className="step-title">انتخاب ورزش و چارچوب تمرینی</span>
+            </div>
+
+            {/* Default Bodybuilding Checkbox */}
+            <div className={`discipline-toggle-row ${isBodybuildingDefault ? 'selected' : ''}`}>
+              <label className="discipline-check-label">
+                <input
+                  type="checkbox"
+                  className="hidden-checkbox"
+                  checked={isBodybuildingDefault}
+                  onChange={e => handleBodybuildingToggle(e.target.checked)}
+                />
+                <div className={`custom-checkbox-box ${isBodybuildingDefault ? 'checked' : ''}`}>
+                  {isBodybuildingDefault && <Icon name="check" size={14} />}
+                </div>
+                <div className="discipline-check-info">
+                  <div className="discipline-name">
+                    <span>ورزش پیش‌فرض: بدنسازی و هایپرتروفی</span>
+                    {isBodybuildingDefault ? (
+                      <span className="active-chip">پیش‌فرض فعال</span>
+                    ) : (
+                      <span className="active-chip inactive">تغییر یافته</span>
+                    )}
+                  </div>
+                  <div className="discipline-desc">
+                    {isBodybuildingDefault
+                      ? 'تمرکز بر رشد عضلانی، ست‌ها و تکرارهای ۸-۱۲ تایی و اسپلیت روزانه.'
+                      : 'حالت سفارشی: یکی از رشته‌های زیر را جهت تولید قالب اختصاصی انتخاب کنید.'}
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            {/* Alternative Sports Selector - Shown if bodybuilding unchecked or user explores other disciplines */}
+            {!isBodybuildingDefault && (
+              <div className="other-sports-wrapper">
+                <div className="other-sports-lead">
+                  یک رشته ورزشی را انتخاب کنید تا قالب و دستور هوش مصنوعی متناسب با آن تغییر کند:
+                </div>
+                <div className="sports-chips-grid">
+                  {Object.values(SPORTS_CONFIG).map(sport => {
+                    const isSelected = selectedSport === sport.id
+                    return (
+                      <button
+                        key={sport.id}
+                        type="button"
+                        className={`sport-chip-btn ${isSelected ? 'active' : ''}`}
+                        onClick={() => handleSelectSport(sport.id)}
+                      >
+                        <div className="sport-chip-icon">
+                          <Icon name={sport.icon} size={18} />
+                        </div>
+                        <div className="sport-chip-text">
+                          <span className="sport-chip-title">{sport.nameFa}</span>
+                          <span className="sport-chip-tag">{sport.tagFa}</span>
+                        </div>
+                        {isSelected && <Icon name="check" size={16} className="sport-chip-check" />}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* STEP 1: Filtered Catalog & AI Prompt */}
+          <div className="import-step-card">
+            <div className="step-badge-row">
+              <span className="step-num">گام ۱</span>
+              <span className="step-title">دریافت بانک شناسه‌ها و پرامپت هوش مصنوعی</span>
+            </div>
+            <p className="step-desc">
+              فایل JSON بانک شناسه‌ها را دانلود کرده و همراه با پرامپت آماده، به هوش مصنوعی (مانند ChatGPT، Claude یا DeepSeek) ضمیمه کنید:
+            </p>
+
+            <div className="actions-button-grid">
+              <button
+                type="button"
+                className="step-action-btn primary-action"
+                onClick={handleDownloadCatalog}
+              >
+                <div className="btn-icon-wrap">
+                  <Icon name="download" />
+                </div>
+                <div className="btn-label-wrap">
+                  <span className="btn-main-text">دانلود بانک شناسه‌ها (JSON فیلترشده)</span>
+                  <span className="btn-sub-text">
+                    {activeProf
+                      ? `${fmtNum(availableExercisesCount)} حرکت متناسب با «${activeProf.name}» • حداقل توکن`
+                      : `${fmtNum(availableExercisesCount)} حرکت • برای توکن کمتر، تجهیزات را محدود کنید`}
+                  </span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className={`step-action-btn secondary-action ${copiedPrompt ? 'success' : ''}`}
+                onClick={handleCopyPrompt}
+              >
+                <div className="btn-icon-wrap">
+                  <Icon name={copiedPrompt ? 'check' : 'copy'} />
+                </div>
+                <div className="btn-label-wrap">
+                  <span className="btn-main-text">{copiedPrompt ? 'پرامپت کپی شد!' : 'کپی دستور هوش مصنوعی (پرامپت)'}</span>
+                  <span className="btn-sub-text">متن آماده برای ارسال همراه با فایل JSON</span>
+                </div>
+              </button>
+            </div>
+
+            <div className="catalog-info-hint">
+              <Icon name="info" size={16} className="hint-icon" />
+              <div className="hint-text">
+                <strong>چرا فایل JSON شناسه‌ها ضروری است؟</strong>
+                این فایل شامل شناسه‌های معتبر (id)، نام‌های فارسی و انگلیسی و ساختار خروجی استاندارد است. هوش مصنوعی بر اساس این شناسه‌ها برنامه را می‌سازد تا حرکات در برنامه دارای انیمیشن و ویدیو باشند.
+              </div>
+            </div>
+
+            {/* Toggleable Sample JSON Viewer */}
+            <div className="json-preview-accordion">
+              <button
+                type="button"
+                className="accordion-trigger"
+                onClick={() => setShowJsonPreview(!showJsonPreview)}
+              >
+                <span>{showJsonPreview ? 'بستن پیش‌نمایش کد نمونه' : 'مشاهده ساختار استاندارد خروجی هوش مصنوعی'}</span>
+                <Icon name={showJsonPreview ? 'chevronUp' : 'chevronDown'} size={14} />
+              </button>
+
+              {showJsonPreview && (
+                <div className="json-preview-body">
+                  <div className="json-preview-header">
+                    <span>قالب استاندارد {activeSportConfig.nameFa}</span>
+                    <button type="button" className="copy-json-mini-btn" onClick={handleCopySampleJson}>
+                      <Icon name={copiedJson ? 'check' : 'copy'} size={12} />
+                      <span>{copiedJson ? 'کپی شد' : 'کپی کد'}</span>
+                    </button>
+                  </div>
+                  <pre className="json-code-block" dir="ltr">
+                    <code>{JSON.stringify(activeSportConfig.samplePlan, null, 2)}</code>
+                  </pre>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* STEP 2: Upload File & Drag and Drop */}
+          <div className="import-step-card">
+            <div className="step-badge-row">
+              <span className="step-num">گام ۲</span>
+              <span className="step-title">آپلود یا کشیدن فایل برنامه (Drag & Drop)</span>
+            </div>
+
+            {/* Mode Switcher */}
+            <div className="upload-tabs">
+              <button
+                type="button"
+                className={`upload-tab-btn ${mode === 'file' ? 'active' : ''}`}
+                onClick={() => setMode('file')}
+              >
+                <Icon name="download" size={14} />
+                <span>آپلود فایل JSON</span>
+              </button>
+              <button
+                type="button"
+                className={`upload-tab-btn ${mode === 'paste' ? 'active' : ''}`}
+                onClick={() => setMode('paste')}
+              >
+                <Icon name="note" size={14} />
+                <span>چسباندن متن مستقیم</span>
+              </button>
+            </div>
+
+            {mode === 'file' ? (
+              <div
+                className={`drag-drop-zone ${isDragging ? 'dragging' : ''} ${parsedResult ? 'has-success' : ''}`}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden-file-input"
+                  onChange={handleFileChange}
+                />
+                <div className="drop-icon-circle">
+                  <Icon name={parsedResult ? 'check' : (isDragging ? 'folder' : 'download')} size={28} />
+                </div>
+                <div className="drop-zone-text">
+                  <div className="drop-primary-prompt">
+                    {parsedResult ? 'فایل با موفقیت خوانده شد' : 'فایل JSON را به اینجا بکشید یا کلیک کنید'}
+                  </div>
+                  <div className="drop-secondary-hint">
+                    {fileName ? `${fileName} (${(fileSize / 1024).toFixed(1)} کیلوبایت)` : 'پشتیبانی از فرمت‌های استاندارد .json با درگ و دراپ'}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="paste-area-wrapper">
+                <textarea
+                  className="paste-textarea"
+                  dir="ltr"
+                  placeholder='{ "opengym_plan": 1, "name": "...", "routines": [ ... ] }'
+                  value={pasteText}
+                  onChange={handlePasteChange}
+                  rows={6}
+                />
+              </div>
+            )}
+
+            {/* Error Message */}
+            {errorMessage && (
+              <div className="import-error-banner">
+                <Icon name="warning" size={16} />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+          </div>
+
+          {/* STEP 3: Preview and Confirmation */}
+          {parsedResult && (
+            <div className="import-step-card preview-card">
+              <div className="step-badge-row">
+                <span className="step-num success">تأیید</span>
+                <span className="step-title">پیش‌نمایش برنامه آماده درون‌ریزی</span>
+              </div>
+
+              <div className="plan-summary-badge">
+                <div className="plan-name-title">
+                  <Icon name="dumbbell" size={18} />
+                  <h4>{parsedResult.bundle.name || 'برنامه تمرینی'}</h4>
+                </div>
+                <div className="plan-metrics-row">
+                  <span className="metric-pill">
+                    <strong>{parsedResult.routineCount}</strong> روتین
+                  </span>
+                  <span className="metric-pill">
+                    <strong>{parsedResult.exerciseCount}</strong> حرکت ورزشی
+                  </span>
+                  <span className="metric-pill">
+                    واحد: <strong>{parsedResult.bundle.unit}</strong>
+                  </span>
+                </div>
+              </div>
+
+              {/* Routine list pills */}
+              <div className="preview-routines-list">
+                {parsedResult.bundle.routines.map((routine, idx) => (
+                  <div key={routine.id || idx} className="preview-routine-row">
+                    <div className="routine-meta">
+                      <span className="routine-idx">{idx + 1}</span>
+                      <span className="routine-title">{routine.name}</span>
+                    </div>
+                    <span className="routine-ex-count">{routine.ex?.length || 0} حرکت</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Replace schedule toggle */}
+              <label className="schedule-toggle-row">
+                <input
+                  type="checkbox"
+                  checked={replaceSchedule}
+                  onChange={e => setReplaceSchedule(e.target.checked)}
+                />
+                <span>جایگزینی تقویم هفتگی با روزهای این برنامه</span>
+              </label>
+            </div>
+          )}
+        </div>
+
+        <div className="modal-actions-footer">
+          <button type="button" className="modal-btn ghost" onClick={onClose}>
+            {t('Cancel')}
+          </button>
+          <button
+            type="button"
+            className="modal-btn primary"
+            disabled={!parsedResult}
+            onClick={handleApplyImport}
+          >
+            <Icon name="download" size={16} />
+            <span>ایمپورت و ذخیره در برنامه</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

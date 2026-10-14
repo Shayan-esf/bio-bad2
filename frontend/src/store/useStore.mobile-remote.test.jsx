@@ -8,14 +8,14 @@
    wiped the week that only the phone had. Here the phone keeps its pairing, its account and its
    data, says the server refuses it, and pairing it again merges what it kept.
 
-   Real modules: store/useStore.js, lib/api.js, lib/remote.js, lib/mobile.js. Mocked: the
+   Real modules: store/useStore.js, lib/api/api.js, lib/sync/remote.js, lib/app/mobile.js. Mocked: the
    Capacitor plugins (an in-memory Directory.Data), and fetch, which plays the self-hosted server
    at BASE and Capacitor's local server for any other URL. */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { syncFingerprint } from '../lib/sync-changes.js'
+import { syncFingerprint } from '../lib/sync/sync-changes.js'
 
 const h = vi.hoisted(() => {
-  vi.stubEnv('VITE_MOBILE', '1')   // lib/mobile.js: MOBILE = import.meta.env.VITE_MOBILE === '1'
+  vi.stubEnv('VITE_MOBILE', '1')   // lib/app/mobile.js: MOBILE = import.meta.env.VITE_MOBILE === '1'
   // `refuse`: file names whose writes fail, like a full disk.
   return { files: new Map(), server: null, calls: [], refuse: new Set() }
 })

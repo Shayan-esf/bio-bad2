@@ -10,7 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ api: null, toasts: [] }))
-vi.mock('../lib/api.js', () => ({ api: (...a) => h.api(...a), setRemoteAuth: () => {} }))
+vi.mock('../lib/api/api.js', () => ({ api: (...a) => h.api(...a), setRemoteAuth: () => {} }))
 vi.mock('./useUI.js', () => ({ useUI: { getState: () => ({ toast: m => h.toasts.push(m), stopRest: () => {}, abandonWork: () => {} }) } }))
 
 const clone = v => JSON.parse(JSON.stringify(v))
@@ -230,7 +230,7 @@ describe('a guest tab while the other tab signs in or creates a profile', () => 
     const B = await openTab(null)
     expect(B.getState().S.active?.id).toBe('act1')
     h.toasts = []
-    // Register (views/Login.jsx): setUser without a question, then the push of this copy.
+    // Register (views/auth/Login.jsx): setUser without a question, then the push of this copy.
     await act(A, () => A.getState().setUser({ id: OWNER, name: 'Nova' }))
     expect(ids(B.getState().S)).toEqual(['gW1'])          // not blank
     expect(B.getState().S.active?.id).toBe('act1')

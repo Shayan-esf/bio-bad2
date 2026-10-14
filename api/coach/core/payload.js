@@ -18,7 +18,7 @@ export const CONTRACT = 1;
 // makes the payload bigger and the reading vaguer, not better.
 export const MAX_WEEKS = 12;
 export const MAX_SESSIONS = 60;
-// The most a session note can be: the app's own cap (frontend/src/lib/history.js NOTE_MAX, pinned
+// The most a session note can be: the app's own cap (frontend/src/lib/history/history.js NOTE_MAX, pinned
 // by api/test/payload-parity.test.js), so a note the athlete wrote arrives whole and the bound only
 // holds for a document edited outside the app. It was 300 here, and a 500-character note reached
 // the model cut off mid-sentence.
@@ -77,7 +77,7 @@ const weekday = d => (typeof d === 'number' ? d : typeof d === 'string' && /^\d$
 // The app's own ids are uid() (13 characters) or a four-digit catalogue number; 64 is room for
 // any id an import or an older build ever wrote, and no room for a paragraph.
 export const ID_MAX = 64;
-// The progression engine's policies (frontend/src/lib/progression.js POLICIES, validate.js).
+// The progression engine's policies (frontend/src/lib/progression/progression.js POLICIES, validate.js).
 const POLICIES = ['off', 'linear', 'greyskull', 'double', 'time'];
 const ident = v => (typeof v === 'string' ? v.slice(0, ID_MAX) : typeof v === 'number' && Number.isFinite(v) ? v : null);
 const policy = v => (POLICIES.includes(v) ? v : null);
@@ -119,9 +119,9 @@ function cleanProfile(profile) {
 export { DATA_CATEGORIES } from './categories.js';
 
 /* ---------- reading a session the way the engine reads it ----------
-   Duplicated from frontend/src/lib/history.js rather than shared: the two runtimes have no
+   Duplicated from frontend/src/lib/history/history.js rather than shared: the two runtimes have no
    build step in common, and this is the same trade-off server.js already made for
-   effectiveRoutineId. frontend/src/lib/coach-parity.test.js pins modeOf, isBw and isPerSide
+   effectiveRoutineId. frontend/src/lib/coach/coach-parity.test.js pins modeOf, isBw and isPerSide
    against the frontend's own copies over a shared table of configs, so the duplicate cannot
    drift silently — which it otherwise would have, quietly, when v1.2.4 taught the app about
    bodyweight work. isWarmupSet and readSession are duplicated the same way but were pinned by
@@ -144,7 +144,7 @@ export const modeOf = (cfg, ex) => {
 export const isBw = (cfg, ex) =>
   (cfg && cfg.bodyweight != null ? !!cfg.bodyweight : (ex && ex.eq) === 'body weight');
 export const isPerSide = cfg => !!(cfg && cfg.side);
-// Mirror of frontend/src/lib/workout-model.js isWarmupRow: an explicit phase wins, else the
+// Mirror of frontend/src/lib/workout/workout-model.js isWarmupRow: an explicit phase wins, else the
 // legacy boolean. A warm-up row is prep, not the session: it is filtered out of the stall
 // count exactly as progression.js filters it, it never counts as a done set or a top set,
 // and where it does travel (the last few sessions in full) it is flagged so the model reads
@@ -166,7 +166,7 @@ function readSession(entry, fallback) {
   const planned = rowGoals ? rowGoals.length : (target.sets || logged.length);
   const enough = logged.length >= planned;
   // Only the sets the plan asked for decide whether the session was hit, exactly as
-  // frontend/src/lib/progression.js readSession has done since issue #233. This copy graded
+  // frontend/src/lib/progression/progression.js readSession has done since issue #233. This copy graded
   // every logged set, so a fourth set taken short of the goal on a clean 3x10 was a hit in the
   // app and a miss here — and stallCount, reading only this copy, reported a stall the athlete
   // never had. `count` below stays the real total: extra sets are exactly how bodyweight work
@@ -223,7 +223,7 @@ function cleanEx(e) {
  * The plan reduced to exactly the fields that decide whether it has *changed* — mode-aware,
  * with every absent value written out as a zero so "no weight" and "0 kg" cannot hash apart.
  *
- * frontend/src/lib/coach.js mirrors this function field for field. That duplication is the
+ * frontend/src/lib/coach/coach.js mirrors this function field for field. That duplication is the
  * price of the two runtimes sharing no build step, and it is load-bearing: if the two ever
  * disagree, every proposal reads as stale and the feature quietly stops working. coach.test.js
  * pins them together against shared fixtures.

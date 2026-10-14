@@ -19,6 +19,10 @@
   --bg-el: #ffffff;
   /* elevated backdrop */
   --surface: #ffffff;
+
+
+
+
   /* Primary Card Surface */
   --surface-2: #f9fafb;
   /* Nested Subcard / Insight Surface */
@@ -1963,7 +1967,7 @@ html:lang(ar) #tabbar>button:nth-of-type(6) {
   background: var(--brand-blue)
 }
 
-/* a day off with a note on it (#261, lib/day-notes.js): the same colour on every calendar */
+/* a day off with a note on it (#261, lib/workout/day-notes.js): the same colour on every calendar */
 .wday .dot.noted {
   background: var(--purple)
 }
@@ -2555,7 +2559,7 @@ html:lang(ar) #tabbar>button:nth-of-type(6) {
   text-transform: none
 }
 
-/* On a phone these rows scroll by swipe. On a pointer device lib/hchips.js lets you
+/* On a phone these rows scroll by swipe. On a pointer device lib/app/hchips.js lets you
    click-drag anywhere on the row to pull it along; a grab cursor on rows that actually
    overflow (data-xscroll, set by hchips.js on hover) is the hint. */
 @media (hover:hover) and (pointer:fine) {
@@ -2904,7 +2908,7 @@ textarea.input {
 }
 
 /* On an accent nearly as light as the knob (an own white or pale yellow, the gold preset) the
-   knob gets a hairline ring so it does not vanish into the track. lib/accent.js sets --knob-ring
+   knob gets a hairline ring so it does not vanish into the track. lib/app/accent.js sets --knob-ring
    for an own colour; it is transparent everywhere else. */
 .sw.on .knob {
   box-shadow: 0 0 0 1px var(--knob-ring, transparent), 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16)
@@ -5608,7 +5612,7 @@ body.no-tabbar #timer.working {
 }
 
 /* Android 15: the window is not resized for the soft keyboard, the app passes the height it
-   covers as --native-kb instead (MainActivity.keyboardScript, lib/native-keyboard.js). Every
+   covers as --native-kb instead (MainActivity.keyboardScript, lib/app/native-keyboard.js). Every
    sheet stands on the keyboard, and its foot drops the navigation-bar inset, which the keyboard
    already covers. Older Android versions resize the window and never set the variable. */
 :root[data-native-kb] .sheet {
@@ -7711,7 +7715,7 @@ button.wl-summary {
 }
 
 /* ------------------------------------------------------- gym check-in -- */
-/* Mobile-only feature (views/CheckIn.jsx): saved membership codes shown as QR, swiped
+/* Mobile-only feature (views/today/CheckIn.jsx): saved membership codes shown as QR, swiped
    through horizontally. The rail is a scroll-snap track — one card per viewport, no JS
    carousel — with a trailing "+" card to add another. */
 .ci-rail {
@@ -7902,7 +7906,7 @@ button.wl-summary {
 }
 
 /* ---------------------------------------------------------------- Plan -- */
-/* Schedule | Routines (views/Plan.jsx). A settings-like page, one column at every width. */
+/* Schedule | Routines (views/plan/Plan.jsx). A settings-like page, one column at every width. */
 .plan-views {
   margin-bottom: 18px
 }

@@ -1,5 +1,5 @@
 /* payload.js's own header comment says its duplicated reading rules are pinned against the
-   frontend's originals so the copy cannot drift silently, but frontend/src/lib/coach-parity.test.js
+   frontend's originals so the copy cannot drift silently, but frontend/src/lib/coach/coach-parity.test.js
    only ever imported three of the five: modeOf, isBw, isPerSide. isWarmupSet and readSession were
    pinned by nothing. This file closes that gap.
 
@@ -12,9 +12,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempData, sampleState } from './helpers.mjs';
-import { isWarmupRow } from '../../frontend/src/lib/workout-model.js';
-import { readSession as frontendReadSession } from '../../frontend/src/lib/progression.js';
-import { NOTE_MAX as frontendNoteMax } from '../../frontend/src/lib/history.js';
+import { isWarmupRow } from '../../frontend/src/lib/workout/workout-model.js';
+import { readSession as frontendReadSession } from '../../frontend/src/lib/progression/progression.js';
+import { NOTE_MAX as frontendNoteMax } from '../../frontend/src/lib/history/history.js';
 
 tempData();
 const payload = await import('../coach/core/payload.js');
@@ -66,7 +66,7 @@ test('readSession agrees with the frontend on an ordinary session', () => {
 });
 
 // Exact inputs: a session logged with a fourth set beyond the planned three, whose reps fall
-// short of the goal. frontend/src/lib/progression.js readSession grades only the first
+// short of the goal. frontend/src/lib/progression/progression.js readSession grades only the first
 // `target.sets` sets (issue #233: "a hard [extra set] taken short of the target reps reported
 // the whole session as missed") and calls this a hit. payload.js's copy graded every logged
 // set and called the same session a miss, so stallCount reported a stall the athlete never

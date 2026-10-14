@@ -1,72 +1,71 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
-import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx, figureOf } from './lib/exercises.js'
-import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V, equipmentIcon } from './lib/equipment.js'
-import { fmtDate, fmtDateRange, fmtNum, fmtDayNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
-import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
-import { usesBar, defaultBarWeight, hasBarOverride, isNoBar } from './lib/bar.js'
-import { PLATE_SIZES, pairsOf, ownsPlates, withPlatePairs, withStandardPlates, withLoadKind, loadKindFor, baseWeightFor, dropGrid } from './lib/plates.js'
-import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/effort.js'
-import { beep, vibrate } from './lib/sound.js'
-import { t, tn, dateLocale, instrFor, instrTranslated, descFor, exerciseNameFor, exerciseNameClass, getLang, useLang, baseLang } from './lib/i18n.js'
-import { nav, closeThenNav, navToWorkout } from './lib/nav.js'
-import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
-import Media, { Thumb } from './components/Media.jsx'
-import CustomMediaField from './components/CustomMediaField.jsx'
-import WorkoutMediaSection, { workoutMediaCount } from './components/WorkoutMedia.jsx'
-import { mediaOf, normalizeMediaRef, cleanUrl, workoutMediaOf } from './lib/media-refs.js'
-import { syncMedia } from './lib/media-sync.js'
-import LineChart from './components/LineChart.jsx'
-import Stepper from './components/Stepper.jsx'
-import { durationSheet } from './components/DurationWheel.jsx'
-import { SG_NAME_MAX } from './lib/superset-meta.js'
-import { REST_MAX, fmtRest } from './lib/duration.js'
-import Icon from './components/Icon.jsx'
-import { Button, Slider, Switch, Segmented, SelectRow, Row, TextField, NumberField, MultiSelectRow } from './components/ui.jsx'
-import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/glyphs.js'
-import BodyMap from './components/BodyMap.jsx'
-import MuscleExplorer from './components/MuscleExplorer.jsx'
-import ExerciseViewToggle from './components/ExerciseViewToggle.jsx'
-import { sameMuscleFirst, swapMuscleOf } from './lib/similar-exercises.js'
-import { exerciseMuscleSnapshot, loadOfWorkouts, MUSCLES, MUSCLE_NAME, muscleWeightsOf, normalizeMuscleGroups, hasExplicitMuscleMetadata, inMuscleOrder, canonicalMuscle } from './lib/muscles.js'
-import { parseImport, mergeImport } from './lib/import-csv.js'
-import { importHevyData, HevyApiError, HEVY_DEV_SETTINGS, mergeHevyRoutines } from './lib/import-hevy.js'
-import { buildPlanBundle, parsePlan, mergePlan, printPlan, planPrintHTML } from './lib/plan-share.js'
-import { estimate1RM, best1RM, is1RMRecord, REP_CAP, formulaOf, FORMULA_NAMES } from './lib/onerm.js'
-import { exerciseHistory } from './lib/exercise-history.js'
-import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, withMeaning, historyAs, entryDbLoad, currentDbLoad, isOneArm, ownedWeightsFor, dumbbellsOf, ownsDumbbells, withDumbbells, presetWeights, cleanWeights } from './lib/dumbbells.js'
-import { policyFor, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, weightIncrement } from './lib/progression.js'
-import { normalizeRepRange } from './lib/rep-range.js'
-import { isBackoff, backoffWeights } from './lib/backoff.js'
-import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeight, pyramidFromFlat, flatFromPyramid, pyramidLabel, PYRAMID_MAX, MAX_PYRAMID_SETS, PYRAMID_PRESETS } from './lib/pyramid.js'
-import { MOBILE, shareExport, shareExportBlob, printHtml } from './lib/mobile.js'
-import { speedUnitOf, toSpeed, fromSpeed } from './lib/speed.js'
-import { buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
-import { toPersianDigits } from './lib/persian-date.js'
-import { refillAfter } from './lib/rotation.js'
-import { isWarmupRow, hasCompletedWork } from './lib/workout-model.js'
-import { saveSessionAsRoutine } from './lib/session-routines.js'
-import { repeatSessionEntries } from './lib/session-repeat.js'
-import { swapActiveExercise } from './lib/active-exercise-swap.js'
-import { useSheetKeyboard, useRevealActiveChip, tappable } from './lib/use-sheet-keyboard.js'
-import { useAutoMore } from './lib/use-auto-more.js'
-import { isFav, toggleFav, sortFavouritesFirst } from './lib/favourites.js'
-import { buildSessionEntries, buildPlannedEntry, builtOutOfProgression } from './lib/session-start.js'
-import { finishCompare, finishCardio } from './lib/finish-compare.js'
-import { workoutFit, fitFileName } from './lib/fit-export.js'
-import { joinSessionNoProg } from './lib/session-noprog.js'
-import { buildCombinedEntries, deriveSessionName } from './lib/session-merge.js'
-import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
-import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
-import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
-import { stampWorkout } from './lib/sync-merge.js'
-import { weeklyWeights } from './lib/bodyweight.js'
-import { workoutText } from './lib/workout-text.js'
-import { workoutCardModel, layoutWorkoutCard, drawWorkoutCard, viewAspect, CARD_FONT } from './lib/workout-card.js'
-import { copyText } from './lib/clipboard.js'
-import { queueRemaining, pinState } from './lib/queue.js'
-import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, dayNoteLine, canNoteDay, withDayNote } from './lib/day-notes.js'
+import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx, figureOf } from './lib/exercise/exercises.js'
+import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V, equipmentIcon } from './lib/exercise/equipment.js'
+import { fmtDate, fmtDateRange, fmtNum, fmtDayNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/i18n/format.js'
+import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history/history.js'
+import { usesBar, defaultBarWeight, hasBarOverride, isNoBar } from './lib/workout/bar.js'
+import { PLATE_SIZES, pairsOf, ownsPlates, withPlatePairs, withStandardPlates, withLoadKind, loadKindFor, baseWeightFor, dropGrid } from './lib/workout/plates.js'
+import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/progression/effort.js'
+import { beep, vibrate } from './lib/app/sound.js'
+import { t, tn, dateLocale, instrFor, instrTranslated, descFor, exerciseNameFor, exerciseNameClass, getLang, useLang, baseLang } from './lib/i18n/i18n.js'
+import { nav, closeThenNav, navToWorkout } from './lib/app/nav.js'
+import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/progression/starter.js'
+import Media, { Thumb } from './components/media/Media.jsx'
+import CustomMediaField from './components/media/CustomMediaField.jsx'
+import WorkoutMediaSection, { workoutMediaCount } from './components/media/WorkoutMedia.jsx'
+import { mediaOf, normalizeMediaRef, cleanUrl, workoutMediaOf } from './lib/media/media-refs.js'
+import { syncMedia } from './lib/media/media-sync.js'
+import LineChart from './components/charts/LineChart.jsx'
+import { durationSheet } from './components/ui/DurationWheel.jsx'
+import { SG_NAME_MAX } from './lib/workout/superset-meta.js'
+import { REST_MAX, fmtRest } from './lib/progression/duration.js'
+import Icon from './components/ui/Icon.jsx'
+import { Button, Slider, Switch, Segmented, SelectRow, Row, TextField, NumberField, MultiSelectRow, Stepper } from './components/ui/controls.jsx'
+import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/app/glyphs.js'
+import BodyMap from './components/charts/BodyMap.jsx'
+import MuscleExplorer from './components/exercises/MuscleExplorer.jsx'
+import ExerciseViewToggle from './components/exercises/ExerciseViewToggle.jsx'
+import { sameMuscleFirst, swapMuscleOf } from './lib/exercise/similar-exercises.js'
+import { exerciseMuscleSnapshot, loadOfWorkouts, MUSCLES, MUSCLE_NAME, muscleWeightsOf, normalizeMuscleGroups, hasExplicitMuscleMetadata, inMuscleOrder, canonicalMuscle } from './lib/exercise/muscles.js'
+import { parseImport, mergeImport } from './lib/import/import-csv.js'
+import { importHevyData, HevyApiError, HEVY_DEV_SETTINGS, mergeHevyRoutines } from './lib/import/import-hevy.js'
+import { buildPlanBundle, parsePlan, mergePlan, printPlan, planPrintHTML } from './lib/workout/plan-share.js'
+import { estimate1RM, best1RM, is1RMRecord, REP_CAP, formulaOf, FORMULA_NAMES } from './lib/progression/onerm.js'
+import { exerciseHistory } from './lib/exercise/exercise-history.js'
+import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, withMeaning, historyAs, entryDbLoad, currentDbLoad, isOneArm, ownedWeightsFor, dumbbellsOf, ownsDumbbells, withDumbbells, presetWeights, cleanWeights } from './lib/exercise/dumbbells.js'
+import { policyFor, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, weightIncrement } from './lib/progression/progression.js'
+import { normalizeRepRange } from './lib/progression/rep-range.js'
+import { isBackoff, backoffWeights } from './lib/progression/backoff.js'
+import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeight, pyramidFromFlat, flatFromPyramid, pyramidLabel, PYRAMID_MAX, MAX_PYRAMID_SETS, PYRAMID_PRESETS } from './lib/progression/pyramid.js'
+import { MOBILE, shareExport, shareExportBlob, printHtml } from './lib/app/mobile.js'
+import { speedUnitOf, toSpeed, fromSpeed } from './lib/progression/speed.js'
+import { buildCompletedWorkout, sessionEnd } from './lib/workout/finish-workout.js'
+import { toPersianDigits } from './lib/i18n/persian-date.js'
+import { refillAfter } from './lib/workout/rotation.js'
+import { isWarmupRow, hasCompletedWork } from './lib/workout/workout-model.js'
+import { saveSessionAsRoutine } from './lib/workout/session-routines.js'
+import { repeatSessionEntries } from './lib/workout/session-repeat.js'
+import { swapActiveExercise } from './lib/workout/active-exercise-swap.js'
+import { useSheetKeyboard, useRevealActiveChip, tappable } from './lib/hooks/use-sheet-keyboard.js'
+import { useAutoMore } from './lib/hooks/use-auto-more.js'
+import { isFav, toggleFav, sortFavouritesFirst } from './lib/exercise/favourites.js'
+import { buildSessionEntries, buildPlannedEntry, builtOutOfProgression } from './lib/workout/session-start.js'
+import { finishCompare, finishCardio } from './lib/workout/finish-compare.js'
+import { workoutFit, fitFileName } from './lib/history/fit-export.js'
+import { joinSessionNoProg } from './lib/workout/session-noprog.js'
+import { buildCombinedEntries, deriveSessionName } from './lib/workout/session-merge.js'
+import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/history/backfill.js'
+import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout/workout-date.js'
+import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/workout/session-edit.js'
+import { stampWorkout } from './lib/sync/sync-merge.js'
+import { weeklyWeights } from './lib/history/bodyweight.js'
+import { workoutText } from './lib/workout/workout-text.js'
+import { workoutCardModel, layoutWorkoutCard, drawWorkoutCard, viewAspect, CARD_FONT } from './lib/workout/workout-card.js'
+import { copyText } from './lib/app/clipboard.js'
+import { queueRemaining, pinState } from './lib/sync/queue.js'
+import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, dayNoteLine, canNoteDay, withDayNote } from './lib/workout/day-notes.js'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -162,7 +161,7 @@ export function confirmSheet(opts) {
 }
 
 /* ============================ starter plan ============================ */
-// Plan names and blurbs live here, not in lib/starter.js: check-source-strings.mjs only finds
+// Plan names and blurbs live here, not in lib/progression/starter.js: check-source-strings.mjs only finds
 // string literals written inside a t() call, so copy parked in the catalog and passed in as a
 // variable is invisible to it — it would quietly stay English in every language.
 const PLAN_COPY = {
@@ -734,10 +733,10 @@ export const goalSheet = () => ui().openSheet(close => <GoalSheet close={close} 
 
 /* ============================ plate loading ============================ */
 // One editor for every place an exercise's loading shows up (exercise detail, exercise config,
-// mid-workout sheet). Three things, all per exercise and display-only (lib/plates.js):
+// mid-workout sheet). Three things, all per exercise and display-only (lib/workout/plates.js):
 //   • how the weight is loaded — per side of a bar, one stack, or not plate-loaded at all
 //     (S.loadKind; absent = derived from the equipment, so most exercises never store it);
-//   • the base weight before any plate goes on — the bar (S.barWeights, profile unit, lib/bar.js;
+//   • the base weight before any plate goes on — the bar (S.barWeights, profile unit, lib/workout/bar.js;
 //     stepping down to 0 clears the override and falls back to the bar type's default), or a
 //     sled's / machine's own weight for anything else;
 //   • "No bar" for a bar exercise: an explicit 0 (issue #138 — a counterbalanced Smith machine),
@@ -768,7 +767,7 @@ function BarWeightEditor({ ex, cfg, extra }) {
     : isBodyweightEq(ex.id) ? [true, false].map(b => loadKindFor(null, { id: ex.id, bodyweight: b }))
     : [loadKindFor(null, ctx)]
   // Picking what the equipment already implies puts the exercise back on it (a stamped null,
-  // lib/plates.js), so a later change of the equipment's own default still reaches it.
+  // lib/workout/plates.js), so a later change of the equipment's own default still reaches it.
   const setKind = k => update(s => {
     s.loadKind = withLoadKind(s.loadKind, ex.id, defaults.every(d => d === k) ? null : k)
   })
@@ -811,7 +810,7 @@ function BarWeightEditor({ ex, cfg, extra }) {
   </>
 }
 
-// What a dumbbell or kettlebell weight means (issue #474, lib/dumbbells.js): as entered (the
+// What a dumbbell or kettlebell weight means (issue #474, lib/exercise/dumbbells.js): as entered (the
 // default, how every set before this was counted), one bell, or both together. `value` is the
 // meaning in force and `onChange` stores a pick; the caller decides where (the routine's slot or
 // the exercise's own default). The line under it says what the pick does to the numbers.
@@ -843,7 +842,7 @@ export const barWeightSheet = (exId, cfg) => ui().openSheet(close => <BarWeightS
 // The plates you own, as pairs per size, for the profile's unit (Settings → Equipment → Plates).
 // The first edit copies the standard set into S.plates[unit] and changes one count in it, so the
 // list you see is always the list the set rows load from. "Back to the standard set" empties the
-// unit's list again. Both are stamped (lib/plates.js), so the last change wins a sync.
+// unit's list again. Both are stamped (lib/workout/plates.js), so the last change wins a sync.
 function PlateInventorySheet({ close }) {
   const st = useStore(s => s.S)
   const unit = st.unit === 'lb' ? 'lb' : 'kg'
@@ -870,7 +869,7 @@ function PlateInventorySheet({ close }) {
 export const plateInventorySheet = () => ui().openSheet(close => <PlateInventorySheet close={close} />)
 
 // The dumbbells you own, for the profile's unit (Settings → Equipment → Dumbbells, issue #376):
-// a list of single bells, kept per unit like the plates (lib/dumbbells.js). With one, progression,
+// a list of single bells, kept per unit like the plates (lib/exercise/dumbbells.js). With one, progression,
 // deloads, warm-ups, drops and the stepper of every dumbbell lift land on these; an empty list
 // puts them back on the increment. Tapping a weight takes it off, the field adds one, and the
 // quick fill writes the usual rack for the unit to edit from. Every change is stamped.
@@ -1245,7 +1244,7 @@ export const addToRoutineSheet = ex => ui().openSheet(close => <AddToRoutine ex=
 /* ============================ custom exercises (issue #11) ============================ */
 // Name + body part is all it takes — the exercise then behaves like any built-in one
 // (planning, logging, PRs, stats). A photo, GIF or video of your own, and a link to a video or
-// guide, are optional (components/CustomMediaField.jsx): the state keeps a small reference to the
+// guide, are optional (components/media/CustomMediaField.jsx): the state keeps a small reference to the
 // file, never the file itself, and the link is cleaned on save and again whenever it is opened.
 function CustomExForm({ existing, prefill, onDone, close }) {
   const nameRef = useRef(null)
@@ -1555,7 +1554,7 @@ export function swapActiveWorkoutExercise(index) {
     const step = modeOf(full) === 'reps' ? weightIncrement(full, st.unit) : defaultIncrement(ex.id, st.unit)
     const past = sessionHistory(st)
     // A freestyle swap logs dumbbell weights the way the exercise means them now, and starts
-    // from last time read in that meaning (lib/dumbbells.js), as a planned one does.
+    // from last time read in that meaning (lib/exercise/dumbbells.js), as a planned one does.
     const built = freestyle
       ? { target: withMeaning(st, cfg, ex.id), plan: null, sets: applyIntensifierPlan(buildSets(historyAs(past, ex.id, dbLoadFor(st, full)), full, { step: (modeOf(full) === 'reps' && ownedWeightsFor(st, full)) || step, preferLast: true }), full, dropGrid(st, full)) }
       : buildPlannedEntry(past, full, slotRoutine, { noProg: builtOutOfProgression(current, slotRoutine) })
@@ -1759,7 +1758,7 @@ const progressionStepOf = (c, mode, ex, unit) =>
 // Back-off sets step down by the same Step, so a plan using them needs one even with no rule.
 const progressionStepIsValid = (step, policy, backoff = false) =>
   (policy === 'off' && !backoff) || (Number.isFinite(step) && step > 0)
-// Back-off sets (lib/backoff.js) are offered where there is a load to step down: rep work on a
+// Back-off sets (lib/progression/backoff.js) are offered where there is a load to step down: rep work on a
 // loaded exercise, not a pyramid (it owns each set), not a rest-pause (one work set), not an
 // assistance machine (less load is harder there).
 const backoffOffered = (c, mode, ex, bw) => mode === 'reps' && !bw && !isAssisted({ ...c, id: ex.id })
@@ -1871,7 +1870,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
   const seed = existing || initial || defaultConfig(ex.id)
   const [c, setC] = useState(() => {
     const cfg = { ...seed }
-    // A session's target carries the meaning of its dumbbell weight as a stamp (lib/dumbbells.js);
+    // A session's target carries the meaning of its dumbbell weight as a stamp (lib/exercise/dumbbells.js);
     // one that only repeats the exercise's own default is not the slot's choice, so it is not kept.
     if (cfg.dbLoad != null && dbLoadOf(cfg.dbLoad) === dbLoadFor(st, ex.id)) delete cfg.dbLoad
     return climbsRange(policyFor({ ...cfg, id: ex.id }, routine, modeOf({ ...cfg, id: ex.id })))
@@ -1937,7 +1936,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     // was. Mode-independent — a heavy triple, a plank and a cardio interval all rest.
     const restSec = Math.max(0, Math.round(c.restSec) || 0)
     const withRest = restSec ? { restSec } : {}
-    // What a dumbbell weight means in this slot (lib/dumbbells.js): written only when the slot
+    // What a dumbbell weight means in this slot (lib/exercise/dumbbells.js): written only when the slot
     // picked its own, so every other config stays the shape it was.
     const dbLoad = isBellEx(ex) && !bw ? dbLoadOf(c.dbLoad) : null
     const withMeant = dbLoad ? { dbLoad } : {}
@@ -2004,7 +2003,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       {cardio ? <>
         <Stepper label={t('Intervals')} value={c.sets} step={1} decimal={false} onChange={v => setC(x => ({ ...x, sets: v }))} />
         <Stepper label={t('Minutes')} value={c.min} step={1} decimal={false} onChange={v => setC(x => ({ ...x, min: v }))} />
-        {/* Typed and stepped in the profile's unit, kept in km/h (lib/speed.js). */}
+        {/* Typed and stepped in the profile's unit, kept in km/h (lib/progression/speed.js). */}
         <Stepper label={speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)')} value={toSpeed(c.speed, speedUnit)} step={0.5}
           onChange={v => setC(x => ({ ...x, speed: fromSpeed(v, speedUnit) }))} />
       </> : mode === 'time' ? <>
@@ -2234,7 +2233,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     <Button variant="primary" disabled={progressionStepInvalid} onClick={save}>{saveLabel || (existing ? t('Save') : t('Add to routine'))}</Button>
     {isCustomEx(ex) && <><div style={{ height: 8 }} /><Button icon="pencil" onClick={() => { close(); customExSheet(ex) }}>{t('Edit or delete this exercise')}</Button></>}
     {/* The routine editor's counterpart to a workout's Swap (#110): another exercise in this
-        slot, with the slot's sets, reps, weight, rule and note kept (lib/routines.js). What was
+        slot, with the slot's sets, reps, weight, rule and note kept (lib/workout/routines.js). What was
         changed on this sheet and not saved is left behind, as closing it would. */}
     {onReplace && <><div style={{ height: 8 }} /><Button icon="swap" onClick={() => { close(); onReplace() }}>{t('Replace exercise')}</Button></>}
     {onDelete && <><div style={{ height: 8 }} /><Button variant="danger" onClick={() => { close(); onDelete() }}>{t('Remove from routine')}</Button></>}
@@ -2456,12 +2455,12 @@ function DayOverride({ iso, close }) {
   // that date with the day's routines picked, where the time and the duration can still change.
   const missed = iso < todayISO() && effIds.length > 0 && !workoutsOn(st, iso).length
   const logIt = () => { close(); logPastWorkoutSheet({ iso, routineIds: effIds }) }
-  // A note on a day off (#261, lib/day-notes.js): offered on today and past days with nothing
+  // A note on a day off (#261, lib/workout/day-notes.js): offered on today and past days with nothing
   // logged, kept in view on any day that already has one. Quiet on purpose: a row, not a button.
   const note = dayNoteOf(st, iso)
   const canNote = !!note || (canNoteDay(iso) && !workoutsOn(st, iso).length)
   // The coach week's sessions still to do come first, in slot order: picking one here pins it
-  // to this day — the same per-date override, read back by queueNext (lib/queue.js). A session
+  // to this day — the same per-date override, read back by queueNext (lib/sync/queue.js). A session
   // already pinned to another day says so in place of its exercise count. Done sessions and
   // your own routines follow in the plain list.
   const remaining = queueRemaining(st)
@@ -2508,7 +2507,7 @@ function DayOverride({ iso, close }) {
 export const dayOverrideSheet = iso => ui().openSheet(close => <DayOverride iso={iso} close={close} />)
 
 // Why a day went without training (#261): one quick pick, a line of text, or both. Saving an
-// empty note takes it away (a stamped clear, lib/day-notes.js withDayNote), and so does Remove.
+// empty note takes it away (a stamped clear, lib/workout/day-notes.js withDayNote), and so does Remove.
 function DayNote({ iso, close }) {
   const noteRef = useRef(null)
   const onNoteFocus = useSheetKeyboard(noteRef)
@@ -3030,7 +3029,7 @@ function WorkoutDetail({ w, close }) {
     </div>
   </>
 }
-// "Share as image" (#453): the card lib/workout-card.js lays out, painted in the theme and accent
+// "Share as image" (#453): the card lib/workout/workout-card.js lays out, painted in the theme and accent
 // the app is showing right now, previewed before it goes anywhere. The muscle map is the finish
 // summary's, for this one session; whether the card carries it is remembered with the profile.
 function ShareWorkoutImage({ w, nameOf, close }) {
@@ -3083,8 +3082,8 @@ async function workoutCardImage(model, { map, body }) {
   const root = getComputedStyle(document.documentElement)
   const css = (name, fallback) => root.getPropertyValue(name).trim() || fallback
   const colors = { bg: css('--bg', '#000'), surface: css('--surface', '#1c1c1e'), tile: css('--surface-2', '#2c2c2e'), label: css('--label', '#fff'), label2: css('--label-2', '#999'), acc: css('--acc', '#30d158') }
-  // The body geometry is ~90 KB and lazy everywhere else too (components/BodyMap.jsx).
-  const geometry = map && model.levels ? (await import('./lib/body-paths.js')).default : null
+  // The body geometry is ~90 KB and lazy everywhere else too (components/charts/BodyMap.jsx).
+  const geometry = map && model.levels ? (await import('./lib/exercise/body-paths.js')).default : null
   const shape = geometry && (geometry[body] || geometry.male)
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
@@ -3245,7 +3244,7 @@ export function beginWorkout(routineIds, bw) {
 }
 
 // "Repeat today" (#58): a saved workout's exercises as a new freestyle session dated today, each
-// seeded from what that workout logged (lib/session-repeat.js). The weigh-in asks first, the
+// seeded from what that workout logged (lib/workout/session-repeat.js). The weigh-in asks first, the
 // way starting any workout does.
 export function repeatWorkout(w, close) {
   const st = S()
@@ -4033,7 +4032,7 @@ function doFinishWorkout() {
   if (!past) A.entries.forEach(e => {
     const loads = e.sets.filter(s => s.done && !isWarmupRow(s)).map(s => s.w).filter(w => w > 0)
     const mx = loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
-    // Held against history read the way this session logged a dumbbell weight (lib/dumbbells.js).
+    // Held against history read the way this session logged a dumbbell weight (lib/exercise/dumbbells.js).
     if (beatsWeight(e.id, mx, bestWeightFor(st, e.id, entryDbLoad(e)))) prs.push(e.id)
     // A heavier estimate without a heavier top set is its own kind of progress —
     // same weight for more reps. Reported separately so it can't be read as a load PR.
@@ -4050,7 +4049,7 @@ function doFinishWorkout() {
   update(s => {
     if (past) {
       // Its start and end are in the past; the stamp says when it was logged, which is what a
-      // merge after a reset elsewhere asks of it (lib/sync-merge.js sinceReset).
+      // merge after a reset elsewhere asks of it (lib/sync/sync-merge.js sinceReset).
       stampWorkout(w)
       const replaced = A.backfill.replaceId ? s.workouts.find(x => x.id === A.backfill.replaceId) : null
       const touched = [...new Set([...(replaced?.entries || []), ...w.entries].map(e => e?.id).filter(id => id != null))]
@@ -4066,7 +4065,7 @@ function doFinishWorkout() {
     }
     s.active = null
     // A rotation pass this app manages starts its next pass the moment the last session lands
-    // (lib/rotation.js). A planner's queue is left alone: it completes and waits for its writer.
+    // (lib/workout/rotation.js). A planner's queue is left alone: it completes and waits for its writer.
     refillAfter(s, w)
   })
   useStore.getState().autoBackupNow()
@@ -4079,5 +4078,5 @@ function doFinishWorkout() {
   ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} close={close} />, { kind: 'center', cls: 'workout-finish-center', locked: true })
 }
 
-export { openExerciseFilterSheet as exerciseFilterSheet } from './components/ExerciseFilterSheet.jsx'
+export { openExerciseFilterSheet as exerciseFilterSheet } from './components/exercises/ExerciseFilterSheet.jsx'
 

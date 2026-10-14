@@ -1,4 +1,4 @@
-// Turkish UI strings. Keys are the English source strings (see lib/i18n.js).
+// Turkish UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   'Confirm': 'Onayla',
   'Cancel': 'İptal',
@@ -1396,7 +1396,7 @@ export default {
   '{0} %': '%{0}',
   '{0} MB': '{0} MB',
   'Checksum not available, so not installing': 'Sağlama toplamı yok, bu yüzden yüklenmiyor',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'Sıradaki: {0}, bugün',
   'Next: {0}': 'Sıradaki: {0}',
   'Next week starts {0}': 'Gelecek hafta {0} başlıyor',
@@ -1698,7 +1698,7 @@ export default {
   'Teal': 'Turkuaz',
   'Yellow': 'Sarı',
   'Enter how long it took (at least 1 minute).': 'Ne kadar sürdüğünü gir (en az 1 dakika).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': 'Koç bu sunucuda kurulu değil.',
   'The Coach is taking a rest day. Try again tomorrow.': 'Koç bugün dinlenme gününde. Yarın tekrar dene.',
   'The Coach took too long and gave up.': 'Koç fazla uzun düşündü ve vazgeçti.',
@@ -1716,7 +1716,7 @@ export default {
   'Something went wrong on this phone.': 'Bu telefonda bir şeyler ters gitti.',
   'Coach week': 'Koç haftası',
   'Your loop': 'Döngün',
-  // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
+  // Rotation (lib/workout/rotation.js) — an in-app alternative to the weekday plan.
   'Rotation': 'Dönüşümlü',
   'Fixed Week': 'Sabit günler',
   'Externally managed': 'Harici olarak yönetiliyor',
@@ -1801,7 +1801,7 @@ export default {
   'This folder can’t be used for backups.': 'Bu klasör yedekler için kullanılamıyor.',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym artık “{0}” klasörüne yazamıyor, bu yüzden kopyalar yeniden Documents/openGym klasörüne gidiyor. Geri dönmek için klasörü yeniden seç.',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym artık seçilen klasöre yazamıyor, bu yüzden kopyalar yeniden Documents/openGym klasörüne gidiyor. Geri dönmek için klasörü yeniden seç.',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': 'Planlı bir antrenmanı atladığımda beni dürt',
   'Nudge tone': 'Dürtme tonu',
   'Friendly': 'Samimi',

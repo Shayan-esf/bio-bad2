@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build frontend/src/lib/hevy-id-map.js — a complete, deterministic
+ * Build frontend/src/lib/import/hevy-id-map.js — a complete, deterministic
  * Hevy template-id → openGym catalogue-id table.
  *
  * Usage:
@@ -16,11 +16,11 @@
 import { writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { matchExercise } from '../frontend/src/lib/import-csv.js'
-import { EXIDX } from '../frontend/src/lib/exercises.js'
+import { matchExercise } from '../frontend/src/lib/import/import-csv.js'
+import { EXIDX } from '../frontend/src/lib/exercise/exercises.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = join(ROOT, 'frontend/src/lib/hevy-id-map.js')
+const OUT = join(ROOT, 'frontend/src/lib/import/hevy-id-map.js')
 const HEVY_API = 'https://api.hevyapp.com'
 
 /** Read HEVY_API_KEY from the environment, or from a local `.env` if present. */

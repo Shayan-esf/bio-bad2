@@ -1758,7 +1758,7 @@ export default {
   'The quieter three-beep sound from before 1.3.9, instead of the louder chime.': '使用 1.3.9 版之前較輕柔的三聲嗶聲，而不是較響亮的提示音。',
   'Workout options': '訓練選項',
   'That card was removed on another device': '這張卡片已在其他裝置上移除',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': '此伺服器尚未設定 AI 教練。',
   'The Coach is taking a rest day. Try again tomorrow.': '教練今天放休息日。明天再試吧。',
   'The Coach took too long and gave up.': 'AI 教練花費太久時間，已放棄。',
@@ -1791,7 +1791,7 @@ export default {
   'This folder can’t be used for backups.': '此資料夾無法用於備份。',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym 已無法寫入「{0}」，所以副本會重新儲存到 Documents/openGym。重新選擇該資料夾即可改回。',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym 已無法寫入所選資料夾，所以副本會重新儲存到 Documents/openGym。重新選擇該資料夾即可改回。',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': '跳過計畫訓練時提醒我',
   'Nudge tone': '提醒語氣',
   'Friendly': '友善',

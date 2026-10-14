@@ -17,7 +17,7 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
 }
 // German ships only names a native speaker has read (scripts/de-name-rules.mjs): the v1.3
 // exercises it left in English stay that way. Names of the new exercises go in, for review.
-const V13 = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend/src/lib/catalogue-v13-ids.json'), 'utf8')))
+const V13 = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend/src/lib/exercise/catalogue-v13-ids.json'), 'utf8')))
 const skip = (lang, id) => lang === 'de' && V13.has(id)
 
 for (const [lang, names] of Object.entries(byLang)) {

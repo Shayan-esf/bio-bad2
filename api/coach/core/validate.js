@@ -150,7 +150,7 @@ export function validatePlan(data, ctx = {}) {
       // adds a set and restarts the reps. Without it the Coach can neither see nor prescribe
       // how a push-up is meant to get harder.
       if (isInt(e.repsMax, 1, 100)) clean.repsMax = e.repsMax;
-      // Triple progression's set ceiling (frontend/src/lib/progression.js tripleSetsOf).
+      // Triple progression's set ceiling (frontend/src/lib/progression/progression.js tripleSetsOf).
       if (isInt(e.setsMax, 1, 10)) clean.setsMax = e.setsMax;
       if (clean.repsMax != null && clean.repsMin != null && clean.repsMax < clean.repsMin) {
         errors.push(INVERTED_RANGE(where)); return;
@@ -597,7 +597,7 @@ export function validateReview(data, plan, ctx = {}) {
  * mistyped one ("3 sets" where the plan holds 3) makes markStale() disable a change that was
  * perfectly good. The plan is already in scope here, and it is not a matter of opinion.
  *
- * Mirrors `currentValue` in frontend/src/lib/coach.js — structural changes have no single
+ * Mirrors `currentValue` in frontend/src/lib/coach/coach.js — structural changes have no single
  * scalar to compare and get null, which that function reads as "nothing to check".
  */
 function currentOf(type, routine, planned, plan, target) {

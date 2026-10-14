@@ -2,50 +2,50 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
-import { bindUI } from './components/ui.jsx'
-import { setWeightDecimals } from './lib/format.js'
-import { accentValue, applyAccent } from './lib/accent.js'
-import { setLang, useLang, baseLang } from './lib/i18n.js'
-import { effectiveLang } from './lib/default-lang.js'
-import { setPlayOnSilent, setVibrate, setAlarmBuzzer } from './lib/sound.js'
-import { buzzAsAlarm } from './lib/rest-alert.js'
-import { setNav } from './lib/nav.js'
-import { setSystemBarsLight } from './lib/system-bars.js'
-import { initBackButton } from './lib/back.js'
-import { useWakeLock } from './lib/wakelock.js'
-import { installViewportGuard } from './lib/viewport-guard.js'
-import { installChipDrag } from './lib/hchips.js'
-import { syncPushSubscription } from './lib/push.js'
-import { MOBILE } from './lib/mobile.js'
+import { bindUI } from './components/ui/controls.jsx'
+import { setWeightDecimals } from './lib/i18n/format.js'
+import { accentValue, applyAccent } from './lib/app/accent.js'
+import { setLang, useLang, baseLang } from './lib/i18n/i18n.js'
+import { effectiveLang } from './lib/i18n/default-lang.js'
+import { setPlayOnSilent, setVibrate, setAlarmBuzzer } from './lib/app/sound.js'
+import { buzzAsAlarm } from './lib/workout/rest-alert.js'
+import { setNav } from './lib/app/nav.js'
+import { setSystemBarsLight } from './lib/app/system-bars.js'
+import { initBackButton } from './lib/app/back.js'
+import { useWakeLock } from './lib/app/wakelock.js'
+import { installViewportGuard } from './lib/app/viewport-guard.js'
+import { installChipDrag } from './lib/app/hchips.js'
+import { syncPushSubscription } from './lib/app/push.js'
+import { MOBILE } from './lib/app/mobile.js'
 import { exitWorkoutEdit, startFlow } from './sheets.jsx'
-import Icon from './components/Icon.jsx'
-import TabBar from './components/TabBar.jsx'
-import ErrorBoundary from './components/ErrorBoundary.jsx'
-import Modals from './components/Modals.jsx'
-import Toast from './components/Toast.jsx'
-import SyncBanner from './components/SyncBanner.jsx'
-import RestTimer from './components/RestTimer.jsx'
-import TimerFlash from './components/TimerFlash.jsx'
-import { openDeviceLinkRedeem } from './components/Passkeys.jsx'
-import Login from './views/Login.jsx'
-import MobileOnboarding from './views/MobileOnboarding.jsx'
-import Home from './views/Home.jsx'
-import CheckIn from './views/CheckIn.jsx'
-import Plan from './views/Plan.jsx'
-import RoutineEdit from './views/RoutineEdit.jsx'
-import Workout from './views/Workout.jsx'
-import Stats from './views/Stats.jsx'
-import History from './views/History.jsx'
-import Library from './views/Library.jsx'
-import Muscles from './views/Muscles.jsx'
-import StructuralBalance from './views/StructuralBalance.jsx'
-import ProgressPhotos from './views/ProgressPhotos.jsx'
-import { SettingsRoute } from './views/Settings.jsx'
-import Admin from './views/Admin.jsx'
-import CoachChat from './views/CoachChat.jsx'
-import Measurements from './views/Measurements.jsx'
-import CoachIntake from './views/CoachIntake.jsx'
-import CoachSetup from './views/CoachSetup.jsx'
+import Icon from './components/ui/Icon.jsx'
+import TabBar from './components/app/TabBar.jsx'
+import ErrorBoundary from './components/app/ErrorBoundary.jsx'
+import Modals from './components/app/Modals.jsx'
+import Toast from './components/app/Toast.jsx'
+import SyncBanner from './components/sync/SyncBanner.jsx'
+import RestTimer from './components/workout/RestTimer.jsx'
+import TimerFlash from './components/app/TimerFlash.jsx'
+import { openDeviceLinkRedeem } from './components/auth/Passkeys.jsx'
+import Login from './views/auth/Login.jsx'
+import MobileOnboarding from './views/auth/MobileOnboarding.jsx'
+import Home from './domains/today/views/TodayView.jsx'
+import CheckIn from './views/today/CheckIn.jsx'
+import Plan from './domains/plan/views/PlanView.jsx'
+import RoutineEdit from './views/plan/RoutineEdit.jsx'
+import Workout from './views/workout/Workout.jsx'
+import Stats from './domains/stats/views/StatsView.jsx'
+import History from './views/progress/History.jsx'
+import Library from './domains/exercises/views/ExercisesView.jsx'
+import Muscles from './views/exercises/Muscles.jsx'
+import StructuralBalance from './views/progress/StructuralBalance.jsx'
+import ProgressPhotos from './views/progress/ProgressPhotos.jsx'
+import { SettingsRoute } from './views/settings/Settings.jsx'
+import Admin from './views/admin/Admin.jsx'
+import CoachChat from './views/coach/CoachChat.jsx'
+import Measurements from './views/progress/Measurements.jsx'
+import CoachIntake from './views/coach/CoachIntake.jsx'
+import CoachSetup from './views/coach/CoachSetup.jsx'
 
 // last known scrollY per route, so back-navigation can put the page where it was
 const scrollPositions = new Map()
@@ -96,7 +96,7 @@ function Shell() {
     navigate('/workout', { replace: true })
     exitWorkoutEdit(() => navigate(destination, { replace: true }))
   }, [loc.pathname, loc.search, S.active?.editingWorkoutId, navigate])
-  // A preset key, or the user's own colour as '#rrggbb' (lib/accent.js), already checked.
+  // A preset key, or the user's own colour as '#rrggbb' (lib/app/accent.js), already checked.
   const accent = accentValue(S)
   useEffect(() => { applyPrefs(S.theme, accent) }, [S.theme, accent])
   // 'system' needs to react live if the OS theme flips while the app is open, not just on
@@ -110,7 +110,7 @@ function Shell() {
     return () => mql.removeEventListener('change', onChange)
   }, [S.theme, accent])
   // A profile that never picked a language follows the instance default or the browser (#303) —
-  // worked out here, on this device, and never written into the synced state (lib/default-lang.js).
+  // worked out here, on this device, and never written into the synced state (lib/i18n/default-lang.js).
   const config = useStore(s => s.config)
   const lang = effectiveLang(S, config)
   useEffect(() => { setLang(lang, S.enParens?.[baseLang(lang)] ?? (baseLang(lang) === 'fa' ? false : true), S.enOnly?.[baseLang(lang)] === true) }, [lang, S.enParens, S.enOnly])
@@ -121,13 +121,13 @@ function Shell() {
   // The position is recorded from scroll events rather than read at route
   // change, because by then a shorter page may already have clamped it.
   const pathRef = useRef(null)
-  // iOS leaves the page displaced after the keyboard goes away (see lib/viewport-guard.js).
+  // iOS leaves the page displaced after the keyboard goes away (see lib/app/viewport-guard.js).
   useEffect(() => installViewportGuard(), [])
-  // Click-drag a horizontal chip strip to scroll it sideways (lib/hchips.js) — on a desktop
+  // Click-drag a horizontal chip strip to scroll it sideways (lib/app/hchips.js) — on a desktop
   // browser there's otherwise no way to reach the filters past the edge.
   useEffect(() => installChipDrag(), [])
   // Once per signed-in boot, hand the server this browser's push subscription again (see
-  // lib/push.js): a subscription the instance lost is back before the next reminder is due,
+  // lib/app/push.js): a subscription the instance lost is back before the next reminder is due,
   // with nobody having to visit Settings. Web only — the APK has no service worker.
   useEffect(() => {
     if (MOBILE || !user || !ready) return
@@ -158,7 +158,7 @@ function Shell() {
     pathRef.current = loc.pathname
     // A fresh load arrives as a POP with nothing remembered. It goes to the top like any new
     // route — now, not a frame later: that frame landed on top of a scroll a view made on mount
-    // (the superset card centring its row, views/Workout.jsx), and a smooth scroll cut off by a
+    // (the superset card centring its row, views/workout/Workout.jsx), and a smooth scroll cut off by a
     // scrollTo is simply gone.
     if (navType !== 'POP' || first) { window.scrollTo(0, 0); return }
     // A POP that stays on the route we are on is not a back-navigation: it is the history
@@ -249,7 +249,7 @@ function Shell() {
 export default function App() {
   const boot = useStore(s => s.boot)
   useEffect(() => { boot() }, [boot])
-  // Android system back — sheet, then page, then press-again-to-exit (see lib/back.js)
+  // Android system back — sheet, then page, then press-again-to-exit (see lib/app/back.js)
   useEffect(() => {
     let stop = null, gone = false
     initBackButton().then(fn => { if (gone) fn(); else stop = fn })

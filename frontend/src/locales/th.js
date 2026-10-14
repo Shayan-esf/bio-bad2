@@ -1,4 +1,4 @@
-// Thai UI strings. Keys are the English source strings (see lib/i18n.js).
+// Thai UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   // --- generic ---
   'Confirm': 'ยืนยัน',
@@ -1404,7 +1404,7 @@ export default {
   '{0} %': '{0}%',
   '{0} MB': '{0} MB',
   'Checksum not available, so not installing': 'ไม่มีค่าตรวจสอบ (checksum) จึงไม่ติดตั้ง',
-  // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
+  // --- coach week (Home progress row, components/plan/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'ถัดไป: {0}, วันนี้',
   'Next: {0}': 'ถัดไป: {0}',
   'Next week starts {0}': 'สัปดาห์หน้าเริ่ม {0}',
@@ -1706,7 +1706,7 @@ export default {
   'Teal': 'เขียวน้ำทะเล',
   'Yellow': 'เหลือง',
   'Enter how long it took (at least 1 minute).': 'ใส่ระยะเวลาที่ใช้ (อย่างน้อย 1 นาที)',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
+  // --- AI Coach: why a job failed or was refused (lib/coach/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'The Coach isn’t set up on this instance.': 'ยังไม่ได้ตั้งค่าโค้ชบนอินสแตนซ์นี้',
   'The Coach is taking a rest day. Try again tomorrow.': 'วันนี้โค้ชขอพักผ่อน ลองใหม่พรุ่งนี้นะ',
   'The Coach took too long and gave up.': 'โค้ชใช้เวลานานเกินไปจึงยกเลิก',
@@ -1724,7 +1724,7 @@ export default {
   'Something went wrong on this phone.': 'มีบางอย่างผิดพลาดบนโทรศัพท์นี้',
   'Coach week': 'สัปดาห์ของโค้ช',
   'Your loop': 'การวนรอบของคุณ',
-  // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
+  // Rotation (lib/workout/rotation.js) — an in-app alternative to the weekday plan.
   'Rotation': 'การหมุนเวียน',
   'Fixed Week': 'สัปดาห์คงที่',
   'Externally managed': 'จัดการจากภายนอก',
@@ -1809,7 +1809,7 @@ export default {
   'This folder can’t be used for backups.': 'ใช้โฟลเดอร์นี้สำหรับสำรองข้อมูลไม่ได้',
   'openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym เขียนลงใน “{0}” ไม่ได้แล้ว สำเนาจึงกลับไปเก็บที่ Documents/openGym เลือกโฟลเดอร์อีกครั้งเพื่อกลับไปใช้',
   'openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.': 'openGym เขียนลงในโฟลเดอร์ที่เลือกไม่ได้แล้ว สำเนาจึงกลับไปเก็บที่ Documents/openGym เลือกโฟลเดอร์อีกครั้งเพื่อกลับไปใช้',
-  // --- missed-workout nudge (lib/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
+  // --- missed-workout nudge (lib/app/nudge.js; the push copy is mirrored in api/nudge-copy.js) ---
   'Nudge me when I skip a planned workout': 'สะกิดฉันเมื่อข้ามการออกกำลังกายที่วางแผนไว้',
   'Nudge tone': 'น้ำเสียงการสะกิด',
   'Friendly': 'เป็นมิตร',

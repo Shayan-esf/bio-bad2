@@ -61,7 +61,7 @@ test('coach week / rotation: the day right after a workout is rest, the second d
   assert.equal(nudgeFor(s, '2026-09-09'), 'pull', 'two days off in a row');
 });
 
-// #261, the mirror of frontend/src/lib/nudge.test.js: a day with a note on it is excused.
+// #261, the mirror of frontend/src/lib/app/nudge.test.js: a day with a note on it is excused.
 test('a noted day is excused: not nudged, and not counted towards the back-off', () => {
   const notes = { '2026-09-07': { tag: 'sick', _ts: 1 } };
   assert.equal(nudgeFor(S({ workouts: [w('2026-09-04')], dayNotes: notes }), '2026-09-07'), null);

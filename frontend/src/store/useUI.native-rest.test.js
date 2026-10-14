@@ -3,25 +3,25 @@
 // it fixes: the WebView countdown never reaches zero, so the only alert that can fire is the one
 // armed when the rest starts — the end must not cancel it, Skip and Dismiss must. And whatever
 // moves the rest on one side (a pause, a resume, ±15 s) must leave the other in the same place.
-// The native side is mocked at lib/rest-alert.js; MOBILE is on, so useUI takes the app's path.
+// The native side is mocked at lib/workout/rest-alert.js; MOBILE is on, so useUI takes the app's path.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ native: null }))
-vi.mock('../lib/mobile.js', async importOriginal => ({ ...(await importOriginal()), MOBILE: true }))
-vi.mock('../lib/rest-alert.js', () => ({
+vi.mock('../lib/app/mobile.js', async importOriginal => ({ ...(await importOriginal()), MOBILE: true }))
+vi.mock('../lib/workout/rest-alert.js', () => ({
   armRestAlert: vi.fn(() => Promise.resolve(true)),
   holdRestAlert: vi.fn(),
   disarmRestAlert: vi.fn(),
   bindNativeRest: vi.fn(cb => { h.native = cb }),
 }))
-vi.mock('../lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
-vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
+vi.mock('../lib/app/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
+vi.mock('../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
 
 import { useUI } from './useUI.js'
 import { useStore } from './useStore.js'
-import { api } from '../lib/api.js'
-import { armRestAlert, disarmRestAlert, holdRestAlert } from '../lib/rest-alert.js'
-import { beep, chime } from '../lib/sound.js'
+import { api } from '../lib/api/api.js'
+import { armRestAlert, disarmRestAlert, holdRestAlert } from '../lib/workout/rest-alert.js'
+import { beep, chime } from '../lib/app/sound.js'
 
 const hide = hidden => {
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })

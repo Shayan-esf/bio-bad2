@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <script>
   // Set direction and theme before first paint so profile never flashes wrong dir or theme.
-  // The app re-applies this on every language or theme change (lib/i18n.js setLang, App.jsx applyPrefs).
+  // The app re-applies this on every language or theme change (lib/i18n/i18n.js setLang, App.jsx applyPrefs).
   // i18n-core RTL_LANGS is the runtime source of truth — keep this list in sync.
   try {
     var s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}');

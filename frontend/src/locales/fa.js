@@ -1,4 +1,4 @@
-// Persian (Farsi) UI strings. Keys are the English source strings (see lib/i18n.js).
+// Persian (Farsi) UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
   'Confirm': 'تأیید',
   'Cancel': 'انصراف',
