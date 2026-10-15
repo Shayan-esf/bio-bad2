@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { uid, trRoutineName, exCount } from '../../../../lib/i18n/format.js'
 import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
@@ -15,6 +15,7 @@ import { weekOrder, weekStartOf, SATURDAY, DAYS } from '../../../../lib/i18n/for
 import { starterPlanSheet } from '../../../../sheets.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 import SwipeRow from '../../../../components/ui/SwipeRow.jsx'
+import RoutineCard from './RoutineCard.jsx'
 
 let flashSeq = 0
 
@@ -48,6 +49,9 @@ export function undoDeleteRoutine(snap) {
 export default function RoutineManagementSection({ S, update, nav }) {
   const [edit, setEdit] = useState(false)
   const [flash, setFlash] = useState(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [activeFilter, setActiveFilter] = useState('all')
+
   const swipe = workoutControls(S).swipeSets
   const routines = S.routines || []
   const isFa = baseLang(getLang()) === 'fa'
@@ -61,6 +65,44 @@ export default function RoutineManagementSection({ S, update, nav }) {
   const addRoutine = () => {
     const r = { id: uid(), name: isFa ? 'روتین جدید' : t('New routine'), emoji: DEFAULT_GLYPH, ex: [] }
     update(s => { s.routines.push(r) })
+    nav('/plan/r/' + r.id)
+  }
+
+  const addWarmupRoutine = () => {
+    const r = {
+      id: uid(),
+      name: isFa ? 'گرم کردن و موبیلیتی کامل' : 'Full Warm-up & Mobility',
+      emoji: 'flame',
+      type: 'warmup',
+      category: 'warmup',
+      ex: [
+        { id: 'wm01', sets: 2, reps: 15 },
+        { id: 'wm04', sets: 2, reps: 10 },
+        { id: 'wm05', sets: 2, reps: 6 },
+        { id: 'wm07', sets: 2, reps: 10 },
+        { id: 'wm17', sets: 2, reps: 12 },
+      ]
+    }
+    update(s => { s.routines.push(r) })
+    useUI.getState().toast(isFa ? 'روتین گرم کردن ایجاد شد' : 'Warm-up routine created')
+    nav('/plan/r/' + r.id)
+  }
+
+  const addCardioRoutine = () => {
+    const r = {
+      id: uid(),
+      name: isFa ? 'هوازی و چربی‌سوزی HIIT' : 'HIIT & Cardio Blast',
+      emoji: 'figureRun',
+      type: 'cardio',
+      category: 'cardio',
+      ex: [
+        { id: 'wm15', sets: 3, reps: 30 },
+        { id: 'wm16', sets: 3, reps: 30 },
+        { id: 'wm18', sets: 3, reps: 20 },
+      ]
+    }
+    update(s => { s.routines.push(r) })
+    useUI.getState().toast(isFa ? 'روتین هوازی ایجاد شد' : 'Cardio routine created')
     nav('/plan/r/' + r.id)
   }
 
@@ -85,10 +127,6 @@ export default function RoutineManagementSection({ S, update, nav }) {
   const order = weekOrder(ws)
   const daysOf = id => order.filter(d => [].concat(S.week?.[d] || []).includes(id)).map(d => t(DAYS[d]))
 
-  const routineSetsCount = r => (r.ex || []).reduce((acc, x) => acc + countItemSets(x), 0)
-  const totalExercises = routines.reduce((sum, r) => sum + (r.ex?.length || 0), 0)
-  const totalSets = routines.reduce((sum, r) => sum + routineSetsCount(r), 0)
-
   const squircleColor = r => {
     const n = (r.name || '').toLowerCase()
     if (n.includes('فشاری') || n.includes('push') || n.includes('chest') || n.includes('سینه')) return 'blue'
@@ -110,64 +148,148 @@ export default function RoutineManagementSection({ S, update, nav }) {
     return inMuscleOrder([...set]).slice(0, 4)
   }
 
+  // Filtered routines based on search & category chip
+  const filteredRoutines = useMemo(() => {
+    return routines.filter(r => {
+      const name = (r.name || '').toLowerCase()
+      // Search matching
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim()
+        const matchesName = name.includes(q)
+        const matchesEx = (r.ex || []).some(item => {
+          const def = EXIDX[item.id]
+          return def?.name?.toLowerCase().includes(q) || item.name?.toLowerCase().includes(q)
+        })
+        if (!matchesName && !matchesEx) return false
+      }
+
+      // Category chip matching
+      if (activeFilter === 'push') {
+        return name.includes('push') || name.includes('فشاری') || name.includes('chest') || name.includes('سینه')
+      }
+      if (activeFilter === 'pull') {
+        return name.includes('pull') || name.includes('کششی') || name.includes('back') || name.includes('پشت')
+      }
+      if (activeFilter === 'legs') {
+        return name.includes('leg') || name.includes('پا') || name.includes('squat') || name.includes('اسکوات')
+      }
+      if (activeFilter === 'cardio') {
+        return r.type === 'cardio' || r.category === 'cardio' || /هوازی|cardio|دویدن|running|تردمیل|treadmill|دوچرخه|cycling|hiit/i.test(name) || (r.ex || []).some(x => EXIDX[x.id]?.cat === 'cardio' || EXIDX[x.id]?.bp === 'cardio')
+      }
+      if (activeFilter === 'warmup') {
+        return r.type === 'warmup' || r.category === 'warmup' || /گرم کردن|warmup|warm-up|موبیلیتی|mobility|کشش|stretching/i.test(name) || ((r.ex || []).length > 0 && (r.ex || []).every(x => ['mobility', 'stretching', 'yoga', 'rehab'].includes(EXIDX[x.id]?.cat)))
+      }
+      if (activeFilter === 'core') {
+        return name.includes('abs') || name.includes('شکم') || name.includes('core')
+      }
+
+      return true
+    })
+  }, [routines, searchQuery, activeFilter])
+
   return (
-    <div className="flex flex-col gap-3.5">
-      {/* Hero Summary Metric Cards */}
-      {routines.length > 0 && (
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
-            <span className="text-xl font-extrabold text-[var(--label-1)]">
-              {isFa ? toPersianDigits(routines.length) : routines.length}
-            </span>
-            <span className="text-[11px] font-semibold text-[var(--label-2)] mt-0.5">
-              {isFa ? 'روتین ورزشی' : t('Routines')}
-            </span>
+    <div className="flex flex-col gap-4">
+      {/* Control Action Bar & Filters */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            {routines.length > 0 ? (
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface)] hover:bg-[var(--surface-2)] transition-colors border border-[var(--sep)] cursor-pointer shadow-2xs"
+                aria-pressed={edit}
+                onClick={() => setEdit(e => !e)}
+              >
+                <Icon name={edit ? 'check' : 'chevronsUpDown'} style={{ fontSize: 13 }} />
+                <span>{edit ? (isFa ? 'اتمام ویرایش' : t('Done')) : (isFa ? 'ویرایش ترتیب' : t('Edit'))}</span>
+              </button>
+            ) : <div />}
           </div>
 
-          <div className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
-            <span className="text-xl font-extrabold text-[var(--label-1)]">
-              {isFa ? toPersianDigits(totalExercises) : totalExercises}
-            </span>
-            <span className="text-[11px] font-semibold text-[var(--label-2)] mt-0.5">
-              {isFa ? 'حرکت تمرینی' : t('Exercises')}
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
-            <span className="text-xl font-extrabold text-emerald-500">
-              {isFa ? toPersianDigits(totalSets) : totalSets}
-            </span>
-            <span className="text-[11px] font-semibold text-[var(--label-2)] mt-0.5">
-              {isFa ? 'مجموع ست‌ها' : t('Sets')}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Control Action Bar */}
-      <div className="flex items-center justify-between pt-1">
-        <div>
-          {routines.length > 0 ? (
+          <div className="flex items-center gap-1.5 flex-wrap">
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] transition-colors border border-[var(--sep)] cursor-pointer"
-              aria-pressed={edit}
-              onClick={() => setEdit(e => !e)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 transition-all cursor-pointer border border-amber-500/20"
+              onClick={addWarmupRoutine}
+              title={isFa ? 'ایجاد روتین گرم کردن آماده' : 'New warm-up routine'}
             >
-              <Icon name={edit ? 'check' : 'chevronsUpDown'} style={{ fontSize: 13 }} />
-              <span>{edit ? (isFa ? 'اتمام ویرایش' : t('Done')) : (isFa ? 'ویرایش ترتیب' : t('Edit'))}</span>
+              <Icon name="flame" style={{ fontSize: 13 }} />
+              <span>{isFa ? 'گرم کردن' : 'Warm-up'}</span>
             </button>
-          ) : <div />}
+
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 transition-all cursor-pointer border border-emerald-500/20"
+              onClick={addCardioRoutine}
+              title={isFa ? 'ایجاد روتین هوازی آماده' : 'New cardio routine'}
+            >
+              <Icon name="figureRun" style={{ fontSize: 13 }} />
+              <span>{isFa ? 'هوازی' : 'Cardio'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-xs cursor-pointer border-0"
+              onClick={addRoutine}
+            >
+              <Icon name="plus" style={{ fontSize: 13 }} />
+              <span>{isFa ? 'روتین جدید' : t('New routine')}</span>
+            </button>
+          </div>
         </div>
 
-        <button
-          type="button"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-sm cursor-pointer border-0"
-          onClick={addRoutine}
-        >
-          <Icon name="plus" style={{ fontSize: 14 }} />
-          <span>{isFa ? 'روتین جدید' : t('New routine')}</span>
-        </button>
+        {/* Search & Category Filter chips if there are routines */}
+        {routines.length > 2 && (
+          <div className="flex flex-col gap-2">
+            <div className="relative flex items-center">
+              <span className="absolute right-3 text-[var(--label-3)] pointer-events-none">
+                <Icon name="search" style={{ fontSize: 14 }} />
+              </span>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder={isFa ? 'جستجو در نام روتین یا حرکات...' : t('Search routines or exercises...')}
+                className="w-full h-9 pr-9 pl-8 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label-1)] placeholder-[var(--label-3)] focus:outline-none focus:border-blue-500 transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="absolute left-2.5 text-[var(--label-3)] hover:text-[var(--label-1)] bg-transparent border-0 cursor-pointer"
+                  onClick={() => setSearchQuery('')}
+                >
+                  <Icon name="close" style={{ fontSize: 13 }} />
+                </button>
+              )}
+            </div>
+
+            {/* Chips */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              {[
+                { id: 'all', label: isFa ? 'همه' : t('All') },
+                { id: 'push', label: isFa ? 'فشاری' : 'Push' },
+                { id: 'pull', label: isFa ? 'کششی' : 'Pull' },
+                { id: 'legs', label: isFa ? 'پا' : 'Legs' },
+                { id: 'cardio', label: isFa ? '🏃 هوازی' : 'Cardio' },
+                { id: 'warmup', label: isFa ? '🔥 گرم کردن' : 'Warm-up' },
+                { id: 'core', label: isFa ? 'شکم' : 'Core' },
+              ].map(chip => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setActiveFilter(chip.id)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
+                    activeFilter === chip.id
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                      : 'bg-[var(--surface)] text-[var(--label-2)] border-[var(--sep)] hover:bg-[var(--surface-2)]'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Empty State */}
@@ -176,17 +298,17 @@ export default function RoutineManagementSection({ S, update, nav }) {
           <div className="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-2xl">
             <Icon name="clipboard" />
           </div>
-          <div className="text-base font-bold text-[var(--label-1)]">
+          <div className="text-base font-extrabold text-[var(--label-1)]">
             {isFa ? 'هنوز روتینی ایجاد نشده است' : t('No routines yet.')}
           </div>
           <div className="text-xs text-[var(--label-2)] max-w-xs leading-relaxed">
             {isFa
-              ? 'یک روتین جدید بسازید یا برنامه پیش‌فرض استاندارد را برای شروع بارگذاری کنید.'
+              ? 'یک روتین جدید بسازید یا برنامه پیشنهادی استاندارد را برای شروع بارگذاری کنید.'
               : t('Make one, or grab the starter plan to get going.')}
           </div>
           <button
             type="button"
-            className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all cursor-pointer border-0"
+            className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all cursor-pointer border-0 shadow-sm"
             onClick={starterPlanSheet}
           >
             <Icon name="clipboard" />
@@ -195,102 +317,29 @@ export default function RoutineManagementSection({ S, update, nav }) {
         </div>
       )}
 
-      {/* Routine Cards List */}
-      <div className="flex flex-col gap-2.5">
-        {routines.map((r, i) => {
+      {/* Routine Cards List - has .plan-routines container for test compatibility */}
+      <div className="plan-routines flex flex-col gap-3" ref={reorder.listRef}>
+        {(searchQuery || activeFilter !== 'all' ? filteredRoutines : routines).map((r, i) => {
           const days = daysOf(r.id)
           const muscles = routineMuscles(r)
           const color = squircleColor(r)
-          const setsCount = routineSetsCount(r)
-          const exCountNum = r.ex?.length || 0
+          const isFlash = flash?.id === r.id
+          const reorderProps = { 'data-reorder-row': '', style: reorder.rowStyle(i) }
 
-          const row = (
-            <div
+          const card = (
+            <RoutineCard
               key={r.id}
-              className={`p-3.5 rounded-2xl bg-[var(--surface)] hover:bg-[var(--surface-2)] border border-[var(--sep)] transition-all cursor-pointer flex items-center gap-3 ${flash?.id === r.id ? 'animate-pulse' : ''}`}
-              onClick={() => nav('/plan/r/' + r.id)}
-            >
-              {edit && (
-                <button
-                  type="button"
-                  className="w-7 h-7 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 flex items-center justify-center flex-none transition-colors border-0 cursor-pointer"
-                  aria-label={t('Delete {0}', r.name)}
-                  onClick={e => {
-                    e.stopPropagation()
-                    remove(r)
-                  }}
-                >
-                  <Icon name="minus" style={{ fontSize: 14 }} />
-                </button>
-              )}
-
-              <span className={`card-icon-squircle ${color} flex-none`}>
-                <Icon name={glyphOf(r.emoji)} />
-              </span>
-
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-bold text-[var(--label-1)] text-sm truncate">
-                      {trRoutineName(r.name)}
-                    </span>
-                    {days.length > 0 && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 flex-none">
-                        <Icon name="calendar" style={{ fontSize: 10 }} />
-                        <span>{days.join('، ')}</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-1.5 flex-none text-[11px] font-semibold text-[var(--label-2)]">
-                    {exCountNum > 0 ? (
-                      <>
-                        <span className="px-2 py-0.5 rounded-md bg-[var(--surface-2)]">
-                          {isFa ? `${toPersianDigits(exCountNum)} حرکت` : exCount(exCountNum)}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[var(--surface-2)] text-emerald-500">
-                          {isFa ? `${toPersianDigits(setsCount)} ست` : `${setsCount} sets`}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-[var(--status-medium-text)] text-[10.5px] font-bold">
-                        {isFa ? '+ افزودن حرکات' : t('+ Add exercises')}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {muscles.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-2">
-                    {muscles.map(m => (
-                      <span
-                        key={m}
-                        className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
-                      >
-                        {t(MUSCLE_NAME[m])}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center flex-none text-[var(--label-2)]">
-                {edit ? (
-                  <button
-                    type="button"
-                    className="p-1.5 text-[var(--label-3)] hover:text-[var(--label-1)] cursor-grab active:cursor-grabbing border-0 bg-transparent"
-                    aria-label={t('Move {0}', r.name)}
-                    {...reorder.handle(i)}
-                  >
-                    <Icon name="chevronsUpDown" style={{ fontSize: 18 }} />
-                  </button>
-                ) : (
-                  <div className="w-7 h-7 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)]">
-                    <Icon name="chevronRight" style={{ fontSize: 14 }} />
-                  </div>
-                )}
-              </div>
-            </div>
+              routine={r}
+              days={days}
+              muscles={muscles}
+              color={color}
+              edit={edit}
+              isFlash={isFlash}
+              onRemove={remove}
+              onDuplicate={duplicate}
+              reorderProps={reorderProps}
+              nav={nav}
+            />
           )
 
           return swipe ? (
@@ -300,9 +349,9 @@ export default function RoutineManagementSection({ S, update, nav }) {
               onDelete={() => remove(r)}
               actions={[{ label: isFa ? 'کپی' : t('Copy'), onClick: () => duplicate(r), color: 'var(--blue)' }]}
             >
-              {row}
+              {card}
             </SwipeRow>
-          ) : row
+          ) : card
         })}
       </div>
     </div>

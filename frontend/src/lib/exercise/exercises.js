@@ -1,6 +1,7 @@
 import { EXDB, EXALIAS } from './exercises-data.js'
 import MUSCLE_MAP from './exercise-muscle-map.json' with { type: 'json' }
 import V13_IDS from './catalogue-v13-ids.json' with { type: 'json' }
+import { WARMUP_EXERCISES } from './warmup-exercises.js'
 import { t, getVersion, exerciseNameSearchText } from '../i18n/i18n-core.js'
 
 export { EXDB }
@@ -18,7 +19,7 @@ const catalogueExercise = ex => {
   return out
 }
 
-export const CATALOGUE = EXDB.map(catalogueExercise)
+export const CATALOGUE = [...EXDB.map(catalogueExercise), ...WARMUP_EXERCISES]
 
 // The generated dataset already supplies secondary muscles for most exercises. Keep the
 // handful of conservative catalogue additions that are useful to the muscle map here so a

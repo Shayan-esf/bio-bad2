@@ -25,6 +25,7 @@ export default function ExercisesView() {
   const [eq, setEq] = useState('')
   const [cat, setCat] = useState('')
   const [onlyFavs, setOnlyFavs] = useState(false)
+  const [onlyWarmup, setOnlyWarmup] = useState(false)
   const [advancedFilters, setAdvancedFilters] = useState({ eqs: [], bps: [], cats: [], onlyAvailableEq: false })
   const [showAll, setShowAll] = useState(false)
   const [shown, setShown] = useState(40)
@@ -48,9 +49,12 @@ export default function ExercisesView() {
   }, [profileExercises])
 
   const availableBps = useMemo(() => {
-    if (!isFilteringProfile) return BODYPARTS
-    const bpsInKit = new Set(profileExercises.map(e => e.bp).filter(Boolean))
-    return BODYPARTS.filter(b => bpsInKit.has(b))
+    const bpsInKit = isFilteringProfile ? new Set(profileExercises.map(e => e.bp).filter(Boolean)) : null
+    const list = isFilteringProfile ? BODYPARTS.filter(b => bpsInKit.has(b)) : BODYPARTS
+    const priority = ['cardio', 'chest', 'back', 'upper legs', 'shoulders', 'upper arms']
+    const first = priority.filter(p => list.includes(p))
+    const rest = list.filter(p => !priority.includes(p))
+    return [...first, ...rest]
   }, [isFilteringProfile, profileExercises])
 
   const ownCount = (S.customEx || []).filter(c => c && c.id).length
@@ -83,6 +87,22 @@ export default function ExercisesView() {
     setShown(40)
   }
 
+  const toggleCat = c => {
+    if (!c) {
+      setCat('')
+      setAdvancedFilters(prev => ({ ...prev, cats: [] }))
+      setShown(40)
+      return
+    }
+    setAdvancedFilters(prev => {
+      const cur = prev.cats.length ? prev.cats : (cat ? [cat] : [])
+      const next = cur.includes(c) ? cur.filter(x => x !== c) : [c]
+      setCat(next.length === 1 ? next[0] : '')
+      return { ...prev, cats: next }
+    })
+    setShown(40)
+  }
+
   const toggleEq = e => {
     if (!e) {
       setEq('')
@@ -100,6 +120,9 @@ export default function ExercisesView() {
   }
 
   let baseList = profileExercises
+  if (onlyWarmup) {
+    baseList = baseList.filter(e => (e.id && e.id.startsWith('wm')) || e.cat === 'mobility' || e.cat === 'stretching')
+  }
   if (effectiveBps.length) {
     baseList = baseList.filter(e => e.bp && effectiveBps.includes(e.bp))
   }
@@ -115,7 +138,7 @@ export default function ExercisesView() {
   useRevealActiveChip(eqStrip, eq)
 
   const favCount = favIds(S).length
-  const hasFilterActive = !!(onlyFavs || effectiveBps.length || effectiveEqs.length || activeCats.length || advancedFilters.onlyAvailableEq)
+  const hasFilterActive = !!(onlyFavs || onlyWarmup || effectiveBps.length || effectiveEqs.length || activeCats.length || advancedFilters.onlyAvailableEq)
   const narrowed = !!(q.trim() || hasFilterActive)
 
   const qLate = useDeferredValue(q)
@@ -152,6 +175,7 @@ export default function ExercisesView() {
     setEq('')
     setCat('')
     setOnlyFavs(false)
+    setOnlyWarmup(false)
     setAdvancedFilters({ eqs: [], bps: [], cats: [], onlyAvailableEq: false })
     setShown(40)
   }
@@ -189,6 +213,9 @@ export default function ExercisesView() {
         searchOpen={searchOpen}
         setSearchOpen={setSearchOpen}
         onOpenMuscles={() => nav('/muscles')}
+        cat={cat}
+        toggleCat={toggleCat}
+        selectedCats={activeCats}
         bp={bp}
         toggleBp={toggleBp}
         availableBps={availableBps}
@@ -201,6 +228,8 @@ export default function ExercisesView() {
         selectedEqs={effectiveEqs}
         onlyFavs={onlyFavs}
         setOnlyFavs={setOnlyFavs}
+        onlyWarmup={onlyWarmup}
+        onToggleWarmup={() => { setOnlyWarmup(v => !v); setShown(40) }}
         favCount={favCount}
         openFilters={openFilters}
         activeFilterCount={activeFilterCount}

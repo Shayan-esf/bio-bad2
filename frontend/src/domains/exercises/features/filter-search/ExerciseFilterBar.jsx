@@ -8,9 +8,11 @@ import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 export default function ExerciseFilterBar({
   q, setQ,
   searchOpen, setSearchOpen, onOpenMuscles,
+  cat, toggleCat, selectedCats = [],
   bp, toggleBp, availableBps, bpStrip, selectedBps = [],
   eq, toggleEq, eqList, eqStrip, selectedEqs = [],
   onlyFavs, setOnlyFavs, favCount,
+  onlyWarmup, onToggleWarmup,
   openFilters, activeFilterCount, clearAllFilters,
   resultCount, narrowed
 }) {
@@ -78,27 +80,41 @@ export default function ExerciseFilterBar({
       </div>
 
       {/* Tools Row: Unified, Cohesive Action Buttons with Matching Height & Styling */}
-      <div className="flex items-center gap-2 w-full" dir={isFa ? 'rtl' : 'ltr'}>
-        {/* Anatomy Button (Attractive tactile badge with dark squircle icon & chevron) */}
+      <div className="flex items-center gap-2 w-full overflow-x-auto no-scrollbar py-0.5" dir={isFa ? 'rtl' : 'ltr'}>
+        {/* Anatomy Button (Compact, well-proportioned action button) */}
         <button
           type="button"
           onClick={onOpenMuscles}
-          className="flex-1 min-w-0 h-10 px-2.5 rounded-xl bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-between gap-2 shadow-2xs group text-[var(--label)]"
+          className="shrink-0 flex-none h-10 px-3.5 rounded-xl bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-2 shadow-2xs group text-[var(--label)]"
           aria-label={t('By muscle')}
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-6.5 h-6.5 rounded-lg bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 shadow-2xs">
-              <Icon name="figureStrength" style={{ fontSize: 13 }} />
-            </span>
-            <span className="font-extrabold text-xs truncate text-[var(--label)]">
-              {isFa ? 'آناتومی عضلات' : t('By muscle')}
-            </span>
-          </div>
-          <Icon
-            name={isFa ? 'chevronLeft' : 'chevronRight'}
-            style={{ fontSize: 12 }}
-            className="text-[var(--label-3)] group-hover:text-[var(--label)] shrink-0 transition-colors"
-          />
+          <span className="w-6.5 h-6.5 rounded-lg bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 shadow-2xs">
+            <Icon name="figureStrength" style={{ fontSize: 13 }} />
+          </span>
+          <span className="font-extrabold text-xs whitespace-nowrap text-[var(--label)]">
+            {isFa ? 'آناتومی عضلات' : t('By muscle')}
+          </span>
+        </button>
+
+        {/* Dedicated Warm-up Toggle Button */}
+        <button
+          type="button"
+          aria-pressed={onlyWarmup}
+          onClick={onToggleWarmup}
+          className={`shrink-0 flex-none h-10 px-3.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer flex items-center gap-2 ${
+            onlyWarmup
+              ? 'bg-amber-500 text-white border-amber-500 shadow-xs font-black'
+              : 'bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border-black/10 dark:border-white/10 text-[var(--label)] shadow-2xs'
+          }`}
+          title={isFa ? 'حرکات گرم کردن و موبیلیتی' : t('Warm-up & Mobility')}
+          aria-label={isFa ? 'فیلتر گرم کردن' : 'Warm-up'}
+        >
+          <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+            onlyWarmup ? 'bg-white/20 text-white' : 'text-amber-500 bg-amber-500/10'
+          }`}>
+            <Icon name="flame" style={{ fontSize: 13 }} />
+          </span>
+          <span className="text-xs font-extrabold whitespace-nowrap">{isFa ? 'گرم کردن' : t('Warm-up')}</span>
         </button>
 
         {/* View Mode Grid/List Toggle */}
@@ -144,7 +160,7 @@ export default function ExerciseFilterBar({
         </button>
       </div>
 
-      {/* Bodyparts Horizontal Scrollable Strip */}
+      {/* Bodyparts Horizontal Scrollable Strip (Row 1: Includes Cardio as Plain Chip Without Icon) */}
       <div className="chips w-full overflow-hidden bp-chips" ref={bpStrip}>
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 w-full scroll-smooth whitespace-nowrap">
           <button
@@ -161,6 +177,7 @@ export default function ExerciseFilterBar({
           </button>
           {availableBps.map(b => {
             const active = isBpActive(b)
+            const label = b === 'cardio' ? (isFa ? 'هوازی' : 'Cardio') : t(b)
             return (
               <button
                 key={b}
@@ -173,7 +190,7 @@ export default function ExerciseFilterBar({
                 }`}
                 onClick={() => toggleBp(b)}
               >
-                {t(b)}
+                {label}
               </button>
             )
           })}

@@ -239,7 +239,7 @@ export const exerciseNameFor = (ex, withParens = enParens) => {
   // A language that chose "English names only" sees the canonical catalogue title, not the
   // translation — and never the parenthetical either. Custom exercises keep their exact name.
   if (enOnly) return ex?.n || ''
-  const translated = exerciseNames && ex && exerciseNames[ex.id]
+  const translated = (exerciseNames && ex && exerciseNames[ex.id]) || (baseLang(lang) === 'fa' && ex?.fa ? ex.fa : null)
   if (!translated) return ex?.n || ''
   // Some names (Burpee, Pilates, brand/model terms) are the established term in the target
   // language too. Repeating an identical loanword in parentheses adds noise rather than
@@ -275,7 +275,7 @@ export const exerciseNameClass = ex => (!enOnly && exerciseNames && ex && exerci
 
 // Search both the localized and canonical English title without changing persisted data.
 export const exerciseNameSearchText = ex => {
-  const translated = exerciseNames && ex && exerciseNames[ex.id]
+  const translated = (exerciseNames && ex && exerciseNames[ex.id]) || (baseLang(lang) === 'fa' && ex?.fa ? ex.fa : null)
   return translated ? `${translated} ${ex.n}` : (ex?.n || '')
 }
 

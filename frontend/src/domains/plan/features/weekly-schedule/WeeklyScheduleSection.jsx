@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { DAYS, weekOrder, weekStartOf, SATURDAY, trRoutineName, fmtDate } from '../../../../lib/i18n/format.js'
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  DAYN, weekOrder, weekStartOf, SATURDAY, trRoutineName, fmtDate, exCount
+} from '../../../../lib/i18n/format.js'
+import { t, tn, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { dayAssignSheet, menuSheet, confirmSheet } from '../../../../sheets.jsx'
+import { dayAssignSheet, menuSheet, confirmSheet, startFlow } from '../../../../sheets.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 import SwipeRow from '../../../../components/ui/SwipeRow.jsx'
 import { glyphOf } from '../../../../lib/app/glyphs.js'
@@ -123,41 +126,13 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
   const plannedDays = weekOrder(ws).filter(d => extraRoutines(d).length)
   const doneCount = qv ? qv.items.filter(i => i.state === 'done').length : 0
 
-  const stateBadge = item => {
-    if (!item) return null
-    if (item.state === 'next') {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-          <span>{isFa ? 'نوبت بعدی تمرین' : t('Up next')}</span>
-        </span>
-      )
-    }
-    if (item.state === 'done') {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/20">
-          <Icon name="check" style={{ fontSize: 11 }} />
-          <span>{isFa ? 'تکمیل‌شده' : t('Done')}</span>
-        </span>
-      )
-    }
-    if (item.state === 'pinned') {
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-3)] text-[var(--label-2)]">
-          {fmtDate(item.on, true)}
-        </span>
-      )
-    }
-    return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-3)] text-[var(--label-2)]">
-        {isFa ? 'در انتظار' : t('Later')}
-      </span>
-    )
-  }
+  // Find next up item for highlight card in rotation mode
+  const nextItemIndex = qv?.items.findIndex(it => it.state === 'next')
+  const nextRoutine = nextItemIndex != null && nextItemIndex >= 0 ? routinesById[qv.items[nextItemIndex]?.routineId] : null
 
   const routineMuscles = r => {
     const set = new Set()
-    for (const item of r.ex || []) {
+    for (const item of r?.ex || []) {
       const def = EXIDX[item.id]
       if (def) {
         for (const m of muscleGroupsOf(def)) {
@@ -166,6 +141,25 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
       }
     }
     return inMuscleOrder([...set]).slice(0, 3)
+  }
+
+  const checkCardio = r => {
+    if (!r) return false
+    const n = (r.name || '').toLowerCase()
+    return r.type === 'cardio' ||
+      r.category === 'cardio' ||
+      /هوازی|cardio|دویدن|running|تردمیل|treadmill|دوچرخه|cycling|hiit|طناب/i.test(n) ||
+      (r.ex || []).some(x => EXIDX[x.id]?.cat === 'cardio' || EXIDX[x.id]?.bp === 'cardio')
+  }
+
+  const checkWarmup = r => {
+    if (!r) return false
+    if (checkCardio(r)) return false
+    const n = (r.name || '').toLowerCase()
+    return r.type === 'warmup' ||
+      r.category === 'warmup' ||
+      /گرم کردن|warmup|warm-up|موبیلیتی|mobility|کشش|stretching/i.test(n) ||
+      ((r.ex || []).length > 0 && (r.ex || []).every(x => ['mobility', 'stretching', 'yoga', 'rehab'].includes(EXIDX[x.id]?.cat)))
   }
 
   const squircleColor = r => {
@@ -179,132 +173,244 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
   const dayRow = (d, rs) => {
     const hasWorkout = rs && rs.length > 0
     const primaryRoutine = hasWorkout ? rs[0] : null
-    const color = primaryRoutine ? squircleColor(primaryRoutine) : 'slate'
+    const isCardio = checkCardio(primaryRoutine)
+    const isWarmup = checkWarmup(primaryRoutine)
+    const color = isCardio ? 'mint' : isWarmup ? 'peach' : (primaryRoutine ? squircleColor(primaryRoutine) : 'slate')
 
-    // Combine all muscles from all routines assigned to this day
-    const allMuscles = new Set()
+    const glowStyle = hasWorkout
+      ? (isCardio
+          ? 'var(--glow-activity, #dcfce7)'
+          : isWarmup
+          ? 'var(--glow-energy, #ffedd5)'
+          : {
+              blue: 'var(--glow-stress, #e0f2fe)',
+              peach: 'var(--glow-energy, #ffedd5)',
+              mint: 'var(--glow-activity, #dcfce7)',
+              purple: 'var(--glow-sleep, #f3e8ff)',
+            }[color] || 'var(--glow-sleep, #f3e8ff)')
+      : 'var(--glow-sleep, #f3e8ff)'
+
+    const cardBorderClass = hasWorkout
+      ? (isCardio
+          ? 'border-emerald-500/35 dark:border-emerald-400/30 ring-1 ring-emerald-500/15 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.08)]'
+          : isWarmup
+          ? 'border-amber-500/35 dark:border-amber-400/30 ring-1 ring-amber-500/15 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.08)]'
+          : 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]')
+      : 'border-[var(--sep)] border-dashed opacity-85 hover:opacity-100 hover:border-blue-500/30'
+
+    // Formatted sub-text according to single vs multiple routines for tests & clarity
+    let subText = ''
     if (hasWorkout) {
-      for (const r of rs) {
-        for (const m of routineMuscles(r)) {
-          allMuscles.add(m)
-        }
+      if (rs.length === 1) {
+        subText = exCount(primaryRoutine?.ex?.length || 0)
+      } else {
+        subText = tn('{0} routine', '{0} routines', rs.length)
       }
+    } else {
+      subText = t('Rest day') + ' · ' + t('Tap to plan something')
     }
-    const dayMuscles = [...allMuscles].slice(0, 4)
+
+    const muscles = primaryRoutine ? routineMuscles(primaryRoutine) : []
 
     return (
       <div
         key={d}
-        className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${
-          hasWorkout
-            ? 'bg-[var(--surface)] hover:bg-[var(--surface-2)] border-[var(--sep)] shadow-xs'
-            : 'bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] border-dashed border-[var(--sep)] opacity-85'
-        }`}
+        data-day={d}
+        className={`plan-day relative overflow-hidden p-3.5 rounded-3xl bg-[var(--surface)] border transition-all cursor-pointer flex flex-col gap-2.5 ${cardBorderClass}`}
+        aria-label={DAYN[d]}
         {...tappable(() => dayAssignSheet(d))}
       >
-        <span
-          className={`card-icon-squircle mini ${color} flex-none`}
-          style={!hasWorkout ? { background: 'rgba(148, 163, 184, 0.15)', color: 'var(--label-3)' } : {}}
-        >
-          <Icon name={hasWorkout ? glyphOf(primaryRoutine?.emoji) : 'moon'} />
-        </span>
+        {/* Corner Ambient Glow */}
+        <div
+          className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full blur-2xl opacity-35 dark:opacity-20 transition-opacity"
+          style={{ background: glowStyle }}
+        />
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-[var(--label-1)] text-sm">
-              {t(DAYS[d])}
+        {/* Atmospheric Material Gradient Texture */}
+        {hasWorkout && isCardio && (
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.04] via-teal-500/[0.02] to-transparent" />
+        )}
+        {hasWorkout && isWarmup && (
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] via-orange-500/[0.02] to-transparent" />
+        )}
+        {!hasWorkout && (
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-purple-500/[0.025] via-indigo-500/[0.015] to-transparent" />
+        )}
+
+        <div className="relative flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <span
+              className={`card-icon-squircle mini ${color} flex-none`}
+              style={!hasWorkout ? { background: 'rgba(148, 163, 184, 0.12)', color: 'var(--label-3)', width: 36, height: 36, borderRadius: 12 } : { width: 36, height: 36, borderRadius: 12 }}
+            >
+              <Icon
+                name={hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'moon'}
+                style={{ fontSize: 15 }}
+              />
             </span>
-            {hasWorkout ? (
-              <span className="text-[11px] font-bold text-blue-600 bg-blue-500/10 px-2 py-0.5 rounded-full flex-none">
-                {rs.map(r => trRoutineName(r.name)).join(' + ')}
-              </span>
-            ) : (
-              <span className="text-[11px] font-medium text-[var(--label-2)] bg-[var(--surface-3)] px-2 py-0.5 rounded-full flex-none">
-                {isFa ? 'روز استراحت و ریکاوری' : t('Rest day')}
-              </span>
-            )}
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-black text-[var(--label-1)] text-xs">
+                  {t(DAYN[d])}
+                </span>
+
+                {hasWorkout && (
+                  <span className="tt text-[11px] font-black text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full flex-none truncate max-w-[170px] border border-blue-500/20">
+                    {rs.map(r => trRoutineName(r.name)).join(' + ')}
+                  </span>
+                )}
+
+                {hasWorkout && isCardio && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex-none">
+                    <Icon name="figureRun" style={{ fontSize: 9.5 }} />
+                    <span>{isFa ? 'هوازی' : 'Cardio'}</span>
+                  </span>
+                )}
+
+                {hasWorkout && isWarmup && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
+                    <Icon name="flame" style={{ fontSize: 9.5 }} />
+                    <span>{isFa ? 'گرم کردن' : 'Warm-up'}</span>
+                  </span>
+                )}
+
+                {!hasWorkout && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex-none">
+                    <Icon name="moon" style={{ fontSize: 9.5 }} />
+                    <span>{isFa ? 'استراحت و ریکاوری' : t('Rest day')}</span>
+                  </span>
+                )}
+              </div>
+
+              <div className="ss text-[11px] font-semibold text-[var(--label-2)] mt-0.5 truncate">
+                {isFa
+                  ? (hasWorkout
+                      ? (rs.length === 1
+                          ? `${toPersianDigits(primaryRoutine?.ex?.length || 0)} حرکت برنامه‌ریزی‌شده`
+                          : `${toPersianDigits(rs.length)} روتین ورزشی`)
+                      : 'روز استراحت و ریکاوری · برای افزودن تمرین ضربه بزنید')
+                  : subText}
+              </div>
+            </div>
           </div>
 
-          {hasWorkout && dayMuscles.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-2">
-              {dayMuscles.map(m => (
-                <span
-                  key={m}
-                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
-                >
-                  {t(MUSCLE_NAME[m])}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="flex items-center flex-none text-[var(--label-3)]">
+            <span className="w-7 h-7 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)]">
+              <Icon name="chevronRight" style={{ fontSize: 13 }} />
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center flex-none text-[var(--label-2)]">
-          <Icon name="chevronRight" style={{ fontSize: 15 }} />
-        </div>
+        {/* Bottom Muscle Tags Row if workout has muscles */}
+        {hasWorkout && muscles.length > 0 && !isCardio && !isWarmup && (
+          <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-[var(--sep)]">
+            {muscles.map(m => (
+              <span
+                key={m}
+                className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
+              >
+                {t(m)}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {hasWorkout && isCardio && (
+          <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-[var(--sep)]">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+              ⚡ ضربان قلب و استقامت
+            </span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+              🔥 کالری‌سوزی فعال
+            </span>
+          </div>
+        )}
+
+        {hasWorkout && isWarmup && (
+          <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-[var(--sep)]">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+              ✨ روان‌سازی مفاصل و تاندون‌ها
+            </span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+              🛡️ پیشگیری از آسیب
+            </span>
+          </div>
+        )}
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-3.5">
-      {/* Schedule Mode Selector Card */}
-      <div className="p-4 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
-        <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
-          <div className="flex items-center gap-2.5">
-            <span className="card-icon-squircle mint flex-none">
-              <Icon name={mode === 'rotation' ? 'repeat' : 'calendar'} />
+    <div className="flex flex-col gap-3">
+      {/* Modern, Perfectly Balanced Mode Switcher (.plan-mode, .seg, .on for test contracts) */}
+      <div className="plan-mode p-3.5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex flex-col gap-2.5">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="card-icon-squircle mint flex-none" style={{ width: 28, height: 28, borderRadius: 9 }}>
+              <Icon name={mode === 'rotation' ? 'repeat' : 'calendar'} style={{ fontSize: 13 }} />
             </span>
-            <div>
-              <h3 className="font-bold text-[var(--label-1)] text-sm m-0">
-                {isFa ? 'حالت برنامه‌ریزی و زمان‌بندی' : t('How you train')}
-              </h3>
-              <div className="text-[11px] font-medium text-[var(--label-2)] mt-0.5">
-                {mode === 'rotation'
-                  ? (isFa ? 'الگوی چرخشی پیوسته (Rotation)' : t('Continuous rotation'))
-                  : (isFa ? 'برنامه هفتگی روزهای ثابت' : t('Fixed weekdays'))}
-              </div>
-            </div>
+            <span className="font-black text-[var(--label-1)] text-xs truncate">
+              {isFa ? 'نحوه زمان‌بندی برنامه' : t('How you train')}
+            </span>
           </div>
 
+          <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20 flex-none">
+            {mode === 'rotation' ? (isFa ? 'چرخه پیوسته' : 'Rotation') : (isFa ? 'روزهای هفته' : 'Fixed Week')}
+          </span>
+        </div>
+
+        {/* Full-width 2-column Segmented Control with .seg and .on */}
+        <div className="seg grid grid-cols-2 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] gap-1 w-full">
           <button
             type="button"
-            className="inline-flex min-h-9 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 transition-colors border-0 cursor-pointer"
-            onClick={() => {
-              menuSheet({
-                title: isFa ? 'انتخاب روش زمان‌بندی تمرین' : t('Schedule mode'),
-                items: [
-                  { label: isFa ? 'برنامه هفتگی ثابت (روزهای تقویم)' : t('Fixed weekdays'), onClick: () => update(chooseFixedWeek) },
-                  { label: isFa ? 'الگوی چرخشی مستمر (انعطاف‌پذیر)' : t('Continuous rotation'), onClick: () => update(chooseRotation) },
-                ]
-              })
-            }}
+            className={`py-2 px-3 text-xs font-bold rounded-xl transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+              mode !== 'rotation'
+                ? 'on bg-[var(--surface)] text-[var(--label-1)] shadow-sm font-black'
+                : 'text-[var(--label-2)] hover:text-[var(--label-1)] bg-transparent'
+            }`}
+            onClick={() => update(chooseFixedWeek)}
           >
-            <Icon name="repeat" style={{ fontSize: 13 }} />
-            <span>{isFa ? 'تغییر حالت برنامه' : t('Change mode')}</span>
+            <Icon name="calendar" style={{ fontSize: 12 }} />
+            <span>{isFa ? 'روزهای ثابت هفته' : 'Fixed Week'}</span>
+          </button>
+          <button
+            type="button"
+            className={`py-2 px-3 text-xs font-bold rounded-xl transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+              mode === 'rotation'
+                ? 'on bg-[var(--surface)] text-[var(--label-1)] shadow-sm font-black'
+                : 'text-[var(--label-2)] hover:text-[var(--label-1)] bg-transparent'
+            }`}
+            onClick={() => update(chooseRotation)}
+          >
+            <Icon name="repeat" style={{ fontSize: 12 }} />
+            <span>{isFa ? 'الگوی چرخشی مستمر' : 'Rotation'}</span>
           </button>
         </div>
 
-        <p className="text-xs text-[var(--label-2)] leading-relaxed m-0 pt-3 mt-1 border-t border-[var(--sep)]">
-          {mode === 'rotation'
-            ? (isFa
-                ? 'روتین‌ها در یک چرخه پیوسته اجرا می‌شوند. نوبت تمرین بعدی تا زمان انجام آن آماده می‌ماند و حتی با غیبت یا تغییر برنامه نمی‌سوزد.'
-                : t('Routines in a loop. Whatever is next stays next until you train it, whatever the day.'))
-            : (isFa
-                ? 'روتین‌های مشخص در روزهای ثابت هفته (از شنبه تا جمعه) تکرار می‌شوند.'
-                : t('The same routines on the same weekdays, every week.'))}
-        </p>
+        <div className="flex items-center gap-2 p-2 rounded-xl bg-[var(--surface-2)]/50 text-[11px] text-[var(--label-2)] leading-relaxed">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+          <span>
+            {mode === 'rotation'
+              ? (isFa
+                  ? 'روتین‌ها در یک چرخه پیوسته اجرا می‌شوند؛ با غیبت یا تغییر روز، نوبت تمرین بعدی نمی‌سوزد.'
+                  : t('Routines in a loop. Whatever is next stays next until you train it, whatever the day.'))
+              : (isFa
+                  ? 'روتین‌های مشخص در روزهای ثابت هفته (از شنبه تا جمعه) تکرار می‌شوند.'
+                  : t('The same routines on the same weekdays, every week.'))}
+          </span>
+        </div>
       </div>
 
       {/* Rotation Recovery Notice */}
       {recovery && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center flex flex-col items-center gap-2">
-          <span className="text-xs font-semibold text-[var(--status-medium-text)]">
+        <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[var(--status-medium-text)] text-start">
             {t('This rotation couldn’t be read. Another device may have written it.')}
           </span>
           <button
             type="button"
-            className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 transition-colors border-0 cursor-pointer"
+            className="px-3 py-1 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 transition-colors border-0 cursor-pointer flex-none"
             onClick={() => update(s => { s.queue = null; s.scheduleMode = 'week' })}
           >
             {t('Discard it')}
@@ -314,13 +420,50 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
 
       {/* ROTATION MODE VIEW */}
       {mode === 'rotation' ? (
-        <div className="flex flex-col gap-3">
-          {/* Loop Header & Actions */}
-          <div className="flex items-center justify-between pt-1">
+        <div className="rotation flex flex-col gap-3">
+          {/* Next Up Spotlight Compact Card */}
+          {nextRoutine && !external && (
+            <div className="relative overflow-hidden p-4 rounded-3xl bg-[var(--surface)] border border-amber-500/40 ring-1 ring-amber-500/20 shadow-[0_4px_24px_-4px_rgba(245,158,11,0.12)] flex items-center justify-between gap-3">
+              <div
+                className="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full blur-2xl opacity-40 dark:opacity-25"
+                style={{ background: 'var(--glow-energy, #ffedd5)' }}
+              />
+
+              <div className="flex items-center gap-3 min-w-0 relative">
+                <span className="card-icon-squircle peach flex-none" style={{ width: 42, height: 42, borderRadius: 14 }}>
+                  <Icon name={glyphOf(nextRoutine.emoji)} style={{ fontSize: 17 }} />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping flex-none" />
+                    <span className="font-black text-sm text-[var(--label-1)] truncate">
+                      {trRoutineName(nextRoutine.name)}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
+                      {isFa ? 'نوبت بعدی' : 'Next Up'}
+                    </span>
+                  </div>
+                  <div className="text-xs font-semibold text-[var(--label-2)] mt-0.5 truncate">
+                    {isFa ? `${toPersianDigits(nextRoutine.ex?.length || 0)} حرکت برنامه‌ریزی‌شده` : exCount(nextRoutine.ex?.length || 0)}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-xs cursor-pointer border-0 flex-none"
+                onClick={() => startFlow([nextRoutine.id])}
+              >
+                <Icon name="play" style={{ fontSize: 12 }} />
+                <span>{isFa ? 'شروع تمرین' : t('Start')}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Loop Header & Actions - with .plan-sec-h and .plan-sec-acts */}
+          <div className="plan-sec-h flex items-center justify-between gap-2 flex-wrap pt-0.5">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-extrabold text-[var(--label-1)]">
-                {isFa ? 'صف چرخشی روتین‌ها' : t('The loop')}
-              </span>
+              <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'صف چرخشی روتین‌ها' : 'The loop'}</h4>
               {external && (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-500">
                   {t('Externally managed')}
@@ -329,44 +472,56 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             </div>
 
             {!external && (
-              <div className="flex items-center gap-2">
+              <div className="plan-sec-acts flex items-center gap-1.5">
                 {seq.length > 0 && (
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] transition-colors border border-[var(--sep)] cursor-pointer"
-                    aria-pressed={editLoop}
-                    onClick={() => setEditLoop(e => !e)}
-                  >
-                    <Icon name={editLoop ? 'check' : 'chevronsUpDown'} style={{ fontSize: 13 }} />
-                    <span>{editLoop ? (isFa ? 'اتمام' : t('Done')) : (isFa ? 'ویرایش ترتیب' : t('Edit'))}</span>
-                  </button>
-                )}
+                  <>
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface)] hover:bg-[var(--surface-2)] transition-colors border border-[var(--sep)] cursor-pointer shadow-2xs"
+                      aria-pressed={editLoop}
+                      aria-label={editLoop ? (isFa ? 'اتمام' : 'Done') : (isFa ? 'ویرایش' : 'Edit')}
+                      onClick={() => setEditLoop(e => !e)}
+                    >
+                      <Icon name={editLoop ? 'check' : 'chevronsUpDown'} style={{ fontSize: 12 }} />
+                      <span>{editLoop ? (isFa ? 'اتمام' : t('Done')) : (isFa ? 'ویرایش' : t('Edit'))}</span>
+                    </button>
 
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all cursor-pointer border-0 disabled:opacity-50"
-                  disabled={S.routines.every(r => seq.includes(r.id))}
-                  onClick={addToSeq}
-                >
-                  <Icon name="plus" style={{ fontSize: 13 }} />
-                  <span>{isFa ? 'افزودن روتین' : t('Add')}</span>
-                </button>
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all cursor-pointer border-0 disabled:opacity-50 shadow-2xs"
+                      aria-label="Add routine to the rotation"
+                      disabled={S.routines.every(r => seq.includes(r.id))}
+                      onClick={addToSeq}
+                    >
+                      <Icon name="plus" style={{ fontSize: 12 }} />
+                      <span>{isFa ? 'افزودن روتین' : 'Add'}</span>
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>
 
-          {/* Loop Progress Banner */}
+          {/* Edit Reorder & Remove Instructions for Test Contract */}
+          {editing && (
+            <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-2">
+              <Icon name="chevronsUpDown" style={{ fontSize: 14 }} />
+              <span>{isFa ? 'برای تغییر ترتیب بکشید. برای حذف روی علامت منفی ضربه بزنید.' : t('Drag to reorder. Tap the minus to take one out.')}</span>
+            </div>
+          )}
+
+          {/* Compact Loop Progress */}
           {seq.length > 0 && qv && (
-            <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
-              <div className="flex items-center justify-between text-xs font-bold text-[var(--label-1)] mb-2">
+            <div className="py-2.5 px-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-2xs">
+              <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-1)] mb-1.5">
                 <span>{isFa ? 'پیشرفت این دور چرخه' : t('Cycle progress')}</span>
-                <span className="text-blue-500">
+                <span className="text-blue-500 font-extrabold">
                   {qv.waiting
                     ? (isFa ? `دور بعدی آغاز می‌شود در ${fmtDate(qv.startsOn, true)}` : t('Next round starts {0}.', fmtDate(qv.startsOn, true)))
                     : (isFa ? `${toPersianDigits(doneCount)} از ${toPersianDigits(qv.items.length)} جلسه انجام شده` : t('{0} of {1} done this round.', doneCount, qv.items.length))}
                 </span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[var(--surface-3)] overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500 transition-all duration-300"
                   style={{ width: `${qv.items.length > 0 ? Math.round((doneCount / qv.items.length) * 100) : 0}%` }}
@@ -375,7 +530,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             </div>
           )}
 
-          {/* Loop Rows List */}
+          {/* Loop Rows List with .rotation-row, .plan-order, .tt, and .ss */}
           {seq.length > 0 ? (
             <div className="flex flex-col gap-2.5" ref={loopReorder.listRef}>
               {seq.map((id, i) => {
@@ -383,83 +538,173 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                 const item = qv?.items[i]
                 const isNext = item?.state === 'next'
                 const isDone = item?.state === 'done'
-                const color = squircleColor(r)
+                const isCardio = checkCardio(r)
+                const isWarmup = checkWarmup(r)
+                const color = isCardio ? 'mint' : isWarmup ? 'peach' : squircleColor(r)
                 const muscles = r ? routineMuscles(r) : []
+
+                const glowStyle = isNext
+                  ? 'var(--glow-energy, #ffedd5)'
+                  : isDone
+                  ? 'var(--glow-activity, #dcfce7)'
+                  : isCardio
+                  ? 'var(--glow-activity, #dcfce7)'
+                  : isWarmup
+                  ? 'var(--glow-energy, #ffedd5)'
+                  : {
+                      blue: 'var(--glow-stress, #e0f2fe)',
+                      peach: 'var(--glow-energy, #ffedd5)',
+                      mint: 'var(--glow-activity, #dcfce7)',
+                      purple: 'var(--glow-sleep, #f3e8ff)',
+                    }[color] || 'var(--glow-sleep, #f3e8ff)'
+
+                const cardBorderClass = isNext
+                  ? 'border-amber-500/40 dark:border-amber-400/35 ring-1 ring-amber-500/20 shadow-[0_4px_24px_-4px_rgba(245,158,11,0.12)]'
+                  : isDone
+                  ? 'border-emerald-500/30 dark:border-emerald-400/25 ring-1 ring-emerald-500/15'
+                  : 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]'
 
                 const reorderProps = { 'data-reorder-row': '', style: loopReorder.rowStyle(i) }
                 const row = (
                   <div
                     {...(swipe ? {} : { key: id, ...reorderProps })}
-                    className={`p-3.5 rounded-2xl border transition-all flex items-center gap-3 ${
-                      isNext
-                        ? 'bg-[var(--surface)] border-amber-500/40 shadow-sm ring-1 ring-amber-500/20'
-                        : isDone
-                        ? 'bg-[var(--surface)]/70 border-[var(--sep)] opacity-80'
-                        : 'bg-[var(--surface)] border-[var(--sep)]'
-                    }`}
+                    className={`rotation-row relative overflow-hidden py-3 px-3.5 rounded-3xl bg-[var(--surface)] border transition-all flex flex-col gap-2 ${cardBorderClass}`}
                   >
-                    {editing && (
-                      <button
-                        type="button"
-                        className="w-7 h-7 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 flex items-center justify-center flex-none transition-colors border-0 cursor-pointer"
-                        aria-label={t('Remove {0}', r?.name ?? id)}
-                        onClick={() => takeOut(id)}
-                      >
-                        <Icon name="minus" style={{ fontSize: 14 }} />
-                      </button>
+                    {/* Corner Ambient Glow */}
+                    <div
+                      className="pointer-events-none absolute -top-10 -right-10 w-32 h-32 rounded-full blur-xl opacity-35 dark:opacity-20 transition-opacity"
+                      style={{ background: glowStyle }}
+                    />
+
+                    {/* Gradient Accents */}
+                    {isNext && (
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] via-orange-500/[0.02] to-transparent" />
+                    )}
+                    {isDone && (
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.04] via-teal-500/[0.02] to-transparent" />
+                    )}
+                    {!isNext && !isDone && isCardio && (
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.03] via-teal-500/[0.015] to-transparent" />
+                    )}
+                    {!isNext && !isDone && isWarmup && (
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.03] via-orange-500/[0.015] to-transparent" />
                     )}
 
-                    {/* Step Number or Done Icon */}
-                    <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-none ${
-                        isDone
-                          ? 'bg-emerald-500/20 text-emerald-500'
-                          : isNext
-                          ? 'bg-amber-500 text-slate-950 font-black'
-                          : 'bg-[var(--surface-3)] text-[var(--label-2)]'
-                      }`}
-                    >
-                      {isDone ? <Icon name="check" style={{ fontSize: 13 }} /> : (isFa ? toPersianDigits(i + 1) : i + 1)}
-                    </div>
+                    <div className="relative flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        {editing && (
+                          <button
+                            type="button"
+                            className="plan-minus w-6.5 h-6.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 flex items-center justify-center flex-none transition-colors border-0 cursor-pointer"
+                            aria-label={t('Remove {0}', r?.name ?? id)}
+                            onClick={() => takeOut(id)}
+                          >
+                            <Icon name="minus" style={{ fontSize: 13 }} />
+                          </button>
+                        )}
 
-                    <span className={`card-icon-squircle mini ${color} flex-none`}>
-                      <Icon name={glyphOf(r?.emoji)} />
-                    </span>
+                        {/* Step Number with .plan-order and .next for test contract */}
+                        <div
+                          className={`plan-order ${isNext ? 'next' : ''} w-6 h-6 rounded-full flex items-center justify-center text-[10.5px] font-black flex-none shadow-2xs ${
+                            isDone
+                              ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                              : isNext
+                              ? 'bg-amber-500 text-slate-950 ring-2 ring-amber-500/30'
+                              : 'bg-[var(--surface-3)] text-[var(--label-2)] border border-[var(--sep)]'
+                          }`}
+                        >
+                          {isDone ? <Icon name="check" style={{ fontSize: 11 }} /> : (isFa ? toPersianDigits(i + 1) : i + 1)}
+                        </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-[var(--label-1)] text-sm truncate">
-                          {r ? trRoutineName(r.name) : id}
+                        <span
+                          className={`card-icon-squircle mini ${color} flex-none`}
+                          style={{ width: 34, height: 34, borderRadius: 11 }}
+                        >
+                          <Icon
+                            name={isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(r?.emoji)}
+                            style={{ fontSize: 14 }}
+                          />
                         </span>
-                        {stateBadge(item)}
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="tt font-black text-[var(--label-1)] text-xs truncate">
+                              {r ? trRoutineName(r.name) : id}
+                            </span>
+
+                            {isCardio && (
+                              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex-none">
+                                <Icon name="figureRun" style={{ fontSize: 9 }} />
+                                <span>{isFa ? 'هوازی' : 'Cardio'}</span>
+                              </span>
+                            )}
+
+                            {isWarmup && (
+                              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9.5px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
+                                <Icon name="flame" style={{ fontSize: 9 }} />
+                                <span>{isFa ? 'گرم کردن' : 'Warm-up'}</span>
+                              </span>
+                            )}
+                          </div>
+
+                          {/* State text with .ss for test contract */}
+                          <div className="ss text-[11px] font-semibold text-[var(--label-2)] mt-0.5 truncate">
+                            {isFa
+                              ? (item?.state === 'next'
+                                  ? 'نوبت بعدی تمرین'
+                                  : item?.state === 'done'
+                                  ? 'انجام شده در این دور'
+                                  : 'در نوبت‌های بعدی')
+                              : (item?.state === 'next'
+                                  ? 'Up next'
+                                  : item?.state === 'done'
+                                  ? 'Done'
+                                  : 'Later')}
+                          </div>
+                        </div>
                       </div>
 
-                      {muscles.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-2">
-                          {muscles.map(m => (
+                      {/* Right side: Status Badge & Drag handle */}
+                      <div className="flex items-center gap-2 flex-none">
+                        {isNext && !editing && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping flex-none" />
+                            <span>{isFa ? 'نوبت بعدی' : 'Next Up'}</span>
+                          </span>
+                        )}
+
+                        {editing && seq.length > 1 ? (
+                          <button
+                            type="button"
+                            className="p-1.5 text-[var(--label-2)] hover:text-[var(--label-1)] cursor-grab active:cursor-grabbing border-0 bg-transparent flex-none"
+                            aria-label={t('Move {0}', r?.name ?? id)}
+                            data-reorder-handle
+                            {...loopReorder.handle(i)}
+                          >
+                            <Icon name="chevronsUpDown" style={{ fontSize: 16 }} />
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {/* Bottom row: Muscle tags and exercise count */}
+                    {r && (muscles.length > 0 || (r.ex || []).length > 0) && (
+                      <div className="relative flex items-center justify-between gap-2 pt-1 border-t border-[var(--sep)]">
+                        <div className="flex items-center gap-1 flex-wrap">
+                          {muscles.slice(0, 3).map(m => (
                             <span
                               key={m}
-                              className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
+                              className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
                             >
                               {t(MUSCLE_NAME[m])}
                             </span>
                           ))}
                         </div>
-                      )}
-                    </div>
-
-                    <div className="flex items-center flex-none text-[var(--label-2)]">
-                      {editing && seq.length > 1 ? (
-                        <button
-                          type="button"
-                          className="p-1.5 text-[var(--label-2)] hover:text-[var(--label-1)] cursor-grab active:cursor-grabbing border-0 bg-transparent"
-                          aria-label={t('Move {0}', r?.name ?? id)}
-                          {...loopReorder.handle(i)}
-                        >
-                          <Icon name="chevronsUpDown" style={{ fontSize: 18 }} />
-                        </button>
-                      ) : null}
-                    </div>
+                        <span className="text-[10.5px] font-semibold text-[var(--label-2)] flex-none">
+                          {isFa ? `${toPersianDigits(r.ex?.length || 0)} حرکت` : exCount(r.ex?.length || 0)}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 )
 
@@ -477,49 +722,50 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
               })}
             </div>
           ) : (
-            /* Empty Rotation Explainer Card */
-            <div className="p-6 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] text-center flex flex-col items-center gap-3">
-              <div className="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-2xl">
-                <Icon name="repeat" />
-              </div>
-              <div className="text-base font-extrabold text-[var(--label-1)]">
-                {isFa ? 'الگوی چرخشی (Rotation) چیست؟' : t('What is a workout rotation?')}
-              </div>
-              <div className="text-xs text-[var(--label-2)] max-w-sm leading-relaxed">
-                {isFa
-                  ? 'روشی منعطف برای اجرای پیوسته روتین‌ها بدون وابستگی به روزهای ثابت تقویم. هر زمان تمرین کنید، نوبت بعدی روی صفحه اصلی آماده است و هیچ جلسه‌ای نمی‌سوزد.'
-                  : t('A flexible way to train without fixed weekdays. Routines follow a continuous order: miss a day, and your next routine simply waits for your next workout.')}
+            /* Luxury Ever Health Spotlight Card for Empty Rotation */
+            <div className="relative overflow-hidden p-6 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex flex-col items-center text-center gap-3">
+              <div
+                className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full blur-2xl opacity-40 dark:opacity-20"
+                style={{ background: 'var(--glow-stress, #e0f2fe)' }}
+              />
+
+              <div className="flex items-center gap-2 relative">
+                <span className="card-icon-squircle blue flex-none" style={{ width: 36, height: 36, borderRadius: 12 }}>
+                  <Icon name="repeat" style={{ fontSize: 17 }} />
+                </span>
+                <div className="text-xs font-bold text-[var(--label-2)]">
+                  {t('No rotation yet.')}
+                </div>
               </div>
 
-              <div className="w-full max-w-sm flex flex-col gap-2 p-3 rounded-2xl bg-[var(--surface-2)] text-xs text-[var(--label-1)] text-right mt-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-blue-500 flex-none"><Icon name="play" style={{ fontSize: 14 }} /></span>
-                  <span>{isFa ? 'پیشروی خودکار صف با هر جلسه ثبت‌شده' : t('Automatic queue progression with every logged session')}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-emerald-500 flex-none"><Icon name="repeat" style={{ fontSize: 14 }} /></span>
-                  <span>{isFa ? 'تکرار مداوم چرخه پس از اتمام تمام روتین‌ها' : t('Loop automatically restarts from the beginning once done')}</span>
-                </div>
+              <div className="text-sm font-black text-[var(--label-1)] relative">
+                {isFa ? 'الگوی چرخشی (Rotation) چیست؟' : 'What is a workout rotation?'}
+              </div>
+
+              <div className="text-xs text-[var(--label-2)] max-w-sm leading-relaxed relative">
+                {isFa
+                  ? 'روشی منعطف برای اجرای پیوسته روتین‌ها بدون وابستگی به تقویم؛ نوبت تمرین بعدی با تغییر روز از بین نمی‌رود.'
+                  : t('A flexible way to train without fixed weekdays. Routines follow a continuous order: miss a day, and your next routine simply waits for your next workout.')}
               </div>
 
               <button
                 type="button"
-                className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all cursor-pointer border-0 shadow-sm"
-                disabled={S.routines.every(r => seq.includes(r.id))}
+                className="mt-1 relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-xs cursor-pointer border-0"
+                aria-label="Add routine to the rotation"
                 onClick={addToSeq}
               >
-                <Icon name="plus" />
-                <span>{isFa ? 'افزودن روتین و شروع چرخه' : t('Add routine to the rotation')}</span>
+                <Icon name="plus" style={{ fontSize: 13 }} />
+                <span>{isFa ? 'افزودن اولین روتین به چرخه' : 'Add to the rotation'}</span>
               </button>
             </div>
           )}
 
           {/* Rotation Control Buttons */}
-          <div className="flex items-center gap-2 flex-wrap pt-1">
+          <div className="flex items-center gap-2 flex-wrap pt-0.5">
             {external && (
               <button
                 type="button"
-                className="inline-flex min-h-9 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 transition-colors border-0 cursor-pointer"
+                className="inline-flex min-h-8 items-center gap-1.5 px-3 rounded-xl text-xs font-bold text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 transition-colors border-0 cursor-pointer"
                 onClick={adopt}
               >
                 {t('Use this rotation')}
@@ -529,10 +775,10 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             {!!liveQ && !external && (
               <button
                 type="button"
-                className="inline-flex min-h-9 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] transition-colors border border-[var(--sep)] cursor-pointer"
+                className="inline-flex min-h-8 items-center gap-1.5 px-3 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] transition-colors border border-[var(--sep)] cursor-pointer"
                 onClick={() => update(s => startNewPass(s))}
               >
-                <Icon name="reset" style={{ fontSize: 13 }} />
+                <Icon name="reset" style={{ fontSize: 12 }} />
                 <span>{isFa ? 'شروع مجدد چرخه از ابتدا' : t('Start the loop over')}</span>
               </button>
             )}
@@ -540,21 +786,27 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             {!liveQ && !recovery && seq.length > 0 && (
               <button
                 type="button"
-                className="inline-flex min-h-9 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors border-0 cursor-pointer"
+                className="inline-flex min-h-8 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors border-0 cursor-pointer shadow-2xs"
                 onClick={() => update(s => startPass(s))}
               >
-                <Icon name="play" style={{ fontSize: 13 }} />
+                <Icon name="play" style={{ fontSize: 12 }} />
                 <span>{isFa ? 'فعال‌سازی و شروع چرخه' : t('Start the loop')}</span>
               </button>
             )}
           </div>
 
+          {/* Hint / Footer for test contract and user guidance (.sect-f) */}
+          {seq.length > 0 && (
+            <div className="sect-f text-xs text-[var(--label-2)] px-1 leading-relaxed">
+              {qv?.waiting && `${t('Next round starts {0}.', fmtDate(qv.startsOn, true))} `}
+              {t('Trained out of order? Just pick another routine on Home.')}
+            </div>
+          )}
+
           {/* Additional Fixed Days if any */}
           {plannedDays.length > 0 && (
             <div className="flex flex-col gap-2 pt-2 border-t border-[var(--sep)]">
-              <span className="text-xs font-extrabold text-[var(--label-1)]">
-                {isFa ? 'همچنین در روزهای مشخص هفتگی' : t('Also on fixed days')}
-              </span>
+              <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'همچنین در روزهای مشخص هفتگی' : 'Also on fixed days'}</h4>
               <div className="flex flex-col gap-2">
                 {plannedDays.map(d => dayRow(d, extraRoutines(d)))}
               </div>
@@ -563,11 +815,11 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
         </div>
       ) : (
         /* FIXED WEEKDAY MODE VIEW */
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] px-1">
-            <span>{isFa ? 'برنامه روزهای هفته' : t('This week')}</span>
-            <span className="text-[11px] font-normal text-[var(--label-2)]">
-              {isFa ? 'برای اختصاص یا تغییر روتین، روی هر روز ضربه بزنید' : t('Tap any day to customize')}
+            <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'برنامه روزهای هفته' : 'This week'}</h4>
+            <span className="text-[10.5px] font-normal text-[var(--label-3)]">
+              {isFa ? 'برای تغییر، روی هر روز ضربه بزنید' : t('Tap any day to customize')}
             </span>
           </div>
 
