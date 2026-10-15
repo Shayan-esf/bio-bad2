@@ -1,7 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useUI } from '../../store/ui/useUI.js'
-import { t } from '../../lib/i18n/i18n.js'
+import { useStore } from '../../store/core/useStore.js'
+import { t, baseLang, getLang } from '../../lib/i18n/i18n.js'
+import { todayISO } from '../../lib/i18n/format.js'
+import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import { REST_MAX } from '../../lib/progression/duration.js'
+import { withWaterLogged, intraWorkoutWaterTotal } from '../../lib/hydration/hydration-model.js'
 import { durationSheet } from '../ui/DurationWheel.jsx'
 import { Button } from '../ui/controls.jsx'
 import Icon from '../ui/Icon.jsx'
@@ -82,12 +86,39 @@ export default function RestTimer() {
   const on = work || timer
   const actsRef = useRef(null)
   const skipFits = useSkipFits(actsRef, [!!timer && !work, t('Skip'), t('Dismiss')])
+
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
+  const isFa = baseLang(getLang()) === 'fa'
+  const pacerEnabled = S?.intraHydrationPacer !== false
+  const [dismissedRestEndsAt, setDismissedRestEndsAt] = useState(null)
+  const showPacer = pacerEnabled && !!timer && timer.kind !== 'switch' && dismissedRestEndsAt !== timer.endsAt
+  const today = todayISO()
+  const intraTotal = intraWorkoutWaterTotal(S, today)
+
+  const handlePacerLog = amount => {
+    update(draft => {
+      const next = withWaterLogged(draft, today, amount, 'intra_workout')
+      draft.hydration = next.hydration
+    }, false)
+    toast(
+      isFa
+        ? `💧 ${toPersianDigits(amount)} میلی‌لیتر آب/الکترولیت حین تمرین ثبت شد`
+        : `💧 Added ${amount}ml intra-workout hydration`
+    )
+  }
+
   // The page keeps room at its bottom for the bar (index.css body.resting), so the last set and
   // the Finish button can scroll clear of it.
   useEffect(() => {
     document.body.classList.toggle('resting', !!on)
-    return () => document.body.classList.remove('resting')
-  }, [!!on])
+    document.body.classList.toggle('resting-pacer', !!(timer && !work && showPacer))
+    return () => {
+      document.body.classList.remove('resting')
+      document.body.classList.remove('resting-pacer')
+    }
+  }, [!!on, !!(timer && !work && showPacer)])
   if (!on) return null
   const pct = Math.max(0, Math.min(100, (on.left / on.total) * 100))
 
@@ -113,29 +144,81 @@ export default function RestTimer() {
   // turns Ready, so a thumb on +15 never lands on −15.
   const label = timer.kind === 'switch' ? t('Switch sides') : timer.paused ? t('Paused') : t('Rest')
   return (
-    <div id="timer" className={'rest' + (timer.paused ? ' paused' : '') + (timer.kind === 'switch' ? ' switch' : '') + (timer.ready ? ' ready' : '')}>
+    <div id="timer" className={'rest' + (timer.paused ? ' paused' : '') + (timer.kind === 'switch' ? ' switch' : '') + (timer.ready ? ' ready' : '') + (showPacer ? ' has-pacer' : '')}>
       <div className="bar" aria-hidden="true"><i style={{ width: pct + '%' }} /></div>
-      <button type="button" className="tclock" onClick={adjustRestSheet}
-        aria-label={(timer.ready ? t('Ready') : clock(timer.left)) + '. ' + t('Change the time left')}>
-        <span className="t" role={timer.ready ? 'status' : undefined} data-alt={timer.ready ? '0:00' : t('Ready')}>{timer.ready ? t('Ready') : clock(timer.left)}</span>
-        <span className="lbl">{label}<Icon name="chevronDown" /></span>
-      </button>
-      <div className="acts" ref={actsRef}>
-        <Button size="sm" className="adj" icon="minus" onClick={() => addRest(-15)}>15s</Button>
-        <Button size="sm" className="adj" icon="plus" disabled={!timer.ready && timer.left >= REST_MAX} onClick={() => addRest(15)}>15s</Button>
-        {timer.ready
-          ? <Button size="sm" className="pause-slot" icon="pause" disabled tabIndex={-1} aria-hidden="true" />
-          : <Button size="sm" className="pause" icon={timer.paused ? 'play' : 'pause'}
-            aria-label={t(timer.paused ? 'Resume' : 'Pause')} aria-pressed={!!timer.paused}
-            onClick={timer.paused ? resumeRest : pauseRest} />}
-        <button type="button" className={'btn primary sm skip' + (skipFits ? '' : ' icon-only')} onClick={stopRest}
-          aria-label={skipFits ? undefined : t(timer.ready ? 'Dismiss' : 'Skip')}>
-          {skipFits
-            ? <span><span className="on">{t(timer.ready ? 'Dismiss' : 'Skip')}</span>
-              <span className="off" aria-hidden="true">{t(timer.ready ? 'Skip' : 'Dismiss')}</span></span>
-            : <Icon name={timer.ready ? 'xmark' : 'skipForward'} />}
-          <span className="skip-probe" aria-hidden="true"><span>{t('Skip')}</span><span>{t('Dismiss')}</span></span>
+      {showPacer && (
+        <div className="intra-pacer-banner">
+          <div className="intra-pacer-info">
+            <span className="intra-pacer-badge">
+              <Icon name="drop" />
+            </span>
+            <div className="intra-pacer-text">
+              <div className="intra-pacer-title">
+                {t('Intra-Workout Hydration')}
+              </div>
+              <div className="intra-pacer-sub">
+                <span>{t('150–200ml sip')}</span>
+                {intraTotal > 0 && (
+                  <span className="intra-pacer-total">
+                    {' · '}{isFa ? `مجموع: ${toPersianDigits(intraTotal)} ml` : `Total: ${intraTotal}ml`}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="intra-pacer-actions">
+            <button
+              type="button"
+              className="intra-pacer-btn"
+              onClick={() => handlePacerLog(150)}
+              title={t('Log 150ml')}
+            >
+              <Icon name="plus" />
+              <span>{isFa ? `${toPersianDigits(150)}ml` : '150ml'}</span>
+            </button>
+            <button
+              type="button"
+              className="intra-pacer-btn"
+              onClick={() => handlePacerLog(200)}
+              title={t('Log 200ml')}
+            >
+              <Icon name="plus" />
+              <span>{isFa ? `${toPersianDigits(200)}ml` : '200ml'}</span>
+            </button>
+            <button
+              type="button"
+              className="intra-pacer-close"
+              onClick={() => setDismissedRestEndsAt(timer.endsAt)}
+              aria-label={t('Dismiss for this rest')}
+            >
+              <Icon name="xmark" />
+            </button>
+          </div>
+        </div>
+      )}
+      <div className="timer-main-row">
+        <button type="button" className="tclock" onClick={adjustRestSheet}
+          aria-label={(timer.ready ? t('Ready') : clock(timer.left)) + '. ' + t('Change the time left')}>
+          <span className="t" role={timer.ready ? 'status' : undefined} data-alt={timer.ready ? '0:00' : t('Ready')}>{timer.ready ? t('Ready') : clock(timer.left)}</span>
+          <span className="lbl">{label}<Icon name="chevronDown" /></span>
         </button>
+        <div className="acts" ref={actsRef}>
+          <Button size="sm" className="adj" icon="minus" onClick={() => addRest(-15)}>15s</Button>
+          <Button size="sm" className="adj" icon="plus" disabled={!timer.ready && timer.left >= REST_MAX} onClick={() => addRest(15)}>15s</Button>
+          {timer.ready
+            ? <Button size="sm" className="pause-slot" icon="pause" disabled tabIndex={-1} aria-hidden="true" />
+            : <Button size="sm" className="pause" icon={timer.paused ? 'play' : 'pause'}
+              aria-label={t(timer.paused ? 'Resume' : 'Pause')} aria-pressed={!!timer.paused}
+              onClick={timer.paused ? resumeRest : pauseRest} />}
+          <button type="button" className={'btn primary sm skip' + (skipFits ? '' : ' icon-only')} onClick={stopRest}
+            aria-label={skipFits ? undefined : t(timer.ready ? 'Dismiss' : 'Skip')}>
+            {skipFits
+              ? <span><span className="on">{t(timer.ready ? 'Dismiss' : 'Skip')}</span>
+                <span className="off" aria-hidden="true">{t(timer.ready ? 'Skip' : 'Dismiss')}</span></span>
+              : <Icon name={timer.ready ? 'xmark' : 'skipForward'} />}
+            <span className="skip-probe" aria-hidden="true"><span>{t('Skip')}</span><span>{t('Dismiss')}</span></span>
+          </button>
+        </div>
       </div>
     </div>
   )

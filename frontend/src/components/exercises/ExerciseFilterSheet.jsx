@@ -4,6 +4,7 @@ import { BODYPARTS, CATEGORIES, EXDB, allExercises, equipmentOf, categoriesOf } 
 import { ALL_EQUIPMENT, activeProfile, exAvailable, profileEquipment, eqAvailable, equipmentIcon } from '../../lib/exercise/equipment.js'
 import { fmtNum } from '../../lib/i18n/format.js'
 import { useUI } from '../../store/ui/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
 import Icon from '../ui/Icon.jsx'
 import { Button } from '../ui/controls.jsx'
 
@@ -24,10 +25,11 @@ export function bodyPartIcon(bp) {
 
 export default function ExerciseFilterSheet({
   S,
-  initialFilters,
+  initialFilters = {},
   onApply,
   close
 }) {
+  const safeS = S || useStore.getState().S || {}
   const [tab, setTab] = useState('eq') // 'eq' | 'bp' | 'cat'
   const [eqSearch, setEqSearch] = useState('')
   const [selectedEqs, setSelectedEqs] = useState(() => new Set(initialFilters.eqs || []))
@@ -36,18 +38,18 @@ export default function ExerciseFilterSheet({
     if (initialFilters.cats && initialFilters.cats.length > 0) {
       return new Set(initialFilters.cats)
     }
-    return new Set(['strength'])
+    return new Set()
   })
   const [onlyAvailableEq, setOnlyAvailableEq] = useState(() => !!initialFilters.onlyAvailableEq)
 
-  const profile = activeProfile(S)
-  const allList = useMemo(() => allExercises(S), [S])
+  const profile = activeProfile(safeS)
+  const allList = useMemo(() => allExercises(safeS) || [], [safeS])
 
   // Count exercises per equipment
   const eqCounts = useMemo(() => {
     const counts = {}
     allList.forEach(e => {
-      if (e.eq) counts[e.eq] = (counts[e.eq] || 0) + 1
+      if (e?.eq) counts[e.eq] = (counts[e.eq] || 0) + 1
     })
     return counts
   }, [allList])
@@ -118,7 +120,7 @@ export default function ExerciseFilterSheet({
   const resetAll = () => {
     setSelectedEqs(new Set())
     setSelectedBps(new Set())
-    setSelectedCats(new Set(['strength']))
+    setSelectedCats(new Set())
     setOnlyAvailableEq(false)
   }
 
@@ -335,7 +337,10 @@ export default function ExerciseFilterSheet({
   )
 }
 
-export function openExerciseFilterSheet({ S, initialFilters = {}, onApply }) {
+export function openExerciseFilterSheet(opts = {}) {
+  const S = opts?.S || useStore.getState().S
+  const initialFilters = opts?.initialFilters || {}
+  const onApply = typeof opts?.onApply === 'function' ? opts.onApply : () => {}
   return useUI.getState().openSheet(close => (
     <ExerciseFilterSheet
       S={S}

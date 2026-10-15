@@ -2,7 +2,7 @@
 // that the server's copy of the sync rules (api/sync-stamps.js) treats the map the same way.
 import { describe, expect, it } from 'vitest'
 import * as Server from '../../../../api/sync-stamps.js'
-import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, canNoteDay, dayNoteLine, dayNoteOf, excusedOn, readDayNote, withDayNote } from './day-notes.js'
+import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, canNoteDay, dayNoteLine, dayNoteOf, excusedOn, readDayNote, withDayNote, getDayBiofeedbackTone } from './day-notes.js'
 import { highestStamp, localExtras, mergeStates, resetIdsOf, stampChange, STAMPED_MAPS } from '../sync/sync-merge.js'
 import { NOTE_MAX } from '../history/history.js'
 import { buildReminderNotifications } from '../app/mobile.js'
@@ -51,6 +51,48 @@ describe('day notes: reading and writing', () => {
     expect(dayNoteLine({ tag: null, text: 'Wedding' })).toBe('Wedding')
     expect(dayNoteLine({ tag: 'travel', text: 'Lisbon' }, s => s.toUpperCase())).toBe('TRAVELLING · Lisbon')
     expect(dayNoteLine(null)).toBe('')
+  })
+
+  it('reads and writes rich biofeedback properties (energy, quality, soreness, contextTags)', () => {
+    const entry = {
+      energy: 4,
+      quality: 'excellent',
+      soreness: ['shoulder', 'knee'],
+      sorenessLevel: 'moderate',
+      contextTags: ['good_sleep'],
+      text: 'felt great',
+    }
+    const parsed = readDayNote(entry)
+    expect(parsed).toEqual({
+      tag: null,
+      text: 'felt great',
+      energy: 4,
+      quality: 'excellent',
+      soreness: ['shoulder', 'knee'],
+      sorenessLevel: 'moderate',
+      contextTags: ['good_sleep'],
+    })
+
+    const map = withDayNote({}, '2026-10-15', entry, 100)
+    expect(map['2026-10-15'].energy).toBe(4)
+    expect(map['2026-10-15'].quality).toBe('excellent')
+    expect(map['2026-10-15']._ts).toBe(100)
+    expect(dayNoteOf({ dayNotes: map }, '2026-10-15')).toEqual(parsed)
+  })
+
+  it('correctly classifies subjective biofeedback tones', () => {
+    expect(getDayBiofeedbackTone(null)).toBeNull()
+    expect(getDayBiofeedbackTone({ energy: 5 }).type).toBe('peak')
+    expect(getDayBiofeedbackTone({ energy: 5 }).color).toBe('#10b981')
+    expect(getDayBiofeedbackTone({ energy: 4 }).type).toBe('high')
+    expect(getDayBiofeedbackTone({ energy: 3 }).type).toBe('normal')
+    expect(getDayBiofeedbackTone({ energy: 2 }).type).toBe('tired')
+    expect(getDayBiofeedbackTone({ energy: 1 }).type).toBe('drained')
+    expect(getDayBiofeedbackTone({ tag: 'injured' }).type).toBe('injured')
+    expect(getDayBiofeedbackTone({ quality: 'pain_limited' }).type).toBe('injured')
+    expect(getDayBiofeedbackTone({ tag: 'rest' }).type).toBe('rest')
+    expect(getDayBiofeedbackTone({ quality: 'rest_day' }).type).toBe('rest')
+    expect(getDayBiofeedbackTone({ text: 'just a note' }).type).toBe('note')
   })
 })
 

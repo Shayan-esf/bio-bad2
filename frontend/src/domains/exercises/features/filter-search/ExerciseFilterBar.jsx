@@ -81,40 +81,19 @@ export default function ExerciseFilterBar({
 
       {/* Tools Row: Unified, Cohesive Action Buttons with Matching Height & Styling */}
       <div className="flex items-center gap-2 w-full overflow-x-auto no-scrollbar py-0.5" dir={isFa ? 'rtl' : 'ltr'}>
-        {/* Anatomy Button (Compact, well-proportioned action button) */}
+        {/* Anatomy Button (Hero Action: Vibrant primary button with matching icon) */}
         <button
           type="button"
           onClick={onOpenMuscles}
-          className="shrink-0 flex-none h-10 px-3.5 rounded-xl bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-2 shadow-2xs group text-[var(--label)]"
+          className="shrink-0 flex-none h-10 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-2 shadow-sm shadow-blue-500/25 border-0 group"
           aria-label={t('By muscle')}
         >
-          <span className="w-6.5 h-6.5 rounded-lg bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 shadow-2xs">
-            <Icon name="figureStrength" style={{ fontSize: 13 }} />
+          <span className="w-6.5 h-6.5 rounded-lg bg-white/20 text-white flex items-center justify-center shrink-0">
+            <Icon name="figureStrength" style={{ fontSize: 13.5 }} />
           </span>
-          <span className="font-extrabold text-xs whitespace-nowrap text-[var(--label)]">
+          <span className="font-black text-xs whitespace-nowrap text-white">
             {isFa ? 'آناتومی عضلات' : t('By muscle')}
           </span>
-        </button>
-
-        {/* Dedicated Warm-up Toggle Button */}
-        <button
-          type="button"
-          aria-pressed={onlyWarmup}
-          onClick={onToggleWarmup}
-          className={`shrink-0 flex-none h-10 px-3.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer flex items-center gap-2 ${
-            onlyWarmup
-              ? 'bg-amber-500 text-white border-amber-500 shadow-xs font-black'
-              : 'bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border-black/10 dark:border-white/10 text-[var(--label)] shadow-2xs'
-          }`}
-          title={isFa ? 'حرکات گرم کردن و موبیلیتی' : t('Warm-up & Mobility')}
-          aria-label={isFa ? 'فیلتر گرم کردن' : 'Warm-up'}
-        >
-          <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-            onlyWarmup ? 'bg-white/20 text-white' : 'text-amber-500 bg-amber-500/10'
-          }`}>
-            <Icon name="flame" style={{ fontSize: 13 }} />
-          </span>
-          <span className="text-xs font-extrabold whitespace-nowrap">{isFa ? 'گرم کردن' : t('Warm-up')}</span>
         </button>
 
         {/* View Mode Grid/List Toggle */}
@@ -146,7 +125,10 @@ export default function ExerciseFilterBar({
               ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-xs font-bold'
               : 'bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border-black/10 dark:border-white/10 text-[var(--label)] shadow-2xs'
           }`}
-          onClick={openFilters}
+          onClick={e => {
+            e.stopPropagation()
+            openFilters?.()
+          }}
           title={isFa ? 'فیلترهای پیشرفته' : t('Filter')}
           aria-label={t('Filter')}
         >
@@ -160,14 +142,35 @@ export default function ExerciseFilterBar({
         </button>
       </div>
 
-      {/* Bodyparts Horizontal Scrollable Strip (Row 1: Includes Cardio as Plain Chip Without Icon) */}
+      {/* Bodyparts Horizontal Scrollable Strip (Row 1: Includes Warm-up as 1st Special Item, then All Muscles & Bodyparts) */}
       <div className="chips w-full overflow-hidden bp-chips" ref={bpStrip}>
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 w-full scroll-smooth whitespace-nowrap">
+          {/* Warm-up & Mobility Special Chip (First position, radiant light orange gradient on select, distinct type) */}
           <button
             type="button"
-            aria-pressed={isAllMuscles}
+            aria-pressed={onlyWarmup}
+            onClick={onToggleWarmup}
+            className={`chip flex-none inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs transition-all duration-200 active:scale-95 cursor-pointer ${
+              onlyWarmup
+                ? '!bg-gradient-to-r !from-amber-400 !via-orange-400 !to-amber-500 !text-white border-0 font-black shadow-md shadow-orange-500/30'
+                : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/15 border border-amber-500/30 font-bold'
+            }`}
+            title={isFa ? 'حرکات گرم کردن و موبیلیتی' : t('Warm-up & Mobility')}
+            aria-label={isFa ? 'فیلتر گرم کردن' : 'Warm-up'}
+          >
+            <Icon
+              name="flame"
+              style={{ fontSize: 13 }}
+              className={onlyWarmup ? 'text-white' : 'text-amber-500'}
+            />
+            <span>{isFa ? 'گرم کردن' : t('Warm-up')}</span>
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={isAllMuscles && !onlyWarmup}
             className={`chip flex-none inline-flex items-center justify-center px-4 py-2 rounded-full text-xs transition-all duration-200 active:scale-95 cursor-pointer ${
-              isAllMuscles
+              isAllMuscles && !onlyWarmup
                 ? 'on bg-black text-white dark:bg-white dark:text-black border-black dark:border-white font-extrabold shadow-sm'
                 : 'bg-[var(--surface-2)] text-[var(--label)] hover:text-black dark:hover:text-white hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 font-medium'
             }`}

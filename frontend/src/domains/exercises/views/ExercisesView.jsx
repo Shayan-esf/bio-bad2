@@ -190,8 +190,9 @@ export default function ExercisesView() {
           <h1 className="text-2xl font-black text-[var(--label)] m-0 tracking-tight leading-none">
             {isFa ? 'بانک حرکات' : t('Exercises')}
           </h1>
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--surface-3)] border border-black/5 dark:border-white/5 text-[11px] font-bold text-[var(--label-2)] tabular-nums leading-none">
-            {isFa ? `${toPersianDigits(EXDB.length)} حرکت` : t('{0} exercises', EXDB.length)}
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/[0.08] dark:bg-blue-400/[0.12] border border-blue-500/20 text-[11px] font-extrabold text-blue-600 dark:text-blue-400 tabular-nums shadow-2xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+            <span>{isFa ? `${toPersianDigits(EXDB.length)} حرکت` : t('{0} exercises', EXDB.length)}</span>
           </span>
         </div>
 

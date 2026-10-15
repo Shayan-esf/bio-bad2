@@ -15,6 +15,7 @@ import { dateLocale } from '../../lib/i18n/i18n-core.js'
 import { api, webauthnOK, passkeyAssertion, passwordLogin, passwordRegister, passwordResetRedeem } from '../../lib/api/api.js'
 import { askAddDeviceData } from '../../sheets.jsx'
 import { Row, Button } from '../ui/controls.jsx'
+import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
 
 // The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
 // answered without a round trip. The server still decides.
@@ -148,6 +149,19 @@ export function PasswordSignInSheet({ close, onPasskey }) {
       <div style={{ height: 8 }} />
       <Button type="button" icon="fingerprint" onClick={() => { close(); onPasskey() }}>{t('Sign in with passkey')}</Button>
     </>}
+    {isLocalhost() && (
+      <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => loginAsLocalAdmin(close)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loginAsLocalAdmin(close) } }}
+          className="p-3 rounded-2xl bg-[#0284C7]/10 hover:bg-[#0284C7]/15 border border-[#0284C7]/20 flex items-center justify-center gap-2 text-[#0284C7] font-extrabold text-[12.5px] cursor-pointer transition-all"
+        >
+          <span>⚡ ورود سریع به حساب مدیر لوکال‌هاست (شایان)</span>
+        </div>
+      </div>
+    )}
   </>
 }
 export const openPasswordSignIn = onPasskey => ui().openSheet(close => <PasswordSignInSheet close={close} onPasskey={onPasskey} />)
@@ -205,6 +219,19 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
     <div style={{ height: 12 }} />
     <Button type="submit" variant="primary" disabled={busy}>{t('Create profile')}</Button>
+    {isLocalhost() && (
+      <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => loginAsLocalAdmin(close)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loginAsLocalAdmin(close) } }}
+          className="p-3 rounded-2xl bg-[#0284C7]/10 hover:bg-[#0284C7]/15 border border-[#0284C7]/20 flex items-center justify-center gap-2 text-[#0284C7] font-extrabold text-[12.5px] cursor-pointer transition-all"
+        >
+          <span>⚡ ورود سریع به حساب مدیر لوکال‌هاست (شایان)</span>
+        </div>
+      </div>
+    )}
   </form>
 }
 

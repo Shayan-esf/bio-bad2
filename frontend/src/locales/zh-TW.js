@@ -2240,4 +2240,5 @@ export default {
   "Category": "類別",
   "Categories": "類別",
   "Workout type": "訓練類型",
+  'Subscription': '訂閱',
 }

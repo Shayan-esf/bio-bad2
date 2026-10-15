@@ -22,6 +22,7 @@ import { useMediaPicker } from '../../components/media/CustomMediaField.jsx'
 import { CustomThumb, MediaView, useMediaUrl } from '../../components/media/CustomMedia.jsx'
 import { Button } from '../../components/ui/controls.jsx'
 import Icon from '../../components/ui/Icon.jsx'
+import PageHeader from '../../components/ui/PageHeader.jsx'
 import { toPersianDigits, isFaLang } from '../../lib/i18n/persian-date.js'
 
 const toast = m => useUI.getState().toast(m)
@@ -173,18 +174,16 @@ export default function ProgressPhotos() {
   const isFa = isFaLang()
 
   return <div className="narrow">
-    <div className="hdr">
-      <button className="iconbtn" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))} aria-label={t('Back')}>
-        <Icon name="chevronLeft" />
-      </button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}>
-        <h1>{t('Progress photos')}</h1>
-        <div className="sub">{isFa ? `${toPersianDigits(photos.length)} عکس ثبت‌شده` : tn('{0} photo', '{0} photos', photos.length)}</div>
-      </div>
-      {photos.length >= 2 && (comparing
+    <PageHeader
+      title={t('Progress photos')}
+      subtitle={isFa ? `${toPersianDigits(photos.length)} عکس ثبت‌شده` : tn('{0} photo', '{0} photos', photos.length)}
+      icon="person"
+      iconColor="mint"
+      onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+      actions={photos.length >= 2 && (comparing
         ? <Button size="sm" variant="ghost" onClick={cancelCompare}>{t('Cancel')}</Button>
         : <Button size="sm" variant="tinted" onClick={() => setComparing(true)}>{t('Compare')}</Button>)}
-    </div>
+    />
 
     {photos.length > 0 && !comparing && (
       <div className="home-metrics-grid" style={{ marginBottom: 14 }}>

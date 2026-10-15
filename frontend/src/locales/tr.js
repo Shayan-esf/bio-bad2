@@ -2247,4 +2247,5 @@ export default {
   "Category": "Kategori",
   "Categories": "Kategoriler",
   "Workout type": "Antrenman türü",
+  'Subscription': 'Abonelik',
 }

@@ -2244,4 +2244,5 @@ export default {
   "Category": "Категорія",
   "Categories": "Категорії",
   "Workout type": "Тип тренування",
+  'Subscription': 'Підписка',
 }

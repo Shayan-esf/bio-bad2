@@ -1,0 +1,297 @@
+import { todayISO, fmtNum } from '../i18n/format.js'
+import { toPersianDigits, formatPersianDateShort } from '../i18n/persian-date.js'
+
+export const DEFAULT_MEMBERSHIP = {
+  gymName: 'باشگاه اکسیژن پرو',
+  planName: 'اشتراک ۱۲ جلسه‌ای ماهانه',
+  tier: 'gold', // 'gold' | 'silver' | 'vip' | 'standard'
+  memberId: 'BP-8842',
+  memberName: '',
+  startDate: '2026-10-01',
+  endDate: '2026-11-01',
+  totalSessions: 12,
+  feeAmount: 1800000,
+  feePaid: true,
+  feePaidDate: '2026-10-01',
+  lockerNumber: '۴۲',
+  cardCode: 'BP-MEMBER-8842',
+  codeFmt: 'qrcode',
+  notes: 'پکیج همراه با حوله و سونا',
+  history: [
+    {
+      id: 'pay-1',
+      date: '2026-10-01',
+      title: 'ثبت‌نام دوره جدید (۱۲ جلسه)',
+      amount: 1800000,
+      sessions: 12,
+      plan: 'اشتراک ۱۲ جلسه‌ای ماهانه',
+      status: 'paid',
+    },
+  ],
+}
+
+/**
+ * Returns current gym membership from store or sensible defaults.
+ */
+export function membershipOf(S) {
+  const custom = S?.gymMembership
+  const firstCard = S?.gymCards?.[0]
+
+  return {
+    ...DEFAULT_MEMBERSHIP,
+    ...(custom || {}),
+    cardCode: custom?.cardCode || firstCard?.value || DEFAULT_MEMBERSHIP.cardCode,
+    codeFmt: custom?.codeFmt || firstCard?.fmt || DEFAULT_MEMBERSHIP.codeFmt,
+  }
+}
+
+/**
+ * Returns all logged workouts falling inside the membership period [startDate, endDate].
+ */
+export function getAttendedWorkouts(S, startDate, endDate) {
+  if (!startDate) return []
+  const end = endDate || todayISO()
+  return (S?.workouts || [])
+    .filter(w => w?.d && w.d >= startDate && w.d <= end)
+    .sort((a, b) => (a.d > b.d ? 1 : a.d < b.d ? -1 : 0))
+}
+
+/**
+ * Computes live attendance metrics, remaining sessions, days left, and expiration alerts.
+ */
+export function calculateMembershipStats(S, rawMembership = null, today = todayISO()) {
+  const membership = rawMembership ? { ...DEFAULT_MEMBERSHIP, ...rawMembership } : membershipOf(S)
+  const attendedWorkouts = getAttendedWorkouts(S, membership.startDate, membership.endDate)
+  const attendedCount = attendedWorkouts.length
+  const totalSessions = Number(membership.totalSessions) || 0
+  const isUnlimited = totalSessions <= 0
+
+  const remainingSessions = isUnlimited ? null : Math.max(0, totalSessions - attendedCount)
+
+  const startMs = new Date(membership.startDate + 'T12:00:00').getTime()
+  const endMs = new Date(membership.endDate + 'T12:00:00').getTime()
+  const todayMs = new Date(today + 'T12:00:00').getTime()
+
+  const daysRemaining = Math.max(0, Math.ceil((endMs - todayMs) / (1000 * 60 * 60 * 24)))
+  const totalDays = Math.max(1, Math.ceil((endMs - startMs) / (1000 * 60 * 60 * 24)))
+  const daysPassed = Math.max(0, Math.ceil((todayMs - startMs) / (1000 * 60 * 60 * 24)))
+
+  const sessionProgressPct = isUnlimited
+    ? 100
+    : Math.min(100, Math.round((attendedCount / totalSessions) * 100))
+
+  const isExpired = today > membership.endDate || (!isUnlimited && remainingSessions === 0)
+  const isExpiringSoon = !isExpired && (daysRemaining <= 5 || (!isUnlimited && remainingSessions <= 2))
+
+  const status = isExpired ? 'expired' : isExpiringSoon ? 'expiring' : 'active'
+
+  // Expected sessions to date based on calendar progression
+  const expectedSessions = isUnlimited
+    ? attendedCount
+    : Math.min(totalSessions, Math.round((Math.min(daysPassed, totalDays) / totalDays) * totalSessions))
+
+  const missedCount = isUnlimited ? 0 : Math.max(0, expectedSessions - attendedCount)
+  const attendanceRate = expectedSessions > 0
+    ? Math.min(100, Math.round((attendedCount / expectedSessions) * 100))
+    : 100
+
+  return {
+    membership,
+    attendedWorkouts,
+    attendedCount,
+    totalSessions,
+    isUnlimited,
+    remainingSessions,
+    daysRemaining,
+    totalDays,
+    daysPassed,
+    sessionProgressPct,
+    expectedSessions,
+    missedCount,
+    attendanceRate,
+    isExpired,
+    isExpiringSoon,
+    status,
+  }
+}
+
+/**
+ * Breakdown of workouts across 4 weekly intervals within the membership period.
+ */
+export function generateWeeklyAttendance(S, startDate, endDate) {
+  const start = new Date((startDate || todayISO()) + 'T12:00:00')
+  const weeks = []
+
+  for (let i = 0; i < 4; i++) {
+    const wStart = new Date(start)
+    wStart.setDate(start.getDate() + i * 7)
+    const wEnd = new Date(wStart)
+    wEnd.setDate(wStart.getDate() + 6)
+
+    const wStartIso = wStart.toISOString().slice(0, 10)
+    const wEndIso = wEnd.toISOString().slice(0, 10)
+
+    const count = (S?.workouts || []).filter(w => w?.d && w.d >= wStartIso && w.d <= wEndIso).length
+
+    weeks.push({
+      weekIndex: i + 1,
+      label: `هفته ${toPersianDigits(i + 1)}`,
+      shortRange: `${formatPersianDateShort(wStartIso)} - ${formatPersianDateShort(wEndIso)}`,
+      count,
+      goal: 3,
+    })
+  }
+
+  return weeks
+}
+
+/**
+ * Formats a currency amount in Tomans with Persian digits: e.g. "۱٬۸۰۰٬۰۰۰ تومان"
+ */
+export function formatCurrencyToman(amount, isFa = true) {
+  const num = Number(amount) || 0
+  const formatted = fmtNum(num)
+  if (!isFa) return `${formatted} Tomans`
+  return `${toPersianDigits(formatted)} تومان`
+}
+
+/**
+ * Computes all-time membership tenure, total gym workouts, lifetime investment,
+ * and activity duration across all subscription periods.
+ */
+export function calculateAllTimeMembershipStats(S, rawMembership = null, today = todayISO()) {
+  const membership = rawMembership ? { ...DEFAULT_MEMBERSHIP, ...rawMembership } : membershipOf(S)
+  const history = Array.isArray(membership.history) ? membership.history : []
+
+  // Collect all known dates to identify initial joining date
+  const candidateDates = [membership.startDate]
+  history.forEach(h => {
+    if (h.date) candidateDates.push(h.date)
+    if (h.startDate) candidateDates.push(h.startDate)
+  })
+  const sortedDates = candidateDates.filter(Boolean).sort()
+  const firstJoinDate = sortedDates[0] || membership.startDate || today
+
+  const startMs = new Date(firstJoinDate + 'T12:00:00').getTime()
+  const todayMs = new Date(today + 'T12:00:00').getTime()
+  const tenureDays = Math.max(1, Math.ceil((todayMs - startMs) / (1000 * 60 * 60 * 24)))
+  const tenureMonths = Math.max(1, Math.floor(tenureDays / 30))
+
+  // Workouts count
+  const allWorkouts = (S?.workouts || []).filter(w => w?.d && w.d >= firstJoinDate && w.d <= today)
+  const allTimeWorkoutsCount = allWorkouts.length
+
+  // Distinct active calendar months
+  const distinctMonths = new Set(allWorkouts.map(w => w.d.slice(0, 7)))
+
+  // Total fees invested
+  const historySum = history.reduce((sum, h) => sum + (Number(h.amount) || 0), 0)
+  const totalInvestedFee = historySum > 0 ? historySum : (Number(membership.feeAmount) || 0)
+
+  // Monthly average
+  const monthlyAvgWorkouts = tenureMonths > 0 ? +(allTimeWorkoutsCount / tenureMonths).toFixed(1) : allTimeWorkoutsCount
+
+  return {
+    firstJoinDate,
+    tenureDays,
+    tenureMonths,
+    allTimeWorkoutsCount,
+    distinctMonthsCount: distinctMonths.size,
+    totalInvestedFee,
+    totalRenewalsCount: Math.max(1, history.length),
+    monthlyAvgWorkouts,
+  }
+}
+
+/**
+ * Computes activity & loyalty badges celebrating tenure beyond 1 month, consistency,
+ * and total sessions attended.
+ */
+export function calculateMembershipBadges(S, stats, allTimeStats) {
+  const { tenureDays, allTimeWorkoutsCount, distinctMonthsCount } = allTimeStats
+  const { attendanceRate } = stats
+
+  const badges = [
+    {
+      id: 'tenure_30',
+      titleFa: 'ورزشکار وفادار (۱ ماهه)',
+      titleEn: '1-Month Loyal Member',
+      descFa: 'بیش از ۳۰ روز حضور و تعهد مستمر به تمرین',
+      descEn: 'Over 30 days of commitment to fitness',
+      icon: 'trophy',
+      tone: 'purple',
+      target: 30,
+      current: tenureDays,
+      isUnlocked: tenureDays >= 30,
+    },
+    {
+      id: 'habit_beyond_month',
+      titleFa: 'استمرار فراتر از ۱ ماه',
+      titleEn: 'Beyond-1-Month Habit',
+      descFa: 'تثبیت عادت ورزشی در ماه‌های متوالی',
+      descEn: 'Consistent workout habit across multiple months',
+      icon: 'flame',
+      tone: 'orange',
+      target: 2,
+      current: distinctMonthsCount,
+      isUnlocked: distinctMonthsCount >= 2 || tenureDays >= 45,
+    },
+    {
+      id: 'tenure_90',
+      titleFa: 'جنگجوی فصل (۳ ماهه)',
+      titleEn: 'Quarterly Warrior',
+      descFa: 'بیش از ۹۰ روز حضور پایدار در باشگاه',
+      descEn: 'Over 90 days of sustained gym attendance',
+      icon: 'crown',
+      tone: 'gold',
+      target: 90,
+      current: tenureDays,
+      isUnlocked: tenureDays >= 90,
+    },
+    {
+      id: 'sessions_10',
+      titleFa: '۱۰ جلسه قدرتمند',
+      titleEn: '10-Session Club',
+      descFa: 'ثبت ۱۰ جلسه تمرینی در سوابق باشگاه',
+      descEn: 'Completed 10 gym sessions',
+      icon: 'dumbbell',
+      tone: 'mint',
+      target: 10,
+      current: allTimeWorkoutsCount,
+      isUnlocked: allTimeWorkoutsCount >= 10,
+    },
+    {
+      id: 'sessions_25',
+      titleFa: 'پولادین نقره‌ای (۲۵ جلسه)',
+      titleEn: 'Silver Beast (25)',
+      descFa: 'رسیدن به مرز ۲۵ جلسه تمرین باکیفیت',
+      descEn: 'Reached 25 logged gym workouts',
+      icon: 'shield',
+      tone: 'blue',
+      target: 25,
+      current: allTimeWorkoutsCount,
+      isUnlocked: allTimeWorkoutsCount >= 25,
+    },
+    {
+      id: 'iron_consistency',
+      titleFa: 'انضباط آهنین',
+      titleEn: 'Iron Discipline',
+      descFa: 'نرخ حضور بالای ۸۵٪ بدون غیبت در دوره',
+      descEn: 'Over 85% attendance rate in current cycle',
+      icon: 'sparkles',
+      tone: 'purple',
+      target: 85,
+      current: attendanceRate,
+      isUnlocked: attendanceRate >= 85,
+    },
+  ]
+
+  const unlockedCount = badges.filter(b => b.isUnlocked).length
+
+  return {
+    badges,
+    unlockedCount,
+    totalCount: badges.length,
+  }
+}
+

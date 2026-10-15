@@ -612,7 +612,7 @@ function applyDeletions(S, deleted) {
 const OWN_MERGE = new Set([
   '_ts', '_rev', '_wid', '_wids', '_unstamped', '_prior', 'active', 'unit', 'unitSet', 'resetAt', 'resetIds', 'deleted', 'edited', 'undone', 'routineOrder',
   'workouts', 'routines', 'customEx', 'equipProfiles', 'gymCards', 'bodyweight', 'measurements', 'favEx',
-  'exWeights', 'balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'dayNotes',
+  'exWeights', 'balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'dayNotes', 'caffeine', 'subscription',
 ])
 // Stamped per key instead of whole: one day of the plan, one exercise's note or bar.
 const PER_KEY = new Set(['week', 'dayPlan', 'exNotes', 'barWeights'])
@@ -845,6 +845,34 @@ export function mergeStates(a0, b0, { prefer } = {}) {
   }
   for (const f of ['exNotes', 'barWeights']) {
     if (n[f] || o[f]) out[f] = clone({ ...(o[f] || {}), ...(n[f] || {}) })
+  }
+  if (n.caffeine || o.caffeine) {
+    const nc = n.caffeine || {}, oc = o.caffeine || {}
+    const mergedLogs = { ...(oc.logs || {}), ...(nc.logs || {}) }
+    if (oc.logs && nc.logs) {
+      for (const day of Object.keys(nc.logs)) {
+        if (oc.logs[day] && Array.isArray(nc.logs[day]) && Array.isArray(oc.logs[day])) {
+          const nList = nc.logs[day]
+          const oList = oc.logs[day]
+          const nIds = new Set(nList.map(e => e.id))
+          mergedLogs[day] = [...nList, ...oList.filter(e => e?.id && !nIds.has(e.id))]
+        }
+      }
+    }
+    out.caffeine = {
+      settings: clone({ ...(oc.settings || {}), ...(nc.settings || {}) }),
+      logs: clone(mergedLogs),
+    }
+  }
+  if (n.subscription || o.subscription) {
+    const ns = n.subscription || {}, os = o.subscription || {}
+    const baseSub = side === 'a' ? n.subscription : o.subscription
+    const leadSub = baseSub || ns || os
+    const invs = unionById(ns.invoices || [], os.invoices || [])
+    out.subscription = {
+      ...clone(leadSub),
+      invoices: invs.map(clone),
+    }
   }
   // The plate-loading choices (lib/workout/plates.js) are stamped the same way: an exercise's loading and
   // a unit's plate inventory are each one choice, made on one device, that a later set logged on

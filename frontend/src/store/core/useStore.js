@@ -976,7 +976,33 @@ export const useStore = create((set, get) => {
   // check has to ask (lib/media/media-owed.js). A copy without any leaves the media store unopened.
   if (referencedHashes(S0).size) loadPending()
   meta.set(S0, { base: readStoredSync(), owed: storedOwed() })
-  const user0 = (() => { try { return JSON.parse(localStorage.getItem('gym_user')) || null } catch { return null } })()
+  const user0 = (() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('gym_user'))
+      if (stored) return stored
+      // Auto default admin on localhost
+      const isLocal = typeof window !== 'undefined' && (
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname.endsWith('.local') ||
+        window.location.hostname === ''
+      )
+      if (isLocal) {
+        const defaultAdmin = {
+          id: 'usr_admin',
+          name: 'شایان (مدیر)',
+          admin: true,
+          isLocalAdmin: true,
+          email: 'admin@biopod.local'
+        }
+        localStorage.setItem('gym_user', JSON.stringify(defaultAdmin))
+        localStorage.setItem('gym_owner', defaultAdmin.id)
+        localStorage.removeItem('gym_guest')
+        return defaultAdmin
+      }
+      return null
+    } catch { return null }
+  })()
   adoptHold = !!user0 && readAdopt()?.uid === user0.id
   const sync0 = { offline: false, pending: storedOwed(), auth: false, lastError: null, lastSynced: (() => { try { return +localStorage.getItem(SYNCED_AT_KEY) || 0 } catch { return 0 } })(), server: serverBase(), held: adoptHold }
   sync0.status = statusOf(sync0, user0)

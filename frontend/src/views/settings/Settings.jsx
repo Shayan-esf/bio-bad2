@@ -45,6 +45,21 @@ import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } fro
 import { usePasskeys, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem } from '../../components/auth/Passkeys.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, SearchField } from '../../components/ui/controls.jsx'
 import { PAGES, ROOT_GROUPS, pageVisible, searchSettings, pageTrail } from './settings-pages.js'
+import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+import { activeAddonsCount } from '../../lib/addons/addon-store.js'
+import SubscriptionManagementView from './SubscriptionManagementView.jsx'
+import { PLAN_TIERS, getActivePlanTiers, DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
+import AddonCube3dSvg from '../../components/ui/AddonCube3dSvg.jsx'
+import GemDiamond3dSvg from '../../components/ui/GemDiamond3dSvg.jsx'
+import {
+  profileOf,
+  calculateProfileCompletion,
+  calculateBMI,
+  FITNESS_GOALS,
+} from '../../lib/profile/profile-model.js'
+import ProfileCompletionSheet from './ProfileCompletionSheet.jsx'
+import AccountInfoSheet from './AccountInfoSheet.jsx'
+import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
 
 /* Settings (v1.3.11). The root is one screen: an account card, eleven rows that each open a page
    (/settings/<page>), and a search over every row. Rare things live one level further down
@@ -61,11 +76,14 @@ let lastQuery = { q: '', key: null }
 // The route: /settings and /settings/<page>. An unknown page, or one this device does not have
 // (the Coach page off the phone app), goes back to the root.
 export function SettingsRoute() {
-  const { page } = useParams()
+  const { page: paramPage } = useParams()
   const loc = useLocation()
+  const pathPage = loc.pathname.replace(/^\/settings\/?/, '').split('/')[0] || null
+  const page = paramPage || (pathPage && PAGES[pathPage] ? pathPage : null)
   const ctx = { user: useStore(s => s.user), mobile: MOBILE }
   if (page && (!PAGES[page] || !pageVisible(PAGES[page].parent || page, ctx))) return <Navigate to="/settings" replace />
   if (page === 'coach') return <Navigate to="/coach/setup" replace />
+  if (page === 'marketplace' || page === 'addons') return <Navigate to="/marketplace" replace />
   return <Settings key={page || 'root'} page={page || null} find={loc.state?.find || null} via={loc.state?.via || null} />
 }
 
@@ -419,10 +437,17 @@ export default function Settings({ page = null, find = null, via = null }) {
     coach: () => (coachLocal?.mode === 'server' ? t('Your server') : coachLocal?.mode === 'byok' ? t('Your API key') : t('Off')),
     data: () => '',
     about: () => 'v' + __APP_VERSION__,
+    subscription: () => {
+      const sub = S?.subscription || DEFAULT_SUBSCRIPTION
+      const tiers = getActivePlanTiers(S)
+      const tier = tiers[sub.tier] || tiers.plus || PLAN_TIERS.plus
+      return lang === 'fa' ? tier.titleFa : tier.titleEn
+    },
   }
 
   const open = id => {
     if (id === 'coach') { nav('/coach/setup'); return }
+    if (id === 'marketplace' || id === 'addons') { nav('/marketplace'); return }
     nav('/settings/' + id)
   }
   // Back the way you came when there is a way (the browser's back, Android's back, this button
@@ -456,6 +481,10 @@ export default function Settings({ page = null, find = null, via = null }) {
       <Section title={t('Rest')} footer={t('Each exercise can have its own rest too. Set it in the exercise settings of a routine.')}>
         {restRow}
         {restPauseRow}
+        <Row icon="drop" iconTint="var(--blue)" title={t('Intra-workout hydration pacer')}
+          subtitle={t('Remind to sip 150–200ml water or electrolytes during rest periods.')}>
+          <Switch checked={S.intraHydrationPacer !== false} onChange={v => update(s => { s.intraHydrationPacer = v })} />
+        </Row>
       </Section>
       <Section title={t('Logging')}>
         {/* Two names for the same judgement, so the column asks in the scale you already think in.
@@ -855,16 +884,162 @@ export default function Settings({ page = null, find = null, via = null }) {
       </div>
     </>,
 
-    account: () => <>
-      {/* The server: which one, which account, how that stands, "Sync now". A paired phone's
-          Admin and Disconnect sit in the same block; a browser's account rows follow in their own. */}
-      {user && !DEMO && <ServerSyncSection>
-        {MOBILE && <>
-          {user.admin && <Row icon="crown" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
-          <AccountIdRow id={user.id} />
-          <Row icon="signOut" iconTint="var(--red)" title={t('Disconnect')} danger onClick={disconnect} />
-        </>}
-      </ServerSyncSection>}
+    account: () => {
+      const p = profileOf(S)
+      const completion = calculateProfileCompletion(p)
+      const bmi = calculateBMI(p.heightCm, p.weightKg)
+      const goalObj = FITNESS_GOALS.find(g => g.id === p.goal) || FITNESS_GOALS[0]
+      const openAccountSheet = () => {
+        useUI.getState().openSheet(close => (
+          <AccountInfoSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
+        ))
+      }
+      const openCompletionSheet = () => {
+        useUI.getState().openSheet(close => (
+          <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
+        ))
+      }
+
+      return <>
+        {/* Delband-style Profile & Biometrics Card */}
+        <div className="card mb-4 p-4.5 rounded-3xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 shadow-sm text-start">
+          <div className="flex items-center gap-3.5 mb-3.5">
+            <div className="w-14 h-14 rounded-full p-[2px] bg-gradient-to-br from-[#0284C7] to-[#38BDF8] shrink-0 shadow-sm">
+              <div className="w-full h-full rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[#0284C7] font-black text-[20px]">
+                {p.fullName ? p.fullName.charAt(0) : <Icon name="personCircle" />}
+              </div>
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[17px] font-extrabold text-[var(--label)] truncate">
+                  {p.fullName || (user?.name) || (lang === 'fa' ? 'ورزشکار بیوپاد' : 'BioPad Athlete')}
+                </span>
+                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#0284C7]/15 text-[#0284C7] border border-[#0284C7]/20 shrink-0">
+                  {lang === 'fa' ? `${toPersianDigits(completion)}٪ تکمیل` : `${completion}% complete`}
+                </span>
+              </div>
+              <div className="text-[12px] text-[var(--label-2)] mt-0.5 font-medium flex items-center gap-2">
+                <span>{p.phone || user?.email || (lang === 'fa' ? 'حساب محلی' : 'Local account')}</span>
+                <span>•</span>
+                <span>{lang === 'fa' ? goalObj.labelFa : goalObj.labelEn}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Completion Progress Bar */}
+          <div className="w-full bg-black/5 dark:bg-white/10 h-2 rounded-full overflow-hidden mb-3">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8] transition-all duration-500"
+              style={{ width: `${completion}%` }}
+            />
+          </div>
+
+          {/* Questionnaire CTA Callout if not 100% */}
+          {!p.deepProfileDone ? (
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={openCompletionSheet}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCompletionSheet() } }}
+              className="p-3 rounded-2xl bg-gradient-to-r from-[#0284C7]/10 to-[#38BDF8]/5 border border-[#0284C7]/20 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#0284C7]/15 transition-all"
+            >
+              <div className="min-w-0">
+                <div className="text-[12.5px] font-black text-[#0284C7] flex items-center gap-1.5">
+                  <Icon name="sparkles" style={{ fontSize: 13 }} />
+                  <span>{lang === 'fa' ? 'پرسشنامه‌ی بهتر بشناسیمت' : 'Get to Know You Flow'}</span>
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-[#0284C7]/20 text-[#0284C7]">
+                    {lang === 'fa' ? '+۳۰٪ امتیاز' : '+30%'}
+                  </span>
+                </div>
+                <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate">
+                  {lang === 'fa'
+                    ? 'ریتم خواب، پنجره کافئین، سابقه تمرین و مکمل‌ها'
+                    : 'Circadian rhythm, caffeine window & supplements'}
+                </div>
+              </div>
+              <div className="flex items-center gap-1 text-[11.5px] font-bold text-[#0284C7] shrink-0">
+                <span>{lang === 'fa' ? 'شروع' : 'Start'}</span>
+                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between text-[11px] text-[var(--label-2)] pt-1">
+              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+                <Icon name="checkCircle" style={{ fontSize: 12 }} />
+                <span>{lang === 'fa' ? 'پروفایل فیزیولوژیک تکمیل است (۱۰۰٪)' : 'Deep profile 100% complete'}</span>
+              </span>
+              <button
+                type="button"
+                onClick={openCompletionSheet}
+                className="text-[#0284C7] font-bold hover:underline cursor-pointer"
+              >
+                {lang === 'fa' ? 'ویرایش پرسشنامه' : 'Edit answers'}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Section: Biometrics & Physiology (Delband account_info_screen.dart) */}
+        <Section title={lang === 'fa' ? 'مشخصات بدنی و فیزیولوژی' : 'Biometrics & Physiology'}>
+          <Row
+            icon="figureStrength"
+            iconTint="var(--blue)"
+            title={lang === 'fa' ? 'قد' : 'Height'}
+            value={lang === 'fa' ? `${toPersianDigits(p.heightCm)} سانتی‌متر` : `${p.heightCm} cm`}
+            accessory="chevron"
+            onClick={openAccountSheet}
+          />
+          <Row
+            icon="scale"
+            iconTint="var(--acc)"
+            title={lang === 'fa' ? 'وزن بدن' : 'Body Weight'}
+            value={lang === 'fa' ? `${toPersianDigits(p.weightKg)} کیلوگرم` : `${p.weightKg} kg`}
+            accessory="chevron"
+            onClick={openAccountSheet}
+          />
+          <Row
+            icon="chart"
+            iconTint="var(--teal)"
+            title={lang === 'fa' ? 'شاخص توده‌ی بدنی (BMI)' : 'Body Mass Index (BMI)'}
+            subtitle={lang === 'fa' ? bmi.labelFa : bmi.labelEn}
+            value={lang === 'fa' ? toPersianDigits(bmi.bmi) : String(bmi.bmi)}
+            accessory={null}
+          />
+          <Row
+            icon="heart"
+            iconTint="var(--red)"
+            title={lang === 'fa' ? 'گروه خونی' : 'Blood Type'}
+            value={p.bloodType || '–'}
+            accessory="chevron"
+            onClick={openAccountSheet}
+          />
+          <Row
+            icon="flame"
+            iconTint="var(--orange)"
+            title={lang === 'fa' ? 'هدف ورزشی اصلی' : 'Primary Fitness Goal'}
+            value={lang === 'fa' ? goalObj.labelFa : goalObj.labelEn}
+            accessory="chevron"
+            onClick={openAccountSheet}
+          />
+          <Row
+            icon="person"
+            iconTint="var(--indigo)"
+            title={lang === 'fa' ? 'ویرایش اطلاعات حساب و بیومتریک' : 'Edit Account Info & Biometrics'}
+            subtitle={lang === 'fa' ? 'نام، تلفن، ایمیل، تاریخ تولد و مقادیر دقیق' : 'Name, phone, email & exact values'}
+            accessory="chevron"
+            onClick={openAccountSheet}
+          />
+        </Section>
+
+        {/* The server: which one, which account, how that stands, "Sync now". A paired phone's
+            Admin and Disconnect sit in the same block; a browser's account rows follow in their own. */}
+        {user && !DEMO && <ServerSyncSection>
+          {MOBILE && <>
+            {user.admin && <Row icon="crown" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
+            <AccountIdRow id={user.id} />
+            <Row icon="signOut" iconTint="var(--red)" title={t('Disconnect')} danger onClick={disconnect} />
+          </>}
+        </ServerSyncSection>}
 
       {/* account (demo and mobile builds have nothing to sign in to) */}
       {!(MOBILE && user) && <Section title={MOBILE ? t('Your data') : DEMO ? t('Demo') : t('Account')}>
@@ -889,28 +1064,43 @@ export default function Settings({ page = null, find = null, via = null }) {
           <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={signOutHere} />
           <Row icon="shield" iconTint="var(--red)" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
           <AccountIdRow id={user.id} />
-        </> : webauthnOK() ? <>
-          <Row icon="plusCircle" iconTint="var(--acc)" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
-          <Row icon="fingerprint" iconTint="var(--blue)" title={t('Sign in with passkey')} accessory="chevron" onClick={passkeySignIn} />
-          {/* The Login screen offers both of these; a guest who skipped it had no way to either from here. */}
-          {pwOn && <Row icon="plusCircle" iconTint="var(--orange)" title={t('Create profile with a password')} accessory="chevron" onClick={openPasswordRegister} />}
-          {pwOn && <Row icon="key" iconTint="var(--orange)" title={t('Sign in with password')} accessory="chevron" onClick={() => openPasswordSignIn()} />}
-          <Row icon="qr" iconTint="var(--blue)" title={t('Use a code from your other device')} accessory="chevron" onClick={openDeviceLinkRedeem} />
-          <KeptChangesRows />
-        </> : pwOn ? <>
-          {/* No passkeys in this browser (plain http on a LAN address, say): a password is the way in. */}
-          <Row icon="plusCircle" iconTint="var(--acc)" title={t('Create new profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={openPasswordRegister} />
-          <Row icon="key" iconTint="var(--orange)" title={t('Sign in with password')} accessory="chevron" onClick={() => openPasswordSignIn()} />
-          <KeptChangesRows />
         </> : <>
-          <Row icon="lock" iconTint="var(--grey)" title={t('Passkeys not supported in this browser.')} />
-          <KeptChangesRows />
+          {isLocalhost() && (
+            <Row
+              icon="bolt"
+              iconTint="#0284C7"
+              title="ورود سریع به حساب مدیر لوکال‌هاست"
+              subtitle="فعال‌سازی آنی اکانت شایان (مدیر) بدون پسکی و بدون پسورد"
+              accessory="chevron"
+              onClick={() => loginAsLocalAdmin()}
+            />
+          )}
+          {webauthnOK() ? <>
+            <Row icon="plusCircle" iconTint="var(--acc)" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
+            <Row icon="fingerprint" iconTint="var(--blue)" title={t('Sign in with passkey')} accessory="chevron" onClick={passkeySignIn} />
+            {/* The Login screen offers both of these; a guest who skipped it had no way to either from here. */}
+            {pwOn && <Row icon="plusCircle" iconTint="var(--orange)" title={t('Create profile with a password')} accessory="chevron" onClick={openPasswordRegister} />}
+            {pwOn && <Row icon="key" iconTint="var(--orange)" title={t('Sign in with password')} accessory="chevron" onClick={() => openPasswordSignIn()} />}
+            <Row icon="qr" iconTint="var(--blue)" title={t('Use a code from your other device')} accessory="chevron" onClick={openDeviceLinkRedeem} />
+            <KeptChangesRows />
+          </> : pwOn ? <>
+            {/* No passkeys in this browser (plain http on a LAN address, say): a password is the way in. */}
+            <Row icon="plusCircle" iconTint="var(--acc)" title={t('Create new profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={openPasswordRegister} />
+            <Row icon="key" iconTint="var(--orange)" title={t('Sign in with password')} accessory="chevron" onClick={() => openPasswordSignIn()} />
+            <KeptChangesRows />
+          </> : <>
+            <Row icon="lock" iconTint="var(--grey)" title={t('Passkeys not supported in this browser.')} />
+            <KeptChangesRows />
+          </>}
         </>}
       </Section>}
       {/* The connection banner already says this to a guest; the line is for when it is switched
           off, or its × hid it (#454). */}
       {!user && !DEMO && !MOBILE && !(showsConnection(S) && showsLocalLine(S)) && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Guest mode: your data lives only in this browser.')}</p>}
-    </>,
+      </>
+    },
+
+    subscription: () => <SubscriptionManagementView />,
   }
 
   /* ---------------- a page ---------------- */
@@ -931,13 +1121,20 @@ export default function Settings({ page = null, find = null, via = null }) {
 
   /* ---------------- the root ---------------- */
   return <SettingsRoot S={S} update={update} ctx={ctx} preview={preview} open={open} user={user} sync={sync} lang={lang}
-    home={() => nav('/home')} go={(hit) => {
+    home={() => nav('/home')} nav={nav} signOutHere={signOutHere} toast={toast} go={(hit) => {
       if (hit.page === 'coach') { nav('/coach/setup'); return }
       nav('/settings/' + hit.page, hit.isPage ? undefined : { state: hit.via ? { find: hit.title, via: hit.via } : { find: hit.title } })
     }} />
 }
 
-function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, go, lang }) {
+function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: propNav, go, lang, signOutHere, toast }) {
+  const routerNav = useNavigate()
+  const nav = propNav || routerNav
+  const profile = profileOf(S)
+  const completionPercent = calculateProfileCompletion(profile)
+  const sub = S?.subscription || DEFAULT_SUBSCRIPTION
+  const allTiers = getActivePlanTiers(S)
+  const tier = allTiers[sub.tier] || allTiers.plus || PLAN_TIERS.plus
   // The router's key for this history entry (what useLocation().key reads), taken once.
   const [key] = useState(() => window.history.state?.key || null)
   const [q, setQ] = useState(() => (key && lastQuery.key === key ? lastQuery.q : ''))
@@ -971,7 +1168,7 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, go, lan
       <div className="card card-sleep" style={{ padding: '16px 18px', marginBottom: 16 }}>
         <div className="row between" style={{ gap: 12, alignItems: 'center' }}>
           <div className="row" style={{ gap: 14, alignItems: 'center' }}>
-            <span className="card-icon-squircle purple">
+            <span className="card-icon-squircle blue">
               <Icon name="palette" />
             </span>
             <span style={{ fontSize: 16, fontWeight: 700 }}>{t('Theme')}</span>
@@ -989,18 +1186,331 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, go, lan
         </div>
       </div>
       <Section>
-        <button className="lrow tap sp-acct" onClick={() => open('account')}>
-          <span className={'sp-avatar' + (initial ? ' on' : '')} aria-hidden="true">{initial || <Icon name="personCircle" />}</span>
-          <span className="lrow-m"><span className="lrow-t">{acct.title}</span><span className="lrow-s">{acct.sub}</span></span>
-          <Icon name="chevronRight" className="lrow-c" />
-        </button>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => open('account')}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('account') } }}
+          className="lrow tap sp-acct flex flex-col !items-stretch !h-auto p-4 cursor-pointer"
+          style={{ minHeight: 'unset' }}
+        >
+          {/* Header Row: Avatar, Name, Phone/Subtitle, Chevron */}
+          <div className="flex items-center w-full">
+            <span className={'sp-avatar' + (initial ? ' on' : '')} aria-hidden="true">
+              {initial || <Icon name="personCircle" />}
+            </span>
+            <span className="lrow-m">
+              <span className="lrow-t">{acct.title}</span>
+              <span className="lrow-s">{acct.sub}</span>
+            </span>
+            <Icon name="chevronRight" className="lrow-c" />
+          </div>
+
+          {/* Delband-style Subscription Pill */}
+          <div className="flex justify-center mt-2.5">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={e => {
+                e.stopPropagation()
+                open('subscription')
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.stopPropagation()
+                  e.preventDefault()
+                  open('subscription')
+                }
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black cursor-pointer transition-all active:scale-95"
+              style={{
+                background: `${tier.color}18`,
+                color: tier.color,
+                border: `1px solid ${tier.color}35`,
+              }}
+            >
+              <Icon name={sub.tier === 'basic' ? 'sparkles' : 'checkCircle'} style={{ fontSize: 11 }} />
+              <span>
+                {sub.tier === 'basic'
+                  ? (lang === 'fa' ? 'حساب سلامت فعال است — پلن پایه' : 'BioPad Active — Basic Plan')
+                  : (lang === 'fa' ? `حساب سلامت فعال است — ${tier.titleFa}` : `BioPad Active — ${tier.titleEn}`)}
+              </span>
+              <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
+            </div>
+          </div>
+
+          {/* Delband-style Profile Completion Bar */}
+          <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 text-start">
+            <div className="flex items-center justify-between text-[11px] font-bold mb-1.5">
+              <span className="text-[var(--label)]">{lang === 'fa' ? 'تکمیل پروفایل' : 'Profile Completion'}</span>
+              <span className="text-[#0284C7] font-black">{lang === 'fa' ? `${toPersianDigits(completionPercent)}٪` : `${completionPercent}%`}</span>
+            </div>
+            <div className="w-full bg-black/5 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8] transition-all duration-500"
+                style={{ width: `${completionPercent}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Delband-style Questionnaire Callout («بهتر بشناسیمت») */}
+          {!profile.deepProfileDone ? (
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={e => {
+                e.stopPropagation()
+                useUI.getState().openSheet(close => (
+                  <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
+                ))
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.stopPropagation()
+                  e.preventDefault()
+                  useUI.getState().openSheet(close => (
+                    <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
+                  ))
+                }
+              }}
+              className="mt-3 p-2.5 rounded-2xl bg-gradient-to-r from-[#0284C7]/10 to-[#38BDF8]/5 border border-[#0284C7]/20 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#0284C7]/15 transition-all text-start"
+            >
+              <div className="min-w-0">
+                <div className="text-[12px] font-black text-[#0284C7] flex items-center gap-1.5">
+                  <Icon name="sparkles" style={{ fontSize: 12 }} />
+                  <span>{lang === 'fa' ? 'بهتر بشناسیمت' : 'Know You Better'}</span>
+                  <span className="text-[9.5px] font-bold px-1.5 py-0.2 rounded-md bg-[#0284C7]/20 text-[#0284C7]">
+                    {lang === 'fa' ? '+۳۰٪' : '+30%'}
+                  </span>
+                </div>
+                <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
+                  {lang === 'fa'
+                    ? 'با چند پاسخ کوتاه، بیوپاد را دقیق‌تر کن'
+                    : 'Help BioPad personalize your hydration & rest'}
+                </div>
+              </div>
+              <div className="flex items-center gap-1 text-[11px] font-bold text-[#0284C7] shrink-0">
+                <span>{lang === 'fa' ? 'شروع' : 'Start'}</span>
+                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
+              </div>
+            </div>
+          ) : (
+            <div className="mt-2.5 flex items-center justify-between text-[11px] text-[var(--label-3)]">
+              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+                <Icon name="checkCircle" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'پاسخ‌های تکمیلی ثبت شده است' : 'Deep profile questionnaire complete'}</span>
+              </span>
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation()
+                  useUI.getState().openSheet(close => (
+                    <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
+                  ))
+                }}
+                className="text-[#0284C7] font-bold hover:underline cursor-pointer"
+              >
+                {lang === 'fa' ? 'ویرایش' : 'Edit'}
+              </button>
+            </div>
+          )}
+        </div>
       </Section>
+
+      {/* BioPad Special Add-ons & Marketplace Entry Card (Two-Tier, Double Height) */}
+      <div className="mb-4">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={e => {
+            e.preventDefault()
+            open('marketplace')
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              open('marketplace')
+            }
+          }}
+          className="w-full text-start p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[114px] flex flex-col justify-between"
+          style={{
+            background: 'linear-gradient(135deg, rgba(224, 242, 254, 0.85) 0%, rgba(240, 249, 255, 0.7) 50%, rgba(224, 231, 255, 0.85) 100%)',
+          }}
+        >
+          {/* Tier 1: Header Row */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <AddonCube3dSvg size={48} />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[16px] font-extrabold text-[#17131E] truncate">
+                    {lang === 'fa' ? 'افزودنی‌های ویژه‌ی بیوپاد' : 'BioPad Special Add-ons'}
+                  </span>
+                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#0284C7]/15 text-[#0284C7] shrink-0 border border-[#0284C7]/20">
+                    {lang === 'fa' ? `${toPersianDigits(activeAddonsCount(S))} فعال` : `${activeAddonsCount(S)} active`}
+                  </span>
+                </div>
+                <div className="text-[11.5px] text-[#4A4553] truncate mt-0.5 font-medium">
+                  {lang === 'fa'
+                    ? 'شخصی‌سازی ماژول‌های هوشمند، پایشگرها و رژیم'
+                    : 'Smart modules, health sensors & nutrition'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Tier 2: Active Chips & Swapped/Reversed Market Action Button */}
+          <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
+            {/* Active module tags preview */}
+            <div className="flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] border border-[#0284C7]/20">
+                <Icon name="drop" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'آب' : 'Water'}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#8B5E34] border border-[#8B5E34]/20">
+                <Icon name="coffee" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'کافئین' : 'Caffeine'}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] border border-[#059669]/20">
+                <Icon name="flame" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'پروتئین' : 'Protein'}</span>
+              </span>
+            </div>
+
+            {/* Action Button: Swapped side, Reversed Chevron Arrow */}
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
+              <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+              <span>{lang === 'fa' ? 'جزئیات مارکت' : 'Details & Market'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* BioPad Subscription Entry Card */}
+      {(() => {
+        const sub = S?.subscription || DEFAULT_SUBSCRIPTION
+        const currentTiers = getActivePlanTiers(S)
+        const tier = currentTiers[sub.tier] || currentTiers.plus || PLAN_TIERS.plus
+        const daysLeft = sub.daysLeft ?? 38
+        return (
+          <div className="mb-4">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => open('subscription')}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('subscription') } }}
+              className="w-full text-start p-4 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer"
+              style={{
+                background: `linear-gradient(135deg, ${tier.color}15 0%, var(--surface) 60%, ${tier.color}08 100%)`,
+                border: `1.5px solid ${tier.color}35`,
+              }}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
+                    style={{
+                      background: `linear-gradient(135deg, ${tier.color} 0%, ${tier.color}cc 100%)`,
+                      color: '#FFFFFF',
+                    }}
+                  >
+                    <Icon name="gem" style={{ fontSize: 22 }} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[16px] font-extrabold text-[var(--label)] truncate">
+                        {lang === 'fa' ? `اشتراک بیوپاد · ${tier.titleFa}` : `BioPad ${tier.titleEn}`}
+                      </span>
+                      <span
+                        className="text-[10px] font-black px-2.5 py-0.5 rounded-full shrink-0 border"
+                        style={{
+                          background: `${tier.color}22`,
+                          color: tier.color,
+                          borderColor: `${tier.color}44`,
+                        }}
+                      >
+                        {sub.tier === 'basic'
+                          ? (lang === 'fa' ? 'پلن پایه' : 'Basic Free')
+                          : (lang === 'fa' ? `${toPersianDigits(daysLeft)} روز باقی‌مانده` : `${daysLeft}d left`)}
+                      </span>
+                      {sub.isTrial && (
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
+                          {lang === 'fa' ? 'هدیه' : 'Gift'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11.5px] text-[var(--label-2)] truncate mt-0.5 font-medium">
+                      {lang === 'fa' ? tier.taglineFa : tier.taglineEn}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[var(--label-2)] border border-black/5 dark:border-white/10">
+                    <Icon name="sparkles" style={{ fontSize: 11, color: tier.color }} />
+                    <span>{sub.tier === 'premium' ? (lang === 'fa' ? 'پریمیوم نامحدود' : 'Premium VIP') : sub.tier === 'plus' ? (lang === 'fa' ? 'امکانات پلاس' : 'Plus Tier') : (lang === 'fa' ? 'ارتقا به پلاس' : 'Upgrade')}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[var(--label-2)] border border-black/5 dark:border-white/10">
+                    <span>{sub.autoRenew ? (lang === 'fa' ? 'تمدید خودکار فعال' : 'Auto-renew ON') : (lang === 'fa' ? 'تمدید دستی' : 'Manual')}</span>
+                  </span>
+                </div>
+
+                <div
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95"
+                  style={{ background: tier.color }}
+                >
+                  <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+                  <span>{lang === 'fa' ? (sub.tier === 'basic' ? 'خرید اشتراک' : 'مدیریت اشتراک') : (sub.tier === 'basic' ? 'Upgrade' : 'Manage')}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
       {ROOT_GROUPS.map(g => g.filter(id => pageVisible(id, ctx))).filter(g => g.length).map(g => (
         <Section key={g[0]}>
           {g.map(id => <Row key={id} icon={PAGES[id].icon} iconTint={PAGES[id].tint} title={t(PAGES[id].title)}
             value={preview[id]?.() || null} accessory="chevron" onClick={() => open(id)} className="sp-root-row" />)}
         </Section>
       ))}
+
+      {/* Admin Panel Direct Entry */}
+      {(user?.admin || isLocalhost()) && (
+        <Section title={lang === 'fa' ? 'مدیریت و کنترل سرور' : 'Administration'}>
+          <Row
+            icon="crown"
+            iconTint="#0284C7"
+            title={lang === 'fa' ? 'پنل مدیریت ادمین' : 'Admin dashboard'}
+            subtitle={lang === 'fa' ? 'مدیریت کاربران، وضعیت هوش مصنوعی، کدهای دعوت و لاگ‌ها' : 'Users, AI Coach, invites and audit'}
+            accessory="chevron"
+            onClick={() => nav('/admin')}
+            className="sp-root-row"
+          />
+        </Section>
+      )}
+
+      {/* Delband-style Logout Button */}
+      {user && !DEMO && (
+        <div className="mt-6 mb-2">
+          <button
+            type="button"
+            onClick={signOutHere}
+            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-red-500/10 hover:bg-red-500/15 text-red-600 dark:text-red-400 font-extrabold text-[13px] transition-all border border-red-500/20 active:scale-[0.98] cursor-pointer"
+          >
+            <Icon name="signOut" style={{ fontSize: 16 }} />
+            <span>{lang === 'fa' ? 'خروج از حساب' : t('Sign out')}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Delband-style Medical Disclaimer & Version Note */}
+      <div className="text-center text-[11px] text-[var(--label-3)] py-3 px-4 leading-relaxed font-medium">
+        {lang === 'fa'
+          ? 'نسخه‌ی ۱٫۸٫۰ — بیوپاد ابزار پایش سلامت و عملکرد ورزشی است و جایگزین توصیه‌ی مستقیم پزشک نیست.'
+          : 'BioPad is a health & athletic performance monitoring tool and does not replace medical advice.'}
+      </div>
       <div className="dim small sp-version">{lang === 'fa' ? 'بیو پاد · BioPad v' + __APP_VERSION__ : 'openGym v' + __APP_VERSION__}</div>
     </>}
   </div>

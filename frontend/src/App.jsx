@@ -40,12 +40,22 @@ import Library from './domains/exercises/views/ExercisesView.jsx'
 import Muscles from './views/exercises/Muscles.jsx'
 import StructuralBalance from './views/progress/StructuralBalance.jsx'
 import ProgressPhotos from './views/progress/ProgressPhotos.jsx'
+import WeightTrend from './views/progress/WeightTrend.jsx'
 import { SettingsRoute } from './views/settings/Settings.jsx'
-import Admin from './views/admin/Admin.jsx'
+import AdminGuard from './views/admin/AdminGuard.jsx'
 import CoachChat from './views/coach/CoachChat.jsx'
 import Measurements from './views/progress/Measurements.jsx'
 import CoachIntake from './views/coach/CoachIntake.jsx'
 import CoachSetup from './views/coach/CoachSetup.jsx'
+import DailyNotesView from './views/today/DailyNotesView.jsx'
+import GymMembershipView from './views/today/GymMembershipView.jsx'
+import NutritionView from './views/today/NutritionView.jsx'
+import HydrationView from './views/today/HydrationView.jsx'
+import CaffeineView from './views/today/CaffeineView.jsx'
+import SleepTrackerView from './views/today/SleepTrackerView.jsx'
+import ReadinessDetailView from './views/today/ReadinessDetailView.jsx'
+import { AddonsMarketplaceView, AddonDetailView } from './views/addons/index.js'
+import SubscriptionPlansView from './views/settings/SubscriptionPlansView.jsx'
 
 // last known scrollY per route, so back-navigation can put the page where it was
 const scrollPositions = new Map()
@@ -208,6 +218,7 @@ function Shell() {
               {/* Gym check-in — switched off in Settings, the route falls through to the
                   catch-all redirect below. */}
               {S.checkIn !== false && <Route path="/checkin" element={<CheckIn />} />}
+              <Route path="/membership" element={<GymMembershipView />} />
               <Route path="/plan" element={<Plan />} />
               <Route path="/plan/r/:id" element={<RoutineEdit />} />
               <Route path="/workout" element={<Workout />} />
@@ -218,6 +229,22 @@ function Shell() {
               <Route path="/structural-balance" element={<StructuralBalance />} />
               <Route path="/progress-photos" element={<ProgressPhotos />} />
               <Route path="/measurements" element={<Measurements />} />
+              <Route path="/weight-trend" element={<WeightTrend />} />
+              <Route path="/daily-note" element={<DailyNotesView />} />
+              <Route path="/nutrition" element={<NutritionView />} />
+              <Route path="/hydration" element={<HydrationView />} />
+              <Route path="/caffeine" element={<CaffeineView />} />
+              <Route path="/sleep" element={<SleepTrackerView />} />
+              <Route path="/readiness" element={<ReadinessDetailView />} />
+              <Route path="/recovery" element={<Navigate to="/readiness" replace />} />
+              <Route path="/marketplace" element={<AddonsMarketplaceView />} />
+              <Route path="/addons" element={<AddonsMarketplaceView />} />
+              <Route path="/addons/:addonId" element={<AddonDetailView />} />
+              <Route path="/subscription" element={<Navigate to="/settings/subscription" replace />} />
+              <Route path="/subscription/plans" element={<SubscriptionPlansView />} />
+              <Route path="/settings/subscription/plans" element={<SubscriptionPlansView />} />
+              <Route path="/settings/marketplace" element={<AddonsMarketplaceView />} />
+              <Route path="/settings/addons" element={<AddonsMarketplaceView />} />
               <Route path="/settings" element={<SettingsRoute />} />
               <Route path="/settings/:page" element={<SettingsRoute />} />
               {/* The Coach screens gate themselves on the instance config; the routes exist
@@ -227,7 +254,7 @@ function Shell() {
               <Route path="/coach/intake" element={<CoachIntake />} />
               <Route path="/coach/proposal" element={<Navigate to="/coach" replace />} />
               <Route path="/coach/setup" element={<CoachSetup />} />
-              <Route path="/admin" element={user?.admin ? <Admin /> : <Navigate to="/home" replace />} />
+              <Route path="/admin" element={<AdminGuard />} />
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>
           )}

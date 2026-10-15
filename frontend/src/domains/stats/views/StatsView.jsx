@@ -6,6 +6,7 @@ import { t, getLang, baseLang } from '../../../lib/i18n/i18n.js'
 import { loadOfWeeklyPlan } from '../../../lib/exercise/muscles.js'
 import { hasEffort, hasEstimableEffort } from '../../../lib/progression/effort.js'
 import Icon from '../../../components/ui/Icon.jsx'
+import PageHeader from '../../../components/ui/PageHeader.jsx'
 
 // Sub-features of Stats domain
 import ActivityHeatmapCard from '../features/activity/ActivityHeatmapCard.jsx'
@@ -16,6 +17,7 @@ import StructuralBalanceCard from '../features/structural-balance/StructuralBala
 import ProgressPhotosCard from '../features/progress-photos/ProgressPhotosCard.jsx'
 import BodyMeasurementsCard from '../features/body-measurements/BodyMeasurementsCard.jsx'
 import EffortCard from '../features/effort/EffortCard.jsx'
+import GymMembershipStatsCard from '../features/gym-membership/GymMembershipStatsCard.jsx'
 
 export default function StatsView() {
   const nav = useNavigate()
@@ -31,20 +33,22 @@ export default function StatsView() {
   return (
     <div className="flex flex-col gap-4">
       {/* Header */}
-      <div className="hdr">
-        <div>
-          <h1>{isFa ? 'آمار و تحلیل عملکرد' : t('Stats')}</h1>
-          <div className="sub">{isFa ? 'پایش جامع پیشرفت، رکوردها و بار تمرینی' : t('Progress & history')}</div>
-        </div>
-        <button
-          className="iconbtn"
-          onClick={() => nav('/history')}
-          aria-label={t('History')}
-          title={t('History')}
-        >
-          <Icon name="history" />
-        </button>
-      </div>
+      <PageHeader
+        title={isFa ? 'آمار و تحلیل عملکرد' : t('Stats')}
+        subtitle={isFa ? 'پایش جامع پیشرفت، رکوردها و بار تمرینی' : t('Progress & history')}
+        showBack={false}
+        actions={
+          <button
+            type="button"
+            className="iconbtn"
+            onClick={() => nav('/history')}
+            aria-label={t('History')}
+            title={t('History')}
+          >
+            <Icon name="history" />
+          </button>
+        }
+      />
 
       {/* 1. Activity Heatmap & Top Stats */}
       <ActivityHeatmapCard
@@ -61,7 +65,7 @@ export default function StatsView() {
       )}
 
       {/* 3. Body Weight Trend & Goals Spec Card */}
-      <WeightTrendCard S={S} />
+      <WeightTrendCard S={S} nav={nav} />
 
       {/* 4. Exercise PRs & Progressive Overload Spec Card */}
       <ExerciseProgressCard S={S} workouts={workouts} />
@@ -77,6 +81,9 @@ export default function StatsView() {
 
       {/* 8. Effort (RPE/RIR) Spec Card */}
       {(hasEffort(S) || hasEstimableEffort(S)) && <EffortCard S={S} nav={nav} />}
+
+      {/* 9. Gym Membership & Loyalty Tenure Spec Card */}
+      <GymMembershipStatsCard S={S} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { motion } from 'framer-motion'
 import { TEMPLATES, DEFAULT_TEMPLATE_ID } from '../../../../lib/progression/structuralBalanceTemplates.js'
 import { computeBalance } from '../../../../lib/progression/structuralBalance.js'
 import { tappable } from '../../../../lib/hooks/use-sheet-keyboard.js'
@@ -100,10 +101,14 @@ export default function StructuralBalanceCard({ S, nav }) {
                 </span>
               </div>
               <div className="struct-bar-track">
-                <div
+                <motion.div
                   className="struct-bar-fill"
-                  style={{
+                  initial={{ width: 0 }}
+                  animate={{
                     width: `${Math.min(100, (lift.pct / (lift.target || 100)) * 100)}%`,
+                  }}
+                  transition={{ duration: 0.7, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
                     background: lift.color,
                   }}
                 />

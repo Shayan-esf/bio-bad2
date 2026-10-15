@@ -2247,4 +2247,5 @@ export default {
   "Category": "श्रेणी",
   "Categories": "श्रेणियां",
   "Workout type": "कसरत کا प्रकार",
+  'Subscription': 'सदस्यता',
 }

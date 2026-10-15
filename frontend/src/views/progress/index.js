@@ -8,3 +8,4 @@ export {
   todaysWorkout, openProgressCompare,
 } from './ProgressPhotos.jsx'
 export { default as StructuralBalance } from './StructuralBalance.jsx'
+export { default as WeightTrend } from './WeightTrend.jsx'

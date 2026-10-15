@@ -2250,4 +2250,5 @@ export default {
   "Category": "Kategória",
   "Categories": "Kategóriák",
   "Workout type": "Edzés típusa",
+  'Subscription': 'Előfizetés',
 }

@@ -11,6 +11,7 @@ import { Button, Segmented } from '../../components/ui/controls.jsx'
 import { askAddDeviceData } from '../../sheets.jsx'
 import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from '../../components/auth/PasswordAuth.jsx'
 import { openDeviceLinkRedeem } from '../../components/auth/Passkeys.jsx'
+import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
 
 function RegisterSheet({ close }) {
   const { setUser, pushState, pullState, loadConfig } = useStore()
@@ -62,6 +63,20 @@ function RegisterSheet({ close }) {
     </>}
     <div style={{ height: 12 }} />
     <Button variant="primary" onClick={go}>{t('Create passkey')}</Button>
+    {isLocalhost() && (
+      <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => loginAsLocalAdmin(close)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loginAsLocalAdmin(close) } }}
+          className="p-3 rounded-2xl bg-[#0284C7]/10 hover:bg-[#0284C7]/15 border border-[#0284C7]/20 flex items-center justify-center gap-2 text-[#0284C7] font-extrabold text-[12.5px] cursor-pointer transition-all"
+        >
+          <Icon name="bolt" style={{ fontSize: 15 }} />
+          <span>ورود سریع لوکال‌هاست (شایان - مدیر)</span>
+        </div>
+      </div>
+    )}
   </>
 }
 
@@ -102,6 +117,33 @@ export default function Login() {
     <div className="narrow" style={wrap}>
       {head}
       <div className="muted" style={{ marginBottom: 34 }}>{t('Your workouts. Your weights. Your profile.')}</div>
+      {isLocalhost() && (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => loginAsLocalAdmin()}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loginAsLocalAdmin() } }}
+          className="p-3.5 mb-4 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 flex items-center justify-between gap-3 cursor-pointer hover:bg-sky-500/20 active:scale-[0.98] transition-all select-none text-start shadow-sm"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-[#0284C7] flex items-center justify-center text-white shrink-0 shadow-sm">
+              <Icon name="bolt" style={{ fontSize: 16 }} />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[13px] font-black text-[#0284C7] dark:text-sky-400 leading-tight">
+                ورود سریع به حساب مدیر (لوکال‌هاست)
+              </div>
+              <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate font-medium">
+                اکانت شایان (مدیر) بدون نیاز به پسکی یا پسورد
+              </div>
+            </div>
+          </div>
+          <div className="px-2.5 py-1 rounded-lg bg-[#0284C7] text-white text-[11px] font-black shrink-0 flex items-center gap-1 shadow-sm">
+            <span>ورود</span>
+            <Icon name="chevronLeft" style={{ fontSize: 11 }} />
+          </div>
+        </div>
+      )}
       {webauthnOK() ? <>
         <Button variant="primary" icon="fingerprint" onClick={signIn}>{t('Sign in with passkey')}</Button>
         <div style={{ height: 10 }} />

@@ -1,0 +1,148 @@
+import { describe, it, expect } from 'vitest'
+import {
+  readinessOf,
+  withReadinessLogged,
+  evaluateSleepPillar,
+  evaluateStressMoodPillar,
+  evaluateActivityStrainPillar,
+  calculateComprehensiveReadiness,
+  calculateWeeklyReadinessHistory,
+  STRESS_LEVELS,
+  MOOD_LEVELS,
+} from './readiness-model.js'
+
+describe('Readiness & Recovery Model', () => {
+  it('reads default readiness correctly when empty', () => {
+    const S = {}
+    const r = readinessOf(S, '2026-10-16')
+    expect(r.stress).toBe(2)
+    expect(r.energy).toBe(4)
+    expect(r.mood).toBe(4)
+    expect(r.soreness).toBe('none')
+    expect(r.recorded).toBe(false)
+  })
+
+  it('records subjective readiness and immutably syncs to dayNotes', () => {
+    const S = { dayNotes: {} }
+    const updated = withReadinessLogged(S, '2026-10-16', {
+      stress: 4,
+      mood: 5,
+      energy: 5,
+      soreness: 'mild',
+    })
+
+    expect(updated.readiness['2026-10-16'].stress).toBe(4)
+    expect(updated.readiness['2026-10-16'].mood).toBe(5)
+    expect(updated.readiness['2026-10-16'].energy).toBe(5)
+    expect(updated.readiness['2026-10-16'].soreness).toBe('mild')
+    expect(updated.readiness['2026-10-16'].recorded).toBe(true)
+
+    // Day notes synced
+    expect(updated.dayNotes['2026-10-16'].energy).toBe(5)
+    expect(updated.dayNotes['2026-10-16'].mood).toBe(5)
+    expect(updated.dayNotes['2026-10-16'].sorenessLevel).toBe('mild')
+    expect(updated.dayNotes['2026-10-16'].contextTags).toContain('high_stress')
+  })
+
+  it('evaluates sleep pillar accurately with and without logged sleep', () => {
+    const S1 = { sleep: {} }
+    const p1 = evaluateSleepPillar(S1, '2026-10-16')
+    expect(p1.recorded).toBe(false)
+    expect(p1.score).toBe(75)
+
+    const S2 = {
+      sleep: {
+        '2026-10-16': {
+          totalMinutes: 480,
+          mainMinutes: 480,
+          napMinutes: 0,
+          quality: 'deep',
+          recorded: true,
+        },
+      },
+    }
+    const p2 = evaluateSleepPillar(S2, '2026-10-16')
+    expect(p2.recorded).toBe(true)
+    expect(p2.score).toBeGreaterThanOrEqual(90)
+  })
+
+  it('evaluates stress and mood pillar reflecting ratings', () => {
+    const highStress = {
+      readiness: {
+        '2026-10-16': { stress: 5, mood: 1, energy: 1, soreness: 'severe', recorded: true },
+      },
+    }
+    const pLow = evaluateStressMoodPillar(highStress, '2026-10-16')
+    expect(pLow.score).toBeLessThan(45)
+
+    const relaxed = {
+      readiness: {
+        '2026-10-16': { stress: 1, mood: 5, energy: 5, soreness: 'none', recorded: true },
+      },
+    }
+    const pHigh = evaluateStressMoodPillar(relaxed, '2026-10-16')
+    expect(pHigh.score).toBeGreaterThanOrEqual(95)
+  })
+
+  it('deducts muscular strain for heavy consecutive workout days', () => {
+    const S = {
+      workouts: [
+        { d: '2026-10-15', vol: 18000, ex: [{ sets: [{}, {}, {}, {}] }] },
+        { d: '2026-10-14', vol: 15000, ex: [{ sets: [{}, {}, {}, {}] }] },
+        { d: '2026-10-13', vol: 12000, ex: [{ sets: [{}, {}, {}, {}] }] },
+      ],
+    }
+    const strain = evaluateActivityStrainPillar(S, '2026-10-16')
+    expect(strain.consecutiveDays).toBe(3)
+    expect(strain.score).toBeLessThan(75)
+  })
+
+  it('calculates comprehensive readiness with battery score', () => {
+    const S = {
+      sleep: {
+        '2026-10-16': {
+          totalMinutes: 480,
+          mainMinutes: 480,
+          napMinutes: 0,
+          quality: 'deep',
+          recorded: true,
+        },
+      },
+      readiness: {
+        '2026-10-16': { stress: 1, mood: 5, energy: 5, soreness: 'none', recorded: true },
+      },
+      workouts: [],
+    }
+
+    const r = calculateComprehensiveReadiness(S, '2026-10-16')
+    expect(r.score).toBeGreaterThanOrEqual(90)
+    expect(r.batteryState).toBe('peak')
+    expect(r.tone).toBe('#10B981')
+    expect(r.pillars.sleep.recorded).toBe(true)
+    expect(r.pillars.stressMood.recorded).toBe(true)
+  })
+
+  it('returns active workout or completed workout overrides correctly', () => {
+    const SCompleted = {
+      workouts: [{ d: '2026-10-16', vol: 5000 }],
+    }
+    const r1 = calculateComprehensiveReadiness(SCompleted, '2026-10-16')
+    expect(r1.score).toBe(100)
+    expect(r1.batteryState).toBe('charged')
+
+    const SActive = {
+      active: { workout: { d: '2026-10-16' } },
+      workouts: [],
+    }
+    const r2 = calculateComprehensiveReadiness(SActive, '2026-10-16')
+    expect(r2.score).toBe(98)
+    expect(r2.batteryState).toBe('active')
+  })
+
+  it('generates 7-day battery history correctly', () => {
+    const S = { workouts: [], sleep: {} }
+    const history = calculateWeeklyReadinessHistory(S, '2026-10-16', 7)
+    expect(history.length).toBe(7)
+    expect(history[6].dateIso).toBe('2026-10-16')
+  })
+})

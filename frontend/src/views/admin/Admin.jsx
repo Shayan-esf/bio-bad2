@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
@@ -9,7 +9,9 @@ import { workoutVolume, setsDone } from '../../lib/history/history.js'
 import { confirmSheet } from '../../sheets.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import { Button } from '../../components/ui/controls.jsx'
+import { isLocalhost } from '../../lib/app/dev-auth.js'
 import AdminCoach from './AdminCoach.jsx'
+import AdminSubscription from './AdminSubscription.jsx'
 import '../../admin.css'
 
 // Admin-only operator dashboard (owner passkey + admin flag; guarded again server-side).
@@ -172,22 +174,24 @@ function InvitesCard({ invites, reload, inviteOnly }) {
         ? 'Sign-up is invite-only: someone needs one of these codes to create a profile. Each code works once.'
         : 'Sign-up is open, so codes are optional here. They only record who invited whom.'}
     </div>
-    {open.length ? <>
-      <div className="adm-group-t">Unused · tap to copy</div>
-      {open.map(i => <div key={i.code} className="row between" style={{ padding: '6px 0', borderBottom: 'var(--hair) solid var(--sep)' }}>
-        <button className="adm-code" onClick={() => copy(i.code)} aria-label={'copy ' + i.code}>{i.code}</button>
-        <div className="row" style={{ gap: 4 }}>
-          <button className="iconbtn adm-iconbtn" onClick={() => copy(i.code)} aria-label="copy"><Icon name="copy" /></button>
-          <button className="iconbtn adm-iconbtn" style={{ color: 'var(--red)' }} onClick={() => revoke(i.code)} aria-label="revoke"><Icon name="trash" /></button>
-        </div>
-      </div>)}
-    </> : null}
-    {used.length ? <>
-      <div className="adm-group-t" style={{ marginTop: open.length ? 12 : 0 }}>Already used</div>
-      {used.map(i => <div key={i.code} className="row between dim" style={{ padding: '6px 0', fontSize: '.82rem' }}>
-        <span style={{ fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', letterSpacing: '.06em' }}>{i.code}</span><span>→ {i.usedByName || 'used'}</span>
-      </div>)}
-    </> : null}
+    {open.length || used.length ? <div style={{ display: 'grid', gridTemplateColumns: open.length && used.length ? 'repeat(auto-fit, minmax(260px, 1fr))' : '1fr', gap: 16 }}>
+      {open.length ? <div>
+        <div className="adm-group-t">Unused · tap to copy ({open.length})</div>
+        {open.map(i => <div key={i.code} className="row between" style={{ padding: '6px 0', borderBottom: 'var(--hair) solid var(--sep)' }}>
+          <button className="adm-code" onClick={() => copy(i.code)} aria-label={'copy ' + i.code}>{i.code}</button>
+          <div className="row" style={{ gap: 4 }}>
+            <button className="iconbtn adm-iconbtn" onClick={() => copy(i.code)} aria-label="copy"><Icon name="copy" /></button>
+            <button className="iconbtn adm-iconbtn" style={{ color: 'var(--red)' }} onClick={() => revoke(i.code)} aria-label="revoke"><Icon name="trash" /></button>
+          </div>
+        </div>)}
+      </div> : null}
+      {used.length ? <div>
+        <div className="adm-group-t">Already used ({used.length})</div>
+        {used.map(i => <div key={i.code} className="row between dim" style={{ padding: '6px 0', fontSize: '.82rem' }}>
+          <span style={{ fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', letterSpacing: '.06em' }}>{i.code}</span><span>→ {i.usedByName || 'used'}</span>
+        </div>)}
+      </div> : null}
+    </div> : null}
     {!open.length && !used.length && <div className="adm-empty">No codes yet. "New code" makes one and copies it to your clipboard.</div>}
   </div>
 }
@@ -320,6 +324,9 @@ export default function Admin() {
     {/* The Coach setup. Renders nothing at all unless the instance offers the Coach, so an admin
         page on a box that never enabled it is byte-for-byte the page it was before. */}
     <AdminCoach />
+
+    {/* BioPad Subscription Plans & Pricing Management */}
+    <AdminSubscription />
 
     <InvitesCard invites={invites} reload={loadInvites} inviteOnly={inviteOnly} />
 

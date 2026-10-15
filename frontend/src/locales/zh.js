@@ -2247,4 +2247,5 @@ export default {
   "Category": "类别",
   "Categories": "类别",
   "Workout type": "训练类型",
+  'Subscription': '订阅',
 }

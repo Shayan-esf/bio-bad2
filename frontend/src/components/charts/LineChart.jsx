@@ -1,8 +1,32 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, useId } from 'react'
+import { motion } from 'framer-motion'
 import { fmtNum, fmtDate, MONTHS, isoOf } from '../../lib/i18n/format.js'
 import { t } from '../../lib/i18n/i18n.js'
 
 const W = 340   // viewBox width; the svg stretches to its container, height comes from `h`
+
+function coordsToSmoothPath(coords) {
+  if (!coords || coords.length === 0) return ''
+  if (coords.length === 1) return `M ${coords[0].x},${coords[0].y}`
+  if (coords.length === 2) {
+    return `M ${coords[0].x},${coords[0].y} L ${coords[1].x},${coords[1].y}`
+  }
+  let d = `M ${coords[0].x},${coords[0].y}`
+  for (let i = 0; i < coords.length - 1; i++) {
+    const p0 = coords[i === 0 ? 0 : i - 1]
+    const p1 = coords[i]
+    const p2 = coords[i + 1]
+    const p3 = coords[i + 2 < coords.length ? i + 2 : i + 1]
+
+    const cp1x = p1.x + (p2.x - p0.x) / 6
+    const cp1y = p1.y + (p2.y - p0.y) / 6
+    const cp2x = p2.x - (p3.x - p1.x) / 6
+    const cp2y = p2.y - (p3.y - p1.y) / 6
+
+    d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`
+  }
+  return d
+}
 
 // points: [{ t: ms, y: num, d?: iso, m?: 0..1, note?: str }] sorted by t.
 //   m    marks the point — a second reading carried by the same dot (bigger and more solid =
@@ -101,8 +125,12 @@ export default function LineChart({ points, h = 150, unit = '', color = 'var(--b
     })
   }
 
-  const poly = pts.map(p => X(p.t).toFixed(1) + ',' + Y(p.y).toFixed(1)).join(' ')
+  const coords = pts.map(p => ({ x: Number(X(p.t).toFixed(1)), y: Number(Y(p.y).toFixed(1)) }))
+  const smoothPath = coordsToSmoothPath(coords)
   const last = pts[pts.length - 1]
+  const areaPath = coords.length > 0
+    ? `${smoothPath} L ${coords[coords.length - 1].x},${H - P.b} L ${P.l},${H - P.b} Z`
+    : ''
   const gid = 'g' + Math.round(t0 % 1e7) + '_' + H
   const hoverSource = single ? [points[0]] : points
   const hoverDates = hoverSource.map(p => p.d || isoOf(new Date(p.t)))
@@ -140,17 +168,60 @@ export default function LineChart({ points, h = 150, unit = '', color = 'var(--b
             lines that share their values show as nested stripes instead of hiding each other. */}
         {multi ? series.map((s, k) => {
           const sw = 2 + (series.length - 1 - k) * 2.4
+          const sCoords = s.points.map(p => ({ x: Number(X(p.t).toFixed(1)), y: Number(Y(p.y).toFixed(1)) }))
+          const sSmooth = coordsToSmoothPath(sCoords)
           return <g key={'s' + k}>
-            {s.points.length > 1 && <polyline points={s.points.map(p => X(p.t).toFixed(1) + ',' + Y(p.y).toFixed(1)).join(' ')}
-              fill="none" stroke={s.color} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round" />}
+            {s.points.length > 1 && (
+              <motion.path
+                d={sSmooth}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={sw}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+              />
+            )}
             {s.points.map((p, i) => <circle key={i} cx={X(p.t)} cy={Y(p.y)} r={sw / 2 + 1.2} fill={s.color} />)}
           </g>
         }) : <>
-          <polygon points={`${P.l},${H - P.b} ${poly} ${X(last.t).toFixed(1)},${H - P.b}`} fill={`url(#${gid})`} />
-          <polyline points={poly} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+          {areaPath && (
+            <motion.path
+              d={areaPath}
+              fill={`url(#${gid})`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6 }}
+            />
+          )}
+          {smoothPath && (
+            <motion.path
+              d={smoothPath}
+              fill="none"
+              stroke={color}
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            />
+          )}
           {marked && pts.map((p, i) => (p.m == null ? null :
             <circle key={'m' + i} cx={X(p.t)} cy={Y(p.y)} r={2.4 + p.m * 3} fill={color} opacity={0.3 + p.m * 0.7} />))}
-          <circle cx={X(last.t)} cy={Y(last.y)} r="4" fill={color} />
+          <motion.circle
+            cx={X(last.t)}
+            cy={Y(last.y)}
+            r="4.5"
+            fill={color}
+            stroke="var(--surface, #fff)"
+            strokeWidth="1.5"
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.3, type: 'spring', stiffness: 350, damping: 20 }}
+          />
         </>}
         {hover && <g>
           <line className="cvl" x1={hover.x} y1={P.t} x2={hover.x} y2={H - P.b} stroke="var(--label-3)" strokeWidth="1" strokeDasharray="3 3" />

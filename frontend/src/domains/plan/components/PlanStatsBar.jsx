@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { motion } from 'framer-motion'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import { t, baseLang, getLang } from '../../../lib/i18n/i18n.js'
 import Icon from '../../../components/ui/Icon.jsx'
@@ -32,62 +33,98 @@ export default function PlanStatsBar({ S }) {
   if (routines.length === 0) return null
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-      <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs transition-all hover:border-[var(--sep-op)]">
-        <span className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-none">
-          <Icon name="clipboard" style={{ fontSize: 18 }} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-semibold text-[var(--label-2)] truncate">
-            {isFa ? 'روتین‌های تمرینی' : t('Routines')}
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3.5">
+      {/* 1. Routines */}
+      <motion.div
+        whileHover={{ y: -2 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        className="metric-stat-card blue bg-gradient-to-br from-blue-500/[0.09] via-[var(--surface)] to-[var(--surface)] border-blue-500/25 dark:border-blue-400/20"
+      >
+        <div className="metric-stat-top">
+          <div className="metric-stat-icon-wrap blue">
+            <Icon name="clipboard" />
           </div>
-          <div className="text-xl font-extrabold text-[var(--label-1)] tracking-tight">
-            {isFa ? toPersianDigits(stats.routinesCount) : stats.routinesCount}
-          </div>
+          <span className="metric-stat-badge">{isFa ? 'روتین‌ها' : t('Routines')}</span>
         </div>
-      </div>
+        <div className="metric-stat-body">
+          <div className="metric-stat-val-row">
+            <span className="metric-stat-num">
+              {isFa ? toPersianDigits(stats.routinesCount) : stats.routinesCount}
+            </span>
+            <span className="metric-stat-unit">{isFa ? 'برنامه' : t('routines')}</span>
+          </div>
+          <span className="metric-stat-lbl">{isFa ? 'روتین‌های تمرینی' : t('Workout routines')}</span>
+        </div>
+      </motion.div>
 
-      <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs transition-all hover:border-[var(--sep-op)]">
-        <span className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-none">
-          <Icon name="dumbbell" style={{ fontSize: 18 }} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-semibold text-[var(--label-2)] truncate">
-            {isFa ? 'حرکات برنامه‌ریزی‌شده' : t('Exercises')}
+      {/* 2. Exercises */}
+      <motion.div
+        whileHover={{ y: -2 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        className="metric-stat-card green bg-gradient-to-br from-emerald-500/[0.09] via-[var(--surface)] to-[var(--surface)] border-emerald-500/25 dark:border-emerald-400/20"
+      >
+        <div className="metric-stat-top">
+          <div className="metric-stat-icon-wrap green">
+            <Icon name="dumbbell" />
           </div>
-          <div className="text-xl font-extrabold text-[var(--label-1)] tracking-tight">
-            {isFa ? toPersianDigits(stats.exTotal) : stats.exTotal}
-          </div>
+          <span className="metric-stat-badge">{isFa ? 'حرکات' : t('Exercises')}</span>
         </div>
-      </div>
+        <div className="metric-stat-body">
+          <div className="metric-stat-val-row">
+            <span className="metric-stat-num">
+              {isFa ? toPersianDigits(stats.exTotal) : stats.exTotal}
+            </span>
+            <span className="metric-stat-unit">{isFa ? 'حرکت' : t('exercises')}</span>
+          </div>
+          <span className="metric-stat-lbl">{isFa ? 'حرکات برنامه‌ریزی‌شده' : t('Planned exercises')}</span>
+        </div>
+      </motion.div>
 
-      <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs transition-all hover:border-[var(--sep-op)]">
-        <span className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-none">
-          <Icon name="repeat" style={{ fontSize: 18 }} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-semibold text-[var(--label-2)] truncate">
-            {isFa ? 'مجموع ست‌ها' : t('Total sets')}
+      {/* 3. Total Sets */}
+      <motion.div
+        whileHover={{ y: -2 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        className="metric-stat-card orange bg-gradient-to-br from-amber-500/[0.09] via-[var(--surface)] to-[var(--surface)] border-amber-500/25 dark:border-amber-400/20"
+      >
+        <div className="metric-stat-top">
+          <div className="metric-stat-icon-wrap orange">
+            <Icon name="repeat" />
           </div>
-          <div className="text-xl font-extrabold text-amber-500 tracking-tight">
-            {isFa ? toPersianDigits(stats.setsTotal) : stats.setsTotal}
-          </div>
+          <span className="metric-stat-badge">{isFa ? 'ست‌ها' : t('Sets')}</span>
         </div>
-      </div>
+        <div className="metric-stat-body">
+          <div className="metric-stat-val-row">
+            <span className="metric-stat-num text-amber-600 dark:text-amber-400">
+              {isFa ? toPersianDigits(stats.setsTotal) : stats.setsTotal}
+            </span>
+            <span className="metric-stat-unit">{isFa ? 'ست' : t('sets')}</span>
+          </div>
+          <span className="metric-stat-lbl">{isFa ? 'مجموع ست‌های هفته' : t('Weekly total sets')}</span>
+        </div>
+      </motion.div>
 
-      <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs transition-all hover:border-[var(--sep-op)]">
-        <span className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-none">
-          <Icon name="clock" style={{ fontSize: 18 }} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-semibold text-[var(--label-2)] truncate">
-            {isFa ? 'تخمین زمان تمرین' : t('Est. duration')}
+      {/* 4. Est. Duration */}
+      <motion.div
+        whileHover={{ y: -2 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        className="metric-stat-card purple bg-gradient-to-br from-purple-500/[0.09] via-[var(--surface)] to-[var(--surface)] border-purple-500/25 dark:border-purple-400/20"
+      >
+        <div className="metric-stat-top">
+          <div className="metric-stat-icon-wrap purple">
+            <Icon name="clock" />
           </div>
-          <div className="text-base font-extrabold text-[var(--label-1)] tracking-tight">
-            {isFa ? `~${toPersianDigits(stats.estHours)} ساعت` : `~${stats.estHours} hrs`}
-          </div>
+          <span className="metric-stat-badge">{isFa ? 'زمان' : t('Duration')}</span>
         </div>
-      </div>
+        <div className="metric-stat-body">
+          <div className="metric-stat-val-row">
+            <span className="metric-stat-num">
+              {isFa ? `~${toPersianDigits(stats.estHours)}` : `~${stats.estHours}`}
+            </span>
+            <span className="metric-stat-unit">{isFa ? 'ساعت' : t('hrs')}</span>
+          </div>
+          <span className="metric-stat-lbl">{isFa ? 'تخمین زمان تمرین' : t('Est. workout time')}</span>
+        </div>
+      </motion.div>
     </div>
   )
 }

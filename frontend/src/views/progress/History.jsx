@@ -8,11 +8,14 @@ import { EXIDX, exOr } from '../../lib/exercise/exercises.js'
 import { MUSCLE_NAME, MUSCLES, canonicalMuscle } from '../../lib/exercise/muscles.js'
 import { bestWeightFor, completedRepsOf } from '../../lib/history/history.js'
 import { best1RM } from '../../lib/progression/onerm.js'
+import { exerciseHistory } from '../../lib/exercise/exercise-history.js'
 import { WorkoutRow, DayNoteRow, workoutDetailSheet, logPastWorkoutSheet, exerciseHistorySheet } from '../../sheets.jsx'
 import { Thumb } from '../../components/media/Media.jsx'
-import { Button, Segmented } from '../../components/ui/controls.jsx'
+import { Segmented } from '../../components/ui/controls.jsx'
 import { tappable } from '../../lib/hooks/use-sheet-keyboard.js'
 import Icon from '../../components/ui/Icon.jsx'
+import PageHeader from '../../components/ui/PageHeader.jsx'
+import LineChart from '../../components/charts/LineChart.jsx'
 import { dayNoteOf } from '../../lib/workout/day-notes.js'
 
 // Newest first: every workout, and in between them the days off you left a note on (#261). A
@@ -31,6 +34,7 @@ export default function History() {
   const S = useStore(s => s.S)
   const isFa = baseLang(getLang()) === 'fa'
   const unit = S?.unit || 'kg'
+  const displayUnit = isFa ? (unit === 'kg' ? 'ک‌گ' : unit) : unit
   const workouts = S?.workouts || []
   const count = workouts.length
 
@@ -38,6 +42,9 @@ export default function History() {
   const [activeTab, setActiveTab] = useState(initialTab)
   const [q, setQ] = useState('')
   const [selectedMuscle, setSelectedMuscle] = useState('all')
+  const [selectedExId, setSelectedExId] = useState(null)
+  const [chartMetric, setChartMetric] = useState('weight') // 'weight' | 'e1rm' | 'volume'
+  const [progressionType, setProgressionType] = useState('all') // 'all' | 'weight' | 'volume' | 'maintained'
 
   const switchTab = tab => {
     setActiveTab(tab)
@@ -47,8 +54,7 @@ export default function History() {
   const rows = useMemo(() => historyRows(S), [S])
 
   // Extract all unique exercises with their best records, 1RM, session-over-session history.
-  // `targetMuscle` is canonicalised here (the dataset's `tg`/`bp` are free text: "upper legs",
-  // "lats", "pectorals") so the muscle filter compares against the body map's own slugs.
+  // `targetMuscle` is canonicalised here so the muscle filter compares against body map slugs.
   const exerciseRecords = useMemo(() => {
     if (!workouts.length) return []
 
@@ -151,17 +157,34 @@ export default function History() {
     })
   }, [workouts, S])
 
-  // Filtered exercises by muscle & search
+  // Distinct progression metrics
+  const weightGainsCount = exerciseRecords.filter(r => r.diffWeight > 0).length
+  const volumeGainsCount = exerciseRecords.filter(r => r.diffSets > 0 || (r.diffWeight >= 0 && r.diffReps > 0)).length
+  const maintainedCount = exerciseRecords.filter(r => r.sessionHistory.length >= 2 && r.diffWeight === 0 && r.diffSets === 0 && r.diffReps === 0).length
+  const totalSetsSum = exerciseRecords.reduce((acc, r) => acc + r.totalSets, 0)
+  const top1RM = Math.max(0, ...exerciseRecords.map(r => r.best1rm || r.bestWeight || 0))
+  const topLiftRecord = exerciseRecords[0]
+
+  // Filtered exercises by search, muscle & overload type
   const filteredExercises = useMemo(() => {
     return exerciseRecords.filter(rec => {
       const matchQ = !q.trim() || rec.name.toLowerCase().includes(q.toLowerCase().trim())
       const matchMuscle = selectedMuscle === 'all' || rec.targetMuscle === selectedMuscle
-      return matchQ && matchMuscle
-    })
-  }, [exerciseRecords, q, selectedMuscle])
 
-  // Only muscles the records actually contain, in the body map's head-to-toe order, so every
-  // chip can return something instead of the old fixed list where six of seven never matched.
+      let matchProgression = true
+      if (progressionType === 'weight') {
+        matchProgression = rec.diffWeight > 0
+      } else if (progressionType === 'volume') {
+        matchProgression = rec.diffSets > 0 || (rec.diffWeight >= 0 && rec.diffReps > 0)
+      } else if (progressionType === 'maintained') {
+        matchProgression = rec.sessionHistory.length >= 2 && rec.diffWeight === 0 && rec.diffSets === 0 && rec.diffReps === 0
+      }
+
+      return matchQ && matchMuscle && matchProgression
+    })
+  }, [exerciseRecords, q, selectedMuscle, progressionType])
+
+  // Muscle chips
   const muscleChips = useMemo(() => {
     const present = new Set(exerciseRecords.map(r => r.targetMuscle).filter(Boolean))
     return [
@@ -170,58 +193,94 @@ export default function History() {
     ]
   }, [exerciseRecords, isFa])
 
-  // Aggregate metrics
-  const overloadProgressCount = exerciseRecords.filter(r => (r.diffWeight > 0 || r.diffSets > 0)).length
-  const top1RM = Math.max(0, ...exerciseRecords.map(r => r.best1rm || r.bestWeight || 0))
-  const totalSetsSum = exerciseRecords.reduce((acc, r) => acc + r.totalSets, 0)
-  const topLiftRecord = exerciseRecords[0]
+  // Active chart exercise calculation
+  const currentChartExId = selectedExId || exerciseRecords[0]?.id
+  const currentChartEx = exerciseRecords.find(r => r.id === currentChartExId) || exerciseRecords[0]
+  const historyData = useMemo(() => {
+    return currentChartExId ? exerciseHistory(S, currentChartExId, { limit: 100 }) : null
+  }, [S, currentChartExId])
+
+  const chartPoints = useMemo(() => {
+    if (!historyData) return []
+    if (chartMetric === 'e1rm' && historyData.e1rmPoints?.length > 0) {
+      return historyData.e1rmPoints.map(p => ({
+        t: p.t,
+        y: p.y,
+        d: p.d,
+        note: isFa ? `${toPersianDigits(fmtNum(p.y))} ${displayUnit} (۱RM)` : `${fmtNum(p.y)} ${unit} (1RM)`
+      }))
+    }
+    if (chartMetric === 'volume') {
+      return (historyData.sessions || [])
+        .map(s => {
+          let vol = Number(s.volume) || 0
+          if (vol <= 0 && Array.isArray(s.sets)) {
+            vol = s.sets.reduce((sum, set) => {
+              const w = Number(set?.w) || 0
+              const r = Number(completedRepsOf(set) || set?.r || 0)
+              return sum + (w * r)
+            }, 0)
+          }
+          return {
+            t: s.t,
+            y: Math.round(vol),
+            d: s.d,
+            note: isFa
+              ? `${toPersianDigits(fmtNum(Math.round(vol)))} ${displayUnit} (حجم)`
+              : `${fmtNum(Math.round(vol))} ${unit} (Vol)`
+          }
+        })
+        .filter(p => p.y > 0)
+        .sort((a, b) => (a.t || 0) - (b.t || 0))
+    }
+    return (historyData.points || []).map(p => ({
+      t: p.t,
+      y: p.y,
+      d: p.d,
+      note: isFa
+        ? `${toPersianDigits(fmtNum(p.y))} ${historyData.metric === 'reps' ? 'تکرار' : displayUnit}`
+        : `${fmtNum(p.y)} ${historyData.metric === 'reps' ? 'reps' : unit}`
+    }))
+  }, [historyData, chartMetric, isFa, unit, displayUnit])
 
   const num = v => (isFa ? toPersianDigits(v) : v)
   const weight = v => (isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
 
   return (
-    <div className="narrow">
+    <div className="narrow pb-12">
       {/* Top Header */}
-      <div className="hdr flex items-center mb-3">
-        <button
-          className="iconbtn"
-          onClick={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
-          aria-label={t('Back')}
-        >
-          <Icon name="chevronLeft" />
-        </button>
-        <div style={{ flex: 1, marginInlineStart: 12 }}>
-          <h1 className="text-2xl font-black m-0">
-            {activeTab === 'records'
-              ? (isFa ? 'پیشرفت و رکوردهای تمرینی' : t('Exercise progression & PRs'))
-              : (isFa ? 'تاریخچه جلسات' : t('Workout history'))}
-          </h1>
-          <div className="sub text-xs text-[var(--label-3)]">
-            {activeTab === 'records'
-              ? (isFa ? `${toPersianDigits(exerciseRecords.length)} حرکت پایششده · پایش اضافهبار تدریجی و ۱RM` : `${exerciseRecords.length} tracked exercises`)
-              : (isFa ? `${toPersianDigits(count)} جلسه تمرینی ثبتشده` : tn('{0} workout', '{0} workouts', count))}
-          </div>
-        </div>
-      </div>
-
-      {/* Segmented Top Tabs — the app's own .seg rail, not a bespoke pill box */}
-      <Segmented
-        className="rec-tabs"
-        value={activeTab}
-        onChange={switchTab}
-        options={[
-          { value: 'records', label: isFa ? 'پیشرفت و رکوردها' : t('Progress & PRs'), icon: 'dumbbell' },
-          { value: 'sessions', label: isFa ? 'سابقه جلسات' : t('Workouts log'), icon: 'calendar' },
-        ]}
+      <PageHeader
+        title={activeTab === 'records'
+          ? (isFa ? 'پیشرفت و رکوردهای تمرینی' : t('Exercise progression & PRs'))
+          : (isFa ? 'تاریخچه جلسات' : t('Workout history'))}
+        subtitle={activeTab === 'records'
+          ? (isFa ? `${toPersianDigits(exerciseRecords.length)} حرکت پایش‌شده · تفکیک اضافه‌بار وزنه و حجم` : `${exerciseRecords.length} tracked exercises`)
+          : (isFa ? `${toPersianDigits(count)} جلسه تمرینی ثبت‌شده` : tn('{0} workout', '{0} workouts', count))}
+        icon={activeTab === 'records' ? 'trophy' : 'calendar'}
+        iconColor={activeTab === 'records' ? 'mint' : 'blue'}
+        onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
       />
+
+      {/* Segmented Top Tabs with clean spacing */}
+      <div className="mb-4">
+        <Segmented
+          className="rec-tabs"
+          value={activeTab}
+          onChange={switchTab}
+          options={[
+            { value: 'records', label: isFa ? 'پیشرفت و رکوردها' : t('Progress & PRs'), icon: 'dumbbell' },
+            { value: 'sessions', label: isFa ? 'سابقه جلسات' : t('Workouts log'), icon: 'calendar' },
+          ]}
+        />
+      </div>
 
       {/* TAB 1: EXERCISE PROGRESSION & PRs */}
       {activeTab === 'records' && (
         <div className="rec-page">
           {exerciseRecords.length > 0 && (
             <>
-              {/* Overview: three hero readings on one card, per the Hero Value & Denominator rule */}
-              <div className="card card-activity card-spec">
+              {/* Overview: Three clearly separated metric dimensions */}
+              <div className="card mint card-spec p-4 sm:p-5 mb-4">
                 <div className="card-spec-header">
                   <div className="card-spec-header-right">
                     <span className="card-icon-squircle mint">
@@ -229,11 +288,11 @@ export default function History() {
                     </span>
                     <div>
                       <h2 className="card-spec-title" style={{ margin: 0 }}>
-                        {isFa ? 'خلاصه رکوردها' : t('Records overview')}
+                        {isFa ? 'خلاصه پیشرفت و رکوردهای تمرینی' : t('Records overview')}
                       </h2>
                       <div className="card-spec-sub">
                         {isFa
-                          ? `بر پایه ${toPersianDigits(totalSetsSum)} ست ثبتشده`
+                          ? `محاسبه از ${toPersianDigits(totalSetsSum)} ست ثبت‌شده در تمام جلسات`
                           : `From ${totalSetsSum} completed sets`}
                       </div>
                     </div>
@@ -241,62 +300,178 @@ export default function History() {
                 </div>
 
                 <div className="rec-overview">
-                  <div className="rec-overview-cell">
-                    <span className="rec-overview-lbl">
-                      <Icon name="arrowUp" name="arrowUp" />
-                      {isFa ? 'اضافهبار موفق' : t('Overload progressed')}
+                  {/* Metric 1: Weight Gains */}
+                  <div
+                    className={`rec-overview-cell cursor-pointer p-2 rounded-xl transition-all ${
+                      progressionType === 'weight' ? 'bg-emerald-500/10 ring-1 ring-emerald-500/30' : 'hover:bg-[var(--surface-2)]'
+                    }`}
+                    onClick={() => setProgressionType(p => p === 'weight' ? 'all' : 'weight')}
+                    title={isFa ? 'فیلتر حرکات با افزایش وزنه' : 'Filter by weight gains'}
+                  >
+                    <span className="rec-overview-lbl text-emerald-600 dark:text-emerald-400">
+                      <Icon name="dumbbell" />
+                      {isFa ? 'افزایش وزنه' : t('Weight up')}
                     </span>
                     <span className="rec-overview-val">
-                      <span className="rec-overview-num accent">{num(overloadProgressCount)}</span>
+                      <span className="rec-overview-num accent text-emerald-600 dark:text-emerald-400">{num(weightGainsCount)}</span>
                       <span className="rec-overview-unit">{isFa ? 'حرکت' : t('lifts')}</span>
                     </span>
-                    <span className="rec-overview-sub">{isFa ? 'وزنه یا ست بیشتر از جلسه قبل' : t('Weight or sets up')}</span>
+                    <span className="rec-overview-sub">{isFa ? 'رکورد وزنه سنگین‌تر از قبل' : t('Heavier weight')}</span>
                   </div>
 
                   <span className="rec-overview-sep" aria-hidden="true" />
 
-                  <div className="rec-overview-cell">
-                    <span className="rec-overview-lbl">
+                  {/* Metric 2: Volume / Sets & Reps Gains */}
+                  <div
+                    className={`rec-overview-cell cursor-pointer p-2 rounded-xl transition-all ${
+                      progressionType === 'volume' ? 'bg-blue-500/10 ring-1 ring-blue-500/30' : 'hover:bg-[var(--surface-2)]'
+                    }`}
+                    onClick={() => setProgressionType(p => p === 'volume' ? 'all' : 'volume')}
+                    title={isFa ? 'فیلتر حرکات با افزایش ست و تکرار' : 'Filter by volume gains'}
+                  >
+                    <span className="rec-overview-lbl text-blue-600 dark:text-blue-400">
+                      <Icon name="flame" />
+                      {isFa ? 'افزایش ست/تکرار' : t('Volume/Sets up')}
+                    </span>
+                    <span className="rec-overview-val">
+                      <span className="rec-overview-num">{num(volumeGainsCount)}</span>
+                      <span className="rec-overview-unit">{isFa ? 'حرکت' : t('lifts')}</span>
+                    </span>
+                    <span className="rec-overview-sub">{isFa ? 'ست یا تکرار بیشتر با همان وزنه' : t('More reps/sets')}</span>
+                  </div>
+
+                  <span className="rec-overview-sep" aria-hidden="true" />
+
+                  {/* Metric 3: Top Estimated 1RM */}
+                  <div className="rec-overview-cell p-2">
+                    <span className="rec-overview-lbl text-amber-600 dark:text-amber-400">
                       <Icon name="target" />
-                      {isFa ? 'برترین ۱RM تخمینی' : t('Top estimated 1RM')}
+                      {isFa ? 'برترین ۱RM' : t('Top estimated 1RM')}
                     </span>
                     <span className="rec-overview-val">
                       <span className="rec-overview-num">{top1RM > 0 ? weight(top1RM) : '—'}</span>
-                      {top1RM > 0 && <span className="rec-overview-unit">{unit}</span>}
+                      {top1RM > 0 && <span className="rec-overview-unit">{displayUnit}</span>}
                     </span>
-                    <span className="rec-overview-sub">
-                      {topLiftRecord?.name ? (isFa ? `در ${topLiftRecord.name}` : topLiftRecord.name) : (isFa ? 'ثبتشده' : t('Recorded'))}
+                    <span className="rec-overview-sub truncate">
+                      {topLiftRecord?.name ? (isFa ? `در ${topLiftRecord.name}` : topLiftRecord.name) : (isFa ? 'ثبت‌شده' : t('Recorded'))}
                     </span>
-                  </div>
-
-                  <span className="rec-overview-sep" aria-hidden="true" />
-
-                  <div className="rec-overview-cell">
-                    <span className="rec-overview-lbl">
-                      <Icon name="dumbbell" />
-                      {isFa ? 'حرکات پایششده' : t('Tracked exercises')}
-                    </span>
-                    <span className="rec-overview-val">
-                      <span className="rec-overview-num">{num(exerciseRecords.length)}</span>
-                      <span className="rec-overview-unit">{isFa ? 'حرکت' : t('exercises')}</span>
-                    </span>
-                    <span className="rec-overview-sub">{isFa ? `${toPersianDigits(totalSetsSum)} ست انجامشده` : `${totalSetsSum} sets`}</span>
                   </div>
                 </div>
 
-                <div className="card-spec-insight">
-                  <Icon name="sparkles" />
-                  <span>
-                    {overloadProgressCount > 0
+                <div className="card-spec-insight mt-3 p-3 sm:p-3.5 rounded-2xl bg-[var(--surface-2)]/80 border border-[var(--sep)] flex items-start gap-2.5">
+                  <div className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-500 dark:text-amber-400 flex items-center justify-center flex-none mt-0.5">
+                    <span className="text-xs font-black leading-none">✦</span>
+                  </div>
+                  <span className="text-xs text-[var(--label-2)] leading-relaxed flex-1">
+                    {weightGainsCount > 0 || volumeGainsCount > 0
                       ? (isFa
-                          ? `${toPersianDigits(overloadProgressCount)} حرکت را نسبت به جلسه پیشین ارتقا دادهاید؛ همین ریتم افزایش تدریجی، موتور رشد بلندمدت است.`
-                          : `${overloadProgressCount} lifts moved up since their previous session — that steady progression is what drives long-term gains.`)
+                          ? `${toPersianDigits(weightGainsCount)} حرکت در وزنه و ${toPersianDigits(volumeGainsCount)} حرکت در ست و تکرار پیشرفت کرده‌اند؛ اضافه بار تدریجی هر دو بُعد را در بر می‌گیرد.`
+                          : `${weightGainsCount} lifts gained weight and ${volumeGainsCount} progressed in sets/reps.`)
                       : (isFa
-                          ? 'برای فعال شدن موتور اضافهبار تدریجی، در جلسه بعد یک تکرار یا یک پله وزنه به یکی از حرکات اصلی اضافه کنید.'
-                          : t('Add a rep or a small weight step to a main lift next session to start the overload curve.'))}
+                          ? 'برای فعال شدن موتور اضافه‌بار تدریجی، در جلسه بعدی یک تکرار یا یک پله وزنه به یکی از حرکات اصلی اضافه کنید.'
+                          : t('Add a rep or a small weight step next session to start the overload curve.'))}
                   </span>
                 </div>
               </div>
+
+              {/* Interactive Progression Chart Card */}
+              {currentChartEx && (
+                <div className="card blue card-spec p-4 sm:p-5 mb-4">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center shrink-0 shadow-2xs">
+                        <Icon name="dumbbell" style={{ fontSize: 15 }} />
+                      </span>
+                      <div className="min-w-0 text-start">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-black text-[var(--label)] truncate m-0">
+                            {currentChartEx.name}
+                          </h3>
+                          {currentChartEx.targetMuscle && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)] border border-black/5 dark:border-white/5 font-bold shrink-0">
+                              {t(MUSCLE_NAME[currentChartEx.targetMuscle] || currentChartEx.targetMuscle)}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] font-semibold text-[var(--label-3)]">
+                          {isFa ? 'نمودار روند پیشرفت در طول جلسات گذشته' : 'Progression curve over sessions'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Metric Switcher Tabs */}
+                    <div className="shrink-0 flex items-center gap-1 bg-[var(--surface-2)] p-1 rounded-xl border border-[var(--sep)] text-[11px] font-bold">
+                      <button
+                        type="button"
+                        onClick={() => setChartMetric('weight')}
+                        className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer border-0 ${
+                          chartMetric === 'weight'
+                            ? 'bg-[#0a090a] dark:bg-white text-white dark:text-[#0a090a] font-extrabold shadow-xs'
+                            : 'text-[var(--label-2)] hover:text-[var(--label)] bg-transparent'
+                        }`}
+                      >
+                        {isFa ? 'وزنه' : 'Weight'}
+                      </button>
+                      {historyData?.e1rmPoints?.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setChartMetric('e1rm')}
+                          className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer border-0 ${
+                            chartMetric === 'e1rm'
+                              ? 'bg-[#0a090a] dark:bg-white text-white dark:text-[#0a090a] font-extrabold shadow-xs'
+                            : 'text-[var(--label-2)] hover:text-[var(--label)] bg-transparent'
+                          }`}
+                        >
+                          {isFa ? '۱RM' : '1RM'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setChartMetric('volume')}
+                        className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer border-0 ${
+                          chartMetric === 'volume'
+                            ? 'bg-[#0a090a] dark:bg-white text-white dark:text-[#0a090a] font-extrabold shadow-xs'
+                            : 'text-[var(--label-2)] hover:text-[var(--label)] bg-transparent'
+                        }`}
+                      >
+                        {isFa ? 'حجم' : 'Volume'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="chart pt-1 pb-1">
+                    {chartPoints.length > 0 ? (
+                      <LineChart
+                        points={chartPoints}
+                        h={135}
+                        unit={chartMetric === 'volume' ? displayUnit : (historyData?.metric === 'reps' ? (isFa ? 'تکرار' : 'reps') : displayUnit)}
+                        color="var(--brand-blue, #2563eb)"
+                        axes={true}
+                      />
+                    ) : (
+                      <div className="h-[135px] flex flex-col items-center justify-center text-center p-4 rounded-xl bg-[var(--surface-2)]/40 border border-dashed border-[var(--sep)] my-1">
+                        <span className="text-xs font-semibold text-[var(--label-3)]">
+                          {isFa ? 'داده‌ای برای این شاخص در جلسات گذشته ثبت نشده است.' : 'No data recorded for this metric yet.'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-black/5 dark:border-white/5 text-[11.5px]">
+                    <span className="text-[var(--label-3)] font-medium">
+                      {isFa ? 'برای تغییر نمودار، روی هر حرکت در لیست زیر کلیک کنید.' : 'Click any exercise below to display its chart.'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => exerciseHistorySheet(currentChartEx.id)}
+                      className="text-blue-600 dark:text-blue-400 font-bold hover:underline cursor-pointer bg-transparent border-0 inline-flex items-center gap-1"
+                    >
+                      <span>{isFa ? 'مشاهده تاریخچه کامل' : 'Full history'}</span>
+                      <Icon name="chevronRight" style={{ fontSize: 11 }} />
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {/* Search & Muscle Filters */}
               <div className="flex flex-col gap-2.5">
@@ -322,7 +497,62 @@ export default function History() {
                   )}
                 </div>
 
-                {/* Muscle Filter Pill Chips — the app's own .chip / .chips vocabulary */}
+                {/* Overload Dimension Quick Filter Chips */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                  <button
+                    type="button"
+                    onClick={() => setProgressionType('all')}
+                    className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
+                      progressionType === 'all'
+                        ? 'bg-black text-white dark:bg-white dark:text-black font-extrabold shadow-xs border-0'
+                        : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 font-medium'
+                    }`}
+                  >
+                    {isFa ? `همه حرکات (${toPersianDigits(exerciseRecords.length)})` : `All (${exerciseRecords.length})`}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProgressionType('weight')}
+                    className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                      progressionType === 'weight'
+                        ? 'bg-emerald-600 text-white font-extrabold shadow-xs border-0'
+                        : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-bold'
+                    }`}
+                  >
+                    <Icon name="arrowUp" style={{ fontSize: 11 }} />
+                    <span>{isFa ? `افزایش وزنه (${toPersianDigits(weightGainsCount)})` : `Weight Gains (${weightGainsCount})`}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProgressionType('volume')}
+                    className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                      progressionType === 'volume'
+                        ? 'bg-blue-600 text-white font-extrabold shadow-xs border-0'
+                        : 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 font-bold'
+                    }`}
+                  >
+                    <Icon name="flame" style={{ fontSize: 11 }} />
+                    <span>{isFa ? `افزایش ست/تکرار (${toPersianDigits(volumeGainsCount)})` : `Sets/Reps Gains (${volumeGainsCount})`}</span>
+                  </button>
+
+                  {maintainedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setProgressionType('maintained')}
+                      className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                        progressionType === 'maintained'
+                          ? 'bg-[var(--surface-3)] text-[var(--label)] font-extrabold shadow-xs border border-black/10'
+                          : 'bg-[var(--surface-2)] text-[var(--label-3)] border border-black/5 dark:border-white/5 font-medium'
+                      }`}
+                    >
+                      <span>{isFa ? `تثبیت‌شده (${toPersianDigits(maintainedCount)})` : `Maintained (${maintainedCount})`}</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Muscle Filter Pill Chips */}
                 <div className="chips">
                   {muscleChips.map(m => (
                     <button
@@ -344,13 +574,16 @@ export default function History() {
                   {filteredExercises.map(rec => {
                     const isBw = EXIDX[rec.id]?.eq === 'bodyweight' || EXIDX[rec.id]?.eq === 'assisted'
                     const gained = rec.diffWeight > 0 || rec.diffSets > 0 || (rec.diffWeight === 0 && rec.diffReps > 0)
+                    const isChartSelected = rec.id === currentChartExId
 
                     return (
                       <div
                         key={rec.id}
-                        className={'rec-row' + (gained ? ' progressed' : '')}
-                        {...tappable(() => exerciseHistorySheet(rec.id))}
-                        title={isFa ? 'مشاهده نمودار و سابقه حرکت' : t('View history')}
+                        className={`rec-row transition-all ${gained ? 'progressed' : ''} ${
+                          isChartSelected ? 'ring-2 ring-blue-500/40 bg-blue-500/[0.03]' : ''
+                        }`}
+                        onClick={() => setSelectedExId(rec.id)}
+                        title={isFa ? 'انتخاب برای مشاهده نمودار' : 'Select to view chart'}
                       >
                         {/* Name, tags & best record */}
                         <div className="rec-row-top">
@@ -372,7 +605,7 @@ export default function History() {
                               <>
                                 <span className="rec-row-pr-val">
                                   <span className="rec-row-pr-num">{weight(rec.bestWeight)}</span>
-                                  <span className="rec-row-pr-unit">{unit}</span>
+                                  <span className="rec-row-pr-unit">{displayUnit}</span>
                                 </span>
                                 <span className="rec-row-pr-cap">
                                   {rec.bestReps > 1 ? (isFa ? `در ${num(rec.bestReps)} تکرار` : `${rec.bestReps} reps`) : ''}
@@ -393,48 +626,60 @@ export default function History() {
                           </div>
                         </div>
 
-                        {/* Session-over-session delta strip */}
+                        {/* Session-over-session explicit delta strip */}
                         <div className="rec-delta">
-                          <div className="rec-delta-main">
+                          <div className="rec-delta-main flex flex-wrap items-center gap-1.5">
                             {rec.diffWeight > 0 ? (
-                              <span className="rec-delta-chip up">
-                                <Icon name="arrowUp" />
-                                {isFa ? `${weight(rec.diffWeight)}+ ${unit}` : `+${fmtNum(rec.diffWeight)} ${unit}`}
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 inline-flex items-center gap-1">
+                                <Icon name="arrowUp" style={{ fontSize: 10 }} />
+                                {isFa ? `افزایش وزنه: ${weight(rec.diffWeight)}+ ${displayUnit}` : `Weight: +${fmtNum(rec.diffWeight)} ${unit}`}
                               </span>
                             ) : rec.diffWeight < 0 ? (
-                              <span className="rec-delta-chip down">
-                                <Icon name="arrowDown" />
-                                {isFa ? `${weight(Math.abs(rec.diffWeight))}− ${unit}` : `${fmtNum(rec.diffWeight)} ${unit}`}
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 inline-flex items-center gap-1">
+                                <Icon name="arrowDown" style={{ fontSize: 10 }} />
+                                {isFa ? `کاهش وزنه: ${weight(Math.abs(rec.diffWeight))}− ${displayUnit}` : `Weight: ${fmtNum(rec.diffWeight)} ${unit}`}
                               </span>
                             ) : null}
 
                             {rec.diffSets > 0 && (
-                              <span className="rec-delta-chip up">
-                                <Icon name="arrowUp" />
-                                {isFa ? `${num(rec.diffSets)}+ ست` : `+${rec.diffSets} sets`}
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25 inline-flex items-center gap-1">
+                                <Icon name="arrowUp" style={{ fontSize: 10 }} />
+                                {isFa ? `افزایش حجم: ${num(rec.diffSets)}+ ست` : `Sets: +${rec.diffSets} sets`}
                               </span>
                             )}
 
                             {rec.diffWeight === 0 && rec.diffSets === 0 && rec.diffReps > 0 && (
-                              <span className="rec-delta-chip up">
-                                <Icon name="arrowUp" />
-                                {isFa ? `${num(rec.diffReps)}+ تکرار` : `+${rec.diffReps} reps`}
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25 inline-flex items-center gap-1">
+                                <Icon name="arrowUp" style={{ fontSize: 10 }} />
+                                {isFa ? `افزایش تکرار: ${num(rec.diffReps)}+ تکرار` : `Reps: +${rec.diffReps} reps`}
                               </span>
                             )}
 
                             {rec.sessionHistory.length >= 2 && rec.diffWeight === 0 && rec.diffSets === 0 && rec.diffReps === 0 && (
-                              <span className="rec-delta-note">{isFa ? 'تثبیت رکورد در جلسه اخیر' : t('Maintained in last workout')}</span>
+                              <span className="rec-delta-note text-xs text-[var(--label-3)] font-medium">
+                                {isFa ? 'تثبیت رکورد وزنه و تکرار در جلسه اخیر' : t('Maintained in last workout')}
+                              </span>
                             )}
 
                             {rec.sessionHistory.length === 1 && (
-                              <span className="rec-delta-note">{isFa ? 'جلسه اول · مبنای شروع ثبت شد' : t('Baseline session recorded')}</span>
+                              <span className="rec-delta-note text-xs text-[var(--label-3)] font-medium">
+                                {isFa ? 'جلسه اول · مبنای شروع ثبت شد' : t('Baseline session recorded')}
+                              </span>
                             )}
                           </div>
 
-                          <span className="rec-delta-link">
-                            {isFa ? 'نمودار' : t('Chart')}
+                          <button
+                            type="button"
+                            onClick={e => {
+                              e.stopPropagation()
+                              exerciseHistorySheet(rec.id)
+                            }}
+                            className="rec-delta-link bg-transparent border-0 cursor-pointer"
+                            title={isFa ? 'مشاهده تاریخچه کامل و جزئیات ست‌ها' : 'View full history sheet'}
+                          >
+                            <span>{isFa ? 'جزئیات' : t('Details')}</span>
                             <Icon name="chevronRight" />
-                          </span>
+                          </button>
                         </div>
 
                         {/* Timeline of recent sessions */}
@@ -447,7 +692,7 @@ export default function History() {
                                   {isFa ? formatPersianDateShort(sh.date) : sh.date.slice(5)}
                                   {' · '}
                                   {sh.maxW > 0
-                                    ? (isFa ? `${weight(sh.maxW)} ${unit}` : `${fmtNum(sh.maxW)} ${unit}`)
+                                    ? (isFa ? `${weight(sh.maxW)} ${displayUnit}` : `${fmtNum(sh.maxW)} ${unit}`)
                                     : (isFa ? `${num(sh.maxR)} تکرار` : `${sh.maxR} reps`)}
                                 </span>
                                 {idx < arr.length - 1 && <span className="rec-tl-sep">←</span>}
@@ -469,7 +714,7 @@ export default function History() {
                       {isFa ? 'حرکتی با این مشخصات یافت نشد' : t('No matching exercises')}
                     </div>
                     <div className="card-spec-empty-sub">
-                      {isFa ? 'فیلتر عضلات یا عبارت جستجو را تغییر دهید.' : t('Try another search or filter.')}
+                      {isFa ? 'فیلتر ابعاد پیشرفت، عضلات یا عبارت جستجو را تغییر دهید.' : t('Try another search or filter.')}
                     </div>
                   </div>
                 </div>
@@ -488,11 +733,15 @@ export default function History() {
                 </div>
                 <div className="card-spec-empty-sub">
                   {isFa
-                    ? 'با تکمیل اولین جلسه تمرین، بهترین وزنهها، تخمین ۱RM و نمودار اضافهبار حرکات در اینجا محاسبه میشود.'
+                    ? 'با تکمیل اولین جلسه تمرین، بهترین وزنه‌ها، تخمین ۱RM و نمودار اضافه‌بار حرکات در اینجا محاسبه می‌شود.'
                     : t('Complete your first workout to see best weights, 1RM progression, and personal records here.')}
                 </div>
-                <button type="button" className="card-spec-empty-btn" onClick={() => nav('/')}>
-                  <Icon name="play" />
+                <button
+                  type="button"
+                  className="h-11 px-5 rounded-2xl font-black text-xs bg-[#0a090a] dark:bg-white text-white dark:text-[#0a090a] shadow-sm active:scale-[0.98] transition-all cursor-pointer inline-flex items-center gap-2 border-0"
+                  onClick={() => nav('/')}
+                >
+                  <Icon name="play" style={{ fontSize: 14 }} />
                   <span>{isFa ? 'رفتن به تمرین امروز' : t('Start workout')}</span>
                 </button>
               </div>
@@ -504,14 +753,14 @@ export default function History() {
       {/* TAB 2: SESSIONS LOG */}
       {activeTab === 'sessions' && (
         <>
-          <Button
-            icon="plus"
-            variant="tinted"
+          <button
+            type="button"
             onClick={logPastWorkoutSheet}
-            style={{ marginBottom: 14, width: '100%' }}
+            className="w-full h-12 mb-4 px-4 rounded-2xl font-black text-xs sm:text-sm bg-[#0a090a] dark:bg-white text-white dark:text-[#0a090a] shadow-sm active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap border-0"
           >
-            {isFa ? 'ثبت جلسه تمرینی گذشته' : t('Log a past workout')}
-          </Button>
+            <Icon name="plus" style={{ fontSize: 16 }} />
+            <span>{isFa ? 'ثبت جلسه تمرینی گذشته' : t('Log a past workout')}</span>
+          </button>
 
           {rows.length ? (
             <div className="list">
@@ -519,31 +768,16 @@ export default function History() {
                 r.w ? (
                   <WorkoutRow key={r.w.id} w={r.w} onClick={() => workoutDetailSheet(r.w)} />
                 ) : (
-                  <DayNoteRow key={'note-' + r.d} iso={r.d} note={r.note} />
+                  <DayNoteRow key={r.d} d={r.d} note={r.note} />
                 )
               )}
             </div>
           ) : (
-            <div className="card-spec-empty">
-              <div className="card-spec-empty-icon mint">
-                <Icon name="history" />
+            <div className="empty">
+              <div className="ico">
+                <Icon name="calendar" />
               </div>
-              <div className="card-spec-empty-title">
-                {isFa ? 'هنوز جلسهای ثبت نشده است' : t('No workouts yet')}
-              </div>
-              <div className="card-spec-empty-sub">
-                {isFa
-                  ? 'پس از اتمام یا ثبت اولین جلسه تمرینی، سابقه جلسات و یادداشتهای روزهای استراحت در اینجا نمایش داده میشود.'
-                  : t('Your first workout will land here.')}
-              </div>
-              <button
-                type="button"
-                className="card-spec-empty-btn"
-                onClick={logPastWorkoutSheet}
-              >
-                <Icon name="plus" />
-                <span>{isFa ? 'ثبت جلسه تمرینی گذشته' : t('Log a past workout')}</span>
-              </button>
+              {t('No workouts logged yet')}
             </div>
           )}
         </>

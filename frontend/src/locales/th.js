@@ -2258,4 +2258,5 @@ export default {
   "Category": "หมวดหมู่",
   "Categories": "หมวดหมู่",
   "Workout type": "ประเภทการออกกำลังกาย",
+  'Subscription': 'การสมัครสมาชิก',
 }

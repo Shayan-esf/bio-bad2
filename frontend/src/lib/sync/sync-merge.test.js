@@ -85,6 +85,34 @@ describe('mergeStates', () => {
     expect(m.barWeights).toEqual({ sq: 20, dl: 15 })
   })
 
+  it('caffeine logs merge by day and union entries without loss', () => {
+    const s1 = base({
+      _ts: 200,
+      caffeine: {
+        settings: { dailyGoal: 300 },
+        logs: {
+          '2026-10-14': [{ id: 'c1', mg: 60 }],
+          '2026-10-15': [{ id: 'c2', mg: 100 }],
+        },
+      },
+    })
+    const s2 = base({
+      _ts: 100,
+      caffeine: {
+        settings: { dailyGoal: 400 },
+        logs: {
+          '2026-10-15': [{ id: 'c3', mg: 200 }],
+          '2026-10-16': [{ id: 'c4', mg: 95 }],
+        },
+      },
+    })
+    const m = mergeStates(s1, s2)
+    expect(m.caffeine.settings.dailyGoal).toBe(300)
+    expect(m.caffeine.logs['2026-10-14']).toEqual([{ id: 'c1', mg: 60 }])
+    expect(m.caffeine.logs['2026-10-15']).toHaveLength(2)
+    expect(m.caffeine.logs['2026-10-16']).toEqual([{ id: 'c4', mg: 95 }])
+  })
+
   // A workout edited after it was logged is stamped with the time of the edit (stampWorkout).
   // Whichever copy is newer as a whole, the edited version replaces the old one by id, and the
   // old one can no longer come back over it.
@@ -982,5 +1010,36 @@ describe('body measurements across devices (#82)', () => {
     const next = { ...base, measurements: [{ d: '2026-10-01', t: 201, waist: 78 }] }
     stampChange(prev, next, 1000)
     expect(next.measurements[0].t).toBe(1000)
+  })
+})
+
+describe('subscription state and invoices across devices', () => {
+  const base = { unit: 'kg', _ts: 100 }
+  it('unions invoice records by id and keeps latest subscription plan', () => {
+    const s1 = {
+      ...base,
+      _ts: 300,
+      subscription: {
+        tier: 'premium',
+        cycle: 'halfYear',
+        daysLeft: 180,
+        invoices: [{ id: 'inv_1', title: 'Plan A', amount: 900000 }],
+      },
+    }
+    const s2 = {
+      ...base,
+      _ts: 200,
+      subscription: {
+        tier: 'plus',
+        cycle: 'monthly',
+        daysLeft: 20,
+        invoices: [{ id: 'inv_2', title: 'Plan B', amount: 99000 }],
+      },
+    }
+    const merged = mergeStates(s1, s2)
+    expect(merged.subscription.tier).toBe('premium')
+    expect(merged.subscription.cycle).toBe('halfYear')
+    expect(merged.subscription.invoices).toHaveLength(2)
+    expect(merged.subscription.invoices.map(i => i.id)).toEqual(['inv_1', 'inv_2'])
   })
 })

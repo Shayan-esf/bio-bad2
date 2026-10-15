@@ -27,7 +27,7 @@ import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/app/glyphs.js'
 import BodyMap from './components/charts/BodyMap.jsx'
 import MuscleExplorer from './components/exercises/MuscleExplorer.jsx'
 import ExerciseViewToggle from './components/exercises/ExerciseViewToggle.jsx'
-import { sameMuscleFirst, swapMuscleOf } from './lib/exercise/similar-exercises.js'
+import { sameMuscleFirst, swapMuscleOf, getSmartExerciseSwaps, getSwapReasonBadge } from './lib/exercise/similar-exercises.js'
 import { exerciseMuscleSnapshot, loadOfWorkouts, MUSCLES, MUSCLE_NAME, muscleWeightsOf, normalizeMuscleGroups, hasExplicitMuscleMetadata, inMuscleOrder, canonicalMuscle } from './lib/exercise/muscles.js'
 import { parseImport, mergeImport } from './lib/import/import-csv.js'
 import { importHevyData, HevyApiError, HEVY_DEV_SETTINGS, mergeHevyRoutines } from './lib/import/import-hevy.js'
@@ -344,7 +344,8 @@ function BwSheet({ required, onDone, close }) {
   </>
 }
 export function bwSheet(opts = {}) {
-  const h = ui().openSheet(close => <BwSheet {...opts} close={close} />, { locked: !!opts.required })
+  const cleanOpts = (opts && typeof opts === 'object' && !('nativeEvent' in opts) && !('_reactName' in opts) && typeof opts.preventDefault !== 'function') ? opts : {}
+  const h = ui().openSheet(close => <BwSheet {...cleanOpts} close={close} />, { locked: !!cleanOpts.required })
   return h
 }
 
@@ -1395,6 +1396,188 @@ export function deleteCustomEx(ex, afterDelete) {
   })
 }
 
+/* ============================ smart exercise swap ============================ */
+function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
+  if (hasSearch || !likeEx) return null
+  const isFa = baseLang(getLang()) === 'fa'
+  const [swapReason, setSwapReason] = useState('all') // 'all' | 'busy' | 'joint'
+  const [smartEq, setSmartEq] = useState('all') // 'all' | 'dumbbell' | 'cable' | 'bodyweight' | 'machine' | 'barbell'
+
+  const smartSwaps = useMemo(() => {
+    return getSmartExerciseSwaps(all, likeEx, {
+      reason: swapReason,
+      eqFilter: smartEq,
+      limit: 4,
+    })
+  }, [all, likeEx, swapReason, smartEq])
+
+  const EQ_ITEMS = [
+    { id: 'all', label: isFa ? 'همه' : 'All' },
+    { id: 'dumbbell', label: isFa ? 'دمبل' : 'Dumbbell' },
+    { id: 'cable', label: isFa ? 'کابل' : 'Cable' },
+    { id: 'bodyweight', label: isFa ? 'وزن بدن' : 'Bodyweight' },
+    { id: 'machine', label: isFa ? 'دستگاه' : 'Machine' },
+    { id: 'barbell', label: isFa ? 'هالتر' : 'Barbell' },
+  ]
+
+  return (
+    <div className="smart-swap-panel" role="region" aria-label={isFa ? 'تعویض هوشمند حرکت' : 'Smart Exercise Swap'}>
+      <div className="smart-swap-hero-box">
+        <div className="smart-swap-hero-header">
+          <div className="smart-swap-badge">
+            <Icon name="swap" style={{ fontSize: 12 }} />
+            <span>{isFa ? 'تعویض هوشمند در باشگاه' : 'Smart In-Gym Swap'}</span>
+          </div>
+          <span className="smart-swap-sub-title">
+            {isFa ? 'الگوی بیومکانیک و فعال‌سازی عضلانی یکسان' : 'Biomechanical & muscle match'}
+          </span>
+        </div>
+
+        <div className="smart-swap-current-card">
+          <div className="smart-swap-current-info">
+            <span className="smart-swap-current-dim">{isFa ? 'حرکت فعلی:' : 'Current exercise:'}</span>
+            <span className={'tt ' + exerciseNameClass(likeEx)} style={{ fontWeight: 700, fontSize: 13.5 }}>
+              {exerciseNameFor(likeEx)}
+            </span>
+          </div>
+          <div className="smart-swap-current-tags">
+            <span className="smart-swap-pill-tag accent">
+              <Icon name="figureStrength" style={{ fontSize: 11 }} />
+              <span>{t(MUSCLE_NAME[likeEx.tg] || likeEx.tg || likeEx.bp)}</span>
+            </span>
+            {likeEx.eq && (
+              <span className="smart-swap-pill-tag">
+                {t(likeEx.eq)}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="smart-swap-triggers-row">
+          <button
+            type="button"
+            className={`smart-trigger-btn busy ${swapReason === 'busy' ? 'active' : ''}`}
+            onClick={() => setSwapReason(r => r === 'busy' ? 'all' : 'busy')}
+          >
+            <div className="smart-trigger-icon-wrap busy">
+              <Icon name="bolt" />
+            </div>
+            <div className="smart-trigger-text">
+              <span className="smart-trigger-title">{isFa ? 'دستگاه اشغال است' : 'Machine Busy'}</span>
+              <span className="smart-trigger-desc">{isFa ? 'دمبل، کابل یا وزن بدن فوری' : 'Free kit alternative'}</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className={`smart-trigger-btn joint ${swapReason === 'joint' ? 'active' : ''}`}
+            onClick={() => setSwapReason(r => r === 'joint' ? 'all' : 'joint')}
+          >
+            <div className="smart-trigger-icon-wrap joint">
+              <Icon name="heart" />
+            </div>
+            <div className="smart-trigger-text">
+              <span className="smart-trigger-title">{isFa ? 'درد یا فشار مفاصل' : 'Joint Discomfort'}</span>
+              <span className="smart-trigger-desc">{isFa ? 'مسیر ایمن و آزاد مفاصل' : 'Joint-friendly angle'}</span>
+            </div>
+          </button>
+        </div>
+
+        <div className="smart-swap-eq-section">
+          <span className="smart-swap-eq-label">
+            <Icon name="kettlebell" style={{ fontSize: 11.5, opacity: 0.7 }} />
+            <span>{isFa ? 'تجهیزات در دسترس شما در باشگاه:' : 'Available equipment:'}</span>
+          </span>
+          <div className="smart-swap-eq-strip">
+            {EQ_ITEMS.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                className={`smart-swap-eq-btn ${smartEq === item.id ? 'active' : ''}`}
+                onClick={() => setSmartEq(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {smartSwaps.length > 0 && (
+        <div className="smart-swap-suggestions">
+          <div className="smart-swap-suggestions-header">
+            <Icon name="sparkles" style={{ color: 'var(--acc, #10b981)', fontSize: 13 }} />
+            <span>
+              {swapReason === 'busy'
+                ? (isFa ? 'پیشنهادهای آماده برای شروع سریع (بدون معطلی):' : 'Ready alternatives (no waiting):')
+                : swapReason === 'joint'
+                  ? (isFa ? 'حرکات سازگار با مفاصل با درگیری عضلانی مشابه:' : 'Joint-friendly movements with same muscle stimulus:')
+                  : (isFa ? 'حرکات پیشنهادی با الگوی بیومکانیک مکمل:' : 'Top biomechanically matched options:')}
+            </span>
+          </div>
+
+          <div className="smart-swap-cards-list">
+            {smartSwaps.map(alt => {
+              const badge = getSwapReasonBadge(likeEx, alt, swapReason, isFa)
+              return (
+                <div key={alt.id} className="smart-swap-card">
+                  <div className="smart-swap-card-main">
+                    <Thumb ex={alt} />
+                    <div className="smart-swap-card-info">
+                      <div className="smart-swap-card-title-row">
+                        <span className={'tt ' + exerciseNameClass(alt)} style={{ fontWeight: 700, fontSize: 13.5 }}>
+                          {exerciseNameFor(alt)}
+                        </span>
+                      </div>
+                      <div className="smart-swap-card-sub">
+                        <span>{t(MUSCLE_NAME[alt.tg] || alt.tg || alt.bp)}</span>
+                        <span className="dot-sep">·</span>
+                        <span className="eq-label">{t(alt.eq)}</span>
+                      </div>
+                      <div className="smart-swap-rationale-pill">
+                        <Icon name="check" style={{ fontSize: 9.5 }} />
+                        <span>{badge}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="smart-swap-card-actions">
+                    <button
+                      type="button"
+                      className="smart-swap-instant-btn"
+                      onClick={() => onPick(alt, true)}
+                      title={isFa ? 'جایگزینی آنی در تمرین' : 'Instant swap'}
+                    >
+                      <Icon name="swap" />
+                      <span>{isFa ? 'جایگزینی آنی' : 'Instant Swap'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="smart-swap-config-btn"
+                      onClick={() => onPick(alt, false)}
+                      title={isFa ? 'تنظیم ست‌ها و وزنه‌ها' : 'Configure sets'}
+                    >
+                      <Icon name="slider" />
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="smart-swap-catalogue-divider">
+        <span className="divider-line" />
+        <span className="divider-text">
+          {isFa ? 'یا جستجو و انتخاب دستی از بانک حرکات' : 'Or search full catalogue'}
+        </span>
+        <span className="divider-line" />
+      </div>
+    </div>
+  )
+}
+
 /* ============================ exercise picker ============================ */
 // Exercises already used in your routines or past workouts (for the "Chosen" filter + a marker).
 function usageMap(st) {
@@ -1478,6 +1661,7 @@ function ExercisePicker({ onPick, title, close, like }) {
     <div className="row between" style={{ marginBottom: 10 }}><h3>{title || t('Add exercise')}</h3>
       <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => setByMuscle(true)}>{t('By muscle')}</Button>
     </div>
+    {likeEx && <SmartSwapPanel likeEx={likeEx} all={all} onPick={onPick} hasSearch={!!q.trim()} />}
     {/* .picker-search is what index.css keys the keyboard-aware sheet layout on: the sheet
         lifts above the keys and the search stays put while the list scrolls under it. */}
     <div className="picker-search"><div className="search-row"><div className={'search' + (narrowed ? ' has-count' : '') + (q ? ' has-clear' : '')}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
@@ -3821,22 +4005,136 @@ function CardioDone({ st, w }) {
   )
 }
 
+function ConfettiCanvas() {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    let width = (canvas.width = canvas.offsetWidth || 340)
+    let height = (canvas.height = canvas.offsetHeight || 220)
+    const colors = ['#10B981', '#34D399', '#F59E0B', '#FBBF24', '#8B5CF6', '#06B6D4', '#FB7185']
+    const particles = []
+    for (let i = 0; i < 46; i++) {
+      particles.push({
+        x: width * 0.5 + (Math.random() - 0.5) * 50,
+        y: 35,
+        vx: (Math.random() - 0.5) * 8.5,
+        vy: -Math.random() * 6 - 2.5,
+        size: Math.random() * 5 + 3.5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+        opacity: 1,
+      })
+    }
+
+    let animId
+    let start = Date.now()
+    const loop = () => {
+      const elapsed = Date.now() - start
+      if (elapsed > 2800) {
+        ctx.clearRect(0, 0, width, height)
+        return
+      }
+      ctx.clearRect(0, 0, width, height)
+      particles.forEach(p => {
+        p.x += p.vx
+        p.y += p.vy
+        p.vy += 0.22
+        p.vx *= 0.98
+        p.rotation += p.vr
+        if (elapsed > 1800) p.opacity = Math.max(0, 1 - (elapsed - 1800) / 1000)
+
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.rotate((p.rotation * Math.PI) / 180)
+        ctx.fillStyle = p.color
+        ctx.globalAlpha = p.opacity
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.3)
+        ctx.restore()
+      })
+      animId = requestAnimationFrame(loop)
+    }
+    loop()
+
+    return () => {
+      if (animId) cancelAnimationFrame(animId)
+    }
+  }, [])
+
+  return <canvas ref={canvasRef} className="finish-confetti-canvas" aria-hidden="true" />
+}
+
 function FinishSummary({ w, prs, e1prs = [], close }) {
   const st = useStore(s => s.S)
+  const update = useStore(s => s.update)
   const isFa = baseLang(getLang()) === 'fa'
   const durationStr = w.end && w.start && w.end > w.start ? fmtDur(w.end - w.start) : '—'
-  const setsCount = setsWorkCount(setsDone(w), workSetsDone(w))
+  const doneSets = setsDone(w)
+  const workSets = workSetsDone(w)
+  const warmupSets = Math.max(0, doneSets - workSets)
   const volStr = fmtVol(w.vol, st.unit)
-  const prCount = prs.length + e1prs.length
+  const prCount = (prs || []).length + (e1prs || []).length
+
+  // Categorize workout context to adapt empty/zero states
+  const hasCardioOnly = w.entries?.length > 0 && w.entries.every(e => EXIDX[e.id]?.cat === 'cardio' || EXIDX[e.id]?.subcat === 'cardio')
+  const hasBodyweightOnly = w.entries?.length > 0 && !hasCardioOnly && w.entries.every(e => {
+    const ex = EXIDX[e.id]
+    return ex?.eq === 'bodyweight' || !e.sets?.some(s => s.w > 0)
+  })
+  const isMobility = w.name?.includes('موبیلیتی') || w.name?.includes('گرم کردن') || w.entries?.some(e => EXIDX[e.id]?.subcat === 'mobility' || EXIDX[e.id]?.subcat === 'stretch')
+
+  // Top trained muscles from loadOfWorkouts
+  const loadMap = useMemo(() => loadOfWorkouts([w]), [w])
+  const topMuscles = useMemo(() => {
+    return Object.entries(loadMap || {})
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .filter(([, s]) => s > 0)
+      .map(([slug]) => t(MUSCLE_NAME[slug] || slug))
+  }, [loadMap])
+
+  // Workout Quality / Feel Feedback
+  const [feel, setFeel] = useState(w.feel || null)
+  const selectFeel = (fId) => {
+    const next = feel === fId ? null : fId
+    setFeel(next)
+    update(s => {
+      const item = s.workouts.find(x => x.id === w.id || sameWorkout(x, w))
+      if (item) item.feel = next
+    })
+    useStore.getState().autoBackupNow?.()
+  }
+
+  const FEEL_ITEMS = [
+    { id: 'peak', label: isFa ? 'فراتر از انتظار' : 'Peak', icon: 'bolt', tone: 'emerald' },
+    { id: 'good', label: isFa ? 'خوب و با تمرکز' : 'Focused', icon: 'check', tone: 'blue' },
+    { id: 'normal', label: isFa ? 'معمولی و روتین' : 'Standard', icon: 'sparkles', tone: 'indigo' },
+    { id: 'tough', label: isFa ? 'سنگین و پرفشار' : 'Heavy', icon: 'flame', tone: 'peach' },
+  ]
 
   return (
     <div className="workout-finish-modal" role="dialog" aria-modal="true" aria-label={t('Workout complete!')}>
-      {/* BioPad Celebration Hero Header */}
+      {/* BioPad Celebration Hero Header with Confetti */}
       <div className="finish-hero-section">
-        <div className="finish-trophy-squircle">
-          <Icon name="trophy" />
+        <ConfettiCanvas />
+        <div className={`finish-trophy-squircle ${prCount > 0 ? 'pr-burst' : ''}`}>
+          <Icon name={prCount > 0 ? 'trophy' : (w.entries?.length ? 'dumbbell' : 'sparkles')} />
         </div>
-        <h2 className="finish-hero-title">{t('Workout complete!')}</h2>
+        <div className="finish-hero-badge">
+          {prCount > 0
+            ? (isFa ? '🏆 جلسه رکوردشکن!' : '🏆 PR Breaker Session!')
+            : w.vol > 3000
+              ? (isFa ? '⚡ توان و بار فوق‌العاده' : '⚡ High Training Load')
+              : doneSets > 0
+                ? (isFa ? '✨ تمرین ثبت و ذخیره شد' : '✨ Session Saved')
+                : (isFa ? 'جلسه به پایان رسید' : 'Workout Complete')}
+        </div>
+        <h2 className="finish-hero-title">{w.name || t('Workout complete!')}</h2>
         <div className="finish-hero-meta">
           <span className="finish-meta-chip">
             <Icon name="calendar" style={{ fontSize: 12, opacity: 0.7 }} />
@@ -3848,10 +4146,16 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
               <span>{isFa ? toPersianDigits(durationStr) : durationStr}</span>
             </span>
           )}
+          {w.entries?.length > 0 && (
+            <span className="finish-meta-chip">
+              <Icon name="layers" style={{ fontSize: 12, opacity: 0.7 }} />
+              <span>{isFa ? `${toPersianDigits(w.entries.length)} حرکت` : `${w.entries.length} exercises`}</span>
+            </span>
+          )}
         </div>
       </div>
 
-      {/* 4-Metric Grid in BioPad Athletic Design */}
+      {/* 4-Metric Grid in BioPad Athletic Design (Gracefully handles all workout states) */}
       <div className="finish-metrics-grid">
         <div className="finish-metric-tile">
           <div className="finish-metric-top">
@@ -3863,17 +4167,35 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
           <div className="finish-metric-value">
             {isFa && durationStr !== '—' ? toPersianDigits(durationStr) : durationStr}
           </div>
+          <div className="finish-metric-sub">
+            {durationStr !== '—' ? (isFa ? 'زمان سپری‌شده' : 'Elapsed time') : (isFa ? 'ثبت مستقیم' : 'Direct log')}
+          </div>
         </div>
 
         <div className="finish-metric-tile">
           <div className="finish-metric-top">
             <span className="card-icon-squircle mini mint finish-metric-squircle">
-              <Icon name="dumbbell" />
+              <Icon name={hasCardioOnly ? 'figureRun' : hasBodyweightOnly ? 'person' : isMobility ? 'sparkles' : 'dumbbell'} />
             </span>
-            <span className="finish-metric-label">{t('Volume')}</span>
+            <span className="finish-metric-label">
+              {w.vol > 0 ? t('Volume') : hasCardioOnly ? t('Cardio') : hasBodyweightOnly ? (isFa ? 'وزن بدن' : t('Bodyweight')) : isMobility ? (isFa ? 'موبیلیتی' : t('Mobility')) : t('Volume')}
+            </span>
           </div>
           <div className="finish-metric-value">
-            {isFa ? toPersianDigits(volStr) : volStr}
+            {w.vol > 0
+              ? (isFa ? toPersianDigits(volStr) : volStr)
+              : hasCardioOnly
+                ? (isFa ? 'هوازی' : 'Cardio')
+                : hasBodyweightOnly
+                  ? (isFa ? 'وزن بدن' : 'Bodyweight')
+                  : isMobility
+                    ? (isFa ? 'موبیلیتی' : 'Mobility')
+                    : '—'}
+          </div>
+          <div className="finish-metric-sub">
+            {w.vol > 0
+              ? (isFa ? 'مجموع بار وزنه‌ها' : 'Total lifted')
+              : (isFa ? 'تمرکز بدون وزنه' : 'Body resistance')}
           </div>
         </div>
 
@@ -3885,24 +4207,73 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
             <span className="finish-metric-label">{t('Sets')}</span>
           </div>
           <div className="finish-metric-value">
-            {isFa ? toPersianDigits(setsCount) : setsCount}
+            {doneSets > 0
+              ? (isFa ? `${toPersianDigits(doneSets)} ست` : `${doneSets} sets`)
+              : (isFa ? '۰ ست' : '0 sets')}
+          </div>
+          <div className="finish-metric-sub">
+            {doneSets > 0
+              ? (isFa
+                  ? `${toPersianDigits(workSets)} اصلی ${warmupSets > 0 ? `· ${toPersianDigits(warmupSets)} گرم‌کردن` : ''}`
+                  : `${workSets} work ${warmupSets > 0 ? `· ${warmupSets} warm` : ''}`)
+              : (isFa ? 'ستی ثبت نشد' : 'No logged sets')}
           </div>
         </div>
 
         <div className={`finish-metric-tile ${prCount > 0 ? 'pr-active' : ''}`}>
           <div className="finish-metric-top">
             <span className={`card-icon-squircle mini ${prCount > 0 ? 'orange' : 'lavender'} finish-metric-squircle`}>
-              <Icon name="trophy" />
+              <Icon name={prCount > 0 ? 'trophy' : 'dumbbell'} />
             </span>
-            <span className="finish-metric-label">{t('PRs')}</span>
+            <span className="finish-metric-label">
+              {prCount > 0 ? t('PRs') : (isFa ? 'حرکات' : t('Exercises'))}
+            </span>
           </div>
           <div className="finish-metric-value">
-            {prCount > 0 ? (isFa ? toPersianDigits(prCount) : prCount) : '—'}
+            {prCount > 0
+              ? (isFa ? `${toPersianDigits(prCount)} رکورد` : `${prCount} PRs`)
+              : (isFa ? `${toPersianDigits(w.entries?.length || 0)} حرکت` : `${w.entries?.length || 0} exercises`)}
+          </div>
+          <div className="finish-metric-sub">
+            {prCount > 0
+              ? (isFa ? 'بهترین رکوردهای جدید' : 'All-time best')
+              : (isFa ? 'حرکات این جلسه' : 'Completed movements')}
           </div>
         </div>
       </div>
 
-      {/* Personal Records Banner / List */}
+      {/* Workout Quality & Feel Selection Card */}
+      <div className="finish-card finish-feel-card">
+        <div className="finish-card-header">
+          <span className="card-icon-squircle mini peach">
+            <Icon name="bolt" />
+          </span>
+          <div className="finish-card-header-text">
+            <div className="finish-card-title">{isFa ? 'کیفیت و احساس تمرین' : t('Workout Feel')}</div>
+            <div className="finish-card-sub">
+              {isFa ? 'بازخورد بدنی بعد از اتمام جلسه' : 'How was your intensity and energy today?'}
+            </div>
+          </div>
+        </div>
+        <div className="finish-feel-grid">
+          {FEEL_ITEMS.map(item => {
+            const active = feel === item.id
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`finish-feel-btn ${item.tone} ${active ? 'active' : ''}`}
+                onClick={() => selectFeel(item.id)}
+              >
+                <Icon name={item.icon} />
+                <span>{item.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Personal Records Banner / List (if PRs exist) */}
       {(prs.length > 0 || e1prs.length > 0) && (
         <div className="finish-card finish-pr-card">
           <div className="finish-card-header">
@@ -3946,7 +4317,7 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
         </div>
       )}
 
-      {/* Muscles Engaged / Trained Card */}
+      {/* Muscles Engaged / Trained Card with Highlighted Muscle Tags */}
       <div className="finish-card finish-muscles-card">
         <div className="finish-card-header">
           <span className="card-icon-squircle mini mint">
@@ -3960,9 +4331,72 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
           </div>
         </div>
         <div className="finish-bodymap-box">
-          <BodyMap load={loadOfWorkouts([w])} body={st.body} />
+          <BodyMap load={loadMap} body={st.body} />
         </div>
+        {topMuscles.length > 0 ? (
+          <div className="finish-top-muscles-chips">
+            <span className="finish-top-muscles-title">{isFa ? 'عضلات اصلی درگیر:' : 'Primary muscles:'}</span>
+            <div className="finish-muscles-tags-row">
+              {topMuscles.map(m => (
+                <span key={m} className="finish-muscle-tag">{m}</span>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="dim small text-center" style={{ textAlign: 'center', padding: '4px 0' }}>
+            {isFa ? 'تحریک سبک بدون ثبت فشار مستقیم وزنه' : 'Light stimulation session'}
+          </div>
+        )}
       </div>
+
+      {/* Exercises Summary List */}
+      {w.entries && w.entries.length > 0 && (
+        <div className="finish-card finish-exercises-summary-card">
+          <div className="finish-card-header">
+            <span className="card-icon-squircle mini blue">
+              <Icon name="list" />
+            </span>
+            <div className="finish-card-header-text">
+              <div className="finish-card-title">{isFa ? 'حرکات اجرا شده' : t('Exercises')}</div>
+              <div className="finish-card-sub">
+                {isFa ? `${toPersianDigits(w.entries.length)} حرکت در این برنامه` : `${w.entries.length} movements in this routine`}
+              </div>
+            </div>
+          </div>
+          <div className="finish-ex-list">
+            {w.entries.map((entry, idx) => {
+              const ex = EXIDX[entry.id]
+              const dSets = (entry.sets || []).filter(s => s.done)
+              const bestW = dSets.length ? Math.max(...dSets.map(s => s.w || 0)) : 0
+              const totalReps = dSets.reduce((sum, s) => sum + (s.r || 0), 0)
+              return (
+                <div key={idx} className="finish-ex-item">
+                  <div className="finish-ex-item-info">
+                    <span className={'tt ' + exerciseNameClass(ex)} style={{ fontWeight: 700, fontSize: 13.5 }}>
+                      {ex ? exerciseNameFor(ex) : entry.id}
+                    </span>
+                    <span className="finish-ex-item-sub">
+                      {dSets.length > 0 ? (
+                        isFa
+                          ? `${toPersianDigits(dSets.length)} ست ${bestW > 0 ? `· بیشترین: ${toPersianDigits(bestW)} ${st.unit}` : (totalReps > 0 ? `· مجموع ${toPersianDigits(totalReps)} تکرار` : '')}`
+                          : `${dSets.length} sets ${bestW > 0 ? `· Top: ${bestW} ${st.unit}` : (totalReps > 0 ? `· ${totalReps} total reps` : '')}`
+                      ) : (
+                        isFa ? 'بدون ست ثبت‌شده' : 'No sets logged'
+                      )}
+                    </span>
+                  </div>
+                  {prs.includes(entry.id) && (
+                    <span className="finish-pr-badge">
+                      <Icon name="trophy" style={{ fontSize: 10 }} />
+                      <span>{t('New PR')}</span>
+                    </span>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Progression Comparison */}
       <LastAndNext st={st} w={w} />
@@ -3975,15 +4409,27 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
         <WorkoutMediaSection w={w} hint />
       </div>
 
-      {/* Celebratory CTA Action Button */}
+      {/* Celebratory CTA Action Buttons (Done + Share Image) */}
       <div className="finish-bottom-action">
-        <Button
-          variant="primary"
-          onClick={() => closeThenNav(close, '/home')}
-          style={{ width: '100%', height: 50, fontSize: 16.5, fontWeight: 700, borderRadius: 16 }}
-        >
-          {t('Nice!')}
-        </Button>
+        <div className="finish-actions-row">
+          <Button
+            variant="primary"
+            onClick={() => closeThenNav(close, '/home')}
+            className="finish-hero-done-btn"
+          >
+            <Icon name="check" />
+            <span>{t('Nice!')}</span>
+          </Button>
+          <button
+            type="button"
+            className="btn tinted finish-share-btn"
+            onClick={() => ui().openSheet(c2 => <ShareWorkoutImage w={w} nameOf={exerciseNameFor} close={c2} />)}
+            title={isFa ? 'اشتراک‌گذاری خلاصه تمرین' : t('Share as image')}
+          >
+            <Icon name="share" />
+            <span>{isFa ? 'اشتراک‌گذاری' : t('Share')}</span>
+          </button>
+        </div>
       </div>
     </div>
   )

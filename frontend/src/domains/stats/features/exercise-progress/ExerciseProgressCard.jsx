@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { EXIDX } from '../../../../lib/exercise/exercises.js'
 import { bestWeightFor, completedRepsOf } from '../../../../lib/history/history.js'
 import { fmtNum } from '../../../../lib/i18n/format.js'
@@ -11,6 +12,35 @@ import { tappable } from '../../../../lib/hooks/use-sheet-keyboard.js'
 import { MUSCLE_NAME } from '../../../../lib/exercise/muscles.js'
 import LineChart from '../../../../components/charts/LineChart.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
+
+function RankBadge({ rank, isFa }) {
+  if (rank === 0) {
+    return (
+      <span className="flex-none w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-black text-[11px] flex items-center justify-center shadow-2xs">
+        {isFa ? '۱' : '1'}
+      </span>
+    )
+  }
+  if (rank === 1) {
+    return (
+      <span className="flex-none w-6 h-6 rounded-lg bg-slate-400/15 border border-slate-400/30 text-slate-600 dark:text-slate-300 font-black text-[11px] flex items-center justify-center shadow-2xs">
+        {isFa ? '۲' : '2'}
+      </span>
+    )
+  }
+  if (rank === 2) {
+    return (
+      <span className="flex-none w-6 h-6 rounded-lg bg-orange-600/15 border border-orange-600/30 text-orange-600 dark:text-orange-400 font-black text-[11px] flex items-center justify-center shadow-2xs">
+        {isFa ? '۳' : '3'}
+      </span>
+    )
+  }
+  return (
+    <span className="flex-none w-6 h-6 rounded-lg bg-[var(--surface-3)] text-[var(--label-3)] font-bold text-[11px] flex items-center justify-center">
+      {isFa ? toPersianDigits(rank + 1) : rank + 1}
+    </span>
+  )
+}
 
 export default function ExerciseProgressCard({ S, workouts = [] }) {
   const nav = useNavigate()
@@ -296,7 +326,6 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
         <div className="flex flex-col gap-2 my-1" onClick={e => e.stopPropagation()}>
           <div className="flex flex-col gap-2">
             {topAnchorLifts.map((rec, idx) => {
-              const medals = ['🥇', '🥈', '🥉']
               const isBw = EXIDX[rec.id]?.eq === 'bodyweight' || EXIDX[rec.id]?.eq === 'assisted'
 
               // Compact inline overload badge
@@ -325,16 +354,16 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
               }
 
               return (
-                <div
+                <motion.div
                   key={rec.id}
+                  whileHover={{ scale: 1.01 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                   className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/[0.07] dark:border-white/[0.08] transition-all cursor-pointer group"
                   onClick={() => exerciseHistorySheet(rec.id)}
                   title={isFa ? 'مشاهده سابقه و نمودار تفصیلی حرکت' : t('View curve')}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex-none text-base">
-                      {medals[idx] || (idx + 1)}
-                    </span>
+                    <RankBadge rank={idx} isFa={isFa} />
                     <div className="flex flex-col min-w-0">
                       <div className="font-bold text-xs text-[var(--label-1)] group-hover:text-blue-500 transition-colors truncate">
                         {rec.name}
@@ -378,7 +407,7 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
 
                     <Icon name="chevronRight" className="text-[var(--label-3)] text-xs opacity-60 group-hover:opacity-100 transition-opacity" />
                   </div>
-                </div>
+                </motion.div>
               )
             })}
           </div>

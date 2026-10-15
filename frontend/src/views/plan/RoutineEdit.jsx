@@ -12,6 +12,7 @@ import { glyphPicker, exercisePicker, exConfigSheet, confirmSheet, supersetSheet
 import { supersetMeta, setSupersetMeta } from '../../lib/workout/superset-meta.js'
 import { fmtRest } from '../../lib/progression/duration.js'
 import Icon from '../../components/ui/Icon.jsx'
+import PageHeader from '../../components/ui/PageHeader.jsx'
 import { glyphOf } from '../../lib/app/glyphs.js'
 import { Button, Row, SelectRow, Switch } from '../../components/ui/controls.jsx'
 import SwipeRow from '../../components/ui/SwipeRow.jsx'
@@ -463,14 +464,28 @@ export default function RoutineEdit() {
   const swipe = workoutControls(S).swipeSets
 
   return <div className="narrow">
-    <div className="hdr">
-      <button className="iconbtn" onClick={() => nav('/plan')} aria-label={t('Plan')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, margin: '0 12px' }}>
-        <input className="input" defaultValue={r.name} style={{ fontWeight: 600, fontSize: 20, letterSpacing: '-.021em' }}
-          onChange={e => update(s => { s.routines.find(x => x.id === id).name = e.target.value.trim() || t('Routine') })} />
-      </div>
-      <button className="iconbtn" aria-label={t('Pick an icon')} onClick={() => glyphPicker(r.emoji, g => update(s => { s.routines.find(x => x.id === id).emoji = g }))}><Icon name={glyphOf(r.emoji)} /></button>
-    </div>
+    <PageHeader
+      title={
+        <input
+          className="input"
+          defaultValue={r.name}
+          style={{ fontWeight: 600, fontSize: 19, letterSpacing: '-.021em' }}
+          onChange={e => update(s => { s.routines.find(x => x.id === id).name = e.target.value.trim() || t('Routine') })}
+        />
+      }
+      onBack={() => nav('/plan')}
+      actions={
+        <button
+          type="button"
+          className="iconbtn"
+          aria-label={t('Pick an icon')}
+          title={t('Pick an icon')}
+          onClick={() => glyphPicker(r.emoji, g => update(s => { s.routines.find(x => x.id === id).emoji = g }))}
+        >
+          <Icon name={glyphOf(r.emoji)} />
+        </button>
+      }
+    />
 
     <Button
       variant="primary"

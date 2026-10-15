@@ -488,7 +488,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
 
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all cursor-pointer border-0 disabled:opacity-50 shadow-2xs"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-bold text-white bg-[var(--primary-action)] hover:bg-blue-700 active:scale-95 transition-all cursor-pointer border-0 disabled:opacity-50 shadow-2xs"
                       aria-label="Add routine to the rotation"
                       disabled={S.routines.every(r => seq.includes(r.id))}
                       onClick={addToSeq}
@@ -750,7 +750,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
 
               <button
                 type="button"
-                className="mt-1 relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-xs cursor-pointer border-0"
+                className="mt-1 relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[var(--primary-action)] hover:bg-blue-700 active:scale-95 transition-all shadow-xs cursor-pointer border-0"
                 aria-label="Add routine to the rotation"
                 onClick={addToSeq}
               >

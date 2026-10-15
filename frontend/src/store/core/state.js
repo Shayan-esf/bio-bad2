@@ -6,6 +6,10 @@ import { RTL_LANGS } from '../../lib/i18n/i18n-core.js'
 import { WC_DEFAULT } from '../../lib/workout/workout-controls.js'
 import { DEFAULT_TEMPLATE_ID } from '../../lib/progression/structuralBalanceTemplates.js'
 import { sanitizeAccent } from '../../lib/app/accent.js'
+import { DEFAULT_NUTRITION_TARGETS, DEFAULT_NUTRITION_PRESETS } from '../../lib/nutrition/nutrition.js'
+import { DEFAULT_CAFFEINE_SETTINGS } from '../../lib/caffeine/caffeine.js'
+import { DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
+import { DEFAULT_PROFILE } from '../../lib/profile/profile-model.js'
 
 export const KEY = 'gym_state_v1'
 // Where the saved copy stands with the server: the revision it descends from, and its own `_ts`
@@ -73,6 +77,25 @@ export const DEF = {
   // Body measurements (#82): one check-in per day, values in cm whatever the weight unit
   // (lib/history/measurements.js); merged across devices like weigh-ins (lib/sync/sync-merge.js).
   measurements: [], measurementEnabled: null, customMeasurements: [],
+  // Daily sports nutrition & supplements (protein, creatine, essential vitamins)
+  nutrition: {
+    targets: { ...DEFAULT_NUTRITION_TARGETS },
+    presets: [...DEFAULT_NUTRITION_PRESETS],
+    logs: {},
+  },
+  // Daily caffeine intake, timing window, and sleep architecture clearance
+  caffeine: {
+    settings: { ...DEFAULT_CAFFEINE_SETTINGS },
+    logs: {},
+  },
+  // Subscription tier, billing cycle, remaining days, and invoice history
+  subscription: {
+    ...DEFAULT_SUBSCRIPTION,
+  },
+  // Athlete biological profile, circadian schedule, goals & Delband questionnaire
+  profile: {
+    ...DEFAULT_PROFILE,
+  },
   queue: null,   // a planner's floating week (lib/sync/queue.js) — via the API, or by this rotation feature (below)
   // The in-app rotation's reusable definition — { id, sequence, label } (lib/workout/rotation.js). Never
   // a live queue: it only ever feeds `queue`, and `queue.rotationId` says the pass is managed here.

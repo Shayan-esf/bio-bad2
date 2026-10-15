@@ -12,7 +12,7 @@ import { glyphOf, DEFAULT_GLYPH } from '../../../../lib/app/glyphs.js'
 import { MUSCLE_NAME, muscleGroupsOf, inMuscleOrder } from '../../../../lib/exercise/muscles.js'
 import { EXIDX } from '../../../../lib/exercise/exercises.js'
 import { weekOrder, weekStartOf, SATURDAY, DAYS } from '../../../../lib/i18n/format.js'
-import { starterPlanSheet } from '../../../../sheets.jsx'
+import { starterPlanSheet, menuSheet } from '../../../../sheets.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 import SwipeRow from '../../../../components/ui/SwipeRow.jsx'
 import RoutineCard from './RoutineCard.jsx'
@@ -187,106 +187,131 @@ export default function RoutineManagementSection({ S, update, nav }) {
     })
   }, [routines, searchQuery, activeFilter])
 
+  const handleCreateRoutine = () => {
+    menuSheet({
+      title: isFa ? 'افزودن روتین تمرینی' : t('Add Routine'),
+      items: [
+        {
+          icon: 'plus',
+          label: isFa ? 'روتین جدید (خالی)' : t('New blank routine'),
+          sub: isFa ? 'تعریف حرکات، ست‌ها و هدف‌ها از صفر' : 'Create an empty routine from scratch',
+          onClick: addRoutine,
+        },
+        {
+          icon: 'flame',
+          label: isFa ? 'روتین گرم کردن و موبیلیتی' : 'Warm-up & Mobility',
+          sub: isFa ? 'شامل ۵ حرکت آماده‌سازی مفاصل و پویایی' : 'Standard pre-workout mobility routine',
+          onClick: addWarmupRoutine,
+        },
+        {
+          icon: 'figureRun',
+          label: isFa ? 'روتین هوازی و چربی‌سوزی HIIT' : 'HIIT & Cardio',
+          sub: isFa ? 'تمرینات اینتروال هوازی و استقامتی' : 'Conditioning & fat-loss interval template',
+          onClick: addCardioRoutine,
+        },
+        {
+          icon: 'clipboard',
+          label: isFa ? 'بارگذاری برنامه پیشنهادی استاندارد' : t('Load starter plan'),
+          sub: isFa ? 'الگوهای آماده ۳، ۴ یا ۵ روزه' : 'Proven 3, 4, or 5-day training splits',
+          onClick: starterPlanSheet,
+        },
+      ],
+    })
+  }
+
   return (
     <div className="flex flex-col gap-4">
       {/* Control Action Bar & Filters */}
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            {routines.length > 0 ? (
+        {/* Row 1: Balanced Toolbar - Edit Order & Routine Count on one side, Single Clean Primary CTA on other side */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            {routines.length > 0 && (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface)] hover:bg-[var(--surface-2)] transition-colors border border-[var(--sep)] cursor-pointer shadow-2xs"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer active:scale-95 ${
+                  edit
+                    ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-xs'
+                    : 'text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border-black/8 dark:border-white/8 shadow-2xs'
+                }`}
                 aria-pressed={edit}
                 onClick={() => setEdit(e => !e)}
               >
                 <Icon name={edit ? 'check' : 'chevronsUpDown'} style={{ fontSize: 13 }} />
                 <span>{edit ? (isFa ? 'اتمام ویرایش' : t('Done')) : (isFa ? 'ویرایش ترتیب' : t('Edit'))}</span>
               </button>
-            ) : <div />}
+            )}
+
+            <span className="text-xs text-[var(--label-3)] font-medium tabular-nums">
+              {isFa ? `${toPersianDigits(routines.length)} روتین` : `${routines.length} routines`}
+            </span>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 transition-all cursor-pointer border border-amber-500/20"
-              onClick={addWarmupRoutine}
-              title={isFa ? 'ایجاد روتین گرم کردن آماده' : 'New warm-up routine'}
-            >
-              <Icon name="flame" style={{ fontSize: 13 }} />
-              <span>{isFa ? 'گرم کردن' : 'Warm-up'}</span>
-            </button>
-
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 transition-all cursor-pointer border border-emerald-500/20"
-              onClick={addCardioRoutine}
-              title={isFa ? 'ایجاد روتین هوازی آماده' : 'New cardio routine'}
-            >
-              <Icon name="figureRun" style={{ fontSize: 13 }} />
-              <span>{isFa ? 'هوازی' : 'Cardio'}</span>
-            </button>
-
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-xs cursor-pointer border-0"
-              onClick={addRoutine}
-            >
-              <Icon name="plus" style={{ fontSize: 13 }} />
-              <span>{isFa ? 'روتین جدید' : t('New routine')}</span>
-            </button>
-          </div>
+          {/* Primary Create Routine Action (opens template sheet) */}
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black text-white bg-[var(--primary-action)] hover:bg-blue-500 active:scale-95 transition-all shadow-sm shadow-blue-500/25 border-0 cursor-pointer shrink-0"
+            onClick={handleCreateRoutine}
+          >
+            <Icon name="plus" style={{ fontSize: 13 }} />
+            <span>{isFa ? 'روتین جدید' : t('New routine')}</span>
+            <Icon name="chevronDown" style={{ fontSize: 10, opacity: 0.8 }} />
+          </button>
         </div>
 
         {/* Search & Category Filter chips if there are routines */}
         {routines.length > 2 && (
           <div className="flex flex-col gap-2">
-            <div className="relative flex items-center">
-              <span className="absolute right-3 text-[var(--label-3)] pointer-events-none">
-                <Icon name="search" style={{ fontSize: 14 }} />
+            <div className="relative flex items-center w-full">
+              <span className="absolute start-3 top-1/2 -translate-y-1/2 text-[var(--label-3)] pointer-events-none flex items-center">
+                <Icon name="magnifier" style={{ fontSize: 14 }} />
               </span>
               <input
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder={isFa ? 'جستجو در نام روتین یا حرکات...' : t('Search routines or exercises...')}
-                className="w-full h-9 pr-9 pl-8 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label-1)] placeholder-[var(--label-3)] focus:outline-none focus:border-blue-500 transition-colors"
+                placeholder={isFa ? 'جستجو در نام روتین یا حرکات…' : t('Search routines or exercises...')}
+                className="w-full h-9 ps-9 pe-8 rounded-xl bg-[var(--surface-2)] border border-black/8 dark:border-white/8 text-xs font-medium text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  className="absolute left-2.5 text-[var(--label-3)] hover:text-[var(--label-1)] bg-transparent border-0 cursor-pointer"
+                  className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 text-[var(--label-3)] hover:text-[var(--label)] bg-transparent border-0 cursor-pointer flex items-center justify-center rounded-full"
                   onClick={() => setSearchQuery('')}
+                  aria-label={t('Clear')}
                 >
-                  <Icon name="close" style={{ fontSize: 13 }} />
+                  <Icon name="xmark" style={{ fontSize: 12 }} />
                 </button>
               )}
             </div>
 
-            {/* Chips */}
+            {/* Clean Category Chips (Zero Emojis) */}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
               {[
                 { id: 'all', label: isFa ? 'همه' : t('All') },
                 { id: 'push', label: isFa ? 'فشاری' : 'Push' },
                 { id: 'pull', label: isFa ? 'کششی' : 'Pull' },
                 { id: 'legs', label: isFa ? 'پا' : 'Legs' },
-                { id: 'cardio', label: isFa ? '🏃 هوازی' : 'Cardio' },
-                { id: 'warmup', label: isFa ? '🔥 گرم کردن' : 'Warm-up' },
+                { id: 'cardio', label: isFa ? 'هوازی' : 'Cardio' },
+                { id: 'warmup', label: isFa ? 'گرم کردن' : 'Warm-up' },
                 { id: 'core', label: isFa ? 'شکم' : 'Core' },
-              ].map(chip => (
-                <button
-                  key={chip.id}
-                  type="button"
-                  onClick={() => setActiveFilter(chip.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
-                    activeFilter === chip.id
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                      : 'bg-[var(--surface)] text-[var(--label-2)] border-[var(--sep)] hover:bg-[var(--surface-2)]'
-                  }`}
-                >
-                  {chip.label}
-                </button>
-              ))}
+              ].map(chip => {
+                const active = activeFilter === chip.id
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => setActiveFilter(chip.id)}
+                    className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all border cursor-pointer active:scale-95 ${
+                      active
+                        ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-2xs'
+                        : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-3)] border-black/8 dark:border-white/8'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                )
+              })}
             </div>
           </div>
         )}
@@ -308,7 +333,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
           </div>
           <button
             type="button"
-            className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all cursor-pointer border-0 shadow-sm"
+            className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[var(--primary-action)] hover:bg-blue-700 transition-all cursor-pointer border-0 shadow-sm"
             onClick={starterPlanSheet}
           >
             <Icon name="clipboard" />

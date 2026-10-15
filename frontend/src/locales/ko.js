@@ -2247,4 +2247,5 @@ export default {
   "Category": "카테고리",
   "Categories": "카테고리",
   "Workout type": "운동 유형",
+  'Subscription': '구독',
 }

@@ -1,0 +1,258 @@
+import { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
+import { baseLang, getLang } from '../../lib/i18n/i18n.js'
+import { todayISO } from '../../lib/i18n/format.js'
+import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+import {
+  sleepOf,
+  calculateSleepNeed,
+  calculateSleepScore,
+  formatDurationFa,
+  withNapAdded,
+  NAP_PRESETS,
+  SLEEP_FACTORS,
+} from '../../lib/sleep/sleep-model.js'
+import Icon from '../../components/ui/Icon.jsx'
+import CardIcon from '../../components/ui/CardIcon.jsx'
+import SleepMoon3dSvg from '../../domains/today/features/sleep/SleepMoon3dSvg.jsx'
+import SleepDebtChart from '../../domains/today/features/sleep/SleepDebtChart.jsx'
+import SleepRangesTab from '../../domains/today/features/sleep/SleepRangesTab.jsx'
+import SleepLogModalSheet from '../../domains/today/features/sleep/SleepLogModalSheet.jsx'
+
+export default function SleepTrackerView() {
+  const nav = useNavigate()
+  const isFa = baseLang(getLang()) === 'fa'
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
+  const openSheet = useUI(s => s.openSheet)
+
+  const [currentIso, setCurrentIso] = useState(todayISO())
+
+  const sleepEntry = useMemo(() => sleepOf(S, currentIso), [S, currentIso])
+  const needInfo = useMemo(() => calculateSleepNeed(S, currentIso), [S, currentIso])
+  const evalScore = useMemo(
+    () => calculateSleepScore(sleepEntry, needInfo.needMinutes),
+    [sleepEntry, needInfo.needMinutes]
+  )
+
+  const hasRecorded = sleepEntry.recorded && sleepEntry.totalMinutes > 0
+
+  const handleOpenLog = () => {
+    openSheet(close => <SleepLogModalSheet close={close} targetIso={currentIso} />)
+  }
+
+  const handleAddNap = minutes => {
+    update(draft => {
+      const next = withNapAdded(draft, currentIso, minutes)
+      draft.sleep = next.sleep
+    }, false)
+
+    toast(
+      isFa
+        ? `چرت ریکاوری ثبت شد (+${toPersianDigits(minutes)} دقیقه)`
+        : `Added ${minutes}m recovery nap`
+    )
+  }
+
+  return (
+    <div className="narrow pb-20 select-none text-start">
+      {/* 1. Header Navigation */}
+      <header className="mb-4 mt-2 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => nav(-1)}
+            className="iconbtn"
+            aria-label={isFa ? 'بازگشت' : 'Back'}
+          >
+            <Icon name="chevronRight" style={{ fontSize: 18 }} />
+          </button>
+          <div className="min-w-0">
+            <h1 className="text-[20px] font-black text-[var(--label)] tracking-tight truncate m-0">
+              {isFa ? 'پایش خواب و ریکاوری عصبی' : 'Sleep & CNS Recovery'}
+            </h1>
+            <p className="text-[12px] text-[var(--label-2)] m-0 mt-0.5 truncate font-medium">
+              {isFa ? 'خوداظهاری هوشمند، سنجش بدهی خواب و تطبیق با بار تمرینی' : 'Self-reported circadian sleep tracker'}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleOpenLog}
+          className="px-3 py-1.5 rounded-xl bg-[#0284C7] text-white text-[12px] font-extrabold flex items-center gap-1.5 shadow-sm active:scale-[0.98] cursor-pointer"
+        >
+          <Icon name="editNote" style={{ fontSize: 15 }} />
+          <span>{hasRecorded ? (isFa ? 'ویرایش' : 'Edit') : (isFa ? 'ثبت خواب' : 'Log')}</span>
+        </button>
+      </header>
+
+      {/* 2. Hero Biological Vessel Card */}
+      <section className="card card-sleep p-5 mb-4 relative overflow-hidden bg-gradient-to-br from-indigo-500/[0.08] via-sky-500/[0.03] to-[var(--surface)] border border-sky-500/20 dark:border-sky-400/20 shadow-xs">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                style={{
+                  backgroundColor: `${evalScore.tone}20`,
+                  color: evalScore.tone,
+                }}
+              >
+                {evalScore.pillFa}
+              </span>
+              <span className="text-[11.5px] font-bold text-[var(--label-2)]">
+                {isFa ? `امتیاز ریکاوری خواب: ${toPersianDigits(evalScore.score)}٪` : `Score: ${evalScore.score}%`}
+              </span>
+            </div>
+
+            <div className="text-[32px] font-black text-[var(--label)] tracking-tight leading-tight">
+              {hasRecorded ? formatDurationFa(sleepEntry.totalMinutes) : isFa ? 'ثبت نشده' : 'Not Logged'}
+            </div>
+
+            <p className="text-[12.5px] text-[var(--label-2)] mt-1.5 font-medium leading-relaxed">
+              {hasRecorded
+                ? (isFa
+                    ? `خواب اصلی: ${formatDurationFa(sleepEntry.mainMinutes)} · چرت نیمروزی: ${toPersianDigits(sleepEntry.napMinutes)} دقیقه`
+                    : `Main: ${Math.round(sleepEntry.mainMinutes / 60)}h · Nap: ${sleepEntry.napMinutes}m`)
+                : (isFa
+                    ? 'ثبت زمان خوابیدن و بیداری برای سنجش دقیق ریکاوری سیستم عصبی'
+                    : 'Log your bedtime and wake time to calibrate CNS recovery')}
+            </p>
+
+            {/* Quick Bed/Wake Times Summary */}
+            {hasRecorded && (
+              <div className="flex items-center gap-4 mt-3 pt-3 border-t border-black/[0.05] dark:border-white/[0.06] text-[12px] font-bold">
+                <div className="flex items-center gap-1 text-[var(--label)]">
+                  <Icon name="moon" style={{ fontSize: 13, color: '#0284C7' }} />
+                  <span>{isFa ? 'خواب:' : 'Bed:'}</span>
+                  <span>{toPersianDigits(sleepEntry.bedTime)}</span>
+                </div>
+                <div className="flex items-center gap-1 text-[var(--label)]">
+                  <Icon name="sun" style={{ fontSize: 13, color: '#F59E0B' }} />
+                  <span>{isFa ? 'بیداری:' : 'Wake:'}</span>
+                  <span>{toPersianDigits(sleepEntry.wakeTime)}</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 3D Moon Orb */}
+          <div className="shrink-0">
+            <SleepMoon3dSvg size={92} score={evalScore.score} />
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Training Strain & Sleep Need Breakdown */}
+      <section className="card p-5 mb-4 rounded-3xl bg-gradient-to-br from-sky-500/[0.08] via-[var(--surface)] to-[var(--surface)] border border-sky-500/20 dark:border-sky-400/20 shadow-xs">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-sky-500/15 text-[#0284C7] flex items-center justify-center">
+              <Icon name="dumbbell" style={{ fontSize: 15 }} />
+            </div>
+            <div>
+              <h3 className="m-0 text-[13.5px] font-black text-[var(--label)]">
+                {isFa ? 'محاسبهٔ خواب مورد نیاز بر اساس تمرین' : 'Strain-Adaptive Sleep Need'}
+              </h3>
+              <span className="text-[11px] text-[var(--label-2)]">
+                {isFa ? 'علم ریکاوری ورزشی و بازسازی بافت عضلانی' : 'Athletic recovery physiology'}
+              </span>
+            </div>
+          </div>
+
+          <div className="px-2.5 py-1 rounded-xl bg-sky-500/15 text-[#0284C7] font-black text-[13px]">
+            {formatDurationFa(needInfo.needMinutes)}
+          </div>
+        </div>
+
+        {/* Reasons Breakdown List */}
+        <div className="space-y-1.5 mt-2">
+          {needInfo.reasons.map((r, i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-white/[0.04] text-[12px] border border-black/[0.04] dark:border-white/[0.05] shadow-2xs"
+            >
+              <span className="text-[var(--label)] font-medium">{r.labelFa}</span>
+              <span className="font-extrabold text-[#0284C7]">{formatDurationFa(r.extraMins)}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Sleep Debt Chart Section */}
+      <section className="mb-4">
+        <SleepDebtChart S={S} targetIso={currentIso} />
+      </section>
+
+      {/* 5. Bedtime & Wake Time Ranges Tab Section */}
+      <section className="mb-4">
+        <SleepRangesTab S={S} targetIso={currentIso} />
+      </section>
+
+      {/* 6. Context Factors Badges */}
+      {sleepEntry.factors?.length > 0 && (
+        <section className="card p-5 mb-4 rounded-3xl bg-gradient-to-br from-emerald-500/[0.06] via-[var(--surface)] to-[var(--surface)] border border-emerald-500/20 dark:border-emerald-400/20 shadow-xs">
+          <span className="text-[12px] font-extrabold text-[var(--label)] block mb-2.5">
+            {isFa ? 'عوامل ثبت‌شده برای خواب امروز' : 'Logged Factors'}
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {sleepEntry.factors.map(facId => {
+              const meta = SLEEP_FACTORS.find(f => f.id === facId)
+              if (!meta) return null
+              return (
+                <div
+                  key={facId}
+                  className={`px-3 py-1.5 rounded-xl text-[11.5px] font-bold border flex items-center gap-1.5 ${
+                    meta.positive
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
+                  }`}
+                >
+                  <Icon name={meta.icon} style={{ fontSize: 13 }} />
+                  <span>{isFa ? meta.labelFa : meta.labelEn}</span>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 7. Quick Nap Presets Bar */}
+      <section className="card p-5 mb-4 rounded-3xl bg-gradient-to-br from-amber-500/[0.07] via-[var(--surface)] to-[var(--surface)] border border-amber-500/20 dark:border-amber-400/20 shadow-xs">
+        <div className="flex items-center gap-2 mb-2.5">
+          <Icon name="bolt" style={{ fontSize: 15, color: '#0EA5E9' }} />
+          <span className="text-[13px] font-black text-[var(--label)]">
+            {isFa ? 'ثبت سریع چرت نیمروزی (Recovery Nap)' : 'Quick Nap Presets'}
+          </span>
+        </div>
+        <p className="text-[11.5px] text-[var(--label-2)] mb-3">
+          {isFa
+            ? 'یک چرت کوتاه در روز تمرین، سیستم عصبی را بازسازی و بدهی خواب را کاهش می‌دهد.'
+            : 'A quick nap restores alertness and clears daily sleep debt.'}
+        </p>
+
+        <div className="grid grid-cols-2 min-[440px]:grid-cols-4 gap-2">
+          {NAP_PRESETS.map(p => (
+            <button
+              key={p.minutes}
+              type="button"
+              onClick={() => handleAddNap(p.minutes)}
+              className="p-2.5 rounded-xl bg-white dark:bg-white/[0.04] hover:bg-[#0284C7]/10 hover:border-[#0284C7]/30 border border-black/[0.05] dark:border-white/[0.06] text-center cursor-pointer transition-all active:scale-[0.98] shadow-2xs"
+            >
+              <div className="text-[13px] font-black text-[#0284C7]">
+                +{toPersianDigits(p.minutes)} د
+              </div>
+              <div className="text-[10.5px] font-bold text-[var(--label)] mt-0.5 truncate">
+                {p.labelFa.split(' ')[0]}
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}

@@ -8,6 +8,7 @@ import { canRenderFmt } from '../../lib/app/qr.js'
 import { scanCode, importCodeFromImage } from '../../lib/app/scan.js'
 import { MOBILE } from '../../lib/app/mobile.js'
 import Icon from '../../components/ui/Icon.jsx'
+import PageHeader from '../../components/ui/PageHeader.jsx'
 import QrCanvas from '../../components/qr/QrCanvas.jsx'
 import CameraScan from '../../components/qr/CameraScan.jsx'
 import { Button, TextField } from '../../components/ui/controls.jsx'
@@ -69,13 +70,30 @@ export default function CheckIn() {
   }
 
   return <div className="narrow">
-    <div className="hdr">
-      <button className="iconbtn" onClick={() => nav('/home')} aria-label={t('Home')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1 }}>
-        <h1 style={{ fontSize: 28 }}>{t('Check in')}</h1>
-        <div className="sub">{cards.length ? t('Show this at the gym') : t('Add your gym card')}</div>
-      </div>
-    </div>
+    <PageHeader
+      title={t('Check in')}
+      subtitle={cards.length ? t('Show this at the gym') : t('Add your gym card')}
+      icon="key"
+      iconColor="slate"
+      onBack={() => nav('/home')}
+      actions={
+        <button
+          type="button"
+          className="iconbtn"
+          onClick={() => nav('/membership')}
+          title={t('Digital Club Pass & Membership')}
+          style={{
+            background: 'var(--surface-2)',
+            color: 'var(--purple)',
+            width: 36,
+            height: 36,
+            borderRadius: 'var(--r-sm)',
+          }}
+        >
+          <Icon name="trophy" />
+        </button>
+      }
+    />
 
     <div className="ci-rail" ref={railRef} onScroll={onScroll}>
       {cards.map((card, i) => <CardFace
@@ -99,6 +117,30 @@ export default function CheckIn() {
     {!cards.length && <div className="muted small" style={{ textAlign: 'center', marginTop: 18, lineHeight: 1.5 }}>
       {t('Import a photo of your membership card or scan it with the camera. No extra app needed at the gym, just open this screen.')}
     </div>}
+
+    <div style={{ marginTop: 24, textAlign: 'center' }}>
+      <button
+        type="button"
+        onClick={() => nav('/membership')}
+        style={{
+          border: '1px solid var(--sep)',
+          background: 'var(--surface)',
+          color: 'var(--label)',
+          padding: '10px 18px',
+          borderRadius: 'var(--r-card)',
+          fontSize: 13,
+          fontWeight: 600,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          cursor: 'pointer',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+        }}
+      >
+        <Icon name="trophy" style={{ color: 'var(--purple)' }} />
+        <span>{t('Digital Club Pass & Membership')}</span>
+      </button>
+    </div>
   </div>
 }
 

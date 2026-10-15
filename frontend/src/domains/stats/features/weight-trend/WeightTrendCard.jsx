@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { bwSheet, goalSheet, weighInsSheet } from '../../../../sheets.jsx'
 import { fmtNum, fmtDate, weekStartOf } from '../../../../lib/i18n/format.js'
 import { t, getLang, baseLang } from '../../../../lib/i18n/i18n.js'
@@ -7,9 +9,34 @@ import { weeklyWeights } from '../../../../lib/history/bodyweight.js'
 import { tappable } from '../../../../lib/hooks/use-sheet-keyboard.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 
+function coordsToSmoothPath(coords) {
+  if (!coords || coords.length === 0) return ''
+  if (coords.length === 1) return `M ${coords[0].x},${coords[0].y}`
+  if (coords.length === 2) {
+    return `M ${coords[0].x},${coords[0].y} L ${coords[1].x},${coords[1].y}`
+  }
+  let d = `M ${coords[0].x},${coords[0].y}`
+  for (let i = 0; i < coords.length - 1; i++) {
+    const p0 = coords[i === 0 ? 0 : i - 1]
+    const p1 = coords[i]
+    const p2 = coords[i + 1]
+    const p3 = coords[i + 2 < coords.length ? i + 2 : i + 1]
+
+    const cp1x = p1.x + (p2.x - p0.x) / 6
+    const cp1y = p1.y + (p2.y - p0.y) / 6
+    const cp2x = p2.x - (p3.x - p1.x) / 6
+    const cp2y = p2.y - (p3.y - p1.y) / 6
+
+    d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`
+  }
+  return d
+}
+
 const INITIAL_ROWS = 3
 
-export default function WeightTrendCard({ S }) {
+export default function WeightTrendCard({ S, nav: navProp }) {
+  const navigate = useNavigate()
+  const nav = navProp || navigate
   const [all, setAll] = useState(false)
   const isFa = baseLang(getLang()) === 'fa'
   const list = S?.bodyweight || []
@@ -74,8 +101,10 @@ export default function WeightTrendCard({ S }) {
         return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, w: p.w, d: p.d, idx: i }
       })
 
-      const polyline = coords.map(c => `${c.x},${c.y}`).join(' ')
-      const area = `${coords[0].x},${height} ` + coords.map(c => `${c.x},${c.y}`).join(' ') + ` ${coords[coords.length - 1].x},${height}`
+      const smoothPath = coordsToSmoothPath(coords)
+      const areaPath = coords.length > 0
+        ? `${smoothPath} L ${coords[coords.length - 1].x},${height} L ${coords[0].x},${height} Z`
+        : ''
 
       // Target reference line Y
       let targetY = null
@@ -83,7 +112,7 @@ export default function WeightTrendCard({ S }) {
         targetY = height - 16 - ((targetW - padMin) / range) * (height - 30)
       }
 
-      return { isSingle: false, coords, polyline, area, minW, maxW, targetY, width, height }
+      return { isSingle: false, coords, smoothPath, areaPath, minW, maxW, targetY, width, height }
     }
 
     // Case B: Exactly 1 weigh-in -> Connect to target weight or baseline
@@ -104,14 +133,14 @@ export default function WeightTrendCard({ S }) {
       { x: width - 25, y: Math.round(y2 * 10) / 10, w: goalW, d: null, idx: 1, isTarget: true }
     ]
 
-    const polyline = `${coords[0].x},${coords[0].y} ${coords[1].x},${coords[1].y}`
-    const area = `${coords[0].x},${height} ${coords[0].x},${coords[0].y} ${coords[1].x},${coords[1].y} ${coords[1].x},${height}`
+    const smoothPath = coordsToSmoothPath(coords)
+    const areaPath = `${smoothPath} L ${coords[1].x},${height} L ${coords[0].x},${height} Z`
 
     return {
       isSingle: true,
       coords,
-      polyline,
-      area,
+      smoothPath,
+      areaPath,
       minW,
       maxW,
       targetY: targetW ? y2 : null,
@@ -176,7 +205,7 @@ export default function WeightTrendCard({ S }) {
   return (
     <div
       className="card card-energy card-spec"
-      {...tappable(() => weighInsSheet())}
+      {...tappable(() => nav('/weight-trend'))}
       style={{ cursor: 'pointer' }}
     >
       {/* Header */}
@@ -196,10 +225,10 @@ export default function WeightTrendCard({ S }) {
         </div>
         <button
           className="card-circle-open-btn"
-          onClick={e => { e.stopPropagation(); weighInsSheet() }}
+          onClick={e => { e.stopPropagation(); nav('/weight-trend') }}
           aria-label={t('All weigh-ins')}
           type="button"
-          title={isFa ? 'مشاهده تاریخچه کامل و نمودار' : t('All weigh-ins')}
+          title={isFa ? 'مشاهده صفحه تفصیلی روند وزن' : t('All weigh-ins')}
         >
           <span className="sr-only">{t('All weigh-ins')}</span>
           <Icon name="chevronRight" />
@@ -223,8 +252,7 @@ export default function WeightTrendCard({ S }) {
           >
             <span className="card-spec-dot" />
             <span>
-              {deltaLast > 0 ? '+' : ''}
-              {isFa ? toPersianDigits(fmtNum(deltaLast)) : fmtNum(deltaLast)} {unit}
+              <span dir="ltr">{deltaLast > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(deltaLast)) : fmtNum(deltaLast)}</span> {unit}
             </span>
           </div>
         )}
@@ -250,7 +278,7 @@ export default function WeightTrendCard({ S }) {
         {targetW != null && goalDelta != null ? (
           isFa ? (
             goalDelta === 0
-              ? '🎉 وزن هدف شما کاملاً محقق شده است!'
+              ? 'وزن هدف شما کاملاً محقق شده است!'
               : goalDelta > 0
               ? `${toPersianDigits(fmtNum(goalDelta))} ${unit} تا رسیدن به وزن هدف کاهش دهید.`
               : `${toPersianDigits(fmtNum(Math.abs(goalDelta)))} ${unit} تا وزن هدف افزایش دهید.`
@@ -283,11 +311,11 @@ export default function WeightTrendCard({ S }) {
             <svg viewBox={`0 0 ${sparkPoints.width} ${sparkPoints.height}`} className="w-full h-[85px] overflow-visible block">
               <defs>
                 <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--peach)" stopOpacity="0.4" />
-                  <stop offset="100%" stopColor="var(--peach)" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#f97316" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#f97316" stopOpacity="0.0" />
                 </linearGradient>
                 <linearGradient id="targetGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="var(--peach)" />
+                  <stop offset="0%" stopColor="#f97316" />
                   <stop offset="100%" stopColor="#3b82f6" />
                 </linearGradient>
               </defs>
@@ -307,18 +335,31 @@ export default function WeightTrendCard({ S }) {
               )}
 
               {/* Area fill */}
-              <polygon points={sparkPoints.area} fill="url(#weightAreaGrad)" />
+              {sparkPoints.areaPath && (
+                <motion.path
+                  d={sparkPoints.areaPath}
+                  fill="url(#weightAreaGrad)"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6 }}
+                />
+              )}
 
               {/* Trend line */}
-              <polyline
-                points={sparkPoints.polyline}
-                fill="none"
-                stroke={sparkPoints.isSingle ? 'url(#targetGrad)' : 'var(--peach)'}
-                strokeWidth="2.5"
-                strokeDasharray={sparkPoints.isSingle ? '5 3' : 'none'}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+              {sparkPoints.smoothPath && (
+                <motion.path
+                  d={sparkPoints.smoothPath}
+                  fill="none"
+                  stroke={sparkPoints.isSingle ? 'url(#targetGrad)' : '#f97316'}
+                  strokeWidth="2.5"
+                  strokeDasharray={sparkPoints.isSingle ? '5 3' : 'none'}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                />
+              )}
 
               {/* Data Points */}
               {sparkPoints.coords.map((c, i) => {
@@ -335,13 +376,16 @@ export default function WeightTrendCard({ S }) {
                     }}
                     className="cursor-pointer"
                   >
-                    <circle
+                    <motion.circle
                       cx={c.x}
                       cy={c.y}
-                      r={isSelected ? 6 : isLast || isTarget ? 5 : 3}
-                      fill={isTarget ? '#3b82f6' : isLast ? 'var(--peach)' : 'var(--surface)'}
-                      stroke={isTarget ? '#3b82f6' : 'var(--peach)'}
+                      r={isSelected ? 6 : isLast || isTarget ? 5 : 3.5}
+                      fill={isTarget ? '#3b82f6' : isLast ? '#f97316' : 'var(--surface)'}
+                      stroke={isTarget ? '#3b82f6' : '#f97316'}
                       strokeWidth={isSelected ? 3 : 2}
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: 0.15 + i * 0.04, type: 'spring', stiffness: 350, damping: 20 }}
                       className="transition-all"
                     />
                     {/* Tooltip on selected or single point */}
@@ -395,7 +439,9 @@ export default function WeightTrendCard({ S }) {
                 }}
               >
                 {weekDelta != null ? (
-                  `${weekDelta > 0 ? '+' : ''}${isFa ? toPersianDigits(fmtNum(weekDelta)) : fmtNum(weekDelta)} ${unit}`
+                  <span dir="ltr">
+                    {weekDelta > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(weekDelta)) : fmtNum(weekDelta)} {unit}
+                  </span>
                 ) : (isFa ? 'ثبت اولیه' : '–')}
               </div>
             </div>
@@ -410,9 +456,13 @@ export default function WeightTrendCard({ S }) {
                 }}
               >
                 {goalDelta != null ? (
-                  `${goalDelta > 0 ? '-' : '+'}${isFa ? toPersianDigits(fmtNum(Math.abs(goalDelta))) : fmtNum(Math.abs(goalDelta))} ${unit}`
+                  <span dir="ltr">
+                    {goalDelta > 0 ? '-' : '+'}{isFa ? toPersianDigits(fmtNum(Math.abs(goalDelta))) : fmtNum(Math.abs(goalDelta))} {unit}
+                  </span>
                 ) : totalDelta != null ? (
-                  `${totalDelta > 0 ? '+' : ''}${isFa ? toPersianDigits(fmtNum(totalDelta)) : fmtNum(totalDelta)} ${unit}`
+                  <span dir="ltr">
+                    {totalDelta > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(totalDelta)) : fmtNum(totalDelta)} {unit}
+                  </span>
                 ) : (isFa ? '–' : '–')}
               </div>
             </div>

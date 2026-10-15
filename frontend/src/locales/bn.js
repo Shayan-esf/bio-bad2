@@ -2326,4 +2326,5 @@ export default {
   "Category": "বিভাগ",
   "Categories": "বিভাগসমূহ",
   "Workout type": "ওয়ার্কআউটের ধরন",
+  'Subscription': 'সাবস্ক্রিপশন',
 }

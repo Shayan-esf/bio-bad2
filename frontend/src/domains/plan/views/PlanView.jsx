@@ -7,6 +7,7 @@ import {
   starterPlanSheet, menuSheet, planHasRoutines, exportPlanFile, printWholePlan, importPlanFile
 } from '../../../sheets.jsx'
 import Icon from '../../../components/ui/Icon.jsx'
+import PageHeader from '../../../components/ui/PageHeader.jsx'
 import PlanImportModal from '../../../components/plan/PlanImportModal.jsx'
 import { Segmented } from '../../../components/ui/controls.jsx'
 import { DEMO } from '../../../lib/app/demo.js'
@@ -64,39 +65,37 @@ export default function PlanView() {
   return (
     <div className="narrow plan flex flex-col gap-4 pb-20">
       {/* Header Row */}
-      <div className="hdr flex items-center justify-between gap-3 pt-1">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-black text-[var(--label-1)] tracking-tight m-0">
-            {isFa ? 'برنامه تمرینی' : t('Plan')}
-          </h1>
-          <div className="sub text-xs font-semibold text-[var(--label-2)] mt-0.5">
-            {isFa
-              ? (mode === 'rotation' ? 'روتین‌های شما در یک چرخه پیوسته' : 'زمان‌بندی هفتگی روتین‌ها')
-              : (mode === 'rotation' ? 'Your routines in a loop' : 'Your weekly routine')}
+      <PageHeader
+        title={isFa ? 'برنامه تمرینی' : t('Plan')}
+        subtitle={isFa
+          ? (mode === 'rotation' ? 'روتین‌های شما در یک چرخه پیوسته' : 'زمان‌بندی هفتگی روتین‌ها')
+          : (mode === 'rotation' ? 'Your routines in a loop' : 'Your weekly routine')}
+        icon="dumbbell"
+        iconColor="blue"
+        showBack={false}
+        actions={
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="iconbtn"
+              onClick={() => setImportModalOpen(true)}
+              aria-label={t('Import a plan file')}
+              title={isFa ? 'درون‌ریزی برنامه (JSON / هوش مصنوعی)' : t('Import a plan file')}
+            >
+              <Icon name="download" />
+            </button>
+            <button
+              type="button"
+              className="iconbtn"
+              onClick={openMenu}
+              aria-label="Plan options"
+              title={t('Plan options')}
+            >
+              <Icon name="share" />
+            </button>
           </div>
-        </div>
-
-        <div className="hdr-acts flex flex-none items-center gap-2">
-          <button
-            type="button"
-            className="w-10 h-10 rounded-2xl bg-[var(--surface)] hover:bg-[var(--surface-2)] active:scale-95 transition-all text-[var(--label-1)] flex items-center justify-center border border-[var(--sep)] cursor-pointer shadow-xs"
-            onClick={() => setImportModalOpen(true)}
-            aria-label={t('Import a plan file')}
-            title={isFa ? 'درون‌ریزی برنامه (JSON / هوش مصنوعی)' : t('Import a plan file')}
-          >
-            <Icon name="download" style={{ fontSize: 16 }} />
-          </button>
-          <button
-            type="button"
-            className="w-10 h-10 rounded-2xl bg-[var(--surface)] hover:bg-[var(--surface-2)] active:scale-95 transition-all text-[var(--label-1)] flex items-center justify-center border border-[var(--sep)] cursor-pointer shadow-xs"
-            onClick={openMenu}
-            aria-label="Plan options"
-            title={t('Plan options')}
-          >
-            <Icon name="share" style={{ fontSize: 16 }} />
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       <input ref={fileRef} type="file" accept="application/json,.json" onChange={pickFile} hidden />
 

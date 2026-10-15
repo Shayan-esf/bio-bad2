@@ -13,6 +13,7 @@ import { t } from '../../lib/i18n/i18n.js'
 import { toPersianDigits, isFaLang } from '../../lib/i18n/persian-date.js'
 import LineChart from '../../components/charts/LineChart.jsx'
 import Icon from '../../components/ui/Icon.jsx'
+import PageHeader from '../../components/ui/PageHeader.jsx'
 import { Button, NumberField, Section, Segmented, SelectRow, Switch, TextField } from '../../components/ui/controls.jsx'
 import { confirmSheet } from '../../sheets.jsx'
 
@@ -349,14 +350,24 @@ export default function Measurements() {
   }
 
   return <div className="narrow">
-    <div className="hdr">
-      <button className="iconbtn" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}>
-        <h1>{t('Body measurements')}</h1>
-        <div className="sub">{t('Circumference & composition')}</div>
-      </div>
-      <button className="iconbtn" onClick={manageMeasurementsSheet} aria-label={t('Choose measurements')}><Icon name="gear" /></button>
-    </div>
+    <PageHeader
+      title={t('Body measurements')}
+      subtitle={t('Circumference & composition')}
+      icon="ruler"
+      iconColor="purple"
+      onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+      actions={
+        <button
+          type="button"
+          className="iconbtn"
+          onClick={manageMeasurementsSheet}
+          aria-label={t('Choose measurements')}
+          title={t('Choose measurements')}
+        >
+          <Icon name="gear" />
+        </button>
+      }
+    />
 
     {/* Golden Ratio Specialized Milestone Cards */}
     {recent.length > 0 && (

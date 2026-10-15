@@ -2247,4 +2247,5 @@ export default {
   "Category": "Categoria",
   "Categories": "Categorie",
   "Workout type": "Tipo di allenamento",
+  'Subscription': 'Abbonamento',
 }

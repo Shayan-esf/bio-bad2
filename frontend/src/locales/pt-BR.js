@@ -1410,4 +1410,5 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Category": "Categoria",
   "Categories": "Categorias",
   "Workout type": "Tipo de treino",
+  'Subscription': 'Assinatura',
 }

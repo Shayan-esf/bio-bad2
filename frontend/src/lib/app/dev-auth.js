@@ -1,0 +1,37 @@
+// Developer Localhost Authentication Bypass
+// Allows instant one-click login for local development on localhost
+
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
+import { askAddDeviceData } from '../../sheets.jsx'
+
+export const LOCAL_ADMIN_USER = {
+  id: 'usr_admin',
+  name: 'شایان (مدیر)',
+  admin: true,
+  isLocalAdmin: true,
+  email: 'admin@biopod.local',
+}
+
+export function isLocalhost() {
+  if (typeof window === 'undefined') return false
+  if (window.IS_REACT_ACT_ENVIRONMENT) return false
+  const h = window.location.hostname
+  return h === 'localhost' || h === '127.0.0.1' || h.endsWith('.local') || h === '::1' || h === ''
+}
+
+export async function loginAsLocalAdmin(onSuccess) {
+  try {
+    localStorage.setItem('gym_user', JSON.stringify(LOCAL_ADMIN_USER))
+    localStorage.setItem('gym_owner', LOCAL_ADMIN_USER.id)
+    localStorage.removeItem('gym_guest')
+  } catch {}
+
+  const st = useStore.getState()
+  st.setUser(LOCAL_ADMIN_USER, { adopt: true })
+  if (onSuccess) onSuccess()
+  try {
+    await st.adoptProfile(askAddDeviceData)
+  } catch {}
+  useUI.getState().toast('ورود به حساب مدیر لوکال‌هاست با موفقیت انجام شد (شایان - مدیر)')
+}

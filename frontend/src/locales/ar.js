@@ -2302,4 +2302,5 @@ export default {
   "Category": "الفئة",
   "Categories": "الفئات",
   "Workout type": "نوع التمرين",
+  'Subscription': 'الاشتراك',
 }
