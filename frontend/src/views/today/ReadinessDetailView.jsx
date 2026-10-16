@@ -8,10 +8,16 @@ import {
   calculateComprehensiveReadiness,
 } from '../../lib/readiness/readiness-model.js'
 import Icon from '../../components/ui/Icon.jsx'
+import PageHeader from '../../components/ui/PageHeader.jsx'
 import RecoveryBattery3dSvg from '../../domains/today/features/readiness/RecoveryBattery3dSvg.jsx'
 import ReadinessPillarsCard from '../../domains/today/features/readiness/ReadinessPillarsCard.jsx'
 import ReadinessCheckInSection from '../../domains/today/features/readiness/ReadinessCheckInSection.jsx'
 import ReadinessWeeklyTrendCard from '../../domains/today/features/readiness/ReadinessWeeklyTrendCard.jsx'
+import AchievementBadgesCard from '../../components/badges/AchievementBadgesCard.jsx'
+import { evaluateReadinessBadges } from '../../lib/badges/badges-model.js'
+import ReadinessShareDialog from './readiness/ReadinessShareDialog.jsx'
+import ReadinessInfoDialog from './readiness/ReadinessInfoDialog.jsx'
+import ReadinessBlogCard from './readiness/ReadinessBlogCard.jsx'
 
 export default function ReadinessDetailView() {
   const nav = useNavigate()
@@ -20,44 +26,49 @@ export default function ReadinessDetailView() {
 
   const [currentIso, setCurrentIso] = useState(todayISO())
   const [showCheckInForm, setShowCheckInForm] = useState(false)
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const readiness = useMemo(
     () => calculateComprehensiveReadiness(S, currentIso),
     [S, currentIso]
   )
 
+  const readinessBadgeScopes = useMemo(
+    () => evaluateReadinessBadges(S, currentIso),
+    [S, currentIso]
+  )
+
   return (
     <div className="narrow pb-20 select-none text-start">
-      {/* 1. Header Navigation */}
-      <header className="mb-4 mt-2 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+      {/* 1. Universal Centralized Page Header */}
+      <PageHeader
+        title={isFa ? 'باتری آمادگی و ریکاوری عصبی' : 'CNS Battery & Readiness'}
+        subtitle={
+          isFa
+            ? 'پایش ۳ بعدی شارژ بدن بر اساس خواب، استرس و بار تمرینی'
+            : '3D biological battery & recovery model'
+        }
+        icon="bolt"
+        iconColor="emerald"
+        iconSize="lg"
+        onBack={() => nav(-1)}
+        onShare={() => setShowShareDialog(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه آمادگی' : 'Share readiness summary'}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی باتری آمادگی و CNS' : 'Readiness science guide'}
+        actions={
           <button
             type="button"
-            onClick={() => nav(-1)}
             className="iconbtn"
-            aria-label={isFa ? 'بازگشت' : 'Back'}
+            onClick={() => setShowCheckInForm(prev => !prev)}
+            aria-label={showCheckInForm ? (isFa ? 'بستن فرم' : 'Close') : (isFa ? 'خوداظهاری مود' : 'Log Mood')}
+            title={showCheckInForm ? (isFa ? 'بستن فرم' : 'Close') : (isFa ? 'خوداظهاری مود' : 'Log Mood')}
           >
-            <Icon name="chevronRight" style={{ fontSize: 18 }} />
+            <Icon name="pencil" style={{ fontSize: 17 }} />
           </button>
-          <div className="min-w-0">
-            <h1 className="text-[20px] font-black text-[var(--label)] tracking-tight truncate m-0">
-              {isFa ? 'باتری آمادگی و ریکاوری عصبی' : 'CNS Battery & Readiness'}
-            </h1>
-            <p className="text-[12px] text-[var(--label-2)] m-0 mt-0.5 truncate font-medium">
-              {isFa ? 'پایش ۳ بعدی شارژ بدن بر اساس خواب، استرس و بار تمرینی' : '3D biological battery & recovery model'}
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowCheckInForm(prev => !prev)}
-          className="px-3 py-1.5 rounded-xl bg-[#0284C7] text-white text-[12px] font-extrabold flex items-center gap-1.5 shadow-sm active:scale-[0.98] cursor-pointer"
-        >
-          <Icon name="editNote" style={{ fontSize: 15 }} />
-          <span>{showCheckInForm ? (isFa ? 'بستن فرم' : 'Close') : (isFa ? 'خوداظهاری مود' : 'Log Mood')}</span>
-        </button>
-      </header>
+        }
+      />
 
       {/* 2. Hero Biological Battery Energy Card */}
       <section className="card card-activity p-5 mb-4 relative overflow-hidden bg-gradient-to-br from-emerald-500/[0.08] via-sky-500/[0.04] to-[var(--surface)] border border-emerald-500/20 dark:border-emerald-400/20 shadow-xs">
@@ -159,8 +170,42 @@ export default function ReadinessDetailView() {
         onOpenCheckIn={() => setShowCheckInForm(true)}
       />
 
+      {/* Achievement Badges Card */}
+      {readinessBadgeScopes.length > 0 && (
+        <div className="mb-4">
+          <AchievementBadgesCard
+            title={isFa ? 'نشان‌های ریکاوری و آمادگی' : 'Recovery & Readiness Badges'}
+            scopes={readinessBadgeScopes}
+            accent="#10B981"
+            unitLabel={isFa ? 'نشان' : 'Badge'}
+          />
+        </div>
+      )}
+
       {/* 6. 7-Day Battery Charge Trend History */}
       <ReadinessWeeklyTrendCard S={S} targetIso={currentIso} />
+
+      {/* Educational & Blog Carousel */}
+      <ReadinessBlogCard />
+
+      {/* Share Dialog */}
+      <ReadinessShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        score={readiness.score}
+        labelFa={readiness.labelFa}
+        sleepScore={readiness.pillars?.sleep?.score || 80}
+        moodScore={readiness.pillars?.stressMood?.score || 80}
+        strainScore={readiness.pillars?.strain?.score || 80}
+        prescription={readiness.prescription?.headlineFa || readiness.descFa}
+        onCopySuccess={msg => nav && window?.dispatchEvent(new CustomEvent('biopad-toast', { detail: msg }))}
+      />
+
+      {/* Info Dialog */}
+      <ReadinessInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
     </div>
   )
 }

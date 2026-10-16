@@ -6,8 +6,10 @@ import { t } from '../../lib/i18n/i18n.js'
 import { DEMO, REPO } from '../../lib/app/demo.js'
 import { guestAllowed } from '../../lib/app/guest.js'
 import { useState, useRef, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import Icon from '../../components/ui/Icon.jsx'
 import { Button, Segmented } from '../../components/ui/controls.jsx'
+import BioPodLogo from '../../components/ui/BioPodLogo.jsx'
 import { askAddDeviceData } from '../../sheets.jsx'
 import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from '../../components/auth/PasswordAuth.jsx'
 import { openDeviceLinkRedeem } from '../../components/auth/Passkeys.jsx'
@@ -91,10 +93,17 @@ export default function Login() {
     catch (e) { if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') useUI.getState().toast(passkeyError(e, t('Sign-in failed'))) }
   }
   const head = <>
-    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
-      <img src="/biopod_mark.svg" alt="BioPad" style={{ width: 68, height: 68 }} />
+    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+      <BioPodLogo size={76} interactive={true} />
     </div>
-    <h1 style={{ fontSize: 32, fontWeight: 700, letterSpacing: '-.028em', margin: '4px 0 4px' }}>بیو پاد · BioPad</h1>
+    <motion.h1
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.15, duration: 0.4 }}
+      style={{ fontSize: 32, fontWeight: 700, letterSpacing: '-.028em', margin: '4px 0 4px' }}
+    >
+      بیو پاد · BioPad
+    </motion.h1>
   </>
   const wrap = { display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '78vh', textAlign: 'center' }
 

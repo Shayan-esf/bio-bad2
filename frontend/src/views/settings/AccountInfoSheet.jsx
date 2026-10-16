@@ -180,7 +180,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
 
             <span className="text-[11px] font-extrabold text-[#0284C7] shrink-0 flex items-center gap-1">
               <span>{currentProfile.deepProfileDone ? (isFa ? 'ویرایش' : 'Edit') : (isFa ? 'شروع' : 'Start')}</span>
-              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
+              <Icon name={isFa ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 10 }} />
             </span>
           </div>
         </div>

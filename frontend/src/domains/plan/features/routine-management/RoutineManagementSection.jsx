@@ -250,7 +250,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
           {/* Primary Create Routine Action (opens template sheet) */}
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black text-white bg-[var(--primary-action)] hover:bg-blue-500 active:scale-95 transition-all shadow-sm shadow-blue-500/25 border-0 cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black text-[var(--on-primary)] bg-[var(--primary-action)] hover:opacity-90 active:scale-95 transition-all shadow-sm border-0 cursor-pointer shrink-0"
             onClick={handleCreateRoutine}
           >
             <Icon name="plus" style={{ fontSize: 13 }} />

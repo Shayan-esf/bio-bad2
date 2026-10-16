@@ -11,6 +11,7 @@ import { useRef, useEffect, useState } from 'react'
  */
 export default function SubscriptionGem({
   tier = 'plus',
+  color,
   size = 110,
   interactive = true,
   autoRotate = true,
@@ -29,7 +30,7 @@ export default function SubscriptionGem({
   ])
 
   // Tier Color Palettes
-  const palette = getTierPalette(tier)
+  const palette = getTierPalette(tier, color)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -214,7 +215,8 @@ export default function SubscriptionGem({
         if (v) {
           const sparkleAlpha = Math.sin(sp.progress * Math.PI)
           if (sparkleAlpha > 0.1) {
-            drawSparkle(ctx, v.x, v.y, sp.scale * (10 + sparkleAlpha * 6), sparkleAlpha)
+            const sparkleRadius = sp.scale * Math.max(2.5, (size / 100) * (9 + sparkleAlpha * 5))
+            drawSparkle(ctx, v.x, v.y, sparkleRadius, sparkleAlpha)
           }
         }
       })
@@ -228,7 +230,7 @@ export default function SubscriptionGem({
     return () => {
       if (animId) cancelAnimationFrame(animId)
     }
-  }, [tier, size, autoRotate])
+  }, [tier, color, size, autoRotate])
 
   // Touch / Mouse Rotation Handlers
   const handlePointerDown = e => {
@@ -341,6 +343,7 @@ function drawSparkle(ctx, x, y, radius, alpha) {
 function colorWithAlpha(hex, alpha) {
   const safeAlpha = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1
   if (!hex || typeof hex !== 'string') return `rgba(2, 132, 199, ${safeAlpha.toFixed(2)})`
+  if (hex.startsWith('rgba') || hex.startsWith('rgb')) return hex
   let c = hex.replace('#', '')
   if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2]
   const num = parseInt(c, 16) || 0
@@ -353,7 +356,18 @@ function colorWithAlpha(hex, alpha) {
 /**
  * Palette configs for each Tier
  */
-function getTierPalette(tier) {
+function getTierPalette(tier, customColor) {
+  if (customColor && !['basic', 'plus', 'premium'].includes(tier)) {
+    return {
+      primary: customColor,
+      mid: colorWithAlpha(customColor, 0.9),
+      light: colorWithAlpha(customColor, 0.75),
+      dark: colorWithAlpha(customColor, 0.4),
+      highlight: '#ffffff',
+      glowCore: colorWithAlpha(customColor, 0.45),
+      glowMid: colorWithAlpha(customColor, 0.15),
+    }
+  }
   switch (tier) {
     case 'basic':
       return {

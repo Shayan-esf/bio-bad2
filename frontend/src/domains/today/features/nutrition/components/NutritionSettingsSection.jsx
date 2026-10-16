@@ -25,6 +25,8 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
   const [creatineTarget, setCreatineTarget] = useState(targets.creatineTarget || 5)
   const [activeVitamins, setActiveVitamins] = useState(targets.activeVitamins || ['vit_d3', 'zinc', 'omega3', 'multivitamin'])
   const [activeMedicalSupplements, setActiveMedicalSupplements] = useState(targets.activeMedicalSupplements || [])
+  const [showVitaminsInTodayCard, setShowVitaminsInTodayCard] = useState(Boolean(targets.showVitaminsInTodayCard))
+  const [showMedicalInTodayCard, setShowMedicalInTodayCard] = useState(Boolean(targets.showMedicalInTodayCard))
 
   // New preset form state
   const [showAddPreset, setShowAddPreset] = useState(false)
@@ -41,6 +43,38 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
       creatineTarget: parseFloat(creatineTarget) || 5,
       activeVitamins,
       activeMedicalSupplements,
+      showVitaminsInTodayCard,
+      showMedicalInTodayCard,
+    })
+  }
+
+  const toggleShowVitaminsInCard = () => {
+    const nextVal = !showVitaminsInTodayCard
+    setShowVitaminsInTodayCard(nextVal)
+    onUpdateTargets({
+      mode,
+      proteinPerKg: parseFloat(ratio) || 2.0,
+      manualProtein: parseInt(manualProtein, 10) || 160,
+      creatineTarget: parseFloat(creatineTarget) || 5,
+      activeVitamins,
+      activeMedicalSupplements,
+      showVitaminsInTodayCard: nextVal,
+      showMedicalInTodayCard,
+    })
+  }
+
+  const toggleShowMedicalInCard = () => {
+    const nextVal = !showMedicalInTodayCard
+    setShowMedicalInTodayCard(nextVal)
+    onUpdateTargets({
+      mode,
+      proteinPerKg: parseFloat(ratio) || 2.0,
+      manualProtein: parseInt(manualProtein, 10) || 160,
+      creatineTarget: parseFloat(creatineTarget) || 5,
+      activeVitamins,
+      activeMedicalSupplements,
+      showVitaminsInTodayCard,
+      showMedicalInTodayCard: nextVal,
     })
   }
 
@@ -56,6 +90,8 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
       creatineTarget: parseFloat(creatineTarget) || 5,
       activeVitamins: next,
       activeMedicalSupplements,
+      showVitaminsInTodayCard,
+      showMedicalInTodayCard,
     })
   }
 
@@ -71,6 +107,8 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
       creatineTarget: parseFloat(creatineTarget) || 5,
       activeVitamins,
       activeMedicalSupplements: next,
+      showVitaminsInTodayCard,
+      showMedicalInTodayCard,
     })
   }
 
@@ -234,16 +272,31 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
 
       {/* Active Essential Vitamins Configuration */}
       <div className="card p-5 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 shadow-xs">
-        <div className="flex items-center gap-2.5 mb-4">
-          <CardIcon name="sparkles" tone="mint" size="md" />
-          <div>
-            <h3 className="m-0 text-[15px] font-bold text-[var(--label)]">
-              {isFa ? 'ویتامین‌ها و مکمل‌های مدنظر' : 'Monitored Supplements'}
-            </h3>
-            <p className="m-0 text-[12px] text-[var(--label-2)]">
-              {isFa ? 'کدام مکمل‌ها در چک‌لیست روزانه نمایش داده شوند' : 'Select supplements to track'}
-            </p>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2.5">
+            <CardIcon name="sparkles" tone="mint" size="md" />
+            <div>
+              <h3 className="m-0 text-[15px] font-bold text-[var(--label)]">
+                {isFa ? 'ویتامین‌ها و مکمل‌های مدنظر' : 'Monitored Supplements'}
+              </h3>
+              <p className="m-0 text-[12px] text-[var(--label-2)]">
+                {isFa ? 'کدام مکمل‌ها در چک‌لیست روزانه نمایش داده شوند' : 'Select supplements to track'}
+              </p>
+            </div>
           </div>
+
+          {/* Toggle for Today Card Widget Visibility */}
+          <label className="inline-flex items-center gap-2 cursor-pointer bg-[var(--surface-2)] border border-black/5 dark:border-white/5 px-2.5 py-1.5 rounded-xl shrink-0">
+            <input
+              type="checkbox"
+              checked={showVitaminsInTodayCard}
+              onChange={toggleShowVitaminsInCard}
+              className="accent-purple-500 w-4 h-4 rounded cursor-pointer"
+            />
+            <span className="text-[11.5px] font-bold text-[var(--label)] select-none">
+              {isFa ? 'نمایش در کارت صفحه اصلی' : 'Show on Today card'}
+            </span>
+          </label>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -276,16 +329,31 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
 
       {/* Active Medical & Therapeutic Supplements Configuration */}
       <div className="card p-5 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 shadow-xs">
-        <div className="flex items-center gap-2.5 mb-4">
-          <CardIcon name="sparkles" tone="purple" size="md" />
-          <div>
-            <h3 className="m-0 text-[15px] font-bold text-[var(--label)]">
-              {isFa ? 'مکمل‌های دارویی و سلامتی فعال' : 'Therapeutic Supplements'}
-            </h3>
-            <p className="m-0 text-[12px] text-[var(--label-2)]">
-              {isFa ? 'انتخاب مکمل‌های خواب، مفاصل، ایمنی و کنترل کورتیزول برای رهگیری روزانه' : 'Select medical & wellness supplements to monitor'}
-            </p>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2.5">
+            <CardIcon name="sparkles" tone="purple" size="md" />
+            <div>
+              <h3 className="m-0 text-[15px] font-bold text-[var(--label)]">
+                {isFa ? 'مکمل‌های دارویی و سلامتی فعال' : 'Therapeutic Supplements'}
+              </h3>
+              <p className="m-0 text-[12px] text-[var(--label-2)]">
+                {isFa ? 'انتخاب مکمل‌های خواب، مفاصل، ایمنی و کنترل کورتیزول برای رهگیری روزانه' : 'Select medical & wellness supplements to monitor'}
+              </p>
+            </div>
           </div>
+
+          {/* Toggle for Today Card Widget Visibility */}
+          <label className="inline-flex items-center gap-2 cursor-pointer bg-[var(--surface-2)] border border-black/5 dark:border-white/5 px-2.5 py-1.5 rounded-xl shrink-0">
+            <input
+              type="checkbox"
+              checked={showMedicalInTodayCard}
+              onChange={toggleShowMedicalInCard}
+              className="accent-indigo-500 w-4 h-4 rounded cursor-pointer"
+            />
+            <span className="text-[11.5px] font-bold text-[var(--label)] select-none">
+              {isFa ? 'نمایش در کارت صفحه اصلی' : 'Show on Today card'}
+            </span>
+          </label>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

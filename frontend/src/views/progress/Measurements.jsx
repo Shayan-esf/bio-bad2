@@ -16,6 +16,8 @@ import Icon from '../../components/ui/Icon.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import { Button, NumberField, Section, Segmented, SelectRow, Switch, TextField } from '../../components/ui/controls.jsx'
 import { confirmSheet } from '../../sheets.jsx'
+import MeasurementsShareDialog from './dialogs/MeasurementsShareDialog.jsx'
+import MeasurementsInfoDialog from './dialogs/MeasurementsInfoDialog.jsx'
 
 // Every write leaves the list in its one-entry-per-day shape (normalizeMeasurementsState).
 const update = (fn, ...rest) => useStore.getState().update(s => { fn(s); normalizeMeasurementsState(s) }, ...rest)
@@ -157,6 +159,8 @@ export default function Measurements() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const [range, setRange] = useState(90)
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
   const isFa = isFaLang()
 
   const available = useMemo(() => {
@@ -356,6 +360,10 @@ export default function Measurements() {
       icon="ruler"
       iconColor="purple"
       onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+      onShare={() => setShowShareDialog(true)}
+      shareTitle={isFa ? 'اشتراک‌گذاری کارنامه سایز' : 'Share measurements'}
+      onInfo={() => setShowInfoDialog(true)}
+      infoTitle={isFa ? 'راهنمای علمی سایزگیری و ابعاد بدنی' : 'Measurements & symmetry guide'}
       actions={
         <button
           type="button"
@@ -558,5 +566,23 @@ export default function Measurements() {
         <Button icon="plus" onClick={() => measurementLogSheet()}>{t('Log measurements')}</Button>
       </div>
     )}
+
+    {/* Share Dialog */}
+    <MeasurementsShareDialog
+      isOpen={showShareDialog}
+      onClose={() => setShowShareDialog(false)}
+      waist={summaryMetrics[0]?.val}
+      arm={summaryMetrics[1]?.val}
+      chest={summaryMetrics[2]?.val}
+      bodyFat={summaryMetrics[3]?.key === 'bodyFat' ? summaryMetrics[3].val : null}
+      unit={S?.unit === 'lb' ? 'in' : 'cm'}
+      onCopySuccess={msg => toast(msg)}
+    />
+
+    {/* Info Science Dialog */}
+    <MeasurementsInfoDialog
+      isOpen={showInfoDialog}
+      onClose={() => setShowInfoDialog(false)}
+    />
   </div>
 }

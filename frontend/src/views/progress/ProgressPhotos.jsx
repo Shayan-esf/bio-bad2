@@ -24,6 +24,8 @@ import { Button } from '../../components/ui/controls.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import { toPersianDigits, isFaLang } from '../../lib/i18n/persian-date.js'
+import ProgressPhotosShareDialog from './dialogs/ProgressPhotosShareDialog.jsx'
+import ProgressPhotosInfoDialog from './dialogs/ProgressPhotosInfoDialog.jsx'
 
 const toast = m => useUI.getState().toast(m)
 
@@ -138,6 +140,8 @@ export default function ProgressPhotos() {
   const groups = useMemo(() => groupByDate(photos), [photos])
   const [comparing, setComparing] = useState(false)
   const [picked, setPicked] = useState([])   // up to 2 photo keys, in tap order
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
   const today = todaysWorkout(S)
   const { pick, busy, canAdd, showAdd } = useMediaPicker()
   const fileRef = useRef(null)
@@ -180,6 +184,10 @@ export default function ProgressPhotos() {
       icon="person"
       iconColor="mint"
       onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+      onShare={() => setShowShareDialog(true)}
+      shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تصاویر' : 'Share progress photos'}
+      onInfo={() => setShowInfoDialog(true)}
+      infoTitle={isFa ? 'راهنمای ثبت تصاویر پیشرفت فیزیکی' : 'Progress photography guide'}
       actions={photos.length >= 2 && (comparing
         ? <Button size="sm" variant="ghost" onClick={cancelCompare}>{t('Cancel')}</Button>
         : <Button size="sm" variant="tinted" onClick={() => setComparing(true)}>{t('Compare')}</Button>)}
@@ -253,5 +261,21 @@ export default function ProgressPhotos() {
     {comparing && picked.length === 2 && <div className="pp-cta">
       <Button variant="primary" onClick={runCompare}>{t('Compare')}</Button>
     </div>}
+
+    {/* Share Dialog */}
+    <ProgressPhotosShareDialog
+      isOpen={showShareDialog}
+      onClose={() => setShowShareDialog(false)}
+      totalPhotos={photos.length}
+      totalDays={groups.length}
+      latestDate={photos[0] ? fmtDate(photos[0].d, true) : null}
+      onCopySuccess={msg => toast(msg)}
+    />
+
+    {/* Info Science Dialog */}
+    <ProgressPhotosInfoDialog
+      isOpen={showInfoDialog}
+      onClose={() => setShowInfoDialog(false)}
+    />
   </div>
 }

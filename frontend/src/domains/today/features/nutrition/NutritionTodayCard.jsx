@@ -1,29 +1,29 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../../../store/core/useStore.js'
-import { useUI } from '../../../../store/ui/useUI.js'
 import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
+import ProteinWheyShakerSvg from './components/ProteinWheyShakerSvg.jsx'
+import CreatineTubSvg from './components/CreatineTubSvg.jsx'
 import {
   calcDailyProteinTarget,
   getNutritionDayLog,
-  addNutritionEntry,
-  DEFAULT_NUTRITION_PRESETS,
 } from '../../../../lib/nutrition/nutrition.js'
 
 export default function NutritionTodayCard({ S, todayISO: iso }) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
-  const update = useStore(s => s.update)
-  const toast = useUI(s => s.toast)
 
   const targets = S?.nutrition?.targets || {}
   const targetProtein = useMemo(() => calcDailyProteinTarget(S), [S])
   const targetCreatine = targets.creatineTarget || 5
   const activeVitamins = targets.activeVitamins || ['vit_d3', 'zinc', 'omega3', 'multivitamin']
   const activeMedicalSupplements = targets.activeMedicalSupplements || []
+
+  // User preference: default false, enabled via NutritionSettingsSection
+  const showVitamins = Boolean(targets.showVitaminsInTodayCard)
+  const showMedical = Boolean(targets.showMedicalInTodayCard && activeMedicalSupplements.length > 0)
 
   const dayLog = useMemo(() => getNutritionDayLog(S, iso), [S?.nutrition?.logs, iso])
   const proteinConsumed = Math.round(dayLog.protein || 0)
@@ -34,29 +34,11 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
   const proteinPct = targetProtein > 0 ? Math.min(100, Math.round((proteinConsumed / targetProtein) * 100)) : 0
   const creatinePct = targetCreatine > 0 ? Math.min(100, Math.round((creatineConsumed / targetCreatine) * 100)) : 0
 
-  // Top 3 quick presets
-  const presets = S?.nutrition?.presets || DEFAULT_NUTRITION_PRESETS
-  const quickPicks = useMemo(() => {
-    return presets.slice(0, 3)
-  }, [presets])
-
-  const handleQuickAdd = (e, preset) => {
-    e.stopPropagation()
-    update(s => {
-      s.nutrition = addNutritionEntry(s.nutrition, iso, {
-        presetId: preset.id,
-        title: preset.title,
-        proteinGrams: preset.proteinGrams || 0,
-        creatineGrams: preset.creatineGrams || 0,
-        type: preset.type,
-      })
-    })
-
-    const msg = isFa
-      ? `ثبت شد: ${preset.title}`
-      : `Added: ${preset.title}`
-    toast(msg)
-  }
+  // Grid columns based on visible widgets
+  let colsClass = 'grid-cols-2'
+  const totalExtra = (showVitamins ? 1 : 0) + (showMedical ? 1 : 0)
+  if (totalExtra === 1) colsClass = 'grid-cols-2 sm:grid-cols-3'
+  if (totalExtra === 2) colsClass = 'grid-cols-2 sm:grid-cols-4'
 
   return (
     <section className="mb-4">
@@ -65,7 +47,7 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
         data-tone="amber"
         onClick={() => nav('/nutrition')}
         style={{
-          padding: '16px 16px',
+          padding: '16px',
           cursor: 'pointer',
           position: 'relative',
           overflow: 'hidden',
@@ -79,33 +61,33 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
             <CardIcon name="flame" tone="amber" size="md" />
             <div style={{ minWidth: 0 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 700,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'تغذیه و پروتئین روز' : t('Daily Nutrition')}
-              </h3>
-              <p
-                style={{
-                  margin: '2px 0 0',
-                  fontSize: 12,
-                  color: 'var(--label-2)',
-                }}
-              >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: 15,
+                    fontWeight: 800,
+                    color: 'var(--label)',
+                    letterSpacing: '-0.02em',
+                  }}
+                >
+                  {isFa ? 'تغذیه و پروتئین روز' : t('Daily Nutrition')}
+                </h3>
+              </div>
+              <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
                 {isFa
                   ? `${toPersianDigits(proteinConsumed)} از ${toPersianDigits(targetProtein)} گرم پروتئین • ${toPersianDigits(proteinPct)}٪`
                   : `${proteinConsumed} of ${targetProtein}g protein • ${proteinPct}%`}
-              </p>
+              </div>
             </div>
           </div>
 
           <button
             type="button"
+            onClick={e => {
+              e.stopPropagation()
+              nav('/nutrition')
+            }}
             className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title={isFa ? 'مشاهده صفحه اختصاصی تغذیه و مکمل‌ها' : t('View details')}
             aria-label={t('View details')}
@@ -114,110 +96,177 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
           </button>
         </div>
 
-        {/* Micro Gauges (Protein, Creatine, Vitamins, and Medical if enabled) */}
-        <div className={`grid ${activeMedicalSupplements.length > 0 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'} gap-2.5 mb-3.5`}>
-          {/* 1. Protein Progress Tile */}
-          <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--label-2)]">
-              <span>{isFa ? 'پروتئین' : 'Protein'}</span>
-              <span className="font-bold text-amber-500">{toPersianDigits(proteinPct)}٪</span>
+        {/* Enhanced Tactile Metric Tiles (Whey/Protein & Creatine Default with 3D Vector Icons) */}
+        <div className={`grid ${colsClass} gap-2.5`}>
+          {/* 1. Protein Tile */}
+          <div className="relative p-3 rounded-2xl bg-gradient-to-b from-amber-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-amber-500/20 dark:border-amber-400/15 flex flex-col justify-between overflow-hidden group">
+            {/* Ambient Background Glow */}
+            <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none -mr-6 -mt-6" />
+
+            {/* Header with Title and 3D Shaker Vector Icon */}
+            <div className="relative z-10 flex items-start justify-between gap-1">
+              <div className="min-w-0">
+                <span className="font-bold text-[var(--label-2)] text-[11px] flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  {isFa ? 'پروتئین (وی)' : 'Protein (Whey)'}
+                </span>
+                <div className="mt-1">
+                  <span className="font-black text-amber-500 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-[10px]">
+                    {toPersianDigits(proteinPct)}٪
+                  </span>
+                </div>
+              </div>
+
+              {/* 3D Shaker Bottle Vector */}
+              <div className="shrink-0 -mt-1 group-hover:scale-105 transition-transform duration-200">
+                <ProteinWheyShakerSvg size={46} fillPct={proteinPct} />
+              </div>
             </div>
-            <div className="mt-1.5 mb-2 h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+
+            <div className="relative z-10 my-2">
+              <div className="flex items-baseline gap-1">
+                <span className="text-[22px] font-black tracking-tight text-[var(--label)] leading-none">
+                  {toPersianDigits(proteinConsumed)}
+                </span>
+                <span className="text-[11px] font-medium text-[var(--label-2)]">
+                  / {toPersianDigits(targetProtein)} {isFa ? 'گرم' : 'g'}
+                </span>
+              </div>
+            </div>
+
+            {/* Tactile High-Glow Progress Track */}
+            <div className="relative z-10 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden p-[1px]">
               <div
-                className="h-full rounded-full bg-amber-500 transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-400 shadow-[0_0_8px_rgba(245,158,11,0.5)] transition-all duration-500 ease-out"
                 style={{ width: `${proteinPct}%` }}
               />
             </div>
-            <span className="text-[12px] font-extrabold text-[var(--label)]">
-              {toPersianDigits(proteinConsumed)} <span className="text-[10px] font-normal text-[var(--label-3)]">{isFa ? 'گرم' : 'g'}</span>
-            </span>
           </div>
 
           {/* 2. Creatine Tile */}
-          <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--label-2)]">
-              <span>{isFa ? 'کراتین' : 'Creatine'}</span>
-              <span className={`font-bold ${creatineConsumed >= targetCreatine ? 'text-emerald-500' : 'text-[var(--label-3)]'}`}>
-                {creatineConsumed >= targetCreatine ? (isFa ? 'تکمیل' : 'Done') : `${toPersianDigits(creatinePct)}٪`}
-              </span>
+          <div className="relative p-3 rounded-2xl bg-gradient-to-b from-emerald-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-emerald-500/20 dark:border-emerald-400/15 flex flex-col justify-between overflow-hidden group">
+            {/* Ambient Background Glow */}
+            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl pointer-events-none -mr-6 -mt-6" />
+
+            {/* Header with Title and 3D Creatine Tub Vector Icon */}
+            <div className="relative z-10 flex items-start justify-between gap-1">
+              <div className="min-w-0">
+                <span className="font-bold text-[var(--label-2)] text-[11px] flex items-center gap-1.5">
+                  <span className={`w-1.5 h-1.5 rounded-full ${creatineConsumed >= targetCreatine ? 'bg-emerald-500' : 'bg-blue-500'}`} />
+                  {isFa ? 'کراتین' : 'Creatine'}
+                </span>
+                <div className="mt-1">
+                  <span
+                    className={`font-black px-1.5 py-0.5 rounded-md text-[10px] ${
+                      creatineConsumed >= targetCreatine
+                        ? 'bg-emerald-500/15 text-emerald-500'
+                        : 'bg-blue-500/10 text-blue-500'
+                    }`}
+                  >
+                    {creatineConsumed >= targetCreatine
+                      ? (isFa ? 'تکمیل ✓' : 'Done ✓')
+                      : `${toPersianDigits(creatinePct)}٪`}
+                  </span>
+                </div>
+              </div>
+
+              {/* 3D Creatine Tub Vector */}
+              <div className="shrink-0 -mt-1 group-hover:scale-105 transition-transform duration-200">
+                <CreatineTubSvg size={46} isCompleted={creatineConsumed >= targetCreatine} />
+              </div>
             </div>
-            <div className="mt-1.5 mb-2 h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+
+            <div className="relative z-10 my-2">
+              <div className="flex items-baseline gap-1">
+                <span className="text-[22px] font-black tracking-tight text-[var(--label)] leading-none">
+                  {toPersianDigits(creatineConsumed)}
+                </span>
+                <span className="text-[11px] font-medium text-[var(--label-2)]">
+                  / {toPersianDigits(targetCreatine)} {isFa ? 'گرم' : 'g'}
+                </span>
+              </div>
+            </div>
+
+            {/* Tactile High-Glow Progress Track */}
+            <div className="relative z-10 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden p-[1px]">
               <div
-                className={`h-full rounded-full transition-all duration-300 ${creatineConsumed >= targetCreatine ? 'bg-emerald-500' : 'bg-blue-500'}`}
+                className={`h-full rounded-full transition-all duration-500 ease-out ${
+                  creatineConsumed >= targetCreatine
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_8px_rgba(16,185,129,0.5)]'
+                    : 'bg-gradient-to-r from-blue-500 to-cyan-400 shadow-[0_0_8px_rgba(59,130,246,0.5)]'
+                }`}
                 style={{ width: `${creatinePct}%` }}
               />
             </div>
-            <span className="text-[12px] font-extrabold text-[var(--label)]">
-              {toPersianDigits(creatineConsumed)} <span className="text-[10px] font-normal text-[var(--label-3)]">/ {toPersianDigits(targetCreatine)} {isFa ? 'گ' : 'g'}</span>
-            </span>
           </div>
 
-          {/* 3. Vitamins Tile */}
-          <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--label-2)]">
-              <span>{isFa ? 'ویتامین‌ها' : 'Vitamins'}</span>
-              <span className="font-bold text-purple-500">
-                {toPersianDigits(vitaminsTakenCount)}/{toPersianDigits(activeVitamins.length)}
-              </span>
+          {/* 3. Optional Vitamins Tile (Enabled via Settings) */}
+          {showVitamins && (
+            <div className="relative p-3 rounded-2xl bg-gradient-to-b from-purple-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-purple-500/20 dark:border-purple-400/15 flex flex-col justify-between overflow-hidden">
+              <div className="relative z-10 flex items-center justify-between gap-1 text-[11px]">
+                <span className="font-bold text-[var(--label-2)]">{isFa ? 'ویتامین‌ها' : 'Vitamins'}</span>
+                <span className="font-black text-purple-500 px-1.5 py-0.5 rounded-md bg-purple-500/10 text-[10px]">
+                  {toPersianDigits(vitaminsTakenCount)}/{toPersianDigits(activeVitamins.length)}
+                </span>
+              </div>
+              <div className="relative z-10 my-2.5">
+                <div className="text-[12px] font-extrabold text-[var(--label)]">
+                  {vitaminsTakenCount === activeVitamins.length && activeVitamins.length > 0 ? (
+                    <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد' : 'Complete'}</span>
+                  ) : (
+                    <span>
+                      {toPersianDigits(Math.max(0, activeVitamins.length - vitaminsTakenCount))}{' '}
+                      <span className="text-[10px] font-medium text-[var(--label-3)]">
+                        {isFa ? 'مورد مانده' : 'left'}
+                      </span>
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="relative z-10 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 shadow-[0_0_6px_rgba(168,85,247,0.4)] transition-all duration-300"
+                  style={{
+                    width: `${activeVitamins.length > 0 ? (vitaminsTakenCount / activeVitamins.length) * 100 : 0}%`,
+                  }}
+                />
+              </div>
             </div>
-            <div className="mt-1.5 mb-2 h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-purple-500 transition-all duration-300"
-                style={{ width: `${activeVitamins.length > 0 ? (vitaminsTakenCount / activeVitamins.length) * 100 : 0}%` }}
-              />
-            </div>
-            <span className="text-[12px] font-extrabold text-[var(--label)]">
-              {vitaminsTakenCount === activeVitamins.length && activeVitamins.length > 0 ? (
-                <span className="text-emerald-500 text-[11px]">{isFa ? 'همه مصرف شد' : 'Complete'}</span>
-              ) : (
-                <span>{toPersianDigits(activeVitamins.length - vitaminsTakenCount)} <span className="text-[10px] font-normal text-[var(--label-3)]">{isFa ? 'باقی‌مانده' : 'left'}</span></span>
-              )}
-            </span>
-          </div>
+          )}
 
-          {/* 4. Medical / Health Supplements Tile (Active when configured) */}
-          {activeMedicalSupplements.length > 0 && (
-            <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex flex-col justify-between">
-              <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--label-2)]">
-                <span>{isFa ? 'مکمل دارویی' : 'Therapeutic'}</span>
-                <span className="font-bold text-indigo-500">
+          {/* 4. Optional Medical Supplements Tile (Enabled via Settings) */}
+          {showMedical && (
+            <div className="relative p-3 rounded-2xl bg-gradient-to-b from-indigo-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-indigo-500/20 dark:border-indigo-400/15 flex flex-col justify-between overflow-hidden">
+              <div className="relative z-10 flex items-center justify-between gap-1 text-[11px]">
+                <span className="font-bold text-[var(--label-2)]">{isFa ? 'دارویی/سلامت' : 'Therapeutic'}</span>
+                <span className="font-black text-indigo-500 px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-[10px]">
                   {toPersianDigits(medicalTakenCount)}/{toPersianDigits(activeMedicalSupplements.length)}
                 </span>
               </div>
-              <div className="mt-1.5 mb-2 h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+              <div className="relative z-10 my-2.5">
+                <div className="text-[12px] font-extrabold text-[var(--label)]">
+                  {medicalTakenCount === activeMedicalSupplements.length ? (
+                    <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد' : 'Complete'}</span>
+                  ) : (
+                    <span>
+                      {toPersianDigits(Math.max(0, activeMedicalSupplements.length - medicalTakenCount))}{' '}
+                      <span className="text-[10px] font-medium text-[var(--label-3)]">
+                        {isFa ? 'مورد مانده' : 'left'}
+                      </span>
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="relative z-10 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-indigo-500 transition-all duration-300"
-                  style={{ width: `${(medicalTakenCount / activeMedicalSupplements.length) * 100}%` }}
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-400 shadow-[0_0_6px_rgba(99,102,241,0.4)] transition-all duration-300"
+                  style={{
+                    width: `${(medicalTakenCount / activeMedicalSupplements.length) * 100}%`,
+                  }}
                 />
               </div>
-              <span className="text-[12px] font-extrabold text-[var(--label)]">
-                {medicalTakenCount === activeMedicalSupplements.length ? (
-                  <span className="text-emerald-500 text-[11px]">{isFa ? 'همه مصرف شد' : 'Complete'}</span>
-                ) : (
-                  <span>{toPersianDigits(activeMedicalSupplements.length - medicalTakenCount)} <span className="text-[10px] font-normal text-[var(--label-3)]">{isFa ? 'باقی‌مانده' : 'left'}</span></span>
-                )}
-              </span>
             </div>
           )}
-        </div>
-
-        {/* Quick Add Presets Strip */}
-        <div className="pt-2 border-t border-black/5 dark:border-white/5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <span className="text-[11px] font-medium text-[var(--label-3)] flex-none pl-1">
-            {isFa ? 'ثبت سریع:' : 'Quick add:'}
-          </span>
-          {quickPicks.map(preset => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={e => handleQuickAdd(e, preset)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-2)] border border-black/5 dark:border-white/10 text-[11px] font-semibold text-[var(--label)] transition-colors cursor-pointer shrink-0"
-              title={isFa ? `ثبت ${preset.title}` : `Add ${preset.title}`}
-            >
-              <span className="text-amber-500 text-[12px] font-bold">+</span>
-              <span className="truncate max-w-[120px]">{preset.title}</span>
-            </button>
-          ))}
         </div>
       </div>
     </section>

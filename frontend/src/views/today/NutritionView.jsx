@@ -25,6 +25,12 @@ import {
   NutritionAnalyticsSection,
   NutritionSettingsSection,
 } from '../../domains/today/features/nutrition/index.js'
+import AchievementBadgesCard from '../../components/badges/AchievementBadgesCard.jsx'
+import { evaluateNutritionBadges } from '../../lib/badges/badges-model.js'
+import DateStrip from '../../components/ui/DateStrip.jsx'
+import NutritionShareDialog from './nutrition/NutritionShareDialog.jsx'
+import NutritionInfoDialog from './nutrition/NutritionInfoDialog.jsx'
+import NutritionBlogCard from './nutrition/NutritionBlogCard.jsx'
 
 export default function NutritionView() {
   const isFa = baseLang(getLang()) === 'fa'
@@ -36,6 +42,8 @@ export default function NutritionView() {
   const today = todayISO()
   const [selectedIso, setSelectedIso] = useState(today)
   const [activeTab, setActiveTab] = useState('log') // 'log' | 'analytics' | 'settings'
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const targets = S?.nutrition?.targets || {}
   const presets = S?.nutrition?.presets || DEFAULT_NUTRITION_PRESETS
@@ -47,6 +55,11 @@ export default function NutritionView() {
   const dayLog = useMemo(() => {
     return getNutritionDayLog(S, selectedIso)
   }, [S?.nutrition?.logs, selectedIso])
+
+  const nutritionBadgeScopes = useMemo(
+    () => evaluateNutritionBadges(S, selectedIso),
+    [S, selectedIso]
+  )
 
   // Handlers
   const handleToggleVitamin = vId => {
@@ -117,13 +130,22 @@ export default function NutritionView() {
 
   return (
     <div className="narrow pb-28">
-      {/* 1. Page Header */}
+      {/* 1. Universal Centralized Page Header */}
       <PageHeader
         title={isFa ? 'تغذیه و مکمل‌های ورزشی' : 'Nutrition & Supplements'}
-        subtitle={isFa ? 'رهگیری هوشمند پروتئین، کراتین و ویتامین‌های ضروری' : 'Track protein, creatine and essential vitamins'}
+        subtitle={
+          isFa
+            ? 'رهگیری هوشمند پروتئین، کراتین و ویتامین‌های ضروری'
+            : 'Track protein, creatine and essential vitamins'
+        }
         icon="flame"
         iconColor="amber"
+        iconSize="lg"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
+        onShare={() => setShowShareDialog(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه تغذیه' : 'Share nutrition summary'}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی پروتئین و مکمل‌ها' : 'Nutrition & supplements guide'}
       />
 
       {/* 2. Top Segmented Navigation Tabs */}
@@ -171,21 +193,17 @@ export default function NutritionView() {
       {/* Tab 1: Today Log */}
       {activeTab === 'log' && (
         <>
-          {/* Quick Date Switcher if viewing previous days */}
-          {selectedIso !== today && (
-            <div className="mb-4 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between text-[12px]">
-              <span className="text-amber-600 dark:text-amber-400 font-bold">
-                {isFa ? `در حال مشاهده لاگ تاریخ: ${toPersianDigits(selectedIso)}` : `Viewing date: ${selectedIso}`}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedIso(today)}
-                className="px-2.5 py-1 rounded-lg bg-amber-500 text-black font-bold text-[11px] cursor-pointer"
-              >
-                {isFa ? 'بازگشت به امروز' : 'Back to Today'}
-              </button>
-            </div>
-          )}
+          {/* Date Selector Week Strip */}
+          <div className="mb-4">
+            <DateStrip
+              selectedIso={selectedIso}
+              onSelectIso={setSelectedIso}
+              S={S}
+              tone="amber"
+              icon="apple"
+              title={isFa ? 'تقویم تغذیه و پروتئین' : 'Nutrition Calendar'}
+            />
+          </div>
 
           <NutritionHeroGauge
             targetProtein={targetProtein}
@@ -208,10 +226,24 @@ export default function NutritionView() {
             onAddCustom={handleAddCustom}
           />
 
+          {nutritionBadgeScopes.length > 0 && (
+            <div className="mb-4">
+              <AchievementBadgesCard
+                title={isFa ? 'نشان‌های تغذیه و مکمل‌ها' : 'Nutrition & Supplement Badges'}
+                scopes={nutritionBadgeScopes}
+                accent="#10B981"
+                unitLabel={isFa ? 'نشان' : 'Badge'}
+              />
+            </div>
+          )}
+
           <NutritionLogsTimeline
             entries={dayLog.entries}
             onDeleteEntry={handleDeleteEntry}
           />
+
+          {/* Educational & Blog Carousel */}
+          <NutritionBlogCard />
         </>
       )}
 
@@ -232,6 +264,24 @@ export default function NutritionView() {
           onUpdatePresets={handleUpdatePresets}
         />
       )}
+
+      {/* Share Dialog */}
+      <NutritionShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        totalProtein={dayLog.totalProtein || 0}
+        targetProtein={targetProtein || 160}
+        creatineTotal={dayLog.creatineTotal || 0}
+        targetCreatine={targetCreatine || 5}
+        vitaminsCount={dayLog.vitamins?.length || 0}
+        onCopySuccess={msg => toast?.(msg)}
+      />
+
+      {/* Info Dialog */}
+      <NutritionInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
     </div>
   )
 }

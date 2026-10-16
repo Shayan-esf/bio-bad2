@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { exOr } from '../../lib/exercise/exercises.js'
 import { t, exerciseNameFor, exerciseNameClass } from '../../lib/i18n/i18n.js'
 import { isFaLang, toPersianDigits } from '../../lib/i18n/persian-date.js'
@@ -13,6 +14,8 @@ import { computeBalance, overrideKey, withOverride, bodyweightKgOf, targetFor } 
 import { balanceStatusView } from '../../lib/progression/structuralBalance-view.js'
 import { TEMPLATES, TEMPLATE_LIST, DEFAULT_TEMPLATE_ID, EVALUATION_MODES } from '../../lib/progression/structuralBalanceTemplates.js'
 import { convertWeight } from '../../lib/progression/units.js'
+import StructuralBalanceShareDialog from './dialogs/StructuralBalanceShareDialog.jsx'
+import StructuralBalanceInfoDialog from './dialogs/StructuralBalanceInfoDialog.jsx'
 
 const STATUS_COLOR = {
   balanced: 'var(--green, #10b981)',
@@ -44,6 +47,9 @@ export default function StructuralBalance() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
   // Own keys only: a synced or imported id such as "constructor" would otherwise find an
   // Object.prototype member and take the screen down.
   const templateId = Object.prototype.hasOwnProperty.call(TEMPLATES, S.balanceTemplate) ? S.balanceTemplate : DEFAULT_TEMPLATE_ID
@@ -87,6 +93,10 @@ export default function StructuralBalance() {
       icon="scale"
       iconColor="blue"
       onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+      onShare={() => setShowShareDialog(true)}
+      shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تعادل ساختاری' : 'Share structural balance'}
+      onInfo={() => setShowInfoDialog(true)}
+      infoTitle={isFa ? 'راهنمای علمی تعادل ساختاری عضلات' : 'Structural balance guide'}
     />
 
     {/* Summary Metric Cards */}
@@ -416,5 +426,22 @@ export default function StructuralBalance() {
         })}
       </div>
     </div>
+
+    {/* Share Dialog */}
+    <StructuralBalanceShareDialog
+      isOpen={showShareDialog}
+      onClose={() => setShowShareDialog(false)}
+      balancedCount={summaryCounts.balanced}
+      weakCount={summaryCounts.weak}
+      borderlineCount={summaryCounts.borderline}
+      anchorName={template?.name || (isFa ? 'پرس سینه دست‌جمع / اسکات' : 'Anchor Lift')}
+      onCopySuccess={msg => toast?.(msg)}
+    />
+
+    {/* Info Science Dialog */}
+    <StructuralBalanceInfoDialog
+      isOpen={showInfoDialog}
+      onClose={() => setShowInfoDialog(false)}
+    />
   </div>
 }

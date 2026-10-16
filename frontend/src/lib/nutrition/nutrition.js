@@ -10,6 +10,8 @@ export const DEFAULT_NUTRITION_TARGETS = {
   creatineTarget: 5, // daily creatine target in grams
   activeVitamins: ['vit_d3', 'zinc', 'omega3', 'multivitamin'],
   activeMedicalSupplements: [], // medical/health supplements added by athlete
+  showVitaminsInTodayCard: false,
+  showMedicalInTodayCard: false,
 }
 
 export const VITAMIN_CATALOG = [

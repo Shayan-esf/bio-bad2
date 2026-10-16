@@ -421,7 +421,7 @@ export default function TodayWeekStrip({
           <button
             type="button"
             onClick={() => dayOverrideSheet(selectedIso)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black text-white bg-[var(--primary-action)] hover:bg-[#1048c7] transition-all cursor-pointer shadow-xs shadow-blue-600/30 active:scale-95 border-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black text-[var(--on-primary)] bg-[var(--primary-action)] hover:opacity-90 transition-all cursor-pointer shadow-xs active:scale-95 border-0"
             title={isFa ? 'تنظیم یا تغییر برنامه این روز' : t('Edit')}
           >
             <Icon name="pencil" style={{ fontSize: 11 }} />

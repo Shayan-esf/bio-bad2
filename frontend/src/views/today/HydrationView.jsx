@@ -23,6 +23,12 @@ import Icon from '../../components/ui/Icon.jsx'
 import CardIcon from '../../components/ui/CardIcon.jsx'
 import { TextField, Button } from '../../components/ui/controls.jsx'
 import WaterGlass3dSvg from '../../domains/today/features/water-tracker/WaterGlass3dSvg.jsx'
+import AchievementBadgesCard from '../../components/badges/AchievementBadgesCard.jsx'
+import { evaluateHydrationBadges } from '../../lib/badges/badges-model.js'
+import DateStrip from '../../components/ui/DateStrip.jsx'
+import HydrationShareDialog from './hydration/HydrationShareDialog.jsx'
+import HydrationInfoDialog from './hydration/HydrationInfoDialog.jsx'
+import HydrationBlogCard from './hydration/HydrationBlogCard.jsx'
 
 export default function HydrationView() {
   const isFa = baseLang(getLang()) === 'fa'
@@ -37,12 +43,18 @@ export default function HydrationView() {
   const [currentYm, setCurrentYm] = useState(today.slice(0, 7))
   const [customAmount, setCustomAmount] = useState('')
   const [showCustomInput, setShowCustomInput] = useState(false)
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const hyd = useMemo(() => hydrationOf(S, selectedIso), [S, selectedIso])
   const intraTotal = useMemo(() => intraWorkoutWaterTotal(S, selectedIso), [S, selectedIso])
   const calendarData = useMemo(
     () => calculateMonthlyHydrationCalendar(S, currentYm),
     [S, currentYm]
+  )
+  const hydrationBadgeScopes = useMemo(
+    () => evaluateHydrationBadges(S, selectedIso),
+    [S, selectedIso]
   )
 
   const handleAddWater = (amount, type = 'glass') => {
@@ -106,7 +118,12 @@ export default function HydrationView() {
         }
         icon="drop"
         iconColor="blue"
+        iconSize="lg"
         onBack={() => nav(-1)}
+        onShare={() => setShowShareDialog(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری وضعیت آب' : 'Share hydration summary'}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی و مبانی آب' : 'Hydration science & metrics'}
         actions={
           <button
             type="button"
@@ -126,56 +143,16 @@ export default function HydrationView() {
         }
       />
 
-      {/* Date Navigation Strip (Yesterday / Today / Tomorrow) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: 'var(--surface-2)',
-          padding: '6px 12px',
-          borderRadius: 'var(--r-card)',
-          border: '1px solid var(--sep)',
-          marginBottom: 16,
-          fontSize: 12,
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            const d = new Date(selectedIso + 'T12:00:00')
-            d.setDate(d.getDate() - 1)
-            setSelectedIso(d.toISOString().slice(0, 10))
-          }}
-          className="iconbtn"
-          style={{ width: 28, height: 28 }}
-          aria-label={isFa ? 'روز قبل' : 'Previous day'}
-        >
-          <Icon name="chevronRight" />
-        </button>
-
-        <div style={{ textAlign: 'center' }}>
-          <span style={{ fontWeight: 700, color: 'var(--label)' }}>
-            {selectedIso === today ? (isFa ? 'امروز' : 'Today') : formatPersianDateShort(selectedIso)}
-          </span>
-          <span className="muted small" style={{ marginRight: 6, fontSize: 11 }}>
-            ({formatWaterVolume(hyd.total, isFa)})
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            const d = new Date(selectedIso + 'T12:00:00')
-            d.setDate(d.getDate() + 1)
-            setSelectedIso(d.toISOString().slice(0, 10))
-          }}
-          className="iconbtn"
-          style={{ width: 28, height: 28 }}
-          aria-label={isFa ? 'روز بعد' : 'Next day'}
-        >
-          <Icon name="chevronLeft" />
-        </button>
+      {/* Date Navigation Strip */}
+      <div className="mb-4">
+        <DateStrip
+          selectedIso={selectedIso}
+          onSelectIso={setSelectedIso}
+          S={S}
+          tone="blue"
+          icon="drop"
+          title={isFa ? 'تقویم هیدراتاسیون' : 'Hydration Calendar'}
+        />
       </div>
 
       {/* Hero BioPad Hydro Vessel Snapshot Card */}
@@ -574,6 +551,18 @@ export default function HydrationView() {
         </div>
       </div>
 
+      {/* Achievement Badges Card */}
+      {hydrationBadgeScopes.length > 0 && (
+        <div style={{ marginBottom: 20 }}>
+          <AchievementBadgesCard
+            title={isFa ? 'نشان‌های هیدراتاسیون و آب' : 'Hydration Badges'}
+            scopes={hydrationBadgeScopes}
+            accent="#0284C7"
+            unitLabel={isFa ? 'نشان' : 'Badge'}
+          />
+        </div>
+      )}
+
       {/* Hydration Calendar & Deficit Heatmap (تقویم و روزهای کم‌آب) */}
       <div className="card" style={{ padding: 18, marginBottom: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
@@ -709,6 +698,29 @@ export default function HydrationView() {
           </div>
         </div>
       </div>
+
+      {/* Educational & Blog Carousel */}
+      <HydrationBlogCard />
+
+      {/* Share Modal Dialog */}
+      <HydrationShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        total={hyd.total}
+        target={hyd.target}
+        pct={hyd.pct}
+        isMet={hyd.isMet}
+        isDeficit={hyd.isDeficit}
+        intraTotal={intraTotal}
+        electrolytesCount={hyd.electrolytes?.length || 0}
+        onCopySuccess={msg => toast?.(msg)}
+      />
+
+      {/* Info Science Dialog */}
+      <HydrationInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
     </div>
   )
 }

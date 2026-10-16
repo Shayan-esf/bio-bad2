@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { bwSheet, goalSheet, confirmSheet, bwDeltaColor } from '../../sheets.jsx'
 import { fmtNum, fmtDate, weekStartOf, todayISO } from '../../lib/i18n/format.js'
 import { t } from '../../lib/i18n/i18n.js'
@@ -11,11 +12,16 @@ import LineChart from '../../components/charts/LineChart.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import { Segmented } from '../../components/ui/controls.jsx'
+import AchievementBadgesCard from '../../components/badges/AchievementBadgesCard.jsx'
+import { evaluateWeightBadges } from '../../lib/badges/badges-model.js'
+import WeightShareDialog from './dialogs/WeightShareDialog.jsx'
+import WeightInfoDialog from './dialogs/WeightInfoDialog.jsx'
 
 export default function WeightTrend() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
   const isFa = isFaLang()
   const unit = S?.unit || 'kg'
   const displayUnit = isFa ? (unit === 'kg' ? 'ک‌گ' : unit) : unit
@@ -23,6 +29,9 @@ export default function WeightTrend() {
   const hasData = list.length > 0
   const targetW = S?.targetW ? Number(S.targetW) : null
   const today = todayISO()
+
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   // Time-frame filter: 30, 90, 180, 365, 'all'
   const [range, setRange] = useState(90)
@@ -49,6 +58,8 @@ export default function WeightTrend() {
   const latestWeekAvg = weeks.length > 0 ? Math.round(weeks[0].avg * 10) / 10 : null
   const prevWeekAvg = weeks.length > 1 ? Math.round(weeks[1].avg * 10) / 10 : null
   const weekDelta = latestWeekAvg != null && prevWeekAvg != null ? Math.round((latestWeekAvg - prevWeekAvg) * 10) / 10 : null
+
+  const weightBadgeScopes = useMemo(() => evaluateWeightBadges(S), [S])
 
   // Filtered dataset according to active timeframe
   const filteredList = useMemo(() => {
@@ -117,6 +128,10 @@ export default function WeightTrend() {
         icon="scale"
         iconColor="peach"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+        onShare={() => setShowShareDialog(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری کارنامه وزن' : 'Share weight trend'}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی وزن و متابولیسم' : 'Weight science guide'}
       />
 
       {/* 2. Fourfold Analytics Summary Grid */}
@@ -258,12 +273,23 @@ export default function WeightTrend() {
           type="button"
           onClick={() => goalSheet()}
           className="h-12 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-[var(--sep)] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
-          title={isFa ? 'تنظیم وزن هدف' : t('Goal')}
         >
-          <Icon name="target" style={{ fontSize: 14 }} className="text-amber-500" />
-          <span>{isFa ? (targetW ? 'ویرایش هدف' : 'تنظیم هدف') : t('Goal')}</span>
+          <Icon name="target" style={{ fontSize: 15 }} />
+          <span>{targetW != null ? (isFa ? 'هدف' : t('Goal')) : isFa ? 'تعیین هدف' : t('Set goal')}</span>
         </button>
       </div>
+
+      {/* Achievement Badges Card */}
+      {weightBadgeScopes.length > 0 && (
+        <div className="mb-4">
+          <AchievementBadgesCard
+            title={isFa ? 'نشان‌های وزن و ترکیب بدنی' : 'Weight & Body Badges'}
+            scopes={weightBadgeScopes}
+            accent="#F97316"
+            unitLabel={isFa ? 'نشان' : 'Badge'}
+          />
+        </div>
+      )}
 
       {/* 4. High-Definition Interactive Chart Section */}
       <div className="card peach p-4 sm:p-5 mb-4">
@@ -432,6 +458,24 @@ export default function WeightTrend() {
           </div>
         )}
       </div>
+
+      {/* Share Dialog */}
+      <WeightShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        currentWeight={latest?.w}
+        unit={displayUnit}
+        firstWeight={first?.w}
+        targetWeight={targetW}
+        weekDelta={weekDelta}
+        onCopySuccess={msg => toast?.(msg)}
+      />
+
+      {/* Info Science Dialog */}
+      <WeightInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
     </div>
   )
 }

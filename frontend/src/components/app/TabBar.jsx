@@ -7,7 +7,6 @@ import Icon from '../ui/Icon.jsx'
 import Elapsed from '../ui/Elapsed.jsx'
 import { useConnectionTrouble } from '../sync/SyncBanner.jsx'
 import { useUI } from '../../store/ui/useUI.js'
-import CalorieModal from '../../domains/calorie/features/calorie-counter/CalorieCounterModal.jsx'
 
 // Module scope, not TabBar's render body. Declared inside it, `Tab` was a new function on every
 // render, so React saw a different component type each time and threw the button away and built a
@@ -41,10 +40,6 @@ export default function TabBar({ onStart }) {
     (cur === 'muscles' && k === 'library') ||
     (cur === 'structural-balance' && k === 'stats')
 
-  const openCalorieModal = () => {
-    openSheet(close => <CalorieModal close={close} />, { kind: 'center' })
-  }
-
   const running = !!S.active && cur !== 'workout' && !S.active.editingWorkoutId && !S.active.backfill && S.active.start > 0
   const startWorkout = () => {
     if (!S.active) {
@@ -55,25 +50,41 @@ export default function TabBar({ onStart }) {
     nav('/workout')
   }
 
+  const handleAssistantClick = (e) => {
+    e?.preventDefault?.()
+    e?.stopPropagation?.()
+    nav('/assistant', { state: { fresh: Date.now() } })
+    try {
+      if (typeof window !== 'undefined' && window.location.hash !== '#/assistant') {
+        window.location.hash = '#/assistant'
+      }
+    } catch {}
+  }
+
   return (
     <nav id="tabbar">
       <div className="tabbar-dock-bg" aria-hidden="true" />
       <Tab active={on('home')} icon="today" label={t('Home')} dot={trouble} onClick={() => nav('/home')} />
       <Tab active={on('plan')} icon="calendar" label={t('Plan')} onClick={() => nav('/plan')} />
-      {/* On the workout screen itself there is nothing to resume, so the button reads as the
-          tab it is and stays lit (#29); anywhere else it brings you back to the exercise you
-          were on — the marker is kept in S.active.cur and never moves on its own (#21). The
-          glyph is always play: start and resume are one concept, and an exercise is a dumbbell.
-          A live session you stepped away from shows its running time instead of a word, the
-          button still named Resume; a past workout being edited or logged after the fact has no
-          clock to run. */}
-      <button className={'start' + (S.active ? ' rec' : '') + (S.active && cur === 'workout' ? ' on' : '')} onClick={startWorkout}
-        aria-label={running ? t('Resume') : undefined}>
-        <span className="cir"><Icon name="play" /></span>
+      {/* Smart Assistant button replacing play button */}
+      <button
+        type="button"
+        className={'start' + (cur === 'assistant' ? ' on' : '') + (S.active ? ' rec' : '')}
+        onClick={handleAssistantClick}
+        aria-label={running ? t('Resume') : t('Smart Assistant')}
+      >
+        <span
+          className="cir"
+          onClick={handleAssistantClick}
+          role="button"
+          tabIndex={0}
+        >
+          <Icon name="sparkles" />
+        </span>
         {running ? <span className="tab-time"><Elapsed start={S.active.start} /></span>
-          : <span>{S.active ? (cur === 'workout' ? t('Workout') : S.active.editingWorkoutId ? t('Edit workout') : t('Resume')) : t('Start')}</span>}
+          : <span>{t('Smart Assistant')}</span>}
       </button>
-      <Tab active={false} icon="apple" label={t('Calorie counter')} onClick={openCalorieModal} />
+      <Tab active={on('calories')} icon="apple" label={t('Calorie counter')} onClick={() => nav('/calories')} />
       <Tab active={on('stats')} icon="chart" label={t('Stats')} onClick={() => nav('/stats')} />
       <Tab active={on('library')} icon="dumbbell" label={t('Exercises')} onClick={() => nav('/library')} />
     </nav>

@@ -9,8 +9,9 @@ import TabBar from './TabBar.jsx'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 
+let mockNav = vi.fn()
 vi.mock('react-router-dom', () => ({
-  useNavigate: () => () => {},
+  useNavigate: () => mockNav,
   useLocation: () => ({ pathname: '/home' }),
 }))
 
@@ -89,12 +90,12 @@ describe('the tab icons and labels', () => {
   const label = el => el.querySelector('span:last-child').textContent
   it('labels every tab and uses one icon per concept', () => {
     act(() => { root.render(<TabBar onStart={() => {}} />) })
-    expect(tabs().map(icon)).toEqual(['today', 'calendar', 'play', 'apple', 'chart', 'dumbbell'])
-    expect(tabs().map(label)).toEqual(['Home', 'Plan', 'Start', 'Calorie counter', 'Stats', 'Exercises'])
+    expect(tabs().map(icon)).toEqual(['today', 'calendar', 'sparkles', 'apple', 'chart', 'dumbbell'])
+    expect(tabs().map(label)).toEqual(['Home', 'Plan', 'Smart Assistant', 'Calorie counter', 'Stats', 'Exercises'])
 
     act(() => { useStore.getState().update(s => { s.active = { id: 'a', entries: [], cur: 0 } }, false) })
-    expect(icon(tabs()[2])).toBe('play')
-    expect(label(tabs()[2])).toBe('Resume')
+    expect(icon(tabs()[2])).toBe('sparkles')
+    expect(label(tabs()[2])).toBe('Smart Assistant')
   })
 
   it('shows a minimized session’s running time, still named Resume', () => {
@@ -122,5 +123,21 @@ describe('the tab icons and labels', () => {
     expect(calorieTab).toBeTruthy()
     act(() => { calorieTab.click() })
     expect(useUI.getState().sheets.some(s => s.kind === 'center')).toBe(true)
+  })
+
+  it('navigates to /assistant when smart assistant button or span.cir is tapped', () => {
+    mockNav.mockClear()
+    act(() => { root.render(<TabBar onStart={() => {}} />) })
+    const assistantBtn = tabs()[2]
+    expect(assistantBtn).toBeTruthy()
+    const cir = assistantBtn.querySelector('.cir')
+    expect(cir).toBeTruthy()
+
+    act(() => { cir.click() })
+    expect(mockNav).toHaveBeenCalledWith('/assistant')
+
+    mockNav.mockClear()
+    act(() => { assistantBtn.click() })
+    expect(mockNav).toHaveBeenCalledWith('/assistant')
   })
 })

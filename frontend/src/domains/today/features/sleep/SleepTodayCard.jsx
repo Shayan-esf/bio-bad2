@@ -1,7 +1,5 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../../../store/core/useStore.js'
-import { useUI } from '../../../../store/ui/useUI.js'
 import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import { todayISO } from '../../../../lib/i18n/format.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
@@ -10,19 +8,19 @@ import {
   calculateSleepNeed,
   calculateSleepScore,
   formatDurationFa,
-  withNapAdded,
 } from '../../../../lib/sleep/sleep-model.js'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
-import SleepMoon3dSvg from './SleepMoon3dSvg.jsx'
-import SleepLogModalSheet from './SleepLogModalSheet.jsx'
+import SleepScore3dOrb from './SleepScore3dOrb.jsx'
 
+/**
+ * SleepTodayCard
+ * Standardized glanceable card matching Caffeine/Hydration/Nutrition cards.
+ * Displays duration metric, target sleep need, and an interactive 3D Score Orb.
+ */
 export default function SleepTodayCard({ S, today = todayISO() }) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
-  const update = useStore(s => s.update)
-  const toast = useUI(s => s.toast)
-  const openSheet = useUI(s => s.openSheet)
 
   const sleepEntry = useMemo(() => sleepOf(S, today), [S, today])
   const needInfo = useMemo(() => calculateSleepNeed(S, today), [S, today])
@@ -32,29 +30,6 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
   )
 
   const hasRecorded = sleepEntry.recorded && sleepEntry.totalMinutes > 0
-
-  const handleOpenLog = e => {
-    if (e) e.stopPropagation()
-    openSheet(close => <SleepLogModalSheet close={close} targetIso={today} />)
-  }
-
-  const handleQuickNap = (e, minutes) => {
-    e.stopPropagation()
-    update(draft => {
-      const next = withNapAdded(draft, today, minutes)
-      draft.sleep = next.sleep
-    }, false)
-
-    toast(
-      isFa
-        ? `چرت ریکاوری ثبت شد (+${toPersianDigits(minutes)} دقیقه)`
-        : `Added ${minutes}m recovery nap`
-    )
-  }
-
-  const progressPct = needInfo.needMinutes > 0
-    ? Math.min(100, Math.round((sleepEntry.totalMinutes / needInfo.needMinutes) * 100))
-    : 0
 
   return (
     <div
@@ -68,7 +43,7 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
         cursor: 'pointer',
       }}
     >
-      {/* 1. Card Header */}
+      {/* 1. Standardized Header Row matching CaffeineTodayCard */}
       <div
         style={{
           display: 'flex',
@@ -91,61 +66,48 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
                   letterSpacing: '-0.02em',
                 }}
               >
-                {isFa ? 'خواب و ریکاوری عصبی' : 'Sleep & Recovery'}
+                {isFa ? 'پنجرهٔ خواب و ریکاوری' : 'Sleep & Recovery Window'}
               </h3>
-              {hasRecorded && (
-                <span
-                  style={{
-                    fontSize: 10.5,
-                    fontWeight: 800,
-                    padding: '2px 7px',
-                    borderRadius: 6,
-                    backgroundColor: `${evalScore.tone}18`,
-                    color: evalScore.tone,
-                  }}
-                >
-                  {evalScore.pillFa}
-                </span>
-              )}
             </div>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
               {hasRecorded
                 ? (isFa
-                    ? `${formatDurationFa(sleepEntry.totalMinutes)} از ${formatDurationFa(needInfo.needMinutes)} نیاز تمرین`
-                    : `${Math.round(sleepEntry.totalMinutes / 60)}h / ${Math.round(needInfo.needMinutes / 60)}h needed`)
+                    ? `${formatDurationFa(sleepEntry.totalMinutes)} از ${formatDurationFa(needInfo.needMinutes)} نیاز هدف تمرینی`
+                    : `${Math.round(sleepEntry.totalMinutes / 60)}h / ${Math.round(needInfo.needMinutes / 60)}h target need`)
                 : (isFa
-                    ? `خواب مورد نیاز تمرین: ${formatDurationFa(needInfo.needMinutes)}`
+                    ? `نیاز تخمینی هدف تمرین: ${formatDurationFa(needInfo.needMinutes)}`
                     : `Estimated need: ${Math.round(needInfo.needMinutes / 60)}h`)}
             </div>
           </div>
         </div>
 
-        {/* Details Arrow */}
+        {/* Standard Icon Details Button */}
         <button
           type="button"
           onClick={e => {
             e.stopPropagation()
             nav('/sleep')
           }}
-          className="iconbtn"
-          aria-label={isFa ? 'صفحه کامل خواب' : 'Sleep View'}
-          style={{ width: 32, height: 32, flexShrink: 0 }}
+          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          title={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
+          aria-label={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
         >
-          <Icon name="chevronLeft" style={{ fontSize: 13 }} />
+          <Icon name="chevronRight" style={{ fontSize: 13 }} />
         </button>
       </div>
 
-      {/* 2. Visual Center Hero */}
+      {/* 2. Focused Metrics & 3D Interactive Score Orb Row */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 16,
-          margin: '4px 0 16px',
+          margin: '2px 0 4px',
         }}
       >
         <div style={{ minWidth: 0, flex: 1 }}>
+          {/* Main Duration Metric */}
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
             <span
               style={{
@@ -160,145 +122,40 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
                 ? formatDurationFa(sleepEntry.totalMinutes)
                 : (isFa ? 'هنوز ثبت نشده' : 'Not Logged')}
             </span>
-            {hasRecorded && (
-              <span style={{ fontSize: 13, fontWeight: 700, color: evalScore.tone }}>
-                ({toPersianDigits(progressPct)}٪)
-              </span>
-            )}
           </div>
 
+          {/* Contextual Subtitle */}
           <p
             style={{
-              margin: '6px 0 0',
+              margin: '8px 0 0',
               fontSize: 12,
               lineHeight: 1.5,
               color: 'var(--label-2)',
             }}
           >
             {hasRecorded
-              ? (sleepEntry.napMinutes > 0
-                  ? (isFa
-                      ? `شامل ${toPersianDigits(sleepEntry.napMinutes)} دقیقه چرت ریکاوری نیمروزی`
-                      : `Includes ${sleepEntry.napMinutes}m nap`)
-                  : (isFa ? 'خواب پیوسته شبانه بدون چرت' : 'Full overnight sleep'))
+              ? (isFa
+                  ? `هدف تمرینی دیشب: ${formatDurationFa(needInfo.needMinutes)}${
+                      sleepEntry.napMinutes > 0
+                        ? ` (شامل ${toPersianDigits(sleepEntry.napMinutes)} د چرت ریکاوری)`
+                        : ''
+                    }`
+                  : `Target sleep need: ${Math.round(needInfo.needMinutes / 60)}h${
+                      sleepEntry.napMinutes > 0 ? ` (+${sleepEntry.napMinutes}m nap)` : ''
+                    }`)
               : (isFa
-                  ? 'ثبت خواب دیشب برای کالیبراسیون دقیق ریکاوری و توان تمرینی'
-                  : 'Log last night to calibrate CNS readiness')}
+                  ? `خواب مورد نیاز تمرین: ${formatDurationFa(needInfo.needMinutes)}`
+                  : `Estimated need: ${Math.round(needInfo.needMinutes / 60)}h`)}
           </p>
-
-          {/* Progress Capsule Bar */}
-          <div
-            style={{
-              marginTop: 10,
-              height: 7,
-              borderRadius: 9999,
-              backgroundColor: 'rgba(0, 0, 0, 0.05)',
-              overflow: 'hidden',
-              position: 'relative',
-            }}
-          >
-            <div
-              style={{
-                height: '100%',
-                width: `${progressPct}%`,
-                borderRadius: 9999,
-                backgroundColor: evalScore.tone,
-                transition: 'width 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-              }}
-            />
-          </div>
         </div>
 
-        {/* 3D Moon & Dream Orb */}
-        <div style={{ flexShrink: 0 }}>
-          <SleepMoon3dSvg size={76} score={evalScore.score} />
+        {/* 3D Interactive Score Orb */}
+        <div style={{ flexShrink: 0, paddingInlineStart: 8 }}>
+          <SleepScore3dOrb
+            size={76}
+            score={evalScore.score}
+          />
         </div>
-      </div>
-
-      {/* 3. Action Chips Bar */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          flexWrap: 'wrap',
-          paddingTop: 10,
-          borderTop: '1px solid rgba(0, 0, 0, 0.05)',
-        }}
-      >
-        <button
-          type="button"
-          onClick={handleOpenLog}
-          className="btn"
-          style={{
-            flex: 1,
-            minWidth: 120,
-            height: 36,
-            borderRadius: 12,
-            backgroundColor: '#0284C7',
-            color: '#FFFFFF',
-            fontSize: 12,
-            fontWeight: 800,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-            border: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          <Icon name="editNote" style={{ fontSize: 14 }} />
-          <span>{hasRecorded ? (isFa ? 'ویرایش خواب' : 'Edit') : (isFa ? 'ثبت خواب دیشب' : 'Log Sleep')}</span>
-        </button>
-
-        {/* Quick Nap Preset Buttons */}
-        <button
-          type="button"
-          onClick={e => handleQuickNap(e, 20)}
-          className="btn"
-          title={isFa ? 'ثبت سریع ۲۰ دقیقه چرت' : 'Quick 20m nap'}
-          style={{
-            height: 36,
-            padding: '0 12px',
-            borderRadius: 12,
-            backgroundColor: 'rgba(2, 132, 199, 0.1)',
-            color: '#0284C7',
-            fontSize: 11.5,
-            fontWeight: 800,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
-            border: '1px solid rgba(2, 132, 199, 0.2)',
-            cursor: 'pointer',
-          }}
-        >
-          <Icon name="bolt" style={{ fontSize: 13 }} />
-          <span>+۲۰ د چرت</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={e => handleQuickNap(e, 45)}
-          className="btn"
-          title={isFa ? 'ثبت سریع ۴۵ دقیقه چرت ریکاوری' : 'Quick 45m nap'}
-          style={{
-            height: 36,
-            padding: '0 12px',
-            borderRadius: 12,
-            backgroundColor: 'rgba(2, 132, 199, 0.1)',
-            color: '#0284C7',
-            fontSize: 11.5,
-            fontWeight: 800,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
-            border: '1px solid rgba(2, 132, 199, 0.2)',
-            cursor: 'pointer',
-          }}
-        >
-          <Icon name="moon" style={{ fontSize: 13 }} />
-          <span>+۴۵ د</span>
-        </button>
       </div>
     </div>
   )

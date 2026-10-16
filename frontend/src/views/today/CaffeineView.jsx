@@ -23,12 +23,19 @@ import PageHeader from '../../components/ui/PageHeader.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import CardIcon from '../../components/ui/CardIcon.jsx'
 
+import DateStrip from '../../components/ui/DateStrip.jsx'
+
 // Feature Components
 import CaffeineCupSvg from '../../domains/today/features/caffeine/CaffeineCupSvg.jsx'
 import CaffeineTraceChart from '../../domains/today/features/caffeine/CaffeineTraceChart.jsx'
 import CaffeineWindowCard from '../../domains/today/features/caffeine/CaffeineWindowCard.jsx'
 import CaffeineLogSheet from '../../domains/today/features/caffeine/CaffeineLogSheet.jsx'
 import CaffeineSettingsSheet from '../../domains/today/features/caffeine/CaffeineSettingsSheet.jsx'
+import AchievementBadgesCard from '../../components/badges/AchievementBadgesCard.jsx'
+import { evaluateCaffeineBadges } from '../../lib/badges/badges-model.js'
+import CaffeineShareDialog from './caffeine/CaffeineShareDialog.jsx'
+import CaffeineInfoDialog from './caffeine/CaffeineInfoDialog.jsx'
+import CaffeineBlogCard from './caffeine/CaffeineBlogCard.jsx'
 
 export default function CaffeineView() {
   const isFa = baseLang(getLang()) === 'fa'
@@ -45,6 +52,8 @@ export default function CaffeineView() {
   const [logSheetOpen, setLogSheetOpen] = useState(false)
   const [editingEntry, setEditingEntry] = useState(null)
   const [settingsSheetOpen, setSettingsSheetOpen] = useState(false)
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const caffeineState = S?.caffeine || {}
   const settings = useMemo(
@@ -64,6 +73,11 @@ export default function CaffeineView() {
   const weeklyTrend = useMemo(
     () => calcCaffeineWeeklyTrend(caffeineState, selectedIso, 7),
     [caffeineState, selectedIso]
+  )
+
+  const caffeineBadgeScopes = useMemo(
+    () => evaluateCaffeineBadges(S, selectedIso),
+    [S, selectedIso]
   )
 
   // Handlers
@@ -122,7 +136,12 @@ export default function CaffeineView() {
         subtitle={isFa ? 'ردپای متابولیک، زمان‌بندی خواب و مکمل قبل تمرین' : 'Metabolic trace, sleep cutoff and pre-workout'}
         icon="coffee"
         iconColor="coffee"
+        iconSize="lg"
         backTo="/home"
+        onShare={() => setShowShareDialog(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه کافئین' : 'Share caffeine summary'}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی کافئین و نیمه‌عمر' : 'Caffeine & half-life science guide'}
         actions={
           <button
             type="button"
@@ -136,54 +155,16 @@ export default function CaffeineView() {
         }
       />
 
-      {/* 2. Date Switcher with RTL Chevrons */}
-      <div
-        className="card"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '8px 12px',
-          marginBottom: 16,
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            const d = new Date(selectedIso + 'T12:00:00')
-            d.setDate(d.getDate() - 1)
-            setSelectedIso(d.toISOString().slice(0, 10))
-          }}
-          className="iconbtn"
-          style={{ width: 32, height: 32 }}
-          aria-label={isFa ? 'روز قبل' : 'Previous day'}
-        >
-          <Icon name="chevronLeft" />
-        </button>
-
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {formatPersianDateShort(selectedIso)}
-          </div>
-          <div className="muted small" style={{ fontSize: 11 }}>
-            {toPersianDigits(daySummary.totalMg)} mg{' '}
-            {daySummary.confirmed ? (isFa ? '· تأیید شده' : '· Confirmed') : ''}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            const d = new Date(selectedIso + 'T12:00:00')
-            d.setDate(d.getDate() + 1)
-            setSelectedIso(d.toISOString().slice(0, 10))
-          }}
-          className="iconbtn"
-          style={{ width: 32, height: 32 }}
-          aria-label={isFa ? 'روز بعد' : 'Next day'}
-        >
-          <Icon name="chevronRight" />
-        </button>
+      {/* 2. Date Switcher */}
+      <div className="mb-4">
+        <DateStrip
+          selectedIso={selectedIso}
+          onSelectIso={setSelectedIso}
+          S={S}
+          tone="peach"
+          icon="coffee"
+          title={isFa ? 'تقویم مصرف کافئین' : 'Caffeine Calendar'}
+        />
       </div>
 
       {/* 3. Hero Snapshot Card */}
@@ -331,6 +312,18 @@ export default function CaffeineView() {
           <span>{isFa ? 'ثبت مصرف کافئین' : 'Log Caffeine Intake'}</span>
         </button>
       </div>
+
+      {/* Achievement Badges Card for Caffeine */}
+      {caffeineBadgeScopes.length > 0 && (
+        <div style={{ marginBottom: 16 }}>
+          <AchievementBadgesCard
+            title={isFa ? 'نشان‌های کنترل کافئین و خواب' : 'Caffeine & Sleep Badges'}
+            scopes={caffeineBadgeScopes}
+            accent="#A77450"
+            unitLabel={isFa ? 'نشان' : 'Badge'}
+          />
+        </div>
+      )}
 
       {/* 4. Tab Navigation Bar */}
       <div
@@ -544,6 +537,9 @@ export default function CaffeineView() {
               </div>
             )}
           </div>
+
+          {/* Educational & Blog Carousel */}
+          <CaffeineBlogCard />
         </>
       )}
 
@@ -804,6 +800,25 @@ export default function CaffeineView() {
         onClose={() => setSettingsSheetOpen(false)}
         onSave={handleSaveSettings}
         settings={settings}
+      />
+
+      {/* Share Dialog */}
+      <CaffeineShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        totalMg={daySummary.totalMg}
+        targetMg={settings.dailyTargetMg || 400}
+        cutoffTimeStr={cutoffStr}
+        currentMg={daySummary.currentMg}
+        isWindowOpen={isWindowOpen}
+        entriesCount={dayLog.entries?.length || 0}
+        onCopySuccess={msg => toast?.(msg)}
+      />
+
+      {/* Info Dialog */}
+      <CaffeineInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
       />
     </div>
   )

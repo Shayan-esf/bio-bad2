@@ -38,7 +38,7 @@ export default function CalorieCounterModal({ close }) {
   const seconds = timeLeft % 60
 
   const handlePreviewClick = () => {
-    toast(t('Trial version of Calorie Counter will be available soon.'))
+    if (toast) toast('ورود به پیش‌نمایش آزمایشی کالری‌شمار')
     if (close) close()
   }
 
@@ -110,7 +110,7 @@ export default function CalorieCounterModal({ close }) {
 
       {/* Title & Subtitle */}
       <h2 className="calorie-modal-title">{t('Calorie counter')}</h2>
-      <p className="calorie-modal-sub">{t('Coming soon ...')}</p>
+      <p className="calorie-modal-sub">به‌زودی سرویس فعال می‌شود</p>
 
       {/* 4 Countdown Boxes */}
       <div className="calorie-countdown-row">

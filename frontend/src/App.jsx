@@ -50,10 +50,12 @@ import CoachSetup from './views/coach/CoachSetup.jsx'
 import DailyNotesView from './views/today/DailyNotesView.jsx'
 import GymMembershipView from './views/today/GymMembershipView.jsx'
 import NutritionView from './views/today/NutritionView.jsx'
+import CalorieCounterView from './views/today/CalorieCounterView.jsx'
 import HydrationView from './views/today/HydrationView.jsx'
 import CaffeineView from './views/today/CaffeineView.jsx'
 import SleepTrackerView from './views/today/SleepTrackerView.jsx'
 import ReadinessDetailView from './views/today/ReadinessDetailView.jsx'
+import AiAssistantView from './views/assistant/AiAssistantView.jsx'
 import { AddonsMarketplaceView, AddonDetailView } from './views/addons/index.js'
 import SubscriptionPlansView from './views/settings/SubscriptionPlansView.jsx'
 
@@ -232,11 +234,14 @@ function Shell() {
               <Route path="/weight-trend" element={<WeightTrend />} />
               <Route path="/daily-note" element={<DailyNotesView />} />
               <Route path="/nutrition" element={<NutritionView />} />
+              <Route path="/calories" element={<CalorieCounterView />} />
               <Route path="/hydration" element={<HydrationView />} />
               <Route path="/caffeine" element={<CaffeineView />} />
               <Route path="/sleep" element={<SleepTrackerView />} />
               <Route path="/readiness" element={<ReadinessDetailView />} />
               <Route path="/recovery" element={<Navigate to="/readiness" replace />} />
+              <Route path="/assistant" element={<AiAssistantView />} />
+              <Route path="/ai" element={<Navigate to="/assistant" replace />} />
               <Route path="/marketplace" element={<AddonsMarketplaceView />} />
               <Route path="/addons" element={<AddonsMarketplaceView />} />
               <Route path="/addons/:addonId" element={<AddonDetailView />} />

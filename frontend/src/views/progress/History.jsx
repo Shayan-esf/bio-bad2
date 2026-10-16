@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
 import { t, tn, baseLang, getLang, exerciseNameFor, exerciseNameClass } from '../../lib/i18n/i18n.js'
 import { toPersianDigits, formatPersianDateShort } from '../../lib/i18n/persian-date.js'
 import { fmtNum } from '../../lib/i18n/format.js'
@@ -17,6 +18,10 @@ import Icon from '../../components/ui/Icon.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import LineChart from '../../components/charts/LineChart.jsx'
 import { dayNoteOf } from '../../lib/workout/day-notes.js'
+import AchievementBadgesCard from '../../components/badges/AchievementBadgesCard.jsx'
+import { evaluateWorkoutPrBadges } from '../../lib/badges/badges-model.js'
+import HistoryShareDialog from './dialogs/HistoryShareDialog.jsx'
+import HistoryInfoDialog from './dialogs/HistoryInfoDialog.jsx'
 
 // Newest first: every workout, and in between them the days off you left a note on (#261). A
 // note on a day that has a workout too stays in the day sheet; the workout speaks for that day.
@@ -32,11 +37,15 @@ export default function History() {
   const nav = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const S = useStore(s => s.S)
+  const toast = useUI(s => s.toast)
   const isFa = baseLang(getLang()) === 'fa'
   const unit = S?.unit || 'kg'
   const displayUnit = isFa ? (unit === 'kg' ? 'ک‌گ' : unit) : unit
   const workouts = S?.workouts || []
   const count = workouts.length
+
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const initialTab = searchParams.get('tab') === 'records' ? 'records' : 'sessions'
   const [activeTab, setActiveTab] = useState(initialTab)
@@ -193,6 +202,11 @@ export default function History() {
     ]
   }, [exerciseRecords, isFa])
 
+  const workoutPrBadgeScopes = useMemo(
+    () => evaluateWorkoutPrBadges(S),
+    [S]
+  )
+
   // Active chart exercise calculation
   const currentChartExId = selectedExId || exerciseRecords[0]?.id
   const currentChartEx = exerciseRecords.find(r => r.id === currentChartExId) || exerciseRecords[0]
@@ -259,6 +273,10 @@ export default function History() {
         icon={activeTab === 'records' ? 'trophy' : 'calendar'}
         iconColor={activeTab === 'records' ? 'mint' : 'blue'}
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+        onShare={() => setShowShareDialog(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری کارنامه رکوردها' : 'Share workout records'}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی رکوردها و حجم تمرین' : 'Workout progression & 1RM guide'}
       />
 
       {/* Segmented Top Tabs with clean spacing */}
@@ -277,6 +295,18 @@ export default function History() {
       {/* TAB 1: EXERCISE PROGRESSION & PRs */}
       {activeTab === 'records' && (
         <div className="rec-page">
+          {/* Achievement Badges Card for PRs & Records */}
+          {workoutPrBadgeScopes.length > 0 && (
+            <div className="mb-4">
+              <AchievementBadgesCard
+                title={isFa ? 'نشان‌های رکوردشکنی و کلوب وزنه‌ها' : 'PR & Strength Badges'}
+                scopes={workoutPrBadgeScopes}
+                accent="#3B82F6"
+                unitLabel={isFa ? 'نشان' : 'Badge'}
+              />
+            </div>
+          )}
+
           {exerciseRecords.length > 0 && (
             <>
               {/* Overview: Three clearly separated metric dimensions */}
@@ -782,6 +812,25 @@ export default function History() {
           )}
         </>
       )}
+
+      {/* Share Dialog */}
+      <HistoryShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        totalSessions={count}
+        totalSets={totalSetsSum}
+        totalVolume={exerciseRecords.reduce((acc, r) => acc + (r.totalVolume || 0), 0)}
+        topExerciseName={topLiftRecord?.name}
+        topExercise1RM={top1RM}
+        unit={displayUnit}
+        onCopySuccess={msg => toast?.(msg)}
+      />
+
+      {/* Info Science Dialog */}
+      <HistoryInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
     </div>
   )
 }

@@ -9,6 +9,7 @@ import {
   sleepOf,
   calculateSleepNeed,
   calculateSleepScore,
+  calculateSleepConsistency,
   formatDurationFa,
   withNapAdded,
   NAP_PRESETS,
@@ -16,10 +17,17 @@ import {
 } from '../../lib/sleep/sleep-model.js'
 import Icon from '../../components/ui/Icon.jsx'
 import CardIcon from '../../components/ui/CardIcon.jsx'
+import PageHeader from '../../components/ui/PageHeader.jsx'
 import SleepMoon3dSvg from '../../domains/today/features/sleep/SleepMoon3dSvg.jsx'
 import SleepDebtChart from '../../domains/today/features/sleep/SleepDebtChart.jsx'
 import SleepRangesTab from '../../domains/today/features/sleep/SleepRangesTab.jsx'
 import SleepLogModalSheet from '../../domains/today/features/sleep/SleepLogModalSheet.jsx'
+import AchievementBadgesCard from '../../components/badges/AchievementBadgesCard.jsx'
+import { evaluateSleepBadges } from '../../lib/badges/badges-model.js'
+import DateStrip from '../../components/ui/DateStrip.jsx'
+import SleepShareDialog from './sleep/SleepShareDialog.jsx'
+import SleepInfoDialog from './sleep/SleepInfoDialog.jsx'
+import SleepBlogCard from './sleep/SleepBlogCard.jsx'
 
 export default function SleepTrackerView() {
   const nav = useNavigate()
@@ -30,12 +38,24 @@ export default function SleepTrackerView() {
   const openSheet = useUI(s => s.openSheet)
 
   const [currentIso, setCurrentIso] = useState(todayISO())
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const sleepEntry = useMemo(() => sleepOf(S, currentIso), [S, currentIso])
   const needInfo = useMemo(() => calculateSleepNeed(S, currentIso), [S, currentIso])
   const evalScore = useMemo(
     () => calculateSleepScore(sleepEntry, needInfo.needMinutes),
     [sleepEntry, needInfo.needMinutes]
+  )
+
+  const consistency = useMemo(
+    () => calculateSleepConsistency(S, currentIso, 7),
+    [S, currentIso]
+  )
+
+  const sleepBadgeScopes = useMemo(
+    () => evaluateSleepBadges(S, currentIso),
+    [S, currentIso]
   )
 
   const hasRecorded = sleepEntry.recorded && sleepEntry.totalMinutes > 0
@@ -59,36 +79,46 @@ export default function SleepTrackerView() {
 
   return (
     <div className="narrow pb-20 select-none text-start">
-      {/* 1. Header Navigation */}
-      <header className="mb-4 mt-2 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+      {/* 1. Standard Centralized Page Header */}
+      <PageHeader
+        title={isFa ? 'پایش خواب و ریکاوری عصبی' : 'Sleep & CNS Recovery'}
+        subtitle={
+          isFa
+            ? 'خوداظهاری هوشمند، سنجش بدهی خواب و تطبیق با بار تمرینی'
+            : 'Self-reported circadian sleep tracker'
+        }
+        icon="moon"
+        iconColor="purple"
+        iconSize="lg"
+        onBack={() => nav(-1)}
+        onShare={() => setShowShareDialog(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه خواب' : 'Share sleep summary'}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی خواب و CNS' : 'Sleep & CNS science guide'}
+        actions={
           <button
             type="button"
-            onClick={() => nav(-1)}
             className="iconbtn"
-            aria-label={isFa ? 'بازگشت' : 'Back'}
+            onClick={handleOpenLog}
+            aria-label={hasRecorded ? (isFa ? 'ویرایش خواب' : 'Edit Sleep') : (isFa ? 'ثبت خواب' : 'Log Sleep')}
+            title={hasRecorded ? (isFa ? 'ویرایش خواب' : 'Edit Sleep') : (isFa ? 'ثبت خواب' : 'Log Sleep')}
           >
-            <Icon name="chevronRight" style={{ fontSize: 18 }} />
+            <Icon name="pencil" style={{ fontSize: 17 }} />
           </button>
-          <div className="min-w-0">
-            <h1 className="text-[20px] font-black text-[var(--label)] tracking-tight truncate m-0">
-              {isFa ? 'پایش خواب و ریکاوری عصبی' : 'Sleep & CNS Recovery'}
-            </h1>
-            <p className="text-[12px] text-[var(--label-2)] m-0 mt-0.5 truncate font-medium">
-              {isFa ? 'خوداظهاری هوشمند، سنجش بدهی خواب و تطبیق با بار تمرینی' : 'Self-reported circadian sleep tracker'}
-            </p>
-          </div>
-        </div>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={handleOpenLog}
-          className="px-3 py-1.5 rounded-xl bg-[#0284C7] text-white text-[12px] font-extrabold flex items-center gap-1.5 shadow-sm active:scale-[0.98] cursor-pointer"
-        >
-          <Icon name="editNote" style={{ fontSize: 15 }} />
-          <span>{hasRecorded ? (isFa ? 'ویرایش' : 'Edit') : (isFa ? 'ثبت خواب' : 'Log')}</span>
-        </button>
-      </header>
+      {/* Date Navigation Strip */}
+      <div className="mb-4">
+        <DateStrip
+          selectedIso={currentIso}
+          onSelectIso={setCurrentIso}
+          S={S}
+          tone="blue"
+          icon="moon"
+          title={isFa ? 'تقویم خواب و استراحت' : 'Sleep Calendar'}
+        />
+      </div>
 
       {/* 2. Hero Biological Vessel Card */}
       <section className="card card-sleep p-5 mb-4 relative overflow-hidden bg-gradient-to-br from-indigo-500/[0.08] via-sky-500/[0.03] to-[var(--surface)] border border-sky-500/20 dark:border-sky-400/20 shadow-xs">
@@ -122,29 +152,50 @@ export default function SleepTrackerView() {
                     ? 'ثبت زمان خوابیدن و بیداری برای سنجش دقیق ریکاوری سیستم عصبی'
                     : 'Log your bedtime and wake time to calibrate CNS recovery')}
             </p>
-
-            {/* Quick Bed/Wake Times Summary */}
-            {hasRecorded && (
-              <div className="flex items-center gap-4 mt-3 pt-3 border-t border-black/[0.05] dark:border-white/[0.06] text-[12px] font-bold">
-                <div className="flex items-center gap-1 text-[var(--label)]">
-                  <Icon name="moon" style={{ fontSize: 13, color: '#0284C7' }} />
-                  <span>{isFa ? 'خواب:' : 'Bed:'}</span>
-                  <span>{toPersianDigits(sleepEntry.bedTime)}</span>
-                </div>
-                <div className="flex items-center gap-1 text-[var(--label)]">
-                  <Icon name="sun" style={{ fontSize: 13, color: '#F59E0B' }} />
-                  <span>{isFa ? 'بیداری:' : 'Wake:'}</span>
-                  <span>{toPersianDigits(sleepEntry.wakeTime)}</span>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* 3D Moon Orb */}
-          <div className="shrink-0">
+          <div className="shrink-0 cursor-pointer" onClick={handleOpenLog}>
             <SleepMoon3dSvg size={92} score={evalScore.score} />
           </div>
         </div>
+
+        {/* Primary Action Button / Summary Strip */}
+        {!hasRecorded ? (
+          <div className="mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08]">
+            <button
+              type="button"
+              onClick={handleOpenLog}
+              className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:opacity-95 text-white font-black text-[13.5px] flex items-center justify-center gap-2 shadow-lg shadow-sky-500/25 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <Icon name="plus" style={{ fontSize: 16 }} />
+              <span>{isFa ? 'ثبت خواب دیشب' : "Log Last Night's Sleep"}</span>
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-3 mt-3.5 pt-3 border-t border-black/[0.05] dark:border-white/[0.06] text-[12px] font-bold flex-wrap">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-1 text-[var(--label)]">
+                <Icon name="moon" style={{ fontSize: 13, color: '#0284C7' }} />
+                <span>{isFa ? 'خواب:' : 'Bed:'}</span>
+                <span>{toPersianDigits(sleepEntry.bedTime)}</span>
+              </div>
+              <div className="flex items-center gap-1 text-[var(--label)]">
+                <Icon name="sun" style={{ fontSize: 13, color: '#F59E0B' }} />
+                <span>{isFa ? 'بیداری:' : 'Wake:'}</span>
+                <span>{toPersianDigits(sleepEntry.wakeTime)}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleOpenLog}
+              className="text-[12px] font-bold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <Icon name="pencil" style={{ fontSize: 13 }} />
+              <span>{isFa ? 'ویرایش ثبت' : 'Edit Log'}</span>
+            </button>
+          </div>
+        )}
       </section>
 
       {/* 3. Training Strain & Sleep Need Breakdown */}
@@ -192,6 +243,18 @@ export default function SleepTrackerView() {
       <section className="mb-4">
         <SleepRangesTab S={S} targetIso={currentIso} />
       </section>
+
+      {/* Achievement Badges Card */}
+      {sleepBadgeScopes.length > 0 && (
+        <div className="mb-4">
+          <AchievementBadgesCard
+            title={isFa ? 'نشان‌های خواب و استراحت' : 'Sleep & Recovery Badges'}
+            scopes={sleepBadgeScopes}
+            accent="#6366F1"
+            unitLabel={isFa ? 'نشان' : 'Badge'}
+          />
+        </div>
+      )}
 
       {/* 6. Context Factors Badges */}
       {sleepEntry.factors?.length > 0 && (
@@ -253,6 +316,30 @@ export default function SleepTrackerView() {
           ))}
         </div>
       </section>
+
+      {/* Educational & Blog Carousel */}
+      <SleepBlogCard />
+
+      {/* Share Dialog */}
+      <SleepShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        totalMinutes={sleepEntry.totalMinutes || 450}
+        needMinutes={needInfo.needMinutes || 480}
+        sleepScore={evalScore.score || 85}
+        qualityLabel={evalScore.labelFa || 'مطلوب'}
+        bedTime={sleepEntry.bedTime || '۲۳:۳۰'}
+        wakeTime={sleepEntry.wakeTime || '۰۷:۰۰'}
+        debtMinutes={needInfo.debtMinutes || 0}
+        consistency={consistency}
+        onCopySuccess={msg => toast?.(msg)}
+      />
+
+      {/* Info Dialog */}
+      <SleepInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
     </div>
   )
 }

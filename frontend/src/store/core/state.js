@@ -10,6 +10,7 @@ import { DEFAULT_NUTRITION_TARGETS, DEFAULT_NUTRITION_PRESETS } from '../../lib/
 import { DEFAULT_CAFFEINE_SETTINGS } from '../../lib/caffeine/caffeine.js'
 import { DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
 import { DEFAULT_PROFILE } from '../../lib/profile/profile-model.js'
+import { createDefaultCalorieState } from '../../domains/calories/calorie-dataset.js'
 
 export const KEY = 'gym_state_v1'
 // Where the saved copy stands with the server: the revision it descends from, and its own `_ts`
@@ -83,6 +84,8 @@ export const DEF = {
     presets: [...DEFAULT_NUTRITION_PRESETS],
     logs: {},
   },
+  // Calorie counter, Mifflin-St Jeor daily intake, Iranian meal logs & water tracking
+  calories: createDefaultCalorieState(),
   // Daily caffeine intake, timing window, and sleep architecture clearance
   caffeine: {
     settings: { ...DEFAULT_CAFFEINE_SETTINGS },

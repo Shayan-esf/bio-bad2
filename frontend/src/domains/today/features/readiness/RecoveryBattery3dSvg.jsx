@@ -1,363 +1,417 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 
 /**
  * RecoveryBattery3dSvg
- * Minimalist, ultra-clean 3D animated energy cell component.
- * Features fluid undulating wave, neon breathing glow, specular glass refraction,
- * and floating micro-particles.
- * Strict Zero-Purple Ever Health palette.
- */
-import { useMemo } from 'react'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-
-/**
- * RecoveryBattery3dSvg
- * Sleek, seamless 3D biological energy battery cell.
- * Features volumetric cylindrical shading, 3D meniscus curvature,
- * adaptive tier colors (Emerald, Sky, Amber, Crimson), state-specific glyphs,
- * and zero harsh lines or tick artifacts.
+ * Apple/Oura style Futuristic Bio-Energy Capsule (Pill & Floating Rings).
+ * Features:
+ * - Seamless optical glass capsule with curvature highlights
+ * - Segmented calibration tick marks with HUD level readouts
+ * - Orbiting bioluminescent rings with pulsing energy sweeps
+ * - Dynamic undulating wave meniscus with liquid core depth
+ * - Floating ionized particles and faceted neon energy bolt
+ * - Sleek titanium end-caps with chamfered rim reflections
  */
 export default function RecoveryBattery3dSvg({
   score = 85,
-  size = 58,
+  size = 64,
   className = '',
   showPercent = false,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const clampedScore = Math.max(0, Math.min(100, Math.round(score)))
+  const rawId = useId()
+  const uid = useMemo(() => rawId.replace(/[^a-zA-Z0-9]/g, ''), [rawId])
 
-  // Score tier color styling and dynamic state
+  // Color tiers: Emerald (>=85), Sky (>=68), Amber (>=50), Crimson (<50)
   const theme = useMemo(() => {
     if (clampedScore >= 85) {
       return {
-        state: 'optimal',
         liquidTop: '#34D399',
         liquidMid: '#10B981',
         liquidBottom: '#047857',
         highlight: '#A7F3D0',
-        glowColor: '#10B981',
-        glowRgba: 'rgba(16, 185, 129, 0.45)',
+        glow: '#10B981',
+        glowSoft: 'rgba(16, 185, 129, 0.28)',
         badgeBg: 'rgba(16, 185, 129, 0.12)',
         badgeBorder: 'rgba(16, 185, 129, 0.35)',
-        pulseSpeed: '3.4s',
-        hasAura: true,
+        pulseDuration: '3.2s',
       }
     }
     if (clampedScore >= 68) {
       return {
-        state: 'good',
         liquidTop: '#38BDF8',
         liquidMid: '#0284C7',
         liquidBottom: '#0369A1',
         highlight: '#BAE6FD',
-        glowColor: '#0EA5E9',
-        glowRgba: 'rgba(14, 165, 233, 0.45)',
+        glow: '#0EA5E9',
+        glowSoft: 'rgba(14, 165, 233, 0.28)',
         badgeBg: 'rgba(2, 132, 199, 0.12)',
         badgeBorder: 'rgba(2, 132, 199, 0.35)',
-        pulseSpeed: '3.6s',
-        hasAura: false,
+        pulseDuration: '3.4s',
       }
     }
     if (clampedScore >= 50) {
       return {
-        state: 'moderate',
         liquidTop: '#FBBF24',
         liquidMid: '#F59E0B',
         liquidBottom: '#B45309',
         highlight: '#FDE68A',
-        glowColor: '#F59E0B',
-        glowRgba: 'rgba(245, 158, 11, 0.45)',
+        glow: '#F59E0B',
+        glowSoft: 'rgba(245, 158, 11, 0.28)',
         badgeBg: 'rgba(245, 158, 11, 0.12)',
         badgeBorder: 'rgba(245, 158, 11, 0.35)',
-        pulseSpeed: '2.8s',
-        hasAura: false,
+        pulseDuration: '2.8s',
       }
     }
     return {
-      state: 'low',
       liquidTop: '#F87171',
       liquidMid: '#EF4444',
       liquidBottom: '#B91C1C',
       highlight: '#FECACA',
-      glowColor: '#EF4444',
-      glowRgba: 'rgba(239, 68, 68, 0.55)',
+      glow: '#EF4444',
+      glowSoft: 'rgba(239, 68, 68, 0.35)',
       badgeBg: 'rgba(239, 68, 68, 0.14)',
       badgeBorder: 'rgba(239, 68, 68, 0.35)',
-      pulseSpeed: '1.6s',
-      hasAura: false,
+      pulseDuration: '1.6s',
     }
   }, [clampedScore])
 
-  // Internal chamber: Y=19 to Y=95 (height 76px)
-  const chamberHeight = 76
-  const chamberBottom = 95
-  const fillHeight = Math.max(7, Math.round((clampedScore / 100) * chamberHeight))
+  // Internal chamber metrics: Y=18 to Y=96 (Height: 78)
+  const chamberTop = 18
+  const chamberBottom = 96
+  const chamberHeight = chamberBottom - chamberTop
+  const fillHeight = Math.max(7, Math.min(chamberHeight, Math.round((clampedScore / 100) * chamberHeight)))
   const fillY = chamberBottom - fillHeight
-
-  const uniqueId = useMemo(() => Math.random().toString(36).slice(2, 7), [])
+  const meniscusY = Math.max(chamberTop + 3, Math.min(chamberBottom - 2, fillY))
 
   return (
     <div
       className={`relative inline-flex flex-col items-center justify-center select-none flex-none ${className}`}
-      style={{ width: size, height: size * 1.38 }}
+      style={{ width: size, height: size * 1.44 }}
+      role="meter"
+      aria-valuenow={clampedScore}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={`میزان انرژی باتری ریکاوری: ${clampedScore} درصد`}
     >
       <svg
-        viewBox="0 0 72 108"
+        viewBox="0 0 84 118"
         className="w-full h-full overflow-visible"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
           <style>{`
-            @keyframes battPulse-${uniqueId} {
-              0%, 100% { opacity: 0.92; filter: drop-shadow(0 0 4px ${theme.glowRgba}); }
-              50% { opacity: 1; filter: drop-shadow(0 0 10px ${theme.glowColor}); }
+            @keyframes ringOrbit-${uid} {
+              0% { transform: translateY(0px); opacity: 0.7; }
+              50% { transform: translateY(-4px); opacity: 1; }
+              100% { transform: translateY(0px); opacity: 0.7; }
             }
-            @keyframes boltShimmer-${uniqueId} {
-              0%, 100% { opacity: 0.88; transform: scale(1); }
-              50% { opacity: 1; transform: scale(1.04); }
+            @keyframes energyScan-${uid} {
+              0% { transform: translateY(85px); opacity: 0; }
+              25% { opacity: 0.85; }
+              80% { opacity: 0.85; }
+              100% { transform: translateY(22px); opacity: 0; }
             }
-            @keyframes alertPulse-${uniqueId} {
-              0%, 100% { opacity: 0.7; transform: scale(0.96); }
-              50% { opacity: 1; transform: scale(1.06); }
+            @keyframes particleFloat1-${uid} {
+              0% { transform: translateY(0) scale(0.8); opacity: 0; }
+              35% { opacity: 0.9; }
+              100% { transform: translateY(-30px) scale(1.1); opacity: 0; }
             }
-            .batt-glow-pulse-${uniqueId} {
-              animation: battPulse-${uniqueId} ${theme.pulseSpeed} ease-in-out infinite;
+            @keyframes particleFloat2-${uid} {
+              0% { transform: translateY(0) scale(0.6); opacity: 0; }
+              45% { opacity: 0.85; }
+              100% { transform: translateY(-40px) scale(1); opacity: 0; }
             }
-            .batt-bolt-${uniqueId} {
-              animation: boltShimmer-${uniqueId} 2.4s ease-in-out infinite;
-              transform-origin: 36px 54px;
+            @keyframes liquidBreathe-${uid} {
+              0%, 100% { opacity: 0.94; }
+              50% { opacity: 1; }
             }
-            .batt-alert-${uniqueId} {
-              animation: alertPulse-${uniqueId} 1.4s ease-in-out infinite;
-              transform-origin: 36px 54px;
+            @keyframes boltPulse-${uid} {
+              0%, 100% { transform: scale(1); opacity: 0.9; }
+              50% { transform: scale(1.06); opacity: 1; }
+            }
+            .ring-orbit-${uid} {
+              animation: ringOrbit-${uid} 4s ease-in-out infinite;
+            }
+            .scan-line-${uid} {
+              animation: energyScan-${uid} 3.2s linear infinite;
+            }
+            .part-1-${uid} {
+              animation: particleFloat1-${uid} 2.6s ease-in-out infinite;
+            }
+            .part-2-${uid} {
+              animation: particleFloat2-${uid} 3.4s ease-in-out infinite 1s;
+            }
+            .liquid-core-${uid} {
+              animation: liquidBreathe-${uid} ${theme.pulseDuration} ease-in-out infinite;
+            }
+            .bolt-glyph-${uid} {
+              animation: boltPulse-${uid} 2.4s ease-in-out infinite;
+              transform-origin: 42px 57px;
             }
           `}</style>
 
-          {/* Ambient Glow Filter */}
-          <filter id={`ambient-glow-${uniqueId}`} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="6" result="blur" />
-            <feComposite in="SourceGraphic" in2="blur" operator="over" />
-          </filter>
+          {/* Ambient Glow Gradient */}
+          <radialGradient id={`ambient-glow-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={theme.glow} stopOpacity="0.85" />
+            <stop offset="50%" stopColor={theme.glow} stopOpacity="0.3" />
+            <stop offset="100%" stopColor={theme.glow} stopOpacity="0" />
+          </radialGradient>
 
-          {/* 3D Cylindrical Horizontal Gradient (Curved Volume, Darker Edges, Bright Core) */}
-          <linearGradient id={`liquid-3d-${uniqueId}`} x1="15" y1="0" x2="57" y2="0" gradientUnits="userSpaceOnUse">
+          {/* Liquid Core Horizontal 3D Gradient */}
+          <linearGradient id={`liquid-body-${uid}`} x1="20" y1="0" x2="64" y2="0" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor={theme.liquidBottom} />
-            <stop offset="18%" stopColor={theme.liquidMid} />
+            <stop offset="15%" stopColor={theme.liquidMid} />
             <stop offset="50%" stopColor={theme.liquidTop} />
-            <stop offset="82%" stopColor={theme.liquidMid} />
+            <stop offset="85%" stopColor={theme.liquidMid} />
             <stop offset="100%" stopColor={theme.liquidBottom} />
           </linearGradient>
 
-          {/* Vertical Depth Gradient for Liquid Core */}
-          <linearGradient id={`liquid-vert-${uniqueId}`} x1="0" y1={fillY} x2="0" y2={chamberBottom} gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.32" />
-            <stop offset="25%" stopColor="#FFFFFF" stopOpacity="0.06" />
-            <stop offset="80%" stopColor="#000000" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0.32" />
+          {/* Vertical Shading Depth */}
+          <linearGradient id={`liquid-depth-${uid}`} x1="0" y1={fillY} x2="0" y2={chamberBottom} gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.3" />
+            <stop offset="25%" stopColor="#FFFFFF" stopOpacity="0.04" />
+            <stop offset="80%" stopColor="#000000" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.45" />
           </linearGradient>
 
-          {/* Metallic Top Cap (3D Brushed Chrome) */}
-          <linearGradient id={`cap-metal-${uniqueId}`} x1="26" y1="5" x2="46" y2="15" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F8FAFC" />
-            <stop offset="25%" stopColor="#CBD5E1" />
+          {/* 3D Liquid Meniscus Curved Surface */}
+          <linearGradient id={`meniscus-grad-${uid}`} x1="20" y1="0" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={theme.liquidBottom} stopOpacity="0.8" />
+            <stop offset="30%" stopColor="#FFFFFF" stopOpacity="0.95" />
+            <stop offset="60%" stopColor={theme.highlight} stopOpacity="0.9" />
+            <stop offset="100%" stopColor={theme.liquidBottom} stopOpacity="0.8" />
+          </linearGradient>
+
+          {/* Titanium End-Caps Brushed Metal */}
+          <linearGradient id={`titanium-${uid}`} x1="26" y1="6" x2="58" y2="16" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="22%" stopColor="#E2E8F0" />
             <stop offset="55%" stopColor="#94A3B8" />
             <stop offset="85%" stopColor="#64748B" />
             <stop offset="100%" stopColor="#334155" />
           </linearGradient>
 
-          {/* Base Metal Ring Gradient */}
-          <linearGradient id={`base-metal-${uniqueId}`} x1="18" y1="96" x2="54" y2="102" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F8FAFC" />
-            <stop offset="30%" stopColor="#CBD5E1" />
-            <stop offset="65%" stopColor="#94A3B8" />
-            <stop offset="100%" stopColor="#475569" />
-          </linearGradient>
-
-          {/* 3D Glass Cylindrical Specular Glint (Smooth Gradient, Zero Hard Lines) */}
-          <linearGradient id={`glass-spec-${uniqueId}`} x1="12" y1="0" x2="60" y2="0" gradientUnits="userSpaceOnUse">
+          {/* Glass Specular Reflection */}
+          <linearGradient id={`glass-reflection-${uid}`} x1="18" y1="0" x2="66" y2="0" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.38" />
-            <stop offset="22%" stopColor="#FFFFFF" stopOpacity="0.08" />
-            <stop offset="55%" stopColor="#000000" stopOpacity="0.04" />
-            <stop offset="85%" stopColor="#000000" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.28" />
+            <stop offset="16%" stopColor="#FFFFFF" stopOpacity="0.1" />
+            <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.02" />
+            <stop offset="82%" stopColor="#000000" stopOpacity="0.15" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.25" />
           </linearGradient>
 
-          {/* Interior Cavity Clip for Seamless Fill */}
-          <clipPath id={`cavity-clip-${uniqueId}`}>
-            <rect x="15" y="19" width="42" height="76" rx="11" />
+          {/* Floating Neon Ring Gradients */}
+          <linearGradient id={`ring-grad-top-${uid}`} x1="12" y1="36" x2="72" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={theme.glow} stopOpacity="0.1" />
+            <stop offset="50%" stopColor={theme.highlight} stopOpacity="0.95" />
+            <stop offset="100%" stopColor={theme.glow} stopOpacity="0.1" />
+          </linearGradient>
+
+          <linearGradient id={`ring-grad-bot-${uid}`} x1="12" y1="80" x2="72" y2="80" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={theme.glow} stopOpacity="0.1" />
+            <stop offset="50%" stopColor={theme.highlight} stopOpacity="0.95" />
+            <stop offset="100%" stopColor={theme.glow} stopOpacity="0.1" />
+          </linearGradient>
+
+          {/* Internal Chamber Clip */}
+          <clipPath id={`chamber-clip-${uid}`}>
+            <rect x="20" y="18" width="44" height="78" rx="14" />
           </clipPath>
+
+          {/* Soft Ground Contact Shadow */}
+          <filter id={`shadow-blur-${uid}`} x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
         </defs>
 
-        {/* 1. Ambient Volumetric Glow Behind Battery */}
+        {/* 1. Base Shadow for Depth */}
+        <ellipse cx="42" cy="110" rx="24" ry="4" fill="#000000" opacity="0.38" filter={`url(#shadow-blur-${uid})`} />
+
+        {/* 2. Soft Ambient Volumetric Backlight */}
         <ellipse
-          cx="36"
+          cx="42"
           cy={fillY + fillHeight * 0.5}
-          rx="24"
-          ry={Math.max(14, fillHeight * 0.45)}
-          fill={theme.glowColor}
-          opacity="0.34"
-          filter={`url(#ambient-glow-${uniqueId})`}
+          rx="32"
+          ry={Math.max(18, fillHeight * 0.55)}
+          fill={`url(#ambient-glow-${uid})`}
+          opacity="0.55"
         />
 
-        {/* 2. Top Terminal Anode (3D Metallic Nipple & Collar) */}
-        <g>
-          {/* Base Collar */}
-          <rect
-            x="26"
-            y="11"
-            width="20"
-            height="5"
-            rx="2.5"
-            fill={`url(#cap-metal-${uniqueId})`}
-            stroke="#475569"
-            strokeWidth="0.6"
-          />
-          {/* Top Positive Nipple */}
-          <rect
-            x="29"
-            y="5"
-            width="14"
-            height="8"
-            rx="3"
-            fill={`url(#cap-metal-${uniqueId})`}
-            stroke="#334155"
-            strokeWidth="0.6"
-          />
-          {/* Chrome Glint */}
-          <ellipse cx="36" cy="7.5" rx="4" ry="1.2" fill="#FFFFFF" opacity="0.9" />
+        {/* 3. Floating External Bio-Ring Arcs (Apple / Oura Pill Aesthetic) */}
+        <g className={`ring-orbit-${uid}`} pointerEvents="none">
+          {/* Upper Floating Ring */}
+          <ellipse cx="42" cy="38" rx="30" ry="6" stroke={`url(#ring-grad-top-${uid})`} strokeWidth="1.2" strokeDasharray="18 6 8 4" opacity="0.85" />
+          <ellipse cx="42" cy="38" rx="27" ry="5.2" stroke={theme.glow} strokeWidth="0.5" opacity="0.3" />
 
-          {/* Radiant Aura for Optimal State (>=85%) */}
-          {theme.hasAura && (
-            <ellipse
-              cx="36"
-              cy="9"
-              rx="12"
-              ry="3.5"
-              fill={theme.glowColor}
-              opacity="0.4"
-              className={`batt-glow-pulse-${uniqueId}`}
-            />
-          )}
+          {/* Lower Floating Ring */}
+          <ellipse cx="42" cy="80" rx="30" ry="6" stroke={`url(#ring-grad-bot-${uid})`} strokeWidth="1.2" strokeDasharray="14 8 10 5" opacity="0.8" />
+          <ellipse cx="42" cy="80" rx="27" ry="5.2" stroke={theme.glow} strokeWidth="0.5" opacity="0.3" />
         </g>
 
-        {/* 3. Outer Glass Cylinder Chamber Backdrop (Clean Smoked Translucent) */}
-        <rect
-          x="12"
-          y="16"
-          width="48"
-          height="81"
-          rx="13.5"
-          fill="#0B132B"
-          fillOpacity="0.45"
-          stroke="rgba(255, 255, 255, 0.12)"
-          strokeWidth="0.8"
-        />
+        {/* 4. Top Terminal Anode (Titanium Cap & Ionic Emitter) */}
+        <g>
+          {/* Base Rim */}
+          <rect x="30" y="11.5" width="24" height="4.5" rx="2.2" fill="#1E293B" stroke="#475569" strokeWidth="0.5" />
+          {/* Chamfered Metallic Cap */}
+          <rect x="33.5" y="5.5" width="17" height="8" rx="3.5" fill={`url(#titanium-${uid})`} stroke="#334155" strokeWidth="0.6" />
+          {/* Specular Highlight Arc */}
+          <ellipse cx="42" cy="8.5" rx="5" ry="1.6" fill="#FFFFFF" opacity="0.95" />
 
-        {/* 4. Active Seamless 3D Liquid Charge Fill (NO LINES, NO TICKS) */}
-        <g clipPath={`url(#cavity-clip-${uniqueId})`}>
-          {/* 3D Curvature Body */}
-          <rect
-            x="15"
-            y={fillY}
-            width="42"
-            height={fillHeight + 6}
-            fill={`url(#liquid-3d-${uniqueId})`}
-            className={`batt-glow-pulse-${uniqueId}`}
-          />
-
-          {/* Vertical Depth Sheen */}
-          <rect
-            x="15"
-            y={fillY}
-            width="42"
-            height={fillHeight + 6}
-            fill={`url(#liquid-vert-${uniqueId})`}
-            pointerEvents="none"
-          />
-
-          {/* 3D Liquid Surface Meniscus (Curved Ellipse Top) */}
-          {clampedScore > 4 && clampedScore < 98 && (
-            <ellipse
-              cx="36"
-              cy={fillY}
-              rx="20"
-              ry="3.2"
-              fill={theme.highlight}
-              opacity="0.9"
-            />
-          )}
-
-          {/* State-Specific Energy Glyphs */}
-          {clampedScore >= 50 ? (
-            /* Standard / High State: 3D Energetic Lightning Bolt */
-            <path
-              d="M 37.5 44 L 32 55 H 36.5 L 33.5 66 L 42 52 H 37 L 39 44 Z"
-              fill="#FFFFFF"
-              className={`batt-bolt-${uniqueId}`}
-              filter="drop-shadow(0 0 3px rgba(255,255,255,0.8))"
-            />
-          ) : (
-            /* Low / Critical State: Warning Alert Glyph */
-            <g className={`batt-alert-${uniqueId}`} fill="#FFFFFF">
-              <rect
-                x="34.5"
-                y="43"
-                width="3"
-                height="12"
-                rx="1.5"
-                filter="drop-shadow(0 0 4px #EF4444)"
-              />
-              <circle
-                cx="36"
-                cy="60"
-                r="1.8"
-                filter="drop-shadow(0 0 4px #EF4444)"
-              />
+          {/* Energy Crown Indicator (Optimal State >= 85) */}
+          {clampedScore >= 85 && (
+            <g>
+              <ellipse cx="42" cy="7" rx="15" ry="4.5" fill={theme.glow} opacity="0.35" />
+              <circle cx="31" cy="7" r="1.3" fill="#FFFFFF" opacity="0.9" />
+              <circle cx="53" cy="7" r="1.3" fill="#FFFFFF" opacity="0.9" />
             </g>
           )}
         </g>
 
-        {/* 5. 3D Glass Cylindrical Specular Front Glint (Smooth and Seamless) */}
+        {/* 5. Outer Obsidian Glass Capsule Shell */}
         <rect
-          x="12"
-          y="16"
+          x="18"
+          y="15"
           width="48"
-          height="81"
-          rx="13.5"
-          fill={`url(#glass-spec-${uniqueId})`}
-          stroke="rgba(255, 255, 255, 0.22)"
-          strokeWidth="0.8"
+          height="84"
+          rx="18"
+          fill="#0B132B"
+          fillOpacity="0.58"
+          stroke="rgba(255, 255, 255, 0.15)"
+          strokeWidth="1"
+        />
+
+        {/* 6. Active Liquid Chamber & Internal Contents */}
+        <g clipPath={`url(#chamber-clip-${uid})`}>
+          {/* Volumetric Liquid Core Body */}
+          <rect
+            x="20"
+            y={fillY}
+            width="44"
+            height={fillHeight + 8}
+            fill={`url(#liquid-body-${uid})`}
+            className={`liquid-core-${uid}`}
+          />
+
+          {/* Vertical Shading Overlay */}
+          <rect
+            x="20"
+            y={fillY}
+            width="44"
+            height={fillHeight + 8}
+            fill={`url(#liquid-depth-${uid})`}
+            pointerEvents="none"
+          />
+
+          {/* Internal Laser Scanning Wave (Animated Energy Wave) */}
+          <g className={`scan-line-${uid}`} pointerEvents="none">
+            <line x1="20" y1="0" x2="64" y2="0" stroke="#FFFFFF" strokeWidth="1.2" strokeOpacity="0.8" />
+            <line x1="20" y1="0.8" x2="64" y2="0.8" stroke={theme.highlight} strokeWidth="2.5" strokeOpacity="0.5" />
+          </g>
+
+          {/* 3D Liquid Surface Meniscus */}
+          {clampedScore > 3 && clampedScore < 98 && (
+            <ellipse
+              cx="42"
+              cy={meniscusY}
+              rx="21"
+              ry="3.6"
+              fill={`url(#meniscus-grad-${uid})`}
+            />
+          )}
+
+          {/* Bioluminescent Rising Energy Sparks */}
+          {clampedScore >= 30 && (
+            <g pointerEvents="none">
+              <circle cx="32" cy={chamberBottom - 14} r="1.8" fill="#FFFFFF" className={`part-1-${uid}`} />
+              <circle cx="52" cy={chamberBottom - 20} r="1.6" fill="#FFFFFF" className={`part-2-${uid}`} />
+            </g>
+          )}
+
+          {/* Central Holographic Glyphs */}
+          {clampedScore >= 50 ? (
+            /* 3D Faceted Chrome Lightning Bolt */
+            <g className={`bolt-glyph-${uid}`}>
+              <path d="M 42 42 L 34 56 H 41 L 37 68 L 50 54 H 43 L 47 42 Z" fill="#FFFFFF" opacity="0.95" />
+              <path d="M 42 42 L 34 56 H 41 L 37 68 Z" fill="rgba(255, 255, 255, 0.75)" />
+              <line x1="42" y1="42" x2="42" y2="68" stroke="#FFFFFF" strokeWidth="0.8" opacity="0.9" />
+            </g>
+          ) : (
+            /* Warning Exclamation for Low Power */
+            <g fill="#FFFFFF" className={`bolt-glyph-${uid}`}>
+              <rect x="40.5" y="44" width="3" height="13" rx="1.5" />
+              <circle cx="42" cy="62" r="1.8" />
+            </g>
+          )}
+
+          {/* Scientific Calibration HUD Tick Marks (Every 25%) */}
+          <g stroke="rgba(255, 255, 255, 0.35)" strokeWidth="0.9" strokeLinecap="round" pointerEvents="none">
+            {/* 75% Mark */}
+            <line x1="22" y1="37.5" x2="27" y2="37.5" />
+            <line x1="57" y1="37.5" x2="62" y2="37.5" />
+            {/* 50% Mark (Middle) */}
+            <line x1="22" y1="57" x2="29" y2="57" stroke="rgba(255, 255, 255, 0.6)" strokeWidth="1.2" />
+            <line x1="55" y1="57" x2="62" y2="57" stroke="rgba(255, 255, 255, 0.6)" strokeWidth="1.2" />
+            {/* 25% Mark */}
+            <line x1="22" y1="76.5" x2="27" y2="76.5" />
+            <line x1="57" y1="76.5" x2="62" y2="76.5" />
+          </g>
+        </g>
+
+        {/* 7. Glass Front Curvature & Specular Highlight */}
+        <rect
+          x="18"
+          y="15"
+          width="48"
+          height="84"
+          rx="18"
+          fill={`url(#glass-reflection-${uid})`}
+          stroke="rgba(255, 255, 255, 0.28)"
+          strokeWidth="1"
           pointerEvents="none"
         />
 
-        {/* 6. Base Terminal Cathode (Brushed Chrome Ring) */}
-        <rect
-          x="18"
-          y="96"
-          width="36"
-          height="5.5"
-          rx="2.5"
-          fill={`url(#base-metal-${uniqueId})`}
-          stroke="#475569"
-          strokeWidth="0.6"
+        {/* Left Edge Optical Rim Light */}
+        <path
+          d="M 22 22 Q 19 57 22 92"
+          stroke="#FFFFFF"
+          strokeWidth="1"
+          strokeOpacity="0.4"
+          strokeLinecap="round"
+          pointerEvents="none"
         />
+
+        {/* Top Arc Dome Glint */}
+        <path
+          d="M 26 21 Q 42 17 58 21"
+          stroke="#FFFFFF"
+          strokeWidth="1.2"
+          strokeOpacity="0.5"
+          strokeLinecap="round"
+          pointerEvents="none"
+        />
+
+        {/* 8. Bottom Base Terminal Cathode */}
+        <g>
+          <rect x="23" y="99" width="38" height="6.5" rx="3" fill={`url(#titanium-${uid})`} stroke="#475569" strokeWidth="0.6" />
+          <line x1="26" y1="99.5" x2="58" y2="99.5" stroke="#FFFFFF" strokeWidth="0.8" strokeOpacity="0.65" strokeLinecap="round" />
+        </g>
       </svg>
 
       {/* Percentage Pill Badge */}
       {showPercent && (
         <div
-          className="mt-1 px-1.5 py-0.5 rounded-full text-[10.5px] font-black leading-none tabular-nums shadow-xs border transition-colors"
+          className="mt-1 px-2 py-0.5 rounded-full text-[10.5px] font-black leading-none tabular-nums shadow-xs border transition-colors backdrop-blur-xs flex items-center justify-center gap-0.5"
           style={{
             backgroundColor: theme.badgeBg,
             borderColor: theme.badgeBorder,
-            color: theme.glowColor,
+            color: theme.glow,
           }}
         >
-          {isFa ? `${toPersianDigits(clampedScore)}٪` : `${clampedScore}%`}
+          <span>{isFa ? `${toPersianDigits(clampedScore)}٪` : `${clampedScore}%`}</span>
         </div>
       )}
     </div>

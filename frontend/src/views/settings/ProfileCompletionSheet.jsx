@@ -518,7 +518,7 @@ export default function ProfileCompletionSheet({ S, update, toast, close, isFa =
             className="px-6 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-[13px] font-extrabold shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
           >
             <span>{isFa ? 'مرحله بعد' : 'Next Step'}</span>
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
+            <Icon name={isFa ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 12 }} />
           </button>
         ) : (
           <button

@@ -83,7 +83,7 @@ export default function StatsView() {
       {(hasEffort(S) || hasEstimableEffort(S)) && <EffortCard S={S} nav={nav} />}
 
       {/* 9. Gym Membership & Loyalty Tenure Spec Card */}
-      <GymMembershipStatsCard S={S} />
+      <GymMembershipStatsCard S={S} nav={nav} />
     </div>
   )
 }

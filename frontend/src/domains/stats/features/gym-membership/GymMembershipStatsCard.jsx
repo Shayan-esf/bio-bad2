@@ -11,8 +11,9 @@ import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 import QrCanvas from '../../../../components/qr/QrCanvas.jsx'
 
-export default function GymMembershipStatsCard({ S }) {
-  const nav = useNavigate()
+export default function GymMembershipStatsCard({ S, nav: navProp }) {
+  const routerNav = useNavigate()
+  const nav = navProp || routerNav
   const isFa = baseLang(getLang()) === 'fa'
   const [showQr, setShowQr] = useState(false)
 
@@ -40,94 +41,121 @@ export default function GymMembershipStatsCard({ S }) {
 
   return (
     <div
-      className="card purple"
+      className="card purple card-spec"
+      onClick={() => nav('/membership')}
       style={{
-        padding: '12px 14px',
+        cursor: 'pointer',
         position: 'relative',
         overflow: 'hidden',
+        transition: 'transform 0.15s ease',
       }}
+      onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.99)' }}
+      onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
+      title={isFa ? 'مشاهده و مدیریت کارت عضویت باشگاه' : 'Gym Membership & Pass'}
     >
-      {/* Header Row */}
-      <div
-        onClick={() => nav('/membership')}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 8,
-          marginBottom: 10,
-          cursor: 'pointer',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <CardIcon name="trophy" tone="purple" size="sm" />
+      {/* 1. Standardized Card Spec Header */}
+      <div className="card-spec-header">
+        <div className="card-spec-header-right">
+          <CardIcon name="trophy" tone="purple" size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.01em',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <h2 className="card-spec-title" style={{ margin: 0 }}>
                 {membership.gymName || (isFa ? 'عضویت باشگاه' : 'Gym Membership')}
-              </h3>
+              </h2>
               <span
                 style={{
                   fontSize: 10,
-                  fontWeight: 700,
-                  padding: '1px 5px',
+                  fontWeight: 800,
+                  padding: '1.5px 7px',
                   borderRadius: 999,
-                  background: `color-mix(in srgb, ${statusColor} 12%, transparent)`,
+                  background: `color-mix(in srgb, ${statusColor} 14%, transparent)`,
                   color: statusColor,
-                  border: `1px solid color-mix(in srgb, ${statusColor} 25%, transparent)`,
+                  border: `1px solid color-mix(in srgb, ${statusColor} 28%, transparent)`,
+                  letterSpacing: '-0.01em',
                   flexShrink: 0,
                 }}
               >
                 {statusLabel}
               </span>
             </div>
-            <div className="muted small" style={{ fontSize: 11, marginTop: 1 }}>
-              {membership.planName}
+            <div className="card-spec-sub">
+              {membership.planName || (isFa ? 'کارت هوشمند و مدیریت جلسات' : 'Smart Pass & Sessions')}
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 2, color: 'var(--purple)', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
-          <span>{isFa ? 'کارت هوشمند' : 'Pass'}</span>
-          <Icon name="chevronLeft" style={{ fontSize: 13 }} />
-        </div>
+        {/* Standard Circle Open Button */}
+        <button
+          className="card-circle-open-btn"
+          type="button"
+          onClick={e => {
+            e.stopPropagation()
+            nav('/membership')
+          }}
+          aria-label={isFa ? 'باز کردن کارت باشگاه' : 'Open Membership'}
+          title={isFa ? 'باز کردن کارت باشگاه' : 'Open Membership'}
+        >
+          <span className="sr-only">{isFa ? 'باز کردن' : 'Open'}</span>
+          <Icon name="chevronRight" />
+        </button>
       </div>
 
-      {/* Progress & Remaining */}
+      {/* 2. Digital Gym Pass / Smart Session Progress Pill */}
       <div
         style={{
-          background: 'var(--surface-2)',
-          borderRadius: 'var(--r-sm)',
-          padding: '8px 10px',
-          border: '1px solid var(--sep)',
-          marginBottom: 10,
+          background: 'gradient(to bottom, var(--surface-2), color-mix(in srgb, var(--purple) 4%, var(--surface-2)))',
+          backgroundColor: 'var(--surface-2)',
+          borderRadius: 16,
+          padding: '12px 14px',
+          border: '1px solid color-mix(in srgb, var(--purple) 18%, var(--sep))',
+          margin: '4px 0 12px',
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, marginBottom: 5 }}>
-          <span style={{ fontWeight: 600, color: 'var(--label)' }}>
-            {stats.isUnlimited
-              ? (isFa ? `${toPersianDigits(stats.attendedCount)} جلسه (نامحدود)` : `${stats.attendedCount} sessions`)
-              : (isFa
-                  ? `${toPersianDigits(stats.attendedCount)} از ${toPersianDigits(stats.totalSessions)} جلسه`
-                  : `${stats.attendedCount} / ${stats.totalSessions} sessions`)}
-          </span>
+        {/* Subtle Ambient Violet Corner Glow */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            width: 80,
+            height: 80,
+            background: 'radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%)',
+            pointerEvents: 'none',
+          }}
+        />
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, position: 'relative', zIndex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+            <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
+              {stats.isUnlimited
+                ? (isFa ? `${toPersianDigits(stats.attendedCount)} جلسه (نامحدود)` : `${stats.attendedCount} sessions`)
+                : (isFa
+                    ? `${toPersianDigits(stats.attendedCount)} از ${toPersianDigits(stats.totalSessions)} جلسه`
+                    : `${stats.attendedCount} / ${stats.totalSessions} sessions`)}
+            </span>
+            {!stats.isUnlimited && (
+              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--purple)' }}>
+                ({toPersianDigits(Math.round(stats.sessionProgressPct))}٪)
+              </span>
+            )}
+          </div>
+
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="muted" style={{ fontSize: 10 }}>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 600,
+                color: stats.isExpired ? 'var(--red)' : stats.isExpiringSoon ? 'var(--amber)' : 'var(--label-2)',
+              }}
+            >
               {stats.isExpired
                 ? (isFa ? 'پایان دوره' : 'Expired')
                 : (isFa ? `${toPersianDigits(stats.daysRemaining)} روز اعتبار` : `${stats.daysRemaining}d left`)}
             </span>
+
+            {/* Gate QR Fast Access Button */}
             <button
               type="button"
               onClick={e => {
@@ -135,128 +163,187 @@ export default function GymMembershipStatsCard({ S }) {
                 setShowQr(!showQr)
               }}
               style={{
-                background: 'transparent',
-                border: 'none',
-                padding: 0,
+                background: showQr
+                  ? 'color-mix(in srgb, var(--purple) 22%, var(--surface))'
+                  : 'color-mix(in srgb, var(--purple) 10%, var(--surface))',
+                border: '1px solid color-mix(in srgb, var(--purple) 25%, transparent)',
+                borderRadius: 8,
+                padding: '3px 7px',
                 color: 'var(--purple)',
                 fontSize: 11,
+                fontWeight: 700,
                 cursor: 'pointer',
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: 2,
+                gap: 4,
+                transition: 'background 0.15s ease',
               }}
-              title={isFa ? 'بارکد گیت' : 'Gate QR'}
+              title={isFa ? 'نمایش بارکد ورود به باشگاه' : 'Gate QR Code'}
             >
               <Icon name="qr" style={{ fontSize: 13 }} />
+              <span style={{ fontSize: 10.5 }}>{isFa ? 'گیت' : 'QR'}</span>
             </button>
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div style={{ height: 4, background: 'var(--surface)', borderRadius: 999, overflow: 'hidden' }}>
+        {/* Tactile Glowing Progress Track */}
+        <div
+          style={{
+            height: 7,
+            background: 'rgba(0, 0, 0, 0.08)',
+            backgroundColor: 'var(--surface)',
+            borderRadius: 999,
+            overflow: 'hidden',
+            padding: 1,
+            position: 'relative',
+            zIndex: 1,
+          }}
+        >
           <div
             style={{
-              width: `${stats.sessionProgressPct}%`,
+              width: `${Math.min(100, Math.max(0, stats.sessionProgressPct))}%`,
               height: '100%',
-              background: 'linear-gradient(90deg, var(--purple), var(--green))',
+              background: 'linear-gradient(90deg, #8B5CF6, #A855F7 60%, #10B981)',
               borderRadius: 999,
-              transition: 'width 0.3s ease',
+              boxShadow: '0 0 8px rgba(168, 85, 247, 0.45)',
+              transition: 'width 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           />
         </div>
 
-        {/* Quick QR Dropdown */}
+        {/* Quick Gate QR Expansion */}
         {showQr && (
           <div
             style={{
-              marginTop: 8,
-              paddingTop: 8,
+              marginTop: 12,
+              paddingTop: 12,
               borderTop: '1px solid var(--sep)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 4,
+              gap: 6,
+              position: 'relative',
+              zIndex: 1,
             }}
             onClick={e => e.stopPropagation()}
           >
-            <div style={{ background: '#FFFFFF', padding: 5, borderRadius: 6 }}>
-              <QrCanvas value={membership.cardCode || 'BP-8842'} size={100} />
+            <div
+              style={{
+                background: '#FFFFFF',
+                padding: 8,
+                borderRadius: 12,
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+                border: '1px solid rgba(0, 0, 0, 0.05)',
+              }}
+            >
+              <QrCanvas value={membership.cardCode || 'BP-8842'} size={110} />
             </div>
-            <span style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--label-muted)' }}>
-              {membership.cardCode}
+            <span
+              style={{
+                fontSize: 11,
+                fontFamily: 'monospace',
+                fontWeight: 700,
+                color: 'var(--label-2)',
+                letterSpacing: '0.05em',
+                marginTop: 2,
+              }}
+            >
+              {membership.cardCode || 'BP-8842'}
             </span>
           </div>
         )}
       </div>
 
-      {/* 4 Compact Lifetime Metric Pills */}
+      {/* 3. 4 Tactile Lifetime Metric Tiles */}
       <div
-        onClick={() => nav('/membership')}
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: 6,
-          cursor: 'pointer',
+          gap: 7,
         }}
       >
+        {/* Metric 1: Total Sessions */}
         <div
           style={{
             background: 'var(--surface-2)',
-            borderRadius: 8,
-            padding: '6px 4px',
+            borderRadius: 12,
+            padding: '8px 5px',
             textAlign: 'center',
             border: '1px solid var(--sep)',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
           }}
         >
-          <div className="muted small" style={{ fontSize: 9 }}>{isFa ? 'کل جلسات' : 'Sessions'}</div>
-          <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)', marginTop: 2 }}>
+          <div className="muted small" style={{ fontSize: 9.5, fontWeight: 600 }}>
+            {isFa ? 'کل جلسات' : 'Sessions'}
+          </div>
+          <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--label)', marginTop: 3 }}>
             {toPersianDigits(allTimeStats.allTimeWorkoutsCount)}
           </div>
         </div>
 
+        {/* Metric 2: Tenure */}
         <div
           style={{
             background: 'var(--surface-2)',
-            borderRadius: 8,
-            padding: '6px 4px',
+            borderRadius: 12,
+            padding: '8px 5px',
             textAlign: 'center',
             border: '1px solid var(--sep)',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
           }}
         >
-          <div className="muted small" style={{ fontSize: 9 }}>{isFa ? 'سابقه' : 'Tenure'}</div>
-          <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)', marginTop: 2 }}>
+          <div className="muted small" style={{ fontSize: 9.5, fontWeight: 600 }}>
+            {isFa ? 'سابقه' : 'Tenure'}
+          </div>
+          <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--label)', marginTop: 3 }}>
             {allTimeStats.tenureMonths >= 1
               ? (isFa ? `${toPersianDigits(allTimeStats.tenureMonths)} ماه` : `${allTimeStats.tenureMonths}m`)
               : (isFa ? `${toPersianDigits(allTimeStats.tenureDays)} روز` : `${allTimeStats.tenureDays}d`)}
           </div>
         </div>
 
+        {/* Metric 3: Monthly Average */}
         <div
           style={{
             background: 'var(--surface-2)',
-            borderRadius: 8,
-            padding: '6px 4px',
+            borderRadius: 12,
+            padding: '8px 5px',
             textAlign: 'center',
             border: '1px solid var(--sep)',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
           }}
         >
-          <div className="muted small" style={{ fontSize: 9 }}>{isFa ? 'میانگین' : 'Avg/mo'}</div>
-          <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)', marginTop: 2 }}>
+          <div className="muted small" style={{ fontSize: 9.5, fontWeight: 600 }}>
+            {isFa ? 'میانگین' : 'Avg/mo'}
+          </div>
+          <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--label)', marginTop: 3 }}>
             {toPersianDigits(allTimeStats.monthlyAvgWorkouts)}
           </div>
         </div>
 
+        {/* Metric 4: Badges */}
         <div
           style={{
             background: 'color-mix(in srgb, var(--purple) 8%, var(--surface-2))',
-            borderRadius: 8,
-            padding: '6px 4px',
+            borderRadius: 12,
+            padding: '8px 5px',
             textAlign: 'center',
-            border: '1px solid color-mix(in srgb, var(--purple) 25%, var(--sep))',
+            border: '1px solid color-mix(in srgb, var(--purple) 22%, var(--sep))',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
           }}
         >
-          <div className="muted small" style={{ fontSize: 9 }}>{isFa ? 'نشان‌ها' : 'Badges'}</div>
-          <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--amber)', marginTop: 2 }}>
+          <div className="muted small" style={{ fontSize: 9.5, fontWeight: 600 }}>
+            {isFa ? 'نشان‌ها' : 'Badges'}
+          </div>
+          <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--amber)', marginTop: 3 }}>
             {toPersianDigits(unlockedCount)}/{toPersianDigits(totalCount)}
           </div>
         </div>

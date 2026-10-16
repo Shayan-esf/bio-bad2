@@ -1,0 +1,191 @@
+/* AI Assistant Tool & Function Calling Harness.
+ * Provides structured schemas and deterministic local tool execution for
+ * catalogue movement lookups, smart biomechanical substitutions, and 1RM overload math.
+ */
+
+import { LIBRARY, LIB_BY_ID, libraryHas, libraryName } from '../coach/core/library.js';
+import { searchExercises, getSmartSubstitutions } from './rag/knowledge-retriever.js';
+import { resolveToCatalogueId, checkInjuryContraindication } from './rag/guardrails.js';
+import { extractFullUserRagProfile } from './rag/user-data-reader.js';
+
+/**
+ * Standard OpenAI / Gemini function-calling JSON schemas
+ */
+export const ASSISTANT_TOOL_SCHEMAS = [
+  {
+    name: 'lookup_catalogue_exercise',
+    description: 'جستجوی حرکات در کاتالوگ رسمی ۱۳۲۴ حرکت بر اساس نام (فارسی یا انگلیسی)، عضله یا تجهیزات و دریافت شناسه ۴ رقمی دقیق.',
+    parameters: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'نام یا کلیدواژه حرکت به فارسی یا انگلیسی' },
+        bodyPart: { type: 'string', description: 'عضله هدف مانند chest, back, upper legs, shoulders, upper arms' },
+        equipment: { type: 'string', description: 'تجهیزات مانند barbell, dumbbell, cable, machine, body weight' },
+        limit: { type: 'number', description: 'تعداد نتایج (پیش‌فرض ۵)' }
+      },
+      required: ['query']
+    }
+  },
+  {
+    name: 'find_smart_substitution',
+    description: 'یافتن جایگزین هوشمند و بیومکانیک برای یک حرکت در صورت آسیب مفصل، اشغال بودن دستگاه یا کمبود تجهیزات.',
+    parameters: {
+      type: 'object',
+      properties: {
+        exerciseId: { type: 'string', description: 'شناسه ۴ رقمی حرکت مبدا' },
+        reason: { type: 'string', enum: ['joint_pain', 'equipment_unavailable', 'variation'], description: 'دلیل تعویض حرکت' },
+        injury: { type: 'string', description: 'نوع آسیب در صورت وجود (knee, lower_back, shoulder, wrist)' }
+      },
+      required: ['exerciseId']
+    }
+  },
+  {
+    name: 'calculate_1rm_and_overload',
+    description: 'محاسبه تخمینی یک تکرار بیشینه (1RM) بر اساس فرمول Epley و تعیین وزنه‌های پیشرفت دوگانه (+۲.۵٪) و دامنه‌های تکرار.',
+    parameters: {
+      type: 'object',
+      properties: {
+        weight: { type: 'number', description: 'وزنه جابجا شده به کیلوگرم' },
+        reps: { type: 'number', description: 'تعداد تکرار اجرا شده با فرم صحیح' },
+        targetRir: { type: 'number', description: 'تکرارهای ذخیره هدف (پیش‌فرض ۱ تا ۲)' }
+      },
+      required: ['weight', 'reps']
+    }
+  },
+  {
+    name: 'get_biometric_recovery_status',
+    description: 'دریافت وضعیت آمادگی بیومتریک کاربر (باتری ریکاوری، خواب عمیق، بدهی خواب و پنجره منع کافئین).',
+    parameters: {
+      type: 'object',
+      properties: {
+        uid: { type: 'string', description: 'شناسه اختیاری کاربر' }
+      }
+    }
+  }
+];
+
+/**
+ * Deterministically executes a tool call and returns structured JSON result.
+ */
+export async function executeTool(name, args = {}, context = {}) {
+  const { uid, clientContext } = context;
+
+  switch (name) {
+    case 'lookup_catalogue_exercise': {
+      const q = String(args.query || '').trim();
+      const limit = Math.min(Math.max(Number(args.limit) || 5, 1), 10);
+      const results = searchExercises(q, {
+        limit,
+        equipment: args.equipment
+      });
+
+      return {
+        query: q,
+        count: results.length,
+        exercises: results.map(r => ({
+          id: r.id,
+          name: r.name,
+          bodyPart: r.bodyPart,
+          equipment: r.equipment
+        }))
+      };
+    }
+
+    case 'find_smart_substitution': {
+      const resolved = resolveToCatalogueId(String(args.exerciseId || ''));
+      const id = resolved.id;
+      const injury = args.injury || null;
+
+      // Check biomechanical injury contraindications
+      let injurySub = null;
+      if (injury) {
+        const contra = checkInjuryContraindication(id, [injury]);
+        if (!contra.safe) {
+          injurySub = {
+            id: contra.substituteId,
+            name: contra.substituteName,
+            reason: `${contra.reason} [تطبیق بیومکانیک برای ${contra.injury}]`
+          };
+        }
+      }
+
+      // Check smart swap map
+      const swaps = getSmartSubstitutions(resolved.name || id);
+      const list = injurySub ? [injurySub] : [];
+      for (const s of swaps) {
+        if (!list.some(x => x.id === s.id)) {
+          list.push({
+            id: s.id,
+            name: s.name,
+            reason: s.rationale
+          });
+        }
+      }
+
+      if (list.length === 0) {
+        // Fallback: find another exercise in same body part
+        const exMeta = LIB_BY_ID.get(id);
+        if (exMeta?.bp) {
+          const sameBp = LIBRARY.filter(e => e.bp === exMeta.bp && e.id !== id).slice(0, 3);
+          for (const s of sameBp) {
+            list.push({
+              id: s.id,
+              name: s.n,
+              reason: `جایگزین در گروه عضلانی یکسان (${exMeta.bp})`
+            });
+          }
+        }
+      }
+
+      return {
+        originalExercise: { id, name: libraryName(id) || resolved.name },
+        substitutions: list.slice(0, 4)
+      };
+    }
+
+    case 'calculate_1rm_and_overload': {
+      const w = Math.max(Number(args.weight) || 0, 1);
+      const r = Math.max(Number(args.reps) || 1, 1);
+      const targetRir = Number(args.targetRir) || 2;
+
+      // Epley Formula: 1RM = weight * (1 + reps / 30)
+      const oneRm = Math.round(w * (1 + r / 30) * 10) / 10;
+
+      // Target working weight for 8-10 reps at target RIR
+      // If target 8 reps with RIR 2, total effort corresponds to ~10 reps to failure
+      const targetWeightFor8Reps = Math.round(oneRm / (1 + (8 + targetRir) / 30) * 2) / 2;
+      const progressiveOverloadNextStep = Math.round((w * 1.025) * 2) / 2;
+
+      return {
+        inputWeightKg: w,
+        inputReps: r,
+        estimated1RmKg: oneRm,
+        nextProgressionStepKg: progressiveOverloadNextStep,
+        suggestedRepRanges: {
+          strength_5reps: Math.round(oneRm * 0.87 * 2) / 2,
+          hypertrophy_8reps: targetWeightFor8Reps,
+          hypertrophy_12reps: Math.round(oneRm * 0.70 * 2) / 2
+        },
+        rule: 'قاعده پیشرفت دوگانه: ابتدا رسیدن به سقف تکرار در تمامی ست‌ها، سپس افزایش ۲.۵٪ وزنه.'
+      };
+    }
+
+    case 'get_biometric_recovery_status': {
+      const profile = extractFullUserRagProfile(uid, clientContext);
+      const raw = profile.raw || {};
+
+      return {
+        battery: raw.battery ?? raw.readinessScore ?? null,
+        sleepHours: raw.sleepHours ?? null,
+        sleepDebtMinutes: raw.sleepDebtMinutes ?? null,
+        caffeineMg: raw.caffeineMg ?? null,
+        restingHr: raw.restingHr ?? null,
+        injuries: raw.injuries || ['none'],
+        summary: profile.textChunk.slice(0, 400)
+      };
+    }
+
+    default:
+      return { error: `ابزار ناشناخته: ${name}` };
+  }
+}

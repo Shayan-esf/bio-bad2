@@ -1,26 +1,42 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { t } from '../../lib/i18n/i18n.js'
 import Icon from './Icon.jsx'
 import CardIcon from './CardIcon.jsx'
 
 /**
- * Unified PageHeader component for consistent top-bar navigation & titles across views.
+ * Unified, centralized PageHeader headline component across all views in the application.
+ *
+ * Implements:
+ * 1. Sticky Navigation on Scroll (with frosted glass / backdrop blur and border-bottom on scroll).
+ * 2. Icon Sizing (supports 'lg' [46px] by default for prominent prominence alongside 2-line title/sub).
+ * 3. Mandatory Standard Actions:
+ *    - Back button (showBack / onBack / backTo)
+ *    - Info button (onInfo / infoTitle)
+ *    - Share button (onShare / shareTitle)
+ *    - Custom actions (actions)
  *
  * In RTL (Persian):
  * - Title, icon squircle, and subtitle are aligned on the RIGHT (start of row).
- * - Back button (chevronLeft) and custom actions are aligned on the LEFT (end of row).
+ * - Action buttons and Back button are aligned on the LEFT (end of row).
  *
  * @param {object} props
  * @param {React.ReactNode} props.title - Main page title
  * @param {React.ReactNode} [props.subtitle] - Subtitle description
  * @param {React.ReactNode} [props.sub] - Alias for subtitle
- * @param {string} [props.icon] - Icon name (e.g. 'scale', 'dumbbell', 'trophy')
- * @param {string} [props.iconColor='peach'] - Squircle color ('peach' | 'blue' | 'emerald' | 'purple' | 'mint' | 'pink' | 'slate' | 'neutral')
+ * @param {string} [props.icon] - Icon name (e.g. 'scale', 'dumbbell', 'apple', 'drop', 'coffee', 'moon')
+ * @param {string} [props.iconColor='peach'] - Squircle color ('peach' | 'blue' | 'emerald' | 'purple' | 'mint' | 'amber' | 'cyan' | 'pink' | 'slate' | 'neutral')
  * @param {boolean} [props.iconSquircle=true] - Whether to render icon in a rounded squircle box
+ * @param {'sm' | 'md' | 'lg'} [props.iconSize='lg'] - Squircle size ('sm': 32px, 'md': 40px, 'lg': 46px)
+ * @param {boolean} [props.sticky=true] - Whether header remains fixed/sticky at the top during scroll
  * @param {boolean} [props.showBack=true] - Whether to display the back button
- * @param {() => void} [props.onBack] - Custom back handler (defaults to history back or fallback)
+ * @param {() => void} [props.onBack] - Custom back handler
  * @param {string} [props.backTo] - Fallback route if history back is not available
  * @param {string} [props.backAriaLabel] - Accessible label for back button
+ * @param {() => void} [props.onShare] - Optional handler for contextual page sharing
+ * @param {string} [props.shareTitle] - Tooltip/aria-label for share button
+ * @param {() => void} [props.onInfo] - Optional handler for contextual science/metric modal
+ * @param {string} [props.infoTitle] - Tooltip/aria-label for info button
  * @param {React.ReactNode} [props.badge] - Optional badge or tag next to title
  * @param {React.ReactNode} [props.actions] - Optional trailing action buttons
  * @param {React.ReactNode} [props.children] - Additional elements
@@ -33,10 +49,16 @@ export default function PageHeader({
   icon,
   iconColor = 'peach',
   iconSquircle = true,
+  iconSize = 'lg',
+  sticky = true,
   showBack = true,
   onBack,
   backTo,
   backAriaLabel,
+  onShare,
+  shareTitle,
+  onInfo,
+  infoTitle,
   badge,
   actions,
   children,
@@ -44,6 +66,20 @@ export default function PageHeader({
 }) {
   const nav = useNavigate()
   const resolvedSub = subtitle || sub
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  // Track scroll state to add elevated border and background opacity when scrolled
+  useEffect(() => {
+    if (!sticky) return
+    const handleScroll = () => {
+      const offset = window.scrollY || document.documentElement.scrollTop || 0
+      setIsScrolled(offset > 10)
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [sticky])
 
   const handleBack = () => {
     if (typeof onBack === 'function') {
@@ -61,16 +97,16 @@ export default function PageHeader({
     }
   }
 
-  return (
-    <div className={`page-header hdr flex items-center justify-between gap-3 mb-4 w-full ${className}`}>
-      {/* Title & Icon Group: Starts at the inline-start (RIGHT in RTL) */}
+  const headerContent = (
+    <div className={`page-header hdr flex items-center justify-between gap-3 w-full my-0 ${className}`}>
+      {/* Title & Icon Group: Aligned at inline-start (RIGHT in RTL) */}
       <div className="page-header-title-group flex items-center gap-3 min-w-0 flex-1">
         {icon && (
           iconSquircle ? (
-            <CardIcon name={icon} tone={iconColor} size="md" />
+            <CardIcon name={icon} tone={iconColor} size={iconSize} />
           ) : (
             <span className="flex-none shrink-0 text-[var(--label-2)] flex items-center justify-center">
-              <Icon name={icon} style={{ fontSize: 22 }} />
+              <Icon name={icon} style={{ fontSize: iconSize === 'lg' ? 26 : 22 }} />
             </span>
           )
         )}
@@ -83,16 +119,45 @@ export default function PageHeader({
             {badge}
           </div>
           {resolvedSub && (
-            <div className="sub text-xs text-[var(--label-3)] mt-1 font-medium leading-relaxed">
+            <div className="sub text-xs text-[var(--label-3)] mt-1 font-medium leading-relaxed truncate">
               {resolvedSub}
             </div>
           )}
         </div>
       </div>
 
-      {/* Actions and Back Button Group: Positioned at the inline-end (LEFT in RTL) */}
+      {/* Standard Actions: Share, Info, Custom Actions, and Back Button */}
       <div className="page-header-actions flex items-center gap-1.5 flex-none shrink-0">
+        {/* 1. Share Button */}
+        {onShare && (
+          <button
+            type="button"
+            className="iconbtn page-header-share-btn"
+            onClick={onShare}
+            aria-label={shareTitle || t('Share') || 'اشتراک‌گذاری'}
+            title={shareTitle || t('Share') || 'اشتراک‌گذاری'}
+          >
+            <Icon name="share" style={{ fontSize: 16 }} />
+          </button>
+        )}
+
+        {/* 2. Info Button */}
+        {onInfo && (
+          <button
+            type="button"
+            className="iconbtn page-header-info-btn"
+            onClick={onInfo}
+            aria-label={infoTitle || t('Info') || 'راهنما و اطلاعات'}
+            title={infoTitle || t('Info') || 'راهنما و اطلاعات'}
+          >
+            <Icon name="info" style={{ fontSize: 16 }} />
+          </button>
+        )}
+
+        {/* 3. Custom page-specific actions (e.g. Sliders, Settings) */}
         {actions}
+
+        {/* 4. Back Button */}
         {showBack && (
           <button
             type="button"
@@ -109,4 +174,14 @@ export default function PageHeader({
       {children}
     </div>
   )
+
+  if (sticky) {
+    return (
+      <div className={`page-header-sticky-wrapper ${isScrolled ? 'is-scrolled' : ''} mb-4`}>
+        {headerContent}
+      </div>
+    )
+  }
+
+  return <div className="mb-4">{headerContent}</div>
 }

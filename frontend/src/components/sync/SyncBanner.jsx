@@ -74,10 +74,11 @@ export default function SyncBanner() {
   const on = useStore(s => showsConnection(s.S))
   const local = useStore(s => showsLocalLine(s.S))
   const update = useStore(s => s.update)
+  const [dismissedSession, setDismissedSession] = useState(false)
   const conn = useConnection()
   const { view, user, status } = conn
   const quiet = view?.tone === 'quiet'
-  const show = conn.show && on && (!quiet || local)
+  const show = conn.show && on && !dismissedSession && (!quiet || local)
   const row = useRef(null)
 
   useLayoutEffect(() => {
@@ -110,7 +111,15 @@ export default function SyncBanner() {
     <div className="conn-row" ref={row} role="status" aria-live="polite">
       {act ? <button className="conn" onClick={act}>{inner}</button> : <div className="conn">{inner}</div>}
       {/* Connecting or signing in is still in Settings, so hiding the line takes nothing away. */}
-      {quiet && <button type="button" className="conn-x" aria-label={t('Close')} onClick={() => update(s => { s.connLocal = false })}><Icon name="xmark" /></button>}
+      {quiet ? (
+        <button type="button" className="conn-x" aria-label={t('Close')} onClick={() => update(s => { s.connLocal = false })}>
+          <Icon name="xmark" />
+        </button>
+      ) : (
+        <button type="button" className="conn-x" aria-label={t('Close') || 'بستن'} title={t('Close') || 'بستن'} onClick={() => setDismissedSession(true)}>
+          <Icon name="xmark" />
+        </button>
+      )}
     </div>
   </div>
 }

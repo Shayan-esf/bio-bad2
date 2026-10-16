@@ -22,6 +22,7 @@ import TodayWeekStrip from '../features/week-strip/TodayWeekStrip.jsx'
 import TodaySmartTipBanner from '../features/smart-tip/TodaySmartTipBanner.jsx'
 import DailyNoteCard from '../features/daily-note/DailyNoteCard.jsx'
 import NutritionTodayCard from '../features/nutrition/NutritionTodayCard.jsx'
+import CalorieTodayCard from '../features/calories/CalorieTodayCard.jsx'
 import WaterTrackerCard from '../features/water-tracker/WaterTrackerCard.jsx'
 import CaffeineTodayCard from '../features/caffeine/CaffeineTodayCard.jsx'
 import SleepTodayCard from '../features/sleep/SleepTodayCard.jsx'
@@ -186,7 +187,10 @@ export default function TodayView() {
         weekGoalPct={weekGoalPct}
       />
 
-      {/* 7. Daily Nutrition & Supplements Card (Gated by Addon) */}
+      {/* 7. Calorie Counter & Macronutrients Card */}
+      <CalorieTodayCard S={S} todayISO={todayISO()} />
+
+      {/* 8. Daily Nutrition & Supplements Card (Gated by Addon) */}
       {isAddonActive(S, 'protein_nutrition') && (
         <NutritionTodayCard
           S={S}

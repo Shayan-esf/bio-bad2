@@ -1,0 +1,377 @@
+import { useState, useMemo, useEffect } from 'react'
+import { t, baseLang, getLang } from '../../lib/i18n/i18n.js'
+import {
+  toPersianDigits,
+  getPersianDate,
+  PERSIAN_WEEKDAYS,
+  formatPersianDateLong,
+} from '../../lib/i18n/persian-date.js'
+import {
+  todayISO,
+  isoOf,
+  DAYS,
+  MONTHS_LONG,
+} from '../../lib/i18n/format.js'
+import {
+  dayNoteOf,
+  getDayBiofeedbackTone,
+} from '../../lib/workout/day-notes.js'
+import Icon from './Icon.jsx'
+import CardIcon from './CardIcon.jsx'
+
+export default function CalendarMonthModal({
+  isOpen,
+  onClose,
+  selectedIso,
+  onSelectIso,
+  S,
+  tone = 'purple',
+  icon = 'calendar',
+  title = '',
+}) {
+  const isFa = baseLang(getLang()) === 'fa'
+  const today = todayISO()
+
+  // Track the reference date for the visible month
+  const [viewDate, setViewDate] = useState(() => {
+    const base = selectedIso || today
+    return new Date(base + 'T12:00:00')
+  })
+
+  // Synchronize when opened or selectedIso changes
+  useEffect(() => {
+    if (isOpen && selectedIso) {
+      setViewDate(new Date(selectedIso + 'T12:00:00'))
+    }
+  }, [isOpen, selectedIso])
+
+  // Persian vs Gregorian month calculations
+  const monthData = useMemo(() => {
+    if (isFa) {
+      const p = getPersianDate(viewDate)
+      const d1 = new Date(viewDate)
+      d1.setDate(d1.getDate() - (p.day - 1))
+
+      let daysCount = 30
+      if (p.month <= 6) {
+        daysCount = 31
+      } else if (p.month >= 7 && p.month <= 11) {
+        daysCount = 30
+      } else {
+        // Esfand (month 12): check if leap
+        const testD = new Date(d1)
+        testD.setDate(testD.getDate() + 29)
+        daysCount = getPersianDate(testD).month === 12 ? 30 : 29
+      }
+
+      // Saturday is first day in Persian week (d1.getDay() === 6 -> offset 0)
+      const startOffset = (d1.getDay() - 6 + 7) % 7
+
+      const days = []
+      for (let i = 0; i < daysCount; i++) {
+        const d = new Date(d1)
+        d.setDate(d1.getDate() + i)
+        const iso = isoOf(d)
+        const note = dayNoteOf(S, iso)
+        const dayTone = getDayBiofeedbackTone(note)
+        days.push({
+          date: d,
+          iso,
+          dayNum: i + 1,
+          note,
+          tone: dayTone,
+          isToday: iso === today,
+          isSelected: iso === selectedIso,
+          isFuture: iso > today,
+        })
+      }
+
+      return {
+        title: `${p.monthName} ${toPersianDigits(p.year)}`,
+        d1,
+        startOffset,
+        days,
+        weekdays: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'],
+        fullWeekdays: [
+          PERSIAN_WEEKDAYS[6], // شنبه
+          PERSIAN_WEEKDAYS[0], // یکشنبه
+          PERSIAN_WEEKDAYS[1], // دوشنبه
+          PERSIAN_WEEKDAYS[2], // سه‌شنبه
+          PERSIAN_WEEKDAYS[3], // چهارشنبه
+          PERSIAN_WEEKDAYS[4], // پنجشنبه
+          PERSIAN_WEEKDAYS[5], // جمعه
+        ],
+      }
+    }
+
+    // Gregorian calculation
+    const y = viewDate.getFullYear()
+    const m = viewDate.getMonth()
+    const d1 = new Date(y, m, 1, 12, 0, 0)
+    const daysCount = new Date(y, m + 1, 0).getDate()
+    const ws = S?.weekStart ?? 1
+    const startOffset = (d1.getDay() - ws + 7) % 7
+
+    const days = []
+    for (let i = 1; i <= daysCount; i++) {
+      const d = new Date(y, m, i, 12, 0, 0)
+      const iso = isoOf(d)
+      const note = dayNoteOf(S, iso)
+      const dayTone = getDayBiofeedbackTone(note)
+      days.push({
+        date: d,
+        iso,
+        dayNum: i,
+        note,
+        tone: dayTone,
+        isToday: iso === today,
+        isSelected: iso === selectedIso,
+        isFuture: iso > today,
+      })
+    }
+
+    return {
+      title: `${t(MONTHS_LONG[m])} ${y}`,
+      d1,
+      startOffset,
+      days,
+      weekdays: [DAYS[1], DAYS[2], DAYS[3], DAYS[4], DAYS[5], DAYS[6], DAYS[0]],
+      fullWeekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+    }
+  }, [viewDate, isFa, S, selectedIso, today])
+
+  // Navigation handlers (< for previous month, > for next month)
+  const handlePrevMonth = () => {
+    if (isFa) {
+      const prev = new Date(monthData.d1)
+      prev.setDate(prev.getDate() - 15)
+      setViewDate(prev)
+    } else {
+      const prev = new Date(viewDate)
+      prev.setMonth(prev.getMonth() - 1)
+      setViewDate(prev)
+    }
+  }
+
+  const handleNextMonth = () => {
+    if (isFa) {
+      const next = new Date(monthData.d1)
+      next.setDate(next.getDate() + 35)
+      setViewDate(next)
+    } else {
+      const next = new Date(viewDate)
+      next.setMonth(next.getMonth() + 1)
+      setViewDate(next)
+    }
+  }
+
+  const handleJumpToday = () => {
+    const now = new Date()
+    setViewDate(now)
+    onSelectIso(today)
+    onClose()
+  }
+
+  const handleSelectDay = day => {
+    onSelectIso(day.iso)
+    onClose()
+  }
+
+  if (!isOpen) return null
+
+  // Currently focused day info in calendar if selected
+  const activeDay = monthData.days.find(d => d.isSelected)
+
+  // Tone styling config
+  const toneBgClass = tone === 'blue'
+    ? 'bg-blue-600'
+    : tone === 'amber'
+    ? 'bg-amber-600'
+    : tone === 'mint' || tone === 'emerald'
+    ? 'bg-emerald-600'
+    : tone === 'peach'
+    ? 'bg-orange-600'
+    : tone === 'cyan'
+    ? 'bg-cyan-600'
+    : 'bg-purple-600'
+
+  const toneTextClass = tone === 'blue'
+    ? 'text-blue-600 dark:text-blue-400'
+    : tone === 'amber'
+    ? 'text-amber-600 dark:text-amber-400'
+    : tone === 'mint' || tone === 'emerald'
+    ? 'text-emerald-600 dark:text-emerald-400'
+    : tone === 'peach'
+    ? 'text-orange-600 dark:text-orange-400'
+    : tone === 'cyan'
+    ? 'text-cyan-600 dark:text-cyan-400'
+    : 'text-purple-600 dark:text-purple-400'
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+      {/* Backdrop tap to close */}
+      <div className="absolute inset-0" onClick={onClose} />
+
+      {/* BioPad Modal Card */}
+      <div className="relative w-full max-w-md bg-[var(--surface)] text-[var(--label)] border border-black/10 dark:border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh]">
+        {/* Header with CardIcon */}
+        <div className="p-4 border-b border-black/5 dark:border-white/5 flex items-center justify-between gap-3 bg-[var(--surface-2)]/60">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <CardIcon name={icon} tone={tone} size="md" />
+            <div className="min-w-0">
+              <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
+                {title || (isFa ? 'تقویم ماهانه و سوابق' : t('Monthly Calendar & Logs'))}
+              </h3>
+              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
+                {isFa ? 'انتخاب و مشاهده سوابق روزانه' : t('Select date & inspect logs')}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-[var(--surface-3)] hover:bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <Icon name="xmark" style={{ fontSize: 13 }} />
+          </button>
+        </div>
+
+        {/* Month Navigation Row */}
+        <div className="px-4 py-3 flex items-center justify-between border-b border-black/5 dark:border-white/5 bg-[var(--surface)]">
+          <button
+            type="button"
+            onClick={handlePrevMonth}
+            className="h-8 px-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center gap-1.5 cursor-pointer text-xs font-bold transition-all active:scale-95"
+            title={isFa ? 'ماه قبل' : 'Previous Month'}
+          >
+            <Icon name="chevronLeft" style={{ fontSize: 12 }} />
+            <span className="text-[11px] font-bold">{isFa ? 'ماه قبل' : 'Prev'}</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-black text-[var(--label)] tracking-tight">
+              {monthData.title}
+            </span>
+            <button
+              type="button"
+              onClick={handleJumpToday}
+              className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${toneBgClass} text-white cursor-pointer active:scale-95 transition-all shadow-2xs`}
+            >
+              {isFa ? 'امروز' : 'Today'}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleNextMonth}
+            className="h-8 px-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center gap-1.5 cursor-pointer text-xs font-bold transition-all active:scale-95"
+            title={isFa ? 'ماه بعد' : 'Next Month'}
+          >
+            <span className="text-[11px] font-bold">{isFa ? 'ماه بعد' : 'Next'}</span>
+            <Icon name="chevronRight" style={{ fontSize: 12 }} />
+          </button>
+        </div>
+
+        {/* Calendar Body: Weekdays Header + Month Grid */}
+        <div className="p-4 overflow-y-auto flex-1">
+          {/* Weekday columns */}
+          <div className="grid grid-cols-7 gap-1.5 mb-2 text-center">
+            {monthData.weekdays.map((wd, idx) => (
+              <span
+                key={idx}
+                className="text-[11px] font-bold text-[var(--label-3)] select-none py-1"
+                title={monthData.fullWeekdays?.[idx] || wd}
+              >
+                {wd}
+              </span>
+            ))}
+          </div>
+
+          {/* Month day tiles */}
+          <div className="grid grid-cols-7 gap-1.5">
+            {/* Start offset spacer tiles */}
+            {Array.from({ length: monthData.startOffset }).map((_, idx) => (
+              <div key={`offset-${idx}`} className="h-10 opacity-0 pointer-events-none" />
+            ))}
+
+            {/* Actual Month Days */}
+            {monthData.days.map(day => {
+              const isSelected = day.isSelected
+              const toneObj = day.tone
+
+              return (
+                <button
+                  key={day.iso}
+                  type="button"
+                  onClick={() => handleSelectDay(day)}
+                  className={`relative h-11 rounded-xl flex flex-col items-center justify-between p-1 border transition-all cursor-pointer select-none active:scale-95 ${
+                    isSelected
+                      ? `${toneBgClass} text-white border-transparent shadow-sm`
+                      : day.isToday
+                      ? `bg-[var(--surface-2)] ${toneTextClass} border-current font-black`
+                      : toneObj
+                      ? `${toneObj.bg} ${toneObj.border} hover:bg-[var(--surface-2)]`
+                      : 'bg-[var(--surface-2)]/40 hover:bg-[var(--surface-2)] text-[var(--label)] border-black/5 dark:border-white/5'
+                  }`}
+                >
+                  <span
+                    className={`text-xs font-black tabular-nums ${
+                      isSelected
+                        ? 'text-white'
+                        : day.isToday
+                        ? toneTextClass
+                        : 'text-[var(--label)]'
+                    }`}
+                  >
+                    {isFa ? toPersianDigits(day.dayNum) : day.dayNum}
+                  </span>
+
+                  {/* Indicator Dot */}
+                  <div className="h-1.5 flex items-center justify-center">
+                    {toneObj ? (
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isSelected ? 'bg-white' : toneObj.dot
+                        }`}
+                        style={{
+                          boxShadow: isSelected ? 'none' : `0 0 5px ${toneObj.color}`,
+                        }}
+                      />
+                    ) : day.isToday ? (
+                      <span className={`w-1 h-1 rounded-full ${isSelected ? 'bg-white' : 'bg-current'}`} />
+                    ) : (
+                      <span className="w-1.5 h-1.5" />
+                    )}
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Selected Day Info Card at Bottom of Calendar */}
+          {activeDay && (
+            <div className="mt-4 p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold text-[var(--label-3)] block">
+                  {isFa ? 'روز انتخاب‌شده:' : 'Selected date:'}
+                </span>
+                <span className="text-xs font-black text-[var(--label)] mt-0.5 block truncate">
+                  {isFa ? formatPersianDateLong(activeDay.date) : activeDay.iso}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className={`px-3.5 py-1.5 rounded-xl ${toneBgClass} text-white text-xs font-black cursor-pointer shadow-2xs active:scale-95 transition-all`}
+              >
+                {isFa ? 'تأیید' : 'Confirm'}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -72,6 +72,9 @@ const P = {
   stretch: <><circle cx="14.4" cy="5.4" r="1.9" /><path d="M14.4 8.2c-3 1.4-5 4-5.8 7.4" /><path d="M8.6 15.6 6.2 20M8.6 15.6l4.6 4.4" /><path d="M12.6 9.6 18 12" /></>,
 
   /* ---- actions ---- */
+  utensils: <path d="M12 2v20M17 5v6a3 3 0 0 1-3 3v8M7 2v6a3 3 0 0 0 3 3v11M7 2h6" />,
+  coffee: <><path d="M17 8h1a3 3 0 0 1 0 6h-1M4 8h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" /><path d="M7 3v2M11 3v2M15 3v2" /></>,
+  cookie: <><circle cx="12" cy="12" r="8.2" /><circle cx="9" cy="9" r="1" fill="currentColor" stroke="none" /><circle cx="14" cy="10" r="1.2" fill="currentColor" stroke="none" /><circle cx="10" cy="14" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="15" r="1" fill="currentColor" stroke="none" /></>,
   plus: <path d="M12 5.2v13.6M5.2 12h13.6" />,
   minus: <path d="M5.2 12h13.6" />,
   check: <path d="m4.8 12.6 4.8 4.8L19.2 6.8" />,
@@ -95,8 +98,14 @@ const P = {
   chevronUp: <path d="m5.6 14.6 6.4-6.2 6.4 6.2" />,
   arrowUp: <path d="M12 19.6V4.4M6.2 10.6 12 4.4l5.8 6.2" />,
   arrowDown: <path d="M12 4.4v15.2M6.2 13.4 12 19.6l5.8-6.2" />,
+  arrowRight: <path d="M4.4 12h15.2M13.4 6.2l6.2 5.8-6.2 5.8" />,
+  arrowLeft: <path d="M19.6 12H4.4M10.6 6.2l-6.2 5.8 6.2 5.8" />,
+  trendingUp: <path d="m21.5 7.5-8 8-5-5-6 6M16.5 7.5h5v5" />,
+  trendingDown: <path d="m21.5 16.5-8-8-5 5-6-6M16.5 16.5h5v-5" />,
   expand: <path d="M14.4 4.4h5.2v5.2M9.6 19.6H4.4v-5.2M19.6 4.4 13.8 10.2M4.4 19.6l5.8-5.8" />,
   minimize: <path d="M19.6 9.6h-5.2V4.4M4.4 14.4h5.2v5.2M14.4 9.6l5.2-5.2M9.6 14.4l-5.2 5.2" />,
+  thumbUp: <><path d="M7 10v10M7 14h8.8a2 2 0 0 0 1.9-2.5l-1.1-5.5a2 2 0 0 0-2-1.6H11V3.2a1.2 1.2 0 0 0-2.4 0v3.6L6.5 10" /><rect x="3" y="10" width="4" height="10" rx="1.2" /></>,
+  thumbDown: <><path d="M7 14V4M7 10h8.8a2 2 0 0 1 1.9 2.5l-1.1 5.5a2 2 0 0 1-2 1.6H11v1.2a1.2 1.2 0 0 1-2.4 0V17.2L6.5 14" /><rect x="3" y="4" width="4" height="10" rx="1.2" /></>,
 
   /* ---- objects ---- */
   person: <><circle cx="12" cy="8" r="3.8" /><path d="M4.8 20.4a7.2 7.2 0 0 1 14.4 0" /></>,
@@ -201,6 +210,32 @@ const P = {
 P.search = P.magnifier
 P.sliderVertical = P.slider
 P.resume = P.play
+P.droplets = P.drop
+P.droplet = P.drop
+P.sliders = P.slider
+P.edit = P.pencil
+P.editNote = P.pencil
+P['arrow-right'] = P.arrowRight
+P['arrow-left'] = P.arrowLeft
+P['chevron-right'] = P.chevronRight
+P['chevron-left'] = P.chevronLeft
+P['chevron-down'] = P.chevronDown
+P['chevron-up'] = P.chevronUp
+P['share-2'] = P.share
+P['trending-up'] = P.trendingUp
+P['trending-down'] = P.trendingDown
+P['message-square'] = P.chat
+P['check-circle'] = P.checkCircle
+P.award = P.trophy
+P['bar-chart-2'] = P.chart
+P['bar-chart'] = P.chart
+P.gauge = P.timer
+P.activity = P.chartLine
+P.water = P.drop
+P.zap = P.bolt
+P.flames = P.flame
+P.utensils = P.plate
+P.food = P.apple
 
 export const ICON_NAMES = Object.keys(P)
 

@@ -51,6 +51,7 @@ import SubscriptionManagementView from './SubscriptionManagementView.jsx'
 import { PLAN_TIERS, getActivePlanTiers, DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
 import AddonCube3dSvg from '../../components/ui/AddonCube3dSvg.jsx'
 import GemDiamond3dSvg from '../../components/ui/GemDiamond3dSvg.jsx'
+import SubscriptionGem from '../../components/subscription/SubscriptionGem.jsx'
 import {
   profileOf,
   calculateProfileCompletion,
@@ -1132,6 +1133,8 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
   const nav = propNav || routerNav
   const profile = profileOf(S)
   const completionPercent = calculateProfileCompletion(profile)
+  const bmi = calculateBMI(profile.heightCm, profile.weightKg)
+  const goalObj = FITNESS_GOALS.find(g => g.id === profile.goal) || FITNESS_GOALS[0]
   const sub = S?.subscription || DEFAULT_SUBSCRIPTION
   const allTiers = getActivePlanTiers(S)
   const tier = allTiers[sub.tier] || allTiers.plus || PLAN_TIERS.plus
@@ -1191,23 +1194,91 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
           tabIndex={0}
           onClick={() => open('account')}
           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('account') } }}
-          className="lrow tap sp-acct flex flex-col !items-stretch !h-auto p-4 cursor-pointer"
+          className="lrow tap sp-acct relative overflow-hidden rounded-3xl p-4.5 bg-gradient-to-br from-white via-white/95 to-sky-50/50 dark:from-[var(--surface-card)] dark:via-[var(--surface-card)] dark:to-sky-950/25 border border-sky-500/15 dark:border-sky-400/15 shadow-sm hover:shadow-md transition-all duration-300 text-start flex flex-col !items-stretch !h-auto cursor-pointer group"
           style={{ minHeight: 'unset' }}
         >
-          {/* Header Row: Avatar, Name, Phone/Subtitle, Chevron */}
-          <div className="flex items-center w-full">
-            <span className={'sp-avatar' + (initial ? ' on' : '')} aria-hidden="true">
-              {initial || <Icon name="personCircle" />}
-            </span>
-            <span className="lrow-m">
-              <span className="lrow-t">{acct.title}</span>
-              <span className="lrow-s">{acct.sub}</span>
-            </span>
-            <Icon name="chevronRight" className="lrow-c" />
-          </div>
+          {/* Subtle Ambient Radial Mesh Aura */}
+          <div
+            className="pointer-events-none absolute -top-14 -end-14 w-48 h-48 rounded-full blur-2xl opacity-60 dark:opacity-30"
+            style={{
+              background: `radial-gradient(circle, ${tier.color}35 0%, #38BDF820 50%, transparent 80%)`,
+            }}
+          />
 
-          {/* Delband-style Subscription Pill */}
-          <div className="flex justify-center mt-2.5">
+          {/* Top Identity Row: Avatar, Verified Pip, Title, Subtitle & Plan Tier */}
+          <div className="flex items-center justify-between gap-3 w-full relative z-10">
+            <div className="flex items-center min-w-0 flex-1">
+              {/* Luxury Squircle Avatar with Ring Gradient */}
+              <div className="relative shrink-0">
+                <div
+                  className="p-[2px] rounded-[18px] shadow-sm"
+                  style={{
+                    background: `linear-gradient(135deg, ${tier.color} 0%, #38BDF8 50%, #6366F1 100%)`,
+                  }}
+                >
+                  <span
+                    className={'sp-avatar !w-13 !h-13 !rounded-[16px] !bg-[var(--surface-card)] !flex !items-center !justify-center !text-xl font-black text-sky-600 dark:text-sky-400 shadow-inner' + (initial ? ' on' : '')}
+                    aria-hidden="true"
+                  >
+                    {initial || <Icon name="personCircle" />}
+                  </span>
+                </div>
+                {/* Live Sync / Cloud Status Dot */}
+                <div
+                  className="absolute -bottom-1 -end-1 w-4.5 h-4.5 rounded-full bg-[var(--surface-card)] p-[2px] flex items-center justify-center shadow-xs"
+                  title={acct.sub}
+                >
+                  <span
+                    className={`w-full h-full rounded-full flex items-center justify-center text-[8px] font-black ${
+                      sync && sync.status && sync.status !== 'ok'
+                        ? 'bg-amber-500 text-white animate-pulse'
+                        : user
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-neutral-400 text-white'
+                    }`}
+                  >
+                    <Icon
+                      name={
+                        sync && sync.status && sync.status !== 'ok'
+                          ? 'exclamationmark'
+                          : user
+                            ? 'check'
+                            : 'person'
+                      }
+                      style={{ fontSize: 7.5 }}
+                    />
+                  </span>
+                </div>
+              </div>
+
+              {/* Title & Sync Metadata */}
+              <div className="lrow-m min-w-0 flex-1 ps-3.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="lrow-t text-[17px] font-black text-[var(--label)] tracking-tight truncate">
+                    {acct.title}
+                  </span>
+                  {user && (
+                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 shrink-0">
+                      {lang === 'fa' ? 'حساب سلامت' : 'Health Account'}
+                    </span>
+                  )}
+                </div>
+                <div className="lrow-s text-[11.5px] text-[var(--label-2)] mt-0.5 flex items-center gap-1.5 font-medium truncate">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      sync && sync.status && sync.status !== 'ok'
+                        ? 'bg-amber-500 animate-pulse'
+                        : user
+                          ? 'bg-emerald-500'
+                          : 'bg-neutral-400'
+                    }`}
+                  />
+                  <span className="truncate">{acct.sub}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive Subscription / Tier Pill */}
             <div
               role="button"
               tabIndex={0}
@@ -1222,32 +1293,35 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
                   open('subscription')
                 }
               }}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black cursor-pointer transition-all active:scale-95"
+              className="px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 shrink-0 transition-all active:scale-95 shadow-2xs hover:shadow-xs cursor-pointer border"
               style={{
-                background: `${tier.color}18`,
+                background: `linear-gradient(135deg, ${tier.color}22 0%, ${tier.color}10 100%)`,
                 color: tier.color,
-                border: `1px solid ${tier.color}35`,
+                borderColor: `${tier.color}40`,
               }}
             >
-              <Icon name={sub.tier === 'basic' ? 'sparkles' : 'checkCircle'} style={{ fontSize: 11 }} />
-              <span>
-                {sub.tier === 'basic'
-                  ? (lang === 'fa' ? 'حساب سلامت فعال است — پلن پایه' : 'BioPad Active — Basic Plan')
-                  : (lang === 'fa' ? `حساب سلامت فعال است — ${tier.titleFa}` : `BioPad Active — ${tier.titleEn}`)}
-              </span>
-              <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
+              <Icon name={sub.tier === 'basic' ? 'sparkles' : 'gem'} style={{ fontSize: 11 }} />
+              <span>{lang === 'fa' ? tier.titleFa : tier.titleEn}</span>
+              <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 9.5 }} className="opacity-70 group-hover:translate-x-[-1px] transition-transform" />
             </div>
           </div>
 
-          {/* Delband-style Profile Completion Bar */}
-          <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 text-start">
+          
+
+          {/* Delband-style Profile Completion Progress Bar */}
+          <div className="mt-3.5 pt-3 border-t border-black/5 dark:border-white/10 relative z-10">
             <div className="flex items-center justify-between text-[11px] font-bold mb-1.5">
-              <span className="text-[var(--label)]">{lang === 'fa' ? 'تکمیل پروفایل' : 'Profile Completion'}</span>
-              <span className="text-[#0284C7] font-black">{lang === 'fa' ? `${toPersianDigits(completionPercent)}٪` : `${completionPercent}%`}</span>
+              <div className="flex items-center gap-1.5 text-[var(--label)]">
+                <Icon name="chart" style={{ fontSize: 12 }} className="text-sky-500" />
+                <span>{lang === 'fa' ? 'تکمیل پرونده بیومتریک' : 'Biometric Profile Completion'}</span>
+              </div>
+              <span className="text-[#0284C7] dark:text-sky-400 font-black tabular-nums">
+                {lang === 'fa' ? `${toPersianDigits(completionPercent)}٪` : `${completionPercent}%`}
+              </span>
             </div>
-            <div className="w-full bg-black/5 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-black/5 dark:bg-white/10 h-2 rounded-full overflow-hidden p-[1px]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8] transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-[#0284C7] via-[#38BDF8] to-indigo-500 transition-all duration-700 shadow-xs"
                 style={{ width: `${completionPercent}%` }}
               />
             </div>
@@ -1273,32 +1347,34 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
                   ))
                 }
               }}
-              className="mt-3 p-2.5 rounded-2xl bg-gradient-to-r from-[#0284C7]/10 to-[#38BDF8]/5 border border-[#0284C7]/20 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#0284C7]/15 transition-all text-start"
+              className="mt-3 p-3 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 flex items-center justify-between gap-2.5 cursor-pointer hover:bg-sky-500/20 active:scale-[0.98] transition-all text-start shadow-2xs group/cta relative z-10"
             >
-              <div className="min-w-0">
-                <div className="text-[12px] font-black text-[#0284C7] flex items-center gap-1.5">
-                  <Icon name="sparkles" style={{ fontSize: 12 }} />
-                  <span>{lang === 'fa' ? 'بهتر بشناسیمت' : 'Know You Better'}</span>
-                  <span className="text-[9.5px] font-bold px-1.5 py-0.2 rounded-md bg-[#0284C7]/20 text-[#0284C7]">
-                    {lang === 'fa' ? '+۳۰٪' : '+30%'}
+              <div className="min-w-0 flex-1">
+                <div className="text-[12px] font-black text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+                  <span className="w-5 h-5 rounded-md bg-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                    <Icon name="sparkles" style={{ fontSize: 11 }} />
+                  </span>
+                  <span>{lang === 'fa' ? 'پرسشنامه بیوپاد: بهتر بشناسیمت' : 'BioPad Deep Profile Quiz'}</span>
+                  <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded-md bg-sky-500/20 text-sky-600 dark:text-sky-400">
+                    {lang === 'fa' ? '+۳۰٪ امتیاز' : '+30%'}
                   </span>
                 </div>
-                <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
+                <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate font-medium">
                   {lang === 'fa'
-                    ? 'با چند پاسخ کوتاه، بیوپاد را دقیق‌تر کن'
-                    : 'Help BioPad personalize your hydration & rest'}
+                    ? 'تنظیم هوشمند ریتم خواب، پنجره کافئین و سابقه تمرین'
+                    : 'Smart circadian rhythm, caffeine window & training history'}
                 </div>
               </div>
-              <div className="flex items-center gap-1 text-[11px] font-bold text-[#0284C7] shrink-0">
+              <div className="flex items-center gap-1 text-[11px] font-extrabold px-2 py-1 rounded-lg bg-sky-600 text-white shadow-xs shrink-0 group-hover/cta:bg-sky-500 transition-colors">
                 <span>{lang === 'fa' ? 'شروع' : 'Start'}</span>
-                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
+                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
               </div>
             </div>
           ) : (
-            <div className="mt-2.5 flex items-center justify-between text-[11px] text-[var(--label-3)]">
-              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-                <Icon name="checkCircle" style={{ fontSize: 11 }} />
-                <span>{lang === 'fa' ? 'پاسخ‌های تکمیلی ثبت شده است' : 'Deep profile questionnaire complete'}</span>
+            <div className="mt-3 pt-1 flex items-center justify-between text-[11px] relative z-10">
+              <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
+                <Icon name="checkCircle" style={{ fontSize: 12.5 }} />
+                <span>{lang === 'fa' ? 'پاسخ‌های تکمیلی ثبت شده است (۱۰۰٪)' : 'Deep profile questionnaire complete'}</span>
               </span>
               <button
                 type="button"
@@ -1308,9 +1384,10 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
                     <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
                   ))
                 }}
-                className="text-[#0284C7] font-bold hover:underline cursor-pointer"
+                className="text-[#0284C7] dark:text-sky-400 font-extrabold hover:underline cursor-pointer flex items-center gap-1"
               >
-                {lang === 'fa' ? 'ویرایش' : 'Edit'}
+                <span>{lang === 'fa' ? 'ویرایش' : 'Edit'}</span>
+                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 9 }} />
               </button>
             </div>
           )}
@@ -1408,13 +1485,19 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div
-                    className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
+                    className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm relative overflow-hidden"
                     style={{
-                      background: `linear-gradient(135deg, ${tier.color} 0%, ${tier.color}cc 100%)`,
-                      color: '#FFFFFF',
+                      background: `linear-gradient(135deg, ${tier.color}25 0%, ${tier.color}10 100%)`,
+                      border: `1px solid ${tier.color}40`,
                     }}
                   >
-                    <Icon name="gem" style={{ fontSize: 22 }} />
+                    <SubscriptionGem
+                      tier={sub.tier}
+                      color={tier.color}
+                      size={42}
+                      interactive={false}
+                      autoRotate={true}
+                    />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
