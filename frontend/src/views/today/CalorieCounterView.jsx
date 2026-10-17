@@ -94,7 +94,7 @@ export default function CalorieCounterView() {
     return dayTotals.carbs > 0 ? Math.round(dayTotals.carbs * 0.1) : 0
   }, [dayTotals.carbs])
 
-  const waterGlasses = caloriesState.waterGlassesByDate?.[selectedDate] ?? 5
+  const waterGlasses = caloriesState.waterGlassesByDate?.[selectedDate] ?? 0
 
   // Total items logged today
   const totalItemCount = useMemo(() => {
@@ -103,50 +103,66 @@ export default function CalorieCounterView() {
 
   // Regimen sync state & today's regimen
   const syncWithRegimen = caloriesState.syncWithRegimen ?? true
+  const dietPlan = S?.dietPlan
   const todayRegimenData = useMemo(() => {
-    return getTodayRegimen(S, selectedDate)
-  }, [S, selectedDate])
+    return getTodayRegimen({ dietPlan }, selectedDate)
+  }, [dietPlan, selectedDate])
 
   // Auto-populate meals & sync goals when syncWithRegimen is enabled
   useEffect(() => {
     if (!syncWithRegimen) return
-    if (!todayRegimenData?.regimen) return
+    const regimen = todayRegimenData?.regimen
+    if (!regimen) return
+
+    const curLogs = caloriesState.days?.[selectedDate] || {
+      breakfast: [],
+      lunch: [],
+      dinner: [],
+      snack: [],
+    }
+
+    const populated = populateDayWithRegimen(curLogs, regimen)
+
+    // Only write to store if new items were added
+    const slots = ['breakfast', 'lunch', 'dinner', 'snack']
+    let mealsNeedSync = false
+    for (const slot of slots) {
+      if ((curLogs[slot]?.length || 0) !== (populated[slot]?.length || 0)) {
+        mealsNeedSync = true
+        break
+      }
+    }
+
+    // Check if daily macro & calorie targets need sync
+    const goalsNeedSync =
+      caloriesState.goals?.targetKcal !== regimen.targetKcal ||
+      caloriesState.goals?.source !== 'diet_regimen' ||
+      caloriesState.goals?.proteinGrams !== regimen.proteinGrams ||
+      caloriesState.goals?.carbsGrams !== regimen.carbsGrams ||
+      caloriesState.goals?.fatGrams !== regimen.fatGrams
+
+    // Guard against re-render loop: only update when store actually needs changes
+    if (!mealsNeedSync && !goalsNeedSync) return
 
     update(draft => {
       if (!draft.calories) draft.calories = {}
       if (!draft.calories.days) draft.calories.days = {}
-      const curLogs = draft.calories.days[selectedDate] || {
-        breakfast: [],
-        lunch: [],
-        dinner: [],
-        snack: [],
-      }
 
-      const populated = populateDayWithRegimen(curLogs, todayRegimenData.regimen)
-
-      // Only write to store if new items were added
-      const slots = ['breakfast', 'lunch', 'dinner', 'snack']
-      let hasChanges = false
-      for (const slot of slots) {
-        if ((curLogs[slot]?.length || 0) !== populated[slot].length) {
-          hasChanges = true
-          break
+      if (mealsNeedSync) {
+        const draftLogs = draft.calories.days[selectedDate] || {
+          breakfast: [],
+          lunch: [],
+          dinner: [],
+          snack: [],
         }
+        draft.calories.days[selectedDate] = populateDayWithRegimen(draftLogs, regimen)
       }
 
-      if (hasChanges) {
-        draft.calories.days[selectedDate] = populated
-      }
-
-      // Sync daily macro & calorie targets
-      if (
-        draft.calories.goals?.targetKcal !== todayRegimenData.regimen.targetKcal ||
-        draft.calories.goals?.source !== 'diet_regimen'
-      ) {
-        draft.calories.goals = syncRegimenToGoals(draft, todayRegimenData.regimen)
+      if (goalsNeedSync) {
+        draft.calories.goals = syncRegimenToGoals(draft, regimen)
       }
     })
-  }, [selectedDate, syncWithRegimen, todayRegimenData, update])
+  }, [selectedDate, syncWithRegimen, todayRegimenData, caloriesState.days, caloriesState.goals, update])
 
   // --- Handlers ---
   const handleToggleSyncRegimen = () => {

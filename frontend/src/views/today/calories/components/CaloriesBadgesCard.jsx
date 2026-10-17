@@ -7,7 +7,7 @@ import { evaluateCalorieBadges } from '../../../../lib/badges/badges-model.js'
 export default function CaloriesBadgesCard({
   dayTotals,
   goals,
-  waterGlasses = 5,
+  waterGlasses = 0,
   streakDays = 7,
   dateIso,
   S: propS,

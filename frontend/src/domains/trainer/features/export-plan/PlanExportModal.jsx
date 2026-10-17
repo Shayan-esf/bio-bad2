@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import Icon from '../../../../components/ui/Icon.jsx'
+import BioPodLogo from '../../../../components/ui/BioPodLogo.jsx'
 
 export default function PlanExportModal({
   isOpen,
@@ -138,15 +139,18 @@ export default function PlanExportModal({
         <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-xs bg-white text-neutral-900 dark:bg-[var(--surface)] dark:text-[var(--label)] select-text print:p-0 print:m-0">
           {/* 1. Official Club & Coach Letterhead */}
           <div className="border-b-2 border-orange-500 pb-4 flex items-center justify-between flex-wrap gap-3">
-            <div className="space-y-1">
-              <div className="text-base sm:text-lg font-black text-orange-600 dark:text-orange-500 tracking-tight">
-                {gymName}
-              </div>
-              <div className="text-xs font-bold opacity-80">
-                مرکز سنجش عملکرد ورزشی، هایپرتروفی و ارتقای توان عضلانی
-              </div>
-              <div className="text-[11px] opacity-70">
-                صادرکننده: <b className="font-extrabold">{coachName}</b>
+            <div className="flex items-center gap-3">
+              <BioPodLogo size={42} interactive={false} />
+              <div className="space-y-0.5">
+                <div className="text-base sm:text-lg font-black text-orange-600 dark:text-orange-500 tracking-tight">
+                  {gymName}
+                </div>
+                <div className="text-xs font-bold opacity-80">
+                  مرکز سنجش عملکرد ورزشی، هایپرتروفی و ارتقای توان عضلانی
+                </div>
+                <div className="text-[11px] opacity-70">
+                  صادرکننده: <b className="font-extrabold">{coachName}</b>
+                </div>
               </div>
             </div>
 

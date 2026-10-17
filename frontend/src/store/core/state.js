@@ -10,7 +10,7 @@ import { DEFAULT_NUTRITION_TARGETS, DEFAULT_NUTRITION_PRESETS } from '../../lib/
 import { DEFAULT_CAFFEINE_SETTINGS } from '../../lib/caffeine/caffeine.js'
 import { DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
 import { DEFAULT_PROFILE } from '../../lib/profile/profile-model.js'
-import { createDefaultCalorieState } from '../../domains/calories/calorie-dataset.js'
+import { createDefaultCalorieState, purgeDummyCalorieData } from '../../domains/calories/calorie-dataset.js'
 import { DEFAULT_TRAINER_STATE } from '../../lib/trainer/trainer-defaults.js'
 
 export const KEY = 'gym_state_v1'
@@ -293,6 +293,7 @@ export function loadState() {
       const saved = JSON.parse(raw)
       const s = sanitizeAccent(Object.assign(clone(DEF), saved))
       if (!saved.lang) s.lang = detectedLang()
+      if (s.calories) s.calories = purgeDummyCalorieData(s.calories)
       return s
     }
   } catch (e) { /* ignore */ }
@@ -312,5 +313,6 @@ export function restoredStateFor(local, remote, dirty = false) {
   if (!remote || (hasData(local) && (dirty || (remote._ts || 0) < (local._ts || 0)))) return null
   const next = sanitizeAccent(Object.assign(clone(DEF), remote))
   if (local.active) next.active = local.active
+  if (next.calories) next.calories = purgeDummyCalorieData(next.calories)
   return next
 }

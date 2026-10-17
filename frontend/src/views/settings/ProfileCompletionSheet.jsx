@@ -10,26 +10,28 @@ import {
   INJURY_OPTIONS,
   SUPPLEMENT_OPTIONS,
 } from '../../lib/profile/profile-model.js'
+import { useStore } from '../../store/core/useStore.js'
 
 /**
  * Interactive Profile Completion Questionnaire («بهتر بشناسیمت»)
  * Modeled after Delband profile_completion_flow.dart & BioPad physiology engines
  */
 export default function ProfileCompletionSheet({ S, update, toast, close, isFa = true }) {
-  const currentProfile = profileOf(S)
+  const user = useStore(s => s.user)
+  const currentProfile = profileOf(S, user)
   const isFemale = currentProfile.gender === 'female'
 
   // State initialization from current profile
   const [goals, setGoals] = useState(
-    currentProfile.wellnessGoals?.length ? currentProfile.wellnessGoals : ['hypertrophy', 'recovery']
+    currentProfile.wellnessGoals?.length ? currentProfile.wellnessGoals : []
   )
-  const [trainingLevel, setTrainingLevel] = useState(currentProfile.trainingLevel || 'intermediate')
-  const [workoutDays, setWorkoutDays] = useState(currentProfile.workoutDaysPerWeek || 4)
+  const [trainingLevel, setTrainingLevel] = useState(currentProfile.trainingLevel || 'beginner')
+  const [workoutDays, setWorkoutDays] = useState(currentProfile.workoutDaysPerWeek || 3)
   const [wakeTime, setWakeTime] = useState(currentProfile.wakeTime || '07:00')
-  const [sleepTime, setSleepTime] = useState(currentProfile.sleepTime || '23:30')
+  const [sleepTime, setSleepTime] = useState(currentProfile.sleepTime || '23:00')
   const [caffeineSensitivity, setCaffeineSensitivity] = useState(currentProfile.caffeineSensitivity || 'normal')
   const [supplements, setSupplements] = useState(
-    currentProfile.supplements?.length ? currentProfile.supplements : ['whey', 'creatine', 'magnesium']
+    currentProfile.supplements?.length ? currentProfile.supplements : ['none']
   )
   const [injuries, setInjuries] = useState(
     currentProfile.injuries?.length ? currentProfile.injuries : ['none']

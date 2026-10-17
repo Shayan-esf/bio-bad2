@@ -11,24 +11,26 @@ import {
 } from '../../lib/profile/profile-model.js'
 import ProfileCompletionSheet from './ProfileCompletionSheet.jsx'
 import { useUI } from '../../store/ui/useUI.js'
+import { useStore } from '../../store/core/useStore.js'
 
 /**
  * Account Info & Biometrics Management Sheet
  * Direct replica of Delband account_info_screen.dart
  */
 export default function AccountInfoSheet({ S, update, toast, close, isFa = true }) {
-  const currentProfile = profileOf(S)
+  const user = useStore(s => s.user)
+  const currentProfile = profileOf(S, user)
 
   // Local state for interactive editing
   const [fullName, setFullName] = useState(currentProfile.fullName || '')
   const [phone, setPhone] = useState(currentProfile.phone || '')
   const [email, setEmail] = useState(currentProfile.email || '')
-  const [birthDate, setBirthDate] = useState(currentProfile.birthDate || '۱۳۷۵/۰۴/۱۵')
+  const [birthDate, setBirthDate] = useState(currentProfile.birthDate || '')
   const [gender, setGender] = useState(currentProfile.gender || 'male')
-  const [heightCm, setHeightCm] = useState(currentProfile.heightCm || 178)
-  const [weightKg, setWeightKg] = useState(currentProfile.weightKg || 76)
-  const [bloodType, setBloodType] = useState(currentProfile.bloodType || 'O+')
-  const [goal, setGoal] = useState(currentProfile.goal || 'hypertrophy')
+  const [heightCm, setHeightCm] = useState(currentProfile.heightCm || '')
+  const [weightKg, setWeightKg] = useState(currentProfile.weightKg || '')
+  const [bloodType, setBloodType] = useState(currentProfile.bloodType || '')
+  const [goal, setGoal] = useState(currentProfile.goal || '')
 
   const [activeDialog, setActiveDialog] = useState(null) // 'height' | 'weight' | 'blood' | 'goal' | 'gender'
 
@@ -64,13 +66,13 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
   // Save all profile changes
   const handleSave = () => {
     const updates = {
-      fullName,
-      phone,
-      email,
-      birthDate,
+      fullName: String(fullName).trim(),
+      phone: String(phone).trim(),
+      email: String(email).trim(),
+      birthDate: String(birthDate).trim(),
       gender,
-      heightCm,
-      weightKg,
+      heightCm: Number(heightCm) || null,
+      weightKg: Number(weightKg) || null,
       bloodType,
       goal,
     }
@@ -117,7 +119,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
             <div className="relative mb-2.5">
               <div className="w-20 h-20 rounded-full p-[2.5px] bg-gradient-to-br from-[#0284C7] to-[#38BDF8] shadow-sm">
                 <div className="w-full h-full rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[#0284C7] font-black text-[24px]">
-                  {fullName ? fullName.trim().charAt(0) : 'ش'}
+                  {fullName ? fullName.trim().charAt(0).toUpperCase() : (user?.name ? user.name.trim().charAt(0).toUpperCase() : '؟')}
                 </div>
               </div>
               <div className="absolute bottom-0 end-0 w-6 h-6 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-sm">
@@ -126,10 +128,10 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
             </div>
 
             <div className="text-[16px] font-extrabold text-[var(--label)]">
-              {fullName || (isFa ? 'کاربر بیوپاد' : 'BioPad Athlete')}
+              {fullName || (user?.name) || (isFa ? 'کاربر بیوپاد' : 'BioPad Athlete')}
             </div>
             <div className="text-[12px] text-[var(--label-3)] font-mono mt-0.5" dir="ltr">
-              {phone || '۰۹۱۲۳۴۵۶۷۸۹'}
+              {phone || (isFa ? 'شماره تماس ثبت نشده' : 'No phone set')}
             </div>
           </div>
 
@@ -298,10 +300,11 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
               <div className="flex items-center gap-2">
                 <input
                   type="number"
-                  min="120"
-                  max="220"
+                  min="50"
+                  max="250"
+                  placeholder="175"
                   value={heightCm}
-                  onChange={e => setHeightCm(Number(e.target.value) || 170)}
+                  onChange={e => setHeightCm(e.target.value)}
                   className="w-16 text-center text-[14px] font-black bg-[var(--surface-2)] text-[var(--label)] rounded-xl py-1 border border-black/5 dark:border-white/5"
                 />
                 <span className="text-[11px] font-bold text-[var(--label-3)]">{isFa ? 'cm' : 'cm'}</span>
@@ -320,10 +323,11 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
               <div className="flex items-center gap-2">
                 <input
                   type="number"
-                  min="35"
-                  max="180"
+                  min="30"
+                  max="250"
+                  placeholder="70"
                   value={weightKg}
-                  onChange={e => setWeightKg(Number(e.target.value) || 70)}
+                  onChange={e => setWeightKg(e.target.value)}
                   className="w-16 text-center text-[14px] font-black bg-[var(--surface-2)] text-[var(--label)] rounded-xl py-1 border border-black/5 dark:border-white/5"
                 />
                 <span className="text-[11px] font-bold text-[var(--label-3)]">{isFa ? 'kg' : 'kg'}</span>
@@ -344,6 +348,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
                 onChange={e => setBloodType(e.target.value)}
                 className="bg-[var(--surface-2)] text-[var(--label)] text-[12px] font-black rounded-xl px-2.5 py-1 border border-black/5 dark:border-white/5 cursor-pointer"
               >
+                <option value="">{isFa ? 'انتخاب کنید' : 'Select'}</option>
                 {BLOOD_TYPES.map(bt => (
                   <option key={bt} value={bt}>
                     {bt}

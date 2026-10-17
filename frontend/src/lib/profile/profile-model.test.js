@@ -48,6 +48,8 @@ describe('profile-model', () => {
   describe('calculateProfileCompletion', () => {
     it('scores empty or default profiles accurately', () => {
       expect(calculateProfileCompletion(null)).toBe(0)
+      expect(calculateProfileCompletion({})).toBe(0)
+      expect(calculateProfileCompletion(DEFAULT_PROFILE)).toBe(0)
     })
 
     it('calculates base 70% when all 8 base identity fields are complete', () => {
@@ -103,15 +105,38 @@ describe('profile-model', () => {
   describe('profileOf', () => {
     it('returns DEFAULT_PROFILE when state has no profile', () => {
       const p = profileOf({})
-      expect(p.fullName).toBe(DEFAULT_PROFILE.fullName)
-      expect(p.weightKg).toBe(DEFAULT_PROFILE.weightKg)
+      expect(p.fullName).toBe('')
+      expect(p.weightKg).toBe(null)
     })
 
     it('merges stored state onto DEFAULT_PROFILE', () => {
       const p = profileOf({ profile: { fullName: 'سارا', heightCm: 165 } })
       expect(p.fullName).toBe('سارا')
       expect(p.heightCm).toBe(165)
-      expect(p.weightKg).toBe(DEFAULT_PROFILE.weightKg)
+      expect(p.weightKg).toBe(null)
+    })
+
+    it('uses logged in user name when profile fullName is empty', () => {
+      const p = profileOf({}, { id: 'usr_1', name: 'رضا کمالی' })
+      expect(p.fullName).toBe('رضا کمالی')
+    })
+
+    it('cleanses legacy mock data if non-admin user has old default admin mock profile', () => {
+      const legacyMockState = {
+        profile: {
+          fullName: 'شایان (مدیر)',
+          email: 'admin@biopod.local',
+          phone: '۰۹۱۲۳۴۵۶۷۸۹',
+          heightCm: 178,
+          weightKg: 76,
+        },
+      }
+      const p = profileOf(legacyMockState, { id: 'usr_2', name: 'مهدی' })
+      expect(p.fullName).toBe('مهدی')
+      expect(p.email).toBe('')
+      expect(p.phone).toBe('')
+      expect(p.heightCm).toBe(null)
+      expect(calculateProfileCompletion(p)).toBe(9) // Only name is 1 out of 8 fields (~9%)
     })
   })
 

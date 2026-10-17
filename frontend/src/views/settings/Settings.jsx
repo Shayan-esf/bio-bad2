@@ -1023,10 +1023,10 @@ export default function Settings({ page = null, find = null, via = null }) {
     </>,
 
     account: () => {
-      const p = profileOf(S)
+      const p = profileOf(S, user)
       const completion = calculateProfileCompletion(p)
       const bmi = calculateBMI(p.heightCm, p.weightKg)
-      const goalObj = FITNESS_GOALS.find(g => g.id === p.goal) || FITNESS_GOALS[0]
+      const goalObj = FITNESS_GOALS.find(g => g.id === p.goal) || null
       const openAccountSheet = () => {
         useUI.getState().openSheet(close => (
           <AccountInfoSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
@@ -1044,7 +1044,7 @@ export default function Settings({ page = null, find = null, via = null }) {
           <div className="flex items-center gap-3.5 mb-3.5">
             <div className="w-14 h-14 rounded-full p-[2px] bg-gradient-to-br from-[#0284C7] to-[#38BDF8] shrink-0 shadow-sm">
               <div className="w-full h-full rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[#0284C7] font-black text-[20px]">
-                {p.fullName ? p.fullName.charAt(0) : <Icon name="personCircle" />}
+                {p.fullName ? p.fullName.charAt(0).toUpperCase() : <Icon name="personCircle" />}
               </div>
             </div>
             <div className="min-w-0 flex-1">
@@ -1058,8 +1058,12 @@ export default function Settings({ page = null, find = null, via = null }) {
               </div>
               <div className="text-[12px] text-[var(--label-2)] mt-0.5 font-medium flex items-center gap-2">
                 <span>{p.phone || user?.email || (lang === 'fa' ? 'حساب محلی' : 'Local account')}</span>
-                <span>•</span>
-                <span>{lang === 'fa' ? goalObj.labelFa : goalObj.labelEn}</span>
+                {goalObj && (
+                  <>
+                    <span>•</span>
+                    <span>{lang === 'fa' ? goalObj.labelFa : goalObj.labelEn}</span>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -1123,7 +1127,7 @@ export default function Settings({ page = null, find = null, via = null }) {
             icon="figureStrength"
             iconTint="var(--blue)"
             title={lang === 'fa' ? 'قد' : 'Height'}
-            value={lang === 'fa' ? `${toPersianDigits(p.heightCm)} سانتی‌متر` : `${p.heightCm} cm`}
+            value={p.heightCm > 0 ? (lang === 'fa' ? `${toPersianDigits(p.heightCm)} سانتی‌متر` : `${p.heightCm} cm`) : (lang === 'fa' ? 'ثبت نشده' : 'Not set')}
             accessory="chevron"
             onClick={openAccountSheet}
           />
@@ -1131,7 +1135,7 @@ export default function Settings({ page = null, find = null, via = null }) {
             icon="scale"
             iconTint="var(--acc)"
             title={lang === 'fa' ? 'وزن بدن' : 'Body Weight'}
-            value={lang === 'fa' ? `${toPersianDigits(p.weightKg)} کیلوگرم` : `${p.weightKg} kg`}
+            value={p.weightKg > 0 ? (lang === 'fa' ? `${toPersianDigits(p.weightKg)} کیلوگرم` : `${p.weightKg} kg`) : (lang === 'fa' ? 'ثبت نشده' : 'Not set')}
             accessory="chevron"
             onClick={openAccountSheet}
           />
@@ -1140,14 +1144,14 @@ export default function Settings({ page = null, find = null, via = null }) {
             iconTint="var(--teal)"
             title={lang === 'fa' ? 'شاخص توده‌ی بدنی (BMI)' : 'Body Mass Index (BMI)'}
             subtitle={lang === 'fa' ? bmi.labelFa : bmi.labelEn}
-            value={lang === 'fa' ? toPersianDigits(bmi.bmi) : String(bmi.bmi)}
+            value={bmi.bmi > 0 ? (lang === 'fa' ? toPersianDigits(bmi.bmi) : String(bmi.bmi)) : '–'}
             accessory={null}
           />
           <Row
             icon="heart"
             iconTint="var(--red)"
             title={lang === 'fa' ? 'گروه خونی' : 'Blood Type'}
-            value={p.bloodType || '–'}
+            value={p.bloodType || (lang === 'fa' ? 'ثبت نشده' : 'Not set')}
             accessory="chevron"
             onClick={openAccountSheet}
           />
@@ -1155,7 +1159,7 @@ export default function Settings({ page = null, find = null, via = null }) {
             icon="flame"
             iconTint="var(--orange)"
             title={lang === 'fa' ? 'هدف ورزشی اصلی' : 'Primary Fitness Goal'}
-            value={lang === 'fa' ? goalObj.labelFa : goalObj.labelEn}
+            value={goalObj ? (lang === 'fa' ? goalObj.labelFa : goalObj.labelEn) : (lang === 'fa' ? 'تعیین نشده' : 'Not set')}
             accessory="chevron"
             onClick={openAccountSheet}
           />
@@ -1268,10 +1272,10 @@ export default function Settings({ page = null, find = null, via = null }) {
 function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: propNav, go, lang, signOutHere, toast }) {
   const routerNav = useNavigate()
   const nav = propNav || routerNav
-  const profile = profileOf(S)
+  const profile = profileOf(S, user)
   const completionPercent = calculateProfileCompletion(profile)
   const bmi = calculateBMI(profile.heightCm, profile.weightKg)
-  const goalObj = FITNESS_GOALS.find(g => g.id === profile.goal) || FITNESS_GOALS[0]
+  const goalObj = FITNESS_GOALS.find(g => g.id === profile.goal) || null
   const sub = S?.subscription || DEFAULT_SUBSCRIPTION
   const allTiers = getActivePlanTiers(S)
   const tier = allTiers[sub.tier] || allTiers.plus || PLAN_TIERS.plus
@@ -1283,12 +1287,12 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
   // The account card: who this is, and the one line that matters about it.
   const acct = DEMO ? { title: t('Demo'), sub: t('Example data, only in this browser.') }
     : user ? {
-      title: user.name || t('Account'),
+      title: user.name || profile.fullName || t('Account'),
       sub: sync && sync.status && sync.status !== 'ok' ? t('Sync needs a look') : MOBILE ? t('Synced with your server') : t('Account, devices and sync'),
     }
-    : MOBILE ? { title: t('This phone'), sub: t('All data stays on this phone') }
-    : { title: t('Guest'), sub: t('Your data lives on this device. Sign in to sync.') }
-  const initial = user && !DEMO ? String(user.name || '?').trim().charAt(0).toUpperCase() : null
+    : MOBILE ? { title: profile.fullName || t('This phone'), sub: t('All data stays on this phone') }
+    : { title: profile.fullName || t('Guest'), sub: t('Your data lives on this device. Sign in to sync.') }
+  const initial = (user?.name || profile.fullName) && !DEMO ? String(user?.name || profile.fullName || '?').trim().charAt(0).toUpperCase() : null
   return <div className="narrow">
     <div className="sp-root-header sp-root-hdr">
       <h1 className="sp-root-title">{t('Settings')}</h1>

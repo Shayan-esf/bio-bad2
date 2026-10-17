@@ -10,6 +10,7 @@ import { motion } from 'framer-motion'
 import Icon from '../../components/ui/Icon.jsx'
 import { Button, Segmented } from '../../components/ui/controls.jsx'
 import BioPodLogo from '../../components/ui/BioPodLogo.jsx'
+import BrandLoadingScreen from '../../components/ui/BrandLoadingScreen.jsx'
 import { askAddDeviceData } from '../../sheets.jsx'
 import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from '../../components/auth/PasswordAuth.jsx'
 import { openDeviceLinkRedeem } from '../../components/auth/Passkeys.jsx'
@@ -87,10 +88,27 @@ export default function Login() {
   const config = useStore(s => s.config)
   const canGuest = guestAllowed(config)
   const pwOn = passwordOn(config)
+  const [isLoggingIn, setIsLoggingIn] = useState(false)
+
   const register = () => useUI.getState().openSheet(close => <RegisterSheet close={close} />)
   const signIn = async () => {
-    try { const u = await passkeyLogin(); setUser(u, { adopt: true }); await adoptProfile(askAddDeviceData); useUI.getState().toast(t('Welcome back, {0}', u.name)) }
-    catch (e) { if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') useUI.getState().toast(passkeyError(e, t('Sign-in failed'))) }
+    setIsLoggingIn(true)
+    try {
+      const u = await passkeyLogin()
+      setUser(u, { adopt: true })
+      await adoptProfile(askAddDeviceData)
+      useUI.getState().toast(t('Welcome back, {0}', u.name))
+    } catch (e) {
+      if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') {
+        useUI.getState().toast(passkeyError(e, t('Sign-in failed')))
+      }
+    } finally {
+      setIsLoggingIn(false)
+    }
+  }
+
+  if (isLoggingIn) {
+    return <BrandLoadingScreen message="در حال تأیید هویت و بارگذاری حساب..." />
   }
   const head = <>
     <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>

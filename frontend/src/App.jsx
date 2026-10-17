@@ -19,6 +19,7 @@ import { syncPushSubscription } from './lib/app/push.js'
 import { MOBILE } from './lib/app/mobile.js'
 import { exitWorkoutEdit, startFlow } from './sheets.jsx'
 import Icon from './components/ui/Icon.jsx'
+import BrandLoadingScreen from './components/ui/BrandLoadingScreen.jsx'
 import TabBar from './components/app/TabBar.jsx'
 import ErrorBoundary from './components/app/ErrorBoundary.jsx'
 import Modals from './components/app/Modals.jsx'
@@ -212,13 +213,9 @@ function Shell() {
   const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding
 
   const authed = user || isGuest
-  if (!ready && !authed) return (
-    <div id="app">
-      <div style={{ paddingTop: '44vh', display: 'flex', justifyContent: 'center', fontSize: 34, color: 'var(--label-3)' }}>
-        <Icon name="dumbbell" />
-      </div>
-    </div>
-  )
+  if (!ready && !authed) {
+    return <BrandLoadingScreen message="در حال همگام‌سازی و راه‌اندازی اپلیکیشن..." />
+  }
 
   return (
     <>

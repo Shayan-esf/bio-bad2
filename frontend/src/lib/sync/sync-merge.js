@@ -612,7 +612,7 @@ function applyDeletions(S, deleted) {
 const OWN_MERGE = new Set([
   '_ts', '_rev', '_wid', '_wids', '_unstamped', '_prior', 'active', 'unit', 'unitSet', 'resetAt', 'resetIds', 'deleted', 'edited', 'undone', 'routineOrder',
   'workouts', 'routines', 'customEx', 'equipProfiles', 'gymCards', 'bodyweight', 'measurements', 'favEx',
-  'exWeights', 'balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'dayNotes', 'caffeine', 'subscription',
+  'exWeights', 'balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'dayNotes', 'caffeine', 'subscription', 'profile',
 ])
 // Stamped per key instead of whole: one day of the plan, one exercise's note or bar.
 const PER_KEY = new Set(['week', 'dayPlan', 'exNotes', 'barWeights'])
@@ -873,6 +873,12 @@ export function mergeStates(a0, b0, { prefer } = {}) {
       ...clone(leadSub),
       invoices: invs.map(clone),
     }
+  }
+  if (n.profile || o.profile) {
+    const np = n.profile || {}, op = o.profile || {}
+    const pLead = (np._ts || 0) >= (op._ts || 0) ? np : op
+    const pOther = pLead === np ? op : np
+    out.profile = clone({ ...pOther, ...pLead })
   }
   // The plate-loading choices (lib/workout/plates.js) are stamped the same way: an exercise's loading and
   // a unit's plate inventory are each one choice, made on one device, that a later set logged on

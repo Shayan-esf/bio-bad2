@@ -4,30 +4,30 @@
 import { toPersianDigits } from '../i18n/persian-date.js'
 
 export const DEFAULT_PROFILE = {
-  fullName: 'شایان (مدیر)',
-  phone: '۰۹۱۲۳۴۵۶۷۸۹',
-  email: 'admin@biopod.local',
-  birthDate: '۱۳۷۵/۰۴/۱۵',
-  gender: 'male', // 'male' | 'female' | 'other'
-  heightCm: 178,
-  weightKg: 76,
-  bloodType: 'O+',
-  goal: 'hypertrophy', // 'hypertrophy' | 'fat_loss' | 'strength' | 'fitness' | 'recovery'
+  fullName: '',
+  phone: '',
+  email: '',
+  birthDate: '',
+  gender: '', // '' | 'male' | 'female' | 'other'
+  heightCm: null,
+  weightKg: null,
+  bloodType: '',
+  goal: '', // '' | 'hypertrophy' | 'fat_loss' | 'strength' | 'fitness' | 'recovery'
 
   // Deeper understanding questionnaire («بهتر بشناسیمت»):
   deepProfileDone: false,
-  workoutDaysPerWeek: 4, // 2, 3, 4, 5, 6
-  trainingLevel: 'intermediate', // 'beginner' | 'intermediate' | 'advanced'
-  wakeTime: '07:00', // HH:mm for caffeine window & circadian rhythm
-  sleepTime: '23:30', // HH:mm for sleep architecture & hydration cutoff
-  caffeineSensitivity: 'normal', // 'sensitive' | 'normal' | 'tolerant'
-  wellnessGoals: ['hypertrophy', 'recovery', 'strength'],
-  injuries: ['none'], // 'none' | 'knee' | 'lower_back' | 'shoulder' | 'wrist' | 'heart'
-  supplements: ['whey', 'creatine', 'magnesium', 'electrolytes'],
+  workoutDaysPerWeek: null, // 2, 3, 4, 5, 6
+  trainingLevel: '', // '' | 'beginner' | 'intermediate' | 'advanced'
+  wakeTime: '', // HH:mm for caffeine window & circadian rhythm
+  sleepTime: '', // HH:mm for sleep architecture & hydration cutoff
+  caffeineSensitivity: '', // '' | 'sensitive' | 'normal' | 'tolerant'
+  wellnessGoals: [],
+  injuries: [], // 'none' | 'knee' | 'lower_back' | 'shoulder' | 'wrist' | 'heart'
+  supplements: [],
   pregnancyStatus: '',
   cycleRegularity: '',
   medicationNote: '',
-  _ts: Date.now(),
+  _ts: 0,
 }
 
 export const FITNESS_GOALS = [
@@ -103,17 +103,17 @@ export function calculateBMI(heightCm, weightKg) {
  */
 export function calculateProfileCompletion(profile) {
   if (!profile) return 0
-  const p = { ...DEFAULT_PROFILE, ...profile }
+  const p = profile
 
   const baseFields = [
-    p.fullName && p.fullName.trim().length > 0,
-    p.phone && p.phone.trim().length > 0,
-    p.email && p.email.trim().length > 0,
-    p.birthDate && p.birthDate.trim().length > 0,
+    Boolean(p.fullName && String(p.fullName).trim().length > 0),
+    Boolean(p.phone && String(p.phone).trim().length > 0),
+    Boolean(p.email && String(p.email).trim().length > 0),
+    Boolean(p.birthDate && String(p.birthDate).trim().length > 0),
     Boolean(p.gender),
     Boolean(p.bloodType),
     Boolean(p.goal),
-    p.heightCm > 0 && p.weightKg > 0,
+    Boolean(p.heightCm && p.weightKg && Number(p.heightCm) > 0 && Number(p.weightKg) > 0),
   ]
   const completedBaseCount = baseFields.filter(Boolean).length
   const baseScore = Math.round((completedBaseCount / 8) * 70)
@@ -124,11 +124,30 @@ export function calculateProfileCompletion(profile) {
 /**
  * Normalizes and extracts profile from state
  */
-export function profileOf(S) {
-  if (!S?.profile) return { ...DEFAULT_PROFILE }
+export function profileOf(S, user = null) {
+  const raw = S?.profile || {}
+  // Sanitize legacy mock profile artifact if it was set from older hardcoded defaults
+  const isMock = raw.email === 'admin@biopod.local' && raw.phone === '۰۹۱۲۳۴۵۶۷۸۹' && (!user || !user.admin)
+  const p = isMock ? {
+    ...raw,
+    fullName: user?.name && user.name !== 'Guest' ? user.name : '',
+    phone: '',
+    email: '',
+    birthDate: '',
+    heightCm: null,
+    weightKg: null,
+    bloodType: '',
+    goal: '',
+    deepProfileDone: false,
+    wellnessGoals: [],
+    supplements: [],
+  } : raw
+
+  const fallbackName = p.fullName || (user?.name && user.name !== 'Guest' ? user.name : '')
   return {
     ...DEFAULT_PROFILE,
-    ...S.profile,
+    ...p,
+    fullName: fallbackName,
   }
 }
 

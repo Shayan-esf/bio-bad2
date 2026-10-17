@@ -9,7 +9,7 @@ import CardIcon from '../../../../components/ui/CardIcon.jsx'
 export default function CaloriesStreakCard({
   days: propDays,
   goals: propGoals,
-  waterGlasses = 5,
+  waterGlasses = 0,
   targetGlasses = 8,
   streakDays: propStreakDays,
   bestStreakDays: propBestStreakDays,
