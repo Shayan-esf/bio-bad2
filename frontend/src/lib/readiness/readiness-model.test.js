@@ -5,6 +5,7 @@ import {
   evaluateSleepPillar,
   evaluateStressMoodPillar,
   evaluateActivityStrainPillar,
+  evaluateBiometricsPillar,
   calculateComprehensiveReadiness,
   calculateWeeklyReadinessHistory,
   STRESS_LEVELS,
@@ -144,5 +145,45 @@ describe('Readiness & Recovery Model', () => {
     const history = calculateWeeklyReadinessHistory(S, '2026-10-16', 7)
     expect(history.length).toBe(7)
     expect(history[6].dateIso).toBe('2026-10-16')
+  })
+
+  it('evaluates biometric pillar with HRV and resting heart rate', () => {
+    const SWithBiometrics = {
+      readiness: {
+        '2026-10-16': { hrvRmssd: 78, restingHeartRate: 52, recorded: true },
+      },
+    }
+    const pillar = evaluateBiometricsPillar(SWithBiometrics, '2026-10-16')
+    expect(pillar.recorded).toBe(true)
+    expect(pillar.score).toBeGreaterThanOrEqual(95)
+    expect(pillar.hrv).toBe(78)
+    expect(pillar.rhr).toBe(52)
+    expect(pillar.weight).toBe(0.25)
+
+    const SLowHrv = {
+      readiness: {
+        '2026-10-16': { hrvRmssd: 30, restingHeartRate: 88, recorded: true },
+      },
+    }
+    const lowPillar = evaluateBiometricsPillar(SLowHrv, '2026-10-16')
+    expect(lowPillar.score).toBeLessThanOrEqual(40)
+  })
+
+  it('integrates biometric pillar into 4-pillar comprehensive readiness', () => {
+    const S = {
+      sleep: {
+        '2026-10-16': { totalMinutes: 480, recorded: true, quality: 'deep' },
+      },
+      readiness: {
+        '2026-10-16': { stress: 2, mood: 4, energy: 4, soreness: 'none', hrvRmssd: 82, restingHeartRate: 54, recorded: true },
+      },
+      workouts: [],
+    }
+    const res = calculateComprehensiveReadiness(S, '2026-10-16')
+    expect(res.hasBiometrics).toBe(true)
+    expect(res.pillars.biometrics.recorded).toBe(true)
+    expect(res.pillars.biometrics.weight).toBe(0.25)
+    expect(res.pillars.sleep.weight).toBe(0.35)
+    expect(res.score).toBeGreaterThanOrEqual(90)
   })
 })

@@ -89,7 +89,7 @@ export default function TraineesDirectorySection({
           <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs">
             {[
               { id: 'all', label: 'همه' },
-              { id: 'critical', label: '⚠️ خطر ریزش' },
+              { id: 'critical', label: ' خطر ریزش' },
               { id: 'moderate', label: 'متوسط' },
               { id: 'low', label: 'پایدار' },
             ].map(r => (

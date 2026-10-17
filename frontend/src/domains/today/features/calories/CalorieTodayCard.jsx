@@ -35,6 +35,10 @@ export default function CalorieTodayCard({ S, todayISO }) {
   const carbsPct = Math.min(100, Math.round(((totals.carbs || 0) / (goals.carbsGrams || 1)) * 100))
   const fatPct = Math.min(100, Math.round(((totals.fat || 0) / (goals.fatGrams || 1)) * 100))
 
+  const healthDaily = S?.healthMetrics?.dailySummaries?.[dateStr]
+  const steps = healthDaily?.steps || 0
+  const activeBurnedKcal = healthDaily?.activeCalories || 0
+
   return (
     <div
       onClick={() => nav('/calories')}
@@ -235,6 +239,19 @@ export default function CalorieTodayCard({ S, todayISO }) {
           </div>
         </div>
       </div>
+
+      {/* 4. Wearable Steps & Active Burned Calories */}
+      {steps > 0 && (
+        <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-[11px] text-[var(--label-2)]">
+          <div className="flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400">
+            <Icon name="flame" style={{ fontSize: 13 }} />
+            <span>{toFaNum(steps)} گام روزانه ({toFaNum(activeBurnedKcal)} کالری فعال)</span>
+          </div>
+          <span className="text-[10px] text-[var(--label-3)]">
+            {isFa ? 'همگام‌شده با ساعت' : 'Health Connect'}
+          </span>
+        </div>
+      )}
     </div>
   )
 }

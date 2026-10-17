@@ -177,9 +177,10 @@ export function getPersianWeekDays(referenceDate = new Date()) {
 /**
  * Calculate dynamic real calorie trends from store days
  */
-export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate = new Date()) {
+export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate = new Date(), healthSummaries = {}) {
   const targetKcal = goals.targetKcal || 2000
   const tdee = goals.tdee || 2200
+  const bmr = goals.bmr || Math.round(tdee * 0.72)
   const todayIso = new Date().toISOString().split('T')[0]
 
   // 1. Week (7 Persian week days)
@@ -189,6 +190,12 @@ export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate 
     const totals = calculateDayTotals(dayLog)
     const delta = totals.kcal - targetKcal
     const kept = totals.kcal > 0 && Math.abs(delta) <= targetKcal * 0.15
+
+    const health = healthSummaries[w.dateIso]
+    const measuredActive = health?.activeCalories || 0
+    const steps = health?.steps || 0
+    const burned = measuredActive > 0 ? Math.round(bmr + measuredActive) : tdee
+
     return {
       label: w.label,
       nameFa: w.nameFa,
@@ -198,7 +205,10 @@ export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate 
       carbs: totals.carbs,
       fat: totals.fat,
       eaten: totals.kcal,
-      burned: tdee,
+      burned,
+      steps,
+      activeCalories: measuredActive,
+      hasHealthData: Boolean(measuredActive > 0 || steps > 0),
       kept,
       isToday: w.dateIso === todayIso,
     }
@@ -222,7 +232,10 @@ export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate 
       sumProtein += totals.protein
       sumCarbs += totals.carbs
       sumFat += totals.fat
-      sumBurned += tdee
+
+      const health = healthSummaries[iso]
+      const measuredActive = health?.activeCalories || 0
+      sumBurned += measuredActive > 0 ? Math.round(bmr + measuredActive) : tdee
     }
 
     monthBars.push({

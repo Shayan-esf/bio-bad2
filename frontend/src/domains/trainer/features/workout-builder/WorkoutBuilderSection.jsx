@@ -213,11 +213,11 @@ export default function WorkoutBuilderSection({
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                 showMuscleReport
                   ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-                  : 'bg-[var(--surface-2)] text-[var(--label)] border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5'
+                  : 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25 hover:bg-purple-500/20'
               }`}
             >
               <Icon name="activity" size={13} className={showMuscleReport ? 'text-white' : 'text-purple-500'} />
-              <span>{showMuscleReport ? 'بستن گزارش عضلانی' : 'جدول و آنالیز عضلانی'}</span>
+              <span>{showMuscleReport ? 'بستن آنالیز و نقشه عضلانی' : 'مشاهده نقشه و بالانس عضلانی'}</span>
             </button>
 
             <button
@@ -351,7 +351,17 @@ export default function WorkoutBuilderSection({
         </div>
       </div>
 
-      {/* 2. Days Tabs & Exercise List Card */}
+      {/* 2. Trainee Muscle Distribution & Biomechanics Heatmap Section (Prominently Placed) */}
+      {showMuscleReport && (
+        <div className="pt-0.5">
+          <TraineeMuscleAnalyticsSection
+            selectedTrainee={selectedTrainee}
+            activeDayIdx={activeDayIdx}
+          />
+        </div>
+      )}
+
+      {/* 3. Days Tabs & Exercise List Card */}
       <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
         {/* Days Navigation Bar */}
         <div className="flex items-center justify-between gap-2 overflow-x-auto pb-2 border-b border-[var(--sep)]">
@@ -418,8 +428,9 @@ export default function WorkoutBuilderSection({
               </div>
             </div>
 
-            {/* Exercises Table with Superset Bundling & 1RM Engine */}
-            <div className="overflow-x-auto rounded-xl border border-[var(--sep)]">
+            {/* Exercises List (Desktop Table + Mobile Responsive Cards) */}
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--sep)]">
               <table className="w-full text-start text-xs border-collapse">
                 <thead>
                   <tr className="bg-[var(--surface-2)] border-b border-[var(--sep)] text-[var(--label-3)] text-[11px] font-bold">
@@ -654,6 +665,197 @@ export default function WorkoutBuilderSection({
                 </tbody>
               </table>
             </div>
+
+            {/* Mobile Cards View */}
+            <div className="block md:hidden space-y-3">
+              {(currentDay.exercises || []).map((ex, exIdx) => {
+                const catEx = EXIDX[ex.id]
+                const contraindication = detectContraindication(ex.name, selectedTrainee?.notes)
+                const isSuperset = ex.supersetGroup || ex.setType === 'superset'
+                const baseOneRm = estimateOneRmBase(ex.name)
+
+                return (
+                  <div
+                    key={ex.id || exIdx}
+                    className={`p-3 rounded-2xl border transition-all text-start space-y-2.5 ${
+                      isSuperset
+                        ? 'bg-purple-500/5 border-purple-500/30'
+                        : 'bg-[var(--surface-2)]/60 border-[var(--sep)]'
+                    }`}
+                  >
+                    {/* Header Row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {catEx ? (
+                          <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-[var(--sep)] bg-[var(--surface)] flex items-center justify-center">
+                            <Thumb ex={catEx} />
+                          </div>
+                        ) : (
+                          <div className="w-8 h-8 rounded-lg shrink-0 border border-[var(--sep)] bg-amber-500/10 text-amber-600 flex items-center justify-center">
+                            <Icon name="dumbbell" size={14} />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="font-extrabold text-[var(--label)] text-xs truncate">
+                            {ex.name}
+                          </div>
+                          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                            {isSuperset && (
+                              <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded bg-purple-600 text-white">
+                                سوپرست {ex.supersetGroup || 'A'}{ex.supersetOrder || '1'}
+                              </span>
+                            )}
+                            {catEx?.t && (
+                              <span className="text-[9.5px] px-1.5 py-0.2 rounded bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)]">
+                                {catEx.t}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSuperset(ex, 'A')}
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold border transition-colors cursor-pointer ${
+                            isSuperset
+                              ? 'bg-purple-600 text-white border-purple-600'
+                              : 'bg-[var(--surface)] text-[var(--label-3)] border-[var(--sep)]'
+                          }`}
+                        >
+                          SS
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveExercise(ex.id)}
+                          className="p-1 rounded text-[var(--label-3)] hover:text-rose-500 cursor-pointer"
+                        >
+                          <Icon name="trash" size={13} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Biomechanical Caution Alert on mobile */}
+                    {contraindication && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveCautionModal({ exId: ex.id, exName: ex.name, ...contraindication })}
+                        className={`w-full flex items-center gap-1.5 text-[10.5px] font-bold p-1.5 rounded-lg border text-start ${
+                          contraindication.severity === 'critical'
+                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                            : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                        }`}
+                      >
+                        <Icon name="alertTriangle" size={12} className="shrink-0" />
+                        <span className="truncate">{contraindication.label}</span>
+                      </button>
+                    )}
+
+                    {/* Compact Inputs Grid */}
+                    <div className="grid grid-cols-4 gap-1.5 text-[11px]">
+                      <div className="p-1.5 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-center">
+                        <span className="block text-[9.5px] text-[var(--label-3)]">ست</span>
+                        <input
+                          type="number"
+                          value={ex.sets}
+                          onChange={e => onUpdateExerciseField(ex.id, 'sets', e.target.value)}
+                          className="w-full text-center font-bold text-[var(--label)] bg-transparent focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="p-1.5 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-center">
+                        <span className="block text-[9.5px] text-[var(--label-3)]">تکرار</span>
+                        <input
+                          type="text"
+                          value={ex.reps}
+                          onChange={e => onUpdateExerciseField(ex.id, 'reps', e.target.value)}
+                          className="w-full text-center font-mono font-bold text-[var(--label)] bg-transparent focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="p-1.5 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-center">
+                        <span className="block text-[9.5px] text-[var(--label-3)]">RPE</span>
+                        <input
+                          type="text"
+                          value={ex.rpe}
+                          onChange={e => onUpdateExerciseField(ex.id, 'rpe', e.target.value)}
+                          className="w-full text-center font-bold text-amber-600 dark:text-amber-400 bg-transparent focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="p-1.5 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-center">
+                        <span className="block text-[9.5px] text-[var(--label-3)]">استراحت</span>
+                        <input
+                          type="number"
+                          value={ex.restSec}
+                          onChange={e => onUpdateExerciseField(ex.id, 'restSec', e.target.value)}
+                          className="w-full text-center font-mono font-bold text-[var(--label)] bg-transparent focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Target Load & 1RM Row on Mobile */}
+                    <div className="flex items-center gap-1.5">
+                      <div className="flex-1 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[var(--surface)] border border-[var(--sep)]">
+                        <span className="text-[10px] text-[var(--label-3)]">وزن هدف:</span>
+                        <input
+                          type="text"
+                          value={ex.load}
+                          placeholder="مثلاً 85kg"
+                          onChange={e => onUpdateExerciseField(ex.id, 'load', e.target.value)}
+                          className="text-left font-bold text-xs text-[var(--label)] bg-transparent focus:outline-none w-24"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveOneRmCalc(activeOneRmCalc?.exId === ex.id ? null : { exId: ex.id, baseOneRm })}
+                        className="px-2.5 py-1.5 rounded-xl text-[10.5px] font-black bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/25 shrink-0"
+                      >
+                        %1RM
+                      </button>
+                    </div>
+
+                    {/* Mobile 1RM popover */}
+                    {activeOneRmCalc?.exId === ex.id && (
+                      <div className="p-2 rounded-xl bg-[var(--surface)] border border-purple-500/30 shadow-md text-[10px] space-y-1.5">
+                        <div className="flex items-center justify-between font-bold text-[var(--label-2)] border-b border-[var(--sep)] pb-1">
+                          <span>پایه 1RM تخمینی: {baseOneRm}kg</span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveOneRmCalc(null)}
+                            className="text-rose-500 font-black"
+                          >
+                            ×
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1">
+                          {[65, 70, 75, 80, 85, 90].map(pct => {
+                            const kg = Math.round(((baseOneRm * pct) / 100) / 2.5) * 2.5
+                            return (
+                              <button
+                                key={pct}
+                                type="button"
+                                onClick={() => handleApply1RmPct(ex.id, pct, baseOneRm)}
+                                className="p-1 rounded bg-[var(--surface-2)] hover:bg-purple-600 hover:text-white border border-[var(--sep)] font-mono transition-colors text-center"
+                              >
+                                {pct}٪ ({kg}k)
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+
+              {(!currentDay.exercises || currentDay.exercises.length === 0) && (
+                <div className="p-6 text-center text-xs text-[var(--label-3)] rounded-xl border border-[var(--sep)] bg-[var(--surface-2)]/40">
+                  حرکتی برای این جلسه ثبت نشده است. روی «افزودن حرکت» کلیک کنید.
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -743,16 +945,6 @@ export default function WorkoutBuilderSection({
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* 4. Trainee Muscle Distribution & Biomechanics Heatmap Section */}
-      {showMuscleReport && (
-        <div className="pt-1">
-          <TraineeMuscleAnalyticsSection
-            selectedTrainee={selectedTrainee}
-            activeDayIdx={activeDayIdx}
-          />
         </div>
       )}
     </div>

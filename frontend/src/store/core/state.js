@@ -104,6 +104,15 @@ export const DEF = {
   trainer: {
     ...DEFAULT_TRAINER_STATE,
   },
+  // Connected Health Connect biometric telemetry & wearable integrations
+  healthMetrics: {
+    enabled: false,
+    lastSyncAt: null,
+    autoSync: true,
+    providers: {
+      healthConnect: { available: false, granted: false, lastSync: null },
+    },
+  },
   queue: null,   // a planner's floating week (lib/sync/queue.js) — via the API, or by this rotation feature (below)
   // The in-app rotation's reusable definition — { id, sequence, label } (lib/workout/rotation.js). Never
   // a live queue: it only ever feeds `queue`, and `queue.rotationId` says the pass is managed here.

@@ -268,34 +268,38 @@ export default function ProgressPhotosReviewSection({
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs">
-                  <label className="text-[var(--label-3)]">قبل:</label>
-                  <select
-                    value={beforeItem?.id}
-                    onChange={e => setCompareBeforePhotoId(e.target.value)}
-                    className="px-2 py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] font-bold text-[var(--label)] cursor-pointer"
-                  >
-                    {history.map(h => (
-                      <option key={h.id} value={h.id}>
-                        {h.jalaliDate} - {h.phase}
-                      </option>
-                    ))}
-                  </select>
+                <div className="flex items-center gap-2 text-xs flex-wrap">
+                  <div className="flex items-center gap-1.5">
+                    <label className="text-[var(--label-3)]">قبل:</label>
+                    <select
+                      value={beforeItem?.id}
+                      onChange={e => setCompareBeforePhotoId(e.target.value)}
+                      className="px-2 py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] font-bold text-[var(--label)] cursor-pointer text-xs"
+                    >
+                      {history.map(h => (
+                        <option key={h.id} value={h.id}>
+                          {h.jalaliDate} - {h.phase}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
                   <span className="text-[var(--label-3)]">در برابر</span>
 
-                  <label className="text-[var(--label-3)]">بعد:</label>
-                  <select
-                    value={afterItem?.id}
-                    onChange={e => setCompareAfterPhotoId(e.target.value)}
-                    className="px-2 py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] font-bold text-[var(--label)] cursor-pointer"
-                  >
-                    {history.map(h => (
-                      <option key={h.id} value={h.id}>
-                        {h.jalaliDate} - {h.phase}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5">
+                    <label className="text-[var(--label-3)]">بعد:</label>
+                    <select
+                      value={afterItem?.id}
+                      onChange={e => setCompareAfterPhotoId(e.target.value)}
+                      className="px-2 py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] font-bold text-[var(--label)] cursor-pointer text-xs"
+                    >
+                      {history.map(h => (
+                        <option key={h.id} value={h.id}>
+                          {h.jalaliDate} - {h.phase}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
 

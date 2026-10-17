@@ -80,13 +80,78 @@ function localMorning(iso) {
   return new Date(y, m - 1, d, 8, 0, 0, 0).getTime()
 }
 
-/** Everything the state has to give Health Connect: { sessions, weights }. */
-export function healthRecords(S, { nameOf, speedUnit }) {
+/** Everything the state has to give Health Connect: { sessions, weights, nutritions, hydrations }. */
+export function healthRecords(S, { nameOf, speedUnit } = {}) {
   const unit = S?.unit === 'lb' ? 'lb' : 'kg'
-  return {
+  const out = {
     sessions: (S?.workouts || []).map(w => sessionRecord(w, { unit, nameOf, speedUnit })).filter(Boolean),
     weights: (S?.bodyweight || []).map(b => weightRecord(b, unit)).filter(Boolean),
   }
+  const nuts = nutritionRecords(S)
+  const hyds = hydrationRecords(S)
+  if (nuts.length > 0) out.nutritions = nuts
+  if (hyds.length > 0) out.hydrations = hyds
+  return out
+}
+
+/** Nutrition records from daily calorie and macro logs */
+export function nutritionRecords(S) {
+  const days = S?.calories?.days || {}
+  const out = []
+  const slotTimes = { breakfast: 8, lunch: 13, dinner: 20, snack: 16 }
+  for (const [iso, day] of Object.entries(days)) {
+    if (!day) continue
+    for (const slot of ['breakfast', 'lunch', 'dinner', 'snack']) {
+      const items = Array.isArray(day[slot]) ? day[slot] : []
+      if (items.length === 0) continue
+      let kcal = 0, protein = 0, carbs = 0, fat = 0
+      for (const it of items) {
+        if (it.consumed === false) continue
+        kcal += it.kcal || 0
+        protein += it.protein || 0
+        carbs += it.carbs || 0
+        fat += it.fat || 0
+      }
+      if (kcal > 0 || protein > 0 || carbs > 0 || fat > 0) {
+        const [y, m, d] = iso.split('-').map(Number)
+        if (!y || !m || !d) continue
+        const hour = slotTimes[slot] || 12
+        const start = new Date(y, m - 1, d, hour, 0, 0, 0).getTime()
+        out.push({
+          id: `opengym-nut-${iso}-${slot}`,
+          start,
+          end: start + 30 * 60000,
+          calories: Math.round(kcal),
+          protein: Math.round(protein),
+          carbs: Math.round(carbs),
+          fat: Math.round(fat),
+          name: slot.charAt(0).toUpperCase() + slot.slice(1),
+        })
+      }
+    }
+  }
+  return out
+}
+
+/** Hydration records from daily water tracker */
+export function hydrationRecords(S) {
+  const days = S?.calories?.days || {}
+  const out = []
+  for (const [iso, day] of Object.entries(days)) {
+    const ml = day?.waterMl || (day?.water != null ? day.water * 250 : 0)
+    if (ml > 0) {
+      const [y, m, d] = iso.split('-').map(Number)
+      if (!y || !m || !d) continue
+      const start = new Date(y, m - 1, d, 12, 0, 0, 0).getTime()
+      out.push({
+        id: `opengym-hyd-${iso}`,
+        start,
+        end: start + 10 * 60000,
+        liters: Math.round((ml / 1000) * 100) / 100,
+      })
+    }
+  }
+  return out
 }
 
 // A record's content as a short fingerprint, to tell a changed record from one already written as
@@ -113,23 +178,39 @@ export function recordKey(rec) {
  * Returns { sessions, weights, remove: { sessions: [id], weights: [id] }, written } — `written`
  * being what the phone has written once the sync went through.
  */
-export function planSync({ sessions, weights }, written = {}) {
+export function planSync({ sessions = [], weights = [], nutritions = [], hydrations = [] } = {}, written = {}) {
   const next = {}
-  const out = { sessions: [], weights: [], remove: { sessions: [], weights: [] } }
+  const out = {
+    sessions: [],
+    weights: [],
+    remove: { sessions: [], weights: [] }
+  }
+  if (nutritions.length > 0 || Object.values(written).some(w => w?.k === 'nutrition')) {
+    out.nutritions = []
+    out.remove.nutritions = []
+  }
+  if (hydrations.length > 0 || Object.values(written).some(w => w?.k === 'hydration')) {
+    out.hydrations = []
+    out.remove.hydrations = []
+  }
   const take = (list, k, into) => {
     for (const rec of list) {
       if (next[rec.id]) continue   // two workouts with one id: the first is the one written
       const h = recordKey(rec)
       next[rec.id] = { k, h }
-      if (written[rec.id]?.h !== h) into.push(rec)
+      if (written[rec.id]?.h !== h && into) into.push(rec)
     }
   }
   take(sessions, 'session', out.sessions)
   take(weights, 'weight', out.weights)
+  if (out.nutritions) take(nutritions, 'nutrition', out.nutritions)
+  if (out.hydrations) take(hydrations, 'hydration', out.hydrations)
   for (const [id, was] of Object.entries(written || {})) {
     if (next[id]) continue
     if (was?.k === 'session') out.remove.sessions.push(id)
     else if (was?.k === 'weight') out.remove.weights.push(id)
+    else if (was?.k === 'nutrition' && out.remove.nutritions) out.remove.nutritions.push(id)
+    else if (was?.k === 'hydration' && out.remove.hydrations) out.remove.hydrations.push(id)
   }
   out.written = next
   return out
@@ -138,9 +219,137 @@ export function planSync({ sessions, weights }, written = {}) {
 /** Every record this phone wrote, by type — what "remove what openGym wrote" takes away. */
 export function writtenIds(written = {}) {
   const out = { sessions: [], weights: [] }
+  if (Object.values(written).some(w => w?.k === 'nutrition')) out.nutritions = []
+  if (Object.values(written).some(w => w?.k === 'hydration')) out.hydrations = []
   for (const [id, was] of Object.entries(written || {})) {
     if (was?.k === 'session') out.sessions.push(id)
     else if (was?.k === 'weight') out.weights.push(id)
+    else if (was?.k === 'nutrition' && out.nutritions) out.nutritions.push(id)
+    else if (was?.k === 'hydration' && out.hydrations) out.hydrations.push(id)
   }
+  return out
+}
+
+/**
+ * Downsamples high-frequency heart rate samples into 1-minute buckets,
+ * filtering out sensor disconnect glitches (< 30 bpm or > 230 bpm).
+ */
+export function downsampleHeartRate(samples = [], bucketMinutes = 1) {
+  if (!Array.isArray(samples) || samples.length === 0) return []
+  const valid = samples.filter(s => s && s.t > 0 && s.bpm >= 30 && s.bpm <= 230)
+  if (valid.length === 0) return []
+
+  const bucketMs = bucketMinutes * 60000
+  const buckets = new Map()
+
+  for (const s of valid) {
+    const bucketKey = Math.floor(s.t / bucketMs) * bucketMs
+    let b = buckets.get(bucketKey)
+    if (!b) {
+      b = { count: 0, sum: 0, min: s.bpm, max: s.bpm }
+      buckets.set(bucketKey, b)
+    }
+    b.count++
+    b.sum += s.bpm
+    b.min = Math.min(b.min, s.bpm)
+    b.max = Math.max(b.max, s.bpm)
+  }
+
+  const out = []
+  for (const [t, b] of buckets.entries()) {
+    out.push({
+      t,
+      bpm: Math.round(b.sum / b.count),
+      min: b.min,
+      max: b.max,
+    })
+  }
+
+  return out.sort((a, b) => a.t - b.t)
+}
+
+/**
+ * Deduplicates and merges overlapping sleep sessions from multiple watches/sources.
+ */
+export function mergeOverlappingSleep(sessions = []) {
+  if (!Array.isArray(sessions) || sessions.length <= 1) return sessions || []
+  const sorted = [...sessions]
+    .filter(s => s && s.start > 0 && s.end > s.start)
+    .sort((a, b) => a.start - b.start)
+
+  if (sorted.length <= 1) return sorted
+
+  const merged = []
+  let curr = sorted[0]
+
+  for (let i = 1; i < sorted.length; i++) {
+    const next = sorted[i]
+    if (next.start <= curr.end) {
+      curr = {
+        ...curr,
+        end: Math.max(curr.end, next.end),
+        title: curr.title || next.title,
+        stages: (curr.stages || []).concat(next.stages || []),
+      }
+    } else {
+      merged.push(curr)
+      curr = next
+    }
+  }
+  merged.push(curr)
+  return merged
+}
+
+/**
+ * Maps a Health Connect SleepSessionRecord to OpenGym domain sleep format (S.sleep[isoDate]).
+ */
+export function mapSleepRecordToDomain(session) {
+  if (!session || !session.start || !session.end) return null
+  const fallbackOffset = -new Date().getTimezoneOffset() * 60
+  const startOffsetMs = (session.startZoneOffsetSeconds != null ? session.startZoneOffsetSeconds : fallbackOffset) * 1000
+  const endOffsetMs = (session.endZoneOffsetSeconds != null
+    ? session.endZoneOffsetSeconds
+    : (session.startZoneOffsetSeconds != null ? session.startZoneOffsetSeconds : fallbackOffset)) * 1000
+
+  // Adjusted UTC timestamps so getUTC* reflect the location's local time at measurement
+  const startDate = new Date(Number(session.start) + startOffsetMs)
+  const endDate = new Date(Number(session.end) + endOffsetMs)
+
+  const iso = endDate.toISOString().slice(0, 10)
+  const bedHours = String(startDate.getUTCHours()).padStart(2, '0')
+  const bedMins = String(startDate.getUTCMinutes()).padStart(2, '0')
+  const wakeHours = String(endDate.getUTCHours()).padStart(2, '0')
+  const wakeMins = String(endDate.getUTCMinutes()).padStart(2, '0')
+
+  const diffMs = Number(session.end) - Number(session.start)
+  const mainMinutes = Math.max(0, Math.round(diffMs / 60000))
+
+  return {
+    iso,
+    entry: {
+      recorded: true,
+      bedTime: `${bedHours}:${bedMins}`,
+      wakeTime: `${wakeHours}:${wakeMins}`,
+      mainMinutes,
+      napMinutes: 0,
+      totalMinutes: mainMinutes,
+      quality: mainMinutes >= 450 ? 'excellent' : mainMinutes >= 390 ? 'good' : 'fair',
+      factors: ['health_connect_sync'],
+      notes: 'همگام‌سازی خودکار از Health Connect',
+      _ts: Date.now()
+    }
+  }
+}
+
+/**
+ * Maps incoming Health Connect vitals into domain metrics.
+ */
+export function mapVitalsToDomain(rawVitals = {}) {
+  const out = {}
+  if (rawVitals.restingHeartRate != null) out.restingHeartRate = Math.round(Number(rawVitals.restingHeartRate))
+  if (rawVitals.hrvRmssd != null) out.hrvRmssd = Math.round(Number(rawVitals.hrvRmssd))
+  if (rawVitals.steps != null) out.steps = Math.max(0, Math.round(Number(rawVitals.steps)))
+  if (rawVitals.activeCalories != null) out.activeCalories = Math.max(0, Math.round(Number(rawVitals.activeCalories)))
+  if (rawVitals.weightKg != null) out.weightKg = Number(Number(rawVitals.weightKg).toFixed(2))
   return out
 }

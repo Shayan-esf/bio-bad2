@@ -226,8 +226,98 @@ export default function TraineeMuscleAnalyticsSection({
   const displayedMuscles = showAllMuscles ? filteredMuscles : filteredMuscles.slice(0, 8)
   const maxMuscleSets = rankedMuscles.length > 0 ? (activeLoad[rankedMuscles[0]] || 1) : 1
 
+  const biopad = selectedTrainee?.biopadSync
+  const notes = selectedTrainee?.notes
+  const hasInjuriesOrWarnings = Boolean(notes?.injuries || notes?.prohibitedExercises)
+
   return (
     <div className="space-y-4 font-sans text-start">
+      {/* Trainee Physiological Awareness & BioPad Telemetry Strip */}
+      {(biopad || hasInjuriesOrWarnings) && (
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3">
+          <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5 flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                <Icon name="heart" size={15} />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0">
+                  وضعیت فیزیولوژیک و پایش زنده شاگرد ({selectedTrainee?.name})
+                </h3>
+                <p className="text-[10.5px] text-[var(--label-3)] m-0">
+                  همگام‌سازی تلمتری سلامت، باتری ریکاوری و موارد احتیاطی حین چینش برنامه
+                </p>
+              </div>
+            </div>
+            {biopad?.recoveryBattery != null && (
+              <span
+                className={`px-2.5 py-1 rounded-full text-[10.5px] font-mono font-extrabold border ${
+                  biopad.recoveryBattery >= 75
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                    : biopad.recoveryBattery >= 50
+                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25'
+                }`}
+              >
+                باتری ریکاوری: {toPersianDigits(biopad.recoveryBattery)}٪
+              </span>
+            )}
+          </div>
+
+          {/* Biometrics 4 Quick Indicators */}
+          {biopad && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+                <div className="text-[10.5px] text-[var(--label-3)]">میانگین خواب شبانه</div>
+                <div className="text-sm font-black font-mono text-[var(--label)] mt-0.5">
+                  {toPersianDigits(biopad.sleepAvgHours || 0)} <span className="text-[10px] font-normal text-[var(--label-3)]">ساعت</span>
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+                <div className="text-[10.5px] text-[var(--label-3)]">مصرف آب روزانه</div>
+                <div className="text-sm font-black font-mono text-cyan-600 dark:text-cyan-400 mt-0.5">
+                  {toPersianDigits(biopad.waterAvgLiters || 0)} <span className="text-[10px] font-normal text-[var(--label-3)]">لیتر</span>
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+                <div className="text-[10.5px] text-[var(--label-3)]">فشار تمرین اخیر (RPE)</div>
+                <div className="text-sm font-black font-mono text-purple-600 dark:text-purple-400 mt-0.5">
+                  {toPersianDigits(biopad.strainAvgRpe || 0)} <span className="text-[10px] font-normal text-[var(--label-3)]">از ۱۰</span>
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+                <div className="text-[10.5px] text-[var(--label-3)]">آمادگی سیستم عصبی</div>
+                <div className="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                  {biopad.recoveryBattery >= 75 ? 'عالی (Full Drive)' : biopad.recoveryBattery >= 50 ? 'متوسط (معمولی)' : 'نیازمند کاهش بار'}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Active Contraindications & Injury Guard Banner */}
+          {hasInjuriesOrWarnings && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs space-y-1.5">
+              <div className="flex items-center gap-1.5 font-black text-amber-700 dark:text-amber-400">
+                <Icon name="alertTriangle" size={14} />
+                <span>محدودیت‌های پاتولوژیک و حرکات ممنوعه شاگرد:</span>
+              </div>
+              {notes?.injuries && (
+                <div className="text-[11px] text-[var(--label)] leading-relaxed">
+                  <span className="font-bold text-amber-600 dark:text-amber-400">آسیب‌دیدگی: </span>
+                  {notes.injuries}
+                </div>
+              )}
+              {notes?.prohibitedExercises && (
+                <div className="text-[11px] text-[var(--label)] leading-relaxed">
+                  <span className="font-bold text-rose-600 dark:text-rose-400">حرکات ممنوعه: </span>
+                  {notes.prohibitedExercises}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 1. Header Card with Scope Filter */}
       <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-3">

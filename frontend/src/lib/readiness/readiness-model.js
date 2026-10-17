@@ -75,13 +75,20 @@ export function readinessOf(S, iso = todayISO()) {
 
   const soreness = custom.soreness || note?.sorenessLevel || (note?.soreness?.length > 0 ? 'moderate' : 'none')
 
-  const recorded = Boolean(custom.recorded || custom._ts || note?.energy || note?.mood || custom.stress)
+  const hrvRmssd = Number(custom.hrvRmssd) || Number(custom.hrv) || null
+  const restingHeartRate = Number(custom.restingHeartRate) || Number(custom.rhr) || null
+  const source = custom.source || (hrvRmssd || restingHeartRate ? 'health_connect' : 'manual')
+
+  const recorded = Boolean(custom.recorded || custom._ts || note?.energy || note?.mood || custom.stress || hrvRmssd || restingHeartRate)
 
   return {
     stress,
     mood,
     energy,
     soreness,
+    hrvRmssd,
+    restingHeartRate,
+    source,
     recorded,
     _ts: custom._ts || null,
   }
@@ -90,13 +97,16 @@ export function readinessOf(S, iso = todayISO()) {
 /**
  * Update readiness subjective fields immutably and sync with dayNotes
  */
-export function withReadinessLogged(S, iso = todayISO(), { stress, mood, energy, soreness }, now = Date.now()) {
+export function withReadinessLogged(S, iso = todayISO(), { stress, mood, energy, soreness, hrvRmssd, restingHeartRate, source }, now = Date.now()) {
   const current = readinessOf(S, iso)
   const updatedEntry = {
     stress: stress ?? current.stress,
     mood: mood ?? current.mood,
     energy: energy ?? current.energy,
     soreness: soreness ?? current.soreness,
+    hrvRmssd: hrvRmssd !== undefined ? hrvRmssd : current.hrvRmssd,
+    restingHeartRate: restingHeartRate !== undefined ? restingHeartRate : current.restingHeartRate,
+    source: source ?? current.source,
     recorded: true,
     _ts: now,
   }
@@ -305,6 +315,87 @@ export function evaluateActivityStrainPillar(S, iso = todayISO()) {
 }
 
 /**
+ * Calculate Biometrics & Autonomic Nervous System Pillar (HRV & Resting Heart Rate)
+ */
+export function evaluateBiometricsPillar(S, iso = todayISO()) {
+  const r = readinessOf(S, iso)
+  const healthDaily = S?.healthMetrics?.dailySummaries?.[iso]
+
+  const hrv = r.hrvRmssd ?? healthDaily?.hrvRmssd ?? null
+  const rhr = r.restingHeartRate ?? healthDaily?.restingHeartRate ?? null
+
+  if (!hrv && !rhr) {
+    return {
+      score: 80,
+      weight: 0,
+      recorded: false,
+      titleFa: 'سیستم عصبی و نوسان قلبی (HRV)',
+      statusFa: 'دریافت‌نشده از ساعت هوشمند',
+      tone: '#9CA3AF',
+      detailsFa: 'اتصال به Health Connect برای پایش هوشمند HRV و ضربان استراحت',
+      hrv: null,
+      rhr: null,
+    }
+  }
+
+  let hrvScore = 80
+  let rhrScore = 80
+
+  if (hrv) {
+    if (hrv >= 75) hrvScore = 100
+    else if (hrv >= 60) hrvScore = 90
+    else if (hrv >= 45) hrvScore = 75
+    else if (hrv >= 35) hrvScore = 55
+    else hrvScore = 35
+  }
+
+  if (rhr) {
+    if (rhr <= 55) rhrScore = 100
+    else if (rhr <= 65) rhrScore = 90
+    else if (rhr <= 75) rhrScore = 75
+    else if (rhr <= 85) rhrScore = 55
+    else rhrScore = 35
+  }
+
+  const score = hrv && rhr
+    ? Math.round((hrvScore * 0.6) + (rhrScore * 0.4))
+    : (hrv ? hrvScore : rhrScore)
+
+  let tone = '#0284C7'
+  let statusFa = 'وضعیت ریکاوری بیومتریک نرمال'
+
+  if (score >= 88) {
+    tone = '#10B981'
+    statusFa = 'ریکاوری عالی سیستم عصبی خودکار (HRV بالا)'
+  } else if (score >= 70) {
+    tone = '#0284C7'
+    statusFa = 'ثبات ضربان استراحت و سیستم پاراسمپاتیک'
+  } else if (score >= 50) {
+    tone = '#F59E0B'
+    statusFa = 'خستگی متوسط سیستم عصبی (افت HRV)'
+  } else {
+    tone = '#EF4444'
+    statusFa = 'فشار شدید سمپاتیک / احتمال بیش‌تمرینی یا کمبود خواب'
+  }
+
+  const parts = []
+  if (hrv) parts.push(`HRV: ${Math.round(hrv)}ms`)
+  if (rhr) parts.push(`ضربان استراحت: ${Math.round(rhr)}bpm`)
+
+  return {
+    score,
+    weight: 0.25,
+    recorded: true,
+    titleFa: 'سیستم عصبی و نوسان قلبی (HRV)',
+    statusFa,
+    tone,
+    detailsFa: parts.join(' · ') || statusFa,
+    hrv: hrv ? Math.round(hrv) : null,
+    rhr: rhr ? Math.round(rhr) : null,
+  }
+}
+
+/**
  * Master Comprehensive Readiness & Recovery Engine
  */
 export function calculateComprehensiveReadiness(S, iso = todayISO()) {
@@ -325,10 +416,12 @@ export function calculateComprehensiveReadiness(S, iso = todayISO()) {
       pillBg: 'var(--status-good-bg)',
       pillFg: 'var(--status-good-text)',
       hasSleep: true,
+      hasBiometrics: false,
       pillars: {
         sleep: evaluateSleepPillar(S, iso),
         stressMood: evaluateStressMoodPillar(S, iso),
         strain: evaluateActivityStrainPillar(S, iso),
+        biometrics: evaluateBiometricsPillar(S, iso),
       },
       recommendation: {
         titleFa: 'تغذیه، هیدراتاسیون و خواب امشب',
@@ -350,10 +443,12 @@ export function calculateComprehensiveReadiness(S, iso = todayISO()) {
       pillBg: 'var(--status-good-bg)',
       pillFg: 'var(--status-good-text)',
       hasSleep: true,
+      hasBiometrics: false,
       pillars: {
         sleep: evaluateSleepPillar(S, iso),
         stressMood: evaluateStressMoodPillar(S, iso),
         strain: evaluateActivityStrainPillar(S, iso),
+        biometrics: evaluateBiometricsPillar(S, iso),
       },
       recommendation: {
         titleFa: 'حفظ تمرکز و زمان استراحت ست‌ها',
@@ -366,13 +461,31 @@ export function calculateComprehensiveReadiness(S, iso = todayISO()) {
   const sleepPillar = evaluateSleepPillar(S, iso)
   const stressMoodPillar = evaluateStressMoodPillar(S, iso)
   const strainPillar = evaluateActivityStrainPillar(S, iso)
+  const biometricsPillar = evaluateBiometricsPillar(S, iso)
 
-  // Weighted calculation: Sleep (40%), Stress/Mood (30%), Activity Strain (30%)
-  const rawScore = Math.round(
-    (sleepPillar.score * sleepPillar.weight) +
-    (stressMoodPillar.score * stressMoodPillar.weight) +
-    (strainPillar.score * strainPillar.weight)
-  )
+  let rawScore
+  if (biometricsPillar.recorded) {
+    // 4-pillar model when wearable data is connected:
+    // Sleep: 35%, Biometrics/HRV: 25%, Stress/Mood: 20%, Strain: 20%
+    sleepPillar.weight = 0.35
+    biometricsPillar.weight = 0.25
+    stressMoodPillar.weight = 0.20
+    strainPillar.weight = 0.20
+    rawScore = Math.round(
+      (sleepPillar.score * 0.35) +
+      (biometricsPillar.score * 0.25) +
+      (stressMoodPillar.score * 0.20) +
+      (strainPillar.score * 0.20)
+    )
+  } else {
+    // Standard 3-pillar model:
+    // Sleep: 40%, Stress/Mood: 30%, Strain: 30%
+    rawScore = Math.round(
+      (sleepPillar.score * sleepPillar.weight) +
+      (stressMoodPillar.score * stressMoodPillar.weight) +
+      (strainPillar.score * strainPillar.weight)
+    )
+  }
 
   const overallScore = Math.max(10, Math.min(100, rawScore))
 
@@ -445,10 +558,12 @@ export function calculateComprehensiveReadiness(S, iso = todayISO()) {
     pillFg: tone,
     hasSleep: sleepPillar.recorded,
     hasMood: stressMoodPillar.recorded,
+    hasBiometrics: biometricsPillar.recorded,
     pillars: {
       sleep: sleepPillar,
       stressMood: stressMoodPillar,
       strain: strainPillar,
+      biometrics: biometricsPillar,
     },
     recommendation,
   }

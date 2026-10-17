@@ -38,7 +38,9 @@ export default function TabBar({ onStart }) {
     (cur === 'settings' && k === 'home') ||
     (cur === 'daily-note' && k === 'home') ||
     (cur === 'muscles' && k === 'library') ||
-    (cur === 'structural-balance' && k === 'stats')
+    (cur === 'structural-balance' && k === 'stats') ||
+    (cur === 'sleep' && k === 'health') ||
+    (cur === 'readiness' && k === 'health')
 
   const running = !!S.active && cur !== 'workout' && !S.active.editingWorkoutId && !S.active.backfill && S.active.start > 0
   const startWorkout = () => {
@@ -84,7 +86,7 @@ export default function TabBar({ onStart }) {
         {running ? <span className="tab-time"><Elapsed start={S.active.start} /></span>
           : <span>{t('Smart Assistant')}</span>}
       </button>
-      <Tab active={on('calories')} icon="apple" label={t('Calorie counter')} onClick={() => nav('/calories')} />
+      <Tab active={on('health')} icon="heart" label={t('Health')} onClick={() => nav('/health')} />
       <Tab active={on('stats')} icon="chart" label={t('Stats')} onClick={() => nav('/stats')} />
       <Tab active={on('library')} icon="dumbbell" label={t('Exercises')} onClick={() => nav('/library')} />
     </nav>

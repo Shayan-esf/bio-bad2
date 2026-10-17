@@ -5,6 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadHealthStore } from '../../health/store.js';
 
 const DATA = process.env.DATA_DIR || '/data';
 
@@ -343,6 +344,40 @@ export function summarizeCircadianAndSleep(profile, clientContext, state) {
 }
 
 /**
+ * Summarizes connected Health Connect biometric telemetry (RHR, HRV, sleep, steps)
+ */
+export function summarizeHealthVitals(uid) {
+  if (!uid) return '';
+  const store = loadHealthStore(uid);
+  if (!store || !store.dailySummaries || Object.keys(store.dailySummaries).length === 0) return '';
+
+  const dates = Object.keys(store.dailySummaries).sort();
+  const recentDates = dates.slice(-7);
+  if (recentDates.length === 0) return '';
+
+  const latestDate = recentDates[recentDates.length - 1];
+  const latest = store.dailySummaries[latestDate] || {};
+
+  const lines = [];
+  if (latest.sleepMinutes) {
+    const hrs = (latest.sleepMinutes / 60).toFixed(1);
+    lines.push(`خواب آخرین روز ثبت‌شده (${latestDate}): ${hrs} ساعت (کیفیت/امتیاز: ${latest.sleepScore || 'نرمال'}٪)`);
+  }
+  if (latest.restingHeartRate) {
+    lines.push(`ضربان قلب استراحت (RHR): ${latest.restingHeartRate} bpm`);
+  }
+  if (latest.hrvRmssd) {
+    lines.push(`شاخص نوسان ضربان (HRV RMSSD): ${latest.hrvRmssd} ms (آمادگی سیستم عصبی خودمختار)`);
+  }
+  if (latest.steps) {
+    lines.push(`گام‌های روزانه: ${latest.steps.toLocaleString('fa-IR')} گام${latest.activeCalories ? ` | کالری فعال: ${latest.activeCalories} kcal` : ''}`);
+  }
+
+  if (lines.length === 0) return '';
+  return `• داده‌های بیومتریک و پایش سلامت متصل (Health Connect):\n  ${lines.join('\n  ')}`;
+}
+
+/**
  * Summarizes weekly muscle volume load compared against Hypertrophy Landmarks (MEV/MRV)
  */
 export function summarizeMuscleVolumeLoad(state, clientContext) {
@@ -513,6 +548,7 @@ export function extractFullUserRagProfile(uid, clientContext = null) {
   const safetySummary = summarizeInjuriesAndSafety(profile, clientUp);
   const biofeedbackSummary = summarizeSubjectiveFeedback(state, clientContext);
   const circadianSummary = summarizeCircadianAndSleep(profile, clientContext, state);
+  const healthVitalsSummary = summarizeHealthVitals(uid);
   const volumeLoadSummary = summarizeMuscleVolumeLoad(state, clientContext);
   const liftProgressionSummary = summarizeLiftProgression(state);
 
@@ -533,6 +569,7 @@ export function extractFullUserRagProfile(uid, clientContext = null) {
     safetySummary,
     biofeedbackSummary,
     circadianSummary,
+    healthVitalsSummary,
     volumeLoadSummary,
     liftProgressionSummary,
     `• برنامه‌ها و روتین‌های تمرینی کاربر (از صفحه برنامه):\n${routinesSummary}`,

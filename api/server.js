@@ -18,6 +18,7 @@ import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
 import { assistantRoutes } from './assistant/routes.js';
 import { calorieRoutes } from './calories/routes.js';
+import { healthRoutes } from './health/routes.js';
 import { startCadence } from './coach/cadence.js';
 import { startWarmup } from './coach/warmup.js';
 import { dayReminderPush, nudgePush, restTimerPush, testPush } from './push-messages.js';
@@ -3919,6 +3920,9 @@ const routes = {
 
   /* ---------- Calorie Counter & AI Food Vision Analysis ---------- */
   ...calorieRoutes({ json, readBody, readSession }),
+
+  /* ---------- Health Connect & Biometric Telemetry ---------- */
+  ...healthRoutes({ json, readBody, readSession }),
 
   /* ---------- photos & videos ---------- */
   // Absent, not refusing, when MEDIA_UPLOADS=0: a 404 is what a server from before the feature

@@ -666,6 +666,266 @@ export const BIOPOD_ADDONS = [
     rating: 5.0,
     retention: 98,
   },
+
+  // 13. Health Connect: Steps & Mobility
+  {
+    id: 'health_steps_activity',
+    name: 'گام‌شمار و تحرک روزانه',
+    englishName: 'Daily Steps & Mobility',
+    tagline: 'پایش گام‌ها، مسافت طی‌شده و زمان فعالیت روزانه از سنسورهای حرکتی',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'band',
+    icon: 'steps',
+    colors: ['#F59E0B', '#FBBF24'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'در طول روز', want: 'می‌خواهم تعداد گام‌ها و مسافت پیموده‌شده را مشاهده کنم.' }
+    ],
+    features: [
+      { icon: 'steps', title: 'شمارش دقیق گام‌ها', detail: 'همگام با پایشگر حرکتی و سنسور گوشی' }
+    ],
+    installs: 15400,
+    rating: 4.9,
+    retention: 94,
+  },
+
+  // 14. Health Connect: Heart Rate
+  {
+    id: 'health_vitals_heart',
+    name: 'ضربان قلب زنده و استراحت',
+    englishName: 'Heart Rate & Resting BPM',
+    tagline: 'پایش لحظه‌ای ضربان قلب، نبض استراحت و تفکیک زون‌های تمرینی',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'band',
+    icon: 'heart',
+    colors: ['#F43F5E', '#FB7185'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'در حین تمرین و استراحت', want: 'می‌خواهم ضربان قلب لحظه‌ای و میانگین استراحت را بسنجم.' }
+    ],
+    features: [
+      { icon: 'heart', title: 'ضربان قلب زنده', detail: 'نمایش زون‌های هوازی و چربی‌سوزی' }
+    ],
+    installs: 17200,
+    rating: 4.95,
+    retention: 96,
+  },
+
+  // 15. Health Connect: HRV & Nervous System
+  {
+    id: 'health_hrv_recovery',
+    name: 'تغییرپذیری ضربان قلب (HRV)',
+    englishName: 'Heart Rate Variability (HRV)',
+    tagline: 'سنجش شاخص RMSSD و توازن سیستم عصبی سمپاتیک و پاراسمپاتیک',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'band',
+    icon: 'bolt',
+    colors: ['#8B5CF6', '#A78BFA'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'صبح پس از بیدار شدن', want: 'می‌خواهم نوسان HRV را با خط پایه مقایسه کنم.' }
+    ],
+    features: [
+      { icon: 'bolt', title: 'تحلیل RMSSD', detail: 'ارزیابی تنش عصبی و ریکاوری' }
+    ],
+    installs: 14800,
+    rating: 4.9,
+    retention: 95,
+  },
+
+  // 16. Health Connect: Sleep Telemetry
+  {
+    id: 'health_sleep_telemetry',
+    name: 'پایش عمیق خواب و استیج‌ها',
+    englishName: 'Sleep Telemetry & Stages',
+    tagline: 'تفکیک مراحل خواب عمیق، REM، سبک و بیداری از ساعت هوشمند',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'band',
+    icon: 'moon',
+    colors: ['#0284C7', '#38BDF8'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'پس از خواب شبانه', want: 'می‌خواهم استیج‌های خواب عمیق و کیفیت ریکاوری مغزی را ببینم.' }
+    ],
+    features: [
+      { icon: 'moon', title: 'تفکیک استیج‌های خواب', detail: 'تحلیل دقیق خواب عمیق و REM' }
+    ],
+    installs: 16100,
+    rating: 4.9,
+    retention: 93,
+  },
+
+  // 17. Health Connect: Energy Burn & Calories
+  {
+    id: 'health_calories_burn',
+    name: 'کالری‌سوزی و مصرف انرژی',
+    englishName: 'Energy Expenditure & Burn',
+    tagline: 'پایش کالری فعال تمرین و متابولیسم پایه (BMR) از ساعت هوشمند',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'band',
+    icon: 'flame',
+    colors: ['#F97316', '#FB923C'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'پایان روز', want: 'می‌خواهم کالری کل سوزانده‌شده را بسنجم.' }
+    ],
+    features: [
+      { icon: 'flame', title: 'کالری فعال و غیرفعال', detail: 'محاسبه دقیق مصرف انرژی روزانه' }
+    ],
+    installs: 13900,
+    rating: 4.85,
+    retention: 91,
+  },
+
+  // 18. Health Connect: SpO2 Blood Oxygen
+  {
+    id: 'health_blood_oxygen',
+    name: 'سطح اکسیژن خون (SpO2)',
+    englishName: 'Blood Oxygen (SpO2)',
+    tagline: 'پایش اشباع اکسیژن خون در فعالیت و خواب',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'band',
+    icon: 'drop',
+    colors: ['#0D9488', '#2DD4BF'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'در طول شب یا تمرین', want: 'می‌خواهم از عدم افت اکسیژن خون مطمئن شوم.' }
+    ],
+    features: [
+      { icon: 'drop', title: 'سنجش SpO2', detail: 'هشدار افت اکسیژن شبانه' }
+    ],
+    installs: 11200,
+    rating: 4.8,
+    retention: 90,
+  },
+
+  // 19. Health Connect: Blood Pressure
+  {
+    id: 'health_blood_pressure',
+    name: 'فشار خون و سلامت عروق',
+    englishName: 'Blood Pressure Telemetry',
+    tagline: 'پایش فشار سیستولیک و دیاستولیک متصل به دستگاه فشارسنج یا ساعت',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'gadget',
+    icon: 'activity',
+    colors: ['#3B82F6', '#60A5FA'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'ثبت چکاپ دوره‌ای', want: 'می‌خواهم فشار خون و نبض را ثبت و رصد کنم.' }
+    ],
+    features: [
+      { icon: 'activity', title: 'پایش سیستولیک/دیاستولیک', detail: 'رده‌بندی بالینی استاندارد' }
+    ],
+    installs: 9400,
+    rating: 4.85,
+    retention: 92,
+  },
+
+  // 20. Health Connect: Body Composition
+  {
+    id: 'health_body_composition',
+    name: 'ترکیب بدنی و آنتروپومتری',
+    englishName: 'Body Composition & Scale',
+    tagline: 'همگام‌سازی خودکار وزن، درصد چربی و BMI از ترازوی هوشمند',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'gadget',
+    icon: 'scale',
+    colors: ['#10B981', '#34D399'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'توزین صبحگاهی', want: 'می‌خواهم تغییرات چربی و وزن بدون ثبت دستی ذخیره شود.' }
+    ],
+    features: [
+      { icon: 'scale', title: 'پایش خودکار وزن و چربی', detail: 'اتصال مستقیم به ترازوی هوشمند' }
+    ],
+    installs: 14500,
+    rating: 4.9,
+    retention: 94,
+  },
+
+  // Health Connect: Nightly Skin Temperature
+  {
+    id: 'health_skin_temperature',
+    name: 'دمای پوست در خواب',
+    englishName: 'Nightly Skin Temperature',
+    tagline: 'پایش انحراف دمای مچ دست در خواب نسبت به خط پایه جهت تشخیص زودهنگام التهاب و بیماری',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'band',
+    icon: 'thermometer',
+    colors: ['#FB923C', '#FDBA74'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'پس از بیداری صبحگاهی', want: 'می‌خواهم نوسان دمای شبانه بدنم را ببینم تا علائم کوفتگی یا شروع سرماخوردگی را زودتر ردیابی کنم.' }
+    ],
+    features: [
+      { icon: 'thermometer', title: 'سنجش انحراف دما', detail: 'مقایسه میلی‌درجه‌ای با خط پایه پایدار خواب' }
+    ],
+    installs: 9200,
+    rating: 4.85,
+    retention: 91,
+  },
+
+  // Health: Women's Health & Menstrual Cycle
+  {
+    id: 'health_menstrual_cycle',
+    name: 'سلامت زنان و چرخه هورمونی',
+    englishName: "Women's Health & Cycle",
+    tagline: 'پایش فازهای فیزیولوژیک چرخه قاعدگی و تطبیق هوشمند شدت و حجم تمرینات با وضعیت هورمونی',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'phone',
+    icon: 'flower',
+    colors: ['#F43F5E', '#EC4899'],
+    enabled: true,
+    badge: 'سلامت',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    jobs: [
+      { when: 'هنگام برنامه‌ریزی جلسات تمرینی هفتگی', want: 'می‌خواهم بدانم در کدام فاز چرخه قرار دارم تا بار و وزنه تمرین را مطابق توان عضلانی تنظیم کنم.' }
+    ],
+    features: [
+      { icon: 'flower', title: 'تفکیک ۴ فاز هورمونی', detail: 'راهنمای تمرینی فازهای فولیکولار، تخمک‌گذاری، لوتئال و قاعدگی' }
+    ],
+    installs: 11400,
+    rating: 4.96,
+    retention: 97,
+  },
 ]
 
 export function addonById(id) {

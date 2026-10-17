@@ -63,6 +63,7 @@ import {
 } from '../../lib/profile/profile-model.js'
 import ProfileCompletionSheet from './ProfileCompletionSheet.jsx'
 import AccountInfoSheet from './AccountInfoSheet.jsx'
+import HealthConnectModalSheet from './HealthConnectModalSheet.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
 
 /* Settings (v1.3.11). The root is one screen: an account card, eleven rows that each open a page
@@ -965,7 +966,7 @@ export default function Settings({ page = null, find = null, via = null }) {
         {/* Android only: the system folder picker (#161). iOS shows Documents in Files already. */}
         {MOBILE && android && S.autoBackup && <BackupFolderRow />}
       </Section>
-      {MOBILE && android && <HealthConnectCard S={S} toast={toast} />}
+      {MOBILE && android && <HealthConnectCard S={S} toast={toast} update={update} />}
       <Section title={t('Bring data in')}>
         <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
         <Row icon="download" iconTint="var(--teal)" title={t('Import from another app')}
@@ -2298,10 +2299,11 @@ function RegisterInline({ close, setUser, pushState, pullState, toast }) {
 // its own file (lib/app/health-sync.js) and not in S, so it never switches on anywhere else. The card
 // stays out of the way on a phone without Health Connect, and only points to installing it on
 // Android 13 and lower, where it is an app of its own.
-function HealthConnectCard({ S, toast }) {
+function HealthConnectCard({ S, toast, update }) {
   const [st, setSt] = useState(null)
   const [h, setH] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [showDetail, setShowDetail] = useState(false)
   useEffect(() => {
     let gone = false
     Promise.all([healthStatus(), loadHealth()]).then(([s, f]) => { if (!gone) { setSt(s); setH(f) } }).catch(() => {})
@@ -2348,16 +2350,29 @@ function HealthConnectCard({ S, toast }) {
   })
 
   return (
-    <Section title={t('Health Connect')}
-      footer={h.on ? t('Workouts and weigh-ins go to Health Connect when you finish or change them. openGym reads nothing back.') : null}>
-      <Row icon="heart" iconTint="var(--red)" title={t('Write to Health Connect')}
-        subtitle={t('Finished workouts and weigh-ins, from this phone only.')}>
-        <Switch checked={!!h.on} disabled={busy} onChange={v => (v ? turnOn() : askOff())} />
-      </Row>
-      {h.on && h.error === 'permission' && <Row icon="warning" iconTint="var(--orange)"
-        title={t('Permission withdrawn. Tap to allow again')} accessory="chevron" onClick={turnOn} />}
-      {h.on && <Row icon="list" iconTint="var(--blue)" title={t('Open Health Connect')}
-        accessory="chevron" onClick={() => openHealthConnect().catch(() => {})} />}
-    </Section>
+    <>
+      <Section title={t('Health Connect')}
+        footer={h.on ? t('Workouts and weigh-ins sync with Health Connect. Manage permissions and live biometrics below.') : null}>
+        <Row icon="heart" iconTint="var(--red)" title={t('Write to Health Connect')}
+          subtitle={t('Finished workouts and weigh-ins, from this phone only.')}>
+          <Switch checked={!!h.on} disabled={busy} onChange={v => (v ? turnOn() : askOff())} />
+        </Row>
+        {h.on && <Row icon="bolt" iconTint="var(--accent)" title={t('Biometrics & live sync')}
+          subtitle={t('Sleep, resting heart rate, HRV and manual sync')}
+          accessory="chevron" onClick={() => setShowDetail(true)} />}
+        {h.on && h.error === 'permission' && <Row icon="warning" iconTint="var(--orange)"
+          title={t('Permission withdrawn. Tap to allow again')} accessory="chevron" onClick={turnOn} />}
+        {h.on && <Row icon="list" iconTint="var(--blue)" title={t('Open Health Connect')}
+          accessory="chevron" onClick={() => openHealthConnect().catch(() => {})} />}
+      </Section>
+      {showDetail && (
+        <HealthConnectModalSheet
+          S={S}
+          update={update}
+          toast={toast}
+          close={() => setShowDetail(false)}
+        />
+      )}
+    </>
   )
 }

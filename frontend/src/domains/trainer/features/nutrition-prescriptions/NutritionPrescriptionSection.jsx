@@ -409,9 +409,7 @@ export default function NutritionPrescriptionSection({
                 <h2 className="text-xs sm:text-base font-black text-[var(--label)] m-0 truncate">
                   تجویز رژیم غذایی، کالری و بانک تغذیه شاگرد
                 </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-                  متصل به بانک غذا
-                </span>
+                
               </div>
               <p className="text-[11px] sm:text-xs text-[var(--label-3)] m-0 mt-0.5 truncate">
                 دستیار هوشمند محاسبه کالری‌اولیه، توزیع درشت‌مغذی‌ها و تنظیم وعده‌ها

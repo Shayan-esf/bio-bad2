@@ -63,6 +63,7 @@ import SubscriptionPlansView from './views/settings/SubscriptionPlansView.jsx'
 import CoachTraineesView from './views/trainer/CoachTraineesView.jsx'
 import ArticlesView from './views/articles/ArticlesView.jsx'
 import ArticleDetailView from './views/articles/ArticleDetailView.jsx'
+import HealthView from './domains/health/views/HealthView.jsx'
 
 // last known scrollY per route, so back-navigation can put the page where it was
 const scrollPositions = new Map()
@@ -245,6 +246,7 @@ function Shell() {
               <Route path="/nutrition" element={<NutritionView />} />
               <Route path="/diet-plan" element={<DietPlanView />} />
               <Route path="/diet" element={<Navigate to="/diet-plan" replace />} />
+              <Route path="/health" element={<HealthView />} />
               <Route path="/calories" element={<CalorieCounterView />} />
               <Route path="/hydration" element={<HydrationView />} />
               <Route path="/caffeine" element={<CaffeineView />} />

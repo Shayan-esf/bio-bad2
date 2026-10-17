@@ -10,8 +10,24 @@ import androidx.health.connect.client.PermissionController;
 import androidx.health.connect.client.records.ExerciseSessionRecord;
 import androidx.health.connect.client.records.Record;
 import androidx.health.connect.client.records.WeightRecord;
+import androidx.health.connect.client.records.HeartRateRecord;
+import androidx.health.connect.client.records.RestingHeartRateRecord;
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord;
+import androidx.health.connect.client.records.SleepSessionRecord;
+import androidx.health.connect.client.records.StepsRecord;
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord;
+import androidx.health.connect.client.records.NutritionRecord;
+import androidx.health.connect.client.records.HydrationRecord;
+import androidx.health.connect.client.request.ReadRecordsRequest;
+import androidx.health.connect.client.request.ChangesTokenRequest;
+import androidx.health.connect.client.response.ChangesResponse;
+import androidx.health.connect.client.changes.UpsertionChange;
+import androidx.health.connect.client.changes.DeletionChange;
+import androidx.health.connect.client.time.TimeRangeFilter;
 import androidx.health.connect.client.records.metadata.Metadata;
 import androidx.health.connect.client.units.Mass;
+import androidx.health.connect.client.units.Energy;
+import androidx.health.connect.client.units.Volume;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -67,11 +83,30 @@ public class HealthConnectPlugin extends Plugin {
     // The literal permission names, as declared in AndroidManifest.xml.
     private static final String WRITE_EXERCISE = "android.permission.health.WRITE_EXERCISE";
     private static final String WRITE_WEIGHT = "android.permission.health.WRITE_WEIGHT";
+    private static final String WRITE_NUTRITION = "android.permission.health.WRITE_NUTRITION";
+    private static final String WRITE_HYDRATION = "android.permission.health.WRITE_HYDRATION";
+    private static final String READ_SLEEP = "android.permission.health.READ_SLEEP";
+    private static final String READ_HEART_RATE = "android.permission.health.READ_HEART_RATE";
+    private static final String READ_STEPS = "android.permission.health.READ_STEPS";
+    private static final String READ_TOTAL_CALORIES_BURNED = "android.permission.health.READ_TOTAL_CALORIES_BURNED";
+    private static final String READ_ACTIVE_CALORIES_BURNED = "android.permission.health.READ_ACTIVE_CALORIES_BURNED";
+    private static final String READ_RESTING_HEART_RATE = "android.permission.health.READ_RESTING_HEART_RATE";
+    private static final String READ_HEART_RATE_VARIABILITY = "android.permission.health.READ_HEART_RATE_VARIABILITY";
     // Health Connect takes at most this many records in one insert.
     private static final int CHUNK = 500;
 
     // One at a time, in order: a remove queued behind a write must not overtake it.
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+
+    @Override
+    public void load() {
+        super.load();
+        if (supported()) {
+            try {
+                HealthSyncWorker.schedulePeriodicSync(getContext());
+            } catch (Exception ignored) {}
+        }
+    }
 
     private static boolean supported() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
@@ -81,6 +116,15 @@ public class HealthConnectPlugin extends Plugin {
         Set<String> p = new HashSet<>();
         p.add(WRITE_EXERCISE);
         p.add(WRITE_WEIGHT);
+        p.add(WRITE_NUTRITION);
+        p.add(WRITE_HYDRATION);
+        p.add(READ_SLEEP);
+        p.add(READ_HEART_RATE);
+        p.add(READ_STEPS);
+        p.add(READ_TOTAL_CALORIES_BURNED);
+        p.add(READ_ACTIVE_CALORIES_BURNED);
+        p.add(READ_RESTING_HEART_RATE);
+        p.add(READ_HEART_RATE_VARIABILITY);
         return p;
     }
 
@@ -116,9 +160,14 @@ public class HealthConnectPlugin extends Plugin {
         }
         worker.execute(() -> {
             try {
+                Set<String> g = granted();
                 JSObject r = new JSObject();
                 r.put("status", status);
-                r.put("granted", granted().containsAll(permissions()));
+                r.put("granted", g.contains(WRITE_EXERCISE) && g.contains(WRITE_WEIGHT));
+                r.put("readGranted", g.contains(READ_SLEEP) || g.contains(READ_HEART_RATE) || g.contains(READ_STEPS));
+                JSArray list = new JSArray();
+                for (String p : g) list.put(p);
+                r.put("grantedPermissions", list);
                 call.resolve(r);
             } catch (Exception e) {
                 call.reject(e.getMessage(), "failed");
@@ -163,12 +212,16 @@ public class HealthConnectPlugin extends Plugin {
         }
         JSArray sessions = call.getArray("sessions", new JSArray());
         JSArray weights = call.getArray("weights", new JSArray());
+        JSArray nutritions = call.getArray("nutritions", new JSArray());
+        JSArray hydrations = call.getArray("hydrations", new JSArray());
         worker.execute(() -> {
             try {
                 long version = System.currentTimeMillis();
                 List<Record> records = new ArrayList<>();
                 for (int i = 0; i < sessions.length(); i++) records.add(session(sessions.getJSONObject(i), version));
                 for (int i = 0; i < weights.length(); i++) records.add(weight(weights.getJSONObject(i), version));
+                for (int i = 0; i < nutritions.length(); i++) records.add(nutrition(nutritions.getJSONObject(i), version));
+                for (int i = 0; i < hydrations.length(); i++) records.add(hydration(hydrations.getJSONObject(i), version));
                 for (int from = 0; from < records.size(); from += CHUNK) {
                     List<Record> part = records.subList(from, Math.min(records.size(), from + CHUNK));
                     BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE, (scope, cont) -> client().insertRecords(part, cont));
@@ -190,13 +243,268 @@ public class HealthConnectPlugin extends Plugin {
         }
         JSArray sessions = call.getArray("sessions", new JSArray());
         JSArray weights = call.getArray("weights", new JSArray());
+        JSArray nutritions = call.getArray("nutritions", new JSArray());
+        JSArray hydrations = call.getArray("hydrations", new JSArray());
         worker.execute(() -> {
             try {
                 delete(ExerciseSessionRecord.class, ids(sessions));
                 delete(WeightRecord.class, ids(weights));
+                delete(NutritionRecord.class, ids(nutritions));
+                delete(HydrationRecord.class, ids(hydrations));
                 call.resolve();
             } catch (SecurityException e) {
                 call.reject(e.getMessage(), "permission");
+            } catch (Exception e) {
+                call.reject(e.getMessage(), "failed");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void readRecords(PluginCall call) {
+        if (!"available".equals(sdkStatus())) {
+            call.reject("Health Connect is not available", "unavailable");
+            return;
+        }
+        long startMs = call.getLong("start", System.currentTimeMillis() - 7L * 86400000L);
+        long endMs = call.getLong("end", System.currentTimeMillis());
+        TimeRangeFilter filter = TimeRangeFilter.between(Instant.ofEpochMilli(startMs), Instant.ofEpochMilli(endMs));
+
+        worker.execute(() -> {
+            try {
+                JSObject result = new JSObject();
+
+                // 1. Sleep Sessions
+                JSArray sleepArr = new JSArray();
+                try {
+                    ReadRecordsRequest<SleepSessionRecord> sleepReq = new ReadRecordsRequest<>(
+                        JvmClassMappingKt.getKotlinClass(SleepSessionRecord.class),
+                        filter, Collections.emptySet(), true, 100, null);
+                    List<SleepSessionRecord> sleepList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                        (scope, cont) -> client().readRecords(sleepReq, cont)).getRecords();
+                    for (SleepSessionRecord s : sleepList) {
+                        JSObject obj = new JSObject();
+                        obj.put("id", s.getMetadata().getId());
+                        obj.put("start", s.getStartTime().toEpochMilli());
+                        obj.put("end", s.getEndTime().toEpochMilli());
+                        if (s.getStartZoneOffset() != null) {
+                            obj.put("startZoneOffsetSeconds", s.getStartZoneOffset().getTotalSeconds());
+                        }
+                        if (s.getEndZoneOffset() != null) {
+                            obj.put("endZoneOffsetSeconds", s.getEndZoneOffset().getTotalSeconds());
+                        }
+                        obj.put("title", s.getTitle() != null ? s.getTitle() : "Sleep");
+                        obj.put("notes", s.getNotes() != null ? s.getNotes() : "");
+                        sleepArr.put(obj);
+                    }
+                } catch (Exception ignored) {}
+                result.put("sleep", sleepArr);
+
+                // 2. Resting Heart Rate
+                JSArray rhrArr = new JSArray();
+                try {
+                    ReadRecordsRequest<RestingHeartRateRecord> rhrReq = new ReadRecordsRequest<>(
+                        JvmClassMappingKt.getKotlinClass(RestingHeartRateRecord.class),
+                        filter, Collections.emptySet(), true, 100, null);
+                    List<RestingHeartRateRecord> rhrList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                        (scope, cont) -> client().readRecords(rhrReq, cont)).getRecords();
+                    for (RestingHeartRateRecord r : rhrList) {
+                        JSObject obj = new JSObject();
+                        obj.put("time", r.getTime().toEpochMilli());
+                        obj.put("bpm", r.getBeatsPerMinute());
+                        if (r.getZoneOffset() != null) {
+                            obj.put("zoneOffsetSeconds", r.getZoneOffset().getTotalSeconds());
+                        }
+                        rhrArr.put(obj);
+                    }
+                } catch (Exception ignored) {}
+                result.put("restingHeartRate", rhrArr);
+
+                // 3. Heart Rate Variability (HRV RMSSD)
+                JSArray hrvArr = new JSArray();
+                try {
+                    ReadRecordsRequest<HeartRateVariabilityRmssdRecord> hrvReq = new ReadRecordsRequest<>(
+                        JvmClassMappingKt.getKotlinClass(HeartRateVariabilityRmssdRecord.class),
+                        filter, Collections.emptySet(), true, 100, null);
+                    List<HeartRateVariabilityRmssdRecord> hrvList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                        (scope, cont) -> client().readRecords(hrvReq, cont)).getRecords();
+                    for (HeartRateVariabilityRmssdRecord h : hrvList) {
+                        JSObject obj = new JSObject();
+                        obj.put("time", h.getTime().toEpochMilli());
+                        obj.put("rmssd", h.getHeartRateVariabilityMillis());
+                        if (h.getZoneOffset() != null) {
+                            obj.put("zoneOffsetSeconds", h.getZoneOffset().getTotalSeconds());
+                        }
+                        hrvArr.put(obj);
+                    }
+                } catch (Exception ignored) {}
+                result.put("hrv", hrvArr);
+
+                // 4. Heart Rate samples
+                JSArray hrArr = new JSArray();
+                try {
+                    ReadRecordsRequest<HeartRateRecord> hrReq = new ReadRecordsRequest<>(
+                        JvmClassMappingKt.getKotlinClass(HeartRateRecord.class),
+                        filter, Collections.emptySet(), true, 500, null);
+                    List<HeartRateRecord> hrList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                        (scope, cont) -> client().readRecords(hrReq, cont)).getRecords();
+                    for (HeartRateRecord hr : hrList) {
+                        for (HeartRateRecord.Sample s : hr.getSamples()) {
+                            JSObject obj = new JSObject();
+                            obj.put("t", s.getTime().toEpochMilli());
+                            obj.put("bpm", s.getBeatsPerMinute());
+                            hrArr.put(obj);
+                        }
+                    }
+                } catch (Exception ignored) {}
+                result.put("heartRate", hrArr);
+
+                call.resolve(result);
+            } catch (Exception e) {
+                call.reject(e.getMessage(), "failed");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void readAggregates(PluginCall call) {
+        if (!"available".equals(sdkStatus())) {
+            call.reject("Health Connect is not available", "unavailable");
+            return;
+        }
+        long startMs = call.getLong("start", System.currentTimeMillis() - 86400000L);
+        long endMs = call.getLong("end", System.currentTimeMillis());
+        TimeRangeFilter filter = TimeRangeFilter.between(Instant.ofEpochMilli(startMs), Instant.ofEpochMilli(endMs));
+
+        worker.execute(() -> {
+            try {
+                long totalSteps = 0;
+                double activeCalories = 0.0;
+
+                try {
+                    ReadRecordsRequest<StepsRecord> stepsReq = new ReadRecordsRequest<>(
+                        JvmClassMappingKt.getKotlinClass(StepsRecord.class),
+                        filter, Collections.emptySet(), true, 500, null);
+                    List<StepsRecord> stepsList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                        (scope, cont) -> client().readRecords(stepsReq, cont)).getRecords();
+                    for (StepsRecord s : stepsList) totalSteps += s.getCount();
+                } catch (Exception ignored) {}
+
+                try {
+                    ReadRecordsRequest<ActiveCaloriesBurnedRecord> calReq = new ReadRecordsRequest<>(
+                        JvmClassMappingKt.getKotlinClass(ActiveCaloriesBurnedRecord.class),
+                        filter, Collections.emptySet(), true, 500, null);
+                    List<ActiveCaloriesBurnedRecord> calList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                        (scope, cont) -> client().readRecords(calReq, cont)).getRecords();
+                    for (ActiveCaloriesBurnedRecord c : calList) activeCalories += c.getEnergy().getKilocalories();
+                } catch (Exception ignored) {}
+
+                JSObject res = new JSObject();
+                res.put("steps", totalSteps);
+                res.put("activeCalories", Math.round(activeCalories));
+                res.put("zoneOffsetSeconds", ZoneId.systemDefault().getRules().getOffset(Instant.now()).getTotalSeconds());
+                call.resolve(res);
+            } catch (Exception e) {
+                call.reject(e.getMessage(), "failed");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void getChangesToken(PluginCall call) {
+        if (!"available".equals(sdkStatus())) {
+            call.reject("Health Connect is not available", "unavailable");
+            return;
+        }
+        worker.execute(() -> {
+            try {
+                Set<kotlin.reflect.KClass<? extends Record>> types = new HashSet<>();
+                types.add(JvmClassMappingKt.getKotlinClass(SleepSessionRecord.class));
+                types.add(JvmClassMappingKt.getKotlinClass(StepsRecord.class));
+                types.add(JvmClassMappingKt.getKotlinClass(ActiveCaloriesBurnedRecord.class));
+                types.add(JvmClassMappingKt.getKotlinClass(RestingHeartRateRecord.class));
+                types.add(JvmClassMappingKt.getKotlinClass(HeartRateVariabilityRmssdRecord.class));
+
+                ChangesTokenRequest req = new ChangesTokenRequest(types, Collections.emptySet());
+                String token = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                    (scope, cont) -> client().getChangesToken(req, cont));
+
+                JSObject res = new JSObject();
+                res.put("token", token);
+                call.resolve(res);
+            } catch (Exception e) {
+                call.reject(e.getMessage(), "failed");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void getChanges(PluginCall call) {
+        if (!"available".equals(sdkStatus())) {
+            call.reject("Health Connect is not available", "unavailable");
+            return;
+        }
+        String token = call.getString("token");
+        if (token == null || token.isEmpty()) {
+            call.reject("changes token required", "invalid_token");
+            return;
+        }
+        worker.execute(() -> {
+            try {
+                ChangesResponse resp = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                    (scope, cont) -> client().getChanges(token, cont));
+
+                JSObject res = new JSObject();
+                res.put("nextChangesToken", resp.getNextChangesToken());
+                res.put("hasMore", resp.getHasMore());
+                res.put("tokenExpired", resp.getChangesTokenExpired());
+
+                JSArray upsertions = new JSArray();
+                for (UpsertionChange uc : resp.getUpsertionChanges()) {
+                    Record r = uc.getRecord();
+                    String clientId = r.getMetadata().getClientRecordId();
+                    if (clientId != null && clientId.startsWith("opengym-")) {
+                        continue; // Loopback prevention: skip openGym self-authored records
+                    }
+                    JSObject item = new JSObject();
+                    item.put("type", r.getClass().getSimpleName());
+                    item.put("id", r.getMetadata().getId());
+                    if (clientId != null) item.put("clientId", clientId);
+                    if (r.getMetadata().getDataOrigin() != null) {
+                        item.put("originPackage", r.getMetadata().getDataOrigin().getPackageName());
+                    }
+                    if (r instanceof StepsRecord) {
+                        item.put("count", ((StepsRecord) r).getCount());
+                        item.put("startTime", ((StepsRecord) r).getStartTime().toEpochMilli());
+                        item.put("endTime", ((StepsRecord) r).getEndTime().toEpochMilli());
+                    } else if (r instanceof SleepSessionRecord) {
+                        item.put("startTime", ((SleepSessionRecord) r).getStartTime().toEpochMilli());
+                        item.put("endTime", ((SleepSessionRecord) r).getEndTime().toEpochMilli());
+                        item.put("title", ((SleepSessionRecord) r).getTitle());
+                    } else if (r instanceof RestingHeartRateRecord) {
+                        item.put("time", ((RestingHeartRateRecord) r).getTime().toEpochMilli());
+                        item.put("bpm", ((RestingHeartRateRecord) r).getBeatsPerMinute());
+                    } else if (r instanceof HeartRateVariabilityRmssdRecord) {
+                        item.put("time", ((HeartRateVariabilityRmssdRecord) r).getTime().toEpochMilli());
+                        item.put("rmssd", ((HeartRateVariabilityRmssdRecord) r).getHeartRateVariabilityMillis());
+                    } else if (r instanceof ActiveCaloriesBurnedRecord) {
+                        item.put("calories", Math.round(((ActiveCaloriesBurnedRecord) r).getEnergy().getKilocalories()));
+                        item.put("startTime", ((ActiveCaloriesBurnedRecord) r).getStartTime().toEpochMilli());
+                        item.put("endTime", ((ActiveCaloriesBurnedRecord) r).getEndTime().toEpochMilli());
+                    }
+                    upsertions.put(item);
+                }
+                res.put("upsertions", upsertions);
+
+                JSArray deletions = new JSArray();
+                for (DeletionChange dc : resp.getDeletionChanges()) {
+                    JSObject del = new JSObject();
+                    del.put("id", dc.getRecordId());
+                    deletions.put(del);
+                }
+                res.put("deletions", deletions);
+
+                call.resolve(res);
             } catch (Exception e) {
                 call.reject(e.getMessage(), "failed");
             }
@@ -219,6 +527,39 @@ public class HealthConnectPlugin extends Plugin {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             getContext().startActivity(intent);
             call.resolve();
+        } catch (Exception e) {
+            call.reject(e.getMessage(), "failed");
+        }
+    }
+
+    @PluginMethod
+    public void getCachedMorningVitals(PluginCall call) {
+        try {
+            android.content.SharedPreferences prefs = getContext().getSharedPreferences("opengym_health_prefs", android.content.Context.MODE_PRIVATE);
+            String raw = prefs.getString("latest_morning_vitals", null);
+            JSObject res = new JSObject();
+            if (raw != null) {
+                res.put("cached", new JSObject(raw));
+            } else {
+                res.put("cached", null);
+            }
+            call.resolve(res);
+        } catch (Exception e) {
+            call.reject(e.getMessage(), "failed");
+        }
+    }
+
+    @PluginMethod
+    public void scheduleBackgroundSync(PluginCall call) {
+        if (!supported()) {
+            call.reject("Health Connect is not available", "unavailable");
+            return;
+        }
+        try {
+            HealthSyncWorker.schedulePeriodicSync(getContext());
+            JSObject res = new JSObject();
+            res.put("scheduled", true);
+            call.resolve(res);
         } catch (Exception e) {
             call.reject(e.getMessage(), "failed");
         }
@@ -261,6 +602,46 @@ public class HealthConnectPlugin extends Plugin {
         Instant time = Instant.ofEpochMilli(w.getLong("time"));
         return new WeightRecord(time, offsetAt(time), Mass.kilograms(w.getDouble("kg")),
                 Metadata.manualEntry(w.getString("id"), version));
+    }
+
+    private static NutritionRecord nutrition(JSONObject n, long version) throws JSONException {
+        Instant start = Instant.ofEpochMilli(n.getLong("start"));
+        Instant end = Instant.ofEpochMilli(n.optLong("end", n.getLong("start") + 60000L));
+        Double kcal = n.has("calories") ? n.getDouble("calories") : null;
+        Double protein = n.has("protein") ? n.getDouble("protein") : null;
+        Double carbs = n.has("carbs") ? n.getDouble("carbs") : null;
+        Double fat = n.has("fat") ? n.getDouble("fat") : null;
+        String name = n.optString("name", "Meal");
+
+        NutritionRecord.Builder builder = new NutritionRecord.Builder(
+            Metadata.manualEntry(n.getString("id"), version),
+            start,
+            end
+        );
+        if (kcal != null) builder.setEnergy(Energy.kilocalories(kcal));
+        if (protein != null) builder.setProtein(Mass.grams(protein));
+        if (carbs != null) builder.setTotalCarbohydrate(Mass.grams(carbs));
+        if (fat != null) builder.setTotalFat(Mass.grams(fat));
+        if (!name.isEmpty()) builder.setName(name);
+        builder.setStartZoneOffset(offsetAt(start));
+        builder.setEndZoneOffset(offsetAt(end));
+        return builder.build();
+    }
+
+    private static HydrationRecord hydration(JSONObject h, long version) throws JSONException {
+        Instant start = Instant.ofEpochMilli(h.getLong("start"));
+        Instant end = Instant.ofEpochMilli(h.optLong("end", h.getLong("start") + 60000L));
+        double liters = h.getDouble("liters");
+
+        HydrationRecord.Builder builder = new HydrationRecord.Builder(
+            Metadata.manualEntry(h.getString("id"), version),
+            start,
+            end,
+            Volume.liters(liters)
+        );
+        builder.setStartZoneOffset(offsetAt(start));
+        builder.setEndZoneOffset(offsetAt(end));
+        return builder.build();
     }
 
     // The names lib/health-connect.js uses (SESSION_TYPES); anything else is "other".

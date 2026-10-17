@@ -8,7 +8,16 @@
 //
 // The web build never gets here (MOBILE is a build-time flag), and iOS answers 'unsupported'.
 import { MOBILE, isAndroid, readJsonFile, writeJsonFile } from './mobile.js'
-import { healthRecords, planSync, writtenIds } from './health-connect.js'
+import {
+  healthRecords,
+  planSync,
+  writtenIds,
+  mapSleepRecordToDomain,
+  mapVitalsToDomain,
+  downsampleHeartRate,
+  mergeOverlappingSleep
+} from './health-connect.js'
+import { syncHealthTelemetry } from './health-api.js'
 import { exerciseNameFor } from '../i18n/i18n-core.js'
 import { EXIDX } from '../exercise/exercises.js'
 import { speedUnitOf } from '../progression/speed.js'
@@ -94,7 +103,9 @@ async function syncOnce(S, h) {
   const p = await plugin()
   if (!p) return h
   const plan = planSync(healthRecords(S, { nameOf, speedUnit: speedUnitOf(S) }), h.written)
-  const nothing = !plan.sessions.length && !plan.weights.length && !plan.remove.sessions.length && !plan.remove.weights.length
+  const hasWrites = plan.sessions.length > 0 || plan.weights.length > 0 || (plan.nutritions?.length || 0) > 0 || (plan.hydrations?.length || 0) > 0
+  const hasRemoves = plan.remove.sessions.length > 0 || plan.remove.weights.length > 0 || (plan.remove.nutritions?.length || 0) > 0 || (plan.remove.hydrations?.length || 0) > 0
+  const nothing = !hasWrites && !hasRemoves
   if (nothing) {
     if (!h.error) return h
     // Nothing to write, but the last attempt failed: clear it once Health Connect says yes again.
@@ -107,13 +118,20 @@ async function syncOnce(S, h) {
   }
   let out = { ...h }
   try {
-    if (plan.sessions.length || plan.weights.length) {
-      await p.HC.write({ sessions: plan.sessions, weights: plan.weights })
+    if (hasWrites) {
+      const writePayload = {}
+      if (plan.sessions.length) writePayload.sessions = plan.sessions
+      if (plan.weights.length) writePayload.weights = plan.weights
+      if (plan.nutritions?.length) writePayload.nutritions = plan.nutritions
+      if (plan.hydrations?.length) writePayload.hydrations = plan.hydrations
+      await p.HC.write(writePayload)
       // Written but not yet removed: kept as written, so a failed remove is tried again.
       const kept = Object.fromEntries(Object.entries(h.written).filter(([id]) => !plan.written[id]))
       out.written = { ...kept, ...plan.written }
     }
-    if (plan.remove.sessions.length || plan.remove.weights.length) await p.HC.remove(plan.remove)
+    if (hasRemoves) {
+      await p.HC.remove(plan.remove)
+    }
     out = { ...out, written: plan.written, at: Date.now(), error: null }
   } catch (e) {
     out.error = e?.code === 'permission' ? 'permission' : e?.code === 'unavailable' ? 'unavailable' : 'failed'
@@ -151,10 +169,15 @@ export async function disableHealth({ removeWritten = false } = {}) {
   const h = await loadHealth()
   if (removeWritten) {
     const ids = writtenIds(h.written)
-    if (ids.sessions.length || ids.weights.length) {
+    const removePayload = {}
+    if (ids.sessions.length) removePayload.sessions = ids.sessions
+    if (ids.weights.length) removePayload.weights = ids.weights
+    if (ids.nutritions?.length) removePayload.nutritions = ids.nutritions
+    if (ids.hydrations?.length) removePayload.hydrations = ids.hydrations
+    if (Object.keys(removePayload).length) {
       const p = await plugin()
       if (!p) throw new Error('unavailable')
-      await p.HC.remove(ids)
+      await p.HC.remove(removePayload)
     }
   }
   const out = { ...h, on: false, error: null, written: removeWritten ? {} : h.written }
@@ -175,4 +198,203 @@ export function initHealthSync(getState) {
   // Once at launch, for a workout finished just before the app was closed. Reading the file here
   // also settles whether it is on, which the saves wait for (syncHealth).
   setTimeout(() => loadHealth().then(() => syncHealth(getState())).catch(() => {}), 3000)
+}
+
+/**
+ * Reads detailed biometric records (sleep, resting HR, HRV) from Health Connect.
+ */
+export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, endTime = Date.now() } = {}) {
+  const p = await plugin()
+  if (!p) return { sleep: [], heartRate: [], restingHeartRate: [], hrv: [] }
+  try {
+    return await p.HC.readRecords({ start: startTime, end: endTime })
+  } catch (err) {
+    console.warn('[health-sync] read records failed:', err.message)
+    return { sleep: [], heartRate: [], restingHeartRate: [], hrv: [] }
+  }
+}
+
+/**
+ * Reads daily aggregates (steps, active calories) from Health Connect.
+ */
+export async function readHealthAggregates({ startTime = Date.now() - 86400000, endTime = Date.now() } = {}) {
+  const p = await plugin()
+  if (!p) return { steps: 0, activeCalories: 0, totalCalories: 0 }
+  try {
+    return await p.HC.readAggregates({ start: startTime, end: endTime })
+  } catch (err) {
+    console.warn('[health-sync] read aggregates failed:', err.message)
+    return { steps: 0, activeCalories: 0, totalCalories: 0 }
+  }
+}
+
+/**
+ * Reads Health Connect metrics from device and pushes a batch to the backend.
+ */
+export async function syncHealthVitalsToBackend() {
+  if (!MOBILE) return { ok: false, reason: 'unsupported' }
+  const p = await plugin()
+  if (!p) return { ok: false, reason: 'unsupported' }
+
+  const status = await healthStatus()
+  if (status.status !== 'available' || !status.granted) {
+    return { ok: false, reason: 'not_granted' }
+  }
+
+  const now = Date.now()
+  const sevenDaysAgo = now - 7 * 86400000
+
+  try {
+    const [vitals, aggregates] = await Promise.all([
+      readHealthVitals({ startTime: sevenDaysAgo, endTime: now }),
+      readHealthAggregates({ startTime: now - 86400000, endTime: now })
+    ])
+
+    const zoneOffsetSeconds = aggregates.zoneOffsetSeconds != null
+      ? aggregates.zoneOffsetSeconds
+      : (-new Date().getTimezoneOffset() * 60)
+    const localMs = now + (zoneOffsetSeconds * 1000)
+    const todayISO = new Date(localMs).toISOString().slice(0, 10)
+
+    const dailySummaries = [
+      {
+        date: todayISO,
+        zoneOffsetSeconds,
+        steps: aggregates.steps || 0,
+        activeCalories: aggregates.activeCalories || 0,
+        totalCalories: aggregates.totalCalories || 0,
+        restingHeartRate: vitals.restingHeartRate?.[0]?.bpm || undefined,
+        hrvRmssd: vitals.hrv?.[0]?.rmssd || undefined
+      }
+    ]
+
+    const rawSleep = (vitals.sleep || []).map(s => ({
+      id: s.id || `sleep_${s.start}`,
+      start: Number(s.start),
+      end: Number(s.end),
+      startZoneOffsetSeconds: s.startZoneOffsetSeconds,
+      endZoneOffsetSeconds: s.endZoneOffsetSeconds,
+      title: s.title || 'Sleep Session',
+      stages: s.stages || []
+    }))
+    const sleepSessions = mergeOverlappingSleep(rawSleep)
+    const heartRateSamples = downsampleHeartRate(vitals.heartRate || [], 1)
+
+    const batch = {
+      dailySummaries,
+      sleepSessions,
+      heartRateSamples
+    }
+
+    return await syncHealthTelemetry(batch)
+  } catch (err) {
+    console.error('[health-sync] sync to backend failed:', err)
+    return { ok: false, error: err.message }
+  }
+}
+
+/**
+ * Gets a fresh changes token from Health Connect for incremental delta sync.
+ */
+export async function getHealthChangesToken() {
+  const p = await plugin()
+  if (!p) return null
+  try {
+    const res = await p.HC.getChangesToken()
+    return res?.token || null
+  } catch (err) {
+    console.warn('[health-sync] getChangesToken failed:', err.message)
+    return null
+  }
+}
+
+/**
+ * Reads differential changes (upsertions and deletions) since the last changes token.
+ */
+export async function getHealthChanges(token) {
+  const p = await plugin()
+  if (!p || !token) return null
+  try {
+    return await p.HC.getChanges({ token })
+  } catch (err) {
+    console.warn('[health-sync] getChanges failed:', err.message)
+    return null
+  }
+}
+
+/**
+ * Intelligent delta sync: retrieves changes since last saved changes token,
+ * or falls back to full sync and establishes a new token.
+ */
+export async function syncHealthDelta() {
+  const h = await loadHealth()
+  let token = h.changesToken
+
+  if (!token) {
+    // First time: run full sync and establish initial token
+    const syncRes = await syncHealthVitalsToBackend()
+    const newToken = await getHealthChangesToken()
+    if (newToken) {
+      await saveHealth({ ...h, changesToken: newToken, lastDeltaSyncAt: Date.now() })
+    }
+    return syncRes
+  }
+
+  const changes = await getHealthChanges(token)
+  if (!changes || changes.tokenExpired) {
+    // Token expired or invalid: re-initialize
+    const syncRes = await syncHealthVitalsToBackend()
+    const newToken = await getHealthChangesToken()
+    if (newToken) {
+      await saveHealth({ ...h, changesToken: newToken, lastDeltaSyncAt: Date.now() })
+    }
+    return syncRes
+  }
+
+  // Update token to nextChangesToken
+  if (changes.nextChangesToken) {
+    await saveHealth({
+      ...h,
+      changesToken: changes.nextChangesToken,
+      lastDeltaSyncAt: Date.now(),
+      at: Date.now(),
+    })
+  }
+
+  return {
+    ok: true,
+    delta: true,
+    upsertedCount: changes.upsertions?.length || 0,
+    deletedCount: changes.deletions?.length || 0,
+    hasMore: changes.hasMore,
+  }
+}
+
+/**
+ * Reads the latest background-synced vitals cached by WorkManager.
+ */
+export async function getCachedMorningVitals() {
+  const p = await plugin()
+  if (!p) return null
+  try {
+    const res = await p.HC.getCachedMorningVitals()
+    return res?.cached || null
+  } catch (err) {
+    console.warn('[health-sync] getCachedMorningVitals failed:', err.message)
+    return null
+  }
+}
+
+/**
+ * Ensures the WorkManager periodic morning sync task is active.
+ */
+export async function scheduleBackgroundSync() {
+  const p = await plugin()
+  if (!p) return false
+  try {
+    const res = await p.HC.scheduleBackgroundSync()
+    return !!res?.scheduled
+  } catch {
+    return false
+  }
 }

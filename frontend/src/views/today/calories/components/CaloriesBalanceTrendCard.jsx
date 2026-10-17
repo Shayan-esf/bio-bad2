@@ -10,12 +10,13 @@ export default function CaloriesBalanceTrendCard({ days: propDays, goals: propGo
   const storeS = useStore(s => s.S)
   const days = propDays || storeS?.calories?.days || {}
   const goals = propGoals || storeS?.calories?.goals || {}
+  const healthSummaries = storeS?.healthMetrics?.dailySummaries || {}
 
   const [range, setRange] = useState('week')
 
   const realTrends = useMemo(() => {
-    return calculateRealCalorieTrends(days, goals)
-  }, [days, goals])
+    return calculateRealCalorieTrends(days, goals, new Date(), healthSummaries)
+  }, [days, goals, healthSummaries])
 
   const bars = realTrends[range] || realTrends.week
   const [selectedIdx, setSelectedIdx] = useState(bars.length - 1)

@@ -201,8 +201,8 @@ export default function TuitionBillingSection({
           </div>
         )}
 
-        {/* Invoices Table */}
-        <div className="overflow-x-auto rounded-xl border border-[var(--sep)]">
+        {/* Invoices: Desktop Table + Mobile Responsive Cards */}
+        <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--sep)]">
           <table className="w-full text-start text-xs border-collapse">
             <thead>
               <tr className="bg-[var(--surface-2)] border-b border-[var(--sep)] text-[var(--label-3)] text-[11px] font-bold">
@@ -253,6 +253,50 @@ export default function TuitionBillingSection({
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Receipts Cards */}
+        <div className="block md:hidden space-y-2.5">
+          {(billing.receipts || []).map((rcp, idx) => (
+            <div
+              key={rcp.receiptId || idx}
+              className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--sep)] text-xs space-y-2 text-start"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 font-mono font-bold text-[var(--label)]">
+                  <Icon name="fileText" size={13} className="text-amber-500" />
+                  <span>{rcp.receiptId}</span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  {rcp.status === 'verified' ? 'تأیید شده' : 'در انتظار'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
+                <span>{rcp.method} ({rcp.bank})</span>
+                <span className="font-mono font-bold text-[var(--label)] text-xs">
+                  {rcp.amountToman.toLocaleString('fa-IR')} تومان
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between pt-1.5 border-t border-[var(--sep)] text-[10px] text-[var(--label-3)]">
+                <span>تاریخ: {rcp.date}</span>
+                <button
+                  type="button"
+                  onClick={() => onOpenReceipt?.(rcp)}
+                  className="px-2 py-0.5 rounded-md border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-bold cursor-pointer"
+                >
+                  رسید
+                </button>
+              </div>
+            </div>
+          ))}
+
+          {(!billing.receipts || billing.receipts.length === 0) && (
+            <div className="p-6 text-center text-xs text-[var(--label-3)] rounded-xl border border-[var(--sep)] bg-[var(--surface-2)]/40">
+              رسید واریزی ثبت نشده است.
+            </div>
+          )}
         </div>
       </div>
     </div>

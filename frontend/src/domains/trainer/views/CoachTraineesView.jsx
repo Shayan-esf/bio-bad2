@@ -936,9 +936,7 @@ export default function CoachTraineesView() {
               <h1 className="text-sm sm:text-xl font-black text-[var(--label)] m-0 truncate">
                 پنل مدیریت مربی و باشگاه ورزشی
               </h1>
-              <span className="text-[9.5px] sm:text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500 text-white shadow-2xs shrink-0">
-                مربی ارشد Pro
-              </span>
+      
             </div>
             <p className="text-[11px] sm:text-xs text-[var(--label-3)] m-0 mt-0.5 sm:mt-1 truncate">
               مدیریت هوشمند شاگردان VIP، سانس‌های کلاسی و تدوین برنامه‌های ورزشی و تغذیه
@@ -958,33 +956,43 @@ export default function CoachTraineesView() {
         </div>
       </div>
 
-      {/* Main Mode Navigation Tabs (Flat Clean Architecture) */}
-      <div className="flex items-center gap-1.5 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-[11px] sm:text-xs font-bold overflow-x-auto scrollbar-none">
-        <button
-          type="button"
-          onClick={() => setActiveMainTab('dashboard')}
-          className={`flex-1 py-2 sm:py-2.5 px-2.5 sm:px-4 rounded-lg sm:rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 sm:gap-2 ${
-            activeMainTab === 'dashboard'
-              ? 'bg-[var(--surface)] text-[var(--label)] shadow-xs font-black'
-              : 'text-[var(--label-3)] hover:text-[var(--label)]'
-          }`}
-        >
-          <Icon name="dumbbell" size={15} className={activeMainTab === 'dashboard' ? 'text-amber-500' : ''} />
-          <span>[۱] داشبورد کلاس‌ها و شاگردان</span>
-        </button>
+      {/* Main Mode Navigation Tabs (Pill Segmented Control with Prominent Spacing & Visual Hierarchy) */}
+      <div className="p-1 sm:p-2 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-sm">
+        <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveMainTab('dashboard')}
+            className={`py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
+              activeMainTab === 'dashboard'
+                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md font-black'
+                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
+            }`}
+          >
+            <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center shrink-0 ${activeMainTab === 'dashboard' ? 'bg-white/20 text-white' : 'text-amber-500 bg-amber-500/10'}`}>
+              <Icon name="dumbbell" size={13} />
+            </div>
+            <span className="text-xs sm:text-sm whitespace-nowrap">
+              داشبورد کلاس‌ها
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveMainTab('trainee_dossier')}
-          className={`flex-1 py-2 sm:py-2.5 px-2.5 sm:px-4 rounded-lg sm:rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 sm:gap-2 ${
-            activeMainTab === 'trainee_dossier'
-              ? 'bg-[var(--surface)] text-[var(--label)] shadow-xs font-black'
-              : 'text-[var(--label-3)] hover:text-[var(--label)]'
-          }`}
-        >
-          <Icon name="fileText" size={15} className={activeMainTab === 'trainee_dossier' ? 'text-purple-500' : ''} />
-          <span>[۲] پرونده اختصاصی {selectedTrainee ? `(«${selectedTrainee.name}»)` : ''}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveMainTab('trainee_dossier')}
+            className={`py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
+              activeMainTab === 'trainee_dossier'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md font-black'
+                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
+            }`}
+          >
+            <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center shrink-0 ${activeMainTab === 'trainee_dossier' ? 'bg-white/20 text-white' : 'text-purple-500 bg-purple-500/10'}`}>
+              <Icon name="fileText" size={13} />
+            </div>
+            <span className="text-xs sm:text-sm whitespace-nowrap">
+              پرونده شاگرد
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* VIEW 1: Integrated Dashboard (KPI Hub + Gym Classes + Trainees Directory) */}
@@ -1091,33 +1099,45 @@ export default function CoachTraineesView() {
             onTriggerDeload={() => toast(`هفته دی‌لود با کاهش ۵۰ درصدی حجم برای «${selectedTrainee.name}» تجویز شد.`)}
           />
 
-          {/* Dossier Sub-tabs */}
-          <div className="flex items-center gap-1 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs font-bold overflow-x-auto scrollbar-none snap-x">
-            {[
-              { id: 'workout_builder', label: 'برنامه تمرینی', fullLabel: 'طراحی برنامه تمرینی', icon: 'dumbbell' },
-              { id: 'muscle_analytics', label: 'آنالیز عضلانی', fullLabel: 'آنالیز و ریپورت عضلانی', icon: 'activity' },
-              { id: 'nutrition_rx', label: 'رژیم و مکمل', fullLabel: 'رژیم و مکمل‌ها', icon: 'apple' },
-              { id: 'feedback_chat', label: 'یادداشت شاگرد', fullLabel: 'یادداشت‌ها و توصیه‌های مربی به شاگرد', icon: 'messageSquare' },
-              { id: 'gym_membership', label: 'کارت باشگاه', fullLabel: 'کارت باشگاه و کلاس‌ها', icon: 'trophy' },
-              { id: 'body_progress', label: 'عکس پیشرفت', fullLabel: 'عکس‌های پیشرفت بدنی', icon: 'camera' },
-              { id: 'billing_hub', label: 'شهریه و مالی', fullLabel: 'شهریه و وضعیت مالی', icon: 'creditCard' },
-              { id: 'notes_logs', label: 'پرونده پزشکی', fullLabel: 'پرونده پزشکی و یادداشت‌ها', icon: 'fileText' },
-            ].map(tab => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setDossierSubTab(tab.id)}
-                className={`shrink-0 snap-start py-1.5 px-2.5 sm:px-3 rounded-lg sm:rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 text-[11px] sm:text-xs ${
-                  dossierSubTab === tab.id
-                    ? 'bg-[var(--surface)] text-[var(--label)] shadow-2xs font-black'
-                    : 'text-[var(--label-3)] hover:text-[var(--label)]'
-                }`}
-                title={tab.fullLabel}
-              >
-                <Icon name={tab.icon} size={13} className={dossierSubTab === tab.id ? 'text-amber-500' : ''} />
-                <span>{tab.label}</span>
-              </button>
-            ))}
+          {/* Dossier Sub-tabs (Elevated Segmented Bar with Visual Indicator) */}
+          <div className="p-2 sm:p-2.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-sm space-y-2">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[11px] sm:text-xs font-bold text-[var(--label-3)]">
+                بخش‌های پرونده ورزشی شاگرد (برای جابجایی افقی بکشید):
+              </span>
+          
+            </div>
+
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs font-bold overflow-x-auto scrollbar-none snap-x">
+              {[
+                { id: 'workout_builder', label: 'برنامه تمرینی', fullLabel: 'طراحی برنامه تمرینی', icon: 'dumbbell' },
+                { id: 'muscle_analytics', label: 'آنالیز عضلانی', fullLabel: 'آنالیز و ریپورت عضلانی', icon: 'activity' },
+                { id: 'nutrition_rx', label: 'رژیم و مکمل', fullLabel: 'رژیم و مکمل‌ها', icon: 'apple' },
+                { id: 'feedback_chat', label: 'یادداشت شاگرد', fullLabel: 'یادداشت‌ها و توصیه‌های مربی به شاگرد', icon: 'messageSquare' },
+                { id: 'gym_membership', label: 'کارت باشگاه', fullLabel: 'کارت باشگاه و کلاس‌ها', icon: 'trophy' },
+                { id: 'body_progress', label: 'عکس پیشرفت', fullLabel: 'عکس‌های پیشرفت بدنی', icon: 'camera' },
+                { id: 'billing_hub', label: 'شهریه و مالی', fullLabel: 'شهریه و وضعیت مالی', icon: 'creditCard' },
+                { id: 'notes_logs', label: 'پرونده پزشکی', fullLabel: 'پرونده پزشکی و یادداشت‌ها', icon: 'fileText' },
+              ].map(tab => {
+                const isActive = dossierSubTab === tab.id
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setDossierSubTab(tab.id)}
+                    className={`shrink-0 snap-start py-2 px-3 sm:px-3.5 rounded-lg sm:rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 text-xs ${
+                      isActive
+                        ? 'bg-[var(--surface)] text-[var(--label)] shadow-xs font-black border border-[var(--sep)] ring-2 ring-amber-500/30'
+                        : 'text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface)]/50'
+                    }`}
+                    title={tab.fullLabel}
+                  >
+                    <Icon name={tab.icon} size={14} className={isActive ? 'text-amber-500' : 'text-[var(--label-3)]'} />
+                    <span>{tab.label}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           {/* Sub-tab Content Feature Switcher */}

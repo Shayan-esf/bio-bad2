@@ -7,6 +7,7 @@ import { toFaNum } from '../../domains/calories/calorie-data.js'
 import { calculateDayTotals, calculateRealStreak } from '../../domains/calories/calorie-model.js'
 import Icon from '../../components/ui/Icon.jsx'
 import CardIcon from '../../components/ui/CardIcon.jsx'
+import { Switch } from '../../components/ui/controls.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 
 // Sub-components
@@ -369,7 +370,7 @@ export default function CalorieCounterView() {
       <div className="space-y-4">
           {/* 2. Diet Regimen Sync Toggle Switch Card */}
           <div className="card emerald select-none border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent shadow-2xs" data-tone="emerald">
-            <div className="card-header flex items-center justify-between p-3.5">
+            <div className="card-header flex items-center justify-between p-3.5 gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <CardIcon name="utensils" tone="emerald" size="md" />
                 <div className="min-w-0">
@@ -393,24 +394,13 @@ export default function CalorieCounterView() {
                 </div>
               </div>
 
-              {/* Toggle Switch */}
-              <div className="flex items-center gap-2 shrink-0 mr-2">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={syncWithRegimen}
-                  onClick={handleToggleSyncRegimen}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                    syncWithRegimen ? 'bg-emerald-500' : 'bg-black/15 dark:bg-white/15'
-                  }`}
-                  title={syncWithRegimen ? 'غیرفعال‌سازی همگام‌سازی با رژیم' : 'فعال‌سازی همگام‌سازی با رژیم'}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform ${
-                      syncWithRegimen ? 'translate-x-1' : 'translate-x-6'
-                    }`}
-                  />
-                </button>
+              {/* Standard Design-System Switch with full RTL support */}
+              <div className="flex items-center shrink-0">
+                <Switch
+                  checked={syncWithRegimen}
+                  onChange={handleToggleSyncRegimen}
+                  aria-label="همگام‌سازی با برنامه رژیم غذایی"
+                />
               </div>
             </div>
 

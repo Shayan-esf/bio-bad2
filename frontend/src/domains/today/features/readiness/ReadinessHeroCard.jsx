@@ -60,6 +60,13 @@ export default function ReadinessHeroCard({ S, doneToday, doneDays, today, routi
               <span>مود ثبت‌شده</span>
             </span>
           )}
+
+          {readiness.hasBiometrics && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-md">
+              <Icon name="bolt" style={{ fontSize: 11 }} />
+              <span>HRV همگام</span>
+            </span>
+          )}
         </div>
 
         {/* Circular Details Button pinned to Far Left (RTL end) */}
