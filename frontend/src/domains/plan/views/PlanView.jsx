@@ -14,6 +14,8 @@ import { DEMO } from '../../../lib/app/demo.js'
 import { MOBILE } from '../../../lib/app/mobile.js'
 import { coachAvailable } from '../../../lib/coach/coach.js'
 import { scheduleModeOf } from '../../../lib/workout/rotation.js'
+import { useUI } from '../../../store/ui/useUI.js'
+import PlanExerciseManagerSheet from '../components/PlanExerciseManagerSheet.jsx'
 
 // Sub-features & Components
 import RoutineManagementSection from '../features/routine-management/RoutineManagementSection.jsx'
@@ -39,6 +41,12 @@ export default function PlanView() {
   const setView = v => {
     setViewState(v)
     try { localStorage.setItem(PLAN_VIEW_KEY, v) } catch { }
+  }
+
+  const openExerciseManager = () => {
+    useUI.getState().openSheet(close => (
+      <PlanExerciseManagerSheet close={close} nav={nav} />
+    ))
   }
 
   const showCoach = coachAvailable(config, user, { demo: DEMO, mobile: MOBILE, coachMode })
@@ -78,9 +86,18 @@ export default function PlanView() {
             <button
               type="button"
               className="iconbtn"
+              onClick={openExerciseManager}
+              aria-label={isFa ? 'مدیریت و حذف تمارین' : t('Manage & delete exercises')}
+              title={isFa ? 'مدیریت و حذف تمارین' : t('Manage & delete exercises')}
+            >
+              <Icon name="gear" />
+            </button>
+            <button
+              type="button"
+              className="iconbtn"
               onClick={() => setImportModalOpen(true)}
               aria-label={t('Import a plan file')}
-              title={isFa ? 'درون‌ریزی برنامه (JSON / هوش مصنوعی)' : t('Import a plan file')}
+              title="درون‌ریزی برنامه (JSON / هوش مصنوعی)"
             >
               <Icon name="download" />
             </button>

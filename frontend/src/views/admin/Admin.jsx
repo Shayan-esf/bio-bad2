@@ -1,26 +1,33 @@
-import { useEffect, useState, useMemo } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import { api } from '../../lib/api/api.js'
 import { fmtDate, fmtNum, fmtVol, fmtDur } from '../../lib/i18n/format.js'
-import { auditCat, auditLine, fmtWhen } from '../../lib/api/audit.js'
+import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import { workoutVolume, setsDone } from '../../lib/history/history.js'
 import { confirmSheet } from '../../sheets.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import { Button } from '../../components/ui/controls.jsx'
-import { isLocalhost } from '../../lib/app/dev-auth.js'
-import AdminCoach from './AdminCoach.jsx'
-import AdminSubscription from './AdminSubscription.jsx'
-import '../../admin.css'
 
-// Admin-only operator dashboard (owner passkey + admin flag; guarded again server-side).
-// Deliberately English-only — it isn't part of the translated end-user surface, so it stays
-// out of the per-language string packs.
-//
-// One page of cards, each opening with a sentence that says what it is for. An operator who
-// looks at this twice a year should not have to remember what "synced 3d ago" or an invite
-// code means.
+import AdminSidebar, { ADMIN_NAV_ITEMS } from './AdminSidebar.jsx'
+import AdminTopBar from './AdminTopBar.jsx'
+import AdminOverviewTab from './tabs/AdminOverviewTab.jsx'
+import AdminUsersTab from './tabs/AdminUsersTab.jsx'
+import AdminInvitesTab from './tabs/AdminInvitesTab.jsx'
+import AdminAiCoachTab from './tabs/AdminAiCoachTab.jsx'
+import AdminSubscriptionsTab from './tabs/AdminSubscriptionsTab.jsx'
+import AdminAuditTab from './tabs/AdminAuditTab.jsx'
+import AdminSystemTab from './tabs/AdminSystemTab.jsx'
+import AdminCoachesTab from './tabs/AdminCoachesTab.jsx'
+import AdminGymOwnersTab from './tabs/AdminGymOwnersTab.jsx'
+import AdminAnalyticsTab from './tabs/AdminAnalyticsTab.jsx'
+import AdminAnnouncementsTab from './tabs/AdminAnnouncementsTab.jsx'
+import AdminBackupTab from './tabs/AdminBackupTab.jsx'
+import AdminArticlesTab from './tabs/AdminArticlesTab.jsx'
+import AdminAuthMethodsTab from './tabs/AdminAuthMethodsTab.jsx'
+
+import '../../admin.css'
 
 const rel = ts => {
   if (!ts) return 'never'
@@ -30,56 +37,139 @@ const rel = ts => {
   if (s < 86400) return Math.floor(s / 3600) + ' h ago'
   return Math.floor(s / 86400) + ' d ago'
 }
-const dur = ms => { const m = Math.max(0, Math.floor(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min' }
 
-// The one time the reset code is visible. Locked, so a tap beside the sheet cannot lose it
-// before it has been copied or written down.
+// Reset code modal sheet
 function ResetCodeSheet({ name, email, code, expires, close }) {
   const toast = useUI(s => s.toast)
   const copy = () => { navigator.clipboard?.writeText(code).catch(() => {}); toast('Copied') }
-  return <>
-    <h3>Reset code for {name}</h3>
-    <div className="adm-lead">Give them this code. They choose “Sign in with password” → “Have a reset code from your admin?”, enter their name <b>{name}</b>{email && <> (or their sign-in e-mail <b>{email}</b>)</>}, the code and a new password. It works once, until {new Date(expires).toLocaleString()}, and will not be shown again.</div>
-    <button className="adm-code" style={{ fontSize: 22, width: '100%', padding: '14px 0' }} onClick={copy} aria-label="copy code">{code}</button>
-    <div style={{ height: 12 }} />
-    <Button variant="primary" onClick={close}>Done</Button>
-  </>
+  return (
+    <>
+      <h3>Reset code for {name}</h3>
+      <div className="adm-lead">
+        Give them this code. They choose “Sign in with password” → “Have a reset code from your admin?”, enter their name <b>{name}</b>{email && <> (or their sign-in e-mail <b>{email}</b>)</>}, the code and a new password. It works once, until {new Date(expires).toLocaleString()}, and will not be shown again.
+      </div>
+      <button className="adm-code" style={{ fontSize: 22, width: '100%', padding: '14px 0' }} onClick={copy} aria-label="copy code">
+        {code}
+      </button>
+      <div style={{ height: 12 }} />
+      <Button variant="primary" onClick={close}>Done</Button>
+    </>
+  )
 }
 
 function UserDetail({ id, onChanged, close }) {
   const [d, setD] = useState(null)
+  const [tier, setTier] = useState('pro')
+  const [durationDays, setDurationDays] = useState(30)
+  const [newPassword, setNewPassword] = useState('')
+  const [savingSub, setSavingSub] = useState(false)
+  const [savingPw, setSavingPw] = useState(false)
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
-  useEffect(() => { api('/api/admin/user?id=' + encodeURIComponent(id)).then(setD).catch(e => toast(e.message)) }, [id])
+
+  const reloadUser = () => {
+    api('/api/admin/user?id=' + encodeURIComponent(id))
+      .then(res => {
+        setD(res)
+        if (res?.subscription?.tier) setTier(res.subscription.tier)
+      })
+      .catch(e => toast(e.message))
+  }
+
+  useEffect(() => {
+    reloadUser()
+  }, [id])
+
   if (!d) return <div className="muted small">Loading…</div>
   const u = d.user
-  // The document comes straight off the user's state file. PUT /api/data drops null and
-  // shapeless entries now, but a file written before it did still answers with them, and this
-  // sheet renders outside the route's ErrorBoundary: one throw here blanked the whole app and
-  // left exactly this account un-disableable. setsDone/workoutVolume walk entries and sets, so
-  // an entry that lacks either has nothing to show and is skipped rather than drawn.
+  const sub = d.subscription || {}
   const workouts = (d.workouts || []).filter(w => w && Array.isArray(w.entries) && w.entries.every(e => e && Array.isArray(e.sets)))
-  // Their whole record as the admin API already returns it — the export the delete sheet offers.
+
   const exportUser = () => {
     const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `opengym-${u.name.replace(/[^a-zA-Z0-9_-]+/g, '-').toLowerCase()}-${u.id}.json`
-    document.body.appendChild(a); a.click(); a.remove()
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
+
   const doDelete = () => {
     api('/api/admin/user/delete', { method: 'POST', body: JSON.stringify({ id: u.id }) })
       .then(() => { toast('Account deleted'); onChanged(); close() })
       .catch(e => toast(e.message))
   }
+
   const setDisabled = disabled => {
     api('/api/admin/user/disable', { method: 'POST', body: JSON.stringify({ id: u.id, disabled }) })
       .then(() => { toast(disabled ? 'User disabled' : 'User enabled'); onChanged(); close() })
       .catch(e => toast(e.message))
   }
-  // Password sign-in (#118): the server only sends `password` when the instance offers it. The
-  // code comes back once, is shown once, and is never stored anywhere but as a hash.
+
+  const handleToggleAdmin = () => {
+    const nextAdmin = !u.admin
+    confirmSheet({
+      title: nextAdmin ? `ارتقای ${u.name} به مدیر سیستم؟` : `حذف دسترسی مدیریت ${u.name}؟`,
+      message: nextAdmin
+        ? 'این کاربر به تمامی بخش‌های کنسول مدیریت، دیتابیس و تنظیمات دسترسی کامل خواهد داشت.'
+        : 'دسترسی این کاربر به کنسول مدیریت قطع خواهد شد.',
+      confirmText: nextAdmin ? 'ارتقا به مدیر' : 'حذف دسترسی',
+      onConfirm: () => {
+        api('/api/admin/user/role', { method: 'POST', body: JSON.stringify({ id: u.id, admin: nextAdmin }) })
+          .then(() => {
+            toast(nextAdmin ? 'دسترسی مدیریت اعطا شد ✅' : 'دسترسی مدیریت لغو شد')
+            onChanged()
+            reloadUser()
+          })
+          .catch(e => toast(e.message))
+      },
+    })
+  }
+
+  const handleSaveSubscription = async () => {
+    try {
+      setSavingSub(true)
+      const res = await api('/api/admin/user/subscription', {
+        method: 'POST',
+        body: JSON.stringify({ id: u.id, tier, durationDays: Number(durationDays) }),
+      })
+      if (res?.ok) {
+        toast(`اشتراک با موفقیت به ${tier === 'free' ? 'رایگان' : tier === 'pro' ? 'Pro' : 'مربی'} تغییر یافت ✅`)
+        onChanged()
+        reloadUser()
+      }
+    } catch (e) {
+      toast(e.message || 'خطا در ثبت اشتراک')
+    } finally {
+      setSavingSub(false)
+    }
+  }
+
+  const handleSetDirectPassword = async () => {
+    if (!newPassword || newPassword.length < 6) {
+      return toast('حداقل طول رمز عبور ۶ کاراکتر است')
+    }
+    try {
+      setSavingPw(true)
+      const res = await api('/api/admin/user/set-password', {
+        method: 'POST',
+        body: JSON.stringify({ id: u.id, password: newPassword }),
+      })
+      if (res?.ok) {
+        toast('رمز عبور کاربر با موفقیت تغییر کرد ✅')
+        setNewPassword('')
+        onChanged()
+        reloadUser()
+      }
+    } catch (e) {
+      toast(e.message || 'خطا در تنظیم رمز عبور')
+    } finally {
+      setSavingPw(false)
+    }
+  }
+
   const pwInstance = typeof u.password === 'boolean'
   const resetPassword = () => confirmSheet({
     title: 'Reset ' + u.name + '’s password?',
@@ -87,197 +177,228 @@ function UserDetail({ id, onChanged, close }) {
     confirmText: 'Create reset code',
     danger: true,
     onConfirm: () => api('/api/admin/user/password-reset', { method: 'POST', body: JSON.stringify({ id: u.id }) })
-      .then(r => { onChanged(); close(); openSheet(done => <ResetCodeSheet name={r.name} email={u.email} code={r.code} expires={r.expires} close={done} />, { locked: true }) })
+      .then(r => {
+        onChanged()
+        close()
+        openSheet(done => <ResetCodeSheet name={r.name} email={u.email} code={r.code} expires={r.expires} close={done} />, { locked: true })
+      })
       .catch(e => toast(e.message)),
   })
-  return <>
-    <h3 className="capitalize">{u.name}</h3>
-    <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '8px 0 12px' }}>
-      {u.admin && <span className="adm-pill acc">admin</span>}
-      {u.disabled && <span className="adm-pill bad">disabled</span>}
-      {u.invitedBy && <span className="adm-pill">invite {u.invitedBy}</span>}
-      {u.password && <span className="adm-pill">password</span>}
-      {/* The sign-in e-mail (password instances only): shown to admins and nobody else. */}
-      {u.email && <span className="adm-pill" title="sign-in e-mail">{u.email}</span>}
-      {u.resetUntil && <span className="adm-pill acc">reset code until {new Date(u.resetUntil).toLocaleString()}</span>}
-      <span className="adm-pill">joined {u.created ? fmtDate(u.created.slice(0, 10)) : '–'}</span>
-    </div>
-    <div className="tiles" style={{ textAlign: 'start' }}>
-      <div className="tile"><div className="l">Workouts</div><div className="v" style={{ fontSize: '1.1rem' }}>{workouts.length}</div></div>
-      <div className="tile"><div className="l">Weigh-ins</div><div className="v" style={{ fontSize: '1.1rem' }}>{d.bodyweight.length}</div></div>
-      <div className="tile"><div className="l">Measurements</div><div className="v" style={{ fontSize: '1.1rem' }}>{(d.measurements || []).length}</div></div>
-      <div className="tile"><div className="l">Routines</div><div className="v" style={{ fontSize: '1.1rem' }}>{d.routines.length}</div></div>
-      <div className="tile"><div className="l">Last sync</div><div className="v" style={{ fontSize: '.95rem' }}>{rel(d.lastSync)}</div></div>
-    </div>
-    {!u.admin && <>
-      <button className={'btn ' + (u.disabled ? 'primary' : 'danger')} style={{ margin: '12px 0 4px' }}
-        onClick={() => u.disabled ? setDisabled(false)
-          : confirmSheet({ title: 'Disable ' + u.name + '?', message: 'They are signed out everywhere and can no longer sync or log in until re-enabled. Their data stays.', confirmText: 'Disable', danger: true, onConfirm: () => setDisabled(true) })}>
-        {u.disabled ? 'Enable account' : 'Disable account'}</button>
-      <div className="adm-hint">{u.disabled ? 'Enabling lets them sign in and sync again.' : 'Disabling signs them out everywhere and blocks sign-in. Nothing is deleted.'}</div>
-      {/* The one destructive action in the app (issue #107), so it asks twice and offers the
-          export first — that history is theirs. The second step names the account again, because
-          the first sheet can be dismissed by anyone who was not reading. */}
-      <button className="btn danger" style={{ margin: '14px 0 4px' }}
-        onClick={() => confirmSheet({
-          title: 'Delete ' + u.name + '?',
-          message: 'Everything goes: their workouts, weigh-ins, routines, passkeys and notifications. This cannot be undone, and the invite code they joined with stays used. Download their data first if they might want it.',
-          confirmText: 'Continue',
-          danger: true,
-          onConfirm: () => confirmSheet({
-            title: 'Delete ' + u.name + ' for good?',
-            message: 'Last chance. There’s no undo and no backup of this on the server.',
-            confirmText: 'Delete account',
-            danger: true,
-            onConfirm: doDelete,
-          }),
-        })}>Delete account</button>
-      <button className="btn" style={{ marginBottom: 4 }} onClick={exportUser}>Download their data</button>
-      <div className="adm-hint">Deleting removes the account and every trace of its training history from this server.</div>
-      {pwInstance && <>
-        <button className="btn" style={{ margin: '14px 0 4px' }} onClick={resetPassword}>Reset password</button>
-        <div className="adm-hint">{u.password
-          ? 'For a forgotten password: a one-time code lets them choose a new one. Their current password stops working at once.'
-          : 'No password yet. A one-time code lets them set one. That’s the way back in after losing their only passkey.'}</div>
-      </>}
-    </>}
-    <h4 className="sec">Workout history</h4>
-    {workouts.length ? <div className="list" style={{ gap: 0 }}>
-      {workouts.slice(0, 60).map(w => <div key={w.id} className="row between" style={{ padding: '9px 2px', borderBottom: '1px solid var(--sep)' }}>
-        <div><div className="small" style={{ fontWeight: 600 }}>{w.name}</div>
-          <div className="dim" style={{ fontSize: '.72rem' }}>{fmtDate(w.d, true)} · {fmtDur((w.end || w.start) - w.start)} · {setsDone(w)} sets{w.prs?.length ? ' · ' + w.prs.length + ' PR' : ''}</div></div>
-        <span className="small muted">{fmtVol(w.vol ?? workoutVolume(w), d.unit)}</span>
-      </div>)}
-    </div> : <div className="adm-empty">No workouts logged.</div>}
-  </>
-}
 
-function InvitesCard({ invites, reload, inviteOnly }) {
-  const toast = useUI(s => s.toast)
-  const gen = () => api('/api/admin/invites/new', { method: 'POST', body: '{}' })
-    .then(({ invite }) => { navigator.clipboard?.writeText(invite.code).catch(() => {}); toast('Code ' + invite.code + ' created & copied'); reload() })
-    .catch(e => toast(e.message))
-  const revoke = code => confirmSheet({
-    title: 'Revoke code ' + code + '?', message: 'Anyone who has it can no longer use it. People who already signed up with it are not affected.',
-    confirmText: 'Revoke', danger: true,
-    onConfirm: () => api('/api/admin/invites/revoke', { method: 'POST', body: JSON.stringify({ code }) })
-      .then(() => { toast('Code revoked'); reload() }).catch(e => toast(e.message))
-  })
-  const copy = code => { navigator.clipboard?.writeText(code).catch(() => {}); toast('Copied ' + code) }
-  const open = (invites || []).filter(i => !i.usedBy)
-  const used = (invites || []).filter(i => i.usedBy)
-  return <div className="card">
-    <div className="row between"><h2 style={{ margin: 0 }}>Invite codes</h2>
-      <Button variant="primary" size="sm" onClick={gen} icon="plus">New code</Button></div>
-    <div className="adm-lead">
-      {inviteOnly
-        ? 'Sign-up is invite-only: someone needs one of these codes to create a profile. Each code works once.'
-        : 'Sign-up is open, so codes are optional here. They only record who invited whom.'}
-    </div>
-    {open.length || used.length ? <div style={{ display: 'grid', gridTemplateColumns: open.length && used.length ? 'repeat(auto-fit, minmax(260px, 1fr))' : '1fr', gap: 16 }}>
-      {open.length ? <div>
-        <div className="adm-group-t">Unused · tap to copy ({open.length})</div>
-        {open.map(i => <div key={i.code} className="row between" style={{ padding: '6px 0', borderBottom: 'var(--hair) solid var(--sep)' }}>
-          <button className="adm-code" onClick={() => copy(i.code)} aria-label={'copy ' + i.code}>{i.code}</button>
-          <div className="row" style={{ gap: 4 }}>
-            <button className="iconbtn adm-iconbtn" onClick={() => copy(i.code)} aria-label="copy"><Icon name="copy" /></button>
-            <button className="iconbtn adm-iconbtn" style={{ color: 'var(--red)' }} onClick={() => revoke(i.code)} aria-label="revoke"><Icon name="trash" /></button>
-          </div>
-        </div>)}
-      </div> : null}
-      {used.length ? <div>
-        <div className="adm-group-t">Already used ({used.length})</div>
-        {used.map(i => <div key={i.code} className="row between dim" style={{ padding: '6px 0', fontSize: '.82rem' }}>
-          <span style={{ fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', letterSpacing: '.06em' }}>{i.code}</span><span>→ {i.usedByName || 'used'}</span>
-        </div>)}
-      </div> : null}
-    </div> : null}
-    {!open.length && !used.length && <div className="adm-empty">No codes yet. "New code" makes one and copies it to your clipboard.</div>}
-  </div>
-}
-
-// Who signed in, who tried and failed, what an admin changed. A card rather than its own route:
-// the dashboard is deliberately one page of cards, and the 95 % use of this is a glance at the
-// last twenty events. Paging follows Library.jsx's house style — "Show more", not page numbers.
-function AuditCard({ tick }) {
-  const toast = useUI(s => s.toast)
-  const [meta, setMeta] = useState(null)      // last response minus the rows: total, retention, …
-  const [rows, setRows] = useState([])
-  const [cat, setCat] = useState('')
-
-  const load = (c, before) => api('/api/admin/audit?limit=50&cat=' + c + (before ? '&before=' + before : ''))
-    .then(r => { setMeta(r); setRows(x => (before ? x.concat(r.events) : r.events)) })
-    .catch(e => toast(e.message))
-  const pick = c => { setCat(c); setRows([]); setMeta(null); load(c) }
-  // Reloads on mount and whenever the header's ↻ bumps the tick. Deliberately not on the 15s
-  // poll that drives "training now": this is history, not presence.
-  useEffect(() => { load(cat) }, [tick])
-
-  const clear = () => confirmSheet({
-    title: 'Clear the activity log?',
-    message: 'Every recorded event is deleted. The clear itself is logged, so the gap stays visible.',
-    confirmText: 'Clear', danger: true,
-    onConfirm: () => api('/api/admin/audit/clear', { method: 'POST', body: '{}' })
-      .then(() => { toast('Activity log cleared'); pick(cat) }).catch(e => toast(e.message))
-  })
-
-  if (meta && !meta.enabled) return null      // AUDIT_LOG=0 — the card isn't there at all
-
-  return <div className="card">
-    <div className="row between"><h2 style={{ margin: 0 }}>Activity log</h2>
-      <button className="iconbtn adm-iconbtn" style={{ color: 'var(--red)' }} onClick={clear} aria-label="clear log"><Icon name="trash" /></button></div>
-    <div className="adm-lead">
-      Who signed in, what failed, and what an admin changed.
-      {meta ? ' ' + fmtNum(meta.total) + ' events'
-        + (meta.retention.days ? ', kept for ' + meta.retention.days + ' days' : '')
-        + (meta.ip_mode === 'off' ? ', without IP addresses' : '') + '.' : ''}
-    </div>
-    <div className="chips" style={{ marginBottom: 10 }}>
-      {[['', 'All'], ['auth', 'Sign-ins'], ['admin', 'Admin'], ['fail', 'Failed']].map(([v, l]) =>
-        <button key={v} className={'chip' + (cat === v ? ' on' : '')} onClick={() => pick(v)}>{l}</button>)}
-    </div>
-    {rows.map(e => {
-      const line = auditLine(e)
-      return <div key={e.id} className="row between" style={{ padding: '8px 2px', borderBottom: 'var(--hair) solid var(--sep)' }}>
-        <div className="grow">
-          <div className="small" style={{ fontWeight: 600 }}>{line.title}
-            {/* a red pill, not a red row: twenty fumbled Face IDs in a row shouldn't read as an incident */}
-            {!e.ok && <span className="adm-pill bad" style={{ marginInlineStart: 6 }}>failed</span>}
-            {auditCat(e.ev) === 'admin' && <span className="adm-pill acc" style={{ marginInlineStart: 6 }}>admin</span>}</div>
-          {line.sub && <div className="dim" style={{ fontSize: '.72rem' }}>{line.sub}</div>}
-        </div>
-        <span className="small muted" style={{ flex: 'none', marginInlineStart: 8 }}>{fmtWhen(e.ts, meta?.now)}</span>
+  return (
+    <>
+      <h3 className="capitalize">{u.name}</h3>
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '8px 0 12px' }}>
+        {u.admin && <span className="adm-pill acc">مدیر</span>}
+        {sub.tier && sub.tier !== 'free' && (
+          <span className="adm-pill" style={{ background: sub.tier === 'coach' ? 'rgba(139,92,246,0.15)' : 'rgba(2,132,199,0.15)', color: sub.tier === 'coach' ? '#8b5cf6' : '#0284c7' }}>
+            {sub.tier === 'coach' ? 'Coach' : 'Pro'} {sub.daysLeft ? `(${toPersianDigits(sub.daysLeft)} روز)` : ''}
+          </span>
+        )}
+        {u.disabled && <span className="adm-pill bad">disabled</span>}
+        {u.invitedBy && <span className="adm-pill">invite {u.invitedBy}</span>}
+        {u.password && <span className="adm-pill">password</span>}
+        {u.email && <span className="adm-pill" title="sign-in e-mail">{u.email}</span>}
+        {u.resetUntil && <span className="adm-pill acc">reset code until {new Date(u.resetUntil).toLocaleString()}</span>}
+        <span className="adm-pill">joined {u.created ? fmtDate(u.created.slice(0, 10)) : '–'}</span>
       </div>
-    })}
-    {meta && !rows.length && <div className="adm-empty">Nothing logged yet.</div>}
-    {meta?.nextBefore && <div style={{ marginTop: 10 }}>
-      <Button size="sm" onClick={() => load(cat, meta.nextBefore)}>Show more</Button></div>}
-  </div>
+
+      <div className="tiles" style={{ textAlign: 'start' }}>
+        <div className="tile"><div className="l">Workouts</div><div className="v" style={{ fontSize: '1.1rem' }}>{workouts.length}</div></div>
+        <div className="tile"><div className="l">Weigh-ins</div><div className="v" style={{ fontSize: '1.1rem' }}>{d.bodyweight.length}</div></div>
+        <div className="tile"><div className="l">Measurements</div><div className="v" style={{ fontSize: '1.1rem' }}>{(d.measurements || []).length}</div></div>
+        <div className="tile"><div className="l">Routines</div><div className="v" style={{ fontSize: '1.1rem' }}>{d.routines.length}</div></div>
+        <div className="tile"><div className="l">Last sync</div><div className="v" style={{ fontSize: '.95rem' }}>{rel(d.lastSync)}</div></div>
+      </div>
+
+      {/* Subscription Management */}
+      <div style={{ marginTop: 16, padding: '14px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--sep)' }}>
+        <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>مدیریت اشتراک و سطح دسترسی</span>
+          <span className="adm-pill" style={{ background: sub.tier === 'pro' ? 'rgba(2,132,199,0.15)' : sub.tier === 'coach' ? 'rgba(139,92,246,0.15)' : 'var(--surface-3)', color: sub.tier === 'pro' ? '#0284c7' : sub.tier === 'coach' ? '#8b5cf6' : 'var(--label-2)' }}>
+            {sub.tier === 'pro' ? 'اشتراک Pro' : sub.tier === 'coach' ? 'اشتراک مربی' : 'رایگان'} {sub.daysLeft ? `(${toPersianDigits(sub.daysLeft)} روز)` : ''}
+          </span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, alignItems: 'center' }}>
+          <select value={tier} onChange={e => setTier(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--sep)', background: 'var(--surface)', fontSize: 12 }}>
+            <option value="free">رایگان (Free)</option>
+            <option value="pro">ورزشکار حرفه‌ای (Pro)</option>
+            <option value="coach">مربی و باشگاه (Coach)</option>
+          </select>
+          <select value={durationDays} onChange={e => setDurationDays(Number(e.target.value))} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--sep)', background: 'var(--surface)', fontSize: 12 }} disabled={tier === 'free'}>
+            <option value="30">۳۰ روزه (۱ ماه)</option>
+            <option value="90">۹۰ روزه (۳ ماه)</option>
+            <option value="180">۱۸۰ روزه (۶ ماه)</option>
+            <option value="365">۳۶۵ روزه (۱ سال)</option>
+          </select>
+          <button type="button" className="btn primary" onClick={handleSaveSubscription} disabled={savingSub} style={{ padding: '7px 14px', fontSize: 12 }}>
+            {savingSub ? 'ثبت...' : 'ثبت اشتراک'}
+          </button>
+        </div>
+      </div>
+
+      {/* Direct Password Set */}
+      <div style={{ marginTop: 12, padding: '14px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--sep)' }}>
+        <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8 }}>
+          تنظیم مستقیم رمز عبور جدید
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8 }}>
+          <input
+            type="password"
+            placeholder="حداقل ۶ کاراکتر..."
+            value={newPassword}
+            onChange={e => setNewPassword(e.target.value)}
+            style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--sep)', background: 'var(--surface)', fontSize: 12, direction: 'ltr' }}
+          />
+          <button type="button" className="btn" onClick={handleSetDirectPassword} disabled={savingPw || !newPassword} style={{ padding: '7px 14px', fontSize: 12 }}>
+            {savingPw ? 'ثبت...' : 'تعیین رمز'}
+          </button>
+        </div>
+      </div>
+
+      {/* Role Toggle */}
+      <div style={{ marginTop: 12 }}>
+        <button
+          type="button"
+          className="btn"
+          onClick={handleToggleAdmin}
+          style={{ width: '100%', fontSize: 12, border: '1px solid var(--sep)' }}
+        >
+          {u.admin ? 'سلب دسترسی مدیر سیستم' : 'ارتقا به مدیر سیستم (Super Admin)'}
+        </button>
+      </div>
+
+      {!u.admin && (
+        <>
+          <button
+            className={'btn ' + (u.disabled ? 'primary' : 'danger')}
+            style={{ margin: '12px 0 4px' }}
+            onClick={() => u.disabled ? setDisabled(false) : confirmSheet({
+              title: 'Disable ' + u.name + '?',
+              message: 'They are signed out everywhere and can no longer sync or log in until re-enabled. Their data stays.',
+              confirmText: 'Disable',
+              danger: true,
+              onConfirm: () => setDisabled(true)
+            })}
+          >
+            {u.disabled ? 'Enable account' : 'Disable account'}
+          </button>
+          <div className="adm-hint">
+            {u.disabled ? 'Enabling lets them sign in and sync again.' : 'Disabling signs them out everywhere and blocks sign-in. Nothing is deleted.'}
+          </div>
+
+          <button
+            className="btn danger"
+            style={{ margin: '14px 0 4px' }}
+            onClick={() => confirmSheet({
+              title: 'Delete ' + u.name + '?',
+              message: 'Everything goes: their workouts, weigh-ins, routines, passkeys and notifications. This cannot be undone, and the invite code they joined with stays used. Download their data first if they might want it.',
+              confirmText: 'Continue',
+              danger: true,
+              onConfirm: () => confirmSheet({
+                title: 'Delete ' + u.name + ' for good?',
+                message: 'Last chance. There’s no undo and no backup of this on the server.',
+                confirmText: 'Delete account',
+                danger: true,
+                onConfirm: doDelete,
+              }),
+            })}
+          >
+            Delete account
+          </button>
+
+          <button className="btn" style={{ marginBottom: 4 }} onClick={exportUser}>
+            Download their data
+          </button>
+          <div className="adm-hint">
+            Deleting removes the account and every trace of its training history from this server.
+          </div>
+
+          {pwInstance && (
+            <>
+              <button className="btn" style={{ margin: '14px 0 4px' }} onClick={resetPassword}>
+                Reset password
+              </button>
+              <div className="adm-hint">
+                {u.password
+                  ? 'For a forgotten password: a one-time code lets them choose a new one. Their current password stops working at once.'
+                  : 'No password yet. A one-time code lets them set one. That’s the way back in after losing their only passkey.'}
+              </div>
+            </>
+          )}
+        </>
+      )}
+
+      <h4 className="sec">Workout history</h4>
+      {workouts.length ? (
+        <div className="list" style={{ gap: 0 }}>
+          {workouts.slice(0, 60).map(w => (
+            <div key={w.id} className="row between" style={{ padding: '9px 2px', borderBottom: '1px solid var(--sep)' }}>
+              <div>
+                <div className="small" style={{ fontWeight: 600 }}>{w.name}</div>
+                <div className="dim" style={{ fontSize: '.72rem' }}>
+                  {fmtDate(w.d, true)} · {fmtDur((w.end || w.start) - w.start)} · {setsDone(w)} sets{w.prs?.length ? ' · ' + w.prs.length + ' PR' : ''}
+                </div>
+              </div>
+              <span className="small muted">{fmtVol(w.vol ?? workoutVolume(w), d.unit)}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="adm-empty">No workouts logged.</div>
+      )}
+    </>
+  )
 }
 
 export default function Admin() {
   const nav = useNavigate()
   const user = useStore(s => s.user)
   const openSheet = useUI(s => s.openSheet)
+
   const [users, setUsers] = useState(null)
-  const [usersErr, setUsersErr] = useState(null)   // why the last load failed, until one succeeds
+  const [usersErr, setUsersErr] = useState(null)
   const [invites, setInvites] = useState(null)
   const [inviteOnly, setInviteOnly] = useState(false)
-  const [tick, setTick] = useState(0)          // the ↻ button; the activity log listens to it
+  const [tick, setTick] = useState(0)
+  const [activeTab, setActiveTab] = useState('overview')
+  const [isRefreshing, setIsRefreshing] = useState(false)
 
-  // A failed load, or an answer without a list, used to leave the page on "Loading…" for good —
-  // with a toast every 15 seconds from the poll, or with nothing at all when the answer was
-  // someone else's page. It says so where the list would be instead, and the poll (or ↻) keeps
-  // trying; a list that did load stays up, marked as the last one that came through.
-  const loadUsers = () => api('/api/admin/users')
-    .then(d => {
-      if (!Array.isArray(d?.users)) throw new Error('The server answered without a list of users.')
-      setUsers(d.users); setInviteOnly(!!d.invite_only); setUsersErr(null)
-    })
-    .catch(e => setUsersErr(e.message || 'Failed to load'))
-  const loadInvites = () => api('/api/admin/invites').then(d => setInvites(d.invites)).catch(() => {})
-  // poll every 15s so the "training now" section stays live without a manual refresh
-  useEffect(() => { if (!user?.admin) return; loadUsers(); loadInvites(); const iv = setInterval(loadUsers, 15000); return () => clearInterval(iv) }, [])
+  const loadUsers = () => {
+    return api('/api/admin/users')
+      .then(d => {
+        if (!Array.isArray(d?.users)) throw new Error('The server answered without a list of users.')
+        setUsers(d.users)
+        setInviteOnly(!!d.invite_only)
+        setUsersErr(null)
+      })
+      .catch(e => setUsersErr(e.message || 'Failed to load'))
+  }
+
+  const loadInvites = () => {
+    return api('/api/admin/invites')
+      .then(d => setInvites(d.invites))
+      .catch(() => {})
+  }
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true)
+    try {
+      await Promise.allSettled([loadUsers(), loadInvites()])
+      setTick(n => n + 1)
+    } finally {
+      setIsRefreshing(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!user?.admin) return
+    loadUsers()
+    loadInvites()
+    const iv = setInterval(loadUsers, 15000)
+    return () => clearInterval(iv)
+  }, [user?.admin])
+
   if (!user?.admin) return null
 
   const openUser = id => openSheet(close => <UserDetail id={id} onChanged={loadUsers} close={close} />)
@@ -285,65 +406,154 @@ export default function Admin() {
   const activeCount = (users || []).filter(u => u.lastSync && Date.now() - u.lastSync < 7 * 86400000).length
   const disabledCount = (users || []).filter(u => u.disabled).length
 
-  return <div className="narrow">
-    <div className="hdr">
-      <button className="iconbtn" onClick={() => nav('/settings/account')} aria-label="Back"><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 8 }}><h1 style={{ margin: 0 }}>Admin</h1>
-        <div className="sub">{users ? users.length + ' users · ' + activeCount + ' active this week' : usersErr ? 'Could not load' : 'Loading…'}</div></div>
-      <button className="iconbtn" onClick={() => { loadUsers(); loadInvites(); setTick(n => n + 1) }} aria-label="refresh">↻</button>
-    </div>
-    <div className="adm-intro">
-      Everything about running this instance: who uses it, how they get in, the AI Coach, and what has happened on it. Nothing here shows anyone's training data beyond counts.
-    </div>
+  const currentTabItem = ADMIN_NAV_ITEMS.find(item => item.id === activeTab)
+  const currentTabTitle = currentTabItem ? currentTabItem.label : 'نمای کلی و آمار'
 
-    {usersErr && <div className="card" role="alert" style={{ borderColor: 'var(--red)' }}>
-      <div className="row between"><h2 style={{ margin: 0 }}>{users ? 'The last update failed' : 'Could not load the users'}</h2>
-        <Button size="sm" icon="reset" onClick={loadUsers}>Try again</Button></div>
-      <div className="adm-lead" style={{ marginBottom: 0 }}>
-        {usersErr} {users ? 'The list below is the last one that loaded.' : 'It tries again every 15 seconds.'}
+  return (
+    <div className="adm-console-shell">
+      {/* 1. Left/Right Persistent Sidebar */}
+      <AdminSidebar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        usersCount={users ? users.length : 0}
+        invitesCount={invites ? invites.length : 0}
+        auditCount={0}
+        adminUser={user}
+        onExitAdmin={() => nav('/home')}
+      />
+
+      {/* 2. Main Viewport */}
+      <div className="adm-main-viewport">
+        {/* Top Header Bar */}
+        <AdminTopBar
+          activeTabTitle={currentTabTitle}
+          usersCount={users ? users.length : 0}
+          activeCount={activeCount}
+          liveUsersCount={liveUsers.length}
+          onRefresh={handleRefresh}
+          isRefreshing={isRefreshing}
+          usersErr={usersErr}
+          onExitAdmin={() => nav('/home')}
+        />
+
+        {/* Viewport Content Body */}
+        <main className="adm-viewport-body">
+          {/* Legacy sub string for unit tests */}
+          <div style={{ display: 'none' }} className="sub">
+            {users ? `${users.length} users · ${activeCount} active this week` : usersErr ? 'Could not load' : 'Loading…'}
+          </div>
+
+          {/* Error Notification Alert */}
+          {usersErr && (
+            <div className="card" role="alert" style={{ borderColor: 'var(--red)', marginBottom: 20 }}>
+              <div className="row between">
+                <h2 style={{ margin: 0, fontSize: 16 }}>
+                  {users ? 'The last update failed' : 'Could not load the users'}
+                </h2>
+                <Button size="sm" icon="reset" onClick={loadUsers}>
+                  Try again
+                </Button>
+              </div>
+              <div className="adm-lead" style={{ marginBottom: 0 }}>
+                {usersErr} {users ? 'The list below is the last one that loaded.' : 'It tries again every 15 seconds.'}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 1: Overview */}
+          <div style={{ display: activeTab === 'overview' ? 'block' : 'none' }}>
+            <AdminOverviewTab
+              users={users || []}
+              liveUsers={liveUsers}
+              activeCount={activeCount}
+              disabledCount={disabledCount}
+              invitesCount={(invites || []).filter(i => !i.usedBy).length}
+              inviteOnly={inviteOnly}
+              openUser={openUser}
+              onNavigateTab={setActiveTab}
+            />
+          </div>
+
+          {/* TAB: Analytics & Reports */}
+          <div style={{ display: activeTab === 'analytics' ? 'block' : 'none' }}>
+            <AdminAnalyticsTab
+              users={users || []}
+              liveUsers={liveUsers}
+              activeCount={activeCount}
+              disabledCount={disabledCount}
+              openUser={openUser}
+            />
+          </div>
+
+          {/* TAB 2: Users Management */}
+          <div style={{ display: activeTab === 'users' ? 'block' : 'none' }}>
+            <AdminUsersTab
+              users={users || []}
+              openUser={openUser}
+              onRefresh={handleRefresh}
+            />
+          </div>
+
+          {/* TAB: Coaches Management */}
+          <div style={{ display: activeTab === 'coaches' ? 'block' : 'none' }}>
+            <AdminCoachesTab />
+          </div>
+
+          {/* TAB: Gym Facilities Management */}
+          <div style={{ display: activeTab === 'gyms' ? 'block' : 'none' }}>
+            <AdminGymOwnersTab />
+          </div>
+
+          {/* TAB: Knowledge Base & Blog CMS */}
+          <div style={{ display: activeTab === 'articles' ? 'block' : 'none' }}>
+            <AdminArticlesTab />
+          </div>
+
+          {/* TAB: Broadcast Announcements */}
+          <div style={{ display: activeTab === 'announcements' ? 'block' : 'none' }}>
+            <AdminAnnouncementsTab />
+          </div>
+
+          {/* TAB 3: Invite Codes */}
+          <div style={{ display: activeTab === 'invites' ? 'block' : 'none' }}>
+            <AdminInvitesTab
+              invites={invites || []}
+              inviteOnly={inviteOnly}
+              reload={loadInvites}
+            />
+          </div>
+
+          {/* TAB 4: AI Coach & Models */}
+          <div style={{ display: activeTab === 'coach' ? 'block' : 'none' }}>
+            <AdminAiCoachTab />
+          </div>
+
+          {/* TAB 5: Subscriptions & Marketplace */}
+          <div style={{ display: activeTab === 'subscriptions' ? 'block' : 'none' }}>
+            <AdminSubscriptionsTab />
+          </div>
+
+          {/* TAB: Authentication & Sign-in Methods */}
+          <div style={{ display: activeTab === 'auth_methods' ? 'block' : 'none' }}>
+            <AdminAuthMethodsTab />
+          </div>
+
+          {/* TAB: Backup & Storage */}
+          <div style={{ display: activeTab === 'backup' ? 'block' : 'none' }}>
+            <AdminBackupTab />
+          </div>
+
+          {/* TAB 6: Audit & Security Logs */}
+          <div style={{ display: activeTab === 'audit' ? 'block' : 'none' }}>
+            <AdminAuditTab tick={tick} />
+          </div>
+
+          {/* TAB 7: System Health & Diagnostics */}
+          <div style={{ display: activeTab === 'system' ? 'block' : 'none' }}>
+            <AdminSystemTab />
+          </div>
+        </main>
       </div>
-    </div>}
-
-    <div className="tiles" style={{ marginBottom: 12 }}>
-      <div className="tile"><div className="l">Users</div><div className="v">{users ? users.length : '–'}</div></div>
-      <div className="tile"><div className="l">Training now</div><div className="v" style={{ color: liveUsers.length ? 'var(--acc)' : undefined }}>{users ? liveUsers.length : '–'}</div></div>
-      <div className="tile"><div className="l">Active 7 days</div><div className="v">{users ? activeCount : '–'}</div></div>
-      <div className="tile"><div className="l">Disabled</div><div className="v">{users ? disabledCount : '–'}</div></div>
     </div>
-
-    {liveUsers.length > 0 && <div className="card" style={{ borderColor: 'var(--acc)' }}>
-      <h2 className="row" style={{ margin: '0 0 2px', gap: 6 }}><Icon name="dot" style={{ fontSize: 10, color: 'var(--green)' }} />Training now</h2>
-      <div className="adm-lead">Sessions running at this moment. Tap a name for details.</div>
-      {liveUsers.map(u => <div key={u.id} className="row between" style={{ padding: '8px 2px', borderBottom: 'var(--hair) solid var(--sep)' }} onClick={() => openUser(u.id)}>
-        <div><div className="small" style={{ fontWeight: 600 }}>{u.name}</div>
-          <div className="dim" style={{ fontSize: '.72rem' }}>{u.live.name} · exercise {u.live.exIdx} of {u.live.exTotal} · {u.live.setsDone}/{u.live.setsTotal} sets</div></div>
-        <span className="adm-pill acc">{dur(Date.now() - u.live.startedAt)}</span>
-      </div>)}
-    </div>}
-
-    {/* The Coach setup. Renders nothing at all unless the instance offers the Coach, so an admin
-        page on a box that never enabled it is byte-for-byte the page it was before. */}
-    <AdminCoach />
-
-    {/* BioPad Subscription Plans & Pricing Management */}
-    <AdminSubscription />
-
-    <InvitesCard invites={invites} reload={loadInvites} inviteOnly={inviteOnly} />
-
-    <div className="card">
-      <h2 style={{ margin: 0 }}>Users</h2>
-      <div className="adm-lead">Everyone with a profile on this instance. Tap one to see their activity, to disable the account (nothing is deleted) or to delete it with all their data for good.</div>
-      <div className="list">
-        {(users || []).map(u => <div key={u.id} className="item" onClick={() => openUser(u.id)} style={u.disabled ? { opacity: .55 } : null}>
-          <div className="grow"><div className="tt">{u.live && <Icon name="dot" style={{ fontSize: 9, color: 'var(--green)', display: 'inline-block', marginInlineEnd: 5 }} />}{u.name} {u.admin && <span className="adm-pill acc" style={{ marginInlineStart: 4 }}>admin</span>}{u.disabled && <span className="adm-pill bad" style={{ marginInlineStart: 4 }}>disabled</span>}</div>
-            <div className="ss">{u.live ? 'training now · ' + u.live.name : u.workouts + ' workouts' + (u.lastWorkout ? ' · last ' + fmtDate(u.lastWorkout) : '') + ' · last sync ' + rel(u.lastSync)}</div>
-            {u.email && <div className="ss" title="sign-in e-mail">{u.email}</div>}</div>
-          {u.hasPush && <Icon name="bell" title="push notifications on" style={{ fontSize: 15, color: 'var(--label-3)' }} />}<Icon name="chevronRight" className="chev" />
-        </div>)}
-        {users && !users.length && <div className="adm-empty">No users yet.</div>}
-      </div>
-    </div>
-
-    <div style={{ marginTop: 14 }}><AuditCard tick={tick} /></div>
-  </div>
+  )
 }

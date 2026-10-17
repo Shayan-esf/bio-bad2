@@ -4,11 +4,26 @@ import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import { fmtRest } from '../../../lib/progression/duration.js'
 import { Thumb } from '../../../components/media/Media.jsx'
 import Icon from '../../../components/ui/Icon.jsx'
-import { countItemSets } from '../features/routine-management/RoutineManagementSection.jsx'
+
+const countItemSets = item => {
+  if (!item) return 0
+  if (Array.isArray(item.sets)) return item.sets.length
+  if (typeof item.sets === 'number') return item.sets
+  return 3
+}
 
 export default function RoutinePreviewDrawer({ routine, nav }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const exercises = routine.ex || []
+  const exercises = routine?.ex || []
+
+  const handleOpen = () => {
+    if (!routine?.id) return
+    if (typeof nav === 'function') {
+      nav('/plan/r/' + routine.id)
+    } else {
+      window.location.hash = '#/plan/r/' + routine.id
+    }
+  }
 
   if (!exercises.length) {
     return (
@@ -17,7 +32,7 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
         <button
           type="button"
           className="mt-2 text-xs font-bold text-blue-600 block mx-auto underline cursor-pointer bg-transparent border-0"
-          onClick={() => nav('/plan/r/' + routine.id)}
+          onClick={handleOpen}
         >
           {isFa ? '+ افزودن حرکات به روتین' : t('+ Add exercises')}
         </button>
@@ -32,7 +47,7 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
         <button
           type="button"
           className="text-blue-600 hover:text-blue-700 font-bold cursor-pointer bg-transparent border-0 inline-flex items-center gap-1"
-          onClick={() => nav('/plan/r/' + routine.id)}
+          onClick={handleOpen}
         >
           <Icon name="pencil" style={{ fontSize: 11 }} />
           <span>{isFa ? 'ویرایش حرکات' : t('Edit')}</span>
@@ -61,7 +76,7 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
               {/* Thumbnail or Fallback Icon */}
               <div className="w-9 h-9 rounded-lg overflow-hidden bg-[var(--surface-3)] flex items-center justify-center flex-none">
                 {def ? (
-                  <Thumb def={def} className="w-full h-full object-cover" />
+                  <Thumb ex={def} className="w-full h-full object-cover" />
                 ) : (
                   <Icon name="dumbbell" style={{ fontSize: 14 }} />
                 )}

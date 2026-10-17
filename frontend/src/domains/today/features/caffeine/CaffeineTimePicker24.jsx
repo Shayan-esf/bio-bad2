@@ -7,9 +7,31 @@ export default function CaffeineTimePicker24({
   value = '12:00', // "HH:mm" in 24h format
   onChange,
   label = '',
+  isOpen: controlledIsOpen,
+  onToggle,
+  themeColor = '#A77450',
+  compact = false,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const [isOpen, setIsOpen] = useState(false)
+  const [internalIsOpen, setInternalIsOpen] = useState(false)
+  const isControlled = typeof controlledIsOpen === 'boolean'
+  const isOpen = isControlled ? controlledIsOpen : internalIsOpen
+
+  const handleToggle = () => {
+    if (onToggle) {
+      onToggle(!isOpen)
+    } else {
+      setInternalIsOpen(!isOpen)
+    }
+  }
+
+  const handleClose = () => {
+    if (onToggle) {
+      onToggle(false)
+    } else {
+      setInternalIsOpen(false)
+    }
+  }
 
   const [hours, minutes] = useMemo(() => {
     const parts = (value || '12:00').split(':').map(Number)
@@ -61,41 +83,42 @@ export default function CaffeineTimePicker24({
 
       {/* Main Expandable Trigger Button */}
       <div
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleToggle}
         style={{
           width: '100%',
-          padding: '11px 14px',
+          padding: compact ? '9px 11px' : '11px 14px',
           borderRadius: 14,
-          border: isOpen ? '1.5px solid #A77450' : '1px solid var(--sep)',
+          border: isOpen ? `1.5px solid ${themeColor}` : '1px solid var(--sep)',
           background: 'var(--surface-2)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           cursor: 'pointer',
           transition: 'all 0.15s ease',
-          boxShadow: isOpen ? '0 0 0 3px rgba(167, 116, 80, 0.12)' : 'none',
+          boxShadow: isOpen ? `0 0 0 3px ${themeColor}1f` : 'none',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: compact ? 7 : 10, minWidth: 0, overflow: 'hidden' }}>
           <div
             style={{
-              width: 32,
-              height: 32,
+              width: compact ? 28 : 32,
+              height: compact ? 28 : 32,
               borderRadius: 10,
-              background: 'rgba(167, 116, 80, 0.12)',
-              color: '#A77450',
+              background: `${themeColor}1f`,
+              color: themeColor,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              flexShrink: 0,
             }}
           >
-            <Icon name="clock" style={{ fontSize: 16 }} />
+            <Icon name="clock" style={{ fontSize: compact ? 14 : 16 }} />
           </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, flexWrap: 'nowrap' }}>
               <span
                 style={{
-                  fontSize: 18,
+                  fontSize: compact ? 16 : 18,
                   fontWeight: 900,
                   color: 'var(--label)',
                   letterSpacing: '0.02em',
@@ -106,30 +129,33 @@ export default function CaffeineTimePicker24({
               </span>
               <span
                 style={{
-                  fontSize: 11,
+                  fontSize: compact ? 9.5 : 11,
                   fontWeight: 700,
-                  color: '#A77450',
-                  padding: '1px 6px',
+                  color: themeColor,
+                  padding: '1px 5px',
                   borderRadius: 6,
-                  background: 'rgba(167, 116, 80, 0.1)',
+                  background: `${themeColor}18`,
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {timeOfDayPeriod}
               </span>
-              <span style={{ fontSize: 10, color: 'var(--label-3)' }}>
-                {isFa ? '(۲۴ ساعته)' : '(24-Hour)'}
-              </span>
+              {!compact && (
+                <span style={{ fontSize: 10, color: 'var(--label-3)', whiteSpace: 'nowrap' }}>
+                  {isFa ? '(۲۴ ساعته)' : '(24-Hour)'}
+                </span>
+              )}
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--label-2)' }}>
-          <span style={{ fontSize: 11, fontWeight: 600 }}>
-            {isOpen ? (isFa ? 'بستن' : 'Close') : (isFa ? 'تغییر ساعت' : 'Change')}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--label-2)', flexShrink: 0 }}>
+          <span style={{ fontSize: compact ? 10 : 11, fontWeight: 600 }}>
+            {isOpen ? (isFa ? 'بستن' : 'Close') : (isFa ? 'تغییر' : 'Change')}
           </span>
           <Icon
             name={isOpen ? 'chevronUp' : 'chevronDown'}
-            style={{ fontSize: 14, color: '#A77450' }}
+            style={{ fontSize: 13, color: themeColor }}
           />
         </div>
       </div>
@@ -139,7 +165,7 @@ export default function CaffeineTimePicker24({
         <div
           style={{
             marginTop: 8,
-            padding: '14px',
+            padding: compact ? '10px' : '14px',
             borderRadius: 16,
             background: 'var(--surface-3)',
             border: '1px solid var(--sep)',
@@ -147,20 +173,20 @@ export default function CaffeineTimePicker24({
           }}
         >
           {/* Quick Relative Chips */}
-          <div style={{ marginBottom: 14 }}>
-            <div className="muted small" style={{ fontSize: 10.5, marginBottom: 6 }}>
+          <div style={{ marginBottom: 12 }}>
+            <div className="muted small" style={{ fontSize: 10, marginBottom: 5 }}>
               {isFa ? 'زمان‌های سریع:' : 'Quick Presets:'}
             </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
               <button
                 type="button"
                 onClick={() => handleRelativePreset(0)}
                 style={{
-                  padding: '5px 10px',
+                  padding: '4px 8px',
                   borderRadius: 8,
                   border: '1px solid var(--sep)',
                   background: 'var(--surface-1)',
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: 700,
                   color: 'var(--label)',
                   cursor: 'pointer',
@@ -172,11 +198,11 @@ export default function CaffeineTimePicker24({
                 type="button"
                 onClick={() => handleRelativePreset(15)}
                 style={{
-                  padding: '5px 10px',
+                  padding: '4px 8px',
                   borderRadius: 8,
                   border: '1px solid var(--sep)',
                   background: 'var(--surface-1)',
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: 600,
                   color: 'var(--label)',
                   cursor: 'pointer',
@@ -188,11 +214,11 @@ export default function CaffeineTimePicker24({
                 type="button"
                 onClick={() => handleRelativePreset(30)}
                 style={{
-                  padding: '5px 10px',
+                  padding: '4px 8px',
                   borderRadius: 8,
                   border: '1px solid var(--sep)',
                   background: 'var(--surface-1)',
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: 600,
                   color: 'var(--label)',
                   cursor: 'pointer',
@@ -204,11 +230,11 @@ export default function CaffeineTimePicker24({
                 type="button"
                 onClick={() => handleRelativePreset(60)}
                 style={{
-                  padding: '5px 10px',
+                  padding: '4px 8px',
                   borderRadius: 8,
                   border: '1px solid var(--sep)',
                   background: 'var(--surface-1)',
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: 600,
                   color: 'var(--label)',
                   cursor: 'pointer',
@@ -223,47 +249,52 @@ export default function CaffeineTimePicker24({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 20px 1fr',
+              gridTemplateColumns: '1fr auto 1fr',
               alignItems: 'center',
-              gap: 8,
+              gap: 4,
               background: 'var(--surface-1)',
-              padding: '12px 14px',
+              padding: compact ? '8px 6px' : '12px 14px',
               borderRadius: 14,
               border: '1px solid var(--sep)',
-              marginBottom: 12,
+              marginBottom: 10,
             }}
           >
             {/* Hour Stepper (00 - 23) */}
-            <div style={{ textAlign: 'center' }}>
-              <div className="muted small" style={{ fontSize: 10, marginBottom: 4 }}>
-                {isFa ? 'ساعت (۰ تا ۲۳)' : 'Hour (00-23)'}
+            <div style={{ textAlign: 'center', minWidth: 0 }}>
+              <div className="muted small" style={{ fontSize: 9.5, marginBottom: 3, whiteSpace: 'nowrap' }}>
+                {isFa ? 'ساعت' : 'Hour'}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                 <button
                   type="button"
                   onClick={() => setTime(hours === 0 ? 23 : hours - 1, minutes)}
                   style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
+                    width: compact ? 26 : 30,
+                    height: compact ? 26 : 30,
+                    borderRadius: 7,
                     background: 'var(--surface-2)',
                     border: '1px solid var(--sep)',
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: 700,
                     cursor: 'pointer',
                     color: 'var(--label)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: 0,
                   }}
                 >
                   -
                 </button>
                 <span
                   style={{
-                    fontSize: 24,
+                    fontSize: compact ? 18 : 22,
                     fontWeight: 900,
-                    color: '#A77450',
-                    minWidth: 44,
+                    color: themeColor,
+                    minWidth: compact ? 28 : 36,
                     display: 'inline-block',
                     textAlign: 'center',
+                    fontVariantNumeric: 'tabular-nums',
                   }}
                 >
                   {toPersianDigits(String(hours).padStart(2, '0'))}
@@ -272,15 +303,19 @@ export default function CaffeineTimePicker24({
                   type="button"
                   onClick={() => setTime(hours === 23 ? 0 : hours + 1, minutes)}
                   style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
+                    width: compact ? 26 : 30,
+                    height: compact ? 26 : 30,
+                    borderRadius: 7,
                     background: 'var(--surface-2)',
                     border: '1px solid var(--sep)',
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: 700,
                     cursor: 'pointer',
                     color: 'var(--label)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: 0,
                   }}
                 >
                   +
@@ -289,16 +324,16 @@ export default function CaffeineTimePicker24({
             </div>
 
             {/* Colon Divider */}
-            <div style={{ textAlign: 'center', fontSize: 24, fontWeight: 900, color: '#A77450' }}>
+            <div style={{ textAlign: 'center', fontSize: compact ? 18 : 22, fontWeight: 900, color: themeColor, padding: '0 2px' }}>
               :
             </div>
 
             {/* Minute Stepper (00 - 59) */}
-            <div style={{ textAlign: 'center' }}>
-              <div className="muted small" style={{ fontSize: 10, marginBottom: 4 }}>
-                {isFa ? 'دقیقه (گام ۵ دقیقه)' : 'Minute (00-59)'}
+            <div style={{ textAlign: 'center', minWidth: 0 }}>
+              <div className="muted small" style={{ fontSize: 9.5, marginBottom: 3, whiteSpace: 'nowrap' }}>
+                {isFa ? 'دقیقه' : 'Min'}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -306,27 +341,32 @@ export default function CaffeineTimePicker24({
                     setTime(hours, rounded <= 0 ? 55 : rounded - 5)
                   }}
                   style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
+                    width: compact ? 26 : 30,
+                    height: compact ? 26 : 30,
+                    borderRadius: 7,
                     background: 'var(--surface-2)',
                     border: '1px solid var(--sep)',
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: 700,
                     cursor: 'pointer',
                     color: 'var(--label)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: 0,
                   }}
                 >
                   -
                 </button>
                 <span
                   style={{
-                    fontSize: 24,
+                    fontSize: compact ? 18 : 22,
                     fontWeight: 900,
-                    color: '#A77450',
-                    minWidth: 44,
+                    color: themeColor,
+                    minWidth: compact ? 28 : 36,
                     display: 'inline-block',
                     textAlign: 'center',
+                    fontVariantNumeric: 'tabular-nums',
                   }}
                 >
                   {toPersianDigits(String(minutes).padStart(2, '0'))}
@@ -338,15 +378,19 @@ export default function CaffeineTimePicker24({
                     setTime(hours, rounded >= 55 ? 0 : rounded + 5)
                   }}
                   style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
+                    width: compact ? 26 : 30,
+                    height: compact ? 26 : 30,
+                    borderRadius: 7,
                     background: 'var(--surface-2)',
                     border: '1px solid var(--sep)',
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: 700,
                     cursor: 'pointer',
                     color: 'var(--label)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: 0,
                   }}
                 >
                   +
@@ -356,19 +400,19 @@ export default function CaffeineTimePicker24({
           </div>
 
           {/* Quick Minute Jumps */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginBottom: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 4, marginBottom: 10, flexWrap: 'wrap' }}>
             {[0, 15, 30, 45].map(m => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setTime(hours, m)}
                 style={{
-                  padding: '4px 10px',
-                  borderRadius: 8,
-                  border: minutes === m ? '1.5px solid #A77450' : '1px solid var(--sep)',
-                  background: minutes === m ? 'rgba(167, 116, 80, 0.15)' : 'var(--surface-2)',
-                  color: minutes === m ? '#A77450' : 'var(--label)',
-                  fontSize: 11,
+                  padding: '3px 8px',
+                  borderRadius: 7,
+                  border: minutes === m ? `1.5px solid ${themeColor}` : '1px solid var(--sep)',
+                  background: minutes === m ? `${themeColor}22` : 'var(--surface-2)',
+                  color: minutes === m ? themeColor : 'var(--label)',
+                  fontSize: 10.5,
                   fontWeight: minutes === m ? 800 : 600,
                   cursor: 'pointer',
                 }}
@@ -381,15 +425,15 @@ export default function CaffeineTimePicker24({
           {/* Confirm Button */}
           <button
             type="button"
-            onClick={() => setIsOpen(false)}
+            onClick={handleClose}
             style={{
               width: '100%',
-              padding: '9px',
+              padding: '8px',
               borderRadius: 10,
-              background: '#A77450',
+              background: themeColor,
               color: '#fff',
               border: 'none',
-              fontSize: 12,
+              fontSize: 11.5,
               fontWeight: 800,
               cursor: 'pointer',
             }}

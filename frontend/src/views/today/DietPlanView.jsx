@@ -1,0 +1,672 @@
+import { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useStore } from '../../store/core/useStore.js'
+import { useUI } from '../../store/ui/useUI.js'
+import PageHeader from '../../components/ui/PageHeader.jsx'
+import Icon from '../../components/ui/Icon.jsx'
+import CardIcon from '../../components/ui/CardIcon.jsx'
+import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+import { baseLang, getLang } from '../../lib/i18n/i18n.js'
+import { todayISO } from '../../lib/i18n/format.js'
+import {
+  WEEK_DAYS_FA,
+  DEFAULT_DIET_PLAN,
+  getActiveDietPlan,
+  getDayRegimen,
+  getPersianDayIndex,
+  getTodayRegimen,
+  calculateRegimenDayTotals,
+  syncRegimenToGoals,
+  logRegimenMealsToCalories,
+  duplicateDayRegimen,
+} from '../../lib/diet/diet-service.js'
+import DietDayEditorSheet from '../../domains/today/features/diet-regimen/DietDayEditorSheet.jsx'
+import DietRegimenInfoModal from '../../domains/today/features/diet-regimen/DietRegimenInfoModal.jsx'
+import DietUgcShareModal from '../../domains/today/features/diet-regimen/DietUgcShareModal.jsx'
+
+export default function DietPlanView() {
+  const nav = useNavigate()
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
+  const isFa = baseLang(getLang()) === 'fa'
+
+  const currentDayIdx = useMemo(() => getPersianDayIndex(new Date()), [])
+  const [selectedDayIdx, setSelectedDayIdx] = useState(currentDayIdx)
+  const [editingDayIdx, setEditingDayIdx] = useState(null)
+  const [showInfoModal, setShowInfoModal] = useState(false)
+  const [showUgcShareModal, setShowUgcShareModal] = useState(false)
+  const [isEditingCeiling, setIsEditingCeiling] = useState(false)
+  const [tempCeilingInput, setTempCeilingInput] = useState('')
+
+  // Active plan
+  const plan = useMemo(() => getActiveDietPlan(S), [S?.dietPlan])
+  const activeDayRegimen = useMemo(() => getDayRegimen(plan, selectedDayIdx), [plan, selectedDayIdx])
+  const activeDayTotals = useMemo(() => calculateRegimenDayTotals(activeDayRegimen), [activeDayRegimen])
+
+  // Today UGC data
+  const todayRegimenData = useMemo(() => getTodayRegimen(S), [S, S?.dietPlan])
+
+  const autoSync = S?.dietPlan?.syncWithCalories ?? true
+
+  // Weekly stats calculations
+  const weeklyStats = useMemo(() => {
+    let totalKcal = 0
+    let totalProtein = 0
+    let workoutDays = 0
+    let restDays = 0
+
+    for (let i = 0; i < 7; i++) {
+      const d = getDayRegimen(plan, i)
+      totalKcal += d.targetKcal || 0
+      totalProtein += d.proteinGrams || 0
+      if (d.isRestDay) restDays++
+      else workoutDays++
+    }
+
+    return {
+      avgKcal: Math.round(totalKcal / 7),
+      avgProtein: Math.round(totalProtein / 7),
+      workoutDays,
+      restDays,
+    }
+  }, [plan])
+
+  // Handlers
+  const handleToggleAutoSync = () => {
+    update(draft => {
+      if (!draft.dietPlan) draft.dietPlan = {}
+      const next = !(draft.dietPlan.syncWithCalories ?? true)
+      draft.dietPlan.syncWithCalories = next
+
+      if (next) {
+        if (!draft.calories) draft.calories = {}
+        draft.calories.goals = syncRegimenToGoals(draft, activeDayRegimen)
+      }
+    })
+    toast(
+      autoSync
+        ? (isFa ? 'همگام‌سازی خودکار غیرفعال شد' : 'Auto sync disabled')
+        : (isFa ? 'همگام‌سازی خودکار با کالری‌شمار فعال شد' : 'Auto sync enabled')
+    )
+  }
+
+  const handleSyncSelectedDayGoals = () => {
+    update(draft => {
+      if (!draft.calories) draft.calories = {}
+      draft.calories.goals = syncRegimenToGoals(draft, activeDayRegimen)
+    })
+    toast(isFa ? `اهداف روز ${WEEK_DAYS_FA[selectedDayIdx].name} در کالری‌شمار اعمال شد` : 'Day targets applied to calorie counter')
+  }
+
+  const handleLogSelectedDayMeals = () => {
+    const iso = todayISO()
+    let count = 0
+    update(draft => {
+      if (!draft.calories) draft.calories = {}
+      if (!draft.calories.days) draft.calories.days = {}
+      const dayLogs = draft.calories.days[iso] || {
+        breakfast: [],
+        lunch: [],
+        dinner: [],
+        snack: [],
+      }
+
+      const { updatedLogs, loggedCount } = logRegimenMealsToCalories(dayLogs, activeDayRegimen)
+      draft.calories.days[iso] = updatedLogs
+      count = loggedCount
+      draft.calories.goals = syncRegimenToGoals(draft, activeDayRegimen)
+    })
+    toast(isFa ? `${toPersianDigits(count)} وعده در لاگ امروز کالری‌شمار ثبت شد` : `${count} meals logged to today`)
+  }
+
+  const handleSaveDay = (dayIdx, newDayData) => {
+    update(draft => {
+      if (!draft.dietPlan) draft.dietPlan = { plans: [DEFAULT_DIET_PLAN], activePlanId: DEFAULT_DIET_PLAN.id }
+      if (!draft.dietPlan.plans) draft.dietPlan.plans = [DEFAULT_DIET_PLAN]
+
+      const activeId = draft.dietPlan.activePlanId || DEFAULT_DIET_PLAN.id
+      let targetPlan = draft.dietPlan.plans.find(p => p.id === activeId)
+      if (!targetPlan) {
+        targetPlan = JSON.parse(JSON.stringify(DEFAULT_DIET_PLAN))
+        draft.dietPlan.plans.push(targetPlan)
+      }
+
+      if (!targetPlan.weeklyDays) targetPlan.weeklyDays = {}
+      targetPlan.weeklyDays[dayIdx] = newDayData
+      targetPlan.updatedAt = new Date().toISOString().split('T')[0]
+
+      if (dayIdx === currentDayIdx && (draft.dietPlan.syncWithCalories ?? true)) {
+        if (!draft.calories) draft.calories = {}
+        draft.calories.goals = syncRegimenToGoals(draft, newDayData)
+      }
+    })
+    toast(isFa ? `برنامه غذایی ${WEEK_DAYS_FA[dayIdx].name} به‌روز شد` : 'Day updated')
+  }
+
+  // Set explicit daily/weekly calorie limit and sync immediately to Calorie Counter
+  const handleUpdateCalorieCeiling = (newTargetKcal) => {
+    const safeKcal = Math.max(800, Math.min(8000, Number(newTargetKcal) || 2000))
+    update(draft => {
+      if (!draft.dietPlan) draft.dietPlan = { plans: [DEFAULT_DIET_PLAN], activePlanId: DEFAULT_DIET_PLAN.id }
+      if (!draft.dietPlan.plans) draft.dietPlan.plans = [DEFAULT_DIET_PLAN]
+
+      const activeId = draft.dietPlan.activePlanId || DEFAULT_DIET_PLAN.id
+      let targetPlan = draft.dietPlan.plans.find(p => p.id === activeId)
+      if (!targetPlan) {
+        targetPlan = JSON.parse(JSON.stringify(DEFAULT_DIET_PLAN))
+        draft.dietPlan.plans.push(targetPlan)
+      }
+
+      if (!targetPlan.weeklyDays) targetPlan.weeklyDays = {}
+      const cur = targetPlan.weeklyDays[selectedDayIdx] || DEFAULT_DIET_PLAN.weeklyDays[selectedDayIdx]
+      const updatedDay = {
+        ...cur,
+        targetKcal: safeKcal,
+      }
+      targetPlan.weeklyDays[selectedDayIdx] = updatedDay
+      targetPlan.updatedAt = new Date().toISOString().split('T')[0]
+
+      // Sync directly to S.calories.goals
+      if (!draft.calories) draft.calories = {}
+      if (!draft.calories.goals) draft.calories.goals = {}
+      draft.calories.goals.targetKcal = safeKcal
+      draft.calories.goals.source = 'diet_regimen'
+      draft.calories.goals.lastSyncedAt = Date.now()
+    })
+    setIsEditingCeiling(false)
+    toast(isFa ? `سقف کالری (${toPersianDigits(safeKcal)} kcal) تنظیم و در کالری‌شمار اعمال شد` : `Calorie ceiling updated to ${safeKcal} kcal`)
+  }
+
+  const handleDuplicateToDay = (fromIdx, toIdx) => {
+    update(draft => {
+      if (!draft.dietPlan) draft.dietPlan = { plans: [DEFAULT_DIET_PLAN], activePlanId: DEFAULT_DIET_PLAN.id }
+      if (!draft.dietPlan.plans) draft.dietPlan.plans = [DEFAULT_DIET_PLAN]
+
+      const activeId = draft.dietPlan.activePlanId || DEFAULT_DIET_PLAN.id
+      let targetPlan = draft.dietPlan.plans.find(p => p.id === activeId)
+      if (!targetPlan) {
+        targetPlan = JSON.parse(JSON.stringify(DEFAULT_DIET_PLAN))
+        draft.dietPlan.plans.push(targetPlan)
+      }
+
+      const updated = duplicateDayRegimen(targetPlan, fromIdx, toIdx)
+      targetPlan.weeklyDays = updated.weeklyDays
+      targetPlan.updatedAt = updated.updatedAt
+    })
+    toast(isFa ? `برنامه به ${WEEK_DAYS_FA[toIdx].name} کپی شد` : 'Copied to target day')
+  }
+
+  const handleResetToCoachTemplate = () => {
+    if (!window.confirm(isFa ? 'آیا مایلید برنامه هفتگی به الگوی استاندارد مربی بازنشانی شود؟' : 'Reset to coach template?')) return
+    update(draft => {
+      if (!draft.dietPlan) draft.dietPlan = {}
+      draft.dietPlan.plans = [JSON.parse(JSON.stringify(DEFAULT_DIET_PLAN))]
+      draft.dietPlan.activePlanId = DEFAULT_DIET_PLAN.id
+      if (draft.dietPlan.syncWithCalories ?? true) {
+        if (!draft.calories) draft.calories = {}
+        draft.calories.goals = syncRegimenToGoals(draft, DEFAULT_DIET_PLAN.weeklyDays[currentDayIdx])
+      }
+    })
+    toast(isFa ? 'رژیم هفتگی به الگوی مربی بازنشانی شد' : 'Reset to coach template')
+  }
+
+  const slots = [
+    { key: 'breakfast', label: 'صبحانه', icon: 'cup', items: activeDayRegimen?.meals?.breakfast || [] },
+    { key: 'lunch', label: 'ناهار', icon: 'utensils', items: activeDayRegimen?.meals?.lunch || [] },
+    { key: 'dinner', label: 'شام', icon: 'moon', items: activeDayRegimen?.meals?.dinner || [] },
+    { key: 'snack', label: 'میان‌وعده', icon: 'apple', items: activeDayRegimen?.meals?.snack || [] },
+  ]
+
+  // Adherence percentage of planned vs target
+  const plannedKcal = activeDayTotals.kcal
+  const targetKcal = activeDayRegimen.targetKcal || 2000
+  const adherencePct = targetKcal > 0 ? Math.min(100, Math.round((plannedKcal / targetKcal) * 100)) : 0
+
+  return (
+    <div className="narrow pb-24" dir="rtl">
+      {/* 1. Header (Hidden during fullscreen editing) */}
+      {editingDayIdx === null && (
+        <PageHeader
+          title={isFa ? 'مدیریت رژیم غذایی هفتگی' : 'Weekly Diet Regimen'}
+          subtitle={isFa ? 'برنامه روزانه وعده‌ها، ماکروها و همگام‌ساز با کالری‌شمار' : 'Meals & calorie sync'}
+          backTo="/"
+          showBack={true}
+          icon="clipboard"
+          iconColor="emerald"
+          iconSize="lg"
+          onInfo={() => setShowInfoModal(true)}
+          infoTitle={isFa ? 'راهنمای علمی رژیم هفتگی و سقف کالری' : 'Diet regimen guide'}
+          onShare={() => setShowUgcShareModal(true)}
+          shareTitle={isFa ? 'اشتراک‌گذاری رژیم غذایی امروز (UGC)' : 'Share today regimen'}
+          actions={
+            <button
+              type="button"
+              onClick={() => nav('/calories')}
+              className="iconbtn text-emerald-600 dark:text-emerald-400"
+              title={isFa ? 'ورود به کالری‌شمار' : 'Calorie Counter'}
+            >
+              <Icon name="apple" style={{ fontSize: 16 }} />
+            </button>
+          }
+        />
+      )}
+
+      {/* 2. Top Weekly Intelligence & Sync Card */}
+      <div className="card mb-4 p-4 border border-black/5 dark:border-white/5 rounded-2xl bg-[var(--surface-1)]">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="flex items-center gap-3">
+            <CardIcon name="clipboard" tone="emerald" size="md" />
+            <div>
+              <h2 className="text-base font-black text-[var(--label)] m-0">{plan.title}</h2>
+              <p className="text-xs text-[var(--label-2)] m-0 mt-0.5">
+                {plan.author} • {isFa ? 'بروزرسانی' : 'Updated'}: {toPersianDigits(plan.updatedAt || plan.createdAt)}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleResetToCoachTemplate}
+            className="text-[11px] px-2.5 py-1 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] font-bold transition-colors cursor-pointer shrink-0"
+            title={isFa ? 'بازنشانی به برنامه استاندارد مربی' : 'Reset'}
+          >
+            {isFa ? 'الگوی مربی' : 'Coach Template'}
+          </button>
+        </div>
+
+        {/* Weekly Stats Row */}
+        <div className="grid grid-cols-4 gap-2 text-center p-2.5 rounded-xl bg-[var(--surface-2)] mb-3">
+          <div>
+            <span className="text-[10px] text-[var(--label-3)] block mb-0.5">میانگین کالری</span>
+            <span className="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400">
+              {toPersianDigits(weeklyStats.avgKcal)}
+            </span>
+          </div>
+          <div>
+            <span className="text-[10px] text-[var(--label-3)] block mb-0.5">میانگین پروتئین</span>
+            <span className="text-xs font-bold font-mono text-[var(--label)]">
+              {toPersianDigits(weeklyStats.avgProtein)}g
+            </span>
+          </div>
+          <div>
+            <span className="text-[10px] text-[var(--label-3)] block mb-0.5">روزهای تمرین</span>
+            <span className="text-xs font-bold text-[var(--label)]">
+              {toPersianDigits(weeklyStats.workoutDays)} روز
+            </span>
+          </div>
+          <div>
+            <span className="text-[10px] text-[var(--label-3)] block mb-0.5">روزهای استراحت</span>
+            <span className="text-xs font-bold text-[var(--label-2)]">
+              {toPersianDigits(weeklyStats.restDays)} روز
+            </span>
+          </div>
+        </div>
+
+        {/* Auto Sync Toggle */}
+        <div className="flex items-center justify-between pt-2 border-t border-black/5 dark:border-white/5">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs font-bold text-[var(--label)]">
+              {isFa ? 'همگام‌سازی خودکار اهداف با کالری‌شمار' : 'Auto sync daily targets with Calorie Counter'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleToggleAutoSync}
+            className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
+              autoSync ? 'bg-emerald-600' : 'bg-[var(--surface-3)]'
+            }`}
+          >
+            <span
+              className={`w-4 h-4 rounded-full bg-white absolute top-1 transition-transform ${
+                autoSync ? 'left-6' : 'left-1'
+              }`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* 3. 7-Day Selector Strip */}
+      <div className="mb-4">
+        <label className="block text-xs font-bold text-[var(--label)] mb-2">روزهای هفته:</label>
+        <div className="grid grid-cols-7 gap-1.5">
+          {WEEK_DAYS_FA.map(day => {
+            const isSelected = selectedDayIdx === day.idx
+            const isToday = currentDayIdx === day.idx
+            const dayData = getDayRegimen(plan, day.idx)
+
+            return (
+              <button
+                key={day.idx}
+                type="button"
+                onClick={() => setSelectedDayIdx(day.idx)}
+                className={`flex flex-col items-center py-2.5 px-1 rounded-2xl transition-all cursor-pointer border ${
+                  isSelected
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-md scale-[1.02]'
+                    : isToday
+                    ? 'bg-[var(--surface-2)] text-[var(--label)] border-emerald-500/40'
+                    : 'bg-[var(--surface-1)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <span className="text-[11px] font-bold">{day.name.slice(0, 3)}</span>
+                <span className="text-[12px] font-mono font-black mt-1">
+                  {toPersianDigits(Math.round(dayData?.targetKcal / 100) * 100 || 0)}
+                </span>
+                <span className="text-[9px] opacity-75 mt-0.5">
+                  {dayData?.isRestDay ? 'استراحت' : 'تمرینی'}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* 4. Active Day Detailed Container */}
+      <div className="card p-4 border border-black/5 dark:border-white/5 rounded-2xl bg-[var(--surface-1)] mb-4">
+        {/* Day Header */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+            <h3 className="text-base font-black text-[var(--label)] m-0">
+              {WEEK_DAYS_FA[selectedDayIdx].name}
+            </h3>
+            {selectedDayIdx === currentDayIdx && (
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                امروز
+              </span>
+            )}
+            <span
+              className={`text-[10px] px-2 py-0.5 rounded-full font-bold inline-flex items-center gap-1 ${
+                activeDayRegimen.isRestDay
+                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                  : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${activeDayRegimen.isRestDay ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+              {activeDayRegimen.isRestDay ? 'استراحت' : 'تمرینی'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setEditingDayIdx(selectedDayIdx)}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-sm shrink-0"
+          >
+            <Icon name="pencil" style={{ fontSize: 11 }} />
+            <span>ویرایش روز</span>
+          </button>
+        </div>
+
+        {/* Macro Targets 4-Box Grid with Calorie Ceiling Quick-Edit */}
+        <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] mb-3 space-y-3 border border-black/5 dark:border-white/5">
+          {/* Calorie Ceiling Row */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 shadow-[0_0_6px_rgba(16,185,129,0.5)]" />
+              <div className="min-w-0">
+                <span className="text-xs font-black text-[var(--label)] block truncate">
+                  بودجه کالری هدف
+                </span>
+                <span className="text-[10px] text-[var(--label-3)] block truncate">
+                  همگام با کالری‌شمار روزانه
+                </span>
+              </div>
+            </div>
+
+            {!isEditingCeiling ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setTempCeilingInput(String(activeDayRegimen.targetKcal || 2000))
+                  setIsEditingCeiling(true)
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold transition-all cursor-pointer border border-emerald-500/20 shrink-0 active:scale-95"
+                title="تغییر سریع سقف کالری"
+              >
+                <span className="font-mono font-black text-sm">
+                  {toPersianDigits(activeDayRegimen.targetKcal || 2000)}
+                </span>
+                <span className="text-[10px] font-sans opacity-75">kcal</span>
+                <Icon name="pencil" style={{ fontSize: 10 }} />
+              </button>
+            ) : (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <input
+                  type="number"
+                  value={tempCeilingInput}
+                  onChange={e => setTempCeilingInput(e.target.value)}
+                  className="w-20 px-2 py-1 text-center font-mono font-black text-xs rounded-xl bg-[var(--surface-1)] border border-emerald-500 text-emerald-600 dark:text-emerald-400 focus:outline-none"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => handleUpdateCalorieCeiling(tempCeilingInput)}
+                  className="w-7 h-7 flex items-center justify-center rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer shadow-xs active:scale-95"
+                  title="ذخیره"
+                >
+                  <Icon name="check" style={{ fontSize: 11 }} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingCeiling(false)}
+                  className="w-7 h-7 flex items-center justify-center rounded-lg bg-[var(--surface-3)] text-[var(--label-2)] hover:bg-[var(--surface-1)] cursor-pointer active:scale-95"
+                  title="انصراف"
+                >
+                  <Icon name="xmark" style={{ fontSize: 11 }} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Quick presets for Calorie Ceiling */}
+          <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-black/5 dark:border-white/5">
+            <span className="text-[10px] text-[var(--label-3)] shrink-0 font-medium">سقف سریع:</span>
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+              {[1800, 2000, 2200, 2500, 2800].map(k => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => handleUpdateCalorieCeiling(k)}
+                  className={`px-2 py-0.5 rounded-lg font-mono text-[10px] font-black transition-all cursor-pointer ${
+                    activeDayRegimen.targetKcal === k
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'bg-[var(--surface-1)] text-[var(--label-2)] hover:bg-[var(--surface-3)] hover:text-[var(--label)] border border-black/5 dark:border-white/5'
+                  }`}
+                >
+                  {toPersianDigits(k)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 3 Macro target boxes with tinted semantic badges */}
+          <div className="grid grid-cols-3 gap-2 text-center pt-2.5 border-t border-black/5 dark:border-white/5">
+            <div className="p-2 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5">
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 block mb-0.5 font-bold">پروتئین</span>
+              <span className="text-xs font-black text-[var(--label)] font-mono">
+                {toPersianDigits(activeDayRegimen.proteinGrams || 0)}g
+              </span>
+            </div>
+            <div className="p-2 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5">
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 block mb-0.5 font-bold">کربوهیدرات</span>
+              <span className="text-xs font-black text-[var(--label)] font-mono">
+                {toPersianDigits(activeDayRegimen.carbsGrams || 0)}g
+              </span>
+            </div>
+            <div className="p-2 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5">
+              <span className="text-[10px] text-blue-600 dark:text-blue-400 block mb-0.5 font-bold">چربی</span>
+              <span className="text-xs font-black text-[var(--label)] font-mono">
+                {toPersianDigits(activeDayRegimen.fatGrams || 0)}g
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Planned vs Target Adherence Bar */}
+        <div className="p-3 rounded-2xl bg-[var(--surface-2)] mb-3 border border-black/5 dark:border-white/5">
+          <div className="flex items-center justify-between text-xs mb-1.5 flex-wrap gap-1">
+            <span className="text-[11px] font-bold text-[var(--label-2)]">
+              غذای ثبت‌شده: <span className="font-mono font-black text-[var(--label)]">{toPersianDigits(plannedKcal)}</span> / <span className="font-mono text-[var(--label-3)]">{toPersianDigits(targetKcal)} kcal</span>
+            </span>
+            <span className={`text-[11px] font-mono font-black ${
+              adherencePct > 105 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
+            }`}>
+              {toPersianDigits(adherencePct)}٪ پوشش هدف
+            </span>
+          </div>
+
+          {/* Visual Track */}
+          <div className="h-2 w-full rounded-full bg-black/5 dark:bg-white/5 overflow-hidden flex flex-row-reverse">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                adherencePct > 105
+                  ? 'bg-amber-500'
+                  : 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_8px_rgba(16,185,129,0.4)]'
+              }`}
+              style={{ width: `${Math.min(100, adherencePct)}%` }}
+            />
+          </div>
+        </div>
+
+        {activeDayRegimen.coachNotes && (
+          <div className="mb-3 text-xs p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 leading-relaxed flex items-start gap-1.5">
+            <Icon name="sparkles" className="shrink-0 mt-0.5 text-amber-500" style={{ fontSize: 13 }} />
+            <span><strong>نکته مربی:</strong> {activeDayRegimen.coachNotes}</span>
+          </div>
+        )}
+
+        {/* Rich Meals Cards Stack */}
+        <div className="space-y-3 mb-4">
+          {slots.map(slot => {
+            const slotKcal = slot.items.reduce((s, it) => s + (it.kcal || 0), 0)
+            const slotProtein = slot.items.reduce((s, it) => s + (it.protein || 0), 0)
+            const slotCarbs = slot.items.reduce((s, it) => s + (it.carbs || 0), 0)
+            const slotFat = slot.items.reduce((s, it) => s + (it.fat || 0), 0)
+
+            return (
+              <div
+                key={slot.key}
+                className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 space-y-2.5"
+              >
+                {/* Slot Header */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg bg-[var(--surface-1)] text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
+                      <Icon name={slot.icon} style={{ fontSize: 13 }} />
+                    </span>
+                    <span className="text-xs font-black text-[var(--label)]">{slot.label}</span>
+                    <span className="text-[10px] text-[var(--label-3)] font-mono">
+                      ({toPersianDigits(slot.items.length)} قلم)
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono font-black text-emerald-600 dark:text-emerald-400">
+                      {toPersianDigits(slotKcal)} kcal
+                    </span>
+                    <span className="text-[10px] text-[var(--label-2)] font-mono">
+                      P: {toPersianDigits(slotProtein)}g
+                    </span>
+                  </div>
+                </div>
+
+                {/* Items in this slot */}
+                <div className="space-y-1.5">
+                  {slot.items.map(item => (
+                    <div
+                      key={item.id}
+                      className="p-2.5 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 flex items-center justify-between gap-2"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        {item.icon && <span className="text-base flex-none">{item.icon}</span>}
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-[var(--label)] truncate">{item.name}</div>
+                          <div className="text-[11px] text-[var(--label-3)] font-mono mt-0.5">
+                            {item.amount} • {toPersianDigits(item.kcal)} kcal
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Nutrient Pills */}
+                      <div className="flex items-center gap-1 shrink-0 font-mono text-[10px]">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
+                          {toPersianDigits(item.protein)}g P
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                          {toPersianDigits(item.carbs)}g C
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                          {toPersianDigits(item.fat)}g F
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+
+                  {slot.items.length === 0 && (
+                    <div className="text-center py-2.5 text-xs text-[var(--label-3)] bg-[var(--surface-1)] rounded-xl">
+                      هنوز غذایی برای {slot.label} اضافه نشده است.
+                    </div>
+                  )}
+                </div>
+
+                {/* Quick Add Button to Slot */}
+                <button
+                  type="button"
+                  onClick={() => setEditingDayIdx(selectedDayIdx)}
+                  className="w-full py-1.5 rounded-xl border border-dashed border-black/15 dark:border-white/15 hover:border-emerald-500 text-[var(--label-2)] hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Icon name="plus" style={{ fontSize: 11 }} />
+                  <span>افزودن غذا به {slot.label}</span>
+                </button>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Actions for this day */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-black/5 dark:border-white/5">
+          <button
+            type="button"
+            onClick={handleSyncSelectedDayGoals}
+            className="py-2.5 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Icon name="bolt" style={{ fontSize: 13 }} />
+            <span>اعمال اهداف این روز در کالری‌شمار</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleLogSelectedDayMeals}
+            className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-sm"
+          >
+            <Icon name="plus" style={{ fontSize: 13 }} />
+            <span>ثبت وعده‌ها در دفترچه امروز</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 5. Fullscreen Day Editor Sheet Modal */}
+      {editingDayIdx !== null && (
+        <DietDayEditorSheet
+          isOpen={true}
+          onClose={() => setEditingDayIdx(null)}
+          dayIndex={editingDayIdx}
+          dayData={getDayRegimen(plan, editingDayIdx)}
+          onSaveDay={handleSaveDay}
+          onDuplicateToDay={handleDuplicateToDay}
+        />
+      )}
+
+      {/* 6. Info Guidance Modal */}
+      <DietRegimenInfoModal
+        isOpen={showInfoModal}
+        onClose={() => setShowInfoModal(false)}
+      />
+
+      {/* 7. Today UGC Share Modal */}
+      <DietUgcShareModal
+        isOpen={showUgcShareModal}
+        onClose={() => setShowUgcShareModal(false)}
+        todayRegimenData={todayRegimenData}
+        onCopySuccess={msg => toast(msg)}
+      />
+    </div>
+  )
+}

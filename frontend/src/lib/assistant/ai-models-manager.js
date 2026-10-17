@@ -7,10 +7,19 @@ const STORAGE_ACTIVE_MODEL_KEY = 'biopod_active_ai_model_v1';
 const STORAGE_CUSTOM_KEYS = 'biopod_custom_ai_keys_v1';
 
 export const DEFAULT_API_KEYS = {
+  gemini: 'sk-96937840db2cb11f-lr26wh-c1077fbd',
   thk: 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY'
 };
 
 export const AI_PROVIDERS = {
+  gemini: {
+    id: 'gemini',
+    name: 'Gemini 3.8 Flash',
+    nameFa: 'جمینای ۳.۸ فلش (پیش‌فرض)',
+    icon: 'sparkles',
+    badgeColor: 'blue',
+    baseUrl: 'http://127.0.0.1:30128/v1'
+  },
   thk: {
     id: 'thk',
     name: 'TokenHarbor AI',
@@ -30,21 +39,34 @@ export const AI_PROVIDERS = {
 };
 
 export const AI_MODELS_CATALOG = [
+  // --- مدل پیش‌فرض اصلی: جمینای ۳.۸ فلش روی پروکسی لوکال ---
+  {
+    id: 'gemini-3.8-flash-low',
+    provider: 'gemini',
+    name: 'Gemini 3.8 Flash Low',
+    nameFa: 'جمینای ۳.۸ فلش (Low - پیش‌فرض)',
+    tagFa: 'پیش‌فرض و سریع',
+    tagEn: 'Flash 3.8 Low',
+    descriptionFa: 'مدل پرسرعت و بهینه متصل به پروکسی محلی با پاسخ‌دهی بلادرنگ',
+    descriptionEn: 'High-speed local proxy model for real-time coaching',
+    isDefault: true,
+    tone: 'blue'
+  },
+
   // --- سویچر هوشمند خودکار (Smart Router) ---
   {
     id: 'auto',
     provider: 'auto',
     name: 'Smart Router (Auto)',
-    nameFa: 'سویچر هوشمند خودکار (پیشنهادی)',
-    tagFa: 'مسیریابی بر اساس سوال',
+    nameFa: 'سویچر هوشمند خودکار',
+    tagFa: 'مسیریابی هوشمند',
     tagEn: 'Adaptive Router',
-    descriptionFa: 'انتخاب خودکار بین DeepSeek V3 برای تحلیل ورزشی و تغذیه، و لاما برای تعویض سریع حرکات',
-    descriptionEn: 'Auto-switches to best model: DeepSeek V3 for nutrition/biomechanics, Llama for rapid swaps',
-    isDefault: true,
+    descriptionFa: 'انتخاب خودکار بین جمینای فلش برای پاسخ سریع و دیپ‌سیک برای تحلیل سنگین',
+    descriptionEn: 'Auto-switches to best model: Gemini for speed, DeepSeek for deep analysis',
     tone: 'indigo'
   },
 
-  // --- سرویس اصلی: TokenHarbor AI (https://tokenharbor.ai/v1/chat/completions) ---
+  // --- سرویس TokenHarbor AI (https://tokenharbor.ai/v1) ---
   {
     id: 'deepseek-chat',
     provider: 'thk',
@@ -68,7 +90,7 @@ export const AI_MODELS_CATALOG = [
     tone: 'indigo'
   },
   {
-    id: 'meta-llama/llama-3.3-70b-instruct',
+    id: 'llama-3.3-70b-instruct',
     provider: 'thk',
     name: 'Llama 3.3 70B',
     nameFa: 'متا لاما ۳.۳ (۷۰B Instruct)',
@@ -79,7 +101,7 @@ export const AI_MODELS_CATALOG = [
     tone: 'rose'
   },
   {
-    id: 'meta-llama/llama-3.1-8b-instruct',
+    id: 'llama-3.1-8b-instruct',
     provider: 'thk',
     name: 'Llama 3.1 8B',
     nameFa: 'متا لاما ۳.۱ (۸B سبک)',
@@ -90,7 +112,7 @@ export const AI_MODELS_CATALOG = [
     tone: 'amber'
   },
   {
-    id: 'openai/gpt-4o-mini',
+    id: 'gpt-4o-mini',
     provider: 'thk',
     name: 'GPT-4o Mini',
     nameFa: 'اوپن‌ای‌آی GPT-4o Mini',
@@ -166,12 +188,20 @@ export function setApiKey(provider, key) {
  */
 export function getActiveModelId() {
   try {
-    const id = localStorage.getItem(STORAGE_ACTIVE_MODEL_KEY);
+    let id = localStorage.getItem(STORAGE_ACTIVE_MODEL_KEY);
+    // Auto-migrate legacy maker-prefix IDs (e.g. meta-llama/llama-3.1-8b-instruct -> llama-3.1-8b-instruct)
+    if (id && id.includes('/')) {
+      const stripped = id.split('/').pop();
+      if (AI_MODELS_CATALOG.some(m => m.id === stripped)) {
+        id = stripped;
+        localStorage.setItem(STORAGE_ACTIVE_MODEL_KEY, stripped);
+      }
+    }
     if (id && AI_MODELS_CATALOG.some(m => m.id === id)) {
       return id;
     }
   } catch {}
-  return 'auto';
+  return 'gemini-3.8-flash-low';
 }
 
 /**

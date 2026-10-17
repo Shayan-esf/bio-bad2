@@ -22,10 +22,13 @@ import TodayWeekStrip from '../features/week-strip/TodayWeekStrip.jsx'
 import TodaySmartTipBanner from '../features/smart-tip/TodaySmartTipBanner.jsx'
 import DailyNoteCard from '../features/daily-note/DailyNoteCard.jsx'
 import NutritionTodayCard from '../features/nutrition/NutritionTodayCard.jsx'
+import DietRegimenTodayCard from '../features/diet-regimen/DietRegimenTodayCard.jsx'
 import CalorieTodayCard from '../features/calories/CalorieTodayCard.jsx'
 import WaterTrackerCard from '../features/water-tracker/WaterTrackerCard.jsx'
 import CaffeineTodayCard from '../features/caffeine/CaffeineTodayCard.jsx'
 import SleepTodayCard from '../features/sleep/SleepTodayCard.jsx'
+import TodayArticlesCard from '../features/articles/TodayArticlesCard.jsx'
+import SystemAnnouncementBanner from '../../../components/ui/SystemAnnouncementBanner.jsx'
 import { isAddonActive } from '../../../lib/addons/addon-store.js'
 
 export default function TodayView() {
@@ -129,6 +132,9 @@ export default function TodayView() {
         </button>
       </header>
 
+      {/* Broadcast System Announcements */}
+      <SystemAnnouncementBanner />
+
       {/* 2. Hero Readiness & Recovery Card */}
       <ReadinessHeroCard
         S={S}
@@ -187,7 +193,15 @@ export default function TodayView() {
         weekGoalPct={weekGoalPct}
       />
 
-      {/* 7. Calorie Counter & Macronutrients Card */}
+      {/* 7. Weekly Diet & Meal Regimen Card (Gated by Addon) */}
+      {isAddonActive(S, 'diet_regimen') && (
+        <DietRegimenTodayCard
+          S={S}
+          todayISO={todayISO()}
+        />
+      )}
+
+      {/* 8. Calorie Counter & Macronutrients Card */}
       <CalorieTodayCard S={S} todayISO={todayISO()} />
 
       {/* 8. Daily Nutrition & Supplements Card (Gated by Addon) */}
@@ -227,6 +241,9 @@ export default function TodayView() {
         S={S}
         todayISO={todayISO()}
       />
+
+      {/* 12. BioPad Knowledge, Articles & Podcast Card */}
+      <TodayArticlesCard />
 
       {/* 9. Contextual Daily Smart Tip Banner (Last) */}
       <TodaySmartTipBanner

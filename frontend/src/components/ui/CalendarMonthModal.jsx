@@ -11,6 +11,9 @@ import {
   isoOf,
   DAYS,
   MONTHS_LONG,
+  effectiveWeekStart,
+  weekDayOffset,
+  getWeekdayLabels,
 } from '../../lib/i18n/format.js'
 import {
   dayNoteOf,
@@ -47,6 +50,8 @@ export default function CalendarMonthModal({
 
   // Persian vs Gregorian month calculations
   const monthData = useMemo(() => {
+    const ws = effectiveWeekStart(S, getLang())
+
     if (isFa) {
       const p = getPersianDate(viewDate)
       const d1 = new Date(viewDate)
@@ -64,8 +69,8 @@ export default function CalendarMonthModal({
         daysCount = getPersianDate(testD).month === 12 ? 30 : 29
       }
 
-      // Saturday is first day in Persian week (d1.getDay() === 6 -> offset 0)
-      const startOffset = (d1.getDay() - 6 + 7) % 7
+      // Start offset based on effective week start
+      const startOffset = weekDayOffset(d1.getDay(), ws)
 
       const days = []
       for (let i = 0; i < daysCount; i++) {
@@ -86,21 +91,22 @@ export default function CalendarMonthModal({
         })
       }
 
+      const weekdays = []
+      const fullWeekdays = []
+      for (let i = 0; i < 7; i++) {
+        const dayIdx = (ws + i) % 7
+        const labels = getWeekdayLabels(dayIdx, 'fa')
+        weekdays.push(labels.narrow)
+        fullWeekdays.push(labels.full)
+      }
+
       return {
         title: `${p.monthName} ${toPersianDigits(p.year)}`,
         d1,
         startOffset,
         days,
-        weekdays: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'],
-        fullWeekdays: [
-          PERSIAN_WEEKDAYS[6], // شنبه
-          PERSIAN_WEEKDAYS[0], // یکشنبه
-          PERSIAN_WEEKDAYS[1], // دوشنبه
-          PERSIAN_WEEKDAYS[2], // سه‌شنبه
-          PERSIAN_WEEKDAYS[3], // چهارشنبه
-          PERSIAN_WEEKDAYS[4], // پنجشنبه
-          PERSIAN_WEEKDAYS[5], // جمعه
-        ],
+        weekdays,
+        fullWeekdays,
       }
     }
 
@@ -109,8 +115,7 @@ export default function CalendarMonthModal({
     const m = viewDate.getMonth()
     const d1 = new Date(y, m, 1, 12, 0, 0)
     const daysCount = new Date(y, m + 1, 0).getDate()
-    const ws = S?.weekStart ?? 1
-    const startOffset = (d1.getDay() - ws + 7) % 7
+    const startOffset = weekDayOffset(d1.getDay(), ws)
 
     const days = []
     for (let i = 1; i <= daysCount; i++) {
@@ -130,13 +135,22 @@ export default function CalendarMonthModal({
       })
     }
 
+    const weekdays = []
+    const fullWeekdays = []
+    for (let i = 0; i < 7; i++) {
+      const dayIdx = (ws + i) % 7
+      const labels = getWeekdayLabels(dayIdx, getLang())
+      weekdays.push(labels.narrow)
+      fullWeekdays.push(labels.full)
+    }
+
     return {
       title: `${t(MONTHS_LONG[m])} ${y}`,
       d1,
       startOffset,
       days,
-      weekdays: [DAYS[1], DAYS[2], DAYS[3], DAYS[4], DAYS[5], DAYS[6], DAYS[0]],
-      fullWeekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+      weekdays,
+      fullWeekdays,
     }
   }, [viewDate, isFa, S, selectedIso, today])
 

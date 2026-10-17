@@ -50,6 +50,7 @@ import CoachSetup from './views/coach/CoachSetup.jsx'
 import DailyNotesView from './views/today/DailyNotesView.jsx'
 import GymMembershipView from './views/today/GymMembershipView.jsx'
 import NutritionView from './views/today/NutritionView.jsx'
+import DietPlanView from './views/today/DietPlanView.jsx'
 import CalorieCounterView from './views/today/CalorieCounterView.jsx'
 import HydrationView from './views/today/HydrationView.jsx'
 import CaffeineView from './views/today/CaffeineView.jsx'
@@ -58,6 +59,9 @@ import ReadinessDetailView from './views/today/ReadinessDetailView.jsx'
 import AiAssistantView from './views/assistant/AiAssistantView.jsx'
 import { AddonsMarketplaceView, AddonDetailView } from './views/addons/index.js'
 import SubscriptionPlansView from './views/settings/SubscriptionPlansView.jsx'
+import CoachTraineesView from './views/trainer/CoachTraineesView.jsx'
+import ArticlesView from './views/articles/ArticlesView.jsx'
+import ArticleDetailView from './views/articles/ArticleDetailView.jsx'
 
 // last known scrollY per route, so back-navigation can put the page where it was
 const scrollPositions = new Map()
@@ -191,13 +195,21 @@ function Shell() {
   // bottom edge in its place. Its header's ⌄ goes back to the app, where the tab bar's Resume
   // brings it back.
   const inWorkout = loc.pathname === '/workout' && !!S.active
+  const isAdmin = loc.pathname.startsWith('/admin')
+
   useEffect(() => {
     document.body.classList.toggle('no-tabbar', inWorkout)
     return () => document.body.classList.remove('no-tabbar')
   }, [inWorkout])
+
+  useEffect(() => {
+    document.body.classList.toggle('is-admin-route', isAdmin)
+    return () => document.body.classList.remove('is-admin-route')
+  }, [isAdmin])
+
   // The chat owns the bottom of the screen as well: its composer sits where the tabs would be.
   // The first-launch card has no tabs either: they changed the route behind it.
-  const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding
+  const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding
 
   const authed = user || isGuest
   if (!ready && !authed) return (
@@ -212,7 +224,7 @@ function Shell() {
     <>
       {/* keyed on the route: a view that throws is contained, and switching tabs
           re-mounts the boundary, so the tab bar is always a way out */}
-      <div id="app" className="vfade" key={loc.pathname}>
+      <div id="app" className={`vfade ${isAdmin ? 'app-admin-shell' : ''}`} key={loc.pathname}>
         <ErrorBoundary>
           {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : (
             <Routes>
@@ -234,6 +246,8 @@ function Shell() {
               <Route path="/weight-trend" element={<WeightTrend />} />
               <Route path="/daily-note" element={<DailyNotesView />} />
               <Route path="/nutrition" element={<NutritionView />} />
+              <Route path="/diet-plan" element={<DietPlanView />} />
+              <Route path="/diet" element={<Navigate to="/diet-plan" replace />} />
               <Route path="/calories" element={<CalorieCounterView />} />
               <Route path="/hydration" element={<HydrationView />} />
               <Route path="/caffeine" element={<CaffeineView />} />
@@ -245,6 +259,10 @@ function Shell() {
               <Route path="/marketplace" element={<AddonsMarketplaceView />} />
               <Route path="/addons" element={<AddonsMarketplaceView />} />
               <Route path="/addons/:addonId" element={<AddonDetailView />} />
+              <Route path="/articles" element={<ArticlesView />} />
+              <Route path="/articles/:id" element={<ArticleDetailView />} />
+              <Route path="/blog" element={<Navigate to="/articles" replace />} />
+              <Route path="/knowledge" element={<Navigate to="/articles" replace />} />
               <Route path="/subscription" element={<Navigate to="/settings/subscription" replace />} />
               <Route path="/subscription/plans" element={<SubscriptionPlansView />} />
               <Route path="/settings/subscription/plans" element={<SubscriptionPlansView />} />
@@ -255,6 +273,9 @@ function Shell() {
               {/* The Coach screens gate themselves on the instance config; the routes exist
                   unconditionally so a deep link from a notification lands somewhere sane
                   rather than on the catch-all. */}
+              <Route path="/coach/trainees" element={<CoachTraineesView />} />
+              <Route path="/trainer" element={<Navigate to="/coach/trainees" replace />} />
+              <Route path="/settings/trainees" element={<Navigate to="/coach/trainees" replace />} />
               <Route path="/coach" element={<CoachChat />} />
               <Route path="/coach/intake" element={<CoachIntake />} />
               <Route path="/coach/proposal" element={<Navigate to="/coach" replace />} />

@@ -17,6 +17,10 @@ export const DEFAULT_MEMBERSHIP = {
   cardCode: 'BP-MEMBER-8842',
   codeFmt: 'qrcode',
   notes: 'پکیج همراه با حوله و سونا',
+  coachNote: 'ورزشکار عزیز، پیش از شروع تمرینات ۱۰ دقیقه گرم کردن هوازی سبک انجام شود و در حرکات اسکوات و پرس سنگین استفاده از کمربند الزامی است.',
+  coachName: 'مربی شایان',
+  coachNoteDate: '۱۴۰۵/۰۱/۲۰',
+  coachNoteTag: 'نکته تمرینی سالن',
   history: [
     {
       id: 'pay-1',

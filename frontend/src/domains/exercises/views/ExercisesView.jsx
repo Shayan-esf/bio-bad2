@@ -9,6 +9,7 @@ import { useRevealActiveChip } from '../../../lib/hooks/use-sheet-keyboard.js'
 import { useAutoMore } from '../../../lib/hooks/use-auto-more.js'
 import { favIds, isFav, sortFavouritesFirst } from '../../../lib/exercise/favourites.js'
 import { openExerciseFilterSheet } from '../../../components/exercises/ExerciseFilterSheet.jsx'
+import { equipmentProfileSheet } from '../../../sheets.jsx'
 import { Button } from '../../../components/ui/controls.jsx'
 import Icon from '../../../components/ui/Icon.jsx'
 
@@ -158,7 +159,7 @@ export default function ExercisesView() {
         eqs: activeEqs,
         bps: activeBps,
         cats: activeCats,
-        onlyAvailableEq: advancedFilters.onlyAvailableEq,
+        onlyAvailableEq: advancedFilters.onlyAvailableEq || (isFilteringProfile && !advancedFilters.eqs.length),
       },
       onApply: next => {
         setAdvancedFilters(next)
@@ -192,7 +193,11 @@ export default function ExercisesView() {
           </h1>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/[0.08] dark:bg-blue-400/[0.12] border border-blue-500/20 text-[11px] font-extrabold text-blue-600 dark:text-blue-400 tabular-nums shadow-2xs">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-            <span>{isFa ? `${toPersianDigits(EXDB.length)} حرکت` : t('{0} exercises', EXDB.length)}</span>
+            <span>
+              {f.length !== allList.length
+                ? (isFa ? `${toPersianDigits(f.length)} از ${toPersianDigits(allList.length)} حرکت` : t('{0} of {1} exercises', f.length, allList.length))
+                : (isFa ? `${toPersianDigits(f.length)} حرکت` : t('{0} exercises', f.length))}
+            </span>
           </span>
         </div>
 
@@ -207,6 +212,8 @@ export default function ExercisesView() {
           <Icon name={searchOpen && !q ? 'xmark' : 'magnifier'} />
         </button>
       </header>
+
+   
 
       <ExerciseFilterBar
         q={q}
@@ -237,6 +244,8 @@ export default function ExercisesView() {
         clearAllFilters={clearAllFilters}
         resultCount={f.length}
         narrowed={narrowed}
+        profile={profile}
+        isFilteringProfile={isFilteringProfile}
       />
 
       <ExerciseCatalogList

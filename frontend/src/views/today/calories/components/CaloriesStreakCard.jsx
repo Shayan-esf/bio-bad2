@@ -1,42 +1,51 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useStore } from '../../../../store/core/useStore.js'
 import { toFaNum } from '../../../../domains/calories/calorie-data.js'
+import { calculateRealCalorieTrends, calculateRealStreak } from '../../../../domains/calories/calorie-model.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
 
-const WEEK_DAYS = [
-  { label: 'ش', nameFa: 'شنبه', kcal: 1780, protein: 108, carbs: 198, fat: 60, kept: true },
-  { label: 'ی', nameFa: 'یک‌شنبه', kcal: 1920, protein: 121, carbs: 214, fat: 66, kept: true },
-  { label: 'د', nameFa: 'دوشنبه', kcal: 1640, protein: 99, carbs: 182, fat: 55, kept: true },
-  { label: 'س', nameFa: 'سه‌شنبه', kcal: 2240, protein: 112, carbs: 268, fat: 82, kept: true },
-  { label: 'چ', nameFa: 'چهارشنبه', kcal: 1810, protein: 118, carbs: 196, fat: 61, kept: true },
-  { label: 'پ', nameFa: 'پنج‌شنبه', kcal: 1705, protein: 124, carbs: 176, fat: 58, kept: true },
-  { label: 'ج', nameFa: 'جمعه', kcal: 1486, protein: 86, carbs: 168, fat: 49, kept: false, isToday: true },
-]
-
 export default function CaloriesStreakCard({
+  days: propDays,
+  goals: propGoals,
   waterGlasses = 5,
   targetGlasses = 8,
-  streakDays = 7,
-  bestStreakDays = 12,
+  streakDays: propStreakDays,
+  bestStreakDays: propBestStreakDays,
   goalKcal = 2000,
   onUpdateWater,
 }) {
-  const [selectedDayIdx, setSelectedDayIdx] = useState(WEEK_DAYS.length - 1)
+  const storeS = useStore(s => s.S)
+  const days = propDays || storeS?.calories?.days || {}
+  const goals = propGoals || storeS?.calories?.goals || { targetKcal: goalKcal }
+  const effectiveGoal = goals?.targetKcal || goalKcal || 2000
+
+  const realTrends = useMemo(() => calculateRealCalorieTrends(days, goals), [days, goals])
+  const weekDays = realTrends.week
+
+  const realStreak = useMemo(() => calculateRealStreak(days, effectiveGoal), [days, effectiveGoal])
+  const streakDays = propStreakDays ?? realStreak.streakDays
+  const bestStreakDays = propBestStreakDays ?? realStreak.bestStreakDays
+
+  const [selectedDayIdx, setSelectedDayIdx] = useState(weekDays.length - 1)
   const [splashedGlassIdx, setSplashedGlassIdx] = useState(null)
 
   const isDone = waterGlasses >= targetGlasses
-  const selectedDay = WEEK_DAYS[selectedDayIdx] || WEEK_DAYS[WEEK_DAYS.length - 1]
-  const isToday = selectedDayIdx === WEEK_DAYS.length - 1
+  const safeIdx = Math.min(weekDays.length - 1, Math.max(0, selectedDayIdx))
+  const selectedDay = weekDays[safeIdx] || weekDays[weekDays.length - 1] || { label: '', nameFa: '', kcal: 0, protein: 0, carbs: 0, fat: 0 }
+  const isToday = selectedDay.isToday ?? (safeIdx === weekDays.length - 1)
 
-  const delta = selectedDay.kcal - goalKcal
+  const delta = (selectedDay.kcal || 0) - effectiveGoal
   const isOver = delta > 0
-  const keptCount = WEEK_DAYS.filter(d => d.kept).length
+  const keptCount = weekDays.filter(d => d.kept).length
 
   const verdictText = isToday
-    ? 'در حال ثبت (امروز)'
+    ? (selectedDay.kcal > 0 ? `تا الان ${toFaNum(selectedDay.kcal)} کیلوکالری ثبت شده` : 'هنوز وعده‌ای برای امروز ثبت نشده')
     : selectedDay.kept
     ? 'تراز و پایبندی کامل ✓'
+    : selectedDay.kcal === 0
+    ? 'غذایی برای این روز ثبت نشده بود'
     : `${toFaNum(Math.abs(delta))} کیلوکالری ${isOver ? 'بیشتر' : 'کمتر'} از هدف`
 
   const handleTapGlass = (index) => {
@@ -85,13 +94,13 @@ export default function CaloriesStreakCard({
             <span>پیوستگی هفتگی</span>
           </span>
           <span className="font-mono font-black text-[11px] text-emerald-600 dark:text-emerald-400">
-            {toFaNum(keptCount)} از {toFaNum(WEEK_DAYS.length)} روز در تارگت
+            {toFaNum(keptCount)} از {toFaNum(weekDays.length)} روز در تارگت
           </span>
         </div>
 
         {/* Multi-segment Segmented Progress Bar */}
         <div className="grid grid-cols-7 gap-1.5 h-1.5 rounded-full overflow-hidden bg-black/5 dark:bg-white/5 p-0.5">
-          {WEEK_DAYS.map((d, i) => (
+          {weekDays.map((d, i) => (
             <div
               key={i}
               className={`h-full rounded-full transition-all duration-300 ${
@@ -110,9 +119,9 @@ export default function CaloriesStreakCard({
       <div className="relative py-2 px-1 mb-1">
         {/* Luminescent Conduit Thread Line connecting day nodes */}
         <div className="absolute top-[23px] inset-x-5 h-[3px] flex items-center pointer-events-none z-0">
-          {WEEK_DAYS.slice(1).map((_, i) => {
-            const isLit = WEEK_DAYS[i].kept && WEEK_DAYS[i + 1].kept
-            const isToToday = WEEK_DAYS[i].kept && WEEK_DAYS[i + 1].isToday
+          {weekDays.slice(1).map((_, i) => {
+            const isLit = weekDays[i].kept && weekDays[i + 1].kept
+            const isToToday = weekDays[i].kept && weekDays[i + 1].isToday
             return (
               <div
                 key={i}
@@ -130,7 +139,7 @@ export default function CaloriesStreakCard({
 
         {/* 7 Interactive Day Medallions */}
         <div className="flex items-center justify-between relative z-10">
-          {WEEK_DAYS.map((d, idx) => {
+          {weekDays.map((d, idx) => {
             const isSel = idx === selectedDayIdx
             const isTod = d.isToday
 

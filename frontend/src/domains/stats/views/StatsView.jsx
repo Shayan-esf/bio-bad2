@@ -38,15 +38,26 @@ export default function StatsView() {
         subtitle={isFa ? 'پایش جامع پیشرفت، رکوردها و بار تمرینی' : t('Progress & history')}
         showBack={false}
         actions={
-          <button
-            type="button"
-            className="iconbtn"
-            onClick={() => nav('/history')}
-            aria-label={t('History')}
-            title={t('History')}
-          >
-            <Icon name="history" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              className="iconbtn"
+              onClick={() => nav('/coach/trainees')}
+              aria-label={isFa ? 'پنل مربی و شاگردان' : 'Coach Hub'}
+              title={isFa ? 'پنل مربی و شاگردان' : 'Coach Hub'}
+            >
+              <Icon name="dumbbell" />
+            </button>
+            <button
+              type="button"
+              className="iconbtn"
+              onClick={() => nav('/history')}
+              aria-label={t('History')}
+              title={t('History')}
+            >
+              <Icon name="history" />
+            </button>
+          </div>
         }
       />
 
@@ -74,7 +85,7 @@ export default function StatsView() {
       {workouts.length > 0 && <StructuralBalanceCard S={S} nav={nav} />}
 
       {/* 6. Progress Photos Spec Card */}
-      {workouts.length > 0 && <ProgressPhotosCard S={S} nav={nav} />}
+      <ProgressPhotosCard S={S} nav={nav} />
 
       {/* 7. Anthropometric Body Measurements Spec Card */}
       <BodyMeasurementsCard S={S} nav={nav} />

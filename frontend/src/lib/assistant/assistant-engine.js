@@ -458,8 +458,112 @@ export function generateClientAssistantResponse(message, context = {}) {
     };
   }
 
-  // 5. General Workout & Exercise
-  if (query.includes('تمرین') || query.includes('ورزش') || query.includes('حرکت') || query.includes('workout')) {
+  // 4.6 Fatigue, Low Motivation, Burnout & Deload
+  const isClientFatigue = [
+    'خستم', 'خسته', 'حوصله ندارم', 'بی‌حوصله', 'بی‌حال', 'کسل',
+    'رمق', 'انرژی ندارم', 'بی‌انرژی', 'توان ندارم', 'حال تمرین ندارم',
+    'خستگی مفرط', 'افت توان', 'خواب‌آلوده', 'کوفتگی', 'انگیزه ندارم'
+  ].some(w => query.includes(w));
+
+  if (isClientFatigue) {
+    const ex1 = resolveExerciseFromCatalogue('0662');
+    const ex2 = resolveExerciseFromCatalogue('0810');
+    const exercises = [
+      ex1 ? { id: ex1.id, name: exerciseNameFor(ex1) || ex1.n, note: 'فعال‌سازی سیستم عصبی بدون وزنه محوری', ex: ex1 } : null,
+      ex2 ? { id: ex2.id, name: exerciseNameFor(ex2) || ex2.n, note: 'تحریک گردش خون پاها بدون فشار دیسک', ex: ex2 } : null
+    ].filter(Boolean);
+
+    return {
+      reply: `• **ریشه‌یابی فیزیولوژیک:** خستگی و بی‌حوصلگی پیش از تمرین معمولاً ناشی از اشباع سیستم عصبی مرکزی (CNS) یا خواب ناکافی است، نه تنبلی ارادی.\n` +
+        `• **قانون طلایی ۱۰ دقیقه:** فقط برای ۱۰ دقیقه گرم‌کردن و موبیلیتی سبک وارد باشگاه شوید. اگر پس از ۱۰ دقیقه جریان خون و دوپامین بالا رفت ادامه دهید؛ اگر نه، بدون احساس گناه جلسه را متوقف کنید.\n` +
+        `• **پروتکل دیسلود سبک امروز:** در صورت ادامه تمرین، وزنه‌ها را ۳۰٪ سبک‌تر کنید، تکرارها را روی RPE 5-6 (۳ تا ۴ تکرار ذخیره تا ناتوانی) نگه دارید و حجم کل را نصف کنید.`,
+      exercises,
+      metrics: [
+        { label: 'سیستم عصبی', value: 'نیاز به ریکاوری' },
+        { label: 'شدت پیشنهادی', value: 'RPE 5-6 (Deload)' },
+        { label: 'استراتژی', value: 'قانون ۱۰ دقیقه' }
+      ],
+      suggestions: [
+        'پروتکل دیسلود سبک امروز',
+        'موبیلیتی و کشش ریکاوری',
+        'بررسی وضعیت خواب دیشب'
+      ],
+      action: { label: 'مشاهده شاخص‌های ریکاوری', route: '/readiness' }
+    };
+  }
+
+  // 4.7 Pre-Workout Priming, Mental Arousal & Energizing
+  const isClientPriming = [
+    'سرحال', 'شارژ بشم', 'آماده بشم', 'آماده و سرحال', 'بیدار بشم',
+    'انرژی بگیرم', 'انرژی پیدا کنم', 'خواب‌آلودگی قبل تمرین',
+    'حس تمرین بیاد', 'آماده‌سازی ذهنی', 'چجوری آماده بشم', 'چطور آماده بشم'
+  ].some(w => query.includes(w));
+
+  if (isClientPriming) {
+    const ex1 = resolveExerciseFromCatalogue('0662');
+    const ex2 = resolveExerciseFromCatalogue('0314');
+    const exercises = [
+      ex1 ? { id: ex1.id, name: exerciseNameFor(ex1) || ex1.n, note: 'فعال‌سازی انفجاری کمربند شانه‌ای پیش از وزنه', ex: ex1 } : null,
+      ex2 ? { id: ex2.id, name: exerciseNameFor(ex2) || ex2.n, note: 'ست رمپ‌آپ با ۴۰٪ وزنه کاری بدون اسید لاکتیک', ex: ex2 } : null
+    ].filter(Boolean);
+
+    return {
+      reply: `• **فعال‌سازی سمپاتیک (پروتکل PAP):** ۳ دقیقه موبیلیتی پویا + ۲ ست پرش جفت یا پروانه سرعتی (Post-Activation Potentiation) برای بیدارباش سیستم عصبی و فراخوانی تارهای تند‌انقباض.\n` +
+        `• **سوخت سریع و الکترولیت:** یک لیوان آب خنک (۴۰۰ml) به همراه ۲۰ تا ۳۰ گرم کربوهیدرات ساده (یک موز یا دو عدد خرما) و مقدار اندکی نمک دریا جهت افزایش آنی حجم پلاسمای خون و پمپ عضله.\n` +
+        `• **تحریک دوپامین کورتکس:** گوش دادن به موسیقی پرانرژی (۱۲۰-۱۴۰ BPM)، و در صورت نیاز ۱۰۰-۱۵۰ میلی‌گرم کافئین ۳۰ تا ۴۵ دقیقه پیش از شروع.`,
+      exercises,
+      metrics: [
+        { label: 'فعال‌سازی سمپاتیک', value: 'PAP & موبیلیتی پویا' },
+        { label: 'هیدراتاسیون و سدیم', value: '۴۰۰ml + الکترولیت' },
+        { label: 'پنجره کافئین', value: '۳۰ دقیقه پیش از تمرین' }
+      ],
+      suggestions: [
+        'روتین ۵ دقیقه‌ای گرم‌کردن PAP',
+        'کربوهیدرات سریع‌جذب قبل تمرین',
+        'تنظیم کافئین پیش‌تمرین'
+      ],
+      action: { label: 'ورود به محیط اجرای تمرین', route: '/workout' }
+    };
+  }
+
+  // 5. Abdominals & Core Training (شکم و میان‌تنه)
+  if (query.includes('شکم') || query.includes('abs') || query.includes('کرانچ') || query.includes('پلانک') || query.includes('سیکس پک') || query.includes('میان‌تنه') || query.includes('core')) {
+    const ex1 = resolveExerciseFromCatalogue('2135'); // Plank
+    const ex2 = resolveExerciseFromCatalogue('0872'); // Reverse Crunch
+    const ex3 = resolveExerciseFromCatalogue('0865'); // Lying Leg Raise
+    const ex4 = resolveExerciseFromCatalogue('0687'); // Russian Twist
+    const exercises = [
+      ex1 ? { id: ex1.id, name: exerciseNameFor(ex1) || ex1.n, note: 'ثبات ایزومتریک و تقویت عضلات عمقی شکم', ex: ex1 } : null,
+      ex2 ? { id: ex2.id, name: exerciseNameFor(ex2) || ex2.n, note: 'تمرکز بر بخش پایینی شکم با چرخش لگن', ex: ex2 } : null,
+      ex3 ? { id: ex3.id, name: exerciseNameFor(ex3) || ex3.n, note: 'تقویت فلکسورهای ران و دیواره شکمی', ex: ex3 } : null,
+      ex4 ? { id: ex4.id, name: exerciseNameFor(ex4) || ex4.n, note: 'فعال‌سازی عضلات مورب شکمی (پهلو)', ex: ex4 } : null
+    ].filter(Boolean);
+
+    return {
+      reply: `• **اصول تقویت شکم:** عضلات راست شکمی، زیرشکم و مورب نیازمند انقباض آگاهانه و کنترل‌شده بدون اعمال فشار محوری به گودی کمر هستند.\n` +
+        `• **پروتکل اجرا:** ۳ ست تا مرز سوزش عضله (RIR 1-2) با مکث ۱ ثانیه‌ای در اوج انقباض و ۶۰ ثانیه استراحت بین ست‌ها.\n\n` +
+        `حرکات پیشنهادی برای شکم و میان‌تنه (روی کارت ضربه بزنید تا فیلم و جزئیات باز شود):`,
+      exercises,
+      metrics: [
+        { label: 'عضله هدف', value: 'عضلات شکم و کور' },
+        { label: 'کنترل فاز منفی', value: '۲ ثانیه فرود' }
+      ],
+      suggestions: [
+        'نحوه تنفس حین تمرین شکم',
+        'چربی‌سوزی موضعی شکم',
+        'برنامه تمرینی امروز'
+      ],
+      action: { label: 'بانک حرکات و عضلات', route: '/library' }
+    };
+  }
+
+  // 5.1 General Workout Readiness Overview (only for broad overview queries, not specific exercise requests)
+  const isGeneralReadinessOverview = [
+    'وضعیت تمرین امروز', 'آمادگی تمرین امروز', 'اصول کلی تمرین', 'نکات تمرین امروز',
+    'وضعیت تمرین من', 'آمادگی بدنی امروز', 'خلاصه تمرین امروز'
+  ].some(w => query.includes(w));
+
+  if (isGeneralReadinessOverview) {
     const ex1 = resolveExerciseFromCatalogue('0025');
     const ex2 = resolveExerciseFromCatalogue('0652');
     const ex3 = resolveExerciseFromCatalogue('0043');

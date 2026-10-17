@@ -1,0 +1,141 @@
+import React from 'react'
+import Icon from '../../components/ui/Icon.jsx'
+import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+
+export default function AdminTopBar({
+  activeTabTitle = 'نمای کلی و آمار',
+  usersCount = 0,
+  activeCount = 0,
+  liveUsersCount = 0,
+  serverStatus = 'healthy',
+  onRefresh,
+  isRefreshing = false,
+  usersErr = null,
+  onExitAdmin,
+}) {
+  return (
+    <header className="adm-viewport-header">
+      {/* Title & Breadcrumbs */}
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--label-3)', fontWeight: 600 }}>
+          <span>کنسول مدیریت</span>
+          <span>/</span>
+          <span style={{ color: 'var(--label-2)' }}>{activeTabTitle}</span>
+        </div>
+        <h1 style={{ margin: '3px 0 0', fontSize: '1.25rem', fontWeight: 800, color: 'var(--label)', letterSpacing: '-0.02em' }}>
+          {activeTabTitle}
+        </h1>
+      </div>
+
+      {/* Right Stats & Controls */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        {/* Live Active Pill */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 7,
+            padding: '6px 12px',
+            borderRadius: 12,
+            background: 'var(--surface)',
+            border: '1px solid var(--sep)',
+            fontSize: 12,
+            fontWeight: 700,
+            color: 'var(--label)',
+          }}
+        >
+          <span className="adm-pulse-dot" />
+          <span>
+            {toPersianDigits(liveUsersCount)} درحال تمرین زنده
+          </span>
+          <span style={{ color: 'var(--label-3)', margin: '0 2px' }}>•</span>
+          <span style={{ color: 'var(--label-2)' }}>
+            {toPersianDigits(activeCount)} فعال هفتگی
+          </span>
+        </div>
+
+        {/* Server Status Pill */}
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: 11.5,
+            fontWeight: 700,
+            padding: '6px 11px',
+            borderRadius: 12,
+            background: usersErr
+              ? 'color-mix(in srgb, var(--red) 12%, transparent)'
+              : 'color-mix(in srgb, var(--green) 12%, transparent)',
+            color: usersErr ? 'var(--red)' : 'var(--green)',
+            border: `1px solid ${usersErr ? 'color-mix(in srgb, var(--red) 25%, transparent)' : 'color-mix(in srgb, var(--green) 25%, transparent)'}`,
+          }}
+        >
+          <Icon name={usersErr ? 'warning' : 'cloud'} size={14} />
+          <span>{usersErr ? 'عدم دسترسی به سرور' : 'پایگاه‌داده متصل'}</span>
+        </div>
+
+        {/* Refresh Button */}
+        <button
+          type="button"
+          onClick={onRefresh}
+          className="btn"
+          aria-label="refresh"
+          disabled={isRefreshing}
+          style={{
+            padding: '7px 14px',
+            borderRadius: 12,
+            background: 'var(--surface)',
+            border: '1px solid var(--sep)',
+            color: 'var(--label)',
+            fontSize: 12.5,
+            fontWeight: 700,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            cursor: isRefreshing ? 'wait' : 'pointer',
+            transition: 'all 0.15s ease',
+          }}
+          title="بروزرسانی بلادرنگ اطلاعات"
+        >
+          <Icon
+            name="reset"
+            size={14}
+            style={{
+              transition: 'transform 0.4s ease',
+              transform: isRefreshing ? 'rotate(180deg)' : 'none',
+            }}
+          />
+          <span>{isRefreshing ? 'درحال بارگذاری...' : 'بروزرسانی'}</span>
+        </button>
+
+        {/* Quick Exit to Main App */}
+        {onExitAdmin && (
+          <button
+            type="button"
+            onClick={onExitAdmin}
+            className="btn"
+            style={{
+              padding: '7px 12px',
+              borderRadius: 12,
+              background: 'var(--surface)',
+              border: '1px solid var(--sep)',
+              color: 'var(--label-2)',
+              fontSize: 12.5,
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+            title="خروج از پنل مدیریت و بازگشت به نرم‌افزار"
+          >
+            <Icon name="signOut" size={14} />
+            <span>خروج به اپ</span>
+          </button>
+        )}
+      </div>
+    </header>
+  )
+}

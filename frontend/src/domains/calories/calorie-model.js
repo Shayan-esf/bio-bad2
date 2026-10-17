@@ -7,6 +7,7 @@ import { FOOD_UNITS } from './calorie-data.js'
 export function calculateSlotTotals(items = []) {
   return items.reduce(
     (acc, it) => {
+      if (it.consumed === false) return acc
       acc.kcal += it.kcal || 0
       acc.protein += it.protein || 0
       acc.carbs += it.carbs || 0
@@ -142,5 +143,188 @@ export function calculateSurplusDeficitHistory(days = {}, tdee = 2300, numDays =
     days: result,
     totalNetKcal,
     projectedWeightKg,
+  }
+}
+
+/**
+ * Get 7 days of Persian week (Saturday to Friday)
+ */
+export function getPersianWeekDays(referenceDate = new Date()) {
+  const d = new Date(referenceDate)
+  d.setHours(12, 0, 0, 0)
+  const offset = (d.getDay() + 1) % 7
+  const saturday = new Date(d)
+  saturday.setDate(d.getDate() - offset)
+
+  const labels = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']
+  const names = ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه']
+
+  const result = []
+  for (let i = 0; i < 7; i++) {
+    const dayDate = new Date(saturday)
+    dayDate.setDate(saturday.getDate() + i)
+    const iso = dayDate.getFullYear() + '-' + String(dayDate.getMonth() + 1).padStart(2, '0') + '-' + String(dayDate.getDate()).padStart(2, '0')
+    result.push({
+      idx: i,
+      label: labels[i],
+      nameFa: names[i],
+      dateIso: iso,
+    })
+  }
+  return result
+}
+
+/**
+ * Calculate dynamic real calorie trends from store days
+ */
+export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate = new Date()) {
+  const targetKcal = goals.targetKcal || 2000
+  const tdee = goals.tdee || 2200
+  const todayIso = new Date().toISOString().split('T')[0]
+
+  // 1. Week (7 Persian week days)
+  const weekDays = getPersianWeekDays(referenceDate)
+  const weekBars = weekDays.map(w => {
+    const dayLog = days[w.dateIso] || {}
+    const totals = calculateDayTotals(dayLog)
+    const delta = totals.kcal - targetKcal
+    const kept = totals.kcal > 0 && Math.abs(delta) <= targetKcal * 0.15
+    return {
+      label: w.label,
+      nameFa: w.nameFa,
+      dateIso: w.dateIso,
+      kcal: totals.kcal,
+      protein: totals.protein,
+      carbs: totals.carbs,
+      fat: totals.fat,
+      eaten: totals.kcal,
+      burned: tdee,
+      kept,
+      isToday: w.dateIso === todayIso,
+    }
+  })
+
+  // 2. Month (4 weekly blocks = 28 days)
+  const monthBars = []
+  for (let w = 3; w >= 0; w--) {
+    let sumKcal = 0
+    let sumProtein = 0
+    let sumCarbs = 0
+    let sumFat = 0
+    let sumBurned = 0
+
+    for (let d = 0; d < 7; d++) {
+      const pastDate = new Date(referenceDate)
+      pastDate.setDate(pastDate.getDate() - (w * 7 + (6 - d)))
+      const iso = pastDate.toISOString().split('T')[0]
+      const totals = calculateDayTotals(days[iso] || {})
+      sumKcal += totals.kcal
+      sumProtein += totals.protein
+      sumCarbs += totals.carbs
+      sumFat += totals.fat
+      sumBurned += tdee
+    }
+
+    monthBars.push({
+      label: `هفته ${4 - w}`,
+      kcal: Math.round(sumKcal / 7),
+      protein: Math.round(sumProtein / 7),
+      carbs: Math.round(sumCarbs / 7),
+      fat: Math.round(sumFat / 7),
+      eaten: sumKcal,
+      burned: sumBurned,
+    })
+  }
+
+  // 3. Three Months (3 blocks of 30 days)
+  const threeMonthsBars = []
+  const monthNames = ['ماه ۳ پیش', 'ماه قبل', 'این ماه']
+  for (let m = 2; m >= 0; m--) {
+    let sumKcal = 0
+    let sumProtein = 0
+    let sumCarbs = 0
+    let sumFat = 0
+    let sumBurned = 0
+
+    for (let d = 0; d < 30; d++) {
+      const pastDate = new Date(referenceDate)
+      pastDate.setDate(pastDate.getDate() - (m * 30 + (29 - d)))
+      const iso = pastDate.toISOString().split('T')[0]
+      const totals = calculateDayTotals(days[iso] || {})
+      sumKcal += totals.kcal
+      sumProtein += totals.protein
+      sumCarbs += totals.carbs
+      sumFat += totals.fat
+      sumBurned += tdee
+    }
+
+    threeMonthsBars.push({
+      label: monthNames[2 - m],
+      kcal: Math.round(sumKcal / 30),
+      protein: Math.round(sumProtein / 30),
+      carbs: Math.round(sumCarbs / 30),
+      fat: Math.round(sumFat / 30),
+      eaten: sumKcal,
+      burned: sumBurned,
+    })
+  }
+
+  return {
+    week: weekBars,
+    month: monthBars,
+    threeMonths: threeMonthsBars,
+  }
+}
+
+/**
+ * Calculate consecutive logging streak from store
+ */
+export function calculateRealStreak(days = {}, targetKcal = 2000, referenceDate = new Date()) {
+  let streak = 0
+  const cur = new Date(referenceDate)
+  cur.setHours(12, 0, 0, 0)
+
+  const todayIso = cur.toISOString().split('T')[0]
+  const todayTotals = calculateDayTotals(days[todayIso] || {})
+  if (todayTotals.kcal > 0) {
+    streak = 1
+  }
+
+  for (let i = 1; i <= 365; i++) {
+    const prevDate = new Date(cur)
+    prevDate.setDate(cur.getDate() - i)
+    const iso = prevDate.toISOString().split('T')[0]
+    const totals = calculateDayTotals(days[iso] || {})
+    if (totals.kcal > 0) {
+      streak++
+    } else {
+      break
+    }
+  }
+
+  const loggedDates = Object.keys(days).filter(d => calculateDayTotals(days[d]).kcal > 0).sort()
+  let bestStreak = streak
+  let currentRun = 0
+  let prevTime = null
+
+  for (const dateStr of loggedDates) {
+    const dTime = new Date(dateStr + 'T12:00:00').getTime()
+    if (!prevTime) {
+      currentRun = 1
+    } else {
+      const diffDays = Math.round((dTime - prevTime) / (1000 * 60 * 60 * 24))
+      if (diffDays === 1) {
+        currentRun++
+      } else if (diffDays > 1) {
+        currentRun = 1
+      }
+    }
+    prevTime = dTime
+    if (currentRun > bestStreak) bestStreak = currentRun
+  }
+
+  return {
+    streakDays: streak,
+    bestStreakDays: Math.max(streak, bestStreak),
   }
 }

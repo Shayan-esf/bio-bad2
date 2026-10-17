@@ -45,7 +45,14 @@ export const EXERCISE_KEYWORD_MAP = [
   { keywords: ['جلو بازو هالتر', 'جلوبازو هالتر', 'جلو بازو', 'جلوبازو', 'barbell curl'], id: '0048' },
   { keywords: ['جلو بازو دمبل', 'جلوبازو دمبل', 'dumbbell curl'], id: '0294' },
   { keywords: ['پشت بازو سیم‌کش', 'پشت بازو سیمکش', 'پشت بازو طناب', 'پشت بازو', 'triceps pushdown'], id: '0201' },
-  { keywords: ['پشت بازو هالتر', 'پشت بازو فرانسوی', 'skull crusher', 'french press'], id: '0055' }
+  { keywords: ['پشت بازو هالتر', 'پشت بازو فرانسوی', 'skull crusher', 'french press'], id: '0055' },
+
+  // Abdominals & Core / شکم و میان‌تنه
+  { keywords: ['پلانک', 'plank'], id: '2135' },
+  { keywords: ['کرانچ معکوس', 'ریورس کرانچ', 'reverse crunch'], id: '0872' },
+  { keywords: ['زیرشکم خوابیده', 'بالا آوردن پا خوابیده', 'زیرشکم', 'lying leg raise', 'leg raise'], id: '0865' },
+  { keywords: ['راشن توئیست', 'چرخش روسی', 'russian twist'], id: '0687' },
+  { keywords: ['کرانچ', 'شکم کرانچ', 'crunch'], id: '0872' }
 ];
 
 /**

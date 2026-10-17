@@ -357,13 +357,15 @@ async function callGeminiDirectly({ message, history = [], context = {}, modelCo
 }
 
 /**
- * Direct THK (TokenHarbor AI) API caller
+ * Direct OpenAI-compatible completions caller for Gemini Proxy and TokenHarbor
  */
-async function callThkDirectly({ message, history = [], context = {}, modelConfig = null, signal = null }) {
+async function callOpenAiCompletionsDirectly({ message, history = [], context = {}, modelConfig = null, signal = null }) {
   const keys = getApiKeys();
-  const apiKey = keys.thk;
-  const baseUrl = AI_PROVIDERS.thk.baseUrl;
-  const modelName = modelConfig?.id || 'deepseek-chat';
+  const isGemini = modelConfig?.provider === 'gemini' || modelConfig?.id === 'gemini-3.8-flash-low';
+  const apiKey = isGemini ? (keys.gemini || 'sk-96937840db2cb11f-lr26wh-c1077fbd') : (keys.thk || DEFAULT_API_KEYS.thk);
+  const baseUrl = isGemini ? (AI_PROVIDERS.gemini?.baseUrl || 'http://127.0.0.1:30128/v1') : AI_PROVIDERS.thk.baseUrl;
+  const rawModel = modelConfig?.id || (isGemini ? 'gemini-3.8-flash-low' : 'deepseek-chat');
+  const modelName = (!isGemini && rawModel.includes('/')) ? rawModel.split('/').pop() : rawModel;
 
   const contextStr = formatContextForPrompt(context);
 
@@ -376,7 +378,8 @@ async function callThkDirectly({ message, history = [], context = {}, modelConfi
     { role: 'user', content: message }
   ];
 
-  const completionsUrl = `${baseUrl}/chat/completions`;
+  const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
+  const completionsUrl = cleanBase.endsWith('/v1') ? `${cleanBase}/chat/completions` : `${cleanBase}/v1/chat/completions`;
   const res = await fetchWithTimeout(completionsUrl, {
     method: 'POST',
     headers: {
@@ -393,12 +396,12 @@ async function callThkDirectly({ message, history = [], context = {}, modelConfi
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`THK API error (${res.status}): ${errText}`);
+    throw new Error(`AI API error (${res.status}): ${errText}`);
   }
 
   const data = await res.json();
   const text = data.choices?.[0]?.message?.content || '';
-  if (!text) throw new Error('Empty text from THK API');
+  if (!text) throw new Error('Empty text from AI API');
 
   const parsed = parseLlmTextAndSuggestions(text);
   return {
@@ -413,7 +416,7 @@ async function callThkDirectly({ message, history = [], context = {}, modelConfi
 }
 
 /**
- * Route direct client call based on selected model (Exclusively TokenHarbor / Local)
+ * Route direct client call based on selected model
  */
 async function callSelectedModelDirectly({ message, history, context, modelConfig, signal = null }) {
   if (modelConfig?.provider === 'local') {
@@ -424,8 +427,7 @@ async function callSelectedModelDirectly({ message, history, context, modelConfi
       isLiveLlm: false
     };
   }
-  // Default and exclusive online provider: TokenHarbor
-  return await callThkDirectly({ message, history, context, modelConfig, signal });
+  return await callOpenAiCompletionsDirectly({ message, history, context, modelConfig, signal });
 }
 
 export async function sendAssistantMessage({ message, history = [], context = null, signal = null }) {
@@ -462,34 +464,44 @@ export async function sendAssistantMessage({ message, history = [], context = nu
     if (res.ok) {
       const data = await res.json();
       if (data && data.ok) {
-        let serverExercises = (data.exercises || []).map(e => {
-          const resolved = resolveExerciseFromCatalogue(e.id || e.name);
-          return resolved ? {
-            id: resolved.id,
-            name: exerciseNameFor(resolved) || resolved.n,
-            note: e.note || null,
-            ex: resolved
-          } : null;
-        }).filter(Boolean);
+        // If server produced an API connection error, circuit-breaker trip, or offline local-rule fallback
+        // when the user requested a live online LLM, bypass and try direct client call
+        const isOfflineServerFallback = data.provider === 'system-error-admin' ||
+          data.provider === 'service-unavailable-user' ||
+          (data.provider === 'local-rule' && activeModel.provider !== 'local');
 
-        let parsedReply = data.reply;
-        let parsedSuggestions = data.suggestions || [];
-        if (serverExercises.length === 0 && data.reply && data.reply.includes('[EXERCISES]')) {
-          const parsed = parseLlmTextAndSuggestions(data.reply);
-          parsedReply = parsed.reply;
-          if (parsed.exercises?.length) serverExercises = parsed.exercises;
-          if (parsed.suggestions?.length) parsedSuggestions = parsed.suggestions;
+        if (isOfflineServerFallback) {
+          console.warn('[assistant-api] Server returned offline fallback, attempting direct client live LLM failover...');
+        } else {
+          let serverExercises = (data.exercises || []).map(e => {
+            const resolved = resolveExerciseFromCatalogue(e.id || e.name);
+            return resolved ? {
+              id: resolved.id,
+              name: exerciseNameFor(resolved) || resolved.n,
+              note: e.note || null,
+              ex: resolved
+            } : null;
+          }).filter(Boolean);
+
+          let parsedReply = data.reply;
+          let parsedSuggestions = data.suggestions || [];
+          if (serverExercises.length === 0 && data.reply && data.reply.includes('[EXERCISES]')) {
+            const parsed = parseLlmTextAndSuggestions(data.reply);
+            parsedReply = parsed.reply;
+            if (parsed.exercises?.length) serverExercises = parsed.exercises;
+            if (parsed.suggestions?.length) parsedSuggestions = parsed.suggestions;
+          }
+
+          return {
+            reply: parsedReply,
+            metrics: data.metrics || [],
+            suggestions: parsedSuggestions,
+            exercises: serverExercises,
+            action: data.action || null,
+            provider: data.provider || activeModel.id,
+            isLiveLlm: !!data.isLiveLlm
+          };
         }
-
-        return {
-          reply: parsedReply,
-          metrics: data.metrics || [],
-          suggestions: parsedSuggestions,
-          exercises: serverExercises,
-          action: data.action || null,
-          provider: data.provider || activeModel.id,
-          isLiveLlm: !!data.isLiveLlm
-        };
       }
     }
   } catch (err) {
@@ -516,7 +528,7 @@ export async function sendAssistantMessage({ message, history = [], context = nu
   if (activeModel.id !== 'deepseek-chat') {
     try {
       console.info('[assistant-api] Tier 2 Failover: Switching to TokenHarbor DeepSeek-V3...');
-      const deepseekDirect = await callThkDirectly({
+      const deepseekDirect = await callOpenAiCompletionsDirectly({
         message,
         history,
         context: userContext,
@@ -534,19 +546,19 @@ export async function sendAssistantMessage({ message, history = [], context = nu
   }
 
   // Tier 3 Failover: TokenHarbor Lightweight Llama 3.1 8B
-  if (activeModel.id !== 'meta-llama/llama-3.1-8b-instruct') {
+  if (activeModel.id !== 'llama-3.1-8b-instruct' && activeModel.id !== 'meta-llama/llama-3.1-8b-instruct') {
     try {
       console.info('[assistant-api] Tier 3 Failover: Switching to TokenHarbor Llama 3.1 8B backup...');
-      const llamaDirect = await callThkDirectly({
+      const llamaDirect = await callOpenAiCompletionsDirectly({
         message,
         history,
         context: userContext,
-        modelConfig: { id: 'meta-llama/llama-3.1-8b-instruct', provider: 'thk' },
+        modelConfig: { id: 'llama-3.1-8b-instruct', provider: 'thk' },
         signal
       });
       return {
         ...llamaDirect,
-        provider: 'meta-llama/llama-3.1-8b-instruct (TokenHarbor Backup)'
+        provider: 'llama-3.1-8b-instruct (TokenHarbor Backup)'
       };
     } catch (lErr) {
       if (signal?.aborted) throw lErr;
@@ -655,6 +667,17 @@ export async function sendAssistantStreamMessage({ message, history = [], contex
     }
 
     if (finalDoneData) {
+      // If server returned an error or offline notice during streaming while user wanted live LLM,
+      // fallback to client failover chain instead of rendering the error box
+      const isOfflineError = finalDoneData.provider === 'system-error-admin' ||
+        finalDoneData.provider === 'service-unavailable-user' ||
+        (finalDoneData.provider === 'local-rule' && activeModel.provider !== 'local');
+
+      if (isOfflineError) {
+        console.warn('[assistant-stream] Stream ended with server error/offline notice, falling back to direct client API...');
+        return await sendAssistantMessage({ message, history, context: userContext, signal });
+      }
+
       let serverExercises = (finalDoneData.exercises || []).map(e => {
         const resolved = resolveExerciseFromCatalogue(e.id || e.name);
         return resolved ? {

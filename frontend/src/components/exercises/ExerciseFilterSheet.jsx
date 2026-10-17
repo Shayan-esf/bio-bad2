@@ -40,9 +40,11 @@ export default function ExerciseFilterSheet({
     }
     return new Set()
   })
-  const [onlyAvailableEq, setOnlyAvailableEq] = useState(() => !!initialFilters.onlyAvailableEq)
-
   const profile = activeProfile(safeS)
+  const [onlyAvailableEq, setOnlyAvailableEq] = useState(() => {
+    if (initialFilters.onlyAvailableEq !== undefined) return !!initialFilters.onlyAvailableEq
+    return !!profile
+  })
   const allList = useMemo(() => allExercises(safeS) || [], [safeS])
 
   // Count exercises per equipment

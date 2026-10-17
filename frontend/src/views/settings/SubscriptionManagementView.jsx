@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
+import { api } from '../../lib/api/api.js'
 import { baseLang, getLang } from '../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import {
@@ -64,10 +65,45 @@ export default function SubscriptionManagementView() {
     )
   }
 
-  const handleApplyCoupon = () => {
+  const handleApplyCoupon = async () => {
     const code = couponCode.trim().toUpperCase()
     if (!code) return
 
+    // 1. Try redeeming as backend subscription activation code
+    try {
+      const res = await api('/api/subscription/redeem', {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      })
+      update(draft => {
+        if (!draft.subscription) draft.subscription = { ...DEFAULT_SUBSCRIPTION }
+        draft.subscription.tier = res.tier
+        draft.subscription.cycle = res.cycle || 'monthly'
+        draft.subscription.daysLeft = (draft.subscription.daysLeft || 0) + res.durationDays
+        draft.subscription.periodDays = Math.max(draft.subscription.periodDays || 0, res.durationDays)
+        draft.subscription.isTrial = false
+        draft.subscription.autoRenew = true
+        const invoice = {
+          id: `inv_${Date.now().toString().slice(-4)}`,
+          title: `فعال‌سازی کد اشتراک ${res.code} (${toPersianDigits(res.durationDays)} روزه)`,
+          date: isFa ? 'هم‌اکنون' : 'Just now',
+          amount: 0,
+          status: 'paid',
+          refId: 'CODE-' + res.code,
+        }
+        draft.subscription.invoices = [invoice, ...(draft.subscription.invoices || [])]
+      })
+      toast(isFa ? `کد اشتراک فعال شد! ${toPersianDigits(res.durationDays)} روز اشتراک ${res.tier === 'premium' ? 'پریمیوم' : 'پلاس'} به حسابتان افزوده شد ✅` : res.message)
+      setCouponModalOpen(false)
+      setCouponCode('')
+      return
+    } catch (err) {
+      if (err.message && !err.message.includes('نامعتبر') && !err.message.includes('not found')) {
+        return toast(err.message)
+      }
+    }
+
+    // 2. Fallback to promo discount coupons
     const match = KNOWN_COUPONS[code]
     if (match) {
       toast(
@@ -79,7 +115,7 @@ export default function SubscriptionManagementView() {
       setCouponCode('')
       nav('/subscription/plans')
     } else {
-      toast(isFa ? 'کد تخفیف نامعتبر یا منقضی شده است' : 'Invalid coupon code')
+      toast(isFa ? 'کد اشتراک یا کوپن تخفیف نامعتبر است' : 'Invalid subscription or promo code')
     }
   }
 
@@ -435,7 +471,7 @@ export default function SubscriptionManagementView() {
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>
-                {isFa ? 'ثبت کد تخفیف' : 'Enter Coupon Code'}
+                {isFa ? 'ثبت کد اشتراک یا تخفیف' : 'Enter Voucher or Coupon Code'}
               </h3>
               <button
                 type="button"
@@ -449,15 +485,15 @@ export default function SubscriptionManagementView() {
 
             <p className="muted small" style={{ fontSize: 11.5, marginBottom: 14 }}>
               {isFa
-                ? 'کد هدیه یا کوپن تخفیف خود را وارد کنید (مانند BIOPAD20 یا NEWSPORT):'
-                : 'Enter your promo code (e.g. BIOPAD20):'}
+                ? 'کد فعال‌سازی اشتراک (مانند BIO-PLUS-30) یا کوپن تخفیف خود را وارد کنید:'
+                : 'Enter your subscription voucher (e.g. BIO-PLUS-30) or promo coupon:'}
             </p>
 
             <input
               type="text"
               value={couponCode}
-              onChange={e => setCouponCode(e.target.value)}
-              placeholder="BIOPAD20"
+              onChange={e => setCouponCode(e.target.value.toUpperCase())}
+              placeholder="BIO-PLUS-30"
               style={{
                 width: '100%',
                 padding: '10px 14px',
@@ -471,6 +507,8 @@ export default function SubscriptionManagementView() {
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
                 marginBottom: 16,
+                direction: 'ltr',
+                textAlign: 'center',
               }}
             />
 
@@ -489,7 +527,7 @@ export default function SubscriptionManagementView() {
                 cursor: 'pointer',
               }}
             >
-              {isFa ? 'بررسی و اعمال تخفیف' : 'Apply Coupon'}
+              {isFa ? 'بررسی و فعال‌سازی کد' : 'Verify & Apply'}
             </button>
           </div>
         </div>

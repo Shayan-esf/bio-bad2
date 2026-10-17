@@ -236,6 +236,21 @@ P.zap = P.bolt
 P.flames = P.flame
 P.utensils = P.plate
 P.food = P.apple
+P.users = <><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0" /><circle cx="16.5" cy="8" r="2.4" /><path d="M15 13.5a4.5 4.5 0 0 1 5.5 6" /></>
+P.creditCard = <><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.4" /><path d="M3.4 9.8h17.2M7.2 14.6h3.4" /></>
+P.fileText = <><rect x="4.8" y="3.6" width="14.4" height="16.8" rx="2.4" /><path d="M8.4 8.2h7.2M8.4 12h7.2M8.4 15.8h4.4" /></>
+P.alertCircle = P.warning
+P['alert-circle'] = P.warning
+P.alertTriangle = P.warning
+P['alert-triangle'] = P.warning
+P.checkCircle2 = P.checkCircle
+P['check-circle-2'] = P.checkCircle
+P.batteryCharging = <><rect x="3.4" y="6.4" width="15" height="11.2" rx="2.2" /><path d="M18.4 10.2h1.6v3.6h-1.6M11.2 9.2 8.8 12.4h3.6l-1.6 3.4" /></>
+P.mapPin = <><path d="M12 21.5s-7-5.5-7-11.5a7 7 0 1 1 14 0c0 6-7 11.5-7 11.5Z" /><circle cx="12" cy="10" r="2.5" /></>
+P.phone = <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" />
+
+
+
 
 export const ICON_NAMES = Object.keys(P)
 

@@ -16,6 +16,8 @@ import { figureOf } from '../../lib/exercise/exercises.js'
 import { unlock, chime, playOnSilentSupported, vibrateSupported, appleTouchDevice } from '../../lib/app/sound.js'
 import { REST_SOUND_IDS, restSoundOf } from '../../lib/workout/rest-sounds.js'
 import { scheduleModeOf, chooseFixedWeek, chooseRotation } from '../../lib/workout/rotation.js'
+import { deleteRoutine } from '../../lib/workout/routines.js'
+import PlanExerciseManagerSheet from '../../domains/plan/components/PlanExerciseManagerSheet.jsx'
 import { queueOf } from '../../lib/sync/queue.js'
 import { api, webauthnOK, passkeyRegister, passkeyError, IS_ANDROID } from '../../lib/api/api.js'
 import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '../../lib/app/push.js'
@@ -51,6 +53,7 @@ import SubscriptionManagementView from './SubscriptionManagementView.jsx'
 import { PLAN_TIERS, getActivePlanTiers, DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
 import AddonCube3dSvg from '../../components/ui/AddonCube3dSvg.jsx'
 import GemDiamond3dSvg from '../../components/ui/GemDiamond3dSvg.jsx'
+import CoachWhistle3dSvg from '../../components/ui/CoachWhistle3dSvg.jsx'
 import SubscriptionGem from '../../components/subscription/SubscriptionGem.jsx'
 import {
   profileOf,
@@ -449,6 +452,7 @@ export default function Settings({ page = null, find = null, via = null }) {
   const open = id => {
     if (id === 'coach') { nav('/coach/setup'); return }
     if (id === 'marketplace' || id === 'addons') { nav('/marketplace'); return }
+    if (id === 'trainees' || id === 'coach-trainees' || id === 'trainer') { nav('/coach/trainees'); return }
     nav('/settings/' + id)
   }
   // Back the way you came when there is a way (the browser's back, Android's back, this button
@@ -652,40 +656,173 @@ export default function Settings({ page = null, find = null, via = null }) {
 
     reminders: () => <NotificationsCard S={S} update={update} toast={toast} />,
 
-    plan: () => <>
-      <Section>
-        {/* Fixed Week (S.week) or Rotation (the live queue, lib/sync/queue.js + lib/workout/rotation.js).
-            Derived from the queue, never stored. */}
-        <Row icon="repeat" iconTint="var(--orange)" title={t('How you train')}>
-          {externalQ
-            ? <span className="small dim">{t('Rotation')} · {t('Externally managed')}</span>
-            : <Segmented className="seg-inline"
-                options={[{ value: 'week', label: t('Fixed Week') }, { value: 'rotation', label: t('Rotation') }]}
-                value={mode} onChange={setScheduleMode} />}
-        </Row>
-        {/* Rotation chosen with no loop running yet: the loop is built on Plan. */}
-        {mode === 'rotation' && !liveQ && <Row icon="calendar" iconTint="var(--orange)" title={t('Build your loop in Plan')}
-          accessory="chevron" onClick={() => nav('/plan')} />}
-        {/* Monday or Sunday: the Plan list, the Home strip, the calendar grid and every "this
+    plan: () => {
+      const routines = S?.routines || []
+      const totalExercises = routines.reduce((acc, r) => acc + (r.exercises?.length || 0), 0)
+      const isFa = baseLang(lang) === 'fa'
+
+      const openExerciseSelectorSheet = () => {
+        useUI.getState().openSheet(close => (
+          <PlanExerciseManagerSheet close={close} nav={nav} />
+        ))
+      }
+
+      const deleteAllRoutines = () => {
+        if (!routines.length) {
+          toast(isFa ? 'هیچ روتین یا تمرینی برای حذف وجود ندارد.' : t('No routines to delete'))
+          return
+        }
+        confirmSheet({
+          title: isFa ? 'حذف تمام تمارین و روتین‌ها؟' : t('Delete all routines and exercises?'),
+          message: isFa
+            ? `آیا از حذف تمام ${toPersianDigits(routines.length)} روتین و ${toPersianDigits(totalExercises)} تمرین ثبت شده اطمینان دارید؟ این عمل قابل بازگشت نیست.`
+            : t('Are you sure you want to delete all {0} routines and {1} exercises? This cannot be undone.', routines.length, totalExercises),
+          confirmText: isFa ? 'حذف همه تمارین' : t('Delete all'),
+          danger: true,
+          onConfirm: () => {
+            update(s => {
+              s.routines = []
+              s.week = {}
+              s.dayPlan = {}
+              if (s.rotation) delete s.rotation
+              if (s.queue) delete s.queue
+            })
+            toast(isFa ? 'تمامی تمارین و روتین‌ها حذف شدند.' : t('All routines and exercises removed'))
+          },
+        })
+      }
+
+      const clearScheduleOnly = () => {
+        confirmSheet({
+          title: isFa ? 'پاک کردن زمان‌بندی روزها؟' : t('Clear weekly schedule?'),
+          message: isFa
+            ? 'روتین‌ها حفظ می‌شوند، اما اختصاص آنها به روزهای هفته پاک خواهد شد.'
+            : t('Routines will be kept, but their schedule on calendar days will be cleared.'),
+          confirmText: isFa ? 'پاک کردن زمان‌بندی' : t('Clear schedule'),
+          danger: true,
+          onConfirm: () => {
+            update(s => {
+              s.week = {}
+              s.dayPlan = {}
+            })
+            toast(isFa ? 'زمان‌بندی روزهای هفته پاک شد.' : t('Weekly schedule cleared'))
+          },
+        })
+      }
+
+      const deleteSingleRoutine = (r) => {
+        confirmSheet({
+          title: isFa ? `حذف روتین «${r.name}»؟` : t('Delete “{0}”?', r.name),
+          message: isFa
+            ? `این روتین و ${toPersianDigits(r.exercises?.length || 0)} تمرین داخل آن حذف خواهند شد.`
+            : t('This routine and its {0} exercises will be deleted.', r.exercises?.length || 0),
+          confirmText: isFa ? 'حذف روتین' : t('Delete routine'),
+          danger: true,
+          onConfirm: () => {
+            update(s => { deleteRoutine(s, r.id) })
+            toast(isFa ? `روتین «${r.name}» حذف شد.` : t('Routine deleted'))
+          },
+        })
+      }
+
+      return <>
+        <Section>
+          {/* Fixed Week (S.week) or Rotation (the live queue, lib/sync/queue.js + lib/workout/rotation.js).
+              Derived from the queue, never stored. */}
+          <Row icon="repeat" iconTint="var(--orange)" title={t('How you train')}>
+            {externalQ
+              ? <span className="small dim">{t('Rotation')} · {t('Externally managed')}</span>
+              : <Segmented className="seg-inline"
+                  options={[{ value: 'week', label: t('Fixed Week') }, { value: 'rotation', label: t('Rotation') }]}
+                  value={mode} onChange={setScheduleMode} />}
+          </Row>
+          {/* Rotation chosen with no loop running yet: the loop is built on Plan. */}
+          {mode === 'rotation' && !liveQ && <Row icon="calendar" iconTint="var(--orange)" title={t('Build your loop in Plan')}
+            accessory="chevron" onClick={() => nav('/plan')} />}
+          {/* Monday or Sunday: the Plan list, the Home strip, the calendar grid and every "this
             week" total follow it. Stored as a getDay() index (see lib/i18n/format.js). */}
-        <Row icon="calendar" iconTint="var(--orange)" title={t('Week starts on')}>
-          <Segmented className="seg-inline"
-            options={baseLang(lang) === 'fa' ? [
-              { value: SATURDAY, label: t('Saturday') },
-              { value: MONDAY, label: t('Monday') },
-              { value: SUNDAY, label: t('Sunday') },
-            ] : [
-              { value: MONDAY, label: t('Monday') },
-              { value: SUNDAY, label: t('Sunday') },
-            ]}
-            value={S?.weekStart === SUNDAY ? SUNDAY : S?.weekStart === SATURDAY ? SATURDAY : baseLang(lang) === 'fa' && S?.weekStart !== MONDAY ? SATURDAY : weekStartOf(S)}
-            onChange={v => update(s => { s.weekStart = v })} />
-        </Row>
-      </Section>
-      <Section>
-        <Row icon="clipboard" iconTint="var(--green)" title={t('Load starter plan')} accessory="chevron" onClick={starterPlanSheet} />
-      </Section>
-    </>,
+          <Row icon="calendar" iconTint="var(--orange)" title={t('Week starts on')}>
+            <Segmented className="seg-inline"
+              options={baseLang(lang) === 'fa' ? [
+                { value: SATURDAY, label: t('Saturday') },
+                { value: MONDAY, label: t('Monday') },
+                { value: SUNDAY, label: t('Sunday') },
+              ] : [
+                { value: MONDAY, label: t('Monday') },
+                { value: SUNDAY, label: t('Sunday') },
+              ]}
+              value={S?.weekStart === SUNDAY ? SUNDAY : S?.weekStart === SATURDAY ? SATURDAY : baseLang(lang) === 'fa' && S?.weekStart !== MONDAY ? SATURDAY : weekStartOf(S)}
+              onChange={v => update(s => { s.weekStart = v })} />
+          </Row>
+        </Section>
+        <Section>
+          <Row icon="clipboard" iconTint="var(--green)" title={t('Load starter plan')} accessory="chevron" onClick={starterPlanSheet} />
+        </Section>
+        <Section
+          title={isFa ? 'مدیریت و حذف تمارین' : t('Manage & delete exercises')}
+          footer={isFa ? 'می‌توانید روتین‌ها و تمارین را تکی ویرایش یا حذف کنید، یا تمام برنامه را پاک نمایید.' : t('Manage or delete planned routines and exercises.')}
+        >
+          {routines.length > 0 ? (
+            <>
+              <Row
+                icon="check"
+                iconTint="var(--indigo)"
+                title={isFa ? 'انتخاب و حذف تمارین خاص' : t('Select & delete specific exercises')}
+                subtitle={isFa ? 'باز کردن پنجره انتخاب چندگانه و حذف گزینشی تمارین' : t('Open multi-select sheet to delete specific exercises')}
+                accessory="chevron"
+                onClick={openExerciseSelectorSheet}
+              />
+              {routines.map(r => (
+                <Row
+                  key={r.id}
+                  icon="dumbbell"
+                  iconTint="var(--blue)"
+                  title={r.name || (isFa ? 'روتین بدون نام' : t('Unnamed routine'))}
+                  subtitle={isFa ? `${toPersianDigits(r.exercises?.length || 0)} تمرین ثبت شده` : t('{0} exercises', r.exercises?.length || 0)}
+                  accessory={
+                    <button
+                      type="button"
+                      className="iconbtn danger text-red-500 hover:text-red-700 p-1"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        deleteSingleRoutine(r)
+                      }}
+                      title={isFa ? 'حذف این روتین' : t('Delete routine')}
+                      aria-label={isFa ? `حذف روتین ${r.name}` : t('Delete {0}', r.name)}
+                    >
+                      <Icon name="trash" />
+                    </button>
+                  }
+                  onClick={() => nav(`/plan/routine/${r.id}`)}
+                />
+              ))}
+              <Row
+                icon="calendar"
+                iconTint="var(--orange)"
+                title={isFa ? 'پاک کردن زمان‌بندی روزهای هفته' : t('Clear weekly schedule')}
+                subtitle={isFa ? 'برداشتن روتین‌ها از تقویم بدون حذف خود تمرین‌ها' : t('Remove routines from week days')}
+                onClick={clearScheduleOnly}
+              />
+              <Row
+                icon="trash"
+                iconTint="var(--red)"
+                title={isFa ? 'حذف تمام تمارین و روتین‌ها' : t('Delete all routines and exercises')}
+                subtitle={isFa ? `حذف کامل ${toPersianDigits(routines.length)} روتین و تمام تمارین` : t('Delete all {0} routines and exercises', routines.length)}
+                danger
+                onClick={deleteAllRoutines}
+              />
+            </>
+          ) : (
+            <Row
+              icon="dumbbell"
+              iconTint="var(--grey)"
+              title={isFa ? 'برنامه تمرینی خالی است' : t('No routines in plan')}
+              subtitle={isFa ? 'در حال حاضر هیچ روتین یا تمرینی برای حذف وجود ندارد.' : t('Your plan is currently empty.')}
+            />
+          )}
+        </Section>
+      </>
+    },
 
     units: () => <>
       <Section>
@@ -1462,6 +1599,77 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
           </div>
         </div>
       </div>
+
+      {/* BioPad Coach & Trainee Hub Card (For Admin or Coach Role) */}
+      {(user?.admin || user?.role === 'coach' || user?.role === 'trainer' || user?.isCoach || S?.userRole === 'coach' || S?.userRole === 'trainer' || isLocalhost()) && (
+        <div className="mb-4">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={e => {
+              e.preventDefault()
+              open('trainees')
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                open('trainees')
+              }
+            }}
+            className="w-full text-start p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[114px] flex flex-col justify-between"
+            style={{
+              background: 'linear-gradient(135deg, rgba(209, 250, 229, 0.85) 0%, rgba(236, 253, 245, 0.7) 50%, rgba(224, 231, 255, 0.85) 100%)',
+            }}
+          >
+            {/* Tier 1: Header Row */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <CoachWhistle3dSvg size={48} />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[16px] font-extrabold text-[#17131E] truncate">
+                      {lang === 'fa' ? 'پنل مربی و مدیریت شاگردان' : 'Coach & Trainee Portal'}
+                    </span>
+                    <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#059669]/15 text-[#059669] shrink-0 border border-[#059669]/20">
+                      {lang === 'fa' ? `${toPersianDigits(12)} شاگرد فعال` : '12 active trainees'}
+                    </span>
+                  </div>
+                  <div className="text-[11.5px] text-[#4A4553] truncate mt-0.5 font-medium">
+                    {lang === 'fa'
+                      ? 'مدیریت سانس‌ها، پایش پیشرفت و طراحی برنامه تمرینی و تغذیه'
+                      : 'Classes, biometric progress & personalized workout plans'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tier 2: Active Chips & Action Button */}
+            <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
+              {/* Feature Chips */}
+              <div className="flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] border border-[#059669]/20">
+                  <Icon name="personCircle" style={{ fontSize: 11 }} />
+                  <span>{lang === 'fa' ? 'شاگردان' : 'Trainees'}</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] border border-[#0284C7]/20">
+                  <Icon name="calendar" style={{ fontSize: 11 }} />
+                  <span>{lang === 'fa' ? 'سانس‌ها' : 'Classes'}</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#6366F1] border border-[#6366F1]/20">
+                  <Icon name="dumbbell" style={{ fontSize: 11 }} />
+                  <span>{lang === 'fa' ? 'برنامه شخصی' : 'Plans'}</span>
+                </span>
+              </div>
+
+              {/* Action Button */}
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
+                <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+                <span>{lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* BioPad Subscription Entry Card */}
       {(() => {

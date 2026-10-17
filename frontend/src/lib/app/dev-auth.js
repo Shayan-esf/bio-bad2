@@ -16,8 +16,17 @@ export const LOCAL_ADMIN_USER = {
 export function isLocalhost() {
   if (typeof window === 'undefined') return false
   if (window.IS_REACT_ACT_ENVIRONMENT) return false
+
+  // Only in dev mode or strictly local address
+  const isDev = import.meta.env?.DEV === true
   const h = window.location.hostname
-  return h === 'localhost' || h === '127.0.0.1' || h.endsWith('.local') || h === '::1' || h === ''
+  const isLocalHostName =
+    h === 'localhost' ||
+    h === '127.0.0.1' ||
+    h === '::1' ||
+    h.endsWith('.localhost')
+
+  return isDev && isLocalHostName
 }
 
 export async function loginAsLocalAdmin(onSuccess) {

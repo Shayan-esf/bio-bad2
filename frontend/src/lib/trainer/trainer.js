@@ -1,0 +1,217 @@
+// Trainer state management & business logic
+import { DEFAULT_TRAINER_STATE } from './trainer-defaults.js'
+
+/**
+ * Ensure the trainer slice exists and has all required properties.
+ */
+export function ensureTrainerState(S) {
+  if (!S) return
+  if (!S.trainer || typeof S.trainer !== 'object') {
+    S.trainer = JSON.parse(JSON.stringify(DEFAULT_TRAINER_STATE))
+  } else {
+    if (!Array.isArray(S.trainer.trainees)) S.trainer.trainees = [...DEFAULT_TRAINER_STATE.trainees]
+    if (!Array.isArray(S.trainer.classes)) S.trainer.classes = [...DEFAULT_TRAINER_STATE.classes]
+    if (!Array.isArray(S.trainer.templates)) S.trainer.templates = [...DEFAULT_TRAINER_STATE.templates]
+    if (!S.trainer.attendance || typeof S.trainer.attendance !== 'object') S.trainer.attendance = { ...DEFAULT_TRAINER_STATE.attendance }
+  }
+}
+
+/**
+ * Recalculate dynamic trainer KPIs based on current reactive trainees and classes data.
+ */
+export function computeTrainerKpis(trainerState) {
+  const trainees = Array.isArray(trainerState?.trainees) ? trainerState.trainees : []
+  const classes = Array.isArray(trainerState?.classes) ? trainerState.classes : []
+
+  const activeTrainees = trainees.length
+  const vipPrivateTrainees = trainees.filter(t => t.membershipTier === 'private').length
+  const semiPrivateTrainees = trainees.filter(t => t.membershipTier === 'semi_private').length
+  const pendingPlanUpdates = trainees.filter(
+    t => t.planStatus === 'needs_renewal' || t.planStatus === 'expired' || (t.planExpiryDays != null && t.planExpiryDays <= 7)
+  ).length
+  const todayClasses = classes.length
+
+  const totalAdherence = trainees.reduce((sum, t) => sum + (Number(t.complianceRate) || 85), 0)
+  const adherenceRate = trainees.length ? Math.round(totalAdherence / trainees.length) : 90
+  const weeklyCheckIns = trainees.reduce((sum, t) => sum + (t.daysPerWeek ? t.daysPerWeek * 3 : 10), 0)
+
+  return {
+    activeTrainees,
+    vipPrivateTrainees,
+    semiPrivateTrainees,
+    pendingPlanUpdates,
+    todayClasses,
+    adherenceRate,
+    weeklyCheckIns,
+  }
+}
+
+/**
+ * Add a new trainee into the persistent store.
+ */
+export function addTrainee(S, traineeData) {
+  ensureTrainerState(S)
+  S.trainer.trainees.unshift(traineeData)
+}
+
+/**
+ * Update an existing trainee in the store.
+ */
+export function updateTrainee(S, traineeId, patch) {
+  ensureTrainerState(S)
+  const idx = S.trainer.trainees.findIndex(t => t.id === traineeId)
+  if (idx !== -1) {
+    S.trainer.trainees[idx] = {
+      ...S.trainer.trainees[idx],
+      ...patch,
+    }
+  }
+}
+
+/**
+ * Remove a trainee from the store.
+ */
+export function deleteTrainee(S, traineeId) {
+  ensureTrainerState(S)
+  S.trainer.trainees = S.trainer.trainees.filter(t => t.id !== traineeId)
+}
+
+/**
+ * Add a new workout day to a trainee's plan.
+ */
+export function addWorkoutDay(S, traineeId, dayData) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee) return
+  if (!Array.isArray(trainee.workoutDays)) trainee.workoutDays = []
+  trainee.workoutDays.push(dayData)
+}
+
+/**
+ * Remove a workout day from a trainee's plan.
+ */
+export function removeWorkoutDay(S, traineeId, dayIdx) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee || !Array.isArray(trainee.workoutDays)) return
+  trainee.workoutDays = trainee.workoutDays.filter((_, idx) => idx !== dayIdx)
+}
+
+/**
+ * Add an exercise to a specific workout day of a trainee.
+ */
+export function addExerciseToDay(S, traineeId, dayIdx, exData) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee) return
+  if (!Array.isArray(trainee.workoutDays)) trainee.workoutDays = []
+  const day = trainee.workoutDays[dayIdx]
+  if (!day) return
+  if (!Array.isArray(day.exercises)) day.exercises = []
+  day.exercises.push(exData)
+}
+
+/**
+ * Remove an exercise from a specific workout day of a trainee.
+ */
+export function removeExerciseFromDay(S, traineeId, dayIdx, exId) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee || !Array.isArray(trainee.workoutDays)) return
+  const day = trainee.workoutDays[dayIdx]
+  if (!day || !Array.isArray(day.exercises)) return
+  day.exercises = day.exercises.filter(ex => ex.id !== exId)
+}
+
+/**
+ * Update a field of an exercise in a specific workout day.
+ */
+export function updateExerciseInDay(S, traineeId, dayIdx, exId, field, value) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee || !Array.isArray(trainee.workoutDays)) return
+  const day = trainee.workoutDays[dayIdx]
+  if (!day || !Array.isArray(day.exercises)) return
+  const ex = day.exercises.find(e => e.id === exId)
+  if (ex) {
+    ex[field] = value
+  }
+}
+
+/**
+ * Save attendance records for a gym class.
+ */
+export function saveAttendance(S, classId, records) {
+  ensureTrainerState(S)
+  S.trainer.attendance[classId] = {
+    ...(S.trainer.attendance[classId] || {}),
+    ...records,
+  }
+}
+
+/**
+ * Apply a preset template to a trainee's workout plan.
+ */
+export function applyTemplateToTrainee(S, traineeId, template) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee) return
+  trainee.split = template.title
+  trainee.daysPerWeek = template.daysCount
+  trainee.currentPlanName = template.title
+  trainee.workoutDays = JSON.parse(JSON.stringify(template.workoutDays))
+}
+
+/**
+ * Add a new class/sans to the gym class roster.
+ */
+export function addClass(S, classData) {
+  ensureTrainerState(S)
+  S.trainer.classes.push(classData)
+}
+
+/**
+ * Update an existing gym class.
+ */
+export function updateClass(S, classId, patch) {
+  ensureTrainerState(S)
+  const idx = S.trainer.classes.findIndex(c => c.id === classId)
+  if (idx !== -1) {
+    S.trainer.classes[idx] = {
+      ...S.trainer.classes[idx],
+      ...patch,
+    }
+  }
+}
+
+/**
+ * Delete a gym class.
+ */
+export function deleteClass(S, classId) {
+  ensureTrainerState(S)
+  S.trainer.classes = S.trainer.classes.filter(c => c.id !== classId)
+  delete S.trainer.attendance[classId]
+}
+
+/**
+ * Update nutrition & macros for a trainee.
+ */
+export function updateNutrition(S, traineeId, nutritionPatch) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee) return
+  trainee.nutrition = {
+    ...(trainee.nutrition || {}),
+    ...nutritionPatch,
+  }
+}
+
+/**
+ * Update coach notes for a trainee.
+ */
+export function updateCoachNotes(S, traineeId, notes) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee) return
+  trainee.coachNotes = notes
+}

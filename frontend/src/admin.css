@@ -443,3 +443,208 @@
   }
 }
 
+/* ==========================================================================
+   FULLSCREEN DESKTOP ADMIN ENVIRONMENT
+   ========================================================================== */
+body.is-admin-route,
+html:has(body.is-admin-route) {
+  overflow-x: hidden !important;
+  background: var(--bg) !important;
+}
+
+body.is-admin-route #app,
+#app.app-admin-shell {
+  max-width: 100vw !important;
+  width: 100vw !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 100vh !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
+body.is-admin-route #tabbar,
+body.is-admin-route .conn-bar,
+.app-admin-shell ~ #tabbar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   DESKTOP SIDEBAR CONSOLE LAYOUT
+   ========================================================================== */
+.adm-console-shell {
+  display: flex;
+  min-height: 100vh;
+  height: 100vh;
+  width: 100vw;
+  max-width: 100vw;
+  background: var(--bg);
+  color: var(--label);
+  position: relative;
+  direction: rtl;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+/* Fixed/Sticky Right-Aligned Sidebar (RTL) */
+.adm-sidebar {
+  width: 280px;
+  min-width: 280px;
+  max-width: 280px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-inline-end: 1px solid var(--sep);
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.02);
+  z-index: 40;
+}
+
+.adm-sidebar-brand {
+  padding: 20px 18px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--sep);
+}
+
+.adm-sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adm-sidebar-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--label-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 10px 10px 4px;
+}
+
+.adm-sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--label-2);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: right;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.adm-sidebar-link:hover {
+  background: var(--surface-2);
+  color: var(--label);
+}
+
+.adm-sidebar-link.active {
+  background: var(--acc-soft);
+  color: var(--acc);
+  font-weight: 800;
+}
+
+.adm-sidebar-link-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.adm-sidebar-link-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--label-2);
+}
+
+.adm-sidebar-link.active .adm-sidebar-link-badge {
+  background: var(--acc);
+  color: var(--on-acc);
+}
+
+.adm-sidebar-footer {
+  padding: 14px 16px;
+  border-top: 1px solid var(--sep);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Main Content Area */
+.adm-main-viewport {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.adm-viewport-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--sep);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.adm-viewport-body {
+  flex: 1;
+  padding: 24px 32px 80px;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  .adm-console-shell {
+    flex-direction: column;
+  }
+  .adm-sidebar {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    position: relative;
+  }
+  .adm-main-viewport {
+    height: auto;
+    overflow-y: visible;
+  }
+  .adm-viewport-header {
+    padding: 12px 16px;
+  }
+  .adm-viewport-body {
+    padding: 16px;
+  }
+}
+
+

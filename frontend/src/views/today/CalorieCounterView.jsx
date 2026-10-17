@@ -4,14 +4,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import { toFaNum } from '../../domains/calories/calorie-data.js'
-import { calculateDayTotals } from '../../domains/calories/calorie-model.js'
+import { calculateDayTotals, calculateRealStreak } from '../../domains/calories/calorie-model.js'
 import Icon from '../../components/ui/Icon.jsx'
+import CardIcon from '../../components/ui/CardIcon.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 
 // Sub-components
 import CaloriesTableBackground from './calories/components/CaloriesTableBackground.jsx'
 import CaloriesDateStrip from './calories/components/CaloriesDateStrip.jsx'
-import CaloriesAssistantCard from './calories/components/CaloriesAssistantCard.jsx'
 import CaloriesOverviewCard from './calories/components/CaloriesOverviewCard.jsx'
 import CaloriesQuickActionsCard from './calories/components/CaloriesQuickActionsCard.jsx'
 import CaloriesLogSection from './calories/components/CaloriesLogSection.jsx'
@@ -29,6 +29,8 @@ import ManualEntryFlow from './calories/flows/ManualEntryFlow.jsx'
 import PortionSheet from './calories/flows/PortionSheet.jsx'
 import MealSuggestionSheet from './calories/flows/MealSuggestionSheet.jsx'
 import GoalsSheet from './calories/flows/GoalsSheet.jsx'
+import { isAddonActive } from '../../lib/addons/addon-store.js'
+import { getTodayRegimen, syncRegimenToGoals, populateDayWithRegimen } from '../../lib/diet/diet-service.js'
 
 export default function CalorieCounterView() {
   const nav = useNavigate()
@@ -83,6 +85,15 @@ export default function CalorieCounterView() {
     [currentDayLogs]
   )
 
+  const realStreak = useMemo(
+    () => calculateRealStreak(days, goals.targetKcal || 2000),
+    [days, goals.targetKcal]
+  )
+
+  const fiberGrams = useMemo(() => {
+    return dayTotals.carbs > 0 ? Math.round(dayTotals.carbs * 0.1) : 0
+  }, [dayTotals.carbs])
+
   const waterGlasses = caloriesState.waterGlassesByDate?.[selectedDate] ?? 5
 
   // Total items logged today
@@ -90,37 +101,100 @@ export default function CalorieCounterView() {
     return Object.values(currentDayLogs).reduce((acc, list) => acc + (list?.length || 0), 0)
   }, [currentDayLogs])
 
-  // Assistant dynamic headline & body
-  const assistantCopy = useMemo(() => {
-    const target = goals.targetKcal || 2000
-    const eaten = dayTotals.kcal
-    const ratio = target > 0 ? eaten / target : 0
+  // Regimen sync state & today's regimen
+  const syncWithRegimen = caloriesState.syncWithRegimen ?? true
+  const todayRegimenData = useMemo(() => {
+    return getTodayRegimen(S, selectedDate)
+  }, [S, selectedDate])
 
-    if (ratio === 0) {
-      return {
-        headline: 'روز جدید را با صبحانه‌ای متعادل شروع کن',
-        body: 'هنوز وعده‌ای برای امروز ثبت نکرده‌ای. ثبت زودهنگام به تنظیم سطح قند خون و جلوگیری از پرخوری عصرانه کمک می‌کند.',
+  // Auto-populate meals & sync goals when syncWithRegimen is enabled
+  useEffect(() => {
+    if (!syncWithRegimen) return
+    if (!todayRegimenData?.regimen) return
+
+    update(draft => {
+      if (!draft.calories) draft.calories = {}
+      if (!draft.calories.days) draft.calories.days = {}
+      const curLogs = draft.calories.days[selectedDate] || {
+        breakfast: [],
+        lunch: [],
+        dinner: [],
+        snack: [],
       }
-    }
-    if (ratio > 1.05) {
-      return {
-        headline: 'عبور جزئی از کالری هدف روزانه',
-        body: `تا الان ${toFaNum(eaten)} کیلوکالری مصرف شده است. شام را به سالاد، سبزیجات تازه یا منابع سبک پروتئینی اختصاص بده.`,
+
+      const populated = populateDayWithRegimen(curLogs, todayRegimenData.regimen)
+
+      // Only write to store if new items were added
+      const slots = ['breakfast', 'lunch', 'dinner', 'snack']
+      let hasChanges = false
+      for (const slot of slots) {
+        if ((curLogs[slot]?.length || 0) !== populated[slot].length) {
+          hasChanges = true
+          break
+        }
       }
-    }
-    if (dayTotals.protein < (goals.proteinGrams || 100) * 0.5) {
-      return {
-        headline: 'پروتئین امروز نیازمند توجه است',
-        body: `دریافت فیبر و انرژی مناسب بوده اما تنها ${toFaNum(dayTotals.protein)} گرم پروتئین دریافت شده است. وعده‌ی بعدی را پروتئین‌محور انتخاب کن.`,
+
+      if (hasChanges) {
+        draft.calories.days[selectedDate] = populated
       }
-    }
-    return {
-      headline: 'ریتم تغذیه امروز عالی و متوازن است',
-      body: `مصرف کالری و درشت‌مغذی‌ها در تعادل کامل با برنامه کاهش وزن است؛ با یک میان‌وعده سالم انرژی‌ات را حفظ کن.`,
-    }
-  }, [dayTotals, goals])
+
+      // Sync daily macro & calorie targets
+      if (
+        draft.calories.goals?.targetKcal !== todayRegimenData.regimen.targetKcal ||
+        draft.calories.goals?.source !== 'diet_regimen'
+      ) {
+        draft.calories.goals = syncRegimenToGoals(draft, todayRegimenData.regimen)
+      }
+    })
+  }, [selectedDate, syncWithRegimen, todayRegimenData, update])
 
   // --- Handlers ---
+  const handleToggleSyncRegimen = () => {
+    const nextVal = !syncWithRegimen
+    update(draft => {
+      if (!draft.calories) draft.calories = {}
+      draft.calories.syncWithRegimen = nextVal
+      if (nextVal && todayRegimenData?.regimen) {
+        const curLogs = draft.calories.days?.[selectedDate] || {
+          breakfast: [],
+          lunch: [],
+          dinner: [],
+          snack: [],
+        }
+        draft.calories.days = draft.calories.days || {}
+        draft.calories.days[selectedDate] = populateDayWithRegimen(curLogs, todayRegimenData.regimen)
+        draft.calories.goals = syncRegimenToGoals(draft, todayRegimenData.regimen)
+      }
+    })
+    if (nextVal) {
+      toast?.('کالری‌شمار بر اساس رژیم غذایی همگام شد')
+    } else {
+      toast?.('همگام‌سازی با رژیم غیرفعال شد')
+    }
+  }
+
+  const handleToggleConsumed = (slotKey, itemId) => {
+    let toggledItem = null
+    let nextState = false
+    update(draft => {
+      if (!draft.calories?.days?.[selectedDate]?.[slotKey]) return
+      const list = draft.calories.days[selectedDate][slotKey]
+      const item = list.find(i => i.id === itemId)
+      if (item) {
+        nextState = item.consumed === false ? true : false
+        item.consumed = nextState
+        toggledItem = item
+      }
+    })
+    if (toggledItem) {
+      toast?.(
+        nextState
+          ? `«${toggledItem.nameFa || toggledItem.name}» میل شد و در کالری مصرفی محاسبه گشت`
+          : `«${toggledItem.nameFa || toggledItem.name}» به حالت در انتظار مصرف تغییر کرد`
+      )
+    }
+  }
+
   const handleOpenScan = (slot = 'lunch') => {
     setTargetSlot(slot)
     setActiveFlow('scan')
@@ -277,17 +351,71 @@ export default function CalorieCounterView() {
 
       {/* Cards Stack */}
       <div className="space-y-4">
-          {/* 2. Smart Health Assistant Advice Card */}
-          <CaloriesAssistantCard
-            headline={assistantCopy.headline}
-            description={assistantCopy.body}
-            eatenKcal={dayTotals.kcal}
-            proteinGrams={Math.round(dayTotals.protein)}
-            fiberGrams={18}
-            actionLabel="پیشنهاد وعده‌ی بعدی"
-            onActionTap={() => handleOpenSuggest('dinner')}
-            onChatTap={() => nav('/assistant')}
-          />
+          {/* 2. Diet Regimen Sync Toggle Switch Card */}
+          <div className="card emerald select-none border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent shadow-2xs" data-tone="emerald">
+            <div className="card-header flex items-center justify-between p-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <CardIcon name="utensils" tone="emerald" size="md" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h4 className="text-[13.5px] font-black text-[var(--label)] leading-tight">
+                      تنظیم کالری‌شمار بر اساس رژیم غذایی
+                    </h4>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
+                      syncWithRegimen
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-[var(--surface-3)] text-[var(--label-2)]'
+                    }`}>
+                      {syncWithRegimen ? 'رژیم فعال' : 'غیرفعال'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[var(--label-2)] mt-0.5 font-medium leading-relaxed truncate">
+                    {syncWithRegimen
+                      ? `وعده‌های برنامه «${todayRegimenData?.dayName || 'امروز'}» وارد شدند؛ کافی است تیک مصرف بزنید یا اسکن کنید.`
+                      : 'همگام‌سازی اهداف کالری و اقلام پیش‌فرض با برنامه رژیم هفتگی'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Toggle Switch */}
+              <div className="flex items-center gap-2 shrink-0 mr-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={syncWithRegimen}
+                  onClick={handleToggleSyncRegimen}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
+                    syncWithRegimen ? 'bg-emerald-500' : 'bg-black/15 dark:bg-white/15'
+                  }`}
+                  title={syncWithRegimen ? 'غیرفعال‌سازی همگام‌سازی با رژیم' : 'فعال‌سازی همگام‌سازی با رژیم'}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform ${
+                      syncWithRegimen ? 'translate-x-1' : 'translate-x-6'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {syncWithRegimen && todayRegimenData?.regimen && (
+              <div className="px-3.5 pb-3 pt-2.5 flex items-center justify-between border-t border-black/5 dark:border-white/5 text-[11px] flex-wrap gap-2">
+                <div className="flex items-center gap-2.5 text-[var(--label-2)] flex-wrap">
+                  <span>هدف روز ({todayRegimenData.dayName}): <strong className="font-mono text-emerald-600 dark:text-emerald-400 font-black">{toFaNum(todayRegimenData.regimen.targetKcal)}</strong> کالری</span>
+                  <span>•</span>
+                  <span>پروتئین: <strong className="font-mono text-sky-500 font-black">{toFaNum(todayRegimenData.regimen.proteinGrams)} گرم</strong></span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => nav('/diet-plan')}
+                  className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <span>مشاهده برنامه کامل</span>
+                  <Icon name="chevronLeft" size={12} />
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* 3. Overview Card (Ring & Macro bars) */}
           <CaloriesOverviewCard
@@ -312,6 +440,8 @@ export default function CalorieCounterView() {
             onAddFood={(slotKey) => handleOpenManual(slotKey)}
             onEditFood={handleEditItem}
             onDeleteFood={handleDeleteItem}
+            onToggleConsumed={handleToggleConsumed}
+            onScanFood={(slotKey) => handleOpenScan(slotKey)}
           />
 
           {/* 6. Nutrition Achievement Badges Card */}
@@ -319,7 +449,7 @@ export default function CalorieCounterView() {
             dayTotals={dayTotals}
             goals={goals}
             waterGlasses={waterGlasses}
-            streakDays={7}
+            streakDays={realStreak.streakDays}
             dateIso={selectedDate}
             S={S}
           />
@@ -327,17 +457,24 @@ export default function CalorieCounterView() {
           {/* 7. 7-Day Intake Trend Card */}
           <CaloriesTrendCard
             goal={goals.targetKcal || 2000}
+            days={days}
+            goals={goals}
           />
 
           {/* 8. Deficit / Surplus Zero-Line Balance Trend Card */}
-          <CaloriesBalanceTrendCard />
+          <CaloriesBalanceTrendCard
+            days={days}
+            goals={goals}
+          />
 
           {/* 9. Streak & Water Card */}
           <CaloriesStreakCard
+            days={days}
+            goals={goals}
             waterGlasses={waterGlasses}
             targetGlasses={8}
-            streakDays={7}
-            bestStreakDays={12}
+            streakDays={realStreak.streakDays}
+            bestStreakDays={realStreak.bestStreakDays}
             goalKcal={goals.targetKcal || 2000}
             onUpdateWater={handleUpdateWater}
           />

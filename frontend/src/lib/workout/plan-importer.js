@@ -27,25 +27,25 @@ export const SPORTS_CONFIG = {
         {
           id: 'r-chest-biceps',
           name: 'روز ۱: سینه و جلو بازو',
-          emoji: 'chest',
+          emoji: 'barbell',
           ex: [
-            { id: '0025', name: 'پرس سینه با هالتر', sets: 4, reps: 10, weight: 60, restSec: 90 },
-            { id: '0289', name: 'پرس بالا سینه دمبل', sets: 3, reps: 12, weight: 22, restSec: 75 },
-            { id: '0227', name: 'قفسه سینه دمبل', sets: 3, reps: 12, weight: 16, restSec: 60 },
-            { id: '0031', name: 'جلو بازو هالتر ایستاده', sets: 3, reps: 10, weight: 25, restSec: 60 },
-            { id: '0313', name: 'جلو بازو دمبل لاری', sets: 3, reps: 12, weight: 14, restSec: 60 }
+            { id: '0025', name: 'پرس سینه با هالتر', sets: 4, reps: 10, weight: 60, restSec: 90, warmupSets: 2, note: 'کنترل فاز منفی (۲ ثانیه) و انفجاری در بالا آوردن' },
+            { id: '0289', name: 'پرس بالا سینه دمبل', sets: 3, pyramid: [12, 10, 8], pyramidWeight: [20, 22, 24], restSec: 75 },
+            { id: '0227', name: 'قفسه سینه دمبل', sets: 3, reps: 12, weight: 16, restSec: 60, lastToFailure: true },
+            { id: '0031', name: 'جلو بازو هالتر ایستاده', sets: 3, reps: 10, weight: 25, restSec: 0, sg: 'A', sgName: 'سوپرست بازو', sgRest: 90 },
+            { id: '0313', name: 'جلو بازو دمبل لاری', sets: 3, reps: 12, weight: 14, restSec: 90, sg: 'A', intensifier: { type: 'dropset', count: 1, pct: 20 } }
           ]
         },
         {
           id: 'r-back-triceps',
           name: 'روز ۲: زیربغل، پشت و پشت بازو',
-          emoji: 'back',
+          emoji: 'pullup',
           ex: [
-            { id: '0027', name: 'زیربغل هالتر خم', sets: 4, reps: 10, weight: 55, restSec: 90 },
+            { id: '0027', name: 'زیربغل هالتر خم', sets: 4, reps: 10, weight: 55, restSec: 90, warmupSets: 2 },
             { id: '0150', name: 'زیربغل سیم‌کش دست باز', sets: 4, reps: 12, weight: 50, restSec: 75 },
             { id: '0293', name: 'زیربغل دمبل تک خم', sets: 3, reps: 12, weight: 22, restSec: 60 },
             { id: '0032', name: 'پشت بازو هالتر خوابیده', sets: 3, reps: 10, weight: 25, restSec: 60 },
-            { id: '0860', name: 'پشت بازو سیم‌کش طناب', sets: 3, reps: 12, weight: 20, restSec: 60 }
+            { id: '0860', name: 'پشت بازو سیم‌کش طناب', sets: 3, reps: 12, weight: 20, restSec: 60, intensifier: { type: 'dropset', count: 1, pct: 20 } }
           ]
         },
         {
@@ -53,22 +53,23 @@ export const SPORTS_CONFIG = {
           name: 'روز ۳: عضلات پا و شکم',
           emoji: 'legs',
           ex: [
-            { id: '0043', name: 'اسکوات با هالتر', sets: 4, reps: 8, weight: 75, restSec: 120 },
+            { id: '0043', name: 'اسکوات با هالتر', sets: 4, reps: 8, weight: 75, restSec: 120, warmupSets: 2 },
             { id: '0585', name: 'پرس پا دستگاه', sets: 3, reps: 12, weight: 120, restSec: 90 },
             { id: '0584', name: 'جلو پا دستگاه', sets: 3, reps: 12, weight: 45, restSec: 60 },
             { id: '0586', name: 'پشت پا دستگاه خوابیده', sets: 3, reps: 12, weight: 40, restSec: 60 },
-            { id: '0001', name: 'کرانچ روی زمین', sets: 3, reps: 20, weight: 0, restSec: 45 }
+            { id: '0001', name: 'کرانچ روی زمین', sets: 3, reps: 20, weight: 0, restSec: 45 },
+            { id: '0463', name: 'پلنک ایستا روی ساعد', sets: 3, mode: 'time', sec: 45, weight: 0, restSec: 45 }
           ]
         },
         {
           id: 'r-shoulders',
           name: 'روز ۴: سرشانه و کول',
-          emoji: 'shoulders',
+          emoji: 'dumbbell',
           ex: [
-            { id: '0085', name: 'پرس سرشانه هالتر نظامی', sets: 4, reps: 8, weight: 40, restSec: 90 },
-            { id: '0334', name: 'نشر جانب دمبل', sets: 4, reps: 12, weight: 10, restSec: 60 },
+            { id: '0085', name: 'پرس سرشانه هالتر نظامی', sets: 4, reps: 8, weight: 40, restSec: 90, warmupSets: 1 },
+            { id: '0334', name: 'نشر جانب دمبل', sets: 4, reps: 12, weight: 10, restSec: 60, lastToFailure: true },
             { id: '0310', name: 'نشر خم دمبل', sets: 3, reps: 12, weight: 10, restSec: 60 },
-            { id: '0092', name: 'شراگ هالتر ایستاده', sets: 4, reps: 12, weight: 60, restSec: 60 }
+            { id: '0095', name: 'شراگ هالتر ایستاده', sets: 4, reps: 12, weight: 60, restSec: 60 }
           ]
         }
       ],
@@ -106,7 +107,7 @@ export const SPORTS_CONFIG = {
         {
           id: 'r-bench-day',
           name: 'روز ۲: پرس سینه سنگین',
-          emoji: 'chest',
+          emoji: 'barbell',
           ex: [
             { id: '0025', name: 'پرس سینه با هالتر', sets: 5, reps: 5, weight: 85, restSec: 180 },
             { id: '0289', name: 'پرس بالاسینه دمبل', sets: 3, reps: 8, weight: 26, restSec: 90 },
@@ -116,7 +117,7 @@ export const SPORTS_CONFIG = {
         {
           id: 'r-deadlift-day',
           name: 'روز ۳: ددلیفت سنگین',
-          emoji: 'back',
+          emoji: 'plate',
           ex: [
             { id: '0032', name: 'ددلیفت کلاسیک با هالتر', sets: 5, reps: 3, weight: 120, restSec: 180 },
             { id: '0085', name: 'پرس سرشانه هالتر ایستاده', sets: 4, reps: 6, weight: 45, restSec: 120 }
@@ -157,7 +158,7 @@ export const SPORTS_CONFIG = {
         {
           id: 'r-cali-push',
           name: 'روز ۲ (فشار): دیپ و شنا',
-          emoji: 'chest',
+          emoji: 'figureStrength',
           ex: [
             { id: '0251', name: 'پارالل دیپ (Dips)', sets: 4, reps: 10, weight: 0, restSec: 90 },
             { id: '0662', name: 'شنا سوئدی استاندارد (Push-up)', sets: 4, reps: 15, weight: 0, restSec: 60 },
@@ -221,7 +222,7 @@ export const SPORTS_CONFIG = {
         {
           id: 'r-cross-3',
           name: 'WOD سوم: استقامت فول‌بادی',
-          emoji: 'scale',
+          emoji: 'timer',
           ex: [
             { id: '3948', name: 'اسکوات جهشی با جعبه', sets: 4, reps: 15, weight: 0, restSec: 45 },
             { id: '0251', name: 'دیپ پارالل استقامتی', sets: 3, reps: 12, weight: 0, restSec: 60 }
@@ -274,7 +275,7 @@ export const SPORTS_CONFIG = {
         {
           id: 'r-fit-c',
           name: 'روز سوم: فول‌بادی و چربی‌سوزی',
-          emoji: 'chest',
+          emoji: 'flame',
           ex: [
             { id: '0289', name: 'پرس بالاسینه دمبل', sets: 3, reps: 12, weight: 14, restSec: 60 },
             { id: '0293', name: 'زیربغل دمبل تک خم', sets: 3, reps: 12, weight: 12, restSec: 60 },
@@ -464,15 +465,92 @@ export async function downloadExercisesCatalog(S = null, sportId = 'bodybuilding
   }))
 
   const catalogObj = {
-    _info: 'بانک شناسه‌های رسمی و فیلترشده حرکات ورزشی (اپلیکیشن BioPad / openGym)',
+    _fileDescription: 'بانک جامع شناسه‌ها و راهنمای تولید هوشمند برنامه تمرینی (BioPad / openGym)',
     _discipline: sport.nameFa,
     _equipmentProfile: profile ? `پروفایل «${profile.name}» (${profile.equipment?.length || 0} وسیله فعال)` : 'تمام تجهیزات (نامحدود)',
+
     _instructionsForAI: [
-      'فقط و فقط یک شیء معتبر JSON خروجی دهید که فیلد opengym_plan برابر با 1 باشد.',
-      'برای فیلد id هر حرکت در برنامه، صرفاً از شناسه‌های موجود در آرایه exercises همین فایل استفاده کنید تا در اپلیکیشن انیمیشن و ویدیو داشته باشد.',
-      'تمام حرکات برنامه باید با تجهیزات در دسترس کاربر در همین لیست مطابقت داشته باشد.',
-      'روزهای هفته در فیلد week با اعداد 0 تا 6 تعیین می‌شوند (6: شنبه، 0: یکشنبه، 1: دوشنبه، 2: سه‌شنبه، 3: چهارشنبه، 4: پنج‌شنبه، 5: جمعه).'
+      'این سند را به عنوان منبع موثق و بانک اصلی شناسه‌ها و تجهیزات مجاز کاربر در نظر بگیرید.',
+      'خروجی هوش مصنوعی باید صرفاً و منحصراً یک فایل معتبر JSON خالص بدون هیچ متن اضافی، توضیح، سلام یا قالب‌بندی خارج از کد باشد.',
+      'فیلد opengym_plan در ریشه شیء الزامی بوده و همیشه باید عدد 1 باشد.',
+      'بسیار حیاتی (قانون شناسه‌ها): برای فیلد id هر حرکت در هر روتین، حتماً و منحصراً از شناسه‌های عددی ۴ رقمی موجود در آرایه exercises همین فایل (مانند "0025") استفاده کنید. استفاده از شناسه‌های ساختگی، حروفی مانند A1، یا نوشتن تکرارها در نام/شناسه اکیداً ممنوع بوده و باعث رد برنامه در اپلیکیشن می‌شود.',
+      'نام حرکت (name): از نام دقیق و رسمی فارسی موجود در فیلد nameFa همین فایل استفاده کنید.',
+      'تجهیزات مجاز: تمام حرکات تجویزشده باید با لیست تجهیزات مجاز کاربر در همین فایل تطابق داشته باشند.'
     ],
+
+    _systemRules: {
+      opengym_plan: 'همیشه باید دقیقاً عدد 1 باشد.',
+      unit: 'واحد وزنه: "kg" یا "lb" (پیش‌فرض kg)',
+      name: 'عنوان کلی برنامه به فارسی (مثال: "برنامه ۴ روزه هایپرتروفی")',
+      sport: sport.id,
+      week: 'نگاشت روزهای هفته (اعداد 0 تا 6) به آرایه‌ای از شناسه‌های روتین. روزهای خالی روز استراحت هستند.'
+    },
+
+    _availableIconsForRoutine: {
+      'عضلات و بالاتنه': ['arm', 'abs', 'legs', 'pullup', 'figureStrength'],
+      'تجهیزات و وزنه': ['dumbbell', 'barbell', 'kettlebell', 'plate', 'machine'],
+      'هوازی و استقامت': ['figureRun', 'bike', 'swim', 'boxing', 'timer'],
+      'ریکاوری و انرژی': ['stretch', 'moon', 'heart', 'flame', 'bolt'],
+      'راهنمای_انتخاب': 'برای فیلد emoji در هر روتین، حتماً یکی از مقادیر کلیدی انگلیسی بالا را بر اساس تمرکز آن جلسه انتخاب کنید (مثلاً "arm" برای روز بازو، "legs" برای پا، "barbell" برای پرس و اسکوات).'
+    },
+
+    _routinePropertiesGuide: {
+      id: 'شناسه انگلیسی یکتا برای روتین (مثال: "r-push", "r-pull", "r-legs")',
+      name: 'نام فارسی روز یا جلسه تمرینی (مثال: "روز ۱: سینه و جلو بازو")',
+      emoji: 'آیکون روز تمرینی از لیست _availableIconsForRoutine (مثال: "barbell" یا "arm")',
+      type: 'نوع روتین (اختیاری): "strength" (قدرتی), "warmup" (گرم‌کردن), "cardio" (هوازی)',
+      prog: 'سیستم پیشرفت وزنه روتین (اختیاری): "linear" (خطی), "double" (دوگانه), "wave" (موجی), "rpe"',
+      ex: 'آرایه حرکات ورزشی این روز تمرینی'
+    },
+
+    _exercisePropertiesGuide: {
+      id: 'الزامی: شناسه دقیق ۴ رقمی حرکت از لیست exercises همین فایل (مثال: "0025")',
+      name: 'نام استاندارد فارسی حرکت (از nameFa همین فایل)',
+      sets: 'تعداد ست‌های تمرینی (عدد صحیح مثبت، مثلاً 3 یا 4)',
+      reps: 'تعداد تکرار در هر ست برای تمرینات وزنه (مثلاً 10 یا 12)',
+      weight: 'وزنه پیشنهادی به کیلوگرم (برای حرکات وزن بدن عدد 0)',
+      restSec: 'مدت زمان استراحت بین ست‌ها به ثانیه (مثلاً 60، 75، 90 یا 120)',
+      mode: 'نوع ست (اختیاری): "reps" (تکراری - پیش‌فرض), "time" (زمانی همراه با sec)',
+      sec: 'مدت زمان به ثانیه برای حرکات زمانی (فقط وقتی mode="time" باشد، مانند پلنک 45 ثانیه)',
+      warmupSets: 'تعداد ست‌های گرم‌کردن اختصاصی قبل از شروع ست‌های اصلی سنگین (مثلاً 1 یا 2)',
+      lastToFailure: 'مقدار true اگر ست آخر این حرکت باید تا مرز ناتوانی عضله (Failure) ادامه یابد',
+      note: 'نکته تخصصی مربی در خصوص زاویه، سرعت حرکت، کنترل فاز منفی و تنفس'
+    },
+
+    _advancedFeaturesGuide: {
+      'سوپرست (Supersets)': {
+        'توضیح': 'برای حرکاتی که بدون استراحت پشت سر هم اجرا می‌شوند',
+        'sg': 'شناسه گروه سوپرست (مثلاً "A" برای دو یا چند حرکت جفت‌شده)',
+        'sgName': 'نام دلخواه سوپرست (اختیاری، مثلاً "سوپرست سینه و بازو")',
+        'sgRest': 'مدت زمان استراحت پس از اتمام کل دور سوپرست به ثانیه (مثلاً 90)'
+      },
+      'سیستم هرمی (Pyramid)': {
+        'توضیح': 'تغییر پلکانی تکرارها و وزنه‌ها در طول ست‌ها',
+        'pyramid': 'آرایه تکرار در هر ست، مثلاً [15, 12, 10, 8]',
+        'pyramidWeight': 'آرایه وزنه‌های متناظر، مثلاً [40, 50, 60, 70]'
+      },
+      'تکنیک‌های شدت و دراپ‌ست (Intensifiers)': {
+        'توضیح': 'تکنیک‌های افزایش شدت در ست پایانی',
+        'dropset': 'نمونه دراپ‌ست: "intensifier": { "type": "dropset", "count": 1, "pct": 20 }',
+        'restpause': 'نمونه رست‌پاز: "intensifier": { "type": "restpause", "totalReps": 15, "restSec": 15 }'
+      },
+      'سیستم پیشرفت وزنه (Progression)': {
+        'توضیح': 'قانون اضافه بار هوشمند در جلسات آینده',
+        'مقادیر مجاز': '"linear" (خطی), "double" (دوگانه), "wave" (موجی), "rpe" (بر مبنای درک فشار)'
+      }
+    },
+
+    _weekScheduleGuide: {
+      '6': 'شنبه (Saturday)',
+      '0': 'یکشنبه (Sunday)',
+      '1': 'دوشنبه (Monday)',
+      '2': 'سه‌شنبه (Tuesday)',
+      '3': 'چهارشنبه (Wednesday)',
+      '4': 'پنج‌شنبه (Thursday)',
+      '5': 'جمعه (Friday)',
+      'نکته': 'در شیء week، کلیدها شماره روز هستند و مقادیر آرایه‌ای از id روتین‌ها هستند. روزهایی که تمرین ندارید را قید نکنید تا روز استراحت محسوب شوند.'
+    },
+
     _expectedOutputSchema: sport.samplePlan,
     totalExercisesCount: compactExercises.length,
     exercises: compactExercises
@@ -503,38 +581,32 @@ export function generateAiPrompt(sportId = 'bodybuilding', S = null) {
     ? `تجهیزات ورزشی من بر اساس پروفایل «${profile.name}» محدود است (${(profile.equipment || []).join('، ') || 'وزن بدن'}). تمام حرکات انتخابی باید صرفاً با این تجهیزات قابل اجرا باشند.`
     : 'حرکات برنامه باید متناسب با وسایل ورزشی در دسترس باشد.'
 
-  return `شما یک مربی و طراح حرفه‌ای برنامه‌های ورزشی و بدنسازی هستید.
-من فایل JSON بانک شناسه‌های حرکات ورزشی مجاز خودم را ضمیمه کرده‌ام (شامل شناسه‌ها، نام‌ها و تجهیزات در دسترسم).
-می‌خواهم یک برنامه تمرینی هفتگی کاملاً اصولی، علمی و هدفمند برای رشته «${sport.nameFa} (${sport.tagFa})» برای من طراحی کنی.
+  return `شما یک مربی و طراح فوق‌حرفه‌ای برنامه‌های ورزشی و بدنسازی هستید.
+من فایل JSON بانک شناسه‌های رسمی حرکات ورزشی اپلیکیشن BioPad / openGym را ضمیمه کرده‌ام (شامل شناسه‌ها، نام‌های فارسی، گروه‌های عضلانی و تجهیزات در دسترسم).
+می‌خواهم یک برنامه تمرینی هفتگی کاملاً اصولی، علمی، پیشرفته و هدفمند برای رشته «${sport.nameFa} (${sport.tagFa})» برای من طراحی کنی.
 
-قواعد حیاتی:
-۱. خروجی شما باید **صرفاً و منحصراً یک فایل معتبر JSON استاندارد** سازگار با اپلیکیشن BioPad / openGym باشد. هیچ کلمه، سلام، توضیح، تحلیل یا متنی خارج از بلوک JSON ننویس.
-۲. فیلد opengym_plan دقیقاً برابر عدد 1 باشد.
+قواعد حیاتی و استانداردهای خروجی:
+۱. خروجی شما باید **صرفاً و منحصراً یک فایل معتبر JSON استاندارد** سازگار با اپلیکیشن باشد. هیچ کلمه، مقدمه، سلام، توضیح، تحلیل یا متنی خارج از بلوک JSON ننویسید.
+۲. فیلد opengym_plan در ریشه شیء الزامی بوده و دقیقاً برابر عدد 1 باشد.
 ۳. فیلد unit می‌تواند "${S?.unit || 'kg'}" باشد.
 ۴. ${equipConstraint}
-۵. **بسیار مهم (شناسه‌ها)**: برای فیلد "id" هر حرکت، حتماً و قطعاً از شناسه‌های عددی معتبر (مانند "0025") موجود در فایل JSON ضمیمه‌شده استفاده کن تا حرکات در اپلیکیشن دارای انیمیشن سه‌بعدی و نمایش عضلات باشند.
-۶. در بخش week روزهای هفته به صورت عدد 0 تا 6 مقداردهی می‌شوند:
-   - 6: شنبه (Saturday)
-   - 0: یکشنبه (Sunday)
-   - 1: دوشنبه (Monday)
-   - 2: سه‌شنبه (Tuesday)
-   - 3: چهارشنبه (Wednesday)
-   - 4: پنج‌شنبه (Thursday)
-   - 5: جمعه (Friday)
-   مقدار هر روز یک آرایه از id روتین‌های آن روز است (مثال: ["r-1"]).
-۷. در هر روتین:
-   - id: یک شناسه انگلیسی یکتا (مانند "r-push")
-   - name: نام روز یا بخش عضلانی به فارسی
-   - emoji: نماد مربوطه (مانند chest, back, legs, shoulders, arm, abs, pullup, flame, stretch)
-   - ex: لیست حرکات ورزشی با فیلدهای زیر:
-     - id: شناسه معتبر حرکت از فایل ضمیمه (مانند "0025")
-     - name: نام دقیق حرکت به فارسی
-     - sets: تعداد ست‌های تمرینی (عدد)
-     - reps: تعداد تکرار در هر ست (برای تمرینات تکراری)
-     - sec: مدت زمان به ثانیه (برای تمرینات ایستا مانند پلنک یا کششی)
-     - weight: وزنه پیشنهادی به کیلوگرم (عدد، برای حرکات وزن بدن 0)
-     - restSec: مدت استراحت بین ست‌ها به ثانیه (عدد)
-     - note: در صورت نیاز نکته فنی یا شیوه اجرا
+۵. **قانون قطعی شناسه‌ها (بسیار مهم)**: برای فیلد "id" هر حرکت، حتماً و منحصراً از شناسه‌های عددی ۴ رقمی معتبر موجود در فایل JSON ضمیمه‌شده (مانند "0025") استفاده کنید. به هیچ وجه شناسه‌های ساختگی، حروف الفبا مانند A1 یا متون تکرار ننویسید تا ویدیو و عضلات حرکات در اپلیکیشن فعال باشند.
+۶. **آیکون‌های روتین (emoji)**: برای فیلد emoji در هر روتین، حتماً یکی از کلیدهای معتبر سیستم را بر اساس نوع و تمرکز تمرین انتخاب کنید:
+   - عضلات و بالاتنه: "arm" (بازو), "abs" (شکم), "legs" (پا), "pullup" (بارفیکس/پشت), "figureStrength" (قدرتی)
+   - تجهیزات: "barbell" (هالتر), "dumbbell" (دمبل), "kettlebell" (کتل‌بل), "plate" (صفحه), "machine" (دستگاه)
+   - هوازی و مبارزه: "figureRun" (دویدن), "bike" (دوچرخه), "swim" (شنا), "boxing" (بوکس), "timer" (تایمر)
+   - ریکاوری و انرژی: "stretch" (کشش), "flame" (انرژی/چربی‌سوز), "heart" (سلامت), "moon" (ریکاوری), "bolt" (توان)
+۷. **پشتیبانی از ویژگی‌های پیشرفته برنامه**:
+   - **سوپرست‌ها (Supersets)**: برای حرکاتی که بدون استراحت پشت سر هم اجرا می‌شوند از فیلدهای "sg": "A", "sgName": "سوپرست سینه و بازو", "sgRest": 90 استفاده کنید.
+   - **سیستم هرمی (Pyramid)**: در صورت صعودی یا نزولی بودن وزنه‌ها/تکرارها از "pyramid": [12, 10, 8, 6] و "pyramidWeight": [40, 50, 60, 70] استفاده کنید.
+   - **تکنیک‌های شدت (Intensifiers)**: برای دراپ‌ست از "intensifier": { "type": "dropset", "count": 1, "pct": 20 } استفاده کنید.
+   - **تمرینات زمانی (Timed Holds)**: برای تمرینات ایستا مانند پلنک از "mode": "time" و "sec": 45 استفاده کنید.
+   - **ست‌های گرم‌کردن و ناتوانی**: برای ست گرم‌کردن اختصاصی از "warmupSets": 2 و برای ست تا مرز ناتوانی عضله از "lastToFailure": true استفاده کنید.
+   - **نکات مربیگری (note)**: نکات فنی، دامنه حرکت و فاز منفی را در فیلد "note" درج کنید.
+۸. در بخش week روزهای هفته به صورت عدد 0 تا 6 مقداردهی می‌شوند:
+   - 6: شنبه (Saturday) | 0: یکشنبه (Sunday) | 1: دوشنبه (Monday) | 2: سه‌شنبه (Tuesday)
+   - 3: چهارشنبه (Wednesday) | 4: پنج‌شنبه (Thursday) | 5: جمعه (Friday)
+   مقدار هر روز یک آرایه از id روتین‌های آن روز است (روزهای استراحت خالی هستند).
 
 الگوی ساختار استاندارد مورد نیاز:
 \`\`\`json
@@ -631,24 +703,54 @@ export const CANONICAL_KEYWORD_RULES = [
 ]
 
 /**
+ * Checks if a string is a genuine exercise name rather than a rep count,
+ * superset label, note, or dummy placeholder.
+ */
+export function isLikelyExerciseName(name = '') {
+  const str = String(name || '').trim()
+  if (!str || str.length < 2) return false
+  const cleaned = cleanFaDigits(str)
+  // Reject pure superset labels or code indicators like A1, A2, B1, B2, C1, etc.
+  if (/^[A-Za-z]\d+$/i.test(cleaned)) return false
+  // Reject numbers or rep/set notes (e.g. "12 تکرار", "4 ست", "۱۲ تکرار کامل", "10-12 reps", "4x10", "هرمی صعودی")
+  if (/^(?:\d+\s*(?:تکرار|ست|ثانیه|دقیقه|reps?|sets?|sec|min)|\d+\s*[x×*]\s*\d+|هرمی\s*صعودی)/i.test(cleaned)) return false
+  if (/^تکرار\s*(?:نیمه|کامل|چرخشی|موازی)/i.test(cleaned)) return false
+  return true
+}
+
+/**
  * Resolves a canonical exercise ID from user/AI name or raw ID.
- * Handles padding (e.g. "25" -> "0025"), catalog English names,
+ * Handles padding (e.g. "25" -> "0025"), catalog English and Persian names,
  * and intelligent Persian keyword rules.
  */
 export function resolveCanonicalExerciseId(rawName = '', rawId = '') {
-  // 1. Direct valid EXIDX lookup
-  if (rawId && EXIDX[rawId]) return rawId
-  if (rawId && typeof rawId === 'string') {
-    const padded = rawId.padStart(4, '0')
-    if (EXIDX[padded]) return padded
+  // 1. Direct valid EXIDX lookup or digit-padding
+  if (rawId != null) {
+    const sId = cleanFaDigits(String(rawId).trim())
+    if (EXIDX[sId]) return sId
+    // Only pad pure numeric IDs like '43' -> '0043' or '1' -> '0001'
+    if (/^\d+$/.test(sId)) {
+      const padded = sId.padStart(4, '0')
+      if (EXIDX[padded]) return padded
+    }
   }
 
   const str = String(rawName || '').trim()
   if (!str) return null
+  const cleanedStr = cleanFaDigits(str)
 
-  // 2. Direct English CATALOGUE match
+  // Check if rawName is an exercise ID itself
+  if (EXIDX[str]) return str
+  if (EXIDX[cleanedStr]) return cleanedStr
+  if (/^\d{1,4}$/.test(cleanedStr) && EXIDX[cleanedStr.padStart(4, '0')]) return cleanedStr.padStart(4, '0')
+
+  // 2. Direct English or Persian CATALOGUE match
   const lower = str.toLowerCase()
-  const directCat = CATALOGUE.find(c => (c.n || '').toLowerCase() === lower)
+  const directCat = CATALOGUE.find(c => {
+    if ((c.n || '').toLowerCase() === lower) return true
+    if (c.fa && c.fa.toLowerCase() === lower) return true
+    return false
+  })
   if (directCat) return directCat.id
 
   // 3. Keyword / Persian alias mapping
@@ -658,17 +760,32 @@ export function resolveCanonicalExerciseId(rawName = '', rawId = '') {
     }
   }
 
+  // 4. Standard catalog list check
+  const std = STANDARD_EXERCISES_CATALOG.find(e => {
+    return (e.nameEn && e.nameEn.toLowerCase() === lower) ||
+           (e.nameFa && (e.nameFa === str || e.nameFa.includes(str) || str.includes(e.nameFa)))
+  })
+  if (std && EXIDX[std.id]) return std.id
+
   return null
 }
 
 /**
  * Parses and intelligently normalizes raw JSON data from file or text.
- * Resolves exercise IDs or maps unknown exercises to custom exercises so zero exercises are dropped.
+ * Resolves exercise IDs against the official catalog, prevents importing dummy/unverified
+ * exercises into the catalog, and protects user database integrity.
  */
-export function parseAndNormalizePlan(rawInput, destinationUnit = 'kg') {
+export function parseAndNormalizePlan(rawInput, destinationUnit = 'kg', options = {}) {
   if (!rawInput) {
     throw new Error('فایلی انتخاب نشده است.')
   }
+
+  const opts = typeof options === 'object' && options !== null
+    ? options
+    : { selectedSport: typeof options === 'string' ? options : 'bodybuilding' }
+
+  // strictCatalog: When true (default in UI), only authentic catalog exercises are imported
+  const strictCatalog = opts.strictCatalog !== undefined ? !!opts.strictCatalog : false
 
   let text = typeof rawInput === 'string' ? rawInput.trim() : ''
   let data = null
@@ -712,6 +829,7 @@ export function parseAndNormalizePlan(rawInput, destinationUnit = 'kg') {
   // Prepare custom exercises registry
   data.customEx = Array.isArray(data.customEx) ? data.customEx : []
   const knownCustomIds = new Set(data.customEx.map(c => c && c.id).filter(Boolean))
+  const unresolvedExercises = []
 
   // Normalize routines and exercises
   const rawRoutines = Array.isArray(data.routines) ? data.routines : []
@@ -741,7 +859,19 @@ export function parseAndNormalizePlan(rawInput, destinationUnit = 'kg') {
       if (resolvedId && (EXIDX[resolvedId] || knownCustomIds.has(resolvedId))) {
         exObj.id = resolvedId
       } else {
-        // 3. Register as custom exercise so it is NEVER lost!
+        const isLegitName = isLikelyExerciseName(exName)
+        // If in strict mode OR if the name is an invalid label/rep count (e.g. A1, ۱۲ تکرار):
+        // NEVER create a fake custom exercise and do not pollute the catalog!
+        if (strictCatalog || !isLegitName) {
+          unresolvedExercises.push({
+            rawId: exObj.id || null,
+            name: exName,
+            routineName: rname,
+          })
+          return null
+        }
+
+        // 3. Genuine custom exercise explicitly allowed in lenient mode
         const newCustomId = uid()
         data.customEx.push({
           id: newCustomId,
@@ -777,12 +907,23 @@ export function parseAndNormalizePlan(rawInput, destinationUnit = 'kg') {
     }
   })
 
+  // Validate that the plan actually has valid exercises
+  const totalValidExercises = data.routines.reduce((acc, r) => acc + (r.ex ? r.ex.length : 0), 0)
+  if (totalValidExercises === 0) {
+    const samples = unresolvedExercises.map(u => u.rawId || u.name).filter(Boolean).slice(0, 4).join('، ')
+    throw new Error(
+      `هیچ‌کدام از حرکات موجود در فایل در کاتالوگ برنامه یافت نشدند (${samples || 'شناسه‌های نامعتبر'}). برای جلوگیری از ورود اطلاعات نامعتبر به کاتالوگ، درون‌ریزی انجام نشد. لطفاً از شناسه‌های ۴ رقمی استاندارد کاتالوگ استفاده کنید.`
+    )
+  }
+
   // Feed into parsePlan for complete validation and unit conversions
   const bundle = parsePlan(data, destinationUnit)
   return {
     bundle,
     data,
     routineCount: bundle.routines.length,
-    exerciseCount: bundle.routines.reduce((acc, r) => acc + (r.ex ? r.ex.length : 0), 0)
+    exerciseCount: totalValidExercises,
+    unresolvedCount: unresolvedExercises.length,
+    unresolvedExercises
   }
 }

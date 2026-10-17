@@ -1,5 +1,10 @@
 // Formatting + date helpers (ported from the vanilla app, unit taken from the store where needed).
 import { dateLocale, t, tn, exerciseNameFor, exerciseNameClass, baseLang, getLang } from './i18n-core.js'
+import {
+  PERSIAN_WEEKDAYS,
+  PERSIAN_WEEKDAYS_SHORT,
+  PERSIAN_WEEKDAYS_MEDIUM,
+} from './persian-date.js'
 export const todayISO = () => {
   const d = new Date()
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
@@ -136,6 +141,55 @@ export const SUNDAY = 0
 export const SATURDAY = 6
 /** The profile's first weekday, defaulting to Monday for every state written before this. */
 export const weekStartOf = S => (S?.weekStart === SUNDAY ? SUNDAY : S?.weekStart === SATURDAY ? SATURDAY : MONDAY)
+
+/** Effective week start day index (0=Sun, 1=Mon, 6=Sat) considering settings & current language */
+export const effectiveWeekStart = (S, lang = getLang()) => {
+  if (S?.weekStart !== undefined && S?.weekStart !== null) {
+    return S.weekStart
+  }
+  return baseLang(lang) === 'fa' ? SATURDAY : MONDAY
+}
+
+/**
+ * Localized weekday labels for a Date or day index (0=Sun, 6=Sat).
+ * Returns { narrow, short, full }.
+ * E.g. in Persian: { narrow: 'ش', short: 'شن', full: 'شنبه' }
+ * E.g. in English: { narrow: 'Sa', short: 'Sat', full: 'Saturday' }
+ */
+export function getWeekdayLabels(input, lang = getLang()) {
+  const d = typeof input === 'number'
+    ? new Date(2026, 9, 18 + input) // 2026-10-18 was Sunday (day 0)
+    : (typeof input === 'string' ? new Date(input + 'T12:00:00') : input)
+  const dayOfWeek = d.getDay()
+  const base = baseLang(lang)
+
+  if (base === 'fa') {
+    return {
+      narrow: PERSIAN_WEEKDAYS_SHORT[dayOfWeek] || '',
+      short: PERSIAN_WEEKDAYS_MEDIUM[dayOfWeek] || '',
+      full: PERSIAN_WEEKDAYS[dayOfWeek] || '',
+    }
+  }
+
+  try {
+    const loc = dateLocale()
+    const narrow = base === 'en'
+      ? (['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][dayOfWeek])
+      : new Intl.DateTimeFormat(loc, { weekday: 'narrow' }).format(d)
+    const short = new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(d)
+    const full = new Intl.DateTimeFormat(loc, { weekday: 'long' }).format(d)
+    return { narrow, short, full }
+  } catch {
+    const DAYS_NARROW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+    const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    const DAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    return {
+      narrow: DAYS_NARROW[dayOfWeek] || '',
+      short: DAYS_SHORT[dayOfWeek] || '',
+      full: DAYS_FULL[dayOfWeek] || '',
+    }
+  }
+}
 /** getDay() indices in display order — [1..6,0] for a Monday start, [0..6] for a Sunday one. */
 export const weekOrder = (ws = MONDAY) => Array.from({ length: 7 }, (_, i) => (ws + i) % 7)
 /** How many days a weekday sits past the start of its week. 0..6, so it doubles as a column. */

@@ -98,12 +98,17 @@ export default function PageHeader({
   }
 
   const headerContent = (
-    <div className={`page-header hdr flex items-center justify-between gap-3 w-full my-0 ${className}`}>
+    <div className={`page-header flex items-center justify-between gap-2 sm:gap-3 w-full my-0 ${className}`}>
       {/* Title & Icon Group: Aligned at inline-start (RIGHT in RTL) */}
-      <div className="page-header-title-group flex items-center gap-3 min-w-0 flex-1">
+      <div className="page-header-title-group flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         {icon && (
           iconSquircle ? (
-            <CardIcon name={icon} tone={iconColor} size={iconSize} />
+            <CardIcon
+              name={icon}
+              tone={iconColor}
+              size={iconSize}
+              className="!w-9 !h-9 sm:!w-[46px] sm:!h-[46px] !text-[19px] sm:!text-[25px] !rounded-[11px] sm:!rounded-[14px]"
+            />
           ) : (
             <span className="flex-none shrink-0 text-[var(--label-2)] flex items-center justify-center">
               <Icon name={icon} style={{ fontSize: iconSize === 'lg' ? 26 : 22 }} />
@@ -112,14 +117,14 @@ export default function PageHeader({
         )}
 
         <div className="min-w-0 flex-1 text-start">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-black text-[var(--label)] m-0 truncate tracking-tight leading-tight">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <h1 className="text-[15px] sm:text-xl md:text-2xl font-black text-[var(--label)] m-0 truncate tracking-tight leading-tight min-w-0">
               {title}
             </h1>
-            {badge}
+            {badge && <span className="flex-none shrink-0">{badge}</span>}
           </div>
           {resolvedSub && (
-            <div className="sub text-xs text-[var(--label-3)] mt-1 font-medium leading-relaxed truncate">
+            <div className="sub text-[11px] sm:text-xs text-[var(--label-3)] mt-0.5 sm:mt-1 font-medium leading-relaxed truncate min-w-0">
               {resolvedSub}
             </div>
           )}
@@ -127,7 +132,7 @@ export default function PageHeader({
       </div>
 
       {/* Standard Actions: Share, Info, Custom Actions, and Back Button */}
-      <div className="page-header-actions flex items-center gap-1.5 flex-none shrink-0">
+      <div className="page-header-actions flex items-center gap-1 sm:gap-1.5 flex-none shrink-0">
         {/* 1. Share Button */}
         {onShare && (
           <button
@@ -137,7 +142,7 @@ export default function PageHeader({
             aria-label={shareTitle || t('Share') || 'اشتراک‌گذاری'}
             title={shareTitle || t('Share') || 'اشتراک‌گذاری'}
           >
-            <Icon name="share" style={{ fontSize: 16 }} />
+            <Icon name="share" style={{ fontSize: 14 }} />
           </button>
         )}
 
@@ -150,7 +155,7 @@ export default function PageHeader({
             aria-label={infoTitle || t('Info') || 'راهنما و اطلاعات'}
             title={infoTitle || t('Info') || 'راهنما و اطلاعات'}
           >
-            <Icon name="info" style={{ fontSize: 16 }} />
+            <Icon name="info" style={{ fontSize: 14 }} />
           </button>
         )}
 

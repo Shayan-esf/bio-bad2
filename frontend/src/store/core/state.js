@@ -11,6 +11,7 @@ import { DEFAULT_CAFFEINE_SETTINGS } from '../../lib/caffeine/caffeine.js'
 import { DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
 import { DEFAULT_PROFILE } from '../../lib/profile/profile-model.js'
 import { createDefaultCalorieState } from '../../domains/calories/calorie-dataset.js'
+import { DEFAULT_TRAINER_STATE } from '../../lib/trainer/trainer-defaults.js'
 
 export const KEY = 'gym_state_v1'
 // Where the saved copy stands with the server: the revision it descends from, and its own `_ts`
@@ -98,6 +99,10 @@ export const DEF = {
   // Athlete biological profile, circadian schedule, goals & Delband questionnaire
   profile: {
     ...DEFAULT_PROFILE,
+  },
+  // Coach & Trainer Hub: Trainee roster, VIP private & semi-private classes, presets, attendance
+  trainer: {
+    ...DEFAULT_TRAINER_STATE,
   },
   queue: null,   // a planner's floating week (lib/sync/queue.js) — via the API, or by this rotation feature (below)
   // The in-app rotation's reusable definition — { id, sequence, label } (lib/workout/rotation.js). Never

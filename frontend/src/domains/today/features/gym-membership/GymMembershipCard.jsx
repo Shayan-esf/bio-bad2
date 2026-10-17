@@ -6,6 +6,7 @@ import { calculateMembershipStats } from '../../../../lib/membership/membership-
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 import QrCanvas from '../../../../components/qr/QrCanvas.jsx'
+import GymCoachNoteCard from './GymCoachNoteCard.jsx'
 
 export default function GymMembershipCard({ S }) {
   const nav = useNavigate()
@@ -193,6 +194,13 @@ export default function GymMembershipCard({ S }) {
             />
           </div>
         </div>
+
+        {/* Coach Dedicated Note Pill */}
+        {membership.coachNote && (
+          <div style={{ marginTop: 12 }}>
+            <GymCoachNoteCard membership={membership} compact />
+          </div>
+        )}
 
         {/* Compact 3-Pill Bottom Info */}
         <div

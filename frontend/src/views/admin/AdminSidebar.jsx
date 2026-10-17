@@ -1,0 +1,189 @@
+import React from 'react'
+import Icon from '../../components/ui/Icon.jsx'
+import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+
+export const ADMIN_NAV_ITEMS = [
+  { id: 'overview', label: 'نمای کلی و آمار', icon: 'activity', group: 'main' },
+  { id: 'analytics', label: 'گزارشات و تحلیل تفصیلی', icon: 'chart', group: 'main' },
+  { id: 'users', label: 'مدیریت کاربران', icon: 'users', group: 'main', hasBadge: 'users' },
+  { id: 'coaches', label: 'مدیریت مربیان', icon: 'dumbbell', group: 'main' },
+  { id: 'gyms', label: 'باشگاه‌داران', icon: 'tag', group: 'main' },
+  { id: 'articles', label: 'مقالات و پادکست‌ها (CMS)', icon: 'note', group: 'content' },
+  { id: 'announcements', label: 'اعلانات و وب‌پوش سراسری', icon: 'bell', group: 'content' },
+  { id: 'subscriptions', label: 'اشتراک‌ها و مالی', icon: 'star', group: 'finance' },
+  { id: 'auth_methods', label: 'روش‌های ورود و احراز هویت', icon: 'lock', group: 'finance' },
+  { id: 'invites', label: 'کدهای دعوت و ثبت‌نام', icon: 'key', group: 'finance', hasBadge: 'invites' },
+  { id: 'coach', label: 'مربی و هوش مصنوعی', icon: 'sparkles', group: 'system' },
+  { id: 'backup', label: 'پشتیبان‌گیری و دیسک', icon: 'database', group: 'system' },
+  { id: 'audit', label: 'لاگ‌های امنیتی و ممیزی', icon: 'shield', group: 'system', hasBadge: 'audit' },
+  { id: 'system', label: 'سلامت و تنظیمات سرور', icon: 'wrench', group: 'system' },
+]
+
+const NAV_GROUPS = [
+  { id: 'main', title: 'بخش‌های اصلی' },
+  { id: 'content', title: 'محتوا و اطلاع‌رسانی' },
+  { id: 'finance', title: 'اشتراک‌ها و دسترسی' },
+  { id: 'system', title: 'هوش مصنوعی و سرور' },
+]
+
+export default function AdminSidebar({
+  activeTab = 'overview',
+  onSelectTab,
+  usersCount = 0,
+  invitesCount = 0,
+  auditCount = 0,
+  adminUser = null,
+  onExitAdmin,
+}) {
+  return (
+    <aside className="adm-sidebar" aria-label="منوی مدیریت سیستم">
+      {/* Brand Header */}
+      <div className="adm-sidebar-brand">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 12,
+              background: 'linear-gradient(135deg, var(--acc), #0284c7)',
+              color: 'var(--on-acc)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 4px 14px color-mix(in srgb, var(--acc) 30%, transparent)',
+            }}
+          >
+            <Icon name="crown" size={19} />
+          </div>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 15, letterSpacing: '-0.02em', color: 'var(--label)' }}>
+              کنسول مدیریت سیستم
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 1, display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span>BioPad Core</span>
+              <span>•</span>
+              <span style={{ color: 'var(--green)', fontWeight: 700 }}>سرور فعال</span>
+            </div>
+          </div>
+        </div>
+
+        <span className="adm-brand-badge">Super Admin</span>
+      </div>
+
+      {/* Navigation List */}
+      <nav className="adm-sidebar-nav" role="tablist">
+        {NAV_GROUPS.map(group => {
+          const items = ADMIN_NAV_ITEMS.filter(it => it.group === group.id)
+          if (!items.length) return null
+
+          return (
+            <div key={group.id} style={{ marginBottom: 10 }}>
+              <div className="adm-sidebar-section-title">{group.title}</div>
+              {items.map(item => {
+                const isActive = activeTab === item.id
+                let badgeVal = null
+                if (item.hasBadge === 'users' && usersCount > 0) badgeVal = toPersianDigits(usersCount)
+                if (item.hasBadge === 'invites' && invitesCount > 0) badgeVal = toPersianDigits(invitesCount)
+                if (item.hasBadge === 'audit' && auditCount > 0) badgeVal = toPersianDigits(auditCount)
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => onSelectTab(item.id)}
+                    className={`adm-sidebar-link ${isActive ? 'active' : ''}`}
+                  >
+                    <div className="adm-sidebar-link-inner">
+                      <Icon
+                        name={item.icon}
+                        size={17}
+                        style={{ color: isActive ? 'var(--acc)' : 'var(--label-3)' }}
+                      />
+                      <span>{item.label}</span>
+                    </div>
+
+                    {badgeVal && (
+                      <span className="adm-sidebar-link-badge">
+                        {badgeVal}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          )
+        })}
+      </nav>
+
+      {/* Footer Profile & Exit */}
+      <div className="adm-sidebar-footer">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            padding: '10px 12px',
+            background: 'var(--surface-2)',
+            borderRadius: 12,
+            border: '1px solid var(--sep)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <div
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: '50%',
+                background: 'var(--surface-3)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--label)',
+                fontWeight: 800,
+                fontSize: 13,
+                flexShrink: 0,
+              }}
+            >
+              {adminUser?.name ? adminUser.name[0] : 'م'}
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--label)', truncate: true, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {adminUser?.name || 'مدیر کل سیستم'}
+              </div>
+              <div style={{ fontSize: 10.5, color: 'var(--label-3)' }}>
+                {adminUser?.email || 'admin@biopod.local'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onExitAdmin}
+          className="btn"
+          style={{
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
+            padding: '10px 14px',
+            borderRadius: 12,
+            background: 'transparent',
+            border: '1px solid var(--sep)',
+            color: 'var(--label-2)',
+            fontSize: 12.5,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          <Icon name="signOut" size={15} />
+          <span>بازگشت به اپلیکیشن اصلی</span>
+        </button>
+      </div>
+    </aside>
+  )
+}

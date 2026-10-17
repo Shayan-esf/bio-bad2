@@ -12,6 +12,9 @@ import {
   DAYS,
   SATURDAY,
   weekStartOf,
+  effectiveWeekStart,
+  weekDayOffset,
+  getWeekdayLabels,
   startOfWeek,
   fmtDate,
 } from '../../lib/i18n/format.js'
@@ -148,17 +151,12 @@ export default function DateStrip({
     }
   }, [selectedIso])
 
-  // Week calculation
+  // Week calculation respecting settings weekStart & language
   const weekData = useMemo(() => {
-    let weekStart
-    if (isFa) {
-      // Saturday is first day in Persian calendar (getDay() === 6 -> offset 0)
-      const dayOfWeek = (anchorDate.getDay() - 6 + 7) % 7
-      weekStart = new Date(anchorDate)
-      weekStart.setDate(anchorDate.getDate() - dayOfWeek)
-    } else {
-      weekStart = weekStartOf(anchorDate, S?.weekStart ?? 1)
-    }
+    const ws = effectiveWeekStart(S, getLang())
+    const offset = weekDayOffset(anchorDate.getDay(), ws)
+    const weekStart = new Date(anchorDate)
+    weekStart.setDate(anchorDate.getDate() - offset)
 
     const days = []
     for (let i = 0; i < 7; i++) {
@@ -168,23 +166,22 @@ export default function DateStrip({
       const note = dayNoteOf(S, iso)
       const dayTone = getDayBiofeedbackTone(note)
 
-      let dayLabel = ''
+      const weekday = getWeekdayLabels(d, getLang())
       let dayNumber = ''
       if (isFa) {
         const p = getPersianDate(d)
-        // SATURDAY is index 6
-        const fIdx = (d.getDay() + 1) % 7
-        dayLabel = PERSIAN_WEEKDAYS[d.getDay()] || ''
         dayNumber = toPersianDigits(p.day)
       } else {
-        dayLabel = DAYS[d.getDay()] || ''
         dayNumber = String(d.getDate())
       }
 
       days.push({
         date: d,
         iso,
-        dayLabel,
+        dayNarrow: weekday.narrow,
+        dayShort: weekday.short,
+        dayLabel: weekday.full,
+        dayFull: weekday.full,
         dayNumber,
         note,
         tone: dayTone,
@@ -295,7 +292,7 @@ export default function DateStrip({
                   key={day.iso}
                   type="button"
                   onClick={() => onSelectIso(day.iso)}
-                  className={`relative flex flex-col items-center justify-between p-1.5 sm:p-2 rounded-xl transition-all cursor-pointer select-none active:scale-95 border ${
+                  className={`relative flex flex-col items-center justify-between p-1 sm:p-2 rounded-xl transition-all cursor-pointer select-none active:scale-95 border ${
                     isSelected
                       ? `${theme.activeBg} ${theme.activeText} ${theme.activeBorder} ${theme.activeShadow} shadow-sm font-black`
                       : day.isToday
@@ -305,10 +302,11 @@ export default function DateStrip({
                       : 'bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] text-[var(--label)] border-black/5 dark:border-white/5'
                   }`}
                   style={{ minHeight: '3.75rem' }}
+                  title={day.dayFull}
                 >
-                  {/* Day Label (e.g. شنبه / یکشنبه) */}
+                  {/* Day Label (e.g. ش / شنبه) */}
                   <span
-                    className={`text-[10px] sm:text-[11px] truncate max-w-full font-bold leading-tight ${
+                    className={`truncate max-w-full leading-tight ${
                       isSelected
                         ? 'text-white'
                         : day.isToday
@@ -316,7 +314,8 @@ export default function DateStrip({
                         : 'text-[var(--label-2)]'
                     }`}
                   >
-                    {day.dayLabel}
+                    <span className="sm:hidden text-[11px] font-black">{day.dayNarrow}</span>
+                    <span className="hidden sm:inline text-[10px] sm:text-[11px] font-bold">{day.dayLabel}</span>
                   </span>
 
                   {/* Day Number (e.g. ۱۸ / ۱۹) */}

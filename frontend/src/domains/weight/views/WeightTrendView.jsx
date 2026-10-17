@@ -1,0 +1,225 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useStore } from '../../../store/core/useStore.js'
+import { useUI } from '../../../store/ui/useUI.js'
+import { confirmSheet } from '../../../sheets.jsx'
+import { fmtNum, fmtDate, weekStartOf, todayISO } from '../../../lib/i18n/format.js'
+import { t } from '../../../lib/i18n/i18n.js'
+import { toPersianDigits, isFaLang } from '../../../lib/i18n/persian-date.js'
+import { weeklyWeights } from '../../../lib/history/bodyweight.js'
+import PageHeader from '../../../components/ui/PageHeader.jsx'
+import AchievementBadgesCard from '../../../components/badges/AchievementBadgesCard.jsx'
+import { evaluateWeightBadges } from '../../../lib/badges/badges-model.js'
+import WeightShareDialog from '../../../views/progress/dialogs/WeightShareDialog.jsx'
+import WeightInfoDialog from '../../../views/progress/dialogs/WeightInfoDialog.jsx'
+
+// Modular Feature Components
+import WeightHeroCard from '../features/weight-overview/WeightHeroCard.jsx'
+import WeightMetricGrid from '../features/weight-overview/WeightMetricGrid.jsx'
+import WeightChartSection from '../features/weight-chart/WeightChartSection.jsx'
+import WeightScienceInsightBanner from '../features/weight-insights/WeightScienceInsightBanner.jsx'
+import WeightHistoryList from '../features/weight-history/WeightHistoryList.jsx'
+
+export default function WeightTrendView() {
+  const nav = useNavigate()
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
+  const isFa = isFaLang()
+  const unit = S?.unit || 'kg'
+  const displayUnit = isFa ? (unit === 'kg' ? 'ک‌گ' : unit) : unit
+  const list = S?.bodyweight || []
+  const hasData = list.length > 0
+  const targetW = S?.targetW ? Number(S.targetW) : null
+  const today = todayISO()
+
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const [range, setRange] = useState(90)
+
+  // Latest and Previous entries
+  const latest = hasData ? list[list.length - 1] : null
+  const prev = list.length > 1 ? list[list.length - 2] : null
+  const isLoggedToday = latest?.d === today
+
+  // Total delta from starting weight
+  const first = hasData ? list[0] : null
+  const totalDelta = latest && first && list.length > 1 ? Math.round((latest.w - first.w) * 10) / 10 : null
+
+  // Distance to goal
+  const goalDelta = targetW && latest ? Math.round((latest.w - targetW) * 10) / 10 : null
+  const goalProgressPct = targetW && first && first.w !== targetW
+    ? Math.min(100, Math.max(0, Math.round(((first.w - latest.w) / (first.w - targetW)) * 100)))
+    : null
+
+  // Weekly rolling averages
+  const ws = weekStartOf(S)
+  const weeks = useMemo(() => weeklyWeights(list, ws), [list, ws])
+  const latestWeekAvg = weeks.length > 0 ? Math.round(weeks[0].avg * 10) / 10 : null
+  const prevWeekAvg = weeks.length > 1 ? Math.round(weeks[1].avg * 10) / 10 : null
+  const weekDelta = latestWeekAvg != null && prevWeekAvg != null ? Math.round((latestWeekAvg - prevWeekAvg) * 10) / 10 : null
+
+  const weightBadgeScopes = useMemo(() => evaluateWeightBadges(S), [S])
+
+  // Filtered dataset according to active timeframe
+  const filteredList = useMemo(() => {
+    if (range === 'all') return list
+    const cutoff = Date.now() - range * 86400000
+    const filtered = list.filter(b => {
+      const ts = b.t || new Date(b.d + 'T12:00:00').getTime()
+      return ts >= cutoff
+    })
+    return filtered.length > 0 ? filtered : list
+  }, [list, range])
+
+  // Chart data points
+  const chartPoints = useMemo(() => {
+    if (!filteredList.length) return []
+    const pts = filteredList.map(b => ({
+      t: b.t || new Date(b.d + 'T12:00:00').getTime(),
+      y: Number(b.w),
+      d: b.d,
+      note: `${isFa ? toPersianDigits(fmtNum(b.w)) : fmtNum(b.w)} ${displayUnit}`,
+    }))
+    return pts.sort((a, b) => a.t - b.t)
+  }, [filteredList, displayUnit, isFa])
+
+  // Weight entry deletion
+  const deleteEntry = entryDate => {
+    update(s => {
+      s.bodyweight = (s.bodyweight || []).filter(x => x.d !== entryDate)
+    })
+  }
+
+  const confirmDelete = entryDate => {
+    const entry = (S?.bodyweight || []).find(x => x.d === entryDate)
+    const weightVal = entry?.w ? (isFa ? toPersianDigits(fmtNum(entry.w)) : fmtNum(entry.w)) : ''
+    confirmSheet({
+      title: isFa ? 'حذف رکورد وزن؟' : t('Delete weigh-in?'),
+      message: `${fmtDate(entryDate, true)} · ${weightVal} ${displayUnit}`,
+      confirmText: isFa ? 'حذف رکورد' : t('Delete'),
+      danger: true,
+      onConfirm: () => deleteEntry(entryDate),
+    })
+  }
+
+  // Rate of change analysis
+  const rateAnalysis = useMemo(() => {
+    if (!weeks || weeks.length < 2) return null
+    const recentWeeks = weeks.slice(0, 4)
+    const validDeltas = recentWeeks.map(w => w.delta).filter(d => d != null && Number.isFinite(d))
+    if (!validDeltas.length) return null
+    const avgDelta = validDeltas.reduce((acc, d) => acc + d, 0) / validDeltas.length
+    const rounded = Math.round(avgDelta * 10) / 10
+    return {
+      avgWeeklyDelta: rounded,
+      isLoss: rounded < 0,
+      isGain: rounded > 0,
+      isStable: rounded === 0,
+    }
+  }, [weeks])
+
+  return (
+    <div className="narrow pb-12">
+      {/* 1. Page Header with Back & Share Dialogs */}
+      <PageHeader
+        title={isFa ? 'روند و تغییرات وزن بدن' : t('Body weight')}
+        subtitle={isFa
+          ? 'پایش نوسانات وزنی، میانگین متحرک هفتگی و ترکیب بدنی'
+          : t('Track weight changes and weekly averages')}
+        icon="scale"
+        iconColor="peach"
+        onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+        onShare={() => setShowShareDialog(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری کارنامه وزن' : 'Share weight trend'}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی وزن و متابولیسم' : 'Weight science guide'}
+      />
+
+      {/* 2. Hero Interactive Card with 3D Scale Visual */}
+      <WeightHeroCard
+        latest={latest}
+        prev={prev}
+        targetW={targetW}
+        displayUnit={displayUnit}
+        isFa={isFa}
+        isLoggedToday={isLoggedToday}
+        goalDelta={goalDelta}
+        goalProgressPct={goalProgressPct}
+      />
+
+      {/* 3. Fourfold Key Metric Grid */}
+      <WeightMetricGrid
+        latest={latest}
+        isLoggedToday={isLoggedToday}
+        latestWeekAvg={latestWeekAvg}
+        weekDelta={weekDelta}
+        targetW={targetW}
+        goalDelta={goalDelta}
+        totalDelta={totalDelta}
+        listLength={list.length}
+        displayUnit={displayUnit}
+        isFa={isFa}
+      />
+
+      {/* 4. Achievement Badges */}
+      {weightBadgeScopes.length > 0 && (
+        <div className="mb-4">
+          <AchievementBadgesCard
+            title={isFa ? 'نشان‌های وزن و ترکیب بدنی' : 'Weight & Body Badges'}
+            scopes={weightBadgeScopes}
+            accent="#F97316"
+            unitLabel={isFa ? 'نشان' : 'Badge'}
+          />
+        </div>
+      )}
+
+      {/* 5. Interactive Curve Chart */}
+      <WeightChartSection
+        chartPoints={chartPoints}
+        targetW={targetW}
+        range={range}
+        setRange={setRange}
+        displayUnit={displayUnit}
+        isFa={isFa}
+        goalProgressPct={goalProgressPct}
+      />
+
+      {/* 6. Scientific Insight Banner */}
+      {hasData && (
+        <WeightScienceInsightBanner
+          targetW={targetW}
+          goalDelta={goalDelta}
+          rateAnalysis={rateAnalysis}
+          displayUnit={displayUnit}
+          isFa={isFa}
+        />
+      )}
+
+      {/* 7. Weekly Grouped Weigh-ins List */}
+      <WeightHistoryList
+        weeks={weeks}
+        displayUnit={displayUnit}
+        isFa={isFa}
+        onConfirmDelete={confirmDelete}
+      />
+
+      {/* Share Dialog */}
+      <WeightShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        currentWeight={latest?.w}
+        unit={displayUnit}
+        firstWeight={first?.w}
+        targetWeight={targetW}
+        weekDelta={weekDelta}
+      />
+
+      {/* Info & Science Dialog */}
+      <WeightInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
+    </div>
+  )
+}

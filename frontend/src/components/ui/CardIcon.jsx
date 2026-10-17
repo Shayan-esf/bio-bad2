@@ -42,7 +42,7 @@ export default function CardIcon({
       }}
       {...rest}
     >
-      <Icon name={name} style={{ fontSize: icon }} />
+      <Icon name={name} style={{ fontSize: '1em' }} />
     </span>
   )
 }

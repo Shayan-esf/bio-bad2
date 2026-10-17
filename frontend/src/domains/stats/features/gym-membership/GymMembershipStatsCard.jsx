@@ -10,6 +10,7 @@ import {
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 import QrCanvas from '../../../../components/qr/QrCanvas.jsx'
+import GymCoachNoteCard from '../../../today/features/gym-membership/GymCoachNoteCard.jsx'
 
 export default function GymMembershipStatsCard({ S, nav: navProp }) {
   const routerNav = useNavigate()
@@ -253,6 +254,13 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
           </div>
         )}
       </div>
+
+      {/* 2.5 Coach Dedicated Gym Note Component */}
+      {membership.coachNote && (
+        <div style={{ marginBottom: 12 }}>
+          <GymCoachNoteCard membership={membership} compact />
+        </div>
+      )}
 
       {/* 3. 4 Tactile Lifetime Metric Tiles */}
       <div

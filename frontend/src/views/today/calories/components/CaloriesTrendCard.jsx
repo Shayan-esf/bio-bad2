@@ -1,31 +1,10 @@
 import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useStore } from '../../../../store/core/useStore.js'
 import { toFaNum } from '../../../../domains/calories/calorie-data.js'
+import { calculateRealCalorieTrends } from '../../../../domains/calories/calorie-model.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
-
-const DEMO_RANGES = {
-  week: [
-    { label: 'ش', kcal: 1780, protein: 108, carbs: 198, fat: 60 },
-    { label: 'ی', kcal: 1920, protein: 121, carbs: 214, fat: 66 },
-    { label: 'د', kcal: 1640, protein: 99, carbs: 182, fat: 55 },
-    { label: 'س', kcal: 2240, protein: 112, carbs: 268, fat: 82 },
-    { label: 'چ', kcal: 1810, protein: 118, carbs: 196, fat: 61 },
-    { label: 'پ', kcal: 1705, protein: 124, carbs: 176, fat: 58 },
-    { label: 'ج', kcal: 1486, protein: 86, carbs: 168, fat: 49 },
-  ],
-  month: [
-    { label: 'هفته ۱', kcal: 1960, protein: 112, carbs: 224, fat: 68 },
-    { label: 'هفته ۲', kcal: 1875, protein: 118, carbs: 206, fat: 63 },
-    { label: 'هفته ۳', kcal: 1790, protein: 121, carbs: 194, fat: 59 },
-    { label: 'هفته ۴', kcal: 1826, protein: 110, carbs: 202, fat: 61 },
-  ],
-  threeMonths: [
-    { label: 'تیر', kcal: 2085, protein: 104, carbs: 246, fat: 74 },
-    { label: 'مرداد', kcal: 1940, protein: 114, carbs: 218, fat: 66 },
-    { label: 'شهریور', kcal: 1838, protein: 119, carbs: 201, fat: 61 },
-  ],
-}
 
 function MiniMacroBar({ label, value, goal, color }) {
   const ratio = goal > 0 ? Math.min(1, value / goal) : 0
@@ -45,24 +24,36 @@ function MiniMacroBar({ label, value, goal, color }) {
   )
 }
 
-export default function CaloriesTrendCard({ goal = 2000 }) {
+export default function CaloriesTrendCard({ goal = 2000, days: propDays, goals: propGoals }) {
+  const storeS = useStore(s => s.S)
+  const days = propDays || storeS?.calories?.days || {}
+  const goals = propGoals || storeS?.calories?.goals || { targetKcal: goal }
+
   const [range, setRange] = useState('week')
-  const bars = DEMO_RANGES[range] || DEMO_RANGES.week
+
+  const realTrends = useMemo(() => {
+    return calculateRealCalorieTrends(days, goals)
+  }, [days, goals])
+
+  const bars = realTrends[range] || realTrends.week
   const [selectedIdx, setSelectedIdx] = useState(bars.length - 1)
 
   const safeIdx = Math.min(bars.length - 1, Math.max(0, selectedIdx))
-  const selectedBar = bars[safeIdx] || bars[bars.length - 1]
+  const selectedBar = bars[safeIdx] || bars[bars.length - 1] || { kcal: 0, protein: 0, carbs: 0, fat: 0 }
 
-  const peak = Math.max(...bars.map(b => b.kcal), goal * 1.15)
-  const average = Math.round(bars.reduce((s, b) => s + b.kcal, 0) / bars.length)
-  const inRangeCount = bars.filter(b => Math.abs(b.kcal - goal) <= goal * 0.1).length
+  const effectiveGoal = goals?.targetKcal || goal || 2000
+  const maxKcal = Math.max(0, ...bars.map(b => b.kcal || 0))
+  const peak = Math.max(maxKcal, effectiveGoal * 1.15)
+  const average = bars.length > 0 ? Math.round(bars.reduce((s, b) => s + (b.kcal || 0), 0) / bars.length) : 0
+  const inRangeCount = bars.filter(b => b.kcal > 0 && Math.abs(b.kcal - effectiveGoal) <= effectiveGoal * 0.1).length
 
   const handleRangeChange = (newRange) => {
     setRange(newRange)
-    setSelectedIdx(DEMO_RANGES[newRange].length - 1)
+    const nextBars = realTrends[newRange] || []
+    setSelectedIdx(Math.max(0, nextBars.length - 1))
   }
 
-  const delta = selectedBar.kcal - goal
+  const delta = (selectedBar.kcal || 0) - effectiveGoal
   const isOver = delta > 0
 
   return (

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Carousel, BlogCard, Icon, CardIcon } from '../../../components/ui'
+import { useCategoryArticles } from '../useCategoryArticles.jsx'
 
 const CAFFEINE_EDUCATIONAL_POSTS = [
   {
@@ -107,8 +108,9 @@ const CAFFEINE_EDUCATIONAL_POSTS = [
 export default function CaffeineBlogCard() {
   const [viewMode, setViewMode] = useState('carousel')
   const [selectedPostIndex, setSelectedPostIndex] = useState(0)
+  const { posts } = useCategoryArticles('caffeine', CAFFEINE_EDUCATIONAL_POSTS)
 
-  const activePost = CAFFEINE_EDUCATIONAL_POSTS[selectedPostIndex] || CAFFEINE_EDUCATIONAL_POSTS[0]
+  const activePost = posts[selectedPostIndex] || posts[0]
 
   return (
     <div className="space-y-3 mb-4" style={{ direction: 'rtl' }}>
@@ -159,7 +161,7 @@ export default function CaffeineBlogCard() {
       {/* Carousel Mode */}
       {viewMode === 'carousel' && (
         <Carousel
-          items={CAFFEINE_EDUCATIONAL_POSTS}
+          items={posts}
           showDots
           showArrows
           itemClassName="w-[88%] sm:w-[90%] flex-shrink-0"
@@ -191,7 +193,7 @@ export default function CaffeineBlogCard() {
       {viewMode === 'blog' && (
         <div className="space-y-3">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            {CAFFEINE_EDUCATIONAL_POSTS.map((post, idx) => (
+            {posts.map((post, idx) => (
               <button
                 key={post.id}
                 type="button"

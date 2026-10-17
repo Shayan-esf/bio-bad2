@@ -19,6 +19,7 @@ import CardIcon from '../../components/ui/CardIcon.jsx'
 import QrCanvas from '../../components/qr/QrCanvas.jsx'
 import MembershipRenewSheet from './sheets/MembershipRenewSheet.jsx'
 import MembershipBadgesSection from './components/MembershipBadgesSection.jsx'
+import GymCoachNoteCard from '../../domains/today/features/gym-membership/GymCoachNoteCard.jsx'
 
 export default function GymMembershipView() {
   const isFa = baseLang(getLang()) === 'fa'
@@ -362,6 +363,13 @@ export default function GymMembershipView() {
           </button>
         </div>
       </div>
+
+      {/* Coach Dedicated Note on Gym Card */}
+      {membership.coachNote && (
+        <div style={{ marginBottom: 20 }}>
+          <GymCoachNoteCard membership={membership} />
+        </div>
+      )}
 
       {/* 4 BioPad Metric Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>

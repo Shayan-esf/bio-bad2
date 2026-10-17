@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   DAYN, weekOrder, weekStartOf, SATURDAY, trRoutineName, fmtDate, exCount
@@ -22,6 +22,7 @@ import {
   chooseRotation, chooseFixedWeek,
 } from '../../../../lib/workout/rotation.js'
 import { tappable } from '../../../../lib/hooks/use-sheet-keyboard.js'
+import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
 
 export function takeOutOfLoop(id, setSeq, seq, label) {
   const at = seq.indexOf(id)
@@ -75,6 +76,56 @@ export function undoTakeOut({ id, at, label, snap, mark, marks }) {
 
 export default function WeeklyScheduleSection({ S, update, nav, mode }) {
   const [editLoop, setEditLoop] = useState(false)
+  const [expandedDays, setExpandedDays] = useState({})
+  const [expandedRotation, setExpandedRotation] = useState({})
+
+  const toggleDay = d => setExpandedDays(prev => ({ ...prev, [d]: !prev[d] }))
+  const toggleRotation = id => setExpandedRotation(prev => ({ ...prev, [id]: !prev[id] }))
+
+  const longPressTimerRef = useRef(null)
+  const isLongPressRef = useRef(false)
+  const startPosRef = useRef({ x: 0, y: 0 })
+
+  const handlePointerDown = (idOrDay, callback, e) => {
+    isLongPressRef.current = false
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY
+    startPosRef.current = { x: clientX, y: clientY }
+
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current)
+    }
+
+    longPressTimerRef.current = setTimeout(() => {
+      isLongPressRef.current = true
+      try {
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(40)
+        }
+      } catch {}
+      callback(idOrDay)
+    }, 450)
+  }
+
+  const handlePointerMove = e => {
+    if (!longPressTimerRef.current) return
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY
+    const dx = Math.abs(clientX - startPosRef.current.x)
+    const dy = Math.abs(clientY - startPosRef.current.y)
+    if (dx > 10 || dy > 10) {
+      clearTimeout(longPressTimerRef.current)
+      longPressTimerRef.current = null
+    }
+  }
+
+  const handlePointerUp = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current)
+      longPressTimerRef.current = null
+    }
+  }
+
   const isFa = baseLang(getLang()) === 'fa'
   const ws = isFa && S?.weekStart !== 0 ? SATURDAY : weekStartOf(S)
   const order = weekOrder(ws)
@@ -216,9 +267,35 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
       <div
         key={d}
         data-day={d}
-        className={`plan-day relative overflow-hidden p-3.5 rounded-3xl bg-[var(--surface)] border transition-all cursor-pointer flex flex-col gap-2.5 ${cardBorderClass}`}
+        className={`plan-day relative overflow-hidden py-3 px-3.5 rounded-2xl sm:rounded-3xl bg-[var(--surface)] border transition-all cursor-pointer flex flex-col gap-2 ${cardBorderClass}`}
         aria-label={DAYN[d]}
-        {...tappable(() => dayAssignSheet(d))}
+        role="button"
+        tabIndex={0}
+        onTouchStart={e => handlePointerDown(d, toggleDay, e)}
+        onTouchMove={handlePointerMove}
+        onTouchEnd={handlePointerUp}
+        onTouchCancel={handlePointerUp}
+        onMouseDown={e => handlePointerDown(d, toggleDay, e)}
+        onMouseMove={handlePointerMove}
+        onMouseUp={handlePointerUp}
+        onMouseLeave={handlePointerUp}
+        onContextMenu={e => {
+          if (isLongPressRef.current) e.preventDefault()
+        }}
+        onClick={e => {
+          if (isLongPressRef.current) {
+            isLongPressRef.current = false
+            return
+          }
+          dayAssignSheet(d)
+        }}
+        onKeyDown={e => {
+          if (e.target !== e.currentTarget) return
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            dayAssignSheet(d)
+          }
+        }}
       >
         {/* Corner Ambient Glow */}
         <div
@@ -237,78 +314,86 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-purple-500/[0.025] via-indigo-500/[0.015] to-transparent" />
         )}
 
-        <div className="relative flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="relative flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <span
               className={`card-icon-squircle mini ${color} flex-none`}
-              style={!hasWorkout ? { background: 'rgba(148, 163, 184, 0.12)', color: 'var(--label-3)', width: 36, height: 36, borderRadius: 12 } : { width: 36, height: 36, borderRadius: 12 }}
+              style={!hasWorkout ? { background: 'rgba(148, 163, 184, 0.12)', color: 'var(--label-3)', width: 34, height: 34, borderRadius: 11 } : { width: 34, height: 34, borderRadius: 11 }}
             >
               <Icon
                 name={hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'moon'}
-                style={{ fontSize: 15 }}
+                style={{ fontSize: 14 }}
               />
             </span>
 
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-black text-[var(--label-1)] text-xs">
+              <div className="flex items-center gap-1.5 flex-nowrap overflow-hidden">
+                <span className="font-black text-[var(--label-1)] text-[12.5px] shrink-0">
                   {t(DAYN[d])}
                 </span>
 
                 {hasWorkout && (
-                  <span className="tt text-[11px] font-black text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full flex-none truncate max-w-[170px] border border-blue-500/20">
+                  <span className="tt text-[11px] font-black text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-lg truncate border border-blue-500/20">
                     {rs.map(r => trRoutineName(r.name)).join(' + ')}
                   </span>
                 )}
 
-                {hasWorkout && isCardio && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex-none">
-                    <Icon name="figureRun" style={{ fontSize: 9.5 }} />
-                    <span>{isFa ? 'هوازی' : 'Cardio'}</span>
-                  </span>
-                )}
-
-                {hasWorkout && isWarmup && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
-                    <Icon name="flame" style={{ fontSize: 9.5 }} />
-                    <span>{isFa ? 'گرم کردن' : 'Warm-up'}</span>
-                  </span>
-                )}
-
                 {!hasWorkout && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex-none">
-                    <Icon name="moon" style={{ fontSize: 9.5 }} />
-                    <span>{isFa ? 'استراحت و ریکاوری' : t('Rest day')}</span>
+                  <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-lg border border-purple-500/20 shrink-0">
+                    {isFa ? 'استراحت' : t('Rest day')}
                   </span>
                 )}
               </div>
 
-              <div className="ss text-[11px] font-semibold text-[var(--label-2)] mt-0.5 truncate">
+              <div className="ss text-[11px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5">
                 {isFa
                   ? (hasWorkout
                       ? (rs.length === 1
                           ? `${toPersianDigits(primaryRoutine?.ex?.length || 0)} حرکت برنامه‌ریزی‌شده`
                           : `${toPersianDigits(rs.length)} روتین ورزشی`)
-                      : 'روز استراحت و ریکاوری · برای افزودن تمرین ضربه بزنید')
+                      : 'روز استراحت · برای افزودن تمرین ضربه بزنید')
                   : subText}
+                {hasWorkout && isCardio && (
+                  <>
+                    <span className="opacity-40">•</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[10.5px]">هوازی</span>
+                  </>
+                )}
+                {hasWorkout && isWarmup && (
+                  <>
+                    <span className="opacity-40">•</span>
+                    <span className="text-amber-600 dark:text-amber-400 font-semibold text-[10.5px]">گرم کردن</span>
+                  </>
+                )}
               </div>
             </div>
           </div>
 
           <div className="flex items-center flex-none text-[var(--label-3)]">
-            <span className="w-7 h-7 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)]">
-              <Icon name="chevronRight" style={{ fontSize: 13 }} />
+            <span
+              className={`w-6.5 h-6.5 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                expandedDays[d]
+                  ? 'bg-blue-500/20 text-blue-600 dark:text-blue-400 rotate-90'
+                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
+              }`}
+              onClick={e => {
+                e.stopPropagation()
+                toggleDay(d)
+              }}
+              title={isFa ? 'نمایش/بستن جزئیات حرکات' : 'Toggle exercise preview'}
+            >
+              <Icon name="chevronRight" style={{ fontSize: 12 }} />
             </span>
           </div>
         </div>
 
-        {/* Bottom Muscle Tags Row if workout has muscles */}
+        {/* Bottom Muscle Tags: Only show when not empty and in desktop or when relevant */}
         {hasWorkout && muscles.length > 0 && !isCardio && !isWarmup && (
-          <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-[var(--sep)]">
+          <div className="hidden sm:flex items-center gap-1.5 flex-wrap pt-1 border-t border-[var(--sep)]">
             {muscles.map(m => (
               <span
                 key={m}
-                className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
+                className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
               >
                 {t(m)}
               </span>
@@ -316,27 +401,45 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           </div>
         )}
 
-        {hasWorkout && isCardio && (
-          <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-[var(--sep)]">
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-              ⚡ ضربان قلب و استقامت
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-              🔥 کالری‌سوزی فعال
-            </span>
-          </div>
-        )}
-
-        {hasWorkout && isWarmup && (
-          <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-[var(--sep)]">
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
-              ✨ روان‌سازی مفاصل و تاندون‌ها
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
-              🛡️ پیشگیری از آسیب
-            </span>
-          </div>
-        )}
+        {/* Expanded Exercise Details / Drawer */}
+        <AnimatePresence>
+          {expandedDays[d] && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+              className="overflow-hidden"
+              onClick={e => e.stopPropagation()}
+            >
+              {hasWorkout ? (
+                <div className="flex flex-col gap-3 pt-2">
+                  {rs.map(r => (
+                    <div key={r.id} className="flex flex-col gap-1.5">
+                      {rs.length > 1 && (
+                        <div className="flex items-center gap-2 pt-1 text-xs font-black text-blue-600 dark:text-blue-400">
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                          <span>{trRoutineName(r.name)}</span>
+                        </div>
+                      )}
+                      <RoutinePreviewDrawer routine={r} nav={nav} />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-3 mt-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center text-xs text-[var(--label-2)]">
+                  {isFa ? 'این روز به عنوان استراحت و ریکاوری ثبت شده است.' : t('Rest day. No routines planned.')}
+                  <span
+                    className="mt-2 text-xs font-bold text-blue-600 block mx-auto underline cursor-pointer"
+                    onClick={() => dayAssignSheet(d)}
+                  >
+                    {isFa ? '+ برنامه‌ریزی تمرین برای این روز' : t('+ Plan a routine')}
+                  </span>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     )
   }
@@ -568,7 +671,25 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                 const row = (
                   <div
                     {...(swipe ? {} : { key: id, ...reorderProps })}
-                    className={`rotation-row relative overflow-hidden py-3 px-3.5 rounded-3xl bg-[var(--surface)] border transition-all flex flex-col gap-2 ${cardBorderClass}`}
+                    className={`rotation-row relative overflow-hidden py-3 px-3.5 rounded-3xl bg-[var(--surface)] border transition-all flex flex-col gap-2 ${cardBorderClass} ${!editing ? 'cursor-pointer' : ''}`}
+                    onTouchStart={e => !editing && handlePointerDown(id, toggleRotation, e)}
+                    onTouchMove={handlePointerMove}
+                    onTouchEnd={handlePointerUp}
+                    onTouchCancel={handlePointerUp}
+                    onMouseDown={e => !editing && handlePointerDown(id, toggleRotation, e)}
+                    onMouseMove={handlePointerMove}
+                    onMouseUp={handlePointerUp}
+                    onMouseLeave={handlePointerUp}
+                    onContextMenu={e => {
+                      if (isLongPressRef.current) e.preventDefault()
+                    }}
+                    onClick={e => {
+                      if (isLongPressRef.current) {
+                        isLongPressRef.current = false
+                        return
+                      }
+                      if (!editing) toggleRotation(id)
+                    }}
                   >
                     {/* Corner Ambient Glow */}
                     <div
@@ -664,12 +785,29 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                         </div>
                       </div>
 
-                      {/* Right side: Status Badge & Drag handle */}
+                      {/* Right side: Status Badge, Preview toggle & Drag handle */}
                       <div className="flex items-center gap-2 flex-none">
                         {isNext && !editing && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping flex-none" />
                             <span>{isFa ? 'نوبت بعدی' : 'Next Up'}</span>
+                          </span>
+                        )}
+
+                        {!editing && (
+                          <span
+                            className={`w-6.5 h-6.5 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                              expandedRotation[id]
+                                ? 'bg-blue-500/20 text-blue-600 dark:text-blue-400 rotate-90'
+                                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
+                            }`}
+                            onClick={e => {
+                              e.stopPropagation()
+                              toggleRotation(id)
+                            }}
+                            title={isFa ? 'نمایش/بستن جزئیات حرکات' : 'Toggle preview'}
+                          >
+                            <Icon name="chevronRight" style={{ fontSize: 12 }} />
                           </span>
                         )}
 
@@ -705,6 +843,22 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                         </span>
                       </div>
                     )}
+
+                    {/* Expanded Routine Exercises Drawer */}
+                    <AnimatePresence>
+                      {expandedRotation[id] && r && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                          className="overflow-hidden"
+                          onClick={e => e.stopPropagation()}
+                        >
+                          <RoutinePreviewDrawer routine={r} nav={nav} />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 )
 
@@ -819,7 +973,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] px-1">
             <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'برنامه روزهای هفته' : 'This week'}</h4>
             <span className="text-[10.5px] font-normal text-[var(--label-3)]">
-              {isFa ? 'برای تغییر، روی هر روز ضربه بزنید' : t('Tap any day to customize')}
+              {isFa ? 'ضربه برای تغییر · نگه داشتن برای جزئیات حرکات' : t('Tap to customize · Hold for exercises')}
             </span>
           </div>
 

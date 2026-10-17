@@ -1,51 +1,32 @@
 import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
+import { useStore } from '../../../../store/core/useStore.js'
 import { toFaNum } from '../../../../domains/calories/calorie-data.js'
+import { calculateRealCalorieTrends } from '../../../../domains/calories/calorie-model.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
 
-const BALANCE_DEMO = {
-  week: {
-    bars: [
-      { label: 'ش', eaten: 1780, burned: 2150 },
-      { label: 'ی', eaten: 1920, burned: 2100 },
-      { label: 'د', eaten: 1640, burned: 2200 },
-      { label: 'س', eaten: 2240, burned: 1950 },
-      { label: 'چ', eaten: 1810, burned: 2050 },
-      { label: 'پ', eaten: 1705, burned: 2100 },
-      { label: 'ج', eaten: 1486, burned: 1900 },
-    ],
-  },
-  month: {
-    bars: [
-      { label: 'هفته ۱', eaten: 13720, burned: 14700 },
-      { label: 'هفته ۲', eaten: 13125, burned: 14500 },
-      { label: 'هفته ۳', eaten: 12530, burned: 14600 },
-      { label: 'هفته ۴', eaten: 12782, burned: 14400 },
-    ],
-  },
-  threeMonths: {
-    bars: [
-      { label: 'تیر', eaten: 62550, burned: 65100 },
-      { label: 'مرداد', eaten: 58200, burned: 64500 },
-      { label: 'شهریور', eaten: 55140, burned: 63800 },
-    ],
-  },
-}
+export default function CaloriesBalanceTrendCard({ days: propDays, goals: propGoals }) {
+  const storeS = useStore(s => s.S)
+  const days = propDays || storeS?.calories?.days || {}
+  const goals = propGoals || storeS?.calories?.goals || {}
 
-export default function CaloriesBalanceTrendCard() {
   const [range, setRange] = useState('week')
-  const currentData = BALANCE_DEMO[range] || BALANCE_DEMO.week
-  const bars = currentData.bars
+
+  const realTrends = useMemo(() => {
+    return calculateRealCalorieTrends(days, goals)
+  }, [days, goals])
+
+  const bars = realTrends[range] || realTrends.week
   const [selectedIdx, setSelectedIdx] = useState(bars.length - 1)
 
   const surplusList = useMemo(() => {
-    return bars.map(b => b.eaten - b.burned)
+    return bars.map(b => (b.eaten || 0) - (b.burned || 2200))
   }, [bars])
 
   const safeIdx = Math.min(bars.length - 1, Math.max(0, selectedIdx))
-  const selectedBar = bars[safeIdx]
-  const selectedSurplus = surplusList[safeIdx]
+  const selectedBar = bars[safeIdx] || bars[bars.length - 1] || { label: '', eaten: 0, burned: 2200 }
+  const selectedSurplus = surplusList[safeIdx] ?? 0
 
   const totalSurplus = surplusList.reduce((s, v) => s + v, 0)
   const isGaining = totalSurplus > 0
@@ -60,7 +41,8 @@ export default function CaloriesBalanceTrendCard() {
 
   const handleRangeChange = (newRange) => {
     setRange(newRange)
-    setSelectedIdx(BALANCE_DEMO[newRange].bars.length - 1)
+    const nextBars = realTrends[newRange] || []
+    setSelectedIdx(Math.max(0, nextBars.length - 1))
   }
 
   return (

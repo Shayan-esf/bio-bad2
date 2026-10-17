@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
+import { api } from '../../lib/api/api.js'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import {
   DEFAULT_PLAN_TIERS,
@@ -201,11 +202,32 @@ export default function AdminSubscription() {
     toast(`کد تخفیف ${code} حذف شد.`)
   }
 
-  // Save changes to store & localStorage
-  const handleSave = () => {
+  // Fetch server config on mount
+  useEffect(() => {
+    api('/api/admin/subscriptions')
+      .then(res => {
+        if (res?.config?.tiers) {
+          setTiers(res.config.tiers)
+          if (res.config.coupons) setCoupons(res.config.coupons)
+          saveAdminSubscriptionConfig(update, res.config)
+        }
+      })
+      .catch(() => {})
+  }, [update])
+
+  // Save changes to store, localStorage & server backend
+  const handleSave = async () => {
     saveAdminSubscriptionConfig(update, { tiers, coupons })
-    setDirty(false)
-    toast('تنظیمات اشتراک‌ها و قیمت‌ها با موفقیت ذخیره شد ✅')
+    try {
+      await api('/api/admin/subscriptions/save', {
+        method: 'POST',
+        body: JSON.stringify({ config: { tiers, coupons } })
+      })
+      setDirty(false)
+      toast('تنظیمات اشتراک‌ها و قیمت‌ها در سرور و دیتابیس سراسری ذخیره شد ✅')
+    } catch (e) {
+      toast('خطا در ذخیره سرور: ' + (e.message || 'ناموفق'))
+    }
   }
 
   // Reset to default

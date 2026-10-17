@@ -1,5 +1,5 @@
 import { describe, expect, test, it } from 'vitest'
-import { exAvailable, eqAvailable, profileEquipment, newProfile, ACC_V, ALL_EQUIPMENT, ACCESSORIES, accessoriesOf } from './equipment.js'
+import { activeProfile, exAvailable, eqAvailable, profileEquipment, newProfile, ACC_V, ALL_EQUIPMENT, ACCESSORIES, accessoriesOf } from './equipment.js'
 import { EXIDX } from './exercises.js'
 
 // QA 1.3.11: an imported custom exercise is stored with eq "custom", which no profile can tick, so
@@ -84,5 +84,32 @@ describe('profiles saved before the bench and the bar existed (#464)', () => {
     expect(eqAvailable(profileEquipment({ equipment: ['dumbbell'] }), bench)).toBe(true)
     expect(eqAvailable(profileEquipment({ equipment: ['dumbbell'], accV: ACC_V }), bench)).toBe(false)
     expect(newProfile('Home').accV).toBe(ACC_V)
+  })
+})
+
+describe('activeProfile resilience', () => {
+  it('returns null when equipFilterOn is false or unset', () => {
+    expect(activeProfile(null)).toBeNull()
+    expect(activeProfile({ equipFilterOn: false, equipProfiles: [{ id: 'p1', name: 'Home' }] })).toBeNull()
+  })
+
+  it('returns matching or first profile when equipFilterOn is true', () => {
+    const S = {
+      equipFilterOn: true,
+      activeEquipId: 'p2',
+      equipProfiles: [
+        { id: 'p1', name: 'Gym', equipment: ['barbell'] },
+        { id: 'p2', name: 'Home', equipment: ['dumbbell'] }
+      ]
+    }
+    expect(activeProfile(S).name).toBe('Home')
+  })
+
+  it('returns fallback default profile when equipFilterOn is true but equipProfiles is empty', () => {
+    const S = { equipFilterOn: true, equipProfiles: [] }
+    const p = activeProfile(S)
+    expect(p).not.toBeNull()
+    expect(p.name).toBeDefined()
+    expect(Array.isArray(p.equipment)).toBe(true)
   })
 })

@@ -14,6 +14,16 @@ export const PERSIAN_WEEKDAYS = [
   'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه',
 ]
 
+// Single-letter abbreviated day names for mobile view
+export const PERSIAN_WEEKDAYS_SHORT = [
+  'ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش',
+]
+
+// 2-3 letter day abbreviations
+export const PERSIAN_WEEKDAYS_MEDIUM = [
+  'یک', 'دو', 'سه', 'چه', 'پنج', 'جم', 'شن',
+]
+
 export const toPersianDigits = n => String(n ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])
 
 /**

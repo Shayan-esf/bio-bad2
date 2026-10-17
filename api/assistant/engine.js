@@ -37,10 +37,15 @@ async function fetchFn(url, options = {}, timeoutMs = 45000) {
   }
 }
 
+const DEFAULT_GEMINI_KEY = 'sk-96937840db2cb11f-lr26wh-c1077fbd';
+const DEFAULT_GEMINI_BASE = 'http://127.0.0.1:30128/v1';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash-low';
+
 const DEFAULT_THK_KEY = 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY';
 const DEFAULT_THK_BASE = 'https://tokenharbor.ai/v1';
 
-// Reset circuit breaker for TokenHarbor on start
+// Reset circuit breakers on start
+assistantCircuitBreaker.reset('gemini');
 assistantCircuitBreaker.reset('thk');
 
 function loadEnvIfPresent() {
@@ -60,9 +65,7 @@ function loadEnvIfPresent() {
           if (eqIdx > 0) {
             const key = trimmed.slice(0, eqIdx).trim();
             const val = trimmed.slice(eqIdx + 1).trim().replace(/^['"]|['"]$/g, '');
-            if (!process.env[key]) {
-              process.env[key] = val;
-            }
+            process.env[key] = val;
           }
         }
         break;
@@ -72,74 +75,68 @@ function loadEnvIfPresent() {
 }
 
 export function resolveSmartModelForQuery(query = '', requestedModel = null, requestedProvider = null) {
-  // If user explicitly locked a non-default specific model (and not gemini), honor manual choice
-  if (requestedModel && requestedModel !== 'auto' && !requestedModel.startsWith('gemini') && !requestedModel.startsWith('gemma')) {
-    return { modelId: requestedModel, provider: requestedProvider || 'thk' };
-  }
+  loadEnvIfPresent();
+  const defaultModel = process.env.AI_MODEL || DEFAULT_GEMINI_MODEL;
 
-  const q = (query || '').toLowerCase();
-
-  // 1. Nutrition, Supplements, Biochemistry (Whey, Casein, Creatine, Vitamins, Calories, Metabolism)
-  if (
-    q.includes('کازئین') || q.includes('وی') || q.includes('whey') || q.includes('casein') ||
-    q.includes('پروتئین') || q.includes('کراتین') || q.includes('مکمل') || q.includes('گلوتامین') ||
-    q.includes('ویتامین') || q.includes('bcaa') || q.includes('رژیم') || q.includes('کالری') || q.includes('چربی‌سوزی')
-  ) {
+  // If user explicitly chose a model
+  if (requestedModel && requestedModel !== 'auto') {
+    const isThk = requestedProvider === 'thk' ||
+      requestedModel.startsWith('deepseek') ||
+      requestedModel.startsWith('llama') ||
+      requestedModel.startsWith('meta-llama') ||
+      requestedModel.startsWith('gpt');
     return {
-      modelId: 'deepseek-chat',
-      provider: 'thk',
-      routerReason: 'تغذیه و بیوشیمی ورزشی (تحلیل استدلالی DeepSeek V3)'
+      modelId: requestedModel,
+      provider: requestedProvider || (isThk ? 'thk' : 'gemini'),
+      routerReason: 'مدل انتخابی کاربر'
     };
   }
 
-  // 2. Complex Periodization, CNS Fatigue, Deload & Neural Recovery
-  if (
-    q.includes('دیسلود') || q.includes('پریودایزیشن') || q.includes('سیستم عصبی') || q.includes('خستگی عصبی') ||
-    q.includes('اورلود تصاعدی') || q.includes('استپ وزنه') || q.includes('حجم هفتگی')
-  ) {
-    return {
-      modelId: 'deepseek-reasoner',
-      provider: 'thk',
-      routerReason: 'برنامه‌ریزی، دیسلود و مدیریت خستگی عصبی (استدلال تفکری DeepSeek R1)'
-    };
-  }
-
-  // 3. Fast In-Gym Exercise Swaps and Biomechanical Form Checks
-  if (
-    q.includes('تعویض') || q.includes('جایگزین') || q.includes('اشغال') || q.includes('دستگاه') ||
-    q.includes('زاویه شانه') || q.includes('فرم حرکت')
-  ) {
-    return {
-      modelId: 'meta-llama/llama-3.1-8b-instruct',
-      provider: 'thk',
-      routerReason: 'تعویض سریع حرکت در باشگاه (مدل سریع لاما ۳.۱)'
-    };
-  }
-
-  // Default optimal model (TokenHarbor DeepSeek-V3)
+  // Default optimal model: Gemini 3.8 Flash Low on local proxy
   return {
-    modelId: 'deepseek-chat',
-    provider: 'thk',
-    routerReason: 'مدل متوازن پیش‌فرض (TokenHarbor DeepSeek V3)'
+    modelId: defaultModel,
+    provider: (defaultModel.startsWith('deepseek') || defaultModel.startsWith('llama') || defaultModel.startsWith('meta-llama') || defaultModel.startsWith('gpt')) ? 'thk' : 'gemini',
+    routerReason: 'مدل پیش‌فرض متصل به پروکسی لوکال (Gemini 3.8 Flash Low)'
   };
 }
 
 export function getAssistantConfig(requestedModel = null, requestedProvider = null) {
   loadEnvIfPresent();
 
-  // Route any legacy gemini/gemma request to TokenHarbor models
+  const defaultModel = process.env.AI_MODEL || DEFAULT_GEMINI_MODEL;
   let cleanModel = requestedModel;
-  if (!cleanModel || cleanModel === 'auto' || cleanModel.startsWith('gemini') || cleanModel.startsWith('gemma')) {
-    cleanModel = 'deepseek-chat';
+  if (!cleanModel || cleanModel === 'auto') {
+    cleanModel = defaultModel;
   }
 
-  // TokenHarbor is the primary and exclusive provider
-  const apiKey = process.env.THK_API_KEY || DEFAULT_THK_KEY;
-  const baseUrl = process.env.THK_BASE_URL || DEFAULT_THK_BASE;
+  // TokenHarbor specific models
+  const isThk = cleanModel.startsWith('deepseek') ||
+    cleanModel.startsWith('llama') ||
+    cleanModel.startsWith('meta-llama') ||
+    cleanModel.startsWith('gpt') ||
+    requestedProvider === 'thk';
+
+  if (isThk) {
+    const apiKey = process.env.THK_API_KEY || DEFAULT_THK_KEY;
+    const baseUrl = process.env.THK_BASE_URL || DEFAULT_THK_BASE;
+    // Strip maker prefixes (e.g. meta-llama/ or openai/) for TokenHarbor compatibility
+    const callableModel = cleanModel.includes('/') ? cleanModel.split('/').pop() : cleanModel;
+    return {
+      provider: 'thk',
+      apiKey,
+      baseUrl,
+      model: callableModel,
+      hasApiKey: !!apiKey
+    };
+  }
+
+  // Primary Gemini Proxy (http://127.0.0.1:30128/v1)
+  const apiKey = process.env.GEMINI_API_KEY || process.env.AI_API_KEY || DEFAULT_GEMINI_KEY;
+  const baseUrl = process.env.GEMINI_BASE_URL || process.env.AI_BASE_URL || DEFAULT_GEMINI_BASE;
   const model = cleanModel;
 
   return {
-    provider: 'thk',
+    provider: 'gemini',
     apiKey,
     baseUrl,
     model,
@@ -297,23 +294,45 @@ async function callExternalLlm({ config, message, history = [], context = {} }) 
   ];
 
   // TokenHarbor AI / OpenAI-compatible Chat Completions
-  const completionsUrl = baseUrl.endsWith('/v1')
-    ? `${baseUrl}/chat/completions`
-    : `${baseUrl}/v1/chat/completions`;
+  const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
+  const completionsUrl = cleanBase.endsWith('/v1')
+    ? `${cleanBase}/chat/completions`
+    : `${cleanBase}/v1/chat/completions`;
 
-  const res = await fetchFn(completionsUrl, {
+  const callableModel = (provider === 'thk' || completionsUrl.includes('tokenharbor.ai')) && (model || '').includes('/')
+    ? model.split('/').pop()
+    : (model || 'gpt-4o-mini');
+
+  const requestPayload = {
     method: 'POST',
     headers: {
       'authorization': `Bearer ${apiKey}`,
       'content-type': 'application/json'
     },
     body: JSON.stringify({
-      model: model || 'gpt-4o-mini',
+      model: callableModel,
       messages,
       temperature: 0.7,
       max_tokens: 1200
     })
-  });
+  };
+
+  let res;
+  try {
+    res = await fetchFn(completionsUrl, requestPayload);
+  } catch (primaryErr) {
+    // If 127.0.0.1 failed, try localhost fallback (e.g. IPv6 / IPv4 binding)
+    if (completionsUrl.includes('127.0.0.1')) {
+      const altUrl = completionsUrl.replace('127.0.0.1', 'localhost');
+      try {
+        res = await fetchFn(altUrl, requestPayload);
+      } catch {
+        throw primaryErr;
+      }
+    } else {
+      throw primaryErr;
+    }
+  }
 
   if (!res.ok) {
     const err = await res.text();
@@ -442,7 +461,27 @@ export function generateLocalAssistantResponse(message, context = {}) {
     };
   }
 
-  // 4. Workout Splits & Program Design
+  // 4. Follow-up textual explanation for program or workout logic
+  const isExplanation = ['توضیح', 'متنی', 'چرا', 'بیشتر بگو', 'منظورت', 'علت', 'تحلیل', 'دلیل'].some(w => query.includes(w));
+  if (isExplanation && (query.includes('برنامه') || query.includes('اسپلیت') || query.includes('تمرین') || query.includes('حرکت'))) {
+    return {
+      reply: `• **منطق طراحی برنامه:** ساختار تمرین بر پایه قرارگیری حرکات چندمفصلی اصلی (Compound) در ابتدای جلسه با حداکثر توان عصبی، و سپس حرکات ایزولاسیون با کشش عمیق و تمرکز بر فاز منفی (Eccentric) تنظیم شده است.\n` +
+        `• **حجم موثر هفتگی:** برای هر عضله ۱۰ تا ۱۵ ست سخت در هفته در نظر گرفته شده تا ضمن حداکثر تحریک مسیر mTOR، سیستم عصبی مرکزی (CNS) دچار بیش‌تمرینی نشود.\n` +
+        `• **قاعده اضافه‌بار:** از پیشرفت دوگانه (Double Progression) استفاده کنید؛ یعنی ابتدا به سقف دامنه تکرار برسید، سپس وزنه را ۲.۵٪ تا ۵٪ بالا ببرید.`,
+      metrics: [
+        { label: 'رویکرد تمرین', value: 'هایپرتروفی علمی' },
+        { label: 'مدیریت خستگی', value: 'بهینه برای CNS' }
+      ],
+      suggestions: [
+        'زمان‌بندی دیسلود این برنامه',
+        'ست‌های رمپ‌آپ و گرم‌کردن',
+        'تغذیه متناسب با این برنامه'
+      ],
+      action: { label: 'مشاهده برنامه در صفحه پلن', route: '/plan' }
+    };
+  }
+
+  // 4. Workout Splits & Program Design (Overview Cards)
   if (query.includes('اسپلیت') || query.includes('تقسیم') || query.includes('split') || query.includes('برنامه') || query.includes('ppl') || query.includes('فول بادی')) {
     return {
       reply: `• **اسپلیت PPL (هل/کشش/پا):** مناسب ۳ تا ۶ روز تمرین با ریکاوری عالی شانه و تفکیک الگوهای حرکتی.\n` +
@@ -502,8 +541,68 @@ export function generateLocalAssistantResponse(message, context = {}) {
     };
   }
 
-  // 2. Readiness & CNS Battery
-  if (query.includes('آمادگی') || query.includes('باتری') || query.includes('ریکاوری') || query.includes('readiness') || query.includes('انرژی') || query.includes('خستگی')) {
+  // 2. Fatigue, Low Motivation, Burnout & Deload Guidance
+  const isFatigueQuery = [
+    'خستم', 'خسته', 'حوصله ندارم', 'بی‌حوصله', 'بی‌حال', 'کسل',
+    'رمق', 'انرژی ندارم', 'بی‌انرژی', 'توان ندارم', 'حال تمرین ندارم',
+    'خستگی مفرط', 'افت توان', 'خواب‌آلوده', 'کوفتگی', 'انگیزه ندارم'
+  ].some(w => query.includes(w));
+
+  if (isFatigueQuery) {
+    return {
+      reply: `• **ریشه‌یابی فیزیولوژیک:** بی‌حوصلگی و خستگی پیش از تمرین معمولاً ناشی از اشباع سیستم عصبی مرکزی (CNS) یا بار ریکاوری دیشب است، نه ضعف اراده.\n` +
+        `• **قانون طلایی ۱۰ دقیقه:** فقط برای ۱۰ دقیقه گرم‌کردن و موبیلیتی سبک وارد باشگاه شوید. اگر پس از ۱۰ دقیقه جریان خون و دوپامین بالا رفت ادامه دهید؛ اگر نه، بدون احساس گناه جلسه را متوقف کنید.\n` +
+        `• **پروتکل دیسلود سبک امروز:** در صورت ادامه، وزنه‌ها را ۳۰٪ سبک‌تر کنید، تکرارها را روی RPE 5-6 (۳ تا ۴ تکرار ذخیره تا ناتوانی) نگه دارید و حجم کل را نصف کنید.`,
+      exercises: [
+        { id: '0662', name: 'Push-up', note: 'فعال‌سازی سیستم عصبی بدون وزنه محوری ستون فقرات' },
+        { id: '0810', name: 'Bodyweight Split Squat', note: 'تحریک جریان خون پاها و مفاصل بدون فشار دیسک' }
+      ],
+      metrics: [
+        { label: 'وضعیت سیستم عصبی', value: 'نیاز به ریکاوری', status: 'warning' },
+        { label: 'شدت پیشنهادی', value: 'RPE 5-6 (Deload)', status: 'optimal' },
+        { label: 'استراتژی اجرایی', value: 'قانون ۱۰ دقیقه', status: 'optimal' }
+      ],
+      suggestions: [
+        'پروتکل دیسلود سبک امروز',
+        'موبیلیتی و کشش ریکاوری',
+        'بررسی وضعیت خواب دیشب'
+      ],
+      action: { label: 'مشاهده شاخص‌های ریکاوری', route: '/readiness' }
+    };
+  }
+
+  // 2.1 Pre-Workout Priming, Mental Arousal & Energizing
+  const isPrimingQuery = [
+    'سرحال', 'شارژ بشم', 'آماده بشم', 'آماده و سرحال', 'بیدار بشم',
+    'انرژی بگیرم', 'انرژی پیدا کنم', 'خواب‌آلودگی قبل تمرین',
+    'حس تمرین بیاد', 'آماده‌سازی ذهنی', 'چجوری آماده بشم', 'چطور آماده بشم'
+  ].some(w => query.includes(w));
+
+  if (isPrimingQuery) {
+    return {
+      reply: `• **فعال‌سازی سمپاتیک (پروتکل PAP):** ۳ دقیقه موبیلیتی پویا + ۲ ست پرش جفت یا پروانه سرعتی (Post-Activation Potentiation) برای بیدارباش سیستم عصبی و فراخوانی تارهای تند‌انقباض.\n` +
+        `• **سوخت سریع و الکترولیت:** یک لیوان آب خنک (۴۰۰ml) به همراه ۲۰ تا ۳۰ گرم کربوهیدرات ساده (یک موز یا دو عدد خرما) و مقدار اندکی نمک دریا جهت افزایش آنی حجم پلاسمای خون و پمپ عضله.\n` +
+        `• **تحریک دوپامین کورتکس:** گوش دادن به موسیقی پرانرژی (۱۲۰-۱۴۰ BPM)، و در صورت نیاز ۱۰۰-۱۵۰ میلی‌گرم کافئین ۳۰ تا ۴۵ دقیقه پیش از شروع.`,
+      exercises: [
+        { id: '0662', name: 'Push-up', note: 'فعال‌سازی انفجاری کمربند شانه‌ای پیش از وزنه' },
+        { id: '0314', name: 'Incline Dumbbell Bench Press', note: 'ست رمپ‌آپ با ۴۰٪ وزنه کاری بدون اسید لاکتیک' }
+      ],
+      metrics: [
+        { label: 'فعال‌سازی سمپاتیک', value: 'PAP & موبیلیتی پویا', status: 'optimal' },
+        { label: 'هیدراتاسیون و سدیم', value: '۴۰۰ml + الکترولیت', status: 'optimal' },
+        { label: 'پنجره کافئین', value: '۳۰ دقیقه پیش از تمرین', status: 'optimal' }
+      ],
+      suggestions: [
+        'روتین ۵ دقیقه‌ای گرم‌کردن PAP',
+        'کربوهیدرات سریع‌جذب قبل تمرین',
+        'تنظیم کافئین پیش‌تمرین'
+      ],
+      action: { label: 'ورود به محیط اجرای تمرین', route: '/workout' }
+    };
+  }
+
+  // 2.2 Readiness & CNS Battery
+  if (query.includes('باتری') || query.includes('readiness') || (query.includes('آمادگی') && !query.includes('آماده')) || query.includes('نمره آمادگی')) {
     if (battery === null) {
       return {
         reply: `• **باتری آمادگی:** هنوز شاخص آمادگی امروز محاسبه نشده است.\n` +
@@ -570,8 +669,63 @@ export function generateLocalAssistantResponse(message, context = {}) {
     };
   }
 
-  // 4. Workout & Exercises
-  if (query.includes('تمرین') || query.includes('حرکت') || query.includes('ورزش') || query.includes('workout') || query.includes('برنامه') || query.includes('عضله')) {
+  // 4. Abdominals & Core Training (شکم و میان‌تنه)
+  if (query.includes('شکم') || query.includes('abs') || query.includes('کرانچ') || query.includes('پلانک') || query.includes('سیکس پک') || query.includes('میان‌تنه') || query.includes('core')) {
+    return {
+      reply: `• **اصول تقویت شکم:** عضلات راست شکمی، زیرشکم و مورب نیازمند انقباض آگاهانه و کنترل‌شده بدون اعمال فشار محوری به گودی کمر هستند.\n` +
+        `• **پروتکل اجرا:** ۳ ست تا مرز سوزش عضله (RIR 1-2) با مکث ۱ ثانیه‌ای در اوج انقباض و ۶۰ ثانیه استراحت بین ست‌ها.\n\n` +
+        `حرکات پیشنهادی برای شکم و میان‌تنه (روی کارت ضربه بزنید تا فیلم و جزئیات باز شود):`,
+      exercises: [
+        { id: '2135', name: 'Plank', note: 'ثبات ایزومتریک و تقویت عضلات عمقی شکم' },
+        { id: '0872', name: 'Reverse Crunch', note: 'تمرکز بر بخش پایینی شکم با چرخش لگن' },
+        { id: '0865', name: 'Lying Leg Raise', note: 'تقویت فلکسورهای ران و دیواره شکمی' },
+        { id: '0687', name: 'Russian Twist', note: 'فعال‌سازی عضلات مورب شکمی (پهلو)' }
+      ],
+      metrics: [
+        { label: 'بخش هدف', value: 'عضلات شکم و کور' },
+        { label: 'کنترل فاز منفی', value: '۲ ثانیه فرود' }
+      ],
+      suggestions: [
+        'نحوه تنفس حین تمرین شکم',
+        'چربی‌سوزی موضعی شکم',
+        'برنامه تمرینی امروز'
+      ],
+      action: { label: 'مشاهده بانک حرکات', route: '/library' }
+    };
+  }
+
+  // 4.1 Chest Training (سینه)
+  if (query.includes('سینه') && !query.includes('تعویض') && !query.includes('جایگزین')) {
+    return {
+      reply: `• **اصول هایپرتروفی سینه:** ترکیب حرکات فشاری چندمفصلی (پرس سینه/دمبل) با حرکات کششی ایزولیشن (قفسه/فلای) برای درگیری تمام فیبرهای کلاویکولار و جناغی.\n` +
+        `• **شدت و استراحت:** ۳ تا ۴ ست کاری با RPE 8 و ۲ تا ۳ دقیقه استراحت در حرکات چندمفصلی.\n\n` +
+        `حرکات منتخب سینه (جهت مشاهده ویدیو و بیومکانیک، کارت‌ها را لمس کنید):`,
+      exercises: [
+        { id: '0025', name: 'Barbell Bench Press', note: 'اورلود مکانیکی توده کلی سینه' },
+        { id: '0314', name: 'Incline Dumbbell Bench Press', note: 'تمرکز بر بخش بالایی سینه (Clavicular Head)' },
+        { id: '0251', name: 'Chest Dip', note: 'کشش عمیق بخش تحتانی سینه' },
+        { id: '0662', name: 'Push-up', note: 'پمپ نهایی و فعال‌سازی سراکوس قدامی' }
+      ],
+      metrics: [
+        { label: 'عضله هدف', value: 'سینه (Pectoralis)' },
+        { label: 'دامنه تکرار', value: '۸ تا ۱۲ تکرار' }
+      ],
+      suggestions: [
+        'جایگزین پرس سینه با دمبل',
+        'افزایش رکورد پرس سینه',
+        'برنامه تمرین سینه و سرشانه'
+      ],
+      action: { label: 'مشاهده بانک حرکات', route: '/library' }
+    };
+  }
+
+  // 4.2 General Workout Readiness Overview (only for broad status queries, not specific exercise requests)
+  const isGeneralReadinessQuery = [
+    'وضعیت تمرین امروز', 'آمادگی تمرین امروز', 'اصول کلی تمرین', 'نکات تمرین امروز',
+    'وضعیت تمرین من', 'آمادگی بدنی امروز', 'خلاصه تمرین امروز'
+  ].some(w => query.includes(w));
+
+  if (isGeneralReadinessQuery) {
     return {
       reply: `• **آمادگی تمرین:** ${battery !== null ? `${battery}٪` : 'در دسترس نیست'}.\n` +
         `• **استراحت بین ست:** حرکات چندمفصلی ۲ تا ۳ دقیقه، حرکات تک‌مفصلی ۹۰ ثانیه.\n` +
@@ -982,15 +1136,20 @@ export async function processAssistantChat({ uid, message, history = [], context
       });
 
       if (userIsAdmin) {
+        const isConnRefused = err.cause?.code === 'ECONNREFUSED' || err.message?.includes('ECONNREFUSED');
+        const errDetail = isConnRefused
+          ? `اتصال رد شد (ECONNREFUSED) — پروکسی محلی روی پورت ۳۰۱۲۸ در حال اجرا نیست`
+          : (err.cause?.message ? `${err.message} (${err.cause.message})` : err.message);
+
         return {
           reply: `⚠️ **خطای اتصال به سرور هوش مصنوعی (حالت مدیر / توسعه‌دهنده):**\n` +
             `• **مدل انتخابی:** \`${config.model}\` (سرویس‌دهنده: \`${config.provider}\`)\n` +
-            `• **متن خطای دقیق:** \`${err.message}\`\n` +
+            `• **متن خطای دقیق:** \`${errDetail}\`\n` +
             `• **پایانه درخواستی:** \`${config.baseUrl}\`\n` +
             `• **وضعیت مدار شکن (Circuit Breaker):** ${assistantCircuitBreaker.canExecute(config.provider) ? 'عادی (CLOSED)' : 'قطع موقت (OPEN)'}\n` +
-            `• **راهکار:** لطفاً کلید API معتبر (\`THK_API_KEY\` یا \`GEMINI_API_KEY\`) را در فایل \`.env\` یا منوی مدیریت مدل‌ها بررسی فرمایید.`,
+            `• **راهکار:** ${isConnRefused ? 'پروکسی Gemini را روی سیستم اجرا کنید (پورت ۳۰۱۲۸) یا از بالای صفحه مدل را به TokenHarbor تغییر دهید.' : 'لطفاً کلید API معتبر (`THK_API_KEY` یا `GEMINI_API_KEY`) را در فایل `.env` یا منوی مدیریت مدل‌ها بررسی فرمایید.'}`,
           metrics: [{ label: 'وضعیت خطا', value: 'API Failure' }],
-          suggestions: ['تست اتصال سرور', 'بررسی کلیدهای API', 'استفاده از مدل آفلاین'],
+          suggestions: ['تست اتصال سرور', 'تغییر مدل به DeepSeek V3', 'استفاده از مدل آفلاین'],
           exercises: [],
           action: null,
           provider: 'system-error-admin',

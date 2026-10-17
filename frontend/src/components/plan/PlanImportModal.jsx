@@ -49,6 +49,7 @@ export default function PlanImportModal({ isOpen, onClose }) {
   const [parsedResult, setParsedResult] = useState(null)
   const [errorMessage, setErrorMessage] = useState('')
   const [replaceSchedule, setReplaceSchedule] = useState(true)
+  const [strictCatalog, setStrictCatalog] = useState(true)
 
   const fileInputRef = useRef(null)
 
@@ -120,7 +121,10 @@ export default function PlanImportModal({ isOpen, onClose }) {
   const processJsonContent = useCallback((rawContent, srcName = '', srcSize = 0) => {
     setErrorMessage('')
     try {
-      const res = parseAndNormalizePlan(rawContent, S.unit || 'kg', selectedSport)
+      const res = parseAndNormalizePlan(rawContent, S.unit || 'kg', {
+        selectedSport,
+        strictCatalog
+      })
       setParsedResult(res)
       if (srcName) {
         setFileName(srcName)
@@ -131,7 +135,7 @@ export default function PlanImportModal({ isOpen, onClose }) {
       setParsedResult(null)
       setErrorMessage(err.message || 'خطا در خواندن فایل برنامه')
     }
-  }, [S.unit, selectedSport, toast])
+  }, [S.unit, selectedSport, strictCatalog, toast])
 
   // Handle file input change
   const handleFileChange = (e) => {
@@ -520,6 +524,37 @@ export default function PlanImportModal({ isOpen, onClose }) {
                   </div>
                 ))}
               </div>
+
+              {/* Warning for unverified / invalid exercises dropped to protect catalog */}
+              {parsedResult.unresolvedCount > 0 && (
+                <div className="p-3 mb-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs flex flex-col gap-1.5">
+                  <div className="flex items-center gap-1.5 font-bold">
+                    <Icon name="warning" size={15} />
+                    <span>
+                      {parsedResult.unresolvedCount} حرکت نامعتبر شناسایی و از ورود آنها به کاتالوگ جلوگیری شد.
+                    </span>
+                  </div>
+                  <div className="text-[11px] opacity-85 leading-relaxed">
+                    این حرکات در کاتالوگ رسمی وجود نداشتند و برای پیشگیری از آلوده شدن کاتالوگ با موارد جعلی حذف شدند.
+                  </div>
+                </div>
+              )}
+
+              {/* Strict catalog mode toggle */}
+              <label className="schedule-toggle-row">
+                <input
+                  type="checkbox"
+                  checked={strictCatalog}
+                  onChange={e => {
+                    const next = e.target.checked
+                    setStrictCatalog(next)
+                    if (mode === 'paste' && pasteText) {
+                      processJsonContent(pasteText, 'متن الصاق‌شده')
+                    }
+                  }}
+                />
+                <span>حالت امن: فقط حرکات معتبر کاتالوگ (جلوگیری از ساخت حرکات نامعتبر)</span>
+              </label>
 
               {/* Replace schedule toggle */}
               <label className="schedule-toggle-row">

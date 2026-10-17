@@ -5,10 +5,10 @@ import CardIcon from '../../../../components/ui/CardIcon.jsx'
 
 export default function CaloriesAssistantCard({
   headline = 'تغذیه امروز در یک نگاه',
-  description = 'تا این لحظه مصرف کالری هماهنگ با هدف روزانه است؛ با دریافت پروتئین بیشتر در وعده بعد، ریتم بهینه حفظ خواهد شد.',
-  eatenKcal = 1486,
-  proteinGrams = 86,
-  fiberGrams = 18,
+  description = 'هنوز وعده‌ای برای امروز ثبت نکرده‌اید. با ثبت اولین وعده وضعیت روزانه را دنبال کنید.',
+  eatenKcal = 0,
+  proteinGrams = 0,
+  fiberGrams = 0,
   actionLabel = 'پیشنهاد وعده‌ی بعدی',
   onActionTap,
   onChatTap,

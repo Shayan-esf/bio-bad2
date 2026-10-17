@@ -50,10 +50,12 @@ export default function CaffeineTraceChart({
     return list
   }, [entries, settings, start, totalMinutes])
 
+  const workoutTargetMg = settings.preWorkoutTarget || 200
+
   const maxVal = useMemo(() => {
     const highest = points.reduce((m, p) => Math.max(m, p.val), 0)
-    return Math.max(80, Math.max(highest, SLEEP_THRESHOLD_MG) * 1.25)
-  }, [points])
+    return Math.max(80, Math.max(highest, workoutTargetMg, SLEEP_THRESHOLD_MG) * 1.25)
+  }, [points, workoutTargetMg])
 
   // Chart dimensions inside SVG
   const width = 360
@@ -68,6 +70,7 @@ export default function CaffeineTraceChart({
   const getX = frac => padLeft + frac * plotWidth
   const getY = val => padTop + (1 - val / maxVal) * plotHeight
   const thresholdY = getY(SLEEP_THRESHOLD_MG)
+  const workoutTargetY = getY(workoutTargetMg)
 
   // Path generator
   const areaPath = useMemo(() => {
@@ -363,6 +366,32 @@ export default function CaffeineTraceChart({
           {/* Background Area Fill */}
           <path d={areaPath} fill="url(#traceGrad)" />
 
+          {/* Pre-Workout Optimal Caffeine Threshold Line (e.g. 200mg) */}
+          {workoutTargetY >= padTop && workoutTargetY <= padTop + plotHeight && (
+            <g>
+              <line
+                x1={padLeft}
+                y1={workoutTargetY}
+                x2={width - padRight}
+                y2={workoutTargetY}
+                stroke="#D97706"
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+                strokeOpacity="0.85"
+              />
+              <text
+                x={width - padRight - 2}
+                y={workoutTargetY - 4}
+                textAnchor="end"
+                fontSize="8.5"
+                fill="#D97706"
+                fontWeight="800"
+              >
+                {isFa ? `کافئین بهینه تمرین (${toPersianDigits(workoutTargetMg)} mg)` : `Workout Target (${workoutTargetMg}mg)`}
+              </text>
+            </g>
+          )}
+
           {/* 50mg Sleep Safe Threshold Line */}
           <line
             x1={padLeft}
@@ -570,6 +599,22 @@ export default function CaffeineTraceChart({
             </text>
           ))}
         </svg>
+      </div>
+
+      {/* Chart Legend */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, flexWrap: 'wrap', marginTop: 10, fontSize: 10.5 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+          <span style={{ width: 14, height: 2, borderBottom: '2px dashed #D97706', display: 'inline-block' }} />
+          <span style={{ color: '#D97706', fontWeight: 700 }}>
+            {isFa ? `دوز بهینه تمرین (${toPersianDigits(workoutTargetMg)} mg)` : `Workout Target (${workoutTargetMg}mg)`}
+          </span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+          <span style={{ width: 14, height: 2, borderBottom: '2px dashed #8C73CC', display: 'inline-block' }} />
+          <span style={{ color: '#8C73CC', fontWeight: 700 }}>
+            {isFa ? 'مرز خواب (۵۰ mg)' : 'Sleep Line (50mg)'}
+          </span>
+        </div>
       </div>
 
       {/* Scrub Tip / Scrubber guide */}

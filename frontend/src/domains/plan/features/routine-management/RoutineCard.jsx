@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { trRoutineName, exCount } from '../../../../lib/i18n/format.js'
 import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
@@ -27,6 +27,47 @@ export default function RoutineCard({
   const isFa = baseLang(getLang()) === 'fa'
   const exCountNum = routine.ex?.length || 0
   const setsCount = (routine.ex || []).reduce((acc, x) => acc + countItemSets(x), 0)
+
+  const longPressTimerRef = useRef(null)
+  const isLongPressRef = useRef(false)
+  const startPosRef = useRef({ x: 0, y: 0 })
+
+  const handlePointerDown = e => {
+    isLongPressRef.current = false
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY
+    startPosRef.current = { x: clientX, y: clientY }
+
+    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current)
+    longPressTimerRef.current = setTimeout(() => {
+      isLongPressRef.current = true
+      try {
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(40)
+        }
+      } catch {}
+      setDrawerOpen(prev => !prev)
+    }, 450)
+  }
+
+  const handlePointerMove = e => {
+    if (!longPressTimerRef.current) return
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY
+    const dx = Math.abs(clientX - startPosRef.current.x)
+    const dy = Math.abs(clientY - startPosRef.current.y)
+    if (dx > 10 || dy > 10) {
+      clearTimeout(longPressTimerRef.current)
+      longPressTimerRef.current = null
+    }
+  }
+
+  const handlePointerUp = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current)
+      longPressTimerRef.current = null
+    }
+  }
 
   // Subtitle string for tests & clean scanability
   const countLabel = isFa ? `${toPersianDigits(exCountNum)} حرکت` : exCount(exCountNum)
@@ -83,9 +124,26 @@ export default function RoutineCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
-      className={`plan-routine relative overflow-hidden rounded-3xl  rounded-xl bg-[var(--surface)] border transition-all ${cardBorderClass} ${
+      className={`plan-routine relative overflow-hidden rounded-3xl rounded-xl bg-[var(--surface)] border transition-all ${cardBorderClass} ${
         isFlash ? 'ring-2 ring-blue-500' : ''
-      }`}
+      } ${!edit ? 'cursor-pointer' : ''}`}
+      onTouchStart={!edit ? handlePointerDown : undefined}
+      onTouchMove={!edit ? handlePointerMove : undefined}
+      onTouchEnd={!edit ? handlePointerUp : undefined}
+      onTouchCancel={!edit ? handlePointerUp : undefined}
+      onMouseDown={!edit ? handlePointerDown : undefined}
+      onMouseMove={!edit ? handlePointerMove : undefined}
+      onMouseUp={!edit ? handlePointerUp : undefined}
+      onMouseLeave={!edit ? handlePointerUp : undefined}
+      onContextMenu={(e) => {
+        if (isLongPressRef.current) e.preventDefault()
+      }}
+      onClick={(e) => {
+        if (isLongPressRef.current) {
+          isLongPressRef.current = false
+          return
+        }
+      }}
       {...reorderProps}
     >
       {/* Corner Glow per DESIGN.md */}
@@ -175,10 +233,13 @@ export default function RoutineCard({
             ) : (
               <button
                 type="button"
-                className="card-circle-open-btn"
-                onClick={() => nav('/plan/r/' + routine.id)}
-                aria-label={t('Edit {0}', routine.name)}
-                title={isFa ? 'ویرایش روتین' : t('Edit')}
+                className={`card-circle-open-btn transition-transform ${drawerOpen ? 'rotate-90 bg-blue-500/15 text-blue-600 dark:text-blue-400' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setDrawerOpen(v => !v)
+                }}
+                aria-label={isFa ? 'نمایش/بستن جزئیات حرکات' : t('Toggle preview')}
+                title={isFa ? 'نمایش/بستن جزئیات حرکات' : t('Toggle preview')}
               >
                 <Icon name="chevronRight" style={{ fontSize: 15 }} />
               </button>

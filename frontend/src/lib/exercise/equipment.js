@@ -40,7 +40,10 @@ const ALWAYS_AVAILABLE = 'body weight'
 export function activeProfile(S) {
   if (!S?.equipFilterOn) return null
   const profiles = S?.equipProfiles || []
-  return profiles.find(p => p.id === S?.activeEquipId) || profiles[0] || null
+  if (profiles.length > 0) {
+    return profiles.find(p => p.id === S?.activeEquipId) || profiles[0]
+  }
+  return { id: 'default', name: t('General equipment'), equipment: [], accV: ACC_V }
 }
 
 // Whether an exercise is usable under the active profile. With filtering off, or no profile

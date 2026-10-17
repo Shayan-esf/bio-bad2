@@ -80,6 +80,13 @@ export class CircuitBreaker {
    * Records a failed execution and trips breaker if threshold is exceeded.
    */
   recordFailure(key, error) {
+    const errMsg = String(error?.message || error || '');
+    // Model not found (404) or client naming issue is a configuration error, not a network/provider outage
+    if (errMsg.includes('404') || errMsg.includes('not a valid model name') || errMsg.includes('model_not_found')) {
+      console.warn(`[circuit-breaker] Ignoring non-fatal model error for ${key}: ${errMsg}`);
+      return;
+    }
+
     const entry = this._getProviderState(key);
     entry.failureCount++;
     entry.consecutiveFailures++;

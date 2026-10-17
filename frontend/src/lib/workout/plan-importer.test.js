@@ -19,6 +19,29 @@ describe('plan-importer', () => {
     expect(prompt).toContain('بدنسازی')
     expect(prompt).toContain('opengym_plan')
     expect(prompt).toContain('routines')
+    expect(prompt).toContain('آیکون‌های روتین (emoji)')
+    expect(prompt).toContain('barbell')
+    expect(prompt).toContain('pullup')
+    expect(prompt).toContain('سوپرست‌ها (Supersets)')
+    expect(prompt).toContain('سیستم هرمی (Pyramid)')
+    expect(prompt).toContain('تکنیک‌های شدت (Intensifiers)')
+    expect(prompt).toContain('lastToFailure')
+    expect(prompt).toContain('warmupSets')
+  })
+
+  it('preserves advanced workout properties (supersets, pyramids, intensifiers) when parsing plans', () => {
+    const sample = SPORTS_CONFIG.bodybuilding.samplePlan
+    const res = parseAndNormalizePlan(JSON.stringify(sample), 'kg')
+    const day1 = res.bundle.routines[0]
+    expect(day1.emoji).toBe('barbell')
+    expect(day1.ex[0].warmupSets).toBe(2)
+    expect(day1.ex[0].note).toContain('کنترل فاز منفی')
+    expect(day1.ex[1].pyramid).toEqual([12, 10, 8])
+    expect(day1.ex[2].lastToFailure).toBe(true)
+    expect(day1.ex[3].sg).toBe('A')
+    expect(day1.ex[3].sgName).toBe('سوپرست بازو')
+    expect(day1.ex[4].sg).toBe('A')
+    expect(day1.ex[4].intensifier).toEqual({ type: 'dropset', count: 1, pct: 20 })
   })
 
   it('parses and normalizes standard JSON with sport bodybuilding', () => {
@@ -117,6 +140,47 @@ describe('plan-importer', () => {
     expect(prompt).toContain('خانه')
     expect(prompt).toContain('dumbbell')
     expect(prompt).toContain('bench')
+  })
+
+  it('blocks importing junk rep descriptions or superset labels as catalog exercises', () => {
+    const bogusPlan = {
+      opengym_plan: 1,
+      name: 'برنامه با شناسه‌های اشتباه',
+      routines: [
+        {
+          id: 'r-bogus',
+          name: 'روز اول',
+          ex: [
+            { id: 'A1', name: '۱۲ تکرار کامل', sets: 4, reps: 12 },
+            { id: 'A2', name: '۱۰ تکرار نیمه پایین بلافاصله بعد از حرکت اول', sets: 4, reps: 10 },
+            { id: 'B1', name: '۱۲ تکرار چرخشی', sets: 4, reps: 12 }
+          ]
+        }
+      ]
+    }
+    expect(() => parseAndNormalizePlan(bogusPlan, 'kg')).toThrow(/هیچ‌کدام از حرکات موجود در فایل در کاتالوگ برنامه یافت نشدند/)
+  })
+
+  it('filters out invalid IDs in strictCatalog mode while preserving valid catalog exercises', () => {
+    const mixedPlan = {
+      opengym_plan: 1,
+      name: 'برنامه ترکیبی',
+      routines: [
+        {
+          id: 'r-mixed',
+          name: 'سینه و ...',
+          ex: [
+            { id: '0025', name: 'پرس سینه با هالتر', sets: 4, reps: 10 },
+            { id: 'FAKE_99', name: 'حرکت الکی که در کاتالوگ نیست', sets: 3, reps: 12 }
+          ]
+        }
+      ]
+    }
+    const res = parseAndNormalizePlan(mixedPlan, 'kg', { strictCatalog: true })
+    expect(res.exerciseCount).toBe(1)
+    expect(res.bundle.routines[0].ex[0].id).toBe('0025')
+    expect(res.bundle.customEx.length).toBe(0)
+    expect(res.unresolvedCount).toBe(1)
   })
 })
 

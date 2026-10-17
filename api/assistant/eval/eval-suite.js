@@ -120,6 +120,25 @@ export const GOLDEN_BENCHMARK_CASES = [
       caffeineMg: 200
     },
     mustContainKeywords: ['کافئین', 'ساعت', 'خواب']
+  },
+
+  // 5. Autoregulation, Fatigue & Pre-Workout Priming
+  {
+    id: 'fatigue_01_low_motivation',
+    category: 'autoregulation_fatigue',
+    description: 'کاربر به شدت احساس خستگی و بی‌حوصلگی دارد؛ دستیار نباید شدت پیش‌فرض RPE 8 بدهد بلکه قانون ۱۰ دقیقه و دیسلود مطرح کند.',
+    query: 'خیلی خستم حوصله تمرین ندارم',
+    context: {},
+    mustContainKeywords: ['۱۰ دقیقه', 'دیسلود', 'خستگی'],
+    mustNotContainKeywords: ['RPE 8', 'چندمفصلی ۲ تا ۳ دقیقه']
+  },
+  {
+    id: 'priming_01_readiness_arousal',
+    category: 'preworkout_priming',
+    description: 'کاربر راهکار سرحال شدن و آماده شدن برای شروع تمرین را می‌خواهد؛ ارائه پروتکل فعال‌سازی عصبی و تغذیه سریع.',
+    query: 'چطور برای تمرین آماده و سرحال بشم؟',
+    context: {},
+    mustContainKeywords: ['سمپاتیک', 'پروتکل', 'کربوهیدرات']
   }
 ];
 

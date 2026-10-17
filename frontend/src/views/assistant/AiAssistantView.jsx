@@ -1333,11 +1333,11 @@ export default function AiAssistantView() {
               ))}
             </div>
 
-            {/* Specialist Prompt Bank Drawer Button (Luminescent Gradient) */}
+            {/* Specialist Prompt Bank Drawer Button (Luminescent Athletic Inset) */}
             <button
               type="button"
               onClick={() => setShowLibrarySheet(true)}
-              className="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/90 via-indigo-50/70 to-cyan-50/80 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-cyan-950/30 text-blue-950 dark:text-blue-100 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-3 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/90 via-indigo-50/70 to-cyan-50/80 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-cyan-950/30 text-blue-950 dark:text-blue-100 shadow-2xs hover:shadow-xs transition-all active:scale-[0.99] cursor-pointer"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-xs shrink-0">
@@ -1345,8 +1345,8 @@ export default function AiAssistantView() {
                 </div>
                 <div className="text-start min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[13px] font-extrabold text-[var(--label)]">
-                      {isFa ? 'بانک سناریوها و سوالات تخصصی تمرین' : 'Specialist Workout Prompt Bank'}
+                    <span className="text-[13px] font-black text-[var(--label)]">
+                      {isFa ? 'بانک سناریوها و پرسش‌های تمرین' : 'Workout & Movement Prompt Bank'}
                     </span>
                     <span className="text-[10px] font-black px-1.5 py-0.2 rounded-md bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/20">
                       {isFa ? `${formatDigits(totalSpecialistPromptsCount)} سناریو` : `${totalSpecialistPromptsCount} prompts`}
@@ -1358,7 +1358,7 @@ export default function AiAssistantView() {
                 </div>
               </div>
               <div className="flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full bg-blue-500/10 dark:bg-white/10 text-blue-600 dark:text-blue-300">
-                <Icon name="chevronDown" style={{ fontSize: 15 }} />
+                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
               </div>
             </button>
           </div>
@@ -1478,6 +1478,27 @@ export default function AiAssistantView() {
                             >
                               <span>{msg.action.label}</span>
                               <Icon name={isFa ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 14 }} />
+                            </button>
+                          </div>
+                        )}
+
+                        {/* 1-Tap Circuit Breaker Reset if Tripped */}
+                        {!isUser && msg.text && (msg.text.includes('Circuit Breaker') || msg.text.includes('مدار شکن')) && (
+                          <div className="mt-3 pt-2">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await fetch('/api/assistant/circuit-breaker/reset', { method: 'POST' });
+                                  toast(isFa ? 'مدار شکن ریست شد (CLOSED). سرور آماده دریافت مجدد است.' : 'Circuit breaker reset successfully');
+                                } catch (e) {
+                                  toast(isFa ? 'خطا در ارتباط با سرور' : 'Failed to reach server');
+                                }
+                              }}
+                              className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-[0.98] text-white text-[11.5px] font-bold shadow-md shadow-purple-600/25 transition-all cursor-pointer"
+                            >
+                              <Icon name="refresh" style={{ fontSize: 13 }} />
+                              <span>{isFa ? 'وصل مجدد و ریست مدار شکن (Reset Circuit Breaker)' : 'Reset Circuit Breaker'}</span>
                             </button>
                           </div>
                         )}
@@ -1963,7 +1984,7 @@ export default function AiAssistantView() {
               setSelectedCategory('all')
             }}
           />
-          <div className="relative z-10 w-full max-w-lg mx-auto bg-gradient-to-b from-white via-[#fafbff] to-[#f4f6fc] dark:from-[#161726] dark:via-[#131422] dark:to-[#0d0e17] rounded-t-[32px] sm:rounded-3xl p-5 pb-[calc(24px+var(--sab,0px))] shadow-2xl max-h-[92vh] flex flex-col animate-slide-up border-t sm:border border-blue-200/70 dark:border-white/[0.12] backdrop-blur-xl">
+          <div className="relative z-10 w-full max-w-lg mx-auto bg-white/95 dark:bg-[#121320]/95 backdrop-blur-2xl rounded-t-[32px] sm:rounded-3xl p-5 pb-[calc(22px+var(--sab,0px))] shadow-2xl max-h-[90vh] flex flex-col animate-slide-up border-t sm:border border-black/[0.08] dark:border-white/[0.12]">
             {/* Sheet Handle */}
             <button
               type="button"
@@ -1972,28 +1993,28 @@ export default function AiAssistantView() {
                 setLibrarySearch('')
                 setSelectedCategory('all')
               }}
-              className="w-16 h-3.5 mx-auto mb-2.5 flex items-center justify-center cursor-pointer group"
+              className="w-16 h-3 mx-auto mb-2 flex items-center justify-center cursor-pointer group"
               aria-label={isFa ? 'بستن کشو' : 'Close drawer'}
             >
-              <span className="w-12 h-1.5 rounded-full bg-black/20 dark:bg-white/25 group-hover:bg-black/40 dark:group-hover:bg-white/40 transition-colors" />
+              <span className="w-10 h-1 rounded-full bg-black/20 dark:bg-white/20 group-hover:bg-black/40 dark:group-hover:bg-white/40 transition-colors" />
             </button>
 
             {/* Header */}
             <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.08] mb-2">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white shadow-md shadow-blue-500/30 ring-2 ring-blue-500/20 shrink-0">
-                  <Icon name="sparkles" style={{ fontSize: 19 }} />
+                <div className="flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white shadow-md shadow-blue-600/25 ring-1 ring-white/20 shrink-0">
+                  <Icon name="sparkles" style={{ fontSize: 18 }} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 id="prompt-bank-sheet-title" className="text-[16px] font-black tracking-tight text-[var(--label)] m-0">
                       {isFa ? 'بانک سناریوها و پرسش‌های تمرین' : 'Workout & Movement Prompt Bank'}
                     </h3>
-                    <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 shrink-0">
+                    <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
                       {isFa ? `${formatDigits(totalSpecialistPromptsCount)} سناریو` : `${totalSpecialistPromptsCount} prompts`}
                     </span>
                   </div>
-                  <span className="text-[11px] text-[var(--label-2)] font-bold mt-0.5 block truncate">
+                  <span className="text-[11px] text-[var(--label-2)] font-medium mt-0.5 block truncate">
                     {isFa ? 'پرسش‌های استاندارد بدنسازی، بیومکانیک و اضافه‌بار' : 'Standard hypertrophy, biomechanics & overload prompts'}
                   </span>
                 </div>
@@ -2005,7 +2026,7 @@ export default function AiAssistantView() {
                   setLibrarySearch('')
                   setSelectedCategory('all')
                 }}
-                className="w-8 h-8 flex items-center justify-center rounded-xl bg-black/[0.05] dark:bg-white/[0.07] hover:bg-black/10 dark:hover:bg-white/15 text-[var(--label)] transition-all active:scale-90 cursor-pointer shrink-0"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[var(--label)] transition-all active:scale-90 cursor-pointer shrink-0"
                 aria-label={isFa ? 'بستن' : 'Close'}
               >
                 <Icon name="xmark" style={{ fontSize: 16 }} />
@@ -2014,7 +2035,7 @@ export default function AiAssistantView() {
 
             {/* Quick Search Bar */}
             <div className="pt-2 pb-2.5">
-              <div className="relative flex items-center rounded-2xl border border-black/[0.07] dark:border-white/[0.09] bg-white/90 dark:bg-white/[0.04] backdrop-blur-md px-3.5 py-2.5 text-start shadow-inner-xs focus-within:border-blue-500 dark:focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/15 transition-all">
+              <div className="relative flex items-center rounded-2xl border border-black/[0.07] dark:border-white/[0.09] bg-black/[0.02] dark:bg-white/[0.04] focus-within:bg-white dark:focus-within:bg-[#171827] px-3.5 py-2.5 text-start shadow-inner-xs focus-within:border-blue-500 dark:focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/15 transition-all">
                 <span className="text-blue-600 dark:text-blue-400 me-2.5 flex-shrink-0">
                   <Icon name="search" style={{ fontSize: 16 }} />
                 </span>
@@ -2023,7 +2044,7 @@ export default function AiAssistantView() {
                   value={librarySearch}
                   onChange={e => setLibrarySearch(e.target.value)}
                   placeholder={isFa ? 'جستجو در موضوعات (اسکوات، پرس، RIR، حجم)...' : 'Search prompts (squat, press, RIR)...'}
-                  className="w-full bg-transparent text-[13px] text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none"
+                  className="w-full bg-transparent text-[13px] font-medium text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none"
                   dir="auto"
                 />
                 {librarySearch && (
@@ -2064,7 +2085,7 @@ export default function AiAssistantView() {
                     className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[11.5px] font-black transition-all cursor-pointer select-none active:scale-95 ${
                       active
                         ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white shadow-xs shadow-blue-600/30'
-                        : 'bg-white/80 dark:bg-white/[0.04] text-[var(--label-2)] hover:text-[var(--label)] border border-black/[0.05] dark:border-white/[0.06] hover:bg-black/[0.02] dark:hover:bg-white/[0.08]'
+                        : 'bg-black/[0.03] dark:bg-white/[0.04] text-[var(--label-2)] hover:text-[var(--label)] border border-black/[0.04] dark:border-white/[0.06] hover:bg-black/[0.06] dark:hover:bg-white/[0.08]'
                     }`}
                   >
                     <span>{tab.label}</span>
@@ -2117,19 +2138,19 @@ export default function AiAssistantView() {
                 filteredSpecialists.map(group => (
                   <div
                     key={group.id}
-                    className="flex flex-col rounded-2xl border border-black/[0.05] dark:border-white/[0.07] bg-white/80 dark:bg-white/[0.03] backdrop-blur-sm p-3.5 shadow-2xs hover:shadow-xs transition-all"
+                    className="flex flex-col space-y-2"
                   >
-                    {/* Category Header Row */}
-                    <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-black/[0.04] dark:border-white/[0.04]">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className={`flex items-center justify-center w-8 h-8 rounded-xl ${group.bg} ${group.text} shadow-2xs shrink-0 ring-1 ring-black/[0.04] dark:ring-white/[0.06]`}>
-                          <Icon name={group.icon} style={{ fontSize: 16 }} />
+                    {/* Category Header Row (Clean, unboxed) */}
+                    <div className="flex items-center justify-between px-1 pt-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className={`flex items-center justify-center w-7 h-7 rounded-xl ${group.bg} ${group.text} shadow-2xs shrink-0 ring-1 ring-black/[0.04] dark:ring-white/[0.06]`}>
+                          <Icon name={group.icon} style={{ fontSize: 14 }} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-[13px] font-black text-[var(--label)] m-0 truncate">
+                          <h4 className="text-[12.5px] font-black text-[var(--label)] m-0 truncate">
                             {group.title}
                           </h4>
-                          <p className="text-[10.5px] text-[var(--label-2)] m-0 mt-0.5 font-medium truncate">
+                          <p className="text-[10px] text-[var(--label-2)] m-0 font-medium truncate">
                             {group.subtitle}
                           </p>
                         </div>
@@ -2139,8 +2160,8 @@ export default function AiAssistantView() {
                       </span>
                     </div>
 
-                    {/* Prompts interactive cards */}
-                    <div className="flex flex-col gap-2">
+                    {/* Unified Prompts List (Inset Grouped without nested cards) */}
+                    <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-white/[0.02] backdrop-blur-sm divide-y divide-black/[0.04] dark:divide-white/[0.04] overflow-hidden shadow-2xs">
                       {group.prompts.map((p, pIdx) => (
                         <button
                           key={p.id}
@@ -2151,18 +2172,18 @@ export default function AiAssistantView() {
                             setSelectedCategory('all')
                             handleSend(p.question)
                           }}
-                          className="group relative flex items-center justify-between text-start p-3 rounded-xl border border-black/[0.04] dark:border-white/[0.05] bg-white dark:bg-white/[0.02] hover:bg-gradient-to-r hover:from-blue-50/80 hover:to-indigo-50/50 dark:hover:from-blue-950/40 dark:hover:to-indigo-950/30 hover:border-blue-400/50 dark:hover:border-blue-700/60 text-[12.5px] font-bold text-[var(--label)] leading-relaxed transition-all active:scale-[0.985] cursor-pointer shadow-2xs hover:shadow-xs"
+                          className="group w-full flex items-center justify-between text-start px-3.5 py-3 hover:bg-blue-50/70 dark:hover:bg-blue-950/30 transition-all cursor-pointer focus:outline-none focus-visible:bg-blue-50 dark:focus-visible:bg-blue-950/40"
                         >
-                          <div className="flex items-start gap-2.5 flex-1 pe-2.5">
-                            <span className="w-5 h-5 rounded-md bg-black/[0.03] dark:bg-white/[0.05] group-hover:bg-blue-500/10 group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-center text-[10px] font-black text-[var(--label-3)] shrink-0 mt-0.5 transition-colors">
+                          <div className="flex items-start gap-2.5 flex-1 pe-2.5 min-w-0">
+                            <span className="w-5 h-5 rounded-md bg-black/[0.03] dark:bg-white/[0.05] group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center text-[10px] font-black text-[var(--label-3)] shrink-0 mt-0.5 transition-colors">
                               {formatDigits(pIdx + 1)}
                             </span>
-                            <span className="group-hover:text-blue-950 dark:group-hover:text-blue-100 transition-colors">
+                            <span className="text-[12.5px] font-semibold text-[var(--label)] group-hover:text-blue-950 dark:group-hover:text-blue-100 leading-relaxed transition-colors">
                               {p.question}
                             </span>
                           </div>
-                          <div className="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/[0.03] dark:bg-white/[0.05] group-hover:bg-blue-600 group-hover:text-white text-[11px] font-black text-[var(--label-3)] transition-all">
-                            <span className="hidden sm:inline text-[10px]">{isFa ? 'ارسال' : 'Send'}</span>
+                          <div className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/[0.03] dark:bg-white/[0.05] group-hover:bg-blue-600 group-hover:text-white text-[10.5px] font-black text-[var(--label-3)] transition-all group-active:scale-95">
+                            <span className="hidden sm:inline">{isFa ? 'ارسال' : 'Send'}</span>
                             <Icon
                               name={isFa ? 'arrowLeft' : 'arrowRight'}
                               style={{ fontSize: 11 }}

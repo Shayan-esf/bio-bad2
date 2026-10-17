@@ -66,7 +66,8 @@ export default function ExerciseFilterBar({
   onlyFavs, setOnlyFavs, favCount,
   onlyWarmup, onToggleWarmup,
   openFilters, activeFilterCount, clearAllFilters,
-  resultCount, narrowed
+  resultCount, narrowed,
+  profile, isFilteringProfile
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const inputRef = useRef(null)
@@ -123,7 +124,7 @@ export default function ExerciseFilterBar({
   const hasMoreBps = !showAllBps && availableBps.length > visibleBps.length
 
   const defaultEqs = useMemo(() => {
-    const common = ['bodyweight', 'dumbbell', 'barbell', 'cable']
+    const common = ['body weight', 'dumbbell', 'barbell', 'cable']
     const first = common.filter(item => eqList.includes(item)).slice(0, 3)
     return first.length ? first : eqList.slice(0, 3)
   }, [eqList])
@@ -204,21 +205,7 @@ export default function ExerciseFilterBar({
           </span>
         </button>
 
-        {/* Search Toggle Button */}
-        <button
-          type="button"
-          aria-pressed={searchOpen || !!q}
-          className={`shrink-0 flex-none h-10 w-10 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center ${
-            searchOpen || q
-              ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-xs'
-              : 'bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border-black/10 dark:border-white/10 text-[var(--label)] shadow-2xs'
-          }`}
-          onClick={() => setSearchOpen?.(v => !v)}
-          title={isFa ? 'جستجوی حرکات' : t('Search exercises…')}
-          aria-label={t('Search exercises…')}
-        >
-          <Icon name="magnifier" style={{ fontSize: 15 }} />
-        </button>
+        
 
         {/* View Mode Grid/List Toggle */}
         <div className="shrink-0 flex-none">
@@ -483,8 +470,11 @@ export default function ExerciseFilterBar({
                 : 'bg-[var(--surface-2)] text-[var(--label)] hover:text-black dark:hover:text-white hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 font-medium'
             }`}
             onClick={() => toggleEq('')}
+            title={isFilteringProfile && profile ? (isFa ? `نمایش تمام حرکات پروفایل «${profile.name}»` : t('All exercises in profile "{0}"', profile.name)) : (isFa ? 'نمایش همه تجهیزات کاتالوگ' : t('All equipment'))}
           >
-            {isFa ? 'همه تجهیزات' : t('All equipment')}
+            {isFilteringProfile && profile
+              ? (isFa ? `همه (${profile.name})` : t('All ({0})', profile.name))
+              : (isFa ? 'همه تجهیزات' : t('All equipment'))}
           </button>
           {visibleEqs.map(item => {
             const active = isEqActive(item)

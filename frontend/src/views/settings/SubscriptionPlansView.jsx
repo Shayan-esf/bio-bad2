@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
+import { api } from '../../lib/api/api.js'
 import { baseLang, getLang } from '../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import {
@@ -28,6 +29,45 @@ export default function SubscriptionPlansView() {
   const [selectedCycle, setSelectedCycle] = useState(currentSub.cycle || 'halfYear')
   const [isProcessing, setIsProcessing] = useState(false)
   const [showConfirmModal, setShowConfirmModal] = useState(false)
+  const [voucherCode, setVoucherCode] = useState('')
+  const [isRedeeming, setIsRedeeming] = useState(false)
+
+  const handleRedeemVoucher = async () => {
+    const code = voucherCode.trim().toUpperCase()
+    if (!code) return toast(isFa ? 'لطفاً کد اشتراک را وارد کنید' : 'Enter code')
+    try {
+      setIsRedeeming(true)
+      const res = await api('/api/subscription/redeem', {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      })
+      update(draft => {
+        if (!draft.subscription) draft.subscription = { ...DEFAULT_SUBSCRIPTION }
+        draft.subscription.tier = res.tier
+        draft.subscription.cycle = res.cycle || 'monthly'
+        draft.subscription.daysLeft = (draft.subscription.daysLeft || 0) + res.durationDays
+        draft.subscription.periodDays = Math.max(draft.subscription.periodDays || 0, res.durationDays)
+        draft.subscription.isTrial = false
+        draft.subscription.autoRenew = true
+        const invoice = {
+          id: `inv_${Date.now().toString().slice(-4)}`,
+          title: `فعال‌سازی کد اشتراک ${res.code} (${toPersianDigits(res.durationDays)} روزه)`,
+          date: isFa ? 'هم‌اکنون' : 'Just now',
+          amount: 0,
+          status: 'paid',
+          refId: 'CODE-' + res.code,
+        }
+        draft.subscription.invoices = [invoice, ...(draft.subscription.invoices || [])]
+      })
+      toast(isFa ? `کد اشتراک فعال شد! ${toPersianDigits(res.durationDays)} روز اشتراک افزوده شد.` : res.message)
+      setVoucherCode('')
+      nav('/settings/subscription')
+    } catch (err) {
+      toast(err.message || (isFa ? 'کد اشتراک نامعتبر است' : 'Invalid code'))
+    } finally {
+      setIsRedeeming(false)
+    }
+  }
 
   const pricing = calcPlanPrice(selectedTier, selectedCycle, null, planTiers)
   const activePlanObj = planTiers[selectedTier] || planTiers.plus || PLAN_TIERS.plus
@@ -262,6 +302,86 @@ export default function SubscriptionPlansView() {
           </span>
         </div>
       )}
+
+      {/* Voucher Code Activation Box */}
+      <div
+        style={{
+          margin: '0 auto 20px',
+          padding: '16px 18px',
+          borderRadius: 20,
+          background: 'var(--surface-2)',
+          border: '1px solid var(--sep)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 10,
+              background: 'color-mix(in srgb, var(--acc) 15%, transparent)',
+              color: 'var(--acc)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="key" size={17} />
+          </div>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 13.5, color: 'var(--label)' }}>
+              {isFa ? 'کد اشتراک یا کارت هدیه دارید؟' : 'Have a Subscription Voucher?'}
+            </div>
+            <div style={{ fontSize: 11.5, color: 'var(--label-2)' }}>
+              {isFa
+                ? 'با وارد کردن کد اختصاصی، اشتراک شما بدون نیاز به پرداخت فعال می‌شود.'
+                : 'Enter your voucher code to activate membership instantly without payment.'}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+          <input
+            type="text"
+            value={voucherCode}
+            onChange={e => setVoucherCode(e.target.value.toUpperCase())}
+            placeholder={isFa ? 'مثال: BIO-PLUS-30' : 'e.g. BIO-PLUS-30'}
+            style={{
+              flex: 1,
+              padding: '10px 14px',
+              borderRadius: 12,
+              border: '1px solid var(--sep)',
+              background: 'var(--surface)',
+              color: 'var(--label)',
+              fontSize: 13.5,
+              fontWeight: 800,
+              letterSpacing: '0.04em',
+              textTransform: 'uppercase',
+              direction: 'ltr',
+              textAlign: 'center',
+            }}
+          />
+          <button
+            type="button"
+            disabled={isRedeeming || !voucherCode.trim()}
+            onClick={handleRedeemVoucher}
+            className="btn primary"
+            style={{
+              padding: '10px 18px',
+              borderRadius: 12,
+              fontSize: 13,
+              fontWeight: 700,
+              cursor: isRedeeming ? 'wait' : 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {isRedeeming ? (isFa ? 'درحال بررسی...' : 'Checking...') : (isFa ? 'فعال‌سازی کد' : 'Redeem')}
+          </button>
+        </div>
+      </div>
 
       {/* 5. Plan Cards Matrix */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

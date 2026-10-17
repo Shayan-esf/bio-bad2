@@ -36,6 +36,7 @@ export default function SleepLogModalSheet({
   const [quality, setQuality] = useState(existing.quality || 'good')
   const [selectedFactors, setSelectedFactors] = useState(existing.factors || [])
   const [notes, setNotes] = useState(existing.notes || '')
+  const [activePicker, setActivePicker] = useState(null) // null | 'bed' | 'wake'
 
   // Live Calculations
   const mainDuration = useMemo(
@@ -126,8 +127,8 @@ export default function SleepLogModalSheet({
       </div>
 
       {/* 2. Sleep Timing (Bedtime & Wake Time Pickers) */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="p-3 rounded-2xl bg-[var(--surface-subcard)] border border-black/[0.04] dark:border-white/[0.05]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="p-3 rounded-2xl bg-[var(--surface-subcard)] border border-black/[0.04] dark:border-white/[0.05] transition-all">
           <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[var(--label-2)] mb-2">
             <Icon name="moon" style={{ fontSize: 13, color: '#0284C7' }} />
             <span>{isFa ? 'ساعت به تخت رفتن' : 'Bedtime'}</span>
@@ -135,10 +136,14 @@ export default function SleepLogModalSheet({
           <CaffeineTimePicker24
             value={bedTime}
             onChange={setBedTime}
+            isOpen={activePicker === 'bed'}
+            onToggle={open => setActivePicker(open ? 'bed' : null)}
+            themeColor="#0284C7"
+            compact
           />
         </div>
 
-        <div className="p-3 rounded-2xl bg-[var(--surface-subcard)] border border-black/[0.04] dark:border-white/[0.05]">
+        <div className="p-3 rounded-2xl bg-[var(--surface-subcard)] border border-black/[0.04] dark:border-white/[0.05] transition-all">
           <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[var(--label-2)] mb-2">
             <Icon name="sun" style={{ fontSize: 13, color: '#F59E0B' }} />
             <span>{isFa ? 'ساعت بیدار شدن' : 'Wake Time'}</span>
@@ -146,6 +151,10 @@ export default function SleepLogModalSheet({
           <CaffeineTimePicker24
             value={wakeTime}
             onChange={setWakeTime}
+            isOpen={activePicker === 'wake'}
+            onToggle={open => setActivePicker(open ? 'wake' : null)}
+            themeColor="#F59E0B"
+            compact
           />
         </div>
       </div>
