@@ -116,17 +116,6 @@ export default function HealthView() {
 
   const handleCardClick = (cardConfig) => {
     if (loading) return
-    if (!isConnected) {
-      setComingSoonFeature({
-        ...cardConfig,
-        reason: 'disconnected',
-      })
-      return
-    }
-    if (cardConfig?.route) {
-      nav(cardConfig.route)
-      return
-    }
     setComingSoonFeature(cardConfig)
   }
 
@@ -168,10 +157,19 @@ export default function HealthView() {
           loading={loading}
           statusInfo={telemetry.syncStatus.statusInfo}
           healthConfig={telemetry.syncStatus.healthConfig}
-          onOpenSettings={() => setShowSettingsSheet(true)}
           onManualSync={handleManualSync}
           syncing={syncing}
-          onClick={() => setShowSettingsSheet(true)}
+          onClick={() =>
+            handleCardClick({
+              label: isFa ? 'پایشگر و اتصال Health Connect' : 'Health Connect Hub',
+              icon: 'sensors',
+              tone: 'emerald',
+              metricValue: isConnected
+                ? (isFa ? 'همگام‌سازی پیوسته' : 'Active Telemetry')
+                : (isFa ? 'سرویس وصل نیست' : 'Not Connected'),
+              metricSub: isFa ? 'تله‌متری سنسورها' : 'Sensor Telemetry',
+            })
+          }
         />
 
         {/* Steps & Activity Card (Gated by Addon) */}
@@ -457,10 +455,6 @@ export default function HealthView() {
           feature={comingSoonFeature}
           close={() => setComingSoonFeature(null)}
           isFa={isFa}
-          onOpenSettings={() => {
-            setComingSoonFeature(null)
-            setShowSettingsSheet(true)
-          }}
         />
       )}
     </div>

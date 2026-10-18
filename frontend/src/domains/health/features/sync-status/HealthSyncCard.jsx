@@ -78,13 +78,13 @@ export default function HealthSyncCard({
           onClick={e => {
             e.stopPropagation()
             if (isChecking) return
-            if (onOpenSettings) onOpenSettings()
-            else if (onClick) onClick()
+            if (onClick) onClick()
+            else if (onOpenSettings) onOpenSettings()
           }}
           disabled={isChecking}
           className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40"
-          title={isFa ? 'مدیریت و تنظیمات اتصال' : 'Manage connection'}
-          aria-label={isFa ? 'مدیریت و تنظیمات اتصال' : 'Manage connection'}
+          title={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
+          aria-label={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
         >
           <Icon name="chevronRight" style={{ fontSize: 13 }} />
         </button>

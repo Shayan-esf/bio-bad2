@@ -91,7 +91,7 @@ describe('HealthSyncCard', () => {
       )
     })
 
-    const headerBtn = host.querySelector('button[aria-label="مدیریت و تنظیمات اتصال"]')
+    const headerBtn = host.querySelector('button[aria-label="مشاهده جزئیات همگام‌سازی"]')
     expect(headerBtn).not.toBeNull()
     act(() => {
       headerBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -127,7 +127,7 @@ describe('HealthSyncCard', () => {
     expect(text).toContain('در حال اسکن سنسورها...')
 
     // Check header and sync buttons are disabled
-    const headerBtn = host.querySelector('button[aria-label="مدیریت و تنظیمات اتصال"]')
+    const headerBtn = host.querySelector('button[aria-label="مشاهده جزئیات همگام‌سازی"]')
     expect(headerBtn?.disabled).toBe(true)
 
     const syncBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('در حال بررسی...'))

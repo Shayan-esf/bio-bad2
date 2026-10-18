@@ -16,7 +16,6 @@ export default function HealthComingSoonModalSheet({
   },
   close,
   isFa = true,
-  onOpenSettings,
 }) {
   return (
     <div
@@ -69,7 +68,7 @@ export default function HealthComingSoonModalSheet({
             <CardIcon name={feature.icon || 'activity'} tone={feature.tone || 'emerald'} size="md" />
             <div>
               <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 900, color: 'var(--label)', letterSpacing: '-0.02em' }}>
-                {isFa ? (feature.reason === 'disconnected' ? 'اتصال سرویس سلامت' : `جزئیات ${feature.label}`) : (feature.reason === 'disconnected' ? 'Health Connect Sync' : `${feature.label} Details`)}
+                {isFa ? `جزئیات ${feature.label}` : `${feature.label} Details`}
               </h2>
               <div style={{ marginTop: 4 }}>
                 <span
@@ -81,9 +80,9 @@ export default function HealthComingSoonModalSheet({
                     borderRadius: 999,
                     fontSize: '11px',
                     fontWeight: 800,
-                    backgroundColor: feature.reason === 'disconnected' ? 'rgba(239, 68, 68, 0.12)' : 'rgba(139, 92, 246, 0.12)',
-                    color: feature.reason === 'disconnected' ? '#EF4444' : '#8B5CF6',
-                    border: `1px solid ${feature.reason === 'disconnected' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(139, 92, 246, 0.25)'}`,
+                    backgroundColor: 'rgba(139, 92, 246, 0.12)',
+                    color: '#8B5CF6',
+                    border: '1px solid rgba(139, 92, 246, 0.25)',
                   }}
                 >
                   <span
@@ -91,12 +90,10 @@ export default function HealthComingSoonModalSheet({
                       width: 6,
                       height: 6,
                       borderRadius: '50%',
-                      backgroundColor: feature.reason === 'disconnected' ? '#EF4444' : '#8B5CF6',
+                      backgroundColor: '#8B5CF6',
                     }}
                   />
-                  {feature.reason === 'disconnected'
-                    ? (isFa ? 'سرویس وصل نیست و به زودی وصل می‌شود' : 'Service Disconnected')
-                    : (isFa ? 'به زودی تکمیل می‌شود' : 'Coming Soon')}
+                  {isFa ? 'به زودی تکمیل می‌شود' : 'Coming Soon'}
                 </span>
               </div>
             </div>
@@ -171,13 +168,11 @@ export default function HealthComingSoonModalSheet({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
             <Icon
-              name={feature.reason === 'disconnected' ? 'sensors' : 'sparkles'}
-              style={{ fontSize: 16, color: feature.reason === 'disconnected' ? '#EF4444' : '#8B5CF6' }}
+              name="sparkles"
+              style={{ fontSize: 16, color: '#8B5CF6' }}
             />
             <span style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--label)' }}>
-              {feature.reason === 'disconnected'
-                ? (isFa ? 'سرویس وصل نیست و به زودی وصل می‌شود' : 'Service Disconnected')
-                : (isFa ? 'این صفحه به زودی تکمیل می‌شود' : 'Coming Soon in Development')}
+              {isFa ? 'این صفحه به زودی تکمیل می‌شود' : 'Coming Soon in Development'}
             </span>
           </div>
           <p
@@ -189,11 +184,7 @@ export default function HealthComingSoonModalSheet({
               fontWeight: 500,
             }}
           >
-            {feature.reason === 'disconnected'
-              ? (isFa
-                  ? `اتصال به سرویس داده‌های سلامت یا ساعت هوشمند برقرار نیست. برای دریافت خودکار شاخص‌های «${feature.label}»، وارد تنظیمات سلامت شوید تا ارتباط با سنسورها برقرار گردد.`
-                  : `Health Connect is not currently connected. Open health settings to enable sensor sync for "${feature.label}".`)
-              : isFa
+            {isFa
               ? `صفحه اختصاصی و تحلیل جامع «${feature.label}» در حال توسعه است و به زودی با نمودارهای زمانی ۲۴ ساعته، پایش لحظه‌ای و توصیه‌های هوشمند تمرینی تکمیل خواهد شد.`
               : `Dedicated deep analytics for "${feature.label}" is currently in development and will arrive in the upcoming update with 24h charts and guidance.`}
           </p>
@@ -316,32 +307,6 @@ export default function HealthComingSoonModalSheet({
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', gap: 10 }}>
-          {feature.reason === 'disconnected' && onOpenSettings && (
-            <button
-              type="button"
-              onClick={() => {
-                if (onOpenSettings) onOpenSettings()
-              }}
-              style={{
-                flex: 1,
-                padding: '13px 18px',
-                borderRadius: 14,
-                backgroundColor: 'var(--primary-action, #0A090A)',
-                color: 'var(--on-primary, #FFFFFF)',
-                fontWeight: 800,
-                fontSize: '13.5px',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-              }}
-            >
-              <Icon name="gear" style={{ fontSize: 15 }} />
-              <span>{isFa ? 'تنظیمات سلامت' : 'Health Settings'}</span>
-            </button>
-          )}
           <button
             type="button"
             onClick={close}
@@ -349,11 +314,11 @@ export default function HealthComingSoonModalSheet({
               flex: 1,
               padding: '13px 18px',
               borderRadius: 14,
-              backgroundColor: feature.reason === 'disconnected' ? 'var(--surface-2)' : 'var(--primary-action, #0A090A)',
-              color: feature.reason === 'disconnected' ? 'var(--label)' : 'var(--on-primary, #FFFFFF)',
+              backgroundColor: 'var(--primary-action, #0A090A)',
+              color: 'var(--on-primary, #FFFFFF)',
               fontWeight: 800,
               fontSize: '13.5px',
-              border: feature.reason === 'disconnected' ? '1px solid var(--border)' : 'none',
+              border: 'none',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
