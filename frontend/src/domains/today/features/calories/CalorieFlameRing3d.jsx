@@ -166,7 +166,7 @@ export default function CalorieFlameRing3d({
           className="text-[13px] font-black leading-none text-white tracking-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]"
           style={{ fontFamily: 'var(--font-num, inherit)' }}
         >
-          {isFa ? toFaNum(clampedPct) : clampedPct}٪
+          {pct != null ? `${isFa ? toFaNum(clampedPct) : clampedPct}٪` : '--'}
         </span>
       </div>
     </div>

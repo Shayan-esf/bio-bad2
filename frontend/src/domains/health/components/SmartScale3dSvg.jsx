@@ -92,7 +92,7 @@ export default function SmartScale3dSvg({
           fontWeight="900"
           letterSpacing="-0.03em"
         >
-          {toPersianDigits(bodyFat)}٪
+          {bodyFat != null ? `${toPersianDigits(bodyFat)}٪` : '--'}
         </text>
 
         <text

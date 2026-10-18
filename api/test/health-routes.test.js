@@ -212,6 +212,23 @@ test('POST /api/health-metrics/sync: handles travel and timezone offsets correct
   assert.equal(store.dailySummaries['2026-10-19'].sleepMinutes, 480);
 });
 
+test('GET /api/health-metrics/history: returns audit log of sync events', async () => {
+  const harness = createHarness();
+  const res = await harness.call('GET /api/health-metrics/history', {
+    url: 'http://localhost/api/health-metrics/history?limit=10'
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  assert.ok(Array.isArray(res.body.history));
+  assert.ok(res.body.history.length > 0);
+
+  const latest = res.body.history[0];
+  assert.ok(latest.id.startsWith('sync_'));
+  assert.equal(latest.status, 'success');
+  assert.ok(latest.timestamp > 0);
+  assert.equal(res.body.totalSyncs, res.body.history.length);
+});
+
 test('GET /api/health-metrics/status: reports telemetry status and counts', async () => {
   const harness = createHarness();
   const res = await harness.call('GET /api/health-metrics/status');

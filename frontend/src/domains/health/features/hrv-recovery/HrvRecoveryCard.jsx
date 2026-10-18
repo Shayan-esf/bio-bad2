@@ -9,11 +9,13 @@ export default function HrvRecoveryCard({
   baselineMs = 58,
   readinessScore = 84,
   status = 'optimal',
+  hasData = hrvMs != null,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const diff = hrvMs - baselineMs
-  const isAbove = diff >= 0
+  const isAvailable = hasData && hrvMs != null
+  const diff = isAvailable && baselineMs != null ? (hrvMs - baselineMs) : null
+  const isAbove = diff != null ? diff >= 0 : true
 
   const statusConfig = {
     optimal: {
@@ -43,6 +45,10 @@ export default function HrvRecoveryCard({
     insight: isFa ? 'سیستم عصبی در وضعیت تعادل قرار دارد.' : 'Autonomic nervous system is in balance.'
   }
 
+  const insightText = !isAvailable
+    ? (isFa ? 'داده‌های تغییرپذیری ضربان (HRV) در طول خواب عمیق شبانه ثبت می‌شوند' : 'HRV telemetry recorded during deep sleep')
+    : statusConfig.insight
+
   return (
     <div
       className="card purple"
@@ -69,36 +75,21 @@ export default function HrvRecoveryCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <CardIcon name="heart" tone="purple" size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'تغییرپذیری ضربان قلب (HRV)' : 'Heart Rate Variability'}
-              </h3>
-              <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  backgroundColor: `${statusConfig.color}20`,
-                  color: statusConfig.color,
-                  border: `1px solid ${statusConfig.color}40`,
-                }}
-              >
-                {statusConfig.label}
-              </span>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: 15,
+                fontWeight: 800,
+                color: 'var(--label)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {isFa ? 'تغییرپذیری ضربان قلب (HRV)' : 'Heart Rate Variability'}
+            </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa
-                ? 'شاخص RMSSD و توازن سیستم عصبی خودکار (CNS)'
-                : 'RMSSD index & Autonomic nervous balance'}
+              {isAvailable
+                ? (isFa ? 'شاخص RMSSD و توازن سیستم عصبی خودکار (CNS)' : 'RMSSD index & Autonomic nervous balance')
+                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No HRV recorded today')}
             </div>
           </div>
         </div>
@@ -139,7 +130,7 @@ export default function HrvRecoveryCard({
                 lineHeight: 1.1,
               }}
             >
-              {toPersianDigits(hrvMs)}
+              {isAvailable ? toPersianDigits(hrvMs) : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               ms (RMSSD)
@@ -157,11 +148,11 @@ export default function HrvRecoveryCard({
               textOverflow: 'ellipsis',
             }}
           >
-            {statusConfig.insight}
+            {insightText}
           </div>
         </div>
 
-        <HrvSinus3dSvg score={readinessScore} label={isFa ? 'ریکاوری' : 'Recovery'} status={status} size={86} />
+        <HrvSinus3dSvg score={isAvailable ? readinessScore : null} hrvMs={isAvailable ? hrvMs : null} label={isFa ? 'ریکاوری' : 'Recovery'} status={status} size={86} />
       </div>
 
       {/* 3. Sub-metrics Row */}
@@ -180,23 +171,23 @@ export default function HrvRecoveryCard({
             {isFa ? 'خط پایه فردی' : 'Baseline'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(baselineMs)} ms
+            {isAvailable && baselineMs != null ? `${toPersianDigits(baselineMs)} ms` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'انحراف روزانه' : 'Daily Delta'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: isAbove ? '#10B981' : '#EF4444' }}>
-            {isAbove ? '+' : ''}{toPersianDigits(diff)} ms
+          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable && diff != null ? (isAbove ? '#10B981' : '#EF4444') : 'var(--label-2)' }}>
+            {isAvailable && diff != null ? `${isAbove ? '+' : ''}${toPersianDigits(diff)} ms` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'وضعیت CNS' : 'CNS State'}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: statusConfig.color, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
-            {statusConfig.label}
+          <span style={{ fontSize: 12, fontWeight: 800, color: isAvailable ? statusConfig.color : 'var(--label-2)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
+            {isAvailable ? statusConfig.label : '--'}
           </span>
         </div>
       </div>

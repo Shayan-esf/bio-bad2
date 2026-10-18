@@ -10,31 +10,34 @@ export default function HealthSyncCard({
   onOpenSettings,
   onManualSync,
   syncing = false,
+  loading = false,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const isConnected = statusInfo?.status === 'available' && healthConfig?.on
+  const isChecking = loading || statusInfo?.status === 'checking'
+  const isConnected = !isChecking && statusInfo?.status === 'available' && healthConfig?.on
   const lastSyncDate = healthConfig?.at ? new Date(healthConfig.at) : null
   const lastSyncStr = lastSyncDate
     ? `${String(lastSyncDate.getHours()).padStart(2, '0')}:${String(lastSyncDate.getMinutes()).padStart(2, '0')}`
     : null
 
   const handleCardClick = () => {
+    if (isChecking) return
     if (onClick) onClick()
     else if (onOpenSettings) onOpenSettings()
   }
 
   return (
     <div
-      className="card emerald"
-      data-tone="emerald"
+      className={`card ${isChecking ? 'sky' : isConnected ? 'emerald' : 'amber'}`}
+      data-tone={isChecking ? 'sky' : isConnected ? 'emerald' : 'amber'}
       onClick={handleCardClick}
       style={{
         padding: '16px',
         marginBottom: 16,
         position: 'relative',
         overflow: 'hidden',
-        cursor: 'pointer',
+        cursor: isChecking ? 'default' : 'pointer',
       }}
     >
       {/* 1. Header Row */}
@@ -48,36 +51,23 @@ export default function HealthSyncCard({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="sensors" tone="emerald" size="md" />
+          <CardIcon name="sensors" tone={isChecking ? 'sky' : isConnected ? 'emerald' : 'amber'} size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'پایشگر و اتصال Health Connect' : 'Health Connect Hub'}
-              </h3>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
-                  isConnected
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                }`}
-              >
-                {isConnected
-                  ? (isFa ? 'متصل و فعال' : 'Connected')
-                  : (isFa ? 'اقدام لازم' : 'Action needed')}
-              </span>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: 15,
+                fontWeight: 800,
+                color: 'var(--label)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {isFa ? 'پایشگر و اتصال Health Connect' : 'Health Connect Hub'}
+            </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa
-                ? 'جریان تله‌متری خودکار ساعت هوشمند و سنسورهای زیستی'
-                : 'Wearable sensor telemetry stream'}
+              {isChecking
+                ? (isFa ? 'بررسی ارتباط با Health Connect و وضعیت سنسورها' : 'Checking Health Connect & sensor stream')
+                : (isFa ? 'جریان تله‌متری خودکار ساعت هوشمند و سنسورهای زیستی' : 'Wearable sensor telemetry stream')}
             </div>
           </div>
         </div>
@@ -87,10 +77,12 @@ export default function HealthSyncCard({
           type="button"
           onClick={e => {
             e.stopPropagation()
+            if (isChecking) return
             if (onOpenSettings) onOpenSettings()
             else if (onClick) onClick()
           }}
-          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          disabled={isChecking}
+          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40"
           title={isFa ? 'مدیریت و تنظیمات اتصال' : 'Manage connection'}
           aria-label={isFa ? 'مدیریت و تنظیمات اتصال' : 'Manage connection'}
         >
@@ -119,7 +111,11 @@ export default function HealthSyncCard({
                 lineHeight: 1.1,
               }}
             >
-              {isConnected ? (isFa ? 'همگام‌سازی پیوسته' : 'Active Telemetry') : (isFa ? 'اتصال قطع است' : 'Disconnected')}
+              {isChecking
+                ? (isFa ? 'در حال بررسی اتصال' : 'Checking Connection')
+                : isConnected
+                ? (isFa ? 'همگام‌سازی پیوسته' : 'Active Telemetry')
+                : (isFa ? 'سرویس وصل نیست' : 'Not Connected')}
             </span>
           </div>
 
@@ -134,13 +130,21 @@ export default function HealthSyncCard({
               textOverflow: 'ellipsis',
             }}
           >
-            {isConnected
+            {isChecking
+              ? (isFa ? 'در حال ارتباط با سنسورهای سلامت و دریافت آخرین وضعیت...' : 'Scanning sensors and verifying health service connection...')
+              : isConnected
               ? (isFa ? 'جریان داده‌های زیستی ساعت هوشمند فعال و پایدار است' : 'Biometric data stream is live and active')
-              : (isFa ? 'اتصال برای دریافت خودکار داده‌ها غیرفعال است' : 'Telemetry disabled; tap to connect')}
+              : (isFa ? 'سرویس وصل نیست و به زودی وصل می‌شود' : 'Service is not connected; connecting soon')}
           </div>
         </div>
 
-        <SyncBeacon3dSvg connected={isConnected} syncing={syncing} activeSensors={6} label={isFa ? 'سنسور' : 'Sensors'} size={86} />
+        <SyncBeacon3dSvg
+          connected={isConnected}
+          syncing={syncing || isChecking}
+          activeSensors={isChecking ? 0 : 6}
+          label={isFa ? 'سنسور' : 'Sensors'}
+          size={86}
+        />
       </div>
 
       {/* 3. Footer Action & Status Row */}
@@ -154,11 +158,23 @@ export default function HealthSyncCard({
         }}
       >
         <div style={{ fontSize: 11.5, color: 'var(--label-2)', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+          <span
+            className={`w-2 h-2 rounded-full ${
+              isChecking
+                ? 'bg-sky-500 animate-ping'
+                : isConnected
+                ? 'bg-emerald-500 animate-pulse'
+                : 'bg-amber-500'
+            }`}
+          />
           <span>
-            {lastSyncStr
-              ? (isFa ? `آخرین دریافت: ساعت ${toPersianDigits(lastSyncStr)}` : `Last sync: ${lastSyncStr}`)
-              : (isFa ? 'هنوز داده‌ای همگام نشده' : 'No sync recorded')}
+            {isChecking
+              ? (isFa ? 'در حال اسکن سنسورها...' : 'Scanning sensors...')
+              : isConnected
+              ? (lastSyncStr
+                  ? (isFa ? `آخرین دریافت: ساعت ${toPersianDigits(lastSyncStr)}` : `Last sync: ${lastSyncStr}`)
+                  : (isFa ? 'هنوز داده‌ای همگام نشده' : 'No sync recorded'))
+              : (isFa ? 'به زودی وصل می‌شود' : 'Connecting soon')}
           </span>
         </div>
 
@@ -166,13 +182,37 @@ export default function HealthSyncCard({
           type="button"
           onClick={e => {
             e.stopPropagation()
-            if (onManualSync) onManualSync()
+            if (isChecking) return
+            if (!isConnected) {
+              if (onOpenSettings) onOpenSettings()
+              else if (onClick) onClick()
+            } else if (onManualSync) {
+              onManualSync()
+            }
           }}
-          disabled={syncing}
-          className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11.5px] font-bold flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+          disabled={syncing || isChecking}
+          className={`px-3 py-1.5 rounded-xl text-[11.5px] font-bold flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 cursor-pointer ${
+            isChecking
+              ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+              : isConnected
+              ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400'
+              : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400'
+          }`}
         >
-          <Icon name="history" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 13 }} />
-          <span>{syncing ? (isFa ? 'در حال دریافت...' : 'Syncing...') : (isFa ? 'همگام‌سازی فوری' : 'Sync Now')}</span>
+          <Icon
+            name={isChecking ? 'history' : isConnected ? 'history' : 'gear'}
+            className={syncing || isChecking ? 'animate-spin' : ''}
+            style={{ fontSize: 13 }}
+          />
+          <span>
+            {isChecking
+              ? (isFa ? 'در حال بررسی...' : 'Checking...')
+              : syncing
+              ? (isFa ? 'در حال دریافت...' : 'Syncing...')
+              : isConnected
+              ? (isFa ? 'همگام‌سازی فوری' : 'Sync Now')
+              : (isFa ? 'بررسی و اتصال' : 'Connect')}
+          </span>
         </button>
       </div>
     </div>

@@ -17,8 +17,18 @@ export default function HeartPulse3dSvg({
 }) {
   const rawId = useId()
   const uid = useMemo(() => rawId.replace(/[^a-zA-Z0-9]/g, ''), [rawId])
+  const hasBpm = bpm != null && bpm > 0
 
   const theme = useMemo(() => {
+    if (!hasBpm) {
+      return {
+        gradStart: '#94A3B8',
+        gradEnd: '#64748B',
+        glow: 'rgba(148, 163, 184, 0.25)',
+        main: '#94A3B8',
+        dur: '2.5s',
+      }
+    }
     if (bpm <= 60) {
       return {
         gradStart: '#34D399',
@@ -44,7 +54,7 @@ export default function HeartPulse3dSvg({
       main: '#EF4444',
       dur: '0.75s',
     }
-  }, [bpm])
+  }, [bpm, hasBpm])
 
   return (
     <div
@@ -145,7 +155,7 @@ export default function HeartPulse3dSvg({
             letterSpacing="-0.03em"
             style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}
           >
-            {toPersianDigits(bpm)}
+            {hasBpm ? toPersianDigits(bpm) : '--'}
           </text>
 
           {/* Unit / State Tag */}
@@ -159,7 +169,7 @@ export default function HeartPulse3dSvg({
             fontWeight="800"
             letterSpacing="0.05em"
           >
-            {label ? `${label} BPM` : 'BPM'}
+            {hasBpm ? (label ? `${label} BPM` : 'BPM') : 'BPM'}
           </text>
         </g>
       </svg>

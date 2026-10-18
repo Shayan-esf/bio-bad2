@@ -8,9 +8,11 @@ export default function BloodOxygenCard({
   spo2 = 98,
   minNightSpo2 = 95,
   status = 'optimal',
+  hasData = spo2 != null,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const isAvailable = hasData && spo2 != null
 
   const statusConfig = {
     optimal: {
@@ -40,6 +42,10 @@ export default function BloodOxygenCard({
     insight: isFa ? 'سطح اکسیژن خون در وضعیت طبیعی است.' : 'Blood oxygen saturation is normal.'
   }
 
+  const insightText = !isAvailable
+    ? (isFa ? 'داده‌های اشباع اکسیژن خون (SpO2) از طریق سنسور نوری ساعت ثبت می‌شوند' : 'SpO2 saturation is recorded via wearable optical pulse oximeter')
+    : statusConfig.insight
+
   return (
     <div
       className="card cyan"
@@ -66,36 +72,23 @@ export default function BloodOxygenCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <CardIcon name="drop" tone="cyan" size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'سطح اکسیژن خون (SpO2)' : 'Blood Oxygen (SpO2)'}
-              </h3>
-              <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  backgroundColor: `${statusConfig.color}20`,
-                  color: statusConfig.color,
-                  border: `1px solid ${statusConfig.color}40`,
-                }}
-              >
-                {statusConfig.label}
-              </span>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: 15,
+                fontWeight: 800,
+                color: 'var(--label)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {isFa ? 'سطح اکسیژن خون (SpO2)' : 'Blood Oxygen (SpO2)'}
+            </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa
-                ? 'پایش تنفسی روزانه و درصد اشباع اکسیژن مویرگی در خواب'
-                : 'Peripheral capillary oxygen saturation & breathing quality'}
+              {isAvailable
+                ? (isFa
+                    ? 'پایش تنفسی روزانه و درصد اشباع اکسیژن مویرگی در خواب'
+                    : 'Peripheral capillary oxygen saturation & breathing quality')
+                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No SpO2 recorded today')}
             </div>
           </div>
         </div>
@@ -136,7 +129,7 @@ export default function BloodOxygenCard({
                 lineHeight: 1.1,
               }}
             >
-              {toPersianDigits(spo2)}
+              {isAvailable ? toPersianDigits(spo2) : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               ٪ {isFa ? 'اشباع اکسیژن' : 'SpO2'}
@@ -154,11 +147,11 @@ export default function BloodOxygenCard({
               textOverflow: 'ellipsis',
             }}
           >
-            {statusConfig.insight}
+            {insightText}
           </div>
         </div>
 
-        <OxygenDroplet3dSvg spo2={minNightSpo2} label={isFa ? 'کمینه شب' : 'Night Min'} size={86} />
+        <OxygenDroplet3dSvg spo2={isAvailable ? (minNightSpo2 || spo2) : null} label={isFa ? 'کمینه شب' : 'Night Min'} size={86} />
       </div>
 
       {/* 3. Sub-metrics Row */}
@@ -176,8 +169,8 @@ export default function BloodOxygenCard({
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'میانگین روز' : 'Average'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: '#06B6D4' }}>
-            {toPersianDigits(spo2)}٪
+          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? '#06B6D4' : 'var(--label-2)' }}>
+            {isAvailable ? `${toPersianDigits(spo2)}٪` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
@@ -185,15 +178,15 @@ export default function BloodOxygenCard({
             {isFa ? 'کمینه شبانه' : 'Night Min'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(minNightSpo2)}٪
+            {isAvailable && minNightSpo2 != null ? `${toPersianDigits(minNightSpo2)}٪` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'ارزیابی ریوی' : 'Status'}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: statusConfig.color, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
-            {statusConfig.label}
+          <span style={{ fontSize: 12, fontWeight: 800, color: isAvailable ? statusConfig.color : 'var(--label-2)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
+            {isAvailable ? statusConfig.label : '--'}
           </span>
         </div>
       </div>

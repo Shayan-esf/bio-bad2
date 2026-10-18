@@ -15,17 +15,17 @@ export default function ThermalCapsule3dSvg({
 }) {
   const rawId = useId()
   const uid = useMemo(() => rawId.replace(/[^a-zA-Z0-9]/g, ''), [rawId])
-  const sign = delta > 0 ? '+' : ''
+  const sign = delta != null && delta > 0 ? '+' : ''
 
   const theme = useMemo(() => {
-    if (delta > 0.5) {
+    if (delta != null && delta > 0.5) {
       return {
         start: '#FBBF24',
         end: '#EA580C',
         glow: 'rgba(234, 88, 12, 0.45)',
       }
     }
-    if (delta < -0.5) {
+    if (delta != null && delta < -0.5) {
       return {
         start: '#38BDF8',
         end: '#0284C7',
@@ -130,7 +130,7 @@ export default function ThermalCapsule3dSvg({
               {label}
             </text>
           </>
-        ) : (
+        ) : delta != null ? (
           <text
             x="45"
             y="46"
@@ -141,6 +141,18 @@ export default function ThermalCapsule3dSvg({
             fontWeight="900"
           >
             {sign}{toPersianDigits(delta.toFixed(1))}°C
+          </text>
+        ) : (
+          <text
+            x="45"
+            y="46"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="var(--label-2)"
+            fontSize="14"
+            fontWeight="900"
+          >
+            --
           </text>
         )}
       </svg>

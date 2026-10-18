@@ -195,7 +195,7 @@ export default function SleepScore3dOrb({
           className="text-[20px] font-black leading-none text-white tracking-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]"
           style={{ fontFamily: 'var(--font-num, inherit)' }}
         >
-          {isFa ? toPersianDigits(clampedScore) : clampedScore}
+          {score != null ? (isFa ? toPersianDigits(clampedScore) : clampedScore) : '--'}
         </span>
         <span className="text-[9px] font-extrabold uppercase text-sky-100 tracking-wider leading-none mt-0.5 opacity-90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
           {isFa ? 'امتیاز' : 'Score'}

@@ -31,7 +31,8 @@ const DEFAULT_HEALTH_DOC = uid => ({
   samples: {
     heartRate: []
   },
-  records: {}
+  records: {},
+  syncHistory: []
 });
 
 /**
@@ -68,7 +69,8 @@ export function loadHealthStore(uid) {
           dailySummaries: parsed.dailySummaries || {},
           sessions: parsed.sessions || { sleep: [], exercise: [], mindfulness: [], plannedExercise: [] },
           samples: parsed.samples || { heartRate: [] },
-          records: parsed.records || {}
+          records: parsed.records || {},
+          syncHistory: Array.isArray(parsed.syncHistory) ? parsed.syncHistory : []
         };
       }
     }
@@ -265,6 +267,20 @@ export function saveHealthBatch(uid, batch = {}) {
     }
   }
 
+  // 6. Record sync event in syncHistory log (bounded to last 50 events)
+  const syncEvent = {
+    id: `sync_${now}_${Math.random().toString(36).slice(2, 7)}`,
+    timestamp: now,
+    insertedCount,
+    daysCount: Array.isArray(batch.dailySummaries) ? batch.dailySummaries.length : 0,
+    sleepSessionsCount: Array.isArray(batch.sleepSessions) ? batch.sleepSessions.length : 0,
+    heartRateSamplesCount: Array.isArray(batch.heartRateSamples) ? batch.heartRateSamples.length : 0,
+    recordsCount: batch.records ? Object.values(batch.records).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0) : 0,
+    source: batch.source || 'Health Connect',
+    status: 'success'
+  };
+  store.syncHistory = [syncEvent, ...(store.syncHistory || [])].slice(0, 50);
+
   // Write durably to disk
   const filePath = healthFileFor(uid);
   if (filePath) {
@@ -275,7 +291,24 @@ export function saveHealthBatch(uid, batch = {}) {
     ok: true,
     insertedCount,
     lastSyncAt: now,
-    totalDays: Object.keys(store.dailySummaries).length
+    totalDays: Object.keys(store.dailySummaries).length,
+    syncEvent
+  };
+}
+
+/**
+ * Returns sync event history for the athlete.
+ */
+export function getHealthSyncHistory(uid, { limit = 20 } = {}) {
+  const store = loadHealthStore(uid);
+  if (!store) return { ok: true, history: [], totalSyncs: 0 };
+
+  const history = (store.syncHistory || []).slice(0, limit);
+  return {
+    ok: true,
+    history,
+    lastSyncAt: store.lastSyncAt,
+    totalSyncs: (store.syncHistory || []).length
   };
 }
 

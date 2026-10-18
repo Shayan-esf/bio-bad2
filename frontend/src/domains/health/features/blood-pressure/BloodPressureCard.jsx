@@ -9,9 +9,11 @@ export default function BloodPressureCard({
   diastolic = 78,
   pulse = 68,
   status = 'optimal',
+  hasData = (systolic != null && diastolic != null),
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const isAvailable = hasData && systolic != null && diastolic != null
 
   const statusConfig = {
     optimal: {
@@ -41,6 +43,10 @@ export default function BloodPressureCard({
     insight: isFa ? 'فشار خون در وضعیت طبیعی است.' : 'Blood pressure is normal.'
   }
 
+  const insightText = !isAvailable
+    ? (isFa ? 'داده‌های فشار خون با فشارسنج هوشمند یا ساعت با قابلیت سنسور اپتیکال ثبت می‌شوند' : 'Blood pressure recorded via smart cuff or optical wrist sensor')
+    : statusConfig.insight
+
   return (
     <div
       className="card indigo"
@@ -67,34 +73,21 @@ export default function BloodPressureCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <CardIcon name="activity" tone="indigo" size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'فشار خون و سلامت عروق' : 'Blood Pressure Telemetry'}
-              </h3>
-              <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  backgroundColor: `${statusConfig.color}20`,
-                  color: statusConfig.color,
-                  border: `1px solid ${statusConfig.color}40`,
-                }}
-              >
-                {statusConfig.label}
-              </span>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: 15,
+                fontWeight: 800,
+                color: 'var(--label)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {isFa ? 'فشار خون و سلامت عروق' : 'Blood Pressure Telemetry'}
+            </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa ? 'سنجش فشار شریانی سیستولیک و دیاستولیک' : 'Arterial systolic & diastolic vascular metrics'}
+              {isAvailable
+                ? (isFa ? 'سنجش فشار شریانی سیستولیک و دیاستولیک' : 'Arterial systolic & diastolic vascular metrics')
+                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No blood pressure recorded today')}
             </div>
           </div>
         </div>
@@ -135,7 +128,7 @@ export default function BloodPressureCard({
                 lineHeight: 1.1,
               }}
             >
-              {toPersianDigits(systolic)} / {toPersianDigits(diastolic)}
+              {isAvailable ? `${toPersianDigits(systolic)} / ${toPersianDigits(diastolic)}` : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               mmHg
@@ -153,11 +146,11 @@ export default function BloodPressureCard({
               textOverflow: 'ellipsis',
             }}
           >
-            {statusConfig.insight}
+            {insightText}
           </div>
         </div>
 
-        <VascularGauge3dSvg systolic={systolic} diastolic={diastolic} pulse={pulse} label={isFa ? 'BPM نبض' : 'Pulse'} size={86} />
+        <VascularGauge3dSvg systolic={isAvailable ? systolic : null} diastolic={isAvailable ? diastolic : null} pulse={isAvailable ? pulse : null} label={isFa ? 'BPM نبض' : 'Pulse'} size={86} />
       </div>
 
       {/* 3. Sub-metrics Row */}
@@ -175,8 +168,8 @@ export default function BloodPressureCard({
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'سیستولیک' : 'Systolic'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: '#6366F1' }}>
-            {toPersianDigits(systolic)} mmHg
+          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? '#6366F1' : 'var(--label-2)' }}>
+            {isAvailable ? `${toPersianDigits(systolic)} mmHg` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
@@ -184,15 +177,15 @@ export default function BloodPressureCard({
             {isFa ? 'دیاستولیک' : 'Diastolic'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(diastolic)} mmHg
+            {isAvailable ? `${toPersianDigits(diastolic)} mmHg` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'نبض همگام' : 'Pulse'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: '#10B981' }}>
-            {toPersianDigits(pulse)} BPM
+          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable && pulse != null ? '#10B981' : 'var(--label-2)' }}>
+            {isAvailable && pulse != null ? `${toPersianDigits(pulse)} BPM` : '--'}
           </span>
         </div>
       </div>

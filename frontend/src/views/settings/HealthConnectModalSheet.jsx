@@ -3,6 +3,7 @@ import Icon from '../../components/ui/Icon.jsx'
 import CardIcon from '../../components/ui/CardIcon.jsx'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import { baseLang, getLang } from '../../lib/i18n/i18n.js'
+import { isAddonActive, toggleAddon } from '../../lib/addons/addon-store.js'
 import {
   healthStatus,
   loadHealth,
@@ -59,6 +60,99 @@ function Switch({ checked, onChange, disabled, isFa = true, tone = 'emerald' }) 
   )
 }
 
+const BIOMETRIC_CARDS = [
+  {
+    id: 'health_steps_activity',
+    nameFa: 'گام‌شمار و تحرک روزانه',
+    nameEn: 'Daily Steps & Mobility',
+    descFa: 'همگام‌سازی گام‌ها، مسافت و دقایق فعال از ساعت',
+    descEn: 'Sync steps, distance and active minutes from watch',
+    icon: 'steps',
+    tone: 'amber',
+  },
+  {
+    id: 'health_vitals_heart',
+    nameFa: 'ضربان قلب و نبض استراحت',
+    nameEn: 'Heart Rate & Cardio BPM',
+    descFa: 'دریافت نبض استراحت و ضربان ۲۴ ساعته',
+    descEn: 'Resting pulse and 24h cardio telemetry',
+    icon: 'heart',
+    tone: 'pink',
+  },
+  {
+    id: 'health_hrv_recovery',
+    nameFa: 'نوسان ضربان HRV و ریکاوری',
+    nameEn: 'HRV & Autonomic Recovery',
+    descFa: 'سنجش توازن سیستم عصبی خودکار (ANS) و ریکاوری',
+    descEn: 'Autonomic nervous recovery and strain balance',
+    icon: 'bolt',
+    tone: 'purple',
+  },
+  {
+    id: 'health_sleep_telemetry',
+    nameFa: 'پایش خواب و مراحل استیج‌ها',
+    nameEn: 'Sleep Telemetry & Stages',
+    descFa: 'خواندن خودکار زمان خواب و استیج‌های عمیق/REM',
+    descEn: 'Sleep duration and deep/REM stages from smartwatch',
+    icon: 'moon',
+    tone: 'blue',
+  },
+  {
+    id: 'health_calories_burn',
+    nameFa: 'کالری‌سوزی و مصرف انرژی',
+    nameEn: 'Active Calories & Burn',
+    descFa: 'کالری فعال تمرینات و تراز متابولیک روزانه',
+    descEn: 'Active workout burn and daily energy expenditure',
+    icon: 'flame',
+    tone: 'orange',
+  },
+  {
+    id: 'health_blood_oxygen',
+    nameFa: 'اشباع اکسیژن خون (SpO2)',
+    nameEn: 'Blood Oxygen (SpO2)',
+    descFa: 'دریافت درصد اشباع اکسیژن و حداقل شبانه',
+    descEn: 'Oxygen saturation percentage and nighttime minimum',
+    icon: 'drop',
+    tone: 'cyan',
+  },
+  {
+    id: 'health_blood_pressure',
+    nameFa: 'فشار خون و سلامت عروق',
+    nameEn: 'Arterial Blood Pressure',
+    descFa: 'ثبت فشار سیستولیک و دیاستولیک از فشارسنج',
+    descEn: 'Systolic and diastolic blood pressure readings',
+    icon: 'activity',
+    tone: 'indigo',
+  },
+  {
+    id: 'health_body_composition',
+    nameFa: 'ترکیب بدنی و ترازوی هوشمند',
+    nameEn: 'Smart Scale & Body Composition',
+    descFa: 'همگام‌سازی وزن، درصد چربی و شاخص BMI',
+    descEn: 'Sync body weight, body fat percent and BMI',
+    icon: 'scale',
+    tone: 'mint',
+  },
+  {
+    id: 'health_skin_temperature',
+    nameFa: 'دمای شبانه پوست و التهاب',
+    nameEn: 'Nightly Skin Temperature',
+    descFa: 'انحراف دمای پوست نسبت به میانگین در خواب',
+    descEn: 'Overnight skin temperature deviations from baseline',
+    icon: 'thermometer',
+    tone: 'peach',
+  },
+  {
+    id: 'health_menstrual_cycle',
+    nameFa: 'سلامت زنان و چرخه هورمونی',
+    nameEn: "Women's Health & Cycle",
+    descFa: 'فازهای هورمونی و توصیه‌های تمرینی تطبیقی',
+    descEn: 'Hormonal phases and adaptive training insights',
+    icon: 'flower',
+    tone: 'pink',
+  },
+]
+
 /**
  * HealthConnectModalSheet
  * High-craft light & dark adaptive sheet for Google Health Connect & wearable telemetry.
@@ -69,11 +163,6 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
   const [healthConfig, setHealthConfig] = useState({ on: false, written: {}, at: 0 })
   const [syncing, setSyncing] = useState(false)
   const [liveVitals, setLiveVitals] = useState(null)
-
-  // Granular stream toggles
-  const [readSleep, setReadSleep] = useState(true)
-  const [readVitals, setReadVitals] = useState(true)
-  const [readSteps, setReadSteps] = useState(true)
 
   useEffect(() => {
     let mounted = true
@@ -132,6 +221,19 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
       toast(isFa ? 'خطا در همگام‌سازی' : 'Sync error: ' + err.message)
     } finally {
       setSyncing(false)
+    }
+  }
+
+  const handleOpenSystemSettings = async () => {
+    try {
+      const res = await openHealthConnect()
+      if (res?.ok) {
+        toast(isFa ? 'برنامه Health Connect باز شد' : 'Opened Health Connect settings')
+      } else {
+        toast(isFa ? 'تنظیمات سیستمی Health Connect تنها در دستگاه‌های اندرویدی قابل باز شدن است' : 'Health Connect system settings available on Android only')
+      }
+    } catch (err) {
+      toast(isFa ? 'خطا در باز کردن تنظیمات سیستم' : 'Error opening system settings')
     }
   }
 
@@ -281,7 +383,7 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
           />
         </div>
 
-        {/* Granular Permissions Matrix */}
+        {/* Granular Permissions & Biometric Cards Visibility Matrix */}
         <div style={{ marginBottom: 18 }}>
           <div style={{
             fontSize: '12px',
@@ -295,11 +397,11 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
             gap: 6
           }}>
             <Icon name="layers" style={{ fontSize: 13 }} />
-            <span>{isFa ? 'جریان و دسترسی‌های تفکیکی داده‌ها' : 'Data Permissions Matrix'}</span>
+            <span>{isFa ? 'کارت‌ها و دسترسی‌های تفکیکی سلامت (۱۰ شاخص زیستی)' : 'Biometrics & Card Visibility (10 Features)'}</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {/* 1. Write Stream: Workouts */}
+            {/* 0. Write Stream: Workouts Export */}
             <div
               style={{
                 display: 'flex',
@@ -336,101 +438,60 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
               </span>
             </div>
 
-            {/* 2. Read Stream: Sleep */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '12px 14px',
-                borderRadius: 16,
-                backgroundColor: 'var(--surface-card, var(--surface))',
-                border: '1px solid var(--border)',
-                gap: 10
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <CardIcon name="moon" tone="purple" size="sm" />
-                <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--label)' }}>
-                    {isFa ? 'دریافت داده‌های خواب و استیج‌ها (Read Sleep)' : 'Import Sleep & Stages'}
+            {/* 1-10 Biometric Cards & Addons */}
+            {BIOMETRIC_CARDS.map(card => {
+              const active = isAddonActive(S, card.id)
+              return (
+                <div
+                  key={card.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '12px 14px',
+                    borderRadius: 16,
+                    backgroundColor: 'var(--surface-card, var(--surface))',
+                    border: '1px solid var(--border)',
+                    gap: 10,
+                    opacity: active ? 1 : 0.65,
+                    transition: 'opacity 0.2s ease',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                    <CardIcon name={card.icon} tone={card.tone} size="sm" />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{
+                        fontSize: '13.5px',
+                        fontWeight: 800,
+                        color: 'var(--label)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}>
+                        {isFa ? card.nameFa : card.nameEn}
+                      </div>
+                      <div style={{
+                        fontSize: '11px',
+                        color: 'var(--label-2)',
+                        marginTop: 2,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}>
+                        {isFa ? card.descFa : card.descEn}
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ fontSize: '11px', color: 'var(--label-2)', marginTop: 2 }}>
-                    {isFa ? 'خواندن خودکار زمان خواب و مراحل REM/عمیق از ساعت' : 'Auto-read duration and stages from smartwatch'}
-                  </div>
-                </div>
-              </div>
-              <Switch
-                checked={readSleep}
-                onChange={setReadSleep}
-                isFa={isFa}
-                tone="purple"
-              />
-            </div>
 
-            {/* 3. Read Stream: Vitals & HRV */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '12px 14px',
-                borderRadius: 16,
-                backgroundColor: 'var(--surface-card, var(--surface))',
-                border: '1px solid var(--border)',
-                gap: 10
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <CardIcon name="bolt" tone="amber" size="sm" />
-                <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--label)' }}>
-                    {isFa ? 'ضربان استراحت و نوسان قلبی (HRV)' : 'Resting Heart Rate & HRV'}
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--label-2)', marginTop: 2 }}>
-                    {isFa ? 'سنجش شاخص خستگی عصبی جهت تخمین دقیق ریکاوری' : 'Calculates autonomic recovery and daily readiness'}
-                  </div>
+                  <Switch
+                    checked={active}
+                    onChange={nextChecked => toggleAddon(update, card.id, nextChecked, toast, isFa)}
+                    isFa={isFa}
+                    tone={card.tone}
+                  />
                 </div>
-              </div>
-              <Switch
-                checked={readVitals}
-                onChange={setReadVitals}
-                isFa={isFa}
-                tone="amber"
-              />
-            </div>
-
-            {/* 4. Read Stream: Steps & Calories */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '12px 14px',
-                borderRadius: 16,
-                backgroundColor: 'var(--surface-card, var(--surface))',
-                border: '1px solid var(--border)',
-                gap: 10
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <CardIcon name="flame" tone="orange" size="sm" />
-                <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--label)' }}>
-                    {isFa ? 'گام‌ها و کالری سوخته‌شده روزانه' : 'Daily Steps & Active Calories'}
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--label-2)', marginTop: 2 }}>
-                    {isFa ? 'تصحیح خودکار تراز کالری در کالری‌شمار و فعالیت روزانه' : 'Auto balances daily TDEE in calorie counter'}
-                  </div>
-                </div>
-              </div>
-              <Switch
-                checked={readSteps}
-                onChange={setReadSteps}
-                isFa={isFa}
-                tone="emerald"
-              />
-            </div>
+              )
+            })}
           </div>
         </div>
 
@@ -468,7 +529,7 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
 
           <button
             type="button"
-            onClick={() => openHealthConnect().catch(() => {})}
+            onClick={handleOpenSystemSettings}
             style={{
               padding: '12px 16px',
               borderRadius: 14,

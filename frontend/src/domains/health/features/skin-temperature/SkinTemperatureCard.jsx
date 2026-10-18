@@ -8,13 +8,15 @@ export default function SkinTemperatureCard({
   deltaCelsius = 0.2,
   baselineCelsius = 36.6,
   status = 'stable',
+  hasData = deltaCelsius != null,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const isElevated = deltaCelsius > 0.5
-  const isDrop = deltaCelsius < -0.5
-  const sign = deltaCelsius > 0 ? '+' : ''
-  const nightTemp = baselineCelsius + deltaCelsius
+  const isAvailable = hasData && deltaCelsius != null
+  const isElevated = isAvailable && deltaCelsius > 0.5
+  const isDrop = isAvailable && deltaCelsius < -0.5
+  const sign = isAvailable && deltaCelsius > 0 ? '+' : ''
+  const nightTemp = isAvailable ? baselineCelsius + deltaCelsius : null
 
   const statusConfig = isElevated
     ? {
@@ -39,6 +41,10 @@ export default function SkinTemperatureCard({
           ? 'دمای پوست در محدوده پایدار بدون تنش التهابی'
           : 'Skin temperature stable within healthy baseline'
       }
+
+  const insightText = !isAvailable
+    ? (isFa ? 'داده‌های دمای پوست حین خواب شبانه و ریکاوری توسط سنسور حرارتی ساعت ثبت می‌شوند' : 'Nightly wrist skin temperature telemetry recorded during sleep')
+    : statusConfig.insight
 
   return (
     <div
@@ -66,36 +72,23 @@ export default function SkinTemperatureCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <CardIcon name="thermometer" tone="peach" size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'دمای شبانه پوست' : 'Nightly Skin Temperature'}
-              </h3>
-              <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  backgroundColor: `${statusConfig.color}20`,
-                  color: statusConfig.color,
-                  border: `1px solid ${statusConfig.color}40`,
-                }}
-              >
-                {statusConfig.label}
-              </span>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: 15,
+                fontWeight: 800,
+                color: 'var(--label)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {isFa ? 'دمای شبانه پوست' : 'Nightly Skin Temperature'}
+            </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa
-                ? 'انحراف دمای مچ دست نسبت به خط پایه فیزیولوژیک خواب'
-                : 'Wrist skin temperature deviation from circadian baseline'}
+              {isAvailable
+                ? (isFa
+                    ? 'انحراف دمای مچ دست نسبت به خط پایه فیزیولوژیک خواب'
+                    : 'Wrist skin temperature deviation from circadian baseline')
+                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No skin temperature recorded')}
             </div>
           </div>
         </div>
@@ -136,7 +129,7 @@ export default function SkinTemperatureCard({
                 lineHeight: 1.1,
               }}
             >
-              {sign}{toPersianDigits(deltaCelsius.toFixed(1))}
+              {isAvailable ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}` : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               °C {isFa ? 'انحراف نسبت به پایه' : 'vs baseline'}
@@ -154,11 +147,11 @@ export default function SkinTemperatureCard({
               textOverflow: 'ellipsis',
             }}
           >
-            {statusConfig.insight}
+            {insightText}
           </div>
         </div>
 
-        <ThermalCapsule3dSvg delta={deltaCelsius} tempCelsius={nightTemp} label={isFa ? 'دمای شب' : 'Night temp'} size={86} />
+        <ThermalCapsule3dSvg delta={isAvailable ? deltaCelsius : null} tempCelsius={isAvailable ? nightTemp : null} label={isFa ? 'دمای شب' : 'Night temp'} size={86} />
       </div>
 
       {/* 3. Sub-metrics Row */}
@@ -184,16 +177,16 @@ export default function SkinTemperatureCard({
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'انحراف شبانه' : 'Daily Delta'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: statusConfig.color }}>
-            {sign}{toPersianDigits(deltaCelsius.toFixed(1))}°C
+          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? statusConfig.color : 'var(--label-2)' }}>
+            {isAvailable ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}°C` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'پایداری حرارتی' : 'Thermal State'}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: statusConfig.color, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
-            {statusConfig.label}
+          <span style={{ fontSize: 12, fontWeight: 800, color: isAvailable ? statusConfig.color : 'var(--label-2)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
+            {isAvailable ? statusConfig.label : '--'}
           </span>
         </div>
       </div>

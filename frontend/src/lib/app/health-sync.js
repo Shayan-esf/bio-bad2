@@ -57,8 +57,17 @@ export async function healthStatus() {
 
 /** Health Connect's own screen for what apps wrote, or its store page where it is missing. */
 export async function openHealthConnect() {
-  const p = await plugin()
-  if (p) await p.HC.openSettings()
+  if (!MOBILE) return { ok: false, reason: 'web' }
+  try {
+    const p = await plugin()
+    if (p?.HC?.openSettings) {
+      await p.HC.openSettings()
+      return { ok: true }
+    }
+  } catch (err) {
+    return { ok: false, error: err?.message || 'unknown' }
+  }
+  return { ok: false, reason: 'unsupported' }
 }
 
 const nameOf = e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e.id))

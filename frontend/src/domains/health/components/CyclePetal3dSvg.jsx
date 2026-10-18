@@ -138,7 +138,7 @@ export default function CyclePetal3dSvg({
           fontSize="14"
           fontWeight="900"
         >
-          {toPersianDigits(pct)}٪
+          {day != null && day > 0 ? `${toPersianDigits(pct)}٪` : '--'}
         </text>
         <text
           x="45"

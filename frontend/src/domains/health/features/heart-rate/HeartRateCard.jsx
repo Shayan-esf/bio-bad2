@@ -10,9 +10,11 @@ export default function HeartRateCard({
   minBpm = 52,
   maxBpm = 148,
   status = 'resting',
+  hasData = (restingBpm != null || currentBpm != null),
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const isAvailable = hasData && (restingBpm != null || currentBpm != null)
 
   const zoneConfig = {
     resting: { label: isFa ? 'استراحت بهینه' : 'Optimal Resting', tone: '#10B981' },
@@ -22,11 +24,17 @@ export default function HeartRateCard({
     peak: { label: isFa ? 'اوج توان و بیشینه' : 'Peak Zone', tone: '#EF4444' },
   }[status] || { label: isFa ? 'نرمال' : 'Normal', tone: '#10B981' }
 
-  const insightText = restingBpm <= 60
+  const insightText = !isAvailable
+    ? (isFa ? 'داده‌های ضربان قلب و نبض پس از همگام‌سازی سنسور ساعت ثبت می‌شوند' : 'Heart telemetry will appear once wearable syncs')
+    : restingBpm != null && restingBpm <= 60
     ? (isFa ? 'ضربان استراحت بهینه؛ کارایی قلبی-عروقی عالی' : 'Optimal resting rate; high cardio efficiency')
-    : restingBpm <= 75
+    : restingBpm != null && restingBpm <= 75
     ? (isFa ? 'ضربان استراحت پایدار در محدوده نرمال فیزیولوژیک' : 'Steady resting rate within normal baseline')
     : (isFa ? 'ضربان استراحت کمی بالاتر از خط پایه' : 'Slightly elevated resting pulse')
+
+  const displayMainBpm = isAvailable
+    ? (restingBpm != null ? restingBpm : currentBpm)
+    : null
 
   return (
     <div
@@ -54,36 +62,21 @@ export default function HeartRateCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <CardIcon name="heart" tone="pink" size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'ضربان قلب و سلامت عروق' : 'Heart Rate & Cardio Vitals'}
-              </h3>
-              <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  backgroundColor: 'rgba(244, 63, 94, 0.12)',
-                  color: '#F43F5E',
-                  border: '1px solid rgba(244, 63, 94, 0.25)',
-                }}
-              >
-                {zoneConfig.label}
-              </span>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: 15,
+                fontWeight: 800,
+                color: 'var(--label)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {isFa ? 'ضربان قلب و سلامت عروق' : 'Heart Rate & Cardio Vitals'}
+            </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa
-                ? `نبض لحظه‌ای: ${toPersianDigits(currentBpm)} BPM · پایش ۲۴ ساعته`
-                : `Live pulse: ${currentBpm} BPM · 24h Telemetry`}
+              {isAvailable && currentBpm != null
+                ? (isFa ? `نبض لحظه‌ای: ${toPersianDigits(currentBpm)} BPM · پایش ۲۴ ساعته` : `Live pulse: ${currentBpm} BPM · 24h Telemetry`)
+                : (isFa ? 'هنوز ضربانی ثبت نشده است' : 'No heart rate recorded today')}
             </div>
           </div>
         </div>
@@ -124,7 +117,7 @@ export default function HeartRateCard({
                 lineHeight: 1.1,
               }}
             >
-              {toPersianDigits(restingBpm)}
+              {isAvailable && displayMainBpm != null ? toPersianDigits(displayMainBpm) : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               BPM {isFa ? 'نبض استراحت' : 'Resting'}
@@ -146,7 +139,7 @@ export default function HeartRateCard({
           </div>
         </div>
 
-        <HeartPulse3dSvg bpm={currentBpm} label={isFa ? 'زنده' : 'Live'} size={86} />
+        <HeartPulse3dSvg bpm={isAvailable ? (currentBpm || restingBpm || 0) : 0} label={isFa ? 'زنده' : 'Live'} size={86} />
       </div>
 
       {/* 3. Sub-metrics Row */}
@@ -164,8 +157,8 @@ export default function HeartRateCard({
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'ضربان فعلی' : 'Current'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: '#F43F5E' }}>
-            {toPersianDigits(currentBpm)} BPM
+          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable && currentBpm != null ? '#F43F5E' : 'var(--label-2)' }}>
+            {isAvailable && currentBpm != null ? `${toPersianDigits(currentBpm)} BPM` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
@@ -173,15 +166,15 @@ export default function HeartRateCard({
             {isFa ? 'دامنه امروز' : 'Range'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(minBpm)} - {toPersianDigits(maxBpm)}
+            {isAvailable && minBpm != null && maxBpm != null ? `${toPersianDigits(minBpm)} - ${toPersianDigits(maxBpm)}` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'زون فیزیولوژیک' : 'Zone'}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--label)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
-            {zoneConfig.label}
+          <span style={{ fontSize: 12, fontWeight: 800, color: isAvailable ? 'var(--label)' : 'var(--label-2)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
+            {isAvailable ? zoneConfig.label : '--'}
           </span>
         </div>
       </div>

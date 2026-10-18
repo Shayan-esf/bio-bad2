@@ -19,13 +19,15 @@ export default function VascularGauge3dSvg({
   const uid = useMemo(() => rawId.replace(/[^a-zA-Z0-9]/g, ''), [rawId])
 
   const statusColor = useMemo(() => {
+    if (systolic == null || diastolic == null) return '#6366F1'
     if (systolic <= 120 && diastolic <= 80) return '#10B981'
     if (systolic <= 130 && diastolic <= 85) return '#6366F1'
     return '#F59E0B'
   }, [systolic, diastolic])
 
   // Map 118/78 into radial sweep angles
-  const sysPct = Math.min(100, Math.max(0, ((systolic - 80) / 100) * 100))
+  const hasValidData = systolic != null && diastolic != null
+  const sysPct = hasValidData ? Math.min(100, Math.max(0, ((systolic - 80) / 100) * 100)) : 0
   const radius = 32
   const circ = 2 * Math.PI * radius
   const sysOffset = circ - (sysPct / 100) * circ * 0.75
@@ -91,7 +93,7 @@ export default function VascularGauge3dSvg({
         {/* Center Display Pod */}
         <circle cx="45" cy="45" r="23" fill="var(--surface)" stroke="var(--border)" strokeWidth="1" />
 
-        {pulse ? (
+        {pulse != null ? (
           <>
             <text
               x="45"
@@ -117,7 +119,7 @@ export default function VascularGauge3dSvg({
               {label}
             </text>
           </>
-        ) : (
+        ) : hasValidData ? (
           <>
             {/* Big Bold Systolic / Diastolic readout */}
             <text
@@ -162,6 +164,19 @@ export default function VascularGauge3dSvg({
               mmHg
             </text>
           </>
+        ) : (
+          <text
+            x="45"
+            y="45"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="var(--label-2)"
+            fontSize="16"
+            fontWeight="900"
+            letterSpacing="-0.03em"
+          >
+            --
+          </text>
         )}
       </svg>
     </div>

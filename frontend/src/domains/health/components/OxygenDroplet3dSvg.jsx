@@ -14,8 +14,17 @@ export default function OxygenDroplet3dSvg({
 }) {
   const rawId = useId()
   const uid = useMemo(() => rawId.replace(/[^a-zA-Z0-9]/g, ''), [rawId])
+  const hasSpo2 = spo2 != null && spo2 > 0
 
   const theme = useMemo(() => {
+    if (!hasSpo2) {
+      return {
+        gradStart: '#94A3B8',
+        gradEnd: '#64748B',
+        glow: 'rgba(148, 163, 184, 0.25)',
+        main: '#94A3B8',
+      }
+    }
     if (spo2 >= 97) {
       return {
         gradStart: '#67E8F9',
@@ -38,7 +47,7 @@ export default function OxygenDroplet3dSvg({
       glow: 'rgba(245, 158, 11, 0.45)',
       main: '#F59E0B',
     }
-  }, [spo2])
+  }, [spo2, hasSpo2])
 
   return (
     <div
@@ -127,7 +136,7 @@ export default function OxygenDroplet3dSvg({
             letterSpacing="-0.03em"
             style={{ textShadow: '0 2px 4px rgba(0,0,0,0.45)' }}
           >
-            {toPersianDigits(spo2)}٪
+            {hasSpo2 ? `${toPersianDigits(spo2)}٪` : '--'}
           </text>
 
           {/* Label */}

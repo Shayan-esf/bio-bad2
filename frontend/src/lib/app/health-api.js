@@ -68,6 +68,18 @@ export async function fetchHealthStatus() {
 }
 
 /**
+ * Retrieves recent health sync events history from the backend.
+ */
+export async function fetchHealthSyncHistory({ limit = 20 } = {}) {
+  try {
+    return await api(`/api/health-metrics/history?limit=${limit}`, { method: 'GET' })
+  } catch (err) {
+    console.warn('[health-api] fetch sync history failed:', err.message)
+    return { ok: false, error: err.message, history: [] }
+  }
+}
+
+/**
  * Permanently removes user's health telemetry on server.
  */
 export async function deleteHealthTelemetry() {

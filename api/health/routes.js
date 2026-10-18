@@ -2,7 +2,14 @@
  * Standard factory pattern accepting { json, readBody, readSession } helpers from server.js.
  */
 
-import { saveHealthBatch, getHealthSummary, getHealthRecords, loadHealthStore, purgeHealthStore } from './store.js';
+import {
+  saveHealthBatch,
+  getHealthSummary,
+  getHealthRecords,
+  loadHealthStore,
+  purgeHealthStore,
+  getHealthSyncHistory
+} from './store.js';
 
 export function healthRoutes({ json, readBody, readSession }) {
   return {
@@ -61,6 +68,23 @@ export function healthRoutes({ json, readBody, readSession }) {
       } catch (err) {
         console.error('[health-routes] records error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching health records' });
+      }
+    },
+
+    // GET /api/health-metrics/history: Audit log of recent sync events
+    'GET /api/health-metrics/history': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const params = new URL(req.url, 'http://x').searchParams;
+        const limit = Number(params.get('limit')) || 20;
+
+        const result = getHealthSyncHistory(user.id, { limit });
+        return json(res, 200, result);
+      } catch (err) {
+        console.error('[health-routes] history error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error fetching sync history' });
       }
     },
 

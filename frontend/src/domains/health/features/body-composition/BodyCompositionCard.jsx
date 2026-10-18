@@ -9,14 +9,18 @@ export default function BodyCompositionCard({
   bodyFatPercent = 14.8,
   bmi = 23.2,
   unit = 'kg',
+  hasData = weightKg != null,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const isAvailable = hasData && weightKg != null
   const unitLabel = isFa ? (unit === 'lb' ? 'پوند' : 'کیلوگرم') : unit
 
-  const insightText = bodyFatPercent <= 16
+  const insightText = !isAvailable
+    ? (isFa ? 'داده‌های وزن و ترکیب بدنی از طریق ترازوی هوشمند یا ثبت دستی دریافت می‌شوند' : 'Body composition syncs via smart scale or manual entry')
+    : bodyFatPercent != null && bodyFatPercent <= 16
     ? (isFa ? 'چگالی عضلانی بالا و ترکیب بدنی ورزشکاری ایده‌آل' : 'Athletic body composition and lean muscle retention')
-    : bodyFatPercent <= 22
+    : bodyFatPercent != null && bodyFatPercent <= 22
     ? (isFa ? 'ترکیب بدنی متناسب و متعادل در محدوده سلامت' : 'Balanced composition within healthy standard ranges')
     : (isFa ? 'پایش تراز کالری برای بهبود نسبت عضله به چربی' : 'Calorie tracking advised to optimize muscle-to-fat ratio')
 
@@ -46,34 +50,21 @@ export default function BodyCompositionCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <CardIcon name="scale" tone="mint" size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'ترکیب بدنی و آنتروپومتری' : 'Body Composition & Weight'}
-              </h3>
-              <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                  color: '#10B981',
-                  border: '1px solid rgba(16, 185, 129, 0.25)',
-                }}
-              >
-                {isFa ? 'ورزشکاری' : 'Athletic'}
-              </span>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: 15,
+                fontWeight: 800,
+                color: 'var(--label)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {isFa ? 'ترکیب بدنی و آنتروپومتری' : 'Body Composition & Weight'}
+            </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa ? 'ترازوی هوشمند بیوامپدانس و درصد بافت‌های بدن' : 'Smart bioimpedance scale telemetry'}
+              {isAvailable
+                ? (isFa ? 'ترازوی هوشمند بیوامپدانس و درصد بافت‌های بدن' : 'Smart bioimpedance scale telemetry')
+                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No body composition recorded')}
             </div>
           </div>
         </div>
@@ -114,10 +105,10 @@ export default function BodyCompositionCard({
                 lineHeight: 1.1,
               }}
             >
-              {toPersianDigits(weightKg)}
+              {isAvailable ? toPersianDigits(weightKg) : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
-              {unitLabel}
+              {isAvailable ? unitLabel : ''}
             </span>
           </div>
 
@@ -136,7 +127,7 @@ export default function BodyCompositionCard({
           </div>
         </div>
 
-        <SmartScale3dSvg bodyFat={bodyFatPercent} size={86} />
+        <SmartScale3dSvg bodyFat={isAvailable ? bodyFatPercent : null} size={86} />
       </div>
 
       {/* 3. Sub-metrics Row */}
@@ -154,8 +145,8 @@ export default function BodyCompositionCard({
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'درصد چربی' : 'Body Fat'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: '#10B981' }}>
-            {toPersianDigits(bodyFatPercent)}٪
+          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable && bodyFatPercent != null ? '#10B981' : 'var(--label-2)' }}>
+            {isAvailable && bodyFatPercent != null ? `${toPersianDigits(bodyFatPercent)}٪` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
@@ -163,7 +154,7 @@ export default function BodyCompositionCard({
             {isFa ? 'شاخص BMI' : 'BMI'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(bmi)}
+            {isAvailable && bmi != null ? toPersianDigits(bmi) : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
@@ -171,7 +162,7 @@ export default function BodyCompositionCard({
             {isFa ? 'تیپ ساختاری' : 'Category'}
           </span>
           <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--label)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
-            {isFa ? 'ورزشکاری' : 'Athletic'}
+            {isAvailable ? (isFa ? 'ورزشکاری' : 'Athletic') : '--'}
           </span>
         </div>
       </div>

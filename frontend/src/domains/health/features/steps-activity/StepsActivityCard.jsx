@@ -9,13 +9,18 @@ export default function StepsActivityCard({
   goal = 10000,
   distanceMeters = 5200,
   activeMinutes = 48,
+  hasData = steps != null,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const pct = Math.min(100, Math.round((steps / goal) * 100))
-  const distanceKm = (distanceMeters / 1000).toFixed(1)
+  const isAvailable = hasData && steps != null
+  const pct = isAvailable ? Math.min(100, Math.round((steps / goal) * 100)) : 0
+  const distanceKm = isAvailable && distanceMeters != null ? (distanceMeters / 1000).toFixed(1) : null
+  const activeMin = isAvailable && activeMinutes != null ? activeMinutes : null
 
-  const insightText = pct >= 100
+  const insightText = !isAvailable
+    ? (isFa ? 'داده‌های تحرک و گام‌شمار پس از همگام‌سازی ساعت نمایش داده می‌شوند' : 'Step telemetry will appear once wearable syncs')
+    : pct >= 100
     ? (isFa ? 'هدف پیاده‌روی روزانه محقق شده است' : 'Daily step target reached')
     : pct >= 70
     ? (isFa ? 'تحرک روزانه در مسیر بهینه و ریکاوری فعال' : 'Optimal mobility and active recovery')
@@ -47,36 +52,23 @@ export default function StepsActivityCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <CardIcon name="steps" tone="amber" size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'گام‌شمار و تحرک روزانه' : 'Daily Steps & Mobility'}
-              </h3>
-              <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  backgroundColor: 'rgba(245, 158, 11, 0.12)',
-                  color: '#F59E0B',
-                  border: '1px solid rgba(245, 158, 11, 0.25)',
-                }}
-              >
-                {toPersianDigits(pct)}٪
-              </span>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: 15,
+                fontWeight: 800,
+                color: 'var(--label)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {isFa ? 'گام‌شمار و تحرک روزانه' : 'Daily Steps & Mobility'}
+            </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa
-                ? `${toPersianDigits(steps.toLocaleString())} از ${toPersianDigits(goal.toLocaleString())} گام هدف`
-                : `${steps.toLocaleString()} / ${goal.toLocaleString()} steps`}
+              {isAvailable
+                ? (isFa
+                    ? `${toPersianDigits(steps.toLocaleString())} از ${toPersianDigits(goal.toLocaleString())} گام هدف`
+                    : `${steps.toLocaleString()} / ${goal.toLocaleString()} steps`)
+                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No steps recorded today')}
             </div>
           </div>
         </div>
@@ -117,7 +109,7 @@ export default function StepsActivityCard({
                 lineHeight: 1.1,
               }}
             >
-              {toPersianDigits(steps.toLocaleString())}
+              {isAvailable ? toPersianDigits(steps.toLocaleString()) : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               {isFa ? 'گام' : 'steps'}
@@ -158,7 +150,7 @@ export default function StepsActivityCard({
             {isFa ? 'مسافت' : 'Distance'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(distanceKm)} {isFa ? 'کیلومتر' : 'km'}
+            {isAvailable && distanceKm ? `${toPersianDigits(distanceKm)} ${isFa ? 'کیلومتر' : 'km'}` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
@@ -166,15 +158,15 @@ export default function StepsActivityCard({
             {isFa ? 'زمان فعال' : 'Active Time'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(activeMinutes)} {isFa ? 'دقیقه' : 'min'}
+            {isAvailable && activeMin != null ? `${toPersianDigits(activeMin)} ${isFa ? 'دقیقه' : 'min'}` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'تحقق هدف' : 'Target'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: '#F59E0B' }}>
-            {toPersianDigits(pct)}٪
+          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? '#F59E0B' : 'var(--label-2)' }}>
+            {isAvailable ? `${toPersianDigits(pct)}٪` : '--'}
           </span>
         </div>
       </div>

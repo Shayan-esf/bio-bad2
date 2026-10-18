@@ -169,7 +169,7 @@ export default function HrvSinus3dSvg({
             letterSpacing="-0.03em"
             style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}
           >
-            {score != null ? `${toPersianDigits(score)}٪` : toPersianDigits(hrvMs)}
+            {score != null ? `${toPersianDigits(score)}٪` : (hrvMs != null ? toPersianDigits(hrvMs) : '--')}
           </text>
 
           {/* Unit / Metric Tag */}
@@ -183,7 +183,7 @@ export default function HrvSinus3dSvg({
             fontWeight="800"
             letterSpacing="0.05em"
           >
-            {score != null ? label : 'ms RMSSD'}
+            {score != null ? label : (hrvMs != null ? 'ms RMSSD' : 'RMSSD')}
           </text>
         </g>
       </svg>

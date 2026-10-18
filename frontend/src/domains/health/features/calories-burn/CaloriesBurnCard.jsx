@@ -8,13 +8,17 @@ export default function CaloriesBurnCard({
   activeCalories = 620,
   basalCalories = 1750,
   goal = 800,
+  hasData = activeCalories != null,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const totalBurn = activeCalories + basalCalories
-  const pct = Math.min(100, Math.round((activeCalories / goal) * 100))
+  const isAvailable = hasData && activeCalories != null
+  const totalBurn = isAvailable ? (activeCalories + basalCalories) : basalCalories
+  const pct = isAvailable ? Math.min(100, Math.round((activeCalories / goal) * 100)) : 0
 
-  const insightText = pct >= 100
+  const insightText = !isAvailable
+    ? (isFa ? 'کالری فعال بر اساس داده‌های ضربان قلب و تحرک سنسور ساعت محاسبه می‌شود' : 'Active calories computed from heart rate and mobility')
+    : pct >= 100
     ? (isFa ? 'هدف کالری‌سوزی فعال روزانه تکمیل شد' : 'Active burn target reached')
     : pct >= 70
     ? (isFa ? 'مصرف انرژی فعال تمرین در بازه بهینه' : 'Active energy burn on optimal track')
@@ -46,36 +50,23 @@ export default function CaloriesBurnCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <CardIcon name="flame" tone="orange" size="md" />
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'کالری‌سوزی و مصرف انرژی' : 'Energy Expenditure & Burn'}
-              </h3>
-              <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  backgroundColor: 'rgba(249, 115, 22, 0.12)',
-                  color: '#F97316',
-                  border: '1px solid rgba(249, 115, 22, 0.25)',
-                }}
-              >
-                {toPersianDigits(pct)}٪
-              </span>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: 15,
+                fontWeight: 800,
+                color: 'var(--label)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {isFa ? 'کالری‌سوزی و مصرف انرژی' : 'Energy Expenditure & Burn'}
+            </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa
-                ? `${toPersianDigits(activeCalories)} از ${toPersianDigits(goal)} کالری فعال هدف`
-                : `${activeCalories} / ${goal} kcal active burn`}
+              {isAvailable
+                ? (isFa
+                    ? `${toPersianDigits(activeCalories)} از ${toPersianDigits(goal)} کالری فعال هدف`
+                    : `${activeCalories} / ${goal} kcal active burn`)
+                : (isFa ? 'هنوز کالری ثبت نشده است' : 'No active calories recorded')}
             </div>
           </div>
         </div>
@@ -116,7 +107,7 @@ export default function CaloriesBurnCard({
                 lineHeight: 1.1,
               }}
             >
-              {toPersianDigits(activeCalories.toLocaleString())}
+              {isAvailable ? toPersianDigits(activeCalories.toLocaleString()) : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               {isFa ? 'کالری فعال تمرینی' : 'Active kcal'}
@@ -138,7 +129,7 @@ export default function CaloriesBurnCard({
           </div>
         </div>
 
-        <CalorieFlameRing3d pct={pct} size={86} />
+        <CalorieFlameRing3d pct={isAvailable ? pct : null} size={86} />
       </div>
 
       {/* 4. Sub-metrics Row */}
@@ -156,8 +147,8 @@ export default function CaloriesBurnCard({
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
             {isFa ? 'فعال تمرین' : 'Active'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: '#F97316' }}>
-            {toPersianDigits(activeCalories)} {isFa ? 'کالری' : 'kcal'}
+          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? '#F97316' : 'var(--label-2)' }}>
+            {isAvailable ? `${toPersianDigits(activeCalories)} ${isFa ? 'کالری' : 'kcal'}` : '--'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>

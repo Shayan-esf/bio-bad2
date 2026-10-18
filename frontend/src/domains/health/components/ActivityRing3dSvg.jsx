@@ -137,7 +137,7 @@ export default function ActivityRing3dSvg({
           fontWeight="900"
           letterSpacing="-0.03em"
         >
-          {toPersianDigits(clampedPct)}٪
+          {pct != null ? `${toPersianDigits(clampedPct)}٪` : '--'}
         </text>
 
         {/* Sub-label */}
