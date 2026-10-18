@@ -9,6 +9,7 @@ import {
   membershipOf,
   formatCurrencyToman,
 } from '../../../lib/membership/membership-model.js'
+import { saveMembership } from '../../../lib/membership/membership-api.js'
 import Icon from '../../../components/ui/Icon.jsx'
 import { Button, TextField, Switch } from '../../../components/ui/controls.jsx'
 
@@ -103,44 +104,48 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
 
     const finalFee = Math.max(0, Number(feeAmount) || 0)
 
-    update(s => {
-      const prevMembership = s.gymMembership || current
-      const prevHistory = Array.isArray(prevMembership.history) ? [...prevMembership.history] : []
+    const prevMembership = S?.gymMembership || current
+    const prevHistory = Array.isArray(prevMembership.history) ? [...prevMembership.history] : []
 
-      if (mode === 'renew') {
-        // Add new transaction log
-        const transaction = {
-          id: uid(),
-          date: today,
-          title: isFa
-            ? `تمدید دوره ${planName} (${finalSessions === 0 ? 'نامحدود' : toPersianDigits(finalSessions) + ' جلسه'})`
-            : `Renewed ${planName}`,
-          amount: finalFee,
-          sessions: finalSessions,
-          plan: planName,
-          status: feePaid ? 'paid' : 'pending',
-          startDate,
-          endDate,
-        }
-        prevHistory.unshift(transaction)
-      }
-
-      s.gymMembership = {
-        ...prevMembership,
-        gymName: gymName.trim() || DEFAULT_MEMBERSHIP.gymName,
-        planName: planName.trim() || DEFAULT_MEMBERSHIP.planName,
-        tier,
+    if (mode === 'renew') {
+      // Add new transaction log
+      const transaction = {
+        id: uid(),
+        date: today,
+        title: isFa
+          ? `تمدید دوره ${planName} (${finalSessions === 0 ? 'نامحدود' : toPersianDigits(finalSessions) + ' جلسه'})`
+          : `Renewed ${planName}`,
+        amount: finalFee,
+        sessions: finalSessions,
+        plan: planName,
+        status: feePaid ? 'paid' : 'pending',
         startDate,
         endDate,
-        totalSessions: finalSessions,
-        feeAmount: finalFee,
-        feePaid,
-        feePaidDate: feePaid ? today : (prevMembership.feePaidDate || null),
-        lockerNumber: lockerNumber.trim(),
-        cardCode: cardCode.trim() || prevMembership.cardCode,
-        notes: notes.trim(),
-        history: prevHistory,
       }
+      prevHistory.unshift(transaction)
+    }
+
+    const updatedMembership = {
+      ...prevMembership,
+      gymName: gymName.trim() || DEFAULT_MEMBERSHIP.gymName,
+      planName: planName.trim() || DEFAULT_MEMBERSHIP.planName,
+      tier,
+      startDate,
+      endDate,
+      totalSessions: finalSessions,
+      feeAmount: finalFee,
+      feePaid,
+      feePaidDate: feePaid ? today : (prevMembership.feePaidDate || null),
+      lockerNumber: lockerNumber.trim(),
+      cardCode: cardCode.trim() || prevMembership.cardCode,
+      notes: notes.trim(),
+      history: prevHistory,
+      isActive: true,
+      issuedBy: prevMembership?.issuedBy || 'self',
+    }
+
+    update(s => {
+      s.gymMembership = updatedMembership
 
       // Backward compatibility with S.gymCards
       if (!Array.isArray(s.gymCards)) s.gymCards = []
@@ -158,6 +163,11 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
           value: cardCode.trim(),
         }
       }
+    })
+
+    // Sync to backend API
+    saveMembership(updatedMembership).catch(err => {
+      console.warn('[MembershipRenewSheet] Failed to sync membership to server:', err)
     })
 
     toast(

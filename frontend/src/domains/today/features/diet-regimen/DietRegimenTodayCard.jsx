@@ -14,9 +14,46 @@ export default function DietRegimenTodayCard({ S, todayISO }) {
   const isFa = baseLang(getLang()) === 'fa'
 
   const dateStr = todayISO || new Date().toISOString().split('T')[0]
-  const todayInfo = useMemo(() => getTodayRegimen(S, dateStr), [S?.dietPlan, dateStr])
-  const { regimen, dayName, planTitle } = todayInfo
+  const todayInfo = useMemo(() => getTodayRegimen(S, dateStr, false), [S?.dietPlan, dateStr])
+  const { regimen, dayName, planTitle, hasPlan } = todayInfo
   const plannedTotals = useMemo(() => calculateRegimenDayTotals(regimen), [regimen])
+
+  if (!hasPlan || !regimen) {
+    return (
+      <section className="mb-4">
+        <div
+          onClick={() => nav('/diet-plan')}
+          className="card emerald"
+          data-tone="emerald"
+          style={{
+            padding: '16px',
+            position: 'relative',
+            overflow: 'hidden',
+            cursor: 'pointer',
+            transition: 'transform 0.15s ease',
+          }}
+          onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.99)' }}
+          onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
+          title={isFa ? 'ایجاد یا دریافت رژیم هفتگی' : 'Create or get diet regimen'}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <CardIcon name="clipboard" tone="emerald" size="md" />
+              <div>
+                <h3 className="m-0 text-sm font-black text-[var(--label)]">
+                  {isFa ? 'رژیم غذایی روزانه' : 'Daily Meal Plan'}
+                </h3>
+                <p className="text-xs text-[var(--label-2)] m-0 mt-0.5">
+                  {isFa ? 'هنوز برنامه‌ای تنظیم نشده • برای ایجاد یا دریافت کلیک کنید' : 'No plan active • Click to set up'}
+                </p>
+              </div>
+            </div>
+            <Icon name="chevron-left" className="text-[var(--label-3)]" style={{ fontSize: 16 }} />
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   const mealSlots = [
     { key: 'breakfast', label: 'صبحانه', items: regimen?.meals?.breakfast || [] },

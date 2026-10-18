@@ -35,17 +35,44 @@ export const DEFAULT_MEMBERSHIP = {
 }
 
 /**
- * Returns current gym membership from store or sensible defaults.
+ * Checks if user has an active, valid gym membership registered.
  */
-export function membershipOf(S) {
+export function hasMembership(S) {
+  if (!S?.gymMembership) return false
+  if (S.gymMembership.isActive === false) return false
+  if (!S.gymMembership.gymName && !S.gymMembership.planName) return false
+  return true
+}
+
+/**
+ * Returns current gym membership from store or sensible defaults.
+ * @param {object} S Store state
+ * @param {boolean} fallback If false, returns null when user has no membership registered
+ */
+export function membershipOf(S, fallback = true) {
   const custom = S?.gymMembership
+  const exists = hasMembership(S)
+  if (!exists && !fallback) return null
+
   const firstCard = S?.gymCards?.[0]
+
+  if (!exists && fallback) {
+    return {
+      ...DEFAULT_MEMBERSHIP,
+      cardCode: firstCard?.value || DEFAULT_MEMBERSHIP.cardCode,
+      codeFmt: firstCard?.fmt || DEFAULT_MEMBERSHIP.codeFmt,
+      isDefaultDemo: true,
+      issuedBy: 'demo',
+    }
+  }
 
   return {
     ...DEFAULT_MEMBERSHIP,
     ...(custom || {}),
     cardCode: custom?.cardCode || firstCard?.value || DEFAULT_MEMBERSHIP.cardCode,
     codeFmt: custom?.codeFmt || firstCard?.fmt || DEFAULT_MEMBERSHIP.codeFmt,
+    isDefaultDemo: false,
+    issuedBy: custom?.issuedBy || 'self',
   }
 }
 
@@ -63,8 +90,31 @@ export function getAttendedWorkouts(S, startDate, endDate) {
 /**
  * Computes live attendance metrics, remaining sessions, days left, and expiration alerts.
  */
-export function calculateMembershipStats(S, rawMembership = null, today = todayISO()) {
-  const membership = rawMembership ? { ...DEFAULT_MEMBERSHIP, ...rawMembership } : membershipOf(S)
+export function calculateMembershipStats(S, rawMembership = null, today = todayISO(), fallback = true) {
+  const membership = rawMembership ? { ...DEFAULT_MEMBERSHIP, ...rawMembership } : membershipOf(S, fallback)
+  if (!membership) {
+    return {
+      hasMembership: false,
+      isDefaultDemo: false,
+      membership: null,
+      attendedWorkouts: [],
+      attendedCount: 0,
+      totalSessions: 0,
+      isUnlimited: false,
+      remainingSessions: 0,
+      daysRemaining: 0,
+      totalDays: 0,
+      daysPassed: 0,
+      sessionProgressPct: 0,
+      expectedSessions: 0,
+      missedCount: 0,
+      attendanceRate: 0,
+      isExpired: false,
+      isExpiringSoon: false,
+      status: 'none',
+    }
+  }
+
   const attendedWorkouts = getAttendedWorkouts(S, membership.startDate, membership.endDate)
   const attendedCount = attendedWorkouts.length
   const totalSessions = Number(membership.totalSessions) || 0
@@ -100,6 +150,8 @@ export function calculateMembershipStats(S, rawMembership = null, today = todayI
     : 100
 
   return {
+    hasMembership: true,
+    isDefaultDemo: Boolean(membership.isDefaultDemo),
     membership,
     attendedWorkouts,
     attendedCount,

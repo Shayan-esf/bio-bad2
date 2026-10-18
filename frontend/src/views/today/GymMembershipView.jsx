@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
@@ -6,6 +6,7 @@ import { t, baseLang, getLang } from '../../lib/i18n/i18n.js'
 import { todayISO, fmtNum } from '../../lib/i18n/format.js'
 import { toPersianDigits, formatPersianDateShort } from '../../lib/i18n/persian-date.js'
 import {
+  DEFAULT_MEMBERSHIP,
   calculateMembershipStats,
   calculateAllTimeMembershipStats,
   calculateMembershipBadges,
@@ -13,6 +14,11 @@ import {
   formatCurrencyToman,
   membershipOf,
 } from '../../lib/membership/membership-model.js'
+import {
+  fetchMembership,
+  saveMembership,
+  deleteMembership,
+} from '../../lib/membership/membership-api.js'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import CardIcon from '../../components/ui/CardIcon.jsx'
@@ -26,27 +32,81 @@ export default function GymMembershipView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const update = useStore(s => s.update)
   const openSheet = useUI(s => s.openSheet)
+  const toast = useUI(s => s.toast)
 
   const [cardFlipped, setCardFlipped] = useState(false)
   const [showQrModal, setShowQrModal] = useState(false)
+  const [loadingServer, setLoadingServer] = useState(false)
 
-  const stats = useMemo(() => calculateMembershipStats(S), [S])
+  // Fetch from server on mount
+  useEffect(() => {
+    let active = true
+    setLoadingServer(true)
+    fetchMembership()
+      .then(res => {
+        if (!active) return
+        if (res?.ok && res.membership) {
+          update(s => {
+            s.gymMembership = res.membership
+          })
+        }
+      })
+      .catch(err => console.warn('[GymMembershipView] fetchMembership failed:', err))
+      .finally(() => {
+        if (active) setLoadingServer(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [update])
+
+  // fallback = false to detect empty state when user hasn't registered a membership
+  const stats = useMemo(() => calculateMembershipStats(S, null, todayISO(), false), [S])
   const allTimeStats = useMemo(() => calculateAllTimeMembershipStats(S), [S])
   const badgesResult = useMemo(
     () => calculateMembershipBadges(S, stats, allTimeStats),
     [S, stats, allTimeStats]
   )
   const weeklyAttendance = useMemo(
-    () => generateWeeklyAttendance(S, stats.membership.startDate, stats.membership.endDate),
-    [S, stats.membership.startDate, stats.membership.endDate]
+    () => stats.membership ? generateWeeklyAttendance(S, stats.membership.startDate, stats.membership.endDate) : [],
+    [S, stats.membership]
   )
 
   const membership = stats.membership
-  const athleteName = user?.name || membership.memberName || (isFa ? 'ورزشکار بیوپاد' : 'BioPad Athlete')
+  const athleteName = user?.name || membership?.memberName || (isFa ? 'ورزشکار بیوپاد' : 'BioPad Athlete')
 
   const openRenewModal = (mode = 'renew') => {
     openSheet(close => <MembershipRenewSheet close={close} mode={mode} />)
+  }
+
+  const handleLoadDemo = async () => {
+    const demo = { ...DEFAULT_MEMBERSHIP, issuedBy: 'self', isActive: true }
+    update(s => {
+      s.gymMembership = demo
+    })
+    try {
+      await saveMembership(demo)
+      toast(isFa ? 'نمونه کارت اشتراک با موفقیت بارگذاری و ذخیره شد' : 'Demo gym pass loaded and saved')
+    } catch {
+      toast(isFa ? 'نمونه کارت بارگذاری شد' : 'Demo pass loaded')
+    }
+  }
+
+  const handleDeleteMembership = async () => {
+    if (!window.confirm(isFa ? 'آیا از حذف و غیرفعال‌سازی این کارت باشگاه اطمینان دارید؟' : 'Are you sure you want to deactivate this gym pass?')) {
+      return
+    }
+    update(s => {
+      s.gymMembership = null
+    })
+    try {
+      await deleteMembership()
+      toast(isFa ? 'کارت باشگاه با موفقیت حذف شد' : 'Gym pass removed')
+    } catch {
+      toast(isFa ? 'کارت به صورت محلی پاک شد' : 'Gym pass cleared locally')
+    }
   }
 
   // Tier visual mapping
@@ -87,7 +147,117 @@ export default function GymMembershipView() {
       chipColor: '#A1A1AA',
       border: 'rgba(113, 113, 122, 0.35)',
     },
-  }[membership.tier || 'gold'] || tierConfig?.gold
+  }[membership?.tier || 'gold'] || {
+    nameFa: 'اشتراک طلایی',
+    nameEn: 'Gold Pass',
+    gradient: 'linear-gradient(135deg, #1E1B18 0%, #2A2318 50%, #151412 100%)',
+    accentGlow: 'rgba(234, 179, 8, 0.25)',
+    badgeBg: 'linear-gradient(90deg, #F59E0B, #D97706)',
+    chipColor: '#FBBF24',
+    border: 'rgba(234, 179, 8, 0.35)',
+  }
+
+  if (!stats.hasMembership) {
+    return (
+      <div className="narrow" style={{ paddingBottom: 60, direction: isFa ? 'rtl' : 'ltr' }}>
+        <PageHeader
+          title={isFa ? 'کارت و اشتراک باشگاه' : 'Gym & Club Pass'}
+          subtitle={isFa ? 'بدون اشتراک فعال · ثبت خوداظهاری یا تأیید مربی' : 'No active pass · Self-declare or coach activation'}
+          icon="trophy"
+          iconColor="peach"
+          onBack={() => nav(-1)}
+        />
+
+        <div
+          className="card"
+          style={{
+            marginTop: 14,
+            padding: '28px 20px',
+            textAlign: 'center',
+            background: 'var(--surface)',
+            border: '1px dashed color-mix(in srgb, var(--purple) 35%, var(--sep))',
+            borderRadius: 'var(--r-card, 18px)',
+          }}
+        >
+          <div
+            style={{
+              width: 58,
+              height: 58,
+              borderRadius: '50%',
+              background: 'color-mix(in srgb, var(--purple) 14%, var(--surface-2))',
+              color: 'var(--purple)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 26,
+              margin: '0 auto 16px',
+            }}
+          >
+            <Icon name="trophy" />
+          </div>
+
+          <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 800 }}>
+            {isFa ? 'کارت اشتراک باشگاهی ثبت نشده است' : 'No Active Gym Pass Found'}
+          </h3>
+
+          <p style={{ margin: '0 0 20px', fontSize: 13, lineHeight: 1.7, color: 'var(--label-2)', maxWidth: 440, marginLeft: 'auto', marginRight: 'auto' }}>
+            {isFa
+              ? 'شما می‌توانید کارت عضویت باشگاه خود را به صورت خوداظهاری ثبت کنید تا جلسات با انجام تمرینات به صورت خودکار کسر شوند، یا منتظر فعال‌سازی کارت از سوی مربی خود باشید.'
+              : 'You can self-declare your gym membership so sessions auto-deduct as you complete workouts, or wait for your coach to issue an authorized pass.'}
+          </p>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 360, margin: '0 auto' }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => openRenewModal('renew')}
+              style={{
+                width: '100%',
+                height: 46,
+                borderRadius: 'var(--r-card)',
+                background: 'var(--action-bg, #0A090A)',
+                color: 'var(--action-fg, #FFFFFF)',
+                fontSize: 14,
+                fontWeight: 700,
+                border: 'none',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              <Icon name="plus" />
+              <span>{isFa ? 'ثبت خوداظهاری کارت باشگاه' : 'Declare Gym Membership'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLoadDemo}
+              style={{
+                width: '100%',
+                height: 42,
+                borderRadius: 'var(--r-card)',
+                background: 'var(--surface-2)',
+                color: 'var(--label)',
+                fontSize: 13,
+                fontWeight: 600,
+                border: '1px solid var(--sep)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              <Icon name="sparkles" style={{ color: 'var(--purple)' }} />
+              <span>{isFa ? 'بارگذاری نمونه پیش‌فرض (باشگاه اکسیژن)' : 'Load Default Demo Pass'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="narrow" style={{ paddingBottom: 60, direction: isFa ? 'rtl' : 'ltr' }}>
@@ -193,20 +363,37 @@ export default function GymMembershipView() {
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    padding: '4px 10px',
-                    borderRadius: 999,
-                    background: tierConfig.badgeBg,
-                    color: '#FFFFFF',
-                    fontSize: 10,
-                    fontWeight: 700,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
-                  }}
-                >
-                  {isFa ? tierConfig.nameFa : tierConfig.nameEn}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: 999,
+                      background: membership.issuedBy === 'coach'
+                        ? 'rgba(34, 197, 94, 0.25)'
+                        : 'rgba(59, 130, 246, 0.25)',
+                      color: membership.issuedBy === 'coach' ? '#4ADE80' : '#93C5FD',
+                      fontSize: 10,
+                      fontWeight: 700,
+                      border: `1px solid ${membership.issuedBy === 'coach' ? 'rgba(34, 197, 94, 0.4)' : 'rgba(59, 130, 246, 0.4)'}`,
+                    }}
+                  >
+                    {membership.issuedBy === 'coach' ? (isFa ? 'تأیید مربی ✦' : 'Coach') : (isFa ? 'خوداظهاری' : 'Self')}
+                  </span>
+                  <div
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: 999,
+                      background: tierConfig.badgeBg,
+                      color: '#FFFFFF',
+                      fontSize: 10,
+                      fontWeight: 700,
+                      letterSpacing: '0.04em',
+                      textTransform: 'uppercase',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+                    }}
+                  >
+                    {isFa ? tierConfig.nameFa : tierConfig.nameEn}
+                  </div>
                 </div>
               </div>
 
@@ -893,6 +1080,30 @@ export default function GymMembershipView() {
           >
             <Icon name="pencil" style={{ fontSize: 16 }} />
             <span>{isFa ? 'ویرایش مشخصات کارت و کمد' : 'Edit Membership Details'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDeleteMembership}
+            style={{
+              width: '100%',
+              height: 40,
+              borderRadius: 'var(--r-card)',
+              background: 'color-mix(in srgb, var(--red) 8%, transparent)',
+              color: 'var(--red)',
+              border: '1px solid color-mix(in srgb, var(--red) 25%, transparent)',
+              fontSize: 12.5,
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              cursor: 'pointer',
+              marginTop: 4,
+            }}
+          >
+            <Icon name="trash" style={{ fontSize: 15 }} />
+            <span>{isFa ? 'حذف و غیرفعال‌سازی کارت باشگاه' : 'Delete / Deactivate Pass'}</span>
           </button>
         </div>
 

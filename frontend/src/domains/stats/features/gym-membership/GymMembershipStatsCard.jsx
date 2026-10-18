@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { todayISO } from '../../../../lib/i18n/format.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import {
   calculateMembershipStats,
@@ -18,15 +19,126 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [showQr, setShowQr] = useState(false)
 
-  const stats = useMemo(() => calculateMembershipStats(S), [S])
+  // Use fallback=false to detect true empty state when user has not declared or received a membership
+  const stats = useMemo(() => calculateMembershipStats(S, null, todayISO(), false), [S])
   const allTimeStats = useMemo(() => calculateAllTimeMembershipStats(S), [S])
   const badgesResult = useMemo(
     () => calculateMembershipBadges(S, stats, allTimeStats),
     [S, stats, allTimeStats]
   )
 
+  if (!stats.hasMembership) {
+    return (
+      <div
+        className="card purple card-spec"
+        onClick={() => nav('/membership')}
+        style={{
+          cursor: 'pointer',
+          position: 'relative',
+          overflow: 'hidden',
+          transition: 'transform 0.15s ease',
+        }}
+        onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.99)' }}
+        onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
+        title={isFa ? 'ثبت و تنظیم کارت عضویت باشگاه' : 'Set up Gym Membership'}
+      >
+        <div className="card-spec-header">
+          <div className="card-spec-header-right">
+            <CardIcon name="trophy" tone="purple" size="md" />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                <h2 className="card-spec-title" style={{ margin: 0 }}>
+                  {isFa ? 'عضویت و کارت باشگاه' : 'Gym Membership & Pass'}
+                </h2>
+                <span
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 800,
+                    padding: '1.5px 7px',
+                    borderRadius: 999,
+                    background: 'color-mix(in srgb, var(--purple) 14%, transparent)',
+                    color: 'var(--purple)',
+                    border: '1px solid color-mix(in srgb, var(--purple) 28%, transparent)',
+                    letterSpacing: '-0.01em',
+                    flexShrink: 0,
+                  }}
+                >
+                  {isFa ? 'بدون اشتراک فعال' : 'No Active Pass'}
+                </span>
+              </div>
+              <div className="card-spec-sub">
+                {isFa ? 'ثبت خوداظهاری یا فعال‌سازی توسط مربی' : 'Self-declaration or Coach activation'}
+              </div>
+            </div>
+          </div>
+
+          <button
+            className="card-circle-open-btn"
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              nav('/membership')
+            }}
+            aria-label={isFa ? 'تنظیم کارت باشگاه' : 'Set up Pass'}
+            title={isFa ? 'تنظیم کارت باشگاه' : 'Set up Pass'}
+          >
+            <span className="sr-only">{isFa ? 'تنظیم' : 'Setup'}</span>
+            <Icon name="chevronRight" />
+          </button>
+        </div>
+
+        <div
+          style={{
+            background: 'var(--surface-2)',
+            borderRadius: 14,
+            padding: '12px 14px',
+            border: '1px dashed color-mix(in srgb, var(--purple) 30%, var(--sep))',
+            margin: '8px 0 12px',
+            fontSize: 12.5,
+            lineHeight: 1.6,
+            color: 'var(--label-2)',
+          }}
+        >
+          {isFa
+            ? 'اشتراک باشگاهی برای شما فعال نیست. می‌توانید به صورت خوداظهاری کارت باشگاه خود را بسازید تا جلسات با انجام تمرین به طور خودکار کسر شوند، یا منتظر صدور کارت توسط مربی باشید.'
+            : 'No active gym membership found. You can self-declare your gym pass to auto-deduct sessions upon workouts, or wait for your coach to issue one.'}
+        </div>
+
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            style={{
+              flex: 1,
+              height: 38,
+              fontSize: 12.5,
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              background: 'var(--purple)',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 'var(--r-sm)',
+              cursor: 'pointer',
+            }}
+            onClick={e => {
+              e.stopPropagation()
+              nav('/membership')
+            }}
+          >
+            <Icon name="plus" style={{ fontSize: 14 }} />
+            <span>{isFa ? 'ثبت خوداظهاری کارت باشگاه' : 'Declare Gym Pass'}</span>
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   const { membership } = stats
   const { unlockedCount, totalCount } = badgesResult
+  const isCoachIssued = membership.issuedBy === 'coach'
 
   const statusColor = stats.isExpired
     ? 'var(--red)'
@@ -77,6 +189,25 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
                 }}
               >
                 {statusLabel}
+              </span>
+              <span
+                style={{
+                  fontSize: 9.5,
+                  fontWeight: 700,
+                  padding: '1.5px 6px',
+                  borderRadius: 6,
+                  background: isCoachIssued
+                    ? 'color-mix(in srgb, var(--green) 12%, transparent)'
+                    : 'color-mix(in srgb, var(--blue) 12%, transparent)',
+                  color: isCoachIssued ? 'var(--green)' : 'var(--blue)',
+                  border: `1px solid ${isCoachIssued ? 'color-mix(in srgb, var(--green) 25%, transparent)' : 'color-mix(in srgb, var(--blue) 25%, transparent)'}`,
+                  letterSpacing: '-0.01em',
+                  flexShrink: 0,
+                }}
+              >
+                {isCoachIssued
+                  ? (isFa ? 'تأیید مربی ✦' : 'Coach Issued')
+                  : (isFa ? 'خوداظهاری' : 'Self Declared')}
               </span>
             </div>
             <div className="card-spec-sub">
@@ -210,6 +341,13 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
               transition: 'width 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           />
+        </div>
+
+        <div style={{ marginTop: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 10, color: 'var(--label-muted)' }}>
+          <span>{isFa ? '✓ کسر خودکار با هر جلسه تمرین' : '✓ Auto-deducted with each logged workout'}</span>
+          {!stats.isUnlimited && (
+            <span>{isFa ? `${toPersianDigits(stats.remainingSessions)} جلسه باقیمانده` : `${stats.remainingSessions} left`}</span>
+          )}
         </div>
 
         {/* Quick Gate QR Expansion */}

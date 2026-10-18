@@ -19,6 +19,8 @@ import { coachRoutes } from './coach/routes.js';
 import { assistantRoutes } from './assistant/routes.js';
 import { calorieRoutes } from './calories/routes.js';
 import { healthRoutes } from './health/routes.js';
+import { dietRoutes } from './diet/routes.js';
+import { membershipRoutes } from './membership/routes.js';
 import { startCadence } from './coach/cadence.js';
 import { startWarmup } from './coach/warmup.js';
 import { dayReminderPush, nudgePush, restTimerPush, testPush } from './push-messages.js';
@@ -3923,6 +3925,12 @@ const routes = {
 
   /* ---------- Health Connect & Biometric Telemetry ---------- */
   ...healthRoutes({ json, readBody, readSession }),
+
+  /* ---------- Weekly Diet & Nutrition Regimen ---------- */
+  ...dietRoutes({ json, readBody, readSession }),
+
+  /* ---------- Gym Membership & Club Pass ---------- */
+  ...membershipRoutes({ json, readBody, readSession }),
 
   /* ---------- photos & videos ---------- */
   // Absent, not refusing, when MEDIA_UPLOADS=0: a 404 is what a server from before the feature

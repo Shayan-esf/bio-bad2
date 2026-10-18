@@ -203,19 +203,26 @@ export function getPersianDayIndex(dateInput = new Date()) {
 
 /**
  * Get the active diet plan from store or default fallback.
+ * @param {object} S Store state
+ * @param {boolean} fallback If false, returns null when no plan is present
  */
-export function getActiveDietPlan(S) {
+export function getActiveDietPlan(S, fallback = true) {
   if (S?.dietPlan?.plans?.length) {
     const activeId = S.dietPlan.activePlanId
     return S.dietPlan.plans.find(p => p.id === activeId) || S.dietPlan.plans[0]
   }
-  return DEFAULT_DIET_PLAN
+  // If plans array is explicitly empty, user cleared plans
+  if (S?.dietPlan && Array.isArray(S.dietPlan.plans) && S.dietPlan.plans.length === 0) {
+    return null
+  }
+  return fallback ? DEFAULT_DIET_PLAN : null
 }
 
 /**
  * Get specific day regimen from active plan.
  */
 export function getDayRegimen(plan, dayIndex) {
+  if (!plan) return null
   const safeIdx = Math.max(0, Math.min(6, dayIndex))
   const day = plan?.weeklyDays?.[safeIdx] || DEFAULT_DIET_PLAN.weeklyDays[safeIdx]
   return day
@@ -224,15 +231,26 @@ export function getDayRegimen(plan, dayIndex) {
 /**
  * Get today's regimen based on current date.
  */
-export function getTodayRegimen(S, dateStr = todayISO()) {
-  const plan = getActiveDietPlan(S)
+export function getTodayRegimen(S, dateStr = todayISO(), fallback = true) {
+  const plan = getActiveDietPlan(S, fallback)
   const dayIdx = getPersianDayIndex(dateStr)
+  if (!plan) {
+    return {
+      dayIdx,
+      dayName: WEEK_DAYS_FA[dayIdx]?.name || 'امروز',
+      regimen: null,
+      planTitle: null,
+      author: null,
+      hasPlan: false,
+    }
+  }
   return {
     dayIdx,
     dayName: WEEK_DAYS_FA[dayIdx]?.name || 'امروز',
     regimen: getDayRegimen(plan, dayIdx),
     planTitle: plan.title,
     author: plan.author,
+    hasPlan: true,
   }
 }
 
