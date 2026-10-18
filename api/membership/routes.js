@@ -8,7 +8,7 @@ import {
   deleteMembershipStore
 } from './store.js';
 
-export function membershipRoutes({ json, readBody, readSession }) {
+export function membershipRoutes({ json, readBody, readSession, sendPush }) {
   return {
     // GET /api/membership: Get current active gym membership pass (or null)
     'GET /api/membership': async (req, res) => {
@@ -77,6 +77,46 @@ export function membershipRoutes({ json, readBody, readSession }) {
       } catch (err) {
         console.error('[membership-routes] DELETE error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error deleting membership' });
+      }
+    },
+
+    // POST /api/membership/notify-expiry: Send push notification alert for membership expiration
+    'POST /api/membership/notify-expiry': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const body = (await readBody(req)) || {};
+        const daysRemaining = Number(body.daysRemaining ?? 3);
+        const remainingSessions = body.remainingSessions;
+        const gymName = body.gymName || 'باشگاه';
+
+        const sessionText = (remainingSessions !== null && remainingSessions !== undefined)
+          ? ` (${remainingSessions} جلسه باقی‌مانده)`
+          : '';
+
+        const title = `هشدار انقضای اشتراک ${gymName}`;
+        const msg = daysRemaining <= 0
+          ? `اشتراک شما در ${gymName} منقضی شده است. جهت ادامه تمرینات اشتراک خود را تمدید فرمایید.`
+          : `تنها ${daysRemaining} روز از اعتبار اشتراک شما در ${gymName} باقی مانده است${sessionText}.`;
+
+        if (typeof sendPush === 'function') {
+          await sendPush(user.id, {
+            title,
+            body: msg,
+            tag: 'membership-expiry',
+            url: '#/membership'
+          });
+        }
+
+        return json(res, 200, {
+          ok: true,
+          sent: true,
+          message: msg
+        });
+      } catch (err) {
+        console.error('[membership-routes] notify-expiry error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error sending expiry notification' });
       }
     }
   };

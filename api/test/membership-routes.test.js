@@ -67,3 +67,24 @@ test('DELETE /api/membership clears membership', async () => {
   const getRes = await call('GET /api/membership');
   assert.equal(getRes.body.membership, null);
 });
+
+test('POST /api/membership/notify-expiry triggers notification successfully', async () => {
+  let pushPayload = null;
+  const routes = membershipRoutes({
+    json: (res, status, body) => { res.status = status; res.body = body; },
+    readBody: async req => req.body || {},
+    readSession: () => ({ id: 'u_user_99' }),
+    sendPush: async (uid, payload) => { pushPayload = { uid, payload }; }
+  });
+  const res = {};
+  await routes['POST /api/membership/notify-expiry']({
+    body: { daysRemaining: 2, remainingSessions: 1, gymName: 'اکسیژن' }
+  }, res);
+
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.sent, true);
+  assert.equal(pushPayload.uid, 'u_user_99');
+  assert.match(pushPayload.payload.body, /۲ روز/);
+});
+

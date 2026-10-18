@@ -24,7 +24,9 @@ import Icon from '../../components/ui/Icon.jsx'
 import CardIcon from '../../components/ui/CardIcon.jsx'
 import QrCanvas from '../../components/qr/QrCanvas.jsx'
 import MembershipRenewSheet from './sheets/MembershipRenewSheet.jsx'
+import MembershipAttendanceSheet from './sheets/MembershipAttendanceSheet.jsx'
 import MembershipBadgesSection from './components/MembershipBadgesSection.jsx'
+import GymMembershipExpiryAlert from './components/GymMembershipExpiryAlert.jsx'
 import GymCoachNoteCard from '../../domains/today/features/gym-membership/GymCoachNoteCard.jsx'
 
 export default function GymMembershipView() {
@@ -79,6 +81,10 @@ export default function GymMembershipView() {
 
   const openRenewModal = (mode = 'renew') => {
     openSheet(close => <MembershipRenewSheet close={close} mode={mode} />)
+  }
+
+  const openAttendanceModal = () => {
+    openSheet(close => <MembershipAttendanceSheet close={close} />)
   }
 
   const handleLoadDemo = async () => {
@@ -292,6 +298,9 @@ export default function GymMembershipView() {
           </button>
         }
       />
+
+      {/* Expiry Warning Alert Banner */}
+      <GymMembershipExpiryAlert stats={stats} onRenew={() => openRenewModal('renew')} />
 
       {/* Hero Pass: BioPad Luminescent Digital Pass */}
       <div style={{ marginTop: 8, marginBottom: 20 }}>
@@ -561,7 +570,12 @@ export default function GymMembershipView() {
       {/* 4 BioPad Metric Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
         {/* Card 1: Attended Sessions */}
-        <div className="card green" style={{ padding: '16px 14px' }}>
+        <div
+          className="card green"
+          style={{ padding: '16px 14px', cursor: 'pointer' }}
+          onClick={openAttendanceModal}
+          title={isFa ? 'مشاهده تاریخچه و جزئیات جلسات' : 'View session history'}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <span className="sub" style={{ fontSize: 12, fontWeight: 600 }}>
               {isFa ? 'جلسات مصرف‌شده' : 'Attended'}
@@ -613,6 +627,10 @@ export default function GymMembershipView() {
             <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--green)' }}>
               {toPersianDigits(stats.sessionProgressPct)}٪
             </span>
+          </div>
+          <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 3, color: 'var(--green)', fontSize: 10, fontWeight: 700 }}>
+            <span>{isFa ? 'مشاهده ریز جلسات' : 'View History'}</span>
+            <Icon name="chevronLeft" style={{ fontSize: 11 }} />
           </div>
         </div>
 
@@ -910,8 +928,30 @@ export default function GymMembershipView() {
                 : 'Workouts logged within current membership cycle'}
             </div>
           </div>
-          <div style={{ fontSize: 12, color: 'var(--purple)', fontWeight: 600 }}>
-            {isFa ? `${toPersianDigits(stats.attendedCount)} جلسه کل` : `${stats.attendedCount} Total`}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              onClick={openAttendanceModal}
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                padding: '4px 10px',
+                borderRadius: 'var(--r-sm)',
+                background: 'color-mix(in srgb, var(--purple) 15%, transparent)',
+                color: 'var(--purple)',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <Icon name="calendar" style={{ fontSize: 12 }} />
+              <span>{isFa ? 'ریز جزئیات جلسات' : 'Sessions Log'}</span>
+            </button>
+            <div style={{ fontSize: 12, color: 'var(--purple)', fontWeight: 600 }}>
+              {isFa ? `${toPersianDigits(stats.attendedCount)} جلسه کل` : `${stats.attendedCount} Total`}
+            </div>
           </div>
         </div>
 

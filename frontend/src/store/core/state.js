@@ -203,6 +203,10 @@ export const DEF = {
   // kind of code the gym issued. Just data, so it syncs and backs up like everything else.
   //   [{ id, label, value, fmt }]
   gymCards: [],
+  // Gym membership pass & club subscription (self-declared or coach-issued)
+  gymMembership: null,
+  // Weekly diet regimen & macro plan
+  dietPlan: null,
   // The card the check-in screen last settled on, so it reopens where you left it (handy when
   // you have more than one gym). Holds a gymCards id, or null before any card exists / is chosen;
   // a stale id (card since removed) is simply ignored by the view.

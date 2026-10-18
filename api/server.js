@@ -3930,7 +3930,7 @@ const routes = {
   ...dietRoutes({ json, readBody, readSession }),
 
   /* ---------- Gym Membership & Club Pass ---------- */
-  ...membershipRoutes({ json, readBody, readSession }),
+  ...membershipRoutes({ json, readBody, readSession, sendPush }),
 
   /* ---------- photos & videos ---------- */
   // Absent, not refusing, when MEDIA_UPLOADS=0: a 404 is what a server from before the feature

@@ -1,20 +1,88 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { todayISO } from '../../../../lib/i18n/format.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import { calculateMembershipStats } from '../../../../lib/membership/membership-model.js'
+import { useUI } from '../../../../store/ui/useUI.js'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 import QrCanvas from '../../../../components/qr/QrCanvas.jsx'
 import GymCoachNoteCard from './GymCoachNoteCard.jsx'
+import GymMembershipExpiryAlert from '../../../../views/today/components/GymMembershipExpiryAlert.jsx'
+import MembershipRenewSheet from '../../../../views/today/sheets/MembershipRenewSheet.jsx'
+import MembershipAttendanceSheet from '../../../../views/today/sheets/MembershipAttendanceSheet.jsx'
 
 export default function GymMembershipCard({ S }) {
   const nav = useNavigate()
+  const openSheet = useUI(s => s.openSheet)
   const isFa = baseLang(getLang()) === 'fa'
   const [showQuickQr, setShowQuickQr] = useState(false)
 
-  const stats = useMemo(() => calculateMembershipStats(S), [S])
+  const stats = useMemo(() => calculateMembershipStats(S, null, todayISO(), false), [S])
+
+  const openRenewModal = () => {
+    openSheet(close => <MembershipRenewSheet close={close} mode="renew" />)
+  }
+
+  const openAttendanceModal = e => {
+    e?.stopPropagation?.()
+    openSheet(close => <MembershipAttendanceSheet close={close} />)
+  }
+
+  if (!stats.hasMembership) {
+    return (
+      <section className="mb-4">
+        <div
+          className="card purple"
+          onClick={() => nav('/membership')}
+          style={{
+            padding: '16px 16px',
+            cursor: 'pointer',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <CardIcon name="trophy" tone="purple" size="md" />
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--label)' }}>
+                  {isFa ? 'عضویت و کارت باشگاه' : 'Gym Membership & Pass'}
+                </h3>
+                <div className="muted small" style={{ fontSize: 12, marginTop: 2 }}>
+                  {isFa ? 'بدون اشتراک فعال · ثبت خوداظهاری یا تایید مربی' : 'No active pass · Self-declare or coach activation'}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{
+                fontSize: 12,
+                fontWeight: 700,
+                padding: '6px 12px',
+                borderRadius: 'var(--r-sm)',
+                background: 'var(--purple)',
+                color: '#fff',
+                border: 'none',
+                cursor: 'pointer',
+              }}
+              onClick={e => {
+                e.stopPropagation()
+                nav('/membership')
+              }}
+            >
+              {isFa ? 'ثبت کارت' : 'Add Pass'}
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   const { membership } = stats
+  const isCoachIssued = membership.issuedBy === 'coach'
 
   const statusColor = stats.isExpired
     ? 'var(--red)'
@@ -30,6 +98,9 @@ export default function GymMembershipCard({ S }) {
 
   return (
     <section className="mb-4">
+      {/* Expiry / Depletion Alert Banner */}
+      <GymMembershipExpiryAlert stats={stats} onRenew={openRenewModal} compact />
+
       <div
         className="card purple"
         onClick={() => nav('/membership')}
@@ -86,6 +157,23 @@ export default function GymMembershipCard({ S }) {
                     }}
                   />
                   {statusLabel}
+                </span>
+                <span
+                  style={{
+                    fontSize: 9.5,
+                    fontWeight: 700,
+                    padding: '1.5px 6px',
+                    borderRadius: 6,
+                    background: isCoachIssued
+                      ? 'color-mix(in srgb, var(--green) 12%, transparent)'
+                      : 'color-mix(in srgb, var(--blue) 12%, transparent)',
+                    color: isCoachIssued ? 'var(--green)' : 'var(--blue)',
+                    border: `1px solid ${isCoachIssued ? 'color-mix(in srgb, var(--green) 25%, transparent)' : 'color-mix(in srgb, var(--blue) 25%, transparent)'}`,
+                  }}
+                >
+                  {isCoachIssued
+                    ? (isFa ? 'تأیید مربی ✦' : 'Coach')
+                    : (isFa ? 'خوداظهاری' : 'Self')}
                 </span>
               </div>
               <div
@@ -154,15 +242,37 @@ export default function GymMembershipCard({ S }) {
         )}
 
         {/* Progress & Sessions Bar */}
-        <div style={{ marginTop: 14 }}>
+        <div
+          style={{ marginTop: 14 }}
+          onClick={openAttendanceModal}
+          title={isFa ? 'مشاهده تاریخچه و لاگ جلسات مصرف‌شده' : 'View session attendance log'}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--label)' }}>
-              {stats.isUnlimited
-                ? (isFa ? 'مصرف جلسات (نامحدود)' : 'Unlimited Sessions')
-                : (isFa
-                    ? `${toPersianDigits(stats.attendedCount)} از ${toPersianDigits(stats.totalSessions)} جلسه مصرف‌شده`
-                    : `${stats.attendedCount} of ${stats.totalSessions} sessions used`)}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--label)' }}>
+                {stats.isUnlimited
+                  ? (isFa ? 'مصرف جلسات (نامحدود)' : 'Unlimited Sessions')
+                  : (isFa
+                      ? `${toPersianDigits(stats.attendedCount)} از ${toPersianDigits(stats.totalSessions)} جلسه مصرف‌شده`
+                      : `${stats.attendedCount} of ${stats.totalSessions} sessions used`)}
+              </span>
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  padding: '1px 6px',
+                  borderRadius: 6,
+                  background: 'color-mix(in srgb, var(--purple) 15%, transparent)',
+                  color: 'var(--purple)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 3,
+                }}
+              >
+                <Icon name="calendar" style={{ fontSize: 11 }} />
+                <span>{isFa ? 'تاریخچه' : 'Log'}</span>
+              </span>
+            </div>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--purple)' }}>
               {stats.isUnlimited
                 ? (isFa ? `${toPersianDigits(stats.attendedCount)} جلسه` : `${stats.attendedCount} done`)
@@ -177,6 +287,7 @@ export default function GymMembershipCard({ S }) {
               background: 'var(--surface-2)',
               borderRadius: 999,
               overflow: 'hidden',
+              cursor: 'pointer',
             }}
           >
             <div

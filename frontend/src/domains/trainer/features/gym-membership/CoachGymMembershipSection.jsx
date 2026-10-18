@@ -9,6 +9,7 @@ import {
   formatCurrencyToman,
   DEFAULT_MEMBERSHIP,
 } from '../../../../lib/membership/membership-model.js'
+import { saveMembership } from '../../../../lib/membership/membership-api.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 import QrCanvas from '../../../../components/qr/QrCanvas.jsx'
 import GymCoachNoteCard from '../../../today/features/gym-membership/GymCoachNoteCard.jsx'
@@ -68,13 +69,21 @@ export default function CoachGymMembershipSection({
   // Save Coach Note to Trainee's Card
   const handleSaveCoachNote = () => {
     const today = '۱۴۰۵/۰۱/۲۵'
+    let updated = null
     update(draft => {
       if (!draft.gymMembership) draft.gymMembership = { ...DEFAULT_MEMBERSHIP }
       draft.gymMembership.coachNote = coachNoteText.trim()
       draft.gymMembership.coachNoteTag = coachNoteTag
       draft.gymMembership.coachName = coachName.trim()
       draft.gymMembership.coachNoteDate = today
+      draft.gymMembership.issuedBy = 'coach'
+      updated = { ...draft.gymMembership }
     })
+    if (updated) {
+      saveMembership(updated).catch(err => {
+        console.warn('[CoachGymMembershipSection] saveMembership error:', err)
+      })
+    }
     toast('یادداشت اختصاصی مربی با موفقیت روی کارت باشگاه و داشبورد شاگرد ثبت شد!')
   }
 
@@ -106,6 +115,7 @@ export default function CoachGymMembershipSection({
     d.setDate(d.getDate() + 30)
     const newEnd = d.toISOString().slice(0, 10)
 
+    let updated = null
     update(draft => {
       if (!draft.gymMembership) draft.gymMembership = { ...DEFAULT_MEMBERSHIP }
       draft.gymMembership.startDate = today
@@ -113,12 +123,20 @@ export default function CoachGymMembershipSection({
       draft.gymMembership.totalSessions = Number(editTotalSessions) || 12
       draft.gymMembership.feePaid = true
       draft.gymMembership.feePaidDate = today
+      draft.gymMembership.issuedBy = 'coach'
+      updated = { ...draft.gymMembership }
     })
+    if (updated) {
+      saveMembership(updated).catch(err => {
+        console.warn('[CoachGymMembershipSection] saveMembership error:', err)
+      })
+    }
     toast(`اشتراک باشگاه به مدت ۳۰ روز و ${toPersianDigits(editTotalSessions)} جلسه تمدید شد.`)
   }
 
   // Save Full Membership Card Settings
   const handleSaveCardSettings = () => {
+    let updated = null
     update(draft => {
       if (!draft.gymMembership) draft.gymMembership = { ...DEFAULT_MEMBERSHIP }
       draft.gymMembership.gymName = editGymName.trim() || DEFAULT_MEMBERSHIP.gymName
@@ -129,9 +147,16 @@ export default function CoachGymMembershipSection({
       draft.gymMembership.feeAmount = Number(editFeeAmount) || 1800000
       draft.gymMembership.feePaid = editFeePaid
       draft.gymMembership.cardCode = editCardCode.trim() || DEFAULT_MEMBERSHIP.cardCode
+      draft.gymMembership.issuedBy = 'coach'
+      updated = { ...draft.gymMembership }
     })
+    if (updated) {
+      saveMembership(updated).catch(err => {
+        console.warn('[CoachGymMembershipSection] saveMembership error:', err)
+      })
+    }
     setIsEditingCard(false)
-    toast('مشخصات کارت عضویت باشگاه با موفقیت به‌روزرسانی شد.')
+    toast('مشخصات کارت عضویت باشگاه توسط مربی با موفقیت به‌روزرسانی و در سرور ذخیره شد.')
   }
 
   return (

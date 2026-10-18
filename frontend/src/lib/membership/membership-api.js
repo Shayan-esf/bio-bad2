@@ -46,3 +46,18 @@ export async function deleteMembership() {
     return { ok: false, error: err.message }
   }
 }
+
+/**
+ * Sends a push notification alert for membership expiration.
+ */
+export async function notifyMembershipExpiry(data = {}) {
+  try {
+    return await api('/api/membership/notify-expiry', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    })
+  } catch (err) {
+    console.warn('[membership-api] notifyMembershipExpiry failed:', err.message)
+    return { ok: false, error: err.message }
+  }
+}
