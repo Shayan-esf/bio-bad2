@@ -91,6 +91,7 @@ export function calculateCyclePhase(day = 14, totalDays = 28) {
 export function resolveHealthTelemetry({
   vitals = null,
   aggregates = null,
+  backendData = null,
   S = null,
   isConnected = false,
   syncing = false,
@@ -99,10 +100,12 @@ export function resolveHealthTelemetry({
 } = {}) {
   const aggs = aggregates || vitals?.aggs || {}
   const vit = vitals?.vit || vitals || {}
+  const bLatest = backendData?.latestVitals || {}
 
   // 1. Steps & Mobility
-  const hasSteps = Boolean(isConnected && aggs.steps != null)
-  const steps = hasSteps ? Math.round(Number(aggs.steps)) : null
+  const rawSteps = (isConnected && aggs.steps != null) ? aggs.steps : (bLatest.steps ?? null)
+  const hasSteps = rawSteps != null
+  const steps = hasSteps ? Math.round(Number(rawSteps)) : null
   const stepsGoal = Number(S?.goals?.steps) || 10000
   const distanceMeters = hasSteps && aggs.distanceMeters != null
     ? Math.round(Number(aggs.distanceMeters))
@@ -126,6 +129,10 @@ export function resolveHealthTelemetry({
       hasResting = true
       restingBpm = Math.round(Number(aggs.restingHeartRate))
     }
+  }
+  if (restingBpm == null && bLatest.restingHeartRate != null) {
+    hasResting = true
+    restingBpm = Math.round(Number(bLatest.restingHeartRate))
   }
 
   let currentBpm = null
@@ -160,6 +167,10 @@ export function resolveHealthTelemetry({
       hasHrv = true
       hrvMs = Math.round(Number(aggs.hrvRmssd))
     }
+  }
+  if (hrvMs == null && bLatest.hrvRmssd != null) {
+    hasHrv = true
+    hrvMs = Math.round(Number(bLatest.hrvRmssd))
   }
   const hrvBaselineMs = Number(S?.healthBaselines?.hrv) || 58
   const { score: hrvRecoveryScore, status: hrvStatus } = hrvMs != null
@@ -200,13 +211,18 @@ export function resolveHealthTelemetry({
       sleepDurationMinutes = Math.round(Number(aggs.sleepMinutes))
     }
   }
+  if (sleepDurationMinutes == null && bLatest.sleepMinutes != null) {
+    hasSleep = true
+    sleepDurationMinutes = Math.round(Number(bLatest.sleepMinutes))
+  }
   const sleepScore = sleepDurationMinutes != null
-    ? calculateSleepScore(sleepDurationMinutes, deepMinutes || 0, remMinutes || 0)
+    ? (bLatest.sleepScore != null ? Number(bLatest.sleepScore) : calculateSleepScore(sleepDurationMinutes, deepMinutes || 0, remMinutes || 0))
     : null
 
   // 5. Active & Basal Calories
-  const hasCalories = Boolean(isConnected && aggs.activeCalories != null)
-  const activeCalories = hasCalories ? Math.round(Number(aggs.activeCalories)) : null
+  const rawCalories = (isConnected && aggs.activeCalories != null) ? aggs.activeCalories : (bLatest.activeCalories ?? null)
+  const hasCalories = rawCalories != null
+  const activeCalories = hasCalories ? Math.round(Number(rawCalories)) : null
   const basalCalories = Number(S?.profile?.bmr) || 1750
   const calorieGoal = Number(S?.goals?.activeCalories) || 800
 
@@ -228,6 +244,11 @@ export function resolveHealthTelemetry({
       minNightSpo2 = Math.max(88, spo2 - 3)
     }
   }
+  if (spo2 == null && bLatest.oxygenSaturation != null) {
+    hasOxygen = true
+    spo2 = Math.round(Number(bLatest.oxygenSaturation))
+    minNightSpo2 = Math.max(88, spo2 - 3)
+  }
   const spo2Status = spo2 != null ? classifySpO2(spo2) : 'optimal'
 
   // 7. Blood Pressure
@@ -242,15 +263,24 @@ export function resolveHealthTelemetry({
     if (bp.pulse) bpPulse = Math.round(Number(bp.pulse))
     hasBP = systolic != null
   }
+  if (systolic == null && bLatest.bloodPressureSystolic != null) {
+    systolic = Math.round(Number(bLatest.bloodPressureSystolic))
+    diastolic = bLatest.bloodPressureDiastolic != null ? Math.round(Number(bLatest.bloodPressureDiastolic)) : 78
+    hasBP = true
+  }
   const bpStatus = systolic != null ? classifyBloodPressure(systolic, diastolic || 78) : 'optimal'
 
   // 8. Body Composition
   const lastWeightEntry = Array.isArray(S?.bodyweight) && S.bodyweight.length > 0
     ? S.bodyweight[S.bodyweight.length - 1]
     : null
-  const rawWeight = vit.weightKg != null ? Number(vit.weightKg) : (lastWeightEntry?.w != null ? Number(lastWeightEntry.w) : null)
+  const rawWeight = vit.weightKg != null
+    ? Number(vit.weightKg)
+    : (bLatest.weightKg != null ? Number(bLatest.weightKg) : (lastWeightEntry?.w != null ? Number(lastWeightEntry.w) : null))
   const weightKg = rawWeight != null ? rawWeight : null
-  const bodyFatPercent = vit.bodyFatPercent != null ? Number(vit.bodyFatPercent) : (lastWeightEntry?.fat != null ? Number(lastWeightEntry.fat) : null)
+  const bodyFatPercent = vit.bodyFatPercent != null
+    ? Number(vit.bodyFatPercent)
+    : (bLatest.bodyFatPercent != null ? Number(bLatest.bodyFatPercent) : (lastWeightEntry?.fat != null ? Number(lastWeightEntry.fat) : null))
   const heightCm = Number(S?.profile?.height) || 180
   const bmi = weightKg != null ? calculateBmi(weightKg, heightCm) : null
   const weightUnit = S?.unit || 'kg'
@@ -266,6 +296,10 @@ export function resolveHealthTelemetry({
       deltaCelsius = Number(Number(vit.skinTemperature.delta).toFixed(1))
     }
   }
+  if (deltaCelsius == null && bLatest.skinTemperature != null) {
+    hasSkinTemp = true
+    deltaCelsius = Number(Number(bLatest.skinTemperature).toFixed(1))
+  }
   const skinStatus = deltaCelsius != null
     ? (deltaCelsius > 0.5 ? 'elevated' : deltaCelsius < -0.5 ? 'drop' : 'stable')
     : 'stable'
@@ -277,13 +311,15 @@ export function resolveHealthTelemetry({
   const cyclePhase = S?.womenHealth?.phase || (currentDay ? calculateCyclePhase(currentDay, cycleLength) : 'ovulation')
 
   // 11. Sync Status
-  const activeSensors = isConnected ? 6 : 0
+  const isBackendSynced = Boolean(backendData?.hasData || (backendData?.lastSyncAt && backendData.lastSyncAt > 0))
+  const effectiveConnected = isConnected || isBackendSynced
+  const activeSensors = isConnected ? 6 : (isBackendSynced ? 4 : 0)
 
   return {
     syncStatus: {
-      statusInfo: statusInfo || { status: isConnected ? 'available' : 'unsupported', granted: isConnected },
-      healthConfig: healthConfig || { on: isConnected, written: {}, at: Date.now() },
-      isConnected,
+      statusInfo: statusInfo || { status: effectiveConnected ? 'available' : 'unsupported', granted: effectiveConnected },
+      healthConfig: healthConfig || { on: effectiveConnected, written: {}, at: backendData?.lastSyncAt || Date.now() },
+      isConnected: effectiveConnected,
       syncing,
       activeSensors,
     },

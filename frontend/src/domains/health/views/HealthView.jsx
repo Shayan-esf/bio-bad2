@@ -10,6 +10,7 @@ import { isAddonActive } from '../../../lib/addons/addon-store.js'
 import HealthConnectModalSheet from '../../../views/settings/HealthConnectModalSheet.jsx'
 import HealthSyncHistoryModalSheet from '../components/HealthSyncHistoryModalSheet.jsx'
 import HealthComingSoonModalSheet from '../components/HealthComingSoonModalSheet.jsx'
+import { fetchHealthLatest } from '../../../lib/app/health-api.js'
 import {
   healthStatus,
   loadHealth,
@@ -50,6 +51,7 @@ export default function HealthView() {
   const [showHistorySheet, setShowHistorySheet] = useState(false)
   const [comingSoonFeature, setComingSoonFeature] = useState(null)
   const [vitals, setVitals] = useState(null)
+  const [backendData, setBackendData] = useState(null)
 
   useEffect(() => {
     let mounted = true
@@ -59,10 +61,12 @@ export default function HealthView() {
       loadHealth().catch(() => ({ on: false, written: {}, at: 0 })),
       readHealthAggregates().catch(() => null),
       readHealthVitals().catch(() => null),
-    ]).then(([st, cfg, aggs, vit]) => {
+      fetchHealthLatest().catch(() => null),
+    ]).then(([st, cfg, aggs, vit, backendLatest]) => {
       if (!mounted) return
       setStatusInfo(st || { status: 'unsupported', granted: false })
       setHealthConfig(cfg || { on: false, written: {}, at: 0 })
+      setBackendData(backendLatest?.ok ? backendLatest : null)
       setVitals({ aggs, vit })
       setLoading(false)
     }).catch(() => {
@@ -75,23 +79,34 @@ export default function HealthView() {
 
   const handleManualSync = async () => {
     if (loading) return
-    if (!isConnected) {
+    const isAvailable = (statusInfo?.status === 'available' && healthConfig?.on) || backendData?.hasData
+    if (!isAvailable && statusInfo?.status === 'available') {
       setShowSettingsSheet(true)
       return
     }
     setSyncing(true)
     try {
-      const res = await syncHealthVitalsToBackend()
-      const [aggs, vit] = await Promise.all([
+      const lastWeightEntry = Array.isArray(S?.bodyweight) && S.bodyweight.length > 0
+        ? S.bodyweight[S.bodyweight.length - 1]
+        : null
+
+      const res = await syncHealthVitalsToBackend({
+        weightKg: lastWeightEntry?.w,
+        bodyFatPercent: lastWeightEntry?.fat
+      })
+
+      const [aggs, vit, backendLatest] = await Promise.all([
         readHealthAggregates().catch(() => null),
         readHealthVitals().catch(() => null),
+        fetchHealthLatest().catch(() => null),
       ])
       setVitals({ aggs, vit })
+      if (backendLatest?.ok) setBackendData(backendLatest)
       const updatedCfg = await loadHealth()
       setHealthConfig(updatedCfg)
 
       if (res?.ok) {
-        toast(isFa ? 'همگام‌سازی سلامت با موفقیت انجام شد' : 'Health data synchronized successfully')
+        toast(isFa ? 'همگام‌سازی سلامت با سرور با موفقیت انجام شد' : 'Health data synchronized to server successfully')
       } else {
         toast(isFa ? 'داده‌های تله‌متری به‌روزرسانی شد' : 'Telemetry data updated')
       }
@@ -103,10 +118,14 @@ export default function HealthView() {
   }
 
   // Derive live or mock fallback metrics via telemetry adapter
-  const isConnected = !loading && statusInfo?.status === 'available' && healthConfig?.on
+  const isConnected = !loading && (
+    (statusInfo?.status === 'available' && healthConfig?.on) ||
+    Boolean(backendData?.hasData)
+  )
   const telemetry = resolveHealthTelemetry({
     vitals,
     aggregates: vitals?.aggs,
+    backendData,
     S,
     isConnected,
     syncing,

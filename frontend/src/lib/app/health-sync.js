@@ -238,10 +238,32 @@ export async function readHealthAggregates({ startTime = Date.now() - 86400000, 
 }
 
 /**
- * Reads Health Connect metrics from device and pushes a batch to the backend.
+ * Reads Health Connect metrics from device and pushes a comprehensive batch to the backend.
  */
-export async function syncHealthVitalsToBackend() {
-  if (!MOBILE) return { ok: false, reason: 'unsupported' }
+export async function syncHealthVitalsToBackend(opts = {}) {
+  const now = Date.now()
+  const zoneOffsetSeconds = (-new Date().getTimezoneOffset() * 60)
+  const localMs = now + (zoneOffsetSeconds * 1000)
+  const todayISO = new Date(localMs).toISOString().slice(0, 10)
+
+  if (!MOBILE) {
+    // On Web / desktop: sync available athlete state metrics (e.g. weigh-in, steps)
+    if (opts && (opts.weightKg != null || opts.steps != null || opts.activeCalories != null)) {
+      const dailySummaries = [
+        {
+          date: todayISO,
+          zoneOffsetSeconds,
+          steps: opts.steps != null ? Math.round(Number(opts.steps)) : 0,
+          activeCalories: opts.activeCalories != null ? Math.round(Number(opts.activeCalories)) : 0,
+          weightKg: opts.weightKg != null ? Number(opts.weightKg) : undefined,
+          bodyFatPercent: opts.bodyFatPercent != null ? Number(opts.bodyFatPercent) : undefined
+        }
+      ]
+      return await syncHealthTelemetry({ dailySummaries, source: 'OpenGym Web' })
+    }
+    return { ok: true, reason: 'web_noop' }
+  }
+
   const p = await plugin()
   if (!p) return { ok: false, reason: 'unsupported' }
 
@@ -250,7 +272,6 @@ export async function syncHealthVitalsToBackend() {
     return { ok: false, reason: 'not_granted' }
   }
 
-  const now = Date.now()
   const sevenDaysAgo = now - 7 * 86400000
 
   try {
@@ -259,21 +280,45 @@ export async function syncHealthVitalsToBackend() {
       readHealthAggregates({ startTime: now - 86400000, endTime: now })
     ])
 
-    const zoneOffsetSeconds = aggregates.zoneOffsetSeconds != null
+    const deviceOffset = aggregates.zoneOffsetSeconds != null
       ? aggregates.zoneOffsetSeconds
-      : (-new Date().getTimezoneOffset() * 60)
-    const localMs = now + (zoneOffsetSeconds * 1000)
-    const todayISO = new Date(localMs).toISOString().slice(0, 10)
+      : zoneOffsetSeconds
+    const deviceLocalMs = now + (deviceOffset * 1000)
+    const deviceDateISO = new Date(deviceLocalMs).toISOString().slice(0, 10)
+
+    // Extract all biometric domains from vitals
+    const latestSpo2 = Array.isArray(vitals.oxygenSaturation) && vitals.oxygenSaturation.length > 0
+      ? (vitals.oxygenSaturation[vitals.oxygenSaturation.length - 1]?.percentage || vitals.oxygenSaturation[vitals.oxygenSaturation.length - 1]?.spo2)
+      : (aggregates.spo2 || undefined)
+
+    const latestBp = Array.isArray(vitals.bloodPressure) && vitals.bloodPressure.length > 0
+      ? vitals.bloodPressure[0]
+      : null
+
+    const latestTemp = vitals.skinTemperature
+      ? (typeof vitals.skinTemperature === 'object' ? vitals.skinTemperature.delta : vitals.skinTemperature)
+      : undefined
+
+    const weightKg = vitals.weightKg != null ? Number(vitals.weightKg) : (opts.weightKg != null ? Number(opts.weightKg) : undefined)
+    const bodyFatPercent = vitals.bodyFatPercent != null ? Number(vitals.bodyFatPercent) : (opts.bodyFatPercent != null ? Number(opts.bodyFatPercent) : undefined)
 
     const dailySummaries = [
       {
-        date: todayISO,
-        zoneOffsetSeconds,
+        date: deviceDateISO,
+        zoneOffsetSeconds: deviceOffset,
         steps: aggregates.steps || 0,
         activeCalories: aggregates.activeCalories || 0,
         totalCalories: aggregates.totalCalories || 0,
+        distanceMeters: aggregates.distanceMeters || undefined,
+        activeMinutes: aggregates.activeMinutes || undefined,
         restingHeartRate: vitals.restingHeartRate?.[0]?.bpm || undefined,
-        hrvRmssd: vitals.hrv?.[0]?.rmssd || undefined
+        hrvRmssd: vitals.hrv?.[0]?.rmssd || undefined,
+        weightKg,
+        bodyFatPercent,
+        oxygenSaturation: latestSpo2 != null ? Number(latestSpo2) : undefined,
+        bloodPressureSystolic: latestBp?.systolic != null ? Number(latestBp.systolic) : undefined,
+        bloodPressureDiastolic: latestBp?.diastolic != null ? Number(latestBp.diastolic) : undefined,
+        skinTemperature: latestTemp != null ? Number(latestTemp) : undefined
       }
     ]
 
@@ -289,10 +334,26 @@ export async function syncHealthVitalsToBackend() {
     const sleepSessions = mergeOverlappingSleep(rawSleep)
     const heartRateSamples = downsampleHeartRate(vitals.heartRate || [], 1)
 
+    const records = {}
+    if (weightKg != null) {
+      records.weight = [{ time: now, kg: weightKg, fat: bodyFatPercent }]
+    }
+    if (Array.isArray(vitals.bloodPressure) && vitals.bloodPressure.length > 0) {
+      records.blood_pressure = vitals.bloodPressure
+    }
+    if (Array.isArray(vitals.oxygenSaturation) && vitals.oxygenSaturation.length > 0) {
+      records.oxygen_saturation = vitals.oxygenSaturation
+    }
+    if (vitals.skinTemperature) {
+      records.skin_temperature = [typeof vitals.skinTemperature === 'object' ? vitals.skinTemperature : { time: now, delta: vitals.skinTemperature }]
+    }
+
     const batch = {
       dailySummaries,
       sleepSessions,
-      heartRateSamples
+      heartRateSamples,
+      records,
+      source: 'Google Health Connect'
     }
 
     return await syncHealthTelemetry(batch)

@@ -313,6 +313,103 @@ export function getHealthSyncHistory(uid, { limit = 20 } = {}) {
 }
 
 /**
+ * Returns latest consolidated health telemetry snapshot for dashboard cards.
+ */
+export function getHealthLatest(uid) {
+  const store = loadHealthStore(uid);
+  if (!store) {
+    return {
+      ok: true,
+      hasData: false,
+      lastSyncAt: 0,
+      dailySummary: null,
+      latestSleep: null,
+      latestHeartRate: null,
+      latestVitals: null,
+      historyCount: 0
+    };
+  }
+
+  const dateKeys = Object.keys(store.dailySummaries || {}).sort();
+  const latestDateKey = dateKeys.length > 0 ? dateKeys[dateKeys.length - 1] : null;
+  const latestDaily = latestDateKey ? store.dailySummaries[latestDateKey] : null;
+
+  const latestSleep = Array.isArray(store.sessions?.sleep) && store.sessions.sleep.length > 0
+    ? store.sessions.sleep[0]
+    : null;
+
+  const hrSamples = store.samples?.heartRate || [];
+  const latestHeartRate = hrSamples.length > 0 ? hrSamples[hrSamples.length - 1] : null;
+
+  // Check records bucket fallbacks for any metric not present in latest daily
+  const getLatestRecord = key => {
+    const arr = store.records && store.records[key];
+    if (Array.isArray(arr) && arr.length > 0) {
+      return arr[arr.length - 1];
+    }
+    return null;
+  };
+
+  const recWeight = getLatestRecord('weight');
+  const recBp = getLatestRecord('blood_pressure');
+  const recSpo2 = getLatestRecord('oxygen_saturation') || getLatestRecord('spo2');
+  const recTemp = getLatestRecord('skin_temperature');
+  const recVo2 = getLatestRecord('vo2_max');
+  const recGlucose = getLatestRecord('blood_glucose');
+
+  const weightKg = latestDaily?.weightKg ?? recWeight?.kg ?? recWeight?.weightKg ?? null;
+  const bodyFatPercent = latestDaily?.bodyFatPercent ?? recWeight?.fat ?? recWeight?.bodyFatPercent ?? null;
+  const bloodPressureSystolic = latestDaily?.bloodPressureSystolic ?? recBp?.systolic ?? null;
+  const bloodPressureDiastolic = latestDaily?.bloodPressureDiastolic ?? recBp?.diastolic ?? null;
+  const oxygenSaturation = latestDaily?.oxygenSaturation ?? recSpo2?.percentage ?? recSpo2?.oxygenSaturation ?? null;
+  const skinTemperature = latestDaily?.skinTemperature ?? recTemp?.delta ?? recTemp?.temperature ?? null;
+  const vo2Max = latestDaily?.vo2Max ?? recVo2?.vo2Max ?? null;
+  const bloodGlucose = latestDaily?.bloodGlucose ?? recGlucose?.glucose ?? null;
+
+  const hasData = Boolean(
+    latestDaily ||
+    latestSleep ||
+    latestHeartRate ||
+    weightKg != null ||
+    bloodPressureSystolic != null ||
+    oxygenSaturation != null ||
+    store.lastSyncAt > 0 ||
+    (store.syncHistory && store.syncHistory.length > 0)
+  );
+
+  return {
+    ok: true,
+    hasData,
+    lastSyncAt: store.lastSyncAt || 0,
+    dailySummary: latestDaily,
+    latestSleep,
+    latestHeartRate,
+    latestVitals: {
+      steps: latestDaily?.steps ?? null,
+      activeCalories: latestDaily?.activeCalories ?? null,
+      totalCalories: latestDaily?.totalCalories ?? null,
+      restingHeartRate: latestDaily?.restingHeartRate ?? null,
+      hrvRmssd: latestDaily?.hrvRmssd ?? null,
+      sleepMinutes: latestDaily?.sleepMinutes ?? (latestSleep?.durationMinutes ?? null),
+      sleepScore: latestDaily?.sleepScore ?? null,
+      weightKg,
+      bodyFatPercent,
+      boneMassKg: latestDaily?.boneMassKg ?? null,
+      leanBodyMassKg: latestDaily?.leanBodyMassKg ?? null,
+      heightMeters: latestDaily?.heightMeters ?? null,
+      bloodPressureSystolic,
+      bloodPressureDiastolic,
+      oxygenSaturation,
+      skinTemperature,
+      respiratoryRate: latestDaily?.respiratoryRate ?? null,
+      vo2Max,
+      bloodGlucose
+    },
+    historyCount: (store.syncHistory || []).length
+  };
+}
+
+/**
  * Returns aggregated health summary for a date range (defaults to last 14 days).
  */
 export function getHealthSummary(uid, { fromDate, toDate, limit = 30 } = {}) {

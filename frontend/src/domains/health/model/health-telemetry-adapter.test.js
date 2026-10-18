@@ -172,5 +172,55 @@ describe('health-telemetry-adapter', () => {
       expect(telemetry.menstrualCycle.currentDay).toBe(12)
       expect(telemetry.menstrualCycle.phase).toBe('follicular')
     })
+
+    it('correctly maps persisted backendData telemetry when disconnected from device plugin', () => {
+      const backendPayload = {
+        isConnected: false,
+        backendData: {
+          hasData: true,
+          lastSyncAt: 1773970000000,
+          latestVitals: {
+            steps: 8800,
+            activeCalories: 620,
+            restingHeartRate: 58,
+            hrvRmssd: 65,
+            sleepMinutes: 450,
+            sleepScore: 88,
+            weightKg: 81.2,
+            bodyFatPercent: 14.1,
+            bloodPressureSystolic: 120,
+            bloodPressureDiastolic: 78,
+            oxygenSaturation: 97,
+            skinTemperature: 0.2,
+          },
+        },
+        S: {
+          profile: { height: 180, bmr: 1750 },
+          goals: { steps: 10000, activeCalories: 800 },
+          unit: 'kg',
+        },
+      }
+
+      const telemetry = resolveHealthTelemetry(backendPayload)
+
+      expect(telemetry.syncStatus.isConnected).toBe(true)
+      expect(telemetry.steps.steps).toBe(8800)
+      expect(telemetry.steps.hasData).toBe(true)
+      expect(telemetry.heartRate.restingBpm).toBe(58)
+      expect(telemetry.heartRate.hasData).toBe(true)
+      expect(telemetry.hrv.hrvMs).toBe(65)
+      expect(telemetry.hrv.hasData).toBe(true)
+      expect(telemetry.sleep.durationMinutes).toBe(450)
+      expect(telemetry.sleep.score).toBe(88)
+      expect(telemetry.sleep.hasData).toBe(true)
+      expect(telemetry.calories.activeCalories).toBe(620)
+      expect(telemetry.bloodOxygen.spo2).toBe(97)
+      expect(telemetry.bloodPressure.systolic).toBe(120)
+      expect(telemetry.bloodPressure.diastolic).toBe(78)
+      expect(telemetry.bodyComposition.weightKg).toBe(81.2)
+      expect(telemetry.bodyComposition.bodyFatPercent).toBe(14.1)
+      expect(telemetry.bodyComposition.bmi).toBe(25.1)
+      expect(telemetry.skinTemperature.deltaCelsius).toBe(0.2)
+    })
   })
 })

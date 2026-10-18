@@ -68,6 +68,18 @@ export async function fetchHealthStatus() {
 }
 
 /**
+ * Retrieves the latest consolidated health telemetry snapshot for dashboard cards.
+ */
+export async function fetchHealthLatest() {
+  try {
+    return await api('/api/health-metrics/latest', { method: 'GET' })
+  } catch (err) {
+    console.warn('[health-api] fetch latest failed:', err.message)
+    return { ok: false, error: err.message, hasData: false, latestVitals: null }
+  }
+}
+
+/**
  * Retrieves recent health sync events history from the backend.
  */
 export async function fetchHealthSyncHistory({ limit = 20 } = {}) {

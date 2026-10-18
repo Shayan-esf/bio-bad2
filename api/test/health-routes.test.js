@@ -229,6 +229,19 @@ test('GET /api/health-metrics/history: returns audit log of sync events', async 
   assert.equal(res.body.totalSyncs, res.body.history.length);
 });
 
+test('GET /api/health-metrics/latest: returns latest consolidated telemetry snapshot', async () => {
+  const harness = createHarness();
+  const res = await harness.call('GET /api/health-metrics/latest');
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.hasData, true);
+  assert.ok(res.body.lastSyncAt > 0);
+  assert.ok(res.body.dailySummary);
+  assert.equal(res.body.dailySummary.date, '2026-10-19');
+  assert.ok(res.body.latestVitals);
+  assert.equal(res.body.latestVitals.sleepMinutes, 480);
+});
+
 test('GET /api/health-metrics/status: reports telemetry status and counts', async () => {
   const harness = createHarness();
   const res = await harness.call('GET /api/health-metrics/status');

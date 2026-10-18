@@ -8,7 +8,8 @@ import {
   getHealthRecords,
   loadHealthStore,
   purgeHealthStore,
-  getHealthSyncHistory
+  getHealthSyncHistory,
+  getHealthLatest
 } from './store.js';
 
 export function healthRoutes({ json, readBody, readSession }) {
@@ -85,6 +86,20 @@ export function healthRoutes({ json, readBody, readSession }) {
       } catch (err) {
         console.error('[health-routes] history error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching sync history' });
+      }
+    },
+
+    // GET /api/health-metrics/latest: Consolidated latest health telemetry snapshot
+    'GET /api/health-metrics/latest': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const result = getHealthLatest(user.id);
+        return json(res, 200, result);
+      } catch (err) {
+        console.error('[health-routes] latest error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error fetching latest health data' });
       }
     },
 
