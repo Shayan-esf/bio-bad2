@@ -8,6 +8,7 @@
 //
 // The web build never gets here (MOBILE is a build-time flag), and iOS answers 'unsupported'.
 import { MOBILE, isAndroid, readJsonFile, writeJsonFile } from './mobile.js'
+export { MOBILE } from './mobile.js'
 import {
   healthRecords,
   planSync,
@@ -468,3 +469,71 @@ export async function scheduleBackgroundSync() {
     return false
   }
 }
+
+/**
+ * Reads wearable biometrics (sleep, resting HR, HRV) from Health Connect
+ * and updates the active application store (S.sleep and S.readiness).
+ */
+export async function syncBiometricsToStore(update) {
+  if (typeof update !== 'function') return { ok: false, reason: 'no_update_fn' }
+  const now = Date.now()
+  const sevenDaysAgo = now - 7 * 86400000
+
+  try {
+    const vitals = await readHealthVitals({ startTime: sevenDaysAgo, endTime: now })
+    const sleepList = vitals?.sleep || []
+    const rhrList = vitals?.restingHeartRate || []
+    const hrvList = vitals?.hrv || []
+
+    let updatedCount = 0
+
+    update(s => {
+      let nextSleep = { ...(s.sleep || {}) }
+      let nextReadiness = { ...(s.readiness || {}) }
+
+      // 1. Process sleep sessions
+      for (const session of sleepList) {
+        const mapped = mapSleepRecordToDomain(session)
+        if (mapped?.iso && mapped?.entry) {
+          nextSleep[mapped.iso] = {
+            ...(nextSleep[mapped.iso] || {}),
+            ...mapped.entry,
+            _ts: now,
+          }
+          updatedCount++
+        }
+      }
+
+      // 2. Process latest vitals (Resting HR & HRV) for today
+      const zoneOffsetSeconds = -new Date().getTimezoneOffset() * 60
+      const localMs = now + zoneOffsetSeconds * 1000
+      const todayIso = new Date(localMs).toISOString().slice(0, 10)
+
+      const latestRhr = rhrList.length > 0 ? (rhrList[0]?.bpm || rhrList[0]?.value) : null
+      const latestHrv = hrvList.length > 0 ? (hrvList[0]?.rmssd || hrvList[0]?.value) : null
+
+      if (latestRhr != null || latestHrv != null) {
+        const currentReadiness = nextReadiness[todayIso] || {}
+        nextReadiness[todayIso] = {
+          ...currentReadiness,
+          ...(latestRhr != null ? { restingHeartRate: Math.round(Number(latestRhr)) } : {}),
+          ...(latestHrv != null ? { hrvRmssd: Math.round(Number(latestHrv)) } : {}),
+          source: 'health_connect',
+          _ts: now,
+        }
+        updatedCount++
+      }
+
+      return {
+        ...s,
+        sleep: nextSleep,
+        readiness: nextReadiness,
+      }
+    }, true)
+
+    return { ok: true, updatedCount }
+  } catch (err) {
+    return { ok: false, error: err?.message || 'sync_failed' }
+  }
+}
+

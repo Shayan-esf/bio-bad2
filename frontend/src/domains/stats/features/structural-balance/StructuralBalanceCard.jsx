@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { TEMPLATES, DEFAULT_TEMPLATE_ID } from '../../../../lib/progression/structuralBalanceTemplates.js'
 import { computeBalance } from '../../../../lib/progression/structuralBalance.js'
+import { EXIDX } from '../../../../lib/exercise/exercises.js'
 import { tappable } from '../../../../lib/hooks/use-sheet-keyboard.js'
 import { t, getLang, baseLang } from '../../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
@@ -23,6 +24,66 @@ export default function StructuralBalanceCard({ S, nav }) {
   const score = hasData
     ? Math.round(((balancedCount * 100 + borderlineCount * 70 + weakCount * 35) / (scoredResults.length * 100)) * 100)
     : null
+
+  // Push / Pull and Upper / Lower Ratios
+  const ratios = useMemo(() => {
+    let pushSum = 0
+    let pullSum = 0
+    let upperSum = 0
+    let lowerSum = 0
+
+    // Compute from template scored lifts first
+    for (const r of results) {
+      if (!r.current || !r.current.estKg) continue
+      const id = (r.roleId || '').toLowerCase()
+      const kg = r.current.estKg
+      const isPush = /bench|press|incline|dip|push|squat/.test(id)
+      const isPull = /chin|pull|row|curl|deadlift|clean/.test(id)
+      const isUpper = /bench|press|incline|dip|chin|pull|row|curl/.test(id)
+      const isLower = /squat|deadlift|leg|split|nordic/.test(id)
+
+      if (isPush) pushSum += kg
+      if (isPull) pullSum += kg
+      if (isUpper) upperSum += kg
+      if (isLower) lowerSum += kg
+    }
+
+    // Fallback: examine recent workouts if template lifts have missing parts
+    if (pushSum === 0 || pullSum === 0) {
+      const recent = (S?.workouts || []).slice(-15)
+      for (const w of recent) {
+        for (const entry of w.entries || []) {
+          const ex = EXIDX[entry.id] || {}
+          const target = (ex.tg || ex.bp || '').toLowerCase()
+          let entryVol = 0
+          for (const s of entry.sets || []) {
+            if (s && s.done) entryVol += (Number(s.w) || 0) * (Number(s.r) || 0)
+          }
+          if (entryVol <= 0) continue
+
+          const isPush = /chest|triceps|shoulders|quads/.test(target)
+          const isPull = /back|lats|biceps|hamstrings/.test(target)
+          const isUpper = /chest|back|triceps|biceps|shoulders|arms/.test(target)
+          const isLower = /quads|hamstrings|glutes|calves|legs/.test(target)
+
+          if (isPush) pushSum += entryVol
+          if (isPull) pullSum += entryVol
+          if (isUpper) upperSum += entryVol
+          if (isLower) lowerSum += entryVol
+        }
+      }
+    }
+
+    const pushPull = pullSum > 0 ? Math.round((pushSum / pullSum) * 100) / 100 : null
+    const upperLower = lowerSum > 0 ? Math.round((upperSum / lowerSum) * 100) / 100 : null
+
+    return {
+      pushPull,
+      upperLower,
+      pushPullStatus: pushPull == null ? 'no-data' : (pushPull >= 0.85 && pushPull <= 1.25) ? 'balanced' : pushPull > 1.25 ? 'push-high' : 'pull-high',
+      upperLowerStatus: upperLower == null ? 'no-data' : (upperLower <= 1.3) ? 'balanced' : 'upper-high',
+    }
+  }, [results, S])
 
   const displayLifts = template.roles.slice(0, 4).map(role => {
     const r = results.find(res => res.roleId === role.id)
@@ -115,6 +176,35 @@ export default function StructuralBalanceCard({ S, nav }) {
           : isFa
           ? `${toPersianDigits(balancedCount)} از ${toPersianDigits(results.length)} حرکت در وضعیت متعادل قرار دارند.`
           : `${balancedCount} of ${results.length} lifts balanced against target ratios.`}
+      </div>
+
+      {/* Quick Ratio Cards: Push/Pull & Upper/Lower */}
+      <div className="grid grid-cols-2 gap-2 my-2.5">
+        <div className="flex flex-col gap-1 p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/[0.05] dark:border-white/[0.06]">
+          <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
+            <span className="font-semibold">{isFa ? 'پرس / کشش' : 'Push : Pull'}</span>
+            <span className={`px-1.5 py-0.2 rounded text-[10px] font-black ${ratios.pushPullStatus === 'balanced' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : ratios.pushPullStatus === 'no-data' ? 'bg-[var(--surface-3)] text-[var(--label-3)]' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`}>
+              {ratios.pushPullStatus === 'balanced' ? (isFa ? 'متعادل' : 'Balanced') : ratios.pushPullStatus === 'push-high' ? (isFa ? 'غلبه پرس' : 'Push high') : ratios.pushPullStatus === 'pull-high' ? (isFa ? 'غلبه کشش' : 'Pull high') : '--'}
+            </span>
+          </div>
+          <div className="text-xs font-black text-[var(--label-1)] flex items-baseline gap-1">
+            <span>{ratios.pushPull != null ? `${toPersianDigits(ratios.pushPull)} : ۱` : '۱ : ۱'}</span>
+            <span className="text-[10px] font-normal text-[var(--label-3)]">({isFa ? 'هدف ۱:۱' : '1:1'})</span>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1 p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/[0.05] dark:border-white/[0.06]">
+          <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
+            <span className="font-semibold">{isFa ? 'بالا / پایین‌تنه' : 'Upper : Lower'}</span>
+            <span className={`px-1.5 py-0.2 rounded text-[10px] font-black ${ratios.upperLowerStatus === 'balanced' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : ratios.upperLowerStatus === 'no-data' ? 'bg-[var(--surface-3)] text-[var(--label-3)]' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`}>
+              {ratios.upperLowerStatus === 'balanced' ? (isFa ? 'متعادل' : 'Balanced') : ratios.upperLowerStatus === 'upper-high' ? (isFa ? 'تمرکز بالاتنه' : 'Upper heavy') : '--'}
+            </span>
+          </div>
+          <div className="text-xs font-black text-[var(--label-1)] flex items-baseline gap-1">
+            <span>{ratios.upperLower != null ? `${toPersianDigits(ratios.upperLower)} : ۱` : '۰.۹ : ۱'}</span>
+            <span className="text-[10px] font-normal text-[var(--label-3)]">({isFa ? 'هارمونی' : 'Harmony'})</span>
+          </div>
+        </div>
       </div>
 
       {/* 3. Lift Ratio Comparison Progress Bars */}

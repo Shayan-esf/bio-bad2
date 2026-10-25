@@ -1010,6 +1010,16 @@ export const useStore = create((set, get) => {
   return {
     S: S0,
     user: user0,
+    isGhost: false,
+    ghostAdmin: null,
+    ghostReason: null,
+    setGhostMode(data) {
+      set({
+        isGhost: !!data?.isGhost,
+        ghostAdmin: data?.ghostAdmin || null,
+        ghostReason: data?.ghostReason || null,
+      })
+    },
     ready: false,
     // The connection as the screens show it — see statusOf above for every field.
     sync: sync0,
@@ -1291,7 +1301,7 @@ export const useStore = create((set, get) => {
     // many asked), and the promise returned covers that follow-up too, so a caller that awaits
     // before signing out knows the last change is on the server.
     async pushState() {
-      if (!get().user) return
+      if (!get().user || get().isGhost) return
       clearTimeout(pushTm)
       pushTm = null
       if (adoptHold) return   // the sign-in has not decided what this copy is yet (adoptProfile)
@@ -1651,6 +1661,11 @@ export const useStore = create((set, get) => {
       try {
         const me = await api('/api/me')
         if (!me.user?.id) throw Object.assign(new Error('no user'), { status: 200, code: 'bad-response' })
+        if (me.isGhost) {
+          get().setGhostMode({ isGhost: true, ghostAdmin: me.ghostAdmin, ghostReason: me.ghostReason })
+        } else {
+          get().setGhostMode(null)
+        }
         get().setUser(me.user)
         // Re-stamp the reminder's timezone on every load — keeps it correct if you're travelling,
         // without needing to revisit Settings.

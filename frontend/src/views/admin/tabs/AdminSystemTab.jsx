@@ -4,6 +4,13 @@ import { useUI } from '../../../store/ui/useUI.js'
 import Icon from '../../../components/ui/Icon.jsx'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 
+const formatUptimeFa = s => {
+  if (!s || s < 60) return `${toPersianDigits(Math.floor(s || 0))} ثانیه`
+  if (s < 3600) return `${toPersianDigits(Math.floor(s / 60))} دقیقه`
+  if (s < 86400) return `${toPersianDigits(Math.floor(s / 3600))} ساعت`
+  return `${toPersianDigits(Math.floor(s / 86400))} روز`
+}
+
 export default function AdminSystemTab() {
   const toast = useUI(s => s.toast)
   const [health, setHealth] = useState(null)
@@ -125,7 +132,16 @@ export default function AdminSystemTab() {
             <div className="adm-kv">
               <span className="k">پاسخ‌دهی اندپوینت سلامت (/api/health)</span>
               <span className="v">
-                <span className="adm-pill ok">کد وضعیت ۲۰۰ OK</span>
+                <span className={`adm-pill ${health?.ok ? 'ok' : 'bad'}`}>
+                  {health?.ok ? 'کد وضعیت ۲۰۰ OK' : 'خطا یا عدم پاسخ'}
+                </span>
+              </span>
+            </div>
+
+            <div className="adm-kv">
+              <span className="k">مدت زمان فعالیت پیوسته سرور (Server Uptime)</span>
+              <span className="v" style={{ fontWeight: 700, fontSize: 13 }}>
+                {health?.uptime ? formatUptimeFa(health.uptime) : 'درحال محاسبه...'}
               </span>
             </div>
 

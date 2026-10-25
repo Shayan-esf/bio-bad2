@@ -12,10 +12,12 @@ import {
   calcPlanPrice,
   formatToman,
   DEFAULT_SUBSCRIPTION,
+  effectiveSubscription,
 } from '../../lib/subscription/subscription.js'
 import SubscriptionGem from '../../components/subscription/SubscriptionGem.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 
+// Subscription and plans management with voucher & promo coupon redemption
 export default function SubscriptionPlansView() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
@@ -24,13 +26,47 @@ export default function SubscriptionPlansView() {
   const toast = useUI(s => s.toast)
 
   const planTiers = useMemo(() => getActivePlanTiers(S), [S])
-  const currentSub = S?.subscription || DEFAULT_SUBSCRIPTION
-  const [selectedTier, setSelectedTier] = useState(currentSub.tier || 'plus')
+  const currentSub = effectiveSubscription(S?.subscription)
+  const [selectedTier, setSelectedTier] = useState(currentSub.tier && currentSub.tier !== 'basic' ? currentSub.tier : 'plus')
   const [selectedCycle, setSelectedCycle] = useState(currentSub.cycle || 'halfYear')
   const [isProcessing, setIsProcessing] = useState(false)
   const [showConfirmModal, setShowConfirmModal] = useState(false)
   const [voucherCode, setVoucherCode] = useState('')
   const [isRedeeming, setIsRedeeming] = useState(false)
+  const [couponCode, setCouponCode] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState(null)
+  const [validatingCoupon, setValidatingCoupon] = useState(false)
+
+  const pricing = calcPlanPrice(selectedTier, selectedCycle, null, planTiers)
+  const activePlanObj = planTiers[selectedTier] || planTiers.plus || PLAN_TIERS.plus
+  const isCurrentPlanSelected = selectedTier === currentSub.tier && selectedCycle === currentSub.cycle
+  const discountAmount = appliedCoupon?.discountAmount || 0
+  const effectiveTotal = Math.max(0, pricing.total - discountAmount)
+
+  const handleApplyCoupon = async () => {
+    const code = couponCode.trim().toUpperCase()
+    if (!code) return toast(isFa ? 'لطفاً کد تخفیف را وارد کنید' : 'Enter coupon code')
+    try {
+      setValidatingCoupon(true)
+      const res = await api('/api/coupons/validate', {
+        method: 'POST',
+        body: JSON.stringify({ code, amount: pricing.total }),
+      })
+      if (res?.valid) {
+        setAppliedCoupon(res)
+        toast(isFa ? `کد تخفیف ${res.coupon?.code} با موفقیت اعمال شد!` : 'Coupon applied!')
+      }
+    } catch (err) {
+      toast(err.message || (isFa ? 'کد تخفیف نامعتبر یا منقضی شده است' : 'Invalid coupon code'))
+    } finally {
+      setValidatingCoupon(false)
+    }
+  }
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null)
+    setCouponCode('')
+  }
 
   const handleRedeemVoucher = async () => {
     const code = voucherCode.trim().toUpperCase()
@@ -69,12 +105,19 @@ export default function SubscriptionPlansView() {
     }
   }
 
-  const pricing = calcPlanPrice(selectedTier, selectedCycle, null, planTiers)
-  const activePlanObj = planTiers[selectedTier] || planTiers.plus || PLAN_TIERS.plus
-  const isCurrentPlanSelected = selectedTier === currentSub.tier && selectedCycle === currentSub.cycle
-
-  const handleConfirmPurchase = () => {
+  const handleConfirmPurchase = async () => {
     setIsProcessing(true)
+
+    if (appliedCoupon?.coupon?.code) {
+      try {
+        await api('/api/coupons/redeem', {
+          method: 'POST',
+          body: JSON.stringify({ code: appliedCoupon.coupon.code, amount: pricing.total }),
+        })
+      } catch (err) {
+        console.warn('Coupon redemption logging warning:', err)
+      }
+    }
 
     setTimeout(() => {
       update(draft => {
@@ -94,9 +137,9 @@ export default function SubscriptionPlansView() {
         // Create new invoice record
         const newInvoice = {
           id: `inv_${Date.now().toString().slice(-4)}`,
-          title: `اشتراک ${activePlanObj.titleFa} ${selectedCycle === 'halfYear' ? '۶ ماهه' : 'ماهانه'}`,
+          title: `اشتراک ${activePlanObj.titleFa} ${selectedCycle === 'halfYear' ? '۶ ماهه' : 'ماهانه'}${appliedCoupon ? ` (کد تخفیف ${appliedCoupon.coupon.code})` : ''}`,
           date: isFa ? 'هم‌اکنون' : 'Just now',
-          amount: pricing.total,
+          amount: effectiveTotal,
           status: 'paid',
           refId: `BP-${Math.floor(1000000 + Math.random() * 9000000)}`,
         }
@@ -114,7 +157,7 @@ export default function SubscriptionPlansView() {
       )
 
       nav('/settings/subscription')
-    }, 900)
+    }, 700)
   }
 
   return (
@@ -383,6 +426,137 @@ export default function SubscriptionPlansView() {
         </div>
       </div>
 
+      {/* 4.5. Promotional Discount Coupon Box */}
+      <div
+        style={{
+          margin: '0 auto 20px',
+          padding: '16px 18px',
+          borderRadius: 20,
+          background: 'var(--surface-2)',
+          border: '1px solid var(--sep)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 10,
+              background: 'rgba(16, 185, 129, 0.15)',
+              color: '#10b981',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="tag" size={17} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 800, fontSize: 13.5, color: 'var(--label)' }}>
+              {isFa ? 'کد تخفیف جشنواره یا کمپین دارید؟' : 'Have a Promo Discount Code?'}
+            </div>
+            <div style={{ fontSize: 11.5, color: 'var(--label-2)' }}>
+              {isFa
+                ? 'با وارد کردن کد تخفیف، مبلغ پرداختی شما بلافاصله کاهش می‌یابد.'
+                : 'Enter your coupon code to get an instant discount on your membership.'}
+            </div>
+          </div>
+        </div>
+
+        {appliedCoupon ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '10px 14px',
+              borderRadius: 12,
+              background: 'rgba(16, 185, 129, 0.1)',
+              border: '1px solid rgba(16, 185, 129, 0.3)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{
+                padding: '2px 8px',
+                borderRadius: 6,
+                background: '#10b981',
+                color: '#fff',
+                fontSize: 12,
+                fontWeight: 900,
+                fontFamily: 'monospace',
+              }}>
+                {appliedCoupon.coupon?.code}
+              </span>
+              <span style={{ fontSize: 12.5, fontWeight: 700, color: '#10b981' }}>
+                {isFa ? `تخفیف ${formatToman(discountAmount, true)} اعمال شد!` : `${formatToman(discountAmount, false)} discount applied!`}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRemoveCoupon}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#ef4444',
+                cursor: 'pointer',
+                fontSize: 12,
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <Icon name="xmark" size={14} />
+              <span>{isFa ? 'حذف' : 'Remove'}</span>
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+            <input
+              type="text"
+              value={couponCode}
+              onChange={e => setCouponCode(e.target.value.toUpperCase())}
+              placeholder={isFa ? 'مثال: OFF30 یا NOWRUZ' : 'e.g. OFF30'}
+              style={{
+                flex: 1,
+                padding: '10px 14px',
+                borderRadius: 12,
+                border: '1px solid var(--sep)',
+                background: 'var(--surface)',
+                color: 'var(--label)',
+                fontSize: 13.5,
+                fontWeight: 800,
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+                direction: 'ltr',
+                textAlign: 'center',
+              }}
+            />
+            <button
+              type="button"
+              disabled={validatingCoupon || !couponCode.trim()}
+              onClick={handleApplyCoupon}
+              style={{
+                padding: '10px 18px',
+                borderRadius: 12,
+                border: 'none',
+                background: 'var(--acc)',
+                color: 'var(--on-acc)',
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: validatingCoupon ? 'wait' : 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {validatingCoupon ? (isFa ? 'در حال بررسی...' : 'Checking...') : (isFa ? 'اعمال تخفیف' : 'Apply')}
+            </button>
+          </div>
+        )}
+      </div>
+
       {/* 5. Plan Cards Matrix */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {Object.values(planTiers).map(tier => {
@@ -595,8 +769,15 @@ export default function SubscriptionPlansView() {
             <div className="muted small" style={{ fontSize: 11 }}>
               {isFa ? 'مبلغ قابل پرداخت:' : 'Total Payable:'}
             </div>
-            <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--label)' }}>
-              {formatToman(pricing.total, isFa)}
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+              <div style={{ fontSize: 16, fontWeight: 900, color: appliedCoupon ? '#10b981' : 'var(--label)' }}>
+                {formatToman(effectiveTotal, isFa)}
+              </div>
+              {appliedCoupon && (
+                <div style={{ fontSize: 12, color: 'var(--label-3)', textDecoration: 'line-through' }}>
+                  {formatToman(pricing.total, isFa)}
+                </div>
+              )}
             </div>
           </div>
 
@@ -667,11 +848,37 @@ export default function SubscriptionPlansView() {
               {isFa ? `تأیید عضویت پلن ${activePlanObj.titleFa}` : `Confirm ${activePlanObj.titleEn} Plan`}
             </h3>
 
-            <p className="muted small" style={{ fontSize: 12, lineHeight: 1.6, marginBottom: 16 }}>
-              {isFa
-                ? `آیا از فعال‌سازی اشتراک ${selectedCycle === 'halfYear' ? 'شش‌ماهه' : 'ماهانه'} با مبلغ ${formatToman(pricing.total, isFa)} اطمینان دارید؟`
-                : `Are you sure you want to activate the ${selectedCycle} membership for ${formatToman(pricing.total, false)}?`}
-            </p>
+            <div style={{
+              margin: '12px 0 16px',
+              padding: '12px 14px',
+              borderRadius: 14,
+              background: 'var(--surface-2)',
+              border: '1px solid var(--sep)',
+              textAlign: isFa ? 'right' : 'left',
+              fontSize: 12.5,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--label-2)' }}>
+                <span>{isFa ? 'پلن و دوره:' : 'Plan & Cycle:'}</span>
+                <span style={{ fontWeight: 700, color: 'var(--label)' }}>
+                  {isFa ? `${activePlanObj.titleFa} (${selectedCycle === 'halfYear' ? 'شش‌ماهه' : 'ماهانه'})` : `${activePlanObj.titleEn} (${selectedCycle})`}
+                </span>
+              </div>
+              {appliedCoupon && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#10b981' }}>
+                  <span>{isFa ? `تخفیف (${appliedCoupon.coupon?.code}):` : `Discount (${appliedCoupon.coupon?.code}):`}</span>
+                  <span style={{ fontWeight: 800 }}>- {formatToman(discountAmount, isFa)}</span>
+                </div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--sep)', paddingTop: 6, fontWeight: 800 }}>
+                <span style={{ color: 'var(--label)' }}>{isFa ? 'مبلغ نهایی:' : 'Final Payable:'}</span>
+                <span style={{ color: appliedCoupon ? '#10b981' : 'var(--label)', fontSize: 14 }}>
+                  {formatToman(effectiveTotal, isFa)}
+                </span>
+              </div>
+            </div>
 
             <div style={{ display: 'flex', gap: 10 }}>
               <button

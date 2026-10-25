@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router-dom'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { fmtNum } from '../../../../lib/i18n/format.js'
+import { t, useLang, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 
 export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
-  const nav = useNavigate()
+  useLang()
   const isFa = baseLang(getLang()) === 'fa'
+  const nav = useNavigate()
 
   const sleep = pillars.sleep
   const stressMood = pillars.stressMood
@@ -16,12 +17,12 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
     <section className="space-y-3 mb-4 text-start">
       <div className="flex items-center justify-between px-1">
         <h3 className="m-0 text-[14px] font-black text-[var(--label)]">
-          {isFa
-            ? (biometrics?.recorded ? 'ارکان چهارگانه ریکاوری و بیومتریک' : 'وابستگی‌ها و ارکان سه‌گانه ریکاوری')
-            : 'Recovery Dependency Pillars'}
+          {biometrics?.recorded
+            ? t('Four Recovery & Biometric Pillars')
+            : t('Recovery Dependency Pillars')}
         </h3>
         <span className="text-[11.5px] font-bold text-[var(--label-2)]">
-          {isFa ? 'وزن‌دهی فیزیولوژیک' : 'Weighted Physiology'}
+          {t('Weighted Physiology')}
         </span>
       </div>
 
@@ -35,21 +36,21 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[13px] font-black text-[var(--label)]">
-                  {sleep.titleFa}
+                  {isFa ? (sleep.titleFa || sleep.title) : (sleep.title || sleep.titleFa)}
                 </span>
                 <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-md bg-sky-500/15 text-[#0284C7]">
-                  {toPersianDigits(Math.round(sleep.weight * 100))}٪ اثر
+                  {t('{0}% impact', fmtNum(Math.round(sleep.weight * 100)))}
                 </span>
               </div>
               <span className="text-[11px] text-[var(--label-2)] block mt-0.5">
-                {sleep.statusFa}
+                {isFa ? (sleep.statusFa || sleep.status) : (sleep.status || sleep.statusFa)}
               </span>
             </div>
           </div>
 
           <div className="text-end">
             <span className="text-[16px] font-black" style={{ color: sleep.tone }}>
-              {toPersianDigits(sleep.score)}٪
+              {fmtNum(sleep.score)}%
             </span>
           </div>
         </div>
@@ -63,20 +64,20 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
         </div>
 
         <p className="text-[12px] text-[var(--label-2)] leading-relaxed m-0">
-          {sleep.detailsFa}
+          {isFa ? (sleep.detailsFa || sleep.details) : (sleep.details || sleep.detailsFa)}
         </p>
 
         <div className="mt-3 pt-2.5 border-t border-black/[0.04] dark:border-white/[0.05] flex items-center justify-between">
           <span className="text-[11px] text-[var(--label-3)]">
-            {isFa ? 'هماهنگ با الگوی خواب و ریتم سیرکادین' : 'Circadian sleep synced'}
+            {t('Circadian sleep synced')}
           </span>
           <button
             type="button"
             onClick={() => nav('/sleep')}
             className="text-[11.5px] font-extrabold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
           >
-            <span>{isFa ? 'ورود به پایش خواب' : 'Sleep Tracker'}</span>
-            <Icon name="chevronLeft" style={{ fontSize: 11 }} />
+            <span>{t('Sleep Tracker')}</span>
+            <Icon name="chevronRight" style={{ fontSize: 11 }} />
           </button>
         </div>
       </div>
@@ -91,21 +92,21 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[13px] font-black text-[var(--label)]">
-                  {stressMood.titleFa}
+                  {isFa ? (stressMood.titleFa || stressMood.title) : (stressMood.title || stressMood.titleFa)}
                 </span>
                 <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                  {toPersianDigits(Math.round(stressMood.weight * 100))}٪ اثر
+                  {t('{0}% impact', fmtNum(Math.round(stressMood.weight * 100)))}
                 </span>
               </div>
               <span className="text-[11px] text-[var(--label-2)] block mt-0.5">
-                {stressMood.statusFa}
+                {isFa ? (stressMood.statusFa || stressMood.status) : (stressMood.status || stressMood.statusFa)}
               </span>
             </div>
           </div>
 
           <div className="text-end">
             <span className="text-[16px] font-black" style={{ color: stressMood.tone }}>
-              {toPersianDigits(stressMood.score)}٪
+              {fmtNum(stressMood.score)}%
             </span>
           </div>
         </div>
@@ -119,13 +120,13 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
         </div>
 
         <p className="text-[12px] text-[var(--label-2)] leading-relaxed m-0">
-          {stressMood.detailsFa}
+          {isFa ? (stressMood.detailsFa || stressMood.details) : (stressMood.details || stressMood.detailsFa)}
         </p>
 
         {onOpenCheckIn && (
           <div className="mt-3 pt-2.5 border-t border-black/[0.04] dark:border-white/[0.05] flex items-center justify-between">
             <span className="text-[11px] text-[var(--label-3)]">
-              {isFa ? 'خوداظهاری سطح استرس و خستگی ذهنی' : 'Self-reported subjective biofeedback'}
+              {t('Self-reported subjective biofeedback')}
             </span>
             <button
               type="button"
@@ -133,7 +134,7 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
               className="text-[11.5px] font-extrabold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
             >
               <Icon name="editNote" style={{ fontSize: 13 }} />
-              <span>{isFa ? 'ویرایش خوداظهاری' : 'Edit Biofeedback'}</span>
+              <span>{t('Edit Biofeedback')}</span>
             </button>
           </div>
         )}
@@ -149,21 +150,21 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[13px] font-black text-[var(--label)]">
-                  {strain.titleFa}
+                  {isFa ? (strain.titleFa || strain.title) : (strain.title || strain.titleFa)}
                 </span>
                 <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                  {toPersianDigits(Math.round(strain.weight * 100))}٪ اثر
+                  {t('{0}% impact', fmtNum(Math.round(strain.weight * 100)))}
                 </span>
               </div>
               <span className="text-[11px] text-[var(--label-2)] block mt-0.5">
-                {strain.statusFa}
+                {isFa ? (strain.statusFa || strain.status) : (strain.status || strain.statusFa)}
               </span>
             </div>
           </div>
 
           <div className="text-end">
             <span className="text-[16px] font-black" style={{ color: strain.tone }}>
-              {toPersianDigits(strain.score)}٪
+              {fmtNum(strain.score)}%
             </span>
           </div>
         </div>
@@ -177,13 +178,13 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
         </div>
 
         <p className="text-[12px] text-[var(--label-2)] leading-relaxed m-0">
-          {strain.detailsFa}
+          {isFa ? (strain.detailsFa || strain.details) : (strain.details || strain.detailsFa)}
         </p>
 
         <div className="mt-3 pt-2.5 border-t border-black/[0.04] dark:border-white/[0.05] flex items-center justify-between text-[11px] text-[var(--label-3)]">
-          <span>{isFa ? 'بر پایه حجم تمرین و ست‌های سنگین ۴۸ ساعت گذشته' : 'Based on past 48h tonnage'}</span>
+          <span>{t('Based on past 48h tonnage')}</span>
           <span className="font-bold text-[var(--label-2)]">
-            {strain.consecutiveDays > 0 ? `${toPersianDigits(strain.consecutiveDays)} روز پیاپی` : 'بدون خستگی تجمعی'}
+            {strain.consecutiveDays > 0 ? t('{0} consecutive days', fmtNum(strain.consecutiveDays)) : t('No cumulative fatigue')}
           </span>
         </div>
       </div>
@@ -199,21 +200,21 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-[13px] font-black text-[var(--label)]">
-                    {biometrics.titleFa}
+                    {isFa ? (biometrics.titleFa || biometrics.title) : (biometrics.title || biometrics.titleFa)}
                   </span>
                   <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-md bg-violet-500/15 text-violet-600 dark:text-violet-400">
-                    {toPersianDigits(Math.round(biometrics.weight * 100))}٪ اثر
+                    {t('{0}% impact', fmtNum(Math.round(biometrics.weight * 100)))}
                   </span>
                 </div>
                 <span className="text-[11px] text-[var(--label-2)] block mt-0.5">
-                  {biometrics.statusFa}
+                  {isFa ? (biometrics.statusFa || biometrics.status) : (biometrics.status || biometrics.statusFa)}
                 </span>
               </div>
             </div>
 
             <div className="text-end">
               <span className="text-[16px] font-black" style={{ color: biometrics.tone }}>
-                {toPersianDigits(biometrics.score)}٪
+                {fmtNum(biometrics.score)}%
               </span>
             </div>
           </div>
@@ -227,16 +228,16 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
           </div>
 
           <p className="text-[12px] text-[var(--label-2)] leading-relaxed m-0">
-            {biometrics.detailsFa}
+            {isFa ? (biometrics.detailsFa || biometrics.details) : (biometrics.details || biometrics.detailsFa)}
           </p>
 
           <div className="mt-3 pt-2.5 border-t border-black/[0.04] dark:border-white/[0.05] flex items-center justify-between text-[11px] text-[var(--label-3)]">
             <span className="flex items-center gap-1">
               <Icon name="heart" style={{ fontSize: 12, color: '#EF4444' }} />
-              <span>{isFa ? 'همگام‌شده از Health Connect' : 'Synced via Health Connect'}</span>
+              <span>{t('Synced via Health Connect')}</span>
             </span>
             <span className="font-bold text-violet-600 dark:text-violet-400">
-              {biometrics.hrv ? `HRV: ${toPersianDigits(biometrics.hrv)}ms` : ''}
+              {biometrics.hrv ? t('HRV: {0} ms', fmtNum(biometrics.hrv)) : ''}
             </span>
           </div>
         </div>

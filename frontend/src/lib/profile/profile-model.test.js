@@ -2,10 +2,13 @@ import { describe, it, expect } from 'vitest'
 import {
   DEFAULT_PROFILE,
   calculateBMI,
+  calculateBMR,
   calculateProfileCompletion,
   profileOf,
   withProfileUpdated,
   FITNESS_GOALS,
+  SPECIALTY_OPTIONS,
+  SPECIALTY_SPORTS,
 } from './profile-model.js'
 
 describe('profile-model', () => {
@@ -42,6 +45,26 @@ describe('profile-model', () => {
       expect(res.bmi).toBe(32.9)
       expect(res.category).toBe('obese')
       expect(res.color).toBe('#EF4444')
+    })
+  })
+
+  describe('calculateBMR', () => {
+    it('returns 0 for zero or invalid values', () => {
+      expect(calculateBMR(0, 0)).toBe(0)
+      expect(calculateBMR(null, 70)).toBe(0)
+      expect(calculateBMR(180, null)).toBe(0)
+    })
+
+    it('calculates male BMR accurately using Mifflin-St Jeor formula', () => {
+      // 10 * 80 + 6.25 * 180 - 5 * 25 + 5 = 800 + 1125 - 125 + 5 = 1805 kcal
+      const bmr = calculateBMR(180, 80, 'male', 25)
+      expect(bmr).toBe(1805)
+    })
+
+    it('calculates female BMR accurately using Mifflin-St Jeor formula', () => {
+      // 10 * 60 + 6.25 * 165 - 5 * 30 - 161 = 600 + 1031.25 - 150 - 161 = 1320.25 -> 1320 kcal
+      const bmr = calculateBMR(165, 60, 'female', 30)
+      expect(bmr).toBe(1320)
     })
   })
 
@@ -180,6 +203,82 @@ describe('profile-model', () => {
       const next = withProfileUpdated(S, { weightKg: 85 })
       // 85 * 2.2 = 187g protein
       expect(next.nutrition.targets.manualProtein).toBe(187)
+    })
+
+    it('updates onboarding intake questionnaire fields properly', () => {
+      const S = { profile: { ...DEFAULT_PROFILE } }
+      const intakeData = {
+        onboardingDone: true,
+        specialty: 'gym_coach',
+        sports: ['بدنسازی', 'تمرینات قدرتی', 'کراس‌فیت'],
+        experienceYears: 7,
+        country: 'ایران',
+        city: 'تهران',
+        firstName: 'سامان',
+        lastName: 'نیکزاد',
+        fullName: 'سامان نیکزاد',
+        gender: 'male',
+        birthDate: '۱۳۷۳/۰۵/۲۰',
+      }
+      const next = withProfileUpdated(S, intakeData)
+      expect(next.profile.onboardingDone).toBe(true)
+      expect(next.profile.specialty).toBe('gym_coach')
+      expect(next.profile.sports).toEqual(['بدنسازی', 'تمرینات قدرتی', 'کراس‌فیت'])
+      expect(next.profile.experienceYears).toBe(7)
+      expect(next.profile.city).toBe('تهران')
+      expect(next.profile.fullName).toBe('سامان نیکزاد')
+    })
+  })
+
+  describe('Onboarding Specialty Options & Sports Taxonomy', () => {
+    it('contains all required specialties', () => {
+      const labels = SPECIALTY_OPTIONS.map(o => o.labelFa)
+      expect(labels).toContain('مربی باشگاه')
+      expect(labels).toContain('مربی خصوصی')
+      expect(labels).toContain('متخصص تغذیه')
+      expect(labels).toContain('فیزیوتراپیست')
+      expect(labels).toContain('پزشک')
+      expect(labels).toContain('کایروپراکتور')
+      expect(labels).toContain('متخصص حرکات اصلاحی')
+      expect(labels).toContain('سایر')
+    })
+
+    it('contains all 29 sports from the intake questionnaire', () => {
+      expect(SPECIALTY_SPORTS.length).toBe(29)
+      const expectedSports = [
+        'تمرینات فانکشنال',
+        'فیتنس',
+        'تی‌آر‌ایکس',
+        'بدنسازی',
+        'تمرینات قدرتی',
+        'کراس‌فیت',
+        'کالیستنیکس',
+        'بادی پامپ',
+        'فیتنس گروهی',
+        'زومبا',
+        'اسپینینگ',
+        'پیلاتس',
+        'یوگا',
+        'بوکس',
+        'کیک‌بوکسینگ',
+        'موای‌تای',
+        'ام‌ام‌ای',
+        'تکواندو',
+        'کاراته',
+        'جودو',
+        'کشتی',
+        'پاورلیفتینگ',
+        'وزنه‌برداری',
+        'دویدن',
+        'دوچرخه‌سواری',
+        'شنا',
+        'فوتبال',
+        'بسکتبال',
+        'والیبال',
+      ]
+      for (const sport of expectedSports) {
+        expect(SPECIALTY_SPORTS).toContain(sport)
+      }
     })
   })
 })

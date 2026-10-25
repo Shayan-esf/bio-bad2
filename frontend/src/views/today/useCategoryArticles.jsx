@@ -50,18 +50,18 @@ export function useCategoryArticles(category, defaultPosts = []) {
 
           const dynamicPosts = res.articles.map(art => ({
             id: art.id,
-            type: art.category === 'podcast' ? 'video' : 'article',
+            type: art.type || (art.category === 'podcast' ? 'video' : 'article'),
             category: art.categoryTitleFa || 'آموزش تخصصی',
             duration: art.category === 'podcast'
               ? (art.duration || `${toPersianDigits(art.readTime)} دقیقه`)
-              : `${toPersianDigits(art.readTime)} دقیقه مطالعه`,
+              : (art.duration || `${toPersianDigits(art.readTime)} دقیقه مطالعه`),
             date: art.publishedAt
               ? new Date(art.publishedAt).toLocaleDateString('fa-IR', { month: 'short', day: 'numeric' })
               : 'امروز',
             title: art.title,
             excerpt: art.summary,
-            gradient: meta.gradient,
-            emojis: meta.emojis,
+            gradient: art.gradient || meta.gradient,
+            emojis: Array.isArray(art.emojis) && art.emojis.length > 0 ? art.emojis : meta.emojis,
             author: art.author?.name ? art.author : { name: 'تیم پژوهشی بیوپاد', role: meta.role },
             tags: art.tags || [],
             content: (
@@ -83,10 +83,7 @@ export function useCategoryArticles(category, defaultPosts = []) {
           }))
 
           if (dynamicPosts.length > 0) {
-            // Filter out duplicate ids if defaultPosts contains mock of same id
-            const dynamicIds = new Set(dynamicPosts.map(p => p.id))
-            const restDefaults = defaultPosts.filter(p => !dynamicIds.has(p.id))
-            setPosts([...dynamicPosts, ...restDefaults])
+            setPosts(dynamicPosts)
           }
         }
       } catch (err) {

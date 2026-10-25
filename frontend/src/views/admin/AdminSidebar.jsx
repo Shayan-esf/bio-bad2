@@ -8,9 +8,14 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'users', label: 'مدیریت کاربران', icon: 'users', group: 'main', hasBadge: 'users' },
   { id: 'coaches', label: 'مدیریت مربیان', icon: 'dumbbell', group: 'main' },
   { id: 'gyms', label: 'باشگاه‌داران', icon: 'tag', group: 'main' },
-  { id: 'articles', label: 'مقالات و پادکست‌ها (CMS)', icon: 'note', group: 'content' },
+  { id: 'exercises', label: 'بانک و کاتالوگ حرکات', icon: 'barbell', group: 'content' },
+  { id: 'routines', label: 'بانک برنامه‌های تمرینی', icon: 'clipboard', group: 'content' },
+  { id: 'articles', label: 'مقالات و وبلاگ عمومی', icon: 'note', group: 'content' },
   { id: 'announcements', label: 'اعلانات و وب‌پوش سراسری', icon: 'bell', group: 'content' },
+  { id: 'remarketing', label: 'هوشمندسازی و ریمارکتینگ', icon: 'sparkles', group: 'content' },
+  { id: 'coupons', label: 'کدهای تخفیف و جشنواره', icon: 'tag', group: 'finance' },
   { id: 'subscriptions', label: 'اشتراک‌ها و مالی', icon: 'star', group: 'finance' },
+  { id: 'admins', label: 'تیم مدیران و سطوح دسترسی', icon: 'shield', group: 'finance' },
   { id: 'auth_methods', label: 'روش‌های ورود و احراز هویت', icon: 'lock', group: 'finance' },
   { id: 'invites', label: 'کدهای دعوت و ثبت‌نام', icon: 'key', group: 'finance', hasBadge: 'invites' },
   { id: 'coach', label: 'مربی و هوش مصنوعی', icon: 'sparkles', group: 'system' },
@@ -35,6 +40,19 @@ export default function AdminSidebar({
   adminUser = null,
   onExitAdmin,
 }) {
+  const isSuper = !adminUser?.adminRole || adminUser.adminRole === 'super_admin'
+  const userPerms = Array.isArray(adminUser?.adminPermissions) ? adminUser.adminPermissions : ['*']
+  const hasAccess = itemId => isSuper || userPerms.includes('*') || userPerms.includes(itemId) || itemId === 'overview'
+
+  const ROLE_NAMES = {
+    super_admin: 'مدیر کل (دسترسی نامحدود)',
+    content_manager: 'مدیر محتوا و کاتالوگ',
+    community_manager: 'مدیر کاربران و مربیان',
+    marketing_manager: 'مدیر مارکتینگ و رشد',
+    support_auditor: 'ناظر و بازرس سیستم',
+    custom: 'نقش با دسترسی سفارشی',
+  }
+  const roleTitle = ROLE_NAMES[adminUser?.adminRole] || (adminUser?.admin ? 'مدیر کل سیستم' : 'مدیر')
   return (
     <aside className="adm-sidebar" aria-label="منوی مدیریت سیستم">
       {/* Brand Header */}
@@ -61,19 +79,16 @@ export default function AdminSidebar({
             </div>
             <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 1, display: 'flex', alignItems: 'center', gap: 4 }}>
               <span>BioPad Core</span>
-              <span>•</span>
-              <span style={{ color: 'var(--green)', fontWeight: 700 }}>سرور فعال</span>
             </div>
           </div>
         </div>
 
-        <span className="adm-brand-badge">Super Admin</span>
       </div>
 
       {/* Navigation List */}
       <nav className="adm-sidebar-nav" role="tablist">
         {NAV_GROUPS.map(group => {
-          const items = ADMIN_NAV_ITEMS.filter(it => it.group === group.id)
+          const items = ADMIN_NAV_ITEMS.filter(it => it.group === group.id && hasAccess(it.id))
           if (!items.length) return null
 
           return (
@@ -151,10 +166,10 @@ export default function AdminSidebar({
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--label)', truncate: true, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {adminUser?.name || 'مدیر کل سیستم'}
+                {adminUser?.name || 'مدیر سیستم'}
               </div>
-              <div style={{ fontSize: 10.5, color: 'var(--label-3)' }}>
-                {adminUser?.email || 'admin@biopod.local'}
+              <div style={{ fontSize: 10.5, color: isSuper ? '#ef4444' : 'var(--acc)', fontWeight: 600, marginTop: 1 }}>
+                {roleTitle}
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { matchExercise, normalizeStr } from './exercises.js'
+import { matchExercise, normalizeStr, isMachineExercise } from './exercises.js'
 import { _setLangState } from '../i18n/i18n-core.js'
 
 describe('normalizeStr', () => {
@@ -134,5 +134,43 @@ describe('the exercise dataset', () => {
     const { EXDB } = await import('./exercises-data.js')
     const found = EXDB.filter(e => matchExercise(e, '45° leg press')).map(e => e.id)
     expect(found).toEqual(expect.arrayContaining(['0739', '1464', '0740']))
+  })
+})
+
+describe('isMachineExercise', () => {
+  it('detects machine exercises by equipment tag', () => {
+    expect(isMachineExercise({ eq: 'leverage machine' })).toBe(true)
+    expect(isMachineExercise({ eq: 'smith machine' })).toBe(true)
+    expect(isMachineExercise({ eq: 'stationary bike' })).toBe(true)
+    expect(isMachineExercise({ eq: 'elliptical machine' })).toBe(true)
+    expect(isMachineExercise({ eq: 'cable' })).toBe(true)
+    expect(isMachineExercise({ eq: 'barbell' })).toBe(false)
+    expect(isMachineExercise({ eq: 'dumbbell' })).toBe(false)
+    expect(isMachineExercise({ eq: 'body weight' })).toBe(false)
+  })
+
+  it('detects machine exercises by English name keywords', () => {
+    expect(isMachineExercise({ n: 'stationary bike ride' })).toBe(true)
+    expect(isMachineExercise({ n: 'elliptical trainer' })).toBe(true)
+    expect(isMachineExercise({ n: 'stair stepper machine' })).toBe(true)
+    expect(isMachineExercise({ n: 'treadmill run' })).toBe(true)
+    expect(isMachineExercise({ n: 'chest press machine' })).toBe(true)
+    expect(isMachineExercise({ n: 'push-up' })).toBe(false)
+  })
+
+  it('detects machine exercises by Persian name keywords', () => {
+    expect(isMachineExercise({ nameFa: 'دوچرخه ثابت' })).toBe(true)
+    expect(isMachineExercise({ nameFa: 'اسکی فضایی (الپتیکال)' })).toBe(true)
+    expect(isMachineExercise({ nameFa: 'پرس پا با دستگاه' })).toBe(true)
+    expect(isMachineExercise({ nameFa: 'استپ‌میل' })).toBe(true)
+    expect(isMachineExercise({ nameFa: 'سیم‌کش قایقی' })).toBe(true)
+    expect(isMachineExercise({ nameFa: 'شنا سوئدی' })).toBe(false)
+  })
+
+  it('respects configuration overrides', () => {
+    expect(isMachineExercise({ eq: 'dumbbell' }, { isMachine: true })).toBe(true)
+    expect(isMachineExercise({ eq: 'dumbbell' }, { level: 3 })).toBe(true)
+    expect(isMachineExercise({ eq: 'dumbbell' }, { unit: 'min' })).toBe(true)
+    expect(isMachineExercise({ eq: 'leverage machine' }, { isMachine: false })).toBe(false)
   })
 })

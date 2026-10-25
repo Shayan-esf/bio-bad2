@@ -21,7 +21,7 @@ const TIER_OPTIONS = [
 ]
 
 const SESSION_PRESETS = [8, 12, 16, 24, 0] // 0 means unlimited
-const FEE_PRESETS = [1200000, 1500000, 1800000, 2400000, 3000000]
+const FEE_PRESETS = [2000000, 3000000, 4000000, 5000000, 6000000, 7000000]
 
 /**
  * Computes a target end date 30 days ahead from a given ISO start date.
@@ -57,7 +57,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
   const [endDate, setEndDate] = useState(
     mode === 'renew' ? defaultEndDateFrom(today) : current.endDate || defaultEndDateFrom(today)
   )
-  const [feeAmount, setFeeAmount] = useState(Number(current.feeAmount) || 1800000)
+  const [feeAmount, setFeeAmount] = useState(Number(current.feeAmount) || 2000000)
   const [feePaid, setFeePaid] = useState(true)
   const [lockerNumber, setLockerNumber] = useState(current.lockerNumber || '')
   const [cardCode, setCardCode] = useState(current.cardCode || current.memberId || 'BP-8842')
@@ -442,7 +442,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
                     cursor: 'pointer',
                   }}
                 >
-                  {isFa ? `${toPersianDigits(fmtNum(amt / 1000))} هزار` : `${amt / 1000}k`}
+                  {isFa ? `${toPersianDigits(fmtNum(amt / 1000000))} میلیون تومان` : `${amt / 1000000}M Tomans`}
                 </button>
               )
             })}
@@ -451,7 +451,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
           <input
             className="field"
             type="number"
-            step="50000"
+            step="100000"
             value={feeAmount}
             onChange={e => setFeeAmount(e.target.value)}
             placeholder={isFa ? 'مبلغ شهریه به تومان...' : 'Amount in Tomans...'}

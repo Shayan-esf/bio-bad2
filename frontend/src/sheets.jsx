@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/core/useStore.js'
 import { useUI } from './store/ui/useUI.js'
-import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx, figureOf } from './lib/exercise/exercises.js'
+import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx, figureOf, isMachineExercise } from './lib/exercise/exercises.js'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V, equipmentIcon } from './lib/exercise/equipment.js'
 import { fmtDate, fmtDateRange, fmtNum, fmtDayNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/i18n/format.js'
 import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history/history.js'
@@ -53,6 +53,7 @@ import { useAutoMore } from './lib/hooks/use-auto-more.js'
 import { isFav, toggleFav, sortFavouritesFirst } from './lib/exercise/favourites.js'
 import { buildSessionEntries, buildPlannedEntry, builtOutOfProgression } from './lib/workout/session-start.js'
 import { finishCompare, finishCardio } from './lib/workout/finish-compare.js'
+import { api } from './lib/api/api.js'
 import { workoutFit, fitFileName } from './lib/history/fit-export.js'
 import { joinSessionNoProg } from './lib/workout/session-noprog.js'
 import { buildCombinedEntries, deriveSessionName } from './lib/workout/session-merge.js'
@@ -203,10 +204,57 @@ const dayList = days => new Intl.ListFormat(dateLocale()).format(days.map(d => t
 function StarterPlanChooser({ close }) {
   const week = useStore(s => s.S.week)
   const routines = useStore(s => s.S.routines)
+  const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
+  const isFa = baseLang(getLang()) === 'fa'
   const profiles = useStore(s => s.S.equipProfiles) || []
+  const [systemPrograms, setSystemPrograms] = useState([])
+
+  useEffect(() => {
+    api('/api/system-routines')
+      .then(res => {
+        if (Array.isArray(res?.systemRoutines)) setSystemPrograms(res.systemRoutines)
+      })
+      .catch(() => {})
+  }, [])
+
   // Fitting starts on for the profile you already filter by; '' leaves the plan as written.
   const [fitId, setFitId] = useState(() => activeProfile(useStore.getState().S)?.id || '')
   const fit = profiles.find(p => p.id === fitId) || null
+
+  const chooseSystemProgram = prog => {
+    close()
+    confirmSheet({
+      title: isFa ? `بارگذاری برنامه «${prog.nameFa || prog.name}»؟` : `Load ${prog.name}?`,
+      message: isFa
+        ? `این برنامه رسمی شامل ${toPersianDigits(prog.routines?.length || 0)} جلسه تمرینی است و به برنامه تمرینی شما افزوده می‌شود.`
+        : `This program contains ${prog.routines?.length || 0} routine days and will be loaded into your training schedule.`,
+      confirmText: isFa ? 'افزودن برنامه' : 'Load program',
+      onConfirm: () => {
+        update(draft => {
+          const newRoutines = (prog.routines || []).map(r => ({
+            id: uid(),
+            name: r.name,
+            emoji: r.emoji || 'dumbbell',
+            ex: (r.exercises || []).map(e => ({
+              id: e.id,
+              sets: Number(e.sets) || 3,
+              reps: Number(e.reps) || 10,
+              weight: 0,
+            })),
+          }))
+          draft.routines = [...(draft.routines || []), ...newRoutines]
+          const defaultDays = [1, 3, 5, 2, 4, 6]
+          newRoutines.forEach((r, idx) => {
+            const day = defaultDays[idx % defaultDays.length]
+            draft.week[day] = [r.id]
+          })
+        })
+        toast(isFa ? `برنامه «${prog.nameFa || prog.name}» با موفقیت افزوده شد!` : 'Program loaded successfully!')
+      },
+    })
+  }
+
   const choose = (id, name) => {
     const days = starterPlanDays(id)
     close()
@@ -230,6 +278,42 @@ function StarterPlanChooser({ close }) {
           {profiles.map(p => <button key={p.id} className={'chip nocap' + (fit?.id === p.id ? ' on' : '')} onClick={() => setFitId(p.id)}>{p.name}</button>)}
         </div>
       : <div className="small dim" style={{ margin: '0 0 10px' }}>{t('Add an equipment profile in Settings to fit a plan to what you own.')}</div>}
+
+    {systemPrograms.length > 0 && (
+      <>
+        <div className="small dim" style={{ margin: '14px 0 6px', fontWeight: 800, color: 'var(--acc)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <Icon name="crown" size={13} />
+          <span>{isFa ? 'برنامه‌های رسمی مربیان سیستم' : 'Official System Programs'}</span>
+        </div>
+        <div className="list" style={{ marginBottom: 14 }}>
+          {systemPrograms.map(prog => (
+            <div key={prog.id} className="item" {...tappable(() => chooseSystemProgram(prog))}>
+              <span className="lrow-i" style={{ background: 'color-mix(in srgb, var(--acc) 15%, transparent)', color: 'var(--acc)' }}>
+                <Icon name="crown" />
+              </span>
+              <div className="grow">
+                <div className="tt" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span>{isFa ? (prog.nameFa || prog.name) : prog.name}</span>
+                  {prog.difficulty && (
+                    <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 6, background: 'var(--surface-3)', color: 'var(--label-2)' }}>
+                      {prog.difficulty === 'beginner' ? 'مبتدی' : prog.difficulty === 'advanced' ? 'پیشرفته' : 'متوسط'}
+                    </span>
+                  )}
+                </div>
+                <div className="ss">
+                  {t('{0} days per week', prog.daysPerWeek || (prog.routines || []).length)} · {prog.description || (isFa ? 'برنامه طراحی‌شده توسط مربی ارشد' : 'Designed by Master Coach')}
+                </div>
+              </div>
+              <Icon name="chevronRight" className="chev" />
+            </div>
+          ))}
+        </div>
+      </>
+    )}
+
+    <div className="small dim" style={{ margin: '14px 0 6px', fontWeight: 700 }}>
+      {isFa ? 'الگوهای کلاسیک سیستم' : 'Classic Starter Plans'}
+    </div>
     <div className="list">
       {starterPlanOptions().map(({ id, days }) => {
         const { name, about } = PLAN_COPY[id]()
@@ -973,6 +1057,7 @@ export function detailTags(ex) {
 
 function ExerciseDetail({ ex, close }) {
   useLang() // the description and steps arrive in their own chunk the first time a sheet asks
+  const isFa = baseLang(getLang()) === 'fa'
   const st = useStore(s => s.S)
   const last = lastEntryFor(st, ex.id)
   const best = bestWeightFor(st, ex.id, currentDbLoad(st, ex.id))
@@ -1021,38 +1106,110 @@ function ExerciseDetail({ ex, close }) {
     return list.slice(0, 6)
   }, [st, ex])
 
+  const isUserPersonalCustom = (st?.customEx || []).some(c => c && c.id === ex?.id)
+  const isAdminAdded = !isUserPersonalCustom && !!(ex?.adminAdded || ex?.createdBy || ex?.source === 'admin' || ex?.custom)
+
   return <>
-    <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
-      <div style={{ minWidth: 0, flex: 1 }}>
+    <div className="exdetail-header">
+      <div className="exdetail-header-text">
         <h3 className={'exdetail-name ' + exerciseNameClass(ex)}>{exerciseNameFor(ex, false)}</h3>
         {ex?.n && exerciseNameFor(ex, false).toLowerCase() !== ex.n.toLowerCase() && (
           <div className="exdetail-sub capitalize">
             <span dir="ltr">{ex.n}</span>
           </div>
         )}
+        {isAdminAdded && (
+          <div className="exdetail-admin-badge">
+            <Icon name="crown" size={13} />
+            <span>{isFa ? 'اضافه شده توسط ادمین' : 'Added by Admin'}</span>
+          </div>
+        )}
       </div>
-      <button className={'iconbtn fav-btn' + (fav ? ' on' : '')} aria-pressed={fav}
-        aria-label={fav ? t('Remove from favourites') : t('Add to favourites')} onClick={flipFav}>
+      <button
+        className={'iconbtn fav-btn exdetail-fav-btn' + (fav ? ' on active' : '')}
+        aria-pressed={fav}
+        aria-label={fav ? t('Remove from favourites') : t('Add to favourites')}
+        onClick={flipFav}
+      >
         <Icon name={fav ? 'bookmarkFill' : 'bookmark'} />
       </button>
     </div>
 
     <Media ex={ex} />
-    <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>
-      {detailTags(ex).map(tg => <span key={tg.key} className={'tag' + (tg.acc ? ' acc' : '')}>{tg.icon && <Icon name={tg.icon} />}{tg.label}</span>)}
+
+    <div className="exdetail-tags">
+      {detailTags(ex).map(tg => (
+        <span key={tg.key} className={'tag exdetail-tag' + (tg.acc ? ' acc primary' : '')}>
+          {tg.icon && <Icon name={tg.icon} size={13} />}
+          <span>{tg.label}</span>
+        </span>
+      ))}
     </div>
-    {descFor(ex) && <div className="exnote">{descFor(ex)}</div>}
-    {best > 0 && <div className="small row" style={{ marginBottom: 6, gap: 5 }}><Icon name="trophy" style={{ fontSize: 14, color: 'var(--yellow)' }} />{t('Best:')} <b className="accent" style={{ whiteSpace: 'nowrap' }}>{fmtNum(best)} {st.unit}</b>{last ? ` · ${t('last')} ${fmtDate(last.d)}: ${last.sets.map(s => setLabel(ex.id, s, last.target, speedUnitOf(st))).join(', ')}` : ''}</div>}
-    <Button variant="primary" icon="plus" style={{ margin: '10px 0 4px' }} onClick={() => addToRoutineSheet(ex)}>{t('Add to my plan')}</Button>
-    {last && <Button icon="history" style={{ marginTop: 4 }} onClick={() => exerciseHistorySheet(ex.id)}>{t('History')}</Button>}
-    {isCustomEx(ex) && <div className="row" style={{ gap: 8, marginTop: 8 }}>
-      <Button icon="pencil" style={{ flex: 1 }} onClick={() => { close(); customExSheet(ex) }}>{t('Edit')}</Button>
-      <Button variant="danger" icon="trash" style={{ flex: 1 }} onClick={() => deleteCustomEx(ex, close)}>{t('Delete')}</Button>
-    </div>}
+
+    {descFor(ex) && <div className="exdetail-note">{descFor(ex)}</div>}
+
+    {(best > 0 || last) && (
+      <div className="exdetail-pr-card">
+        <div className="exdetail-pr-card-header">
+          <div className="exdetail-pr-trophy">
+            <Icon name="trophy" size={15} />
+          </div>
+          <div className="exdetail-pr-title">
+            <span>{isFa ? 'رکورد و عملکرد اخیر' : 'Records & Performance'}</span>
+          </div>
+          {best > 0 && (
+            <div className="exdetail-pr-val">
+              <span className="exdetail-pr-num">{fmtNum(best)}</span>
+              <span className="exdetail-pr-unit">{st.unit}</span>
+            </div>
+          )}
+        </div>
+        {last && (
+          <div className="exdetail-pr-last">
+            <div className="exdetail-pr-last-date">
+              <Icon name="clock" size={12} />
+              <span>{t('last')} {fmtDate(last.d)}</span>
+            </div>
+            <div className="exdetail-pr-last-sets">
+              {last.sets.map(s => setLabel(ex.id, s, last.target, speedUnitOf(st))).join(' · ')}
+            </div>
+          </div>
+        )}
+      </div>
+    )}
+
+    <div className="exdetail-actions">
+      <Button
+        variant="primary"
+        icon="plus"
+        className="exdetail-action-primary"
+        onClick={() => addToRoutineSheet(ex)}
+      >
+        {t('Add to my plan')}
+      </Button>
+      {last && (
+        <Button
+          icon="history"
+          className="exdetail-action-history"
+          onClick={() => exerciseHistorySheet(ex.id)}
+        >
+          {t('History')}
+        </Button>
+      )}
+    </div>
+
+    {isCustomEx(ex) && (
+      <div className="exdetail-custom-actions">
+        <Button icon="pencil" style={{ flex: 1 }} onClick={() => { close(); customExSheet(ex) }}>{t('Edit')}</Button>
+        <Button variant="danger" icon="trash" style={{ flex: 1 }} onClick={() => deleteCustomEx(ex, close)}>{t('Delete')}</Button>
+      </div>
+    )}
+
     {modeOf({ id: ex.id }) === 'reps' && <>
       <h4 className="sec">{t('Plate loading')}</h4>
       <BarWeightEditor ex={ex} extra={t('You still log the total weight. This only feeds the plate line under each set.')} />
     </>}
+
     {/* The exercise's own default meaning of its weight (S.dbLoad), stamped like the loading
         above. A routine can still pick its own on the exercise's settings. */}
     {isBellEx(ex) && <>
@@ -1060,6 +1217,7 @@ function ExerciseDetail({ ex, close }) {
       <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
         onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
     </>}
+
     {/* No one-rep max on an assistance machine: the load is the help you were given, so the
         calculator would answer "your 1RM is 23 kg" about a number that gets smaller as you get
         stronger (issue #232). Cardio has none for the same kind of reason. */}
@@ -1068,7 +1226,10 @@ function ExerciseDetail({ ex, close }) {
     {/* Exact muscle targeting section matching anatomical breakdown */}
     {(primaryMuscles.length > 0 || secondaryMuscles.length > 0) && (
       <div className="ex-muscle-section">
-        <h4 className="sec">{t('Muscles')}</h4>
+        <div className="ex-muscle-header">
+          <Icon name="figureStrength" size={17} />
+          <h4 className="sec" style={{ margin: 0 }}>{t('Muscles')}</h4>
+        </div>
         <div className="ex-bodymap-wrap">
           <BodyMap
             load={muscleLoad}
@@ -1079,18 +1240,18 @@ function ExerciseDetail({ ex, close }) {
         </div>
         <div className="ex-muscle-breakdown">
           {primaryMuscles.length > 0 && (
-            <div className="ex-muscle-group">
+            <div className="ex-muscle-group primary">
               <div className="ex-muscle-heading">
                 <span className="ex-muscle-dot primary" />
                 <span className="ex-muscle-title">{t('Primary target')}</span>
               </div>
-              <div className="ex-muscle-list">
+              <div className="ex-muscle-chips">
                 {primaryMuscles.map((m, i) => {
                   const slug = canonicalMuscle(m)
                   const name = t(MUSCLE_NAME[slug] || MUSCLE_NAME[m] || m)
                   const rawEn = MUSCLE_NAME[slug] || m
                   return (
-                    <div key={i} className="ex-muscle-item">
+                    <div key={i} className="ex-muscle-chip primary">
                       <span className="ex-muscle-name">{name}</span>
                       {getLang() === 'fa' && rawEn && rawEn.toLowerCase() !== name.toLowerCase() && (
                         <span className="ex-muscle-en" dir="ltr">{rawEn}</span>
@@ -1102,18 +1263,18 @@ function ExerciseDetail({ ex, close }) {
             </div>
           )}
           {secondaryMuscles.length > 0 && (
-            <div className="ex-muscle-group">
+            <div className="ex-muscle-group secondary">
               <div className="ex-muscle-heading">
                 <span className="ex-muscle-dot secondary" />
                 <span className="ex-muscle-title">{t('Also trains')}</span>
               </div>
-              <div className="ex-muscle-list">
+              <div className="ex-muscle-chips">
                 {secondaryMuscles.map((m, i) => {
                   const slug = canonicalMuscle(m)
                   const name = t(MUSCLE_NAME[slug] || MUSCLE_NAME[m] || m)
                   const rawEn = MUSCLE_NAME[slug] || m
                   return (
-                    <div key={i} className="ex-muscle-item">
+                    <div key={i} className="ex-muscle-chip secondary">
                       <span className="ex-muscle-name">{name}</span>
                       {getLang() === 'fa' && rawEn && rawEn.toLowerCase() !== name.toLowerCase() && (
                         <span className="ex-muscle-en" dir="ltr">{rawEn}</span>
@@ -1128,7 +1289,119 @@ function ExerciseDetail({ ex, close }) {
       </div>
     )}
 
-    {instrFor(ex).length > 0 &&<><h4 className="sec">{t('How to')}{getLang() !== 'en' && !instrTranslated(ex) && <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}> · {t('instructions in English')}</span>}</h4><ol className="steps-list">{instrFor(ex).map((s, i) => <li key={i}>{s}</li>)}</ol></>}
+    {instrFor(ex).length > 0 && (
+      <div className="exdetail-steps-section">
+        <h4 className="sec" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '18px 0 10px' }}>
+          <Icon name="sparkles" size={16} />
+          <span>{t('How to')}</span>
+          {getLang() !== 'en' && !instrTranslated(ex) && (
+            <span className="dim" style={{ fontSize: 11, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>
+              · {t('instructions in English')}
+            </span>
+          )}
+        </h4>
+        <ol className="exdetail-steps-list steps-list">
+          {instrFor(ex).map((s, i) => (
+            <li key={i} className="exdetail-step-item">
+              <span className="exdetail-step-badge">{isFa ? toPersianDigits(i + 1) : (i + 1)}</span>
+              <span className="exdetail-step-text">{s}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+
+    {/* Parameters: Tempo & Rest */}
+    {(ex.tempo || ex.rest) && (
+      <div className="exdetail-params-grid">
+        {ex.tempo && (
+          <div className="exdetail-param-tile">
+            <div className="exdetail-param-icon tempo">
+              <Icon name="speedometer" size={16} />
+            </div>
+            <div className="exdetail-param-body">
+              <div className="exdetail-param-label">{isFa ? 'ریتم و تمپو (Tempo)' : 'Tempo'}</div>
+              <div className="exdetail-param-value" dir="ltr">{ex.tempo}</div>
+            </div>
+          </div>
+        )}
+        {ex.rest && (
+          <div className="exdetail-param-tile">
+            <div className="exdetail-param-icon rest">
+              <Icon name="hourglass" size={16} />
+            </div>
+            <div className="exdetail-param-body">
+              <div className="exdetail-param-label">{isFa ? 'زمان استراحت پیشنهادی' : 'Default Rest'}</div>
+              <div className="exdetail-param-value">
+                {isFa ? `${toPersianDigits(ex.rest)} ثانیه` : `${ex.rest}s`}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    )}
+
+    {/* Coaching cues */}
+    {(() => {
+      const cuesList = Array.isArray(ex.cues) ? ex.cues : (isFa ? ex.cues?.fa : (ex.cues?.en || ex.cues?.fa)) || []
+      return cuesList.length > 0 && (
+        <div className="exdetail-cues-section">
+          <h4 className="sec" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
+            <Icon name="sparkles" size={15} style={{ color: 'var(--green, #10b981)' }} />
+            <span>{isFa ? 'نکات کلیدی اجرا (Form Cues)' : 'Form Cues'}</span>
+          </h4>
+          <div className="exdetail-cues-list">
+            {cuesList.map((cue, i) => (
+              <div key={i} className="exdetail-cue-card good">
+                <span className="exdetail-cue-icon good">
+                  <Icon name="check" size={12} />
+                </span>
+                <span className="exdetail-cue-text">{cue}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    })()}
+
+    {/* Common mistakes */}
+    {(() => {
+      const mistakesList = Array.isArray(ex.mistakes) ? ex.mistakes : (isFa ? ex.mistakes?.fa : (ex.mistakes?.en || ex.mistakes?.fa)) || []
+      return mistakesList.length > 0 && (
+        <div className="exdetail-cues-section">
+          <h4 className="sec" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
+            <Icon name="alert" size={15} style={{ color: 'var(--red, #ef4444)' }} />
+            <span>{isFa ? 'اشتباهات رایج (Common Mistakes)' : 'Common Mistakes'}</span>
+          </h4>
+          <div className="exdetail-cues-list">
+            {mistakesList.map((mis, i) => (
+              <div key={i} className="exdetail-cue-card warn">
+                <span className="exdetail-cue-icon warn">
+                  <Icon name="xmark" size={12} />
+                </span>
+                <span className="exdetail-cue-text">{mis}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    })()}
+
+    {/* Source / Guide Reference URL */}
+    {ex.url && (
+      <div style={{ margin: '14px 0 8px' }}>
+        <a
+          href={ex.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="exdetail-ref-link"
+        >
+          <Icon name="link" size={14} />
+          <span>{isFa ? 'مشاهده ویدیوی مرجع و راهنما' : 'View Reference Guide'}</span>
+          <Icon name="external" size={12} />
+        </a>
+      </div>
+    )}
 
     {/* Similar Exercises Cards Section */}
     {similarExs.length > 0 && (
@@ -2126,8 +2399,24 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     const withMeant = dbLoad ? { dbLoad } : {}
     // "Last set to failure": written only when on, so a plan that never asked keeps its shape.
     const withFailure = c.lastToFailure === true ? { lastToFailure: true } : {}
-    if (cardio) onSave({ sets, min: Math.max(1, Math.round(c.min) || 20), speed: Math.max(0, c.speed || 8), ...withNote, ...withRest })
-    else if (mode === 'time') onSave({ sets, mode: 'time', sec: Math.max(1, Math.round(c.sec) || 45), weight: Math.max(0, c.weight || 0), ...flags, ...(perSide ? { side: true } : {}), ...prog, ...withNote, ...withWarmups, ...withRest, ...withMeant, ...withFailure })
+    if (cardio) {
+      const min = Math.max(1, Math.round(c.min) || 20)
+      const isMach = isMachineExercise(ex, c) && !/treadmill|\brun\b|running|\bjog|sprint/i.test(ex?.n || '')
+      if (isMach || c.level != null) {
+        onSave({ sets, min, level: Math.max(1, Math.round(c.level) || 1), speed: Math.max(0, c.speed || 8), ...withNote, ...withRest })
+      } else {
+        onSave({ sets, min, speed: Math.max(0, c.speed || 8), ...withNote, ...withRest })
+      }
+    }
+    else if (mode === 'time') {
+      const isMach = isMachineExercise(ex, c)
+      const min = c.min != null ? Math.max(1, Math.round(c.min)) : (c.sec ? Math.round(c.sec / 60) : 10)
+      const sec = isMach ? min * 60 : Math.max(1, Math.round(c.sec) || 45)
+      const level = c.level != null ? Math.max(1, Math.round(c.level)) : (c.weight != null ? c.weight : 1)
+      const weight = isMach ? level : Math.max(0, c.weight || 0)
+      const extraMach = isMach ? { min, level } : (c.level != null ? { level } : {})
+      onSave({ sets, mode: 'time', sec, min, weight, level, ...extraMach, ...flags, ...(perSide ? { side: true } : {}), ...prog, ...withNote, ...withWarmups, ...withRest, ...withMeant, ...withFailure })
+    }
     else {
       // A unilateral target is stored even: the split has to divide, and a typed 15 would
       // otherwise plan seven reps on one side and eight on the other, every session.
@@ -2187,15 +2476,21 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       {cardio ? <>
         <Stepper label={t('Intervals')} value={c.sets} step={1} decimal={false} onChange={v => setC(x => ({ ...x, sets: v }))} />
         <Stepper label={t('Minutes')} value={c.min} step={1} decimal={false} onChange={v => setC(x => ({ ...x, min: v }))} />
-        {/* Typed and stepped in the profile's unit, kept in km/h (lib/progression/speed.js). */}
-        <Stepper label={speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)')} value={toSpeed(c.speed, speedUnit)} step={0.5}
-          onChange={v => setC(x => ({ ...x, speed: fromSpeed(v, speedUnit) }))} />
+        {isMachineExercise(ex, c) && !/treadmill|\brun\b|running|\bjog|sprint/i.test(ex?.n || '') ? (
+          <Stepper label={t('Level')} value={c.level ?? 1} step={1} decimal={false} onChange={v => setC(x => ({ ...x, level: v }))} />
+        ) : (
+          <Stepper label={speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)')} value={toSpeed(c.speed, speedUnit)} step={0.5}
+            onChange={v => setC(x => ({ ...x, speed: fromSpeed(v, speedUnit) }))} />
+        )}
       </> : mode === 'time' ? <>
         <Stepper label={t('Sets')} value={c.sets} step={1} decimal={false} onChange={v => setC(x => ({ ...x, sets: v }))} />
-        <Stepper label={t('Seconds')} value={c.sec} step={5} decimal={false} onChange={v => setC(x => ({ ...x, sec: v }))} />
-        {/* A bodyweight hold's load is the "Added" row below — showing both put two fields on
-            one value. */}
-        {!bw && <Stepper label={t('Weight ({0})', st.unit)} value={c.weight} step={2.5} onChange={v => setC(x => ({ ...x, weight: v }))} />}
+        {isMachineExercise(ex, c) ? <>
+          <Stepper label={t('Minutes')} value={c.min ?? (c.sec ? Math.round(c.sec / 60) : 10)} step={1} decimal={false} onChange={v => setC(x => ({ ...x, min: v, sec: v * 60 }))} />
+          <Stepper label={t('Level')} value={c.level ?? c.weight ?? 1} step={1} decimal={false} onChange={v => setC(x => ({ ...x, level: v, weight: v }))} />
+        </> : <>
+          <Stepper label={t('Seconds')} value={c.sec} step={5} decimal={false} onChange={v => setC(x => ({ ...x, sec: v }))} />
+          {!bw && <Stepper label={t('Weight ({0})', st.unit)} value={c.weight} step={2.5} onChange={v => setC(x => ({ ...x, weight: v }))} />}
+        </>}
       </> : <>
         {/* Rest-pause always trains as exactly two rows — a warm-up at this rep count, then one
             rest-pause work set — so "Sets" has nothing left to mean and only invites a mismatch. */}
@@ -2834,11 +3129,410 @@ function WorkoutDurationEdit({ w, onDone, close }) {
 }
 export const workoutDurationSheet = (w, onDone) => ui().openSheet(close => <WorkoutDurationEdit w={w} onDone={onDone} close={close} />)
 
+// Progression & Overload Comparison View
+function WorkoutProgressionView({ w, st, isFa }) {
+  const rows = useMemo(() => finishCompare(st, w), [st, w])
+
+  const overloadStats = useMemo(() => {
+    let weightUp = 0
+    let repsUp = 0
+    let prs = 0
+    let maintained = 0
+    let lighter = 0
+    let firstTime = 0
+
+    const items = rows.map(row => {
+      const todayTopW = row.today.reduce((m, s) => Math.max(m, s.w || 0), 0)
+      const todayTotalReps = row.today.reduce((sum, s) => sum + (s.r || 0), 0)
+      const todayVol = row.today.reduce((sum, s) => sum + ((s.w || 0) * (s.r || 0)), 0)
+      const isPr = (w.prs || []).includes(row.id)
+
+      if (!row.last || !row.last.length) {
+        firstTime++
+        return {
+          row,
+          type: 'first',
+          badge: isFa ? 'اولین اجرا' : t('First time'),
+          tone: 'indigo',
+          icon: 'sparkles',
+          diffW: 0,
+          diffR: 0,
+          diffV: 0,
+          todayTopW,
+          todayTotalReps,
+          todayVol,
+          lastTopW: 0,
+          lastTotalReps: 0,
+          lastVol: 0,
+          isPr,
+        }
+      }
+
+      const lastTopW = row.last.reduce((m, s) => Math.max(m, s.w || 0), 0)
+      const lastTotalReps = row.last.reduce((sum, s) => sum + (s.r || 0), 0)
+      const lastVol = row.last.reduce((sum, s) => sum + ((s.w || 0) * (s.r || 0)), 0)
+
+      const diffW = todayTopW - lastTopW
+      const diffR = todayTotalReps - lastTotalReps
+      const diffV = todayVol - lastVol
+
+      let type = 'same'
+      let badge = isFa ? 'تثبیت عملکرد' : t('Maintained')
+      let tone = 'neutral'
+      let icon = 'minus'
+
+      if (isPr) {
+        prs++
+        type = 'pr'
+        badge = isFa ? 'رکورد جدید' : t('New PR')
+        tone = 'gold'
+        icon = 'trophy'
+      } else if (diffW > 0.01) {
+        weightUp++
+        type = 'weight-up'
+        badge = isFa ? `+${toPersianDigits(fmtNum(diffW))} ${st.unit} وزنه بیشتر` : `+${fmtNum(diffW)} ${st.unit}`
+        tone = 'green'
+        icon = 'arrowUp'
+      } else if (diffR > 0) {
+        repsUp++
+        type = 'reps-up'
+        badge = isFa ? `+${toPersianDigits(diffR)} تکرار بیشتر` : `+${diffR} reps`
+        tone = 'blue'
+        icon = 'arrowUp'
+      } else if (diffV > 0.01) {
+        repsUp++
+        type = 'vol-up'
+        badge = isFa ? 'افزایش حجم' : t('Volume increase')
+        tone = 'blue'
+        icon = 'arrowUp'
+      } else if (diffW < -0.01 || diffR < 0) {
+        lighter++
+        type = 'down'
+        badge = isFa ? 'سبک‌تر / ریکاوری' : t('Lighter')
+        tone = 'orange'
+        icon = 'arrowDown'
+      } else {
+        maintained++
+      }
+
+      return {
+        row,
+        type,
+        badge,
+        tone,
+        icon,
+        diffW,
+        diffR,
+        diffV,
+        todayTopW,
+        todayTotalReps,
+        todayVol,
+        lastTopW,
+        lastTotalReps,
+        lastVol,
+        isPr,
+      }
+    })
+
+    return { items, weightUp, repsUp, prs, maintained, lighter, firstTime }
+  }, [rows, w, st.unit, isFa])
+
+  if (!rows.length) {
+    return (
+      <div className="card text-center" style={{ padding: '28px 16px', textAlign: 'center' }}>
+        <Icon name="chartLine" style={{ fontSize: 32, color: 'var(--label-3)', marginBottom: 8 }} />
+        <div style={{ fontWeight: 700, fontSize: 14 }}>{isFa ? 'اطلاعات پیشرفت حرکات با وزنه ثبت نشده است' : 'No strength exercises logged for comparison'}</div>
+        <div className="dim small" style={{ marginTop: 4 }}>{isFa ? 'برای مقایسه اضافه بار نیاز به حرکات قدرتی با ست‌های ثبت‌شده است.' : 'Progressive overload tracking requires strength exercises with logged work sets.'}</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="wd-progression-cards-list">
+      {/* Overload Summary Banner */}
+      <div className="wd-overload-summary-bar">
+        <div className="row between" style={{ alignItems: 'center' }}>
+          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+            <span className="card-icon-squircle mini blue">
+              <Icon name="chartLine" />
+            </span>
+            <span style={{ fontWeight: 700, fontSize: 14 }}>
+              {isFa ? 'تحلیل اضافه بار پیشرونده' : 'Progressive Overload Analysis'}
+            </span>
+          </div>
+          <span className="dim small">
+            {isFa ? `${toPersianDigits(rows.length)} حرکت تحلیل‌شده` : `${rows.length} movements analyzed`}
+          </span>
+        </div>
+
+        <div className="wd-overload-chips-row">
+          {overloadStats.weightUp > 0 && (
+            <span className="wd-overload-chip green">
+              <Icon name="arrowUp" />
+              <span>{isFa ? `${toPersianDigits(overloadStats.weightUp)} حرکت وزنه سنگین‌تر` : `${overloadStats.weightUp} heavier`}</span>
+            </span>
+          )}
+          {overloadStats.repsUp > 0 && (
+            <span className="wd-overload-chip blue">
+              <Icon name="bolt" />
+              <span>{isFa ? `${toPersianDigits(overloadStats.repsUp)} حرکت تکرار بیشتر` : `${overloadStats.repsUp} more reps`}</span>
+            </span>
+          )}
+          {overloadStats.prs > 0 && (
+            <span className="wd-overload-chip gold">
+              <Icon name="trophy" />
+              <span>{isFa ? `${toPersianDigits(overloadStats.prs)} رکورد جدید` : `${overloadStats.prs} PRs`}</span>
+            </span>
+          )}
+          {overloadStats.maintained > 0 && (
+            <span className="wd-overload-chip neutral">
+              <Icon name="minus" />
+              <span>{isFa ? `${toPersianDigits(overloadStats.maintained)} تثبیت عملکرد` : `${overloadStats.maintained} maintained`}</span>
+            </span>
+          )}
+          {overloadStats.firstTime > 0 && (
+            <span className="wd-overload-chip neutral">
+              <Icon name="sparkles" />
+              <span>{isFa ? `${toPersianDigits(overloadStats.firstTime)} اولین اجرا` : `${overloadStats.firstTime} first time`}</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Comparison Cards List */}
+      {overloadStats.items.map(({ row, badge, tone, icon, diffW, diffR, todayTopW, lastTopW, todayTotalReps, lastTotalReps }) => {
+        const ex = EXIDX[row.id]
+        return (
+          <div key={row.id} className="wd-progression-card">
+            <div className="wd-progression-card-header">
+              <div className="row" style={{ gap: 10, alignItems: 'center', minWidth: 0 }}>
+                {ex && <Thumb ex={ex} />}
+                <div style={{ minWidth: 0 }}>
+                  <div className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 700, fontSize: 14 }}>
+                    {ex ? exerciseNameFor(ex) : row.id}
+                  </div>
+                  <div className="dim small" style={{ fontSize: 11.5 }}>
+                    {isFa ? (row.last ? 'مقایسه با جلسه پیشین' : 'بدون سابقه قبلی در تاریخچه') : (row.last ? 'Compared to last session' : 'First logged session')}
+                  </div>
+                </div>
+              </div>
+              <span className={`wd-delta-badge ${tone}`}>
+                <Icon name={icon} style={{ fontSize: 11 }} />
+                <span>{badge}</span>
+              </span>
+            </div>
+
+            {/* Set Lines Comparison Table */}
+            <div className="wd-compare-table">
+              <div className="wd-compare-row">
+                <span className="wd-compare-row-tag">{t('Today')}</span>
+                <span className="wd-compare-row-val">
+                  {isFa ? toPersianDigits(setsLine(row.today, st.unit)) : setsLine(row.today, st.unit)}
+                </span>
+              </div>
+              {row.last && (
+                <div className="wd-compare-row">
+                  <span className="wd-compare-row-tag dim">{t('Last time')}</span>
+                  <span className="wd-compare-row-val dim">
+                    {isFa ? toPersianDigits(setsLine(row.last, st.unit)) : setsLine(row.last, st.unit)}
+                  </span>
+                </div>
+              )}
+              {row.next && (
+                <div className="wd-compare-row">
+                  <span className="wd-compare-row-tag accent">{t('Next time')}</span>
+                  <span className="wd-compare-row-val accent">
+                    {row.next.w != null ? (isFa ? `${toPersianDigits(fmtNum(row.next.w))} ${st.unit}` : `${fmtNum(row.next.w)} ${st.unit}`) : ''}
+                    {row.next.w != null && row.next.r != null ? ' × ' : ''}
+                    {row.next.r != null ? (isFa ? toPersianDigits(row.next.r) : row.next.r) : ''}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Micro delta stat boxes */}
+            {row.last && (
+              <div className="wd-compare-stats-grid">
+                <div className="wd-compare-stat-box">
+                  <span className="wd-compare-stat-lbl">{isFa ? 'بیشترین وزنه' : 'Top Weight'}</span>
+                  <span className="wd-compare-stat-val">
+                    {isFa ? `${toPersianDigits(fmtNum(todayTopW))} ${st.unit}` : `${fmtNum(todayTopW)} ${st.unit}`}
+                    {Math.abs(diffW) > 0.01 && (
+                      <span style={{ fontSize: 11, marginInlineStart: 4, color: diffW > 0 ? 'var(--green)' : 'var(--orange)' }}>
+                        {diffW > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(diffW)) : fmtNum(diffW)}
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                <div className="wd-compare-stat-box">
+                  <span className="wd-compare-stat-lbl">{isFa ? 'مجموع تکرارها' : 'Total Reps'}</span>
+                  <span className="wd-compare-stat-val">
+                    {isFa ? `${toPersianDigits(todayTotalReps)}` : todayTotalReps}
+                    {diffR !== 0 && (
+                      <span style={{ fontSize: 11, marginInlineStart: 4, color: diffR > 0 ? 'var(--brand-blue)' : 'var(--orange)' }}>
+                        {diffR > 0 ? '+' : ''}{isFa ? toPersianDigits(diffR) : diffR}
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                <div className="wd-compare-stat-box">
+                  <span className="wd-compare-stat-lbl">{isFa ? 'هدف بعدی' : 'Next Target'}</span>
+                  <span className="wd-compare-stat-val" style={{ color: 'var(--brand-blue)' }}>
+                    {row.next ? (
+                      row.next.w != null
+                        ? (isFa ? `${toPersianDigits(fmtNum(row.next.w))} ${st.unit}` : `${fmtNum(row.next.w)} ${st.unit}`)
+                        : (isFa ? `${toPersianDigits(row.next.r)} تکرار` : `${row.next.r} reps`)
+                    ) : '—'}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// Body Map & Muscle Distribution View
+function WorkoutMusclesView({ w, st, isFa }) {
+  const [selectedMuscle, setSelectedMuscle] = useState(null)
+  const loadMap = useMemo(() => loadOfWorkouts([w]), [w])
+
+  const muscleList = useMemo(() => {
+    const totalLoad = Object.values(loadMap || {}).reduce((sum, v) => sum + (v || 0), 0)
+    return Object.entries(loadMap || {})
+      .filter(([, sets]) => sets > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([slug, sets]) => {
+        const pct = totalLoad > 0 ? Math.round((sets / totalLoad) * 100) : 0
+        return {
+          slug,
+          name: t(MUSCLE_NAME[slug] || slug),
+          sets,
+          pct,
+          isHigh: pct >= 25,
+        }
+      })
+  }, [loadMap])
+
+  const exercisesForSelectedMuscle = useMemo(() => {
+    if (!selectedMuscle) return []
+    return (w.entries || []).filter(entry => {
+      const ex = EXIDX[entry.id]
+      if (!ex) return false
+      if (ex.muscle === selectedMuscle) return true
+      if (Array.isArray(ex.secondaryMuscles) && ex.secondaryMuscles.includes(selectedMuscle)) return true
+      return false
+    })
+  }, [w, selectedMuscle])
+
+  return (
+    <div className="wd-muscles-view-container">
+      {/* BodyMap Card */}
+      <div className="wd-bodymap-card">
+        <div className="row between" style={{ width: '100%', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 15 }}>{isFa ? 'نقشه توزیع فشار عضلانی' : 'Trained Muscle Heatmap'}</div>
+            <div className="dim small" style={{ fontSize: 12, marginTop: 2 }}>
+              {isFa ? 'تفکیک عضلات درگیر بر اساس تعداد ست‌های مؤثر' : 'Stimulation based on completed work sets'}
+            </div>
+          </div>
+          {selectedMuscle && (
+            <button
+              className="tag nocap"
+              style={{ cursor: 'pointer', padding: '3px 8px' }}
+              onClick={() => setSelectedMuscle(null)}
+            >
+              {isFa ? 'نمایش همه' : 'Clear filter'}
+            </button>
+          )}
+        </div>
+
+        <div className="wd-bodymap-box">
+          <BodyMap load={loadMap} body={st.body} onMuscle={m => setSelectedMuscle(prev => prev === m ? null : m)} selected={selectedMuscle} />
+        </div>
+      </div>
+
+      {/* Muscle Distribution Bars Card */}
+      <div className="wd-muscle-bars-card">
+        <div style={{ fontWeight: 700, fontSize: 14 }}>
+          {isFa ? 'سهم درگیری عضلات' : 'Muscle Workload Share'}
+        </div>
+
+        {muscleList.length > 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {muscleList.map(item => {
+              const isSelected = selectedMuscle === item.slug
+              return (
+                <div
+                  key={item.slug}
+                  className={`wd-muscle-bar-item ${isSelected ? 'selected' : ''}`}
+                  onClick={() => setSelectedMuscle(prev => prev === item.slug ? null : item.slug)}
+                >
+                  <div className="wd-muscle-bar-header">
+                    <span style={{ fontWeight: isSelected ? 800 : 600 }}>{item.name}</span>
+                    <span className="dim small" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {isFa ? `${toPersianDigits(item.sets)} ست · ${toPersianDigits(item.pct)}٪` : `${item.sets} sets · ${item.pct}%`}
+                    </span>
+                  </div>
+                  <div className="wd-muscle-bar-track">
+                    <div
+                      className={`wd-muscle-bar-fill ${item.isHigh ? 'high' : ''}`}
+                      style={{ width: `${item.pct}%` }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="dim small text-center" style={{ textAlign: 'center', padding: '12px 0' }}>
+            {isFa ? 'هیچ عضله‌ای در این جلسه به عنوان هدف مستقیم ثبت نشده است.' : 'No direct muscle stimulus logged for this workout.'}
+          </div>
+        )}
+      </div>
+
+      {/* Filtered exercises list if a muscle is selected */}
+      {selectedMuscle && (
+        <div className="card" style={{ padding: '12px 14px' }}>
+          <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 8 }}>
+            {isFa ? `حرکات تمرین‌دهنده ${t(MUSCLE_NAME[selectedMuscle] || selectedMuscle)}:` : `Exercises targeting ${t(MUSCLE_NAME[selectedMuscle] || selectedMuscle)}:`}
+          </div>
+          {exercisesForSelectedMuscle.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {exercisesForSelectedMuscle.map(e => {
+                const ex = EXIDX[e.id]
+                return (
+                  <div key={e.id} className="row" style={{ gap: 8, alignItems: 'center' }}>
+                    <Icon name="check" style={{ fontSize: 12, color: 'var(--green)' }} />
+                    <span className={'tt ' + exerciseNameClass(ex)} style={{ fontSize: 13, fontWeight: 600 }}>
+                      {ex ? exerciseNameFor(ex) : e.id}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          ) : (
+            <div className="dim small">
+              {isFa ? 'حرکت مستقیمی برای این عضله یافت نشد (درگیری ثانویه بوده است).' : 'Targeted as secondary muscle.'}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function WorkoutDetail({ w, close }) {
   const noteRef = useRef(null)
   const onNoteFocus = useSheetKeyboard(noteRef)
   const st = useStore(s => s.S)
   const update = useStore(s => s.update)
+  const [activeTab, setActiveTab] = useState('summary')
+
   // The session note is editable here rather than only at the finish sheet: what you want to
   // record about a session is often clearer once you have looked at what you actually did.
   const [note, setNote] = useState(w.note || '')
@@ -2875,14 +3569,53 @@ function WorkoutDetail({ w, close }) {
   // curve it sits on, which is the question a past workout raises most often.
   const entryRow = (e, i) => {
     const ex = EXIDX[e.id]
-    return <div key={i} className="row wd-ex" style={{ alignItems: 'flex-start' }} {...tappable(() => exerciseHistorySheet(e.id))}>
-      {ex && <Thumb ex={ex} />}
-      <div className="grow"><div className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 600 }}>{nameOf(e)} {w.prs && w.prs.includes(e.id) && <span className="pr"><Icon name="trophy" />PR</span>}</div>
-        <div className="ss">{e.sets.filter(hasCompletedWork).map(s => setLabel(e.id, s, e.target, speedUnitOf(st))).join('  ·  ') || t('no sets')}</div>
-        {e.note && <div className="small dim" style={{ marginTop: 3 }}>
-          {e.notePin && <Icon name="pin" style={{ fontSize: 12, marginInlineEnd: 4, verticalAlign: '-1px', color: 'var(--yellow)' }} />}{e.note}
-        </div>}</div>
-      <Icon name="chevronRight" className="chev" style={{ alignSelf: 'center' }} />
+    const completedSets = e.sets.filter(hasCompletedWork)
+    return <div key={i} className="row wd-ex" {...tappable(() => exerciseHistorySheet(e.id))}>
+      {ex && <div className="wd-ex-thumb-wrap"><Thumb ex={ex} /></div>}
+      <div className="grow" style={{ minWidth: 0 }}>
+        <div className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 700, fontSize: 14 }}>
+          {nameOf(e)}
+          {w.prs && w.prs.includes(e.id) && (
+            <span className="pr wd-pr-badge-mini">
+              <Icon name="trophy" style={{ fontSize: 10 }} />
+              PR
+            </span>
+          )}
+          {e.replaced && (
+            <span className="finish-tag-badge replaced" style={{ marginInlineStart: 6, fontSize: 10 }}>
+              <Icon name="swap" style={{ fontSize: 9 }} />
+              {isFa ? 'حرکت جایگزین' : t('Replaced')}
+            </span>
+          )}
+          {e.added && (
+            <span className="finish-tag-badge added" style={{ marginInlineStart: 6, fontSize: 10 }}>
+              <Icon name="plus" style={{ fontSize: 9 }} />
+              {isFa ? 'حرکت اضافه' : t('Added')}
+            </span>
+          )}
+        </div>
+        <div className="ss">
+          {completedSets.length ? completedSets.map((s, idx) => {
+            const raw = setLabel(e.id, s, e.target, speedUnitOf(st))
+            const label = isFa ? toPersianDigits(raw) : raw
+            return (
+              <span key={idx} className="wd-set-pill-wrap">
+                {idx > 0 && <span className="wd-set-pill-sep"> · </span>}
+                <span className="wd-set-pill">{label}</span>
+              </span>
+            )
+          }) : t('no sets')}
+        </div>
+        {e.note && (
+          <div className="small dim wd-ex-note" style={{ marginTop: 4 }}>
+            {e.notePin && <Icon name="pin" style={{ fontSize: 11, marginInlineEnd: 4, verticalAlign: '-1px', color: 'var(--yellow)' }} />}
+            {e.note}
+          </div>
+        )}
+      </div>
+      <div className="wd-ex-chev-circle">
+        <Icon name="chevronRight" className="chev" />
+      </div>
     </div>
   }
   // Exercises done as a superset stay together under a "Superset" label and one bar, the way the
@@ -2924,29 +3657,63 @@ function WorkoutDetail({ w, close }) {
   const routineGlyph = glyphOf(routineObj?.emoji)
   const isFa = baseLang(getLang()) === 'fa'
 
+  // Tab Options
+  const tabOptions = useMemo(() => [
+    { value: 'summary', label: isFa ? 'خلاصه' : t('Overview') },
+    { value: 'progression', label: isFa ? 'پیشرفت و رکوردها' : t('Progression') },
+    { value: 'muscles', label: isFa ? 'نقشه بدنی' : t('Muscles') },
+    { value: 'exercises', label: isFa ? 'حرکات' : t('Exercises') },
+  ], [isFa])
+
+  // Top muscles for summary preview
+  const loadMap = useMemo(() => loadOfWorkouts([w]), [w])
+  const topMuscleTags = useMemo(() => {
+    return Object.entries(loadMap || {})
+      .filter(([, s]) => s > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([slug]) => t(MUSCLE_NAME[slug] || slug))
+  }, [loadMap])
+
+  // Progression summary for quick card
+  const progRows = useMemo(() => finishCompare(st, w), [st, w])
+  const progStats = useMemo(() => {
+    let weightUp = 0, repsUp = 0, prs = (w.prs || []).length
+    progRows.forEach(row => {
+      if (!row.last || !row.last.length) return
+      const todayTopW = row.today.reduce((m, s) => Math.max(m, s.w || 0), 0)
+      const lastTopW = row.last.reduce((m, s) => Math.max(m, s.w || 0), 0)
+      const todayTotalReps = row.today.reduce((sum, s) => sum + (s.r || 0), 0)
+      const lastTotalReps = row.last.reduce((sum, s) => sum + (s.r || 0), 0)
+      if (todayTopW > lastTopW + 0.01) weightUp++
+      else if (todayTotalReps > lastTotalReps) repsUp++
+    })
+    return { weightUp, repsUp, prs }
+  }, [progRows, w.prs])
+
   // Calculate AI/System Workout Score & Quality
   const qualityEval = useMemo(() => {
-    const debrief = (st.coach?.log || []).find(e => 
+    const debrief = (st.coach?.log || []).find(e =>
       e.kind === 'debrief' && (e.workout?.id === w.id || e.proposalId === w.id || (e.workout && e.workout.d === w.d && e.workout.name === w.name))
     )
-    
+
     const entries = (w.entries || []).map(en => ({ ...en, sets: en.sets || [] }))
     const done = entries.reduce((n, en) => n + en.sets.filter(s => s.done && !isWarmupRow(s)).length, 0)
-    
+
     let planned = 0
     if (routineObj && Array.isArray(routineObj.ex)) {
       planned = routineObj.ex.reduce((n, e) => n + (e.sets?.length || 3), 0)
     } else {
       planned = entries.reduce((n, en) => n + en.sets.filter(s => !isWarmupRow(s)).length, 0)
     }
-    
+
     const prCount = (w.prs || []).length
     const vol = Math.round(Number.isFinite(w.vol) ? w.vol : workoutVolume(w))
     const minutes = w.end && w.start && w.end > w.start ? Math.round((w.end - w.start) / 60000) : null
     const complete = planned > 0 ? done >= planned : done >= 6
-    
+
     let scoreNum = debrief && Number.isFinite(debrief.score) ? debrief.score : null
-    
+
     if (scoreNum == null) {
       let base = 7.0
       if (complete) base += 1.6
@@ -2962,11 +3729,11 @@ function WorkoutDetail({ w, close }) {
       }
       scoreNum = Math.min(10, Math.max(5.0, Math.round(base * 10) / 10))
     }
-    
+
     let qualityLabel = ''
     let qualityTone = 'good'
     let summaryText = ''
-    
+
     if (scoreNum >= 9.0) {
       qualityLabel = isFa ? 'کیفیت فوق‌العاده' : t('Excellent session')
       qualityTone = 'excellent'
@@ -2992,9 +3759,9 @@ function WorkoutDetail({ w, close }) {
         ? `جلسه پرفشار و سنگین؛ استراحت و تغذیه کافی برای جبران ذخایر انرژی توصیه می‌شود.`
         : `Demanding session; prioritize rest and nutrition for complete recovery.`
     }
-    
+
     const formattedScore = scoreNum.toFixed(1).replace('.0', '')
-    
+
     return {
       score: scoreNum,
       scoreFormatted: isFa ? toPersianDigits(formattedScore) : formattedScore,
@@ -3007,211 +3774,345 @@ function WorkoutDetail({ w, close }) {
     }
   }, [w, st, routineObj, isFa])
 
-  return <>
-    {/* BioPad Athletic Hero Card */}
-    <div className="card card-activity wd-hero-card" style={{ marginBottom: 16 }}>
-      <div className="row between wd-hero-top" style={{ alignItems: 'flex-start', marginBottom: 14 }}>
-        <div className="row" style={{ gap: 12, alignItems: 'center', minWidth: 0 }}>
-          <span className="card-icon-squircle blue wd-hero-squircle">
-            <Icon name={routineGlyph || 'dumbbell'} />
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1.25 }}>{w.name}</h3>
-            <div className="dim small" style={{ marginTop: 3, fontSize: 13, color: 'var(--label-2)' }}>
-              {[fmtDate(w.d, true), ...(w.bw ? [fmtNum(w.bw) + ' ' + st.unit] : [])].join(' · ')}
+  return (
+    <div className="wd-report-container">
+      {/* BioPad Athletic Hero Card */}
+      <div className="card card-activity wd-hero-card" style={{ marginBottom: 4 }}>
+        <div className="row between wd-hero-top" style={{ alignItems: 'flex-start', marginBottom: 14 }}>
+          <div className="row" style={{ gap: 12, alignItems: 'center', minWidth: 0 }}>
+            <span className="card-icon-squircle blue wd-hero-squircle">
+              <Icon name={routineGlyph || 'dumbbell'} />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1.25 }}>{w.name}</h3>
+              <div className="dim small" style={{ marginTop: 3, fontSize: 13, color: 'var(--label-2)' }}>
+                {[fmtDate(w.d, true), ...(w.bw ? [fmtNum(w.bw) + ' ' + st.unit] : [])].join(' · ')}
+              </div>
+            </div>
+          </div>
+          {w.prs && w.prs.length > 0 && (
+            <span className="pr wd-pr-badge" style={{ flexShrink: 0, padding: '4px 10px', borderRadius: 9999 }}>
+              <Icon name="trophy" />{w.prs.length} PR
+            </span>
+          )}
+        </div>
+
+        {/* 4 Metric Tiles: Duration, Volume, Sets, Quality/Score */}
+        <div className="wd-stat-tiles-grid">
+          <div className="wd-stat-tile">
+            <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
+              <Icon name="stopwatch" style={{ fontSize: 13, color: 'var(--blue)' }} />
+              <span>{t('Duration')}</span>
+            </div>
+            <div className="wd-tile-val">{dur || '—'}</div>
+          </div>
+
+          <div className="wd-stat-tile">
+            <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
+              <Icon name="dumbbell" style={{ fontSize: 13, color: 'var(--acc)' }} />
+              <span>{t('Volume')}</span>
+            </div>
+            <div className="wd-tile-val">{fmtNum(w.vol)} <span className="wd-tile-unit">{st.unit}</span></div>
+          </div>
+
+          <div className="wd-stat-tile">
+            <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
+              <Icon name="check" style={{ fontSize: 13, color: 'var(--green)' }} />
+              <span>{t('Sets')}</span>
+            </div>
+            <div className="wd-tile-val">{totalSets}</div>
+          </div>
+
+          <div className="wd-stat-tile wd-stat-score-tile">
+            <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
+              <Icon name="sparkles" style={{ fontSize: 13, color: '#f59e0b' }} />
+              <span>{isFa ? 'امتیاز و کیفیت' : t('Score')}</span>
+            </div>
+            <div className="wd-tile-val wd-score-tile-val">
+              <span>{qualityEval.scoreFormatted}</span>
+              <span className="wd-tile-sub-score">/۱۰</span>
             </div>
           </div>
         </div>
-        {w.prs && w.prs.length > 0 && (
-          <span className="pr wd-pr-badge" style={{ flexShrink: 0, padding: '4px 10px', borderRadius: 9999 }}>
-            <Icon name="trophy" />{w.prs.length} PR
-          </span>
-        )}
       </div>
 
-      {/* 4 Metric Tiles: Duration, Volume, Sets, Quality/Score */}
-      <div className="wd-stat-tiles-grid">
-        <div className="wd-stat-tile">
-          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
-            <Icon name="stopwatch" style={{ fontSize: 13, color: 'var(--blue)' }} />
-            <span>{t('Duration')}</span>
-          </div>
-          <div className="wd-tile-val">{dur || '—'}</div>
-        </div>
-
-        <div className="wd-stat-tile">
-          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
-            <Icon name="dumbbell" style={{ fontSize: 13, color: 'var(--acc)' }} />
-            <span>{t('Volume')}</span>
-          </div>
-          <div className="wd-tile-val">{fmtNum(w.vol)} <span className="wd-tile-unit">{st.unit}</span></div>
-        </div>
-
-        <div className="wd-stat-tile">
-          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
-            <Icon name="check" style={{ fontSize: 13, color: 'var(--green)' }} />
-            <span>{t('Sets')}</span>
-          </div>
-          <div className="wd-tile-val">{totalSets}</div>
-        </div>
-
-        <div className="wd-stat-tile wd-stat-score-tile">
-          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
-            <Icon name="sparkles" style={{ fontSize: 13, color: '#f59e0b' }} />
-            <span>{isFa ? 'امتیاز و کیفیت' : t('Score')}</span>
-          </div>
-          <div className="wd-tile-val wd-score-tile-val">
-            <span>{qualityEval.scoreFormatted}</span>
-            <span className="wd-tile-sub-score">/۱۰</span>
-          </div>
-        </div>
+      {/* 4-State Tab Navigation */}
+      <div className="wd-nav-tabs-wrapper">
+        <Segmented className="seg-range" value={activeTab} onChange={setActiveTab} options={tabOptions} />
       </div>
-    </div>
 
-    {/* Exercise Breakdown */}
-    <div className="wd-exercises-section" style={{ marginBottom: 16 }}>
-      {grouped ? groups.map(g => {
-        const r = g.rid ? st.routines.find(x => x.id === g.rid) : null
-        const items = g.items.map(i => w.entries[i])
-        const setN = items.reduce((n, e) => n + e.sets.filter(s => s.done && !isWarmupRow(s)).length, 0)
-        const vol = workoutVolume({ entries: items })
-        return <div key={g.rid || '__none'} style={{ marginBottom: 12 }}>
-          <div className="row between" style={{ margin: '2px 0 8px', paddingBottom: 6, borderBottom: '1px solid var(--sep)' }}>
-            <div className="row" style={{ gap: 7, fontWeight: 600 }}>
-              {r && <Icon name={glyphOf(r.emoji)} />}{r ? r.name : t('Freestyle')}
+      {/* STATE 1: Overview / Summary */}
+      {activeTab === 'summary' && (
+        <>
+          {/* Quick Highlight Cards */}
+          <div className="wd-quick-cards-grid">
+            <div className="wd-quick-highlight-card" onClick={() => setActiveTab('progression')} role="button" tabIndex={0}>
+              <div className="row between" style={{ alignItems: 'center' }}>
+                <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                  <span className="card-icon-squircle mini blue">
+                    <Icon name="chartLine" />
+                  </span>
+                  <span style={{ fontWeight: 700, fontSize: 13.5 }}>
+                    {isFa ? 'پیشرفت و اضافه بار' : t('Progression')}
+                  </span>
+                </div>
+                <Icon name="chevronRight" className="chev" style={{ fontSize: 13 }} />
+              </div>
+              <div className="dim small" style={{ fontSize: 12 }}>
+                {progStats.weightUp > 0 || progStats.repsUp > 0 || progStats.prs > 0
+                  ? (isFa ? 'ثبت بهبود وزنه و تکرارها در مقایسه با گذشته' : 'Progressive overload achievements recorded')
+                  : (isFa ? 'مشاهده مقایسه با جلسات گذشته' : 'Compare with previous workouts')}
+              </div>
+              <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+                {progStats.weightUp > 0 && (
+                  <span className="wd-delta-badge green" style={{ fontSize: 10.5, padding: '2px 8px' }}>
+                    <Icon name="arrowUp" style={{ fontSize: 10 }} />
+                    {isFa ? `${toPersianDigits(progStats.weightUp)} وزنه بیشتر` : `${progStats.weightUp} heavier`}
+                  </span>
+                )}
+                {progStats.repsUp > 0 && (
+                  <span className="wd-delta-badge blue" style={{ fontSize: 10.5, padding: '2px 8px' }}>
+                    <Icon name="bolt" style={{ fontSize: 10 }} />
+                    {isFa ? `${toPersianDigits(progStats.repsUp)} تکرار بیشتر` : `${progStats.repsUp} more reps`}
+                  </span>
+                )}
+                {progStats.prs > 0 && (
+                  <span className="wd-delta-badge gold" style={{ fontSize: 10.5, padding: '2px 8px' }}>
+                    <Icon name="trophy" style={{ fontSize: 10 }} />
+                    {isFa ? `${toPersianDigits(progStats.prs)} رکورد` : `${progStats.prs} PRs`}
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="small dim">{t('{0} sets', setN)} · {fmtVol(vol, st.unit)}</div>
+
+            <div className="wd-quick-highlight-card" onClick={() => setActiveTab('muscles')} role="button" tabIndex={0}>
+              <div className="row between" style={{ alignItems: 'center' }}>
+                <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                  <span className="card-icon-squircle mini mint">
+                    <Icon name="activity" />
+                  </span>
+                  <span style={{ fontWeight: 700, fontSize: 13.5 }}>
+                    {isFa ? 'نقشه عضلات درگیر' : t('Muscle Load')}
+                  </span>
+                </div>
+                <Icon name="chevronRight" className="chev" style={{ fontSize: 13 }} />
+              </div>
+              <div className="dim small" style={{ fontSize: 12 }}>
+                {topMuscleTags.length > 0
+                  ? (isFa ? `تمرکز اصلی روی ${topMuscleTags.join('، ')}` : `Focused on ${topMuscleTags.join(', ')}`)
+                  : (isFa ? 'مشاهده نقشه کامل بدن' : 'View full body map')}
+              </div>
+              <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+                {topMuscleTags.map(m => (
+                  <span key={m} className="tag nocap" style={{ fontSize: 10.5, padding: '2px 8px' }}>
+                    {m}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
-          {entryRows(g.units)}
-        </div>
-      }) : entryRows(groups[0]?.units || [])}
-    </div>
 
-    {/* Progress photos and form-check videos: added and removed right here, on the saved record. */}
-    <WorkoutMediaSection w={w} />
+          {/* Exercise Breakdown List */}
+          <div className="wd-exercises-section" style={{ marginBottom: 14 }}>
+            <div className="row between" style={{ margin: '6px 0 10px', alignItems: 'center' }}>
+              <span style={{ fontWeight: 700, fontSize: 14 }}>{isFa ? 'حرکات و ست‌های اجرا شده' : t('Exercises')}</span>
+              <span className="dim small">{isFa ? `${toPersianDigits(w.entries?.length || 0)} حرکت` : `${w.entries?.length || 0} exercises`}</span>
+            </div>
+            {grouped ? groups.map(g => {
+              const r = g.rid ? st.routines.find(x => x.id === g.rid) : null
+              const items = g.items.map(i => w.entries[i])
+              const setN = items.reduce((n, e) => n + e.sets.filter(s => s.done && !isWarmupRow(s)).length, 0)
+              const vol = workoutVolume({ entries: items })
+              return <div key={g.rid || '__none'} style={{ marginBottom: 12 }}>
+                <div className="row between" style={{ margin: '2px 0 8px', paddingBottom: 6, borderBottom: '1px solid var(--sep)' }}>
+                  <div className="row" style={{ gap: 7, fontWeight: 600 }}>
+                    {r && <Icon name={glyphOf(r.emoji)} />}{r ? r.name : t('Freestyle')}
+                  </div>
+                  <div className="small dim">{t('{0} sets', setN)} · {fmtVol(vol, st.unit)}</div>
+                </div>
+                {entryRows(g.units)}
+              </div>
+            }) : entryRows(groups[0]?.units || [])}
+          </div>
 
-    {/* BioPad AI Session Evaluation & Quality Card */}
-    <div className="card wd-ai-eval-card" style={{ margin: '14px 0' }}>
-      <div className="row between wd-eval-header" style={{ alignItems: 'flex-start', marginBottom: 8 }}>
-        <div className="row" style={{ gap: 10, alignItems: 'center' }}>
-          <span className="card-icon-squircle mini gold">
-            <Icon name="sparkles" />
-          </span>
-          <div>
-            <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 700, fontSize: 14 }}>
-                {isFa ? 'ارزیابی هوشمند کیفیت و عملکرد' : t('Session Quality & Rating')}
+          {/* Progress photos and form-check videos */}
+          <WorkoutMediaSection w={w} />
+
+          {/* BioPad AI Session Evaluation & Quality Card */}
+          <div className="card wd-ai-eval-card" style={{ margin: '14px 0' }}>
+            <div className="row between wd-eval-header" style={{ alignItems: 'flex-start', marginBottom: 8 }}>
+              <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+                <span className="card-icon-squircle mini gold">
+                  <Icon name="sparkles" />
+                </span>
+                <div>
+                  <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <span style={{ fontWeight: 700, fontSize: 14 }}>
+                      {isFa ? 'ارزیابی هوشمند کیفیت و عملکرد' : t('Session Quality & Rating')}
+                    </span>
+                    <span className={`wd-quality-tag ${qualityEval.qualityTone}`}>
+                      {qualityEval.qualityLabel}
+                    </span>
+                  </div>
+                  <div className="dim small" style={{ fontSize: 11.5, marginTop: 2 }}>
+                    {isFa ? 'تحلیل خودکار کیفیت جلسه بر اساس ست‌ها، حجم و شدت تمرینی' : t('Automated analysis based on execution, sets and volume')}
+                  </div>
+                </div>
+              </div>
+              <div className="wd-eval-score-badge">
+                <span className="wd-eval-score-num">{qualityEval.scoreFormatted}</span>
+                <span className="wd-eval-score-den">/۱۰</span>
+              </div>
+            </div>
+
+            <p className="wd-eval-summary-text" style={{ margin: '6px 0 10px', fontSize: 12.5, lineHeight: 1.55, color: 'var(--label-2)' }}>
+              {qualityEval.summaryText}
+            </p>
+
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <span className="wd-eval-chip">
+                <Icon name="check" style={{ fontSize: 11, color: 'var(--green)' }} />
+                <span>{isFa ? `${toPersianDigits(qualityEval.done)} ست انجام‌شده` : `${qualityEval.done} sets done`}</span>
               </span>
-              <span className={`wd-quality-tag ${qualityEval.qualityTone}`}>
-                {qualityEval.qualityLabel}
-              </span>
-            </div>
-            <div className="dim small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa ? 'تحلیل خودکار کیفیت جلسه بر اساس ست‌ها، حجم و شدت تمرینی' : t('Automated analysis based on execution, sets and volume')}
+              {qualityEval.prCount > 0 && (
+                <span className="wd-eval-chip gold">
+                  <Icon name="trophy" style={{ fontSize: 11, color: '#f59e0b' }} />
+                  <span>{isFa ? `${toPersianDigits(qualityEval.prCount)} رکورد شخصی` : `${qualityEval.prCount} PRs`}</span>
+                </span>
+              )}
+              {w.vol > 0 && (
+                <span className="wd-eval-chip">
+                  <Icon name="dumbbell" style={{ fontSize: 11, color: 'var(--acc)' }} />
+                  <span>{isFa ? `${toPersianDigits(fmtNum(w.vol))} ${st.unit} بار کل` : `${fmtNum(w.vol)} ${st.unit}`}</span>
+                </span>
+              )}
             </div>
           </div>
-        </div>
-        <div className="wd-eval-score-badge">
-          <span className="wd-eval-score-num">{qualityEval.scoreFormatted}</span>
-          <span className="wd-eval-score-den">/۱۰</span>
-        </div>
+
+          {/* Session Note */}
+          <div className="wd-note-card">
+            <div className="wd-note-card-hdr">
+              <Icon name="note" style={{ fontSize: 15, color: 'var(--brand-blue)' }} />
+              <span>{t('Session note')}</span>
+            </div>
+            <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note}
+              placeholder={t('How the session went as a whole.')}
+              onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
+          </div>
+        </>
+      )}
+
+      {/* STATE 2: Progression & Overload */}
+      {activeTab === 'progression' && (
+        <WorkoutProgressionView w={w} st={st} isFa={isFa} />
+      )}
+
+      {/* STATE 3: Body Map & Muscles */}
+      {activeTab === 'muscles' && (
+        <WorkoutMusclesView w={w} st={st} isFa={isFa} />
+      )}
+
+      {/* STATE 4: Detailed Exercises */}
+      {activeTab === 'exercises' && (
+        <>
+          <div className="wd-exercises-section" style={{ marginBottom: 16 }}>
+            {grouped ? groups.map(g => {
+              const r = g.rid ? st.routines.find(x => x.id === g.rid) : null
+              const items = g.items.map(i => w.entries[i])
+              const setN = items.reduce((n, e) => n + e.sets.filter(s => s.done && !isWarmupRow(s)).length, 0)
+              const vol = workoutVolume({ entries: items })
+              return <div key={g.rid || '__none'} style={{ marginBottom: 12 }}>
+                <div className="row between" style={{ margin: '2px 0 8px', paddingBottom: 6, borderBottom: '1px solid var(--sep)' }}>
+                  <div className="row" style={{ gap: 7, fontWeight: 600 }}>
+                    {r && <Icon name={glyphOf(r.emoji)} />}{r ? r.name : t('Freestyle')}
+                  </div>
+                  <div className="small dim">{t('{0} sets', setN)} · {fmtVol(vol, st.unit)}</div>
+                </div>
+                {entryRows(g.units)}
+              </div>
+            }) : entryRows(groups[0]?.units || [])}
+          </div>
+
+          <WorkoutMediaSection w={w} />
+
+          <div className="wd-note-card">
+            <div className="wd-note-card-hdr">
+              <Icon name="note" style={{ fontSize: 15, color: 'var(--brand-blue)' }} />
+              <span>{t('Session note')}</span>
+            </div>
+            <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note}
+              placeholder={t('How the session went as a whole.')}
+              onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
+          </div>
+        </>
+      )}
+
+      {st.active && <p className="small muted" style={{ margin: '6px 0 10px' }}>{t('Finish the current workout first.')}</p>}
+
+      {/* Primary Actions */}
+      <div className="wd-primary-actions">
+        <Button className="wd-action-btn-secondary" icon="pencil" disabled={!!st.active} onClick={() => {
+          saveNote()
+          initial.current = latest.current.trim().slice(0, NOTE_MAX)
+          try { update(state => { editCompletedSession(state, w) }); closeThenNav(close, '/workout') }
+          catch (error) { toast(t(error.message)) }
+        }}>{t('Edit workout')}</Button>
+
+        <Button className="wd-action-btn-primary" icon="reset" disabled={!!st.active} onClick={() => {
+          saveNote()
+          initial.current = latest.current.trim().slice(0, NOTE_MAX)
+          repeatWorkout(w, close)
+        }}>{t('Repeat today')}</Button>
       </div>
 
-      <p className="wd-eval-summary-text" style={{ margin: '6px 0 10px', fontSize: 12.5, lineHeight: 1.55, color: 'var(--label-2)' }}>
-        {qualityEval.summaryText}
-      </p>
+      {/* Tools Grid */}
+      <div className="wd-tools-grid">
+        <Button icon="calendar" onClick={() => {
+          saveNote()
+          initial.current = latest.current.trim().slice(0, NOTE_MAX)
+          workoutDateSheet(w, close)
+        }}>{t('Change date & time')}</Button>
 
-      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <span className="wd-eval-chip">
-          <Icon name="check" style={{ fontSize: 11, color: 'var(--green)' }} />
-          <span>{isFa ? `${toPersianDigits(qualityEval.done)} ست انجام‌شده` : `${qualityEval.done} sets done`}</span>
-        </span>
-        {qualityEval.prCount > 0 && (
-          <span className="wd-eval-chip gold">
-            <Icon name="trophy" style={{ fontSize: 11, color: '#f59e0b' }} />
-            <span>{isFa ? `${toPersianDigits(qualityEval.prCount)} رکورد شخصی` : `${qualityEval.prCount} PRs`}</span>
-          </span>
-        )}
-        {w.vol > 0 && (
-          <span className="wd-eval-chip">
-            <Icon name="dumbbell" style={{ fontSize: 11, color: 'var(--acc)' }} />
-            <span>{isFa ? `${toPersianDigits(fmtNum(w.vol))} ${st.unit} بار کل` : `${fmtNum(w.vol)} ${st.unit}`}</span>
-          </span>
-        )}
+        <Button icon="stopwatch" onClick={() => {
+          saveNote()
+          initial.current = latest.current.trim().slice(0, NOTE_MAX)
+          workoutDurationSheet(w, close)
+        }}>{t('Change duration')}</Button>
+
+        <Button icon="plus" onClick={() => confirmSheet({
+          title: t('Save as routine?'),
+          message: t('Create an independent routine from these exercise targets. Your workout history is kept.'),
+          confirmText: t('Save'),
+          onConfirm: () => {
+            let id
+            try { update(s => { id = saveSessionAsRoutine(s, w, w.name) }) }
+            catch (e) { toast(t(e.message)); return }
+            close()
+            nav('/plan/r/' + id)
+          }
+        })}>{t('Save as routine')}</Button>
+
+        <Button icon="share" onClick={shareAsImage}>{t('Share as image')}</Button>
+        <Button icon="copy" onClick={copyAsText}>{t('Copy as text')}</Button>
+        <Button icon="download" onClick={exportFit}>{t('Export as .fit file')}</Button>
+      </div>
+
+      {/* Delete Action */}
+      <div className="wd-delete-wrap">
+        <Button variant="danger" icon="trash" onClick={() => confirmSheet({
+          title: t('Delete workout?'),
+          message: t('This removes it from your history for good.') + mediaGoesToo(S().workouts.find(x => sameWorkout(x, w))),
+          confirmText: t('Delete'),
+          danger: true,
+          onConfirm: () => {
+            update(s => { s.workouts = s.workouts.filter(x => !sameWorkout(x, w)) })
+            close()
+            toast(t('Workout deleted'))
+          }
+        })}>{t('Delete workout')}</Button>
       </div>
     </div>
-
-    {/* Session Note */}
-    <div className="wd-note-card" style={{ margin: '14px 0' }}>
-      <div className="row" style={{ gap: 6, alignItems: 'center', marginBottom: 6 }}>
-        <Icon name="note" style={{ fontSize: 14, color: 'var(--label-2)' }} />
-        <span className="small muted" style={{ fontWeight: 600 }}>{t('Session note')}</span>
-      </div>
-      <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note}
-        placeholder={t('How the session went as a whole.')}
-        onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
-    </div>
-
-    {st.active && <p className="small muted" style={{ margin: '6px 0 10px' }}>{t('Finish the current workout first.')}</p>}
-
-    {/* The editor starts from the record as it is, so a note typed here goes in first — the same
-        flush the date row does, and the unmount hook then has nothing left to write over it. */}
-    <div className="wd-primary-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
-      <Button icon="pencil" disabled={!!st.active} onClick={() => {
-        saveNote()
-        initial.current = latest.current.trim().slice(0, NOTE_MAX)
-        try { update(state => { editCompletedSession(state, w) }); closeThenNav(close, '/workout') }
-        catch (error) { toast(t(error.message)) }
-      }}>{t('Edit workout')}</Button>
-
-      {/* The same exercises again, today, as a new session (#58): the rows read what was logged
-          in this workout. The record itself stays as it is. */}
-      <Button icon="reset" disabled={!!st.active} onClick={() => {
-        saveNote()
-        initial.current = latest.current.trim().slice(0, NOTE_MAX)
-        repeatWorkout(w, close)
-      }}>{t('Repeat today')}</Button>
-    </div>
-
-    {/* The note lives in a textarea that only writes on blur, and moving the workout re-keys a
-        legacy record — so flush it first and stop the unmount hook writing it a second time. */}
-    <div className="wd-tools-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 14 }}>
-      <Button icon="calendar" onClick={() => {
-        saveNote()
-        initial.current = latest.current.trim().slice(0, NOTE_MAX)
-        workoutDateSheet(w, close)
-      }}>{t('Change date & time')}</Button>
-
-      <Button icon="stopwatch" onClick={() => {
-        saveNote()
-        initial.current = latest.current.trim().slice(0, NOTE_MAX)
-        workoutDurationSheet(w, close)
-      }}>{t('Change duration')}</Button>
-
-      <Button icon="plus" onClick={() => confirmSheet({
-        title: t('Save as routine?'),
-        message: t('Create an independent routine from these exercise targets. Your workout history is kept.'),
-        confirmText: t('Save'),
-        onConfirm: () => {
-          let id
-          try { update(s => { id = saveSessionAsRoutine(s, w, w.name) }) }
-          catch (e) { toast(t(e.message)); return }
-          close()
-          nav('/plan/r/' + id)
-        }
-      })}>{t('Save as routine')}</Button>
-
-      <Button icon="share" onClick={shareAsImage}>{t('Share as image')}</Button>
-      <Button icon="copy" onClick={copyAsText}>{t('Copy as text')}</Button>
-      <Button icon="download" onClick={exportFit}>{t('Export as .fit file')}</Button>
-    </div>
-
-    {/* Matched the way the edits above are, not by id: a workout from before ids has none, and
-        filtering on `x.id !== undefined` took every other one of them with it. */}
-    <div style={{ paddingTop: 4, borderTop: '1px solid var(--sep)' }}>
-      <Button variant="danger" icon="trash" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.') + mediaGoesToo(S().workouts.find(x => sameWorkout(x, w))), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { s.workouts = s.workouts.filter(x => !sameWorkout(x, w)) }); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>
-    </div>
-  </>
+  )
 }
 // "Share as image" (#453): the card lib/workout/workout-card.js lays out, painted in the theme and accent
 // the app is showing right now, previewed before it goes anywhere. The muscle map is the finish
@@ -3741,6 +4642,28 @@ function SessionNote({ close }) {
   </>
 }
 export const sessionNoteSheet = () => ui().openSheet(close => <SessionNote close={close} />)
+
+function SessionMedia({ close }) {
+  const st = useStore(s => s.S)
+  const A = st.active
+  useEffect(() => { if (!A) close() }, [!A])
+  if (!A) return null
+
+  return (
+    <div className="session-media-sheet">
+      <div className="sheet-header" style={{ marginBottom: 12 }}>
+        <h3 style={{ margin: 0 }}>{t('Photos & videos')}</h3>
+        <p className="dim small" style={{ margin: '4px 0 0' }}>
+          {t('A progress photo or a form-check video, kept with this workout.')}
+        </p>
+      </div>
+      <WorkoutMediaSection w={A} hint />
+      <div style={{ height: 16 }} />
+      <Button variant="primary" onClick={close}>{t('Done')}</Button>
+    </div>
+  )
+}
+export const sessionMediaSheet = () => ui().openSheet(close => <SessionMedia close={close} />)
 
 function RenameWorkout({ close }) {
   const inputRef = useRef(null)
@@ -4372,9 +5295,23 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
               return (
                 <div key={idx} className="finish-ex-item">
                   <div className="finish-ex-item-info">
-                    <span className={'tt ' + exerciseNameClass(ex)} style={{ fontWeight: 700, fontSize: 13.5 }}>
-                      {ex ? exerciseNameFor(ex) : entry.id}
-                    </span>
+                    <div className="row" style={{ gap: 6, alignItems: 'center' }}>
+                      <span className={'tt ' + exerciseNameClass(ex)} style={{ fontWeight: 700, fontSize: 13.5 }}>
+                        {ex ? exerciseNameFor(ex) : entry.id}
+                      </span>
+                      {entry.replaced && (
+                        <span className="finish-tag-badge replaced">
+                          <Icon name="swap" style={{ fontSize: 9.5 }} />
+                          <span>{isFa ? 'حرکت جایگزین' : t('Replaced')}</span>
+                        </span>
+                      )}
+                      {entry.added && (
+                        <span className="finish-tag-badge added">
+                          <Icon name="plus" style={{ fontSize: 9.5 }} />
+                          <span>{isFa ? 'حرکت اضافه' : t('Added')}</span>
+                        </span>
+                      )}
+                    </div>
                     <span className="finish-ex-item-sub">
                       {dSets.length > 0 ? (
                         isFa

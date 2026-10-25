@@ -94,7 +94,7 @@ describe('the tab icons and labels', () => {
     expect(tabs().map(label)).toEqual(['Home', 'Plan', 'Smart Assistant', 'Calorie counter', 'Stats', 'Exercises'])
 
     act(() => { useStore.getState().update(s => { s.active = { id: 'a', entries: [], cur: 0 } }, false) })
-    expect(icon(tabs()[2])).toBe('sparkles')
+    expect(icon(tabs()[2])).toBe('dumbbell')
     expect(label(tabs()[2])).toBe('Smart Assistant')
   })
 

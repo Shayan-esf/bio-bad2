@@ -8,8 +8,13 @@ import {
   calculateProfileCompletion,
   FITNESS_GOALS,
   BLOOD_TYPES,
+  SPECIALTY_OPTIONS,
+  SPECIALTY_SPORTS,
 } from '../../lib/profile/profile-model.js'
 import ProfileCompletionSheet from './ProfileCompletionSheet.jsx'
+import OnboardingQuestionnaireView from '../auth/OnboardingQuestionnaireView.jsx'
+import ComprehensiveBodyAnalysisSheet from './ComprehensiveBodyAnalysisSheet.jsx'
+import { CharacterAvatar, AvatarPickerSheet, AVATAR_CHARACTERS } from '../../lib/profile/avatar-bank.jsx'
 import { useUI } from '../../store/ui/useUI.js'
 import { useStore } from '../../store/core/useStore.js'
 
@@ -31,6 +36,19 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
   const [weightKg, setWeightKg] = useState(currentProfile.weightKg || '')
   const [bloodType, setBloodType] = useState(currentProfile.bloodType || '')
   const [goal, setGoal] = useState(currentProfile.goal || '')
+
+  // Onboarding intake attributes
+  const [specialty, setSpecialty] = useState(currentProfile.specialty || '')
+  const [specialtyOther, setSpecialtyOther] = useState(currentProfile.specialtyOther || '')
+  const [sports, setSports] = useState(Array.isArray(currentProfile.sports) ? currentProfile.sports : [])
+  const [experienceYears, setExperienceYears] = useState(
+    currentProfile.experienceYears !== null && currentProfile.experienceYears !== undefined
+      ? String(currentProfile.experienceYears)
+      : ''
+  )
+  const [country, setCountry] = useState(currentProfile.country || 'ایران')
+  const [city, setCity] = useState(currentProfile.city || '')
+  const [avatarId, setAvatarId] = useState(currentProfile.avatarId || 'gym_titan')
 
   const [activeDialog, setActiveDialog] = useState(null) // 'height' | 'weight' | 'blood' | 'goal' | 'gender'
 
@@ -63,8 +81,39 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
     ))
   }
 
+  // Open the Onboarding Intake Questionnaire (3 steps)
+  const handleOpenOnboarding = () => {
+    useUI.getState().openSheet(onboardingClose => (
+      <OnboardingQuestionnaireView
+        isSheet={true}
+        close={onboardingClose}
+        onComplete={() => {
+          onboardingClose()
+        }}
+        onSkip={() => {
+          onboardingClose()
+        }}
+      />
+    ))
+  }
+
+  // Open the Comprehensive 18-step Body & Fitness Analysis Sheet
+  const handleOpenComprehensiveAnalysis = (startStep = 0) => {
+    useUI.getState().openSheet(analysisClose => (
+      <ComprehensiveBodyAnalysisSheet
+        S={S}
+        update={update}
+        toast={toast}
+        close={analysisClose}
+        isFa={isFa}
+        startAtStep={startStep}
+      />
+    ))
+  }
+
   // Save all profile changes
   const handleSave = () => {
+    const expNum = parseInt(experienceYears, 10)
     const updates = {
       fullName: String(fullName).trim(),
       phone: String(phone).trim(),
@@ -75,6 +124,13 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
       weightKg: Number(weightKg) || null,
       bloodType,
       goal,
+      specialty,
+      specialtyOther: specialty === 'other' ? specialtyOther.trim() : '',
+      sports,
+      experienceYears: Number.isFinite(expNum) && expNum >= 0 ? expNum : 0,
+      country: country.trim() || 'ایران',
+      city: city.trim(),
+      avatarId: avatarId || 'gym_titan',
     }
 
     update(s => {
@@ -115,16 +171,52 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
         {/* Header Identity Card with Avatar & Completion Bar */}
         <div className="p-4 rounded-3xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 shadow-sm text-center relative overflow-hidden">
           <div className="flex flex-col items-center">
-            {/* Avatar with blue gradient ring */}
+            {/* Character Avatar with interactive bank picker */}
             <div className="relative mb-2.5">
-              <div className="w-20 h-20 rounded-full p-[2.5px] bg-gradient-to-br from-[#0284C7] to-[#38BDF8] shadow-sm">
-                <div className="w-full h-full rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[#0284C7] font-black text-[24px]">
-                  {fullName ? fullName.trim().charAt(0).toUpperCase() : (user?.name ? user.name.trim().charAt(0).toUpperCase() : '؟')}
-                </div>
-              </div>
-              <div className="absolute bottom-0 end-0 w-6 h-6 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-sm">
-                <Icon name="camera" style={{ fontSize: 11 }} />
-              </div>
+              <CharacterAvatar
+                id={avatarId}
+                size={82}
+                interactive={true}
+                onClick={() => {
+                  useUI.getState().openSheet(pickerClose => (
+                    <AvatarPickerSheet
+                      selectedId={avatarId}
+                      onSelect={newId => {
+                        setAvatarId(newId)
+                        update(s => {
+                          const next = withProfileUpdated(s, { avatarId: newId })
+                          Object.assign(s, next)
+                        })
+                      }}
+                      close={pickerClose}
+                      isFa={isFa}
+                    />
+                  ))
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  useUI.getState().openSheet(pickerClose => (
+                    <AvatarPickerSheet
+                      selectedId={avatarId}
+                      onSelect={newId => {
+                        setAvatarId(newId)
+                        update(s => {
+                          const next = withProfileUpdated(s, { avatarId: newId })
+                          Object.assign(s, next)
+                        })
+                      }}
+                      close={pickerClose}
+                      isFa={isFa}
+                    />
+                  ))
+                }}
+                className="absolute -bottom-1 -end-1 w-6.5 h-6.5 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-md cursor-pointer hover:scale-110 active:scale-95 transition-transform border-2 border-[var(--surface-card)]"
+                title="تغییر کاراکتر ورزشی"
+              >
+                <Icon name="sparkles" style={{ fontSize: 11 }} />
+              </button>
             </div>
 
             <div className="text-[16px] font-extrabold text-[var(--label)]">
@@ -182,7 +274,45 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
 
             <span className="text-[11px] font-extrabold text-[#0284C7] shrink-0 flex items-center gap-1">
               <span>{currentProfile.deepProfileDone ? (isFa ? 'ویرایش' : 'Edit') : (isFa ? 'شروع' : 'Start')}</span>
-              <Icon name={isFa ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 10 }} />
+              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
+            </span>
+          </div>
+
+          {/* «آنالیز جامع ۱۸ مرحله‌ای بدن و تمرین» Banner */}
+          <div
+            onClick={() => handleOpenComprehensiveAnalysis(0)}
+            className={`mt-2.5 p-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all ${
+              currentProfile.fullAnalysisDone
+                ? 'bg-amber-400/10 border border-amber-400/30 hover:bg-amber-400/15'
+                : 'bg-gradient-to-r from-amber-400/15 via-orange-400/15 to-[#0284C7]/15 border border-amber-400/40 hover:opacity-95'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
+                  currentProfile.fullAnalysisDone ? 'bg-amber-500 text-stone-950 font-black' : 'bg-amber-400 text-stone-950 font-black'
+                }`}
+              >
+                <Icon name={currentProfile.fullAnalysisDone ? 'check' : 'figureStrength'} style={{ fontSize: 13 }} />
+              </div>
+              <div className="text-start min-w-0">
+                <div className="text-[12px] font-extrabold text-[var(--label)] leading-snug flex items-center gap-1.5 truncate">
+                  <span>{isFa ? 'آنالیز جامع ۱۸ مرحله‌ای بدن و تمرین' : 'Comprehensive 18-Step Analysis'}</span>
+                  <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded-md bg-amber-400 text-stone-950">
+                    {isFa ? '۱۸ مرحله' : '18 Steps'}
+                  </span>
+                </div>
+                <div className="text-[10px] text-[var(--label-3)] leading-relaxed truncate">
+                  {currentProfile.fullAnalysisDone
+                    ? (isFa ? 'پرونده کامل بیومتریک، عضلات هدف و آسیب‌ها ثبت شده' : 'Full biometrics, target muscles & injuries recorded')
+                    : (isFa ? 'آنالیز چالش، عضلات تمرکز، آسیب‌ها، قد، وزن هدف و تجهیزات' : 'Challenges, muscle focus, injuries, target weight & equipment')}
+                </div>
+              </div>
+            </div>
+
+            <span className="text-[11px] font-extrabold text-amber-500 shrink-0 flex items-center gap-1">
+              <span>{currentProfile.fullAnalysisDone ? (isFa ? 'مشاهده/ویرایش' : 'View/Edit') : (isFa ? 'شروع آنالیز' : 'Start Analysis')}</span>
+              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
             </span>
           </div>
         </div>
@@ -278,6 +408,117 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
                   {isFa ? 'خانم' : 'Female'}
                 </button>
               </div>
+            </div>
+
+            {/* Country & City */}
+            <div className="p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Icon name="globe" style={{ fontSize: 16, color: '#0284C7' }} />
+                <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'کشور و شهر' : 'Country & City'}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={city}
+                  onChange={e => setCity(e.target.value)}
+                  placeholder={isFa ? 'شهر' : 'City'}
+                  className="text-end text-[12px] font-bold text-[var(--label)] bg-[var(--surface-2)] px-2 py-1 rounded-lg border-0 focus:outline-none max-w-[90px]"
+                />
+                <span className="text-[11px] text-[var(--label-3)]">/</span>
+                <input
+                  type="text"
+                  value={country}
+                  onChange={e => setCountry(e.target.value)}
+                  placeholder={isFa ? 'کشور' : 'Country'}
+                  className="text-end text-[12px] font-bold text-[var(--label)] bg-[var(--surface-2)] px-2 py-1 rounded-lg border-0 focus:outline-none max-w-[70px]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Section: تخصص و رشته‌های ورزشی (Onboarding Intake Data) */}
+        <div>
+          <div className="flex items-center justify-between mb-2 px-1">
+            <div className="text-[11.5px] font-extrabold text-[var(--label-3)]">
+              {isFa ? 'تخصص و رشته‌های ورزشی' : 'Specialty & Sports'}
+            </div>
+            <button
+              type="button"
+              onClick={handleOpenOnboarding}
+              className="text-[11px] font-extrabold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <Icon name="sparkles" style={{ fontSize: 11 }} />
+              <span>{isFa ? 'ویرایش در پرسش‌نامه' : 'Edit in Questionnaire'}</span>
+            </button>
+          </div>
+
+          <div className="rounded-2xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 divide-y divide-[var(--sep)] shadow-sm overflow-hidden">
+            {/* Specialty Field */}
+            <div className="p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Icon name="dumbbell" style={{ fontSize: 16, color: '#0284C7' }} />
+                <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'تخصص اصلی' : 'Main Specialty'}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={specialty}
+                  onChange={e => setSpecialty(e.target.value)}
+                  className="text-[12px] font-bold text-[#0284C7] bg-[var(--surface-2)] px-2.5 py-1 rounded-xl border border-black/5 dark:border-white/5 focus:outline-none cursor-pointer"
+                >
+                  <option value="">{isFa ? 'انتخاب نشده' : 'Not set'}</option>
+                  {SPECIALTY_OPTIONS.map(opt => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.labelFa}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Experience Years */}
+            <div className="p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Icon name="trophy" style={{ fontSize: 16, color: '#0284C7' }} />
+                <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'سابقه فعالیت (سال)' : 'Experience (Years)'}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="number"
+                  min="0"
+                  max="60"
+                  value={experienceYears}
+                  onChange={e => setExperienceYears(e.target.value)}
+                  placeholder="۳"
+                  className="w-16 text-center text-[13px] font-mono font-black text-[var(--label)] bg-[var(--surface-2)] py-1 rounded-lg border-0 focus:outline-none"
+                />
+                <span className="text-[11px] font-bold text-[var(--label-3)]">{isFa ? 'سال' : 'years'}</span>
+              </div>
+            </div>
+
+            {/* Sports Chips */}
+            <div className="p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-[11.5px] font-extrabold text-[var(--label-2)]">
+                <span>{isFa ? 'رشته‌های ورزشی تخصصی' : 'Specialty Sports'}</span>
+                <span className="text-[#0284C7]">{toPersianDigits(sports.length)} ورزش</span>
+              </div>
+
+              {sports.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {sports.map(s => (
+                    <span
+                      key={s}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0284C7]/10 dark:bg-[#0284C7]/20 text-[#0284C7] border border-[#0284C7]/20"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-[11px] text-[var(--label-3)]">
+                  {isFa ? 'هیچ ورزشی ثبت نشده است.' : 'No sports selected yet.'}
+                </div>
+              )}
             </div>
           </div>
         </div>

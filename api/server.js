@@ -124,6 +124,8 @@ const MAX_BODY = 5 * 1024 * 1024;
 const SECURE = /^https:/i.test(ORIGIN) ? ' Secure;' : '';
 
 fs.mkdirSync(DATA, { recursive: true });
+const EXERCISE_MEDIA_DIR = path.join(DATA, 'exercise-media');
+fs.mkdirSync(EXERCISE_MEDIA_DIR, { recursive: true });
 /* The secrets are locked down file by file rather than by sealing the whole directory.
  *
  * A blanket `chmod 0700` on DATA looks stronger and is worse: ./data is a host bind mount and
@@ -276,6 +278,124 @@ db.announcements = db.announcements || [
     createdAt: new Date().toISOString(),
     createdBy: 'مدیریت کل',
     active: true,
+  }
+];
+db.remarketingRules = db.remarketingRules || [
+  {
+    id: 'workout_today_morning',
+    enabled: true,
+    category: 'workout',
+    tone: 'blue',
+    icon: 'figureStrength',
+    triggerHour: 7,
+    titleFa: 'برنامه تمرینی امروز',
+    descFa: 'نوبت اجرای جلسه «{routineName}» فرا رسیده است.',
+    actionLabelFa: 'مشاهده برنامه',
+    actionType: 'workout',
+  },
+  {
+    id: 'workout_today_evening',
+    enabled: true,
+    category: 'workout',
+    tone: 'purple',
+    icon: 'bolt',
+    triggerHour: 17,
+    titleFa: 'یادآوری تمرین امروز',
+    descFa: 'جلسه «{routineName}» هنوز انجام نشده؛ تمرین را تکمیل کنید.',
+    actionLabelFa: 'ورود به تمرین',
+    actionType: 'workout',
+  },
+  {
+    id: 'workout_streak_risk',
+    enabled: true,
+    category: 'workout',
+    tone: 'amber',
+    icon: 'flame',
+    triggerHour: 18,
+    titleFa: 'خطر قطع استریک تمرین!',
+    descFa: 'برای حفظ رکورد استریک، جلسه امروز را قبل از پایان شب ثبت کنید.',
+    actionLabelFa: 'ورود به تمرین',
+    actionType: 'workout',
+  },
+  {
+    id: 'inactivity_reengagement',
+    enabled: true,
+    category: 'workout',
+    tone: 'red',
+    icon: 'repeat',
+    thresholdDays: 3,
+    titleFa: 'دلتنگ تمرینت شدیم!',
+    descFa: '{days} روز از آخرین تمرین گذشته؛ با یک جلسه سبک دوباره شروع کنید.',
+    actionLabelFa: 'انتخاب تمرین سبک',
+    route: '/plan',
+    actionType: 'route',
+  },
+  {
+    id: 'sub_expiring_soon',
+    enabled: true,
+    category: 'remarketing',
+    tone: 'amber',
+    icon: 'star',
+    thresholdDays: 4,
+    discountCode: 'BIO-PLUS-30',
+    titleFa: 'انقضای اشتراک بیوپاد پلاس',
+    descFa: 'فقط {days} روز تا پایان اشتراک؛ تمدید با کد تخفیف {discountCode}.',
+    actionLabelFa: 'تمدید اشتراک',
+    route: '/settings/subscription',
+    actionType: 'route',
+  },
+  {
+    id: 'free_tier_paywall',
+    enabled: true,
+    category: 'remarketing',
+    tone: 'purple',
+    icon: 'crown',
+    thresholdWorkouts: 3,
+    discountCode: 'BIO-PLUS-30',
+    titleFa: 'آنالیز حرفه‌ای عضلات با پلاس',
+    descFa: '۳+ جلسه تمرین ثبت شد! برای آنالیز هوش مصنوعی و هیت‌مپ عضلات ارتقا دهید.',
+    actionLabelFa: 'ارتقا به پلاس',
+    route: '/settings/subscription',
+    actionType: 'route',
+  },
+  {
+    id: 'weight_overdue',
+    enabled: true,
+    category: 'health',
+    tone: 'blue',
+    icon: 'scale',
+    thresholdDays: 5,
+    titleFa: 'یادآوری ثبت وزن ناشتا',
+    descFa: '{days} روز از آخرین ثبت وزن گذشته؛ ثبت وزن برای دقت نمودار پیشرفت.',
+    actionLabelFa: 'ثبت وزن جدید',
+    route: '/weight',
+    actionType: 'route',
+  },
+  {
+    id: 'caffeine_cutoff',
+    enabled: true,
+    category: 'health',
+    tone: 'amber',
+    icon: 'coffee',
+    triggerHour: 16,
+    titleFa: 'پایان بازه مصرف کافئین',
+    descFa: 'برای حفظ کیفیت خواب عمیق و ریکاوری، مصرف کافئین را متوقف کنید.',
+    actionLabelFa: 'پایش کافئین',
+    route: '/caffeine',
+    actionType: 'route',
+  },
+  {
+    id: 'hydration_low',
+    enabled: true,
+    category: 'health',
+    tone: 'cyan',
+    icon: 'drop',
+    triggerHour: 17,
+    titleFa: 'یادآور مصرف آب',
+    descFa: 'آبرسانی کافی به عضلات مانع گرفتگی و افت توان تمرینی می‌شود.',
+    actionLabelFa: 'ثبت سریع آب',
+    route: '/water',
+    actionType: 'route',
   }
 ];
 db.subscriptions = db.subscriptions || null;
@@ -534,6 +654,7 @@ db.articles = db.articles || [
     updatedAt: new Date(Date.now() - 86400000 * 6).toISOString(),
   }
 ];
+db.exercises = db.exercises || [];
 db.systemConfig = db.systemConfig || {
   inviteOnly: INVITE_ONLY,
   maintenanceMode: false,
@@ -637,6 +758,98 @@ db.authMethods = db.authMethods || {
   updatedBy: 'سیستم',
 };
 const isAdmin = user => !!user && (user.admin === true || ADMIN_UIDS.includes(user.id));
+
+const ADMIN_ROLE_TEMPLATES = {
+  super_admin: {
+    id: 'super_admin',
+    titleFa: 'مدیر کل سیستم (دسترسی نامحدود)',
+    titleEn: 'Super Admin',
+    badge: 'Super Admin',
+    color: '#ef4444',
+    description: 'دسترسی کامل و بدون محدودیت به تمام بخش‌ها، تنظیمات سرور، دیتابیس و مدیریت ادمین‌ها',
+    permissions: ['*'],
+    canEdit: true,
+    canDelete: true,
+    canManageAdmins: true,
+  },
+  content_manager: {
+    id: 'content_manager',
+    titleFa: 'مدیر محتوا، حرکات و برنامه‌ها',
+    titleEn: 'Content Manager',
+    badge: 'Content Manager',
+    color: '#0284c7',
+    description: 'مدیریت بانک و کاتالوگ حرکات، برنامه‌های تمرینی، مقالات علمی و بنرهای اطلاع‌رسانی',
+    permissions: ['overview', 'exercises', 'routines', 'articles', 'announcements'],
+    canEdit: true,
+    canDelete: false,
+    canManageAdmins: false,
+  },
+  community_manager: {
+    id: 'community_manager',
+    titleFa: 'مدیر کاربران، مربیان و اعضا',
+    titleEn: 'Community Manager',
+    badge: 'User Manager',
+    color: '#10b981',
+    description: 'مشاهده و مدیریت کاربران عادی، مربیان، باشگاه‌ها، کدهای دعوت و وضعیت اشتراک‌ها',
+    permissions: ['overview', 'users', 'coaches', 'gyms', 'invites', 'subscriptions'],
+    canEdit: true,
+    canDelete: false,
+    canManageAdmins: false,
+  },
+  marketing_manager: {
+    id: 'marketing_manager',
+    titleFa: 'مدیر بازاریابی، تخفیف‌ها و رشد',
+    titleEn: 'Marketing Manager',
+    badge: 'Marketing Manager',
+    color: '#f59e0b',
+    description: 'ساخت و رهگیری کدهای تخفیف و جشنواره، ریمارکتینگ، پلن‌های اشتراک و آنالیز آمار',
+    permissions: ['overview', 'analytics', 'coupons', 'remarketing', 'subscriptions', 'announcements'],
+    canEdit: true,
+    canDelete: false,
+    canManageAdmins: false,
+  },
+  support_auditor: {
+    id: 'support_auditor',
+    titleFa: 'ناظر و بازرس سیستم (فقط‌خواندنی)',
+    titleEn: 'Support Auditor',
+    badge: 'Auditor',
+    color: '#8b5cf6',
+    description: 'مشاهده لاگ‌های امنیتی، سلامت سرور، آمار و اطلاعات کاربران بدون امکان تغییر داده‌ها',
+    permissions: ['overview', 'analytics', 'users', 'audit', 'system'],
+    canEdit: false,
+    canDelete: false,
+    canManageAdmins: false,
+  },
+  custom: {
+    id: 'custom',
+    titleFa: 'سطح دسترسی سفارشی',
+    titleEn: 'Custom Role',
+    badge: 'Custom',
+    color: '#64748b',
+    description: 'انتخاب دستی و مستقل تک‌تک بخش‌ها و مجوزهای عملیاتی ویرایش و حذف',
+    permissions: [],
+    canEdit: true,
+    canDelete: false,
+    canManageAdmins: false,
+  },
+};
+
+function hasAdminPermission(user, requiredSection = null, action = 'view') {
+  if (!user || !isAdmin(user)) return false;
+  // Super admin has unrestricted access to everything
+  const isSuper = user.adminRole === 'super_admin' || ADMIN_UIDS.includes(user.id) || (!user.adminRole && user.admin === true);
+  if (isSuper) return true;
+
+  // Operational permission checks
+  if (action === 'manage_admins') return false; // Only super admins can manage other admins
+  if (action === 'delete' && user.canDelete === false) return false;
+  if (action === 'edit' && user.canEdit === false) return false;
+
+  // Section / tab checks
+  if (!requiredSection) return true;
+  const perms = Array.isArray(user.adminPermissions) ? user.adminPermissions : [];
+  return perms.includes('*') || perms.includes(requiredSection);
+}
 // 0600: db.json holds passkey credential material. It used to be covered by a blanket 0700 on
 // the whole directory; now that the directory stays traversable, the file carries its own mode.
 // Once the new version is on disk, a second copy of it goes to db.json.bak, the same durable
@@ -1077,9 +1290,66 @@ function cookieToken(req) {
   }
   return null;
 }
+const GHOST_COOKIE = SECURE ? '__Host-gymghost' : 'gymghost';
+const LEGACY_GHOST_COOKIE = 'gymghost';
+
+function ghostCookieToken(req) {
+  for (const name of (GHOST_COOKIE === LEGACY_GHOST_COOKIE ? [GHOST_COOKIE] : [GHOST_COOKIE, LEGACY_GHOST_COOKIE])) {
+    const vals = cookieValues(req, name);
+    if (!vals.length) continue;
+    if (vals.some(v => v !== vals[0])) return null;
+    return vals[0];
+  }
+  return null;
+}
+
+function makeGhostToken(targetUser, adminUser, reason = '') {
+  const exp = Date.now() + 2 * 3600 * 1000; // 2 hours validity
+  const b64 = Buffer.from(String(reason || '').slice(0, 100), 'utf8').toString('base64url');
+  return sign(`ghost:${targetUser.id}:${adminUser.id}:${exp}:${sessionVersion(adminUser)}:${b64}`);
+}
+
+function ghostCookie(targetUser, adminUser, reason = '') {
+  const tok = makeGhostToken(targetUser, adminUser, reason);
+  return `${GHOST_COOKIE}=${tok}; Path=/; Max-Age=7200; HttpOnly;${SECURE} SameSite=Lax`;
+}
+
+function clearGhostCookie() {
+  const fresh = `${GHOST_COOKIE}=; Path=/; Max-Age=0; HttpOnly;${SECURE} SameSite=Lax`;
+  return GHOST_COOKIE === LEGACY_GHOST_COOKIE ? [fresh] : [fresh, `${LEGACY_GHOST_COOKIE}=; Path=/; Max-Age=0; HttpOnly;${SECURE} SameSite=Lax`];
+}
+
 // The session behind a request: { user, exp, bearer } — `bearer` when it came in an Authorization
 // header (a paired phone) rather than the cookie — or null for no valid session at all.
 function sessionOf(req) {
+  // Ghost Mode check (Admin Impersonation):
+  const ghostTok = req.headers['x-ghost-token'] || ghostCookieToken(req);
+  if (ghostTok) {
+    const gPayload = verifySig(ghostTok);
+    if (gPayload && gPayload.startsWith('ghost:')) {
+      const parts = gPayload.split(':');
+      if (parts.length >= 5) {
+        const [, targetUid, adminUid, exp, adminVer, b64Reason] = parts;
+        if (+exp > Date.now()) {
+          const adminUser = db.users.find(u => u.id === adminUid);
+          const targetUser = db.users.find(u => u.id === targetUid);
+          if (adminUser && !adminUser.disabled && isAdmin(adminUser) && Number(adminVer) === sessionVersion(adminUser) && targetUser && !targetUser.disabled) {
+            let reason = '';
+            try { if (b64Reason) reason = Buffer.from(b64Reason, 'base64url').toString('utf8'); } catch {}
+            return {
+              user: targetUser,
+              exp: +exp,
+              bearer: !ghostCookieToken(req),
+              isGhost: true,
+              ghostAdmin: adminUser,
+              ghostReason: reason,
+            };
+          }
+        }
+      }
+    }
+  }
+
   // The paired mobile app has no cookie jar shared with the API's origin, so it carries the same
   // signed token in an Authorization header instead — same payload, same verification below.
   const auth = req.headers.authorization || '';
@@ -1097,28 +1367,46 @@ function sessionOf(req) {
   // payload (it still had to pass the HMAC, so this is belt-and-braces) and is refused outright.
   const claimed = ver === undefined ? 0 : Number(ver);
   if (!Number.isInteger(claimed) || claimed !== sessionVersion(user)) return null;
+  if (!user.lastSeen || Date.now() - user.lastSeen > 60000) {
+    user.lastSeen = Date.now();
+  }
   return { user, exp: +exp, bearer: !cookie };
 }
 function readSession(req) {
   return sessionOf(req)?.user || null;
 }
 // Guard for /api/admin/* — resolves the caller and 401/403s if they aren't an admin.
-function requireAdmin(req, res) {
+function requireAdmin(req, res, requiredSection = null, action = 'view') {
+  const sess = sessionOf(req);
+  if (sess?.isGhost) {
+    json(res, 403, { error: 'دسترسی به بخش مدیریت در حالت Ghost Mode مسدود است. لطفاً ابتدا خارج شوید.' });
+    return null;
+  }
   let user = readSession(req);
   // Development localhost auto-auth fallback so admin panel never throws "not signed in" on localhost:
   const remoteAddr = req.socket?.remoteAddress || '';
   const isLoopback = remoteAddr === '127.0.0.1' || remoteAddr === '::1' || remoteAddr === '::ffff:127.0.0.1' || req.headers.host?.startsWith('localhost') || req.headers.host?.startsWith('127.0.0.1');
   if (!user && isLoopback) {
-    user = db.users.find(isAdmin) || db.users[0] || { id: 'usr_admin', name: 'شایان (مدیر)', admin: true };
+    user = db.users.find(isAdmin) || db.users[0] || { id: 'usr_admin', name: 'شایان (مدیر)', admin: true, adminRole: 'super_admin' };
+    if (!user.created) user.created = new Date().toISOString();
+    user.lastSeen = Date.now();
     if (!db.users.some(u => u.id === user.id)) {
       db.users.push(user);
       saveDb();
     }
   }
+  if (user && (!user.lastSeen || Date.now() - user.lastSeen > 60000)) {
+    user.lastSeen = Date.now();
+  }
   if (!user) { json(res, 401, { error: 'not signed in' }); return null; }
   // Only the 403 is recorded: a 401 is any unauthenticated bot poking /api/admin/*, and
   // logging those would bury the events an operator actually wants to see.
   if (!isAdmin(user)) { audit(req, 'admin.denied', { ok: false, user }); json(res, 403, { error: 'forbidden' }); return null; }
+  if (!hasAdminPermission(user, requiredSection, action)) {
+    audit(req, 'admin.permission.denied', { ok: false, user: { id: user.id, name: user.name, role: user.adminRole }, requiredSection, action });
+    json(res, 403, { error: 'شما دسترسی لازم برای این بخش یا عملیات را ندارید', section: requiredSection, action });
+    return null;
+  }
   return user;
 }
 const expireCookie = name => `${name}=; Path=/; Max-Age=0; HttpOnly;${SECURE} SameSite=Lax`;
@@ -1231,7 +1519,7 @@ function json(res, code, obj, extraHeaders) {
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
-function readBody(req) {
+function readBody(req, maxLimit = MAX_BODY) {
   return new Promise((resolve, reject) => {
     let size = 0, over = false; const chunks = [];
     req.on('data', d => {
@@ -1243,10 +1531,10 @@ function readBody(req) {
         // reset before it has parsed the answer reports a dropped connection instead of the
         // 413. A client that keeps streaming past twice the cap is not a mistaken one, and is
         // cut off.
-        if (size > 2 * MAX_BODY) req.destroy();
+        if (size > 2 * maxLimit) req.destroy();
         return;
       }
-      if (size > MAX_BODY) {
+      if (size > maxLimit) {
         over = true; chunks.length = 0;
         reject(new HttpError(413, 'body too large'));
         return;
@@ -1594,7 +1882,15 @@ function loginTarget(body) {
 }
 const acctKey = u => 'acct:' + u.id;
 const passkeyCount = u => db.creds.filter(c => c.userId === u.id).length;
-const publicUser = u => ({ id: u.id, name: u.name, admin: isAdmin(u) });
+const publicUser = u => ({
+  id: u.id,
+  name: u.name,
+  admin: isAdmin(u),
+  adminRole: u.adminRole || (isAdmin(u) ? 'super_admin' : null),
+  adminPermissions: u.adminPermissions || (isAdmin(u) ? ['*'] : []),
+  canEdit: u.canEdit ?? true,
+  canDelete: u.canDelete ?? (u.adminRole === 'super_admin' || !u.adminRole),
+});
 const POLICY_ERRORS = {
   'too-short': `the password needs at least ${MIN_LENGTH} characters`,
   'too-long': `the password can have at most ${MAX_LENGTH} characters`,
@@ -2404,13 +2700,685 @@ function dataWritable() {
   return ok;
 }
 
+function ensureDefaultEducationalArticles() {
+  db.articles = db.articles || [];
+  seedDefaultEducationalArticles(false);
+}
+
+function seedDefaultEducationalArticles(forceReset = false) {
+  db.articles = db.articles || [];
+  if (forceReset) {
+    db.articles = db.articles.filter(a => !['readiness', 'sleep', 'nutrition', 'caffeine', 'hydration'].includes(a.category));
+  }
+
+  const DEFAULTS = [
+    {
+      id: 'hrv-vagal-tone',
+      category: 'readiness',
+      categoryTitleFa: 'سیستم خودمختار و HRV',
+      type: 'video',
+      title: 'تغییرپذیری ضربان قلب (HRV): قطب‌نمای دقیق تونوس واگ و سیستم سمپاتیک',
+      summary: 'برخلاف تصور، فاصله بین ضربان‌های قلب یکنواخت نیست؛ تغییرپذیری بالاتر نشان‌دهنده آمادگی عصبی برای پذیرش بار تمرینی سنگین است.',
+      content: 'قلب انسان مانند یک مترونوم با فواصل میلی‌ثانیه‌ای کاملاً برابر نمی‌تپد. سیستم سمپاتیک ضربان را شتاب می‌دهد و سیستم پاراسمپاتیک (عصب واگ) آن را مهار می‌کند. نوسان بالای این فواصل (HRV بالا) نشانه تعادل عالی و توانایی سازگاری بدن با استرس است.\n\nافت ناگهانی بیش از ۱۰ درصدی در HRV صبحگاهی نسبت به میانگین ۷ روزه، هشدار کاهش حجم تمرین یا تبدیل جلسه به ریکاوری فعال است.',
+      duration: '۰۴:۱۰',
+      readTime: 4,
+      emojis: ['❤️', '📈', '🧘'],
+      gradient: 'from-emerald-900 via-teal-950 to-slate-950',
+      author: { name: 'دکتر هومن شریفی', role: 'متخصص قلب و فیزیولوژی ورزشی' },
+      tags: ['HRV', 'عصب_واگ', 'سمپاتیک', 'آمادگی_عصبی'],
+      coverImage: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: true,
+    },
+    {
+      id: 'cns-fatigue-vs-peripheral',
+      category: 'readiness',
+      categoryTitleFa: 'خستگی مرکزی و محیطی',
+      type: 'article',
+      title: 'خستگی سیستم عصبی مرکزی (CNS) در برابر سوزش عضلانی موضعی',
+      summary: 'عضلات آماده‌اند اما وزنه از زمین بلند نمی‌شود؛ چگونه افت فراخوانی واحدهای حرکتی مانع رسیدن به رکورد جدید می‌شود؟',
+      content: 'خستگی محیطی ناشی از تجمع یون‌های هیدروژن در عضله است و طی چند دقیقه رفع می‌شود؛ اما خستگی CNS به معنای کاهش توانایی قشر مغز و نخاع در ارسال تکانه‌های الکتریکی پرتوان به تارهای تند-انقباض است و ممکن است ۴۸ تا ۷۲ ساعت برای ترمیم زمان ببرد.\n\nکاهش قدرت پنجه دست در ابتدای روز، ساده‌ترین ابزار میدانی برای تشخیص خستگی حل‌نشده سیستم عصبی مرکزی است.',
+      duration: '۳ دقیقه مطالعه',
+      readTime: 3,
+      emojis: ['⚡', '🧠', '🏋️'],
+      gradient: 'from-teal-900 via-cyan-950 to-slate-950',
+      author: { name: 'پرهام رزمجو', role: 'مربی تخصصی پاورلیفتینگ' },
+      tags: ['CNS', 'واحدهای_حرکتی', 'نورون', 'سوزش_عضله'],
+      coverImage: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'allostatic-load-training',
+      category: 'readiness',
+      categoryTitleFa: 'بار آلوستاتیک و استرس',
+      type: 'article',
+      title: 'بار آلوستاتیک: چرا استرس محیطی توان تمرینی را می‌بلعد؟',
+      summary: 'مغز استرس کاری، کم‌خوابی و تمرین با وزنه را از هم تفکیک نمی‌کند؛ ظرفیت یکپارچه استرس و نحوه مدیریت خستگی تجمیعی.',
+      content: 'مفهوم Allostatic Load نشان می‌دهد تمام محرک‌های تنش‌زا از یک مخزن انرژی و ظرفیت هورمونی مشترک برداشت می‌کنند. در روزهایی که استرس شغلی یا کم‌خوابی شدید دارید، تحمیل ست‌های سنگین تا ناتوانی خطر آسیب‌دیدگی تاندون‌ها را چندین برابر می‌کند.\n\nکاهش ۱۰ تا ۲۰ درصدی بار وزنه در روزهای پراسترس، سازگاری هورمونی را حفظ کرده و از بیش‌تمرینی حاد پیشگیری می‌کند.',
+      duration: '۴ دقیقه مطالعه',
+      readTime: 4,
+      emojis: ['⚖️', '💼', '🔋'],
+      gradient: 'from-cyan-950 via-slate-900 to-slate-950',
+      author: { name: 'دکتر فریبا بهشتی', role: 'روانشناس ورزشی و سلامت' },
+      tags: ['استرس', 'کورتیزول', 'بار_آلوستاتیک', 'ظرفیت'],
+      coverImage: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'parasympathetic-activation',
+      category: 'readiness',
+      categoryTitleFa: 'فعال‌سازی پاراسمپاتیک',
+      type: 'guide',
+      title: 'پروتکل تنفس جعبه‌ای (Box Breathing) برای انتقال سریع به فاز آنابولیک',
+      summary: 'چهار ثانیه دم، چهار ثانیه حبس، چهار ثانیه بازدم و چهار ثانیه حبس بلافاصله پس از آخرین ست تمرین برای مهار کورتیزول.',
+      content: 'بلافاصله پس از تمرین، بدن در وضعیت کاتابولیک و غلبه سمپاتیک قرار دارد. انجام ۵ دقیقه تنفس جعبه‌ای ریتم ضربان قلب را کاهش داده و ترشح هورمون‌های ترمیمی را شتاب می‌بخشد.',
+      duration: '۲ دقیقه مطالعه',
+      readTime: 2,
+      emojis: ['🌬️', '⏱️', '🧘'],
+      gradient: 'from-emerald-950 via-green-950 to-slate-950',
+      author: { name: 'تیم پژوهشی بیوپاد', role: 'متدهای ریکاوری' },
+      tags: ['تنفس', 'پاراسمپاتیک', 'ریکاوری_سریع'],
+      coverImage: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'rpe-rir-autoregulation',
+      category: 'readiness',
+      categoryTitleFa: 'تنظیم خودکار بار (Autoregulation)',
+      type: 'video',
+      title: 'مقیاس RPE و RIR: مدیریت بار تمرینی بر اساس آمادگی عصبی روزانه',
+      summary: 'چرا وزنه ثابت در روزهای خستگی CNS به پارگی عضله و بیش‌تمرینی منجر می‌شود؟ تنظیم هوشمند تکرارهای ذخیره.',
+      content: 'استفاده از مقیاس RPE (درک سختی حرکت) و RIR (تکرارهای ذخیره تا ناتوانی) به شما امکان می‌دهد وزنه‌ها را با آمادگی سیستم عصبی در همان روز تطبیق دهید. در روزهای افت آمادگی، رسیدن به RPE 8 با وزنه سبک‌تر همان محرک هایپرتروفی بهینه را بدون ریسک آسیب عصبی فراهم می‌سازد.',
+      duration: '۰۳:۵۰',
+      readTime: 4,
+      emojis: ['🎯', '⚖️', '🏋️'],
+      gradient: 'from-emerald-950 via-teal-900 to-slate-950',
+      author: { name: 'دکتر کیوان سرلک', role: 'مربی ارشد بیومکانیک ورزشی' },
+      tags: ['RPE', 'RIR', 'اتورگولیشن', 'بار_تمرینی'],
+      coverImage: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'delayed-onset-muscle-soreness',
+      category: 'readiness',
+      categoryTitleFa: 'درد عضلانی تاخیری (DOMS)',
+      type: 'article',
+      title: 'رمزگشایی DOMS: آیا درد عضلانی نشانه حتمی پیشرفت و رشد عضله است؟',
+      summary: 'سوزش عضلانی ۲۴ تا ۴۸ ساعت پس از تمرین، ناشی از ریزآسیب‌های سارکومر است نه اسید لاکتیک؛ راهکارهای ریکاوری فعال.',
+      content: 'اسید لاکتیک حداکثر ۶۰ دقیقه پس از تمرین به طور کامل از جریان خون پاک‌سازی می‌شود. درد DOMS ناشی از التهاب موضعی و ترمیم پروتئین‌های ساختاری تیتین در سارکومرهاست. ریکاوری فعال با افزایش جریان خون، زمان رفع DOMS را تا ۴۰ درصد کوتاه می‌کند.',
+      duration: '۴ دقیقه مطالعه',
+      readTime: 4,
+      emojis: ['🩹', '🧬', '🚴'],
+      gradient: 'from-teal-950 via-slate-900 to-emerald-950',
+      author: { name: 'مهندس آرش شایگان', role: 'فیزیولوژیست تمرینات قدرتی' },
+      tags: ['DOMS', 'اسید_لاکتیک', 'ریکاوری_فعال', 'سارکومر'],
+      coverImage: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'cold-water-immersion-hypertrophy',
+      category: 'readiness',
+      categoryTitleFa: 'حوضچه یخ و هایپرتروفی',
+      type: 'video',
+      title: 'غوطه‌وری در آب سرد (Ice Bath): چرا بلافاصله پس از تمرین عضله‌سازی را کند می‌کند؟',
+      summary: 'سرکوب مسیر سیگنال‌دهی آنزیم‌های التهابی لازم برای هایپرتروفی؛ زمان‌بندی صحیح استفاده از سرما‌درمانی.',
+      content: 'التهاب حاد پس از تمرین با وزنه، محرک ضروری سنتز پروتئین عضلانی است. ورود به آب یخ بلافاصله پس از تمرین، این فرآیند التهابی مفید را خاموش کرده و پتانسیل رشد عضلانی را تا ۳۰ درصد کاهش می‌دهد. اگر هدف هایپرتروفی است، سرمادرمانی را حداقل ۴ ساعت پس از تمرین اجرا کنید.',
+      duration: '۰۳:۱۵',
+      readTime: 3,
+      emojis: ['🧊', '⏱️', '🧬'],
+      gradient: 'from-cyan-950 via-teal-950 to-slate-950',
+      author: { name: 'دکتر نیلوفر امینی', role: 'متخصص طب ورزش و توانبخشی' },
+      tags: ['حوضچه_یخ', 'التهاب', 'هایپرتروفی', 'سرما_درمانی'],
+      coverImage: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'deep-sleep-gh',
+      category: 'sleep',
+      categoryTitleFa: 'هورمون و بازسازی',
+      type: 'video',
+      title: 'چرا خواب عمیق (SWS) کارخانه اصلی ترشح هورمون رشد است؟',
+      summary: 'بیش از ۷۰ درصد هورمون رشد روزانه (GH) در مراحل امواج آهسته خواب دلتا ترشح شده و بافت‌های آسیب‌دیده عضلانی را ترمیم می‌کند.',
+      content: 'خواب عمیق دوره‌ای است که امواج مغزی دلتا به کندترین فرکانس خود می‌رسند. در این فاز، فشار خون کاهش یافته، خون‌رسانی به عضلات افزایش می‌یابد و غده هیپوفیز موج عظیمی از هورمون رشد ترشح می‌کند.\n\nورود به خواب عمیق عمدتاً در ثلث اول شب (قبل از ساعت ۲ بامداد) رخ می‌دهد؛ بیدار ماندن تا دیروقت ترشح GH را سرکوب می‌کند.',
+      duration: '۰۳:۴۵',
+      readTime: 4,
+      emojis: ['🌙', '🧠', '🧬'],
+      gradient: 'from-indigo-900 via-purple-950 to-slate-950',
+      author: { name: 'دکتر سپهر راد', role: 'متخصص علوم اعصاب و خواب' },
+      tags: ['خواب_عمیق', 'هورمون_رشد', 'ریکاوری', 'امواج_دلتا'],
+      coverImage: 'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: true,
+    },
+    {
+      id: 'rem-motor-memory',
+      category: 'sleep',
+      categoryTitleFa: 'سیستم عصبی مرکزی',
+      type: 'article',
+      title: 'نقش خواب رویا (REM) در تثبیت تکنیک‌های حرکتی سنگین',
+      summary: 'چگونه مغز الگوهای حرکتی اسکات، لیفت و واکنش‌های ورزشی را در طول خواب REM کدگذاری و ماندگار می‌کند؟',
+      content: 'در مرحله REM، مغز الگوهای حرکتی یاد گرفته شده در تمرین روز را شبیه‌سازی و در قشر حرکتی تثبیت می‌کند.',
+      duration: '۳ دقیقه مطالعه',
+      readTime: 3,
+      emojis: ['⚡', '🏋️', '🛌'],
+      gradient: 'from-purple-900 via-violet-950 to-slate-950',
+      author: { name: 'دکتر سپهر راد', role: 'متخصص علوم اعصاب و خواب' },
+      tags: ['REM', 'حافظه_حرکتی', 'تکنیک'],
+      coverImage: 'https://images.unsplash.com/photo-1511295742362-92c96b124e52?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'leucine-mps-threshold',
+      category: 'nutrition',
+      categoryTitleFa: 'هایپرتروفی و پروتئین',
+      type: 'video',
+      title: 'آستانه لوسین: فعال‌ساز کلیدی مسیر mTOR و سنتز عضله (MPS)',
+      summary: 'برای شروع سنتز پروتئین عضلانی، هر وعده غذایی باید حاوی حداقل ۲.۵ تا ۳ گرم اسیدآمینه لوسین باشد.',
+      content: 'فرآیند ساخت پروتئین عضلانی مانند یک کلید قطع و وصل رفتار می‌کند. اسیدآمینه لوسین نقش ماشه را در فعال‌سازی کمپلکس آنزیمی mTORC1 ایفا می‌کند.\n\n۳۰ گرم پروتئین وی یا ۱۴۰ گرم فیله مرغ معمولاً مقدار لوسین لازم برای فعال کردن کامل مسیر ساخت عضله را فراهم می‌کند.',
+      duration: '۰۴:۱۵',
+      readTime: 4,
+      emojis: ['🥩', '⚡', '🍗'],
+      gradient: 'from-amber-800 via-orange-950 to-slate-950',
+      author: { name: 'دکتر ارژنگ مهرابی', role: 'متخصص بیوشیمی ورزشی' },
+      tags: ['لوسین', 'mTOR', 'سنتز_پروتئین', 'عضله‌سازی'],
+      coverImage: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: true,
+    },
+    {
+      id: 'creatine-saturation',
+      category: 'nutrition',
+      categoryTitleFa: 'راهنمای مکمل‌ها',
+      type: 'article',
+      title: 'کراتین مونوهیدرات: پروتکل بهینه بارگیری در برابر مصرف مستمر ۵ گرم',
+      summary: 'آیا فاز بارگیری ۲۰ گرمی واقعاً لازم است یا مصرف روزانه ۵ گرم بهترین استراتژی بلندمدت است؟',
+      content: 'کراتین مونوهیدرات با افزایش ذخایر فسفوکراتین درون عضلانی، تولید مجدد ATP را در ست‌های پرفشار تسریع می‌کند. تحقیقات علمی اثبات کرده‌اند مصرف روزانه ۳ تا ۵ گرم بدون فاز بارگیری، طی ۳ تا ۴ هفته همان سطح اشباع سلولی را ایجاد می‌کند.',
+      duration: '۳ دقیقه مطالعه',
+      readTime: 3,
+      emojis: ['🧪', '💥', '🥛'],
+      gradient: 'from-orange-800 via-amber-950 to-slate-950',
+      author: { name: 'کاوه انصاری', role: 'مربی تغذیه ورزشی فیتنس' },
+      tags: ['کراتین', 'ATP', 'قدرت', 'فسفوکراتین'],
+      coverImage: 'https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'protein-distribution',
+      category: 'nutrition',
+      categoryTitleFa: 'زمان‌بندی تغذیه',
+      type: 'article',
+      title: 'توزیع بهینه پروتئین در ۳ تا ۵ وعده روزانه',
+      summary: 'چرا فاصله زمانی ۳ تا ۴ ساعت میان وعده‌های پروتئینی تعادل مثبت نیتروژن را در کل شبانه‌روز حفظ می‌کند؟',
+      content: 'پدیده Muscle Full Effect نشان می‌دهد که پس از دریافت یک وعده سرشار از پروتئین، سنتز پروتئین برای حدود ۲ ساعت اوج گرفته و سپس به سطح پایه بازمی‌گردد. تقسیم پروتئین در کل روز تحریک عضلانی را فعال نگه می‌دارد.',
+      duration: '۴ دقیقه مطالعه',
+      readTime: 4,
+      emojis: ['🍳', '🐟', '🥗'],
+      gradient: 'from-amber-900 via-stone-900 to-slate-950',
+      author: { name: 'تیم علمی بیوپاد', role: 'پژوهش فیزیولوژی' },
+      tags: ['نیتروژن', 'وعده‌ها', 'آنابولیک'],
+      coverImage: 'https://images.unsplash.com/photo-1547496502-affa22d38842?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'vitamin-synergy',
+      category: 'nutrition',
+      categoryTitleFa: 'ریزمغذی‌ها و ایمنی',
+      type: 'video',
+      title: 'هم‌افزایی ویتامین D3، منیزیم و زینک در ریکاوری و توان تستوسترون',
+      summary: 'چگونه کمبود منیزیم می‌تواند جذب ویتامین دی را مسدود کرده و ریکاوری بافت همبند را کند کند؟',
+      content: 'منیزیم کوفاکتور لازم برای تبدیل ویتامین D به فرم فعال آن در کلیه است. مصرف همزمان این ریزمغذی‌ها در کنار زینک خستگی عضلانی را کاهش داده و ترشح هورمون‌های استروئیدی را تقویت می‌کند.',
+      duration: '۰۳:۲۰',
+      readTime: 3,
+      emojis: ['☀️', '💊', '🛡️'],
+      gradient: 'from-emerald-900 via-teal-950 to-slate-950',
+      author: { name: 'دکتر یاسمن فروغی', role: 'داروساز و متخصص مکمل‌ها' },
+      tags: ['ویتامین_D3', 'منیزیم', 'زینک', 'ایمنی'],
+      coverImage: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'ashwagandha-cortisol-control',
+      category: 'nutrition',
+      categoryTitleFa: 'گیاهان آداپتوژن',
+      type: 'video',
+      title: 'عصاره آشواگاندا: سرکوب کورتیزول و بهبود نسبت تستوسترون به کورتیزول',
+      summary: 'تأثیر مصرف عصاره استاندارد با غلظت بالای ویتانولیدها در کاهش استرس تمرینی و مهار کاتابولیسم عضلانی.',
+      content: 'آشواگاندا با تعدیل محور هیپوتالاموس-هیپوفیز-آدرنال (HPA) مانع از ترشح بیش از حد و مخرب کورتیزول در جلسات سنگین می‌شود. کارآزمایی‌های بالینی نشان داده‌اند مصرف روزانه ۶۰۰ میلی‌گرم عصاره استاندارد KSM-66 به طور معناداری قدرت و ریکاوری را بالا می‌برد.',
+      duration: '۰۳:۴۰',
+      readTime: 4,
+      emojis: ['🌿', '🧪', '🛡️'],
+      gradient: 'from-amber-950 via-yellow-950 to-slate-950',
+      author: { name: 'دکتر مسعود زرین‌کمر', role: 'متخصص داروسازی و مکمل‌ها' },
+      tags: ['آشواگاندا', 'کورتیزول', 'تستوسترون', 'آداپتوژن'],
+      coverImage: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'post-workout-carb-timing',
+      category: 'nutrition',
+      categoryTitleFa: 'بازسازی گلیکوژن',
+      type: 'article',
+      title: 'پنجره بازسازی گلیکوژن: نرخ ترشح انسولین و ورود گلوکز به عضله',
+      summary: 'چرا مصرف کربوهیدرات‌های با شاخص گلیسمی بالا بلافاصله پس از تمرین، ناقل GLUT-4 را به حداکثر می‌رساند؟',
+      content: 'پس از تمرین سنگین، انقباض عضلانی ناقل‌های گلوکز GLUT-4 را مستقل از انسولین به سطح سلول می‌آورد. مصرف ۱ تا ۱.۲ گرم کربوهیدرات ساده به ازای هر کیلو وزن در دو ساعت ابتدایی، نرخ پر شدن ذخایر گلیکوژن را به بالاترین سرعت فیزیولوژیک می‌رساند.',
+      duration: '۳ دقیقه مطالعه',
+      readTime: 3,
+      emojis: ['🍚', '⚡', '🥔'],
+      gradient: 'from-orange-950 via-amber-900 to-slate-950',
+      author: { name: 'فرزانه افشار', role: 'کارشناس ارشد تغذیه ورزشی' },
+      tags: ['گلیکوژن', 'انسولین', 'GLUT4', 'کربوهیدرات'],
+      coverImage: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'omega-3-anabolic-sensitivity',
+      category: 'nutrition',
+      categoryTitleFa: 'اسیدهای چرب ضروری',
+      type: 'article',
+      title: 'اسیدهای چرب امگا ۳ (EPA & DHA): افزایش حساسیت غشای سلول به اسیدهای آمینه',
+      summary: 'چگونه ترکیب EPA و DHA سیالیت غشای فیبر عضلانی را افزایش داده و سنتز پروتئین را تقویت می‌کند؟',
+      content: 'امگا ۳ با ورود به لایه لیپیدی غشای سلول عضلانی، سیالیت آن را ارتقا می‌دهد و به گیرنده‌ها اجازه می‌دهد تا سیگنال‌های آنابولیک لوسین و انسولین را با دقت بالاتری پردازش کنند. مصرف روزانه ۳ گرم روغن ماهی خالص با دوز بالای EPA در کاهش التهاب تاندونی موثر است.',
+      duration: '۴ دقیقه مطالعه',
+      readTime: 4,
+      emojis: ['🐟', '🧬', '🧠'],
+      gradient: 'from-amber-900 via-stone-900 to-slate-950',
+      author: { name: 'دکتر علی‌اکبر دانا', role: 'پژوهشگر بیولوژی مولکولی و لیپیدها' },
+      tags: ['امگا۳', 'EPA', 'DHA', 'غشای_سلولی'],
+      coverImage: 'https://images.unsplash.com/photo-1547496502-affa22d38842?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'power-nap-recovery',
+      category: 'sleep',
+      categoryTitleFa: 'راهنمای چرت روزانه',
+      type: 'article',
+      title: 'چرت بیست‌دقیقه‌ای (Power Nap): ریست هوشمند خستگی عصبی',
+      summary: 'بهترین زمان و مدت چرت نیمروزی برای افزایش توان خروجی بدون احساس گیجی بعد از بیداری (Sleep Inertia).',
+      content: 'چرت ۲۰ دقیقه‌ای فقط تا انتهای مرحله ۲ خواب سبک پیش می‌رود و وارد خواب عمیق نمی‌شود؛ این یعنی شما بدون احساس لختی بیدار می‌شوید و پاک‌سازی آدنوزین مغزی بلافاصله تمرکز را بازمی‌گرداند.',
+      duration: '۲ دقیقه مطالعه',
+      readTime: 2,
+      emojis: ['⏱️', '🔋', '☕'],
+      gradient: 'from-blue-900 via-indigo-950 to-slate-950',
+      author: { name: 'تیم علمی بیوپاد', role: 'پژوهش ریکاوری' },
+      tags: ['چرت_نیمروزی', 'ریکاوری', 'انرژی'],
+      coverImage: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'circadian-blue-light',
+      category: 'sleep',
+      categoryTitleFa: 'ریتم شبانه‌روزی',
+      type: 'video',
+      title: 'کاهش نور آبی و افت دمای محیط: محرک ترشح ملاتونین طبیعی',
+      summary: 'راهکار عملی خنک کردن اتاق تا ۱۹ درجه و حذف نمایشگرها ۱ ساعت قبل از خواب برای کوتاه کردن زمان به خواب رفتن.',
+      content: 'گیرنده‌های ملانوپسین در شبکیه چشم با دریافت طول موج آبی نور خورشید یا نمایشگرها ترشح ملاتونین در غده پینه‌آل را متوقف می‌کنند. کاهش دمای محیط تا ۱۹ درجه سانتی‌گراد محرک بیولوژیک ورود به خواب است.',
+      duration: '۰۲:۵۰',
+      readTime: 3,
+      emojis: ['🌡️', '📵', '🕯️'],
+      gradient: 'from-slate-900 via-indigo-950 to-purple-950',
+      author: { name: 'دکتر ارسلان شمس', role: 'متخصص طب پیشگیرانه' },
+      tags: ['ملاتونین', 'نور_آبی', 'بهداشت_خواب'],
+      coverImage: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'magnesium-glycinate-sleep',
+      category: 'sleep',
+      categoryTitleFa: 'مکمل‌های پیش از خواب',
+      type: 'article',
+      title: 'منیزیم گلیسینات و ل-تئینین: آرام‌سازی سیستم گابا (GABA) برای خواب عمیق',
+      summary: 'چرا منیزیم گلیسینات با فعال‌سازی گیرنده‌های GABA مغزی، اضطراب شبانه را کاهش و فاز خواب دلتا را افزایش می‌دهد؟',
+      content: 'اسیدآمینه گلیسین در کنار منیزیم از سد خونی-مغزی عبور کرده و انتقال‌دهنده‌های مهاری گابا را تقویت می‌کند. همچنین دمای مرکزی بدن را افت داده و فرآیند انتقال به مرحله خواب عمیق ترمیمی را شتاب می‌بخشد.',
+      duration: '۳ دقیقه مطالعه',
+      readTime: 3,
+      emojis: ['💊', '🧠', '🌙'],
+      gradient: 'from-purple-950 via-indigo-900 to-slate-950',
+      author: { name: 'دکتر سهراب معتمدی', role: 'داروساز و محقق علوم اعصاب' },
+      tags: ['منیزیم', 'گابا', 'تئینین', 'خواب_عمیق'],
+      coverImage: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'sleep-temperature-regulation',
+      category: 'sleep',
+      categoryTitleFa: 'ترمودینامیک خواب',
+      type: 'video',
+      title: 'افت دمای مرکزی بدن (Core Temp): محرک بیولوژیک ورود به فاز خواب عمیق',
+      summary: 'دوش آب گرم ۹۰ دقیقه قبل از خواب چگونه با هدایت خون به محیط پوست، دمای مرکزی را خنک می‌کند؟',
+      content: 'برای آغاز فرآیند خواب، دمای مرکزی مغز و بدن باید حدود ۱ درجه سانتی‌گراد کاهش یابد. اثر دوش آب ولرم قبل از خواب پدیده وازودیلاتاسیون محیطی را تحریک کرده و با خارج کردن گرما از هسته مرکزی، سرعت به خواب رفتن را به شکل چشمگیری شتاب می‌دهد.',
+      duration: '۰۲:۴۵',
+      readTime: 3,
+      emojis: ['🌡️', '🚿', '❄️'],
+      gradient: 'from-indigo-950 via-slate-900 to-purple-950',
+      author: { name: 'دکتر بهاره رادپور', role: 'متخصص فیزیولوژی محیطی' },
+      tags: ['دمای_بدن', 'وازودیلاتاسیون', 'بیوریتم', 'خواب'],
+      coverImage: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'mouth-taping-nasal-breathing',
+      category: 'sleep',
+      categoryTitleFa: 'تنفس بینی در خواب',
+      type: 'article',
+      title: 'تنفس بینی در طول خواب: افزایش نیتریک اکسید و پیشگیری از هایپوکسی شبانه',
+      summary: 'تفاوت تنفس دهانی با تنفس بینی در حفظ ریتم قلبی، ترشح بزاق و جلوگیری از خروپف و افت اشباع اکسیژن.',
+      content: 'سینوس‌های بینی محل اصلی تولید گاز نیتریک اکسید (NO) هستند. تنفس از بینی هنگام خواب، گاز NO را به ریه‌ها رسانده، مویرگ‌ها را منبسط کرده و اکسیژن‌رسانی به مغز را تا ۱۸ درصد افزایش می‌دهد و از بیدار شدن‌های مکرر جلوگیری می‌کند.',
+      duration: '۴ دقیقه مطالعه',
+      readTime: 4,
+      emojis: ['👃', '🌬️', '💤'],
+      gradient: 'from-slate-900 via-purple-950 to-indigo-950',
+      author: { name: 'دکتر امیرحسین پارسا', role: 'متخصص گوش و حلق و پزشکی خواب' },
+      tags: ['تنفس_بینی', 'نیتریک_اکسید', 'آپنه', 'اکسیژن'],
+      coverImage: 'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'caffeine-adenosine-blockade',
+      category: 'caffeine',
+      categoryTitleFa: 'نوروفارماکولوژی',
+      type: 'video',
+      title: 'مسدودسازی گیرنده‌های آدنوزین: چرا کافئین انرژی تولید نمی‌کند؟',
+      summary: 'کافئین مولکول انرژی‌زا نیست، بلکه آنتاگونیست رقابتی گیرنده‌های A1 و A2A آدنوزین مغز است که سیگنال خستگی را موقتاً خاموش می‌کند.',
+      content: 'در طول روز با سوخت‌وساز مغزی، مولکول آدنوزین در فضای سیناپسی تجمع می‌یابد تا فشار خواب ایجاد کند. ساختار شیمیایی کافئین شباهت به آدنوزین دارد و بدون فعال‌سازی گیرنده، آن را اشغال می‌کند تا مغز متوجه سیگنال انباشت خستگی نشود.',
+      duration: '۰۳:۱۵',
+      readTime: 3,
+      emojis: ['☕', '🧠', '⚡'],
+      gradient: 'from-amber-900 via-stone-900 to-slate-950',
+      author: { name: 'دکتر مازیار کیان', role: 'متخصص داروشناسی و نوروفیزیولوژی' },
+      tags: ['آدنوزین', 'گیرنده‌ها', 'هوشیاری', 'خستگی_عصبی'],
+      coverImage: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: true,
+    },
+    {
+      id: 'pre-workout-timing-peak',
+      category: 'caffeine',
+      categoryTitleFa: 'زمان‌بندی پیش از تمرین',
+      type: 'guide',
+      title: 'تایمینگ طلایی قبل از تمرین: اوج غلظت پلاسمایی در ۴۵ دقیقه',
+      summary: 'چرا نوشیدن قهوه در رختکن باشگاه دیر است؟ راهنمای رسیدن به بیشترین انگیزش عصبی و قدرت عضلانی در سنگین‌ترین ست‌ها.',
+      content: 'جذب کافئین از مخاط معده و روده کوچک آغاز شده و اوج غلظت آن در خون (Cmax) بین ۴۵ تا ۶۰ دقیقه پس از مصرف رخ می‌دهد. مصرف ۳ تا ۶ میلی‌گرم به ازای هر کیلو وزن بدن، بازده توان انفجاری را بهبود می‌بخشد.',
+      duration: '۲ دقیقه مطالعه',
+      readTime: 2,
+      emojis: ['⏱️', '🏋️', '🔥'],
+      gradient: 'from-orange-800 via-amber-950 to-slate-950',
+      author: { name: 'آرمان فریدونی', role: 'مربی بدنسازی و وزنه‌برداری' },
+      tags: ['پری_ورکاوت', 'قدرت', 'تایمینگ', 'انگیزش'],
+      coverImage: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'caffeine-half-life-sleep',
+      category: 'caffeine',
+      categoryTitleFa: 'بهداشت خواب و کات‌آف',
+      type: 'article',
+      title: 'نیمه‌عمر ۵ تا ۷ ساعته: چرا مصرف بعدازظهر خواب عمیق را نابود می‌کند؟',
+      summary: 'حتی اگر راحت به خواب بروید، حضور کافئین در خون مراحل ترمیمی امواج دلتا (SWS) را تا ۳۰ درصد تخریب می‌کند.',
+      content: 'آنزیم سیتوکروم P450 1A2 در کبد مسئول متابولیسم کافئین است. با نیمه‌عمر متوسط ۶ ساعت، مصرف کافئین در عصر ساختار خواب عمیق را متلاشی می‌کند. قطع مصرف کافئین حداقل ۸ تا ۱۰ ساعت قبل از خواب ضروری است.',
+      duration: '۳ دقیقه مطالعه',
+      readTime: 3,
+      emojis: ['🌙', '⏳', '📉'],
+      gradient: 'from-rose-900 via-purple-950 to-slate-950',
+      author: { name: 'دکتر سپهر راد', role: 'متخصص علوم اعصاب' },
+      tags: ['نیمه‌عمر', 'کات‌آف', 'خواب_عمیق', 'سم‌زدایی_کبدی'],
+      coverImage: 'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'tolerance-reset-protocol',
+      category: 'caffeine',
+      categoryTitleFa: 'مدیریت تلرانس',
+      type: 'article',
+      title: 'پروتکل ریست گیرنده‌ها: دوره استراحت ۷ روزه از محرک‌ها',
+      summary: 'با مصرف مداوم، بدن گیرنده‌های آدنوزین بیشتری می‌سازد؛ چگونه با کاهش تدریجی، اثر جادویی روزهای اول را بازگردانیم؟',
+      content: 'با مصرف روزانه کافئین، پدیده Up-regulation رخ داده و چگالی گیرنده‌های آدنوزین افزایش می‌یابد. قطع یا کاهش تدریجی کافئین طی ۷ روز حساسیت گیرنده‌ها را به حالت پایه بازمی‌گرداند.',
+      duration: '۴ دقیقه مطالعه',
+      readTime: 4,
+      emojis: ['🔄', '🛡️', '🌿'],
+      gradient: 'from-stone-850 via-zinc-900 to-slate-950',
+      author: { name: 'تیم پژوهشی بیوپاد', role: 'فیزیولوژی ورزشی' },
+      tags: ['تلرانس', 'ریست_کافئین', 'حساسیت'],
+      coverImage: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'caffeine-l-theanine-synergy',
+      category: 'caffeine',
+      categoryTitleFa: 'هم‌افزایی نوتروپیک',
+      type: 'video',
+      title: 'ترکیب کافئین و ال-تئینین (L-Theanine): تمرکز لیزری بدون لرزش و تپش قلب',
+      summary: 'چگونه نسبت طلایی ۱ به ۲ کافئین و تئینین، انگیختگی عصبی را بدون افزایش فشار خون و اضطراب حفظ می‌کند؟',
+      content: 'ال-تئینین یک اسیدآمینه غیرپروتئینی موجود در برگ چای سبز است که امواج آلفای مغزی (حالت تمرکز آرام و هوشیار) را تحریک می‌کند. وقتی با کافئین همراه شود، عوارض جانبی انقباض عروقی و تپش قلب کافئین را مهار کرده و تمرکز پیوسته و بدون افت انرژی بعد از تمرین فراهم می‌سازد.',
+      duration: '۰۳:۳۰',
+      readTime: 4,
+      emojis: ['🍵', '⚡', '🧠'],
+      gradient: 'from-amber-900 via-yellow-950 to-slate-950',
+      author: { name: 'دکتر شایان صبوری', role: 'متخصص نوروفارماکولوژی ورزشی' },
+      tags: ['نوتروپیک', 'تئینین', 'کافئین', 'تمرکز_لیزری'],
+      coverImage: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'caffeine-cyp1a2-genetics',
+      category: 'caffeine',
+      categoryTitleFa: 'ژنتیک و متابولیسم',
+      type: 'article',
+      title: 'ژن CYP1A2: آیا شما متابولیزه‌کننده سریع یا کند کافئین در کبد هستید؟',
+      summary: 'چرا برای نیمی از افراد کافئین باعث رکوردشکنی می‌شود اما برای گروه دیگر افت توان و استرس شدید به همراه دارد؟',
+      content: 'آنزیم سیتوکروم P450 1A2 در کبد مسئول متابولیزه کردن بیش از ۹۵ درصد کافئین است. افراد با ژنوتیپ AA متابولایزر سریع هستند و کافئین برای آن‌ها عملکرد ورزشی را ارتقا می‌دهد؛ اما افراد حامل الل C متابولایزر کند بوده و کافئین ساعت‌ها در خونشان باقی مانده و باعث انقباض عروقی و افت اکسیژن‌رسانی به عضلات می‌شود.',
+      duration: '۳ دقیقه مطالعه',
+      readTime: 3,
+      emojis: ['🧬', '🔬', '☕'],
+      gradient: 'from-stone-900 via-amber-950 to-slate-950',
+      author: { name: 'دکتر فرنوش دادرس', role: 'متخصص ژنتیک ورزشی' },
+      tags: ['CYP1A2', 'ژنتیک', 'کبد', 'متابولیسم_کافئین'],
+      coverImage: 'https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'caffeine-washout-cycling',
+      category: 'caffeine',
+      categoryTitleFa: 'پروتکل چرخش کافئین',
+      type: 'guide',
+      title: 'چرخه مصرف و دوره شست‌وشو (Washout): پیشگیری از اشباع گیرنده‌ها',
+      summary: 'پروتکل ۳ هفته مصرف و ۱ هفته کاهش تدریجی؛ نحوه بازگرداندن حساسیت گیرنده‌های مغزی به کافئین بدون سردرد خماری.',
+      content: 'مصرف مداوم کافئین باعث افزایش تعداد گیرنده‌های آدنوزین مغز می‌شود که یعنی دوزهای قبلی اثر انرژی‌بخش ندارند. اجرای یک دوره ۷ روزه کاهش تدریجی دوز، تعداد گیرنده‌ها را به حالت پایه رسانده و در دوره تمرینی بعدی اثربخشی کافئین را دوباره به اوج می‌رساند.',
+      duration: '۲ دقیقه مطالعه',
+      readTime: 2,
+      emojis: ['🔄', '⏱️', '☕'],
+      gradient: 'from-orange-950 via-stone-900 to-slate-950',
+      author: { name: 'تیم پژوهشی بیوپاد', role: 'دپارتمان فیزیولوژی' },
+      tags: ['واش‌اوت', 'سیکل_کافئین', 'گیرنده‌های_مغز', 'تحمل'],
+      coverImage: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'dehydration-strength-loss',
+      category: 'hydration',
+      categoryTitleFa: 'فیزیولوژی عملکرد',
+      type: 'video',
+      title: 'چرا ۲٪ کم‌آبی توان بیشینه و استقامت عضلانی را تا ۱۵٪ کاهش می‌دهد؟',
+      summary: 'کاهش حجم پلاسمای خون ناشی از کم‌آبی، ضربان قلب را بالا برده و راندمان انقباض فیبرهای تند-انقباض را به شدت مختل می‌کند.',
+      content: 'عضلات اسکلتی حدود ۷۵ درصد از آب تشکیل شده‌اند. حتی افت خفیف آب بدن (۲ درصد وزن بدن) باعث کاهش چشمگیر فشار خون سیستولیک در عضلات کاری، کاهش نیتریک اکسید و افزایش خستگی زودرس می‌شود.',
+      duration: '۰۳:۳۰',
+      readTime: 3,
+      emojis: ['💧', '📉', '🏋️'],
+      gradient: 'from-sky-800 via-blue-950 to-slate-950',
+      author: { name: 'دکتر نیما سرمد', role: 'متخصص فیزیولوژی ورزشی و تن‌آرامی' },
+      tags: ['کم‌آبی', 'توان_عضلانی', 'پلاسما', 'استقامت'],
+      coverImage: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: true,
+    },
+    {
+      id: 'electrolytes-sodium-potassium',
+      category: 'hydration',
+      categoryTitleFa: 'الکترولیت‌ها و پمپ',
+      type: 'article',
+      title: 'پمپ عضلانی و پیشگیری از گرفتگی: توازن طلایی سدیم و پتاسیم',
+      summary: 'سدیم آب را به فضای درون سلولی می‌کشد و انقباض عصب-عضله را ممکن می‌سازد؛ چرا رژیم بدون نمک تمرین را تخریب می‌کند؟',
+      content: 'پمپ سدیم-پتاسیم در غشای تمام سلول‌های عضلانی فعال است. عدم مصرف سدیم کافی در روزهای تمرین سنگین و تعریق زیاد، منجر به افت حجم درون‌عروقی و گرفتگی‌های دردناک عضلانی می‌شود.',
+      duration: '۳ دقیقه مطالعه',
+      readTime: 3,
+      emojis: ['🧂', '⚡', '🥑'],
+      gradient: 'from-blue-800 via-cyan-950 to-slate-950',
+      author: { name: 'سامان فکور', role: 'مربی ملی بدنسازی' },
+      tags: ['سدیم', 'پتاسیم', 'کرامپ', 'پمپ_عضله'],
+      coverImage: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'intra-workout-protocol',
+      category: 'hydration',
+      categoryTitleFa: 'راهنمای حین تمرین',
+      type: 'guide',
+      title: 'پروتکل هیدراتاسیون حین تمرین (Intra-Workout Hydration)',
+      summary: 'هر ۱۵ تا ۲۰ دقیقه ۱۵۰ تا ۲۵۰ میلی‌لیتر؛ نحوه جلوگیری از سنگینی معده حین اجرای ست‌های سنگین.',
+      content: 'تخلیه معده در حین تمرینات شدید کندتر صورت می‌گیرد. نوشیدن یکباره حجم زیادی از آب باعث تهوع و فشار به دیافراگم می‌شود، در حالی که جرعه‌های کوچک و پیوسته هیدراتاسیون بافت‌ها را بدون اختلال حفظ می‌کند.',
+      duration: '۲ دقیقه مطالعه',
+      readTime: 2,
+      emojis: ['⏱️', '🥤', '💪'],
+      gradient: 'from-teal-800 via-sky-950 to-slate-950',
+      author: { name: 'تیم علمی بیوپاد', role: 'پژوهش تمرینی' },
+      tags: ['حین_تمرین', 'معده', 'جذب_سریع'],
+      coverImage: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'cellular-osmosis',
+      category: 'hydration',
+      categoryTitleFa: 'اسمز و جذب سلولی',
+      type: 'article',
+      title: 'اشباع اسمزی سلولی در برابر احتباس آب زیرپوستی',
+      summary: 'تفاوت تجمع آب داخل عضله (سفتی و پری فیبرها) با احتباس آب زیرپوستی ناشی از استرس و کورتیزول بالا.',
+      content: 'آب درون‌سلولی حجم فیبرهای عضلانی را افزایش داده و سیگنال سنتز پروتئین را تقویت می‌کند، در حالی که احتباس آب زیرپوستی ناشی از ترشح بیش از حد آلدوسترون و کورتیزول است.',
+      duration: '۴ دقیقه مطالعه',
+      readTime: 4,
+      emojis: ['🔬', '🌊', '🧬'],
+      gradient: 'from-sky-900 via-indigo-950 to-slate-950',
+      author: { name: 'دکتر هدی معتمد', role: 'پاتولوژیست و پژوهشگر زیست‌شناسی' },
+      tags: ['اسمز', 'آب_درون_سلولی', 'کورتیزول'],
+      coverImage: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'glycerol-hyperhydration',
+      category: 'hydration',
+      categoryTitleFa: 'هایپرهیدراتاسیون پیشرفته',
+      type: 'video',
+      title: 'گلیسرول و احتباس اسمزی آب درون سلولی در تمرینات پرتعریق تابستان',
+      summary: 'چگونه مصرف گلیسرول همراه با آب، حجم مایعات درون‌عروقی را قبل از شروع تمرینات شدید افزایش می‌دهد؟',
+      content: 'گلیسرول یک ترکیب سه‌کربنه است که شیب اسمزی موقت ایجاد کرده و مانع از دفع سریع آب توسط کلیه‌ها می‌شود. با مصرف ۱ گرم گلیسرول به ازای هر کیلو وزن به همراه ۱ لیتر آب پیش از تمرین در محیط‌های گرم، دمای مرکزی بدن دیرتر بالا رفته و خروجی توان حفظ می‌شود.',
+      duration: '۰۳:۲۰',
+      readTime: 3,
+      emojis: ['🧪', '💧', '☀️'],
+      gradient: 'from-blue-900 via-sky-950 to-slate-950',
+      author: { name: 'دکتر شاهرخ انوری', role: 'متخصص فیزیولوژی محیطی و ورزشی' },
+      tags: ['گلیسرول', 'هایپرهیدراتاسیون', 'تعریق', 'گرما'],
+      coverImage: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'urine-specific-gravity-chart',
+      category: 'hydration',
+      categoryTitleFa: 'پایش هیدراتاسیون',
+      type: 'guide',
+      title: 'رنگ ادرار و شاخص وزن مخصوص (USG): سنجش دقت آب‌رسانی سلولی در خانه',
+      summary: 'جدول استاندارد آرمسترانگ برای تفکیک کم‌آبی واقعی از مصرف ویتامین B؛ چگونه از خطای بصری رنگ ادرار جلوگیری کنیم؟',
+      content: 'بررسی رنگ ادرار صبحگاهی ساده‌ترین روش برای ارزیابی وضعیت آب بدن است. رنگ لیمویی روشن نشانه هیدراتاسیون مطلوب است. اما توجه داشته باشید مصرف مکمل‌های خانواده ویتامین B رنگ ادرار را زرد فسفری می‌کند و نباید با کم‌آبی اشتباه گرفته شود.',
+      duration: '۲ دقیقه مطالعه',
+      readTime: 2,
+      emojis: ['📊', '💧', '🚽'],
+      gradient: 'from-sky-950 via-teal-950 to-slate-950',
+      author: { name: 'دکتر پریسا رادمنش', role: 'نفرولوژیست و مشاور تیم‌های ملی' },
+      tags: ['USG', 'رنگ_ادرار', 'هیدراتاسیون', 'ویتامین_B'],
+      coverImage: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+    {
+      id: 'sweat-rate-testing-protocol',
+      category: 'hydration',
+      categoryTitleFa: 'محاسبه نرخ تعریق',
+      type: 'article',
+      title: 'تست میدانی نرخ تعریق شخصی (Sweat Rate): چه مقدار آب در هر ساعت تمرین از دست می‌دهید؟',
+      summary: 'پروتکل وزن‌کشی قبل و بعد از تمرین برای تخمین دقیق میلی‌لیتر آب مورد نیاز به ازای هر ۶۰ دقیقه ورزش سنگین.',
+      content: 'میزان تعریق افراد بر اساس توده عضلانی و سازگاری با گرما از ۰.۵ تا ۲.۵ لیتر در ساعت متغیر است. با وزن‌کشی دقیق قبل و بعد از ۱ ساعت تمرین بدون لباس خیس و ثبت مقدار آب نوشیده‌شده، نرخ تعریق اختصاصی شما به دست می‌آید و برنامه آب‌رسانی شخصی‌سازی می‌شود.',
+      duration: '۳ دقیقه مطالعه',
+      readTime: 3,
+      emojis: ['⚖️', '💦', '⏱️'],
+      gradient: 'from-cyan-900 via-blue-950 to-slate-950',
+      author: { name: 'پیام فرخی', role: 'مربی تخصصی دوهای استقامت و تری‌اتلون' },
+      tags: ['نرخ_تعریق', 'وزن_کشی', 'الکترولیت', 'استقامت'],
+      coverImage: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
+      published: true,
+      featured: false,
+    },
+  ];
+
+  const now = new Date().toISOString();
+  let addedCount = 0;
+  for (const item of DEFAULTS) {
+    const existing = db.articles.find(a => a.id === item.id);
+    if (!existing) {
+      db.articles.push({
+        ...item,
+        slug: item.id,
+        views: Math.floor(Math.random() * 400) + 120,
+        likes: Math.floor(Math.random() * 80) + 24,
+        publishedAt: now,
+        updatedAt: now,
+      });
+      addedCount++;
+    } else {
+      if (!existing.gradient) existing.gradient = item.gradient;
+      if (!existing.emojis) existing.emojis = item.emojis;
+      if (!existing.categoryTitleFa) existing.categoryTitleFa = item.categoryTitleFa;
+      if (!existing.type) existing.type = item.type;
+      if (!existing.author) existing.author = item.author;
+    }
+  }
+  if (addedCount > 0) saveDb();
+  return addedCount;
+}
+
+ensureDefaultEducationalArticles();
+
 const routes = {
   // 503 rather than a flag in a 200: the container healthcheck is `wget --spider`, which reads
   // the status and nothing else, and an instance that cannot write its data directory is exactly
   // what "unhealthy" is for. The 200 keeps the shape it had, plus the flag it is now asserting.
   'GET /api/health': async (req, res) => {
     if (!dataWritable()) return json(res, 503, { ok: false, writable: false });
-    json(res, 200, { ok: true, users: db.users.length, writable: true });
+    json(res, 200, { ok: true, users: db.users.length, writable: true, uptime: Math.floor(process.uptime()) });
   },
 
   // Public config the login screen needs before anyone is signed in. `coach` is absent unless
@@ -2457,7 +3425,13 @@ const routes = {
     if (!s) return json(res, 401, { error: 'not signed in' });
     const { user } = s;
     const renew = s.bearer && s.exp - Date.now() < SESSION_DAYS * 86400000 / 2;
-    json(res, 200, { user: { id: user.id, name: user.name, admin: isAdmin(user) }, ...(renew ? { token: makeSession(user) } : {}) });
+    json(res, 200, {
+      user: publicUser(user),
+      isGhost: !!s.isGhost,
+      ghostAdmin: s.isGhost ? { id: s.ghostAdmin.id, name: s.ghostAdmin.name, role: s.ghostAdmin.adminRole } : null,
+      ghostReason: s.ghostReason || null,
+      ...(renew && !s.isGhost ? { token: makeSession(user) } : {})
+    });
   },
 
   'POST /api/register/options': async (req, res) => {
@@ -2906,7 +3880,7 @@ const routes = {
   /* ---------- admin dashboard ---------- */
   // One row per user, cheap enough for a personal instance (reads each state file once).
   'GET /api/admin/users': async (req, res) => {
-    if (!requireAdmin(req, res)) return;
+    if (!requireAdmin(req, res, 'users', 'view')) return;
     const users = db.users.map(u => {
       const S = readState(u.id) || {};
       const workouts = records(S.workouts);
@@ -2914,10 +3888,18 @@ const routes = {
       const sub = S.subscription || {};
       return {
         id: u.id, name: u.name, created: u.created || null,
-        disabled: !!u.disabled, admin: isAdmin(u), invitedBy: u.invitedBy || null,
+        disabled: !!u.disabled, admin: isAdmin(u),
+        adminRole: u.adminRole || (isAdmin(u) ? 'super_admin' : null),
+        adminPermissions: u.adminPermissions || (isAdmin(u) ? ['*'] : []),
+        canEdit: u.canEdit ?? true,
+        canDelete: u.canDelete ?? (u.adminRole === 'super_admin' || !u.adminRole),
+        assignedBy: u.assignedBy || null,
+        assignedAt: u.assignedAt || null,
+        invitedBy: u.invitedBy || null,
         workouts: workouts.length,
         lastWorkout: last ? last.d : null,
         lastSync: lastSyncOf(u, S),
+        lastSeen: u.lastSeen || null,
         hasPush: db.subs.some(s => s.userId === u.id),
         live: livePresence(u.id),
         tier: sub.tier || 'free',
@@ -2927,7 +3909,18 @@ const routes = {
         ...(PASSWORD_LOGIN ? { password: hasPassword(u), email: u.email || null } : {})
       };
     });
-    json(res, 200, { users, invite_only: INVITE_ONLY, ...(PASSWORD_LOGIN ? { password_login: true } : {}), now: Date.now() });
+    json(res, 200, {
+      users,
+      invite_only: INVITE_ONLY,
+      ...(PASSWORD_LOGIN ? { password_login: true } : {}),
+      now: Date.now(),
+      server: {
+        ok: true,
+        uptime: Math.floor(process.uptime()),
+        writable: dataWritable(),
+        memory: Math.round(process.memoryUsage().heapUsed / 1024 / 1024)
+      }
+    });
   },
 
   // Drill-down: full workout history + body-weight log for one user.
@@ -2977,7 +3970,7 @@ const routes = {
   // widen an invite-only instance. `GET /api/admin/user` is the export: the dashboard offers it
   // before the confirm, so the training history can be kept if anyone wants it.
   'POST /api/admin/user/delete': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
+    const admin = requireAdmin(req, res, 'users', 'delete'); if (!admin) return;
     const body = await readBody(req);
     const u = db.users.find(x => x.id === body.id);
     if (!u) return json(res, 404, { error: 'no such user' });
@@ -3002,7 +3995,7 @@ const routes = {
 
   /* ---------- User Creation & Role / Subscription Admin Management ---------- */
   'POST /api/admin/user/create': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
+    const admin = requireAdmin(req, res, 'users', 'edit'); if (!admin) return;
     const body = await readBody(req);
     const name = text(body.name).trim();
     if (!name) return json(res, 400, { error: 'نام کاربر الزامی است' });
@@ -3019,12 +4012,29 @@ const routes = {
       pwObj = { h, set: new Date().toISOString() };
     }
 
+    const isAdminUser = !!body.admin;
+    const adminRole = text(body.adminRole || 'content_manager').trim();
+    const tmpl = ADMIN_ROLE_TEMPLATES[adminRole] || ADMIN_ROLE_TEMPLATES.content_manager;
+    const adminPermissions = Array.isArray(body.adminPermissions) && body.adminPermissions.length
+      ? body.adminPermissions
+      : (tmpl ? [...tmpl.permissions] : ['overview']);
+    const canEdit = typeof body.canEdit === 'boolean' ? body.canEdit : (tmpl?.canEdit ?? true);
+    const canDelete = typeof body.canDelete === 'boolean' ? body.canDelete : (tmpl?.canDelete ?? false);
+
     const created = new Date().toISOString();
     const user = {
       id: crypto.randomBytes(12).toString('base64url'),
       name,
       created,
-      admin: !!body.admin,
+      admin: isAdminUser,
+      ...(isAdminUser ? {
+        adminRole,
+        adminPermissions,
+        canEdit,
+        canDelete,
+        assignedBy: admin.name || 'مدیر سیستم',
+        assignedAt: created,
+      } : {}),
       ...(pwObj ? { pw: pwObj } : {}),
       ...(email ? { email } : {}),
       invitedBy: 'admin:' + admin.name,
@@ -3054,22 +4064,152 @@ const routes = {
     }
 
     saveDb();
-    audit(req, 'admin.user.create', { user: admin, target: user, msg: `tier=${tier}, admin=${user.admin}` });
-    json(res, 200, { ok: true, user: { id: user.id, name: user.name, admin: user.admin, email: user.email, tier } });
+    audit(req, 'admin.user.create', { user: admin, target: user, msg: `tier=${tier}, admin=${user.admin}, role=${user.adminRole || 'none'}` });
+    json(res, 200, { ok: true, user: { id: user.id, name: user.name, admin: user.admin, adminRole: user.adminRole, email: user.email, tier } });
   },
 
   'POST /api/admin/user/role': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
+    const admin = requireAdmin(req, res, null, 'manage_admins'); if (!admin) return;
     const body = await readBody(req);
     const u = db.users.find(x => x.id === body.id);
     if (!u) return json(res, 404, { error: 'کاربر یافت نشد' });
     if (u.id === admin.id && !body.admin) {
       return json(res, 400, { error: 'امکان حذف دسترسی مدیریت از حساب خودتان وجود ندارد' });
     }
+    if (!body.admin && (u.adminRole === 'super_admin' || !u.adminRole)) {
+      const superCount = db.users.filter(x => isAdmin(x) && (x.adminRole === 'super_admin' || !x.adminRole)).length;
+      if (superCount <= 1) {
+        return json(res, 400, { error: 'امکان حذف آخرین مدیر کل (Super Admin) وجود ندارد' });
+      }
+    }
     u.admin = !!body.admin;
+    if (u.admin) {
+      const role = text(body.role || body.adminRole || 'content_manager').trim();
+      const tmpl = ADMIN_ROLE_TEMPLATES[role] || ADMIN_ROLE_TEMPLATES.content_manager;
+      u.adminRole = role;
+      u.adminPermissions = Array.isArray(body.permissions || body.adminPermissions) && (body.permissions || body.adminPermissions).length
+        ? (body.permissions || body.adminPermissions)
+        : (tmpl ? [...tmpl.permissions] : ['overview']);
+      u.canEdit = typeof body.canEdit === 'boolean' ? body.canEdit : (tmpl?.canEdit ?? true);
+      u.canDelete = typeof body.canDelete === 'boolean' ? body.canDelete : (tmpl?.canDelete ?? false);
+      u.assignedBy = admin.name || 'مدیر سیستم';
+      u.assignedAt = new Date().toISOString();
+    } else {
+      delete u.adminRole;
+      delete u.adminPermissions;
+      delete u.canEdit;
+      delete u.canDelete;
+    }
     saveDb();
-    audit(req, 'admin.user.role', { user: admin, target: u, msg: u.admin ? 'promote_to_admin' : 'demote_from_admin' });
-    json(res, 200, { ok: true, id: u.id, admin: u.admin });
+    audit(req, 'admin.user.role', { user: admin, target: u, msg: u.admin ? `promote_to_${u.adminRole}` : 'demote_from_admin' });
+    json(res, 200, {
+      ok: true,
+      id: u.id,
+      admin: u.admin,
+      adminRole: u.adminRole,
+      adminPermissions: u.adminPermissions,
+      canEdit: u.canEdit,
+      canDelete: u.canDelete,
+    });
+  },
+
+  /* ---------- Admin Roles & Access Management (RBAC) ---------- */
+  'GET /api/admin/roles': async (req, res) => {
+    const admin = requireAdmin(req, res, 'admins', 'view'); if (!admin) return;
+    const adminUsers = db.users.filter(isAdmin).map(u => ({
+      id: u.id,
+      name: u.name,
+      email: u.email || null,
+      admin: true,
+      adminRole: u.adminRole || 'super_admin',
+      adminPermissions: u.adminPermissions || ['*'],
+      canEdit: u.canEdit ?? true,
+      canDelete: u.canDelete ?? (u.adminRole === 'super_admin' || !u.adminRole),
+      assignedBy: u.assignedBy || 'سیستم',
+      assignedAt: u.assignedAt || u.created || null,
+      lastSeen: u.lastSeen || null,
+    }));
+    const isSuper = admin.adminRole === 'super_admin' || !admin.adminRole || ADMIN_UIDS.includes(admin.id);
+    json(res, 200, {
+      roles: ADMIN_ROLE_TEMPLATES,
+      admins: adminUsers,
+      currentAdmin: {
+        id: admin.id,
+        name: admin.name,
+        role: admin.adminRole || 'super_admin',
+        isSuper,
+        canManageAdmins: isSuper,
+      }
+    });
+  },
+
+  'POST /api/admin/user/admin-role': async (req, res) => {
+    const admin = requireAdmin(req, res, null, 'manage_admins'); if (!admin) return;
+    const body = await readBody(req);
+    const u = db.users.find(x => x.id === body.id);
+    if (!u) return json(res, 404, { error: 'کاربر مورد نظر یافت نشد' });
+
+    const isRemoving = body.admin === false;
+
+    // Prevent demoting yourself
+    if (u.id === admin.id && isRemoving) {
+      return json(res, 400, { error: 'امکان حذف دسترسی مدیریت از حساب کاربری خودتان وجود ندارد' });
+    }
+
+    // Prevent demoting the last super admin
+    if (isRemoving && (u.adminRole === 'super_admin' || !u.adminRole)) {
+      const superCount = db.users.filter(x => isAdmin(x) && (x.adminRole === 'super_admin' || !x.adminRole)).length;
+      if (superCount <= 1) {
+        return json(res, 400, { error: 'امکان حذف دسترسی آخرین مدیر کل (Super Admin) وجود ندارد' });
+      }
+    }
+
+    if (isRemoving) {
+      u.admin = false;
+      delete u.adminRole;
+      delete u.adminPermissions;
+      delete u.canEdit;
+      delete u.canDelete;
+      saveDb();
+      audit(req, 'admin.user.role.remove', { user: admin, target: u, msg: `سلب دسترسی مدیریت از ${u.name}` });
+      return json(res, 200, { ok: true, id: u.id, admin: false });
+    }
+
+    const role = text(body.role || body.adminRole || 'content_manager').trim();
+    const tmpl = ADMIN_ROLE_TEMPLATES[role];
+    u.admin = true;
+    u.adminRole = role;
+
+    if (tmpl && role !== 'custom') {
+      u.adminPermissions = Array.isArray(body.permissions) && body.permissions.length ? body.permissions : [...tmpl.permissions];
+      u.canEdit = typeof body.canEdit === 'boolean' ? body.canEdit : tmpl.canEdit;
+      u.canDelete = typeof body.canDelete === 'boolean' ? body.canDelete : tmpl.canDelete;
+    } else {
+      u.adminPermissions = Array.isArray(body.permissions) ? body.permissions : ['overview'];
+      u.canEdit = typeof body.canEdit === 'boolean' ? body.canEdit : true;
+      u.canDelete = typeof body.canDelete === 'boolean' ? body.canDelete : false;
+    }
+    u.assignedBy = admin.name || 'مدیر کل';
+    u.assignedAt = new Date().toISOString();
+
+    saveDb();
+    audit(req, 'admin.user.role.set', {
+      user: admin,
+      target: u,
+      msg: `تخصیص نقش ${role} به ${u.name} با ${u.adminPermissions.length} مجوز`
+    });
+    json(res, 200, {
+      ok: true,
+      user: {
+        id: u.id,
+        name: u.name,
+        admin: true,
+        adminRole: u.adminRole,
+        adminPermissions: u.adminPermissions,
+        canEdit: u.canEdit,
+        canDelete: u.canDelete,
+      }
+    });
   },
 
   'POST /api/admin/user/subscription': async (req, res) => {
@@ -3116,6 +4256,68 @@ const routes = {
     saveDb();
     audit(req, 'admin.user.setPassword', { user: admin, target: u });
     json(res, 200, { ok: true, id: u.id });
+  },
+
+  /* ---------- User Impersonation (Ghost Mode) ---------- */
+  'POST /api/admin/impersonate': async (req, res) => {
+    const admin = requireAdmin(req, res, 'users', 'view');
+    if (!admin) return;
+    const body = await readBody(req);
+    const targetId = text(body.targetUserId || body.id).trim();
+    const reason = text(body.reason || 'بررسی و رفع باگ').trim().slice(0, 100);
+    if (!targetId) return json(res, 400, { error: 'شناسه کاربر الزامی است' });
+    const targetUser = db.users.find(u => u.id === targetId);
+    if (!targetUser) return json(res, 404, { error: 'کاربر مورد نظر یافت نشد' });
+    if (targetUser.id === admin.id) return json(res, 400, { error: 'امکان ورود به حساب خود در حالت Ghost Mode وجود ندارد' });
+    if (targetUser.disabled) return json(res, 400, { error: 'حساب این کاربر مسدود است' });
+
+    // Boundary: Only super_admin can impersonate another super_admin
+    if (targetUser.adminRole === 'super_admin' && admin.adminRole !== 'super_admin') {
+      audit(req, 'admin.impersonate.denied', { ok: false, user: admin, target: targetUser, msg: 'تلاش غیرمجاز برای ورود به حساب سوپرادمین' });
+      return json(res, 403, { error: 'فقط مدیر کل سیستم می‌تواند به عنوان مدیر کل دیگر وارد شود' });
+    }
+
+    audit(req, 'admin.impersonate.start', {
+      user: admin,
+      target: targetUser,
+      msg: reason,
+    });
+
+    const tok = makeGhostToken(targetUser, admin, reason);
+    res.setHeader('Set-Cookie', [ghostCookie(targetUser, admin, reason)]);
+    json(res, 200, {
+      ok: true,
+      ghostToken: tok,
+      targetUser: publicUser(targetUser),
+      ghostAdmin: { id: admin.id, name: admin.name, role: admin.adminRole },
+      reason,
+    });
+  },
+
+  'POST /api/admin/impersonate/exit': async (req, res) => {
+    const s = sessionOf(req);
+    if (s?.isGhost) {
+      audit(req, 'admin.impersonate.end', {
+        user: s.ghostAdmin,
+        target: s.user,
+        msg: 'خروج از حساب کاربر (Ghost Mode)',
+      });
+    }
+    res.setHeader('Set-Cookie', clearGhostCookie());
+    json(res, 200, { ok: true });
+  },
+
+  'GET /api/admin/impersonate/status': async (req, res) => {
+    const s = sessionOf(req);
+    if (!s || !s.isGhost) {
+      return json(res, 200, { isGhost: false });
+    }
+    json(res, 200, {
+      isGhost: true,
+      targetUser: publicUser(s.user),
+      ghostAdmin: { id: s.ghostAdmin.id, name: s.ghostAdmin.name, role: s.ghostAdmin.adminRole },
+      ghostReason: s.ghostReason || '',
+    });
   },
 
   /* ---------- Authentication & Sign-in Methods Management ---------- */
@@ -3495,15 +4697,21 @@ const routes = {
   },
 
   'POST /api/admin/announcements/new': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
+    const admin = requireAdmin(req, res, 'announcements', 'edit'); if (!admin) return;
     const body = await readBody(req);
     if (!body.title || !body.content) return json(res, 400, { error: 'Title and content are required' });
     const announcement = {
       id: 'ann_' + crypto.randomBytes(4).toString('hex'),
-      title: text(body.title).slice(0, 100),
-      content: text(body.content).slice(0, 500),
+      title: text(body.title).slice(0, 150),
+      content: text(body.content).slice(0, 3000),
       category: body.category || 'update',
       priority: body.priority || 'normal',
+      displayMode: body.displayMode || 'banner',
+      targetAudience: body.targetAudience || 'all',
+      scheduleType: body.scheduleType || 'permanent',
+      expiresAt: body.expiresAt || null,
+      ctaText: body.ctaText ? text(body.ctaText).slice(0, 50) : '',
+      ctaUrl: body.ctaUrl ? text(body.ctaUrl).slice(0, 250) : '',
       active: true,
       createdAt: new Date().toISOString(),
       createdBy: admin.name || 'مدیر سیستم',
@@ -3513,14 +4721,33 @@ const routes = {
     db.announcements.unshift(announcement);
     let pushedCount = 0;
     if (body.sendPush && Array.isArray(db.subs)) {
-      const uniqueUids = [...new Set(db.subs.map(s => s.userId))];
-      for (const uid of uniqueUids) {
+      let candidateUids = [...new Set(db.subs.map(s => s.userId))];
+      if (announcement.targetAudience && announcement.targetAudience !== 'all') {
+        candidateUids = candidateUids.filter(uid => {
+          const u = (db.users || []).find(usr => usr.id === uid);
+          const S = readState(uid) || {};
+          const tier = S.subscription?.tier || (u && u.tier) || 'basic';
+          const isCoach = (db.coaches || []).some(c => c.userId === uid || (u?.phone && c.phone === u.phone));
+          if (announcement.targetAudience === 'athletes') return !isCoach && !u?.admin;
+          if (announcement.targetAudience === 'coaches') return isCoach;
+          if (announcement.targetAudience === 'premium') return tier === 'plus' || tier === 'premium';
+          if (announcement.targetAudience === 'free') return !tier || tier === 'basic' || tier === 'free';
+          return true;
+        });
+      }
+      const iconPrefix = announcement.priority === 'urgent' ? '🚨 ' : announcement.category === 'event' ? '🏆 ' : announcement.category === 'promo' ? '🎁 ' : '📣 ';
+      for (const uid of candidateUids) {
         try {
           sendPush(uid, {
-            title: `📣 ${announcement.title}`,
-            body: announcement.content.slice(0, 120),
+            title: `${iconPrefix}${announcement.title}`,
+            body: announcement.content.slice(0, 140),
             tag: 'announcement-' + announcement.id,
-            url: '#/home'
+            url: announcement.ctaUrl || '#/home',
+            data: {
+              id: announcement.id,
+              category: announcement.category,
+              displayMode: announcement.displayMode,
+            }
           });
           pushedCount++;
         } catch { /* ignore failed pushes */ }
@@ -3541,13 +4768,550 @@ const routes = {
   },
 
   'GET /api/announcements': async (req, res) => {
-    const active = (db.announcements || []).filter(a => a.active).slice(0, 5);
+    const now = Date.now();
+    const active = (db.announcements || []).filter(a => {
+      if (!a.active) return false;
+      if (a.expiresAt) {
+        const exp = new Date(a.expiresAt).getTime();
+        if (!isNaN(exp) && exp < now) return false;
+      }
+      return true;
+    }).slice(0, 10);
     json(res, 200, { announcements: active });
+  },
+
+  /* ---------- Smart Events & Remarketing Rules ---------- */
+  'GET /api/remarketing/rules': async (req, res) => {
+    json(res, 200, { rules: db.remarketingRules || [] });
+  },
+
+  'POST /api/admin/remarketing/rules': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    if (!Array.isArray(body.rules)) return json(res, 400, { error: 'rules array is required' });
+    db.remarketingRules = body.rules;
+    saveDb();
+    audit(req, 'admin.remarketing.update', { user: admin, count: body.rules.length });
+    json(res, 200, { ok: true, rules: db.remarketingRules });
+  },
+
+  /* ---------- Exercise Catalog & Movement Bank ---------- */
+  'GET /api/exercises': async (req, res) => {
+    db.exercises = db.exercises || [];
+    json(res, 200, { exercises: db.exercises });
+  },
+
+  'GET /api/admin/exercises': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    db.exercises = db.exercises || [];
+    json(res, 200, {
+      exercises: db.exercises,
+      totalCount: db.exercises.length,
+    });
+  },
+
+  'POST /api/admin/exercises': async (req, res) => {
+    const admin = requireAdmin(req, res, 'exercises', 'edit'); if (!admin) return;
+    const body = await readBody(req);
+    const n = text(body.n || body.name || '').trim();
+    if (!n) return json(res, 400, { error: 'نام انگلیسی حرکت الزامی است' });
+    const bp = text(body.bp || body.bodyPart || '').trim().toLowerCase();
+    if (!bp) return json(res, 400, { error: 'انتخاب بخش اصلی بدن الزامی است' });
+    const eq = text(body.eq || body.equipment || '').trim().toLowerCase();
+    if (!eq) return json(res, 400, { error: 'انتخاب تجهیزات حرکت الزامی است' });
+
+    db.exercises = db.exercises || [];
+    const now = new Date().toISOString();
+    const id = body.id ? text(body.id).trim() : ('ex_' + crypto.randomBytes(4).toString('hex'));
+
+    const primaries = Array.isArray(body.primaries) ? body.primaries.map(m => text(m).trim().toLowerCase()).filter(Boolean) : [];
+    const secondaries = Array.isArray(body.secondaries) ? body.secondaries.map(m => text(m).trim().toLowerCase()).filter(Boolean)
+      : (Array.isArray(body.sm) ? body.sm.map(m => text(m).trim().toLowerCase()).filter(Boolean) : []);
+    const tg = text(body.tg || body.target || primaries[0] || '').trim().toLowerCase();
+
+    const instructions = Array.isArray(body.instructions)
+      ? body.instructions.map(s => text(s).trim()).filter(Boolean)
+      : (Array.isArray(body.st) ? body.st.map(s => text(s).trim()).filter(Boolean) : []);
+
+    const cues = Array.isArray(body.cues) ? body.cues.map(c => text(c).trim()).filter(Boolean) : (body.cues ? [text(body.cues).trim()] : []);
+    const mistakes = Array.isArray(body.mistakes) ? body.mistakes.map(m => text(m).trim()).filter(Boolean) : (body.mistakes ? [text(body.mistakes).trim()] : []);
+
+    const exerciseData = {
+      id,
+      n,
+      nameFa: text(body.nameFa || body.fa || '').trim(),
+      fa: text(body.nameFa || body.fa || '').trim(),
+      bp,
+      eq,
+      cat: text(body.cat || body.category || 'strength').trim().toLowerCase(),
+      tg: tg || bp,
+      primaries: primaries.length ? primaries : (tg ? [tg] : [bp]),
+      secondaries,
+      sm: secondaries,
+      muscleGroups: [...new Set([...(primaries.length ? primaries : [tg || bp]), ...secondaries])],
+      difficulty: text(body.difficulty || 'intermediate').trim().toLowerCase(),
+      desc: text(body.desc || body.description || '').trim(),
+      instructions,
+      st: instructions,
+      cues,
+      mistakes,
+      tempo: text(body.tempo || '').trim(),
+      rest: Number(body.rest) || 60,
+      dbLoad: text(body.dbLoad || '').trim(),
+      img: text(body.img || '').trim(),
+      gif: text(body.gif || '').trim(),
+      url: text(body.url || '').trim(),
+      custom: true,
+      adminAdded: true,
+      source: 'admin',
+      createdBy: admin.name || 'مدیر سیستم',
+      updatedAt: now,
+    };
+
+    const existingIdx = db.exercises.findIndex(e => e.id === id);
+    if (existingIdx >= 0) {
+      exerciseData.createdAt = db.exercises[existingIdx].createdAt || now;
+      db.exercises[existingIdx] = exerciseData;
+    } else {
+      exerciseData.createdAt = now;
+      db.exercises.unshift(exerciseData);
+    }
+
+    saveDb();
+    audit(req, 'admin.exercise.save', { user: admin, msg: `${exerciseData.n} (${exerciseData.id})` });
+    json(res, 200, { ok: true, exercise: exerciseData });
+  },
+
+  'POST /api/admin/exercises/delete': async (req, res) => {
+    const admin = requireAdmin(req, res, 'exercises', 'delete'); if (!admin) return;
+    const body = await readBody(req);
+    const id = text(body.id).trim();
+    if (!id) return json(res, 400, { error: 'شناسه حرکت الزامی است' });
+    db.exercises = (db.exercises || []).filter(e => e.id !== id);
+    saveDb();
+    audit(req, 'admin.exercise.delete', { user: admin, msg: id });
+    json(res, 200, { ok: true });
+  },
+
+  'POST /api/admin/media/upload': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req, 60 * 1024 * 1024);
+    const dataUri = body.data || body.file;
+    if (!dataUri || typeof dataUri !== 'string') {
+      return json(res, 400, { error: 'محتوای فایل ارسالی معتبر نیست' });
+    }
+    const match = /^data:([a-zA-Z0-9/+-]+);base64,(.+)$/.exec(dataUri);
+    if (!match) {
+      return json(res, 400, { error: 'فرمت Base64 فایل نامعتبر است' });
+    }
+    const mime = match[1].toLowerCase();
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length > 50 * 1024 * 1024) {
+      return json(res, 400, { error: 'حجم فایل نباید بیش از ۵۰ مگابایت باشد' });
+    }
+    const extMap = {
+      'video/mp4': 'mp4',
+      'video/webm': 'webm',
+      'image/webp': 'webp',
+      'image/jpeg': 'jpg',
+      'image/jpg': 'jpg',
+      'image/png': 'png',
+      'image/gif': 'gif',
+      'image/svg+xml': 'svg',
+    };
+    const ext = extMap[mime] || 'bin';
+    const hash = crypto.createHash('sha256').update(buffer).digest('hex').slice(0, 16);
+    const safeName = (body.name ? text(body.name).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30) : 'media');
+    const filename = `${safeName}_${hash}.${ext}`;
+    const targetPath = path.join(EXERCISE_MEDIA_DIR, filename);
+    fs.writeFileSync(targetPath, buffer);
+    audit(req, 'admin.media.upload', { user: admin, msg: filename });
+    json(res, 200, {
+      ok: true,
+      filename,
+      url: `/api/exercise-media/${filename}`,
+      size: buffer.length,
+      mime,
+    });
+  },
+
+  'GET /api/exercise-media/{file}': async (req, res) => {
+    const filename = path.basename(req.mediaFile || '');
+    if (!filename || filename === '.' || filename === '..') {
+      return json(res, 400, { error: 'نام فایل نامعتبر است' });
+    }
+    const filePath = path.join(EXERCISE_MEDIA_DIR, filename);
+    if (!fs.existsSync(filePath)) {
+      return json(res, 404, { error: 'فایل یافت نشد' });
+    }
+    const stat = fs.statSync(filePath);
+    const totalSize = stat.size;
+    const ext = path.extname(filename).toLowerCase();
+    const mimeMap = {
+      '.mp4': 'video/mp4',
+      '.webm': 'video/webm',
+      '.webp': 'image/webp',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.gif': 'image/gif',
+      '.svg': 'image/svg+xml',
+    };
+    const mime = mimeMap[ext] || 'application/octet-stream';
+    const range = req.headers.range;
+    if (range) {
+      const parts = range.replace(/bytes=/, '').split('-');
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : totalSize - 1;
+      if (isNaN(start) || start >= totalSize || (parts[1] && isNaN(end)) || start > end) {
+        res.writeHead(416, { 'Content-Range': `bytes */${totalSize}` });
+        return res.end();
+      }
+      const chunkSize = (end - start) + 1;
+      res.writeHead(206, {
+        'Content-Range': `bytes ${start}-${end}/${totalSize}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': chunkSize,
+        'Content-Type': mime,
+        'Cache-Control': 'public, max-age=86400',
+        'Access-Control-Allow-Origin': '*',
+      });
+      const stream = fs.createReadStream(filePath, { start, end });
+      stream.pipe(res);
+    } else {
+      res.writeHead(200, {
+        'Content-Length': totalSize,
+        'Content-Type': mime,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'public, max-age=86400',
+        'Access-Control-Allow-Origin': '*',
+      });
+      const stream = fs.createReadStream(filePath);
+      stream.pipe(res);
+    }
+  },
+
+  'POST /api/admin/exercises/bulk': async (req, res) => {
+    const admin = requireAdmin(req, res, 'exercises', 'edit'); if (!admin) return;
+    const body = await readBody(req, 20 * 1024 * 1024);
+    const items = Array.isArray(body.exercises) ? body.exercises : [];
+    if (!items.length) return json(res, 400, { error: 'لیست حرکات خالی است' });
+
+    db.exercises = db.exercises || [];
+    const now = new Date().toISOString();
+    let importedCount = 0;
+    let updatedCount = 0;
+
+    for (const item of items) {
+      if (!item || typeof item !== 'object') continue;
+      const n = text(item.n || item.name || '').trim();
+      if (!n) continue;
+      const bp = text(item.bp || item.bodyPart || 'chest').trim().toLowerCase();
+      const eq = text(item.eq || item.equipment || 'bodyweight').trim().toLowerCase();
+      const id = text(item.id || '').trim() || ('ex_' + crypto.randomBytes(4).toString('hex'));
+
+      const primaries = Array.isArray(item.primaries) ? item.primaries.map(m => text(m).trim().toLowerCase()).filter(Boolean) : [];
+      const secondaries = Array.isArray(item.secondaries) ? item.secondaries.map(m => text(m).trim().toLowerCase()).filter(Boolean)
+        : (Array.isArray(item.sm) ? item.sm.map(m => text(m).trim().toLowerCase()).filter(Boolean) : []);
+      const tg = text(item.tg || item.target || primaries[0] || bp).trim().toLowerCase();
+
+      const instructions = Array.isArray(item.instructions)
+        ? item.instructions.map(s => text(s).trim()).filter(Boolean)
+        : (Array.isArray(item.st) ? item.st.map(s => text(s).trim()).filter(Boolean) : (item.instructions ? [text(item.instructions).trim()] : []));
+
+      const cues = Array.isArray(item.cues) ? item.cues.map(c => text(c).trim()).filter(Boolean) : (item.cues ? [text(item.cues).trim()] : []);
+      const mistakes = Array.isArray(item.mistakes) ? item.mistakes.map(m => text(m).trim()).filter(Boolean) : (item.mistakes ? [text(item.mistakes).trim()] : []);
+
+      const exerciseData = {
+        id,
+        n,
+        nameFa: text(item.nameFa || item.fa || '').trim(),
+        fa: text(item.nameFa || item.fa || '').trim(),
+        bp,
+        eq,
+        cat: text(item.cat || item.category || 'strength').trim().toLowerCase(),
+        tg: tg || bp,
+        primaries: primaries.length ? primaries : [tg || bp],
+        secondaries,
+        sm: secondaries,
+        muscleGroups: [...new Set([...(primaries.length ? primaries : [tg || bp]), ...secondaries])],
+        difficulty: text(item.difficulty || 'intermediate').trim().toLowerCase(),
+        desc: text(item.desc || item.description || '').trim(),
+        instructions,
+        st: instructions,
+        cues,
+        mistakes,
+        tempo: text(item.tempo || '').trim(),
+        rest: Number(item.rest) || 60,
+        dbLoad: text(item.dbLoad || '').trim(),
+        img: text(item.img || '').trim(),
+        gif: text(item.gif || '').trim(),
+        url: text(item.url || '').trim(),
+        custom: true,
+        createdBy: admin.name || 'مدیر سیستم',
+        updatedAt: now,
+      };
+
+      const existingIdx = db.exercises.findIndex(e => e.id === id || (e.n && e.n.toLowerCase() === n.toLowerCase()));
+      if (existingIdx >= 0) {
+        exerciseData.createdAt = db.exercises[existingIdx].createdAt || now;
+        db.exercises[existingIdx] = exerciseData;
+        updatedCount++;
+      } else {
+        exerciseData.createdAt = now;
+        db.exercises.unshift(exerciseData);
+        importedCount++;
+      }
+    }
+
+    saveDb();
+    audit(req, 'admin.exercise.bulk_import', { user: admin, msg: `وارد شد: ${importedCount}، بروز شد: ${updatedCount}` });
+    json(res, 200, {
+      ok: true,
+      imported: importedCount,
+      updated: updatedCount,
+      totalCount: db.exercises.length,
+    });
+  },
+
+  /* ---------- System Workout Templates & Programs ---------- */
+  'GET /api/system-routines': async (req, res) => {
+    db.systemRoutines = db.systemRoutines || [];
+    json(res, 200, { systemRoutines: db.systemRoutines });
+  },
+
+  'GET /api/admin/system-routines': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    db.systemRoutines = db.systemRoutines || [];
+    json(res, 200, {
+      systemRoutines: db.systemRoutines,
+      totalCount: db.systemRoutines.length,
+    });
+  },
+
+  'POST /api/admin/system-routines': async (req, res) => {
+    const admin = requireAdmin(req, res, 'routines', 'edit'); if (!admin) return;
+    const body = await readBody(req);
+    const name = text(body.name || '').trim();
+    if (!name) return json(res, 400, { error: 'نام برنامه تمرینی الزامی است' });
+
+    db.systemRoutines = db.systemRoutines || [];
+    const now = new Date().toISOString();
+    const id = body.id ? text(body.id).trim() : ('sys_plan_' + crypto.randomBytes(4).toString('hex'));
+
+    const routines = Array.isArray(body.routines) ? body.routines.map(r => ({
+      key: text(r.key || ('r_' + crypto.randomBytes(3).toString('hex'))).trim(),
+      name: text(r.name || 'جلسه تمرین').trim(),
+      emoji: text(r.emoji || 'dumbbell').trim(),
+      ex: Array.isArray(r.ex) ? r.ex.map(e => ({
+        id: text(e.id || '').trim(),
+        sets: Math.max(1, Number(e.sets) || 3),
+        reps: Math.max(1, Number(e.reps) || 10),
+        weight: Number(e.weight) || 0,
+        rest: Number(e.rest) || 60,
+      })).filter(e => e.id) : []
+    })) : [];
+
+    const schedule = Array.isArray(body.schedule) ? body.schedule : [];
+
+    const routineRecord = {
+      id,
+      name,
+      nameEn: text(body.nameEn || '').trim(),
+      about: text(body.about || body.description || '').trim(),
+      level: text(body.level || 'intermediate').trim().toLowerCase(),
+      goal: text(body.goal || 'hypertrophy').trim().toLowerCase(),
+      days: Number(body.days) || schedule.length || routines.length || 3,
+      routines,
+      schedule,
+      tags: Array.isArray(body.tags) ? body.tags.map(t => text(t).trim()).filter(Boolean) : [],
+      custom: true,
+      adminAdded: true,
+      source: 'admin',
+      createdBy: admin.name || 'مدیر سیستم',
+      updatedAt: now,
+    };
+
+    const existingIdx = db.systemRoutines.findIndex(r => r.id === id);
+    if (existingIdx >= 0) {
+      routineRecord.createdAt = db.systemRoutines[existingIdx].createdAt || now;
+      db.systemRoutines[existingIdx] = routineRecord;
+    } else {
+      routineRecord.createdAt = now;
+      db.systemRoutines.unshift(routineRecord);
+    }
+
+    saveDb();
+    audit(req, 'admin.system_routine.save', { user: admin, msg: `${routineRecord.name} (${routineRecord.id})` });
+    json(res, 200, { ok: true, systemRoutine: routineRecord });
+  },
+
+  'POST /api/admin/system-routines/delete': async (req, res) => {
+    const admin = requireAdmin(req, res, 'routines', 'delete'); if (!admin) return;
+    const body = await readBody(req);
+    const id = text(body.id).trim();
+    if (!id) return json(res, 400, { error: 'شناسه برنامه الزامی است' });
+    db.systemRoutines = (db.systemRoutines || []).filter(r => r.id !== id);
+    saveDb();
+    audit(req, 'admin.system_routine.delete', { user: admin, msg: id });
+    json(res, 200, { ok: true });
+  },
+
+  /* ---------- Coupons & Promotional Campaigns ---------- */
+  'GET /api/admin/coupons': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    db.coupons = db.coupons || [];
+    json(res, 200, {
+      coupons: db.coupons,
+      totalCount: db.coupons.length,
+    });
+  },
+
+  'POST /api/admin/coupons': async (req, res) => {
+    const admin = requireAdmin(req, res, 'coupons', 'edit'); if (!admin) return;
+    const body = await readBody(req);
+    const code = text(body.code || '').trim().toUpperCase();
+    if (!code) return json(res, 400, { error: 'کد تخفیف الزامی است' });
+
+    db.coupons = db.coupons || [];
+    const now = new Date().toISOString();
+    const id = body.id ? text(body.id).trim() : ('cp_' + crypto.randomBytes(4).toString('hex'));
+
+    const couponData = {
+      id,
+      code,
+      title: text(body.title || '').trim(),
+      discountType: body.discountType === 'fixed' ? 'fixed' : 'percent',
+      discountValue: Math.max(0, Number(body.discountValue) || 0),
+      minOrderAmount: Math.max(0, Number(body.minOrderAmount) || 0),
+      maxUses: Math.max(0, Number(body.maxUses) || 0),
+      usedCount: Math.max(0, Number(body.usedCount) || 0),
+      expiresAt: body.expiresAt ? text(body.expiresAt).trim() : null,
+      applicableTiers: Array.isArray(body.applicableTiers) ? body.applicableTiers.map(t => text(t).trim().toLowerCase()) : [],
+      active: body.active !== false,
+      desc: text(body.desc || body.description || '').trim(),
+      redeemedBy: Array.isArray(body.redeemedBy) ? body.redeemedBy : [],
+      updatedAt: now,
+    };
+
+    const existingIdx = db.coupons.findIndex(c => c.id === id || (c.code && c.code.toUpperCase() === code));
+    if (existingIdx >= 0) {
+      couponData.createdAt = db.coupons[existingIdx].createdAt || now;
+      couponData.usedCount = db.coupons[existingIdx].usedCount || couponData.usedCount;
+      couponData.redeemedBy = db.coupons[existingIdx].redeemedBy || couponData.redeemedBy;
+      db.coupons[existingIdx] = couponData;
+    } else {
+      couponData.createdAt = now;
+      db.coupons.unshift(couponData);
+    }
+
+    saveDb();
+    audit(req, 'admin.coupon.save', { user: admin, msg: `${couponData.code} (${couponData.discountValue}${couponData.discountType === 'percent' ? '%' : 'T'})` });
+    json(res, 200, { ok: true, coupon: couponData });
+  },
+
+  'POST /api/admin/coupons/status': async (req, res) => {
+    const admin = requireAdmin(req, res, 'coupons', 'edit'); if (!admin) return;
+    const body = await readBody(req);
+    const id = text(body.id).trim();
+    const coupon = (db.coupons || []).find(c => c.id === id);
+    if (!coupon) return json(res, 404, { error: 'کد تخفیف یافت نشد' });
+    coupon.active = !!body.active;
+    saveDb();
+    audit(req, 'admin.coupon.status', { user: admin, msg: `${coupon.code} active=${coupon.active}` });
+    json(res, 200, { ok: true, coupon });
+  },
+
+  'POST /api/admin/coupons/delete': async (req, res) => {
+    const admin = requireAdmin(req, res, 'coupons', 'delete'); if (!admin) return;
+    const body = await readBody(req);
+    const id = text(body.id).trim();
+    db.coupons = (db.coupons || []).filter(c => c.id !== id);
+    saveDb();
+    audit(req, 'admin.coupon.delete', { user: admin, msg: id });
+    json(res, 200, { ok: true });
+  },
+
+  'POST /api/coupons/validate': async (req, res) => {
+    const body = await readBody(req);
+    const codeStr = (body.code || '').trim().toUpperCase();
+    if (!codeStr) return json(res, 400, { error: 'کد تخفیف را وارد کنید' });
+
+    db.coupons = db.coupons || [];
+    const coupon = db.coupons.find(c => c.code === codeStr);
+    if (!coupon) {
+      return json(res, 404, { error: 'کد تخفیف واردشده معتبر نیست' });
+    }
+    if (!coupon.active) {
+      return json(res, 400, { error: 'این کد تخفیف در حال حاضر غیرفعال است' });
+    }
+    if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now()) {
+      return json(res, 400, { error: 'مهلت استفاده از این کد تخفیف به پایان رسیده است' });
+    }
+    if (coupon.maxUses > 0 && (coupon.usedCount || 0) >= coupon.maxUses) {
+      return json(res, 400, { error: 'ظرفیت استفاده از این کد تخفیف تکمیل شده است' });
+    }
+
+    const tier = text(body.tier || '').trim().toLowerCase();
+    if (coupon.applicableTiers && coupon.applicableTiers.length > 0) {
+      if (tier && !coupon.applicableTiers.includes(tier)) {
+        return json(res, 400, { error: 'این کد تخفیف برای پلن انتخابی شما معتبر نیست' });
+      }
+    }
+
+    const originalAmount = Number(body.originalAmount) || 0;
+    if (coupon.minOrderAmount > 0 && originalAmount < coupon.minOrderAmount) {
+      return json(res, 400, { error: `حداقل مبلغ سفارش برای استفاده از این کد ${coupon.minOrderAmount.toLocaleString('fa-IR')} تومان است` });
+    }
+
+    let discountAmount = 0;
+    if (coupon.discountType === 'percent') {
+      discountAmount = Math.round((originalAmount * coupon.discountValue) / 100);
+    } else {
+      discountAmount = Math.min(originalAmount, coupon.discountValue);
+    }
+    const finalAmount = Math.max(0, originalAmount - discountAmount);
+
+    json(res, 200, {
+      ok: true,
+      valid: true,
+      code: coupon.code,
+      title: coupon.title,
+      discountType: coupon.discountType,
+      discountValue: coupon.discountValue,
+      discountAmount,
+      finalAmount,
+    });
+  },
+
+  'POST /api/coupons/redeem': async (req, res) => {
+    const user = readSession(req);
+    const body = await readBody(req);
+    const codeStr = (body.code || '').trim().toUpperCase();
+    if (!codeStr) return json(res, 400, { error: 'کد تخفیف را وارد کنید' });
+
+    db.coupons = db.coupons || [];
+    const coupon = db.coupons.find(c => c.code === codeStr);
+    if (!coupon || !coupon.active) return json(res, 400, { error: 'کد نامعتبر است' });
+
+    coupon.usedCount = (coupon.usedCount || 0) + 1;
+    coupon.redeemedBy = coupon.redeemedBy || [];
+    coupon.redeemedBy.push({
+      userId: user?.id || 'guest',
+      userName: user?.name || 'مهمان',
+      tier: body.tier || 'unknown',
+      orderAmount: Number(body.orderAmount) || 0,
+      discountAmount: Number(body.discountAmount) || 0,
+      date: new Date().toISOString(),
+    });
+    saveDb();
+    audit(req, 'coupon.redeem', { user, msg: `${coupon.code} by ${user?.name || 'guest'}` });
+    json(res, 200, { ok: true, code: coupon.code, usedCount: coupon.usedCount });
   },
 
   /* ---------- Database Backup & Storage Maintenance ---------- */
   'GET /api/admin/backup/export': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
+    const admin = requireAdmin(req, res, 'backup', 'view'); if (!admin) return;
     const exportBundle = {
       meta: {
         exportedAt: new Date().toISOString(),
@@ -3562,11 +5326,15 @@ const routes = {
         gyms: db.gyms,
         announcements: db.announcements,
         articles: db.articles,
+        exercises: db.exercises || [],
+        systemRoutines: db.systemRoutines || [],
+        coupons: db.coupons || [],
         subscriptions: db.subscriptions,
         subscriptionCodes: db.subscriptionCodes,
         systemConfig: db.systemConfig,
         aiConfig: db.aiConfig,
         authMethods: db.authMethods,
+        remarketingRules: db.remarketingRules,
       },
       userStates: {},
     };
@@ -3653,14 +5421,25 @@ const routes = {
     json(res, 200, { ok: true, settings: db.systemConfig });
   },
 
-  /* ---------- Knowledge Base & Blog CMS (Articles, Podcasts, Workout Guides) ---------- */
+  /* ---------- Knowledge Base & Blog CMS (Articles, Podcasts, In-App Educational Cards) ---------- */
   'GET /api/admin/articles': async (req, res) => {
     if (!requireAdmin(req, res)) return;
+    db.articles = db.articles || [];
+    ensureDefaultEducationalArticles();
     json(res, 200, { articles: db.articles || [] });
   },
 
-  'POST /api/admin/articles/save': async (req, res) => {
+  'POST /api/admin/articles/seed-defaults': async (req, res) => {
     const admin = requireAdmin(req, res); if (!admin) return;
+    db.articles = db.articles || [];
+    const count = seedDefaultEducationalArticles(true);
+    saveDb();
+    audit(req, 'admin.articles.seed', { user: admin, count });
+    json(res, 200, { ok: true, count, articles: db.articles });
+  },
+
+  'POST /api/admin/articles/save': async (req, res) => {
+    const admin = requireAdmin(req, res, 'articles', 'edit'); if (!admin) return;
     const body = await readBody(req);
     if (!body.title || !body.title.trim()) {
       return json(res, 400, { error: 'عنوان محتوا الزامی است' });
@@ -3669,17 +5448,35 @@ const routes = {
     let article;
     const now = new Date().toISOString();
 
+    const getCatTitle = (cat, customTitle) => {
+      if (customTitle && customTitle.trim()) return customTitle.trim();
+      const map = {
+        podcast: 'پادکست صوتی',
+        workout_guide: 'راهنمای تمرین',
+        nutrition: 'تغذیه ورزشی',
+        readiness: 'آمادگی و ریکاوری',
+        sleep: 'خواب و بیوریتم',
+        caffeine: 'کافئین و هشیاری',
+        hydration: 'آب‌رسانی و الکترولیت',
+        article: 'مقاله علمی',
+      };
+      return map[cat] || 'آموزش تخصصی';
+    };
+
     if (body.id) {
       article = db.articles.find(a => a.id === body.id);
       if (!article) return json(res, 404, { error: 'محتوا یافت نشد' });
       article.title = text(body.title).trim();
       article.slug = text(body.slug || body.title).trim().toLowerCase().replace(/\s+/g, '-');
       article.category = body.category || 'article';
-      article.categoryTitleFa = body.category === 'podcast' ? 'پادکست صوتی' : body.category === 'workout_guide' ? 'راهنمای تمرین' : body.category === 'nutrition' ? 'تغذیه ورزشی' : 'مقاله علمی';
+      article.categoryTitleFa = getCatTitle(body.category, body.categoryTitleFa);
+      article.type = body.type || 'article';
       article.readTime = Number(body.readTime) || 5;
       article.duration = body.duration || (body.readTime ? `${body.readTime} دقیقه` : '');
       article.coverImage = text(body.coverImage || '');
       article.audioUrl = text(body.audioUrl || '');
+      article.gradient = text(body.gradient || '');
+      article.emojis = Array.isArray(body.emojis) ? body.emojis : [];
       article.summary = text(body.summary || '').trim();
       article.content = typeof body.content === 'string' ? body.content : '';
       article.author = {
@@ -3697,11 +5494,14 @@ const routes = {
         title: text(body.title).trim(),
         slug: text(body.slug || body.title).trim().toLowerCase().replace(/\s+/g, '-'),
         category: body.category || 'article',
-        categoryTitleFa: body.category === 'podcast' ? 'پادکست صوتی' : body.category === 'workout_guide' ? 'راهنمای تمرین' : body.category === 'nutrition' ? 'تغذیه ورزشی' : 'مقاله علمی',
+        categoryTitleFa: getCatTitle(body.category, body.categoryTitleFa),
+        type: body.type || 'article',
         readTime: Number(body.readTime) || 5,
         duration: body.duration || (body.readTime ? `${body.readTime} دقیقه` : ''),
         coverImage: text(body.coverImage || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80'),
         audioUrl: text(body.audioUrl || ''),
+        gradient: text(body.gradient || ''),
+        emojis: Array.isArray(body.emojis) ? body.emojis : [],
         summary: text(body.summary || '').trim(),
         content: typeof body.content === 'string' ? body.content : '',
         author: {
@@ -3723,9 +5523,12 @@ const routes = {
     audit(req, 'admin.article.save', { user: admin, msg: `${article.title} (${article.id})` });
     json(res, 200, { ok: true, article });
   },
+    audit(req, 'admin.article.save', { user: admin, msg: `${article.title} (${article.id})` });
+    json(res, 200, { ok: true, article });
+  },
 
   'POST /api/admin/articles/status': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
+    const admin = requireAdmin(req, res, 'articles', 'edit'); if (!admin) return;
     const body = await readBody(req);
     db.articles = db.articles || [];
     const article = db.articles.find(a => a.id === body.id);
@@ -3739,7 +5542,7 @@ const routes = {
   },
 
   'POST /api/admin/articles/delete': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
+    const admin = requireAdmin(req, res, 'articles', 'delete'); if (!admin) return;
     const body = await readBody(req);
     db.articles = (db.articles || []).filter(a => a.id !== body.id);
     saveDb();
@@ -3748,6 +5551,7 @@ const routes = {
   },
 
   'GET /api/articles': async (req, res) => {
+    ensureDefaultEducationalArticles();
     const u = new URL(req.url, 'http://x');
     const id = u.searchParams.get('id');
     const category = u.searchParams.get('category');
@@ -4015,6 +5819,8 @@ const server = http.createServer(async (req, res) => {
   // above stays a plain lookup, and so csrfOk and the catch-all see one name for every file.
   const mm = /^\/api\/media\/([0-9a-f]{64})$/.exec(url.pathname);
   if (mm) { key = req.method + ' /api/media/{hash}'; req.mediaHash = mm[1]; }
+  const emm = /^\/api\/exercise-media\/([a-zA-Z0-9_.-]+)$/.exec(url.pathname);
+  if (emm) { key = req.method + ' /api/exercise-media/{file}'; req.mediaFile = emm[1]; }
   const handler = routes[key];
   if (!handler) return json(res, 404, { error: 'not found' });
   if (!csrfOk(req, key)) {
@@ -4032,6 +5838,44 @@ const server = http.createServer(async (req, res) => {
     const wait = AUTH_BURST.take(addr) || (kind ? ADDR_FAILS.retryAfter(kind + '|' + addr) : 0);
     if (wait) return tooMany(res, wait);
   }
+
+  // Ghost Mode (Impersonation) Strict Read-Only Guard & View Audit:
+  const ghostSession = sessionOf(req);
+  if (ghostSession?.isGhost) {
+    const isSafeMethod = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS';
+    const isGhostExit = key === 'POST /api/admin/impersonate/exit';
+    if (!isSafeMethod && !isGhostExit) {
+      audit(req, 'admin.impersonate.blocked', {
+        user: ghostSession.ghostAdmin,
+        target: ghostSession.user,
+        msg: `مسدودسازی تغییر در حالت Ghost Mode: ${key}`,
+        act: key
+      });
+      return json(res, 403, {
+        error: 'حالت بازدید کاربر (Ghost Mode) کاملاً فقط‌خواندنی است. امکان هیچ‌گونه تغییر، ثبت یا ویرایش داده وجود ندارد.',
+        code: 'ghost_mode_read_only',
+        readOnly: true
+      });
+    }
+
+    // Audit reads of user state and sensitive data (rate-limited per endpoint):
+    if (key === 'GET /api/data' || key === 'GET /api/me' || key.startsWith('GET /api/account') || key.startsWith('GET /api/media')) {
+      if (!global.__ghostAuditTimes) global.__ghostAuditTimes = new Map();
+      const auditKey = `${ghostSession.ghostAdmin.id}:${ghostSession.user.id}:${key}`;
+      const now = Date.now();
+      const last = global.__ghostAuditTimes.get(auditKey) || 0;
+      if (now - last > 15000) {
+        global.__ghostAuditTimes.set(auditKey, now);
+        audit(req, 'admin.impersonate.view', {
+          user: ghostSession.ghostAdmin,
+          target: ghostSession.user,
+          msg: `مشاهده اطلاعات کاربر: ${key}`,
+          act: key
+        });
+      }
+    }
+  }
+
   try { await handler(req, res); }
   catch (e) {
     if (e?.clientGone) { console.warn(key, 'client went away mid-body:', e.message); return; }

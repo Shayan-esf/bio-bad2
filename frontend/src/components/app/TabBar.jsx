@@ -76,12 +76,18 @@ export default function TabBar({ onStart }) {
         aria-label={running ? t('Resume') : t('Smart Assistant')}
       >
         <span
-          className="cir"
+          className={`cir relative ${S.active ? 'is-active-workout' : ''}`}
           onClick={handleAssistantClick}
-          role="button"
-          tabIndex={0}
         >
-          <Icon name="sparkles" />
+          {S.active ? (
+            <>
+              <Icon name="dumbbell" className="tab-dumbbell-icn" />
+             
+              <span className="tab-ai-radar-ring" aria-hidden="true" />
+            </>
+          ) : (
+            <Icon name="sparkles" />
+          )}
         </span>
         {running ? <span className="tab-time"><Elapsed start={S.active.start} /></span>
           : <span>{t('Smart Assistant')}</span>}

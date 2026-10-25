@@ -3,7 +3,9 @@ import Icon from '../../../components/ui/Icon.jsx'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import { fmtDate } from '../../../lib/i18n/format.js'
 import { useUI } from '../../../store/ui/useUI.js'
+import { useStore } from '../../../store/core/useStore.js'
 import { api } from '../../../lib/api/api.js'
+import { confirmSheet } from '../../../sheets.jsx'
 
 const rel = ts => {
   if (!ts) return 'هرگز'
@@ -18,8 +20,11 @@ export default function AdminUsersTab({
   users = [],
   openUser,
   onRefresh,
+  isUserActive,
 }) {
   const toast = useUI(s => s.toast)
+  const currentUser = useStore(s => s.user)
+  const canManageAdmins = !currentUser?.adminRole || currentUser.adminRole === 'super_admin'
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all') // all | live | active | pro | coach | admin | disabled
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -32,6 +37,31 @@ export default function AdminUsersTab({
   const [newTier, setNewTier] = useState('pro')
   const [newDays, setNewDays] = useState(30)
   const [newIsAdmin, setNewIsAdmin] = useState(false)
+  const [newAdminRole, setNewAdminRole] = useState('content_manager')
+
+  const handleQuickGhost = u => {
+    confirmSheet({
+      title: `ورود به حساب ${u.name} (Ghost Mode)؟`,
+      message: 'شما در حالت کاملاً فقط‌خواندنی (Read-Only) وارد حساب این کاربر می‌شوید تا وضعیت و باگ‌های گزارش‌شده را بررسی کنید. تمامی صفحات مشاهده‌شده در لاگ امنیتی (Audit Log) ثبت خواهد شد.',
+      confirmText: 'ورود به حساب (Ghost Mode)',
+      onConfirm: async () => {
+        try {
+          const res = await api('/api/admin/impersonate', {
+            method: 'POST',
+            body: JSON.stringify({ targetUserId: u.id, reason: 'بررسی سریع از پنل کاربران' }),
+          })
+          if (res?.ok) {
+            toast(`در حال ورود به حساب ${u.name}...`)
+            setTimeout(() => {
+              window.location.href = '/home'
+            }, 300)
+          }
+        } catch (e) {
+          toast(e.message || 'خطا در ورود به حساب کاربر')
+        }
+      },
+    })
+  }
 
   const handleCreateUser = async e => {
     e?.preventDefault()
@@ -49,6 +79,7 @@ export default function AdminUsersTab({
           tier: newTier,
           daysLeft: newTier === 'free' ? 0 : Number(newDays),
           admin: newIsAdmin,
+          adminRole: newIsAdmin ? newAdminRole : undefined,
         }),
       })
 
@@ -61,6 +92,7 @@ export default function AdminUsersTab({
         setNewTier('pro')
         setNewDays(30)
         setNewIsAdmin(false)
+        setNewAdminRole('content_manager')
         onRefresh?.()
       }
     } catch (err) {
@@ -73,7 +105,20 @@ export default function AdminUsersTab({
   const filteredUsers = (users || []).filter(u => {
     // Filter by type
     if (filter === 'live' && !u.live) return false
-    if (filter === 'active' && (!u.lastSync || Date.now() - u.lastSync > 7 * 86400000)) return false
+    if (filter === 'active') {
+      if (typeof isUserActive === 'function') {
+        if (!isUserActive(u)) return false
+      } else {
+        const now = Date.now()
+        const weekMs = 7 * 86400000
+        const isActive = (u.lastSeen && now - u.lastSeen < weekMs) ||
+          (u.lastSync && now - u.lastSync < weekMs) ||
+          (u.live) ||
+          (u.created && now - new Date(u.created).getTime() < weekMs) ||
+          (u.lastWorkout && now - new Date(u.lastWorkout).getTime() < weekMs)
+        if (!isActive) return false
+      }
+    }
     if (filter === 'disabled' && !u.disabled) return false
     if (filter === 'admin' && !u.admin) return false
     if (filter === 'pro' && u.tier !== 'pro') return false
@@ -190,7 +235,7 @@ export default function AdminUsersTab({
             className={`chip ${filter === 'active' ? 'on' : ''}`}
             onClick={() => setFilter('active')}
           >
-            فعال هفته اخیر ({toPersianDigits(users.filter(u => u.lastSync && Date.now() - u.lastSync < 7 * 86400000).length)})
+            فعال هفته اخیر ({toPersianDigits(users.filter(u => typeof isUserActive === 'function' ? isUserActive(u) : (u.lastSync && Date.now() - u.lastSync < 7 * 86400000)).length)})
           </button>
           <button
             type="button"
@@ -271,7 +316,28 @@ export default function AdminUsersTab({
                       <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--label)' }}>
                         {u.name}
                       </span>
-                      {u.admin && <span className="adm-pill acc">مدیر</span>}
+                      {u.admin && (
+                        <span
+                          className="adm-pill"
+                          style={{
+                            background: u.adminRole === 'super_admin' || !u.adminRole ? 'rgba(239,68,68,0.15)' : 'rgba(2,132,199,0.15)',
+                            color: u.adminRole === 'super_admin' || !u.adminRole ? '#ef4444' : '#0284c7',
+                            fontWeight: 800,
+                          }}
+                        >
+                          {u.adminRole === 'content_manager'
+                            ? 'مدیر محتوا'
+                            : u.adminRole === 'community_manager'
+                            ? 'مدیر اعضا'
+                            : u.adminRole === 'marketing_manager'
+                            ? 'مدیر مارکتینگ'
+                            : u.adminRole === 'support_auditor'
+                            ? 'ناظر سیستم'
+                            : u.adminRole === 'custom'
+                            ? 'ادمین سفارشی'
+                            : 'مدیر کل'}
+                        </span>
+                      )}
                       {u.tier === 'pro' && (
                         <span className="adm-pill" style={{ background: 'rgba(2,132,199,0.15)', color: '#0284c7' }}>
                           Pro {u.daysLeft ? `(${toPersianDigits(u.daysLeft)} روز)` : ''}
@@ -320,6 +386,30 @@ export default function AdminUsersTab({
                   >
                     شناسه: {u.id.slice(0, 8)}…
                   </span>
+
+                  <button
+                    type="button"
+                    onClick={e => {
+                      e.stopPropagation()
+                      handleQuickGhost(u)
+                    }}
+                    title="ورود به حساب کاربر (Ghost Mode - فقط خواندنی)"
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 8,
+                      border: '1px solid color-mix(in srgb, #8b5cf6 35%, var(--sep))',
+                      background: 'color-mix(in srgb, #8b5cf6 10%, var(--surface-2))',
+                      color: '#8b5cf6',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                  >
+                    <Icon name="ghost" size={16} />
+                  </button>
 
                   <Icon name="chevronLeft" className="chev" size={17} style={{ color: 'var(--label-3)' }} />
                 </div>
@@ -481,18 +571,48 @@ export default function AdminUsersTab({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 10, background: 'var(--surface-2)' }}>
-                <input
-                  type="checkbox"
-                  id="chk-new-admin"
-                  checked={newIsAdmin}
-                  onChange={e => setNewIsAdmin(e.target.checked)}
-                  style={{ width: 18, height: 18, cursor: 'pointer' }}
-                />
-                <label htmlFor="chk-new-admin" style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--label)', cursor: 'pointer' }}>
-                  دسترسی مدیر سیستم (Super Admin)
-                </label>
-              </div>
+              {canManageAdmins && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--sep)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <input
+                      type="checkbox"
+                      id="chk-new-admin"
+                      checked={newIsAdmin}
+                      onChange={e => setNewIsAdmin(e.target.checked)}
+                      style={{ width: 18, height: 18, cursor: 'pointer', accentColor: 'var(--acc)' }}
+                    />
+                    <label htmlFor="chk-new-admin" style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--label)', cursor: 'pointer' }}>
+                      اعطای دسترسی مدیریت به این کاربر
+                    </label>
+                  </div>
+
+                  {newIsAdmin && (
+                    <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--label-2)' }}>
+                        نقش تخصصی و سطح دسترسی مدیر:
+                      </label>
+                      <select
+                        value={newAdminRole}
+                        onChange={e => setNewAdminRole(e.target.value)}
+                        style={{
+                          padding: '7px 10px',
+                          borderRadius: 8,
+                          background: 'var(--surface)',
+                          border: '1px solid var(--sep)',
+                          color: 'var(--label)',
+                          fontSize: 12,
+                        }}
+                      >
+                        <option value="super_admin">مدیر کل سیستم (Super Admin - دسترسی نامحدود)</option>
+                        <option value="content_manager">مدیر محتوا، حرکات و برنامه‌ها (Content Manager)</option>
+                        <option value="community_manager">مدیر اعضا، مربیان و اشتراک‌ها (User Manager)</option>
+                        <option value="marketing_manager">مدیر بازاریابی، تخفیف‌ها و رشد (Marketing Manager)</option>
+                        <option value="support_auditor">ناظر و بازرس سیستم (فقط‌خواندنی - Auditor)</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
                 <button

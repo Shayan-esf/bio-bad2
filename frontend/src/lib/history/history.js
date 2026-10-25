@@ -3,7 +3,7 @@ import { syncSupersetMeta } from '../workout/superset-meta.js'
 import { todayISO, isoOf, weekKey, weekStartOf, fmtNum } from '../i18n/format.js'
 import { fmtSpeed } from '../progression/speed.js'
 import { hasIncline, inclineFrom } from '../workout/incline.js'
-import { isCardio, isBodyweightEq, isAssisted, betterWeight } from '../exercise/exercises.js'
+import { isCardio, isBodyweightEq, isAssisted, betterWeight, isMachineExercise } from '../exercise/exercises.js'
 import { barWeightFor } from '../workout/bar.js'
 import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf } from '../workout/workout-model.js'
 import { backoffAt, backoffStepOf, backoffWeights } from '../progression/backoff.js'
@@ -151,11 +151,22 @@ export function setLabel(id, s, cfg, speedUnit) {
   // to the volume those same sets still count. A set with reps and nothing cardio was a rep set.
   if (!EXPLICIT_MODES.has(cfg?.mode) && mode !== 'reps' && s.r > 0 && !(s.min > 0 || s.speed > 0 || s.sec > 0)) mode = 'reps'
   // A treadmill grade rides along when the set has one (lib/workout/incline.js); a flat set reads as it did.
-  if (mode === 'cardio') return `${s.min || 0} min @ ${fmtSpeed(s.speed || 0, speedUnit)}` + (hasIncline(s) ? ' · ' + t('{0}% incline', fmtNum(Number(s.incline))) : '')
+  if (mode === 'cardio') {
+    if (s.level != null) return `${s.min || 0} min · ${t('Level')} ${s.level}` + (hasIncline(s) ? ' · ' + t('{0}% incline', fmtNum(Number(s.incline))) : '')
+    return `${s.min || 0} min @ ${fmtSpeed(s.speed || 0, speedUnit)}` + (hasIncline(s) ? ' · ' + t('{0}% incline', fmtNum(Number(s.incline))) : '')
+  }
   // A set taken to failure carries its "F" behind the numbers, the mark lifting logs use for it;
   // the history, the text export and the set menu all read it from here.
   const fail = isFailureSet(s) ? ' ' + t('F') : ''
-  if (mode === 'time') return fmtSec(s.sec) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
+  if (mode === 'time') {
+    const isMach = isMachineExercise(c?.id, c) || s.level != null || s.min != null
+    if (isMach) {
+      const min = s.min ?? (s.sec ? Math.round(s.sec / 60) : 0)
+      const lvl = s.level ?? (s.w || 1)
+      return `${min} ${t('min')} · ${t('Level')} ${lvl}` + fail
+    }
+    return fmtSec(s.sec) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
+  }
   const bw = isBw(c)
   // A dumbbell weight that says what it means (lib/exercise/dumbbells.js, issue #474) says it here too:
   // "20 each × 8" is one 20 in each hand, "40 total × 8" both together. Spaced like the "+10 × 12"
@@ -225,7 +236,12 @@ export function setsRepsOf(cfg) {
   const mode = modeOf(cfg)
   const n = cfg.sets || 1
   if (mode === 'cardio') return `${n} × ${cfg.min || 20} min`
-  if (mode === 'time') return `${n} × ${fmtSec(cfg.sec || 45)}`
+  if (mode === 'time') {
+    if (isMachineExercise(cfg.id, cfg) || cfg.min != null) {
+      return `${n} × ${cfg.min || (cfg.sec ? Math.round(cfg.sec / 60) : 10)} min`
+    }
+    return `${n} × ${fmtSec(cfg.sec || 45)}`
+  }
   if (isPyramid(cfg)) return pyramidLabel(cfg.pyramid)
   // Triple progression's set range reads as a range too: "3–5 × 8–12".
   const sets = cfg.setsMax > n ? `${n}–${cfg.setsMax}` : n
@@ -246,7 +262,14 @@ export function exLine(cfg, unit, speedUnit) {
   if (mode === 'cardio') return `${n} × ${cfg.min || 20} min @ ${fmtSpeed(cfg.speed || 8, speedUnit)}`
   // A timed hold has no rep count to spell a split out of ("8/side" below) — "per side" says it
   // happens twice, once each side (buildWorkSets), rather than trying to divide a duration.
-  if (mode === 'time') return `${setsRepsOf(cfg)}${load}${isPerSide(cfg) ? ' · ' + t('per side') : ''}`
+  if (mode === 'time') {
+    if (isMachineExercise(cfg.id, cfg)) {
+      const min = cfg.min || (cfg.sec ? Math.round(cfg.sec / 60) : 10)
+      const lvl = cfg.level ?? (cfg.weight || 1)
+      return `${n} × ${min} min · ${t('Level')} ${lvl}${isPerSide(cfg) ? ' · ' + t('per side') : ''}`
+    }
+    return `${setsRepsOf(cfg)}${load}${isPerSide(cfg) ? ' · ' + t('per side') : ''}`
+  }
   // This is the line with room for it, so the split is spelled out: "3 × 16 · 8/side".
   const split = isPerSide(cfg) ? ' · ' + t('{0}/side', repsOf(cfg, v => fmtNum(sideReps(v)))) : ''
   return `${setsRepsOf(cfg)}${load}${split}`
@@ -584,13 +607,20 @@ function buildWorkSets(S, cfg, options = {}) {
     // becomes 2 left + 2 right, each still 30s) instead of the duration being divided. Plain
     // rows tagged with `side`, not the L/R sub-row pair reps uses (isSideSet) — there is only
     // one duration to log per row, not two independent values to track side by side.
+    const isMach = isMachineExercise(cfg.id, cfg)
     const count = isPerSide(cfg) ? n * 2 : n
     for (let i = 0; i < count; i++) {
       // Only carry a previous value over when it came from a timed set — switching an
       // exercise from reps to time must not seed the duration from a rep count.
       const prev = prevAt(i)
-      const carried = prev && prev.sec > 0 ? prev : null
-      const row = { sec: carried ? carried.sec : (cfg.sec || 45), w: carried ? (carried.w || 0) : (cfg.weight || 0), done: false }
+      const carried = prev && (prev.sec > 0 || prev.min > 0) ? prev : null
+      const min = carried?.min ?? (cfg.min || (carried?.sec ? Math.round(carried.sec / 60) : (cfg.sec ? Math.round(cfg.sec / 60) : 10)))
+      const sec = carried ? carried.sec : (cfg.sec || (min ? min * 60 : 45))
+      const level = carried?.level ?? (cfg.level ?? (carried?.w ?? (cfg.weight ?? 1)))
+      const w = carried ? (carried.w || 0) : (cfg.weight || 0)
+      const row = isMach
+        ? { min, sec: min * 60, level, w: level, done: false }
+        : { sec, w, ...(carried?.min != null ? { min } : {}), ...(carried?.level != null ? { level } : {}), done: false }
       if (isPerSide(cfg)) row.side = i % 2 === 0 ? 'L' : 'R'
       sets.push(row)
     }

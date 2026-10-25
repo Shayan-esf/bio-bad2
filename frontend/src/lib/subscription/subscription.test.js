@@ -11,6 +11,7 @@ import {
   calcPlanPrice,
   KNOWN_COUPONS,
   DEFAULT_SUBSCRIPTION,
+  effectiveSubscription,
 } from './subscription.js'
 
 describe('Subscription Domain Logic', () => {
@@ -66,12 +67,22 @@ describe('Subscription Domain Logic', () => {
     expect(withCoupon.total).toBe(Math.round(withoutCoupon.total * 0.8))
   })
 
-  it('provides comprehensive default subscription state', () => {
-    expect(DEFAULT_SUBSCRIPTION.tier).toBe('plus')
-    expect(DEFAULT_SUBSCRIPTION.cycle).toBe('halfYear')
-    expect(DEFAULT_SUBSCRIPTION.autoRenew).toBe(true)
-    expect(DEFAULT_SUBSCRIPTION.daysLeft).toBe(38)
-    expect(DEFAULT_SUBSCRIPTION.invoices).toHaveLength(2)
+  it('provides free basic default subscription state without active paid tier', () => {
+    expect(DEFAULT_SUBSCRIPTION.tier).toBe('basic')
+    expect(DEFAULT_SUBSCRIPTION.cycle).toBe('monthly')
+    expect(DEFAULT_SUBSCRIPTION.autoRenew).toBe(false)
+    expect(DEFAULT_SUBSCRIPTION.daysLeft).toBeNull()
+    expect(DEFAULT_SUBSCRIPTION.invoices).toHaveLength(0)
+
+    // Legacy mock data cleansing test
+    const legacyMock = {
+      tier: 'plus',
+      isTrial: true,
+      daysLeft: 38,
+      invoices: [{ id: 'inv_1042' }],
+    }
+    const cleansed = effectiveSubscription(legacyMock)
+    expect(cleansed.tier).toBe('basic')
   })
 
   it('supports admin-customized plan tiers and coupons', () => {

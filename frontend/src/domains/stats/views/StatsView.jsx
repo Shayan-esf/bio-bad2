@@ -18,6 +18,7 @@ import ProgressPhotosCard from '../features/progress-photos/ProgressPhotosCard.j
 import BodyMeasurementsCard from '../features/body-measurements/BodyMeasurementsCard.jsx'
 import EffortCard from '../features/effort/EffortCard.jsx'
 import GymMembershipStatsCard from '../features/gym-membership/GymMembershipStatsCard.jsx'
+import { NutritionStatsCard } from '../features/nutrition/index.js'
 
 export default function StatsView() {
   const nav = useNavigate()
@@ -31,7 +32,7 @@ export default function StatsView() {
   const bwDelta30 = bw30.length > 1 ? bw30[bw30.length - 1].w - bw30[0].w : null
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="narrow max-w-2xl w-full mx-auto flex flex-col gap-4 pb-20">
       {/* Header */}
       <PageHeader
         title={isFa ? 'آمار و تحلیل عملکرد' : t('Stats')}
@@ -78,7 +79,10 @@ export default function StatsView() {
       {/* 3. Body Weight Trend & Goals Spec Card */}
       <WeightTrendCard S={S} nav={nav} />
 
-      {/* 4. Exercise PRs & Progressive Overload Spec Card */}
+      {/* 4. Nutrition & Calorie Analytics Spec Card */}
+      <NutritionStatsCard S={S} nav={nav} />
+
+      {/* 5. Exercise PRs & Progressive Overload Spec Card */}
       <ExerciseProgressCard S={S} workouts={workouts} />
 
       {/* 5. Structural Balance Spec Card */}

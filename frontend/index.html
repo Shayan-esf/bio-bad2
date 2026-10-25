@@ -9,7 +9,7 @@
   // i18n-core RTL_LANGS is the runtime source of truth — keep this list in sync.
   try {
     var s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}');
-    var l = s.lang || 'fa';
+    var l = (s.langAuto ? 'fa' : s.lang) || 'fa';
     document.documentElement.lang = l;
     document.documentElement.dir = (l === 'ar' || l === 'fa') ? 'rtl' : 'ltr';
     var th = s.theme || 'light';
@@ -17,8 +17,30 @@
     document.documentElement.dataset.theme = th;
   } catch (e) {}
 </script>
-<title>بیو پاد - BioPad</title>
-<meta name="description" content="Personal gym & body weight tracker">
+<title>بیوپاد | پلتفرم هوشمند سلامت، تناسب اندام و بیومتریک - BioPad</title>
+<meta name="description" content="بیوپاد (BioPad)؛ سامانه جامع و هوشمند پایش بیومتریک، برنامه‌ریزی تمرینات ورزشی، ردیابی تغذیه و کالری، تحلیل خواب و ارزیابی آمادگی جسمانی.">
+<meta name="keywords" content="بیوپاد, BioPad, تناسب اندام, بدنسازی, پایش سلامت, ردیابی تمرین, بیومتریک, کالری شمار, تحلیل خواب, سلامت هوشمند, workout tracker, fitness, biometrics">
+<meta name="author" content="BioPad Team">
+<meta name="robots" content="index, follow">
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="بیوپاد | BioPad">
+<meta property="og:title" content="بیوپاد | پلتفرم هوشمند سلامت، تناسب اندام و بیومتریک - BioPad">
+<meta property="og:description" content="سامانه یکپارچه مدیریت تمرینات، پایش بیومتریک و علائم حیاتی، تغذیه و ارزیابی هوشمند آمادگی جسمانی.">
+<meta property="og:image" content="/biopod_mark.svg">
+<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:image:alt" content="لوگوی بیوپاد - BioPad Logo">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:locale:alternate" content="en_US">
+
+<!-- Twitter Cards -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="بیوپاد | BioPad">
+<meta name="twitter:description" content="پلتفرم هوشمند مدیریت تمرین، سلامت و بیومتریک BioPad">
+<meta name="twitter:image" content="/biopod_mark.svg">
+<meta name="twitter:image:alt" content="BioPad Mark">
+
 <link rel="preload" href="/fonts/IRANYekanXFaNum-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="/fonts/IRANYekanXFaNum-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,13 +50,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="بیو پاد - BioPad">
+<meta name="apple-mobile-web-app-title" content="بیوپاد">
+<meta name="application-name" content="بیوپاد">
+<meta name="msapplication-TileColor" content="#0c0e12">
+<meta name="msapplication-TileImage" content="/biopod_mark.svg">
 <!-- use-credentials: browsers fetch the manifest without cookies, even same-origin; behind an auth
      proxy (Authelia, Cloudflare Access, Teleport…) that fetch is a login redirect and the Home Screen
      icon comes out generic. iOS 26 reads the icon from the manifest, so this is where it shows. -->
 <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="/biopod_mark.svg">
 <link rel="icon" type="image/svg+xml" href="/biopod_mark.svg">
+<link rel="alternate icon" href="/biopod_mark.svg">
+<link rel="mask-icon" href="/biopod_mark.svg" color="#155DFC">
 </head>
 <body>
 <div id="root"></div>

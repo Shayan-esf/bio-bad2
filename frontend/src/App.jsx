@@ -17,6 +17,7 @@ import { installViewportGuard } from './lib/app/viewport-guard.js'
 import { installChipDrag } from './lib/app/hchips.js'
 import { syncPushSubscription } from './lib/app/push.js'
 import { MOBILE } from './lib/app/mobile.js'
+import { loadServerExercises } from './lib/exercise/exercises.js'
 import { exitWorkoutEdit, startFlow } from './sheets.jsx'
 import Icon from './components/ui/Icon.jsx'
 import BrandLoadingScreen from './components/ui/BrandLoadingScreen.jsx'
@@ -25,11 +26,13 @@ import ErrorBoundary from './components/app/ErrorBoundary.jsx'
 import Modals from './components/app/Modals.jsx'
 import Toast from './components/app/Toast.jsx'
 import SyncBanner from './components/sync/SyncBanner.jsx'
+import GhostModeBanner from './components/ui/GhostModeBanner.jsx'
 import RestTimer from './components/workout/RestTimer.jsx'
 import TimerFlash from './components/app/TimerFlash.jsx'
 import { openDeviceLinkRedeem } from './components/auth/Passkeys.jsx'
 import Login from './views/auth/Login.jsx'
 import MobileOnboarding from './views/auth/MobileOnboarding.jsx'
+import OnboardingQuestionnaireView from './views/auth/OnboardingQuestionnaireView.jsx'
 import Home from './domains/today/views/TodayView.jsx'
 import CheckIn from './views/today/CheckIn.jsx'
 import Plan from './domains/plan/views/PlanView.jsx'
@@ -59,11 +62,12 @@ import SleepTrackerView from './views/today/SleepTrackerView.jsx'
 import ReadinessDetailView from './views/today/ReadinessDetailView.jsx'
 import AiAssistantView from './views/assistant/AiAssistantView.jsx'
 import { AddonsMarketplaceView, AddonDetailView } from './views/addons/index.js'
-import SubscriptionPlansView from './views/settings/SubscriptionPlansView.jsx'
+import SubscriptionPlansView from './views/settings/SubscriptionPlansView.jsx' // subscription plans & upgrades
 import CoachTraineesView from './views/trainer/CoachTraineesView.jsx'
 import ArticlesView from './views/articles/ArticlesView.jsx'
 import ArticleDetailView from './views/articles/ArticleDetailView.jsx'
 import HealthView from './domains/health/views/HealthView.jsx'
+import NutritionAnalyticsView from './domains/stats/views/NutritionAnalyticsView.jsx'
 
 // last known scrollY per route, so back-navigation can put the page where it was
 const scrollPositions = new Map()
@@ -100,6 +104,7 @@ function Shell() {
   const isGuest = useStore(s => s.isGuest())
   const needsMobileOnboarding = useStore(s => s.needsMobileOnboarding)
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
+  useEffect(() => { loadServerExercises() }, [])
   useEffect(() => { setNav(navigate) }, [navigate])
   const lastEditPath = useRef(loc.pathname)
   // Any in-app route exit, browser back included, returns to the persisted draft and asks for a
@@ -209,11 +214,14 @@ function Shell() {
     return () => document.body.classList.remove('is-admin-route')
   }, [isAdmin])
 
+  const authed = user || isGuest
+  const hasExistingData = (Array.isArray(S?.workouts) && S.workouts.length > 0) || (Array.isArray(S?.bodyweight) && S.bodyweight.length > 0)
+  const needsOnboarding = authed && !S?.profile?.onboardingDone && !S?.profile?.onboardingSkipped && !hasExistingData && !isAdmin
+
   // The chat owns the bottom of the screen as well: its composer sits where the tabs would be.
   // The first-launch card has no tabs either: they changed the route behind it.
-  const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding
+  const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding || needsOnboarding
 
-  const authed = user || isGuest
   if (!ready && !authed) {
     return <BrandLoadingScreen message="در حال همگام‌سازی و راه‌اندازی اپلیکیشن..." />
   }
@@ -224,8 +232,9 @@ function Shell() {
           re-mounts the boundary, so the tab bar is always a way out */}
       <div id="app" className={`vfade ${isAdmin ? 'app-admin-shell' : ''}`} key={loc.pathname}>
         <ErrorBoundary>
-          {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : (
+          {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : needsOnboarding ? <OnboardingQuestionnaireView /> : (
             <Routes>
+              <Route path="/onboarding" element={<OnboardingQuestionnaireView onComplete={() => navigate('/home')} onSkip={() => navigate('/home')} />} />
               <Route path="/home" element={<Home />} />
               {/* Gym check-in — switched off in Settings, the route falls through to the
                   catch-all redirect below. */}
@@ -248,6 +257,7 @@ function Shell() {
               <Route path="/diet" element={<Navigate to="/diet-plan" replace />} />
               <Route path="/health" element={<HealthView />} />
               <Route path="/calories" element={<CalorieCounterView />} />
+              <Route path="/nutrition-analytics" element={<NutritionAnalyticsView />} />
               <Route path="/hydration" element={<HydrationView />} />
               <Route path="/caffeine" element={<CaffeineView />} />
               <Route path="/sleep" element={<SleepTrackerView />} />
@@ -288,6 +298,7 @@ function Shell() {
       {/* Outside #app: the view's fade-in animates a transform, and a fixed element inside it
           would ride along with the page for the length of it. Decides for itself when to show —
           including on the sign-in screen, when the server has just ended the session. */}
+      <GhostModeBanner />
       <SyncBanner />
       {!noTabs && <TabBar onStart={startFlow} />}
       <RestTimer />

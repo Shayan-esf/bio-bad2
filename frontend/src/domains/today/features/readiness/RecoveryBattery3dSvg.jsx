@@ -1,6 +1,7 @@
 import { useId, useMemo } from 'react'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { fmtNum } from '../../../../lib/i18n/format.js'
+import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 
 /**
  * RecoveryBattery3dSvg
@@ -94,7 +95,7 @@ export default function RecoveryBattery3dSvg({
       aria-valuenow={clampedScore}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={`میزان انرژی باتری ریکاوری: ${clampedScore} درصد`}
+      aria-label={t('Recovery battery charge: {0}%', fmtNum(clampedScore))}
     >
       <svg
         viewBox="0 0 84 118"
@@ -411,7 +412,7 @@ export default function RecoveryBattery3dSvg({
             color: theme.glow,
           }}
         >
-          <span>{isFa ? `${toPersianDigits(clampedScore)}٪` : `${clampedScore}%`}</span>
+          <span>{isFa ? `${toPersianDigits(clampedScore)}٪` : `${fmtNum(clampedScore)}%`}</span>
         </div>
       )}
     </div>

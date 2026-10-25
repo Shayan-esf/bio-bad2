@@ -100,6 +100,7 @@ vi.mock('../../sheets.jsx', () => ({
   exerciseNoteSheet: vi.fn(),
   setNoteSheet: mocks.setNoteSheet,
   sessionNoteSheet: vi.fn(),
+  sessionMediaSheet: vi.fn(),
   renameWorkoutSheet: mocks.renameWorkoutSheet,
   effortPickerSheet: mocks.effortPickerSheet,
   exerciseHistorySheet: mocks.exerciseHistorySheet,

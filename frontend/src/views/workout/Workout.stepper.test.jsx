@@ -65,6 +65,7 @@ vi.mock('../../sheets.jsx', () => ({
   barWeightSheet: vi.fn(),
   exerciseNoteSheet: vi.fn(),
   sessionNoteSheet: vi.fn(),
+  sessionMediaSheet: vi.fn(),
   renameWorkoutSheet: vi.fn(),
 }))
 vi.mock('../../components/media/Media.jsx', () => ({ default: () => null }))

@@ -1,6 +1,7 @@
+import { useMemo } from 'react'
 import { useStore } from '../../../../store/core/useStore.js'
 import { workoutDetailSheet, calendarSheet, dayOverrideSheet, bwDeltaColor, weighInsSheet } from '../../../../sheets.jsx'
-import { lastBW, streakWeeks, workoutDay } from '../../../../lib/history/history.js'
+import { lastBW, streakWeeks, workoutDay, workoutAt } from '../../../../lib/history/history.js'
 import { fmtNum } from '../../../../lib/i18n/format.js'
 import { t, getLang, baseLang } from '../../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
@@ -11,6 +12,26 @@ import Heatmap from '../../../../components/charts/Heatmap.jsx'
 export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta30 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const streak = streakWeeks(S)
+
+  // Split Adherence & Consistency Score (Last 28 Days)
+  const adherence = useMemo(() => {
+    const now = Date.now()
+    const ms28 = 28 * 86400000
+    const recentWorkouts = (workouts || []).filter(w => {
+      const ts = workoutAt(w) || (w.d ? new Date(w.d).getTime() : 0)
+      return ts >= now - ms28
+    })
+    const plannedDays = S?.weeklyPlan?.days ? Object.values(S.weeklyPlan.days).filter(Boolean).length : 0
+    const targetWeekly = plannedDays > 0 ? plannedDays : (S?.routines?.length ? Math.min(S.routines.length, 5) : 3)
+    const targetMonthly = targetWeekly * 4
+    const score = targetMonthly > 0 ? Math.min(100, Math.round((recentWorkouts.length / targetMonthly) * 100)) : 100
+    return {
+      score,
+      done: recentWorkouts.length,
+      target: targetMonthly,
+      weeklyAvg: Math.round((recentWorkouts.length / 4) * 10) / 10,
+    }
+  }, [workouts, S])
 
   return (
     <>
@@ -63,14 +84,14 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
             <div className="metric-stat-icon-wrap orange">
               <Icon name="flame" />
             </div>
-            <span className="metric-stat-badge">{isFa ? 'پیوستگی' : t('Streak')}</span>
+            <span className="metric-stat-badge">{isFa ? `${toPersianDigits(adherence.score)}٪ وفاداری` : `${adherence.score}% Split`}</span>
           </div>
           <div className="metric-stat-body">
             <div className="metric-stat-val-row">
               <span className="metric-stat-num">{isFa ? toPersianDigits(streak) : streak}</span>
               <span className="metric-stat-unit">{isFa ? 'هفته' : t('Weeks')}</span>
             </div>
-            <span className="metric-stat-lbl">{isFa ? 'استریک متوالی تمرین' : t('Week streak')}</span>
+            <span className="metric-stat-lbl">{isFa ? `پیوستگی · ${toPersianDigits(adherence.score)}٪ پایبندی اسپلیت` : `Streak · ${adherence.score}% Adherence`}</span>
           </div>
         </div>
 
@@ -145,6 +166,14 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
               {streak > 0
                 ? (isFa ? `${toPersianDigits(streak)} هفته مداوم` : `${streak} wk streak`)
                 : (isFa ? 'شروع زنجیره جدید' : 'New streak')}
+            </span>
+          </div>
+          <div className="card-spec-badge blue">
+            <span className="card-spec-dot" style={{ backgroundColor: 'var(--accent, #3b82f6)' }} />
+            <span>
+              {isFa
+                ? `پایبندی: ${toPersianDigits(adherence.score)}٪ (${toPersianDigits(adherence.done)}/${toPersianDigits(adherence.target)} جلسه)`
+                : `Adherence: ${adherence.score}% (${adherence.done}/${adherence.target})`}
             </span>
           </div>
         </div>

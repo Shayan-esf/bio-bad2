@@ -169,6 +169,48 @@ export function buildNudgeNotifications(S, now = new Date()) {
   return notifications
 }
 
+// The morning recovery check-in reminder
+export const CHECKIN_WINDOW_DAYS = 7
+const CHECKIN_ID_BASE = 3000
+
+export function buildMorningCheckInNotifications(S, now = new Date()) {
+  const r = S?.reminder
+  const enabled = r?.on && r?.morningCheckIn !== false
+  if (!enabled) return []
+
+  const timeStr = r?.morningTime || '07:30'
+  const [hour, minute] = timeStr.split(':').map(Number)
+  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return []
+
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12)
+  const notifications = []
+
+  for (let offset = 0; offset < CHECKIN_WINDOW_DAYS; offset++) {
+    const day = new Date(date)
+    day.setDate(date.getDate() + offset)
+    const iso = isoOf(day)
+
+    // Today is offset 0: if already logged, suppress notification
+    if (offset === 0) {
+      const read = S?.readiness?.[iso]
+      const slp = S?.sleep?.[iso]
+      if (read?.recorded || slp?.recorded) continue
+    }
+
+    const when = new Date(day)
+    when.setHours(hour, minute, 0, 0)
+    if (when <= now) continue
+
+    notifications.push({
+      id: CHECKIN_ID_BASE + offset,
+      title: t('Morning Recovery Check-In'),
+      body: t('How did you sleep? Check your recovery battery before today’s training.'),
+      schedule: { at: when, allowWhileIdle: true },
+    })
+  }
+  return notifications
+}
+
 // (Re)schedule the workout-day reminder: one one-off notification per future calendar date in
 // the bounded window. Cheap enough to run after any state change — the plan or the reminder time
 // may just have been edited. `interactive` gates the OS permission prompt to the Settings toggle;
@@ -180,13 +222,18 @@ export async function syncReminder(S, interactive = false) {
       ...LEGACY_REMINDER_IDS,
       ...Array.from({ length: REMINDER_WINDOW_DAYS }, (_, d) => ({ id: REMINDER_ID_BASE + d })),
       ...Array.from({ length: NUDGE_WINDOW_DAYS }, (_, d) => ({ id: NUDGE_ID_BASE + d })),
+      ...Array.from({ length: CHECKIN_WINDOW_DAYS }, (_, d) => ({ id: CHECKIN_ID_BASE + d })),
     ] }).catch(() => {})
     const r = S.reminder
     if (!r?.on) return true
     let perm = await LocalNotifications.checkPermissions()
     if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
     if (perm.display !== 'granted') return false
-    const notifications = [...buildReminderNotifications(S), ...buildNudgeNotifications(S)]
+    const notifications = [
+      ...buildReminderNotifications(S),
+      ...buildNudgeNotifications(S),
+      ...buildMorningCheckInNotifications(S),
+    ]
     if (notifications.length) await LocalNotifications.schedule({ notifications })
     return true
   } catch (e) { return false }

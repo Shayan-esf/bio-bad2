@@ -1,9 +1,15 @@
+import { useMemo } from 'react'
+import { useStore } from '../../../store/core/useStore.js'
 import { EXIDX } from '../../../lib/exercise/exercises.js'
 import { exerciseNameFor, t, baseLang, getLang } from '../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import { fmtRest } from '../../../lib/progression/duration.js'
 import { Thumb } from '../../../components/media/Media.jsx'
 import Icon from '../../../components/ui/Icon.jsx'
+import { exerciseDetailSheet } from '../../../sheets.jsx'
+import { fatigueOf } from '../../../lib/progression/recovery.js'
+import { MUSCLE_NAME } from '../../../lib/exercise/muscles.js'
+import { detectRoutineMuscleClashes } from '../../today/features/readiness/MuscleRecoveryHeatmapCard.jsx'
 
 const countItemSets = item => {
   if (!item) return 0
@@ -14,7 +20,29 @@ const countItemSets = item => {
 
 export default function RoutinePreviewDrawer({ routine, nav }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const S = useStore(s => s.S)
   const exercises = routine?.ex || []
+
+  const clashes = useMemo(() => {
+    try {
+      const fatigue = fatigueOf(S?.workouts || [], Date.now())
+      return detectRoutineMuscleClashes(routine, fatigue)
+    } catch {
+      return []
+    }
+  }, [routine, S?.workouts])
+
+  const estimatedWorkoutMinutes = useMemo(() => {
+    if (!exercises.length) return 0
+    let totalSec = 0
+    exercises.forEach((item, idx) => {
+      const sets = countItemSets(item)
+      const rest = Number(item.restSec) > 0 ? Number(item.restSec) : (S?.restSec || 90)
+      totalSec += sets * (45 + rest)
+      if (idx > 0) totalSec += 60
+    })
+    return Math.max(5, Math.round(totalSec / 60))
+  }, [exercises, S?.restSec])
 
   const handleOpen = () => {
     if (!routine?.id) return
@@ -22,6 +50,13 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
       nav('/plan/r/' + routine.id)
     } else {
       window.location.hash = '#/plan/r/' + routine.id
+    }
+  }
+
+  const handleExerciseClick = item => {
+    const ex = EXIDX[item?.id] || (item?.id ? { id: item.id, n: item.name || item.id, bp: item.bodyPart || 'other' } : null)
+    if (ex) {
+      exerciseDetailSheet(ex)
     }
   }
 
@@ -43,7 +78,15 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
   return (
     <div className="flex flex-col gap-2 pt-2 border-t border-[var(--sep)]">
       <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)] px-1">
-        <span>{isFa ? 'حرکات این روتین' : t('Routine exercises')}</span>
+        <div className="flex items-center gap-2">
+          <span>{isFa ? 'حرکات این روتین' : t('Routine exercises')}</span>
+          {estimatedWorkoutMinutes > 0 && (
+            <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-extrabold">
+              <Icon name="clock" style={{ fontSize: 11 }} />
+              <span>{isFa ? `~${toPersianDigits(estimatedWorkoutMinutes)} دقیقه` : `~${estimatedWorkoutMinutes} min`}</span>
+            </span>
+          )}
+        </div>
         <button
           type="button"
           className="text-blue-600 hover:text-blue-700 font-bold cursor-pointer bg-transparent border-0 inline-flex items-center gap-1"
@@ -53,6 +96,17 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
           <span>{isFa ? 'ویرایش حرکات' : t('Edit')}</span>
         </button>
       </div>
+
+      {clashes.length > 0 && (
+        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center gap-2 text-[11px] text-amber-700 dark:text-amber-300 font-bold">
+          <Icon name="warning" size={14} className="shrink-0 text-amber-500" />
+          <span>
+            {isFa
+              ? `هشدار ریکاوری: عضلات (${clashes.map(s => MUSCLE_NAME[s] ? t(MUSCLE_NAME[s]) : s).join('، ')}) هنوز در حال ریکاوری هستند.`
+              : t('Recovery warning: {0} are still recovering. Auto-regulate volume accordingly.', clashes.map(s => MUSCLE_NAME[s] ? t(MUSCLE_NAME[s]) : s).join(', '))}
+          </span>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-0.5">
         {exercises.map((item, idx) => {
@@ -66,7 +120,17 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
           return (
             <div
               key={`${item.id}-${idx}`}
-              className="flex items-center gap-2.5 p-2 rounded-xl bg-[var(--surface-2)]/80 hover:bg-[var(--surface-2)] transition-colors"
+              role="button"
+              tabIndex={0}
+              onClick={() => handleExerciseClick(item)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  handleExerciseClick(item)
+                }
+              }}
+              title={isFa ? 'مشاهده جزئیات حرکت' : t('View exercise details')}
+              className="flex items-center gap-2.5 p-2 rounded-xl bg-[var(--surface-2)]/80 hover:bg-[var(--surface-3)] active:scale-[0.99] transition-all cursor-pointer text-start select-none"
             >
               {/* Index Number */}
               <span className="w-5 text-[11px] font-bold text-[var(--label-3)] text-center flex-none">

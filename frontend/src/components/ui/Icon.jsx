@@ -204,9 +204,14 @@ const P = {
   drop: <path d="M12 2.8c-3.8 4.6-6.4 8.2-6.4 11.6a6.4 6.4 0 0 0 12.8 0c0-3.4-2.6-7-6.4-11.6Z" />,
   cup: <><path d="M5.2 6.8h11.6v8.4a3.8 3.8 0 0 1-3.8 3.8H9a3.8 3.8 0 0 1-3.8-3.8V6.8Z" /><path d="M16.8 9.2h2.2a2 2 0 0 1 2 2v1.2a2 2 0 0 1-2 2h-2.2" /></>,
   coffee: <><path d="M4.5 7.5h12v7a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4v-7Z" /><path d="M16.5 9.5h2a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-2M8 3.6v1.8M11 3.2v2.2M14 3.6v1.8M3.6 20.4h15.2" /></>,
+  tag: <><path d="M12.5 3.5H6a2 2 0 0 0-2 2V12l9.5 9.5a2.1 2.1 0 0 0 3 0l5-5a2.1 2.1 0 0 0 0-3L14 3.5Z" /><circle cx="8" cy="7.5" r="1.2" fill="currentColor" stroke="none" /></>,
+  arrowPath: <><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 21h5v-5" /></>,
+  cross: <path d="M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9Z" />,
 }
 
 // Aliases for common synonyms
+P.x = P.xmark
+P.close = P.xmark
 P.search = P.magnifier
 P.sliderVertical = P.slider
 P.resume = P.play
@@ -215,6 +220,9 @@ P.droplet = P.drop
 P.sliders = P.slider
 P.edit = P.pencil
 P.editNote = P.pencil
+P.refresh = P.arrowPath
+P.sync = P.arrowPath
+P['arrow-path'] = P.arrowPath
 P['arrow-right'] = P.arrowRight
 P['arrow-left'] = P.arrowLeft
 P['chevron-right'] = P.chevronRight
@@ -243,6 +251,10 @@ P.alertCircle = P.warning
 P['alert-circle'] = P.warning
 P.alertTriangle = P.warning
 P['alert-triangle'] = P.warning
+P.documentText = P.fileText
+P['document-text'] = P.fileText
+P.arrowRotate = P.arrowPath
+P['arrow-rotate'] = P.arrowPath
 P.checkCircle2 = P.checkCircle
 P['check-circle-2'] = P.checkCircle
 P.batteryCharging = <><rect x="3.4" y="6.4" width="15" height="11.2" rx="2.2" /><path d="M18.4 10.2h1.6v3.6h-1.6M11.2 9.2 8.8 12.4h3.6l-1.6 3.4" /></>
@@ -251,6 +263,8 @@ P.phone = <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5
 P.thermometer = <><path d="M14 14.8V3.5a2 2 0 0 0-4 0v11.3a4 4 0 1 0 4 0Z" /><path d="M12 9v4" /></>
 P.sensors = <><path d="M5 19a10 10 0 0 1 0-14M8 16a6 6 0 0 1 0-8M12 12h.01" /><path d="M19 5a10 10 0 0 1 0 14M16 8a6 6 0 0 1 0 8" /></>
 P.flower = <><circle cx="12" cy="12" r="3" /><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5Z" /></>
+P.ghost = <><path d="M12 3a7 7 0 0 0-7 7v10l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V10a7 7 0 0 0-7-7Z" /><circle cx="9.5" cy="10" r="1.2" fill="currentColor" stroke="none" /><circle cx="14.5" cy="10" r="1.2" fill="currentColor" stroke="none" /></>
+P.eye = <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></>
 
 
 

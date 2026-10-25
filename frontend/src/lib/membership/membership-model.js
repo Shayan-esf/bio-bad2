@@ -10,7 +10,7 @@ export const DEFAULT_MEMBERSHIP = {
   startDate: '2026-10-01',
   endDate: '2026-11-01',
   totalSessions: 12,
-  feeAmount: 1800000,
+  feeAmount: 2000000,
   feePaid: true,
   feePaidDate: '2026-10-01',
   lockerNumber: '۴۲',

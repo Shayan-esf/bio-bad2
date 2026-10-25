@@ -35,11 +35,19 @@ export default function WorkoutChips({ entries, cur, onPick }) {
       const names = c.unit.map(idx => exerciseNameText(exOr(entries[idx].id))).join(' + ')
       const label = c.unit.length > 1
         ? t('Superset {0}: {1} ({2})', c.n, names, STATE_WORD[c.state]())
-        : t('Exercise {0}: {1} ({2})', c.n, names, STATE_WORD[c.state]())
-      return <button key={c.key} type="button" className={'wchip ' + c.state + (c.current ? ' cur' : '')}
+        : c.isAdded
+          ? t('Added exercise {0}: {1} ({2})', c.n, names, STATE_WORD[c.state]())
+          : c.isReplaced
+            ? t('Replaced exercise {0}: {1} ({2})', c.n, names, STATE_WORD[c.state]())
+            : t('Exercise {0}: {1} ({2})', c.n, names, STATE_WORD[c.state]())
+      const cls = 'wchip ' + c.state + (c.current ? ' cur' : '') + (c.isAdded ? ' is-added' : '') + (c.isReplaced ? ' is-replaced' : '')
+      return <button key={c.key} type="button" className={cls}
         data-unit-key={c.key} aria-current={c.current ? 'step' : undefined} aria-label={label} title={names}
         onClick={() => onPick(c)}>
-        <span>{c.n}</span>{c.unit.length > 1 && <Icon name="link" />}
+        {c.isAdded && <span className="wchip-sym add" aria-hidden="true">+</span>}
+        <span className="wchip-num">{c.n}</span>
+        {c.isReplaced && <Icon name="swap" className="wchip-icn swap" />}
+        {c.unit.length > 1 && <Icon name="link" className="wchip-icn link" />}
       </button>
     })}
   </nav>

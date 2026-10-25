@@ -24,6 +24,8 @@ export function exerciseChips(entries, cur) {
   return supersetUnits(list).map((unit, k) => {
     const states = unit.map(idx => entryProgress(list[idx]))
     const state = states.every(s => s === 'done') ? 'done' : states.some(s => s !== 'todo') ? 'partial' : 'todo'
-    return { key: unit.join('-'), unit, n: k + 1, state, current: unit.includes(cur) }
+    const isAdded = unit.some(idx => !!list[idx]?.added)
+    const isReplaced = unit.some(idx => !!list[idx]?.replaced)
+    return { key: unit.join('-'), unit, n: k + 1, state, current: unit.includes(cur), isAdded, isReplaced }
   })
 }

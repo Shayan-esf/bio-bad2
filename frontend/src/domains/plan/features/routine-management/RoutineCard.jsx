@@ -73,19 +73,32 @@ export default function RoutineCard({
   const countLabel = isFa ? `${toPersianDigits(exCountNum)} حرکت` : exCount(exCountNum)
   const subText = [countLabel, ...days].filter(Boolean).join(' · ')
 
+  // Exercises categorization
+  const exercises = routine.ex || []
+  const cardioExCount = exercises.filter(x => EXIDX[x.id]?.cat === 'cardio' || EXIDX[x.id]?.bp === 'cardio').length
+  const warmupExCount = exercises.filter(x => ['mobility', 'stretching', 'yoga', 'rehab', 'warmup'].includes(EXIDX[x.id]?.cat)).length
+  const strengthExCount = exercises.length - cardioExCount - warmupExCount
+
+  const rName = (routine.name || '').trim().toLowerCase()
+
   // Cardio & Warm-up material detection
-  const rName = (routine.name || '').toLowerCase()
+  // A routine is pure cardio ONLY if explicitly configured, or all exercises are cardio without strength lifts
   const isCardio = routine.type === 'cardio' ||
     routine.category === 'cardio' ||
-    /هوازی|cardio|دویدن|running|تردمیل|treadmill|دوچرخه|cycling|hiit|طناب/i.test(rName) ||
-    (routine.ex || []).some(x => EXIDX[x.id]?.cat === 'cardio' || EXIDX[x.id]?.bp === 'cardio')
+    (exercises.length > 0 && cardioExCount === exercises.length) ||
+    (exercises.length > 0 && cardioExCount >= exercises.length * 0.75 && strengthExCount === 0) ||
+    (exercises.length === 0 && /^(هوازی|cardio|hiit|دویدن|running)$/i.test(rName))
 
+  // A routine is pure warm-up ONLY if explicitly configured, or all exercises are mobility/warmup
   const isWarmup = !isCardio && (
     routine.type === 'warmup' ||
     routine.category === 'warmup' ||
-    /گرم کردن|warmup|warm-up|موبیلیتی|mobility|کشش|stretching/i.test(rName) ||
-    (exCountNum > 0 && (routine.ex || []).every(x => ['mobility', 'stretching', 'yoga', 'rehab'].includes(EXIDX[x.id]?.cat)))
+    (exercises.length > 0 && warmupExCount === exercises.length) ||
+    (exercises.length === 0 && /^(گرم کردن|warmup|warm-up|موبیلیتی|mobility|کشش|stretching)$/i.test(rName))
   )
+
+  // Has auxiliary cardio component in a strength session
+  const hasCardioAddon = !isCardio && (cardioExCount > 0 || /هوازی|cardio/i.test(rName))
 
   // Card Material Styles based on type
   const glowStyle = isCardio
@@ -193,17 +206,20 @@ export default function RoutineCard({
               </span>
 
               {/* Distinct Category Tag */}
-              {isCardio && (
+              {isCardio ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex-none shadow-2xs">
                   <Icon name="figureRun" style={{ fontSize: 10.5 }} />
                   <span>{isFa ? 'هوازی و چربی‌سوزی' : 'Cardio'}</span>
                 </span>
-              )}
-
-              {isWarmup && (
+              ) : isWarmup ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none shadow-2xs">
                   <Icon name="flame" style={{ fontSize: 10.5 }} />
                   <span>{isFa ? 'گرم کردن و موبیلیتی' : 'Warm-up'}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex-none shadow-2xs">
+                  <Icon name="dumbbell" style={{ fontSize: 10.5 }} />
+                  <span>{isFa ? 'تمرین قدرتی' : 'Strength'}</span>
                 </span>
               )}
 
@@ -291,16 +307,22 @@ export default function RoutineCard({
         </div>
 
         {/* Muscles Chips or Cardio / Warmup Attribute Badges */}
-        {muscles.length > 0 && !isCardio && !isWarmup && (
+        {!isCardio && !isWarmup && (muscles.length > 0 || hasCardioAddon) && (
           <div className="flex flex-wrap gap-1.5">
             {muscles.map((m) => (
               <span
                 key={m}
-                className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
+                className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--surface-2)] text-[var(--label-1)] border border-[var(--sep)] shadow-2xs"
               >
                 {t(m)}
               </span>
             ))}
+            {hasCardioAddon && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <Icon name="figureRun" style={{ fontSize: 10 }} />
+                <span>{isFa ? '+ هوازی' : '+ Cardio'}</span>
+              </span>
+            )}
           </div>
         )}
 
@@ -321,10 +343,13 @@ export default function RoutineCard({
         {isWarmup && (
           <div className="flex flex-wrap gap-1.5">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
-              ✨ روان‌سازی مایع مفصلی
+              🌱 روان‌سازی مفاصل
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
-              🛡️ پیشگیری از کشیدگی و آسیب
+              ⚡ پیشگیری از آسیب
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+              🧘 موبیلیتی فعال
             </span>
           </div>
         )}

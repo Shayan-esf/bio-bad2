@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Carousel, BlogCard, Icon, CardIcon } from '../../../components/ui'
 import { useCategoryArticles } from '../useCategoryArticles.jsx'
+import { t, useLang, baseLang, getLang } from '../../../lib/i18n/i18n.js'
 
 const READINESS_EDUCATIONAL_POSTS = [
   {
@@ -103,9 +104,50 @@ const READINESS_EDUCATIONAL_POSTS = [
     author: { name: 'تیم پژوهشی openGym', role: 'متدهای ریکاوری' },
     tags: ['تنفس', 'پاراسمپاتیک', 'ریکاوری_سریع'],
   },
+  {
+    id: 'rpe-rir-autoregulation',
+    type: 'video',
+    category: 'تنظیم خودکار بار (Autoregulation)',
+    duration: '۰۳:۵۰',
+    date: '۶ روز پیش',
+    title: 'مقیاس RPE و RIR: مدیریت بار تمرینی بر اساس آمادگی عصبی روزانه',
+    excerpt: 'چرا وزنه ثابت در روزهای خستگی CNS به پارگی عضله و بیش‌تمرینی منجر می‌شود؟ تنظیم هوشمند تکرارهای ذخیره.',
+    gradient: 'from-emerald-950 via-teal-900 to-slate-950',
+    emojis: ['🎯', '⚖️', '🏋️'],
+    author: { name: 'دکتر کیوان سرلک', role: 'مربی ارشد بیومکانیک ورزشی' },
+    tags: ['RPE', 'RIR', 'اتورگولیشن', 'بار_تمرینی'],
+  },
+  {
+    id: 'delayed-onset-muscle-soreness',
+    type: 'article',
+    category: 'درد عضلانی تاخیری (DOMS)',
+    duration: '۴ دقیقه مطالعه',
+    date: 'هفته پیش',
+    title: 'رمزگشایی DOMS: آیا درد عضلانی نشانه حتمی پیشرفت و رشد عضله است؟',
+    excerpt: 'سوزش عضلانی ۲۴ تا ۴۸ ساعت پس از تمرین، ناشی از ریزآسیب‌های سارکومر است نه اسید لاکتیک؛ راهکارهای ریکاوری فعال.',
+    gradient: 'from-teal-950 via-slate-900 to-emerald-950',
+    emojis: ['🩹', '🧬', '🚴'],
+    author: { name: 'مهندس آرش شایگان', role: 'فیزیولوژیست تمرینات قدرتی' },
+    tags: ['DOMS', 'اسید_لاکتیک', 'ریکاوری_فعال', 'سارکومر'],
+  },
+  {
+    id: 'cold-water-immersion-hypertrophy',
+    type: 'video',
+    category: 'حوضچه یخ و هایپرتروفی',
+    duration: '۰۳:۱۵',
+    date: 'هفته پیش',
+    title: 'غوطه‌وری در آب سرد (Ice Bath): چرا بلافاصله پس از تمرین عضله‌سازی را کند می‌کند؟',
+    excerpt: 'سرکوب مسیر سیگنال‌دهی آنزیم‌های التهابی لازم برای هایپرتروفی؛ زمان‌بندی صحیح استفاده از سرما‌درمانی.',
+    gradient: 'from-cyan-950 via-teal-950 to-slate-950',
+    emojis: ['🧊', '⏱️', '🧬'],
+    author: { name: 'دکتر نیلوفر امینی', role: 'متخصص طب ورزش و توانبخشی' },
+    tags: ['حوضچه_یخ', 'التهاب', 'هایپرتروفی', 'سرما_درمانی'],
+  },
 ]
 
 export default function ReadinessBlogCard() {
+  useLang()
+  const isFa = baseLang(getLang()) === 'fa'
   const [viewMode, setViewMode] = useState('carousel')
   const [selectedPostIndex, setSelectedPostIndex] = useState(0)
   const { posts } = useCategoryArticles('readiness', READINESS_EDUCATIONAL_POSTS)
@@ -113,17 +155,17 @@ export default function ReadinessBlogCard() {
   const activePost = posts[selectedPostIndex] || posts[0]
 
   return (
-    <div className="space-y-3 mb-4" style={{ direction: 'rtl' }}>
+    <div className="space-y-3 mb-4 text-start" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       {/* Header with Mode Toggle */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2.5">
           <CardIcon name="heart" tone="emerald" size="sm" />
           <div>
             <h3 className="text-sm font-black text-[var(--label)] m-0 leading-tight">
-              آموزش و وبلاگ آمادگی و ریکاوری
+              {t('Readiness & Recovery Education')}
             </h3>
             <span className="text-[11px] font-medium text-[var(--label-2)] block mt-0.5">
-              سیستم عصبی مرکزی، HRV و بیوریتم ریکاوری
+              {t('Central nervous system, HRV & circadian recovery science')}
             </span>
           </div>
         </div>
@@ -140,7 +182,7 @@ export default function ReadinessBlogCard() {
             }`}
           >
             <Icon name="grid" size={13} />
-            <span>کاروسل</span>
+            <span>{t('Carousel')}</span>
           </button>
 
           <button
@@ -153,7 +195,7 @@ export default function ReadinessBlogCard() {
             }`}
           >
             <Icon name="note" size={13} />
-            <span>حالت وبلاگی</span>
+            <span>{t('Blog mode')}</span>
           </button>
         </div>
       </div>

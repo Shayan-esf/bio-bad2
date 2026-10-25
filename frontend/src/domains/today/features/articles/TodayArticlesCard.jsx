@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '../../../../components/ui/Icon.jsx'
+import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import { api } from '../../../../lib/api/api.js'
@@ -53,24 +54,15 @@ export default function TodayArticlesCard() {
         boxShadow: '0 4px 20px rgba(0,0,0,0.04)',
       }}
     >
-      {/* 1. Header */}
-      <div className="row between" style={{ marginBottom: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 10,
-              background: 'linear-gradient(135deg, #0284c7, #8b5cf6)',
-              color: '#fff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon name="note" size={17} />
-          </div>
-          <div>
+      {/* 1. Header with standardized icon button matching other cards */}
+      <div className="flex items-center justify-between gap-2.5 mb-3.5">
+        <div
+          onClick={() => nav('/articles')}
+          className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
+          title={isFa ? 'مشاهده همه مقالات و پادکست‌ها' : 'View all articles'}
+        >
+          <CardIcon name="note" tone="blue" size="md" className="group-hover:scale-105 transition-transform" />
+          <div className="min-w-0">
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
               {isFa ? 'دانش، مقالات و پادکست‌های روز' : 'Daily Knowledge & Podcasts'}
             </h3>
@@ -83,20 +75,11 @@ export default function TodayArticlesCard() {
         <button
           type="button"
           onClick={() => nav('/articles')}
-          style={{
-            background: 'transparent',
-            border: 0,
-            color: 'var(--acc)',
-            fontSize: 12,
-            fontWeight: 800,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
-          }}
+          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          title={isFa ? 'مشاهده همه مقالات و پادکست‌ها' : 'View all articles'}
+          aria-label={isFa ? 'مشاهده همه' : 'View all'}
         >
-          <span>{isFa ? 'مشاهده همه' : 'View all'}</span>
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
+          <Icon name="chevronRight" style={{ fontSize: 13 }} />
         </button>
       </div>
 
@@ -195,7 +178,7 @@ export default function TodayArticlesCard() {
                 </div>
               </div>
 
-              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} style={{ color: 'var(--label-3)', flexShrink: 0 }} />
+              <Icon name="chevronRight" size={14} style={{ color: 'var(--label-3)', flexShrink: 0 }} />
             </div>
           )
         })}

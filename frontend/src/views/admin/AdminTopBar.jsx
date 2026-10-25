@@ -2,6 +2,25 @@ import React from 'react'
 import Icon from '../../components/ui/Icon.jsx'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 
+function renderHeaderTitle(title) {
+  if (!title) return null
+  const match = title.match(/^(.*?)(?:\s*\(([^)]+)\))?$/)
+  if (!match || !match[2]) {
+    return <bdi>{title}</bdi>
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5" dir="rtl">
+      <bdi>{match[1].trim()}</bdi>
+      <span
+        dir="ltr"
+        className="inline-block px-1.5 py-0.5 rounded-md text-[10.5px] font-mono font-bold bg-[var(--surface-3)] text-[var(--label-2)] border border-black/5 dark:border-white/5"
+      >
+        {match[2]}
+      </span>
+    </span>
+  )
+}
+
 export default function AdminTopBar({
   activeTabTitle = 'نمای کلی و آمار',
   usersCount = 0,
@@ -20,15 +39,15 @@ export default function AdminTopBar({
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--label-3)', fontWeight: 600 }}>
           <span>کنسول مدیریت</span>
           <span>/</span>
-          <span style={{ color: 'var(--label-2)' }}>{activeTabTitle}</span>
+          <span style={{ color: 'var(--label-2)' }}>{renderHeaderTitle(activeTabTitle)}</span>
         </div>
-        <h1 style={{ margin: '3px 0 0', fontSize: '1.25rem', fontWeight: 800, color: 'var(--label)', letterSpacing: '-0.02em' }}>
-          {activeTabTitle}
+        <h1 style={{ margin: '3px 0 0', fontSize: '1.25rem', fontWeight: 800, color: 'var(--label)', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 6 }}>
+          {renderHeaderTitle(activeTabTitle)}
         </h1>
       </div>
 
       {/* Right Stats & Controls */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         {/* Live Active Pill */}
         <div
           style={{
@@ -79,10 +98,10 @@ export default function AdminTopBar({
         <button
           type="button"
           onClick={onRefresh}
-          className="btn"
           aria-label="refresh"
           disabled={isRefreshing}
           style={{
+            width: 'auto',
             padding: '7px 14px',
             borderRadius: 12,
             background: 'var(--surface)',
@@ -90,7 +109,7 @@ export default function AdminTopBar({
             color: 'var(--label)',
             fontSize: 12.5,
             fontWeight: 700,
-            display: 'flex',
+            display: 'inline-flex',
             alignItems: 'center',
             gap: 6,
             cursor: isRefreshing ? 'wait' : 'pointer',
@@ -114,8 +133,8 @@ export default function AdminTopBar({
           <button
             type="button"
             onClick={onExitAdmin}
-            className="btn"
             style={{
+              width: 'auto',
               padding: '7px 12px',
               borderRadius: 12,
               background: 'var(--surface)',
@@ -123,7 +142,7 @@ export default function AdminTopBar({
               color: 'var(--label-2)',
               fontSize: 12.5,
               fontWeight: 700,
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
               cursor: 'pointer',

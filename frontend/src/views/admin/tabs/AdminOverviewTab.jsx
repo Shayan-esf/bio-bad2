@@ -3,6 +3,19 @@ import Icon from '../../../components/ui/Icon.jsx'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import { fmtDate, fmtNum } from '../../../lib/i18n/format.js'
 
+const TIER_PRICES = {
+  plus: 99000,
+  pro: 169000,
+  coach: 299000,
+}
+
+const formatUptimeFa = s => {
+  if (!s || s < 60) return `${toPersianDigits(Math.floor(s || 0))} ثانیه`
+  if (s < 3600) return `${toPersianDigits(Math.floor(s / 60))} دقیقه`
+  if (s < 86400) return `${toPersianDigits(Math.floor(s / 3600))} ساعت`
+  return `${toPersianDigits(Math.floor(s / 86400))} روز`
+}
+
 export default function AdminOverviewTab({
   users = [],
   liveUsers = [],
@@ -10,14 +23,22 @@ export default function AdminOverviewTab({
   disabledCount = 0,
   invitesCount = 0,
   inviteOnly = false,
+  serverInfo = null,
   openUser,
   onNavigateTab,
 }) {
   const totalWorkouts = users.reduce((acc, u) => acc + (u.workouts || 0), 0)
   const usersWithPush = users.filter(u => u.hasPush).length
   const adminsCount = users.filter(u => u.admin).length
-  const proSubscribersCount = users.filter(u => u.admin || (u.workouts && u.workouts > 10)).length
-  const estimatedMonthlyRevenue = (proSubscribersCount * 149000).toLocaleString('fa-IR')
+
+  // Calculate real paid subscribers based on actual backend tier
+  const paidUsers = users.filter(u => !u.disabled && u.tier && u.tier !== 'free' && u.tier !== 'basic')
+  const paidSubscribersCount = paidUsers.length
+  const totalMonthlyRevenue = paidUsers.reduce((sum, u) => sum + (TIER_PRICES[u.tier] || 0), 0)
+  const formattedRevenue = toPersianDigits(totalMonthlyRevenue.toLocaleString('fa-IR'))
+
+  const isServerOk = serverInfo ? (serverInfo.ok && serverInfo.writable !== false) : true
+  const uptimeText = serverInfo?.uptime ? formatUptimeFa(serverInfo.uptime) : null
 
   const kpis = [
     {
@@ -46,9 +67,9 @@ export default function AdminOverviewTab({
     {
       id: 'subscriptions',
       title: 'مشترکین فعال پرو و مربی',
-      value: toPersianDigits(proSubscribersCount),
+      value: toPersianDigits(paidSubscribersCount),
       unit: 'اشتراک',
-      sub: `تخمین درآمد ماهانه: ${estimatedMonthlyRevenue} تومان`,
+      sub: paidSubscribersCount > 0 ? `درآمد ماهانه: ${formattedRevenue} تومان` : 'بدون مشترک فعال پولی',
       icon: 'star',
       color: 'var(--yellow, #eab308)',
       accentBg: 'color-mix(in srgb, var(--yellow, #eab308) 12%, transparent)',
@@ -57,11 +78,13 @@ export default function AdminOverviewTab({
     {
       id: 'server_health',
       title: 'پایداری و سلامت سرویس',
-      value: '۹۹.۹٪',
-      unit: 'آپ‌تایم',
-      sub: `${toPersianDigits(disabledCount)} کاربر مسدود یا غیرفعال`,
-      icon: 'checkCircle2',
-      color: 'var(--blue, #3b82f6)',
+      value: isServerOk ? '۱۰۰٪' : 'خطا',
+      unit: isServerOk ? 'آنلاین و پایدار' : 'قطع ارتباط',
+      sub: uptimeText
+        ? `آپ‌تایم: ${uptimeText} · ${toPersianDigits(disabledCount)} کاربر مسدود`
+        : `${toPersianDigits(disabledCount)} کاربر مسدود یا غیرفعال`,
+      icon: isServerOk ? 'checkCircle2' : 'alertCircle',
+      color: isServerOk ? 'var(--blue, #3b82f6)' : 'var(--red, #ef4444)',
       accentBg: 'color-mix(in srgb, var(--blue, #3b82f6) 12%, transparent)',
       onClick: () => onNavigateTab?.('system'),
     },

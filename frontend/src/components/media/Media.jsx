@@ -11,7 +11,9 @@ import CustomMedia, { CustomThumb } from './CustomMedia.jsx'
 // name files of the shipped dataset (a stray img/gif on a custom exercise, written by a fork, is
 // ignored). The split is by component, not by branch, so each side keeps its own hooks in order.
 export default function Media(p) {
-  return isCustomEx(p.ex) ? <CustomMedia {...p} /> : <BuiltinMedia {...p} />
+  const hasDirectMedia = !!((p.ex?.img && (p.ex.img.startsWith('/') || p.ex.img.startsWith('http') || p.ex.img.startsWith('data:'))) ||
+                            (p.ex?.gif && (p.ex.gif.startsWith('/') || p.ex.gif.startsWith('http') || p.ex.gif.startsWith('data:'))))
+  return (isCustomEx(p.ex) && !hasDirectMedia) ? <CustomMedia {...p} /> : <BuiltinMedia {...p} />
 }
 
 function MediaFullscreenModal({ ex, body, onClose }) {
@@ -287,7 +289,9 @@ export function autoplayMuted(el) {
 // broken-image glyph in a list of them (#281). The failure is remembered per image, so a list
 // that re-renders does not ask again; a new exercise in the same slot tries its own.
 export function Thumb(p) {
-  return isCustomEx(p.ex) ? <CustomThumb {...p} /> : <BuiltinThumb {...p} />
+  const hasDirectMedia = !!((p.ex?.img && (p.ex.img.startsWith('/') || p.ex.img.startsWith('http') || p.ex.img.startsWith('data:'))) ||
+                            (p.ex?.gif && (p.ex.gif.startsWith('/') || p.ex.gif.startsWith('http') || p.ex.gif.startsWith('data:'))))
+  return (isCustomEx(p.ex) && !hasDirectMedia) ? <CustomThumb {...p} /> : <BuiltinThumb {...p} />
 }
 function BuiltinThumb({ ex }) {
   const body = useStore(s => figureOf(s.S))

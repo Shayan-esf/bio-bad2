@@ -1,9 +1,8 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
-import { baseLang, getLang } from '../../lib/i18n/i18n.js'
-import { todayISO } from '../../lib/i18n/format.js'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+import { t, useLang, baseLang, getLang } from '../../lib/i18n/i18n.js'
+import { todayISO, fmtNum } from '../../lib/i18n/format.js'
 import {
   calculateComprehensiveReadiness,
 } from '../../lib/readiness/readiness-model.js'
@@ -13,21 +12,27 @@ import RecoveryBattery3dSvg from '../../domains/today/features/readiness/Recover
 import ReadinessPillarsCard from '../../domains/today/features/readiness/ReadinessPillarsCard.jsx'
 import ReadinessCheckInSection from '../../domains/today/features/readiness/ReadinessCheckInSection.jsx'
 import ReadinessWeeklyTrendCard from '../../domains/today/features/readiness/ReadinessWeeklyTrendCard.jsx'
+import HealthSyncStatusCard from '../../domains/today/features/readiness/HealthSyncStatusCard.jsx'
+import RecoveryTimeCountdownCard from '../../domains/today/features/readiness/RecoveryTimeCountdownCard.jsx'
+import MuscleRecoveryHeatmapCard from '../../domains/today/features/readiness/MuscleRecoveryHeatmapCard.jsx'
 import AchievementBadgesCard from '../../components/badges/AchievementBadgesCard.jsx'
 import { evaluateReadinessBadges } from '../../lib/badges/badges-model.js'
 import ReadinessShareDialog from './readiness/ReadinessShareDialog.jsx'
 import ReadinessInfoDialog from './readiness/ReadinessInfoDialog.jsx'
 import ReadinessBlogCard from './readiness/ReadinessBlogCard.jsx'
+import ReadinessComingSoonModal from './readiness/ReadinessComingSoonModal.jsx'
 
 export default function ReadinessDetailView() {
-  const nav = useNavigate()
+  useLang()
   const isFa = baseLang(getLang()) === 'fa'
+  const nav = useNavigate()
   const S = useStore(s => s.S)
 
   const [currentIso, setCurrentIso] = useState(todayISO())
   const [showCheckInForm, setShowCheckInForm] = useState(false)
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const [showComingSoonModal, setShowComingSoonModal] = useState(true)
 
   const readiness = useMemo(
     () => calculateComprehensiveReadiness(S, currentIso),
@@ -43,27 +48,23 @@ export default function ReadinessDetailView() {
     <div className="narrow pb-20 select-none text-start">
       {/* 1. Universal Centralized Page Header */}
       <PageHeader
-        title={isFa ? 'باتری آمادگی و ریکاوری عصبی' : 'CNS Battery & Readiness'}
-        subtitle={
-          isFa
-            ? 'پایش ۳ بعدی شارژ بدن بر اساس خواب، استرس و بار تمرینی'
-            : '3D biological battery & recovery model'
-        }
+        title={t('CNS Battery & Readiness')}
+        subtitle={t('3D biological battery & recovery model based on sleep, stress, and training strain')}
         icon="bolt"
         iconColor="emerald"
         iconSize="lg"
         onBack={() => nav(-1)}
         onShare={() => setShowShareDialog(true)}
-        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه آمادگی' : 'Share readiness summary'}
+        shareTitle={t('Share readiness summary')}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی باتری آمادگی و CNS' : 'Readiness science guide'}
+        infoTitle={t('Readiness science guide')}
         actions={
           <button
             type="button"
             className="iconbtn"
             onClick={() => setShowCheckInForm(prev => !prev)}
-            aria-label={showCheckInForm ? (isFa ? 'بستن فرم' : 'Close') : (isFa ? 'خوداظهاری مود' : 'Log Mood')}
-            title={showCheckInForm ? (isFa ? 'بستن فرم' : 'Close') : (isFa ? 'خوداظهاری مود' : 'Log Mood')}
+            aria-label={showCheckInForm ? t('Close') : t('Log Mood')}
+            title={showCheckInForm ? t('Close') : t('Log Mood')}
           >
             <Icon name="pencil" style={{ fontSize: 17 }} />
           </button>
@@ -82,37 +83,37 @@ export default function ReadinessDetailView() {
                   color: readiness.pillFg,
                 }}
               >
-                {readiness.pillFa}
+                {isFa ? (readiness.pillFa || readiness.pill) : (readiness.pill || readiness.pillFa)}
               </span>
               <span className="text-[11.5px] font-bold text-[var(--label-2)]">
-                {isFa ? `شارژ باتری عصبی: ${toPersianDigits(readiness.score)}٪` : `Charge: ${readiness.score}%`}
+                {t('CNS Battery Charge: {0}%', fmtNum(readiness.score))}
               </span>
             </div>
 
             <h2 className="text-[22px] font-black text-[var(--label)] tracking-tight leading-snug m-0">
-              {readiness.labelFa}
+              {isFa ? (readiness.labelFa || readiness.label) : (readiness.label || readiness.labelFa)}
             </h2>
 
             <p className="text-[12.5px] text-[var(--label-2)] mt-2 font-medium leading-relaxed m-0">
-              {readiness.descFa}
+              {isFa ? (readiness.descFa || readiness.desc) : (readiness.desc || readiness.descFa)}
             </p>
 
             {/* Quick 3 Pillar Tags */}
             <div className="flex items-center gap-2 mt-3.5 pt-3 border-t border-black/[0.05] dark:border-white/[0.06] flex-wrap text-[11px] font-extrabold">
               <div className="flex items-center gap-1 text-[var(--label)] bg-white dark:bg-white/[0.05] px-2.5 py-1 rounded-lg border border-black/[0.04] dark:border-white/[0.05] shadow-2xs">
                 <Icon name="moon" style={{ fontSize: 12, color: '#0284C7' }} />
-                <span>{isFa ? 'خواب:' : 'Sleep:'}</span>
-                <span className="text-[#0284C7]">{toPersianDigits(readiness.pillars.sleep.score)}٪</span>
+                <span>{t('Sleep:')}</span>
+                <span className="text-[#0284C7]">{fmtNum(readiness.pillars.sleep.score)}%</span>
               </div>
               <div className="flex items-center gap-1 text-[var(--label)] bg-white dark:bg-white/[0.05] px-2.5 py-1 rounded-lg border border-black/[0.04] dark:border-white/[0.05] shadow-2xs">
                 <Icon name="sparkles" style={{ fontSize: 12, color: '#10B981' }} />
-                <span>{isFa ? 'استرس و مود:' : 'Mood:'}</span>
-                <span className="text-emerald-600 dark:text-emerald-400">{toPersianDigits(readiness.pillars.stressMood.score)}٪</span>
+                <span>{t('Mood:')}</span>
+                <span className="text-emerald-600 dark:text-emerald-400">{fmtNum(readiness.pillars.stressMood.score)}%</span>
               </div>
               <div className="flex items-center gap-1 text-[var(--label)] bg-white dark:bg-white/[0.05] px-2.5 py-1 rounded-lg border border-black/[0.04] dark:border-white/[0.05] shadow-2xs">
                 <Icon name="dumbbell" style={{ fontSize: 12, color: '#F59E0B' }} />
-                <span>{isFa ? 'آمادگی عضلانی:' : 'Muscles:'}</span>
-                <span className="text-amber-600 dark:text-amber-400">{toPersianDigits(readiness.pillars.strain.score)}٪</span>
+                <span>{t('Muscles:')}</span>
+                <span className="text-amber-600 dark:text-amber-400">{fmtNum(readiness.pillars.strain.score)}%</span>
               </div>
             </div>
           </div>
@@ -133,10 +134,10 @@ export default function ReadinessDetailView() {
             </div>
             <div>
               <h3 className="m-0 text-[13.5px] font-black text-[var(--label)]">
-                {isFa ? 'تجویز هوشمند شدت تمرین امروز' : 'Daily Training Prescription'}
+                {t('Daily Training Prescription')}
               </h3>
               <span className="text-[11px] text-[var(--label-2)]">
-                {isFa ? 'تطبیق فشار ست‌ها با شارژ سیستم عصبی' : 'CNS strain auto-regulation'}
+                {t('CNS strain auto-regulation')}
               </span>
             </div>
           </div>
@@ -148,10 +149,10 @@ export default function ReadinessDetailView() {
 
         <div className="mt-2.5 p-3 rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.05] shadow-2xs">
           <div className="text-[12.5px] font-black text-[var(--label)] mb-1">
-            {readiness.recommendation.titleFa}
+            {isFa ? (readiness.recommendation.titleFa || readiness.recommendation.title) : (readiness.recommendation.title || readiness.recommendation.titleFa)}
           </div>
           <p className="text-[12px] text-[var(--label-2)] leading-relaxed m-0 font-medium">
-            {readiness.recommendation.volumeAdviceFa}
+            {isFa ? (readiness.recommendation.volumeAdviceFa || readiness.recommendation.volumeAdvice) : (readiness.recommendation.volumeAdvice || readiness.recommendation.volumeAdviceFa)}
           </p>
         </div>
       </section>
@@ -164,20 +165,29 @@ export default function ReadinessDetailView() {
         />
       )}
 
+      {/* Biological Recovery Time Countdown & Wearable Incentive */}
+      <RecoveryTimeCountdownCard />
+
+      {/* Wearable Biometric Sync Status Card */}
+      <HealthSyncStatusCard />
+
       {/* 5. The 3 Dependency Pillars Breakdown */}
       <ReadinessPillarsCard
         pillars={readiness.pillars}
         onOpenCheckIn={() => setShowCheckInForm(true)}
       />
 
+      {/* Muscle Soreness & Fatigue Heatmap Card */}
+      <MuscleRecoveryHeatmapCard />
+
       {/* Achievement Badges Card */}
       {readinessBadgeScopes.length > 0 && (
         <div className="mb-4">
           <AchievementBadgesCard
-            title={isFa ? 'نشان‌های ریکاوری و آمادگی' : 'Recovery & Readiness Badges'}
+            title={t('Recovery & Readiness Badges')}
             scopes={readinessBadgeScopes}
             accent="#10B981"
-            unitLabel={isFa ? 'نشان' : 'Badge'}
+            unitLabel={t('Badge')}
           />
         </div>
       )}
@@ -193,11 +203,11 @@ export default function ReadinessDetailView() {
         isOpen={showShareDialog}
         onClose={() => setShowShareDialog(false)}
         score={readiness.score}
-        labelFa={readiness.labelFa}
+        label={isFa ? (readiness.labelFa || readiness.label) : (readiness.label || readiness.labelFa)}
         sleepScore={readiness.pillars?.sleep?.score || 80}
         moodScore={readiness.pillars?.stressMood?.score || 80}
         strainScore={readiness.pillars?.strain?.score || 80}
-        prescription={readiness.prescription?.headlineFa || readiness.descFa}
+        prescription={isFa ? (readiness.recommendation?.titleFa || readiness.descFa) : (readiness.recommendation?.title || readiness.desc)}
         onCopySuccess={msg => nav && window?.dispatchEvent(new CustomEvent('biopad-toast', { detail: msg }))}
       />
 
@@ -205,6 +215,13 @@ export default function ReadinessDetailView() {
       <ReadinessInfoDialog
         isOpen={showInfoDialog}
         onClose={() => setShowInfoDialog(false)}
+      />
+
+      {/* Under Preparation & Coming Soon Modal */}
+      <ReadinessComingSoonModal
+        isOpen={showComingSoonModal}
+        onClose={() => setShowComingSoonModal(false)}
+        onBack={() => nav(-1)}
       />
     </div>
   )

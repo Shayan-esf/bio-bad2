@@ -6,16 +6,76 @@ import { t, getVersion, exerciseNameSearchText } from '../i18n/i18n-core.js'
 
 export { EXDB }
 
+// Coaching data, cues, common mistakes, tempo, and translation enrichments
+export const EXERCISE_ENRICHMENTS = {
+  '4208': {
+    tempo: 'X-0-1-0',
+    rest: 60,
+    descFa: 'پرش انفجاری روی جعبه با هر دو پا و فرود یا گام کنترل‌شده با یک پا. این تمرین باعث تقویت توان انفجاری دوپا و ثبات و کنترل اکسنتریک تک‌پایی می‌شود.',
+    descEn: 'Jump up onto a box with both feet and step down smoothly with one. It builds explosive bilateral leg power while developing single-leg eccentric control and joint stability.',
+    instructionsFa: [
+      'رو به جعبه محکم با پاهایی به عرض شانه بایستید و سینه را بالا نگه دارید.',
+      'دست‌ها را به عقب تاب دهید، زانوها را در وضعیت نیمه‌اسکات خم کنید و با هر دو پا انفجاری به روی جعبه بپرید.',
+      'روی مرکز جعبه به نرمی و با زانوهای خمیده فرود بیایید تا ضربه جذب شود.',
+      'روی جعبه کاملاً صاف بایستید و مفاصل لگن و زانو را باز کنید.',
+      'با دقت با یک پا به آرامی پایین بیایید و سپس پای دیگر را روی زمین بگذارید.',
+      'وضعیت بدن را مرتب کنید و حرکت را تکرار نمایید؛ در هر تکرار پای فرود را جابه‌جا کنید.'
+    ],
+    instructionsEn: [
+      'Stand facing a sturdy box with feet shoulder-width apart and chest upright.',
+      'Swing arms backward, bend knees into a quarter-squat, and jump explosively onto the box with both feet.',
+      'Land softly in the center of the box with knees slightly bent to absorb impact.',
+      'Stand fully upright, extending hips and knees at the top of the box.',
+      'Carefully step down with one leg first, followed by the other.',
+      'Reset your stance and repeat, alternating the step-down leg on each repetition.'
+    ],
+    cues: {
+      fa: [
+        'تاب هماهنگ دست‌ها: دست‌ها را هم‌زمان با خم شدن زانوها به عقب ببرید تا بیشترین توان پرتابی ایجاد شود.',
+        'فرود نرم و بی‌صدا: روی سینه و پنجه پا فرود بیایید و ضربه را با خم کردن ملایم زانوها مستهلک کنید.',
+        'تثبیت کامل در بالا: قبل از پایین آمدن، قامت خود را روی جعبه کاملاً صاف و مفاصل لگن را باز کنید.',
+        'گام تک‌پایی کنترل‌شده: به پایین نپرید؛ با گام تک‌پایی و تمرکز روی کنترل عضله فرود بیایید.'
+      ],
+      en: [
+        'Synchronized arm swing: swing arms back during the dip to maximize vertical drive.',
+        'Soft and quiet landing: absorb impact through the balls of the feet and bent knees.',
+        'Full extension at top: stand completely upright with hips extended before stepping down.',
+        'Controlled step-down: step down one leg at a time rather than jumping down.'
+      ]
+    },
+    mistakes: {
+      fa: [
+        'کوبیدن پاها روی جعبه و فرود با زانوهای قفل‌شده (فشار مخرب روی مفصل زانو)',
+        'پریدن مستقیم به پایین به جای گام تک‌پایی (خطر آسیب به تاندون آشیل)',
+        'خم شدن بیش از حد بالاتنه به جلو در زمان پرش یا فرود',
+        'فرود در لبه جعبه به جای مرکز سطح مقطع'
+      ],
+      en: [
+        'Landing with locked knees and heavy impact on the box joints.',
+        'Jumping down from the box instead of stepping down smoothly.',
+        'Excessive forward trunk lean during take-off or landing.',
+        'Landing too close to the box edge instead of the center.'
+      ]
+    }
+  }
+}
+
 // EXDB carries each exercise as the catalogue describes it in words (target, secondary muscles).
 // Where someone has drawn the muscles more precisely (catalogue "muscleMap": the compound lifts,
 // machines and Olympic lifts, ExRx-informed and owner-approved), that layer is applied here, so
 // the pickers and every muscle map see the corrected model while EXDB stays the plain list.
 const catalogueExercise = ex => {
   const metadata = MUSCLE_MAP[ex?.id]
-  if (!metadata) return ex
-  const out = { ...ex, ...metadata }
-  if (Array.isArray(out.primaries)) out.primaries = [...out.primaries]
-  if (Array.isArray(out.secondaries)) out.secondaries = [...out.secondaries]
+  const enrichment = EXERCISE_ENRICHMENTS[ex?.id]
+  let out = ex
+  if (metadata) {
+    out = { ...out, ...metadata }
+    if (Array.isArray(out.primaries)) out.primaries = [...out.primaries]
+    if (Array.isArray(out.secondaries)) out.secondaries = [...out.secondaries]
+  }
+  if (enrichment) {
+    out = { ...out, ...enrichment }
+  }
   return out
 }
 
@@ -86,6 +146,44 @@ export function registerCustom(list) {
   xs.forEach(e => { EXIDX[e.id] = e })
 }
 
+// Server-added catalogue exercises managed via Admin panel and stored in backend DB.
+let serverExercises = []
+const serverExerciseListeners = new Set()
+
+export function getServerExercises() {
+  return serverExercises
+}
+
+export function subscribeServerExercises(fn) {
+  serverExerciseListeners.add(fn)
+  return () => serverExerciseListeners.delete(fn)
+}
+
+export function setServerExercises(list) {
+  const clean = (Array.isArray(list) ? list : []).filter(e => e && e.id != null)
+  serverExercises = clean
+  clean.forEach(e => {
+    EXIDX[e.id] = e
+  })
+  serverExerciseListeners.forEach(fn => {
+    try { fn(serverExercises) } catch {}
+  })
+}
+
+export async function loadServerExercises() {
+  try {
+    const { api } = await import('../api/api.js')
+    const res = await api('/api/exercises')
+    if (res?.exercises && Array.isArray(res.exercises)) {
+      setServerExercises(res.exercises)
+      return res.exercises
+    }
+  } catch {
+    // offline or backend not available
+  }
+  return serverExercises
+}
+
 // Whether an exercise is one of the user's own (#378, #358). Where it lives decides, not the
 // `custom` flag alone: a plan import before 1.3.8 (a shared plan file, a plan from the AI coach)
 // stored its exercises without the flag, and those were left with no Edit, no Delete and a
@@ -107,8 +205,8 @@ export function healCustomEx(list) {
   })
   return changed ? out : list
 }
-// Full searchable catalogue — customs first so your own exercises are easy to find.
-export const allExercises = st => [...(st.customEx || []), ...CATALOGUE]
+// Full searchable catalogue — customs first, then server catalogue additions, then built-in.
+export const allExercises = st => [...(st?.customEx || []), ...serverExercises, ...CATALOGUE]
 
 function searchableText(value) {
   if (Array.isArray(value)) return value.map(searchableText).join(' ')
@@ -182,13 +280,49 @@ export const figureOf = S => (S?.exFigure === 'female' || S?.exFigure === 'male'
   ? S.exFigure
   : (S?.body === 'female' ? 'female' : 'male')
 const drawing = (ex, figure) => (figure === 'female' ? ex.fv : figure === 'male' ? ex.mv : null) || null
-export const imgSrc = (ex, figure) => IMG_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex.img)
-export const gifSrc = (ex, figure) => GIF_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.mp4' : ex.gif)
+export const imgSrc = (ex, figure) => {
+  if (ex?.img && (ex.img.startsWith('http://') || ex.img.startsWith('https://') || ex.img.startsWith('data:') || ex.img.startsWith('/'))) return ex.img
+  return IMG_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex?.img)
+}
+export const gifSrc = (ex, figure) => {
+  if (ex?.gif && (ex.gif.startsWith('http://') || ex.gif.startsWith('https://') || ex.gif.startsWith('data:') || ex.gif.startsWith('/'))) return ex.gif
+  return GIF_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.mp4' : ex?.gif)
+}
 // The catalogue's animations are short MP4 loops; a fork's or an older build's may still be GIFs.
 export const isVideoSrc = src => /\.(mp4|webm)(\?|$)/i.test(src || '')
 
 // Cardio exercises log time + speed instead of weight × reps.
 export const isCardio = idOrEx => (typeof idOrEx === 'string' ? EXIDX[idOrEx] : idOrEx)?.bp === 'cardio'
+
+// Machine / apparatus exercises for telemetry and resistance (minutes and level instead of seconds and weight).
+const MACHINE_EQ = new Set([
+  'leverage machine',
+  'smith machine',
+  'sled machine',
+  'cable',
+  'stationary bike',
+  'elliptical machine',
+  'stepmill machine',
+  'skierg machine',
+  'upper body ergometer',
+])
+const MACHINE_NAME = /machine|\bbike\b|bicycle|elliptical|\brow(ing|er)?\b|stair|stepper|stepmill|skierg|ergometer|cross ?trainer|treadmill|\bcable\b/i
+const FA_MACHINE = /دستگاه|دوچرخه|تردمیل|الپتیکال|اسکی فضایی|پله|استپ‌میل|استپ میل|قایقی|روئینگ|ارگومتر|سیم‌کش|سیم کش/
+
+export function isMachineExercise(idOrEx, cfg) {
+  if (cfg?.isMachine != null) return !!cfg.isMachine
+  if (cfg?.level != null) return true
+  if (cfg?.unit === 'min' || cfg?.timeUnit === 'min') return true
+  const ex = typeof idOrEx === 'string' ? EXIDX[idOrEx] : idOrEx
+  if (!ex) return false
+  const eq = String(ex.eq || '').toLowerCase()
+  if (MACHINE_EQ.has(eq) || eq.includes('machine') || eq.includes('bike') || eq.includes('cable')) return true
+  const n = String(ex.n || '')
+  if (MACHINE_NAME.test(n)) return true
+  const nameFa = String(ex.nameFa || ex.fa || '')
+  if (FA_MACHINE.test(nameFa)) return true
+  return false
+}
 
 // Exercises the dataset already knows carry no external load (issue #32) — a quarter of the
 // catalogue. This seeds the `bw` flag on a fresh config so a push-up never asks for a weight

@@ -12,6 +12,7 @@ import {
   formatToman,
   KNOWN_COUPONS,
   DEFAULT_SUBSCRIPTION,
+  effectiveSubscription,
 } from '../../lib/subscription/subscription.js'
 import SubscriptionGem from '../../components/subscription/SubscriptionGem.jsx'
 import Icon from '../../components/ui/Icon.jsx'
@@ -24,10 +25,11 @@ export default function SubscriptionManagementView() {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
-  const sub = S?.subscription || DEFAULT_SUBSCRIPTION
+  const sub = effectiveSubscription(S?.subscription)
   const allTiers = getActivePlanTiers(S)
-  const tier = allTiers[sub.tier] || allTiers.plus || PLAN_TIERS.plus
-  const cycle = BILLING_CYCLES[sub.cycle] || BILLING_CYCLES.halfYear
+  const tier = allTiers[sub.tier] || allTiers.basic || PLAN_TIERS.basic
+  const cycle = BILLING_CYCLES[sub.cycle] || BILLING_CYCLES.monthly
+  const isBasic = sub.tier === 'basic'
 
   const [couponCode, setCouponCode] = useState('')
   const [couponModalOpen, setCouponModalOpen] = useState(false)
@@ -35,7 +37,7 @@ export default function SubscriptionManagementView() {
 
   // Remaining days percentage progress
   const daysTotal = Math.max(1, sub.periodDays || (sub.cycle === 'halfYear' ? 180 : 30))
-  const daysLeft = Math.max(0, sub.daysLeft ?? 38)
+  const daysLeft = Math.max(0, sub.daysLeft ?? (isBasic ? 0 : 30))
   const daysPassed = Math.max(0, daysTotal - daysLeft)
   const progressPct = Math.min(100, Math.round((daysPassed / daysTotal) * 100))
 
@@ -179,20 +181,35 @@ export default function SubscriptionManagementView() {
                 </span>
               )}
 
-              <span
-                style={{
-                  padding: '3px 8px',
-                  borderRadius: 8,
-                  background: sub.autoRenew ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
-                  color: sub.autoRenew ? '#059669' : '#dc2626',
-                  fontSize: 11,
-                  fontWeight: 700,
-                }}
-              >
-                {sub.autoRenew
-                  ? (isFa ? 'تمدید خودکار فعال' : 'Auto-renew ON')
-                  : (isFa ? 'تمدید خودکار خاموش' : 'Auto-renew OFF')}
-              </span>
+              {isBasic ? (
+                <span
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: 8,
+                    background: 'rgba(16, 185, 129, 0.12)',
+                    color: '#059669',
+                    fontSize: 11,
+                    fontWeight: 700,
+                  }}
+                >
+                  {isFa ? 'رایگان برای همیشه' : 'Free Forever'}
+                </span>
+              ) : (
+                <span
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: 8,
+                    background: sub.autoRenew ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                    color: sub.autoRenew ? '#059669' : '#dc2626',
+                    fontSize: 11,
+                    fontWeight: 700,
+                  }}
+                >
+                  {sub.autoRenew
+                    ? (isFa ? 'تمدید خودکار فعال' : 'Auto-renew ON')
+                    : (isFa ? 'تمدید خودکار خاموش' : 'Auto-renew OFF')}
+                </span>
+              )}
             </div>
 
             <div className="muted small" style={{ fontSize: 12, marginTop: 4, lineHeight: 1.5 }}>
@@ -209,49 +226,67 @@ export default function SubscriptionManagementView() {
           />
         </div>
 
-        {/* Days Left Countdown & Progress Bar */}
-        <div style={{ marginBottom: 16 }}>
+        {/* Days Left Countdown & Progress Bar OR Free Tier Notice */}
+        {isBasic ? (
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: 6,
+              marginBottom: 16,
+              padding: '10px 14px',
+              borderRadius: 12,
+              background: 'var(--surface-2)',
               fontSize: 12,
-              fontWeight: 700,
+              color: 'var(--label-2)',
+              lineHeight: 1.6,
             }}
           >
-            <span style={{ color: 'var(--label)' }}>
-              {isFa
-                ? `${toPersianDigits(daysLeft)} روز باقی مانده تا تمدید`
-                : `${daysLeft} days remaining`}
-            </span>
-            <span className="muted small" style={{ fontSize: 11 }}>
-              {isFa
-                ? `تاریخ تمدید: ${sub.renewalDate || '۲۱ فروردین'}`
-                : `Renewal: ${sub.renewalDate || 'Apr 10'}`}
-            </span>
+            {isFa
+              ? 'شما در حال استفاده از پلن رایگان بیوپاد هستید. جهت استفاده نامحدود از تحلیل‌های هوش مصنوعی، مربیگری فیزیولوژیک و خروجی گزارش‌های پیشرفته، پلن خود را به پلاس یا پریمیوم ارتقا دهید.'
+              : 'You are using the free Basic plan. Upgrade anytime to unlock AI physiological coaching and advanced analytics.'}
           </div>
-
-          <div
-            style={{
-              height: 7,
-              borderRadius: 99,
-              background: 'var(--surface-3)',
-              overflow: 'hidden',
-            }}
-          >
+        ) : (
+          <div style={{ marginBottom: 16 }}>
             <div
               style={{
-                height: '100%',
-                width: `${100 - progressPct}%`,
-                background: `linear-gradient(90deg, ${tier.color}, #38bdf8)`,
-                borderRadius: 99,
-                transition: 'width 0.4s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: 6,
+                fontSize: 12,
+                fontWeight: 700,
               }}
-            />
+            >
+              <span style={{ color: 'var(--label)' }}>
+                {isFa
+                  ? `${toPersianDigits(daysLeft)} روز باقی مانده تا تمدید`
+                  : `${daysLeft} days remaining`}
+              </span>
+              <span className="muted small" style={{ fontSize: 11 }}>
+                {isFa
+                  ? `تاریخ تمدید: ${sub.renewalDate || '۲۱ فروردین'}`
+                  : `Renewal: ${sub.renewalDate || 'Apr 10'}`}
+              </span>
+            </div>
+
+            <div
+              style={{
+                height: 7,
+                borderRadius: 99,
+                background: 'var(--surface-3)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  height: '100%',
+                  width: `${100 - progressPct}%`,
+                  background: `linear-gradient(90deg, ${tier.color}, #38bdf8)`,
+                  borderRadius: 99,
+                  transition: 'width 0.4s ease',
+                }}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Action Button: Upgrade / Change Plan */}
         <button
@@ -260,7 +295,7 @@ export default function SubscriptionManagementView() {
           style={{
             width: '100%',
             padding: '11px 16px',
-            background: tier.color,
+            background: isBasic ? '#0284c7' : tier.color,
             color: '#ffffff',
             borderRadius: 14,
             border: 'none',
@@ -271,11 +306,11 @@ export default function SubscriptionManagementView() {
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
-            boxShadow: `0 4px 14px ${tier.color}35`,
+            boxShadow: `0 4px 14px ${isBasic ? '#0284c735' : `${tier.color}35`}`,
           }}
         >
           <Icon name="sparkles" style={{ fontSize: 15 }} />
-          <span>{isFa ? 'تغییر یا ارتقای پلن اشتراک' : 'Change or Upgrade Plan'}</span>
+          <span>{isBasic ? (isFa ? 'مشاهده پلن‌ها و ارتقا به پلاس' : 'View Plans & Upgrade to Plus') : (isFa ? 'تغییر یا ارتقای پلن اشتراک' : 'Change or Upgrade Plan')}</span>
         </button>
       </div>
 

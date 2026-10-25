@@ -18,6 +18,7 @@ import { Button, NumberField, Section, Segmented, SelectRow, Switch, TextField }
 import { confirmSheet } from '../../sheets.jsx'
 import MeasurementsShareDialog from './dialogs/MeasurementsShareDialog.jsx'
 import MeasurementsInfoDialog from './dialogs/MeasurementsInfoDialog.jsx'
+import BodyMeasurementMap from './components/BodyMeasurementMap.jsx'
 
 // Every write leaves the list in its one-entry-per-day shape (normalizeMeasurementsState).
 const update = (fn, ...rest) => useStore.getState().update(s => { fn(s); normalizeMeasurementsState(s) }, ...rest)
@@ -417,6 +418,9 @@ export default function Measurements() {
         })}
       </div>
     )}
+
+    {/* Interactive Body Character Map */}
+    <BodyMeasurementMap selected={key} onSelectMetric={handleMetricSelect} />
 
     {/* Anatomical Zone Filter Pills */}
     {availableZones.length > 1 && (

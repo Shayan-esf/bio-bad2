@@ -35,4 +35,27 @@ describe('exercise chips (#323)', () => {
     expect(exerciseChips([ex([true], { sg: 'a' }), ex([true], { sg: 'a' })], 0)[0].state).toBe('done')
     expect(exerciseChips(null, 0)).toEqual([])
   })
+
+  it('marks chips with isAdded and isReplaced flags', () => {
+    const entries = [
+      ex([false]),
+      ex([false], { added: true }),
+      ex([false], { replaced: true }),
+      ex([false], { sg: 's1', added: true }),
+      ex([false], { sg: 's1' }),
+    ]
+    const chips = exerciseChips(entries, 0)
+    expect(chips[0].isAdded).toBe(false)
+    expect(chips[0].isReplaced).toBe(false)
+
+    expect(chips[1].isAdded).toBe(true)
+    expect(chips[1].isReplaced).toBe(false)
+
+    expect(chips[2].isAdded).toBe(false)
+    expect(chips[2].isReplaced).toBe(true)
+
+    // Superset where one item is added
+    expect(chips[3].isAdded).toBe(true)
+    expect(chips[3].isReplaced).toBe(false)
+  })
 })

@@ -30,14 +30,8 @@ export default function AdminBackupTab() {
   const handleExportBackup = async () => {
     try {
       setExporting(true)
-      // Trigger authenticated browser file download
-      const response = await fetch('/api/admin/backup/export', {
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-      })
-      if (!response.ok) throw new Error('دانلود بکاپ با خطا مواجه شد.')
-      const blob = await response.blob()
+      const data = await api('/api/admin/backup/export')
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url

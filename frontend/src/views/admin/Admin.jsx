@@ -23,9 +23,15 @@ import AdminCoachesTab from './tabs/AdminCoachesTab.jsx'
 import AdminGymOwnersTab from './tabs/AdminGymOwnersTab.jsx'
 import AdminAnalyticsTab from './tabs/AdminAnalyticsTab.jsx'
 import AdminAnnouncementsTab from './tabs/AdminAnnouncementsTab.jsx'
+import AdminRemarketingTab from './tabs/AdminRemarketingTab.jsx'
 import AdminBackupTab from './tabs/AdminBackupTab.jsx'
 import AdminArticlesTab from './tabs/AdminArticlesTab.jsx'
+import AdminExercisesTab from './tabs/AdminExercisesTab.jsx'
+import AdminRoutinesTab from './tabs/AdminRoutinesTab.jsx'
+import AdminCouponsTab from './tabs/AdminCouponsTab.jsx'
+import AdminInAppCardsTab from './tabs/AdminInAppCardsTab.jsx'
 import AdminAuthMethodsTab from './tabs/AdminAuthMethodsTab.jsx'
+import AdminAdminsTab from './tabs/AdminAdminsTab.jsx'
 
 import '../../admin.css'
 
@@ -58,12 +64,18 @@ function ResetCodeSheet({ name, email, code, expires, close }) {
 }
 
 function UserDetail({ id, onChanged, close }) {
+  const currentAdminUser = useStore(s => s.user)
+  const canManageAdmins = !currentAdminUser?.adminRole || currentAdminUser.adminRole === 'super_admin'
+  const canDelete = currentAdminUser?.canDelete !== false
   const [d, setD] = useState(null)
   const [tier, setTier] = useState('pro')
   const [durationDays, setDurationDays] = useState(30)
   const [newPassword, setNewPassword] = useState('')
   const [savingSub, setSavingSub] = useState(false)
   const [savingPw, setSavingPw] = useState(false)
+  const [ghosting, setGhosting] = useState(false)
+  const [ghostReason, setGhostReasonState] = useState('بررسی و رفع باگ کاربر')
+  const [showGhostSheet, setShowGhostSheet] = useState(false)
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
 
@@ -170,6 +182,25 @@ function UserDetail({ id, onChanged, close }) {
     }
   }
 
+  const handleStartGhostMode = async () => {
+    try {
+      setGhosting(true)
+      const res = await api('/api/admin/impersonate', {
+        method: 'POST',
+        body: JSON.stringify({ targetUserId: u.id, reason: ghostReason }),
+      })
+      if (res?.ok) {
+        toast(`در حال ورود به حساب ${u.name} (Ghost Mode)...`)
+        setTimeout(() => {
+          window.location.href = '/home'
+        }, 300)
+      }
+    } catch (e) {
+      toast(e.message || 'خطا در ورود به حساب کاربر')
+      setGhosting(false)
+    }
+  }
+
   const pwInstance = typeof u.password === 'boolean'
   const resetPassword = () => confirmSheet({
     title: 'Reset ' + u.name + '’s password?',
@@ -256,17 +287,90 @@ function UserDetail({ id, onChanged, close }) {
         </div>
       </div>
 
-      {/* Role Toggle */}
-      <div style={{ marginTop: 12 }}>
-        <button
-          type="button"
-          className="btn"
-          onClick={handleToggleAdmin}
-          style={{ width: '100%', fontSize: 12, border: '1px solid var(--sep)' }}
-        >
-          {u.admin ? 'سلب دسترسی مدیر سیستم' : 'ارتقا به مدیر سیستم (Super Admin)'}
-        </button>
+      {/* Ghost Mode Impersonation Section */}
+      <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 12, background: 'color-mix(in srgb, #8b5cf6 8%, var(--surface-2))', border: '1px solid color-mix(in srgb, #8b5cf6 30%, var(--sep))' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 28, height: 28, borderRadius: 8, background: '#8b5cf6', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="ghost" size={16} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 13, color: 'var(--label)' }}>ورود به حساب (Ghost Mode)</div>
+              <div style={{ fontSize: 10.5, color: 'var(--label-2)' }}>مشاهده محیط اپلیکیشن مانند کاربر · کاملاً فقط‌خواندنی</div>
+            </div>
+          </div>
+        </div>
+
+        {showGhostSheet ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--label-2)' }}>
+              دلیل ورود به حساب کاربر (ثبت در Audit Log امنیتی):
+            </label>
+            <input
+              type="text"
+              value={ghostReason}
+              onChange={e => setGhostReasonState(e.target.value)}
+              placeholder="مثال: بررسی باگ ثبت ست‌ها در تمرین..."
+              style={{ width: '100%', padding: '7px 10px', borderRadius: 8, border: '1px solid var(--sep)', background: 'var(--surface)', fontSize: 12 }}
+            />
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {['بررسی باگ کاربر', 'تست برنامه تمرینی', 'مشکل در سینک', 'پشتیبانی فنی'].map(r => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setGhostReasonState(r)}
+                  style={{ fontSize: 10, padding: '2px 8px', borderRadius: 6, border: '1px solid var(--sep)', background: 'var(--surface)', cursor: 'pointer', color: 'var(--label-2)' }}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={ghosting}
+                onClick={handleStartGhostMode}
+                style={{ flex: 1, fontSize: 12, background: '#8b5cf6', borderColor: '#8b5cf6', padding: '7px 14px' }}
+              >
+                {ghosting ? 'درحال ورود...' : 'تایید و ورود به عنوان کاربر'}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setShowGhostSheet(false)}
+                style={{ fontSize: 12, padding: '7px 12px' }}
+              >
+                انصراف
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setShowGhostSheet(true)}
+            style={{ width: '100%', fontSize: 12, fontWeight: 700, border: '1px solid color-mix(in srgb, #8b5cf6 40%, var(--sep))', color: '#8b5cf6' }}
+          >
+            ورود به عنوان این کاربر (فقط‌خواندنی)
+          </button>
+        )}
       </div>
+
+      {/* Role Toggle - Super Admin only */}
+      {canManageAdmins && (
+        <div style={{ marginTop: 12 }}>
+          <button
+            type="button"
+            className="btn"
+            onClick={handleToggleAdmin}
+            style={{ width: '100%', fontSize: 12, border: '1px solid var(--sep)' }}
+          >
+            {u.admin ? 'سلب دسترسی مدیر سیستم' : 'ارتقا به مدیر سیستم (Super Admin)'}
+          </button>
+        </div>
+      )}
 
       {!u.admin && (
         <>
@@ -287,25 +391,27 @@ function UserDetail({ id, onChanged, close }) {
             {u.disabled ? 'Enabling lets them sign in and sync again.' : 'Disabling signs them out everywhere and blocks sign-in. Nothing is deleted.'}
           </div>
 
-          <button
-            className="btn danger"
-            style={{ margin: '14px 0 4px' }}
-            onClick={() => confirmSheet({
-              title: 'Delete ' + u.name + '?',
-              message: 'Everything goes: their workouts, weigh-ins, routines, passkeys and notifications. This cannot be undone, and the invite code they joined with stays used. Download their data first if they might want it.',
-              confirmText: 'Continue',
-              danger: true,
-              onConfirm: () => confirmSheet({
-                title: 'Delete ' + u.name + ' for good?',
-                message: 'Last chance. There’s no undo and no backup of this on the server.',
-                confirmText: 'Delete account',
+          {canDelete && (
+            <button
+              className="btn danger"
+              style={{ margin: '14px 0 4px' }}
+              onClick={() => confirmSheet({
+                title: 'Delete ' + u.name + '?',
+                message: 'Everything goes: their workouts, weigh-ins, routines, passkeys and notifications. This cannot be undone, and the invite code they joined with stays used. Download their data first if they might want it.',
+                confirmText: 'Continue',
                 danger: true,
-                onConfirm: doDelete,
-              }),
-            })}
-          >
-            Delete account
-          </button>
+                onConfirm: () => confirmSheet({
+                  title: 'Delete ' + u.name + ' for good?',
+                  message: 'Last chance. There’s no undo and no backup of this on the server.',
+                  confirmText: 'Delete account',
+                  danger: true,
+                  onConfirm: doDelete,
+                }),
+              })}
+            >
+              Delete account
+            </button>
+          )}
 
           <button className="btn" style={{ marginBottom: 4 }} onClick={exportUser}>
             Download their data
@@ -360,6 +466,7 @@ export default function Admin() {
   const [usersErr, setUsersErr] = useState(null)
   const [invites, setInvites] = useState(null)
   const [inviteOnly, setInviteOnly] = useState(false)
+  const [serverInfo, setServerInfo] = useState(null)
   const [tick, setTick] = useState(0)
   const [activeTab, setActiveTab] = useState('overview')
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -370,6 +477,7 @@ export default function Admin() {
         if (!Array.isArray(d?.users)) throw new Error('The server answered without a list of users.')
         setUsers(d.users)
         setInviteOnly(!!d.invite_only)
+        if (d.server) setServerInfo(d.server)
         setUsersErr(null)
       })
       .catch(e => setUsersErr(e.message || 'Failed to load'))
@@ -381,10 +489,25 @@ export default function Admin() {
       .catch(() => {})
   }
 
+  const loadHealth = () => {
+    return api('/api/health')
+      .then(h => {
+        if (h?.ok) {
+          setServerInfo(prev => ({
+            ok: true,
+            uptime: h.uptime || prev?.uptime || 0,
+            writable: h.writable ?? true,
+            memory: prev?.memory || 0,
+          }))
+        }
+      })
+      .catch(() => {})
+  }
+
   const handleRefresh = async () => {
     setIsRefreshing(true)
     try {
-      await Promise.allSettled([loadUsers(), loadInvites()])
+      await Promise.allSettled([loadUsers(), loadInvites(), loadHealth()])
       setTick(n => n + 1)
     } finally {
       setIsRefreshing(false)
@@ -395,16 +518,50 @@ export default function Admin() {
     if (!user?.admin) return
     loadUsers()
     loadInvites()
-    const iv = setInterval(loadUsers, 15000)
+    loadHealth()
+    const iv = setInterval(() => {
+      loadUsers()
+      loadHealth()
+    }, 15000)
     return () => clearInterval(iv)
   }, [user?.admin])
 
   if (!user?.admin) return null
 
+  const isUserActive = u => {
+    if (!u || u.disabled) return false
+    if (user?.id && u.id === user.id) return true
+    if (u.live) return true
+    const now = Date.now()
+    const weekMs = 7 * 86400000
+    if (u.lastSeen && now - u.lastSeen < weekMs) return true
+    if (u.lastSync && now - u.lastSync < weekMs) return true
+    if (u.lastWorkout) {
+      const wTs = typeof u.lastWorkout === 'number' ? u.lastWorkout : new Date(u.lastWorkout).getTime()
+      if (!isNaN(wTs) && now - wTs < weekMs) return true
+    }
+    if (u.created) {
+      const cTs = typeof u.created === 'number' ? u.created : new Date(u.created).getTime()
+      if (!isNaN(cTs) && now - cTs < weekMs) return true
+    }
+    return false
+  }
+
   const openUser = id => openSheet(close => <UserDetail id={id} onChanged={loadUsers} close={close} />)
   const liveUsers = (users || []).filter(u => u.live)
-  const activeCount = (users || []).filter(u => u.lastSync && Date.now() - u.lastSync < 7 * 86400000).length
+  const activeCount = (users || []).filter(isUserActive).length
   const disabledCount = (users || []).filter(u => u.disabled).length
+
+  // Client-side access guard for restricted admin roles
+  const isSuper = !user?.adminRole || user.adminRole === 'super_admin'
+  const userPerms = Array.isArray(user?.adminPermissions) ? user.adminPermissions : ['*']
+  const canAccessCurrentTab = isSuper || userPerms.includes('*') || userPerms.includes(activeTab) || activeTab === 'overview'
+
+  useEffect(() => {
+    if (!canAccessCurrentTab) {
+      setActiveTab('overview')
+    }
+  }, [canAccessCurrentTab])
 
   const currentTabItem = ADMIN_NAV_ITEMS.find(item => item.id === activeTab)
   const currentTabTitle = currentTabItem ? currentTabItem.label : 'نمای کلی و آمار'
@@ -416,7 +573,7 @@ export default function Admin() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         usersCount={users ? users.length : 0}
-        invitesCount={invites ? invites.length : 0}
+        invitesCount={(invites || []).filter(i => !i.usedBy).length}
         auditCount={0}
         adminUser={user}
         onExitAdmin={() => nav('/home')}
@@ -444,7 +601,7 @@ export default function Admin() {
           </div>
 
           {/* Error Notification Alert */}
-          {usersErr && (
+          {usersErr && (activeTab === 'users' || activeTab === 'overview') && (
             <div className="card" role="alert" style={{ borderColor: 'var(--red)', marginBottom: 20 }}>
               <div className="row between">
                 <h2 style={{ margin: 0, fontSize: 16 }}>
@@ -469,6 +626,7 @@ export default function Admin() {
               disabledCount={disabledCount}
               invitesCount={(invites || []).filter(i => !i.usedBy).length}
               inviteOnly={inviteOnly}
+              serverInfo={serverInfo}
               openUser={openUser}
               onNavigateTab={setActiveTab}
             />
@@ -481,6 +639,7 @@ export default function Admin() {
               liveUsers={liveUsers}
               activeCount={activeCount}
               disabledCount={disabledCount}
+              serverInfo={serverInfo}
               openUser={openUser}
             />
           </div>
@@ -491,6 +650,7 @@ export default function Admin() {
               users={users || []}
               openUser={openUser}
               onRefresh={handleRefresh}
+              isUserActive={isUserActive}
             />
           </div>
 
@@ -504,14 +664,34 @@ export default function Admin() {
             <AdminGymOwnersTab />
           </div>
 
+          {/* TAB: Exercise Catalog & Movement Bank */}
+          <div style={{ display: activeTab === 'exercises' ? 'block' : 'none' }}>
+            <AdminExercisesTab />
+          </div>
+
+          {/* TAB: Official System Routines & Workout Programs */}
+          <div style={{ display: activeTab === 'routines' ? 'block' : 'none' }}>
+            <AdminRoutinesTab />
+          </div>
+
           {/* TAB: Knowledge Base & Blog CMS */}
           <div style={{ display: activeTab === 'articles' ? 'block' : 'none' }}>
             <AdminArticlesTab />
           </div>
 
+          {/* TAB: In-App Educational Cards (ReadinessBlogCard, Sleep, Nutrition, etc.) */}
+          <div style={{ display: activeTab === 'inapp_cards' ? 'block' : 'none' }}>
+            <AdminInAppCardsTab />
+          </div>
+
           {/* TAB: Broadcast Announcements */}
           <div style={{ display: activeTab === 'announcements' ? 'block' : 'none' }}>
             <AdminAnnouncementsTab />
+          </div>
+
+          {/* TAB: Smart Remarketing & Auto Reminders */}
+          <div style={{ display: activeTab === 'remarketing' ? 'block' : 'none' }}>
+            <AdminRemarketingTab />
           </div>
 
           {/* TAB 3: Invite Codes */}
@@ -528,9 +708,19 @@ export default function Admin() {
             <AdminAiCoachTab />
           </div>
 
+          {/* TAB: Promotional Coupons & Discount Campaigns */}
+          <div style={{ display: activeTab === 'coupons' ? 'block' : 'none' }}>
+            <AdminCouponsTab />
+          </div>
+
           {/* TAB 5: Subscriptions & Marketplace */}
           <div style={{ display: activeTab === 'subscriptions' ? 'block' : 'none' }}>
             <AdminSubscriptionsTab />
+          </div>
+
+          {/* TAB: Admins & Role-Based Access Control (RBAC) */}
+          <div style={{ display: activeTab === 'admins' ? 'block' : 'none' }}>
+            <AdminAdminsTab />
           </div>
 
           {/* TAB: Authentication & Sign-in Methods */}

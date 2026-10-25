@@ -53,7 +53,7 @@ let lastShowEn = undefined
 let lastEnOnly = undefined
 
 export async function setLang(l, showEn, enOnly) {
-  if (!LANGS[l]) l = 'en'
+  if (!LANGS[l]) l = 'fa'
   const show = showEn !== undefined ? showEn : (baseLang(l) === 'fa' ? false : true)
   const only = enOnly === true
   // Both display switches participate in the early-exit, so toggling the parens or the

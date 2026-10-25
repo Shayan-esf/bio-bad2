@@ -13,6 +13,30 @@ export default function WeightSparklineChart({
 }) {
   if (!chart) return null
 
+  // Clean, high-craft milestone card when user only has 1 initial weigh-in
+  if (chart.isSingle) {
+    return (
+      <div className="relative z-10 w-full p-3 sm:p-3.5 rounded-2xl bg-[var(--surface-2)]/60 border border-amber-500/20 flex items-center gap-3 select-none">
+        {/* <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="m19 9-5 5-4-4-3 3" />
+          </svg>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-bold text-[var(--label)] leading-snug">
+            {isFa ? 'وزن پایه شما ثبت شد' : 'Baseline weight recorded'}
+          </div>
+          <div className="text-[11px] text-[var(--label-3)] leading-tight mt-0.5">
+            {isFa
+              ? 'با ثبت روزهای آینده، نمودار پیوسته نوسانات و روند بدنی به صورت خودکار فعال می‌شود.'
+              : t('Log more days to see fluctuation curve.')}
+          </div>
+        </div> */}
+      </div>
+    )
+  }
+
   return (
     <div
       className="relative z-10 w-full overflow-hidden select-none p-2 rounded-2xl bg-[var(--surface-2)]/60 border border-black/5 dark:border-white/5"

@@ -52,22 +52,27 @@ function latestMuscleTraining(workouts) {
 }
 
 function FatigueLegend() {
+  const isFa = baseLang(getLang()) === 'fa'
   return <div className="hm-legend hm-fatigue" aria-label={t('Fatigue')}>
-    <span>{t('Fatigued')}</span><div className="hm-c l4" />
-    <span>{t('Recovering')}</span><div className="hm-c l2" />
-    <span>{t('Ready')}</span><div className="hm-c l0" />
+    <span>{isFa ? 'خسته' : t('Fatigued')}</span><div className="hm-c l4" />
+    <span>{isFa ? 'ریکاوری' : t('Recovering')}</span><div className="hm-c l2" />
+    <span>{isFa ? 'آماده' : t('Ready')}</span><div className="hm-c l0" />
   </div>
 }
 
 function StrengthLegend() {
+  const isFa = baseLang(getLang()) === 'fa'
   return <div className="hm-legend hm-strength" aria-label={t('Strength')}>
-    <span>1 <span className="dim">{t('full')}</span></span><div className="hm-c l4" /><div className="hm-c l3" /><div className="hm-c l2" />
-    <div className="hm-c l1" /><div className="hm-c l0" /><span>{fmtNum(STRENGTH_FLOOR)} <span className="dim">{t('floor')}</span></span>
+    <span>1 <span className="dim">{isFa ? 'کامل' : t('full')}</span></span><div className="hm-c l4" /><div className="hm-c l3" /><div className="hm-c l2" />
+    <div className="hm-c l1" /><div className="hm-c l0" /><span>{fmtNum(STRENGTH_FLOOR)} <span className="dim">{isFa ? 'پایه' : t('floor')}</span></span>
   </div>
 }
 
-function fatigueLabel(value) {
+function fatigueLabel(value, isFa = false) {
   const state = fatigueStateOf(value)
+  if (isFa) {
+    return state === 'ready' ? 'آماده تمرین' : state === 'recovering' ? 'در حال ریکاوری' : 'نیازمند استراحت'
+  }
   return t(state === 'ready' ? 'Ready' : state === 'recovering' ? 'Recovering' : 'Fatigued')
 }
 
@@ -104,6 +109,39 @@ export default function MuscleBalanceCard({ S }) {
   const latestTraining = useMemo(() => latestMuscleTraining(S.workouts), [S.workouts])
   const vol90 = useMemo(() => loadOfWorkouts(muscleBalanceWindow(S.workouts, 90)), [S.workouts])
   const detrained = MUSCLES.filter(m => strength[m] < 1).sort((a, b) => strength[a] - strength[b])
+
+  // Fatigue Summary & Recovery State
+  const fatigueSummary = useMemo(() => {
+    let ready = 0
+    let recovering = 0
+    let fatigued = 0
+    for (const m of MUSCLES) {
+      const state = fatigueStateOf(fatigue[m] || 0)
+      if (state === 'ready') ready++
+      else if (state === 'recovering') recovering++
+      else fatigued++
+    }
+    return { ready, recovering, fatigued }
+  }, [fatigue])
+
+  const timeAgoHint = (ts) => {
+    if (!ts) return isFa ? 'هنوز تمرین نشده' : t('never trained')
+    const diffMs = Math.max(0, now - ts)
+    const diffHours = Math.floor(diffMs / 3600000)
+    const diffDays = Math.floor(diffHours / 24)
+    if (diffDays >= 7) {
+      const weeks = Math.floor(diffDays / 7)
+      return isFa ? `${toPersianDigits(weeks)} هفته پیش` : `${weeks}w ago`
+    }
+    if (diffDays >= 1) {
+      return isFa ? `${toPersianDigits(diffDays)} روز پیش` : `${diffDays}d ago`
+    }
+    if (diffHours >= 1) {
+      return isFa ? `${toPersianDigits(diffHours)} ساعت پیش` : `${diffHours}h ago`
+    }
+    return isFa ? 'به‌تازگی' : 'Just now'
+  }
+
   const strengthHint = slug => {
     const lastTrained = latestTraining[slug]
     if (lastTrained == null) return t('never trained')
@@ -170,7 +208,11 @@ export default function MuscleBalanceCard({ S }) {
 
   return <div className="card card-sleep">
     <Segmented className="seg-range" value={view} onChange={setView}
-      options={[{ value: 'balance', label: t('Muscle balance') }, { value: 'fatigue', label: t('Fatigue') }, { value: 'strength', label: t('Strength') }]} />
+      options={[
+        { value: 'balance', label: isFa ? 'تعادل عضلات' : t('Muscle balance') },
+        { value: 'fatigue', label: isFa ? 'نقشه ریکاوری' : t('Fatigue') },
+        { value: 'strength', label: isFa ? 'حفظ قدرت' : t('Strength') },
+      ]} />
     {view === 'balance' ? <>
       <div className="row between" style={{ marginBottom: 8 }}>
         <h2 style={{ margin: 0 }}>{isFa ? 'تعادل عضلانی' : t('Muscle balance')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {on ? (isFa ? 'بر مبنای ست‌های پرفشار' : t('by hard sets')) : (isFa ? 'بر مبنای ست‌های انجام‌شده' : t('by sets worked'))}</span></h2>
@@ -198,14 +240,47 @@ export default function MuscleBalanceCard({ S }) {
         {completedRows}
       </> : <div className="muted small">{t('No workouts in this period yet.')}</div>}
     </> : view === 'fatigue' ? <>
-      <h2>{t('Fatigue')}</h2>
+      <div className="row between" style={{ marginBottom: 8 }}>
+        <h2 style={{ margin: 0 }}>{isFa ? 'نقشه ریکاوری و آمادگی عضلات' : t('Fatigue & Recovery')}</h2>
+        <span className="dim small">
+          {isFa
+            ? `${toPersianDigits(fatigueSummary.ready)} آماده · ${toPersianDigits(fatigueSummary.recovering)} ریکاوری`
+            : `${fatigueSummary.ready} ready · ${fatigueSummary.recovering} rec`}
+        </span>
+      </div>
+      <div className="flex items-center gap-1.5 my-2 flex-wrap">
+        <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+          ● {isFa ? `${toPersianDigits(fatigueSummary.ready)} عضله آماده تمرین` : `${fatigueSummary.ready} ready`}
+        </span>
+        <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+          ● {isFa ? `${toPersianDigits(fatigueSummary.recovering)} در حال ترمیم` : `${fatigueSummary.recovering} recovering`}
+        </span>
+        {fatigueSummary.fatigued > 0 && (
+          <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400">
+            ● {isFa ? `${toPersianDigits(fatigueSummary.fatigued)} نیازمند استراحت` : `${fatigueSummary.fatigued} rest`}
+          </span>
+        )}
+      </div>
       <BodyMap className="tappable hm-fatigue" load={fatigue} thresholds={FATIGUE_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />
       <FatigueLegend />
-      <div className="muted small" style={{ marginTop: 10 }}>{t('Fatigue shows how recently each muscle was trained. High means rest.')}</div>
-      {sel && <div className="mrow" style={{ borderTop: 'var(--hair) solid var(--sep)', marginTop: 4, paddingTop: 10 }}>
-        <span className="nm"><b>{t(MUSCLE_NAME[sel])}</b></span>
-        <span className="v">{fatigueLabel(fatigue[sel])}</span>
+      <div className="muted small" style={{ marginTop: 10 }}>
+        {isFa
+          ? 'نقشه حرارتی بر اساس زمان و فشار آخرین تمرین هر عضله محاسبه شده است. رنگ سبز نشان‌دهنده آمادگی کامل جهت اعمال بار تمرینی است.'
+          : t('Fatigue shows how recently each muscle was trained. High means rest.')}
+      </div>
+      {sel && <div className="mrow" style={{ borderTop: 'var(--hair) solid var(--sep)', marginTop: 8, paddingTop: 10 }}>
+        <span className="nm">
+          <b>{t(MUSCLE_NAME[sel])}</b>
+          <span className="dim small" style={{ display: 'block', fontWeight: 400 }}>{timeAgoHint(latestTraining[sel])}</span>
+        </span>
+        <span className="v font-bold" style={{ textAlign: 'end' }}>
+          {fatigueLabel(fatigue[sel], isFa)}
+          <span className="dim small" style={{ display: 'block', fontWeight: 400 }}>
+            {isFa ? `${toPersianDigits(Math.max(0, Math.min(100, Math.round((1 - (fatigue[sel] || 0)) * 100))))}٪ آمادگی` : `${Math.max(0, Math.min(100, Math.round((1 - (fatigue[sel] || 0)) * 100)))}% ready`}
+          </span>
+        </span>
       </div>}
+      {!sel && <div className="muted small" style={{ marginTop: 8 }}>{isFa ? 'روی هر عضله ضربه بزنید تا جزئیات زمان و درصد آمادگی آن را ببینید.' : t('Tap a muscle to see its details.')}</div>}
     </> : <>
       <h2>{t('Strength')}</h2>
       <BodyMap className="tappable hm-strength" load={strength} thresholds={STRENGTH_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />

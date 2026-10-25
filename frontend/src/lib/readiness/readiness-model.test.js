@@ -8,6 +8,7 @@ import {
   evaluateBiometricsPillar,
   calculateComprehensiveReadiness,
   calculateWeeklyReadinessHistory,
+  calculateRecoveryTimeState,
   STRESS_LEVELS,
   MOOD_LEVELS,
 } from './readiness-model.js'
@@ -185,5 +186,60 @@ describe('Readiness & Recovery Model', () => {
     expect(res.pillars.biometrics.weight).toBe(0.25)
     expect(res.pillars.sleep.weight).toBe(0.35)
     expect(res.score).toBeGreaterThanOrEqual(90)
+  })
+
+  it('calculates biological recovery time state and tracks sensor estimation status', () => {
+    // 1. Without workouts
+    const SEmpty = { workouts: [] }
+    const stateEmpty = calculateRecoveryTimeState(SEmpty, Date.now())
+    expect(stateEmpty.isFullyRecovered).toBe(true)
+    expect(stateEmpty.hoursRemaining).toBe(0)
+    expect(stateEmpty.hasBiometrics).toBe(false)
+    expect(stateEmpty.isEstimated).toBe(true)
+
+    // 2. With recent workout but without biometric tracker (Estimated)
+    const now = new Date('2026-10-24T18:00:00').getTime()
+    const SWorkout = {
+      workouts: [
+        {
+          id: 'w1',
+          d: '2026-10-24',
+          start: now - 3 * 60 * 60 * 1000,
+          end: now - 2 * 60 * 60 * 1000,
+          entries: [
+            {
+              id: 'squat',
+              sets: [
+                { done: true, reps: 8, weight: 120 },
+                { done: true, reps: 8, weight: 120 },
+                { done: true, reps: 8, weight: 120 },
+                { done: true, reps: 8, weight: 120 },
+              ],
+            },
+          ],
+        },
+      ],
+      readiness: {},
+    }
+    const stateWorkout = calculateRecoveryTimeState(SWorkout, now)
+    expect(stateWorkout.isEstimated).toBe(true)
+    expect(stateWorkout.hasBiometrics).toBe(false)
+    expect(stateWorkout.hoursRemaining).toBeGreaterThan(0)
+    expect(stateWorkout.isFullyRecovered).toBe(false)
+
+    // 3. With connected biometric sensor (HRV & Resting HR)
+    const SWithBiometrics = {
+      ...SWorkout,
+      readiness: {
+        '2026-10-24': {
+          hrvRmssd: 75,
+          restingHeartRate: 54,
+          recorded: true,
+        },
+      },
+    }
+    const stateBiometrics = calculateRecoveryTimeState(SWithBiometrics, now)
+    expect(stateBiometrics.hasBiometrics).toBe(true)
+    expect(stateBiometrics.isEstimated).toBe(false)
   })
 })

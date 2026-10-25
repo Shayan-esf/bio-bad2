@@ -1,7 +1,7 @@
-import { useDeferredValue, useMemo, useRef, useState } from 'react'
+import { useEffect, useDeferredValue, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../../store/core/useStore.js'
-import { EXDB, BODYPARTS, allExercises, equipmentOf, searchExercises, similarExercises } from '../../../lib/exercise/exercises.js'
+import { EXDB, BODYPARTS, allExercises, equipmentOf, searchExercises, similarExercises, loadServerExercises, subscribeServerExercises } from '../../../lib/exercise/exercises.js'
 import { activeProfile, exAvailable } from '../../../lib/exercise/equipment.js'
 import { tn, t, baseLang, getLang } from '../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
@@ -33,9 +33,14 @@ export default function ExercisesView() {
   const bpStrip = useRef(null)
   const eqStrip = useRef(null)
   const moreRef = useAutoMore(() => setShown(s => s + 40))
+  const [serverExVer, setServerExVer] = useState(0)
+  useEffect(() => {
+    loadServerExercises()
+    return subscribeServerExercises(() => setServerExVer(v => v + 1))
+  }, [])
   const profile = activeProfile(S)
   const isFilteringProfile = !!(profile && !showAll)
-  const allList = useMemo(() => allExercises(S), [S])
+  const allList = useMemo(() => allExercises(S), [S, serverExVer])
 
   const profileExercises = useMemo(() => {
     return isFilteringProfile ? allList.filter(e => exAvailable(S, e)) : allList

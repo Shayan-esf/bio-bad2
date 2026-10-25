@@ -1,91 +1,164 @@
+import { useMemo } from 'react'
+import { fmtNum, fmtDayNum, getWeekdayLabels } from '../../../../lib/i18n/format.js'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { t, useLang, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import { calculateWeeklyReadinessHistory } from '../../../../lib/readiness/readiness-model.js'
+import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 
 export default function ReadinessWeeklyTrendCard({ S, targetIso }) {
+  useLang()
   const isFa = baseLang(getLang()) === 'fa'
   const weekData = calculateWeeklyReadinessHistory(S, targetIso, 7)
 
-  const avgScore = Math.round(
-    weekData.reduce((acc, d) => acc + d.score, 0) / weekData.length
-  )
+  const avgScore = useMemo(() => {
+    if (!weekData.length) return 70
+    return Math.round(weekData.reduce((acc, d) => acc + d.score, 0) / weekData.length)
+  }, [weekData])
+
+  const { avgTone, avgStatus } = useMemo(() => {
+    if (avgScore >= 85) return { avgTone: '#10B981', avgStatus: isFa ? 'ریکاوری عالی' : t('Excellent') }
+    if (avgScore >= 70) return { avgTone: '#0284C7', avgStatus: isFa ? 'شارژ مطلوب' : t('Optimal') }
+    if (avgScore >= 55) return { avgTone: '#F59E0B', avgStatus: isFa ? 'خستگی متوسط' : t('Moderate') }
+    return { avgTone: '#EF4444', avgStatus: isFa ? 'نیاز به استراحت' : t('Low') }
+  }, [avgScore, isFa])
+
+  const { maxDay, minDay, maxWeekday, minWeekday } = useMemo(() => {
+    if (!weekData.length) return {}
+    const sorted = [...weekData].sort((a, b) => b.score - a.score)
+    const max = sorted[0]
+    const min = sorted[sorted.length - 1]
+    const maxDate = new Date(max.dateIso + 'T12:00:00')
+    const minDate = new Date(min.dateIso + 'T12:00:00')
+    return {
+      maxDay: max,
+      minDay: min,
+      maxWeekday: getWeekdayLabels(maxDate, getLang()),
+      minWeekday: getWeekdayLabels(minDate, getLang()),
+    }
+  }, [weekData])
 
   return (
-    <section className="card p-5 mb-4 rounded-3xl bg-gradient-to-br from-blue-500/[0.07] via-[var(--surface)] to-[var(--surface)] border border-blue-500/20 dark:border-blue-400/20 text-start shadow-xs">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-sky-500/15 text-[#0284C7] flex items-center justify-center">
-            <Icon name="bolt" style={{ fontSize: 14 }} />
-          </div>
-          <div>
-            <h3 className="m-0 text-[13.5px] font-black text-[var(--label)]">
-              {isFa ? 'روند شارژ باتری در ۷ روز گذشته' : '7-Day Battery Charge Trend'}
+    <section className="card p-4 sm:p-5 mb-4 rounded-3xl bg-gradient-to-br from-sky-500/[0.08] via-[var(--surface-1)] to-[var(--surface-1)] border border-sky-500/20 dark:border-sky-400/20 text-start shadow-xs relative overflow-hidden">
+      {/* 1. Card Header: Title & 7-Day Average Metric */}
+      <div className="flex items-start justify-between gap-3 mb-3.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <CardIcon name="bolt" tone="cyan" size="md" />
+          <div className="min-w-0">
+            <h3 className="m-0 text-sm sm:text-[15px] font-black text-[var(--label)] leading-snug">
+              {t('7-Day Battery Charge Trend')}
             </h3>
-            <span className="text-[11px] text-[var(--label-2)]">
-              {isFa ? 'نوسان توان ریکاوری سیستم عصبی و عضلانی' : 'CNS recovery trajectory'}
+            <span className="text-[11px] text-[var(--label-2)] block truncate font-medium">
+              {t('CNS recovery trajectory')}
             </span>
           </div>
         </div>
 
-        <div className="text-end">
-          <span className="text-[10.5px] text-[var(--label-2)] block font-medium">
-            {isFa ? 'میانگین شارژ:' : 'Avg:'}
+        {/* Average Pill Badge */}
+        <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--surface-2)] border border-black/5 dark:border-white/8 shadow-2xs">
+          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: avgTone }} />
+          <span className="text-[11.5px] font-black text-[var(--label)] tabular-nums">
+            {isFa ? `${toPersianDigits(avgScore)}٪` : `${avgScore}%`}
           </span>
-          <span className="text-[13px] font-black text-[#0284C7]">
-            {toPersianDigits(avgScore)}٪
+          <span className="text-[10px] text-[var(--label-3)]">·</span>
+          <span className="text-[10.5px] font-bold" style={{ color: avgTone }}>
+            {avgStatus}
           </span>
         </div>
       </div>
 
-      {/* 7-Day Battery Columns */}
-      <div className="grid grid-cols-7 gap-1.5 pt-2">
-        {weekData.map((d, idx) => {
+      {/* 2. 7-Day Biometric Battery Columns Grid */}
+      <div className="grid grid-cols-7 gap-1 sm:gap-2 pt-1">
+        {weekData.map(d => {
           const isToday = d.dateIso === targetIso
+          const dayDate = new Date(d.dateIso + 'T12:00:00')
+          const weekdayLabels = getWeekdayLabels(dayDate, getLang())
+          const dayNum = isFa ? toPersianDigits(fmtDayNum(dayDate)) : fmtDayNum(dayDate)
+
           return (
             <div
               key={d.dateIso}
-              className={`flex flex-col items-center p-1.5 rounded-xl transition-all ${
+              title={`${d.dayName} (${d.dateIso}): ${isFa ? toPersianDigits(d.score) : d.score}%`}
+              className={`flex flex-col items-center py-2 px-0.5 sm:px-1 rounded-2xl transition-all duration-200 select-none ${
                 isToday
-                  ? 'bg-[#0284C7]/15 border border-[#0284C7]/40 scale-[1.03]'
-                  : 'bg-[var(--surface-card)] border border-black/[0.03] dark:border-white/[0.04]'
+                  ? 'bg-sky-500/15 dark:bg-sky-400/20 border border-sky-500/40 dark:border-sky-400/40 shadow-xs ring-1 ring-sky-500/25 scale-[1.03] z-1'
+                  : 'bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] border border-black/4 dark:border-white/5'
               }`}
             >
-              {/* Score on top */}
+              {/* Score on Top */}
               <span
-                className="text-[11px] font-black leading-tight mb-1"
+                className="text-[11px] sm:text-xs font-black leading-none mb-1.5 tabular-nums"
                 style={{ color: d.tone }}
               >
-                {toPersianDigits(d.score)}
+                {isFa ? toPersianDigits(d.score) : d.score}
               </span>
 
-              {/* Vertical Battery Bar */}
-              <div className="w-full max-w-[20px] h-18 rounded-lg bg-black/5 dark:bg-white/5 p-0.5 flex flex-col justify-end relative overflow-hidden">
-                {/* Positive Anode Cap simulation */}
-                <div className="absolute top-0 inset-x-1.5 h-1 rounded-t-xs bg-slate-400/40" />
+              {/* Physical Battery Cell Primitive */}
+              <div className="w-[18px] sm:w-[22px] h-14 sm:h-16 flex flex-col items-center">
+                {/* Positive Anode Cap Terminal */}
+                <div className="w-2 h-1 rounded-t-xs -mb-[1px] bg-slate-400/50 dark:bg-slate-400/40 shrink-0" />
 
-                {/* Filled Liquid Bar */}
-                <div
-                  className="w-full rounded-md transition-all duration-500"
-                  style={{
-                    height: `${d.score}%`,
-                    backgroundColor: d.tone,
-                  }}
-                />
+                {/* Battery Outer Glass Casing */}
+                <div className="w-full flex-1 rounded-[7px] bg-black/[0.04] dark:bg-white/[0.06] border border-black/10 dark:border-white/10 p-[2px] flex flex-col justify-end overflow-hidden shadow-inner">
+                  {/* Battery Liquid Level Fill */}
+                  <div
+                    className="w-full rounded-[4px] transition-all duration-700 ease-out relative"
+                    style={{
+                      height: `${Math.max(8, Math.min(100, d.score))}%`,
+                      backgroundColor: d.tone,
+                      boxShadow: isToday ? `0 0 8px ${d.tone}66` : 'none',
+                    }}
+                  >
+                    {/* Glossy Reflection Highlight */}
+                    <div className="absolute inset-x-0 top-0 h-[2px] bg-white/45 rounded-t-[4px]" />
+                  </div>
+                </div>
               </div>
 
-              {/* Day Name */}
-              <span
-                className={`text-[10px] mt-1.5 truncate ${
-                  isToday ? 'font-black text-[#0284C7]' : 'font-medium text-[var(--label-2)]'
-                }`}
-              >
-                {d.dayName}
-              </span>
+              {/* Weekday & Day Number (Zero Truncation) */}
+              <div className="flex flex-col items-center mt-2 leading-none gap-0.5">
+                <span
+                  className={`text-[10px] sm:text-[10.5px] font-bold ${
+                    isToday ? 'text-sky-600 dark:text-sky-400 font-black' : 'text-[var(--label)]'
+                  }`}
+                >
+                  {weekdayLabels.short}
+                </span>
+                <span
+                  className={`text-[9.5px] sm:text-[10px] tabular-nums ${
+                    isToday ? 'font-black text-sky-600 dark:text-sky-400' : 'font-medium text-[var(--label-3)]'
+                  }`}
+                >
+                  {isToday ? (isFa ? 'امروز' : 'Today') : dayNum}
+                </span>
+              </div>
             </div>
           )
         })}
       </div>
+
+      {/* 3. High/Low Insight Benchmark Strip */}
+      {maxDay && minDay && (
+        <div className="mt-3.5 pt-2.5 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-[11px] text-[var(--label-2)] flex-wrap gap-2 px-0.5">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span>
+              {isFa
+                ? `اوج شارژ: ${toPersianDigits(maxDay.score)}٪ (${maxWeekday?.short || ''})`
+                : `Peak: ${maxDay.score}% (${maxWeekday?.short || ''})`}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+            <span>
+              {isFa
+                ? `پایین‌ترین: ${toPersianDigits(minDay.score)}٪ (${minWeekday?.short || ''})`
+                : `Low: ${minDay.score}% (${minWeekday?.short || ''})`}
+            </span>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

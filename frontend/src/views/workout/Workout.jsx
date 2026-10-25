@@ -5,11 +5,11 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
 import { workoutControls } from '../../lib/workout/workout-controls.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exOr, betterWeight } from '../../lib/exercise/exercises.js'
+import { exOr, betterWeight, isMachineExercise } from '../../lib/exercise/exercises.js'
 import { usesBar } from '../../lib/workout/bar.js'
 import { loadKindFor, baseWeightFor, inventoryFor, rowLoad, sameLoad, plateDelta, dropGrid } from '../../lib/workout/plates.js'
 import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, freestyleConfig, defaultConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, insertWarmupRow, barFloor, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, copyRowAt, copySpanAt, insertRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf } from '../../lib/history/history.js'
-import { fmtNum, fmtPlate, exerciseNameText, fmtDate, fmtDaysAgo, todayISO, exCount, DAYN } from '../../lib/i18n/format.js'
+import { fmtNum, fmtPlate, exerciseNameText, fmtDate, fmtDaysAgo, todayISO, fmtVol } from '../../lib/i18n/format.js'
 import { speedUnitOf, toSpeed, fromSpeed } from '../../lib/progression/speed.js'
 import { clampIncline, hasIncline, inclineFits, inclineFrom, INCLINE_STEP } from '../../lib/workout/incline.js'
 import { beep, vibrate, unlock } from '../../lib/app/sound.js'
@@ -26,7 +26,7 @@ import WorkoutThumb, { hasWorkoutMedia } from '../../components/media/WorkoutThu
 import { workoutSettingsSheet } from '../../components/workout/WorkoutSettingsSheet.jsx'
 import { durationSheet } from '../../components/ui/DurationWheel.jsx'
 import { REST_MAX, fmtRest } from '../../lib/progression/duration.js'
-import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet, finishWorkoutSheet } from '../../sheets.jsx'
+import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, sessionMediaSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet, finishWorkoutSheet } from '../../sheets.jsx'
 import { afterScrollRestore, scrollRestorePending } from '../../components/app/Modals.jsx'
 import { effortColor } from '../../lib/progression/effort.js'
 import Elapsed from '../../components/ui/Elapsed.jsx'
@@ -40,11 +40,13 @@ import { sessionNoProg, setSessionNoProg, setEntryNoProg, joinSessionNoProg } fr
 import { glyphOf } from '../../lib/app/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../../lib/history/backfill.js'
 import { bestSetFor } from '../../lib/exercise/exercise-history.js'
-import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL } from '../../lib/workout/workout-model.js'
+import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, completedVolumeOf, WEIGHT_ORIGIN_MANUAL } from '../../lib/workout/workout-model.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../../lib/workout/active-workout-order.js'
 import { nextOpenSet, workoutKeyAction } from '../../lib/workout/workout-keys.js'
 import { MUSCLE_NAME } from '../../lib/exercise/muscles.js'
 import FocusView from './FocusView.jsx'
+import StartChooser from './StartChooser.jsx'
+import WorkoutAutoregulationBanner from '../../domains/workout/features/WorkoutAutoregulationBanner.jsx'
 import { withMeaning, historyAs, dbLoadFor, entryDbLoad, bellsIn, ownedWeightsFor, stepOwned } from '../../lib/exercise/dumbbells.js'
 
 // How long after a key starts a hold the same key is not yet its "Done" (#133). A USB button
@@ -52,41 +54,9 @@ import { withMeaning, historyAs, dbLoadFor, entryDbLoad, bellsIn, ownedWeightsFo
 // and the second logged it at one second.
 const HOLD_KEY_GRACE_MS = 1500
 
-/* ---------- start chooser (no active workout) ---------- */
-function StartChooser() {
-  const nav = useNavigate()
-  const S = useStore(s => s.S)
-  const todayIds = effectiveRoutineIds(S, todayISO())
-  const todayRoutines = effectiveRoutines(S, todayISO())
-  const todayName = todayRoutines.map(r => r.name).join(' + ')
-  const todayOvr = S.dayPlan[todayISO()] !== undefined && pinState(S, S.dayPlan[todayISO()]) !== 'done' // a fulfilled pin is no override
-  const idSet = new Set(todayIds)
-  const others = S.routines.filter(r => !idSet.has(r.id))
-  return <div className="narrow">
-    <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t(DAYN[new Date().getDay()])} · {todayRoutines.length ? t('today is {0}', todayName) : t('rest day, but no one’s stopping you')}</div></div></div>
-    {todayRoutines.length > 0 && <div className="card" style={{ borderColor: 'var(--acc)' }}>
-      <h2 className="accent">{t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <div><div className="big">{todayName}</div><div className="muted small">{exCount(todayRoutines.reduce((n, r) => n + r.ex.length, 0))}</div></div>
-        <span className="lrow-i" style={{ width: 38, height: 38, borderRadius: 9, fontSize: 22 }}><Icon name={glyphOf(todayRoutines[0].emoji)} /></span>
-      </div>
-      <Button variant="primary" icon="play" onClick={() => startFlow(todayIds)}>{t('Start {0}', todayName)}</Button>
-    </div>}
-    {others.length > 0 && <><h4 className="sec">{t('Other routines')}</h4>
-      <div className="list">{others.map(r => <div key={r.id} className="item" onClick={() => startFlow([r.id])}>
-        <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
-        <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        <span className="tag acc">{t('Start')}</span></div>)}</div></>}
-    <div style={{ height: 14 }} />
-    <Button icon="shuffle" onClick={() => startFlow([])}>{t('Freestyle workout (pick as you go)')}</Button>
-    {!S.routines.length && <><div style={{ height: 10 }} /><Button variant="primary" onClick={() => nav('/plan')}>{t('Build a plan first')}</Button></>}
-  </div>
-}
-
-
 // A set-row column's number as it is shown. Most columns show what is stored; one with a `view`
-// (cardio speed, stored in km/h) converts it for the screen.
-const viewOf = (col, value) => (col.view && value != null && value !== '' ? col.view(value) : value)
+// (cardio speed, stored in km/h, machine duration/level) converts it for the screen.
+const viewOf = (col, value, s) => (col?.view ? col.view(value, s) : (value != null && value !== '' ? value : value))
 
 // Arabic and Hebrew letters, the presentation forms included. A set summary with one in it is a
 // per-side set in Arabic ("يسار 15×8 · يمين 15×7"): forced left to right, its side words stood
@@ -111,6 +81,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const swipeHint = useUI(s => (s.swipeHint?.idx === entryIdx ? s.swipeHint : null))
   const setFlash = useUI(s => (s.setFlash?.idx === entryIdx ? s.setFlash : null))
   const optsId = useId()
+  const [notesExpanded, setNotesExpanded] = useState(false)
   const entry = S.active.entries[entryIdx]
   // Drops/bursts mutate the row in place — same card, not a new set with its own long rest.
   // A planned exercise (see the exercise's "Intensifier" config) arrives with these already
@@ -274,20 +245,45 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   // The weight column says what a dumbbell weight means when the exercise has said (#474): one
   // bell or both together. A one-arm exercise holds one bell, so its plain heading is already true.
   const bells = !bw && bellsIn(cfg) === 2 ? meaning : 'as'
+  const isMachine = isMachineExercise(ex, cfg) || entry.sets.some(s => s.level != null || (s.min != null && timed))
+  const isMachineTimed = timed && isMachine
+  const isMachineCardio = cardio && (isMachine || cfg.level != null || entry.sets.some(s => s.level != null)) && !/treadmill|\brun\b|running|\bjog|sprint/i.test(ex?.n || '')
+
+  const levelCol = {
+    f: 'level',
+    step: 1,
+    dec: false,
+    hd: t('Level'),
+    view: (v, s) => (v != null && v !== '' ? v : (s?.w != null && s.w !== '' ? s.w : undefined)),
+    store: v => (v == null || v === '' ? null : Math.max(1, Math.round(Number(v))))
+  }
+
+  const minCol = {
+    f: 'min',
+    step: 1,
+    dec: false,
+    hd: isMachineTimed ? t('Minutes') : t('Duration (min)'),
+    view: (v, s) => (v != null && v !== '' ? v : (s?.sec != null && s.sec !== '' ? Math.round(s.sec / 60) || 1 : undefined)),
+    store: v => (v == null || v === '' ? null : Math.max(0, Math.round(Number(v))))
+  }
+
   const loadCol = { f: 'w', step: loadStep, dec: true, hd: bw ? t('Added ({0})', S.unit)
     : bells === 'each' ? t('Each ({0})', S.unit) : bells === 'total' ? t('Both ({0})', S.unit) : t('Weight ({0})', S.unit) }
   // The reps column is the total in every mode, unilateral included — the stepper walks in
   // twos there so the number you land on is one you can actually split evenly.
   const repCol = { f: 'r', step: repStep(cfg), dec: false, hd: t('Reps') }
-  const col1 = cardio ? { f: 'min', step: 1, dec: false, hd: t('Duration (min)') }
-    : timed ? { f: 'sec', step: 5, dec: false, hd: t('Seconds') }
-      : loadCol
+  const col1 = cardio ? minCol
+    : isMachineTimed ? minCol
+      : timed ? { f: 'sec', step: 5, dec: false, hd: t('Seconds') }
+        : loadCol
   // Speed is stored in km/h and shown in the profile's unit (lib/progression/speed.js): `view` turns the
   // stored number into the one on screen, `store` the one typed or stepped back into km/h.
   const speedUnit = speedUnitOf(S)
-  const col2 = cardio ? { f: 'speed', step: 0.5, dec: true, hd: speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)'),
-    view: v => toSpeed(v, speedUnit), store: v => fromSpeed(v, speedUnit) }
-    : timed ? loadCol : repCol
+  const col2 = isMachineCardio ? levelCol
+    : cardio ? { f: 'speed', step: 0.5, dec: true, hd: speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)'),
+        view: v => toSpeed(v, speedUnit), store: v => fromSpeed(v, speedUnit) }
+      : isMachineTimed ? levelCol
+        : timed ? loadCol : repCol
   // Effort (RIR or RPE, whichever the profile logs) only makes sense for weighted rep sets,
   // not cardio/timed holds, and is opt-in since it adds a third stepper to every row. `opt`
   // because an unlogged effort is not the same as 0 — RIR 0 says the set went to failure.
@@ -310,10 +306,12 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     // with a fresh clone before the next tap fires. Reading from the store avoids that stale-
     // closure problem entirely and keeps every tap operating on the real current value.
     const fresh = useStore.getState().S.active?.entries[entryIdx]?.sets[i]
-    const cur = fresh ? fresh[col.f] : s[col.f]
+    const curObj = fresh || s
+    const cur = curObj ? curObj[col.f] : s[col.f]
     if (mode === 'reps' && col.f === 'w') return onField(i, col.f, stepLoad(cur, col.step, dir))
     // The step is in the unit on screen: +0.5 mph, not +0.5 km/h shown as +0.31.
-    const next = Math.max(0, Math.round(((viewOf(col, cur) || 0) + dir * col.step) * 100) / 100)
+    const curVal = viewOf(col, cur, curObj)
+    const next = Math.max(0, Math.round(((curVal || 0) + dir * col.step) * 100) / 100)
     onField(i, col.f, col.store ? col.store(next) : next)
   }
   // Uses the shared stepper markup so a set row picks up the same control styling
@@ -325,7 +323,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const cell = (s, i, col, cls) => (
     <div className={'stp ' + cls + (wc.steppers ? '' : ' plain')}>
       {wc.steppers && <button aria-label={t('Decrease')} onClick={() => bump(s, i, col, -1)}><Icon name="minus" /></button>}
-      <span className="val"><NumberField decimal={col.dec} nullable={col.opt} value={viewOf(col, s[col.f]) ?? ''}
+      <span className="val"><NumberField decimal={col.dec} nullable={col.opt} value={viewOf(col, s[col.f], s) ?? ''}
         onChange={v => onField(i, col.f, col.store ? col.store(v) : v)} /></span>
       {wc.steppers && <button aria-label={t('Increase')} onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>}
     </div>
@@ -669,6 +667,8 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
         (note, details, history, bar weight, progression) or is display-only (tags, "last time"). */}
     {!dense && <>
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+      {entry.replaced && <span className="tag warn ex-swapped-tag"><Icon name="swap" />{t('Replaced exercise')}</span>}
+      {entry.added && <span className="tag info ex-added-tag"><Icon name="plus" />{t('Added exercise')}</span>}
       {cardio && <span className="tag acc"><Icon name="figureRun" />{t('Cardio')}</span>}
       {/* A unilateral exercise is logged per side directly (the L/R rows below for reps, a
           "Left"/"Right" tag on each doubled row for a timed hold), so the old "{n} per side"
@@ -679,17 +679,67 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
       {ex.eq && <span className="tag ex-eq-tag">{t(ex.eq)}</span>}
       {best > 0 && <span className="tag nocap ex-best-tag">{t('Best:')} {fmtNum(best)} {S.unit}</span>}
     </div>
-    {/* Three notes can apply to one exercise and they are not interchangeable, so each keeps its
-        own line and its own icon: the plan's instruction (cfg.note, from the routine), the
-        standing fact about the movement (exNotes), and the message you pinned to yourself last
-        session. Today's own note is edited through the button in the header and shown last. */}
-    {cfg.note && <div className="exnote">{cfg.note}</div>}
-    {standingNote && <div className="exnote"><Icon name="info" style={{ fontSize: 13, marginInlineEnd: 5, verticalAlign: '-2px' }} />{standingNote}</div>}
-    {pinnedNote && <div className="exnote" style={{ color: 'var(--yellow)' }}>
-      <Icon name="pin" style={{ fontSize: 13, marginInlineEnd: 5, verticalAlign: '-2px' }} />
-      {t('From {0}:', fmtDate(pinnedNote.d, true))} {pinnedNote.note}
-    </div>}
-    {entry.note && <div className="exnote">{entry.note}</div>}
+    {/* Collapsible Notes: single preview row when multiple notes exist, expandable on tap */}
+    {(() => {
+      const allNotes = [
+        cfg.note ? { id: 'cfg', text: cfg.note, icon: null, color: null } : null,
+        standingNote ? { id: 'standing', text: standingNote, icon: 'info', color: null } : null,
+        pinnedNote ? { id: 'pinned', text: `${t('From {0}:', fmtDate(pinnedNote.d, true))} ${pinnedNote.note}`, icon: 'pin', color: 'var(--yellow)' } : null,
+        entry.note ? { id: 'entry', text: entry.note, icon: 'note', color: null } : null,
+      ].filter(Boolean)
+
+      if (!allNotes.length) return null
+
+      if (allNotes.length === 1) {
+        const n = allNotes[0]
+        return (
+          <div className="exnote" style={n.color ? { color: n.color } : undefined}>
+            {n.icon && <Icon name={n.icon} style={{ fontSize: 13, marginInlineEnd: 5, verticalAlign: '-2px' }} />}
+            {n.text}
+          </div>
+        )
+      }
+
+      if (!notesExpanded) {
+        return (
+          <button
+            type="button"
+            className="exnote-summary-capsule"
+            onClick={() => setNotesExpanded(true)}
+            aria-expanded={false}
+            title={t('Expand notes')}
+          >
+            <span className="exnote-summary-lead">
+              <Icon name={allNotes[0].icon || 'note'} className="exnote-summary-icn" style={allNotes[0].color ? { color: allNotes[0].color } : undefined} />
+              <span className="exnote-summary-text">{allNotes[0].text}</span>
+            </span>
+            <span className="exnote-count-badge">
+              +{fmtNum(allNotes.length - 1)} {t('more')} ▾
+            </span>
+          </button>
+        )
+      }
+
+      return (
+        <div className="exnotes-expanded-block">
+          {allNotes.map(n => (
+            <div key={n.id} className="exnote" style={n.color ? { color: n.color } : undefined}>
+              {n.icon && <Icon name={n.icon} style={{ fontSize: 13, marginInlineEnd: 5, verticalAlign: '-2px' }} />}
+              {n.text}
+            </div>
+          ))}
+          <button
+            type="button"
+            className="exnote-collapse-btn"
+            onClick={() => setNotesExpanded(false)}
+            aria-expanded={true}
+          >
+            <span>{t('Show less')}</span>
+            <Icon name="chevronUp" style={{ width: 12, height: 12 }} />
+          </button>
+        </div>
+      )
+    })()}
     {planLine}
     {refLine}
     {guidance && onProgressionSettings && <button type="button" className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}
@@ -933,7 +983,7 @@ function ActiveWorkout() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  const { startRest: liveRest, stopRest, stopWork, work, timer } = useUI()
+  const { startRest: liveRest, addRest, stopRest, stopWork, work, timer } = useUI()
   const A = S.active
   const editing = !!A.editingWorkoutId
   // A past workout has no rest to time — the sets were done days ago. The work timer for
@@ -1144,6 +1194,17 @@ function ActiveWorkout() {
   // what was actually logged — in the session, in history and in a backup.
   const setField = (idx, i, field, v) => mutEntry(idx, e => {
     if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
+    if (field === 'min') {
+      if (v == null) delete e.sets[i].sec
+      else e.sets[i].sec = Math.round(Number(v) * 60)
+      delete e.sets[i].planSec
+    } else if (field === 'level') {
+      if (v == null) delete e.sets[i].w
+      else {
+        e.sets[i].w = Number(v)
+        e.sets[i].weightOrigin = WEIGHT_ORIGIN_MANUAL
+      }
+    }
     // Typing a duration IS the new plan, the same way ticking the row ends it: a plan a displaced
     // hold put aside must not outrank what you just typed, or the field would read 45 and the ▶
     // would still hold the 30 the row was asking for before.
@@ -1162,12 +1223,18 @@ function ActiveWorkout() {
     const m = modeOf({ ...(e.target || {}), id: e.id })
     if (m === 'cardio') e.sets.push({ min: l ? l.min : (e.target.min || 20), speed: l ? l.speed : (e.target.speed || 8), ...inclineFrom(l), done: false })
     else if (m === 'time') {
-      const sec = l ? l.sec : (e.target.sec || 45)
-      const w = l ? (l.w || 0) : (e.target.weight || 0)
+      const isMach = isMachineExercise(exOr(e.id), e.target)
+      const min = l?.min ?? (e.target?.min || (l?.sec ? Math.round(l.sec / 60) : 10))
+      const sec = l ? l.sec : (e.target?.sec || (min ? min * 60 : 45))
+      const level = l?.level ?? (e.target?.level || l?.w || (e.target?.weight != null ? e.target.weight : 1))
+      const w = l ? (l.w || 0) : (e.target?.weight || 0)
+      const baseRow = isMach
+        ? { min, sec, level, w: level, done: false }
+        : { sec, w, ...(l?.min != null ? { min } : {}), ...(l?.level != null ? { level } : {}), done: false }
       // A timed per-side exercise is planned in pairs (buildWorkSets), so one more "set" is one
       // more hold on each side, not a lone row an L/R count would fall out of sync with.
-      if (isPerSide({ ...(e.target || {}), id: e.id })) e.sets.push({ sec, w, done: false, side: 'L' }, { sec, w, done: false, side: 'R' })
-      else e.sets.push({ sec, w, done: false })
+      if (isPerSide({ ...(e.target || {}), id: e.id })) e.sets.push({ ...baseRow, side: 'L' }, { ...baseRow, side: 'R' })
+      else e.sets.push(baseRow)
     }
     else {
       // An extra set past a pyramid copies the last one's target, Max included.
@@ -1414,7 +1481,7 @@ function ActiveWorkout() {
           }), full, dropGrid(s, full)) }
           : buildPlannedEntry(past, full, routine, { noProg })
         const insertAt = insertionIndexAfterCurrentUnit(supersetUnits(s.active.entries), s.active.cur, s.active.entries.length)
-        s.active.entries.splice(insertAt, 0, joinSessionNoProg(s.active, { id: ex.id, ...built, ...(curRid ? { rid: curRid } : {}), ...(noProg ? { noProg: true } : {}) }))
+        s.active.entries.splice(insertAt, 0, joinSessionNoProg(s.active, { id: ex.id, added: true, ...built, ...(curRid ? { rid: curRid } : {}), ...(noProg ? { noProg: true } : {}) }))
         s.active.cur = insertAt
         useUI.getState().shiftRestOwner(insertAt, 1)
       })
@@ -1588,7 +1655,7 @@ function ActiveWorkout() {
     // 30 second plank, and every hold after it is 3 seconds. planSec keeps the plan aside until
     // the row is held to the end, ticked, or given a duration you typed yourself, and it never
     // reaches S.workouts (lib/workout/finish-workout.js).
-    const plan = (!e.sets[i].done && e.sets[i].planSec) || e.sets[i].sec || 45
+    const plan = (!e.sets[i].done && e.sets[i].planSec) || (e.sets[i].min ? e.sets[i].min * 60 : e.sets[i].sec) || 45
     const owner = { idx, i }
     useUI.getState().startWork(plan, exerciseNameText(exOr(e.id)), holdDone(owner, plan, onFocusProgress), { idx, i, id: e.id })
     // After startWork: a hold it displaced has already written its seconds to its own row.
@@ -1612,10 +1679,22 @@ function ActiveWorkout() {
       // that displaces the hold, so the hand-back lands on a row that is already ticked. It
       // still wants the seconds (that is what was held, not the target), but a finished row has
       // no use for a plan set aside.
-      mutEntry(idx, en => { if (en.sets[i].planSec == null && !en.sets[i].done) en.sets[i].planSec = plan; en.sets[i].sec = elapsed })
+      mutEntry(idx, en => {
+        if (en.sets[i].planSec == null && !en.sets[i].done) en.sets[i].planSec = plan
+        en.sets[i].sec = elapsed
+        if (en.sets[i].min != null || isMachineExercise(exOr(en.id), en.target)) {
+          en.sets[i].min = Math.round(elapsed / 60) || (elapsed > 0 ? 1 : 0)
+        }
+      })
       return
     }
-    mutEntry(idx, en => { en.sets[i].sec = elapsed; delete en.sets[i].planSec })
+    mutEntry(idx, en => {
+      en.sets[i].sec = elapsed
+      if (en.sets[i].min != null || isMachineExercise(exOr(en.id), en.target)) {
+        en.sets[i].min = Math.round(elapsed / 60) || (elapsed > 0 ? 1 : 0)
+      }
+      delete en.sets[i].planSec
+    })
     if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i, undefined, { quiet: chimed, onFocusProgress })
   }
   // A hold that came back from a reload has no handler yet: this screen gives it its own.
@@ -1929,31 +2008,36 @@ function ActiveWorkout() {
         ? <button className="iconbtn" aria-label={t('Close editor')} title={t('Close editor')} onClick={() => exitWorkoutEdit()}><Icon name="xmark" /></button>
         : <button className="iconbtn" aria-label={t('Minimize')} title={t('Minimize')} onClick={() => nav('/home')}><Icon name="chevronDown" /></button>}
       <div className="whdr-mid">
-        <div className="whdr-name">{A.name}</div>
+        <div className="whdr-name" title={A.name}>{A.name}</div>
         <div className="sub">
-          {(A.backfill || editing) ? (
-            fmtDate(A.d, true)
-          ) : (
-            <span className="whdr-timer-tag">
-              <span className="whdr-pulse-dot" aria-hidden="true" />
-              <Elapsed start={A.start} />
+          <div className="whdr-meta-capsule">
+            {(A.backfill || editing) ? (
+              <span>{fmtDate(A.d, true)}</span>
+            ) : (
+              <span className="whdr-timer-tag">
+                <span className="whdr-pulse-dot" aria-hidden="true" />
+                <Elapsed start={A.start} />
+              </span>
+            )}
+            <span className="whdr-sep" aria-hidden="true">·</span>
+            <span className="whdr-sets-tag">
+              {t('{0} sets', done + '/' + total)}
             </span>
-          )}
-          <span className="whdr-sep" aria-hidden="true">·</span>
-          <span className="whdr-sets-tag">
-            {t('{0} sets', done + '/' + total)}
-          </span>
+          </div>
         </div>
       </div>
-      <button className="iconbtn" aria-label={t('Workout options')} title={t('Workout options')} onClick={openViewMenu}><Icon name="more" /></button>
-      <button className="btn primary pill whdr-finish" aria-label={editing ? t('Save changes') : undefined}
-        onClick={() => (editing ? finishWorkout() : finishWorkoutSheet({ onDiscard: discardWorkout }))}>{editing ? t('Save') : t('Finish')}</button>
+      <div className="whdr-actions">
+        <button className="iconbtn" aria-label={t('Workout options')} title={t('Workout options')} onClick={openViewMenu}><Icon name="more" /></button>
+        <button className="btn primary pill whdr-finish" aria-label={editing ? t('Save changes') : undefined}
+          onClick={() => (editing ? finishWorkout() : finishWorkoutSheet({ onDiscard: discardWorkout }))}>{editing ? t('Save') : t('Finish')}</button>
+      </div>
     </div>
     <div className="wprog"><i style={{ width: (total ? done / total * 100 : 0) + '%' }} /></div>
     {/* In the list the chips ride in the pinned header, so any exercise is one tap away from
         anywhere in a long stack. */}
     {listMode && chipRow}
     </div>
+    {/* <WorkoutAutoregulationBanner /> */}
     {editing && <p className="muted small">{t('Editing a saved workout. Date and duration stay unchanged.')}</p>}
     {A.backfill && <div className="muted small" style={{ marginBottom: 8 }}>{t('Logging a past workout, so no rest timers.')}</div>}
 
@@ -2067,46 +2151,215 @@ function ActiveWorkout() {
       </SwipeCards>
     </>) : <div className="empty"><div className="ico"><Icon name="shuffle" /></div>{t('Freestyle workout. Add your first exercise and off you go.')}</div>}
 
-    <div style={{ height: 12 }} />
-    {!listMode && <div className="row">
-      <Button icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => navigateUnit(-1)}>{t('Prev')}</Button>
-      <Button trailingIcon="chevronRight" disabled={unitIdx < 0 || unitIdx >= units.length - 1} onClick={() => navigateUnit(1)}>{t('Next')}</Button>
-    </div>}
-    {!listMode && <div style={{ height: 10 }} />}
-    {wc.exerciseButtons && listMode && A.entries.length > 0 && <div className="muted small" style={{ marginBottom: 6 }}>{t('Move, swap and remove below act on the exercise marked {0}.', t('Current'))}</div>}
-    <Button onClick={addExercise} icon="plus">{t('Add exercise')}</Button>
-    {wc.exerciseButtons && A.entries.length > 0 && <>
-      <div style={{ height: 6 }} />
-      <div className="row">
-        <Button size="sm" icon="chevronUp" aria-label={t('Move up')}
-          disabled={!!work || !canMoveActiveWorkoutUnit(A, cur, -1)} onClick={() => moveCurrentUnit(-1)}>{t('Move up')}</Button>
-        <Button size="sm" trailingIcon="chevronDown" aria-label={t('Move down')}
-          disabled={!!work || !canMoveActiveWorkoutUnit(A, cur, 1)} onClick={() => moveCurrentUnit(1)}>{t('Move down')}</Button>
-      </div>
-      <div style={{ height: 6 }} />
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <Button size="sm" icon="swap" aria-label={t('Swap exercise')} disabled={!!work}
-          onClick={() => swapExercise(cur)}>{t('Swap exercise')}</Button>
-      </div>
-      <div style={{ height: 6 }} />
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <Button size="sm" icon="minus" style={{ color: 'var(--red)' }} disabled={!!work} onClick={removeExerciseSheet}>{t('Remove exercise')}</Button>
-      </div>
-    </>}
-    <div style={{ height: 10 }} />
-    {/* Wrapping up is when you know how the session went, so the note sits with the finish
-        button rather than somewhere in the header. */}
-    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
-      <Button size="sm" icon="note" variant={A.note ? 'tinted' : undefined} onClick={sessionNoteSheet}>
-        {A.note ? t('Edit session note') : t('Add session note')}
-      </Button>
-    </div>
+    {/* Unified Workout Control & Navigation Card */}
     {(() => {
       const exDone = A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length
       const allDone = A.entries.length > 0 && exDone === A.entries.length
-      return <button className={allDone ? 'btn primary' : 'btn ghost dim'} onClick={finishWorkout}>
-        {editing ? t('Save changes') : allDone ? t('Finish workout') : t('Finish workout early · {0} exercises', exDone + '/' + A.entries.length)}
-      </button>
+      const setPct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0
+      const activeVolume = (A.entries || []).reduce((acc, e) => acc + (e.sets || []).reduce((sAcc, s) => sAcc + completedVolumeOf(s), 0), 0)
+      const mediaCount = (A.media || []).length
+      const curEntry = A.entries[cur]
+      const ownRest = curEntry?.target?.restSec > 0 ? curEntry.target.restSec : 0
+      const quickRestSec = ownRest || S.restSec || 90
+
+      const onQuickRest = () => {
+        if (A.backfill || editing) return
+        if (timer) {
+          addRest(30)
+          useUI.getState().toast(t('Added {0} to rest', '30s'))
+        } else {
+          startRest(quickRestSec, cur)
+          useUI.getState().toast(t('{0} rest', fmtRest(quickRestSec)))
+        }
+      }
+
+      return (
+        <div className="workout-ctrl-card">
+          {!listMode && units.length > 1 && (
+            <div className="workout-stepper-row">
+              <button
+                type="button"
+                className="workout-step-btn prev"
+                disabled={unitIdx <= 0}
+                onClick={() => navigateUnit(-1)}
+                aria-label={t('Prev')}
+              >
+                <Icon name={document.documentElement.dir === 'rtl' ? 'chevronLeft' : 'chevronRight'} />
+                <span>{t('Prev')}</span>
+              </button>
+
+              <div className="workout-step-counter">
+                <span className="workout-step-idx">{fmtNum(unitIdx + 1)}</span>
+                <span className="workout-step-sep">{t('of')}</span>
+                <span className="workout-step-total">{fmtNum(units.length)}</span>
+                <span className="workout-step-lbl">{t('exercises')}</span>
+              </div>
+
+              <button
+                type="button"
+                className="workout-step-btn next"
+                disabled={unitIdx < 0 || unitIdx >= units.length - 1}
+                onClick={() => navigateUnit(1)}
+                aria-label={t('Next')}
+              >
+                <span>{t('Next')}</span>
+                <Icon name={document.documentElement.dir === 'rtl' ? 'chevronRight' : 'chevronLeft'} />
+              </button>
+            </div>
+          )}
+
+          {/* Feature 1: Compact Set Progress Bar */}
+          <div className="workout-ctrl-set-progress">
+            <div className="workout-ctrl-set-info">
+              <span className="w-set-prog-lbl">{t('Sets progress')}</span>
+              <span className="w-set-prog-val">
+                {fmtNum(done)} {t('of')} {fmtNum(total)} {t('sets')} ({fmtNum(setPct)}%)
+              </span>
+            </div>
+            <div className="workout-ctrl-set-track">
+              <div className="workout-ctrl-set-fill" style={{ width: `${setPct}%` }} />
+            </div>
+          </div>
+
+          {/* Feature 2: Minimal Live Stats Strip */}
+          <div className="workout-live-stats-strip">
+            <div className="w-stat-pill" title={t('Volume')}>
+              <Icon name="dumbbell" className="w-stat-icn" />
+              <span className="w-stat-lbl">{t('Volume')}</span>
+              <span className="w-stat-val">{fmtVol(Math.round(activeVolume), S.unit || 'kg')}</span>
+            </div>
+            <div className="w-stat-sep" />
+            <div className="w-stat-pill" title={t('Duration')}>
+              <Icon name="timer" className="w-stat-icn" />
+              <span className="w-stat-lbl">{t('Duration')}</span>
+              <span className="w-stat-val"><Elapsed start={A.start} /></span>
+            </div>
+            <div className="w-stat-sep" />
+            <div className="w-stat-pill" title={t('Exercises')}>
+              <Icon name="checkCircle" className="w-stat-icn" />
+              <span className="w-stat-lbl">{t('Exercises')}</span>
+              <span className="w-stat-val">{fmtNum(exDone)}/{fmtNum(A.entries.length)}</span>
+            </div>
+          </div>
+
+          {wc.exerciseButtons && listMode && A.entries.length > 0 && (
+            <div className="muted small" style={{ marginBottom: 4, textAlign: 'center' }}>
+              {t('Move, swap and remove below act on the exercise marked {0}.', t('Current'))}
+            </div>
+          )}
+
+          {/* Features 3 & 4: Quick Actions Grid (Add Exercise, Quick Rest, Session Note, Media) */}
+          <div className="workout-actions-grid">
+            <button
+              type="button"
+              className="btn-workout-action add"
+              onClick={addExercise}
+            >
+              <Icon name="plus" />
+              <span>{t('Add exercise')}</span>
+            </button>
+
+            <div className={'btn-workout-action-wrap rest' + (timer ? ' is-timer-active' : '')}>
+              <button
+                type="button"
+                className={'btn-workout-action rest' + (timer ? ' is-active' : '')}
+                onClick={onQuickRest}
+                disabled={!!(A.backfill || editing)}
+                title={timer ? t('Add 30s to rest') : t('Quick rest')}
+              >
+                {timer ? (
+                  <>
+                    <span className="w-rest-pulse-dot" />
+                    <Icon name="timer" />
+                    <span className="w-rest-text">{fmtRest(timer.left)} <span className="w-rest-inc">(+30s)</span></span>
+                  </>
+                ) : (
+                  <>
+                    <Icon name="timer" />
+                    <span>{t('Quick rest')} ({fmtRest(quickRestSec)})</span>
+                  </>
+                )}
+              </button>
+              {timer && (
+                <button
+                  type="button"
+                  className="btn-workout-action-stop"
+                  onClick={e => { e.stopPropagation(); stopRest() }}
+                  title={t('Stop')}
+                  aria-label={t('Stop')}
+                >
+                  <Icon name="close" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className={'btn-workout-action note' + (A.note ? ' has-note' : '')}
+              onClick={sessionNoteSheet}
+            >
+              <Icon name="note" />
+              <span>{A.note ? t('Edit session note') : t('Add session note')}</span>
+            </button>
+
+            <button
+              type="button"
+              className={'btn-workout-action media' + (mediaCount > 0 ? ' has-media' : '')}
+              onClick={sessionMediaSheet}
+              title={t('Photos & videos')}
+            >
+              <Icon name="camera" />
+              <span>{t('Photos & videos')}</span>
+              {mediaCount > 0 && (
+                <span className="w-action-badge">{fmtNum(mediaCount)}</span>
+              )}
+            </button>
+          </div>
+
+          {wc.exerciseButtons && A.entries.length > 0 && (
+            <div className="workout-manage-actions">
+              <div className="row" style={{ gap: 8 }}>
+                <Button size="sm" icon="chevronUp" aria-label={t('Move up')}
+                  disabled={!!work || !canMoveActiveWorkoutUnit(A, cur, -1)} onClick={() => moveCurrentUnit(-1)}>{t('Move up')}</Button>
+                <Button size="sm" trailingIcon="chevronDown" aria-label={t('Move down')}
+                  disabled={!!work || !canMoveActiveWorkoutUnit(A, cur, 1)} onClick={() => moveCurrentUnit(1)}>{t('Move down')}</Button>
+              </div>
+              <div style={{ height: 6 }} />
+              <div className="row" style={{ gap: 8 }}>
+                <Button size="sm" icon="swap" aria-label={t('Swap exercise')} disabled={!!work}
+                  onClick={() => swapExercise(cur)}>{t('Swap exercise')}</Button>
+                <Button size="sm" icon="minus" style={{ color: 'var(--red)' }} disabled={!!work} onClick={removeExerciseSheet}>{t('Remove exercise')}</Button>
+              </div>
+            </div>
+          )}
+
+          {/* Finish Workout CTA */}
+          <button
+            type="button"
+            className={'btn-workout-finish' + (allDone ? ' all-done' : ' early')}
+            onClick={() => (editing ? finishWorkout() : finishWorkoutSheet({ onDiscard: discardWorkout }))}
+          >
+            {editing ? (
+              <span className="finish-title">{t('Save changes')}</span>
+            ) : allDone ? (
+              <div className="finish-content">
+                <Icon name="checkCircle" className="finish-icn" />
+                <span className="finish-title">{t('Finish workout')}</span>
+              </div>
+            ) : (
+              <div className="finish-content">
+                <div className="finish-leading">
+                  <Icon name="check" className="finish-icn" />
+                  <span className="finish-title">{t('Finish workout early')}</span>
+                </div>
+                <span className="finish-progress-capsule">
+                  {fmtNum(exDone)} {t('of')} {fmtNum(A.entries.length)} {t('exercises')}
+                </span>
+              </div>
+            )}
+          </button>
+        </div>
+      )
     })()}
     <div className="workout-end-spacer" />
   </WorkoutScrollAnchor>

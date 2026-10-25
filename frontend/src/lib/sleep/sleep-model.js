@@ -1,5 +1,6 @@
-import { todayISO, isoOf } from '../i18n/format.js'
+import { todayISO, isoOf, fmtNum } from '../i18n/format.js'
 import { toPersianDigits } from '../i18n/persian-date.js'
+import { t, baseLang, getLang } from '../i18n/i18n.js'
 import { workoutVolume, setsDone, workSetsDone } from '../history/history.js'
 
 /**
@@ -88,6 +89,23 @@ export function formatDurationFa(minutes) {
     return `${toPersianDigits(hrs)} ساعت`
   }
   return `${toPersianDigits(mins)} دقیقه`
+}
+
+/**
+ * Localized format duration in hours and minutes
+ */
+export function formatDuration(minutes) {
+  if (baseLang(getLang()) === 'fa') return formatDurationFa(minutes)
+  const m = Math.max(0, Math.round(minutes || 0))
+  const hrs = Math.floor(m / 60)
+  const mins = m % 60
+  if (hrs > 0 && mins > 0) {
+    return t('{0}h {1}m', fmtNum(hrs), fmtNum(mins))
+  }
+  if (hrs > 0) {
+    return t('{0}h', fmtNum(hrs))
+  }
+  return t('{0}m', fmtNum(mins))
 }
 
 /**

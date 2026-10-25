@@ -63,6 +63,10 @@ const LABELS = {
   // FIRST_USER_ADMIN=1: the first profile on a fresh instance is made admin as it signs up.
   'admin.first-user': 'Became admin as the first profile',
   'admin.denied': 'Blocked from the admin dashboard',
+  'admin.impersonate.start': 'ورود به حساب کاربر (Ghost Mode)',
+  'admin.impersonate.end': 'خروج از حساب کاربر (Ghost Mode)',
+  'admin.impersonate.view': 'مشاهده اطلاعات در حالت Ghost Mode',
+  'admin.impersonate.blocked': 'مسدودسازی تغییر داده در حالت Ghost Mode (فقط خواندنی)',
   // Photos and videos of custom exercises: "Reset everything" clearing a profile's files, and the
   // upload or clean-up throttle pausing a profile (`msg` says which).
   'media.sweep': 'Cleared unused photos and videos',

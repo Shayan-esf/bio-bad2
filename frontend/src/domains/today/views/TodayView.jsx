@@ -15,6 +15,7 @@ import { useConnectionTrouble } from '../../../components/sync/SyncBanner.jsx'
 
 // Modular Feature Components
 import ReadinessHeroCard from '../features/readiness/ReadinessHeroCard.jsx'
+import MorningCheckInBanner from '../features/readiness/MorningCheckInBanner.jsx'
 import RoutineQueueSection from '../features/routine-queue/RoutineQueueSection.jsx'
 import TodayWorkoutHeroCard from '../features/workout-hero/TodayWorkoutHeroCard.jsx'
 import DailyStatsCards from '../features/daily-stats/DailyStatsCards.jsx'
@@ -28,6 +29,7 @@ import WaterTrackerCard from '../features/water-tracker/WaterTrackerCard.jsx'
 import CaffeineTodayCard from '../features/caffeine/CaffeineTodayCard.jsx'
 import SleepTodayCard from '../features/sleep/SleepTodayCard.jsx'
 import TodayArticlesCard from '../features/articles/TodayArticlesCard.jsx'
+import TodaySmartEventsBanner from '../features/smart-events/TodaySmartEventsBanner.jsx'
 import SystemAnnouncementBanner from '../../../components/ui/SystemAnnouncementBanner.jsx'
 import { isAddonActive } from '../../../lib/addons/addon-store.js'
 
@@ -81,7 +83,31 @@ export default function TodayView() {
   const liveQ = queueOf(S)
   const plannerQueue = !!queue && !liveQ?.rotationId
   const managedQueue = !!liveQ && !!S?.rotation && liveQ.rotationId === S.rotation.id
-  const { done: doneThisWeek, planned: plannedPerWeek } = weekTally(S, todayISO())
+
+  const startIso = isoOf(wkStart)
+  const endIso = isoOf(wkEnd)
+  const doneThisWeek = useMemo(() => {
+    return (S?.workouts || []).filter(w => w?.d && w.d >= startIso && w.d <= endIso).length
+  }, [S?.workouts, startIso, endIso])
+
+  const plannedPerWeek = useMemo(() => {
+    let daysWithPlan = 0
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(wkStart)
+      d.setDate(wkStart.getDate() + i)
+      const iso = isoOf(d)
+      if (effectiveRoutineIds(S, iso).length > 0) {
+        daysWithPlan++
+      }
+    }
+    if (daysWithPlan > 0) return daysWithPlan
+
+    const ownDays = Object.values(S?.week || {}).filter(ids => [].concat(ids || []).filter(id => (S?.routines || []).some(r => r.id === id)).length).length
+    if (ownDays > 0) return ownDays
+    const qCount = queueOf(S)?.ids?.length
+    if (qCount > 0) return qCount
+    return S?.targetWeeklySessions || (S?.routines?.length ? Math.min(S.routines.length, 5) : 3)
+  }, [S, wkStart])
   const bwPoints = (S?.bodyweight || []).slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
 
   const weekGoalPct = plannedPerWeek > 0
@@ -98,7 +124,19 @@ export default function TodayView() {
   const doneVol = doneToday ? (Number.isFinite(doneToday.vol) ? doneToday.vol : workoutVolume(doneToday)) : 0
   const doneSetsCount = doneToday ? (workSetsDone(doneToday) || setsDone(doneToday) || 0) : 0
   const doneDuration = doneToday?.end && doneToday?.start && doneToday.end > doneToday.start ? fmtDur(doneToday.end - doneToday.start) : null
-  const plannedSetsCount = routine ? (routine.ex || []).reduce((acc, x) => acc + (x.sets?.length || 0), 0) : 0
+  const plannedSetsCount = useMemo(() => {
+    const list = todayRoutines.length > 0 ? todayRoutines : (routine ? [routine] : [])
+    return list.reduce((total, r) => {
+      return total + (r.ex || []).reduce((acc, x) => {
+        const s = Array.isArray(x.sets)
+          ? (x.sets.length || 3)
+          : (typeof x.sets === 'number' && x.sets > 0
+              ? x.sets
+              : (Number(x.targetSets) || 3))
+        return acc + s
+      }, 0)
+    }, 0)
+  }, [todayRoutines, routine])
   const plannedExCount = useMemo(() => todayRoutines.reduce((acc, r) => acc + (r.ex?.length || 0), 0), [todayRoutines])
 
   const onQueueStart = id => {
@@ -134,6 +172,18 @@ export default function TodayView() {
 
       {/* Broadcast System Announcements */}
       <SystemAnnouncementBanner />
+
+      {/* Real-time Contextual Smart Notifications (Class/Gym, Calorie Surplus, Weight Log, Hydration) */}
+      <TodaySmartEventsBanner
+        S={S}
+        todayRoutines={todayRoutines}
+        doneToday={doneToday}
+        todayName={todayName}
+        onToday={onToday}
+      />
+
+      {/* Morning Recovery Check-In Banner */}
+      <MorningCheckInBanner />
 
       {/* 2. Hero Readiness & Recovery Card */}
       <ReadinessHeroCard

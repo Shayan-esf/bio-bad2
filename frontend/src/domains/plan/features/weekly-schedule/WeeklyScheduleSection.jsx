@@ -196,21 +196,27 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
 
   const checkCardio = r => {
     if (!r) return false
-    const n = (r.name || '').toLowerCase()
-    return r.type === 'cardio' ||
-      r.category === 'cardio' ||
-      /هوازی|cardio|دویدن|running|تردمیل|treadmill|دوچرخه|cycling|hiit|طناب/i.test(n) ||
-      (r.ex || []).some(x => EXIDX[x.id]?.cat === 'cardio' || EXIDX[x.id]?.bp === 'cardio')
+    if (r.type === 'cardio' || r.category === 'cardio') return true
+    const ex = r.ex || []
+    if (ex.length > 0) {
+      const cardioCount = ex.filter(x => EXIDX[x.id]?.cat === 'cardio' || EXIDX[x.id]?.bp === 'cardio').length
+      return cardioCount === ex.length || (cardioCount >= ex.length * 0.75 && ex.length - cardioCount === 0)
+    }
+    const n = (r.name || '').trim().toLowerCase()
+    return /^(هوازی|cardio|دویدن|running|تردمیل|treadmill|دوچرخه|cycling|hiit|طناب)$/i.test(n)
   }
 
   const checkWarmup = r => {
     if (!r) return false
     if (checkCardio(r)) return false
-    const n = (r.name || '').toLowerCase()
-    return r.type === 'warmup' ||
-      r.category === 'warmup' ||
-      /گرم کردن|warmup|warm-up|موبیلیتی|mobility|کشش|stretching/i.test(n) ||
-      ((r.ex || []).length > 0 && (r.ex || []).every(x => ['mobility', 'stretching', 'yoga', 'rehab'].includes(EXIDX[x.id]?.cat)))
+    if (r.type === 'warmup' || r.category === 'warmup') return true
+    const ex = r.ex || []
+    if (ex.length > 0) {
+      const warmupCount = ex.filter(x => ['mobility', 'stretching', 'yoga', 'rehab', 'warmup'].includes(EXIDX[x.id]?.cat)).length
+      return warmupCount === ex.length
+    }
+    const n = (r.name || '').trim().toLowerCase()
+    return /^(گرم کردن|warmup|warm-up|موبیلیتی|mobility|کشش|stretching)$/i.test(n)
   }
 
   const squircleColor = r => {

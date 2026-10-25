@@ -70,12 +70,16 @@ export const gainedWorkoutMedia = (prev, next) => {
   return workoutMediaHashes(next).some(h => !had.has(h))
 }
 export const DEF = {
-  unit: 'kg', restSec: 90, restPauseSec: 15, sound: true, soundOnSilent: false, vibrateOnSilent: false, timerFlash: false, timedSetOvertime: false, keepAwake: true, lang: 'en',
+  unit: 'kg', restSec: 90, restPauseSec: 15, sound: true, soundOnSilent: false, vibrateOnSilent: false, timerFlash: false, timedSetOvertime: false, keepAwake: true, lang: 'fa',
   theme: 'light', accent: 'lime', body: 'male', targetW: null,
   bodyweight: [], routines: [], week: {}, dayPlan: {},
   // A note per day off (#261): { [iso]: { tag, text, _ts } } (lib/workout/day-notes.js). A noted day is
   // excused from the missed-day nudge; each day merges on its own stamp (lib/sync/sync-merge.js).
   dayNotes: {},
+  // Readiness & CNS biological recovery tracking: { [iso]: { stress, mood, energy, soreness, hrvRmssd, restingHeartRate, recorded, _ts } }
+  readiness: {},
+  // Sleep & Circadian recovery logs: { [iso]: { bedTime, wakeTime, mainMinutes, napMinutes, totalMinutes, quality, factors, notes, recorded, _ts } }
+  sleep: {},
   // Body measurements (#82): one check-in per day, values in cm whatever the weight unit
   // (lib/history/measurements.js); merged across devices like weigh-ins (lib/sync/sync-merge.js).
   measurements: [], measurementEnabled: null, customMeasurements: [],
@@ -151,7 +155,7 @@ export const DEF = {
   // server pull, backup import) still falls back to the `showRir` boolean this replaced and
   // keeps the column it had. See effortOf.
   // nudge/tone: the missed-workout nudge (lib/app/nudge.js), opt-in, rides on the reminder.
-  reminder: { on: false, time: '08:00', tz: null, nudge: false, tone: 'friendly' }, effort: null, autoBackup: false,
+  reminder: { on: false, time: '08:00', tz: null, nudge: false, tone: 'friendly', morningCheckIn: true, morningTime: '07:30' }, effort: null, autoBackup: false,
   // Equipment profiles (issue: filter Library/picker/routines by what you actually own —
   // e.g. "Home" vs "Gym" — building on the session-only equipment filter from issue #6).
   equipProfiles: [], activeEquipId: null, equipFilterOn: false,
@@ -263,8 +267,8 @@ export const DEF = {
 }
 export const clone = o => JSON.parse(JSON.stringify(o))
 
-// First run on a device whose language renders right-to-left starts in that language
-// rather than English; the boot script in index.html mirrors this check for the
+// First run on a device defaults to Persian ('fa');
+// the boot script in index.html mirrors this check for the
 // pre-paint direction. The choice is persisted like any other setting once the user
 // picks a language.
 const detectedLang = () => {
@@ -272,7 +276,7 @@ const detectedLang = () => {
     const base = (navigator.language || '').toLowerCase().split('-')[0]
     if (RTL_LANGS.has(base)) return base
   } catch (e) { /* ignore */ }
-  return 'en'
+  return 'fa'
 }
 
 // A copy started from nothing on this device. `langAuto` marks its language as one nobody has

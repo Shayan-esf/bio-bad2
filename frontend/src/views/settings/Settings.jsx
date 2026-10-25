@@ -50,7 +50,7 @@ import { PAGES, ROOT_GROUPS, pageVisible, searchSettings, pageTrail } from './se
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import { activeAddonsCount } from '../../lib/addons/addon-store.js'
 import SubscriptionManagementView from './SubscriptionManagementView.jsx'
-import { PLAN_TIERS, getActivePlanTiers, DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
+import { PLAN_TIERS, getActivePlanTiers, DEFAULT_SUBSCRIPTION, effectiveSubscription } from '../../lib/subscription/subscription.js'
 import AddonCube3dSvg from '../../components/ui/AddonCube3dSvg.jsx'
 import GemDiamond3dSvg from '../../components/ui/GemDiamond3dSvg.jsx'
 import CoachWhistle3dSvg from '../../components/ui/CoachWhistle3dSvg.jsx'
@@ -60,10 +60,13 @@ import {
   calculateProfileCompletion,
   calculateBMI,
   FITNESS_GOALS,
+  SPECIALTY_OPTIONS,
 } from '../../lib/profile/profile-model.js'
 import ProfileCompletionSheet from './ProfileCompletionSheet.jsx'
+import ComprehensiveBodyAnalysisSheet from './ComprehensiveBodyAnalysisSheet.jsx'
 import AccountInfoSheet from './AccountInfoSheet.jsx'
 import HealthConnectModalSheet from './HealthConnectModalSheet.jsx'
+import { CharacterAvatar } from '../../lib/profile/avatar-bank.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
 
 /* Settings (v1.3.11). The root is one screen: an account card, eleven rows that each open a page
@@ -125,6 +128,9 @@ export default function Settings({ page = null, find = null, via = null }) {
   const importRef = useRef(null)
   const body = useRef(null)
   const wakeOK = wakeLockSupported()
+  const [isDraggingBackup, setIsDraggingBackup] = useState(false)
+  const [isImportingBackup, setIsImportingBackup] = useState(false)
+  const [isExportingBackup, setIsExportingBackup] = useState(false)
 
   // A planner's own queue (no rotationId, or one that doesn't match the saved rotation here) is
   // not this app's to switch off or overwrite. The Scheduling row goes read-only for it.
@@ -283,61 +289,78 @@ export default function Settings({ page = null, find = null, via = null }) {
   // Reads the store at the moment of the tap: the sheet that asks before a sign-out offers it too,
   // and the copy it exports is the one that has not reached the server.
   const doExport = async () => {
-    const json = JSON.stringify(useStore.getState().S, null, 2)
-    const name = 'opengym-backup-' + todayISO() + '.json'
-    // WKWebView can't download blob URLs — the native build hands the file to the share sheet.
-    if (MOBILE) {
-      try { await shareExport(json, name); toast(t('Backup exported')) } catch (e) { /* share sheet dismissed */ }
-      return
+    setIsExportingBackup(true)
+    try {
+      const json = JSON.stringify(useStore.getState().S, null, 2)
+      const name = 'biopod-backup-' + todayISO() + '.json'
+      // WKWebView can't download blob URLs — the native build hands the file to the share sheet.
+      if (MOBILE) {
+        try { await shareExport(json, name); toast(lang === 'fa' ? 'فایل پشتیبان بیوپاد صادر شد' : t('Backup exported')) } catch (e) { /* share sheet dismissed */ }
+        return
+      }
+      const blob = new Blob([json], { type: 'application/json' })
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
+      toast(lang === 'fa' ? `فایل پشتیبان بیوپاد صادر شد (${name})` : t('Backup exported'))
+    } finally {
+      setIsExportingBackup(false)
     }
-    const blob = new Blob([json], { type: 'application/json' })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
-    toast(t('Backup exported'))
   }
   // "Export with photos & videos": the same JSON plus every file the state refers to, in a zip
   // (lib/sync/backup-media.js). Signed in, a file this device never downloaded is fetched for it; one
   // nobody has is left out and counted. The sign-out sheet offers it while media are waiting.
   const doExportZip = async () => {
-    const { exportBackupZip } = await import('../../lib/sync/backup-media.js')
-    const st = useStore.getState()
-    const signedIn = !!(st.user && st.config?.media)
-    let out
-    try { out = await exportBackupZip(st.S, { fetchOne: signedIn ? fetchToStore : null }) }
-    catch { toast(t('Something went wrong')); return }
-    const name = 'opengym-backup-' + todayISO() + '.zip'
-    if (out.missing) toast(tn('{0} file could not be included', '{0} files could not be included', out.missing))
-    if (MOBILE) {
-      try { await shareExportBlob(out.blob, name); if (!out.missing) toast(t('Backup exported')) } catch (e) { /* share sheet dismissed */ }
-      return
+    setIsExportingBackup(true)
+    toast(lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان کامل...' : 'Preparing full backup...')
+    try {
+      const { exportBackupZip } = await import('../../lib/sync/backup-media.js')
+      const st = useStore.getState()
+      const signedIn = !!(st.user && st.config?.media)
+      let out
+      try { out = await exportBackupZip(st.S, { fetchOne: signedIn ? fetchToStore : null }) }
+      catch { toast(t('Something went wrong')); return }
+      const name = 'biopod-backup-' + todayISO() + '.zip'
+      if (out.missing) toast(tn('{0} file could not be included', '{0} files could not be included', out.missing))
+      if (MOBILE) {
+        try { await shareExportBlob(out.blob, name); if (!out.missing) toast(lang === 'fa' ? 'فایل پشتیبان کامل بیوپاد صادر شد' : t('Backup exported')) } catch (e) { /* share sheet dismissed */ }
+        return
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = name; a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+      if (!out.missing) toast(lang === 'fa' ? `فایل پشتیبان کامل بیوپاد صادر شد (${name})` : t('Backup exported'))
+    } finally {
+      setIsExportingBackup(false)
     }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = name; a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000)
-    if (!out.missing) toast(t('Backup exported'))
   }
-  // Import takes the JSON backup and the zip alike, told apart by their first bytes. A zip's
-  // files go into the local store only once the import is confirmed, each checked against its
-  // name first; the state's media refs and links pass the usual gates (lib/sync/backup-media.js).
-  const doImport = async ev => {
-    const f = ev.target.files[0]; if (!f) return
-    ev.target.value = ''
+  // Process and validate backup file from either file picker or drag-and-drop
+  const handleBackupFile = async f => {
+    if (!f) return
+    setIsImportingBackup(true)
     let read
     try {
       const { readBackupFile } = await import('../../lib/sync/backup-media.js')
       read = await readBackupFile(f)
     } catch (e) {
+      setIsImportingBackup(false)
       const { backupImportError } = await import('../../lib/sync/backup-media.js')
       toast(backupImportError(e)); return
     }
+    setIsImportingBackup(false)
+
     const apply = async mergeWith => {
-      if (read.files.length) {
-        const { storeBackupMedia } = await import('../../lib/sync/backup-media.js')
-        await storeBackupMedia(read.files, { limits: limitsFrom(useStore.getState().config) })
+      setIsImportingBackup(true)
+      try {
+        if (read.files.length) {
+          const { storeBackupMedia } = await import('../../lib/sync/backup-media.js')
+          await storeBackupMedia(read.files, { limits: limitsFrom(useStore.getState().config) })
+        }
+        importBackup(read.state, { mergeWith })
+        // The photos it brought are pending here and maybe gone from the server (a reset): sent now,
+        // not after the ten-minute dedupe of the run before the reset.
+        if (read.files.length) syncMedia({ force: true })
+        toast(lang === 'fa' ? 'پشتیبان بیوپاد با موفقیت درون‌ریزی شد' : t('Backup imported'))
+      } finally {
+        setIsImportingBackup(false)
       }
-      importBackup(read.state, { mergeWith })
-      // The photos it brought are pending here and maybe gone from the server (a reset): sent now,
-      // not after the ten-minute dedupe of the run before the reset.
-      if (read.files.length) syncMedia({ force: true })
-      toast(t('Backup imported'))
     }
     // Signed in, the server is asked first: a workout logged since the backup was made, or on
     // another device meanwhile, would be deleted from the profile by the replace — said, with the
@@ -358,10 +381,32 @@ export default function Settings({ page = null, find = null, via = null }) {
       })
       return
     }
+
+    const nWorkouts = read.state?.workouts?.length || 0
+    const nRoutines = read.state?.routines?.length || 0
+    const nMedia = read.files?.length || 0
+    const confirmMessage = lang === 'fa'
+      ? `این فایل پشتیبان شامل ${toPersianDigits(nWorkouts)} تمرین و ${toPersianDigits(nRoutines)} برنامه است.${nMedia > 0 ? ` (${toPersianDigits(nMedia)} فایل رسانه)` : ''}\nاین کار تمام داده‌های فعلی را با فایل پشتیبان بیوپاد جایگزین می‌کند.`
+      : (nWorkouts || nRoutines
+          ? `${t('This replaces all current data with the backup file.')} (${nWorkouts} workouts, ${nRoutines} routines)`
+          : t('This replaces all current data with the backup file.'))
+
     confirmSheet({
-      title: t('Import backup?'), message: t('This replaces all current data with the backup file.'), confirmText: t('Import'), danger: true,
+      title: t('Import backup?'),
+      message: confirmMessage,
+      confirmText: t('Import'),
+      danger: true,
       onConfirm: () => apply(null)
     })
+  }
+
+  // Import takes the JSON backup and the zip alike, told apart by their first bytes. A zip's
+  // files go into the local store only once the import is confirmed, each checked against its
+  // name first; the state's media refs and links pass the usual gates (lib/sync/backup-media.js).
+  const doImport = async ev => {
+    const f = ev.target.files[0]; if (!f) return
+    ev.target.value = ''
+    await handleBackupFile(f)
   }
   // Whether any custom exercise has a photo or video: the rows about them only show then.
   const hasMedia = referencedFiles(S).length > 0
@@ -955,8 +1000,24 @@ export default function Settings({ page = null, find = null, via = null }) {
 
     data: () => <>
       <Section title={t('Back up')}>
-        <Row icon="share" iconTint="var(--blue)" title={t('Export backup (JSON)')} subtitle={hasMedia ? t('Without photos and videos') : undefined} accessory="chevron" onClick={doExport} />
-        {hasMedia && <Row icon="share" iconTint="var(--blue)" title={t('Export with photos & videos (.zip)')} accessory="chevron" onClick={doExportZip} />}
+        <Row
+          icon="share"
+          iconTint="var(--blue)"
+          title={t('Export backup (JSON)')}
+          subtitle={isExportingBackup ? (lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان...' : 'Preparing export...') : (hasMedia ? t('Without photos and videos') : undefined)}
+          accessory="chevron"
+          onClick={isExportingBackup ? undefined : doExport}
+        />
+        {hasMedia && (
+          <Row
+            icon="share"
+            iconTint="var(--blue)"
+            title={t('Export with photos & videos (.zip)')}
+            subtitle={isExportingBackup ? (lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان کامل...' : 'Preparing full export...') : undefined}
+            accessory="chevron"
+            onClick={isExportingBackup ? undefined : doExportZip}
+          />
+        )}
         {/* 14 is AUTO_BACKUP_KEEP in lib/app/mobile.js, written out because the Settings tests mock
             that module wholesale; mobile.autobackup.test.js pins the two together. */}
         {MOBILE && <Row icon="folder" iconTint="var(--blue)" title={t('Auto-backup on changes')}
@@ -968,6 +1029,96 @@ export default function Settings({ page = null, find = null, via = null }) {
       </Section>
       {MOBILE && android && <HealthConnectCard S={S} toast={toast} update={update} />}
       <Section title={t('Bring data in')}>
+        {/* Drag and Drop Dropzone */}
+        <div
+          onDragOver={e => {
+            e.preventDefault()
+            e.stopPropagation()
+            if (!isDraggingBackup) setIsDraggingBackup(true)
+          }}
+          onDragEnter={e => {
+            e.preventDefault()
+            e.stopPropagation()
+            setIsDraggingBackup(true)
+          }}
+          onDragLeave={e => {
+            e.preventDefault()
+            e.stopPropagation()
+            setIsDraggingBackup(false)
+          }}
+          onDrop={async e => {
+            e.preventDefault()
+            e.stopPropagation()
+            setIsDraggingBackup(false)
+            const files = e.dataTransfer?.files
+            if (!files || !files.length) return
+            const file = files[0]
+            const ext = file.name.split('.').pop()?.toLowerCase()
+            if (ext !== 'json' && ext !== 'zip') {
+              toast(lang === 'fa'
+                ? 'فرمت فایل نامعتبر است. لطفاً فایل پشتیبان با پسوند .json یا .zip وارد کنید.'
+                : 'Invalid file format. Please drop a .json or .zip backup file.')
+              return
+            }
+            await handleBackupFile(file)
+          }}
+          onClick={() => fileRef.current?.click()}
+          style={{
+            margin: '8px 12px 14px',
+            padding: '18px 16px',
+            borderRadius: 14,
+            border: isDraggingBackup
+              ? '2px dashed var(--acc)'
+              : '1.5px dashed color-mix(in srgb, var(--label-3) 35%, transparent)',
+            background: isDraggingBackup
+              ? 'color-mix(in srgb, var(--acc) 14%, var(--surface-2))'
+              : 'var(--surface-2)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            cursor: 'pointer',
+            transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+            textAlign: 'center',
+            boxShadow: isDraggingBackup ? '0 0 20px color-mix(in srgb, var(--acc) 25%, transparent)' : 'none',
+          }}
+        >
+          <div
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              background: isDraggingBackup
+                ? 'var(--acc)'
+                : 'color-mix(in srgb, var(--teal) 15%, transparent)',
+              color: isDraggingBackup ? 'var(--on-acc)' : 'var(--teal)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transform: isDraggingBackup ? 'scale(1.1)' : 'scale(1)',
+              transition: 'transform 0.2s ease',
+            }}
+          >
+            <Icon name={isImportingBackup ? 'clock' : (isDraggingBackup ? 'download' : 'folder')} size={20} />
+          </div>
+
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 13, color: isDraggingBackup ? 'var(--acc)' : 'var(--label)' }}>
+              {isImportingBackup
+                ? (lang === 'fa' ? 'در حال اعتبارسنجی فایل پشتیبان...' : 'Reading backup...')
+                : isDraggingBackup
+                  ? (lang === 'fa' ? 'فایل پشتیبان را اینجا رها کنید...' : 'Drop backup file here...')
+                  : (lang === 'fa' ? 'کشیدن و رها کردن فایل پشتیبان بیوپاد' : 'Drag & drop backup file (.json or .zip)')}
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 2 }}>
+              {lang === 'fa'
+                ? 'پشتیبانی از فرمت‌های json. و zip. (یا کلیک جهت انتخاب فایل)'
+                : 'Supports .json and .zip files, or click to browse'}
+            </div>
+          </div>
+        </div>
+
         <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
         <Row icon="download" iconTint="var(--teal)" title={t('Import from another app')}
           subtitle={t('FitNotes, Strong, Hevy, or body weight from Apple Health')}
@@ -1028,6 +1179,7 @@ export default function Settings({ page = null, find = null, via = null }) {
       const completion = calculateProfileCompletion(p)
       const bmi = calculateBMI(p.heightCm, p.weightKg)
       const goalObj = FITNESS_GOALS.find(g => g.id === p.goal) || null
+      const specialtyObj = SPECIALTY_OPTIONS.find(s => s.id === p.specialty) || null
       const openAccountSheet = () => {
         useUI.getState().openSheet(close => (
           <AccountInfoSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
@@ -1036,6 +1188,11 @@ export default function Settings({ page = null, find = null, via = null }) {
       const openCompletionSheet = () => {
         useUI.getState().openSheet(close => (
           <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
+        ))
+      }
+      const openComprehensiveAnalysisSheet = (stepIndex = 0) => {
+        useUI.getState().openSheet(close => (
+          <ComprehensiveBodyAnalysisSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} startAtStep={stepIndex} />
         ))
       }
 
@@ -1165,6 +1322,26 @@ export default function Settings({ page = null, find = null, via = null }) {
             onClick={openAccountSheet}
           />
           <Row
+            icon="figureStrength"
+            iconTint="var(--orange)"
+            title={lang === 'fa' ? 'آنالیز جامع ۱۸ مرحله‌ای بدن و تمرین' : 'Comprehensive 18-Step Analysis'}
+            subtitle={p.fullAnalysisDone
+              ? (lang === 'fa' ? 'پرونده بیومتریک و آناتومیک تکمیل است' : 'Biometric & anatomical profile completed')
+              : (lang === 'fa' ? 'چالش‌ها، عضلات تمرکز، تجهیزات، آسیب‌ها و وزن هدف' : 'Challenges, muscle focus, equipment, injuries & target weight')}
+            value={p.fullAnalysisDone ? (lang === 'fa' ? 'تکمیل شده' : 'Complete') : (lang === 'fa' ? 'شروع آنالیز' : 'Start')}
+            accessory="chevron"
+            onClick={() => openComprehensiveAnalysisSheet(0)}
+          />
+          <Row
+            icon="dumbbell"
+            iconTint="var(--teal)"
+            title={lang === 'fa' ? 'تخصص و رشته‌های ورزشی' : 'Specialty & Sports'}
+            subtitle={p.sports?.length ? (lang === 'fa' ? `${toPersianDigits(p.sports.length)} رشته ورزشی انتخاب شده` : `${p.sports.length} sports selected`) : null}
+            value={specialtyObj ? specialtyObj.labelFa : (p.specialty || (lang === 'fa' ? 'تعیین نشده' : 'Not set'))}
+            accessory="chevron"
+            onClick={openAccountSheet}
+          />
+          <Row
             icon="person"
             iconTint="var(--indigo)"
             title={lang === 'fa' ? 'ویرایش اطلاعات حساب و بیومتریک' : 'Edit Account Info & Biometrics'}
@@ -1277,9 +1454,9 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
   const completionPercent = calculateProfileCompletion(profile)
   const bmi = calculateBMI(profile.heightCm, profile.weightKg)
   const goalObj = FITNESS_GOALS.find(g => g.id === profile.goal) || null
-  const sub = S?.subscription || DEFAULT_SUBSCRIPTION
+  const sub = effectiveSubscription(S?.subscription)
   const allTiers = getActivePlanTiers(S)
-  const tier = allTiers[sub.tier] || allTiers.plus || PLAN_TIERS.plus
+  const tier = allTiers[sub.tier] || allTiers.basic || PLAN_TIERS.basic
   // The router's key for this history entry (what useLocation().key reads), taken once.
   const [key] = useState(() => window.history.state?.key || null)
   const [q, setQ] = useState(() => (key && lastQuery.key === key ? lastQuery.q : ''))
@@ -1353,17 +1530,13 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
               {/* Luxury Squircle Avatar with Ring Gradient */}
               <div className="relative shrink-0">
                 <div
-                  className="p-[2px] rounded-[18px] shadow-sm"
-                  style={{
-                    background: `linear-gradient(135deg, ${tier.color} 0%, #38BDF8 50%, #6366F1 100%)`,
-                  }}
+                  className="rounded-full shadow-sm cursor-pointer hover:scale-105 transition-transform"
                 >
-                  <span
-                    className={'sp-avatar !w-13 !h-13 !rounded-[16px] !bg-[var(--surface-card)] !flex !items-center !justify-center !text-xl font-black text-sky-600 dark:text-sky-400 shadow-inner' + (initial ? ' on' : '')}
-                    aria-hidden="true"
-                  >
-                    {initial || <Icon name="personCircle" />}
-                  </span>
+                  <CharacterAvatar
+                    id={profile.avatarId || 'gym_titan'}
+                    size={52}
+                    ring={true}
+                  />
                 </div>
                 {/* Live Sync / Cloud Status Dot */}
                 <div
@@ -1399,11 +1572,7 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
                   <span className="lrow-t text-[17px] font-black text-[var(--label)] tracking-tight truncate">
                     {acct.title}
                   </span>
-                  {user && (
-                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 shrink-0">
-                      {lang === 'fa' ? 'حساب سلامت' : 'Health Account'}
-                    </span>
-                  )}
+              
                 </div>
                 <div className="lrow-s text-[11.5px] text-[var(--label-2)] mt-0.5 flex items-center gap-1.5 font-medium truncate">
                   <span
@@ -1421,7 +1590,7 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
             </div>
 
             {/* Interactive Subscription / Tier Pill */}
-            <div
+            {/* <div
               role="button"
               tabIndex={0}
               onClick={e => {
@@ -1437,15 +1606,22 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
               }}
               className="px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 shrink-0 transition-all active:scale-95 shadow-2xs hover:shadow-xs cursor-pointer border"
               style={{
-                background: `linear-gradient(135deg, ${tier.color}22 0%, ${tier.color}10 100%)`,
-                color: tier.color,
-                borderColor: `${tier.color}40`,
+                background: sub.tier === 'basic'
+                  ? 'var(--surface-2)'
+                  : `linear-gradient(135deg, ${tier.color}22 0%, ${tier.color}10 100%)`,
+                color: sub.tier === 'basic' ? 'var(--label-2)' : tier.color,
+                borderColor: sub.tier === 'basic' ? 'var(--sep)' : `${tier.color}40`,
               }}
             >
               <Icon name={sub.tier === 'basic' ? 'sparkles' : 'gem'} style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? tier.titleFa : tier.titleEn}</span>
+              {sub.tier === 'basic' && (
+                <span className="text-[9.5px] font-bold text-sky-600 dark:text-sky-400 ms-0.5">
+                  ({lang === 'fa' ? 'رایگان' : 'Free'})
+                </span>
+              )}
               <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 9.5 }} className="opacity-70 group-hover:translate-x-[-1px] transition-transform" />
-            </div>
+            </div> */}
           </div>
 
           
@@ -1489,27 +1665,39 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
                   ))
                 }
               }}
-              className="mt-3 p-3 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 flex items-center justify-between gap-2.5 cursor-pointer hover:bg-sky-500/20 active:scale-[0.98] transition-all text-start shadow-2xs group/cta relative z-10"
+              className="mt-3 p-3.5 rounded-2xl bg-gradient-to-br from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/25 cursor-pointer hover:bg-sky-500/20 active:scale-[0.99] transition-all text-start shadow-xs group/cta relative z-10"
             >
-              <div className="min-w-0 flex-1">
-                <div className="text-[12px] font-black text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-md bg-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
-                    <Icon name="sparkles" style={{ fontSize: 11 }} />
+              {/* Header row: Icon + Title and Score Badge */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-7 h-7 rounded-xl bg-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                    <Icon name="sparkles" style={{ fontSize: 13 }} />
                   </span>
-                  <span>{lang === 'fa' ? 'پرسشنامه بیوپاد: بهتر بشناسیمت' : 'BioPad Deep Profile Quiz'}</span>
-                  <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded-md bg-sky-500/20 text-sky-600 dark:text-sky-400">
-                    {lang === 'fa' ? '+۳۰٪ امتیاز' : '+30%'}
+                  <span className="text-[12.5px] font-black text-sky-950 dark:text-sky-100 truncate">
+                    {lang === 'fa' ? 'پرسشنامه بیوپاد: بهتر بشناسیمت' : 'BioPad Deep Profile Quiz'}
                   </span>
                 </div>
-                <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate font-medium">
-                  {lang === 'fa'
-                    ? 'تنظیم هوشمند ریتم خواب، پنجره کافئین و سابقه تمرین'
-                    : 'Smart circadian rhythm, caffeine window & training history'}
-                </div>
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0 border border-sky-500/25 tabular-nums">
+                  {lang === 'fa' ? '+۳۰٪ امتیاز' : '+30%'}
+                </span>
               </div>
-              <div className="flex items-center gap-1 text-[11px] font-extrabold px-2 py-1 rounded-lg bg-sky-600 text-white shadow-xs shrink-0 group-hover/cta:bg-sky-500 transition-colors">
-                <span>{lang === 'fa' ? 'شروع' : 'Start'}</span>
-                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
+
+              {/* Description without truncation */}
+              <p className="text-[11.5px] text-[var(--label-2)] mt-2 leading-relaxed font-medium">
+                {lang === 'fa'
+                  ? 'تنظیم هوشمند ریتم خواب، پنجره کافئین و سابقه تمرین'
+                  : 'Smart circadian rhythm, caffeine window & training history'}
+              </p>
+
+              {/* Footer action row */}
+              <div className="mt-2.5 pt-2 border-t border-sky-500/15 flex items-center justify-between gap-2">
+                <span className="text-[10.5px] font-medium text-sky-600/85 dark:text-sky-400/85">
+                  {lang === 'fa' ? '۵ سوال کوتاه • ۳ دقیقه' : '5 quick questions • 3 min'}
+                </span>
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1.5 rounded-xl bg-sky-600 text-white shadow-xs shrink-0 group-hover/cta:bg-sky-500 transition-colors">
+                  <span>{lang === 'fa' ? 'شروع پرسشنامه' : 'Start'}</span>
+                  <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
+                </div>
               </div>
             </div>
           ) : (
@@ -1938,6 +2126,17 @@ function MobileReminderCard({ S, update, toast }) {
             onChange={e => setReminder({ time: e.target.value })} />
         </Row>
       )}
+      {S.reminder?.on && (
+        <Row icon="sun" iconTint="var(--amber)" title={t('Morning recovery check-in')}>
+          <Switch checked={S.reminder?.morningCheckIn !== false} onChange={() => setReminder({ morningCheckIn: S.reminder?.morningCheckIn === false ? true : false })} />
+        </Row>
+      )}
+      {S.reminder?.on && S.reminder?.morningCheckIn !== false && (
+        <Row icon="clock" iconTint="var(--blue)" title={t('Check-in time')}>
+          <input type="time" className="timef" value={S.reminder?.morningTime || '07:30'}
+            onChange={e => setReminder({ morningTime: e.target.value })} />
+        </Row>
+      )}
       {S.reminder?.on && <NudgeRows S={S} setReminder={setReminder} />}
     </Section>
   )
@@ -2021,6 +2220,17 @@ function PushCard({ S, update, toast }) {
         <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
           <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}
             onChange={e => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), time: e.target.value, tz: localTZ() } })} />
+        </Row>
+      )}
+      {on && S.reminder?.on && (
+        <Row icon="sun" iconTint="var(--amber)" title={t('Morning recovery check-in')}>
+          <Switch checked={S.reminder?.morningCheckIn !== false} onChange={() => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), morningCheckIn: s.reminder?.morningCheckIn === false ? true : false, tz: localTZ() } })} />
+        </Row>
+      )}
+      {on && S.reminder?.on && S.reminder?.morningCheckIn !== false && (
+        <Row icon="clock" iconTint="var(--blue)" title={t('Check-in time')}>
+          <input type="time" className="timef" value={S.reminder?.morningTime || '07:30'}
+            onChange={e => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), morningTime: e.target.value, tz: localTZ() } })} />
         </Row>
       )}
       {on && S.reminder?.on && (

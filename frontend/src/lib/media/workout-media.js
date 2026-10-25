@@ -21,7 +21,10 @@ import { normalizeMediaRef, workoutMediaOf, WORKOUT_MEDIA_MAX } from './media-re
 import { sameWorkout } from '../workout/workout-date.js'
 import { stampWorkout } from '../sync/sync-merge.js'
 
-const recordOf = (state, w) => (Array.isArray(state?.workouts) ? state.workouts.find(x => x && sameWorkout(x, w)) : null) || null
+const recordOf = (state, w) => {
+  if (state?.active && (state.active === w || (w && state.active.id && state.active.id === w.id))) return state.active
+  return (Array.isArray(state?.workouts) ? state.workouts.find(x => x && sameWorkout(x, w)) : null) || null
+}
 
 const rawOf = rec => (Array.isArray(rec.media) ? rec.media : [])
 

@@ -13,6 +13,20 @@ export const DEFAULT_PROFILE = {
   weightKg: null,
   bloodType: '',
   goal: '', // '' | 'hypertrophy' | 'fat_loss' | 'strength' | 'fitness' | 'recovery'
+  avatarId: 'gym_titan',
+
+  // Onboarding intake questionnaire («پرسش‌نامه شناخت و تخصص کاربر»):
+  onboardingDone: false,
+  onboardingSkipped: false,
+  onboardingCompletedAt: null,
+  specialty: '', // 'gym_coach' | 'personal_trainer' | 'nutritionist' | 'physiotherapist' | 'physician' | 'chiropractor' | 'corrective_exercise' | 'athlete' | 'other'
+  specialtyOther: '',
+  sports: [], // array of selected sports strings
+  experienceYears: null, // number of years
+  country: 'ایران',
+  city: '',
+  firstName: '',
+  lastName: '',
 
   // Deeper understanding questionnaire («بهتر بشناسیمت»):
   deepProfileDone: false,
@@ -27,6 +41,31 @@ export const DEFAULT_PROFILE = {
   pregnancyStatus: '',
   cycleRegularity: '',
   medicationNote: '',
+
+  // Comprehensive 18-step Analysis («آنالیز جامع فیزیولوژی و تمرین»):
+  biggestChallenge: '', // 'motivation' | 'cost' | 'time' | 'equipment' | 'coach' | 'consistency' | 'other'
+  trainingExperienceRange: '', // 'under_1y' | '1_to_2y' | '2_to_4y' | 'over_4y'
+  dailyActivityIntensity: '', // 'sedentary' | 'light' | 'moderate' | 'heavy' | 'extreme'
+  targetWeightKg: null,
+  bodyMeasurements: {}, // { neck, chest, waist, hips, armLeft, armRight, thighLeft, thighRight, calf }
+  workoutLocation: '', // 'commercial_gym' | 'home_gym' | 'private_gym' | 'home' | 'outdoor'
+  accessibleEquipment: [], // ['barbell', 'dumbbell', 'machines', 'cable', 'kettlebell', 'pullup_bar', 'resistance_bands', 'bodyweight']
+  focusMuscles: [], // ['shoulders', 'chest', 'biceps', 'abs', 'quads', 'back', 'triceps', 'glutes', 'hamstrings', 'calves']
+  hasInjuries: false,
+  injuryZones: [], // ['neck', 'ankle', 'wrist', 'hip', 'spine', 'shoulder', 'elbow', 'knee', 'other']
+  fullAnalysisDone: false,
+
+  // Modular questionnaire answers:
+  workoutEnvironment: '', // '' | 'gym' | 'home' | 'calisthenics' | 'outdoor'
+  cardioPreference: '', // '' | 'hiit' | 'liss' | 'sports' | 'none'
+  sleepQuality: '', // '' | 'great' | 'trouble_falling' | 'frequent_waking' | 'low_energy'
+  dailyActivityLevel: '', // '' | 'sedentary' | 'moderate' | 'active'
+  waterIntakeGoal: '', // '' | 'low' | 'moderate' | 'high' | 'very_high'
+  dietaryStyle: '', // '' | 'standard' | 'high_protein' | 'keto' | 'vegetarian' | 'fasting'
+  mealFrequency: '', // '' | '2' | '3' | '4_plus'
+  medicalConditions: [], // 'none' | 'bp' | 'asthma' | 'diabetes' | 'cardiac'
+  cycleAdaptation: '', // '' | 'yes' | 'no'
+  completedSections: [], // ['goals', 'training', 'circadian', 'nutrition', 'injuries', 'female']
   _ts: 0,
 }
 
@@ -72,6 +111,133 @@ export const SUPPLEMENT_OPTIONS = [
   { id: 'none', labelFa: 'هیچ دارویی یا مکملی مصرف نمی‌کنم', labelEn: 'None', exclusive: true },
 ]
 
+export const SPECIALTY_OPTIONS = [
+  { id: 'gym_coach', labelFa: 'مربی باشگاه', icon: 'dumbbell', descFa: 'مدیریت و مربیگری سالن، تجهیزات و اعضا' },
+  { id: 'personal_trainer', labelFa: 'مربی خصوصی', icon: 'person', descFa: 'برنامه‌ریزی، آنالیز و هدایت اختصاصی شاگردان' },
+  { id: 'nutritionist', labelFa: 'متخصص تغذیه', icon: 'apple', descFa: 'رژیم‌های بالینی، کالری، درشت‌مغذی‌ها و مکمل‌ها' },
+  { id: 'physiotherapist', labelFa: 'فیزیوتراپیست', icon: 'heart', descFa: 'توانبخشی، مدیریت آسیب‌های ورزشی و بازتوانی' },
+  { id: 'physician', labelFa: 'پزشک', icon: 'cross', descFa: 'پایش سلامت بالینی و شاخص‌های پزشکی' },
+  { id: 'chiropractor', labelFa: 'کایروپراکتور', icon: 'figureStrength', descFa: 'تعدیل ستون فقرات و سلامت اسکلتی-عضلانی' },
+  { id: 'corrective_exercise', labelFa: 'متخصص حرکات اصلاحی', icon: 'refresh', descFa: 'اصلاح پاسچر، ارزیابی گودی کمر و کینزیولوژی' },
+  { id: 'athlete', labelFa: 'ورزشکار / علاقه‌مند به ورزش', icon: 'figureRun', descFa: 'تمرین مداوم، ارتقای رکورد و تناسب اندام' },
+  { id: 'other', labelFa: 'سایر', icon: 'sparkles', descFa: 'سایر تخصص‌ها و علاقه‌مندی‌های ورزشی' },
+]
+
+export const CHALLENGE_OPTIONS = [
+  { id: 'motivation', labelFa: 'عدم انگیزه و هدف مشخص' },
+  { id: 'cost', labelFa: 'هزینه تمرین' },
+  { id: 'time', labelFa: 'عدم وجود زمان کافی' },
+  { id: 'equipment', labelFa: 'عدم وجود تجهیزات' },
+  { id: 'coach', labelFa: 'عدم وجود مربی آگاه' },
+  { id: 'consistency', labelFa: 'عدم ثبات در تمرین' },
+  { id: 'other', labelFa: 'دلایل دیگر...' },
+]
+
+export const EXPERIENCE_YEARS_OPTIONS = [
+  { id: 'under_1y', labelFa: 'کمتر از ۱ سال' },
+  { id: '1_to_2y', labelFa: '۱ تا ۲ سال' },
+  { id: '2_to_4y', labelFa: '۲ تا ۴ سال' },
+  { id: 'over_4y', labelFa: 'بیشتر از ۴ سال' },
+]
+
+export const DAILY_ACTIVITY_INTENSITY_OPTIONS = [
+  { id: 'sedentary', labelFa: 'فعالیت بسیار کم، فقط کارهای روزمره سبک', mult: 1.2 },
+  { id: 'light', labelFa: 'ورزش سبک ۱-۳ روز در هفته', mult: 1.375 },
+  { id: 'moderate', labelFa: 'ورزش متوسط ۳-۵ روز در هفته', mult: 1.55 },
+  { id: 'heavy', labelFa: 'ورزش سنگین ۶-۷ روز در هفته', mult: 1.725 },
+  { id: 'extreme', labelFa: 'ورزش شدید + کار فیزیکی سنگین روزانه', mult: 1.9 },
+]
+
+export const DIETARY_STYLE_OPTIONS = [
+  { id: 'keto', labelFa: 'کتوژنیک' },
+  { id: 'fasting', labelFa: 'فستینگ' },
+  { id: 'vegetarian', labelFa: 'گیاه‌خواری' },
+  { id: 'vegan', labelFa: 'وگان' },
+  { id: 'none', labelFa: 'بدون رژیم' },
+  { id: 'other', labelFa: 'سایر' },
+]
+
+export const WORKOUT_LOCATION_OPTIONS = [
+  { id: 'commercial_gym', labelFa: 'باشگاه بزرگ' },
+  { id: 'home_gym', labelFa: 'باشگاه خانگی' },
+  { id: 'private_gym', labelFa: 'باشگاه شخصی' },
+  { id: 'home', labelFa: 'در خانه' },
+  { id: 'outdoor', labelFa: 'فضای باز' },
+]
+
+export const ACCESSIBLE_EQUIPMENT_OPTIONS = [
+  { id: 'barbell', labelFa: 'هالتر و صفحه وزنه‌ها' },
+  { id: 'dumbbell', labelFa: 'دمبل‌های متغیر یا ثابت' },
+  { id: 'machines', labelFa: 'دستگاه‌های سیم‌کش و اهرمی' },
+  { id: 'kettlebell', labelFa: 'کتل‌بل' },
+  { id: 'pullup_bar', labelFa: 'میله بارفیکس یا پارالل' },
+  { id: 'resistance_bands', labelFa: 'کش‌های مقاومتی پیلاتس/لوپ' },
+  { id: 'bodyweight_only', labelFa: 'فقط وزن بدن (بدون وسیله)' },
+]
+
+export const MUSCLE_ZONES_FRONT = [
+  { id: 'shoulders', labelFa: 'سرشانه', x: 26, y: 38 },
+  { id: 'chest', labelFa: 'سینه', x: 42, y: 44 },
+  { id: 'biceps', labelFa: 'جلو بازو', x: 23, y: 48 },
+  { id: 'abs', labelFa: 'شکم و پهلو', x: 50, y: 53 },
+  { id: 'quads', labelFa: 'چهار سر ران', x: 42, y: 68 },
+  { id: 'calves', labelFa: 'ساق پا', x: 42, y: 84 },
+]
+
+export const MUSCLE_ZONES_BACK = [
+  { id: 'traps', labelFa: 'کول و بالای پشت', x: 50, y: 36 },
+  { id: 'lats', labelFa: 'زیربغل و لاتیسموس', x: 50, y: 46 },
+  { id: 'triceps', labelFa: 'پشت بازو', x: 22, y: 48 },
+  { id: 'lower_back', labelFa: 'فیله کمر', x: 50, y: 54 },
+  { id: 'glutes', labelFa: 'باسن (گلوت)', x: 50, y: 62 },
+  { id: 'hamstrings', labelFa: 'پشت پا (همسترینگ)', x: 42, y: 72 },
+  { id: 'calves_back', labelFa: 'پشت ساق', x: 42, y: 84 },
+]
+
+export const INJURY_BODY_CARDS = [
+  { id: 'neck', labelFa: 'گردن', icon: 'figureStrength' },
+  { id: 'ankle', labelFa: 'مچ پا', icon: 'figureRun' },
+  { id: 'wrist', labelFa: 'مچ دست', icon: 'bolt' },
+  { id: 'hip', labelFa: 'لگن', icon: 'figureStrength' },
+  { id: 'spine', labelFa: 'ستون فقرات', icon: 'heart' },
+  { id: 'shoulder', labelFa: 'شانه', icon: 'figureStrength' },
+  { id: 'elbow', labelFa: 'آرنج', icon: 'bolt' },
+  { id: 'knee', labelFa: 'زانو', icon: 'figureRun' },
+  { id: 'other', labelFa: 'سایر', icon: 'sparkles' },
+]
+
+export const SPECIALTY_SPORTS = [
+  'تمرینات فانکشنال',
+  'فیتنس',
+  'تی‌آر‌ایکس',
+  'بدنسازی',
+  'تمرینات قدرتی',
+  'کراس‌فیت',
+  'کالیستنیکس',
+  'بادی پامپ',
+  'فیتنس گروهی',
+  'زومبا',
+  'اسپینینگ',
+  'پیلاتس',
+  'یوگا',
+  'بوکس',
+  'کیک‌بوکسینگ',
+  'موای‌تای',
+  'ام‌ام‌ای',
+  'تکواندو',
+  'کاراته',
+  'جودو',
+  'کشتی',
+  'پاورلیفتینگ',
+  'وزنه‌برداری',
+  'دویدن',
+  'دوچرخه‌سواری',
+  'شنا',
+  'فوتبال',
+  'بسکتبال',
+  'والیبال',
+]
+
 /**
  * Calculate BMI with medical classification
  */
@@ -96,6 +262,36 @@ export function calculateBMI(heightCm, weightKg) {
 }
 
 /**
+ * Calculate Basal Metabolic Rate (BMR) using Mifflin-St Jeor equation
+ * kcal burned at complete physiological rest
+ */
+export function calculateBMR(heightCm, weightKg, gender = 'male', birthDateOrAge = null) {
+  if (!heightCm || !weightKg || heightCm <= 0 || weightKg <= 0) return 0
+
+  let age = 28
+  if (typeof birthDateOrAge === 'number' && birthDateOrAge > 0 && birthDateOrAge < 120) {
+    age = birthDateOrAge
+  } else if (typeof birthDateOrAge === 'string' && birthDateOrAge.length >= 4) {
+    const yearMatch = birthDateOrAge.match(/\d{4}/)
+    if (yearMatch) {
+      const year = parseInt(yearMatch[0], 10)
+      if (year > 1300 && year < 1450) {
+        // Solar Hijri year (e.g. 1375) -> current approx 1403
+        age = Math.max(12, Math.min(90, 1403 - year))
+      } else if (year > 1920 && year < 2025) {
+        // Gregorian year
+        age = Math.max(12, Math.min(90, 2025 - year))
+      }
+    }
+  }
+
+  // Mifflin-St Jeor formula
+  const base = 10 * weightKg + 6.25 * heightCm - 5 * age
+  const bmr = gender === 'female' ? base - 161 : base + 5
+  return Math.round(Math.max(800, bmr))
+}
+
+/**
  * Calculates Profile Completion Percentage (0 to 100)
  * Modeled after Delband two-tier scoring:
  * - 8 base identity fields give up to 70 points
@@ -117,7 +313,13 @@ export function calculateProfileCompletion(profile) {
   ]
   const completedBaseCount = baseFields.filter(Boolean).length
   const baseScore = Math.round((completedBaseCount / 8) * 70)
-  const deepScore = p.deepProfileDone ? 30 : 0
+  let deepScore = 0
+  if (p.deepProfileDone) {
+    deepScore = 30
+  } else if (Array.isArray(p.completedSections) && p.completedSections.length > 0) {
+    const totalSections = p.gender === 'female' ? 6 : 5
+    deepScore = Math.round((Math.min(totalSections, p.completedSections.length) / totalSections) * 30)
+  }
   return Math.min(100, Math.max(0, baseScore + deepScore))
 }
 
@@ -148,6 +350,7 @@ export function profileOf(S, user = null) {
     ...DEFAULT_PROFILE,
     ...p,
     fullName: fallbackName,
+    sports: Array.isArray(p.sports) ? p.sports : (p.sports ? [p.sports] : []),
   }
 }
 

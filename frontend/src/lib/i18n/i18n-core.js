@@ -92,7 +92,7 @@ export function derivePack(l, pack) {
   return walk(pack)
 }
 
-let lang = 'en'                 // set only by _setLangState, called from i18n.js setLang
+let lang = 'fa'                 // set only by _setLangState, called from i18n.js setLang
 let dict = {}                   // current locale pack (empty = English fallback)
 let instr = null                // { exId: [steps] } for the current language, null = English
 let exerciseNames = null        // { exId: translated name }, null = original catalogue name
@@ -101,7 +101,7 @@ let descs = null                // { exId: description } for the current languag
 let enDescs = null              // { exId: description } in English (exercise-desc/en.js)
 let detailsLoader = null        // registered by i18n.js; fetches the two English packs above
 let detailsAsked = false
-let enParens = true               // whether translated names show the English original in parentheses
+let enParens = false              // whether translated names show the English original in parentheses
 let enOnly = false                // whether translated names are replaced entirely by the English original
 let version = 0                 // bumped on every setLang; drives the React subscription selector
 
@@ -193,21 +193,30 @@ export function _detailsFailed(retryMs = 20000) {
 // Instructions for an exercise in the current language (English steps as fallback). `st` on the
 // exercise itself still wins over nothing: a custom exercise or an older plan file carries its own.
 export const instrFor = ex => {
-  const own = instr && instr[ex.id]
+  const isFa = baseLang(lang) === 'fa'
+  if (isFa && (ex?.instructionsFa || ex?.instructions_fa)) return ex.instructionsFa || ex.instructions_fa
+  if (!isFa && (ex?.instructionsEn || ex?.instructions_en)) return ex.instructionsEn || ex.instructions_en
+  const own = instr && instr[ex?.id]
   if (own) return own
+  if (Array.isArray(ex?.instructions) && ex.instructions.length) return ex.instructions
+  if (Array.isArray(ex?.st) && ex.st.length) return ex.st
   if (!enInstr) askDetails()
-  return (enInstr && enInstr[ex.id]) || ex.st || []
+  return (enInstr && enInstr[ex?.id]) || ex?.st || []
 }
 
 // Whether the steps instrFor shows are in the current language rather than the English fallback.
-export const instrTranslated = ex => !!(instr && ex && instr[ex.id])
+export const instrTranslated = ex => !!(instr && ex && instr[ex.id]) || (Array.isArray(ex?.instructions) && ex.instructions.length > 0) || (baseLang(lang) === 'fa' && !!(ex?.instructionsFa || ex?.instructions_fa))
 
 // A sentence or two on what the exercise is, in the current language when someone has written
 // it, otherwise in English. Empty for exercises nobody has described yet and for custom ones.
 export const descFor = ex => {
   if (!ex) return ''
+  const isFa = baseLang(lang) === 'fa'
+  if (isFa && (ex?.descFa || ex?.descriptionFa)) return ex.descFa || ex.descriptionFa
+  if (!isFa && (ex?.descEn || ex?.descriptionEn)) return ex.descEn || ex.descriptionEn
   const own = descs && descs[ex.id]
   if (own) return own
+  if (ex.desc || ex.description) return ex.desc || ex.description
   if (!enDescs) askDetails()
   return (enDescs && enDescs[ex.id]) || ex.desc || ''
 }
@@ -239,7 +248,7 @@ export const exerciseNameFor = (ex, withParens = enParens) => {
   // A language that chose "English names only" sees the canonical catalogue title, not the
   // translation — and never the parenthetical either. Custom exercises keep their exact name.
   if (enOnly) return ex?.n || ''
-  const translated = (exerciseNames && ex && exerciseNames[ex.id]) || (baseLang(lang) === 'fa' && ex?.fa ? ex.fa : null)
+  const translated = (exerciseNames && ex && exerciseNames[ex.id]) || (baseLang(lang) === 'fa' && (ex?.nameFa || ex?.fa) ? (ex.nameFa || ex.fa) : null)
   if (!translated) return ex?.n || ''
   // Some names (Burpee, Pilates, brand/model terms) are the established term in the target
   // language too. Repeating an identical loanword in parentheses adds noise rather than
@@ -275,7 +284,7 @@ export const exerciseNameClass = ex => (!enOnly && exerciseNames && ex && exerci
 
 // Search both the localized and canonical English title without changing persisted data.
 export const exerciseNameSearchText = ex => {
-  const translated = (exerciseNames && ex && exerciseNames[ex.id]) || (baseLang(lang) === 'fa' && ex?.fa ? ex.fa : null)
+  const translated = (exerciseNames && ex && exerciseNames[ex.id]) || (baseLang(lang) === 'fa' && (ex?.nameFa || ex?.fa) ? (ex.nameFa || ex.fa) : null)
   return translated ? `${translated} ${ex.n}` : (ex?.n || '')
 }
 
@@ -284,7 +293,7 @@ export const exerciseNameSearchText = ex => {
 // `dict`, `instr` and `exerciseNames` may be null to reset to their English fallbacks.
 export function _setLangState(newLang, newDict, newInstr, newExerciseNames, showEn = true, enOnlyFlag = false) {
   const was = lang
-  lang = LANGS[newLang] ? newLang : 'en'
+  lang = LANGS[newLang] ? newLang : 'fa'
   // The old language's descriptions are not this one's: English until its own have loaded.
   if (lang !== was) descs = null
   dict = lang === 'en' ? {} : (newDict || {})

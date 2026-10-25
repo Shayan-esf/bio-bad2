@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { EXIDX } from '../../../../lib/exercise/exercises.js'
@@ -10,6 +10,7 @@ import { best1RM } from '../../../../lib/progression/onerm.js'
 import { exerciseHistorySheet } from '../../../../sheets.jsx'
 import { tappable } from '../../../../lib/hooks/use-sheet-keyboard.js'
 import { MUSCLE_NAME } from '../../../../lib/exercise/muscles.js'
+import { Segmented } from '../../../../components/ui/controls.jsx'
 import LineChart from '../../../../components/charts/LineChart.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 
@@ -46,6 +47,7 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const unit = S?.unit || 'kg'
+  const [metricMode, setMetricMode] = useState('weight') // 'weight' | '1rm' | 'volume'
 
   // Extract all unique exercises with their best records, 1RM, session-over-session history
   const exerciseRecords = useMemo(() => {
@@ -83,6 +85,7 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
         let sessionMaxR = 0
         let sessionDoneSets = 0
         let sessionTotalReps = 0
+        let sessionVolume = 0
 
         for (const set of entry.sets || []) {
           if (set && set.done) {
@@ -90,6 +93,7 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
             const rVal = Number(completedRepsOf(set) || 0)
             sessionDoneSets += 1
             sessionTotalReps += rVal
+            sessionVolume += (wVal > 0 ? wVal : 0) * rVal
             if (wVal > sessionMaxW || (wVal === sessionMaxW && rVal > sessionMaxR)) {
               sessionMaxW = wVal
               sessionMaxR = rVal
@@ -108,10 +112,13 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
             maxR: sessionMaxR,
             sets: sessionDoneSets,
             totalReps: sessionTotalReps,
+            volume: Math.round(sessionVolume * 10) / 10,
           })
         }
       }
     }
+
+    const now = Date.now()
 
     // Compute best 1RM & session-over-session overload deltas
     for (const [id, rec] of exMap.entries()) {
@@ -132,21 +139,38 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
         rec.diffWeight = Math.round((curr.maxW - prev.maxW) * 10) / 10
         rec.diffSets = curr.sets - prev.sets
         rec.diffReps = curr.maxR - prev.maxR
+        rec.diffVolume = Math.round((curr.volume - prev.volume) * 10) / 10
+        rec.volChangePct = prev.volume > 0 ? Math.round(((curr.volume - prev.volume) / prev.volume) * 100) : null
       } else {
         rec.diffWeight = null
         rec.diffSets = null
         rec.diffReps = null
+        rec.diffVolume = null
+        rec.volChangePct = null
       }
+
+      const recDate = rec.lastDate ? new Date(rec.lastDate).getTime() : 0
+      rec.isRecentPR = (rec.diffWeight > 0 || rec.diffReps > 0 || (rec.volChangePct != null && rec.volChangePct > 0)) && (now - recDate <= 30 * 86400000)
     }
 
-    // Sort by best weight or 1RM, then session count
+    // Sort by chosen metricMode
     return [...exMap.values()].sort((a, b) => {
-      const aVal = a.best1rm || a.bestWeight || 0
-      const bVal = b.best1rm || b.bestWeight || 0
-      if (bVal !== aVal) return bVal - aVal
+      if (metricMode === '1rm') {
+        const aVal = a.best1rm || a.bestWeight || 0
+        const bVal = b.best1rm || b.bestWeight || 0
+        if (bVal !== aVal) return bVal - aVal
+      } else if (metricMode === 'volume') {
+        const aVol = a.sessionHistory[a.sessionHistory.length - 1]?.volume || 0
+        const bVol = b.sessionHistory[b.sessionHistory.length - 1]?.volume || 0
+        if (bVol !== aVol) return bVol - aVol
+      } else {
+        const aVal = a.bestWeight || 0
+        const bVal = b.bestWeight || 0
+        if (bVal !== aVal) return bVal - aVal
+      }
       return b.sessions - a.sessions
     })
-  }, [workouts, S])
+  }, [workouts, S, metricMode])
 
   // Compute progression timeline points for the #1 top lift
   const topExHistoryPoints = useMemo(() => {
@@ -158,30 +182,46 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
       const tVal = new Date(w.d).getTime()
       let bestW = 0
       let bestR = 0
+      let sessionVol = 0
       for (const entry of w.entries || []) {
         if (entry.id !== topId) continue
         for (const s of entry.sets || []) {
           if (s && s.done) {
             const wVal = Number(s.w || 0)
             const rVal = Number(completedRepsOf(s) || 0)
-            if (wVal > bestW) {
+            sessionVol += (wVal > 0 ? wVal : 0) * rVal
+            if (wVal > bestW || (wVal === bestW && rVal > bestR)) {
               bestW = wVal
               bestR = rVal
             }
           }
         }
       }
-      if (bestW > 0) {
+      if (bestW > 0 || sessionVol > 0) {
+        let yVal = bestW
+        let note = ''
+        if (metricMode === '1rm') {
+          // Epley: w * (1 + r / 30)
+          const est1 = Math.round(bestW * (1 + (bestR > 1 ? bestR / 30 : 0)) * 10) / 10
+          yVal = est1
+          note = isFa ? `1RM تخمینی: ${toPersianDigits(fmtNum(est1))} ${unit}` : `Est. 1RM: ${fmtNum(est1)} ${unit}`
+        } else if (metricMode === 'volume') {
+          yVal = Math.round(sessionVol)
+          note = isFa ? `حجم جلسه: ${toPersianDigits(fmtNum(Math.round(sessionVol)))} ${unit}` : `Volume: ${fmtNum(Math.round(sessionVol))} ${unit}`
+        } else {
+          yVal = bestW
+          note = isFa ? `${toPersianDigits(fmtNum(bestW))} ${unit} (${toPersianDigits(bestR)} تکرار)` : `${fmtNum(bestW)} ${unit} (${bestR} reps)`
+        }
         pts.push({
           t: tVal,
-          y: bestW,
+          y: yVal,
           d: w.d,
-          note: isFa ? `${toPersianDigits(fmtNum(bestW))} ${unit} (${toPersianDigits(bestR)} تکرار)` : `${fmtNum(bestW)} ${unit} (${bestR} reps)`
+          note
         })
       }
     }
     return pts.sort((a, b) => a.t - b.t)
-  }, [exerciseRecords, workouts, unit, isFa])
+  }, [exerciseRecords, workouts, unit, isFa, metricMode])
 
   const hasData = exerciseRecords.length > 0
   const topAnchorLifts = exerciseRecords.slice(0, 3)
@@ -301,13 +341,33 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
         )}
       </div>
 
+      {/* Metric Mode Filter */}
+      <div className="my-2" onClick={e => e.stopPropagation()}>
+        <Segmented
+          className="seg-range"
+          value={metricMode}
+          onChange={setMetricMode}
+          options={[
+            { value: 'weight', label: isFa ? 'بیشینه وزنه' : 'Max Weight' },
+            { value: '1rm', label: isFa ? 'تخمین 1RM' : 'Est. 1RM' },
+            { value: 'volume', label: isFa ? 'اضافه‌بار حجمی' : 'Volume Overload' },
+          ]}
+        />
+      </div>
+
       {/* Visual Progression Line Chart */}
       {topExHistoryPoints.length > 1 && (
         <div className="card-spec-chart" style={{ padding: '10px 14px', margin: '4px 0' }} onClick={e => e.stopPropagation()}>
           <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] mb-2">
-            <span>{isFa ? `روند اضافه‌بار وزنه · ${exerciseRecords[0].name}` : `Progressive overload · ${exerciseRecords[0].name}`}</span>
+            <span>
+              {metricMode === '1rm'
+                ? (isFa ? `روند تخمین 1RM · ${exerciseRecords[0].name}` : `Est. 1RM trend · ${exerciseRecords[0].name}`)
+                : metricMode === 'volume'
+                ? (isFa ? `روند حجم جلسه تمرینی · ${exerciseRecords[0].name}` : `Session volume trend · ${exerciseRecords[0].name}`)
+                : (isFa ? `روند اضافه‌بار وزنه · ${exerciseRecords[0].name}` : `Progressive overload · ${exerciseRecords[0].name}`)}
+            </span>
             <span className="text-[11px] font-semibold text-emerald-500">
-              {isFa ? 'نمودار پیشرفت' : t('Overload curve')}
+              {metricMode === '1rm' ? (isFa ? 'نمودار 1RM' : '1RM Curve') : metricMode === 'volume' ? (isFa ? 'نمودار حجم' : 'Volume Curve') : (isFa ? 'نمودار پیشرفت' : t('Overload curve'))}
             </span>
           </div>
           <div className="chart">
@@ -330,7 +390,15 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
 
               // Compact inline overload badge
               let overloadChip = null
-              if (rec.diffWeight > 0) {
+              if (metricMode === 'volume' && rec.volChangePct != null) {
+                const isPos = rec.volChangePct >= 0
+                overloadChip = (
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold ${isPos ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`}>
+                    <span>{isPos ? '↑' : '↓'}</span>
+                    <span>{isPos ? '+' : ''}{isFa ? toPersianDigits(rec.volChangePct) : rec.volChangePct}٪ {isFa ? 'حجم' : 'vol'}</span>
+                  </span>
+                )
+              } else if (rec.diffWeight > 0) {
                 overloadChip = (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                     <span>↑</span>
@@ -382,26 +450,61 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
                     {overloadChip}
 
                     <div className="text-left rtl:text-right">
-                      {rec.bestWeight > 0 ? (
-                        <div className="font-black text-xs text-[var(--label-1)]">
-                          {isFa ? toPersianDigits(fmtNum(rec.bestWeight)) : fmtNum(rec.bestWeight)} <span className="text-[10px] font-normal text-[var(--label-3)]">{unit}</span>
-                        </div>
-                      ) : isBw ? (
-                        <div className="font-bold text-[11px] text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-md">
-                          {isFa ? 'وزن بدن' : t('Bodyweight')}
-                        </div>
-                      ) : rec.bestReps > 0 ? (
-                        <div className="font-bold text-xs text-[var(--label-1)]">
-                          {isFa ? `${toPersianDigits(rec.bestReps)} تکرار` : `${rec.bestReps} reps`}
-                        </div>
+                      {metricMode === '1rm' ? (
+                        <>
+                          <div className="font-black text-xs text-[var(--label-1)] flex items-center justify-end gap-1">
+                            {rec.best1rm > 0 ? (
+                              <>
+                                <span>{isFa ? toPersianDigits(fmtNum(rec.best1rm)) : fmtNum(rec.best1rm)}</span>
+                                <span className="text-[10px] font-normal text-[var(--label-3)]">{unit}</span>
+                              </>
+                            ) : (
+                              <span>--</span>
+                            )}
+                            {rec.isRecentPR && (
+                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-500/20 text-amber-600 dark:text-amber-400">PR</span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-[var(--label-3)]">
+                            {isFa ? 'تخمین ۱ تکرار' : 'Est. 1RM'}
+                          </div>
+                        </>
+                      ) : metricMode === 'volume' ? (
+                        <>
+                          <div className="font-black text-xs text-[var(--label-1)]">
+                            {toPersianDigits(fmtNum(rec.sessionHistory[rec.sessionHistory.length - 1]?.volume || 0))} <span className="text-[10px] font-normal text-[var(--label-3)]">{unit}</span>
+                          </div>
+                          <div className="text-[10px] text-[var(--label-3)]">
+                            {isFa ? 'حجم جلسه اخیر' : 'Last session vol'}
+                          </div>
+                        </>
                       ) : (
-                        <div className="text-xs text-[var(--label-3)]">--</div>
-                      )}
-
-                      {rec.bestWeight > 0 && rec.bestReps > 1 && (
-                        <div className="text-[10px] text-[var(--label-3)]">
-                          {isFa ? `در ${toPersianDigits(rec.bestReps)} تکرار` : `${rec.bestReps} reps`}
-                        </div>
+                        <>
+                          <div className="font-black text-xs text-[var(--label-1)] flex items-center justify-end gap-1">
+                            {rec.bestWeight > 0 ? (
+                              <>
+                                <span>{isFa ? toPersianDigits(fmtNum(rec.bestWeight)) : fmtNum(rec.bestWeight)}</span>
+                                <span className="text-[10px] font-normal text-[var(--label-3)]">{unit}</span>
+                              </>
+                            ) : isBw ? (
+                              <span className="font-bold text-[11px] text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-md">
+                                {isFa ? 'وزن بدن' : t('Bodyweight')}
+                              </span>
+                            ) : rec.bestReps > 0 ? (
+                              <span>{isFa ? `${toPersianDigits(rec.bestReps)} تکرار` : `${rec.bestReps} reps`}</span>
+                            ) : (
+                              <span>--</span>
+                            )}
+                            {rec.isRecentPR && (
+                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-500/20 text-amber-600 dark:text-amber-400">PR</span>
+                            )}
+                          </div>
+                          {rec.bestWeight > 0 && rec.bestReps > 1 && (
+                            <div className="text-[10px] text-[var(--label-3)]">
+                              {isFa ? `در ${toPersianDigits(rec.bestReps)} تکرار` : `${rec.bestReps} reps`}
+                            </div>
+                          )}
+                        </>
                       )}
                     </div>
 

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useStore } from '../../../../store/core/useStore.js'
 import { useUI } from '../../../../store/ui/useUI.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { fmtNum } from '../../../../lib/i18n/format.js'
+import { t, useLang, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import {
   readinessOf,
   withReadinessLogged,
@@ -14,6 +14,7 @@ import {
 import Icon from '../../../../components/ui/Icon.jsx'
 
 export default function ReadinessCheckInSection({ targetIso, onLogged }) {
+  useLang()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
@@ -38,9 +39,9 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
       })
       draft.readiness = next.readiness
       draft.dayNotes = next.dayNotes
-    }, false)
+    })
 
-    toast(isFa ? 'ارزیابی آمادگی و وضعیت روز با موفقیت ذخیره شد ✦' : 'Recovery feedback saved ✦')
+    toast(t('Recovery feedback saved ✦'))
     setSaving(false)
     if (onLogged) onLogged()
   }
@@ -54,17 +55,17 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
           </div>
           <div>
             <h3 className="m-0 text-[14px] font-black text-[var(--label)]">
-              {isFa ? 'خوداظهاری استرس، مود و وضعیت روانی' : 'Self-Report Stress, Mood & Energy'}
+              {t('Self-Report Stress, Mood & Energy')}
             </h3>
             <span className="text-[11px] text-[var(--label-2)]">
-              {isFa ? 'کالیبراسیون هوشمند شارژ باتری و توان خروجی CNS' : 'Calibrate daily nervous system readiness'}
+              {t('Calibrate daily nervous system readiness')}
             </span>
           </div>
         </div>
 
         {current.recorded && (
           <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-            {isFa ? 'ثبت‌شده' : 'Logged'}
+            {t('Logged')}
           </span>
         )}
       </div>
@@ -72,7 +73,7 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
       {/* 1. Stress Level Selector */}
       <div className="mb-4">
         <label className="text-[12px] font-extrabold text-[var(--label)] block mb-1.5">
-          {isFa ? '۱. سطح استرس و فشار ذهنی امروز' : '1. Mental Stress Level'}
+          {t('1. Mental Stress Level')}
         </label>
         <div className="grid grid-cols-2 min-[440px]:grid-cols-5 gap-1.5">
           {STRESS_LEVELS.map(s => {
@@ -91,8 +92,8 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
                 <div className="flex items-center justify-center mb-1">
                   <Icon name={s.icon} style={{ fontSize: 15, color: active ? '#0284C7' : undefined }} />
                 </div>
-                <div className="text-[11.5px] font-black truncate">{isFa ? s.labelFa.split(' ')[0] : s.enLabel}</div>
-                <div className="text-[10px] opacity-75">{toPersianDigits(s.val)} از ۵</div>
+                <div className="text-[11.5px] font-black truncate">{isFa ? s.labelFa.split(' ')[0] : t(s.enLabel)}</div>
+                <div className="text-[10px] opacity-75">{t('{0} of 5', fmtNum(s.val))}</div>
               </button>
             )
           })}
@@ -102,7 +103,7 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
       {/* 2. Energy Level Selector */}
       <div className="mb-4">
         <label className="text-[12px] font-extrabold text-[var(--label)] block mb-1.5">
-          {isFa ? '۲. سطح انرژی بدنی (Vitality)' : '2. Physical Energy'}
+          {t('2. Physical Energy')}
         </label>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           {ENERGY_RATINGS.map(e => {
@@ -118,8 +119,8 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
                     : 'bg-[var(--surface-card)] border-black/[0.04] dark:border-white/[0.05] text-[var(--label-2)] hover:border-emerald-500/40'
                 }`}
               >
-                <div className="text-[14px] font-black">{toPersianDigits(e.val)}</div>
-                <div className="text-[10.5px] font-bold mt-0.5 truncate">{e.labelFa.split(' ')[0]}</div>
+                <div className="text-[14px] font-black">{fmtNum(e.val)}</div>
+                <div className="text-[10.5px] font-bold mt-0.5 truncate">{isFa ? e.labelFa.split(' ')[0] : t(e.enLabel)}</div>
               </button>
             )
           })}
@@ -129,7 +130,7 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
       {/* 3. Mood Rating Selector */}
       <div className="mb-4">
         <label className="text-[12px] font-extrabold text-[var(--label)] block mb-1.5">
-          {isFa ? '۳. مود و انگیزه تمرینی' : '3. Motivation & Mood'}
+          {t('3. Motivation & Mood')}
         </label>
         <div className="grid grid-cols-2 min-[440px]:grid-cols-5 gap-1.5">
           {MOOD_LEVELS.map(m => {
@@ -145,7 +146,7 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
                     : 'bg-[var(--surface-card)] border-black/[0.04] dark:border-white/[0.05] text-[var(--label-2)] hover:border-sky-500/40'
                 }`}
               >
-                <div className="text-[11.5px] font-black truncate">{isFa ? m.labelFa : m.enLabel}</div>
+                <div className="text-[11.5px] font-black truncate">{isFa ? m.labelFa : t(m.enLabel)}</div>
               </button>
             )
           })}
@@ -155,7 +156,7 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
       {/* 4. Soreness / DOMS Selector */}
       <div className="mb-4">
         <label className="text-[12px] font-extrabold text-[var(--label)] block mb-1.5">
-          {isFa ? '۴. کوفتگی و درد عضلانی (DOMS)' : '4. Muscle Soreness'}
+          {t('4. Muscle Soreness')}
         </label>
         <div className="grid grid-cols-2 gap-2">
           {SORENESS_LEVELS.map(s => {
@@ -171,7 +172,7 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
                     : 'bg-[var(--surface-card)] border-black/[0.04] dark:border-white/[0.05] text-[var(--label)] hover:border-[#0284C7]/40'
                 }`}
               >
-                <div className="text-[12px] font-extrabold">{isFa ? s.labelFa : s.enLabel}</div>
+                <div className="text-[12px] font-extrabold">{isFa ? s.labelFa : t(s.enLabel)}</div>
               </button>
             )
           })}
@@ -186,7 +187,7 @@ export default function ReadinessCheckInSection({ targetIso, onLogged }) {
         className="w-full py-2.5 rounded-xl bg-[#0284C7] text-white text-[13px] font-black flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] cursor-pointer hover:bg-[#0369A1] transition-all"
       >
         <Icon name="check" style={{ fontSize: 16 }} />
-        <span>{isFa ? 'ثبت و اعمال در باتری ریکاوری' : 'Save Recovery Biofeedback'}</span>
+        <span>{t('Save Recovery Biofeedback')}</span>
       </button>
     </section>
   )

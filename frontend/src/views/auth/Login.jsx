@@ -2,7 +2,7 @@ import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import { webauthnOK, passkeyLogin, passkeyRegister, passkeyError, bio } from '../../lib/api/api.js'
 import { hasData } from '../../store/core/useStore.js'
-import { t } from '../../lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '../../lib/i18n/i18n.js'
 import { DEMO, REPO } from '../../lib/app/demo.js'
 import { guestAllowed } from '../../lib/app/guest.js'
 import { useState, useRef, useEffect } from 'react'
@@ -17,6 +17,7 @@ import { openDeviceLinkRedeem } from '../../components/auth/Passkeys.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
 
 function RegisterSheet({ close }) {
+  const isFa = baseLang(getLang()) === 'fa'
   const { setUser, pushState, pullState, loadConfig } = useStore()
   const config = useStore(s => s.config)
   const [name, setName] = useState('')
@@ -67,16 +68,16 @@ function RegisterSheet({ close }) {
     <div style={{ height: 12 }} />
     <Button variant="primary" onClick={go}>{t('Create passkey')}</Button>
     {isLocalhost() && (
-      <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+      <div className="mt-3.5 pt-2.5 flex justify-center border-t border-[var(--separator)]/40">
         <div
           role="button"
           tabIndex={0}
           onClick={() => loginAsLocalAdmin(close)}
           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loginAsLocalAdmin(close) } }}
-          className="p-3 rounded-2xl bg-[#0284C7]/10 hover:bg-[#0284C7]/15 border border-[#0284C7]/20 flex items-center justify-center gap-2 text-[#0284C7] font-extrabold text-[12.5px] cursor-pointer transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface-2)]/80 hover:bg-[var(--surface-3)] border border-black/5 dark:border-white/5 text-[10.5px] font-semibold text-[var(--label-3)] hover:text-sky-500 cursor-pointer transition-all select-none"
         >
-          <Icon name="bolt" style={{ fontSize: 15 }} />
-          <span>ورود سریع لوکال‌هاست (شایان - مدیر)</span>
+          <Icon name="bolt" style={{ fontSize: 11 }} className="text-sky-500" />
+          <span>{isFa ? 'ورود مستقیم مدیر (لوکال)' : 'Local Admin'}</span>
         </div>
       </div>
     )}
@@ -84,6 +85,7 @@ function RegisterSheet({ close }) {
 }
 
 export default function Login() {
+  const isFa = baseLang(getLang()) === 'fa'
   const { setUser, adoptProfile, setGuest } = useStore()
   const config = useStore(s => s.config)
   const canGuest = guestAllowed(config)
@@ -143,59 +145,161 @@ export default function Login() {
   return (
     <div className="narrow" style={wrap}>
       {head}
-      <div className="muted" style={{ marginBottom: 34 }}>{t('Your workouts. Your weights. Your profile.')}</div>
-      {isLocalhost() && (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => loginAsLocalAdmin()}
-          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loginAsLocalAdmin() } }}
-          className="p-3.5 mb-4 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 flex items-center justify-between gap-3 cursor-pointer hover:bg-sky-500/20 active:scale-[0.98] transition-all select-none text-start shadow-sm"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-[#0284C7] flex items-center justify-center text-white shrink-0 shadow-sm">
-              <Icon name="bolt" style={{ fontSize: 16 }} />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[13px] font-black text-[#0284C7] dark:text-sky-400 leading-tight">
-                ورود سریع به حساب مدیر (لوکال‌هاست)
-              </div>
-              <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate font-medium">
-                اکانت شایان (مدیر) بدون نیاز به پسکی یا پسورد
-              </div>
-            </div>
-          </div>
-          <div className="px-2.5 py-1 rounded-lg bg-[#0284C7] text-white text-[11px] font-black shrink-0 flex items-center gap-1 shadow-sm">
-            <span>ورود</span>
-            <Icon name="chevronLeft" style={{ fontSize: 11 }} />
-          </div>
-        </div>
-      )}
+      <div className="muted" style={{ marginBottom: 28 }}>{t('Your workouts. Your weights. Your profile.')}</div>
+
       {webauthnOK() ? <>
-        <Button variant="primary" icon="fingerprint" onClick={signIn}>{t('Sign in with passkey')}</Button>
-        <div style={{ height: 10 }} />
-        {pwOn && <><Button icon="key" onClick={() => openPasswordSignIn()}>{t('Sign in with password')}</Button><div style={{ height: 10 }} /></>}
-        <Button icon="plusCircle" onClick={register}>{t('Create new profile')}</Button>
-        {/* Already signed in on another device: a code from there gives this one a passkey of
-            its own (#95), instead of a new, empty profile. */}
-        <div style={{ height: 10 }} />
-        <Button variant="ghost" className="dim" icon="qr" onClick={openDeviceLinkRedeem}>{t('Use a code from your other device')}</Button>
-        {canGuest && <div style={{ height: 4 }} />}
+        {/* 1. Hero Biometric Passkey Action (Item #2) */}
+        <div className="relative group">
+          <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 opacity-25 group-hover:opacity-45 blur-xs transition-opacity duration-300 pointer-events-none" />
+          <Button
+            variant="primary"
+            icon="fingerprint"
+            onClick={signIn}
+            className="!relative !w-full !h-13.5 !py-3.5 !px-5 !rounded-2xl !text-[15px] !font-black !shadow-md shadow-blue-500/25 active:scale-[0.985] transition-all bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 hover:brightness-105 text-white flex items-center justify-center gap-2.5"
+          >
+            {t('Sign in with passkey')}
+          </Button>
+        </div>
+
+        {/* Biometric subtle assurance tag */}
+        <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--label-3)] font-semibold mt-2.5 select-none">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span>{isFa ? 'ورود فوق‌العاده سریع با حسگر بیومتریک یا FaceID' : t('Fast biometric entry with Touch ID / Face ID')}</span>
+        </div>
+
+        {/* 2. Split Action Divider (Item #3) */}
+        <div className="relative my-4 flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-[var(--separator)] opacity-60" />
+          </div>
+          <span className="relative px-3 bg-[var(--surface-1)] text-[11px] font-bold text-[var(--label-3)] select-none">
+            {isFa ? 'یا روش‌های دیگر' : t('or other methods')}
+          </span>
+        </div>
+
+        {/* 3. Secondary Actions Grid */}
+        <div className={pwOn ? 'grid grid-cols-2 gap-2.5' : 'flex flex-col'}>
+          {pwOn && (
+            <Button
+              icon="key"
+              onClick={() => openPasswordSignIn()}
+              className="!h-11 !rounded-xl !text-xs !font-bold !bg-[var(--surface-2)] hover:!bg-[var(--surface-3)] !border !border-black/5 dark:!border-white/5 !text-[var(--label)] shadow-2xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5"
+            >
+              {t('Sign in with password')}
+            </Button>
+          )}
+          <Button
+            icon="plusCircle"
+            onClick={register}
+            className="!h-11 !rounded-xl !text-xs !font-bold !bg-[var(--surface-2)] hover:!bg-[var(--surface-3)] !border !border-black/5 dark:!border-white/5 !text-[var(--label)] shadow-2xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5"
+          >
+            {t('Create new profile')}
+          </Button>
+        </div>
+
+        {/* 4. Footer Utility Links */}
+        <div className="flex flex-col items-center gap-1 mt-3">
+          <Button
+            variant="ghost"
+            className="dim !text-xs !h-9 !py-1 !text-[var(--label-2)] hover:!text-[var(--label)]"
+            icon="qr"
+            onClick={openDeviceLinkRedeem}
+          >
+            {t('Use a code from your other device')}
+          </Button>
+          {canGuest && (
+            <Button
+              variant="ghost"
+              className="dim !text-xs !h-8 !py-0.5 !text-[var(--label-3)] hover:!text-[var(--label)]"
+              onClick={() => setGuest(true)}
+            >
+              {t('Continue without account')}
+            </Button>
+          )}
+        </div>
       </> : pwOn ? <>
         {/* Plain http on a LAN address, or a browser without passkey support: the password is
             the way in, and the only way to create a profile from here. */}
-        <div className="card small muted" style={{ textAlign: 'start', marginBottom: 14 }}>{t("This browser doesn't support passkeys. Sign in with your name and password instead.")}</div>
-        <Button variant="primary" icon="key" onClick={() => openPasswordSignIn()}>{t('Sign in with password')}</Button>
-        <div style={{ height: 10 }} />
-        <Button icon="plusCircle" onClick={register}>{t('Create new profile')}</Button>
-        {canGuest && <div style={{ height: 10 }} />}
-      </> : <div className="card small muted" style={{ textAlign: 'start' }}>{canGuest
-        ? t("This browser doesn't do passkeys, but you can still use openGym locally on this device.")
-        // Without passkeys and without the guest entrance there is no way in from this browser,
-        // so say that plainly instead of offering a local profile that cannot be created.
-        : t("This browser doesn't support passkeys, and this instance requires an account. Try a browser or device with passkey support.")}</div>}
-      {canGuest && <Button variant="ghost" className="dim" onClick={() => setGuest(true)}>{t('Continue without account')}</Button>}
-      <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>{pwOn ? t('Passkeys use {0}. A password works too, where passkeys do not.', bio()) : t('Passkeys use {0}. No passwords to remember.', bio())}<br />{t('Each profile keeps its own plan, workouts & body weight.')}</div>
+        <div className="card small muted" style={{ textAlign: 'start', marginBottom: 14 }}>
+          {t("This browser doesn't support passkeys. Sign in with your name and password instead.")}
+        </div>
+        <div className="flex flex-col gap-2.5">
+          <Button
+            variant="primary"
+            icon="key"
+            className="!h-12 !rounded-2xl !font-bold"
+            onClick={() => openPasswordSignIn()}
+          >
+            {t('Sign in with password')}
+          </Button>
+          <Button
+            icon="plusCircle"
+            className="!h-11 !rounded-xl !font-bold"
+            onClick={register}
+          >
+            {t('Create new profile')}
+          </Button>
+          {canGuest && (
+            <Button
+              variant="ghost"
+              className="dim !text-xs"
+              onClick={() => setGuest(true)}
+            >
+              {t('Continue without account')}
+            </Button>
+          )}
+        </div>
+      </> : <div className="card small muted" style={{ textAlign: 'start' }}>
+        {canGuest
+          ? t("This browser doesn't do passkeys, but you can still use openGym locally on this device.")
+          : t("This browser doesn't support passkeys, and this instance requires an account. Try a browser or device with passkey support.")}
+        {canGuest && (
+          <Button
+            variant="ghost"
+            className="dim !text-xs mt-3"
+            onClick={() => setGuest(true)}
+          >
+            {t('Continue without account')}
+          </Button>
+        )}
+      </div>}
+
+      <div className="dim small" style={{ marginTop: 22, lineHeight: 1.5 }}>
+        {pwOn ? t('Passkeys use {0}. A password works too, where passkeys do not.', bio()) : t('Passkeys use {0}. No passwords to remember.', bio())}
+        <br />
+        {t('Each profile keeps its own plan, workouts & body weight.')}
+      </div>
+
+      {/* Developer Localhost Admin Fast Login (Dev / Localhost only) */}
+      {isLocalhost() && (
+        <div className="mt-6 pt-3 border-t border-[var(--separator)]/40">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => loginAsLocalAdmin()}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loginAsLocalAdmin() } }}
+            className="p-3.5 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 flex items-center justify-between gap-3 cursor-pointer hover:bg-sky-500/20 active:scale-[0.98] transition-all select-none text-start shadow-sm"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-[#0284C7] flex items-center justify-center text-white shrink-0 shadow-sm">
+                <Icon name="bolt" style={{ fontSize: 16 }} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[13px] font-black text-[#0284C7] dark:text-sky-400 leading-tight">
+                  {isFa ? 'ورود سریع به حساب مدیر (لوکال‌هاست)' : 'Fast Localhost Admin Login'}
+                </div>
+                <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate font-medium">
+                  {isFa ? 'اکانت شایان (مدیر) بدون نیاز به پسکی یا پسورد' : 'Shayan admin profile without passkey or password'}
+                </div>
+              </div>
+            </div>
+            <div className="px-2.5 py-1 rounded-lg bg-[#0284C7] text-white text-[11px] font-black shrink-0 flex items-center gap-1 shadow-sm">
+              <span>{isFa ? 'ورود' : 'Login'}</span>
+              <Icon name="chevronLeft" style={{ fontSize: 11 }} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

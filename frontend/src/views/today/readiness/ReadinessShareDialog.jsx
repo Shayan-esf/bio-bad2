@@ -1,12 +1,15 @@
 import { useState, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { toPersianDigits, getPersianDate } from '../../../lib/i18n/persian-date.js'
+import { fmtNum } from '../../../lib/i18n/format.js'
+import { t, useLang, baseLang, getLang, dateLocale } from '../../../lib/i18n/i18n.js'
 import Icon from '../../../components/ui/Icon.jsx'
 
 export default function ReadinessShareDialog({
   isOpen,
   onClose,
   score = 85,
+  label,
   labelFa = 'شارژ بهینه و اوج توان',
   sleepScore = 90,
   moodScore = 80,
@@ -14,6 +17,10 @@ export default function ReadinessShareDialog({
   prescription = 'امروز آماده اجرای تمرینات پرفشار و افزایش رکورد (PR) هستید.',
   onCopySuccess,
 }) {
+  useLang()
+  const isFa = baseLang(getLang()) === 'fa'
+  const displayLabel = label || labelFa || t('Optimal Recovery & Peak CNS Output')
+
   const [copied, setCopied] = useState(false)
   const [copiedImg, setCopiedImg] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
@@ -22,17 +29,30 @@ export default function ReadinessShareDialog({
 
   if (!isOpen) return null
 
-  const pDate = getPersianDate(new Date())
-  const dateFormatted = `${pDate.weekdayName} ${toPersianDigits(pDate.day)} ${pDate.monthName} ${toPersianDigits(pDate.year)}`
+  const dateFormatted = isFa
+    ? (() => {
+        const pDate = getPersianDate(new Date())
+        return `${pDate.weekdayName} ${toPersianDigits(pDate.day)} ${pDate.monthName} ${toPersianDigits(pDate.year)}`
+      })()
+    : new Date().toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+
   const isDark = cardTheme === 'dark'
 
-  const shareText = `⚡ کارنامه اختصاصی باتری آمادگی و انرژی بیولوژیک در بیوپاد:
-🔋 شاخص ریکاوری و توان روز: ${toPersianDigits(score)}٪ (${labelFa})
+  const shareText = isFa
+    ? `⚡ کارنامه اختصاصی باتری آمادگی و انرژی بیولوژیک در بیوپاد:
+🔋 شاخص ریکاوری و توان روز: ${toPersianDigits(score)}٪ (${displayLabel})
 🌙 سهم خواب و بازسازی شبانه: ${toPersianDigits(sleepScore)}٪
 🧘 توازن سیستم عصبی خودکار (HRV/Mood): ${toPersianDigits(moodScore)}٪
 🏋️ آمادگی عصبی‌عضلانی: ${toPersianDigits(strainScore)}٪
 📋 نسخه تمرینی پیشنهادی: ${prescription}
 🔬 سنجش ۳ بعدی زیست‌انرژی • بیوپاد هلت`
+    : `⚡ BioPad Daily CNS Readiness & Biological Energy Card:
+🔋 Daily Recovery & Readiness: ${fmtNum(score)}% (${displayLabel})
+🌙 Sleep & Overnight Restoration: ${fmtNum(sleepScore)}%
+🧘 Autonomic Nervous Balance (HRV/Mood): ${fmtNum(moodScore)}%
+🏋️ Neuromuscular Capacity: ${fmtNum(strainScore)}%
+📋 Daily Prescription: ${prescription}
+🔬 3D Bio-Energy Assessment • BioPad Health`
 
   const handleCopyImage = async () => {
     if (isExporting) return
@@ -95,22 +115,23 @@ export default function ReadinessShareDialog({
       ctx.stroke()
 
       // Header row
-      ctx.direction = 'rtl'
-      ctx.textAlign = 'right'
+      ctx.direction = isFa ? 'rtl' : 'ltr'
+      ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#D1FAE5' : '#064E3B'
-      ctx.font = `900 ${16 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-      ctx.fillText('بیوپاد • باتری آمادگی و زیست‌انرژی', width - 26 * scale, 40 * scale)
+      ctx.font = `900 ${16 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      const headerTitle = isFa ? 'بیوپاد • باتری آمادگی و زیست‌انرژی' : 'BioPad • CNS Battery & Readiness'
+      ctx.fillText(headerTitle, isFa ? width - 26 * scale : 26 * scale, 40 * scale)
 
       ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-      ctx.font = `500 ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-      ctx.fillText(dateFormatted, width - 26 * scale, 58 * scale)
+      ctx.font = `500 ${11 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.fillText(dateFormatted, isFa ? width - 26 * scale : 26 * scale, 58 * scale)
 
-      // Pill left
+      // Pill
       ctx.direction = 'ltr'
       ctx.textAlign = 'center'
       const pillW = 96 * scale
       const pillH = 24 * scale
-      const pillX = 26 * scale
+      const pillX = isFa ? 26 * scale : width - 26 * scale - pillW
       const pillY = 32 * scale
       ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.28)' : '#ECFDF5'
       ctx.beginPath()
@@ -121,8 +142,8 @@ export default function ReadinessShareDialog({
       ctx.stroke()
 
       ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-      ctx.font = `bold ${10.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-      ctx.fillText(`شارژ: ${toPersianDigits(score)}٪ ⚡`, pillX + pillW / 2, pillY + 16.5 * scale)
+      ctx.font = `bold ${10.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.fillText(`${fmtNum(score)}% ⚡`, pillX + pillW / 2, pillY + 16.5 * scale)
 
       // Hero Bio-Battery Box
       const heroX = 26 * scale
@@ -137,22 +158,23 @@ export default function ReadinessShareDialog({
       ctx.strokeStyle = isDark ? 'rgba(16, 185, 129, 0.28)' : 'rgba(16, 185, 129, 0.2)'
       ctx.stroke()
 
-      ctx.direction = 'rtl'
-      ctx.textAlign = 'right'
+      ctx.direction = isFa ? 'rtl' : 'ltr'
+      ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-      ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-      ctx.fillText('پتانسیل ریکاوری و توان عضلانی-عصبی', width - 42 * scale, heroY + 28 * scale)
+      ctx.font = `bold ${11 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      const recoveryTitle = isFa ? 'پتانسیل ریکاوری و توان عضلانی-عصبی' : 'Neuromuscular Recovery Potential'
+      ctx.fillText(recoveryTitle, isFa ? width - 42 * scale : heroX + 16 * scale, heroY + 28 * scale)
 
       ctx.fillStyle = isDark ? '#FFFFFF' : '#0F172A'
-      ctx.font = `900 ${36 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-      ctx.fillText(`${toPersianDigits(score)}٪`, width - 42 * scale, heroY + 68 * scale)
+      ctx.font = `900 ${36 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.fillText(`${fmtNum(score)}%`, isFa ? width - 42 * scale : heroX + 16 * scale, heroY + 68 * scale)
 
       ctx.fillStyle = isDark ? '#34D399' : '#059669'
-      ctx.font = `bold ${13 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-      ctx.fillText(labelFa, width - 150 * scale, heroY + 65 * scale)
+      ctx.font = `bold ${13 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.fillText(displayLabel, isFa ? width - 150 * scale : heroX + 130 * scale, heroY + 65 * scale)
 
-      // 4-Segment 3D battery glyph on left
-      const batX = heroX + 16 * scale
+      // 4-Segment 3D battery glyph
+      const batX = isFa ? heroX + 16 * scale : width - heroX - 90 * scale
       const batY = heroY + 44 * scale
       const batW = 74 * scale
       const batH = 30 * scale
@@ -185,40 +207,45 @@ export default function ReadinessShareDialog({
         }
       }
 
+      // Prescription Banner
+      ctx.direction = isFa ? 'rtl' : 'ltr'
+      ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-      ctx.font = `bold ${10.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-      ctx.fillText(`✓ نسخه روز: ${prescription}`, width - 42 * scale, heroY + 92 * scale)
+      ctx.font = `500 ${10 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      const shortPrescription = prescription.length > 55 ? `${prescription.slice(0, 52)}...` : prescription
+      ctx.fillText(`✦ ${shortPrescription}`, isFa ? width - 42 * scale : heroX + 16 * scale, heroY + 92 * scale)
 
-      // Tri-Pillar Equilibrium Container
+      // Tri-Pillar Section
       const pillarY = heroY + heroH + 14 * scale
-      const pillarH = 140 * scale
-      ctx.fillStyle = isDark ? 'rgba(0, 0, 0, 0.35)' : 'rgba(237, 250, 242, 0.7)'
+      const pillarH = 108 * scale
+      ctx.fillStyle = isDark ? 'rgba(0, 0, 0, 0.35)' : 'rgba(236, 253, 245, 0.7)'
       ctx.beginPath()
-      ctx.roundRect ? ctx.roundRect(heroX, pillarY, heroW, pillarH, 18 * scale) : ctx.rect(heroX, pillarY, heroW, pillarH)
+      ctx.roundRect ? ctx.roundRect(heroX, pillarY, heroW, pillarH, 20 * scale) : ctx.rect(heroX, pillarY, heroW, pillarH)
       ctx.fill()
       ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(16, 185, 129, 0.25)'
       ctx.stroke()
 
       ctx.fillStyle = isDark ? '#D1FAE5' : '#064E3B'
-      ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-      ctx.fillText('توازن سه‌گانه ارکان آمادگی (Tri-Pillar Balance)', width - 40 * scale, pillarY + 22 * scale)
+      ctx.font = `bold ${11 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      const pillarSectionTitle = isFa ? 'توازن سه‌گانه ارکان آمادگی (Tri-Pillar Balance)' : 'Tri-Pillar Biological Equilibrium'
+      ctx.fillText(pillarSectionTitle, isFa ? width - 40 * scale : heroX + 16 * scale, pillarY + 22 * scale)
 
       const barY = pillarY + 36 * scale
       const barW = heroW - 32 * scale
       const barX = heroX + 16 * scale
 
       const drawPillarTrack = (y, name, pctVal, color, desc) => {
-        ctx.direction = 'rtl'
-        ctx.textAlign = 'right'
+        ctx.direction = isFa ? 'rtl' : 'ltr'
+        ctx.textAlign = isFa ? 'right' : 'left'
         ctx.fillStyle = isDark ? '#A7F3D0' : '#064E3B'
-        ctx.font = `bold ${10 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-        ctx.fillText(name, width - barX - 10 * scale, y + 10 * scale)
+        ctx.font = `bold ${10 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+        ctx.fillText(name, isFa ? width - barX - 10 * scale : barX + 10 * scale, y + 10 * scale)
 
-        ctx.direction = 'ltr'
-        ctx.textAlign = 'right'
+        ctx.direction = isFa ? 'ltr' : 'rtl'
+        ctx.textAlign = isFa ? 'right' : 'left'
         ctx.fillStyle = isDark ? '#6EE7B7' : '#059669'
-        ctx.font = `500 ${8.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-        ctx.fillText(desc, barX + 80 * scale, y + 10 * scale)
+        ctx.font = `500 ${8.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+        ctx.fillText(desc, isFa ? barX + 80 * scale : width - barX - 80 * scale, y + 10 * scale)
 
         const trackY = y + 14 * scale
         const trackH = 6 * scale
@@ -233,16 +260,16 @@ export default function ReadinessShareDialog({
         ctx.fill()
       }
 
-      drawPillarTrack(barY, 'کیفیت خواب دیشب (Sleep Rebound)', sleepScore, '#0284C7', `${toPersianDigits(sleepScore)}٪ • ترمیم هورمونی`)
-      drawPillarTrack(barY + 28 * scale, 'آرامش روانی و مود (Autonomic Tone)', moodScore, '#10B981', `${toPersianDigits(moodScore)}٪ • تعادل واگال`)
-      drawPillarTrack(barY + 56 * scale, 'آمادگی عضلانی (Muscular Capacity)', strainScore, '#F59E0B', `${toPersianDigits(strainScore)}٪ • توان انقباضی`)
+      drawPillarTrack(barY, isFa ? 'کیفیت خواب دیشب (Sleep Rebound)' : 'Sleep Rebound', sleepScore, '#0284C7', `${fmtNum(sleepScore)}%`)
+      drawPillarTrack(barY + 28 * scale, isFa ? 'آرامش روانی و مود (Autonomic Tone)' : 'Autonomic Tone', moodScore, '#10B981', `${fmtNum(moodScore)}%`)
+      drawPillarTrack(barY + 56 * scale, isFa ? 'آمادگی عضلانی (Muscular Capacity)' : 'Muscular Capacity', strainScore, '#F59E0B', `${fmtNum(strainScore)}%`)
 
       // 3 Biometric Tiles
       const tilesY = pillarY + pillarH + 14 * scale
       const tileW = (heroW - 16 * scale) / 3
       const tileH = 68 * scale
 
-      const drawTile = (x, label, val, sublabel, accentColor) => {
+      const drawTile = (x, tileLabel, val, sublabel, accentColor) => {
         ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF'
         ctx.beginPath()
         ctx.roundRect ? ctx.roundRect(x, tilesY, tileW, tileH, 16 * scale) : ctx.rect(x, tilesY, tileW, tileH)
@@ -251,24 +278,24 @@ export default function ReadinessShareDialog({
         ctx.lineWidth = 1 * scale
         ctx.stroke()
 
-        ctx.direction = 'rtl'
+        ctx.direction = isFa ? 'rtl' : 'ltr'
         ctx.textAlign = 'center'
         ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-        ctx.font = `bold ${9.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-        ctx.fillText(label, x + tileW / 2, tilesY + 20 * scale)
+        ctx.font = `bold ${9.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+        ctx.fillText(tileLabel, x + tileW / 2, tilesY + 20 * scale)
 
         ctx.fillStyle = accentColor
-        ctx.font = `900 ${14 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+        ctx.font = `900 ${14 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
         ctx.fillText(val, x + tileW / 2, tilesY + 42 * scale)
 
         ctx.fillStyle = isDark ? '#94A3B8' : '#64748B'
-        ctx.font = `500 ${8.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+        ctx.font = `500 ${8.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
         ctx.fillText(sublabel, x + tileW / 2, tilesY + 58 * scale)
       }
 
-      drawTile(heroX, 'خواب شبانه', `${toPersianDigits(sleepScore)}٪`, 'بازسازی سلولی', isDark ? '#38BDF8' : '#0284C7')
-      drawTile(heroX + tileW + 8 * scale, 'سیستم خودمختار', `${toPersianDigits(moodScore)}٪`, 'توازن HRV', isDark ? '#34D399' : '#059669')
-      drawTile(heroX + 2 * (tileW + 8 * scale), 'استقامت عضله', `${toPersianDigits(strainScore)}٪`, 'Strain Load', isDark ? '#FBBF24' : '#D97706')
+      drawTile(heroX, isFa ? 'خواب شبانه' : 'Sleep', `${fmtNum(sleepScore)}%`, isFa ? 'بازسازی سلولی' : 'Cellular', isDark ? '#38BDF8' : '#0284C7')
+      drawTile(heroX + tileW + 8 * scale, isFa ? 'سیستم خودمختار' : 'Autonomic', `${fmtNum(moodScore)}%`, isFa ? 'توازن HRV' : 'HRV Balance', isDark ? '#34D399' : '#059669')
+      drawTile(heroX + 2 * (tileW + 8 * scale), isFa ? 'استقامت عضله' : 'Muscle', `${fmtNum(strainScore)}%`, isFa ? 'بار تجمعی' : 'Strain', isDark ? '#FBBF24' : '#D97706')
 
       // Bottom Watermark
       ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)'
@@ -277,56 +304,65 @@ export default function ReadinessShareDialog({
       ctx.lineTo(width - heroX, height - 38 * scale)
       ctx.stroke()
 
-      ctx.direction = 'rtl'
-      ctx.textAlign = 'right'
-      ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-      ctx.font = `bold ${10 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
-      ctx.fillText('✓ ارزیابی بیوانرژتیک و پایش هموستاز بدن', width - heroX, height - 18 * scale)
+      ctx.direction = isFa ? 'rtl' : 'ltr'
+      ctx.textAlign = isFa ? 'right' : 'left'
+      ctx.fillStyle = isDark ? '#6EE7B7' : '#059669'
+      ctx.font = `bold ${8.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      const footerTag = isFa ? 'سنجش ۳ بعدی توان زیستی • BIOPAD' : '3D Bio-Energy Assessment • BIOPAD'
+      ctx.fillText(footerTag, isFa ? width - 26 * scale : 26 * scale, height - 18 * scale)
 
-      ctx.direction = 'ltr'
-      ctx.textAlign = 'left'
-      ctx.fillStyle = isDark ? '#64748B' : '#94A3B8'
-      ctx.font = `900 ${9.5 * scale}px "IRANYekanXFaNum", sans-serif`
-      ctx.fillText('BIOPAD READINESS LAB', heroX, height - 18 * scale)
+      ctx.direction = isFa ? 'ltr' : 'rtl'
+      ctx.textAlign = isFa ? 'left' : 'right'
+      ctx.fillStyle = isDark ? '#34D399' : '#047857'
+      ctx.font = `900 ${8.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.fillText('BIOPAD HEALTH LAB', isFa ? 26 * scale : width - 26 * scale, height - 18 * scale)
 
       ctx.restore()
 
       canvas.toBlob(async blob => {
-        if (!blob) throw new Error('Blob failed')
-        let wrote = false
-        if (navigator.clipboard && window.ClipboardItem) {
-          try {
-            await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })])
-            wrote = true
-          } catch {}
-        }
-        if (wrote) {
-          setCopiedImg(true)
-          onCopySuccess?.('تصویر کارت تخصصی آمادگی در کلیپ‌بورد کپی شد ✨')
-          setTimeout(() => setCopiedImg(false), 2500)
-        } else {
-          const link = document.createElement('a')
-          link.download = `biopad-readiness-${pDate.year}-${pDate.month}-${pDate.day}.png`
-          link.href = canvas.toDataURL('image/png')
-          link.click()
-          setCopiedImg(true)
-          onCopySuccess?.('تصویر ذخیره شد 🖼️')
-          setTimeout(() => setCopiedImg(false), 2500)
+        if (!blob) return
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([
+              new window.ClipboardItem({ 'image/png': blob }),
+            ])
+            setCopiedImg(true)
+            if (onCopySuccess) onCopySuccess(t('Card image copied to clipboard ✦'))
+            setTimeout(() => setCopiedImg(false), 2400)
+          } else {
+            const url = URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url
+            a.download = `biopad-readiness-${new Date().toISOString().slice(0, 10)}.png`
+            a.click()
+            URL.revokeObjectURL(url)
+            if (onCopySuccess) onCopySuccess(t('Image downloaded ✦'))
+          }
+        } catch {
+          const url = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = `biopad-readiness-${new Date().toISOString().slice(0, 10)}.png`
+          a.click()
+          URL.revokeObjectURL(url)
+          if (onCopySuccess) onCopySuccess(t('Image downloaded ✦'))
+        } finally {
+          setIsExporting(false)
         }
       }, 'image/png')
     } catch {
-      handleCopy()
-    } finally {
       setIsExporting(false)
     }
   }
 
   const handleCopy = async () => {
-    if (navigator.clipboard) {
+    try {
       await navigator.clipboard.writeText(shareText)
       setCopied(true)
-      onCopySuccess?.('خلاصه آمادگی کپی شد')
-      setTimeout(() => setCopied(false), 2000)
+      if (onCopySuccess) onCopySuccess(t('Readiness summary copied ✦'))
+      setTimeout(() => setCopied(false), 2400)
+    } catch {
+      // Fallback
     }
   }
 
@@ -334,7 +370,7 @@ export default function ReadinessShareDialog({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'کارنامه آمادگی زیستی بیوپاد',
+          title: t('BioPad CNS Battery & Readiness'),
           text: shareText,
         })
       } catch {
@@ -348,7 +384,7 @@ export default function ReadinessShareDialog({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md select-none overflow-y-auto"
-      style={{ direction: 'rtl' }}
+      style={{ direction: isFa ? 'rtl' : 'ltr' }}
       onClick={e => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -358,11 +394,11 @@ export default function ReadinessShareDialog({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.93, y: 14 }}
         transition={{ type: 'spring', damping: 26, stiffness: 340 }}
-        className="w-full max-w-[360px] my-auto"
+        className="w-full max-w-[360px] my-auto text-start"
       >
         {/* Style Selector Pill */}
         <div className="mb-2.5 flex items-center justify-between px-1">
-          <span className="text-[11px] font-bold text-stone-300">طراحی اختصاصی اشتراک‌گذاری</span>
+          <span className="text-[11px] font-bold text-stone-300">{t('Card Theme')}</span>
           <div className="flex items-center gap-1 bg-black/40 p-1 rounded-full border border-white/10">
             <button
               type="button"
@@ -371,7 +407,7 @@ export default function ReadinessShareDialog({
                 isDark ? 'bg-emerald-500 text-stone-950 font-black shadow-xs' : 'text-stone-400 hover:text-white'
               }`}
             >
-              آبسیدین زمردین
+              {t('Emerald Obsidian')}
             </button>
             <button
               type="button"
@@ -380,12 +416,12 @@ export default function ReadinessShareDialog({
                 !isDark ? 'bg-emerald-100 text-stone-900 shadow-xs' : 'text-stone-400 hover:text-white'
               }`}
             >
-              عاجی بیوژنیک
+              {t('Biogenic Ivory')}
             </button>
           </div>
         </div>
 
-        {/* ===================== THE DEDICATED UGC READINESS STORY CARD ===================== */}
+        {/* Dedicated Story Card */}
         <div
           ref={cardRef}
           className={`relative rounded-[32px] overflow-hidden p-5 transition-colors duration-300 shadow-2xl border ${
@@ -414,9 +450,9 @@ export default function ReadinessShareDialog({
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className={`text-xs font-black tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>بیوپاد</span>
+                  <span className={`text-xs font-black tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('BioPad')}</span>
                   <span className="w-1 h-1 rounded-full bg-emerald-500" />
-                  <span className={`text-[10px] font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>باتری آمادگی و زیست‌انرژی</span>
+                  <span className={`text-[10px] font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>{t('Readiness & Bio-Battery')}</span>
                 </div>
                 <span className={`text-[9.5px] block font-medium mt-0.5 ${isDark ? 'text-emerald-300/70' : 'text-gray-500'}`}>{dateFormatted}</span>
               </div>
@@ -429,7 +465,7 @@ export default function ReadinessShareDialog({
                   : 'bg-emerald-50 border-emerald-500/30 text-emerald-800'
               }`}
             >
-              <span>شارژ {toPersianDigits(score)}٪</span>
+              <span>{t('Charge {0}%', fmtNum(score))}</span>
               <span className="text-emerald-400">⚡</span>
             </div>
           </div>
@@ -443,7 +479,7 @@ export default function ReadinessShareDialog({
             >
               <div className="flex items-center justify-between">
                 <span className={`text-[10.5px] font-bold ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-                  شاخص ریکاوری و توان بدنی
+                  {t('Recovery & Performance Index')}
                 </span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-black">
                   Bio-Battery
@@ -452,9 +488,9 @@ export default function ReadinessShareDialog({
 
               <div className="mt-1 flex items-baseline gap-2">
                 <span className={`text-4xl font-black font-mono tracking-tight leading-none ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                  {toPersianDigits(score)}٪
+                  {fmtNum(score)}%
                 </span>
-                <span className={`text-xs font-bold ${isDark ? 'text-emerald-300' : 'text-emerald-600'}`}>{labelFa}</span>
+                <span className={`text-xs font-bold ${isDark ? 'text-emerald-300' : 'text-emerald-600'}`}>{displayLabel}</span>
               </div>
 
               {/* 3D Segmented Battery Bar */}
@@ -491,7 +527,7 @@ export default function ReadinessShareDialog({
           >
             <div className="flex items-center justify-between mb-2.5">
               <span className={`text-[11px] font-black ${isDark ? 'text-emerald-200' : 'text-emerald-900'}`}>
-                توازن سه‌گانه ارکان آمادگی
+                {t('Tri-Pillar Biological Equilibrium')}
               </span>
               <span className="text-[9.5px] font-mono text-emerald-400 font-bold">Sleep • Mood • Strain</span>
             </div>
@@ -499,8 +535,8 @@ export default function ReadinessShareDialog({
             <div className="space-y-2">
               <div>
                 <div className="flex items-center justify-between text-[10px] font-bold mb-1">
-                  <span className={isDark ? 'text-sky-200' : 'text-sky-900'}>خواب شبانه (Sleep Rebound)</span>
-                  <span className="text-sky-400 text-[9px]">{toPersianDigits(sleepScore)}٪ • ترمیم سلولی</span>
+                  <span className={isDark ? 'text-sky-200' : 'text-sky-900'}>{t('Nocturnal Sleep (Sleep Rebound)')}</span>
+                  <span className="text-sky-400 text-[9px]">{fmtNum(sleepScore)}%</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-black/15 dark:bg-white/10 overflow-hidden">
                   <div className="h-full rounded-full bg-gradient-to-r from-sky-600 to-sky-500" style={{ width: `${sleepScore}%` }} />
@@ -509,8 +545,8 @@ export default function ReadinessShareDialog({
 
               <div>
                 <div className="flex items-center justify-between text-[10px] font-bold mb-1">
-                  <span className={isDark ? 'text-emerald-200' : 'text-emerald-900'}>آرامش روانی و مود (Autonomic Tone)</span>
-                  <span className="text-emerald-400 text-[9px]">{toPersianDigits(moodScore)}٪ • تعادل واگال</span>
+                  <span className={isDark ? 'text-emerald-200' : 'text-emerald-900'}>{t('Mental Calm & Mood (Autonomic Tone)')}</span>
+                  <span className="text-emerald-400 text-[9px]">{fmtNum(moodScore)}%</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-black/15 dark:bg-white/10 overflow-hidden">
                   <div className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-500" style={{ width: `${moodScore}%` }} />
@@ -519,8 +555,8 @@ export default function ReadinessShareDialog({
 
               <div>
                 <div className="flex items-center justify-between text-[10px] font-bold mb-1">
-                  <span className={isDark ? 'text-amber-200' : 'text-amber-900'}>آمادگی عضلانی (Muscular Capacity)</span>
-                  <span className="text-amber-400 text-[9px]">{toPersianDigits(strainScore)}٪ • توان انقباضی</span>
+                  <span className={isDark ? 'text-amber-200' : 'text-amber-900'}>{t('Muscle Capacity (Strain Load)')}</span>
+                  <span className="text-amber-400 text-[9px]">{fmtNum(strainScore)}%</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-black/15 dark:bg-white/10 overflow-hidden">
                   <div className="h-full rounded-full bg-gradient-to-r from-amber-600 to-amber-500" style={{ width: `${strainScore}%` }} />
@@ -537,12 +573,12 @@ export default function ReadinessShareDialog({
               }`}
             >
               <span className={`text-[9.5px] font-bold block mb-1 ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-                خواب شبانه
+                {t('Sleep')}
               </span>
               <span className={`text-xs font-black font-mono block ${isDark ? 'text-sky-400' : 'text-sky-700'}`}>
-                {toPersianDigits(sleepScore)}٪
+                {fmtNum(sleepScore)}%
               </span>
-              <span className="text-[8.5px] text-gray-500 block mt-0.5">بازسازی سلولی</span>
+              <span className="text-[8.5px] text-gray-500 block mt-0.5">{t('Cellular Repair')}</span>
             </div>
 
             <div
@@ -551,12 +587,12 @@ export default function ReadinessShareDialog({
               }`}
             >
               <span className={`text-[9.5px] font-bold block mb-1 ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-                سیستم خودمختار
+                {t('Autonomic')}
               </span>
               <span className={`text-xs font-black font-mono block ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                {toPersianDigits(moodScore)}٪
+                {fmtNum(moodScore)}%
               </span>
-              <span className="text-[8.5px] text-gray-500 block mt-0.5">توازن HRV</span>
+              <span className="text-[8.5px] text-gray-500 block mt-0.5">{t('HRV Balance')}</span>
             </div>
 
             <div
@@ -565,12 +601,12 @@ export default function ReadinessShareDialog({
               }`}
             >
               <span className={`text-[9.5px] font-bold block mb-1 ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-                استقامت عضله
+                {t('Muscles')}
               </span>
               <span className={`text-xs font-black font-mono block ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
-                {toPersianDigits(strainScore)}٪
+                {fmtNum(strainScore)}%
               </span>
-              <span className="text-[8.5px] text-gray-500 block mt-0.5">Strain Load</span>
+              <span className="text-[8.5px] text-gray-500 block mt-0.5">{t('Strain Load')}</span>
             </div>
           </div>
 
@@ -578,7 +614,7 @@ export default function ReadinessShareDialog({
           <div className={`relative z-10 pt-3 border-t flex items-center justify-between text-[10px] ${isDark ? 'border-white/10 text-emerald-300/70' : 'border-black/5 text-gray-500'}`}>
             <div className="flex items-center gap-1.5 font-medium">
               <Icon name="checkCircle" size={12} className="text-emerald-500" />
-              <span>ارزیابی بیوانرژتیک و پایش هموستاز بدن</span>
+              <span>{t('Bioenergetic assessment & homeostatic monitoring')}</span>
             </div>
             <span className="font-mono tracking-wider font-bold opacity-75">BIOPAD READINESS LAB</span>
           </div>
@@ -592,7 +628,7 @@ export default function ReadinessShareDialog({
             className="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 active:scale-98 transition-all cursor-pointer"
           >
             <Icon name="share" size={16} />
-            <span>{copied ? 'کپی شد ✓' : 'اشتراک‌گذاری خلاصه'}</span>
+            <span>{copied ? t('Copied ✓') : t('Share summary')}</span>
           </button>
 
           <button
@@ -604,8 +640,8 @@ export default function ReadinessShareDialog({
                 ? 'bg-emerald-500 text-stone-950 border-emerald-500'
                 : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
             }`}
-            title="کپی عکس کارت با کیفیت بالا"
-            aria-label="کپی عکس کارت با کیفیت بالا"
+            title={t('Copy card image')}
+            aria-label={t('Copy card image')}
           >
             {copiedImg ? <Icon name="check" size={16} /> : <Icon name="image" size={16} />}
           </button>
@@ -614,8 +650,8 @@ export default function ReadinessShareDialog({
             type="button"
             onClick={handleCopy}
             className="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-sm"
-            title="کپی متن"
-            aria-label="کپی متن"
+            title={t('Copy text')}
+            aria-label={t('Copy text')}
           >
             <Icon name="link" size={16} />
           </button>
@@ -624,8 +660,8 @@ export default function ReadinessShareDialog({
             type="button"
             onClick={onClose}
             className="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-stone-300 hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-sm"
-            title="بستن"
-            aria-label="بستن"
+            title={t('Close')}
+            aria-label={t('Close')}
           >
             <Icon name="xmark" size={16} />
           </button>

@@ -130,6 +130,16 @@ describe('a workout\'s photos and videos', () => {
     expect(viewer.querySelector('.mviewer-count').textContent).toBe('1 / 1')
   })
 
+  it('direct delete button on thumbnail removes file directly', async () => {
+    useStore.setState(s => ({ S: { ...s.S, workouts: [workout({ media: [refOf(1), refOf(3)] })] } }))
+    workoutDetailSheet(S().workouts[0])
+    const detail = renderTop()
+    expect(detail.querySelectorAll('.wmedia-item-del')).toHaveLength(2)
+    act(() => detail.querySelectorAll('.wmedia-item-del')[0].click())
+    expect(S().workouts[0].media.map(m => m.hash)).toEqual([hex(3)])
+    expect(S().workouts[0]._ts).toBeGreaterThan(5)
+  })
+
   it('a full workout offers no Add and says how many fit; a seventh picked in a batch is refused', async () => {
     workoutDetailSheet(S().workouts[0])
     const host = renderTop()

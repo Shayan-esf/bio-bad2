@@ -238,33 +238,32 @@ export function calcPlanPrice(tierId, cycleId = 'halfYear', couponCode = null, c
 }
 
 /**
- * Default subscription state for user store
+ * Default subscription state for user store (Free Basic plan by default)
  */
 export const DEFAULT_SUBSCRIPTION = {
-  tier: 'plus',
-  cycle: 'halfYear',
-  autoRenew: true,
-  daysLeft: 38,
-  periodDays: 45,
-  isTrial: true,
-  renewalDate: '۲۱ فروردین ۱۴۰۶',
-  renewalDateISO: '2027-04-10',
-  invoices: [
-    {
-      id: 'inv_1042',
-      title: 'اشتراک پلاس ۶ ماهه (هدیه اولیه)',
-      date: '۵ اسفند ۱۴۰۵',
-      amount: 0,
-      status: 'paid',
-      refId: 'BP-9823412',
-    },
-    {
-      id: 'inv_1001',
-      title: 'اشتراک پایه (همیشه رایگان)',
-      date: '۱ دی ۱۴۰۵',
-      amount: 0,
-      status: 'paid',
-      refId: 'BP-1002391',
-    },
-  ],
+  tier: 'basic',
+  cycle: 'monthly',
+  autoRenew: false,
+  daysLeft: null,
+  periodDays: null,
+  isTrial: false,
+  renewalDate: null,
+  renewalDateISO: null,
+  invoices: [],
+}
+
+/**
+ * Normalizes subscription state and cleanses legacy mock/trial gift data
+ */
+export function effectiveSubscription(sub) {
+  if (!sub || typeof sub !== 'object') return { ...DEFAULT_SUBSCRIPTION }
+  // Cleanse legacy hardcoded mock invoice or demo trial
+  if (
+    sub.tier === 'plus' &&
+    (sub.isTrial || sub.daysLeft === 38) &&
+    sub.invoices?.some(inv => inv.id === 'inv_1042')
+  ) {
+    return { ...DEFAULT_SUBSCRIPTION }
+  }
+  return sub
 }

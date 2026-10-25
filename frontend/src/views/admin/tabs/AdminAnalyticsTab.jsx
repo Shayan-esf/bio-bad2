@@ -3,15 +3,34 @@ import Icon from '../../../components/ui/Icon.jsx'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import { fmtDate, fmtNum } from '../../../lib/i18n/format.js'
 
+const TIER_PRICES = {
+  plus: 99000,
+  pro: 169000,
+  coach: 299000,
+}
+
+const formatUptimeFa = s => {
+  if (!s || s < 60) return `${toPersianDigits(Math.floor(s || 0))} ثانیه`
+  if (s < 3600) return `${toPersianDigits(Math.floor(s / 60))} دقیقه`
+  if (s < 86400) return `${toPersianDigits(Math.floor(s / 3600))} ساعت`
+  return `${toPersianDigits(Math.floor(s / 86400))} روز`
+}
+
 export default function AdminAnalyticsTab({
   users = [],
   liveUsers = [],
   activeCount = 0,
   disabledCount = 0,
+  serverInfo = null,
   openUser,
 }) {
-  const proSubscribersCount = users.filter(u => u.admin || (u.workouts && u.workouts > 10)).length
-  const estimatedMonthlyRevenue = (proSubscribersCount * 149000).toLocaleString('fa-IR')
+  const paidUsers = users.filter(u => !u.disabled && u.tier && u.tier !== 'free' && u.tier !== 'basic')
+  const paidSubscribersCount = paidUsers.length
+  const totalMonthlyRevenue = paidUsers.reduce((sum, u) => sum + (TIER_PRICES[u.tier] || 0), 0)
+  const formattedRevenue = toPersianDigits(totalMonthlyRevenue.toLocaleString('fa-IR'))
+
+  const isServerOk = serverInfo ? (serverInfo.ok && serverInfo.writable !== false) : true
+  const uptimeText = serverInfo?.uptime ? formatUptimeFa(serverInfo.uptime) : null
 
   const kpis = [
     {
@@ -35,8 +54,8 @@ export default function AdminAnalyticsTab({
     {
       id: 'subscriptions',
       title: 'مشترکین فعال پرو و مربی',
-      value: toPersianDigits(proSubscribersCount),
-      sub: `تخمین درآمد ماهانه: ${estimatedMonthlyRevenue} تومان`,
+      value: toPersianDigits(paidSubscribersCount),
+      sub: paidSubscribersCount > 0 ? `درآمد ماهانه: ${formattedRevenue} تومان` : 'بدون مشترک فعال پولی',
       icon: 'star',
       color: 'var(--yellow)',
       accentBg: 'color-mix(in srgb, var(--yellow) 12%, transparent)',
@@ -44,10 +63,12 @@ export default function AdminAnalyticsTab({
     {
       id: 'server_health',
       title: 'پایداری و سلامت سرویس',
-      value: '۹۹.۹٪',
-      sub: `${toPersianDigits(disabledCount)} کاربر مسدود یا غیرفعال`,
-      icon: 'checkCircle2',
-      color: 'var(--blue)',
+      value: isServerOk ? '۱۰۰٪' : 'خطا',
+      sub: uptimeText
+        ? `آپ‌تایم: ${uptimeText} · ${toPersianDigits(disabledCount)} کاربر مسدود`
+        : `${toPersianDigits(disabledCount)} کاربر مسدود یا غیرفعال`,
+      icon: isServerOk ? 'checkCircle2' : 'alertCircle',
+      color: isServerOk ? 'var(--blue)' : 'var(--red)',
       accentBg: 'color-mix(in srgb, var(--blue) 12%, transparent)',
     },
   ]

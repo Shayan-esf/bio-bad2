@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import Icon from '../../components/ui/Icon.jsx'
+import BioPodLogo from '../../components/ui/BioPodLogo.jsx'
 import { useUI } from '../../store/ui/useUI.js'
 import { useStore } from '../../store/core/useStore.js'
 import { baseLang, getLang } from '../../lib/i18n/i18n.js'
@@ -618,7 +619,6 @@ export default function AiAssistantView() {
   const [showLibrarySheet, setShowLibrarySheet] = useState(false)
   const [showComingSoonModal, setShowComingSoonModal] = useState(false)
   const [librarySearch, setLibrarySearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
   const [chatSessions, setChatSessions] = useState([])
   const [currentSessionId, setCurrentSessionId] = useState(null)
   const [assistantStatus, setAssistantStatus] = useState(null)
@@ -667,6 +667,7 @@ export default function AiAssistantView() {
   const scrollEndRef = useRef(null)
   const inputRef = useRef(null)
   const abortControllerRef = useRef(null)
+  const [keyboardOffset, setKeyboardOffset] = useState(0)
 
   const formatDigits = (val) => (isFa ? toPersianDigits(val) : String(val ?? ''))
 
@@ -816,6 +817,45 @@ export default function AiAssistantView() {
     }
   }, [messages, isLoading])
 
+  // Track virtual keyboard on mobile to avoid obscuring bottom composer dock
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+
+    const handleViewportChange = () => {
+      const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      setKeyboardOffset(keyboardHeight > 40 ? keyboardHeight : 0)
+      if (keyboardHeight > 40 && scrollEndRef.current) {
+        scrollEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' })
+      }
+    }
+
+    vv.addEventListener('resize', handleViewportChange)
+    vv.addEventListener('scroll', handleViewportChange)
+    return () => {
+      vv.removeEventListener('resize', handleViewportChange)
+      vv.removeEventListener('scroll', handleViewportChange)
+    }
+  }, [])
+
+  // Auto-resize textarea height between 36px and 120px
+  const handleTextareaChange = (e) => {
+    const val = e.target.value
+    setInputText(val)
+    const el = inputRef.current
+    if (el) {
+      el.style.height = 'auto'
+      el.style.height = `${Math.min(el.scrollHeight, 120)}px`
+    }
+  }
+
+  // Reset textarea height after sending
+  const resetTextareaHeight = () => {
+    if (inputRef.current) {
+      inputRef.current.style.height = 'auto'
+    }
+  }
+
   // Save current conversation to sessions
   const persistCurrentMessages = (updatedMessages) => {
     setMessages(updatedMessages)
@@ -878,6 +918,7 @@ export default function AiAssistantView() {
     if (!textToSend || isLoading) return
 
     setInputText('')
+    resetTextareaHeight()
     const userMsg = {
       id: 'msg_' + Date.now(),
       role: 'user',
@@ -1044,28 +1085,110 @@ export default function AiAssistantView() {
   }
 
   const filteredSpecialists = PROMPT_SPECIALISTS.map(group => {
-    if (selectedCategory !== 'all' && group.id !== selectedCategory) return null
     const q = librarySearch.trim().toLowerCase()
     const matchingPrompts = group.prompts.filter(p => {
       if (!q) return true
-      return p.question.toLowerCase().includes(q)
+      return (
+        (p.title && p.title.toLowerCase().includes(q)) ||
+        p.question.toLowerCase().includes(q)
+      )
     })
     if (matchingPrompts.length === 0) return null
     return { ...group, prompts: matchingPrompts }
   }).filter(Boolean)
 
   const totalSpecialistPromptsCount = PROMPT_SPECIALISTS.reduce((sum, g) => sum + g.prompts.length, 0)
+  const isLiveWorkout = !!(activeWorkout || (timer && timer.left > 0))
+
+  // Current active exercise in workout (if session is live)
+  const currentEntry = activeWorkout?.entries?.[activeWorkout.cur || 0]
+  const currentExId = currentEntry?.id
+  const currentEx = currentExId ? (resolveExerciseFromCatalogue(currentExId) || findExerciseInText(currentExId)) : null
+  const currentExName = currentEx ? (exerciseNameFor(currentEx) || currentEx.n) : (currentEntry?.name || null)
+
+  // 4 Primary Shortcut Cards for Gym & Workout
+  const PRIMARY_SHORTCUT_IDS = ['exercise_swap', 'workout_plan', 'progressive_overload', 'intensity_techniques']
+  const primaryShortcuts = AI_SHORTCUTS.filter(sc => PRIMARY_SHORTCUT_IDS.includes(sc.id))
+
+  // In-Workout Live Shortcuts (Dynamic based on active session & current exercise)
+  const liveWorkoutShortcuts = [
+    {
+      id: 'live_swap',
+      label: currentExName ? (isFa ? `تعویض «${currentExName}»` : `Swap: ${currentExName}`) : (isFa ? 'دستگاه پره؛ تعویض فوری' : 'Instant Machine Swap'),
+      desc: isFa ? 'جایگزین دمبل یا دستگاه آزاد هم‌عضله' : 'Same-muscle dumbbell / machine swap',
+      prompt: currentExName
+        ? `دستگاه یا تجهیزات مربوط به حرکت «${currentExName}» در باشگاه اشغال است یا احساس ناراحتی دارم. فوراً ۳ حرکت جایگزین بیومکانیکی آزاد یا دستگاه را برای همان عضله هدف معرفی کن.
+ساختار الزامی پاسخ (فقط ۳ بولت فشرده، بدون مقدمه):
+• حرکت اصلی ➔ حرکت جایگزین: دامنه تکرار | دلیل و مزیت بیومکانیکی
+حرکات جایگزین را حتماً در بلوک [EXERCISES] با شناسه کاتالوگ درج کن.`
+        : `دستگاهی که می‌خواستم در باشگاه اشغال است. بهترین جایگزین‌های بیومکانیکی آزاد یا دستگاه را برای همان تارگت عضله فوراً مشخص کن و در بلوک [EXERCISES] بگذار.`,
+      icon: 'swap',
+      tone: 'cyan',
+      badge: isFa ? 'تعویض درجا' : 'Live Swap',
+      gradient: 'from-cyan-500 to-blue-600',
+      bg: 'bg-cyan-50 dark:bg-cyan-950/60',
+      text: 'text-cyan-600 dark:text-cyan-400',
+      border: 'border-cyan-200/80 dark:border-cyan-900/60'
+    },
+    {
+      id: 'live_weight',
+      label: currentExName ? (isFa ? `وزنه ست بعد «${currentExName}»` : `Next Weight: ${currentExName}`) : (isFa ? 'تنظیم وزنه ست بعدی' : 'Next Set Target Weight'),
+      desc: isFa ? 'محاسبه اضافه‌بار و RIR هدف' : 'Target weight & RIR calculation',
+      prompt: currentExName
+        ? `با توجه به اینکه الان در حال اجرای حرکت «${currentExName}» هستم و سوابق وزنه من در اپلیکیشن ثبت است، وزنه پیشنهادی برای ست بعدی و RIR هدف چقدر باشد تا حداکثر تحریک هایپرتروفی ایجاد شود؟ (کوتاه و عددی در ۲ خط پاسخ بده)`
+        : `با توجه به رکوردهای من در تمرینات، وزنه پیشنهادی برای ست بعدی و حد مجاز RIR را مشخص کن.`,
+      icon: 'chartLine',
+      tone: 'emerald',
+      badge: isFa ? 'ست بعدی' : 'Next Set',
+      gradient: 'from-emerald-500 to-teal-600',
+      bg: 'bg-emerald-50 dark:bg-emerald-950/60',
+      text: 'text-emerald-600 dark:text-emerald-400',
+      border: 'border-emerald-200/80 dark:border-emerald-900/60'
+    },
+    {
+      id: 'live_technique',
+      label: currentExName ? (isFa ? `نکته تکنیک «${currentExName}»` : `Form: ${currentExName}`) : (isFa ? 'فرم و مفاصل حرکت جاری' : 'Joint Form & Safety'),
+      desc: isFa ? 'زاویه مفاصل، تنفس و ایمنی' : 'Joint alignment & breathing cues',
+      prompt: currentExName
+        ? `نکات طلایی بیومکانیک، زاویه مفاصل، نحوه صحیح تنفس و خطای رایج در اجرای حرکت «${currentExName}» را در ۳ بولت بسیار کوتاه بگو تا حین ست بیشترین حس عضله و ایمنی را داشته باشم.`
+        : `مهم‌ترین نکات بیومکانیکی، مسیر حرکت و جلوگیری از آسیب در حرکت جاری را بگو.`,
+      icon: 'shield',
+      tone: 'blue',
+      badge: isFa ? 'تکنیک حرکت' : 'Form Cue',
+      gradient: 'from-blue-500 to-indigo-600',
+      bg: 'bg-blue-50 dark:bg-blue-950/60',
+      text: 'text-blue-600 dark:text-blue-400',
+      border: 'border-blue-200/80 dark:border-blue-900/60'
+    },
+    {
+      id: 'live_finisher',
+      label: currentExName ? (isFa ? `دراپ‌ست آخر «${currentExName}»` : `Finisher: ${currentExName}`) : (isFa ? 'دراپ‌ست و پمپ نهایی' : 'Finisher / Drop Set'),
+      desc: isFa ? 'خالی کردن عضله و ست ناتوانی' : 'Drop set & failure decision',
+      prompt: currentExName
+        ? `در ست پایانی «${currentExName}»، آیا صلاح است دراپ‌ست یا ست تا ناتوانی کامل (Failure) بروم؟ اگر بله، چند درصد وزنه را کم کنم و چند تکرار بزنم؟`
+        : `آیا برای ست پایانی دراپ‌ست یا ست ناتوانی بروم؟ قوانین درصد کاهش وزنه را مشخص کن.`,
+      icon: 'bolt',
+      tone: 'rose',
+      badge: isFa ? 'ست نهایی' : 'Finisher',
+      gradient: 'from-rose-500 to-pink-600',
+      bg: 'bg-rose-50 dark:bg-rose-950/60',
+      text: 'text-rose-600 dark:text-rose-400',
+      border: 'border-rose-200/80 dark:border-rose-900/60'
+    }
+  ]
+
+  const displayedShortcuts = activeWorkout ? liveWorkoutShortcuts : primaryShortcuts
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col bg-[#f5f7fb] dark:bg-[#09090b] text-[var(--label)] overflow-hidden select-none">
-      {/* 1. Atmospheric Ambient Glows (Vibrant Athletic Biometric Sanctuary) */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        {/* Top-right vibrant sky blue & cyan energy glow */}
-        <div className="absolute -top-16 -right-20 w-88 h-88 rounded-full bg-gradient-to-br from-sky-400/35 via-blue-500/25 to-transparent blur-3xl dark:from-blue-600/25 dark:via-cyan-600/15 dark:to-transparent" />
+    <div className="relative min-h-[100dvh] w-full flex flex-col bg-[#f5f7fb] dark:bg-[#09090b] text-[var(--label)] overflow-x-hidden select-none">
+      {/* 1. Atmospheric Ambient Glows (Fixed full-bleed layer, no clipping on scroll) */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {/* Top-right radiant sky blue & cyan energy glow */}
+        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gradient-to-br from-sky-400/30 via-blue-500/20 to-transparent blur-3xl dark:from-blue-600/20 dark:via-cyan-600/15 dark:to-transparent" />
         {/* Center-left electric violet & purple glow */}
-        <div className="absolute top-1/4 -left-20 w-88 h-88 rounded-full bg-gradient-to-tr from-purple-400/30 via-indigo-500/25 to-transparent blur-3xl dark:from-purple-900/30 dark:via-indigo-950/20 dark:to-transparent" />
-        {/* Bottom subtle emerald recovery aura */}
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 w-96 h-52 rounded-full bg-gradient-to-t from-emerald-400/20 via-sky-300/15 to-transparent blur-3xl dark:from-blue-950/35 dark:to-transparent" />
+        <div className="absolute top-1/3 -left-28 w-96 h-96 rounded-full bg-gradient-to-tr from-purple-400/25 via-indigo-500/20 to-transparent blur-3xl dark:from-purple-900/25 dark:via-indigo-950/20 dark:to-transparent" />
+        {/* Bottom subtle emerald/cyan recovery aura */}
+        <div className="absolute -bottom-20 left-1/2 -translate-x-1/2 w-[32rem] h-64 rounded-full bg-gradient-to-t from-emerald-400/15 via-sky-300/10 to-transparent blur-3xl dark:from-blue-950/30 dark:to-transparent" />
       </div>
 
       {/* 2. Top Navigation Bar (Fixed Header) */}
@@ -1238,6 +1361,95 @@ export default function AiAssistantView() {
       {/* Header Spacer (keeps content clear of fixed navigation bar) */}
       <div className="w-full shrink-0 pointer-events-none" style={{ height: 'calc(var(--sat, 0px) + 57px)' }} aria-hidden="true" />
 
+      {/* In-Gym Active Workout & Live Rest Timer HUD Banner (Top Live Activity - only shown during active chat) */}
+      {messages.length > 0 && (
+        timer && timer.left > 0 ? (
+          <div className="relative z-20 w-full max-w-2xl mx-auto px-4 pt-2">
+            <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-blue-500/15 border border-emerald-500/30 dark:border-emerald-400/30 bg-white/95 dark:bg-[#141522]/95 backdrop-blur-xl shadow-xs animate-slide-up text-start">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                    <Icon name="timer" style={{ fontSize: 16 }} />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                        {isFa ? 'استراحت بین ست‌ها (ATP-CP)' : 'ATP-CP Rest'}
+                      </span>
+                      {timer.paused && (
+                        <span className="text-[9px] bg-amber-500 text-white font-bold px-1.5 py-0.2 rounded-full">
+                          {isFa ? 'متوقف' : 'PAUSED'}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[15px] font-black font-mono text-[var(--label)] leading-none mt-0.5">
+                      {formatDigits(`${Math.floor(timer.left / 60)}:${String(timer.left % 60).padStart(2, '0')}`)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => adjustRest(15)}
+                    className="px-2 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold transition-all cursor-pointer"
+                    title={isFa ? 'افزایش ۱۵ ثانیه' : '+15s'}
+                  >
+                    {isFa ? '+۱۵ث' : '+15s'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => timer.paused ? resumeRest() : pauseRest()}
+                    className="w-7 h-7 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 text-[var(--label)] flex items-center justify-center transition-all cursor-pointer"
+                    title={timer.paused ? (isFa ? 'ادامه' : 'Resume') : (isFa ? 'توقف' : 'Pause')}
+                  >
+                    <Icon name={timer.paused ? 'play' : 'pause'} style={{ fontSize: 13 }} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={stopRest}
+                    className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-rose-500 hover:text-white text-[var(--label-2)] text-[11px] font-bold transition-all cursor-pointer"
+                    title={isFa ? 'اتمام استراحت' : 'Skip'}
+                  >
+                    {isFa ? 'رد' : 'Skip'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : activeWorkout ? (
+          <div className="relative z-20 w-full max-w-2xl mx-auto px-4 pt-2 animate-fade-in">
+            <div className="p-2.5 px-3 rounded-2xl bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-cyan-500/10 border border-blue-400/25 dark:border-blue-500/25 bg-white/90 dark:bg-[#141522]/90 backdrop-blur-xl shadow-xs text-start">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <span className="text-[12px] font-bold text-[var(--label)] truncate">
+                    {activeWorkout.name || (isFa ? 'تمرین روز' : 'Workout Session')}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => startRest(90)}
+                    className="px-2 py-1 rounded-lg bg-blue-100/80 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 hover:bg-blue-200 font-bold transition-all cursor-pointer text-[10.5px]"
+                  >
+                    ⏱ {isFa ? '۹۰ث' : '90s'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => nav('/workout')}
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-[11px] shadow-xs cursor-pointer"
+                  >
+                    <span>{isFa ? 'ورود' : 'Workout'}</span>
+                    <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null
+      )}
+
       {/* Pinned Tactical Advice Banner (In-Gym Reference) */}
       {pinnedAdvice && (
         <div className="relative z-20 w-full max-w-2xl mx-auto px-4 pt-2">
@@ -1272,95 +1484,278 @@ export default function AiAssistantView() {
       )}
 
       {/* 3. Main Chat Scroll View */}
-      <main ref={scrollRef} className="relative z-10 flex-1 overflow-y-auto px-4 py-4 pb-52 max-w-2xl w-full mx-auto">
+      <main ref={scrollRef} className={`relative z-10 flex-1 overflow-y-auto px-4 pt-4 ${messages.length === 0 ? 'pb-24' : 'pb-36'} max-w-2xl w-full mx-auto`}>
         {messages.length === 0 ? (
           /* Empty / Welcome State */
-          <div className="flex flex-col items-center justify-center pt-6 pb-8 text-center animate-fade-in">
-            {/* Animated Welcome Sparkles Badge with Vibrant Blue-Cyan-Violet Gradient */}
-            <div className="relative mb-5">
-              <div className="w-18 h-18 rounded-3xl p-1 bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-400 shadow-xl shadow-blue-500/30 flex items-center justify-center">
-                <div className="w-full h-full rounded-[22px] bg-white dark:bg-[#121320] flex items-center justify-center text-blue-600 dark:text-cyan-400">
-                  <Icon name="sparkles" style={{ fontSize: 32 }} />
-                </div>
-              </div>
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white dark:border-[#09090b] flex items-center justify-center text-white shadow-xs">
-                <Icon name="dumbbell" style={{ fontSize: 12 }} />
-              </div>
+          <div className="flex flex-col items-center justify-center pt-4 pb-6 text-center animate-fade-in">
+            {/* Animated BioPod Vector Mark */}
+            <div className="relative mb-3 flex items-center justify-center">
+              <BioPodLogo size={52} interactive={true} />
             </div>
 
             {/* Welcome Typography */}
-            <h1 className="text-[20px] font-black tracking-tight text-[var(--label)] m-0 mb-1.5 leading-tight">
-              {isFa ? 'دستیار هوشمند حرکات و برنامه تمرینی' : 'Smart Workout & Movement Coach'}
+            <h1 className="text-[19px] sm:text-[20px] font-black tracking-tight text-[var(--label)] m-0 mb-1.5 leading-tight">
+              {isFa ? 'سلام، من دستیار هوشمند سلامت و تمرین توام!' : 'Hello, I am your smart health & workout assistant!'}
             </h1>
-            <p className="text-[13px] leading-relaxed text-[var(--label-2)] max-w-sm m-0 mb-6 font-medium">
+            <p className="text-[13px] leading-relaxed text-[var(--label-2)] max-w-sm m-0 mb-3.5 font-medium px-2">
               {isFa
-                ? 'طراحی و اصلاح برنامه، تعویض هوشمند حرکات، تنظیم اضافه‌بار (Overload) و تکنیک‌های لیفت'
-                : 'Workout architecture, exercise substitutions, progressive overload and lifting biomechanics'}
+                ? (isLiveWorkout
+                    ? (currentExName ? `حین اجرای «${currentExName}» همراهتم` : 'تمرین جاری فعاله؛ سوالت رو بپرس')
+                    : 'امروز چجوری میتونم کمکت کنم؟')
+                : (isLiveWorkout
+                    ? (currentExName ? `Guiding you through ${currentExName}` : 'Workout in progress; ask anything')
+                    : 'How can I help you today?')}
             </p>
 
-            {/* Quick Workout Shortcuts Grid (Targeted for Bodybuilders in the Gym) */}
-            <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
-              {AI_SHORTCUTS.map(sc => (
-                <button
-                  key={sc.id}
-                  type="button"
-                  onClick={() => handleSend(sc.prompt)}
-                  className="group relative flex flex-col items-start justify-between p-3 rounded-2xl border border-black/[0.05] dark:border-white/[0.08] bg-white/95 dark:bg-[#141522]/95 shadow-xs hover:border-blue-400/60 hover:shadow-md hover:shadow-blue-500/10 active:scale-[0.98] transition-all text-start cursor-pointer overflow-hidden"
-                >
-                  {/* Subtle Corner Glow matching the category */}
-                  <div className={`absolute -top-6 -right-6 w-16 h-16 rounded-full bg-gradient-to-br ${sc.gradient} opacity-15 blur-lg group-hover:opacity-30 transition-opacity`} />
+            {/* In-Gym Adaptive Mode: Live workout banner on TOP + 2 quick gym chips */}
+            {isLiveWorkout ? (
+              <div className="w-full flex flex-col gap-2.5 animate-fade-in">
+                {/* Active Rest Timer or Active Workout Banner */}
+                {timer && timer.left > 0 ? (
+                  <div className="w-full p-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-blue-500/15 border border-emerald-500/35 dark:border-emerald-400/30 bg-white/95 dark:bg-[#141522]/95 backdrop-blur-xl shadow-xs text-start animate-slide-up">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                          <Icon name="timer" style={{ fontSize: 16 }} />
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                              {isFa ? 'استراحت بین ست‌ها (ATP-CP)' : 'ATP-CP Rest'}
+                            </span>
+                            {timer.paused && (
+                              <span className="text-[9px] bg-amber-500 text-white font-bold px-1.5 py-0.2 rounded-full">
+                                {isFa ? 'متوقف' : 'PAUSED'}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[15px] font-black font-mono text-[var(--label)] leading-none mt-0.5">
+                            {formatDigits(`${Math.floor(timer.left / 60)}:${String(timer.left % 60).padStart(2, '0')}`)}
+                          </span>
+                        </div>
+                      </div>
 
-                  <div className="w-full flex items-center justify-between mb-2">
-                    <div className={`flex items-center justify-center w-8 h-8 rounded-xl ${sc.bg} ${sc.text} border ${sc.border} group-hover:scale-105 transition-transform`}>
-                      <Icon name={sc.icon} style={{ fontSize: 16 }} />
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => adjustRest(15)}
+                          className="px-2 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold transition-all cursor-pointer active:scale-95"
+                          title={isFa ? 'افزایش ۱۵ ثانیه' : '+15s'}
+                        >
+                          {isFa ? '+۱۵ث' : '+15s'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => timer.paused ? resumeRest() : pauseRest()}
+                          className="w-7 h-7 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 text-[var(--label)] flex items-center justify-center transition-all cursor-pointer active:scale-95"
+                          title={timer.paused ? (isFa ? 'ادامه' : 'Resume') : (isFa ? 'توقف' : 'Pause')}
+                        >
+                          <Icon name={timer.paused ? 'play' : 'pause'} style={{ fontSize: 13 }} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={stopRest}
+                          className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-rose-500 hover:text-white text-[var(--label-2)] text-[11px] font-bold transition-all cursor-pointer active:scale-95"
+                          title={isFa ? 'اتمام استراحت' : 'Skip'}
+                        >
+                          {isFa ? 'رد' : 'Skip'}
+                        </button>
+                      </div>
                     </div>
-                    <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-md bg-black/[0.03] dark:bg-white/[0.06] text-[var(--label-2)]">
-                      {sc.badge}
+                  </div>
+                ) : activeWorkout ? (
+                  <div className="w-full p-3 rounded-2xl bg-gradient-to-r from-blue-500/[0.08] via-indigo-500/[0.06] to-cyan-500/[0.08] dark:from-blue-500/[0.12] dark:via-indigo-500/[0.1] dark:to-cyan-500/[0.12] border border-blue-400/25 dark:border-blue-500/30 backdrop-blur-md shadow-2xs text-start animate-fade-in">
+                    {/* Line 1: Active Workout Title & Navigate Button */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                            {isFa ? 'تمرین جاری' : 'Active Workout'}
+                          </span>
+                          <span className="text-[12.5px] font-bold text-[var(--label)] truncate mt-0.5">
+                            {activeWorkout.name || (isFa ? 'تمرین روز' : 'Workout Session')}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => nav('/workout')}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-[11.5px] shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer shrink-0"
+                      >
+                        <span>{isFa ? 'ورود به تمرین' : 'Workout'}</span>
+                        <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
+                      </button>
+                    </div>
+
+                    {/* Line 2: Inter-set Rest Timers (Clean action bar, no overflow) */}
+                    <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-black/[0.04] dark:border-white/[0.06]">
+                      <span className="text-[11px] font-bold text-[var(--label-2)] shrink-0">
+                        {isFa ? 'تایمر استراحت:' : 'Rest timer:'}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => startRest(90)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-100/80 dark:bg-blue-950/70 hover:bg-blue-200 text-blue-800 dark:text-blue-300 text-[11px] font-bold transition-all cursor-pointer active:scale-95"
+                        >
+                          <Icon name="timer" style={{ fontSize: 11 }} />
+                          <span>{isFa ? '۹۰ث استراحت' : '90s rest'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => startRest(120)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-100/80 dark:bg-indigo-950/70 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 text-[11px] font-bold transition-all cursor-pointer active:scale-95"
+                        >
+                          <Icon name="timer" style={{ fontSize: 11 }} />
+                          <span>{isFa ? '۱۲۰ث سنگین' : '120s heavy'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* 2 Focused In-Gym Quick Action Chips (Live Swap & Next Weight) */}
+                <div className="w-full grid grid-cols-2 gap-2">
+                  {liveWorkoutShortcuts.slice(0, 2).map(sc => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      onClick={() => handleSend(sc.prompt)}
+                      className="group relative flex items-center gap-2.5 p-2.5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white/95 dark:bg-[#141522]/95 shadow-xs hover:border-blue-400/50 hover:shadow-sm active:scale-[0.98] transition-all text-start cursor-pointer overflow-hidden min-h-[64px]"
+                    >
+                      <div className={`flex items-center justify-center w-8 h-8 rounded-xl ${sc.bg} ${sc.text} border ${sc.border} shrink-0 group-hover:scale-105 transition-transform`}>
+                        <Icon name={sc.icon} style={{ fontSize: 15 }} />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[11.5px] font-black text-[var(--label)] line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                          {sc.label}
+                        </span>
+                        <span className="text-[9.5px] text-[var(--label-3)] line-clamp-1 mt-0.5 font-medium">
+                          {sc.desc}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              /* Idle State: 4 Primary Shortcuts + Specialist Prompt Bank Trigger */
+              <>
+                {/* 4 Primary Workout Shortcuts Grid (2x2 layout) */}
+                <div className="w-full grid grid-cols-2 gap-2.5 sm:gap-3 mb-3">
+                  {primaryShortcuts.map(sc => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      onClick={() => handleSend(sc.prompt)}
+                      className="group relative flex flex-col items-start justify-between p-3.5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#141522] shadow-xs hover:border-purple-400/60 dark:hover:border-purple-500/50 hover:shadow-md hover:shadow-purple-500/5 active:scale-[0.98] transition-all text-start cursor-pointer overflow-hidden min-h-[106px]"
+                    >
+                      {/* Subtle Corner Glow matching the category */}
+                      <div className={`absolute -top-6 -right-6 w-16 h-16 rounded-full bg-gradient-to-br ${sc.gradient} opacity-15 blur-lg group-hover:opacity-35 transition-opacity`} />
+
+                      <div className="w-full flex items-center justify-between mb-2 z-10">
+                        <div className={`flex items-center justify-center w-8 h-8 rounded-xl ${sc.bg} ${sc.text} border ${sc.border} group-hover:scale-105 transition-transform`}>
+                          <Icon name={sc.icon} style={{ fontSize: 15 }} />
+                        </div>
+                        <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-md bg-black/[0.03] dark:bg-white/[0.06] text-[var(--label-2)]">
+                          {sc.badge}
+                        </span>
+                      </div>
+
+                      <div className="w-full flex flex-col min-w-0 z-10">
+                        <span className="text-[12.5px] font-black text-[var(--label)] line-clamp-1 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                          {sc.label}
+                        </span>
+                        {sc.desc && (
+                          <span className="text-[10.5px] text-[var(--label-3)] line-clamp-1 mt-0.5 font-medium">
+                            {sc.desc}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Collapsible Specialist Prompt Bank Trigger ("همه‌ی پرسش‌ها") */}
+                <button
+                  type="button"
+                  onClick={() => setShowLibrarySheet(true)}
+                  dir={isFa ? 'rtl' : 'ltr'}
+                  className="w-full flex items-center justify-between px-4 py-2.5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white/90 dark:bg-white/[0.04] backdrop-blur-md text-[var(--label)] shadow-2xs hover:border-purple-400/50 hover:bg-white dark:hover:bg-[#161726] transition-all active:scale-[0.99] cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                      <Icon name="sparkles" style={{ fontSize: 13 }} />
+                    </div>
+                    <span className="text-[13px] font-black text-purple-700 dark:text-purple-300">
+                      {isFa ? 'همه‌ی پرسش‌ها' : 'All Prompts'}
+                    </span>
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                      {formatDigits(totalSpecialistPromptsCount)}
                     </span>
                   </div>
-
-                  <div className="w-full flex flex-col min-w-0">
-                    <span className="text-[12px] font-black text-[var(--label)] line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                      {sc.label}
-                    </span>
-                    {sc.desc && (
-                      <span className="text-[10px] text-[var(--label-3)] line-clamp-1 mt-0.5 font-medium">
-                        {sc.desc}
-                      </span>
-                    )}
+                  <div className="flex items-center text-[var(--label-3)]">
+                    <Icon name="chevronDown" style={{ fontSize: 14 }} />
                   </div>
                 </button>
-              ))}
-            </div>
+              </>
+            )}
 
-            {/* Specialist Prompt Bank Drawer Button (Luminescent Athletic Inset) */}
-            <button
-              type="button"
-              onClick={() => setShowLibrarySheet(true)}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/90 via-indigo-50/70 to-cyan-50/80 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-cyan-950/30 text-blue-950 dark:text-blue-100 shadow-2xs hover:shadow-xs transition-all active:scale-[0.99] cursor-pointer"
+            {/* Welcome Input Card (matches reference mockup 1.png) */}
+            <div
+              dir={isFa ? 'rtl' : 'ltr'}
+              className="w-full mt-3 rounded-[26px] border border-black/[0.07] dark:border-white/[0.1] bg-white dark:bg-[#141522] p-3.5 sm:p-4 shadow-sm text-start transition-all focus-within:border-purple-400/60 dark:focus-within:border-purple-500/50 focus-within:shadow-md focus-within:shadow-purple-500/5"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-xs shrink-0">
-                  <Icon name="sparkles" style={{ fontSize: 16 }} />
-                </div>
-                <div className="text-start min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[13px] font-black text-[var(--label)]">
-                      {isFa ? 'بانک سناریوها و پرسش‌های تمرین' : 'Workout & Movement Prompt Bank'}
-                    </span>
-                    <span className="text-[10px] font-black px-1.5 py-0.2 rounded-md bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/20">
-                      {isFa ? `${formatDigits(totalSpecialistPromptsCount)} سناریو` : `${totalSpecialistPromptsCount} prompts`}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-blue-700/80 dark:text-blue-300/80 font-medium block truncate">
-                    {isFa ? 'طراحی اسپلیت، بیومکانیک حرکات، اضافه‌بار و گرم‌کردن' : 'Split design, movement biomechanics & overload'}
-                  </span>
-                </div>
+              <textarea
+                ref={messages.length === 0 ? inputRef : null}
+                rows={2}
+                value={inputText}
+                onChange={handleTextareaChange}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    handleSend()
+                  }
+                }}
+                placeholder={isFa ? 'پیام خود را اینجا بنویسید ...' : 'Type your message here...'}
+                className="w-full bg-transparent text-[14px] leading-relaxed text-[var(--label)] placeholder:text-gray-400 dark:placeholder:text-zinc-500 focus:outline-none resize-none min-h-[56px] text-start"
+                dir="auto"
+              />
+
+              <div dir="ltr" className="flex items-center justify-between pt-2">
+                {/* Left (in LTR): Plus circle button to open prompt bank */}
+                <button
+                  type="button"
+                  onClick={() => setShowLibrarySheet(true)}
+                  className="w-9 h-9 rounded-full border border-black/15 dark:border-white/20 bg-transparent text-[var(--label-2)] hover:text-purple-600 hover:border-purple-400 dark:hover:text-purple-400 flex items-center justify-center transition-all active:scale-90 cursor-pointer"
+                  aria-label={isFa ? 'بانک سناریوها' : 'Prompt bank'}
+                  title={isFa ? 'بانک سناریوها' : 'Prompt bank'}
+                >
+                  <Icon name="plus" style={{ fontSize: 16 }} />
+                </button>
+
+                {/* Right (in LTR): Send arrow circle button */}
+                <button
+                  type="button"
+                  disabled={!inputText.trim() && !isLoading}
+                  onClick={() => handleSend()}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                    inputText.trim()
+                      ? 'bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-xs hover:opacity-95 active:scale-90 cursor-pointer'
+                      : 'bg-black/[0.08] dark:bg-white/[0.1] text-black/35 dark:text-white/35 cursor-not-allowed'
+                  }`}
+                  aria-label={isFa ? 'ارسال پیام' : 'Send'}
+                >
+                  {isLoading ? (
+                    <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Icon name="arrowUp" style={{ fontSize: 16 }} />
+                  )}
+                </button>
               </div>
-              <div className="flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full bg-blue-500/10 dark:bg-white/10 text-blue-600 dark:text-blue-300">
-                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-              </div>
-            </button>
+            </div>
           </div>
         ) : (
           /* Active Chat Conversation List */
@@ -1593,21 +1988,29 @@ export default function AiAssistantView() {
                         </div>
                       )}
 
-                      {/* Follow-up Suggestion Chips directly under latest assistant response */}
-                      {!isUser && index === messages.length - 1 && msg.suggestions && msg.suggestions.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {msg.suggestions.map((sug, sugIdx) => (
-                            <button
-                              key={sugIdx}
-                              type="button"
-                              onClick={() => handleSend(sug)}
-                              className="text-start px-3 py-1.5 rounded-full border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/90 to-indigo-50/80 dark:from-blue-950/40 dark:to-indigo-950/40 text-blue-900 dark:text-blue-200 text-[11.5px] font-bold hover:border-blue-400 active:scale-95 transition-all shadow-xs cursor-pointer"
-                            >
-                              {sug}
-                            </button>
-                          ))}
-                        </div>
-                      )}
+                      {/* Follow-up Quick Reply Chips directly under latest assistant response */}
+                      {!isUser && index === messages.length - 1 && (() => {
+                        const activeSuggestions = (msg.suggestions && msg.suggestions.length > 0)
+                          ? msg.suggestions
+                          : (isFa
+                            ? ['توضیح بیشتر و نکات کلیدی', 'جایگزین بدون وزنه و دستگاه', 'کاهش فشار روی مفاصل', 'تکنیک دقیق و شیوه تنفس']
+                            : ['More details & cues', 'Bodyweight alternative', 'Reduce joint stress', 'Breathing & execution technique'])
+
+                        return (
+                          <div className="mt-3 flex flex-wrap gap-1.5 animate-fade-in">
+                            {activeSuggestions.map((sug, sugIdx) => (
+                              <button
+                                key={sugIdx}
+                                type="button"
+                                onClick={() => handleSend(sug)}
+                                className="text-start px-3 py-1.5 rounded-full border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/90 to-indigo-50/80 dark:from-blue-950/40 dark:to-indigo-950/40 text-blue-900 dark:text-blue-200 text-[11.5px] font-bold hover:border-blue-400 active:scale-95 transition-all shadow-xs cursor-pointer"
+                              >
+                                {sug}
+                              </button>
+                            ))}
+                          </div>
+                        )
+                      })()}
                     </div>
                   </div>
                 </div>
@@ -1637,147 +2040,77 @@ export default function AiAssistantView() {
         )}
       </main>
 
-      {/* 4. Bottom Composer Dock (Fixed above floating TabBar) */}
-      <footer className="fixed bottom-[calc(80px+var(--sab,0px))] left-0 right-0 z-40 max-w-2xl mx-auto px-4 pointer-events-none">
-        <div className="pointer-events-auto flex flex-col gap-2">
-          {/* Floating In-Gym Rest Timer HUD (ATP-CP Recovery in Chat) */}
-          {timer && timer.left > 0 ? (
-            <div className="w-full p-2 px-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-blue-500/15 border border-emerald-500/40 dark:border-emerald-400/30 bg-white/95 dark:bg-[#141522]/95 backdrop-blur-xl shadow-lg shadow-emerald-900/10 animate-slide-up text-start">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                    <Icon name="timer" style={{ fontSize: 16 }} />
-                  </div>
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                        {isFa ? 'استراحت بین ست‌ها (ATP-CP)' : 'ATP-CP Rest'}
-                      </span>
-                      {timer.paused && (
-                        <span className="text-[9px] bg-amber-500 text-white font-bold px-1.5 py-0.2 rounded-full">
-                          {isFa ? 'متوقف' : 'PAUSED'}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[15px] font-black font-mono text-[var(--label)] leading-none mt-0.5">
-                      {formatDigits(`${Math.floor(timer.left / 60)}:${String(timer.left % 60).padStart(2, '0')}`)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => adjustRest(15)}
-                    className="px-2 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold transition-all cursor-pointer"
-                    title={isFa ? 'افزایش ۱۵ ثانیه' : '+15s'}
-                  >
-                    {isFa ? '+۱۵ث' : '+15s'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => timer.paused ? resumeRest() : pauseRest()}
-                    className="w-7 h-7 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 text-[var(--label)] flex items-center justify-center transition-all cursor-pointer"
-                    title={timer.paused ? (isFa ? 'ادامه' : 'Resume') : (isFa ? 'توقف' : 'Pause')}
-                  >
-                    <Icon name={timer.paused ? 'play' : 'pause'} style={{ fontSize: 13 }} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={stopRest}
-                    className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-rose-500 hover:text-white text-[var(--label-2)] text-[11px] font-bold transition-all cursor-pointer"
-                    title={isFa ? 'اتمام استراحت' : 'Skip'}
-                  >
-                    {isFa ? 'رد' : 'Skip'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : activeWorkout ? (
-            <div className="w-full px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-[#161726]/90 border border-blue-200/60 dark:border-blue-900/40 backdrop-blur-md flex items-center justify-between text-[11px] shadow-2xs">
-              <div className="flex items-center gap-1.5 text-[var(--label-2)] min-w-0">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <span className="font-bold truncate max-w-[130px] sm:max-w-[200px]">
-                  {activeWorkout.name || (isFa ? 'تمرین فعال' : 'Active Workout')}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => startRest(90)}
-                  className="px-2 py-0.5 rounded-lg bg-blue-100/80 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 hover:bg-blue-200 font-bold transition-all cursor-pointer text-[10.5px]"
-                >
-                  ⏱ {isFa ? '۹۰ث استراحت' : '90s rest'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => startRest(120)}
-                  className="px-2 py-0.5 rounded-lg bg-indigo-100/80 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-200 font-bold transition-all cursor-pointer text-[10.5px]"
-                >
-                  ⏱ {isFa ? '۱۲۰ث سنگین' : '120s rest'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => nav('/workout')}
-                  className="px-2 py-0.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold transition-all cursor-pointer text-[10.5px] shadow-2xs"
-                >
-                  {isFa ? 'ورود به تمرین' : 'Workout ➔'}
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {/* Main Input Capsule Bar: Button on the RIGHT side in RTL */}
-          <div
-            dir={isFa ? 'rtl' : 'ltr'}
-            className="relative flex items-center gap-2 p-1.5 px-2 rounded-full border border-blue-200/80 dark:border-blue-900/60 bg-white/95 dark:bg-[#181924]/95 backdrop-blur-xl shadow-xl shadow-blue-900/10 dark:shadow-black/50"
-          >
-            {/* Action Button: Send or Stop (Positioned on the RIGHT in RTL) */}
-            {isLoading ? (
+      {/* 4. Bottom Composer Dock (ONLY rendered during active chat conversation) */}
+      {messages.length > 0 && (
+        <footer
+          className="fixed left-0 right-0 z-40 max-w-2xl mx-auto px-4 pb-2 pt-2 pointer-events-none bg-gradient-to-t from-[#f5f7fb] via-[#f5f7fb]/95 to-transparent dark:from-[#09090b] dark:via-[#09090b]/95 transition-[bottom] duration-150 ease-out"
+          style={{
+            bottom: keyboardOffset > 0 ? `${keyboardOffset}px` : 'calc(68px + var(--sab, 0px))'
+          }}
+        >
+          <div className="pointer-events-auto">
+            <div
+              dir={isFa ? 'rtl' : 'ltr'}
+              className="relative flex items-end gap-2 p-1.5 px-2 rounded-[22px] border border-black/[0.08] dark:border-white/[0.12] bg-white/95 dark:bg-[#181924]/95 backdrop-blur-xl shadow-lg shadow-black/[0.04] dark:shadow-black/40"
+            >
+              {/* Quick Prompt Library Trigger (+) */}
               <button
                 type="button"
-                onClick={handleStop}
-                className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-tr from-rose-600 to-red-500 text-white shadow-md shadow-rose-600/35 hover:opacity-95 active:scale-90 transition-all cursor-pointer"
-                aria-label={isFa ? 'توقف پاسخ' : 'Stop generation'}
-                title={isFa ? 'توقف پاسخ' : 'Stop'}
+                onClick={() => setShowLibrarySheet(true)}
+                className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full text-[var(--label-2)] hover:text-purple-600 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-all active:scale-95 cursor-pointer mb-0.5"
+                aria-label={isFa ? 'بانک سناریوها' : 'Prompt bank'}
+                title={isFa ? 'بانک سناریوها' : 'Prompt bank'}
               >
-                <span className="w-3 h-3 rounded-xs bg-white" />
+                <Icon name="plus" style={{ fontSize: 16 }} />
               </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!inputText.trim()}
-                onClick={() => handleSend()}
-                className={`flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full transition-all ${
-                  inputText.trim()
-                    ? 'bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white shadow-md shadow-blue-600/35 active:scale-90 cursor-pointer'
-                    : 'bg-black/[0.04] dark:bg-white/[0.06] text-[var(--label-3)] cursor-not-allowed'
-                }`}
-                aria-label={isFa ? 'ارسال پیام' : 'Send'}
-              >
-                <Icon name="arrowUp" style={{ fontSize: 17 }} />
-              </button>
-            )}
 
-            {/* Input Field */}
-            <input
-              ref={inputRef}
-              type="text"
-              value={inputText}
-              onChange={e => setInputText(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  handleSend()
-                }
-              }}
-              placeholder={isFa ? 'سوال درباره برنامه یا تعویض حرکات...' : 'Ask about workouts or exercise substitutions...'}
-              className="flex-1 bg-transparent px-3 py-2 text-[13.5px] text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none text-start"
-              dir="auto"
-            />
+              {/* Auto-Resizing Multi-line Textarea */}
+              <textarea
+                ref={inputRef}
+                rows={1}
+                value={inputText}
+                onChange={handleTextareaChange}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    handleSend()
+                  }
+                }}
+                placeholder={isFa ? 'پیام خود را اینجا بنویسید ...' : 'Type your message here...'}
+                className="flex-1 bg-transparent px-2 py-1.5 text-[13.5px] text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none resize-none max-h-[120px] min-h-[36px] overflow-y-auto leading-relaxed text-start"
+                dir="auto"
+              />
+
+              {/* Action Button: Send or Stop */}
+              {isLoading ? (
+                <button
+                  type="button"
+                  onClick={handleStop}
+                  className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-rose-600 text-white shadow-xs active:scale-90 transition-all cursor-pointer mb-0.5"
+                  aria-label={isFa ? 'توقف پاسخ' : 'Stop generation'}
+                  title={isFa ? 'توقف پاسخ' : 'Stop'}
+                >
+                  <span className="w-2.5 h-2.5 rounded-xs bg-white" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!inputText.trim()}
+                  onClick={() => handleSend()}
+                  className={`flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full transition-all mb-0.5 ${
+                    inputText.trim()
+                      ? 'bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-xs active:scale-90 cursor-pointer'
+                      : 'bg-black/[0.04] dark:bg-white/[0.06] text-[var(--label-3)] cursor-not-allowed'
+                  }`}
+                  aria-label={isFa ? 'ارسال پیام' : 'Send'}
+                >
+                  <Icon name="arrowUp" style={{ fontSize: 16 }} />
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* 5. History & Archive Slide-Over Sheet (z-[100] overlays #tabbar completely) */}
       {showHistorySheet && (
@@ -1981,154 +2314,80 @@ export default function AiAssistantView() {
             onClick={() => {
               setShowLibrarySheet(false)
               setLibrarySearch('')
-              setSelectedCategory('all')
             }}
           />
-          <div className="relative z-10 w-full max-w-lg mx-auto bg-white/95 dark:bg-[#121320]/95 backdrop-blur-2xl rounded-t-[32px] sm:rounded-3xl p-5 pb-[calc(22px+var(--sab,0px))] shadow-2xl max-h-[90vh] flex flex-col animate-slide-up border-t sm:border border-black/[0.08] dark:border-white/[0.12]">
+          <div className="relative z-10 w-full max-w-lg mx-auto bg-white/95 dark:bg-[#121320]/95 backdrop-blur-2xl rounded-t-[32px] sm:rounded-3xl p-4 sm:p-5 pb-[calc(20px+var(--sab,0px))] shadow-2xl max-h-[85vh] flex flex-col animate-slide-up border-t sm:border border-black/[0.08] dark:border-white/[0.12]">
             {/* Sheet Handle */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowLibrarySheet(false)
-                setLibrarySearch('')
-                setSelectedCategory('all')
-              }}
-              className="w-16 h-3 mx-auto mb-2 flex items-center justify-center cursor-pointer group"
-              aria-label={isFa ? 'بستن کشو' : 'Close drawer'}
-            >
-              <span className="w-10 h-1 rounded-full bg-black/20 dark:bg-white/20 group-hover:bg-black/40 dark:group-hover:bg-white/40 transition-colors" />
-            </button>
+            <div className="w-10 h-1 rounded-full bg-black/20 dark:bg-white/20 mx-auto mb-3" />
 
-            {/* Header */}
-            <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.08] mb-2">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white shadow-md shadow-blue-600/25 ring-1 ring-white/20 shrink-0">
-                  <Icon name="sparkles" style={{ fontSize: 18 }} />
+            {/* Header: Clean & uncrowded */}
+            <div className="flex items-center justify-between pb-3 border-b border-black/[0.05] dark:border-white/[0.08] mb-2 px-1">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                  <Icon name="sparkles" style={{ fontSize: 13 }} />
                 </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 id="prompt-bank-sheet-title" className="text-[16px] font-black tracking-tight text-[var(--label)] m-0">
-                      {isFa ? 'بانک سناریوها و پرسش‌های تمرین' : 'Workout & Movement Prompt Bank'}
-                    </h3>
-                    <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
-                      {isFa ? `${formatDigits(totalSpecialistPromptsCount)} سناریو` : `${totalSpecialistPromptsCount} prompts`}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-[var(--label-2)] font-medium mt-0.5 block truncate">
-                    {isFa ? 'پرسش‌های استاندارد بدنسازی، بیومکانیک و اضافه‌بار' : 'Standard hypertrophy, biomechanics & overload prompts'}
-                  </span>
-                </div>
+                <h3 id="prompt-bank-sheet-title" className="text-[15px] font-black tracking-tight text-[var(--label)] m-0">
+                  {isFa ? 'بانک سناریوها و پرسش‌ها' : 'Prompt Bank'}
+                </h3>
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                  {isFa ? `${formatDigits(totalSpecialistPromptsCount)} پرسش` : `${totalSpecialistPromptsCount}`}
+                </span>
               </div>
               <button
                 type="button"
                 onClick={() => {
                   setShowLibrarySheet(false)
                   setLibrarySearch('')
-                  setSelectedCategory('all')
                 }}
                 className="w-8 h-8 flex items-center justify-center rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[var(--label)] transition-all active:scale-90 cursor-pointer shrink-0"
                 aria-label={isFa ? 'بستن' : 'Close'}
               >
-                <Icon name="xmark" style={{ fontSize: 16 }} />
+                <Icon name="xmark" style={{ fontSize: 15 }} />
               </button>
             </div>
 
-            {/* Quick Search Bar */}
-            <div className="pt-2 pb-2.5">
-              <div className="relative flex items-center rounded-2xl border border-black/[0.07] dark:border-white/[0.09] bg-black/[0.02] dark:bg-white/[0.04] focus-within:bg-white dark:focus-within:bg-[#171827] px-3.5 py-2.5 text-start shadow-inner-xs focus-within:border-blue-500 dark:focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/15 transition-all">
-                <span className="text-blue-600 dark:text-blue-400 me-2.5 flex-shrink-0">
-                  <Icon name="search" style={{ fontSize: 16 }} />
+            {/* Clean, Compact Search Bar */}
+            <div className="py-1">
+              <div className="relative flex items-center rounded-xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.03] dark:bg-white/[0.04] focus-within:bg-white dark:focus-within:bg-[#171827] px-3 py-2 text-start focus-within:border-purple-500 transition-all">
+                <span className="text-gray-400 dark:text-gray-500 me-2 flex-shrink-0">
+                  <Icon name="search" style={{ fontSize: 14 }} />
                 </span>
                 <input
                   type="text"
                   value={librarySearch}
                   onChange={e => setLibrarySearch(e.target.value)}
-                  placeholder={isFa ? 'جستجو در موضوعات (اسکوات، پرس، RIR، حجم)...' : 'Search prompts (squat, press, RIR)...'}
-                  className="w-full bg-transparent text-[13px] font-medium text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none"
+                  placeholder={isFa ? 'جستجو در پرسش‌ها (اسکوات، پرس، دیسلود)...' : 'Search prompts...'}
+                  className="w-full bg-transparent text-[12.5px] font-medium text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none"
                   dir="auto"
                 />
                 {librarySearch && (
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-[10px] font-bold text-[var(--label-3)]">
-                      {isFa
-                        ? `${formatDigits(filteredSpecialists.reduce((s, g) => s + g.prompts.length, 0))} مورد`
-                        : `${filteredSpecialists.reduce((s, g) => s + g.prompts.length, 0)} items`}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setLibrarySearch('')}
-                      className="w-5.5 h-5.5 rounded-full bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 flex items-center justify-center text-[var(--label)] p-0.5 cursor-pointer active:scale-90 transition-all"
-                      aria-label={isFa ? 'پاک کردن جستجو' : 'Clear search'}
-                    >
-                      <Icon name="xmark" style={{ fontSize: 11 }} />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLibrarySearch('')}
+                    className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/10 flex items-center justify-center text-[var(--label)] cursor-pointer"
+                    aria-label={isFa ? 'پاک کردن جستجو' : 'Clear search'}
+                  >
+                    <Icon name="xmark" style={{ fontSize: 10 }} />
+                  </button>
                 )}
               </div>
             </div>
 
-            {/* Category Filter Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 pt-0.5">
-              {[
-                { id: 'all', label: isFa ? 'همه موضوعات' : 'All Topics', count: totalSpecialistPromptsCount },
-                { id: 'program_design', label: isFa ? 'طراحی برنامه' : 'Program', count: PROMPT_SPECIALISTS.find(g => g.id === 'program_design')?.prompts.length || 0 },
-                { id: 'biomechanics', label: isFa ? 'بیومکانیک و تکنیک' : 'Biomechanics', count: PROMPT_SPECIALISTS.find(g => g.id === 'biomechanics')?.prompts.length || 0 },
-                { id: 'overload_intensity', label: isFa ? 'اضافه‌بار و شدت' : 'Overload', count: PROMPT_SPECIALISTS.find(g => g.id === 'overload_intensity')?.prompts.length || 0 },
-                { id: 'activation_warmup', label: isFa ? 'گرم‌کردن و موبیلیتی' : 'Warm-up', count: PROMPT_SPECIALISTS.find(g => g.id === 'activation_warmup')?.prompts.length || 0 }
-              ].map(tab => {
-                const active = selectedCategory === tab.id
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(tab.id)}
-                    className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[11.5px] font-black transition-all cursor-pointer select-none active:scale-95 ${
-                      active
-                        ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white shadow-xs shadow-blue-600/30'
-                        : 'bg-black/[0.03] dark:bg-white/[0.04] text-[var(--label-2)] hover:text-[var(--label)] border border-black/[0.04] dark:border-white/[0.06] hover:bg-black/[0.06] dark:hover:bg-white/[0.08]'
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                      active ? 'bg-white/20 text-white' : 'bg-black/[0.05] dark:bg-white/[0.08] text-[var(--label-3)]'
-                    }`}>
-                      {formatDigits(tab.count)}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Specialist Content Body */}
-            <div className="flex-1 overflow-y-auto py-1 space-y-4 no-scrollbar">
+            {/* Prompts Content List - Sleek & Spaced, Uncluttered */}
+            <div className="flex-1 overflow-y-auto py-1 space-y-3 no-scrollbar">
               {filteredSpecialists.length === 0 ? (
-                <div className="py-12 text-center flex flex-col items-center justify-center text-[var(--label-3)] px-4">
-                  <div className="w-12 h-12 rounded-2xl bg-black/[0.03] dark:bg-white/[0.05] flex items-center justify-center text-[var(--label-3)] mb-3">
-                    <Icon name="search" style={{ fontSize: 22 }} />
+                <div className="py-10 text-center flex flex-col items-center justify-center text-[var(--label-3)] px-4">
+                  <div className="w-10 h-10 rounded-2xl bg-black/[0.03] dark:bg-white/[0.05] flex items-center justify-center text-[var(--label-3)] mb-2">
+                    <Icon name="search" style={{ fontSize: 18 }} />
                   </div>
-                  <span className="text-[13px] font-bold text-[var(--label-2)]">
-                    {isFa ? 'موردی متناسب با جستجوی شما یافت نشد' : 'No matching prompts found'}
+                  <span className="text-[12.5px] font-bold text-[var(--label-2)]">
+                    {isFa ? 'موردی متناسب با جستجو یافت نشد' : 'No matching prompts found'}
                   </span>
-                  <span className="text-[11px] text-[var(--label-3)] mt-1">
-                    {isFa ? 'کلمات پیشنهادی زیر را امتحان کنید:' : 'Try these suggested topics:'}
-                  </span>
-                  <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3 max-w-xs">
-                    {(isFa ? ['اسکوات', 'پرس', 'RIR', 'دیسلود', 'لت', 'شانه'] : ['Squat', 'Press', 'RIR', 'Deload', 'Lat', 'Shoulder']).map(keyword => (
-                      <button
-                        key={keyword}
-                        type="button"
-                        onClick={() => setLibrarySearch(keyword)}
-                        className="px-2.5 py-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-bold text-[var(--label-2)] transition-colors cursor-pointer"
-                      >
-                        {keyword}
-                      </button>
-                    ))}
-                  </div>
                   {librarySearch && (
                     <button
                       type="button"
                       onClick={() => setLibrarySearch('')}
-                      className="mt-4 px-3.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-[11px] font-black border border-blue-200 dark:border-blue-900/60 hover:bg-blue-100/60 transition-colors cursor-pointer"
+                      className="mt-3 px-3 py-1 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 text-[11px] font-bold cursor-pointer"
                     >
                       {isFa ? 'پاک کردن جستجو' : 'Clear search'}
                     </button>
@@ -2136,57 +2395,45 @@ export default function AiAssistantView() {
                 </div>
               ) : (
                 filteredSpecialists.map(group => (
-                  <div
-                    key={group.id}
-                    className="flex flex-col space-y-2"
-                  >
-                    {/* Category Header Row (Clean, unboxed) */}
-                    <div className="flex items-center justify-between px-1 pt-1">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className={`flex items-center justify-center w-7 h-7 rounded-xl ${group.bg} ${group.text} shadow-2xs shrink-0 ring-1 ring-black/[0.04] dark:ring-white/[0.06]`}>
-                          <Icon name={group.icon} style={{ fontSize: 14 }} />
+                  <div key={group.id} className="flex flex-col space-y-1.5">
+                    {/* Clean Section Header */}
+                    <div className="flex items-center justify-between px-1.5 pt-2 pb-0.5">
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-lg bg-purple-500/10 dark:bg-purple-400/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                          <Icon name={group.icon || 'dumbbell'} style={{ fontSize: 11 }} />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-[12.5px] font-black text-[var(--label)] m-0 truncate">
-                            {group.title}
-                          </h4>
-                          <p className="text-[10px] text-[var(--label-2)] m-0 font-medium truncate">
-                            {group.subtitle}
-                          </p>
-                        </div>
+                        <span className="text-[12px] font-black text-[var(--label)]">
+                          {group.title}
+                        </span>
                       </div>
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[var(--label-2)] shrink-0">
-                        {isFa ? `${toPersianDigits(group.prompts.length)} پرسش` : `${group.prompts.length} prompts`}
+                      <span className="text-[10px] font-bold text-[var(--label-3)]">
+                        {formatDigits(group.prompts.length)} {isFa ? 'سناریو' : 'prompts'}
                       </span>
                     </div>
 
-                    {/* Unified Prompts List (Inset Grouped without nested cards) */}
-                    <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-white/[0.02] backdrop-blur-sm divide-y divide-black/[0.04] dark:divide-white/[0.04] overflow-hidden shadow-2xs">
-                      {group.prompts.map((p, pIdx) => (
+                    {/* Single-Sentence Punchy Prompt Rows */}
+                    <div className="space-y-1.5">
+                      {group.prompts.map((p) => (
                         <button
                           key={p.id}
                           type="button"
                           onClick={() => {
                             setShowLibrarySheet(false)
                             setLibrarySearch('')
-                            setSelectedCategory('all')
                             handleSend(p.question)
                           }}
-                          className="group w-full flex items-center justify-between text-start px-3.5 py-3 hover:bg-blue-50/70 dark:hover:bg-blue-950/30 transition-all cursor-pointer focus:outline-none focus-visible:bg-blue-50 dark:focus-visible:bg-blue-950/40"
+                          className="group w-full flex items-center justify-between text-start p-3 rounded-2xl bg-black/[0.02] dark:bg-white/[0.025] hover:bg-purple-500/[0.08] dark:hover:bg-purple-500/[0.12] border border-black/[0.04] dark:border-white/[0.06] hover:border-purple-300 dark:hover:border-purple-700/60 transition-all cursor-pointer active:scale-[0.99]"
                         >
-                          <div className="flex items-start gap-2.5 flex-1 pe-2.5 min-w-0">
-                            <span className="w-5 h-5 rounded-md bg-black/[0.03] dark:bg-white/[0.05] group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center text-[10px] font-black text-[var(--label-3)] shrink-0 mt-0.5 transition-colors">
-                              {formatDigits(pIdx + 1)}
-                            </span>
-                            <span className="text-[12.5px] font-semibold text-[var(--label)] group-hover:text-blue-950 dark:group-hover:text-blue-100 leading-relaxed transition-colors">
-                              {p.question}
+                          <div className="flex items-center gap-2.5 flex-1 pe-2 min-w-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-purple-500/40 dark:bg-purple-400/40 group-hover:bg-purple-600 shrink-0 transition-colors" />
+                            <span className="text-[12.5px] font-semibold text-[var(--label)] group-hover:text-purple-950 dark:group-hover:text-purple-100 leading-normal transition-colors">
+                              {p.title || p.question}
                             </span>
                           </div>
-                          <div className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/[0.03] dark:bg-white/[0.05] group-hover:bg-blue-600 group-hover:text-white text-[10.5px] font-black text-[var(--label-3)] transition-all group-active:scale-95">
-                            <span className="hidden sm:inline">{isFa ? 'ارسال' : 'Send'}</span>
+                          <div className="shrink-0 flex items-center text-[var(--label-3)] group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
                             <Icon
-                              name={isFa ? 'arrowLeft' : 'arrowRight'}
-                              style={{ fontSize: 11 }}
+                              name={isFa ? 'chevronLeft' : 'chevronRight'}
+                              style={{ fontSize: 13 }}
                             />
                           </div>
                         </button>
