@@ -751,10 +751,31 @@ export default function CoachTraineesView() {
   }
 
   const handleUpdateNutrition = (nutrition, dietPlan) => {
+    const supplementList = nutrition.supplements || dietPlan?.supplements || []
+    const supplementNamesOrIds = supplementList.map(s => s.id || s.name)
+
     setTraineesList(prevList =>
       prevList.map(t => {
         if (t.id !== selectedTrainee.id) return t
-        return { ...t, nutrition, dietPlan }
+        const updatedProfile = {
+          ...(t.profile || {}),
+          supplements: supplementNamesOrIds,
+          prescribedSupplements: supplementList,
+          _ts: Date.now(),
+        }
+        return {
+          ...t,
+          nutrition: {
+            ...nutrition,
+            supplements: supplementList,
+            prescribedSupplements: supplementList,
+          },
+          dietPlan: {
+            ...dietPlan,
+            supplements: supplementList,
+          },
+          profile: updatedProfile,
+        }
       })
     )
     useStore.getState().update(draft => {
@@ -762,6 +783,7 @@ export default function CoachTraineesView() {
       if (dietPlan) {
         draft.dietPlan = {
           ...dietPlan,
+          supplements: supplementList,
           isCoachPrescribed: true,
           coachName: coachLabel,
           coachId: selectedTrainee?.coachId || '',
@@ -787,24 +809,36 @@ export default function CoachTraineesView() {
         isCoachLocked: true,
         coachName: coachLabel,
       }
-      if (nutrition.supplements?.length) {
-        draft.nutrition.presets = nutrition.supplements.map(s => ({
-          id: s.name,
-          name: s.name,
-          amount: s.dosage,
-          note: s.timing,
-        }))
-      }
+      // Direct synchronization to prescribed supplements and presets
+      draft.nutrition.prescribedSupplements = supplementList
+      draft.nutrition.supplements = supplementList
+      draft.nutrition.presets = supplementList.map(s => ({
+        id: s.name,
+        name: s.name,
+        amount: s.dosage,
+        note: s.timing,
+        method: s.method,
+      }))
+
+      // Direct synchronization to user profile
+      if (!draft.profile) draft.profile = {}
+      draft.profile.supplements = supplementNamesOrIds
+      draft.profile.prescribedSupplements = supplementList
+      draft.profile._ts = Date.now()
     })
 
     if (dietPlan) {
       const targetUid = selectedTrainee?.userId || selectedTrainee?.id
-      saveDietPlan(dietPlan, targetUid).catch(err => {
+      const payloadPlan = {
+        ...dietPlan,
+        supplements: supplementList,
+      }
+      saveDietPlan(payloadPlan, targetUid).catch(err => {
         console.warn('saveDietPlan error:', err)
       })
     }
 
-    toast(`رژیم غذایی و مکمل‌های «${selectedTrainee.name}» با موفقیت همگام‌سازی شد!`)
+    toast(`رژیم غذایی و مکمل‌های «${selectedTrainee.name}» با موفقیت همگام‌سازی شد و در پروفایل و صفحه مکمل‌ها ثبت گردید!`)
   }
 
   const handleSendDietPlan = async (nutrition, dietPlan) => {
@@ -1776,9 +1810,13 @@ export default function CoachTraineesView() {
       <PlanExportModal
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
+        mode="coach"
         selectedTrainee={selectedTrainee}
         routines={selectedTrainee?.planDays || []}
         nutrition={selectedTrainee?.nutrition}
+        dietPlan={selectedTrainee?.dietPlan}
+        coachName={ghostCoach?.name || user?.name || 'مربی ارشد شایان اصفهانی‌زاده'}
+        gymName="باشگاه ورزشی بیوپاد (BioPod High-Performance)"
       />
 
       {/* Switch Coach Modal in Ghost Mode */}
@@ -1863,28 +1901,18 @@ export default function CoachTraineesView() {
         </div>
       )}
 
-      {/* Coach Profile & Pricing Settings Modal */}
+      {/* Coach Profile, Packages & Pricing Settings Modal */}
       <CoachProfileSettingsModal
-        coach={ghostCoach || user}
-        isOpen={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
-        onCoachUpdated={updated => {
-          if (ghostCoach) setGhostCoachState(updated)
-          toast('پروفایل مربی به‌روزرسانی شد.')
-        }}
-        toast={toast}
-      />
-      {/* Coach Profile & Package Pricing Settings Modal */}
-      <CoachProfileSettingsModal
-        coach={ghostCoach || availableCoaches.find(c => c.id === user?.coachId) || availableCoaches[0]}
+        coach={ghostCoach || availableCoaches.find(c => c.id === user?.coachId) || availableCoaches[0] || user}
         isOpen={showProfileModal}
         onClose={() => setShowProfileModal(false)}
         onCoachUpdated={(updatedCoach) => {
-          if (ghostCoach && ghostCoach.id === updatedCoach.id) {
+          if (ghostCoach) {
             setGhostCoach(updatedCoach)
             setGhostCoachState(updatedCoach)
           }
           setAvailableCoaches(prev => prev.map(c => c.id === updatedCoach.id ? updatedCoach : c))
+          toast('پروفایل و تعرفه‌های مربی به‌روزرسانی شد.')
         }}
         toast={toast}
       />

@@ -7,6 +7,7 @@ import { confirmSheet } from '../../../sheets.jsx'
 import { allExercises } from '../../../lib/exercise/exercises.js'
 import { exerciseNameFor } from '../../../lib/i18n/i18n.js'
 import { useStore } from '../../../store/core/useStore.js'
+import WorkoutSetSchemePicker from '../../../components/workout/WorkoutSetSchemePicker.jsx'
 
 function CustomSelect({ value, onChange, options = [], style, ...props }) {
   return (
@@ -165,7 +166,24 @@ function RoutineProgramModal({ program, onClose, onSaved }) {
       prev.map((r, i) => {
         if (i !== dayIdx) return r
         const updated = [...r.exercises]
-        updated[exIdx] = { ...updated[exIdx], [field]: Number(val) }
+        const finalVal = field === 'sets' ? (val === '' ? '' : Math.max(1, Number(val) || 1)) : val
+        updated[exIdx] = { ...updated[exIdx], [field]: finalVal }
+        return { ...r, exercises: updated }
+      })
+    )
+  }
+
+  const handleApplySetScheme = (dayIdx, exIdx, { sets, reps, display }) => {
+    setRoutines(prev =>
+      prev.map((r, i) => {
+        if (i !== dayIdx) return r
+        const updated = [...r.exercises]
+        updated[exIdx] = {
+          ...updated[exIdx],
+          sets,
+          reps,
+          setScheme: display,
+        }
         return { ...r, exercises: updated }
       })
     )
@@ -580,26 +598,29 @@ function RoutineProgramModal({ program, onClose, onSaved }) {
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11 }}>
                             <span style={{ color: 'var(--label-3)' }}>ست:</span>
-                            <input
+                            <WorkoutSetSchemePicker
+                              mode="input"
                               type="number"
-                              dir="ltr"
                               value={ex.sets}
-                              onChange={e => handleExerciseParamChange(activeDayIdx, exIdx, 'sets', e.target.value)}
-                              style={{ width: 40, padding: '3px 4px', borderRadius: 4, background: 'var(--surface)', border: '1px solid var(--sep)', color: 'var(--label)', textAlign: 'center', fontSize: 11 }}
+                              onChange={val => handleExerciseParamChange(activeDayIdx, exIdx, 'sets', val)}
+                              onSelect={scheme => handleApplySetScheme(activeDayIdx, exIdx, scheme)}
+                              inputWidth="w-12"
+                              placeholder="ست"
                             />
                           </div>
 
                           <div style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11 }}>
                             <span style={{ color: 'var(--label-3)' }}>تکرار:</span>
-                            <input
-                              type="number"
-                              dir="ltr"
+                            <WorkoutSetSchemePicker
+                              mode="input"
                               value={ex.reps}
-                              onChange={e => handleExerciseParamChange(activeDayIdx, exIdx, 'reps', e.target.value)}
-                              style={{ width: 44, padding: '3px 4px', borderRadius: 4, background: 'var(--surface)', border: '1px solid var(--sep)', color: 'var(--label)', textAlign: 'center', fontSize: 11 }}
+                              onChange={val => handleExerciseParamChange(activeDayIdx, exIdx, 'reps', val)}
+                              onSelect={scheme => handleApplySetScheme(activeDayIdx, exIdx, scheme)}
+                              inputWidth="w-24"
+                              placeholder="تکرار"
                             />
                           </div>
 

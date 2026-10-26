@@ -4,6 +4,7 @@
  */
 
 import HIGH_PROTEIN_FOODS from '../../domains/calories/high_protein_foods.json'
+import { fetchFoods } from './calorie-api.js'
 
 /**
  * Calculates equivalent portion of candidate food to match source food's protein.
@@ -65,9 +66,9 @@ export function calculatePortionMatch(sourceFood, candidateFood) {
 /**
  * Get sorted list of substitutes for a food item across protein sources
  * @param {Object} sourceFood
- * @param {Object} options { sourceFilter: 'all' | 'animal' | 'seafood' | 'plant_vegan' | 'dairy', maxResults: 10 }
+ * @param {Object} options { candidates?: Array, sourceFilter?: string, maxResults?: number }
  */
-export function getFoodSubstitutes(sourceFood, { sourceFilter = 'all', maxResults = 12 } = {}) {
+export function getFoodSubstitutes(sourceFood, { candidates = null, sourceFilter = 'all', maxResults = 12 } = {}) {
   if (!sourceFood) return []
 
   const sourceProtein = Number(sourceFood.protein || 0)
@@ -76,14 +77,15 @@ export function getFoodSubstitutes(sourceFood, { sourceFilter = 'all', maxResult
     return []
   }
 
-  let candidates = HIGH_PROTEIN_FOODS.filter(f => f.id !== sourceFood.id && f.nameFa !== sourceFood.nameFa)
+  const pool = Array.isArray(candidates) && candidates.length > 0 ? candidates : HIGH_PROTEIN_FOODS
+  let filtered = pool.filter(f => f.id !== sourceFood.id && f.nameFa !== sourceFood.nameFa)
 
   if (sourceFilter && sourceFilter !== 'all') {
-    candidates = candidates.filter(f => f.proteinSource === sourceFilter)
+    filtered = filtered.filter(f => f.proteinSource === sourceFilter)
   }
 
   const results = []
-  for (const candidate of candidates) {
+  for (const candidate of filtered) {
     const match = calculatePortionMatch(sourceFood, candidate)
     if (match) {
       results.push(match)
@@ -94,6 +96,26 @@ export function getFoodSubstitutes(sourceFood, { sourceFilter = 'all', maxResult
   results.sort((a, b) => Math.abs(a.kcalDelta) - Math.abs(b.kcalDelta))
 
   return results.slice(0, maxResults)
+}
+
+/**
+ * Async fetch substitutes leveraging full 15,000+ foods database
+ */
+export async function fetchFoodSubstitutes(sourceFood, { sourceFilter = 'all', maxResults = 14 } = {}) {
+  if (!sourceFood) return []
+  try {
+    const res = await fetchFoods({
+      onlyHighProtein: true,
+      minProtein: 10,
+      proteinSource: sourceFilter !== 'all' ? sourceFilter : 'all',
+      sortBy: 'protein_desc',
+      limit: 120
+    })
+    const candidates = res?.foods?.length ? res.foods : HIGH_PROTEIN_FOODS
+    return getFoodSubstitutes(sourceFood, { candidates, sourceFilter, maxResults })
+  } catch {
+    return getFoodSubstitutes(sourceFood, { sourceFilter, maxResults })
+  }
 }
 
 /**

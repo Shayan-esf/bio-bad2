@@ -29,6 +29,7 @@ import {
 import DietDayEditorSheet from '../../domains/today/features/diet-regimen/DietDayEditorSheet.jsx'
 import DietRegimenInfoModal from '../../domains/today/features/diet-regimen/DietRegimenInfoModal.jsx'
 import DietUgcShareModal from '../../domains/today/features/diet-regimen/DietUgcShareModal.jsx'
+import SportsDietPresetsModal from '../../domains/trainer/features/nutrition-prescriptions/components/SportsDietPresetsModal.jsx'
 import FeatureUnlockGate from '../../components/ui/FeatureUnlockGate.jsx'
 import { DIETARY_STYLE_OPTIONS, withProfileUpdated } from '../../lib/profile/profile-model.js'
 
@@ -44,6 +45,7 @@ export default function DietPlanView() {
   const [editingDayIdx, setEditingDayIdx] = useState(null)
   const [showInfoModal, setShowInfoModal] = useState(false)
   const [showUgcShareModal, setShowUgcShareModal] = useState(false)
+  const [isPresetsModalOpen, setIsPresetsModalOpen] = useState(false)
   const [isEditingCeiling, setIsEditingCeiling] = useState(false)
   const [tempCeilingInput, setTempCeilingInput] = useState('')
   const [isSyncing, setIsSyncing] = useState(false)
@@ -278,6 +280,35 @@ export default function DietPlanView() {
     toast(isFa ? 'رژیم پیشنهادی مربی با موفقیت فعال و در سرور ذخیره شد' : 'Coach template loaded & saved')
   }
 
+  // Apply a 7-day sports diet preset (Bulk, Cut, Vegan, Keto, etc.)
+  const handleApplySportsPreset = async (presetPlan) => {
+    if (!presetPlan) return
+    const customPlan = {
+      ...presetPlan,
+      id: `plan_${Date.now()}`,
+      author: S?.profile?.name || (isFa ? 'ورزشکار' : 'Self'),
+      authorRole: 'user',
+      createdAt: todayISO(),
+      updatedAt: todayISO(),
+    }
+    update(draft => {
+      if (!draft.dietPlan) draft.dietPlan = {}
+      draft.dietPlan.plans = [customPlan]
+      draft.dietPlan.activePlanId = customPlan.id
+      if (draft.dietPlan.syncWithCalories ?? true) {
+        if (!draft.calories) draft.calories = {}
+        const sampleDay = customPlan.weeklyDays?.[currentDayIdx] || Object.values(customPlan.weeklyDays || {})[0]
+        if (sampleDay) {
+          draft.calories.goals = syncRegimenToGoals(draft, sampleDay)
+        }
+      }
+    })
+    setIsSyncing(true)
+    await syncToBackend(customPlan)
+    setIsSyncing(false)
+    toast(isFa ? `الگوی «${presetPlan.title || 'رژیم ورزشی'}» با موفقیت برای کل هفته اعمال شد!` : 'Sports preset applied')
+  }
+
   // Create a brand new blank plan
   const handleCreateBlankPlan = async () => {
     const blankPlan = {
@@ -443,22 +474,31 @@ export default function DietPlanView() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               type="button"
+              onClick={() => setIsPresetsModalOpen(true)}
+              className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition-all cursor-pointer"
+            >
+              <span className="text-base">📋</span>
+              <span>{isFa ? 'کاتالوگ رژیم‌های آماده ۷ روزه (حجم، کات، وگان، کتو)' : 'Browse 7-Day Sports Presets'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleLoadCoachTemplate}
               disabled={isSyncing}
-              className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all cursor-pointer"
+              className="w-full sm:w-auto px-4 py-3 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-xs flex items-center justify-center gap-2 border border-black/5 dark:border-white/5 transition-all cursor-pointer"
             >
               <Icon name="sparkles" style={{ fontSize: 16 }} />
-              <span>{isFa ? 'بارگذاری رژیم پیشنهادی مربی' : 'Load Coach Template'}</span>
+              <span>{isFa ? 'الگوی مربی' : 'Coach Template'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleCreateBlankPlan}
               disabled={isSyncing}
-              className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-xs flex items-center justify-center gap-2 border border-black/5 dark:border-white/5 transition-all cursor-pointer"
+              className="w-full sm:w-auto px-4 py-3 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-xs flex items-center justify-center gap-2 border border-black/5 dark:border-white/5 transition-all cursor-pointer"
             >
               <Icon name="plus" style={{ fontSize: 16 }} />
-              <span>{isFa ? 'ایجاد برنامه رژیم جدید' : 'Create Blank Plan'}</span>
+              <span>{isFa ? 'رژیم خام جدید' : 'Create Blank Plan'}</span>
             </button>
 
             <button
@@ -543,8 +583,18 @@ export default function DietPlanView() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
                 <button
+                  type="button"
+                  onClick={() => setIsPresetsModalOpen(true)}
+                  className="text-[11px] px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold transition-colors cursor-pointer flex items-center gap-1 border border-emerald-500/25"
+                  title={isFa ? 'انتخاب رژیم آماده ۷ روزه' : 'Select Sports Preset'}
+                >
+                  <span>📋</span>
+                  <span>{isFa ? 'الگوهای ۷ روزه' : 'Presets'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handleLoadCoachTemplate}
                   className="text-[11px] px-2.5 py-1 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] font-bold transition-colors cursor-pointer"
                   title={isFa ? 'بازنشانی به الگوی استاندارد مربی' : 'Reset to coach template'}
@@ -552,6 +602,7 @@ export default function DietPlanView() {
                   {isFa ? 'الگوی مربی' : 'Coach Template'}
                 </button>
                 <button
+                  type="button"
                   onClick={handleDeletePlan}
                   className="text-[11px] px-2 py-1 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold transition-colors cursor-pointer"
                   title={isFa ? 'حذف رژیم' : 'Delete'}
@@ -961,6 +1012,14 @@ export default function DietPlanView() {
           )}
         </>
       )}
+
+      {/* 9. Sports 7-Day Presets Modal */}
+      <SportsDietPresetsModal
+        isOpen={isPresetsModalOpen}
+        onClose={() => setIsPresetsModalOpen(false)}
+        onApplyPreset={handleApplySportsPreset}
+        coachName={S?.profile?.name || (isFa ? 'ورزشکار' : 'Self')}
+      />
     </div>
   )
 }

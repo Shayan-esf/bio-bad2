@@ -78,7 +78,11 @@ export async function fetchFoods({
   // Fallback to local database
   let list = memCache || FOOD_DATABASE
   if (category && category !== 'all') {
-    list = list.filter(f => f.category === category)
+    if (category === 'fitness_protein') {
+      list = list.filter(f => f.category === 'fitness_protein' || (f.proteinPer100g || 0) >= 12 || f.isHighProtein)
+    } else {
+      list = list.filter(f => f.category === category)
+    }
   }
   if (onlyHighProtein) {
     list = list.filter(f => (f.proteinPer100g || 0) >= 12 || (f.percentEnergy || 0) >= 0.25 || f.isHighProtein)

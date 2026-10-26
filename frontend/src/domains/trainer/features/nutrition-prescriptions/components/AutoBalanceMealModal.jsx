@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { autoBalanceMeal } from '../../../../../lib/calorie/calorie-balancer.js'
+import { fetchFoods } from '../../../../../lib/calorie/calorie-api.js'
 import { toPersianDigits } from '../../../../../lib/i18n/persian-date.js'
 
 const STRATEGIES = [
@@ -21,14 +22,33 @@ export default function AutoBalanceMealModal({
   const [strategy, setStrategy] = useState('clean_bulk')
   const [targetProtein, setTargetProtein] = useState(initialTargetProtein || 45)
   const [targetKcal, setTargetKcal] = useState(initialTargetKcal || 550)
+  const [dbProteins, setDbProteins] = useState(null)
+  const [dbCarbs, setDbCarbs] = useState(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    let active = true
+    Promise.all([
+      fetchFoods({ onlyHighProtein: true, minProtein: 14, limit: 100 }),
+      fetchFoods({ category: 'bread_grains', limit: 60 }),
+    ]).then(([resP, resC]) => {
+      if (active) {
+        if (resP?.foods?.length) setDbProteins(resP.foods)
+        if (resC?.foods?.length) setDbCarbs(resC.foods)
+      }
+    }).catch(() => {})
+    return () => { active = false }
+  }, [isOpen])
 
   const solutions = useMemo(() => {
     return autoBalanceMeal({
       targetProtein: Number(targetProtein) || 40,
       targetKcal: Number(targetKcal) || 500,
-      strategy
+      strategy,
+      customProteinCandidates: dbProteins,
+      customCarbCandidates: dbCarbs
     })
-  }, [targetProtein, targetKcal, strategy])
+  }, [targetProtein, targetKcal, strategy, dbProteins, dbCarbs])
 
   if (!isOpen) return null
 

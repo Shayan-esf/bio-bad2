@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { getFoodSubstitutes, formatSubstituteNote } from '../../../../../lib/calorie/calorie-substitutor.js'
+import { fetchFoods } from '../../../../../lib/calorie/calorie-api.js'
 import { toPersianDigits } from '../../../../../lib/i18n/persian-date.js'
 
 const SOURCE_TABS = [
@@ -20,11 +21,39 @@ export default function FoodSubstitutesModal({
 }) {
   const [activeTab, setActiveTab] = useState('all')
   const [copiedId, setCopiedId] = useState(null)
+  const [apiCandidates, setApiCandidates] = useState(null)
+  const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen || !sourceFood) return
+    let active = true
+    setIsLoading(true)
+    fetchFoods({
+      onlyHighProtein: true,
+      minProtein: 8,
+      proteinSource: activeTab !== 'all' ? activeTab : 'all',
+      sortBy: 'protein_desc',
+      limit: 150
+    })
+      .then(res => {
+        if (active && res?.foods) {
+          setApiCandidates(res.foods)
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => { active = false }
+  }, [isOpen, sourceFood, activeTab])
 
   const substitutes = useMemo(() => {
     if (!sourceFood) return []
-    return getFoodSubstitutes(sourceFood, { sourceFilter: activeTab, maxResults: 14 })
-  }, [sourceFood, activeTab])
+    return getFoodSubstitutes(sourceFood, {
+      candidates: apiCandidates,
+      sourceFilter: activeTab,
+      maxResults: 16
+    })
+  }, [sourceFood, activeTab, apiCandidates])
 
   if (!isOpen || !sourceFood) return null
 
@@ -78,8 +107,9 @@ export default function FoodSubstitutesModal({
               <div>
                 <h3 className="text-base sm:text-lg font-black text-[var(--label)] flex items-center gap-2">
                   <span>جایگزین‌های معادل پروتئین</span>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold">
-                    هوشمند
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono font-bold flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {apiCandidates?.length ? `${toPersianDigits(apiCandidates.length)} گزینه از کل دیتابیس` : 'دیتابیس جامع'}
                   </span>
                 </h3>
                 <p className="text-xs text-[var(--label-2)] mt-0.5">

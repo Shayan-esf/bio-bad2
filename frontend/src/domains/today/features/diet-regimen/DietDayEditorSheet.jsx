@@ -9,6 +9,7 @@ import { fetchFoods, fetchFoodCategories } from '../../../../lib/calorie/calorie
 import DietQualityRadarCard from '../../../trainer/features/nutrition-prescriptions/components/DietQualityRadarCard.jsx'
 import FoodSubstitutesModal from '../../../trainer/features/nutrition-prescriptions/components/FoodSubstitutesModal.jsx'
 import AutoBalanceMealModal from '../../../trainer/features/nutrition-prescriptions/components/AutoBalanceMealModal.jsx'
+import { FREQUENT_FITNESS_FOODS, MEAL_COMBOS_BY_SLOT } from '../../../../lib/diet/diet-combos.js'
 
 export default function DietDayEditorSheet({
   isOpen,
@@ -56,6 +57,12 @@ export default function DietDayEditorSheet({
   const [substituteTargetItem, setSubstituteTargetItem] = useState(null)
   const [isAutoBalanceModalOpen, setIsAutoBalanceModalOpen] = useState(false)
 
+  // 1-Click Combos & Fast-Add states
+  const [showCombosSection, setShowCombosSection] = useState(false)
+  const [editingItemId, setEditingItemId] = useState(null)
+  const [tempItemGrams, setTempItemGrams] = useState('')
+  const [isCopySlotOpen, setIsCopySlotOpen] = useState(false)
+
   // Categories list
   const [categories, setCategories] = useState([
     { id: 'all', label: 'همه غذاها' },
@@ -68,10 +75,27 @@ export default function DietDayEditorSheet({
     { id: 'fast_food', label: 'فست‌فود' },
   ])
   const [apiFoods, setApiFoods] = useState(FOOD_DATABASE)
+  const [totalDatabaseCount, setTotalDatabaseCount] = useState(0)
+  const [isDatabaseConnected, setIsDatabaseConnected] = useState(false)
+  const [isLoadingFoods, setIsLoadingFoods] = useState(false)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
+
+  // Load backend categories
+  useEffect(() => {
+    let mounted = true
+    fetchFoodCategories().then(res => {
+      if (mounted && res?.categories?.length) {
+        setCategories(res.categories.map(c => ({ id: c.id, label: c.labelFa || c.label })))
+      }
+    }).catch(() => {})
+    return () => { mounted = false }
+  }, [])
 
   // Query complete backend foods on search, category or athletic filters
   useEffect(() => {
     let mounted = true
+    setIsLoadingFoods(true)
     const timer = setTimeout(() => {
       fetchFoods({
         q: searchQuery,
@@ -80,12 +104,23 @@ export default function DietDayEditorSheet({
         minProtein: athleteOnly ? minProtein : (selectedCategory === 'fitness_protein' ? 12 : 0),
         proteinSource: athleteOnly ? proteinSource : 'all',
         sortBy: athleteOnly ? 'protein_desc' : '',
-        limit: 80
+        limit: 80,
+        offset: 0
       })
         .then(res => {
           if (mounted && res?.foods) {
             setApiFoods(res.foods)
+            if (res.total) {
+              setTotalDatabaseCount(res.total)
+              setHasMore(res.foods.length < res.total)
+            } else {
+              setHasMore(res.foods.length >= 80)
+            }
+            setIsDatabaseConnected(res.fromApi !== false)
           }
+        })
+        .finally(() => {
+          if (mounted) setIsLoadingFoods(false)
         })
     }, 150)
     return () => {
@@ -93,6 +128,43 @@ export default function DietDayEditorSheet({
       clearTimeout(timer)
     }
   }, [searchQuery, selectedCategory, athleteOnly, minProtein, proteinSource])
+
+  // Load more foods for infinite pagination
+  const handleLoadMore = async () => {
+    if (isLoadingMore || !hasMore) return
+    setIsLoadingMore(true)
+    try {
+      const res = await fetchFoods({
+        q: searchQuery,
+        category: selectedCategory,
+        onlyHighProtein: athleteOnly || selectedCategory === 'fitness_protein',
+        minProtein: athleteOnly ? minProtein : (selectedCategory === 'fitness_protein' ? 12 : 0),
+        proteinSource: athleteOnly ? proteinSource : 'all',
+        sortBy: athleteOnly ? 'protein_desc' : '',
+        limit: 80,
+        offset: apiFoods.length
+      })
+      if (res?.foods?.length) {
+        setApiFoods(prev => {
+          const existingIds = new Set(prev.map(f => f.id))
+          const newItems = res.foods.filter(f => !existingIds.has(f.id))
+          const combined = [...prev, ...newItems]
+          if (res.total) {
+            setHasMore(combined.length < res.total)
+          } else {
+            setHasMore(newItems.length >= 80)
+          }
+          return combined
+        })
+      } else {
+        setHasMore(false)
+      }
+    } catch (err) {
+      console.warn('loadMore failed', err)
+    } finally {
+      setIsLoadingMore(false)
+    }
+  }
 
   // Filtered Food Database (already searched and categorized by backend)
   const filteredFoods = apiFoods
@@ -107,6 +179,7 @@ export default function DietDayEditorSheet({
     const calculated = {
       id: 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
       name: food.nameFa,
+      grams: Number(grams),
       amount: `${toPersianDigits(grams)} گرم`,
       kcal: Math.round((food.kcalPer100g || 0) * factor),
       protein: Math.round((food.proteinPer100g || 0) * factor),
@@ -126,6 +199,137 @@ export default function DietDayEditorSheet({
       }
     })
     setSelectedFoodItem(null)
+  }
+
+  // Add frequent athletic staple food with 1 tap
+  const handleAddFrequentFood = (freqFood, grams = freqFood.defaultGrams) => {
+    const g = grams || 100
+    const factor = g / 100
+    const calculated = {
+      id: 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      name: freqFood.nameFa,
+      grams: g,
+      amount: `${toPersianDigits(g)} گرم`,
+      kcal: Math.round((freqFood.kcalPer100g || 0) * factor),
+      protein: Math.round((freqFood.proteinPer100g || 0) * factor),
+      carbs: Math.round((freqFood.carbsPer100g || 0) * factor),
+      fat: Math.round((freqFood.fatPer100g || 0) * factor),
+      icon: freqFood.icon,
+    }
+
+    setFormData(prev => {
+      const slotMeals = prev.meals?.[selectedSlot] || []
+      return {
+        ...prev,
+        meals: {
+          ...prev.meals,
+          [selectedSlot]: [...slotMeals, calculated],
+        },
+      }
+    })
+  }
+
+  // Add entire pre-balanced meal combo with 1 tap
+  const handleAddMealCombo = (combo) => {
+    if (!combo?.items?.length) return
+    const newItems = combo.items.map((it, idx) => ({
+      id: 'm_' + Date.now().toString(36) + '_' + idx,
+      name: it.name,
+      grams: it.grams,
+      amount: `${toPersianDigits(it.grams)} گرم`,
+      kcal: it.kcal,
+      protein: it.protein,
+      carbs: it.carbs,
+      fat: it.fat,
+      icon: it.icon,
+    }))
+
+    setFormData(prev => {
+      const slotMeals = prev.meals?.[selectedSlot] || []
+      return {
+        ...prev,
+        meals: {
+          ...prev.meals,
+          [selectedSlot]: [...slotMeals, ...newItems],
+        },
+      }
+    })
+    setShowCombosSection(false)
+  }
+
+  // Inline Gram Adjustment (+/- step or direct set)
+  const handleAdjustItemGrams = (slotKey, itemId, deltaGrams) => {
+    setFormData(prev => {
+      const slotMeals = (prev.meals?.[slotKey] || []).map(it => {
+        if (it.id !== itemId) return it
+        const currentG = it.grams || (parseInt(it.amount, 10) || 100)
+        const nextG = Math.max(10, Math.min(2000, currentG + deltaGrams))
+        const ratio = nextG / Math.max(1, currentG)
+        return {
+          ...it,
+          grams: nextG,
+          amount: `${toPersianDigits(nextG)} گرم`,
+          kcal: Math.max(0, Math.round(it.kcal * ratio)),
+          protein: Math.max(0, Math.round(it.protein * ratio)),
+          carbs: Math.max(0, Math.round(it.carbs * ratio)),
+          fat: Math.max(0, Math.round(it.fat * ratio)),
+        }
+      })
+      return {
+        ...prev,
+        meals: {
+          ...prev.meals,
+          [slotKey]: slotMeals,
+        },
+      }
+    })
+  }
+
+  const handleSetItemGrams = (slotKey, itemId, targetGrams) => {
+    const nextG = Math.max(10, Math.min(2000, Number(targetGrams) || 100))
+    setFormData(prev => {
+      const slotMeals = (prev.meals?.[slotKey] || []).map(it => {
+        if (it.id !== itemId) return it
+        const currentG = it.grams || (parseInt(it.amount, 10) || 100)
+        const ratio = nextG / Math.max(1, currentG)
+        return {
+          ...it,
+          grams: nextG,
+          amount: `${toPersianDigits(nextG)} گرم`,
+          kcal: Math.max(0, Math.round(it.kcal * ratio)),
+          protein: Math.max(0, Math.round(it.protein * ratio)),
+          carbs: Math.max(0, Math.round(it.carbs * ratio)),
+          fat: Math.max(0, Math.round(it.fat * ratio)),
+        }
+      })
+      return {
+        ...prev,
+        meals: {
+          ...prev.meals,
+          [slotKey]: slotMeals,
+        },
+      }
+    })
+    setEditingItemId(null)
+  }
+
+  // Copy current slot items to another slot
+  const handleCopySlotToOtherSlot = (targetSlotKey) => {
+    if (!targetSlotKey || targetSlotKey === selectedSlot) return
+    const currentItems = formData.meals?.[selectedSlot] || []
+    if (!currentItems.length) return
+    const cloned = currentItems.map(it => ({
+      ...it,
+      id: 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    }))
+    setFormData(prev => ({
+      ...prev,
+      meals: {
+        ...prev.meals,
+        [targetSlotKey]: [...(prev.meals?.[targetSlotKey] || []), ...cloned],
+      },
+    }))
+    setIsCopySlotOpen(false)
   }
 
   // Add manual custom food
@@ -497,65 +701,249 @@ export default function DietDayEditorSheet({
         {/* 4. Active Slot Meals Summary Card */}
         <div className="p-4 rounded-2xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <h3 className="text-xs font-black text-[var(--label)] m-0">
-                اقلام برنامه‌ریزی‌شده {slots.find(s => s.key === selectedSlot)?.label}:
+                اقلام {slots.find(s => s.key === selectedSlot)?.label}:
               </h3>
+
+              {/* 1-Click Smart Combos button */}
+              <button
+                type="button"
+                onClick={() => setShowCombosSection(prev => !prev)}
+                className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold cursor-pointer transition-all flex items-center gap-1 border ${
+                  showCombosSection
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                }`}
+                title="مشاهده ترکیب‌های استاندارد و آماده این وعده"
+              >
+                <span>⚡</span>
+                <span>ترکیب‌های آماده</span>
+              </button>
+
+              {/* Auto-balancer button */}
               <button
                 type="button"
                 onClick={() => setIsAutoBalanceModalOpen(true)}
                 className="px-2 py-0.5 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 text-teal-700 dark:text-teal-300 text-[10.5px] font-bold cursor-pointer transition-all flex items-center gap-1 border border-teal-500/25"
                 title="چینش خودکار هوشمند پروتئین و کربو این وعده"
               >
-                <span>⚡</span>
-                <span>چینش خودکار</span>
+                <span>⚖️</span>
+                <span>چینش متوازن</span>
               </button>
+
+              {/* Copy Meal slot button */}
+              {currentSlotItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsCopySlotOpen(prev => !prev)}
+                  className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold cursor-pointer transition-all flex items-center gap-1 border ${
+                    isCopySlotOpen
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                      : 'bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border-blue-500/25'
+                  }`}
+                  title="کپی کردن اقلام این وعده به وعده دیگر"
+                >
+                  <Icon name="copy" style={{ fontSize: 11 }} />
+                  <span>کپی وعده</span>
+                </button>
+              )}
             </div>
+
             <span className="text-[11px] font-mono text-[var(--label-2)]">
               مجموع: {toPersianDigits(slotTotals.kcal)} kcal (P: {toPersianDigits(slotTotals.protein)}g | C: {toPersianDigits(slotTotals.carbs)}g | F: {toPersianDigits(slotTotals.fat)}g)
             </span>
           </div>
 
+          {/* Quick Copy Slot Drawer */}
+          {isCopySlotOpen && (
+            <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs space-y-2 animate-in fade-in">
+              <div className="flex items-center justify-between text-[11px] font-bold text-blue-700 dark:text-blue-300">
+                <span>کپی اقلام {slots.find(s => s.key === selectedSlot)?.label} به وعده:</span>
+                <button
+                  type="button"
+                  onClick={() => setIsCopySlotOpen(false)}
+                  className="text-[10px] text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer"
+                >
+                  بستن ✕
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {slots.filter(s => s.key !== selectedSlot).map(targetS => (
+                  <button
+                    key={targetS.key}
+                    type="button"
+                    onClick={() => handleCopySlotToOtherSlot(targetS.key)}
+                    className="px-2.5 py-1 rounded-lg bg-[var(--surface-1)] hover:bg-blue-600 hover:text-white text-xs font-bold transition-colors cursor-pointer border border-black/5 dark:border-white/5"
+                  >
+                    به {targetS.label} ↵
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 1-Click Ready Meal Combos Drawer */}
+          {showCombosSection && (
+            <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/20 space-y-2.5 animate-in fade-in">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-black text-[var(--label)]">
+                  <span>⚡ ترکیب‌های آماده و محبوب {slots.find(s => s.key === selectedSlot)?.label}:</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowCombosSection(false)}
+                  className="text-[10px] text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer"
+                >
+                  بستن ✕
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {(MEAL_COMBOS_BY_SLOT[selectedSlot] || []).map(combo => (
+                  <div
+                    key={combo.id}
+                    className="p-3 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 flex flex-col justify-between gap-2 shadow-2xs hover:border-emerald-500/40 transition-all"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="font-bold text-xs text-[var(--label)]">{combo.title}</span>
+                        <span className="text-[9.5px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono font-bold shrink-0">
+                          {combo.badge}
+                        </span>
+                      </div>
+                      <p className="text-[10.5px] text-[var(--label-2)] m-0 leading-relaxed">
+                        {combo.desc}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleAddMealCombo(combo)}
+                      className="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer shadow-xs transition-colors flex items-center justify-center gap-1 mt-1 active:scale-98"
+                    >
+                      <span>افزودن کل این ترکیب به وعده</span>
+                      <span>✓</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Items in Active Slot with Inline Gram Steppers */}
           <div className="space-y-1.5">
-            {currentSlotItems.map(item => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  {item.icon && <span className="text-base flex-none">{item.icon}</span>}
-                  <div className="min-w-0">
-                    <div className="font-bold text-xs text-[var(--label)] truncate">{item.name}</div>
-                    <div className="text-[11px] text-[var(--label-2)] font-mono">
-                      {item.amount} • {toPersianDigits(item.kcal)} kcal (P: {toPersianDigits(item.protein)}g | C: {toPersianDigits(item.carbs)}g | F: {toPersianDigits(item.fat)}g)
-                      {item.note && <span className="text-amber-600 dark:text-amber-400 mr-1.5">({item.note})</span>}
+            {currentSlotItems.map(item => {
+              const currentG = item.grams || (parseInt(item.amount, 10) || 100)
+              const isEditingThis = editingItemId === item.id
+
+              return (
+                <div
+                  key={item.id}
+                  className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                >
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    {item.icon && <span className="text-base flex-none">{item.icon}</span>}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-xs text-[var(--label)] truncate">{item.name}</span>
+                        {item.note && <span className="text-amber-600 dark:text-amber-400 text-[10px]">({item.note})</span>}
+                      </div>
+                      <div className="text-[11px] text-[var(--label-2)] font-mono flex items-center gap-1.5 flex-wrap mt-0.5">
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400">{toPersianDigits(item.kcal)} kcal</span>
+                        <span>•</span>
+                        <span>P: {toPersianDigits(item.protein)}g</span>
+                        <span>C: {toPersianDigits(item.carbs)}g</span>
+                        <span>F: {toPersianDigits(item.fat)}g</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-black/5 dark:border-white/5">
+                    {/* Inline Portion Stepper & Direct Gram Editor */}
+                    <div className="flex items-center gap-1 bg-[var(--surface-1)] p-0.5 rounded-lg border border-black/5 dark:border-white/5">
+                      <button
+                        type="button"
+                        onClick={() => handleAdjustItemGrams(selectedSlot, item.id, -25)}
+                        className="w-5 h-5 rounded flex items-center justify-center text-[12px] font-mono font-black text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer select-none"
+                        title="کاهش ۲۵ گرم"
+                      >
+                        -
+                      </button>
+
+                      {!isEditingThis ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingItemId(item.id)
+                            setTempItemGrams(String(currentG))
+                          }}
+                          className="px-1.5 py-0.5 text-[10.5px] font-mono font-bold text-[var(--label)] hover:text-emerald-600 transition-colors cursor-pointer"
+                          title="کلیک برای ویرایش مستقیم مقدار (گرم)"
+                        >
+                          {toPersianDigits(currentG)}g
+                        </button>
+                      ) : (
+                        <div className="flex items-center gap-0.5">
+                          <input
+                            type="number"
+                            value={tempItemGrams}
+                            onChange={e => setTempItemGrams(e.target.value)}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter') handleSetItemGrams(selectedSlot, item.id, tempItemGrams)
+                              if (e.key === 'Escape') setEditingItemId(null)
+                            }}
+                            className="w-12 px-1 py-0.5 text-center font-mono font-bold text-[10px] rounded bg-[var(--surface-2)] border border-emerald-500 text-[var(--label)] focus:outline-none"
+                            autoFocus
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleSetItemGrams(selectedSlot, item.id, tempItemGrams)}
+                            className="w-5 h-5 rounded bg-emerald-600 text-white flex items-center justify-center text-[9px] cursor-pointer"
+                            title="تایید"
+                          >
+                            ✓
+                          </button>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleAdjustItemGrams(selectedSlot, item.id, 25)}
+                        className="w-5 h-5 rounded flex items-center justify-center text-[12px] font-mono font-black text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer select-none"
+                        title="افزایش ۲۵ گرم"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    {/* Substitutes and Delete */}
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenSubstitutes(item)}
+                        className="w-7 h-7 rounded-lg text-emerald-600 hover:bg-emerald-500/10 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                        title="جایگزین‌های معادل پروتئین"
+                      >
+                        <span className="text-xs">🔄</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveItem(selectedSlot, item.id)}
+                        className="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-500/10 flex items-center justify-center shrink-0 cursor-pointer"
+                        title="حذف"
+                      >
+                        <Icon name="trash" style={{ fontSize: 13 }} />
+                      </button>
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenSubstitutes(item)}
-                    className="w-7 h-7 rounded-lg text-emerald-600 hover:bg-emerald-500/10 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-                    title="جایگزین‌های معادل پروتئین"
-                  >
-                    <span className="text-xs">🔄</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveItem(selectedSlot, item.id)}
-                    className="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-500/10 flex items-center justify-center shrink-0 cursor-pointer"
-                    title="حذف"
-                  >
-                    <Icon name="trash" style={{ fontSize: 13 }} />
-                  </button>
-                </div>
-              </div>
-            ))}
+              )
+            })}
 
             {currentSlotItems.length === 0 && (
               <div className="text-center py-5 text-xs text-[var(--label-3)] bg-[var(--surface-2)] rounded-xl">
-                هیچ غذایی برای این وعده تعریف نشده است. از بانک زیر یا ثبت دستی اضافه کنید.
+                هیچ غذایی برای این وعده تعریف نشده است. از چیپ‌های سریع، ترکیب‌های آماده یا بانک زیر اضافه کنید.
               </div>
             )}
           </div>
@@ -563,10 +951,23 @@ export default function DietDayEditorSheet({
 
         {/* 5. Food Adder Section (Catalog vs Manual) */}
         <div className="p-4 rounded-2xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-[var(--label)]">
-              افزودن غذا به {slots.find(s => s.key === selectedSlot)?.label}:
-            </span>
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-black text-[var(--label)]">
+                افزودن غذا به {slots.find(s => s.key === selectedSlot)?.label}:
+              </span>
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black border font-mono ${
+                isDatabaseConnected
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+              }`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${isDatabaseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+                {totalDatabaseCount > 0 ? `${toPersianDigits(totalDatabaseCount)} غذا` : 'پایگاه جامع'}
+              </span>
+              {isLoadingFoods && (
+                <span className="text-[10px] text-[var(--label-3)] animate-pulse">در حال جستجو...</span>
+              )}
+            </div>
             <div className="flex rounded-xl bg-[var(--surface-2)] p-0.5">
               <button
                 type="button"
@@ -596,6 +997,38 @@ export default function DietDayEditorSheet({
           {/* Mode A: Food Database Catalog */}
           {addMode === 'catalog' && (
             <div className="space-y-3">
+              {/* Quick Frequent Fitness Food Chips (1-Tap Add) */}
+              <div className="space-y-1.5 pb-2 border-b border-black/5 dark:border-white/5">
+                <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)]">
+                  <span className="flex items-center gap-1 text-[var(--label)]">
+                    <span className="text-amber-500">⚡</span>
+                    <span>اقلام پرمصرف ورزشی (افزودن سریع با ۱ لمس):</span>
+                  </span>
+                  <span className="text-[10px] text-[var(--label-3)]">مقدار استاندارد</span>
+                </div>
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 no-scrollbar">
+                  {FREQUENT_FITNESS_FOODS.map(freqFood => (
+                    <button
+                      key={freqFood.id}
+                      type="button"
+                      onClick={() => handleAddFrequentFood(freqFood)}
+                      className="px-2.5 py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-emerald-500/15 hover:border-emerald-500/30 border border-black/5 dark:border-white/5 transition-all text-right shrink-0 flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 group"
+                      title={`افزودن ${freqFood.nameFa} (${freqFood.defaultGrams} گرم)`}
+                    >
+                      <span className="text-base group-hover:scale-110 transition-transform">{freqFood.icon}</span>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold text-[var(--label)] group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
+                          {freqFood.nameFa}
+                        </span>
+                        <span className="text-[9.5px] font-mono text-[var(--label-3)]">
+                          +{toPersianDigits(freqFood.defaultGrams)}g
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Search Bar */}
               <div className="relative">
                 <input
@@ -755,27 +1188,52 @@ export default function DietDayEditorSheet({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleAddCatalogFood(food, 100)}
-                        className="px-2 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white font-bold text-[11px] transition-colors cursor-pointer"
-                        title="افزودن ۱۰۰ گرم"
-                      >
-                        + ۱۰۰گ
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleAddCatalogFood(food, 150)}
-                        className="px-2 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white font-bold text-[11px] transition-colors cursor-pointer"
-                        title="افزودن ۱۵۰ گرم"
-                      >
-                        + ۱۵۰گ
-                      </button>
+                    <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                      {[50, 100, 150, 200].map(grams => (
+                        <button
+                          key={grams}
+                          type="button"
+                          onClick={() => handleAddCatalogFood(food, grams)}
+                          className="px-1.5 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white font-bold text-[10.5px] font-mono transition-colors cursor-pointer active:scale-95"
+                          title={`افزودن ${grams} گرم`}
+                        >
+                          +{toPersianDigits(grams)}g
+                        </button>
+                      ))}
                     </div>
                   </div>
                 ))}
+
+                {filteredFoods.length === 0 && !isLoadingFoods && (
+                  <div className="text-center py-6 text-xs text-[var(--label-3)] bg-[var(--surface-2)] rounded-xl col-span-full">
+                    غذایی با این مشخصات یافت نشد. می‌توانید با دکمه بالا «ثبت دستی دلخواه» اضافه کنید.
+                  </div>
+                )}
               </div>
+
+              {/* Load More Button for Complete Database Access */}
+              {hasMore && (
+                <div className="pt-2 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={handleLoadMore}
+                    disabled={isLoadingMore}
+                    className="px-4 py-2 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-xs flex items-center gap-2 border border-black/5 dark:border-white/5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+                  >
+                    {isLoadingMore ? (
+                      <span className="animate-pulse">در حال دریافت موارد بیشتر از دیتابیس...</span>
+                    ) : (
+                      <>
+                        <Icon name="arrowDown" style={{ fontSize: 12 }} />
+                        <span>بارگذاری بیشتر (+۸۰ غذا)</span>
+                        <span className="text-[10px] text-[var(--label-3)] font-mono">
+                          (نمایش {toPersianDigits(filteredFoods.length)}{totalDatabaseCount > 0 ? ` از ${toPersianDigits(totalDatabaseCount)}` : ''})
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

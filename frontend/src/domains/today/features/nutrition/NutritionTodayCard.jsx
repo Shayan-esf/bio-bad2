@@ -21,22 +21,72 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
   const activeVitamins = targets.activeVitamins || ['vit_d3', 'zinc', 'omega3', 'multivitamin']
   const activeMedicalSupplements = targets.activeMedicalSupplements || []
 
-  // User preference: default false, enabled via NutritionSettingsSection
+  // All active supplements (Coach prescribed, Custom user, Medical catalog, Profile)
+  const allActiveSupplements = useMemo(() => {
+    const list = []
+    const seen = new Set()
+
+    const coachList = S?.dietPlan?.supplements || S?.nutrition?.prescribedSupplements || S?.profile?.prescribedSupplements || []
+    coachList.forEach((c, idx) => {
+      const id = `coach_rx_${idx}_${c.name}`
+      list.push({ id, name: c.name, timing: c.timing, dosage: c.dosage, isCoach: true })
+      seen.add(c.name)
+    })
+
+    const customList = S?.nutrition?.targets?.customSupplements || []
+    customList.forEach(c => {
+      if (!seen.has(c.name)) {
+        list.push({ id: c.id, name: c.name, timing: c.timing, dosage: c.dosage, isCustom: true })
+        seen.add(c.name)
+      }
+    })
+
+    const medList = targets.activeMedicalSupplements || []
+    medList.forEach(mId => {
+      if (!seen.has(mId)) {
+        list.push({ id: mId, name: mId, isMed: true })
+        seen.add(mId)
+      }
+    })
+
+    return list
+  }, [
+    S?.dietPlan?.supplements,
+    S?.nutrition?.prescribedSupplements,
+    S?.profile?.prescribedSupplements,
+    S?.nutrition?.targets?.customSupplements,
+    targets.activeMedicalSupplements,
+  ])
+
+  // User preference: default false, enabled via NutritionSettingsSection OR auto-shown if active supplements exist
   const showVitamins = Boolean(targets.showVitaminsInTodayCard)
-  const showMedical = Boolean(targets.showMedicalInTodayCard && activeMedicalSupplements.length > 0)
+  const showSupplementsTile = allActiveSupplements.length > 0 || Boolean(targets.showMedicalInTodayCard)
 
   const dayLog = useMemo(() => getNutritionDayLog(S, iso), [S?.nutrition?.logs, iso])
   const proteinConsumed = Math.round(dayLog.protein || 0)
   const creatineConsumed = Math.round((dayLog.creatine || 0) * 10) / 10
   const vitaminsTakenCount = (dayLog.vitamins || []).filter(v => activeVitamins.includes(v)).length
-  const medicalTakenCount = (dayLog.medicalSupplements || []).filter(m => activeMedicalSupplements.includes(m)).length
+
+  // Count taken supplements from active roster
+  const takenSupplementsCount = (dayLog.medicalSupplements || []).filter(id =>
+    allActiveSupplements.some(s => s.id === id || s.name === id)
+  ).length
+
+  const totalSupplements = allActiveSupplements.length || activeMedicalSupplements.length
+  const effectiveTakenSupplements = allActiveSupplements.length > 0
+    ? takenSupplementsCount
+    : (dayLog.medicalSupplements || []).filter(m => activeMedicalSupplements.includes(m)).length
+  const leftSupplements = Math.max(0, totalSupplements - effectiveTakenSupplements)
+  const supplementsPct = totalSupplements > 0
+    ? Math.min(100, Math.round((effectiveTakenSupplements / totalSupplements) * 100))
+    : 0
 
   const proteinPct = targetProtein > 0 ? Math.min(100, Math.round((proteinConsumed / targetProtein) * 100)) : 0
   const creatinePct = targetCreatine > 0 ? Math.min(100, Math.round((creatineConsumed / targetCreatine) * 100)) : 0
 
   // Grid columns based on visible widgets
   let colsClass = 'grid-cols-2'
-  const totalExtra = (showVitamins ? 1 : 0) + (showMedical ? 1 : 0)
+  const totalExtra = (showVitamins ? 1 : 0) + (showSupplementsTile ? 1 : 0)
   if (totalExtra === 1) colsClass = 'grid-cols-2 sm:grid-cols-3'
   if (totalExtra === 2) colsClass = 'grid-cols-2 sm:grid-cols-4'
 
@@ -234,22 +284,25 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
             </div>
           )}
 
-          {/* 4. Optional Medical Supplements Tile (Enabled via Settings) */}
-          {showMedical && (
+          {/* 4. Smart Supplements Tile (Auto-shown when active or coach-prescribed) */}
+          {showSupplementsTile && (
             <div className="relative p-3 rounded-2xl bg-gradient-to-b from-indigo-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-indigo-500/20 dark:border-indigo-400/15 flex flex-col justify-between overflow-hidden">
               <div className="relative z-10 flex items-center justify-between gap-1 text-[11px]">
-                <span className="font-bold text-[var(--label-2)]">{isFa ? 'دارویی/سلامت' : 'Therapeutic'}</span>
+                <span className="font-bold text-[var(--label-2)] flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
+                  <span>{isFa ? 'مکمل‌های روز' : 'Supplements'}</span>
+                </span>
                 <span className="font-black text-indigo-500 px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-[10px]">
-                  {toPersianDigits(medicalTakenCount)}/{toPersianDigits(activeMedicalSupplements.length)}
+                  {toPersianDigits(effectiveTakenSupplements)}/{toPersianDigits(totalSupplements)}
                 </span>
               </div>
               <div className="relative z-10 my-2.5">
                 <div className="text-[12px] font-extrabold text-[var(--label)]">
-                  {medicalTakenCount === activeMedicalSupplements.length ? (
-                    <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد' : 'Complete'}</span>
+                  {effectiveTakenSupplements >= totalSupplements && totalSupplements > 0 ? (
+                    <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد ✓' : 'Complete ✓'}</span>
                   ) : (
                     <span>
-                      {toPersianDigits(Math.max(0, activeMedicalSupplements.length - medicalTakenCount))}{' '}
+                      {toPersianDigits(leftSupplements)}{' '}
                       <span className="text-[10px] font-medium text-[var(--label-3)]">
                         {isFa ? 'مورد مانده' : 'left'}
                       </span>
@@ -259,9 +312,13 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
               </div>
               <div className="relative z-10 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-400 shadow-[0_0_6px_rgba(99,102,241,0.4)] transition-all duration-300"
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    effectiveTakenSupplements >= totalSupplements && totalSupplements > 0
+                      ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
+                      : 'bg-gradient-to-r from-indigo-500 to-violet-400 shadow-[0_0_6px_rgba(99,102,241,0.4)]'
+                  }`}
                   style={{
-                    width: `${(medicalTakenCount / activeMedicalSupplements.length) * 100}%`,
+                    width: `${supplementsPct}%`,
                   }}
                 />
               </div>

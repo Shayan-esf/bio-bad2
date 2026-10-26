@@ -117,29 +117,41 @@ function solvePortions(food1, food2, targetProtein, targetKcal) {
  * @param {number} params.targetProtein
  * @param {number} params.targetKcal
  * @param {string} params.strategy 'lean_cut' | 'clean_bulk' | 'plant_powered' | 'keto'
+ * @param {Array} params.customProteinCandidates
+ * @param {Array} params.customCarbCandidates
  */
 export function autoBalanceMeal({
   targetProtein = 40,
   targetKcal = 500,
-  strategy = 'clean_bulk'
-}) {
+  strategy = 'clean_bulk',
+  customProteinCandidates = null,
+  customCarbCandidates = null
+} = {}) {
+  const proteinsPool = Array.isArray(customProteinCandidates) && customProteinCandidates.length > 0
+    ? customProteinCandidates
+    : HIGH_PROTEIN_FOODS
+
+  const carbsPool = Array.isArray(customCarbCandidates) && customCarbCandidates.length > 0
+    ? customCarbCandidates
+    : CARBO_STAPLES
+
   let proteinCandidates = []
   let carbCandidates = []
 
   if (strategy === 'lean_cut') {
-    proteinCandidates = HIGH_PROTEIN_FOODS.filter(f => (f.percentEnergy || 0) >= 0.70)
-    carbCandidates = CARBO_STAPLES.filter(c => c.id === 'carb_potato_boiled' || c.id === 'carb_brown_rice')
+    proteinCandidates = proteinsPool.filter(f => (f.percentEnergy || 0) >= 0.55 || (f.proteinPer100g || 0) >= 20)
+    carbCandidates = carbsPool.filter(c => c.id === 'carb_potato_boiled' || c.id === 'carb_brown_rice' || (c.fatPer100g || 0) <= 2)
   } else if (strategy === 'plant_powered') {
-    proteinCandidates = HIGH_PROTEIN_FOODS.filter(f => f.dietType === 'vegan')
-    carbCandidates = CARBO_STAPLES.filter(c => c.id === 'carb_oats' || c.id === 'carb_brown_rice')
+    proteinCandidates = proteinsPool.filter(f => f.dietType === 'vegan' || f.proteinSource === 'plant_vegan')
+    carbCandidates = carbsPool.filter(c => c.id === 'carb_oats' || c.id === 'carb_brown_rice' || (c.fiberPer100g || 0) >= 2)
   } else if (strategy === 'keto') {
-    proteinCandidates = HIGH_PROTEIN_FOODS.filter(f => (f.carbsPer100g || 0) <= 2)
+    proteinCandidates = proteinsPool.filter(f => (f.carbsPer100g || 0) <= 3)
     // In keto, second item is high fat / high protein dairy or nuts
-    carbCandidates = HIGH_PROTEIN_FOODS.filter(f => f.id === 'hp_parmesan' || f.id === 'hp_peanuts' || f.id === 'hp_almonds')
+    carbCandidates = proteinsPool.filter(f => f.id === 'hp_parmesan' || f.id === 'hp_peanuts' || f.id === 'hp_almonds' || (f.fatPer100g || 0) >= 15)
   } else {
     // clean_bulk
-    proteinCandidates = HIGH_PROTEIN_FOODS.filter(f => (f.proteinPer100g || 0) >= 20)
-    carbCandidates = CARBO_STAPLES
+    proteinCandidates = proteinsPool.filter(f => (f.proteinPer100g || 0) >= 16)
+    carbCandidates = carbsPool
   }
 
   const combinations = []

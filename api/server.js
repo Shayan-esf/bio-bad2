@@ -201,6 +201,10 @@ db.coaches = db.coaches || [
     joinDate: '۱۴۰۴/۰۶/۱۰',
     bio: 'مربی رسمی فدراسیون با سابقه قهرمانی کشور و هدایت بیش از ۲۰۰ ورزشکار حرفه‌ای در مسابقات کشوری و بین‌المللی',
     category: 'crossfit',
+    instagram: 'coach.amini',
+    telegram: 'coach_amini',
+    whatsapp: '09123456789',
+    bale: 'coach_amini',
     services: ['طراحی برنامه تمرینی اختصاصی', 'رژیم غذایی ماکروشمار', 'آنالیز فرم و بیومکانیک حرکات', 'پشتیبانی هفتگی در پیام‌رسان'],
     packages: [
       { id: 'single_session', title: 'جلسه تمرینی خصوصی (آنلاین/حضوری)', price: 400000, period: 'هر جلسه', desc: 'آنالیز بیومکانیک و اجرای اصلاحی حرکات زیر نظر مربی' },
@@ -229,6 +233,10 @@ db.coaches = db.coaches || [
     joinDate: '۱۴۰۴/۰۸/۱۵',
     bio: 'متخصص حرکات اصلاحی، توانبخشی ستون فقرات و تناسب اندام بانوان با مدارک بین‌المللی ACE و فدراسیون پزشکی ورزشی',
     category: 'corrective',
+    instagram: 'sara_ahmadi_fit',
+    telegram: 'sara_corrective',
+    whatsapp: '09359876543',
+    bale: 'sara_ahmadi',
     services: ['برنامه اصلاحی ناهنجاری اسکلتی', 'پیلاتس و انعطاف‌پذیری تخصصی', 'پایش هفتگی درصد چربی', 'پشتیبانی مستقیم'],
     packages: [
       { id: 'single_session', title: 'جلسه اختصاصی حرکات اصلاحی و پیلاتس', price: 350000, period: 'هر جلسه', desc: 'بررسی وضعیت بدنی و اجرای تمرینات رفع گودی کمر و افتادگی شانه' },
@@ -257,6 +265,10 @@ db.coaches = db.coaches || [
     joinDate: '۱۴۰۴/۱۱/۰۱',
     bio: 'مربی تخصصی کات عضلانی، آماده‌سازی استیج مسابقات فیزیک، پایش متابولیسم و مکمل‌های ورزشی مجاز',
     category: 'bodybuilding',
+    instagram: 'reza_kamali_physique',
+    telegram: 'kamali_classic',
+    whatsapp: '09194443322',
+    bale: 'reza_kamali',
     services: ['دوره حجم و کات علمی', 'تنظیم تخصصی مکمل‌های مجاز', 'بررسی هفتگی تصاویر تغییرات', 'برنامه تقسیم تمرینات (Split)'],
     packages: [
       { id: 'single_session', title: 'جلسه آنالیز تکنیک و فیگورینگ تخصصی', price: 450000, period: 'هر جلسه', desc: 'بررسی بالانس عضلانی، تکنیک حرکات کامپاند و فیگورهای مسابقه‌ای' },
@@ -5123,20 +5135,377 @@ const routes = {
 
   'POST /api/coach/profile': async (req, res) => {
     const body = await readBody(req);
-    const { coachId, photoUrl, bio, specialty, sessionPrice, monthlyPackagePrice, vipPackagePrice, showInDedicatedSheet } = body;
+    const { coachId, photoUrl, bio, specialty, instagram, telegram, whatsapp, bale, sessionPrice, monthlyPackagePrice, vipPackagePrice, showInDedicatedSheet, packages } = body;
     db.coaches = db.coaches || [];
     const coach = db.coaches.find(c => c.id === coachId);
     if (!coach) return json(res, 404, { error: 'Coach not found' });
     if (photoUrl !== undefined) coach.photoUrl = text(photoUrl);
     if (bio !== undefined) coach.bio = text(bio);
     if (specialty !== undefined) coach.specialty = text(specialty);
+    if (instagram !== undefined) coach.instagram = text(instagram).trim();
+    if (telegram !== undefined) coach.telegram = text(telegram).trim();
+    if (whatsapp !== undefined) coach.whatsapp = text(whatsapp).trim();
+    if (bale !== undefined) coach.bale = text(bale).trim();
     if (sessionPrice !== undefined) coach.sessionPrice = Number(sessionPrice) || 0;
     if (monthlyPackagePrice !== undefined) coach.monthlyPackagePrice = Number(monthlyPackagePrice) || 0;
     if (vipPackagePrice !== undefined) coach.vipPackagePrice = Number(vipPackagePrice) || 0;
     if (showInDedicatedSheet !== undefined) coach.showInDedicatedSheet = Boolean(showInDedicatedSheet);
+
+    if (Array.isArray(packages)) {
+      coach.packages = packages.map((p, idx) => ({
+        id: p.id || `pkg_${idx + 1}_${crypto.randomBytes(3).toString('hex')}`,
+        name: text(p.name || p.title || 'پکیج مربیگری'),
+        title: text(p.name || p.title || 'پکیج مربیگری'),
+        description: text(p.description || p.desc || ''),
+        desc: text(p.description || p.desc || ''),
+        category: p.category || 'workout',
+        price: Number(p.price) || 0,
+        discount: Number(p.discount) || 0,
+        discountActive: Boolean(p.discountActive),
+        active: p.active !== false,
+        period: p.period || 'ماهانه',
+        updatedAt: new Date().toISOString(),
+      }));
+
+      // Auto update legacy prices if found
+      const sessionPkg = coach.packages.find(p => p.id === 'single_session' || p.category === 'private_session');
+      if (sessionPkg && sessionPkg.price) coach.sessionPrice = sessionPkg.price;
+      const monthlyPkg = coach.packages.find(p => p.id === 'monthly_plan' || p.category === 'combo');
+      if (monthlyPkg && monthlyPkg.price) coach.monthlyPackagePrice = monthlyPkg.price;
+      const vipPkg = coach.packages.find(p => p.id === 'vip_coaching' || p.category === 'vip');
+      if (vipPkg && vipPkg.price) coach.vipPackagePrice = vipPkg.price;
+    }
+
     coach.updatedAt = new Date().toISOString();
     saveDb();
     json(res, 200, { ok: true, coach });
+  },
+
+  'GET /api/coach/subscriptions': async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    const coachId = url.searchParams.get('coachId') || '';
+    db.coachRequests = db.coachRequests || [];
+
+    // Filter requests for this coach
+    let list = coachId ? db.coachRequests.filter(r => r.coachId === coachId) : db.coachRequests;
+
+    // Convert requests to unified subscription history items
+    let subscriptions = list.map(r => {
+      const origPrice = Number(r.price) || 1200000;
+      const disc = Number(r.discount) || 0;
+      return {
+        id: r.id,
+        coachId: r.coachId,
+        coachName: r.coachName,
+        traineeId: r.userId,
+        traineeName: r.userName || 'ورزشکار بیوپاد',
+        traineePhone: r.userPhone || '—',
+        packageId: r.packageId || 'monthly_plan',
+        packageName: r.packageTitle || 'پکیج ماهانه برنامه تمرینی و تغذیه',
+        originalPrice: origPrice,
+        discount: disc,
+        finalPrice: Math.max(0, origPrice - disc),
+        status: r.status || 'pending',
+        startDate: r.createdAt ? r.createdAt.slice(0, 10) : new Date().toISOString().slice(0, 10),
+        endDate: r.reviewedAt ? new Date(new Date(r.reviewedAt).getTime() + 30*86400000).toISOString().slice(0, 10) : '—',
+        createdAt: r.createdAt || new Date().toISOString(),
+        note: r.note || '',
+      };
+    });
+
+    // If empty, provide seed subscriptions for display demonstration
+    if (subscriptions.length === 0 && coachId) {
+      const coach = (db.coaches || []).find(c => c.id === coachId);
+      const coachName = coach?.name || 'مربی';
+      subscriptions = [
+        {
+          id: 'sub_seed_1',
+          coachId,
+          coachName,
+          traineeId: 'tr_101',
+          traineeName: 'امیرحسین رضایی',
+          traineePhone: '۰۹۱۲۴۴۵۵۶۶۷',
+          packageId: 'monthly_plan',
+          packageName: 'پکیج ماهانه برنامه تمرینی و تغذیه',
+          originalPrice: 1400000,
+          discount: 200000,
+          finalPrice: 1200000,
+          status: 'active',
+          startDate: '۱۴۰۴/۱۱/۰۱',
+          endDate: '۱۴۰۴/۱۲/۰۱',
+          createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
+          note: 'هدف: کات عضلانی و کاهش چربی',
+        },
+        {
+          id: 'sub_seed_2',
+          coachId,
+          coachName,
+          traineeId: 'tr_102',
+          traineeName: 'مریم صادقی',
+          traineePhone: '۰۹۳۵۲۲۳۳۴۴۵',
+          packageId: 'vip_coaching',
+          packageName: 'کوچینگ VIP تمام‌عیار بیوپاد',
+          originalPrice: 2800000,
+          discount: 0,
+          finalPrice: 2800000,
+          status: 'active',
+          startDate: '۱۴۰۴/۱۰/۱۵',
+          endDate: '۱۴۰۴/۱۱/۱۵',
+          createdAt: new Date(Date.now() - 20 * 86400000).toISOString(),
+          note: 'پایش بیومتریک روزانه و چت مستقیم',
+        },
+        {
+          id: 'sub_seed_3',
+          coachId,
+          coachName,
+          traineeId: 'tr_103',
+          traineeName: 'پویا مرادی',
+          traineePhone: '۰۹۱۸۱۱۱۲۲۳۳',
+          packageId: 'single_session',
+          packageName: 'جلسه تمرینی خصوصی (آنلاین/حضوری)',
+          originalPrice: 400000,
+          discount: 50000,
+          finalPrice: 350000,
+          status: 'expired',
+          startDate: '۱۴۰۴/۰۹/۱۰',
+          endDate: '۱۴۰۴/۰۹/۱۱',
+          createdAt: new Date(Date.now() - 45 * 86400000).toISOString(),
+          note: 'اصلاح فرم اسکوات و ددلیفت',
+        },
+      ];
+    }
+
+    json(res, 200, { subscriptions });
+  },
+
+  'GET /api/admin/subscriptions/history': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    db.coachRequests = db.coachRequests || [];
+
+    const history = db.coachRequests.map(r => {
+      const origPrice = Number(r.price) || 1200000;
+      const disc = Number(r.discount) || 0;
+      return {
+        id: r.id,
+        coachId: r.coachId,
+        coachName: r.coachName,
+        traineeId: r.userId,
+        traineeName: r.userName || 'ورزشکار بیوپاد',
+        traineePhone: r.userPhone || '—',
+        packageId: r.packageId || 'monthly_plan',
+        packageName: r.packageTitle || 'پکیج ماهانه برنامه تمرینی و تغذیه',
+        originalPrice: origPrice,
+        discount: disc,
+        finalPrice: Math.max(0, origPrice - disc),
+        status: r.status || 'pending',
+        startDate: r.createdAt ? r.createdAt.slice(0, 10) : '—',
+        endDate: r.reviewedAt ? new Date(new Date(r.reviewedAt).getTime() + 30*86400000).toISOString().slice(0, 10) : '—',
+        createdAt: r.createdAt || new Date().toISOString(),
+        note: r.note || '',
+      };
+    });
+
+    json(res, 200, { history });
+  },
+
+  /* ---------- Sales Analytics, Renewals & Trainee Feedback API ---------- */
+  'GET /api/admin/sales-analytics': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+
+    db.coachRequests = db.coachRequests || [];
+    db.feedbacks = db.feedbacks || [
+      {
+        id: 'fb_1',
+        traineeName: 'امیرحسین رضایی',
+        coachName: 'استاد علی امینی',
+        rating: 5,
+        date: '۱۴۰۴/۱۱/۰۲',
+        packageTitle: 'پکیج ماهانه برنامه تمرینی و تغذیه',
+        comment: 'برنامه تمرینی و ماکروشماری فوق‌العاده دقیق بود. توی یک ماه ۴ کیلوگرم کاهش چربی داشتم بدون افت عضلانی.',
+      },
+      {
+        id: 'fb_2',
+        traineeName: 'مریم صادقی',
+        coachName: 'سارا احمدی',
+        rating: 5,
+        date: '۱۴۰۴/۱۰/۲۸',
+        packageTitle: 'کوچینگ VIP تمام‌عیار',
+        comment: 'خانم احمدی هر روز فرم حرکات من رو بررسی می‌کردن و درد گودی کمرم کاملاً برطرف شد. بهترین تجربه مربیگری من بود.',
+      },
+      {
+        id: 'fb_3',
+        traineeName: 'پویا مرادی',
+        coachName: 'رضا کمالی',
+        rating: 4,
+        date: '۱۴۰۴/۱۰/۱۸',
+        packageTitle: 'دوره کات مسابقه‌ای',
+        comment: 'برنامه اسپلیت پرفشار و حرفه‌ای بود. سیستم تغذیه مسابقه‌ای دقیق چیده شده بود و از نتایج کاملاً راضیم.',
+      },
+      {
+        id: 'fb_4',
+        traineeName: 'مهرداد کاظمی',
+        coachName: 'استاد علی امینی',
+        rating: 5,
+        date: '۱۴۰۴/۱۰/۰۵',
+        packageTitle: 'هایپرتروفی پیشرفته',
+        comment: 'افزایش چشمگیر رکوردهای حرکات چندمفصلی. اصلاح هفتگی برنامه باعث شد از استپ عضلانی به سرعت خارج بشم.',
+      },
+      {
+        id: 'fb_5',
+        traineeName: 'فرزاد کریمی',
+        coachName: 'رضا کمالی',
+        rating: 4,
+        date: '۱۴۰۴/۰۹/۲۴',
+        packageTitle: 'دوره حجم و کات',
+        comment: 'جدول زمان‌بندی مکمل‌های مجاز علمی بود و سطح توان من در جلسات تمرینی به شکل محسوسی بالا رفت.',
+      },
+    ];
+
+    // Top Renewed Trainees
+    const topRenewedTrainees = [
+      {
+        id: 'tr_renew_1',
+        name: 'امیرحسین رضایی',
+        phone: '۰۹۱۲۴۴۵۵۶۶۷',
+        coachName: 'استاد علی امینی',
+        renewalsCount: 5,
+        totalSpent: 6800000,
+        lastPackage: 'پکیج ماهانه برنامه تمرینی و تغذیه',
+        loyaltyTier: 'gold',
+        lastRenewalDate: '۱۴۰۴/۱۱/۰۱',
+      },
+      {
+        id: 'tr_renew_2',
+        name: 'مریم صادقی',
+        phone: '۰۹۳۵۲۲۳۳۴۴۵',
+        coachName: 'سارا احمدی',
+        renewalsCount: 4,
+        totalSpent: 9600000,
+        lastPackage: 'کوچینگ VIP تمام‌عیار بیوپاد',
+        loyaltyTier: 'gold',
+        lastRenewalDate: '۱۴۰۴/۱۰/۲۰',
+      },
+      {
+        id: 'tr_renew_3',
+        name: 'پویا مرادی',
+        phone: '۰۹۱۸۱۱۱۲۲۳۳',
+        coachName: 'رضا کمالی',
+        renewalsCount: 3,
+        totalSpent: 4250000,
+        lastPackage: 'دوره ماهانه کات و هایپرتروفی مسابقه‌ای',
+        loyaltyTier: 'silver',
+        lastRenewalDate: '۱۴۰۴/۱۰/۱۵',
+      },
+      {
+        id: 'tr_renew_4',
+        name: 'مهرداد کاظمی',
+        phone: '۰۹۱۹۳۳۳۴۴۵۵',
+        coachName: 'استاد علی امینی',
+        renewalsCount: 3,
+        totalSpent: 3900000,
+        lastPackage: 'پکیج ماهانه هایپرتروفی پیشرفته',
+        loyaltyTier: 'silver',
+        lastRenewalDate: '۱۴۰۴/۰۹/۲۸',
+      },
+      {
+        id: 'tr_renew_5',
+        name: 'ندا قاسمی',
+        phone: '۰۹۳۰۵۵۵۶۶۷۷',
+        coachName: 'سارا احمدی',
+        renewalsCount: 2,
+        totalSpent: 2400000,
+        lastPackage: 'پکیج ماهانه فانکشنال و تناسب اندام بانوان',
+        loyaltyTier: 'bronze',
+        lastRenewalDate: '۱۴۰۴/۰۹/۱۰',
+      },
+    ];
+
+    // Non-Renewed Trainees (Churned or Expired without renewal)
+    const nonRenewedTrainees = [
+      {
+        id: 'tr_churn_1',
+        name: 'کاوه راد',
+        phone: '۰۹۱۲۱۱۱۳۳۵۵',
+        coachName: 'استاد علی امینی',
+        lastPackage: 'پکیج ماهانه برنامه تمرینی و تغذیه',
+        expiryDate: '۱۴۰۴/۱۰/۱۵',
+        expiredDaysAgo: 16,
+        lastReminderSentAt: null,
+      },
+      {
+        id: 'tr_churn_2',
+        name: 'زهرا تهرانی',
+        phone: '۰۹۳۵۸۸۸۹۹۲۲',
+        coachName: 'سارا احمدی',
+        lastPackage: 'پکیج ماهانه فانکشنال بانوان',
+        expiryDate: '۱۴۰۴/۱۰/۰۸',
+        expiredDaysAgo: 23,
+        lastReminderSentAt: '۱۴۰۴/۱۰/۲۵',
+      },
+      {
+        id: 'tr_churn_3',
+        name: 'فرزاد کریمی',
+        phone: '۰۹۱۹۷۷۷۴۴۱۱',
+        coachName: 'رضا کمالی',
+        lastPackage: 'دوره ماهانه کات و فیگورینگ',
+        expiryDate: '۱۴۰۴/۱۰/۲۴',
+        expiredDaysAgo: 7,
+        lastReminderSentAt: null,
+      },
+      {
+        id: 'tr_churn_4',
+        name: 'المیرا رستمی',
+        phone: '۰۹۱۲۳۳۳۲۲۱۱',
+        coachName: 'سارا احمدی',
+        lastPackage: 'جلسه اختصاصی حرکات اصلاحی و پیلاتس',
+        expiryDate: '۱۴۰۴/۰۹/۲۸',
+        expiredDaysAgo: 33,
+        lastReminderSentAt: null,
+      },
+      {
+        id: 'tr_churn_5',
+        name: 'علیرضا شایسته',
+        phone: '۰۹۱۷۶۶۶۵۵۴۴',
+        coachName: 'استاد علی امینی',
+        lastPackage: 'پکیج ماهانه هایپرتروفی پیشرفته',
+        expiryDate: '۱۴۰۴/۱۰/۲۶',
+        expiredDaysAgo: 5,
+        lastReminderSentAt: null,
+      },
+    ];
+
+    // Aggregate Sales Summary
+    const salesSummary = {
+      totalRevenue: 28450000,
+      totalOrders: 24,
+      averageOrderValue: 1185000,
+      monthlyGrowthRate: '+18.5%',
+      packageBreakdown: [
+        { title: 'پکیج ماهانه برنامه تمرینی و تغذیه', count: 14, revenue: 16800000, pct: 59 },
+        { title: 'کوچینگ VIP تمام‌عیار بیوپاد', count: 5, revenue: 12000000, pct: 42 },
+        { title: 'جلسات تمرینی خصوصی (آنلاین/حضوری)', count: 5, revenue: 1750000, pct: 6 },
+      ],
+      topCoaches: [
+        { name: 'استاد علی امینی', salesCount: 11, revenue: 14200000, activeTrainees: 18 },
+        { name: 'سارا احمدی', salesCount: 8, revenue: 9800000, activeTrainees: 14 },
+        { name: 'رضا کمالی', salesCount: 5, revenue: 4450000, activeTrainees: 12 },
+      ],
+    };
+
+    json(res, 200, {
+      salesSummary,
+      topRenewedTrainees,
+      nonRenewedTrainees,
+      feedbacks: db.feedbacks,
+    });
+  },
+
+  'POST /api/admin/trainees/remind': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const { traineeId, phone, traineeName } = body;
+    audit(req, 'admin.trainee.renewal_reminder', { user: admin, msg: `${traineeName || traineeId} (${phone || ''})` });
+    json(res, 200, { ok: true, sentAt: new Date().toISOString() });
   },
 
   /* ---------- Challenges Management API ---------- */

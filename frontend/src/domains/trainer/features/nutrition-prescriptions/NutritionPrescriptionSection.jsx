@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import Icon from '../../../../components/ui/Icon.jsx'
+import { useUI } from '../../../../store/ui/useUI.js'
 import { DEFAULT_DIET_PLAN, WEEK_DAYS_FA, normalizeWeeklyDays } from '../../../../lib/diet/diet-service.js'
 import { FOOD_DATABASE } from '../../../../domains/calories/calorie-dataset.js'
 import { fetchFoods } from '../../../../lib/calorie/calorie-api.js'
@@ -10,6 +11,10 @@ import DietQualityRadarCard from './components/DietQualityRadarCard.jsx'
 import FoodSubstitutesModal from './components/FoodSubstitutesModal.jsx'
 import AutoBalanceMealModal from './components/AutoBalanceMealModal.jsx'
 import TraineeAdherenceCard from './components/TraineeAdherenceCard.jsx'
+import DietaryRestrictionsPicker from './components/DietaryRestrictionsPicker.jsx'
+import { DIETARY_RESTRICTIONS, checkFoodConflicts } from './constants/dietary-restrictions.js'
+import CopyMealModal from './components/CopyMealModal.jsx'
+import CoachSupplementStudio from '../supplements/CoachSupplementStudio.jsx'
 
 export function calculateBMR({
   weightKg = 80,
@@ -112,6 +117,7 @@ export default function NutritionPrescriptionSection({
   onSendPlan,
   onUpdateNutrition,
 }) {
+  const toast = useUI(s => s.toast)
   const [activeDayIdx, setActiveDayIdx] = useState(0)
 
   // Plan Title & General Notes
@@ -193,19 +199,54 @@ export default function NutritionPrescriptionSection({
   const [coachMinProtein, setCoachMinProtein] = useState(0)
   const [coachProteinSource, setCoachProteinSource] = useState('all')
 
+  // Dietary Restrictions & Allergies State
+  const [dietaryRestrictions, setDietaryRestrictions] = useState(() => {
+    return (
+      selectedTrainee?.dietPlan?.dietaryRestrictions ||
+      selectedTrainee?.dietaryRestrictions ||
+      ['none']
+    )
+  })
+
   // Custom Food Modal State
   const [isCustomFoodModalOpen, setIsCustomFoodModalOpen] = useState(false)
   const [customFoodName, setCustomFoodName] = useState('')
-  const [customFoodAmount, setCustomFoodAmount] = useState('۱ پرس')
+  const [customFoodAmount, setCustomFoodAmount] = useState('۱ پرس (۱۰۰ گرم)')
   const [customFoodKcal, setCustomFoodKcal] = useState('300')
   const [customFoodProtein, setCustomFoodProtein] = useState('25')
   const [customFoodCarbs, setCustomFoodCarbs] = useState('35')
   const [customFoodFat, setCustomFoodFat] = useState('8')
   const [customFoodIcon, setCustomFoodIcon] = useState('🍲')
+  const [customFoodPrepNote, setCustomFoodPrepNote] = useState('')
+  const [saveToCoachLibrary, setSaveToCoachLibrary] = useState(true)
+
+  // Coach Custom Foods in localStorage
+  const [coachCustomFoods, setCoachCustomFoods] = useState(() => {
+    try {
+      const stored = localStorage.getItem('biopad_coach_custom_foods')
+      return stored ? JSON.parse(stored) : []
+    } catch {
+      return []
+    }
+  })
+
+  const persistCustomFood = foodItem => {
+    try {
+      const updated = [foodItem, ...coachCustomFoods.filter(f => f.nameFa !== foodItem.nameFa)]
+      setCoachCustomFoods(updated)
+      localStorage.setItem('biopad_coach_custom_foods', JSON.stringify(updated))
+    } catch (e) {
+      console.warn('Failed saving to coach library:', e)
+    }
+  }
 
   // Copy Day Modal State
   const [isCopyDayModalOpen, setIsCopyDayModalOpen] = useState(false)
   const [copyTargetDays, setCopyTargetDays] = useState([])
+
+  // Copy Meal Modal State
+  const [isCopyMealModalOpen, setIsCopyMealModalOpen] = useState(false)
+  const [copyMealSourceKey, setCopyMealSourceKey] = useState('breakfast')
 
   // Sports Presets, Substitutor & Auto-Balancer Modals
   const [isPresetsModalOpen, setIsPresetsModalOpen] = useState(false)
@@ -226,6 +267,11 @@ export default function NutritionPrescriptionSection({
       if (selectedTrainee.dietPlan.weeklyDays) {
         setWeeklyDays(normalizeWeeklyDays(selectedTrainee.dietPlan.weeklyDays))
       }
+      if (selectedTrainee.dietPlan.dietaryRestrictions) {
+        setDietaryRestrictions(selectedTrainee.dietPlan.dietaryRestrictions)
+      }
+    } else if (selectedTrainee.dietaryRestrictions) {
+      setDietaryRestrictions(selectedTrainee.dietaryRestrictions)
     }
     if (selectedTrainee.nutrition) {
       if (selectedTrainee.nutrition.targetCalories) setCaloriesInput(String(selectedTrainee.nutrition.targetCalories))
@@ -286,6 +332,7 @@ export default function NutritionPrescriptionSection({
       updatedAt: new Date().toISOString(),
       notes: generalNotes.trim(),
       generalNotes: generalNotes.trim(),
+      dietaryRestrictions,
       targetCalories: Number(caloriesInput) || 2400,
       proteinGrams: Number(proteinInput) || 160,
       carbsGrams: Number(carbsInput) || 260,
@@ -354,11 +401,17 @@ export default function NutritionPrescriptionSection({
 
   // Backend Foods state for Coach Diet Writing
   const [apiFoods, setApiFoods] = useState(FOOD_DATABASE)
+  const [totalDatabaseCount, setTotalDatabaseCount] = useState(0)
+  const [isDatabaseConnected, setIsDatabaseConnected] = useState(false)
+  const [isLoadingFoods, setIsLoadingFoods] = useState(false)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
 
   // Query complete backend foods on search, category or coach athletic filters
   useEffect(() => {
     if (!isFoodPickerOpen) return
     let mounted = true
+    setIsLoadingFoods(true)
     const timer = setTimeout(() => {
       fetchFoods({
         q: foodSearchQuery,
@@ -367,12 +420,23 @@ export default function NutritionPrescriptionSection({
         minProtein: coachAthleteOnly ? coachMinProtein : (selectedFoodCategory === 'fitness_protein' ? 12 : 0),
         proteinSource: coachAthleteOnly ? coachProteinSource : 'all',
         sortBy: coachAthleteOnly ? 'protein_desc' : '',
-        limit: 80
+        limit: 80,
+        offset: 0
       })
         .then(res => {
           if (mounted && res?.foods) {
             setApiFoods(res.foods)
+            if (res.total) {
+              setTotalDatabaseCount(res.total)
+              setHasMore(res.foods.length < res.total)
+            } else {
+              setHasMore(res.foods.length >= 80)
+            }
+            setIsDatabaseConnected(res.fromApi !== false)
           }
+        })
+        .finally(() => {
+          if (mounted) setIsLoadingFoods(false)
         })
     }, 150)
     return () => {
@@ -388,12 +452,57 @@ export default function NutritionPrescriptionSection({
     coachProteinSource
   ])
 
-  // Filter Food Database (already searched and categorized by backend)
-  const filteredFoods = apiFoods
+  // Load more foods for infinite pagination in coach picker
+  const handleLoadMore = async () => {
+    if (isLoadingMore || !hasMore) return
+    setIsLoadingMore(true)
+    try {
+      const res = await fetchFoods({
+        q: foodSearchQuery,
+        category: selectedFoodCategory,
+        onlyHighProtein: coachAthleteOnly || selectedFoodCategory === 'fitness_protein',
+        minProtein: coachAthleteOnly ? coachMinProtein : (selectedFoodCategory === 'fitness_protein' ? 12 : 0),
+        proteinSource: coachAthleteOnly ? coachProteinSource : 'all',
+        sortBy: coachAthleteOnly ? 'protein_desc' : '',
+        limit: 80,
+        offset: apiFoods.length
+      })
+      if (res?.foods?.length) {
+        setApiFoods(prev => {
+          const existingIds = new Set(prev.map(f => f.id))
+          const newItems = res.foods.filter(f => !existingIds.has(f.id))
+          const combined = [...prev, ...newItems]
+          if (res.total) {
+            setHasMore(combined.length < res.total)
+          } else {
+            setHasMore(newItems.length >= 80)
+          }
+          return combined
+        })
+      } else {
+        setHasMore(false)
+      }
+    } catch (err) {
+      console.warn('loadMore failed', err)
+    } finally {
+      setIsLoadingMore(false)
+    }
+  }
+
+  // Filter Food Database (already searched and categorized by backend or coach custom)
+  const filteredFoods = useMemo(() => {
+    if (selectedFoodCategory === 'coach_custom') {
+      if (!foodSearchQuery.trim()) return coachCustomFoods
+      const q = foodSearchQuery.toLowerCase()
+      return coachCustomFoods.filter(f => (f.nameFa || f.name || '').toLowerCase().includes(q))
+    }
+    return apiFoods
+  }, [selectedFoodCategory, coachCustomFoods, foodSearchQuery, apiFoods])
 
   // Food categories
   const foodCategories = useMemo(() => {
     return [
+      { id: 'coach_custom', label: `⭐ غذاهای من (${toPersianDigits(coachCustomFoods.length)})` },
       { id: 'stews_rice', label: 'خورش و پلو' },
       { id: 'traditional', label: 'سنتی و آش' },
       { id: 'bread_grains', label: 'نان و غلات' },
@@ -402,7 +511,7 @@ export default function NutritionPrescriptionSection({
       { id: 'fitness_protein', label: 'پروتئین فیتنس' },
       { id: 'fast_food', label: 'فست‌فود' },
     ]
-  }, [])
+  }, [coachCustomFoods.length])
 
   // Current Active Day Object
   const currentDay = weeklyDays[activeDayIdx] || {
@@ -410,6 +519,7 @@ export default function NutritionPrescriptionSection({
     isRestDay: false,
     targetKcal: Number(caloriesInput) || 2400,
     coachNotes: '',
+    mealNotes: { breakfast: '', lunch: '', dinner: '', snack: '' },
     meals: { breakfast: [], lunch: [], dinner: [], snack: [] },
   }
 
@@ -430,6 +540,79 @@ export default function NutritionPrescriptionSection({
       ...currentDay,
       coachNotes: notesText,
     }
+    const nextDays = { ...weeklyDays, [activeDayIdx]: updatedDay }
+    setWeeklyDays(nextDays)
+    notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, supplements, nextDays)
+  }
+
+  // Update Meal-level Notes
+  const handleMealNotesChange = (mealKey, noteText) => {
+    const dayMealNotes = { ...(currentDay.mealNotes || {}) }
+    dayMealNotes[mealKey] = noteText
+    const updatedDay = {
+      ...currentDay,
+      mealNotes: dayMealNotes,
+    }
+    const nextDays = { ...weeklyDays, [activeDayIdx]: updatedDay }
+    setWeeklyDays(nextDays)
+    notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, supplements, nextDays)
+  }
+
+  // Quick Append Meal Note Chip
+  const handleAppendMealNote = (mealKey, chipText) => {
+    const current = currentDay.mealNotes?.[mealKey] || ''
+    const next = current ? `${current} | ${chipText}` : chipText
+    handleMealNotesChange(mealKey, next)
+  }
+
+  // Quick Scale Item Portion
+  const handleScaleItemPortion = (mealKey, itemIdx, factor) => {
+    const dayMeals = { ...(currentDay.meals || {}) }
+    const mealList = [...(dayMeals[mealKey] || [])]
+    const item = mealList[itemIdx]
+    if (!item) return
+
+    const mult = Math.max(0.1, factor)
+    const scaledKcal = Math.round(Number(item.kcal || 0) * mult)
+    const scaledP = Math.round(Number(item.protein || 0) * mult * 10) / 10
+    const scaledC = Math.round(Number(item.carbs || 0) * mult * 10) / 10
+    const scaledF = Math.round(Number(item.fat || 0) * mult * 10) / 10
+
+    let newAmount = item.amount || ''
+    const gramMatch = newAmount.match(/(\d+)\s*گرم/)
+    if (gramMatch) {
+      const origG = Number(gramMatch[1])
+      const nextG = Math.round(origG * mult)
+      newAmount = newAmount.replace(gramMatch[0], `${toPersianDigits(nextG)} گرم`)
+    } else {
+      newAmount = `${item.amount || ''} (×${factor})`
+    }
+
+    mealList[itemIdx] = {
+      ...item,
+      amount: newAmount,
+      kcal: scaledKcal,
+      protein: scaledP,
+      carbs: scaledC,
+      fat: scaledF,
+    }
+    dayMeals[mealKey] = mealList
+
+    let dayKcal = 0
+    Object.values(dayMeals).forEach(arr => {
+      if (Array.isArray(arr)) {
+        arr.forEach(it => {
+          dayKcal += Number(it.kcal) || 0
+        })
+      }
+    })
+
+    const updatedDay = {
+      ...currentDay,
+      meals: dayMeals,
+      targetKcal: dayKcal,
+    }
+
     const nextDays = { ...weeklyDays, [activeDayIdx]: updatedDay }
     setWeeklyDays(nextDays)
     notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, supplements, nextDays)
@@ -575,15 +758,41 @@ export default function NutritionPrescriptionSection({
   const handleAddCustomFood = () => {
     if (!customFoodName.trim()) return
 
+    const kcalNum = Number(customFoodKcal) || 200
+    const pNum = Number(customFoodProtein) || 15
+    const cNum = Number(customFoodCarbs) || 20
+    const fNum = Number(customFoodFat) || 5
+
     const newItem = {
       id: `custom_${Date.now()}`,
+      foodId: `custom_${Date.now()}`,
       name: customFoodName.trim(),
-      amount: customFoodAmount.trim() || '۱ پرس',
-      kcal: Number(customFoodKcal) || 200,
-      protein: Number(customFoodProtein) || 15,
-      carbs: Number(customFoodCarbs) || 20,
-      fat: Number(customFoodFat) || 5,
+      amount: customFoodAmount.trim() || '۱ پرس (۱۰۰ گرم)',
+      kcal: kcalNum,
+      protein: pNum,
+      carbs: cNum,
+      fat: fNum,
       icon: customFoodIcon || '🍲',
+      note: customFoodPrepNote.trim(),
+      isCustom: true,
+    }
+
+    if (saveToCoachLibrary) {
+      persistCustomFood({
+        id: `coach_fav_${Date.now()}`,
+        nameFa: newItem.name,
+        nameEn: newItem.name,
+        icon: newItem.icon,
+        category: 'coach_custom',
+        categoryFa: 'غذاهای شخصی من',
+        defaultUnit: 'grams',
+        defaultAmount: 100,
+        kcalPer100g: kcalNum,
+        proteinPer100g: pNum,
+        carbsPer100g: cNum,
+        fatPer100g: fNum,
+        isHighProtein: pNum >= 15,
+      })
     }
 
     const dayMeals = { ...(currentDay.meals || {}) }
@@ -610,6 +819,65 @@ export default function NutritionPrescriptionSection({
     setWeeklyDays(nextDays)
     setIsCustomFoodModalOpen(false)
     setCustomFoodName('')
+    setCustomFoodPrepNote('')
+    notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, supplements, nextDays)
+  }
+
+  // Execute Copy Meal to target days or target slot
+  const handleExecuteCopyMeal = ({ mode, targetDays, targetSlot, sourceMealKey, sourceDayIdx }) => {
+    const nextDays = { ...weeklyDays }
+    const sourceDay = nextDays[sourceDayIdx] || currentDay
+    const sourceItems = JSON.parse(JSON.stringify(sourceDay.meals?.[sourceMealKey] || []))
+    const sourceNote = sourceDay.mealNotes?.[sourceMealKey] || ''
+
+    if (mode === 'other_slot' && targetSlot) {
+      const dayMeals = { ...(sourceDay.meals || {}) }
+      dayMeals[targetSlot] = sourceItems
+      const dayNotes = { ...(sourceDay.mealNotes || {}) }
+      dayNotes[targetSlot] = sourceNote
+
+      let dayKcal = 0
+      Object.values(dayMeals).forEach(arr => {
+        if (Array.isArray(arr)) {
+          arr.forEach(it => {
+            dayKcal += Number(it.kcal) || 0
+          })
+        }
+      })
+
+      nextDays[sourceDayIdx] = {
+        ...sourceDay,
+        meals: dayMeals,
+        mealNotes: dayNotes,
+        targetKcal: dayKcal,
+      }
+    } else if (Array.isArray(targetDays)) {
+      targetDays.forEach(dayIdx => {
+        const targetD = nextDays[dayIdx] || {}
+        const dayMeals = { ...(targetD.meals || {}) }
+        dayMeals[sourceMealKey] = JSON.parse(JSON.stringify(sourceItems))
+        const dayNotes = { ...(targetD.mealNotes || {}) }
+        dayNotes[sourceMealKey] = sourceNote
+
+        let dayKcal = 0
+        Object.values(dayMeals).forEach(arr => {
+          if (Array.isArray(arr)) {
+            arr.forEach(it => {
+              dayKcal += Number(it.kcal) || 0
+            })
+          }
+        })
+
+        nextDays[dayIdx] = {
+          ...targetD,
+          meals: dayMeals,
+          mealNotes: dayNotes,
+          targetKcal: dayKcal,
+        }
+      })
+    }
+
+    setWeeklyDays(nextDays)
     notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, supplements, nextDays)
   }
 
@@ -735,6 +1003,15 @@ export default function NutritionPrescriptionSection({
     text += `👤 شاگرد: ${selectedTrainee?.name || 'ورزشکار'}\n`
     text += `🎯 کالری هدف: ${toPersianDigits(caloriesInput)} kcal | پروتئین: ${toPersianDigits(proteinInput)}g | کربو: ${toPersianDigits(carbsInput)}g | چربی: ${toPersianDigits(fatsInput)}g\n`
     text += `💧 آب روزانه: ${toPersianDigits(waterInput)} لیتر\n`
+
+    const restrictionsStr = DIETARY_RESTRICTIONS
+      .filter(r => dietaryRestrictions.includes(r.id) && r.id !== 'none')
+      .map(r => `${r.icon} ${r.label}`)
+      .join(' | ')
+    if (restrictionsStr) {
+      text += `🛡️ حساسیت/رژیم خاص: ${restrictionsStr}\n`
+    }
+
     if (generalNotes) text += `📌 نکات مربی: ${generalNotes}\n`
     text += `\n─────────────────────\n`
 
@@ -746,11 +1023,15 @@ export default function NutritionPrescriptionSection({
 
       MEAL_CATEGORIES.forEach(cat => {
         const items = dayData.meals?.[cat.key] || []
-        if (items.length > 0) {
+        const mealNote = dayData.mealNotes?.[cat.key]
+        if (items.length > 0 || mealNote) {
           text += `  • *${cat.label}:*\n`
+          if (mealNote) {
+            text += `    📝 دستور مربی: ${mealNote}\n`
+          }
           items.forEach(it => {
             text += `    - ${it.name} (${it.amount || ''}) [${toPersianDigits(it.kcal)} cal, ${toPersianDigits(it.protein)}g P]`
-            if (it.note) text += ` ⚠️ جایگزین/نکته: ${it.note}`
+            if (it.note) text += ` ⚠️ نکته: ${it.note}`
             text += `\n`
           })
         }
@@ -882,6 +1163,23 @@ export default function NutritionPrescriptionSection({
             />
           </div>
         </div>
+
+        {/* Trainee Dietary Restrictions & Allergies Selector */}
+        <DietaryRestrictionsPicker
+          selectedRestrictions={dietaryRestrictions}
+          onChange={newRestrictions => {
+            setDietaryRestrictions(newRestrictions)
+            const fullPlan = { ...buildOfficialPlan(), dietaryRestrictions: newRestrictions }
+            onUpdateNutrition?.({
+              targetCalories: Number(caloriesInput) || 2400,
+              proteinGrams: Number(proteinInput) || 160,
+              carbsGrams: Number(carbsInput) || 260,
+              fatsGrams: Number(fatsInput) || 65,
+              waterTargetLiters: Number(waterInput) || 3,
+              supplements,
+            }, fullPlan)
+          }}
+        />
 
         {/* Metabolic Calculator Collapsible Drawer */}
         {showCalculator && (
@@ -1350,12 +1648,24 @@ export default function NutritionPrescriptionSection({
                       <span className="font-extrabold text-[var(--label)]">{mCategory.label}</span>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       {mealTotalKcal > 0 && (
                         <span className="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 me-1">
                           {toPersianDigits(mealTotalKcal)} kcal
                         </span>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCopyMealSourceKey(mCategory.key)
+                          setIsCopyMealModalOpen(true)
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/25 text-[10.5px] font-bold cursor-pointer transition-colors"
+                        title="کپی این وعده به سایر روزها یا سایر وعده‌ها"
+                      >
+                        <Icon name="copy" size={11} />
+                        <span>کپی وعده</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleOpenAutoBalance(mCategory.key)}
@@ -1377,12 +1687,15 @@ export default function NutritionPrescriptionSection({
                         type="button"
                         onClick={() => {
                           setTargetMealKey(mCategory.key)
+                          setCustomFoodName('')
+                          setCustomFoodPrepNote('')
                           setIsCustomFoodModalOpen(true)
                         }}
-                        className="p-1 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-[var(--label-2)] text-[10.5px] font-bold cursor-pointer transition-colors"
-                        title="افزودن دستی غذای دلخواه"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-[10.5px] font-bold cursor-pointer transition-colors"
+                        title="افزودن دستی غذای دلخواه با کالری و ماکروها"
                       >
-                        ✏️
+                        <span>➕</span>
+                        <span>غذای دستی</span>
                       </button>
                     </div>
                   </div>
@@ -1390,60 +1703,127 @@ export default function NutritionPrescriptionSection({
                   {/* Food Items List */}
                   {items.length > 0 ? (
                     <div className="space-y-1.5">
-                      {items.map((item, idx) => (
-                        <div
-                          key={item.id || idx}
-                          className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--sep)] group shadow-2xs"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-base shrink-0">{item.icon || '🍲'}</span>
-                            <div className="min-w-0">
-                              <span className="font-bold text-[var(--label)] truncate block">
-                                {item.name}
-                              </span>
-                              <div className="text-[10px] text-[var(--label-3)] font-mono flex items-center gap-1">
-                                <span>{item.amount}</span>
-                                {item.note && <span className="text-amber-600 dark:text-amber-400">({item.note})</span>}
+                      {items.map((item, idx) => {
+                        const itemConflicts = checkFoodConflicts(item, dietaryRestrictions)
+                        return (
+                          <div
+                            key={item.id || idx}
+                            className={`flex items-center justify-between text-xs p-2.5 rounded-xl bg-[var(--surface)] border group shadow-2xs ${
+                              itemConflicts.length > 0
+                                ? 'border-amber-500/50 bg-amber-500/5'
+                                : 'border-[var(--sep)]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-base shrink-0">{item.icon || '🍲'}</span>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="font-bold text-[var(--label)] truncate">
+                                    {item.name}
+                                  </span>
+                                  {itemConflicts.map((c, ci) => (
+                                    <span
+                                      key={ci}
+                                      className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[9px] font-bold"
+                                      title={c.message}
+                                    >
+                                      ⚠️ {c.restrictionLabel}
+                                    </span>
+                                  ))}
+                                </div>
+                                <div className="text-[10px] text-[var(--label-3)] font-mono flex items-center gap-1 flex-wrap">
+                                  <span>{item.amount}</span>
+                                  {item.note && <span className="text-amber-600 dark:text-amber-400">({item.note})</span>}
+                                </div>
                               </div>
                             </div>
-                          </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
-                            <div className="text-end font-mono text-[10.5px]">
-                              <div className="font-bold text-emerald-600 dark:text-emerald-400">
-                                {toPersianDigits(item.kcal)} kcal
+                            <div className="flex items-center gap-2 shrink-0">
+                              <div className="flex items-center gap-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleScaleItemPortion(mCategory.key, idx, 0.75)}
+                                  className="px-1 py-0.5 rounded bg-[var(--surface-2)] hover:bg-[var(--surface)] text-[9px] font-mono text-[var(--label-2)] border border-[var(--sep)] cursor-pointer"
+                                  title="کاهش ۲۵٪ مقدار"
+                                >
+                                  -25%
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleScaleItemPortion(mCategory.key, idx, 1.25)}
+                                  className="px-1 py-0.5 rounded bg-[var(--surface-2)] hover:bg-[var(--surface)] text-[9px] font-mono text-[var(--label-2)] border border-[var(--sep)] cursor-pointer"
+                                  title="افزایش ۲۵٪ مقدار"
+                                >
+                                  +25%
+                                </button>
                               </div>
-                              <div className="text-[9.5px] text-[var(--label-3)]">
-                                P:{toPersianDigits(item.protein || 0)} C:{toPersianDigits(item.carbs || 0)} F:{toPersianDigits(item.fat || 0)}
+
+                              <div className="text-end font-mono text-[10.5px]">
+                                <div className="font-bold text-emerald-600 dark:text-emerald-400">
+                                  {toPersianDigits(item.kcal)} kcal
+                                </div>
+                                <div className="text-[9.5px] text-[var(--label-3)]">
+                                  P:{toPersianDigits(item.protein || 0)} C:{toPersianDigits(item.carbs || 0)} F:{toPersianDigits(item.fat || 0)}
+                                </div>
                               </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleOpenSubstitutes(item, mCategory.key, idx)}
+                                className="text-[var(--label-3)] hover:text-emerald-500 p-1 cursor-pointer transition-colors"
+                                title="جایگزین‌های معادل پروتئین"
+                              >
+                                <span className="text-xs">🔄</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveFoodFromMeal(mCategory.key, idx)}
+                                className="text-[var(--label-3)] hover:text-rose-500 p-1 cursor-pointer transition-colors"
+                                title="حذف غذا"
+                              >
+                                <Icon name="trash" size={12} />
+                              </button>
                             </div>
-
-                            <button
-                              type="button"
-                              onClick={() => handleOpenSubstitutes(item, mCategory.key, idx)}
-                              className="text-[var(--label-3)] hover:text-emerald-500 p-1 cursor-pointer transition-colors"
-                              title="جایگزین‌های معادل پروتئین"
-                            >
-                              <span className="text-xs">🔄</span>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveFoodFromMeal(mCategory.key, idx)}
-                              className="text-[var(--label-3)] hover:text-rose-500 p-1 cursor-pointer transition-colors"
-                              title="حذف غذا"
-                            >
-                              <Icon name="trash" size={12} />
-                            </button>
                           </div>
-                        </div>
-                      ))}
+                        )
+                      })}
                     </div>
                   ) : (
                     <div className="text-xs text-[var(--label-3)] py-4 text-center">
                       هنوز غذایی به وعده {mCategory.label} اضافه نشده است.
                     </div>
                   )}
+
+                  {/* Meal Notes / Instructions with Coach Quick Chips */}
+                  <div className="pt-2 border-t border-[var(--sep)] space-y-1.5 mt-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold text-[var(--label-2)] flex items-center gap-1">
+                        <span>📝</span>
+                        <span>توضیحات و دستور مربی برای وعده {mCategory.label}:</span>
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      value={currentDay.mealNotes?.[mCategory.key] || ''}
+                      onChange={e => handleMealNotesChange(mCategory.key, e.target.value)}
+                      placeholder="مثلاً: قبل تمرین همراه با سالاد و آب فراوان مصرف شود..."
+                      className="w-full px-2.5 py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[10.5px] text-[var(--label)] focus:outline-none focus:border-emerald-500"
+                    />
+                    <div className="flex items-center gap-1 overflow-x-auto scrollbar-none text-[9.5px]">
+                      <span className="text-[var(--label-3)] shrink-0">افزودن سریع:</span>
+                      {['۴۵ دقیقه قبل تمرین', 'بلافاصله بعد تمرین', 'همراه سالاد و لیموترش', 'بدون روغن و نمک', 'با ۲ لیوان آب', '۱ ساعت قبل خواب'].map(chip => (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => handleAppendMealNote(mCategory.key, chip)}
+                          className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--sep)] text-[var(--label-2)] hover:border-emerald-500 hover:text-emerald-600 transition-colors shrink-0 cursor-pointer"
+                        >
+                          +{chip}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 {items.length > 0 && (
@@ -1460,95 +1840,16 @@ export default function NutritionPrescriptionSection({
         </div>
       </div>
 
-      {/* 3. Supplement Prescription Schedule */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3">
-        <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5 flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <Icon name="activity" size={16} className="text-amber-500" />
-            <h3 className="text-xs sm:text-sm font-black text-[var(--label)] m-0">
-              جدول زمان‌بندی و تجویز مکمل‌های ورزشی شاگرد
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsAddingSupplement(v => !v)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
-          >
-            <Icon name={isAddingSupplement ? 'xmark' : 'plus'} size={13} />
-            <span>{isAddingSupplement ? 'انصراف' : 'افزودن مکمل'}</span>
-          </button>
-        </div>
-
-        {/* Add Supplement Form */}
-        {isAddingSupplement && (
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-2.5 text-xs">
-            <div className="font-bold text-amber-700 dark:text-amber-400">افزودن مکمل جدید به نسخه شاگرد:</div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input
-                type="text"
-                placeholder="نام مکمل (مثلاً کراتین، گلوتامین)"
-                value={newSupName}
-                onChange={e => setNewSupName(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none text-xs"
-              />
-              <input
-                type="text"
-                placeholder="دوز مصرفی (مثلاً ۵ گرم یا ۱ اسکوپ)"
-                value={newSupDosage}
-                onChange={e => setNewSupDosage(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none text-xs"
-              />
-              <input
-                type="text"
-                placeholder="زمان مصرف (مثلاً ناشتا یا بعد تمرین)"
-                value={newSupTiming}
-                onChange={e => setNewSupTiming(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none text-xs"
-              />
-            </div>
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={handleAddSupplement}
-                className="px-4 py-1.5 rounded-xl bg-amber-600 text-white font-black cursor-pointer shadow-xs hover:bg-amber-500 text-xs"
-              >
-                ثبت مکمل
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Supplements List */}
-        <div className="space-y-2">
-          {supplements.map((sup, idx) => (
-            <div
-              key={idx}
-              className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-center justify-between text-xs"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-xs shrink-0 border border-amber-500/20">
-                  {toPersianDigits(idx + 1)}
-                </div>
-                <div className="min-w-0">
-                  <div className="font-extrabold text-[var(--label)] truncate">{sup.name}</div>
-                  <div className="text-[10.5px] text-[var(--label-3)] mt-0.5 font-mono truncate">
-                    دوز مصرف: {sup.dosage} • زمان مصرف: {sup.timing}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleRemoveSupplement(idx)}
-                className="p-1 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer transition-colors shrink-0"
-                title="حذف مکمل"
-              >
-                <Icon name="trash" size={13} />
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* 3. High-Speed Athletic Supplement Studio */}
+      <CoachSupplementStudio
+        supplements={supplements}
+        onChangeSupplements={newSups => {
+          setSupplements(newSups)
+          notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, newSups, weeklyDays)
+        }}
+        traineeName={selectedTrainee?.name}
+        toast={toast}
+      />
 
       {/* 4. Food Database Search & Picker Modal (متصل به بانک غذای ایرانی FOOD_DATABASE) */}
       <AnimatePresence>
@@ -1566,9 +1867,19 @@ export default function NutritionPrescriptionSection({
                     <Icon name="apple" size={16} />
                   </div>
                   <div>
-                    <h3 className="text-xs sm:text-sm font-black text-[var(--label)] m-0">
-                      بانک جامع غذاهای ایرانی و فیتنس
-                    </h3>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <h3 className="text-xs sm:text-sm font-black text-[var(--label)] m-0">
+                        بانک جامع غذاهای ایرانی و فیتنس
+                      </h3>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] font-black border font-mono ${
+                        isDatabaseConnected
+                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                          : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+                      }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${isDatabaseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+                        {totalDatabaseCount > 0 ? `${toPersianDigits(totalDatabaseCount)} غذا` : 'پایگاه جامع'}
+                      </span>
+                    </div>
                     <p className="text-[10.5px] text-[var(--label-3)] m-0">
                       افزودن به وعده «{MEAL_CATEGORIES.find(m => m.key === targetMealKey)?.label}» روز {WEEK_DAYS_FA[activeDayIdx]?.name}
                     </p>
@@ -1722,6 +2033,7 @@ export default function NutritionPrescriptionSection({
               <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
                 {filteredFoods.map(food => {
                   const isSelected = selectedFoodItem?.id === food.id
+                  const itemConflicts = checkFoodConflicts(food, dietaryRestrictions)
                   return (
                     <div
                       key={food.id}
@@ -1733,7 +2045,9 @@ export default function NutritionPrescriptionSection({
                       className={`p-2.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between text-xs ${
                         isSelected
                           ? 'bg-emerald-500/10 border-emerald-500 text-[var(--label)] font-bold'
-                          : 'bg-[var(--surface-2)] border-[var(--sep)] text-[var(--label-2)] hover:border-emerald-500/40'
+                          : itemConflicts.length > 0
+                            ? 'bg-amber-500/5 border-amber-500/40 text-[var(--label-2)] hover:border-amber-500'
+                            : 'bg-[var(--surface-2)] border-[var(--sep)] text-[var(--label-2)] hover:border-emerald-500/40'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
@@ -1741,8 +2055,16 @@ export default function NutritionPrescriptionSection({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-extrabold text-[var(--label)] truncate">
-                              {food.nameFa}
+                              {food.nameFa || food.name}
                             </span>
+                            {itemConflicts.length > 0 && (
+                              <span
+                                className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 font-mono text-[9px] font-black shrink-0"
+                                title={itemConflicts.map(c => c.message).join(' | ')}
+                              >
+                                ⚠️ {itemConflicts[0].restrictionLabel}
+                              </span>
+                            )}
                             {(food.isHighProtein || (food.proteinPer100g >= 12) || ((food.percentEnergy || 0) >= 0.25)) && (
                               <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[9px] font-black shrink-0">
                                 ⚡ {toPersianDigits(food.proteinPer100g)}g
@@ -1773,7 +2095,56 @@ export default function NutritionPrescriptionSection({
                     </div>
                   )
                 })}
+
+                {filteredFoods.length === 0 && !isLoadingFoods && (
+                  <div className="text-center py-6 px-4 space-y-3 bg-[var(--surface-2)] rounded-2xl border border-dashed border-[var(--sep)]">
+                    <div className="text-2xl">🔍</div>
+                    <div className="text-xs font-bold text-[var(--label)]">
+                      {foodSearchQuery ? `غذای «${foodSearchQuery}» در بانک داده یافت نشد.` : 'غذایی برای نمایش وجود ندارد.'}
+                    </div>
+                    <p className="text-[11px] text-[var(--label-3)] max-w-xs mx-auto">
+                      می‌توانید همین غذا را به همراه مقدار، کالری، پروتئین و ماکروها به عنوان غذای دست‌نویس ثبت کنید.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsFoodPickerOpen(false)
+                        setCustomFoodName(foodSearchQuery.trim())
+                        setCustomFoodPrepNote('')
+                        setIsCustomFoodModalOpen(true)
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md cursor-pointer transition-all active:scale-95"
+                    >
+                      <span>➕</span>
+                      <span>ثبت دستی «{foodSearchQuery || 'غذای جدید'}» با کالری و ماکروها</span>
+                    </button>
+                  </div>
+                )}
               </div>
+
+              {/* Load More Button for Complete Database Access */}
+              {hasMore && (
+                <div className="pt-1 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={handleLoadMore}
+                    disabled={isLoadingMore}
+                    className="w-full py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-[11px] flex items-center justify-center gap-2 border border-[var(--sep)] cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+                  >
+                    {isLoadingMore ? (
+                      <span className="animate-pulse">در حال دریافت موارد بیشتر...</span>
+                    ) : (
+                      <>
+                        <Icon name="arrowDown" size={12} />
+                        <span>بارگذاری بیشتر (+۸۰ غذا)</span>
+                        <span className="text-[10px] text-[var(--label-3)] font-mono">
+                          ({toPersianDigits(filteredFoods.length)}{totalDatabaseCount > 0 ? ` از ${toPersianDigits(totalDatabaseCount)}` : ''})
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
 
               {/* Portion Amount, Unit & Live Macro Preview */}
               {selectedFoodItem && pickerItemDetails && (
@@ -1884,24 +2255,40 @@ export default function NutritionPrescriptionSection({
               )}
 
               {/* Modal Footer */}
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--sep)]">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--sep)] flex-wrap">
                 <button
                   type="button"
-                  onClick={() => setIsFoodPickerOpen(false)}
-                  className="px-3.5 py-1.5 rounded-xl border border-[var(--sep)] text-[var(--label-2)] text-xs font-bold cursor-pointer"
+                  onClick={() => {
+                    setIsFoodPickerOpen(false)
+                    setCustomFoodName(foodSearchQuery.trim())
+                    setCustomFoodPrepNote('')
+                    setIsCustomFoodModalOpen(true)
+                  }}
+                  className="text-[11px] text-amber-600 dark:text-amber-400 font-bold hover:underline cursor-pointer flex items-center gap-1"
                 >
-                  انصراف
+                  <span>✏️</span>
+                  <span>غذای مورد نظر در لیست نیست؟ افزودن دستی</span>
                 </button>
 
-                <button
-                  type="button"
-                  disabled={!selectedFoodItem}
-                  onClick={handleAddFoodToMeal}
-                  className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-black shadow-xs cursor-pointer inline-flex items-center gap-1.5"
-                >
-                  <Icon name="plus" size={13} />
-                  <span>افزودن به وعده غذایی</span>
-                </button>
+                <div className="flex items-center gap-2 ms-auto">
+                  <button
+                    type="button"
+                    onClick={() => setIsFoodPickerOpen(false)}
+                    className="px-3.5 py-1.5 rounded-xl border border-[var(--sep)] text-[var(--label-2)] text-xs font-bold cursor-pointer"
+                  >
+                    انصراف
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={!selectedFoodItem}
+                    onClick={handleAddFoodToMeal}
+                    className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-black shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <Icon name="plus" size={13} />
+                    <span>افزودن به وعده غذایی</span>
+                  </button>
+                </div>
               </div>
             </motion.div>
           </div>
@@ -1910,114 +2297,181 @@ export default function NutritionPrescriptionSection({
 
       {/* 5. Custom Food Item Modal */}
       <AnimatePresence>
-        {isCustomFoodModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-text">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-[var(--surface)] border border-[var(--sep)] shadow-2xl rounded-3xl p-5 w-full max-w-md space-y-3.5 text-start font-sans"
-            >
-              <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5">
-                <h3 className="text-sm font-black text-[var(--label)] m-0">
-                  افزودن غذای دست‌نویس / سفارشی
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setIsCustomFoodModalOpen(false)}
-                  className="p-1 rounded-xl text-[var(--label-3)] hover:text-[var(--label)]"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="space-y-2.5 text-xs">
-                <div>
-                  <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">نام غذا:</label>
-                  <input
-                    type="text"
-                    value={customFoodName}
-                    onChange={e => setCustomFoodName(e.target.value)}
-                    placeholder="مثلاً: اوتمیل سفارشی با کره بادام‌زمینی"
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)]"
-                  />
+        {isCustomFoodModalOpen && (() => {
+          const customConflicts = checkFoodConflicts(
+            { name: customFoodName, carbs: customFoodCarbs },
+            dietaryRestrictions
+          )
+          return (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-text">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                className="bg-[var(--surface)] border border-[var(--sep)] shadow-2xl rounded-3xl p-5 w-full max-w-md space-y-3.5 text-start font-sans"
+              >
+                <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">{customFoodIcon}</span>
+                    <h3 className="text-sm font-black text-[var(--label)] m-0">
+                      افزودن غذای دست‌نویس / سفارشی
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomFoodModalOpen(false)}
+                    className="p-1 rounded-xl text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer"
+                  >
+                    ✕
+                  </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-2.5 text-xs">
+                  {/* Icon Picker */}
                   <div>
-                    <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">مقدار و واحد:</label>
+                    <label className="text-[10.5px] font-bold text-[var(--label-3)] block mb-1">
+                      آیکون غذا:
+                    </label>
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                      {['🍲', '🥗', '🥩', '🍗', '🐟', '🍳', '🥣', '🥪', '🥑', '🥛', '🥞', '🍚'].map(emoji => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          onClick={() => setCustomFoodIcon(emoji)}
+                          className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center border cursor-pointer transition-all ${
+                            customFoodIcon === emoji
+                              ? 'bg-emerald-500/20 border-emerald-500 scale-110'
+                              : 'bg-[var(--surface-2)] border-[var(--sep)] hover:border-emerald-500/30'
+                          }`}
+                        >
+                          {emoji}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">نام غذا:</label>
                     <input
                       type="text"
-                      value={customFoodAmount}
-                      onChange={e => setCustomFoodAmount(e.target.value)}
-                      placeholder="۱ کاسه (۱۵۰ گرم)"
-                      className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)]"
+                      value={customFoodName}
+                      onChange={e => setCustomFoodName(e.target.value)}
+                      placeholder="مثلاً: اوتمیل سفارشی با کره بادام‌زمینی"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
+                  {/* Conflict alert preview */}
+                  {customConflicts.length > 0 && (
+                    <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10.5px] text-amber-800 dark:text-amber-300 space-y-0.5">
+                      <span className="font-bold block">⚠️ هشدار تداخل با حساسیت‌های شاگرد:</span>
+                      {customConflicts.map((c, i) => (
+                        <div key={i}>• {c.message}</div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">مقدار و واحد:</label>
+                      <input
+                        type="text"
+                        value={customFoodAmount}
+                        onChange={e => setCustomFoodAmount(e.target.value)}
+                        placeholder="۱ کاسه (۱۵۰ گرم)"
+                        className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">کالری (kcal):</label>
+                      <input
+                        type="number"
+                        value={customFoodKcal}
+                        onChange={e => setCustomFoodKcal(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-mono font-bold focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="text-[10px] font-bold text-rose-500 block mb-1">پروتئین (گرم):</label>
+                      <input
+                        type="number"
+                        value={customFoodProtein}
+                        onChange={e => setCustomFoodProtein(e.target.value)}
+                        className="w-full px-2 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-mono text-center font-bold focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-bold text-amber-500 block mb-1">کربوهیدرات (گرم):</label>
+                      <input
+                        type="number"
+                        value={customFoodCarbs}
+                        onChange={e => setCustomFoodCarbs(e.target.value)}
+                        className="w-full px-2 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-mono text-center font-bold focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-bold text-blue-500 block mb-1">چربی (گرم):</label>
+                      <input
+                        type="number"
+                        value={customFoodFat}
+                        onChange={e => setCustomFoodFat(e.target.value)}
+                        className="w-full px-2 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-mono text-center font-bold focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Preparation Note */}
                   <div>
-                    <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">کالری (kcal):</label>
+                    <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">دستور پخت یا توضیح مربی:</label>
                     <input
-                      type="number"
-                      value={customFoodKcal}
-                      onChange={e => setCustomFoodKcal(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-mono font-bold"
+                      type="text"
+                      value={customFoodPrepNote}
+                      onChange={e => setCustomFoodPrepNote(e.target.value)}
+                      placeholder="مثلاً: بدون روغن، گریل شود، همراه لیموترش تازه"
+                      className="w-full px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
+
+                  {/* Save to Coach Library Checkbox */}
+                  <label className="flex items-center gap-2 p-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] cursor-pointer text-[11px]">
+                    <input
+                      type="checkbox"
+                      checked={saveToCoachLibrary}
+                      onChange={e => setSaveToCoachLibrary(e.target.checked)}
+                      className="accent-emerald-600 rounded cursor-pointer"
+                    />
+                    <span className="font-bold text-[var(--label)]">
+                      ذخیره در کتابخانه غذاهای من (⭐ غذاهای شخصی برای مراجعات بعدی)
+                    </span>
+                  </label>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="text-[10px] font-bold text-rose-500 block mb-1">پروتئین (گرم):</label>
-                    <input
-                      type="number"
-                      value={customFoodProtein}
-                      onChange={e => setCustomFoodProtein(e.target.value)}
-                      className="w-full px-2 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-mono text-center font-bold"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] font-bold text-amber-500 block mb-1">کربوهیدرات (گرم):</label>
-                    <input
-                      type="number"
-                      value={customFoodCarbs}
-                      onChange={e => setCustomFoodCarbs(e.target.value)}
-                      className="w-full px-2 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-mono text-center font-bold"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] font-bold text-blue-500 block mb-1">چربی (گرم):</label>
-                    <input
-                      type="number"
-                      value={customFoodFat}
-                      onChange={e => setCustomFoodFat(e.target.value)}
-                      className="w-full px-2 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-mono text-center font-bold"
-                    />
-                  </div>
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--sep)]">
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomFoodModalOpen(false)}
+                    className="px-3.5 py-1.5 rounded-xl border border-[var(--sep)] text-[var(--label-2)] text-xs font-bold cursor-pointer"
+                  >
+                    انصراف
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddCustomFood}
+                    className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-xs cursor-pointer"
+                  >
+                    افزودن غذا به وعده
+                  </button>
                 </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--sep)]">
-                <button
-                  type="button"
-                  onClick={() => setIsCustomFoodModalOpen(false)}
-                  className="px-3.5 py-1.5 rounded-xl border border-[var(--sep)] text-[var(--label-2)] text-xs font-bold"
-                >
-                  انصراف
-                </button>
-                <button
-                  type="button"
-                  onClick={handleAddCustomFood}
-                  className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black"
-                >
-                  افزودن غذا
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
+              </motion.div>
+            </div>
+          )
+        })()}
       </AnimatePresence>
 
       {/* 6. Copy Day Modal */}
@@ -2134,6 +2588,16 @@ export default function NutritionPrescriptionSection({
         initialTargetKcal={Math.round((Number(caloriesInput) || 2400) / 4)}
         mealTitle={MEAL_CATEGORIES.find(m => m.key === autoBalanceTargetMealKey)?.label || 'وعده'}
         onAddItems={handleAddAutoBalancedItems}
+      />
+
+      {/* 10. Smart Copy Meal Modal */}
+      <CopyMealModal
+        isOpen={isCopyMealModalOpen}
+        onClose={() => setIsCopyMealModalOpen(false)}
+        sourceMealKey={copyMealSourceKey}
+        sourceMealLabel={MEAL_CATEGORIES.find(m => m.key === copyMealSourceKey)?.label || 'این وعده'}
+        sourceDayIdx={activeDayIdx}
+        onCopyMeal={handleExecuteCopyMeal}
       />
     </div>
   )

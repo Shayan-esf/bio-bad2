@@ -5,6 +5,7 @@ import Icon from '../../../../components/ui/Icon.jsx'
 import { Thumb } from '../../../../components/media/Media.jsx'
 import { EXIDX } from '../../../../lib/exercise/exercises.js'
 import TraineeMuscleAnalyticsSection from '../muscle-analytics/TraineeMuscleAnalyticsSection.jsx'
+import WorkoutSetSchemePicker from '../../../../components/workout/WorkoutSetSchemePicker.jsx'
 
 // ── Periodization Phases Master Spec ─────────────────────────────────────────
 export const PERIODIZATION_PHASES = {
@@ -180,6 +181,12 @@ export default function WorkoutBuilderSection({
       if (!ex.interExerciseRestSec) onUpdateExerciseField(ex.id, 'interExerciseRestSec', 10)
       if (!ex.interRoundRestSec) onUpdateExerciseField(ex.id, 'interRoundRestSec', 90)
     }
+  }
+
+  const handleApplySetScheme = (exId, scheme) => {
+    onUpdateExerciseField(exId, 'sets', scheme.sets)
+    onUpdateExerciseField(exId, 'reps', scheme.reps)
+    onUpdateExerciseField(exId, 'setScheme', scheme.display)
   }
 
   return (
@@ -389,18 +396,8 @@ export default function WorkoutBuilderSection({
         </div>
       </div>
 
-      {/* 2. Trainee Muscle Distribution & Biomechanics Heatmap Section (Prominently Placed) */}
-      {showMuscleReport && (
-        <div className="pt-0.5">
-          <TraineeMuscleAnalyticsSection
-            selectedTrainee={selectedTrainee}
-            activeDayIdx={activeDayIdx}
-          />
-        </div>
-      )}
-
-      {/* 3. Days Tabs & Exercise List Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
+      {/* 2. Days Tabs & Exercise List Card (Top Priority Workout Builder) */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4 min-h-[580px]">
         {/* Days Navigation Bar */}
         <div className="flex items-center justify-between gap-2 overflow-x-auto pb-2 border-b border-[var(--sep)]">
           <div className="flex items-center gap-1.5">
@@ -468,13 +465,13 @@ export default function WorkoutBuilderSection({
 
             {/* Exercises List (Desktop Table + Mobile Responsive Cards) */}
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--sep)]">
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--sep)] min-h-[500px] pb-40">
               <table className="w-full text-start text-xs border-collapse">
                 <thead>
                   <tr className="bg-[var(--surface-2)] border-b border-[var(--sep)] text-[var(--label-3)] text-[11px] font-bold">
                     <th className="p-3 text-start">حرکت ورزشی و نکات مربی</th>
-                    <th className="p-3 text-center w-24">ست و گروه</th>
-                    <th className="p-3 text-center w-20">تکرار</th>
+                    <th className="p-3 text-center w-28">ست و گروه</th>
+                    <th className="p-3 text-center w-36">تکرار</th>
                     <th className="p-3 text-center w-16">RPE</th>
                     <th className="p-3 text-center w-24">استراحت</th>
                     <th className="p-3 text-center w-36">بار هدف (% 1RM)</th>
@@ -567,20 +564,23 @@ export default function WorkoutBuilderSection({
                           </div>
                         </td>
 
-                        {/* Sets & Superset Order */}
+                        {/* Sets & Superset Order with Integrated Dropdown */}
                         <td className="p-2 text-center">
                           <div className="flex items-center justify-center gap-1">
-                            <input
+                            <WorkoutSetSchemePicker
+                              mode="input"
                               type="number"
                               value={ex.sets}
-                              onChange={e => onUpdateExerciseField(ex.id, 'sets', e.target.value)}
-                              className="w-12 text-center py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] font-bold text-[var(--label)] focus:outline-none focus:border-amber-500"
+                              onChange={val => onUpdateExerciseField(ex.id, 'sets', val)}
+                              onSelect={scheme => handleApplySetScheme(ex.id, scheme)}
+                              inputWidth="w-12"
+                              placeholder="ست"
                             />
                             {/* Superset Toggle Button */}
                             <button
                               type="button"
                               onClick={() => handleToggleSuperset(ex, 'A')}
-                              className={`p-1 rounded-md text-[10px] font-bold border transition-colors cursor-pointer ${
+                              className={`p-1 rounded-md text-[10px] font-bold border transition-colors cursor-pointer shrink-0 ${
                                 isSuperset
                                   ? 'bg-purple-600 text-white border-purple-600'
                                   : 'bg-[var(--surface-2)] text-[var(--label-3)] border-[var(--sep)] hover:text-purple-600'
@@ -592,13 +592,15 @@ export default function WorkoutBuilderSection({
                           </div>
                         </td>
 
-                        {/* Reps */}
+                        {/* Reps with Integrated Dropdown */}
                         <td className="p-2 text-center">
-                          <input
-                            type="text"
+                          <WorkoutSetSchemePicker
+                            mode="input"
                             value={ex.reps}
-                            onChange={e => onUpdateExerciseField(ex.id, 'reps', e.target.value)}
-                            className="w-16 text-center py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] font-mono text-[var(--label)] focus:outline-none focus:border-amber-500"
+                            onChange={val => onUpdateExerciseField(ex.id, 'reps', val)}
+                            onSelect={scheme => handleApplySetScheme(ex.id, scheme)}
+                            inputWidth="w-28"
+                            placeholder="تکرار"
                           />
                         </td>
 
@@ -790,25 +792,42 @@ export default function WorkoutBuilderSection({
                       </button>
                     )}
 
+                    {/* Suggested Set Scheme Picker for Mobile */}
+                    <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[var(--surface)] border border-[var(--sep)]">
+                      <span className="text-[10.5px] font-bold text-[var(--label-2)] flex items-center gap-1 shrink-0">
+                        <Icon name="sparkles" size={12} className="text-emerald-500" />
+                        <span>ست پیشنهادی:</span>
+                      </span>
+                      <WorkoutSetSchemePicker
+                        value={ex.setScheme}
+                        onSelect={scheme => handleApplySetScheme(ex.id, scheme)}
+                      />
+                    </div>
+
                     {/* Compact Inputs Grid */}
                     <div className="grid grid-cols-4 gap-1.5 text-[11px]">
-                      <div className="p-1.5 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-center">
-                        <span className="block text-[9.5px] text-[var(--label-3)]">ست</span>
-                        <input
+                      <div className="p-1 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-center">
+                        <span className="block text-[9.5px] text-[var(--label-3)] mb-0.5">ست</span>
+                        <WorkoutSetSchemePicker
+                          mode="input"
                           type="number"
                           value={ex.sets}
-                          onChange={e => onUpdateExerciseField(ex.id, 'sets', e.target.value)}
-                          className="w-full text-center font-bold text-[var(--label)] bg-transparent focus:outline-none"
+                          onChange={val => onUpdateExerciseField(ex.id, 'sets', val)}
+                          onSelect={scheme => handleApplySetScheme(ex.id, scheme)}
+                          inputWidth="w-full"
+                          placeholder="ست"
                         />
                       </div>
 
-                      <div className="p-1.5 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-center">
-                        <span className="block text-[9.5px] text-[var(--label-3)]">تکرار</span>
-                        <input
-                          type="text"
+                      <div className="p-1 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-center">
+                        <span className="block text-[9.5px] text-[var(--label-3)] mb-0.5">تکرار</span>
+                        <WorkoutSetSchemePicker
+                          mode="input"
                           value={ex.reps}
-                          onChange={e => onUpdateExerciseField(ex.id, 'reps', e.target.value)}
-                          className="w-full text-center font-mono font-bold text-[var(--label)] bg-transparent focus:outline-none"
+                          onChange={val => onUpdateExerciseField(ex.id, 'reps', val)}
+                          onSelect={scheme => handleApplySetScheme(ex.id, scheme)}
+                          inputWidth="w-full"
+                          placeholder="تکرار"
                         />
                       </div>
 
@@ -930,7 +949,17 @@ export default function WorkoutBuilderSection({
         )}
       </div>
 
-      {/* 3. Biomechanical Caution Modal / Sheet */}
+      {/* 3. Trainee Muscle Distribution & Biomechanics Heatmap Section (Placed after workout builder) */}
+      {showMuscleReport && (
+        <div className="pt-1">
+          <TraineeMuscleAnalyticsSection
+            selectedTrainee={selectedTrainee}
+            activeDayIdx={activeDayIdx}
+          />
+        </div>
+      )}
+
+      {/* 4. Biomechanical Caution Modal / Sheet */}
       {activeCautionModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-[var(--surface)] border border-rose-500/30 shadow-xl rounded-2xl p-5 w-full max-w-md space-y-4 text-start font-sans">

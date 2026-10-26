@@ -8,3 +8,4 @@ export { default as RestTimer, adjustRestSheet, applyRestLeft } from './RestTime
 export { default as WorkoutChips } from './WorkoutChips.jsx'
 export { default as WorkoutScrollAnchor } from './WorkoutScrollAnchor.jsx'
 export { WorkoutSettings, workoutSettingsSheet } from './WorkoutSettingsSheet.jsx'
+export { default as WorkoutSetSchemePicker, SUGGESTED_SET_SCHEMES } from './WorkoutSetSchemePicker.jsx'

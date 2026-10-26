@@ -368,7 +368,11 @@ export function searchFoods({
   let filtered = list;
 
   if (cat && cat !== 'all') {
-    filtered = filtered.filter(f => f.category === cat);
+    if (cat === 'fitness_protein') {
+      filtered = filtered.filter(f => f.category === 'fitness_protein' || (f.proteinPer100g || 0) >= 12 || f.isHighProtein);
+    } else {
+      filtered = filtered.filter(f => f.category === cat);
+    }
   }
 
   // Athletic High-Protein Filter

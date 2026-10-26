@@ -27,6 +27,10 @@ export const DEFAULT_COACHES = [
     joinDate: '۱۴۰۴/۰۶/۱۰',
     bio: 'مربی رسمی فدراسیون با سابقه قهرمانی کشور و هدایت بیش از ۲۰۰ ورزشکار حرفه‌ای در مسابقات کشوری و بین‌المللی',
     category: 'crossfit',
+    instagram: 'coach.amini',
+    telegram: 'coach_amini',
+    whatsapp: '09123456789',
+    bale: 'coach_amini',
     services: ['طراحی برنامه تمرینی اختصاصی', 'رژیم غذایی ماکروشمار', 'آنالیز فرم و بیومکانیک حرکات', 'پشتیبانی هفتگی در پیام‌رسان'],
     packages: [
       { id: 'single_session', title: 'جلسه تمرینی خصوصی (آنلاین/حضوری)', price: 400000, period: 'هر جلسه', desc: 'آنالیز بیومکانیک و اجرای اصلاحی حرکات زیر نظر مربی' },
@@ -55,6 +59,10 @@ export const DEFAULT_COACHES = [
     joinDate: '۱۴۰۴/۰۸/۱۵',
     bio: 'متخصص حرکات اصلاحی، توانبخشی ستون فقرات و تناسب اندام بانوان با مدارک بین‌المللی ACE و فدراسیون پزشکی ورزشی',
     category: 'corrective',
+    instagram: 'sara_ahmadi_fit',
+    telegram: 'sara_corrective',
+    whatsapp: '09359876543',
+    bale: 'sara_ahmadi',
     services: ['برنامه اصلاحی ناهنجاری اسکلتی', 'پیلاتس و انعطاف‌پذیری تخصصی', 'پایش هفتگی درصد چربی', 'پشتیبانی مستقیم'],
     packages: [
       { id: 'single_session', title: 'جلسه اختصاصی حرکات اصلاحی و پیلاتس', price: 350000, period: 'هر جلسه', desc: 'بررسی وضعیت بدنی و اجرای تمرینات رفع گودی کمر و افتادگی شانه' },
@@ -83,6 +91,10 @@ export const DEFAULT_COACHES = [
     joinDate: '۱۴۰۴/۱۱/۰۱',
     bio: 'مربی تخصصی کات عضلانی، آماده‌سازی استیج مسابقات فیزیک، پایش متابولیسم و مکمل‌های ورزشی مجاز',
     category: 'bodybuilding',
+    instagram: 'reza_kamali_physique',
+    telegram: 'kamali_classic',
+    whatsapp: '09194443322',
+    bale: 'reza_kamali',
     services: ['دوره حجم و کات علمی', 'تنظیم تخصصی مکمل‌های مجاز', 'بررسی هفتگی تصاویر تغییرات', 'برنامه تقسیم تمرینات (Split)'],
     packages: [
       { id: 'single_session', title: 'جلسه آنالیز تکنیک و فیگورینگ تخصصی', price: 450000, period: 'هر جلسه', desc: 'بررسی بالانس عضلانی، تکنیک حرکات کامپاند و فیگورهای مسابقه‌ای' },
@@ -642,9 +654,65 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
                 {/* 5.2. Card Body Content */}
                 <div className="p-4 flex flex-col gap-3">
                   {/* Bio */}
-                  <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed line-clamp-2">
-                    {coach.bio}
-                  </p>
+                  <div>
+                    <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed line-clamp-3">
+                      {coach.bio}
+                    </p>
+
+                    {/* Social & Messaging Channels */}
+                    {(coach.instagram || coach.telegram || coach.whatsapp || coach.bale) && (
+                      <div className="flex items-center gap-1.5 flex-wrap pt-2">
+                        {coach.instagram && (
+                          <a
+                            href={`https://instagram.com/${coach.instagram.replace('@', '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-pink-500/10 hover:bg-pink-500/20 text-pink-600 dark:text-pink-400 border border-pink-500/20 text-[10.5px] font-bold transition-colors no-underline font-mono"
+                            title="اینستاگرام مربی"
+                          >
+                            <Icon name="instagram" size={12} />
+                            <span>@{coach.instagram.replace('@', '')}</span>
+                          </a>
+                        )}
+                        {coach.telegram && (
+                          <a
+                            href={`https://t.me/${coach.telegram.replace('@', '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/20 text-[10.5px] font-bold transition-colors no-underline font-mono"
+                            title="تلگرام مربی"
+                          >
+                            <Icon name="telegram" size={12} />
+                            <span>@{coach.telegram.replace('@', '')}</span>
+                          </a>
+                        )}
+                        {coach.whatsapp && (
+                          <a
+                            href={`https://wa.me/${coach.whatsapp.replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10.5px] font-bold transition-colors no-underline font-mono"
+                            title="واتس‌اپ مربی"
+                          >
+                            <Icon name="whatsapp" size={12} />
+                            <span>واتس‌اپ</span>
+                          </a>
+                        )}
+                        {coach.bale && (
+                          <a
+                            href={`https://ble.ir/${coach.bale.replace('@', '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-[10.5px] font-bold transition-colors no-underline font-mono"
+                            title="پیام‌رسان بله مربی"
+                          >
+                            <Icon name="bale" size={12} />
+                            <span>بله</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
 
                   {/* 3-Column Metrics Ribbon */}
                   <div className="grid grid-cols-3 gap-2 text-[10.5px]">

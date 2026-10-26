@@ -1,0 +1,290 @@
+/**
+ * Quick-add Frequent Fitness Foods and 1-Click Meal Combos
+ * Sourced for Iranian athletic nutrition & fast diet builder.
+ */
+
+export const FREQUENT_FITNESS_FOODS = [
+  {
+    id: 'f_chicken_breast',
+    nameFa: 'سینه مرغ بی‌پوست',
+    icon: '🍗',
+    defaultGrams: 150,
+    kcalPer100g: 165,
+    proteinPer100g: 31,
+    carbsPer100g: 0,
+    fatPer100g: 3.6,
+  },
+  {
+    id: 'f_egg_white',
+    nameFa: 'سفیده تخم‌مرغ آبپز',
+    icon: '🥚',
+    defaultGrams: 120, // ~3-4 whites
+    kcalPer100g: 52,
+    proteinPer100g: 11,
+    carbsPer100g: 0.7,
+    fatPer100g: 0.2,
+  },
+  {
+    id: 'f_whole_egg',
+    nameFa: 'تخم‌مرغ آبپز کامل',
+    icon: '🍳',
+    defaultGrams: 100, // ~2 eggs
+    kcalPer100g: 143,
+    proteinPer100g: 13,
+    carbsPer100g: 1,
+    fatPer100g: 10,
+  },
+  {
+    id: 'f_cooked_rice',
+    nameFa: 'برنج کته ساده (سفید/قهوه‌ای)',
+    icon: '🍚',
+    defaultGrams: 200,
+    kcalPer100g: 130,
+    proteinPer100g: 2.7,
+    carbsPer100g: 28,
+    fatPer100g: 0.3,
+  },
+  {
+    id: 'f_oats',
+    nameFa: 'جو دوسر پرک',
+    icon: '🥣',
+    defaultGrams: 60,
+    kcalPer100g: 389,
+    proteinPer100g: 16.9,
+    carbsPer100g: 66,
+    fatPer100g: 6.9,
+  },
+  {
+    id: 'f_tuna',
+    nameFa: 'تن ماهی در آب‌نمک (کم‌چرب)',
+    icon: '🐟',
+    defaultGrams: 120,
+    kcalPer100g: 116,
+    proteinPer100g: 26,
+    carbsPer100g: 0,
+    fatPer100g: 1,
+  },
+  {
+    id: 'f_potato_boiled',
+    nameFa: 'سیب‌زمینی آب‌پز یا تنوری',
+    icon: '🥔',
+    defaultGrams: 200,
+    kcalPer100g: 87,
+    proteinPer100g: 2,
+    carbsPer100g: 20,
+    fatPer100g: 0.1,
+  },
+  {
+    id: 'f_peanut_butter',
+    nameFa: 'کره بادام زمینی خالص',
+    icon: '🥜',
+    defaultGrams: 30,
+    kcalPer100g: 588,
+    proteinPer100g: 25,
+    carbsPer100g: 20,
+    fatPer100g: 50,
+  },
+  {
+    id: 'f_banana',
+    nameFa: 'موز متوسط',
+    icon: '🍌',
+    defaultGrams: 120,
+    kcalPer100g: 89,
+    proteinPer100g: 1.1,
+    carbsPer100g: 23,
+    fatPer100g: 0.3,
+  },
+  {
+    id: 'f_bread_sangak',
+    nameFa: 'نان سنگک یا تافتون سبوس‌دار',
+    icon: '🍞',
+    defaultGrams: 80,
+    kcalPer100g: 265,
+    proteinPer100g: 9,
+    carbsPer100g: 52,
+    fatPer100g: 1.5,
+  },
+  {
+    id: 'f_beef_fillet',
+    nameFa: 'راسته یا فیله گوساله کبابی',
+    icon: '🥩',
+    defaultGrams: 180,
+    kcalPer100g: 175,
+    proteinPer100g: 28,
+    carbsPer100g: 0,
+    fatPer100g: 7,
+  },
+  {
+    id: 'f_lowfat_milk',
+    nameFa: 'شیر کم‌چرب ۱.۵٪',
+    icon: '🥛',
+    defaultGrams: 250,
+    kcalPer100g: 48,
+    proteinPer100g: 3.3,
+    carbsPer100g: 4.8,
+    fatPer100g: 1.5,
+  },
+  {
+    id: 'f_cottage_cheese',
+    nameFa: 'پنیر کاتیج یا پنیر کم‌چرب',
+    icon: '🧀',
+    defaultGrams: 80,
+    kcalPer100g: 98,
+    proteinPer100g: 12.5,
+    carbsPer100g: 3.4,
+    fatPer100g: 4.3,
+  },
+  {
+    id: 'f_green_salad',
+    nameFa: 'سالاد سبز و بروکلی + روغن زیتون',
+    icon: '🥗',
+    defaultGrams: 150,
+    kcalPer100g: 55,
+    proteinPer100g: 2.5,
+    carbsPer100g: 4.5,
+    fatPer100g: 3,
+  },
+]
+
+export const MEAL_COMBOS_BY_SLOT = {
+  breakfast: [
+    {
+      id: 'combo_bf_oats_eggs',
+      title: 'صبحانه کلاسیک بدنسازی (اوتمیل + تخم‌مرغ)',
+      desc: 'جو دوسر پرک + شیر کم‌چرب + ۳ سفیده + ۱ تخم‌مرغ کامل',
+      badge: '۴۲g پروتئین • ۵۲۰ kcal',
+      items: [
+        { name: 'جو دوسر پرک', grams: 60, kcal: 233, protein: 10, carbs: 40, fat: 4, icon: '🥣' },
+        { name: 'شیر کم‌چرب ۱.۵٪', grams: 200, kcal: 96, protein: 7, carbs: 10, fat: 3, icon: '🥛' },
+        { name: 'سفیده تخم‌مرغ آبپز (۳ عدد)', grams: 100, kcal: 52, protein: 11, carbs: 1, fat: 0, icon: '🥚' },
+        { name: 'تخم‌مرغ کامل آبپز (۱ عدد)', grams: 50, kcal: 72, protein: 7, carbs: 0, fat: 5, icon: '🍳' },
+      ],
+    },
+    {
+      id: 'combo_bf_sangak_omelet',
+      title: 'املت قهرمان ایرانی (املت گوجه و سفیده + سنگک)',
+      desc: '۴ سفیده تخم‌مرغ + گوجه و اسفناج + کف دست نان سنگک + پنیر کاتیج',
+      badge: '۳۸g پروتئین • ۴۵۰ kcal',
+      items: [
+        { name: 'سفیده تخم‌مرغ (۴ عدد)', grams: 130, kcal: 68, protein: 14, carbs: 1, fat: 0, icon: '🥚' },
+        { name: 'تخم‌مرغ کامل (۱ عدد)', grams: 50, kcal: 72, protein: 7, carbs: 0, fat: 5, icon: '🍳' },
+        { name: 'نان سنگک تازه', grams: 90, kcal: 238, protein: 8, carbs: 47, fat: 1, icon: '🍞' },
+        { name: 'پنیر کم‌چرب یا کاتیج', grams: 60, kcal: 59, protein: 8, carbs: 2, fat: 3, icon: '🧀' },
+      ],
+    },
+    {
+      id: 'combo_bf_cut_light',
+      title: 'صبحانه کات سبک و بدون چربی',
+      desc: '۵ سفیده تخم‌مرغ + نان جو + خیار و گوجه فرنگی',
+      badge: '۲۵g پروتئین • ۲۲۰ kcal',
+      items: [
+        { name: 'سفیده تخم‌مرغ آبپز (۵ عدد)', grams: 160, kcal: 83, protein: 18, carbs: 1, fat: 0, icon: '🥚' },
+        { name: 'نان جو دوسر سبوس‌دار', grams: 40, kcal: 95, protein: 4, carbs: 18, fat: 1, icon: '🍞' },
+        { name: 'گوجه و خیار تازه', grams: 150, kcal: 28, protein: 1, carbs: 6, fat: 0, icon: '🥗' },
+      ],
+    },
+  ],
+
+  lunch: [
+    {
+      id: 'combo_lu_chicken_rice',
+      title: 'ناهار استاندارد طلا (سینه مرغ + کته زعفرانی)',
+      desc: '۲۰۰ گرم سینه مرغ گریل + ۲۵۰ گرم برنج کته + زیتون و لیمو',
+      badge: '۶۸g پروتئین • ۶۵۰ kcal',
+      items: [
+        { name: 'سینه مرغ گریل بدون چربی', grams: 200, kcal: 330, protein: 62, carbs: 0, fat: 7, icon: '🍗' },
+        { name: 'برنج کته معطر زعفرانی', grams: 250, kcal: 325, protein: 7, carbs: 70, fat: 1, icon: '🍚' },
+        { name: 'سالاد شیرازی با لیموترش تازه', grams: 120, kcal: 35, protein: 1, carbs: 7, fat: 0, icon: '🥗' },
+      ],
+    },
+    {
+      id: 'combo_lu_beef_potato',
+      title: 'ناهار افزایش حجم و قدرت (راسته گوساله + سیب‌زمینی)',
+      desc: '۱۸۰ گرم راسته گوساله تنوری + ۲۵۰ گرم سیب‌زمینی پخته تنوری',
+      badge: '۵۵g پروتئین • ۵۸۰ kcal',
+      items: [
+        { name: 'راسته یا فیله گوساله گریل', grams: 180, kcal: 315, protein: 50, carbs: 0, fat: 13, icon: '🥩' },
+        { name: 'سیب‌زمینی تنوری با ادویه', grams: 250, kcal: 218, protein: 5, carbs: 50, fat: 0, icon: '🥔' },
+        { name: 'بروکلی و هویج بخارپز', grams: 150, kcal: 45, protein: 3, carbs: 8, fat: 0, icon: '🥦' },
+      ],
+    },
+    {
+      id: 'combo_lu_tuna_pasta',
+      title: 'پاستا و تن ماهی ورزشکاری',
+      desc: '۱۵۰ گرم تن ماهی رژیمی + ۱۸۰ گرم پاستا سبوس‌دار + قارچ',
+      badge: '۵۰g پروتئین • ۵۹۰ kcal',
+      items: [
+        { name: 'تن ماهی در آب‌نمک کم‌چرب', grams: 150, kcal: 174, protein: 39, carbs: 0, fat: 2, icon: '🐟' },
+        { name: 'پاستا پخته سبوس‌دار', grams: 180, kcal: 270, protein: 9, carbs: 54, fat: 2, icon: '🍝' },
+        { name: 'قارچ تفت‌داده با روغن زیتون', grams: 100, kcal: 50, protein: 3, carbs: 4, fat: 3, icon: '🍄' },
+      ],
+    },
+  ],
+
+  dinner: [
+    {
+      id: 'combo_di_light_fish',
+      title: 'شام کات شبانه (ماهی سالمون/قزل‌آلا + سالاد)',
+      desc: '۱۸۰ گرم فیله ماهی تنوری + سالاد سبزیجات تیره + لیمو',
+      badge: '۴۲g پروتئین • ۳۸۰ kcal',
+      items: [
+        { name: 'فیله قزل‌آلا یا سالمون تنوری', grams: 180, kcal: 340, protein: 38, carbs: 0, fat: 20, icon: '🐟' },
+        { name: 'سالاد اسفناج و کاهو با سرکه بالزامیک', grams: 150, kcal: 40, protein: 3, carbs: 6, fat: 1, icon: '🥗' },
+      ],
+    },
+    {
+      id: 'combo_di_chicken_mash',
+      title: 'شام سبک ریکاوری (سینه مرغ + پوره سیب‌زمینی)',
+      desc: '۱۶۰ گرم فیله مرغ + ۱۵۰ گرم سیب‌زمینی پخته نرم',
+      badge: '۵۲g پروتئین • ۳۹۰ kcal',
+      items: [
+        { name: 'فیله سینه مرغ طعم‌دار با زعفران', grams: 160, kcal: 264, protein: 50, carbs: 0, fat: 6, icon: '🍗' },
+        { name: 'پوره یا سیب‌زمینی آبپز', grams: 150, kcal: 130, protein: 3, carbs: 30, fat: 0, icon: '🥔' },
+      ],
+    },
+    {
+      id: 'combo_di_keto_egg_meat',
+      title: 'شام پروتئین خالص کم‌کربو (گوشت چرخ‌کرده کم‌چرب + سالاد)',
+      desc: '۱۶۰ گرم گوشت راسته چرخ‌کرده + بشقاب کدو و سبزیجات گریل',
+      badge: '۴۴g پروتئین • ۳۶۰ kcal',
+      items: [
+        { name: 'گوشت گوساله چرخ‌کرده کم‌چرب', grams: 160, kcal: 280, protein: 42, carbs: 0, fat: 12, icon: '🥩' },
+        { name: 'کدو سبز و قارچ گریل با پونه', grams: 180, kcal: 65, protein: 4, carbs: 10, fat: 1, icon: '🥒' },
+      ],
+    },
+  ],
+
+  snack: [
+    {
+      id: 'combo_sn_preworkout',
+      title: 'سوخت قبل تمرین (Pre-Workout Fuel)',
+      desc: '۱ عدد موز متوسط + ۳۰ گرم کره بادام زمینی + ۱ لیوان قهوه',
+      badge: '۹g پروتئین • ۳۵g کربوهیدرات • ۲۸۰ kcal',
+      items: [
+        { name: 'موز رسیده متوسط', grams: 120, kcal: 107, protein: 1, carbs: 28, fat: 0, icon: '🍌' },
+        { name: 'کره بادام زمینی خالص', grams: 30, kcal: 176, protein: 8, carbs: 6, fat: 15, icon: '🥜' },
+      ],
+    },
+    {
+      id: 'combo_sn_postworkout_shake',
+      title: 'شیک ریکاوری بعد تمرین (Post-Workout)',
+      desc: '۱ پیمانه پروتئین وی + ۲۵۰ml شیر کم‌چرب + ۱ عدد موز',
+      badge: '۳۵g پروتئین • ۴۵g کربوهیدرات • ۳۵۰ kcal',
+      items: [
+        { name: 'پروتئین وی ایزوله (۱ پیمانه)', grams: 30, kcal: 120, protein: 25, carbs: 2, fat: 1, icon: '⚡' },
+        { name: 'شیر کم‌چرب ۱.۵٪', grams: 250, kcal: 120, protein: 8, carbs: 12, fat: 4, icon: '🥛' },
+        { name: 'موز متوسط', grams: 120, kcal: 107, protein: 1, carbs: 28, fat: 0, icon: '🍌' },
+      ],
+    },
+    {
+      id: 'combo_sn_clean_almonds_apple',
+      title: 'میان‌وعده پاک رژیمی (سیب + مغز بادام)',
+      desc: '۱ عدد سیب متوسط + ۳۰ گرم مغز بادام درختی خام',
+      badge: '۷g پروتئین • ۲۵۰ kcal',
+      items: [
+        { name: 'سیب قرمز یا سبز متوسط', grams: 150, kcal: 78, protein: 0, carbs: 21, fat: 0, icon: '🍎' },
+        { name: 'مغز بادام درختی خام', grams: 30, kcal: 174, protein: 6, carbs: 6, fat: 15, icon: '🌰' },
+      ],
+    },
+  ],
+}

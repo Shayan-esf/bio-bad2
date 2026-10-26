@@ -22,6 +22,7 @@ export const DEFAULT_DIET_PLAN = {
   createdAt: '2026-10-17',
   updatedAt: '2026-10-17',
   notes: 'نوشیدن آب حداقل ۳ لیتر، رعایت فاصله وعده قبل تمرین با شروع جلسه.',
+  dietaryRestrictions: ['none'],
   weeklyDays: {
     0: {
       dayName: 'شنبه',
@@ -239,6 +240,12 @@ export function normalizeWeeklyDays(weeklyDays) {
       carbsGrams: Number(current.carbsGrams) || 260,
       fatGrams: Number(current.fatGrams) || 65,
       coachNotes: current.coachNotes || '',
+      mealNotes: {
+        breakfast: current.mealNotes?.breakfast || '',
+        lunch: current.mealNotes?.lunch || '',
+        dinner: current.mealNotes?.dinner || '',
+        snack: current.mealNotes?.snack || '',
+      },
       meals: {
         breakfast: Array.isArray(current.meals?.breakfast) ? [...current.meals.breakfast] : [],
         lunch: Array.isArray(current.meals?.lunch) ? [...current.meals.lunch] : [],
