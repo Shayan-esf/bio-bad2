@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
   hashPassword, verifyPassword, needsRehash, passwordProblem, nameKey,
-  makeResetCode, hashResetCode, resetCodeMatches
+  makeResetCode, hashResetCode, resetCodeMatches, normalizePhone
 } from '../password.js';
 
 test('a hash is a versioned scrypt string with its own salt, and only the password verifies', async () => {
@@ -67,4 +67,14 @@ test('reset codes: readable, compared on the hash, typed any way, dead after exp
   assert.equal(resetCodeMatches(makeResetCode(), stored), false);
   assert.equal(resetCodeMatches(code, { ...stored, exp: Date.now() - 1 }), false);
   assert.equal(resetCodeMatches(code, null), false);
+});
+
+test('phone numbers normalize correctly across Persian and international formats', () => {
+  assert.equal(normalizePhone('۰۹۱۲۳۴۵۶۷۸۹'), '09123456789');
+  assert.equal(normalizePhone('+989123456789'), '09123456789');
+  assert.equal(normalizePhone('00989123456789'), '09123456789');
+  assert.equal(normalizePhone('0912-345-6789'), '09123456789');
+  assert.equal(normalizePhone('+14155552671'), '+14155552671');
+  assert.equal(normalizePhone('not a phone'), null);
+  assert.equal(normalizePhone('123'), null);
 });

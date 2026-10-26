@@ -293,7 +293,7 @@ export default function HealthView() {
             hasData={telemetry.hrv.hasData}
             onClick={() =>
               handleCardClick({
-                route: (user?.admin || isLocalhost()) ? '/readiness' : null,
+                route: null,
                 label: isFa ? 'ریکاوری و آمادگی' : 'Recovery & Readiness',
                 icon: 'heart',
                 tone: 'purple',

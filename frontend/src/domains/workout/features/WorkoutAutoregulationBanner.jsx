@@ -22,7 +22,8 @@ export default function WorkoutAutoregulationBanner() {
   const [dismissed, setDismissed] = useState(false)
   const [applied, setApplied] = useState(false)
 
-  if (!user?.admin && !isLocalhost()) return null
+  // Recovery / Readiness flow temporarily disabled
+  return null
   if (!active || dismissed) return null
 
   const readiness = calculateComprehensiveReadiness(S, todayISO())

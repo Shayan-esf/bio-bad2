@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
@@ -8,10 +8,12 @@ import {
   getTodayRegimen,
   calculateRegimenDayTotals,
 } from '../../../../lib/diet/diet-service.js'
+import PlanExportModal from '../../../../components/plan/PlanExportModal.jsx'
 
 export default function DietRegimenTodayCard({ S, todayISO }) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false)
 
   const dateStr = todayISO || new Date().toISOString().split('T')[0]
   const todayInfo = useMemo(() => getTodayRegimen(S, dateStr, false), [S?.dietPlan, dateStr])
@@ -115,17 +117,24 @@ export default function DietRegimenTodayCard({ S, todayISO }) {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={e => {
-              e.stopPropagation()
-              nav('/diet-plan')
-            }}
-            className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            title={isFa ? 'مشاهده جزئیات رژیم' : 'View diet details'}
-          >
-            <Icon name="chevronRight" style={{ fontSize: 13 }} />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0" onClick={e => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setIsExportModalOpen(true)}
+              className="w-8 h-8 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 border border-orange-500/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              title={isFa ? 'خروجی رسمی و PDF' : 'Export PDF'}
+            >
+              <Icon name="file" style={{ fontSize: 13 }} />
+            </button>
+            <button
+              type="button"
+              onClick={() => nav('/diet-plan')}
+              className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              title={isFa ? 'مشاهده جزئیات رژیم' : 'View diet details'}
+            >
+              <Icon name="chevronRight" style={{ fontSize: 13 }} />
+            </button>
+          </div>
         </div>
 
         {/* Macro Targets Banner */}
@@ -191,6 +200,19 @@ export default function DietRegimenTodayCard({ S, todayISO }) {
           </div>
         )}
       </div>
+
+      {/* Quick Universal Plan PDF Export Modal */}
+      <PlanExportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        mode="athlete"
+        athlete={S?.profile || { name: 'ورزشکار بیوپاد', weightKg: S?.profile?.weight || 75 }}
+        routines={S?.routines || []}
+        dietPlan={S?.dietPlan}
+        nutrition={S?.nutrition}
+        coachName={coachName || 'مربی رسمی بیوپاد'}
+        gymName="سامانه هوشمند بیوپاد (BioPod Performance)"
+      />
     </section>
   )
 }

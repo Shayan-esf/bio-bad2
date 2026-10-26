@@ -30,6 +30,7 @@ import DietDayEditorSheet from '../../domains/today/features/diet-regimen/DietDa
 import DietRegimenInfoModal from '../../domains/today/features/diet-regimen/DietRegimenInfoModal.jsx'
 import DietUgcShareModal from '../../domains/today/features/diet-regimen/DietUgcShareModal.jsx'
 import SportsDietPresetsModal from '../../domains/trainer/features/nutrition-prescriptions/components/SportsDietPresetsModal.jsx'
+import PlanExportModal from '../../components/plan/PlanExportModal.jsx'
 import FeatureUnlockGate from '../../components/ui/FeatureUnlockGate.jsx'
 import { DIETARY_STYLE_OPTIONS, withProfileUpdated } from '../../lib/profile/profile-model.js'
 
@@ -46,6 +47,7 @@ export default function DietPlanView() {
   const [showInfoModal, setShowInfoModal] = useState(false)
   const [showUgcShareModal, setShowUgcShareModal] = useState(false)
   const [isPresetsModalOpen, setIsPresetsModalOpen] = useState(false)
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false)
   const [isEditingCeiling, setIsEditingCeiling] = useState(false)
   const [tempCeilingInput, setTempCeilingInput] = useState('')
   const [isSyncing, setIsSyncing] = useState(false)
@@ -407,6 +409,14 @@ export default function DietPlanView() {
           shareTitle={isFa ? 'اشتراک‌گذاری رژیم غذایی امروز (UGC)' : 'Share today regimen'}
           actions={
             <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setIsExportModalOpen(true)}
+                className="iconbtn text-orange-500 hover:text-orange-600"
+                title={isFa ? 'خروجی رسمی و PDF برنامه' : 'Export PDF'}
+              >
+                <Icon name="file" style={{ fontSize: 16 }} />
+              </button>
               <button
                 type="button"
                 onClick={handlePullFromBackend}
@@ -1019,6 +1029,19 @@ export default function DietPlanView() {
         onClose={() => setIsPresetsModalOpen(false)}
         onApplyPreset={handleApplySportsPreset}
         coachName={S?.profile?.name || (isFa ? 'ورزشکار' : 'Self')}
+      />
+
+      {/* 10. Universal Official Plan PDF Export Modal */}
+      <PlanExportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        mode="athlete"
+        athlete={S?.profile || { name: 'ورزشکار بیوپاد', weightKg: S?.profile?.weight || 75 }}
+        routines={S?.routines || []}
+        dietPlan={plan}
+        nutrition={S?.nutrition}
+        coachName={plan?.author || S?.coach?.name || 'مربی رسمی بیوپاد'}
+        gymName="سامانه هوشمند بیوپاد (BioPod Performance)"
       />
     </div>
   )

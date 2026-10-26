@@ -1,10 +1,9 @@
 /**
  * «افزودنی‌های ویژه‌ی بیوپاد» — The Catalogue behind the Market.
  *
- * An add-on is a capability the app can grow rather than a screen it always
- * has. Three facts decide where one belongs and what it costs: whether it
- * is included or sold, whether it needs the band, and whether it needs
- * hardware or a clinic beyond the band.
+ * Real, modular capabilities inside BioPad.
+ * Every add-on corresponds to actual functional views, analytics,
+ * interactive presenters, and bio-intelligence in the app.
  */
 
 export const ADDON_ACCESS = {
@@ -12,7 +11,7 @@ export const ADDON_ACCESS = {
     id: 'free',
     label: 'رایگان',
     labelEn: 'Free',
-    action: 'فعال کن',
+    action: 'فعال‌سازی',
     color: '#10B981', // green
     bg: 'rgba(16, 185, 129, 0.1)',
     border: 'rgba(16, 185, 129, 0.25)',
@@ -23,10 +22,10 @@ export const ADDON_ACCESS = {
     id: 'plus',
     label: 'پلاس',
     labelEn: 'Plus',
-    action: 'با پلاس فعال کن',
-    color: '#2F80ED', // blue
-    bg: 'rgba(47, 128, 237, 0.1)',
-    border: 'rgba(47, 128, 237, 0.25)',
+    action: 'فعال‌سازی با پلاس',
+    color: '#0284C7', // blue
+    bg: 'rgba(2, 132, 199, 0.1)',
+    border: 'rgba(2, 132, 199, 0.25)',
     icon: 'crown',
     isPaid: true,
   },
@@ -34,33 +33,11 @@ export const ADDON_ACCESS = {
     id: 'pro',
     label: 'حرفه‌ای',
     labelEn: 'Pro',
-    action: 'با حرفه‌ای فعال کن',
+    action: 'فعال‌سازی با پرو',
     color: '#8B5CF6', // purple
     bg: 'rgba(139, 92, 246, 0.1)',
     border: 'rgba(139, 92, 246, 0.25)',
     icon: 'sparkles',
-    isPaid: true,
-  },
-  hardware: {
-    id: 'hardware',
-    label: 'خرید گجت',
-    labelEn: 'Hardware',
-    action: 'مشاهده و خرید',
-    color: '#D97706', // amber
-    bg: 'rgba(217, 119, 6, 0.1)',
-    border: 'rgba(217, 119, 6, 0.25)',
-    icon: 'sensors',
-    isPaid: true,
-  },
-  service: {
-    id: 'service',
-    label: 'سرویس',
-    labelEn: 'Service',
-    action: 'درخواست سرویس',
-    color: '#EF4444', // red
-    bg: 'rgba(239, 68, 68, 0.1)',
-    border: 'rgba(239, 68, 68, 0.25)',
-    icon: 'medical',
     isPaid: true,
   },
 }
@@ -76,58 +53,40 @@ export const ADDON_NEEDS = {
     id: 'band',
     label: 'نیازمند پایشگر',
     labelEn: 'Requires Band',
-    icon: 'watch',
+    icon: 'sensors',
   },
   gadget: {
     id: 'gadget',
-    label: 'نیازمند گجت جانبی',
-    labelEn: 'Requires Gadget',
-    icon: 'sensors',
-  },
-  lab: {
-    id: 'lab',
-    label: 'نیازمند آزمایش',
-    labelEn: 'Requires Lab',
-    icon: 'biotech',
-  },
-  clinic: {
-    id: 'clinic',
-    label: 'حضوری یا سازمانی',
-    labelEn: 'Clinical/Center',
-    icon: 'hospital',
+    label: 'ترازو یا ابزار هوشمند',
+    labelEn: 'Smart Scale / Tool',
+    icon: 'scale',
   },
 }
 
 export const ADDON_GROUPS = {
   freeSoftware: {
     id: 'freeSoftware',
-    label: 'رایگان، بدون نیاز به پایشگر',
-    blurb: 'همین حالا و با همین گوشی به سادگی قابل استفاده‌اند.',
+    label: 'ماژول‌های پایه و سبک زندگی',
+    blurb: 'با همین گوشی به سادگی و بدون نیاز به ابزار جانبی کار می‌کنند.',
     icon: 'phone',
+  },
+  analytics: {
+    id: 'analytics',
+    label: 'آنالیز پیشرفته، تقارن و ابعاد',
+    blurb: 'روند تغییرات خالص، ابعاد عضلانی، تعادل ساختاری و متابولیسم.',
+    icon: 'chart',
+  },
+  smartCoach: {
+    id: 'smartCoach',
+    label: 'هوش مصنوعی و انگیزشی',
+    blurb: 'دستیار فیزیولوژی ورزشی و سیستم‌های چالش و دستاورد.',
+    icon: 'sparkles',
   },
   freeHardware: {
     id: 'freeHardware',
-    label: 'رایگان، متکی به پایشگر',
-    blurb: 'رایگان‌اند، اما داده‌ی سنسورها و پایشگر سلامتی را لازم دارند.',
-    icon: 'watch',
-  },
-  paidSoftware: {
-    id: 'paidSoftware',
-    label: 'اشتراکی، بدون گجت جدید',
-    blurb: 'با اشتراک فعال می‌شوند؛ سخت‌افزار تازه‌ای نمی‌خواهند.',
-    icon: 'sparkles',
-  },
-  paidHardware: {
-    id: 'paidHardware',
-    label: 'اشتراکی، با گجت افزودنی',
-    blurb: 'یک گجت افزودنی دقیق دارند که جداگانه تهیه می‌شود.',
+    label: 'پایشگرها و سنسورهای سلامت',
+    blurb: 'متصل به ساعت هوشمند و حسگرهای تله‌متری سلامت.',
     icon: 'sensors',
-  },
-  clinical: {
-    id: 'clinical',
-    label: 'سرویس‌های بالینی و آزمایشگاهی',
-    blurb: 'داده‌ی بیوپاد را به آزمایش و تشخیص تخصصی متصل می‌کنند.',
-    icon: 'biotech',
   },
 }
 
@@ -154,7 +113,8 @@ const PRO_PLANS = [
 ]
 
 export const BIOPOD_ADDONS = [
-  // 0. CNS Battery & Recovery
+  /*
+  // 1. CNS Battery & Recovery (Temporarily disabled)
   {
     id: 'readiness_recovery',
     name: 'باتری آمادگی و ریکاوری عصبی',
@@ -190,8 +150,9 @@ export const BIOPOD_ADDONS = [
     rating: 4.98,
     retention: 97,
   },
+  */
 
-  // 0. Sleep & Recovery Debt Tracker
+  // 2. Sleep & Recovery Debt Tracker
   {
     id: 'sleep_recovery',
     name: 'پایش هوشمند خواب و ریکاوری',
@@ -202,7 +163,7 @@ export const BIOPOD_ADDONS = [
     needs: 'phone',
     icon: 'moon',
     colors: ['#0284C7', '#38BDF8'],
-    enabled: true,
+    enabled: false,
     badge: 'هوشمند',
     surface: 'کارت صفحه امروز و داشبورد خواب',
     route: '/sleep',
@@ -228,7 +189,7 @@ export const BIOPOD_ADDONS = [
     retention: 95,
   },
 
-  // 1. Water Tracker
+  // 3. Water Tracker
   {
     id: 'water_hydration',
     name: 'پایش مصرف آب و هیدراتاسیون',
@@ -239,7 +200,7 @@ export const BIOPOD_ADDONS = [
     needs: 'phone',
     icon: 'drop',
     colors: ['#0284C7', '#38BDF8'],
-    enabled: true,
+    enabled: false,
     badge: 'پرطرفدار',
     surface: 'کارت صفحه امروز و صفحه هیدراتاسیون',
     route: '/hydration',
@@ -256,16 +217,16 @@ export const BIOPOD_ADDONS = [
     ],
     features: [
       { icon: 'drop', title: 'محاسبه‌گر خودکار هدف آب', detail: 'تنظیم بر مبنای وزن و شدت تمرین امروز' },
-      { icon: 'sparkles', title: 'المان سه‌بعدی تعاملی مخزن آب', detail: 'نمایش فیزیک متحرک سطح آب و حباب‌ها' },
-      { icon: 'calendar', title: 'ماتریس و تقویم روزهای کم‌آب', detail: 'پایش روزهای هیدراته در برابر کسری شدید' },
-      { icon: 'pill', title: 'پیشنهاد ۵ مکمل جوشان و الکترولیت', detail: 'منیزیم، ویتامین C، سدیم و BCAA' },
+      { icon: 'sparkles', title: 'مخزن تعاملی هیدراتاسیون', detail: 'نمایش فیزیک متحرک سطح آب و حباب‌ها' },
+      { icon: 'calendar', title: 'ماتریس روزهای هیدراته', detail: 'پایش روزهای هیدراته در برابر کسری شدید' },
+      { icon: 'bolt', title: 'پیشنهاد مکمل جوشان و الکترولیت', detail: 'منیزیم، ویتامین C، سدیم و BCAA' },
     ],
     installs: 14200,
     rating: 4.9,
     retention: 92,
   },
 
-  // 2. Caffeine Window
+  // 4. Caffeine Window
   {
     id: 'caffeine_window',
     name: 'پنجرهٔ مصرف کافئین و خواب',
@@ -276,7 +237,7 @@ export const BIOPOD_ADDONS = [
     needs: 'phone',
     icon: 'coffee',
     colors: ['#8B5E34', '#D9A066'],
-    enabled: true,
+    enabled: false,
     badge: 'پرطرفدار',
     surface: 'کارت صفحه امروز و صفحه کافئین',
     route: '/caffeine',
@@ -294,14 +255,14 @@ export const BIOPOD_ADDONS = [
     features: [
       { icon: 'clock', title: 'ساعت کات‌آف شخصی‌سازی‌شده', detail: 'بر اساس ساعت بیداری و حساسیت متابولیک' },
       { icon: 'chart', title: 'منحنی نیمه‌عمر کافئین در خون', detail: 'محاسبه غلظت میلی‌گرم در زمان خواب' },
-      { icon: 'cup', title: 'ثبت سریع نوشیدنی‌ها', detail: 'اسپرسو، قهوه دمی، نوشابه، چای و مکمل پمپ' },
+      { icon: 'coffee', title: 'ثبت سریع نوشیدنی‌ها', detail: 'اسپرسو، قهوه دمی، نوشابه، چای و مکمل پمپ' },
     ],
     installs: 12600,
     rating: 4.8,
     retention: 89,
   },
 
-  // 3. Protein & Sports Nutrition
+  // 5. Protein & Sports Nutrition
   {
     id: 'protein_nutrition',
     name: 'پروتئین و تغذیه ورزشی',
@@ -329,7 +290,7 @@ export const BIOPOD_ADDONS = [
     ],
     features: [
       { icon: 'target', title: 'هدف‌گذاری بر اساس وزن خشک بدنی', detail: 'محاسبه گرم بر کیلوگرم برای فاز حجم یا کات' },
-      { icon: 'zap', title: 'تایمر پنجره آنابولیک و کراتین', detail: 'یادآور وعده‌های غنی از لوسین و آمینو اسیدها' },
+      { icon: 'bolt', title: 'تایمر پنجره آنابولیک و کراتین', detail: 'یادآور وعده‌های غنی از لوسین و آمینو اسیدها' },
       { icon: 'list', title: 'کتابخانه غذاهای غنی از پروتئین', detail: 'ثبت یک‌لمسی مرغ، گوشت، تخم‌مرغ، وی و عدس' },
     ],
     installs: 15800,
@@ -337,7 +298,7 @@ export const BIOPOD_ADDONS = [
     retention: 94,
   },
 
-  // 3.5. Weekly Diet & Meal Regimen Management
+  // 6. Weekly Diet & Meal Regimen Management
   {
     id: 'diet_regimen',
     name: 'مدیریت رژیم و برنامه غذایی هفتگی',
@@ -367,359 +328,372 @@ export const BIOPOD_ADDONS = [
       { icon: 'clipboard', title: 'برنامه غذایی ۷ روزه تفکیک‌شده', detail: 'تنظیم دقیق کالری، درشت‌مغذی‌ها و وعده‌ها برای شنبه تا جمعه' },
       { icon: 'bolt', title: 'همگام‌سازی مستقیم با کالری‌شمار', detail: 'تنظیم خودکار بودجه روزانه بدون نیاز به وارد کردن دستی' },
       { icon: 'check', title: 'ثبت سریع وعده‌ها در لاگ روز', detail: 'انتقال یک‌کلیکی غذاهای پیشنهادی امروز به دفترچه کالری' },
-      { icon: 'user', title: 'پشتیبانی از رژیم مربی و اختصاصی', detail: 'امکان بازنویسی توسط مربی یا تنظیم آزاد توسط کاربر' },
+      { icon: 'person', title: 'پشتیبانی از رژیم مربی و اختصاصی', detail: 'امکان بازنویسی توسط مربی یا تنظیم آزاد توسط کاربر' },
     ],
     installs: 18200,
     rating: 4.97,
     retention: 96,
   },
 
-  // 4. Circadian Alignment
+  // 7. Calorie Counter & Macro Tracking
   {
-    id: 'circadian',
-    name: 'تنظیم ریتم شبانه‌روزی',
-    englishName: 'Circadian Alignment',
-    tagline: 'زمان‌بندی بیولوژیک نور خورشید، تاریکی، هوشیاری و ترشح ملاتونین',
+    id: 'calorie_counter',
+    name: 'کالری‌شمار و تعادل درشت‌مغذی‌ها',
+    englishName: 'Calorie & Macro Tracker',
+    tagline: 'محاسبه بودجه کالری روزانه، تراز پروتئین، کربوهیدرات و چربی بر اساس تمرین',
     group: 'freeSoftware',
     access: 'free',
     needs: 'phone',
-    icon: 'sun',
-    colors: ['#EA580C', '#FB923C'],
-    enabled: false,
-    badge: 'تازه',
-    surface: 'صفحه امروز و داشبورد خواب',
+    icon: 'apple',
+    colors: ['#EA580C', '#FDBA74'],
+    enabled: true,
+    badge: 'کاربردی',
+    surface: 'کارت صفحه امروز و صفحه کالری‌شمار',
+    route: '/calories',
+    recommendedBecause: 'برای حفظ بالانس انرژی متناسب با فاز بدنی و اهداف وزنی شما',
     jobs: [
       {
-        when: 'در نخستین دقایق پس از بیدار شدن',
-        want: 'می‌خواهم زمان بهینه دریافت نور طبیعی آفتاب را بدانم تا ساعت بدن کالیبره شود.',
+        when: 'در طول روز و پس از صرف هر وعده غذایی',
+        want: 'می‌خواهم میزان کالری و درشت‌مغذی‌های دریافتی‌ام را ثبت کنم تا از بودجه روزانه خارج نشوم.',
       },
       {
-        when: 'دو ساعت پیش از خواب',
-        want: 'می‌خواهم زمان دقیق کاهش نور آبی محیط را بدانم تا ترشح طبیعی ملاتونین آغاز شود.',
+        when: 'در روزهای پرفشار تمرین',
+        want: 'می‌خواهم کالری مصرفی تمرین در بودجه غذایی‌ام لحاظ شود تا دچار کمبود سوخت عضلانی نشوم.',
       },
     ],
     features: [
-      { icon: 'sun', title: 'پنجره نور خورشید صبحگاهی', detail: 'کاهش آدنوزین و افزایش سریع هشیاری' },
-      { icon: 'moon', title: 'پروتکل تاریکی شامگاهی', detail: 'آماده‌سازی سیستم عصبی سمپاتیک برای خواب' },
+      { icon: 'apple', title: 'محاسبه‌گر بودجه کالری تطبیقی', detail: 'تنظیم بر پایه فعالیت بدنی و وزن خالص' },
+      { icon: 'chart', title: 'حلقه‌های تعادل درشت‌مغذی‌ها', detail: 'پایش همزمان پروتئین، کربوهیدرات و چربی' },
+      { icon: 'bolt', title: 'بانک جامع ارزش‌های غذایی', detail: 'ثبت سریع مواد غذایی و میان‌وعده‌های پرمصرف' },
     ],
-    installs: 8400,
-    rating: 4.7,
-    retention: 82,
-  },
-
-  // 5. Behavioral Journal
-  {
-    id: 'behavior_journal',
-    name: 'ژورنال رفتاری و عادات',
-    englishName: 'Behavioral Journal',
-    tagline: 'ثبت تغذیه، مکمل، سونا و استرس — و همبستگی با کیفیت ریکاوری',
-    group: 'freeSoftware',
-    access: 'free',
-    needs: 'phone',
-    icon: 'editNote',
-    colors: ['#0284C7', '#7DD3FC'],
-    enabled: false,
-    badge: 'پرطرفدار',
-    surface: 'صفحه پیشرفت و آمار',
-    jobs: [
-      {
-        when: 'پس از بیداری صبحگاهی',
-        want: 'می‌خواهم عادات روز گذشته را ثبت کنم تا درصد اثرگذاری آنها بر کیفیت ریکاوری اثبات شود.',
-      },
-      {
-        when: 'در دوره‌های افت انرژی یا عملکرد',
-        want: 'می‌خواهم الگوهای رفتاری‌ام را مرور کنم تا عامل اصلی خستگی مزمن را پیدا کنم.',
-      },
-    ],
-    features: [
-      { icon: 'check', title: 'تگ‌های سریع رفتارها', detail: 'سونا، دوش آب سرد، مدیتیشن، کار دیروقت' },
-      { icon: 'chart', title: 'تحلیل همبستگی هوشمند', detail: 'اثبات عددی تاثیر هر عادت بر ریکاوری' },
-    ],
-    installs: 9900,
-    rating: 4.8,
-    retention: 87,
-  },
-
-  // 6. Vitamin D & UV Exposure
-  {
-    id: 'vitamin_d',
-    name: 'مدیریت ویتامین D و آفتاب',
-    englishName: 'Vitamin D & Sunlight',
-    tagline: 'جذب بر پایه موقعیت جغرافیایی، شاخص UV و زمان حضور در فضای باز',
-    group: 'freeSoftware',
-    access: 'free',
-    needs: 'phone',
-    icon: 'sun',
-    colors: ['#F59E0B', '#FDE68A'],
-    enabled: false,
-    surface: 'صفحه سلامت و امروز',
-    jobs: [
-      {
-        when: 'در روزهای آفتابی',
-        want: 'می‌خواهم مدت زمان لازم برای قرارگیری در معرض خورشید را بدانم تا نیازم بدون سوختگی تامین شود.',
-      },
-      {
-        when: 'هنگام خروج از خانه',
-        want: 'می‌خواهم شاخص UV محیط سنجیده شود تا محافظت کافی انجام دهم.',
-      },
-    ],
-    features: [
-      { icon: 'sun', title: 'محاسبه شاخص UV زنده', detail: 'سازگار با نوع پوست فیتزپاتریک' },
-      { icon: 'clock', title: 'تایمر ایمن حمام آفتاب', detail: 'جلوگیری از استرس اکسیداتیو پوست' },
-    ],
-    installs: 6700,
-    rating: 4.6,
-    retention: 78,
-  },
-
-  // 7. Muscular Strain
-  {
-    id: 'muscular_strain',
-    name: 'محاسبهٔ فشار عضلانی',
-    englishName: 'Muscular Strain & Velo',
-    tagline: 'ترکیب شتاب‌سنج و سرعت جابه‌جایی هالتر با فشار سیستم قلبی-عروقی',
-    group: 'freeHardware',
-    access: 'free',
-    needs: 'band',
-    icon: 'dumbbell',
-    colors: ['#16A34A', '#86EFAC'],
-    enabled: false,
-    recommendedBecause: 'حجم تمرینی این هفته بالای ۴۰ تُن بوده است',
-    jobs: [
-      {
-        when: 'هنگام انجام تمرینات سنگین قدرتی',
-        want: 'می‌خواهم فشار واقعی وارد بر بافت عضلانی تفکیک‌شده از ضربان قلب محاسبه شود.',
-      },
-      {
-        when: 'پس از جلسه شدید اسکات یا ددلیفت',
-        want: 'می‌خواهم زمان تخمینی مورد نیاز برای ترمیم ریزآسیب‌های عضلانی را بدانم.',
-      },
-    ],
-    features: [
-      { icon: 'speed', title: 'سرعت حرکت وزنه (VBT)', detail: 'تشخیص افت سرعت در ست‌های نزدیک به شکست' },
-      { icon: 'pulse', title: 'تفکیک فشار عصبی و قلبی', detail: 'مدل‌سازی خستگی سیستم عصبی مرکزی (CNS)' },
-    ],
-    installs: 11200,
-    rating: 4.9,
-    retention: 91,
-  },
-
-  // 8. AI Coach
-  {
-    id: 'ai_coach',
-    name: 'مربی هوشمند ورزشی و خواب',
-    englishName: 'AI Performance Coach',
-    tagline: 'تحلیل بار تمرینی و صدور پروتکل اختصاصی ریکاوری و تنظیم خواب',
-    group: 'freeHardware',
-    access: 'free',
-    needs: 'band',
-    icon: 'sparkles',
-    colors: ['#6734E8', '#A98BF5'],
-    enabled: false,
-    badge: 'پیشنهادی',
-    recommendedBecause: 'آمادگی روزانه شما این هفته نوسان بالایی داشته است',
-    jobs: [
-      {
-        when: 'پیش از شروع جلسه تمرین',
-        want: 'می‌خواهم سطح آمادگی فیزیولوژیک روزانه‌ام تحلیل شود تا سنگینی وزنه متناسب تنظیم گردد.',
-      },
-      {
-        when: 'پس از یک روز کاری پرفشار',
-        want: 'می‌خواهم توصیه‌های اختصاصی تسکین سیستم عصبی دریافت کنم تا خواب عمیق تضمین شود.',
-      },
-    ],
-    features: [
-      { icon: 'brain', title: 'توصیه‌های تمرینی داده‌محور', detail: 'تنظیم RIR و حجم ست‌ها مطابق HRV روزانه' },
-      { icon: 'shield', title: 'پیشگیری فعال از تمرین‌زدگی', detail: 'هشدارهای زودهنگام تضعیف سیستم ایمنی' },
-    ],
-    installs: 13500,
-    rating: 4.9,
-    retention: 93,
-  },
-
-  // 9. Mood & Stress Tracking
-  {
-    id: 'mood_tracking',
-    name: 'ردیابی حالت روحی و استرس',
-    englishName: 'Mood & HRV Stress',
-    tagline: 'خوانش پیوسته وضعیت سمپاتیک و پاراسمپاتیک از روی تغییرپذیری ضربان (HRV)',
-    group: 'freeHardware',
-    access: 'free',
-    needs: 'band',
-    icon: 'heart',
-    colors: ['#EC4899', '#F9A8D4'],
-    enabled: false,
-    badge: 'تازه',
-    surface: 'صفحه امروز، زیر وضعیت ریکاوری',
-    jobs: [
-      {
-        when: 'در پایان یک روز شلوغ و پرفشار',
-        want: 'می‌خواهم ساعت‌های اوج تنش فیزیولوژیک بدنم را ببینم تا ریشه کلافگی را متوجه شوم.',
-      },
-      {
-        when: 'هنگام احساس اضطراب نامعلوم',
-        want: 'می‌خواهم سطح HRV همان لحظه را بررسی کنم تا بدانم این تنش بدنی است یا ذهنی.',
-      },
-    ],
-    features: [
-      { icon: 'pulse', title: 'نقشه استرس ۲۴ ساعته', detail: 'تفکیک بازه‌های بازیابی، تنش خفیف و اوج استرس' },
-      { icon: 'smile', title: 'لاگ حسی سریع با یک ضربه', detail: 'تطبیق حس گزارش‌شده با بیومتریک پایشگر' },
-    ],
-    installs: 8800,
-    rating: 4.7,
-    retention: 84,
-  },
-
-  // 10. Generative Coach (Pro)
-  {
-    id: 'generative_coach',
-    name: 'مربی هوش مصنوعی مولد',
-    englishName: 'Generative AI Coach',
-    tagline: 'دستیار تحلیلی آموزش‌دیده روی داده‌های اختصاصی ورزشکار',
-    group: 'paidSoftware',
-    access: 'pro',
-    needs: 'band',
-    icon: 'sparkles',
-    colors: ['#7C3AED', '#C4B5FD'],
-    enabled: false,
-    badge: 'حرفه‌ای',
-    plans: PRO_PLANS,
-    jobs: [
-      {
-        when: 'هنگام برخورد با استپ وزنی یا تمرینی',
-        want: 'می‌خواهم با مربی تعاملی گفت‌وگو کنم تا دلایل فیزیولوژیک را بررسی و راهکار ارائه دهد.',
-      },
-      {
-        when: 'هنگام تغییر برنامه تمرینی',
-        want: 'می‌خواهم ساختار دامنه‌ها و سیستم‌های پیشرفت توسط هوش مصنوعی بازبینی شود.',
-      },
-    ],
-    features: [
-      { icon: 'chat', title: 'مکالمه تخصصی ورزشی و تغذیه', detail: 'آگاهی کامل از تاریخچه وزن‌ها، رکوردها و خواب' },
-      { icon: 'bulb', title: 'ارائه تحلیل‌های هفتگی جامع', detail: 'گزارش پیشرفت نقاط ضعف و بالانس ساختاری' },
-    ],
-    installs: 3900,
-    rating: 4.8,
-    retention: 88,
-  },
-
-  // 11. Body Composition 3D Scanner (Hardware)
-  {
-    id: 'body_composition',
-    name: 'اسکنر ترکیب بدنی و دورسنج',
-    englishName: '3D Optical Body Scan',
-    tagline: 'سنجش چربی احشایی، بافت عضلانی خالص و مدل‌سازی سه‌بعدی تغییرات فیزیکی',
-    group: 'paidHardware',
-    access: 'hardware',
-    needs: 'gadget',
-    icon: 'camera',
-    colors: ['#D97706', '#FCD34D'],
-    enabled: false,
-    badge: 'گجت هوشمند',
-    jobs: [
-      {
-        when: 'در پایان هر ماه تمرین',
-        want: 'می‌خواهم تغییرات سایز و درصد چربی را بدون خطای متر دستی مقایسه کنم.',
-      },
-      {
-        when: 'در دوره کات یا حجم',
-        want: 'می‌خواهم مطمئن شوم وزن اضافه یا کم‌شده از عضله است یا بافت چربی.',
-      },
-    ],
-    features: [
-      { icon: 'camera', title: 'مدل سه‌بعدی آواتار فیزیک بدنی', detail: 'مقایسه سایه تغییرات ماه به ماه' },
-      { icon: 'scale', title: 'سنجش چربی احشایی و توده عضلانی', detail: 'دقت آزمایشگاهی با اسکن مادون قرمز' },
-    ],
-    installs: 1400,
-    rating: 4.9,
+    installs: 18900,
+    rating: 4.96,
     retention: 96,
   },
 
-  // 12. Clinical VO2 & Metabolic Testing (Clinical)
+  // 8. Daily Training Notes & Journal
   {
-    id: 'metabolic_vo2',
-    name: 'تست متابولیک و VO2 Max آزمایشگاهی',
-    englishName: 'Clinical VO2 & Lactate',
-    tagline: 'تعیین آستانه لاکتات، حداکثر اکسیژن مصرفی و ظرفیت هوازی در کلینیک تخصصی',
-    group: 'clinical',
-    access: 'service',
-    needs: 'clinic',
-    icon: 'biotech',
-    colors: ['#DC2626', '#FCA5A5'],
-    enabled: false,
-    badge: 'سرویس کلینیکی',
+    id: 'daily_journal',
+    name: 'یادداشت‌های روزانه و ژورنال تمرین',
+    englishName: 'Daily Notes & Training Journal',
+    tagline: 'ثبت حس بدنی، کوفتگی عضلات، استرس و یادداشت‌های تمرین در هر جلسه',
+    group: 'freeSoftware',
+    access: 'free',
+    needs: 'phone',
+    icon: 'note',
+    colors: ['#6366F1', '#A5B4FC'],
+    enabled: true,
+    badge: 'ذهن و تمرین',
+    surface: 'کارت صفحه امروز و صفحه یادداشت روزانه',
+    route: '/daily-note',
+    recommendedBecause: 'برای ردیابی الگوهای ذهنی و ارتباط روحی با کیفیت جلسات تمرین',
     jobs: [
       {
-        when: 'برای آماده‌سازی مسابقات یا بهینه‌سازی کات',
-        want: 'می‌خواهم نرخ دقیق مصرف کالری در ضربان‌های مختلف را بدانم تا رژیم بی‌نقص چیده شود.',
+        when: 'پس از پایان یک جلسه تمرین سخت',
+        want: 'می‌خواهم حس تمرین و میزان پمپ یا درد مفصلی را ثبت کنم تا در جلسات بعدی مرور کنم.',
       },
       {
-        when: 'برای شکستن رکوردهای استقامتی',
-        want: 'می‌خواهم آستانه اسید لاکتیک عضلاتم در آزمایشگاه ورزشی سنجیده شود.',
+        when: 'در دوره‌های پرفشار کاری و استرس',
+        want: 'می‌خواهم وضعیت خلق‌وخو را با تگ‌های سریع یادداشت کنم تا افت عملکرد توجیه شود.',
       },
     ],
     features: [
-      { icon: 'hospital', title: 'رزرو نوبت کلینیک همکار بیوپاد', detail: 'انجام تست زیر نظر متخصص فیزیولوژی ورزش' },
-      { icon: 'chart', title: 'انتقال خودکار داده به پروفایل', detail: 'تنظیم مناطق ضربان قلب (HR Zones) بر اساس آزمایش' },
+      { icon: 'note', title: 'ثبت سریع حس و یادداشت کوتاه', detail: 'یادداشت‌برداری آزاد از تجربیات تمرین' },
+      { icon: 'tag', title: 'تگ‌های موضوعی فیزیولوژیک', detail: 'سونا، سرما، ماساژ، استرس و کیفیت عضلانی' },
+      { icon: 'clock', title: 'تاریخچه پیوسته لاگ‌های روزانه', detail: 'امکان جست‌وجو و مقایسه در طول ماه‌ها' },
     ],
-    installs: 620,
-    rating: 5.0,
-    retention: 98,
+    installs: 12400,
+    rating: 4.88,
+    retention: 91,
   },
 
-  // 13. Health Connect: Steps & Mobility
+  // 9. Adaptive TDEE & Nutrition Analytics
   {
-    id: 'health_steps_activity',
-    name: 'گام‌شمار و تحرک روزانه',
-    englishName: 'Daily Steps & Mobility',
-    tagline: 'پایش گام‌ها، مسافت طی‌شده و زمان فعالیت روزانه از سنسورهای حرکتی',
-    group: 'freeHardware',
-    access: 'free',
-    needs: 'band',
-    icon: 'steps',
-    colors: ['#F59E0B', '#FBBF24'],
-    enabled: true,
-    badge: 'سلامت',
-    surface: 'کارت صفحه سلامت',
-    route: '/health',
+    id: 'nutrition_analytics',
+    name: 'آنالیز متابولیسم و TDEE پویا',
+    englishName: 'Adaptive TDEE & Metabolism Analytics',
+    tagline: 'محاسبه مصرف واقعی انرژی بر اساس وزن و کالری ثبت‌شده در طول هفته‌ها',
+    group: 'analytics',
+    access: 'plus',
+    needs: 'phone',
+    icon: 'chart',
+    colors: ['#0284C7', '#38BDF8'],
+    enabled: false,
+    badge: 'متابولیک',
+    surface: 'صفحه آنالیز تغذیه و متابولیسم',
+    route: '/nutrition-analytics',
+    plans: PLUS_PLANS,
+    recommendedBecause: 'برای محاسبه متابولیسم انطباقی واقعی به جای فرمول‌های تخمینی تئوری',
     jobs: [
-      { when: 'در طول روز', want: 'می‌خواهم تعداد گام‌ها و مسافت پیموده‌شده را مشاهده کنم.' }
+      {
+        when: 'در مواجهه با استپ وزنی یا کاهش سرعت چربی‌سوزی',
+        want: 'می‌خواهم نرخ واقعی TDEE متابولیسم بدنم را بدانم تا بودجه دقیق کالری تنظیم شود.',
+      },
+      {
+        when: 'در فازهای مختلف کات و حجم',
+        want: 'می‌خواهم درصد سهم BMR، فعالیت غیرتمرینی (NEAT) و تمرین (EAT) را ببینم.',
+      },
     ],
     features: [
-      { icon: 'steps', title: 'شمارش دقیق گام‌ها', detail: 'همگام با پایشگر حرکتی و سنسور گوشی' }
+      { icon: 'chart', title: 'موتور انطباقی TDEE با الگوریتم هموارسازی', detail: 'تطبیق پویا با داده‌های تغییر وزن و دریافت کالری' },
+      { icon: 'flame', title: 'تفکیک ۴ مولفه کلیدی مصرف انرژی', detail: 'BMR، NEAT، EAT و اثر گرمازایی غذا (TEF)' },
+      { icon: 'target', title: 'پیش‌بینی نرخ هفتگی تغییرات چربی', detail: 'تنظیم مازاد یا کسری حساب‌شده بدون افت عضلانی' },
     ],
-    installs: 15400,
-    rating: 4.9,
+    installs: 9400,
+    rating: 4.94,
     retention: 94,
   },
 
-  // 14. Health Connect: Heart Rate
+  // 10. Structural Balance & Symmetry
+  {
+    id: 'structural_balance',
+    name: 'تعادل ساختاری و تقارن عضلانی',
+    englishName: 'Structural Balance & Symmetry',
+    tagline: 'ارزیابی نسبت قدرت عضلات موافق و مخالف (Push/Pull) و پیشگیری از آسیب',
+    group: 'analytics',
+    access: 'plus',
+    needs: 'phone',
+    icon: 'dumbbell',
+    colors: ['#8B5CF6', '#C4B5FD'],
+    enabled: false,
+    badge: 'پیشگیری از آسیب',
+    surface: 'صفحه تعادل ساختاری در تب عضلات',
+    route: '/structural-balance',
+    plans: PLUS_PLANS,
+    recommendedBecause: 'برای حفظ بالانس مفاصل شانه و زانو و پیشگیری از ناهنجاری قامتی',
+    jobs: [
+      {
+        when: 'در برنامه‌ریزی حرکات پرسی و کششی',
+        want: 'می‌خواهم نسبت بار وارده به بالاتنه سینه و پشت را بسنجم تا شانه به جلو متمایل نشود.',
+      },
+      {
+        when: 'قبل از شروع فاز رکوردگیری قدرتی',
+        want: 'می‌خواهم تقارن قدرت دست چپ و راست و زنجیره قدامی/خلفی را بررسی کنم.',
+      },
+    ],
+    features: [
+      { icon: 'dumbbell', title: 'نسبت‌های استاندارد تعادل عضلانی', detail: 'محاسبه نسبت رکورد پرس سینه، زیربغل، اسکوات و سرشانه' },
+      { icon: 'shield', title: 'شناسایی ناهنجاری‌ها و گپ‌های قدرتی', detail: 'ارائه تمرینات تکمیلی جهت اصلاح زنجیره ضعیف' },
+      { icon: 'chart', title: 'نمودار راداری بالانس عضلانی کل بدن', detail: 'ترسیم بصری هماهنگی گروه‌های عضلانی' },
+    ],
+    installs: 8600,
+    rating: 4.92,
+    retention: 93,
+  },
+
+  // 11. Body Circumference & Tape Logger
+  {
+    id: 'body_measurements',
+    name: 'اندازه‌گیری ابعاد و مترسنج بدنی',
+    englishName: 'Body Tape & Circumference Log',
+    tagline: 'ثبت دور بازو، سینه، کمر، ران و باسن با تحلیل تغییرات واقعی عضله و چربی',
+    group: 'analytics',
+    access: 'free',
+    needs: 'phone',
+    icon: 'ruler',
+    colors: ['#10B981', '#6EE7B7'],
+    enabled: true,
+    badge: 'فیزیک بدنی',
+    surface: 'صفحه ابعاد بدنی در پروفایل',
+    route: '/measurements',
+    recommendedBecause: 'وزن ترازو به تنهایی نشان‌دهنده رشد عضله در کنار چربی‌سوزی نیست',
+    jobs: [
+      {
+        when: 'در پایان هر ۲ الی ۴ هفته تمرینی',
+        want: 'می‌خواهم با متر ابعاد اصلی را ثبت کنم تا افزایش سایز بازو و کاهش دور کمر را بسنجم.',
+      },
+      {
+        when: 'در دوره ریکامپوزیشن (عضله‌سازی همزمان با چربی‌سوزی)',
+        want: 'می‌خواهم تغییرات فیزیکی بدون تغییر وزن ترازو را مستند کنم.',
+      },
+    ],
+    features: [
+      { icon: 'ruler', title: 'نقشه آناتومیک ثبت ابعاد', detail: 'دور بازو منقبض/شل، سینه، شکم، کمر، ران و ساق' },
+      { icon: 'trendingUp', title: 'محاسبه خودکار دلتای ماهانه', detail: 'نمایش رشد یا کاهش سانتی‌متری با رنگ اختصاصی' },
+      { icon: 'check', title: 'راهنمای استاندارد نقطه‌یابی متر', detail: 'آموزش دقیق محل قرارگیری متر جهت جلوگیری از خطا' },
+    ],
+    installs: 14700,
+    rating: 4.9,
+    retention: 95,
+  },
+
+  // 12. Weight Trend & Pure Mass
+  {
+    id: 'weight_trend',
+    name: 'روند وزنی و میانگین متحرک خالص',
+    englishName: 'Weight Trend & Pure Mass',
+    tagline: 'حذف نوسانات آب و سدیم بدن با الگوریتم وزن خالص و شیب واقعی کاهش/افزایش',
+    group: 'analytics',
+    access: 'free',
+    needs: 'phone',
+    icon: 'trendingUp',
+    colors: ['#F59E0B', '#FDE68A'],
+    enabled: true,
+    badge: 'دقت بالا',
+    surface: 'صفحه روند وزنی',
+    route: '/weight-trend',
+    recommendedBecause: 'نوسانات آب روزانه نباید تصمیمات تغذیه‌ای شما را دچار خطا کند',
+    jobs: [
+      {
+        when: 'صبح‌ها بعد از توزین',
+        want: 'می‌خواهم وزن ترازو را ثبت کنم و اثر احتباس آب یا نمک را فیلتر شده ببینم.',
+      },
+      {
+        when: 'در ارزیابی پایان هفته',
+        want: 'می‌خواهم شیب واقعی تغییرات هفتگی (گرم در هفته) را ببینم.',
+      },
+    ],
+    features: [
+      { icon: 'chart', title: 'الگوریتم میانگین وزنی متحرک (EMA)', detail: 'فیلتر جهش‌های مقطعی ناشی از گلیکوژن یا نمک' },
+      { icon: 'trendingUp', title: 'تحلیل شیب سرعت وزن‌گیری یا کات', detail: 'هشدار افت سریع بافت عضلانی در صورت کسری زیاد' },
+      { icon: 'scale', title: 'اتصال خودکار به لاگ روزانه وزن', detail: 'همگام با ثبت وزن روزانه در صفحه خانه' },
+    ],
+    installs: 16100,
+    rating: 4.93,
+    retention: 96,
+  },
+
+  // 13. Progress Photos & Visual Timeline
+  {
+    id: 'progress_photos',
+    name: 'تایم‌لاین عکس‌های پیشرفت و مقایسه',
+    englishName: 'Progress Photos & Visual Timeline',
+    tagline: 'ثبت محرمانه و کدگذاری‌شده فیگورهای بدنی، مقایسه قبل/بعد با لایه سایه (Ghost Overlay)',
+    group: 'analytics',
+    access: 'free',
+    needs: 'phone',
+    icon: 'camera',
+    colors: ['#EC4899', '#F9A8D4'],
+    enabled: true,
+    badge: 'تصویری',
+    surface: 'صفحه عکس‌های پیشرفت در بخش وضعیت',
+    route: '/progress-photos',
+    recommendedBecause: 'بهترین آینه از کیفیت تفکیک عضلانی و تغییرات ساختار فیزیک شما',
+    jobs: [
+      {
+        when: 'در آغاز و پایان هر دوره تمرینی',
+        want: 'می‌خواهم عکس‌های استاندارد فیگورها را کنار هم مقایسه کنم تا جزئیات کات را ببینم.',
+      },
+      {
+        when: 'هنگام عکاسی دوره‌ای جدید',
+        want: 'می‌خواهم خطوط شبح‌وار عکس قبلی روی دوربین بیفتد تا ژست و زاویه دقیقاً یکسان باشد.',
+      },
+    ],
+    features: [
+      { icon: 'camera', title: 'لایه تراز و سایه هوشمند (Ghost Overlay)', detail: 'تنظیم دقیق زاویه و فاصله لنز برای مقایسه معتبر' },
+      { icon: 'lock', title: 'امنیت ۱۰۰٪ آفلاین و محلی', detail: 'ذخیره‌سازی رمزنگاری‌شده در فضای خصوصی دستگاه کاربر' },
+      { icon: 'swap', title: 'اسلایدر تعاملی مقایسه قبل و بعد', detail: 'ورق زدن تغییرات بدنی در طول دوره‌ها' },
+    ],
+    installs: 11900,
+    rating: 4.89,
+    retention: 92,
+  },
+
+  // 14. AI Bio-Coach
+  {
+    id: 'ai_coach',
+    name: 'دستیار و مربی هوش مصنوعی بیوپاد',
+    englishName: 'BioPad AI Performance Coach',
+    tagline: 'تحلیل همه‌جانبه خواب، بار تمرین، تغذیه و صدور راهنمایی‌های فیزیولوژیک',
+    group: 'smartCoach',
+    access: 'pro',
+    needs: 'phone',
+    icon: 'sparkles',
+    colors: ['#7C3AED', '#C4B5FD'],
+    enabled: false,
+    badge: 'پیشرفته',
+    surface: 'صفحه دستیار هوشمند بیوپاد',
+    route: '/assistant',
+    plans: PRO_PLANS,
+    recommendedBecause: 'برای دریافت تحلیل شخصی‌سازی‌شده و پاسخ سریع به سوالات تمرینی و مکمل',
+    jobs: [
+      {
+        when: 'قبل از جلسه تمرین یا پس از ثبت خواب نامناسب',
+        want: 'می‌خواهم مربی هوشمند حجم و سنگینی وزنه‌ها را تنظیم کند تا دچار آسیب نشوم.',
+      },
+      {
+        when: 'هنگام سوال در مورد نحوه اجرای یک حرکت یا جایگزین آن',
+        want: 'می‌خواهم بر اساس آسیب‌دیدگی‌ها و تجهیزات دسترسی پاسخ دقیق بگیرم.',
+      },
+    ],
+    features: [
+      { icon: 'sparkles', title: 'آگاهی عمیق از تاریخچه رکوردهای ورزشی', detail: 'پاسخ‌دهی دقیق بر مبنای لاگ تمرینات و فیزیولوژی شما' },
+      { icon: 'bolt', title: 'پیشنهادهای خودکار تنظیم RIR و تناژ', detail: 'تطبیق خودکار جلسات با خستگی سیستم عصبی' },
+      { icon: 'chat', title: 'مشاوره استراتژی مکمل و هیدراتاسیون', detail: 'زمان‌بندی مصرف کراتین، کافئین و الکترولیت‌ها' },
+    ],
+    installs: 15100,
+    rating: 4.97,
+    retention: 96,
+  },
+
+  // 15. Challenges & Consistency Streaks
+  {
+    id: 'challenges_gamification',
+    name: 'چالش‌ها، مدال‌ها و رگه‌های پیوستگی',
+    englishName: 'Challenges & Consistency Streaks',
+    tagline: 'چالش‌های دوره‌ای، رگه‌های روزانه (Streak)، پاداش‌های انگیزشی و ماموریت‌ها',
+    group: 'smartCoach',
+    access: 'free',
+    needs: 'phone',
+    icon: 'trophy',
+    colors: ['#F59E0B', '#FBBF24'],
+    enabled: false,
+    badge: 'انگیزشی',
+    surface: 'کارت چالش‌ها در صفحه امروز و صفحه چالش‌ها',
+    route: '/challenges',
+    recommendedBecause: 'پیوستگی در تمرین مهم‌ترین عامل موفقیت ورزشی است',
+    jobs: [
+      {
+        when: 'در شروع هفته یا ماه جدید',
+        want: 'می‌خواهم به یک چالش ورزشی بپیوندم تا تعهد و انگیزه‌ام برای ثبت منظم تقویت شود.',
+      },
+      {
+        when: 'پس از تداوم در تمرینات',
+        want: 'می‌خواهم رگه (Streak) فعال را حفظ کرده و مدال‌های دستاورد را باز کنم.',
+      },
+    ],
+    features: [
+      { icon: 'flame', title: 'پایش رگه‌های تمرین و تغذیه', detail: 'شمارش روزهای متوالی پایبندی با سپر یخ‌زدگی (Streak Freeze)' },
+      { icon: 'trophy', title: 'چالش‌های متنوع ورزشی و سبک زندگی', detail: 'چالش‌های هفتگی حجم، هیدراتاسیون و خواب منظم' },
+      { icon: 'medal', title: 'ویترین مدال‌ها و افتخارات ورزشی', detail: 'کسب نشان‌های سطوح برنزی، نقره‌ای، طلایی و الماسی' },
+    ],
+    installs: 17400,
+    rating: 4.95,
+    retention: 97,
+  },
+
+  // 16. Health Connect: Heart Rate & Resting BPM
   {
     id: 'health_vitals_heart',
-    name: 'ضربان قلب زنده و استراحت',
+    name: 'ضربان قلب زنده و نبض استراحت',
     englishName: 'Heart Rate & Resting BPM',
-    tagline: 'پایش لحظه‌ای ضربان قلب، نبض استراحت و تفکیک زون‌های تمرینی',
+    tagline: 'پایش لحظه‌ای ضربان قلب، نبض استراحت و تفکیک زون‌های تمرینی هوازی',
     group: 'freeHardware',
     access: 'free',
     needs: 'band',
     icon: 'heart',
     colors: ['#F43F5E', '#FB7185'],
     enabled: true,
-    badge: 'سلامت',
+    badge: 'قلبی-عروقی',
     surface: 'کارت صفحه سلامت',
     route: '/health',
+    recommendedBecause: 'کاهش نبض استراحت نشان‌دهنده ارتقای استقامت و سلامت قلبی است',
     jobs: [
-      { when: 'در حین تمرین و استراحت', want: 'می‌خواهم ضربان قلب لحظه‌ای و میانگین استراحت را بسنجم.' }
+      {
+        when: 'در حین تمرین و استراحت',
+        want: 'می‌خواهم ضربان قلب لحظه‌ای و میانگین استراحت را بسنجم.',
+      },
     ],
     features: [
-      { icon: 'heart', title: 'ضربان قلب زنده', detail: 'نمایش زون‌های هوازی و چربی‌سوزی' }
+      { icon: 'heart', title: 'ضربان قلب زنده', detail: 'نمایش زون‌های هوازی و چربی‌سوزی' },
+      { icon: 'chart', title: 'روند میانگین استراحت (Resting HR)', detail: 'ارزیابی کیفیت بازیابی قلبی-عروقی' },
     ],
     installs: 17200,
     rating: 4.95,
     retention: 96,
   },
 
-  // 15. Health Connect: HRV & Nervous System
+  // 17. Health Connect: HRV & Nervous Balance
   {
     id: 'health_hrv_recovery',
     name: 'تغییرپذیری ضربان قلب (HRV)',
@@ -731,21 +705,26 @@ export const BIOPOD_ADDONS = [
     icon: 'bolt',
     colors: ['#8B5CF6', '#A78BFA'],
     enabled: true,
-    badge: 'سلامت',
+    badge: 'عصبی',
     surface: 'کارت صفحه سلامت',
     route: '/health',
+    recommendedBecause: 'دقیق‌ترین شاخص فیزیولوژیک آمادگی ریکاوری بدن',
     jobs: [
-      { when: 'صبح پس از بیدار شدن', want: 'می‌خواهم نوسان HRV را با خط پایه مقایسه کنم.' }
+      {
+        when: 'صبح پس از بیدار شدن',
+        want: 'می‌خواهم نوسان HRV را با خط پایه مقایسه کنم تا شارژ سیستم عصبی مشخص شود.',
+      },
     ],
     features: [
-      { icon: 'bolt', title: 'تحلیل RMSSD', detail: 'ارزیابی تنش عصبی و ریکاوری' }
+      { icon: 'bolt', title: 'تحلیل شاخص RMSSD', detail: 'ارزیابی تنش عصبی و توازن سمپاتیک' },
+      { icon: 'chart', title: 'مقایسه با خط پایه ۷ روزه', detail: 'تشخیص کوفتگی پنهان سیستم عصبی مرکزی' },
     ],
     installs: 14800,
     rating: 4.9,
     retention: 95,
   },
 
-  // 16. Health Connect: Sleep Telemetry
+  // 18. Health Connect: Sleep Stages Telemetry
   {
     id: 'health_sleep_telemetry',
     name: 'پایش عمیق خواب و استیج‌ها',
@@ -757,174 +736,147 @@ export const BIOPOD_ADDONS = [
     icon: 'moon',
     colors: ['#0284C7', '#38BDF8'],
     enabled: true,
-    badge: 'سلامت',
+    badge: 'ریکاوری مغزی',
     surface: 'کارت صفحه سلامت',
     route: '/health',
+    recommendedBecause: 'برای بررسی ترمیم بافت‌ها در خواب عمیق و بازیابی حافظه در فاز REM',
     jobs: [
-      { when: 'پس از خواب شبانه', want: 'می‌خواهم استیج‌های خواب عمیق و کیفیت ریکاوری مغزی را ببینم.' }
+      {
+        when: 'پس از خواب شبانه',
+        want: 'می‌خواهم استیج‌های خواب عمیق و کیفیت ریکاوری مغزی را ببینم.',
+      },
     ],
     features: [
-      { icon: 'moon', title: 'تفکیک استیج‌های خواب', detail: 'تحلیل دقیق خواب عمیق و REM' }
+      { icon: 'moon', title: 'تفکیک استیج‌های خواب', detail: 'تحلیل دقیق خواب عمیق و فاز REM' },
+      { icon: 'clock', title: 'پایش زمان بیداری شبانه', detail: 'سنجش بهره‌وری و پیوستگی استراحت' },
     ],
     installs: 16100,
     rating: 4.9,
     retention: 93,
   },
 
-  // 17. Health Connect: Energy Burn & Calories
-  {
-    id: 'health_calories_burn',
-    name: 'کالری‌سوزی و مصرف انرژی',
-    englishName: 'Energy Expenditure & Burn',
-    tagline: 'پایش کالری فعال تمرین و متابولیسم پایه (BMR) از ساعت هوشمند',
-    group: 'freeHardware',
-    access: 'free',
-    needs: 'band',
-    icon: 'flame',
-    colors: ['#F97316', '#FB923C'],
-    enabled: true,
-    badge: 'سلامت',
-    surface: 'کارت صفحه سلامت',
-    route: '/health',
-    jobs: [
-      { when: 'پایان روز', want: 'می‌خواهم کالری کل سوزانده‌شده را بسنجم.' }
-    ],
-    features: [
-      { icon: 'flame', title: 'کالری فعال و غیرفعال', detail: 'محاسبه دقیق مصرف انرژی روزانه' }
-    ],
-    installs: 13900,
-    rating: 4.85,
-    retention: 91,
-  },
-
-  // 18. Health Connect: SpO2 Blood Oxygen
+  // 19. Health Connect: SpO2 Blood Oxygen
   {
     id: 'health_blood_oxygen',
     name: 'سطح اکسیژن خون (SpO2)',
     englishName: 'Blood Oxygen (SpO2)',
-    tagline: 'پایش اشباع اکسیژن خون در فعالیت و خواب',
+    tagline: 'پایش اشباع اکسیژن خون در فعالیت و خواب و ارزیابی کیفیت تنفس',
     group: 'freeHardware',
     access: 'free',
     needs: 'band',
     icon: 'drop',
     colors: ['#0D9488', '#2DD4BF'],
     enabled: true,
-    badge: 'سلامت',
+    badge: 'تنفسی',
     surface: 'کارت صفحه سلامت',
     route: '/health',
+    recommendedBecause: 'برای اطمینان از اکسیژن‌رسانی مطلوب عضلات در تمرین و استراحت',
     jobs: [
-      { when: 'در طول شب یا تمرین', want: 'می‌خواهم از عدم افت اکسیژن خون مطمئن شوم.' }
+      {
+        when: 'در طول شب یا تمرینات سنگین هوازی',
+        want: 'می‌خواهم از عدم افت اکسیژن خون مطمئن شوم.',
+      },
     ],
     features: [
-      { icon: 'drop', title: 'سنجش SpO2', detail: 'هشدار افت اکسیژن شبانه' }
+      { icon: 'drop', title: 'سنجش درصد SpO2', detail: 'پایش پیوسته اشباع اکسیژن با پایشگر' },
+      { icon: 'shield', title: 'هشدار افت اکسیژن شبانه', detail: 'تشخیص اختلالات احتمالی تنفسی در خواب' },
     ],
     installs: 11200,
     rating: 4.8,
     retention: 90,
   },
 
-  // 19. Health Connect: Blood Pressure
-  {
-    id: 'health_blood_pressure',
-    name: 'فشار خون و سلامت عروق',
-    englishName: 'Blood Pressure Telemetry',
-    tagline: 'پایش فشار سیستولیک و دیاستولیک متصل به دستگاه فشارسنج یا ساعت',
-    group: 'freeHardware',
-    access: 'free',
-    needs: 'gadget',
-    icon: 'activity',
-    colors: ['#3B82F6', '#60A5FA'],
-    enabled: true,
-    badge: 'سلامت',
-    surface: 'کارت صفحه سلامت',
-    route: '/health',
-    jobs: [
-      { when: 'ثبت چکاپ دوره‌ای', want: 'می‌خواهم فشار خون و نبض را ثبت و رصد کنم.' }
-    ],
-    features: [
-      { icon: 'activity', title: 'پایش سیستولیک/دیاستولیک', detail: 'رده‌بندی بالینی استاندارد' }
-    ],
-    installs: 9400,
-    rating: 4.85,
-    retention: 92,
-  },
-
-  // 20. Health Connect: Body Composition
-  {
-    id: 'health_body_composition',
-    name: 'ترکیب بدنی و آنتروپومتری',
-    englishName: 'Body Composition & Scale',
-    tagline: 'همگام‌سازی خودکار وزن، درصد چربی و BMI از ترازوی هوشمند',
-    group: 'freeHardware',
-    access: 'free',
-    needs: 'gadget',
-    icon: 'scale',
-    colors: ['#10B981', '#34D399'],
-    enabled: true,
-    badge: 'سلامت',
-    surface: 'کارت صفحه سلامت',
-    route: '/health',
-    jobs: [
-      { when: 'توزین صبحگاهی', want: 'می‌خواهم تغییرات چربی و وزن بدون ثبت دستی ذخیره شود.' }
-    ],
-    features: [
-      { icon: 'scale', title: 'پایش خودکار وزن و چربی', detail: 'اتصال مستقیم به ترازوی هوشمند' }
-    ],
-    installs: 14500,
-    rating: 4.9,
-    retention: 94,
-  },
-
-  // Health Connect: Nightly Skin Temperature
+  // 20. Health Connect: Nightly Skin Temperature
   {
     id: 'health_skin_temperature',
     name: 'دمای پوست در خواب',
     englishName: 'Nightly Skin Temperature',
-    tagline: 'پایش انحراف دمای مچ دست در خواب نسبت به خط پایه جهت تشخیص زودهنگام التهاب و بیماری',
+    tagline: 'پایش انحراف دمای مچ دست در خواب جهت تشخیص زودهنگام التهاب و شروع بیماری',
     group: 'freeHardware',
     access: 'free',
     needs: 'band',
     icon: 'thermometer',
     colors: ['#FB923C', '#FDBA74'],
     enabled: true,
-    badge: 'سلامت',
+    badge: 'سیستم ایمنی',
     surface: 'کارت صفحه سلامت',
     route: '/health',
+    recommendedBecause: 'تشخیص کوفتگی غیرعادی یا عفونت پیش از بروز علائم ظاهری',
     jobs: [
-      { when: 'پس از بیداری صبحگاهی', want: 'می‌خواهم نوسان دمای شبانه بدنم را ببینم تا علائم کوفتگی یا شروع سرماخوردگی را زودتر ردیابی کنم.' }
+      {
+        when: 'پس از بیداری صبحگاهی',
+        want: 'می‌خواهم نوسان دمای شبانه بدنم را ببینم تا علائم کوفتگی یا سرماخوردگی را زودتر ردیابی کنم.',
+      },
     ],
     features: [
-      { icon: 'thermometer', title: 'سنجش انحراف دما', detail: 'مقایسه میلی‌درجه‌ای با خط پایه پایدار خواب' }
+      { icon: 'thermometer', title: 'سنجش انحراف میلی‌درجه‌ای', detail: 'مقایسه با خط پایه پایدار خواب شبانه' },
+      { icon: 'shield', title: 'سیستم هشدار زودهنگام بیماری', detail: 'پیشگیری از آسیب تمرین در شرایط التهابی' },
     ],
     installs: 9200,
     rating: 4.85,
     retention: 91,
   },
 
-  // Health: Women's Health & Menstrual Cycle
+  // 21. Health: Women's Health & Cycle
   {
     id: 'health_menstrual_cycle',
     name: 'سلامت زنان و چرخه هورمونی',
     englishName: "Women's Health & Cycle",
-    tagline: 'پایش فازهای فیزیولوژیک چرخه قاعدگی و تطبیق هوشمند شدت و حجم تمرینات با وضعیت هورمونی',
+    tagline: 'پایش فازهای چرخه قاعدگی و تطبیق هوشمند شدت و حجم تمرینات با توان فیزیولوژیک',
     group: 'freeHardware',
     access: 'free',
     needs: 'phone',
     icon: 'flower',
     colors: ['#F43F5E', '#EC4899'],
     enabled: true,
-    badge: 'سلامت',
+    badge: 'تطبیق هورمونی',
     surface: 'کارت صفحه سلامت',
     route: '/health',
+    recommendedBecause: 'تطبیق وزنه با نوسانات هورمونی مانع آسیب‌دیدگی و افت عملکرد می‌شود',
     jobs: [
-      { when: 'هنگام برنامه‌ریزی جلسات تمرینی هفتگی', want: 'می‌خواهم بدانم در کدام فاز چرخه قرار دارم تا بار و وزنه تمرین را مطابق توان عضلانی تنظیم کنم.' }
+      {
+        when: 'هنگام برنامه‌ریزی جلسات تمرینی هفتگی',
+        want: 'می‌خواهم بدانم در کدام فاز چرخه قرار دارم تا بار و وزنه تمرین را مطابق توان عضلانی تنظیم کنم.',
+      },
     ],
     features: [
-      { icon: 'flower', title: 'تفکیک ۴ فاز هورمونی', detail: 'راهنمای تمرینی فازهای فولیکولار، تخمک‌گذاری، لوتئال و قاعدگی' }
+      { icon: 'flower', title: 'تفکیک ۴ فاز هورمونی', detail: 'راهنمای تمرینی فازهای فولیکولار، تخمک‌گذاری، لوتئال و قاعدگی' },
+      { icon: 'bolt', title: 'پیشنهاد بار متناسب با توان عضلانی', detail: 'بهره‌برداری حداکثری از پنجره‌های افزایش قدرت' },
     ],
     installs: 11400,
     rating: 4.96,
     retention: 97,
+  },
+
+  // 22. Health Connect: Steps & Mobility
+  {
+    id: 'health_steps_activity',
+    name: 'گام‌شمار و تحرک روزانه',
+    englishName: 'Daily Steps & Mobility',
+    tagline: 'پایش گام‌ها، مسافت طی‌شده و زمان فعالیت روزانه از سنسورهای حرکتی',
+    group: 'freeHardware',
+    access: 'free',
+    needs: 'band',
+    icon: 'steps',
+    colors: ['#F59E0B', '#FBBF24'],
+    enabled: true,
+    badge: 'تحرک عمومی',
+    surface: 'کارت صفحه سلامت',
+    route: '/health',
+    recommendedBecause: 'رسیدن به هدف گام روزانه باعث تقویت NEAT و متابولیسم می‌شود',
+    jobs: [
+      {
+        when: 'در طول روز',
+        want: 'می‌خواهم تعداد گام‌ها و مسافت پیموده‌شده را مشاهده کنم.',
+      },
+    ],
+    features: [
+      { icon: 'steps', title: 'شمارش دقیق گام‌ها', detail: 'همگام با پایشگر حرکتی و سنسور گوشی' },
+      { icon: 'flame', title: 'محاسبه مسافت و کالری فعال', detail: 'پایش هدف تحرک روزانه' },
+    ],
+    installs: 15400,
+    rating: 4.9,
+    retention: 94,
   },
 ]
 

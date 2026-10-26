@@ -246,13 +246,10 @@ export default function TodayView() {
       {/* Dedicated Coach Status & Follow-up Banner */}
       <TodayDedicatedCoachCard />
 
-      {/* Recovery & Readiness Flow (Admin-only for now) */}
-      {(user?.admin || isLocalhost()) && (
+      {/* Recovery & Readiness Flow (Temporarily disabled / commented out) */}
+      {/* {(user?.admin || isLocalhost()) && (
         <>
-          {/* Morning Recovery Check-In Banner */}
           <MorningCheckInBanner />
-
-          {/* 2. Hero Readiness & Recovery Card */}
           <ReadinessHeroCard
             S={S}
             doneToday={doneToday}
@@ -261,7 +258,7 @@ export default function TodayView() {
             routine={routine}
           />
         </>
-      )}
+      )} */}
 
       {/* 3. Routine Queue Feature */}
       <RoutineQueueSection
@@ -290,8 +287,10 @@ export default function TodayView() {
         />
       ) : null}
 
-      {/* 5. Active Challenges Card (Public & Coach Assigned) */}
-      <TodayChallengesCard />
+      {/* 5. Active Challenges Card (Public & Coach Assigned - Gated by Addon) */}
+      {isAddonActive(S, 'challenges_gamification') && (
+        <TodayChallengesCard />
+      )}
 
       {/* 5. Daily Goals & Adherence Ring */}
       <TodayGoalRingCard />

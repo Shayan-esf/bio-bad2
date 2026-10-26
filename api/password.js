@@ -141,6 +141,34 @@ export const maskEmail = e => {
   return (local[0] || '?') + '…@' + (domain[0] || '?') + '…';
 };
 
+/* ------------------------------------------------------------------ phone ----------------
+   Optional or required phone number to sign in or register with. Stored in normalized format:
+   Persian/Arabic digits converted to English, whitespace/dashes stripped, Iranian numbers
+   normalized to 09... */
+export function normalizePhone(raw) {
+  if (typeof raw !== 'string') return null;
+  const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+  let s = raw.trim();
+  for (let i = 0; i < 10; i++) {
+    s = s.replaceAll(persianDigits[i], String(i)).replaceAll(arabicDigits[i], String(i));
+  }
+  s = s.replace(/[\s\-()]/g, '');
+  if (!s) return null;
+  if (s.startsWith('00989') && s.length === 14) {
+    s = '0' + s.slice(4);
+  } else if (s.startsWith('+989') && s.length === 13) {
+    s = '0' + s.slice(3);
+  } else if (s.startsWith('989') && s.length === 12) {
+    s = '0' + s.slice(2);
+  } else if (s.startsWith('9') && s.length === 10) {
+    s = '0' + s;
+  }
+  if (/^09\d{9}$/.test(s)) return s;
+  if (/^\+?\d{10,15}$/.test(s)) return s;
+  return null;
+}
+
 /* ------------------------------------------------------------------ policy ----------------
    Length first, which is what actually matters; then a short list of the passwords every
    guessing script tries first. The list only has to hold entries of MIN_LENGTH or more — the

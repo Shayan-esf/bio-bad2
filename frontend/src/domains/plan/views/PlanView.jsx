@@ -9,6 +9,8 @@ import {
 import Icon from '../../../components/ui/Icon.jsx'
 import PageHeader from '../../../components/ui/PageHeader.jsx'
 import PlanImportModal from '../../../components/plan/PlanImportModal.jsx'
+import PlanExportModal from '../../../components/plan/PlanExportModal.jsx'
+import { getActiveDietPlan } from '../../../lib/diet/diet-service.js'
 import { Segmented } from '../../../components/ui/controls.jsx'
 import { DEMO } from '../../../lib/app/demo.js'
 import { MOBILE } from '../../../lib/app/mobile.js'
@@ -37,6 +39,7 @@ export default function PlanView() {
   const user = useStore(s => s.user)
   const fileRef = useRef(null)
   const [importModalOpen, setImportModalOpen] = useState(false)
+  const [exportModalOpen, setExportModalOpen] = useState(false)
   const [view, setViewState] = useState(readView)
   const setView = v => {
     setViewState(v)
@@ -57,8 +60,9 @@ export default function PlanView() {
       title: t('Plan'),
       subtitle: has ? null : t('Add an exercise to a routine first. An empty plan has nothing to share.'),
       items: [
+        { icon: 'file', label: isFa ? 'خروجی رسمی و PDF' : 'Export PDF & Print', disabled: !has, onClick: () => setExportModalOpen(true) },
         { icon: 'share', label: t('Export plan file'), sub: t('A small file a friend can import into their own openGym. Routines only, none of your workouts or weigh-ins.'), disabled: !has, onClick: exportPlanFile },
-        { icon: 'note', label: t('Print / Save as PDF'), disabled: !has, onClick: printWholePlan },
+        { icon: 'note', label: t('Print / Save as PDF'), disabled: !has, onClick: () => setExportModalOpen(true) },
         { icon: 'download', label: t('Import a plan file'), onClick: () => setImportModalOpen(true) },
         { icon: 'clipboard', label: t('Load starter plan'), onClick: starterPlanSheet },
         showCoach && { icon: 'sparkles', label: t('Coach'), sub: t('Plan design and reviews, from your own training'), onClick: () => nav('/coach') },
@@ -83,6 +87,15 @@ export default function PlanView() {
         showBack={false}
         actions={
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="iconbtn text-orange-500 hover:text-orange-600"
+              onClick={() => setExportModalOpen(true)}
+              aria-label={isFa ? 'خروجی رسمی و PDF' : 'Export PDF'}
+              title={isFa ? 'خروجی رسمی و دانلود PDF' : 'Export official PDF'}
+            >
+              <Icon name="file" />
+            </button>
             <button
               type="button"
               className="iconbtn"
@@ -151,6 +164,19 @@ export default function PlanView() {
       </AnimatePresence>
 
       <PlanImportModal isOpen={importModalOpen} onClose={() => setImportModalOpen(false)} />
+
+      {/* Universal Official Plan PDF Export Modal */}
+      <PlanExportModal
+        isOpen={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+        mode="athlete"
+        athlete={user || { name: 'ورزشکار بیوپاد', weightKg: S?.profile?.weight || 75 }}
+        routines={S?.routines || []}
+        dietPlan={getActiveDietPlan(S, false)}
+        nutrition={S?.nutrition}
+        coachName={S?.coach?.name || 'مربی رسمی بیوپاد'}
+        gymName="سامانه هوشمند بیوپاد (BioPod Performance)"
+      />
     </div>
   )
 }

@@ -282,3 +282,69 @@ export function canAccessCoachPortal(user, S) {
   if (getGhostCoach()) return true
   return false
 }
+
+/**
+ * Save current plan snapshot into trainee's plan history (for diff & rollbacks).
+ */
+export function saveTraineePlanVersion(S, traineeId, { summary, changeNotes, updatedBy = 'مدیریت' } = {}) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee) return null
+  if (!Array.isArray(trainee.planHistory)) trainee.planHistory = []
+
+  const versionNum = trainee.planHistory.length + 1
+  const snapshot = {
+    version: versionNum,
+    savedAt: new Date().toISOString(),
+    savedBy: updatedBy,
+    planName: trainee.currentPlanName || `نسخه ${versionNum}`,
+    split: trainee.split || 'عمومی',
+    daysPerWeek: trainee.daysPerWeek || 3,
+    workoutDays: JSON.parse(JSON.stringify(trainee.workoutDays || [])),
+    nutrition: trainee.nutrition ? JSON.parse(JSON.stringify(trainee.nutrition)) : null,
+    summary: summary || `${trainee.workoutDays?.length || 0} روز تمرینی`,
+    changeNotes: changeNotes || 'ثبت نسخه برنامه در تاریخچه',
+  }
+  trainee.planHistory.unshift(snapshot)
+  return snapshot
+}
+
+/**
+ * Update a trainee's workout & diet plan with automatic history snapshot.
+ */
+export function updateTraineePlanWithHistory(S, traineeId, newPlanData, { changeNotes, updatedBy = 'مدیریت' } = {}) {
+  ensureTrainerState(S)
+  const trainee = S.trainer.trainees.find(t => t.id === traineeId)
+  if (!trainee) return false
+
+  // 1. Snapshot previous plan if exists
+  saveTraineePlanVersion(S, traineeId, {
+    summary: `نسخه قبلی: ${trainee.currentPlanName || 'برنامه'}`,
+    changeNotes: changeNotes || 'به‌روزرسانی و اعمال روتین جدید',
+    updatedBy,
+  })
+
+  // 2. Apply new plan data
+  if (newPlanData.currentPlanName) trainee.currentPlanName = newPlanData.currentPlanName
+  if (newPlanData.split) trainee.split = newPlanData.split
+  if (newPlanData.daysPerWeek) trainee.daysPerWeek = newPlanData.daysPerWeek
+  if (Array.isArray(newPlanData.workoutDays)) trainee.workoutDays = JSON.parse(JSON.stringify(newPlanData.workoutDays))
+  if (newPlanData.nutrition) trainee.nutrition = JSON.parse(JSON.stringify(newPlanData.nutrition))
+  if (newPlanData.periodizationPhase) trainee.periodizationPhase = newPlanData.periodizationPhase
+
+  trainee.planStatus = 'active'
+  trainee.planExpiryDays = newPlanData.planExpiryDays != null ? newPlanData.planExpiryDays : 28
+  trainee.lastUpdated = new Date().toISOString()
+  trainee.lastUpdatedBy = updatedBy
+
+  return true
+}
+
+/**
+ * Get the history of plans for a given trainee.
+ */
+export function getTraineePlanHistory(trainee) {
+  if (!trainee || !Array.isArray(trainee.planHistory)) return []
+  return trainee.planHistory
+}
+

@@ -5,7 +5,6 @@ import { useUI } from '../../store/ui/useUI.js'
 import { baseLang, getLang } from '../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import Icon from '../../components/ui/Icon.jsx'
-import ComingSoon3dSvg from '../../components/ui/ComingSoon3dSvg.jsx'
 import {
   BIOPOD_ADDONS,
   ADDON_ACCESS,
@@ -22,22 +21,12 @@ import {
 } from '../../lib/addons/addon-store.js'
 import { isLocalhost } from '../../lib/app/dev-auth.js'
 
-// Add-ons that have functional active engines and routes in the current release
-const LIVE_ADDON_IDS = new Set([
-  'readiness_recovery',
-  'sleep_recovery',
-  'water_hydration',
-  'caffeine_window',
-  'protein_nutrition',
-])
-
 export default function AddonsMarketplaceView() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
-  const openSheet = useUI(s => s.openSheet)
 
   const user = useStore(s => s.user)
   const isAdmin = Boolean(user?.admin || isLocalhost())
@@ -60,38 +49,20 @@ export default function AddonsMarketplaceView() {
     return recommendedAddons().filter(a => isAdmin || a.id !== 'readiness_recovery')
   }, [isAdmin])
 
-  // Open Coming Soon Modal for unreleased modules
-  const handleOpenComingSoon = addon => {
-    openSheet(close => (
-      <ComingSoonSheet
-        addon={addon}
-        close={close}
-        isFa={isFa}
-        toast={toast}
-      />
-    ))
+  // Click on Addon card: opens full introduction & presenter page
+  const handleSelectAddon = addon => {
+    nav(`/addons/${addon.id}`)
   }
 
-  // Click on Addon card
-  const handleSelectAddon = addon => {
-    const isActive = isAddonActive(S, addon.id)
-    if (LIVE_ADDON_IDS.has(addon.id) || addon.route || isActive) {
+  // Quick Action Handler
+  const handleQuickActivate = (e, addon) => {
+    e.stopPropagation()
+    const current = addonStatusOf(S, addon.id)
+    if (current === ADDON_STATUS.active) {
       nav(`/addons/${addon.id}`)
       return
     }
-    handleOpenComingSoon(addon)
-  }
-
-  // Quick Activation Handler
-  const handleQuickActivate = (e, addon) => {
-    e.stopPropagation()
-    const isActive = isAddonActive(S, addon.id)
-    if (!LIVE_ADDON_IDS.has(addon.id) && !addon.route && !isActive) {
-      handleOpenComingSoon(addon)
-      return
-    }
-    const current = addonStatusOf(S, addon.id)
-    if (current === ADDON_STATUS.active) {
+    if (addon.access !== 'free') {
       nav(`/addons/${addon.id}`)
       return
     }
@@ -147,7 +118,7 @@ export default function AddonsMarketplaceView() {
         </div>
       </header>
 
-      {/* 2. Hero Market Intro Card (BioPad Ocean Cyan Glow) */}
+      {/* 2. Hero Market Intro Card */}
       <div
         className="relative overflow-hidden rounded-3xl p-5 mb-5 shadow-sm border border-black/5 dark:border-white/5"
         style={{
@@ -168,8 +139,8 @@ export default function AddonsMarketplaceView() {
               </h2>
               <p className="text-[11.5px] text-[#0369A1] mt-0.5 leading-relaxed">
                 {isFa
-                  ? 'بعضی رایگان، بعضی با اشتراک، و بعضی با یک گجت یا آزمایش.'
-                  : 'Some free, some subscription, and some with dedicated hardware.'}
+                  ? 'هر ماژول دارای صفحه معرفی اختصاصی، پرزنتر زنده و همگام با برنامه است.'
+                  : 'Every module has a dedicated presentation page, live presenter and deep in-app sync.'}
               </p>
             </div>
           </div>
@@ -217,8 +188,8 @@ export default function AddonsMarketplaceView() {
           onChange={e => setSearch(e.target.value)}
           placeholder={
             isFa
-              ? 'جست‌وجوی افزودنی (کافئین، آب، پروتئین، خواب...)'
-              : 'Search add-ons (caffeine, water, protein, sleep...)'
+              ? 'جست‌وجوی افزودنی (کالری، آب، کافئین، خواب، آنالیز...)'
+              : 'Search add-ons (calories, water, caffeine, sleep, analytics...)'
           }
           className="w-full h-11 ps-10 pe-9 rounded-2xl bg-[var(--surface-2)] text-[13px] text-[var(--label)] placeholder:text-[var(--label-3)] border border-black/5 dark:border-white/5 focus:outline-none focus:ring-2 focus:ring-[#0284C7]/30 transition-all"
         />
@@ -266,7 +237,6 @@ export default function AddonsMarketplaceView() {
                   addon={addon}
                   S={S}
                   isFa={isFa}
-                  isLive={LIVE_ADDON_IDS.has(addon.id)}
                   onSelect={() => handleSelectAddon(addon)}
                   onQuickActivate={e => handleQuickActivate(e, addon)}
                 />
@@ -287,7 +257,7 @@ export default function AddonsMarketplaceView() {
                   </h3>
                 </div>
                 <span className="text-[11px] text-[var(--label-3)]">
-                  {isFa ? 'بر مبنای داده‌های تمرین' : 'Based on your data'}
+                  {isFa ? 'بر مبنای اهداف تمرین' : 'Based on your training'}
                 </span>
               </div>
 
@@ -416,7 +386,6 @@ export default function AddonsMarketplaceView() {
                         addon={addon}
                         S={S}
                         isFa={isFa}
-                        isLive={LIVE_ADDON_IDS.has(addon.id)}
                         onSelect={() => handleSelectAddon(addon)}
                         onQuickActivate={e => handleQuickActivate(e, addon)}
                       />
@@ -432,8 +401,8 @@ export default function AddonsMarketplaceView() {
             <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed">
               <Icon name="shield" style={{ fontSize: 13, display: 'inline', marginInlineEnd: 6, color: '#10B981' }} />
               {isFa
-                ? 'افزودنی‌ها را هر زمان می‌توانی روشن یا خاموش کنی؛ داده‌های ثبت‌شده با خاموش کردن پاک نمی‌شوند.'
-                : 'You can enable or disable add-ons anytime. Logged data is never lost when disabled.'}
+                ? 'همه افزودنی‌ها دارای صفحه معرفی و پرزنتر زنده هستند. هر زمان می‌توانی آن‌ها را فعال یا غیرفعال کنی.'
+                : 'All add-ons feature live interactive presenters and detail pages. You can enable or disable them anytime.'}
             </p>
           </div>
         </>
@@ -445,7 +414,7 @@ export default function AddonsMarketplaceView() {
 /**
  * Individual Add-on Card in the Shelf
  */
-function AddonMarketCard({ addon, S, isFa, isLive, onSelect, onQuickActivate }) {
+function AddonMarketCard({ addon, S, isFa, onSelect, onQuickActivate }) {
   const status = addonStatusOf(S, addon.id)
   const isActive = status === ADDON_STATUS.active
   const isDisabled = status === ADDON_STATUS.disabled
@@ -500,11 +469,9 @@ function AddonMarketCard({ addon, S, isFa, isLive, onSelect, onQuickActivate }) 
           onClick={onQuickActivate}
           className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
             isActive
-              ? 'bg-[#10B981]/15 text-[#059669] border border-[#10B981]/30'
+              ? 'bg-[#10B981]/15 text-[#059669] border border-[#10B981]/30 hover:bg-[#10B981]/25'
               : isDisabled
               ? 'bg-[var(--surface-3)] text-[var(--label-2)] border border-[var(--sep)]'
-              : !isLive
-              ? 'bg-[#0284C7]/15 text-[#0284C7] border border-[#0284C7]/30 hover:bg-[#0284C7]/25'
               : 'bg-[#0284C7] text-white hover:bg-[#0369A1] shadow-sm'
           }`}
         >
@@ -515,8 +482,6 @@ function AddonMarketCard({ addon, S, isFa, isLive, onSelect, onQuickActivate }) 
             </>
           ) : isDisabled ? (
             <span>{isFa ? 'غیرفعال' : 'Disabled'}</span>
-          ) : !isLive ? (
-            <span>{isFa ? 'به‌زودی' : 'Coming Soon'}</span>
           ) : (
             <span>{isFa ? accessMeta.action : accessMeta.action}</span>
           )}
@@ -552,102 +517,6 @@ function AddonMarketCard({ addon, S, isFa, isLive, onSelect, onQuickActivate }) 
         <span className="ms-auto text-[10.5px] text-[var(--label-3)] font-medium">
           {toPersianDigits(addon.installs)} {isFa ? 'نصب' : 'installs'} • ★ {toPersianDigits(addon.rating)}
         </span>
-      </div>
-    </div>
-  )
-}
-
-/**
- * 3D "Coming Soon" Modal Sheet for Unreleased Addons
- */
-function ComingSoonSheet({ addon, close, isFa, toast }) {
-  const [notified, setNotified] = useState(false)
-
-  const handleNotifyMe = () => {
-    setNotified(true)
-    toast(
-      isFa
-        ? `اطلاع‌رسانی برای «${addon.name}» فعال شد ✦`
-        : `Notification set for ${addon.englishName} ✦`
-    )
-    setTimeout(() => {
-      close()
-    }, 900)
-  }
-
-  return (
-    <div
-      className="p-5 pb-6 text-center select-none"
-      style={{ direction: isFa ? 'rtl' : 'ltr' }}
-    >
-      {/* 1. 3D Animated Hero Element */}
-      <div className="flex justify-center mb-3">
-        <ComingSoon3dSvg size={115} />
-      </div>
-
-      {/* 2. Top Badge */}
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0284C7]/15 text-[#0284C7] text-[11.5px] font-black mb-2">
-        <Icon name="sparkles" style={{ fontSize: 13 }} />
-        <span>{isFa ? 'به‌زودی در آپدیت‌های بعدی فعال می‌شود' : 'Coming Soon in Upcoming Updates'}</span>
-      </div>
-
-      {/* 3. Addon Title & Tagline */}
-      <h3 className="text-[17px] font-black text-[var(--label)] mb-1">
-        {isFa ? addon.name : addon.englishName}
-      </h3>
-      <p className="text-[12px] text-[var(--label-2)] leading-relaxed max-w-[320px] mx-auto mb-4">
-        {addon.tagline}
-      </p>
-
-      {/* 4. Planned Capabilities Preview Box */}
-      {addon.features && addon.features.length > 0 && (
-        <div className="rounded-2xl bg-[var(--surface-2)] p-3 text-start mb-4 border border-[var(--sep)]/60">
-          <div className="text-[11px] font-bold text-[var(--label-3)] mb-2 px-1">
-            {isFa ? 'قابلیت‌های برنامه‌ریزی‌شده این ماژول:' : 'Planned capabilities in this module:'}
-          </div>
-          <div className="space-y-1.5">
-            {addon.features.slice(0, 3).map((f, i) => (
-              <div key={i} className="flex items-center gap-2 text-[12px] text-[var(--label)] px-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] shrink-0" />
-                <span className="font-semibold">{f.title}:</span>
-                <span className="text-[var(--label-2)] truncate text-[11.5px]">{f.detail}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 5. Actions */}
-      <div className="flex flex-col gap-2.5">
-        <button
-          type="button"
-          onClick={handleNotifyMe}
-          className={`w-full py-3 rounded-2xl text-[13px] font-black transition-all cursor-pointer flex items-center justify-center gap-2 ${
-            notified
-              ? 'bg-[#10B981] text-white'
-              : 'bg-[#0284C7] text-white hover:bg-[#0369A1] shadow-md shadow-[#0284C7]/20'
-          }`}
-        >
-          {notified ? (
-            <>
-              <Icon name="check" style={{ fontSize: 15 }} />
-              <span>{isFa ? 'درخواست اطلاع‌رسانی ثبت شد' : 'Notification registered'}</span>
-            </>
-          ) : (
-            <>
-              <Icon name="bell" style={{ fontSize: 15 }} />
-              <span>{isFa ? 'زمان انتشار به من خبر بده' : 'Notify me when released'}</span>
-            </>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={close}
-          className="w-full py-2.5 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[12.5px] font-bold text-[var(--label-2)] transition-all cursor-pointer"
-        >
-          {isFa ? 'متوجه شدم' : 'Got it'}
-        </button>
       </div>
     </div>
   )

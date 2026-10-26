@@ -69,11 +69,13 @@ describe('Addons Catalogue (addons-data)', () => {
 describe('Addon Store State Machine (addon-store)', () => {
   it('defaults essential modules to active on empty S', () => {
     const S = {}
-    expect(isAddonActive(S, 'water_hydration')).toBe(true)
-    expect(isAddonActive(S, 'caffeine_window')).toBe(true)
+    expect(isAddonActive(S, 'water_hydration')).toBe(false)
+    expect(isAddonActive(S, 'caffeine_window')).toBe(false)
+    expect(isAddonActive(S, 'sleep_recovery')).toBe(false)
+    expect(isAddonActive(S, 'challenges_gamification')).toBe(false)
     expect(isAddonActive(S, 'protein_nutrition')).toBe(true)
-    expect(isAddonActive(S, 'circadian')).toBe(false)
-    expect(addonStatusOf(S, 'circadian')).toBe(ADDON_STATUS.removed)
+    expect(isAddonActive(S, 'structural_balance')).toBe(false)
+    expect(addonStatusOf(S, 'structural_balance')).toBe(ADDON_STATUS.removed)
   })
 
   it('activates an addon properly', () => {
@@ -81,10 +83,10 @@ describe('Addon Store State Machine (addon-store)', () => {
     const update = fn => fn(state)
     const toast = vi.fn()
 
-    activateAddon(update, 'circadian', toast, true)
-    expect(state.addons.circadian).toBe(ADDON_STATUS.active)
-    expect(isAddonActive(state, 'circadian')).toBe(true)
-    expect(isAddonOnAccount(state, 'circadian')).toBe(true)
+    activateAddon(update, 'structural_balance', toast, true)
+    expect(state.addons.structural_balance).toBe(ADDON_STATUS.active)
+    expect(isAddonActive(state, 'structural_balance')).toBe(true)
+    expect(isAddonOnAccount(state, 'structural_balance')).toBe(true)
     expect(toast).toHaveBeenCalledWith(expect.stringContaining('فعال شد'))
   })
 
@@ -124,7 +126,7 @@ describe('Addon Store State Machine (addon-store)', () => {
         water_hydration: 'active',
         caffeine_window: 'disabled',
         protein_nutrition: 'active',
-        circadian: 'active',
+        diet_regimen: 'active',
       },
     }
     const count = activeAddonsCount(S)

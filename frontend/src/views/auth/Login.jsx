@@ -16,17 +16,18 @@ import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from '../../comp
 import { openDeviceLinkRedeem } from '../../components/auth/Passkeys.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
 
-function RegisterSheet({ close }) {
+function RegisterSheet({ close, autoPasskey = false }) {
   const isFa = baseLang(getLang()) === 'fa'
   const { setUser, pushState, pullState, loadConfig } = useStore()
   const config = useStore(s => s.config)
   const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
   const inviteOnly = !!config?.invite_only
   // A password is offered only where the instance allows it (#118), and is the only choice in a
   // browser that cannot make a passkey. Where both work, the passkey stays the first one.
   const pwOn = passwordOn(config)
-  const [how, setHow] = useState(webauthnOK() ? 'passkey' : 'password')
+  const [how, setHow] = useState(pwOn ? 'password' : (webauthnOK() ? 'passkey' : 'password'))
   const ref = useRef(null)
   useEffect(() => { setTimeout(() => ref.current?.focus(), 250) }, [])
   // Boot already fetched this; retry here only if that attempt failed, so the invite field still
@@ -34,31 +35,53 @@ function RegisterSheet({ close }) {
   useEffect(() => { loadConfig() }, [loadConfig])
   const go = async () => {
     const n = name.trim()
-    if (!n) { useUI.getState().toast(t('Enter a name')); return }
+    const p = phone.trim()
+    if (!n) { useUI.getState().toast(isFa ? 'نام کاربری را وارد کنید' : t('Enter a name')); return }
+    if (!p) { useUI.getState().toast(isFa ? 'وارد کردن شماره موبایل الزامی است' : t('Phone number is required')); return }
+    const cleanPhone = p.replace(/[\s\-()]/g, '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    if (!/^(09\d{9}|\+?989\d{9}|00989\d{9}|\+?\d{10,15})$/.test(cleanPhone)) {
+      useUI.getState().toast(isFa ? 'شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)' : t('That is not a valid phone number.'))
+      return
+    }
     if (inviteOnly && !code.trim()) { useUI.getState().toast(t('An invite code is required')); return }
     try {
-      const u = await passkeyRegister(n, code.trim())
+      const u = await passkeyRegister(n, code.trim(), cleanPhone)
       setUser(u); close()
       if (hasData(useStore.getState().S)) { await pushState(); useUI.getState().toast(t('Profile created, and this device’s data moved into it')) }
       else { await pullState(); useUI.getState().toast(t('Welcome, {0}', u.name)) }
     } catch (e) { if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') useUI.getState().toast(passkeyError(e, t('Registration failed'))) }
   }
   const choose = pwOn && webauthnOK() && <>
-    <Segmented options={[{ value: 'passkey', label: t('Passkey'), icon: 'fingerprint' }, { value: 'password', label: t('Password'), icon: 'key' }]}
+    <Segmented options={[{ value: 'password', label: t('Password'), icon: 'key' }, { value: 'passkey', label: t('Passkey'), icon: 'fingerprint' }]}
       value={how} onChange={setHow} />
     <div style={{ height: 12 }} />
   </>
   if (pwOn && how === 'password') return <>
     <h3>{t('Create your profile')}</h3>
     {choose}
-    <div className="muted small" style={{ marginBottom: 14 }}>{t('Pick a name and a password. You sign in with both.')}</div>
+    {autoPasskey && (
+      <div className="p-3 mb-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-xs font-semibold leading-relaxed flex items-center gap-2">
+        <Icon name="info" style={{ fontSize: 16 }} className="shrink-0 text-amber-500" />
+        <span>{isFa ? 'کلید عبوری روی این دستگاه یافت نشد. لطفاً اطلاعات حساب کاربری خود را وارد کنید:' : t('No passkey found on this device. Please create an account to get started:')}</span>
+      </div>
+    )}
+    <div className="muted small" style={{ marginBottom: 14 }}>{isFa ? 'نام کاربری، شماره موبایل و رمز عبور خود را تعیین کنید:' : t('Pick a name and a password. You sign in with both.')}</div>
     <PasswordRegisterForm close={close} inviteOnly={inviteOnly} name={name} setName={setName} code={code} setCode={setCode} />
   </>
   return <>
     <h3>{t('Create your profile')}</h3>
     {choose}
+    {autoPasskey && (
+      <div className="p-3 mb-3 rounded-2xl bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-semibold leading-relaxed flex items-center gap-2">
+        <Icon name="info" style={{ fontSize: 16 }} className="shrink-0 text-sky-500" />
+        <span>{isFa ? 'کلید عبوری روی این دستگاه یافت نشد. با تعیین نام کاربری، کلید خود را بسازید تا ثبت‌نام و ورود انجام شود:' : 'No passkey found on this device. Enter a name to create your passkey and sign in:'}</span>
+      </div>
+    )}
     <div className="muted small" style={{ marginBottom: 14 }}>{t('Pick a name, then confirm with {0}. The passkey lives on your device, so no password needed.', bio())}</div>
-    <input ref={ref} className="input" placeholder={t('Your name')} maxLength={40} value={name} onChange={e => setName(e.target.value)} />
+    <input ref={ref} className="input" placeholder={isFa ? 'نام کاربری (حداقل ۳ حرف)' : t('Your name')} maxLength={40} value={name} onChange={e => setName(e.target.value)} />
+    <div style={{ height: 10 }} />
+    <input className="input" type="tel" placeholder={isFa ? 'شماره موبایل (اجباری)' : t('Phone number')}
+      maxLength={20} value={phone} onChange={e => setPhone(e.target.value)} dir="ltr" style={{ textAlign: isFa ? 'right' : 'left' }} />
     {inviteOnly && <>
       <div style={{ height: 10 }} />
       <input className="input" placeholder={t('Invite code')} maxLength={40} value={code}
@@ -66,7 +89,7 @@ function RegisterSheet({ close }) {
       <div className="dim small" style={{ marginTop: 6 }}>{t('This app is invite-only. Enter the code you were given.')}</div>
     </>}
     <div style={{ height: 12 }} />
-    <Button variant="primary" onClick={go}>{t('Create passkey')}</Button>
+    <Button variant="primary" onClick={go}>{isFa ? 'ساخت کلید عبور و ورود' : t('Create passkey')}</Button>
     {isLocalhost() && (
       <div className="mt-3.5 pt-2.5 flex justify-center border-t border-[var(--separator)]/40">
         <div
@@ -101,7 +124,11 @@ export default function Login() {
       await adoptProfile(askAddDeviceData)
       useUI.getState().toast(t('Welcome back, {0}', u.name))
     } catch (e) {
-      if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') {
+      const isNotRegistered = e?.data?.code === 'unknown-credential' || e.name === 'NotAllowedError' || e.name === 'NotFoundError'
+      if (isNotRegistered) {
+        useUI.getState().toast(isFa ? 'کلید عبوری یافت نشد. لطفاً حساب کاربری ایجاد کنید.' : t('No passkey found. Create an account.'))
+        useUI.getState().openSheet(close => <RegisterSheet close={close} autoPasskey={true} />)
+      } else if (e.name !== 'AbortError') {
         useUI.getState().toast(passkeyError(e, t('Sign-in failed')))
       }
     } finally {

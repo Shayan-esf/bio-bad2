@@ -31,7 +31,7 @@ export default function AddonDetailView() {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
-  if (addonId === 'readiness_recovery' && !user?.admin && !isLocalhost()) {
+  if (addonId === 'readiness_recovery') {
     nav('/marketplace', { replace: true })
     return null
   }
@@ -115,14 +115,14 @@ export default function AddonDetailView() {
           </div>
         </div>
 
-        {addon.route && isActive && (
+        {addon.route && (
           <button
             type="button"
             onClick={() => nav(addon.route)}
             className="px-3 py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[12px] font-bold text-[var(--label)] flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>{isFa ? 'ورود به صفحه' : 'Open Page'}</span>
-            <Icon name={isFa ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 11 }} />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
           </button>
         )}
       </header>
@@ -402,7 +402,7 @@ export default function AddonDetailView() {
                 className="w-full h-11 rounded-xl bg-[#0284C7] text-white font-extrabold text-[13.5px] flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
               >
                 <span>{isFa ? 'مشاهده و کار با این قابلیت' : 'Open Feature'}</span>
-                <Icon name={isFa ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 12 }} />
+                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
               </button>
             )}
 

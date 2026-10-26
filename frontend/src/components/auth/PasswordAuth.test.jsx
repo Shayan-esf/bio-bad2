@@ -262,6 +262,24 @@ describe('PasswordRegisterForm', () => {
     await submit(host)
     expect(alertText(host)).toBe('Another profile already signs in with this name.')
   })
+
+  it('takes a phone number, validates it, and passes it to passwordRegister', async () => {
+    mocks.passwordRegister.mockResolvedValue({ id: 'u10', name: 'Reza', phone: '09123456789' })
+    const host = mount(<Harness />)
+    const phone = byPlaceholder(host, 'Phone number')
+    expect(phone.type).toBe('tel')
+    type(byPlaceholder(host, 'Your name'), 'Reza')
+    type(phone, '123')
+    type(byPlaceholder(host, 'Password'), 'correct horse battery')
+    type(byPlaceholder(host, 'Repeat the password'), 'correct horse battery')
+    await submit(host)
+    expect(alertText(host)).toBe('That is not a valid phone number.')
+    expect(mocks.passwordRegister).not.toHaveBeenCalled()
+    type(phone, '09123456789')
+    await submit(host)
+    expect(mocks.passwordRegister).toHaveBeenLastCalledWith('Reza', 'correct horse battery', '', '', '09123456789')
+    expect(mocks.setUser).toHaveBeenCalledWith({ id: 'u10', name: 'Reza', phone: '09123456789' })
+  })
 })
 
 describe('Settings → Password', () => {

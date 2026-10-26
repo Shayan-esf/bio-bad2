@@ -22,6 +22,7 @@ import AdminSubscriptionsTab from './tabs/AdminSubscriptionsTab.jsx'
 import AdminAuditTab from './tabs/AdminAuditTab.jsx'
 import AdminSystemTab from './tabs/AdminSystemTab.jsx'
 import AdminCoachesTab from './tabs/AdminCoachesTab.jsx'
+import AdminTraineesTab from './tabs/AdminTraineesTab.jsx'
 import AdminGymOwnersTab from './tabs/AdminGymOwnersTab.jsx'
 import AdminAnalyticsTab from './tabs/AdminAnalyticsTab.jsx'
 import AdminAnnouncementsTab from './tabs/AdminAnnouncementsTab.jsx'
@@ -756,6 +757,11 @@ export default function Admin() {
           {/* TAB: Coaches Management */}
           <div style={{ display: activeTab === 'coaches' ? 'block' : 'none' }}>
             <AdminCoachesTab />
+          </div>
+
+          {/* TAB: Trainees & Program Oversight */}
+          <div style={{ display: activeTab === 'trainees' ? 'block' : 'none' }}>
+            <AdminTraineesTab />
           </div>
 
           {/* TAB: Gym Facilities Management */}

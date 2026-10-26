@@ -93,6 +93,7 @@ export default function TodayDedicatedCoachCard({ className = '' }) {
         close={close}
         coachName={activeCoachName}
         coachId={activeCoachId}
+        existingCheckin={latestCheckin}
         onCheckinSuccess={newChk => setLatestCheckin(newChk)}
       />
     ))

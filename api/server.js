@@ -30,7 +30,7 @@ import { verifyError } from './verify-error.js';
 import {
   hashPassword, verifyPassword, needsRehash, passwordProblem, passwordLength, nameKey, BusyError,
   MIN_LENGTH, MAX_LENGTH, makeResetCode, hashResetCode, resetCodeMatches, RESET_TTL_MS, warmUp,
-  normalizeEmail, maskEmail
+  normalizeEmail, maskEmail, normalizePhone
 } from './password.js';
 import { createBackoff, createWindow } from './rate-limit.js';
 import {
@@ -2142,6 +2142,14 @@ const nameTaken = (name, exceptId) => {
    (the user list) ever see it. */
 const emailHolder = e => db.users.find(u => hasPassword(u) && u.email === e) || null;
 const emailTaken = (e, exceptId) => db.users.some(u => u.id !== exceptId && (u.email === e || (holdsName(u) && nameKey(u.name) === e)));
+const phoneHolder = p => {
+  const norm = normalizePhone(p);
+  return norm ? db.users.find(u => (hasPassword(u) || holdsName(u)) && u.phone && normalizePhone(u.phone) === norm) || null : null;
+};
+const phoneTaken = (p, exceptId) => {
+  const norm = normalizePhone(p);
+  return norm ? db.users.some(u => u.id !== exceptId && u.phone && normalizePhone(u.phone) === norm) : false;
+};
 const EMAIL_ERRORS = {
   invalid: { error: 'that is not an e-mail address', code: 'email-invalid' },
   taken: { error: 'another profile already uses this e-mail address', code: 'email-taken' }
@@ -2152,17 +2160,23 @@ const EMAIL_ERRORS = {
 // identifier as folded, so an unknown one is paused exactly like a known one.
 function loginTarget(body) {
   const onlyEmail = body.identifier === undefined && body.name === undefined;
-  const k = nameKey(text(body.identifier ?? body.name ?? body.email).slice(0, 300));
+  const raw = text(body.identifier ?? body.name ?? body.email).slice(0, 300);
+  const k = nameKey(raw);
   if (!k) return null;
-  const resolve = () => (k.includes('@') ? emailHolder(k) : null) || (onlyEmail ? null : passwordHolder(k));
+  const normPhone = normalizePhone(raw);
+  const resolve = () => (k.includes('@') ? emailHolder(k) : null)
+    || (normPhone ? phoneHolder(normPhone) : null)
+    || (onlyEmail ? null : passwordHolder(k));
   const user = resolve();
-  return { k, user, resolve, email: k.includes('@'), key: user ? acctKey(user) : 'id:' + k };
+  return { k, user, resolve, email: k.includes('@'), phone: !!normPhone, key: user ? acctKey(user) : 'id:' + k };
 }
 const acctKey = u => 'acct:' + u.id;
 const passkeyCount = u => db.creds.filter(c => c.userId === u.id).length;
 const publicUser = u => ({
   id: u.id,
   name: u.name,
+  phone: u.phone || null,
+  email: u.email || null,
   admin: isAdmin(u),
   adminRole: u.adminRole || (isAdmin(u) ? 'super_admin' : null),
   adminPermissions: u.adminPermissions || (isAdmin(u) ? ['*'] : []),
@@ -2384,6 +2398,15 @@ const passwordRoutes = {
       return json(res, 409, EMAIL_ERRORS.taken);
     };
     if (email && addressPaused(req, res, 'email')) return;
+    const hasPhone = typeof body.phone === 'string' && body.phone.trim() !== '';
+    const phone = hasPhone ? normalizePhone(body.phone) : null;
+    if (hasPhone && !phone) return json(res, 400, { error: 'that is not a valid phone number', code: 'phone-invalid' });
+    const phoneRefused = () => {
+      strikeAddress(req, 'signup');
+      audit(req, 'auth.register.fail', { ok: false, name, msg: 'phone-taken' });
+      return json(res, 409, { error: 'another profile already uses this phone number', code: 'phone-taken' });
+    };
+    if (phone && phoneTaken(phone)) return phoneRefused();
     const h = await hashPassword(body.password);
     let inv = null;
     if (INVITE_ONLY) {
@@ -2396,8 +2419,16 @@ const passwordRoutes = {
     if (nameTaken(name)) return taken();
     // No await from here to the push: nothing can take the address between this check and it.
     if (email && emailTaken(email)) return emailRefused();
+    if (phone && phoneTaken(phone)) return phoneRefused();
     const created = new Date().toISOString();
-    const user = { id: crypto.randomBytes(12).toString('base64url'), name, created, pw: { h, set: created }, ...(email ? { email } : {}) };
+    const user = {
+      id: crypto.randomBytes(12).toString('base64url'),
+      name,
+      created,
+      pw: { h, set: created },
+      ...(email ? { email } : {}),
+      ...(phone ? { phone } : {})
+    };
     if (inv) { user.invitedBy = inv.code; inv.usedBy = user.id; inv.usedAt = created; }
     claimFirstAdmin(req, user);
     db.users.push(user);
@@ -3734,6 +3765,10 @@ const routes = {
       audit(req, 'auth.register.denied', { ok: false, name, msg: 'invite-rejected' });
       return json(res, 403, { error: 'a valid invite code is required', code: 'invite' });
     }
+    const hasPhone = typeof body.phone === 'string' && body.phone.trim() !== '';
+    const phone = hasPhone ? normalizePhone(body.phone) : null;
+    if (hasPhone && !phone) return json(res, 400, { error: 'that is not a valid phone number', code: 'phone-invalid' });
+    if (phone && phoneTaken(phone)) return json(res, 409, { error: 'another profile already uses this phone number', code: 'phone-taken' });
     const uid = crypto.randomBytes(12).toString('base64url');
     const options = await generateRegistrationOptions({
       rpName: RP_NAME, rpID: RP_ID,
@@ -3742,7 +3777,7 @@ const routes = {
       authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
       excludeCredentials: []
     });
-    const cid = putChallenge({ kind: 'register', challenge: options.challenge, name, uid, code });
+    const cid = putChallenge({ kind: 'register', challenge: options.challenge, name, uid, code, ...(phone ? { phone } : {}) });
     json(res, 200, { cid, options });
   },
 
@@ -3785,7 +3820,7 @@ const routes = {
         return json(res, 403, { error: 'invite code is no longer valid, ask for a new one', code: 'invite' });
       }
     }
-    const user = { id: c.uid, name: c.name, created: new Date().toISOString() };
+    const user = { id: c.uid, name: c.name, created: new Date().toISOString(), ...(c.phone ? { phone: c.phone } : {}) };
     if (invite) { user.invitedBy = invite.code; invite.usedBy = user.id; invite.usedAt = user.created; }
     claimFirstAdmin(req, user);
     db.users.push(user);
@@ -3799,7 +3834,7 @@ const routes = {
     });
     saveDb();
     audit(req, 'auth.register.ok', { user, msg: invite ? invite.code : null });
-    json(res, 200, { user: { id: user.id, name: user.name, admin: isAdmin(user) } }, { 'Set-Cookie': sessionCookie(user) });
+    json(res, 200, { user: { id: user.id, name: user.name, phone: user.phone || null, admin: isAdmin(user) } }, { 'Set-Cookie': sessionCookie(user) });
   },
 
   'POST /api/login/options': async (req, res) => {
@@ -4909,6 +4944,101 @@ const routes = {
 
     saveDb();
     json(res, 200, { ok: true, request });
+  },
+
+  /* ---------- Trainees & Program Oversight Admin Management ---------- */
+  'GET /api/admin/trainees': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const trainees = db.trainees || [];
+    json(res, 200, { trainees });
+  },
+
+  'POST /api/admin/trainees/update-plan': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const { traineeId, planName, split, daysPerWeek, workoutDays, nutrition, periodizationPhase, changeNotes } = body;
+    if (!traineeId) return json(res, 400, { error: 'Trainee ID is required' });
+
+    db.trainees = db.trainees || [];
+    let idx = db.trainees.findIndex(t => t.id === traineeId);
+    let trainee = idx >= 0 ? db.trainees[idx] : null;
+
+    if (!trainee) {
+      trainee = {
+        id: traineeId,
+        name: body.name || 'شاگرد',
+        planStatus: 'active',
+        planExpiryDays: 30,
+        planHistory: [],
+      };
+      db.trainees.push(trainee);
+      idx = db.trainees.length - 1;
+    }
+
+    trainee.planHistory = Array.isArray(trainee.planHistory) ? trainee.planHistory : [];
+    const prevSnapshot = {
+      version: trainee.planHistory.length + 1,
+      savedAt: new Date().toISOString(),
+      savedBy: admin.name || 'مدیر سیستم',
+      planName: trainee.currentPlanName || 'نسخه پیشین',
+      split: trainee.split || 'عمومی',
+      workoutDays: JSON.parse(JSON.stringify(trainee.workoutDays || [])),
+      nutrition: trainee.nutrition ? JSON.parse(JSON.stringify(trainee.nutrition)) : null,
+      changeNotes: changeNotes || 'به‌روزرسانی و بازنگری برنامه توسط مدیریت سیستم',
+    };
+    trainee.planHistory.unshift(prevSnapshot);
+
+    if (planName) trainee.currentPlanName = text(planName);
+    if (split) trainee.split = text(split);
+    if (daysPerWeek) trainee.daysPerWeek = Number(daysPerWeek);
+    if (Array.isArray(workoutDays)) trainee.workoutDays = workoutDays;
+    if (nutrition) trainee.nutrition = nutrition;
+    if (periodizationPhase) trainee.periodizationPhase = periodizationPhase;
+    trainee.planStatus = 'active';
+    trainee.planExpiryDays = Number(body.planExpiryDays) || 30;
+    trainee.lastUpdated = new Date().toISOString();
+    trainee.lastUpdatedBy = admin.name || 'مدیر سیستم';
+
+    saveDb();
+    audit(req, 'admin.trainee.updatePlan', { user: admin, msg: `${trainee.name}: ${trainee.currentPlanName}` });
+    json(res, 200, { ok: true, trainee });
+  },
+
+  'POST /api/admin/trainees/extend': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const { traineeId, days = 28, sessions = 12 } = body;
+    db.trainees = db.trainees || [];
+    const trainee = db.trainees.find(t => t.id === traineeId);
+    if (!trainee) return json(res, 404, { error: 'Trainee not found' });
+
+    trainee.planExpiryDays = (Number(trainee.planExpiryDays) || 0) + Number(days);
+    trainee.planStatus = 'active';
+    trainee.churnRiskLevel = 'low';
+    if (!trainee.sessionQuota) {
+      trainee.sessionQuota = { totalPackageSessions: 12, completedSessions: 0, remainingSessions: 12 };
+    }
+    trainee.sessionQuota.totalPackageSessions = (trainee.sessionQuota.totalPackageSessions || 0) + Number(sessions);
+    trainee.sessionQuota.remainingSessions = (trainee.sessionQuota.remainingSessions || 0) + Number(sessions);
+
+    saveDb();
+    audit(req, 'admin.trainee.extend', { user: admin, msg: `${trainee.name}: +${days} days, +${sessions} sessions` });
+    json(res, 200, { ok: true, trainee });
+  },
+
+  'POST /api/admin/trainees/reassign-coach': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const { traineeId, coachId, coachName } = body;
+    db.trainees = db.trainees || [];
+    const trainee = db.trainees.find(t => t.id === traineeId);
+    if (!trainee) return json(res, 404, { error: 'Trainee not found' });
+
+    trainee.coachId = coachId;
+    trainee.coachName = coachName;
+    saveDb();
+    audit(req, 'admin.trainee.reassignCoach', { user: admin, msg: `${trainee.name} -> ${coachName}` });
+    json(res, 200, { ok: true, trainee });
   },
 
   /* ---------- User Coaches API ---------- */

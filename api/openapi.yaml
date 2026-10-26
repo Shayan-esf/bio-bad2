@@ -662,8 +662,8 @@ paths:
               required: [password]
               description: One of `identifier`, `name` or `email`, and the password.
               properties:
-                identifier: { type: string, description: A profile name or an e-mail address. }
-                name: { type: string, description: 'The original field: a profile name, or an e-mail address.' }
+                identifier: { type: string, description: A profile name, phone number, or an e-mail address. }
+                name: { type: string, description: 'The original field: a profile name, phone number, or an e-mail address.' }
                 email: { type: string, description: An e-mail address only. }
                 password: { type: string, maxLength: 256 }
             examples:
@@ -734,6 +734,7 @@ paths:
                 password: { type: string, minLength: 10, maxLength: 256 }
                 code: { type: string, description: Invite code (INVITE_ONLY only). }
                 email: { type: string, maxLength: 254, description: Optional sign-in e-mail. }
+                phone: { type: string, maxLength: 20, description: Optional or profile phone number. }
             example: { name: "Ada", password: "correct horse battery staple", code: "3F9C21A07B54D688" }
       responses:
         '200':

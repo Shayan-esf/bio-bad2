@@ -263,8 +263,10 @@ function Shell() {
               <Route path="/hydration" element={<HydrationView />} />
               <Route path="/caffeine" element={<CaffeineView />} />
               <Route path="/sleep" element={<SleepTrackerView />} />
-              <Route path="/readiness" element={<ReadinessDetailView />} />
-              <Route path="/recovery" element={<Navigate to="/readiness" replace />} />
+              {/* Recovery & Readiness Flow (Temporarily commented out) */}
+              {/* <Route path="/readiness" element={<ReadinessDetailView />} /> */}
+              <Route path="/readiness" element={<Navigate to="/" replace />} />
+              <Route path="/recovery" element={<Navigate to="/" replace />} />
               <Route path="/challenges" element={<ChallengesView />} />
               <Route path="/assistant" element={<AiAssistantView />} />
               <Route path="/ai" element={<Navigate to="/assistant" replace />} />

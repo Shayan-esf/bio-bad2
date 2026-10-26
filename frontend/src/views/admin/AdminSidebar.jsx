@@ -7,6 +7,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'analytics', label: 'گزارشات و تحلیل تفصیلی', icon: 'chart', group: 'main' },
   { id: 'users', label: 'مدیریت کاربران', icon: 'users', group: 'main', hasBadge: 'users' },
   { id: 'coaches', label: 'مدیریت مربیان', icon: 'dumbbell', group: 'main' },
+  { id: 'trainees', label: 'شاگردان و برنامه‌ها', icon: 'clipboard', group: 'main', hasBadge: 'trainees' },
   { id: 'gyms', label: 'باشگاه‌داران', icon: 'tag', group: 'main' },
   { id: 'exercises', label: 'بانک و کاتالوگ حرکات', icon: 'barbell', group: 'content' },
   { id: 'routines', label: 'بانک برنامه‌های تمرینی', icon: 'clipboard', group: 'content' },
@@ -38,6 +39,7 @@ export default function AdminSidebar({
   usersCount = 0,
   invitesCount = 0,
   auditCount = 0,
+  traineesCount = 0,
   adminUser = null,
   onExitAdmin,
 }) {
@@ -101,6 +103,7 @@ export default function AdminSidebar({
                 if (item.hasBadge === 'users' && usersCount > 0) badgeVal = toPersianDigits(usersCount)
                 if (item.hasBadge === 'invites' && invitesCount > 0) badgeVal = toPersianDigits(invitesCount)
                 if (item.hasBadge === 'audit' && auditCount > 0) badgeVal = toPersianDigits(auditCount)
+                if (item.hasBadge === 'trainees' && traineesCount > 0) badgeVal = toPersianDigits(traineesCount)
 
                 return (
                   <button

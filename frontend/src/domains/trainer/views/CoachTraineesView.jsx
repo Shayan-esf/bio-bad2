@@ -25,6 +25,7 @@ import {
 } from '../../../lib/trainer/trainer.js'
 import { DEFAULT_COACHES } from '../../../views/settings/DedicatedCoachSheet.jsx'
 import { saveDietPlan } from '../../../lib/diet/diet-api.js'
+import { generateMilestones } from '../../../lib/goals/goals-model.js'
 
 // Subcomponents & Features
 import CoachKpiRibbon from '../components/CoachKpiRibbon.jsx'
@@ -50,6 +51,8 @@ import CoachChallengeCreatorModal from '../features/challenges/CoachChallengeCre
 import TraineeCheckinsSection from '../features/checkins/TraineeCheckinsSection.jsx'
 import CoachActionCenterCard from '../components/CoachActionCenterCard.jsx'
 import QuickFollowUpModal from '../features/trainees-directory/components/QuickFollowUpModal.jsx'
+import CoachProgramBankSection from '../features/program-bank/CoachProgramBankSection.jsx'
+import { STARTER_SPLITS } from '../features/program-bank/data/starter-splits.js'
 
 // Initial trainees database
 const INITIAL_TRAINEES = [
@@ -1112,6 +1115,173 @@ export default function CoachTraineesView() {
     toast('جلسه تمرینی حذف شد.')
   }
 
+  const handleApplyWorkoutPlanToTrainee = (traineeId, workoutDays, splitTitle) => {
+    setTraineesList(prevList =>
+      prevList.map(t => {
+        if (t.id !== traineeId) return t
+        return {
+          ...t,
+          split: splitTitle || t.split,
+          workoutDays: structuredClone(workoutDays),
+        }
+      })
+    )
+  }
+
+  const handleApplyDietPlanToTrainee = (traineeId, dietData) => {
+    setTraineesList(prevList =>
+      prevList.map(t => {
+        if (t.id !== traineeId) return t
+        return {
+          ...t,
+          nutrition: {
+            ...t.nutrition,
+            targetCalories: dietData.targetCalories || t.nutrition.targetCalories,
+            proteinGrams: dietData.proteinGrams || t.nutrition.proteinGrams,
+            carbsGrams: dietData.carbsGrams || t.nutrition.carbsGrams,
+            fatsGrams: dietData.fatsGrams || t.nutrition.fatsGrams,
+            planTitle: dietData.title || t.nutrition.planTitle,
+          },
+        }
+      })
+    )
+  }
+
+  const handleApplySupplementsToTrainee = (traineeId, supplements) => {
+    setTraineesList(prevList =>
+      prevList.map(t => {
+        if (t.id !== traineeId) return t
+        const normalizedSupplements = (supplements || []).map((s, idx) => ({
+          id: s.id || `sup_${Date.now()}_${idx}`,
+          name: s.name,
+          dosage: s.dosage || '۱ واحد',
+          timing: s.timing || 'همراه با وعده',
+          method: s.method || 'همراه با آب',
+          scheduleDays: 'everyday',
+          notes: s.notes || '',
+        }))
+        return {
+          ...t,
+          nutrition: {
+            ...t.nutrition,
+            supplements: normalizedSupplements,
+          },
+        }
+      })
+    )
+  }
+
+  const handleSaveComprehensiveGoals = (roadmap) => {
+    if (!selectedTrainee) return
+    const coachLabel = ghostCoach?.name || user?.name || 'مربی رسمی بیوپاد'
+
+    // 1. Update Coach Local Trainees List
+    setTraineesList(prev =>
+      prev.map(t => {
+        if (t.id !== selectedTrainee.id) return t
+        return {
+          ...t,
+          goalTargetWeight: roadmap.targetWeight,
+          weeklyRate: roadmap.weeklyRate,
+          targetBfp: roadmap.targetBfp,
+          goalType: roadmap.goalType,
+          goals: {
+            ...roadmap,
+            coachName: coachLabel,
+            assignedAt: new Date().toISOString(),
+          },
+          nutrition: {
+            ...t.nutrition,
+            ...(roadmap.nutrition || {}),
+          },
+          workoutGoals: roadmap.workout,
+          lifestyleGoals: roadmap.lifestyle,
+        }
+      })
+    )
+
+    // 2. Direct Sync into Global App Store for Trainee Active Session
+    useStore.getState().update(draft => {
+      // Sync North Star Body & Goals Model
+      if (!draft.goals) draft.goals = {}
+      draft.goals = {
+        ...draft.goals,
+        type: roadmap.goalType || draft.goals.type || 'fat_loss',
+        targetWeightKg: roadmap.targetWeight,
+        weeklyPaceKg: roadmap.weeklyRate,
+        targetDate: roadmap.estimatedWeeks
+          ? new Date(Date.now() + roadmap.estimatedWeeks * 7 * 86400000).toISOString()
+          : draft.goals.targetDate,
+        habits: {
+          ...(draft.goals.habits || {}),
+          workoutDaysPerWeek: roadmap.workout?.workoutDaysPerWeek || 4,
+          dailyCalories: roadmap.nutrition?.targetCalories,
+          dailyProteinG: roadmap.nutrition?.proteinGrams,
+          dailyWaterMl: Math.round((roadmap.nutrition?.waterTargetLiters || 3) * 1000),
+          dailySleepHours: roadmap.lifestyle?.dailySleepHours || 8,
+          dailySteps: roadmap.lifestyle?.dailySteps || 10000,
+        },
+        measurements: {
+          ...(draft.goals.measurements || {}),
+          targetBfp: roadmap.targetBfp,
+        },
+        performance: {
+          ...(draft.goals.performance || {}),
+          target1RM: {
+            bench_press: { labelFa: 'پرس سینه هالتر', targetKg: roadmap.workout?.target1RM?.benchPress },
+            squat: { labelFa: 'اسکوات پا', targetKg: roadmap.workout?.target1RM?.squat },
+            deadlift: { labelFa: 'ددلیفت رومانیایی/کلاسیک', targetKg: roadmap.workout?.target1RM?.deadlift },
+          },
+        },
+        coachPrescription: {
+          coachName: coachLabel,
+          coachNotes: roadmap.coachNotes,
+          assignedAt: new Date().toISOString(),
+        },
+        _ts: Date.now(),
+      }
+
+      // Sync Profile Biometric Targets
+      if (!draft.profile) draft.profile = {}
+      draft.profile.targetWeight = roadmap.targetWeight
+      draft.profile.targetWeightKg = roadmap.targetWeight
+      draft.profile.targetBodyFat = roadmap.targetBfp
+      draft.targetW = roadmap.targetWeight
+
+      // Generate progressive checkpoints for Weight Roadmap Card
+      const currentBw = draft.profile?.weight || draft.profile?.weightKg || selectedTrainee.weightKg || 78
+      if (roadmap.targetWeight) {
+        draft.goals.milestones = generateMilestones(currentBw, roadmap.targetWeight, roadmap.goalType || 'fat_loss')
+      }
+
+      if (roadmap.nutrition?.waterTargetLiters) {
+        draft.profile.dailyWaterMl = Math.round(roadmap.nutrition.waterTargetLiters * 1000)
+      }
+
+      // Sync Nutrition & Calorie Counter Active Prescriptions
+      if (roadmap.nutrition) {
+        if (!draft.calories) draft.calories = {}
+        draft.calories.goals = {
+          calories: roadmap.nutrition.targetCalories,
+          protein: roadmap.nutrition.proteinGrams,
+          carbs: roadmap.nutrition.carbsGrams,
+          fat: roadmap.nutrition.fatsGrams,
+          waterLiters: roadmap.nutrition.waterTargetLiters,
+        }
+        draft.nutrition = {
+          ...(draft.nutrition || {}),
+          targetCalories: roadmap.nutrition.targetCalories,
+          proteinGrams: roadmap.nutrition.proteinGrams,
+          carbsGrams: roadmap.nutrition.carbsGrams,
+          fatsGrams: roadmap.nutrition.fatsGrams,
+          waterTargetLiters: roadmap.nutrition.waterTargetLiters,
+        }
+      }
+    })
+
+    toast(`اهداف جامع شاگرد «${selectedTrainee.name}» در تمام ابعاد (وزن، کالری، تمرین، خواب) ثبت و با پروفایل او همگام‌سازی شد!`)
+  }
+
   if (!user?.admin && !isCoach && !ghostCoach) return null
 
   return (
@@ -1242,11 +1412,11 @@ export default function CoachTraineesView() {
 
       {/* Main Mode Navigation Tabs (Pill Segmented Control with Prominent Spacing & Visual Hierarchy) */}
       <div className="p-1 sm:p-2 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-sm">
-        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setActiveMainTab('dashboard')}
-            className={`py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
+            className={`py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
               activeMainTab === 'dashboard'
                 ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md font-black'
                 : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
@@ -1263,7 +1433,7 @@ export default function CoachTraineesView() {
           <button
             type="button"
             onClick={() => setActiveMainTab('requests')}
-            className={`py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
+            className={`py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
               activeMainTab === 'requests'
                 ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md font-black'
                 : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
@@ -1285,7 +1455,7 @@ export default function CoachTraineesView() {
           <button
             type="button"
             onClick={() => setActiveMainTab('trainee_dossier')}
-            className={`py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
+            className={`py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
               activeMainTab === 'trainee_dossier'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md font-black'
                 : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
@@ -1296,6 +1466,23 @@ export default function CoachTraineesView() {
             </div>
             <span className="text-xs sm:text-sm whitespace-nowrap">
               پرونده شاگرد
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveMainTab('program_bank')}
+            className={`py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
+              activeMainTab === 'program_bank'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md font-black'
+                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
+            }`}
+          >
+            <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center shrink-0 ${activeMainTab === 'program_bank' ? 'bg-white/20 text-white' : 'text-indigo-500 bg-indigo-500/10'}`}>
+              <Icon name="bookmark" size={13} />
+            </div>
+            <span className="text-xs sm:text-sm whitespace-nowrap">
+              بانک برنامه‌ها
             </span>
           </button>
         </div>
@@ -1499,21 +1686,7 @@ export default function CoachTraineesView() {
           {dossierSubTab === 'milestone_roadmap' && (
             <TraineeMilestoneRoadmapSection
               selectedTrainee={selectedTrainee}
-              onSaveRoadmap={roadmap => {
-                setTraineesList(prev =>
-                  prev.map(t =>
-                    t.id === selectedTrainee.id
-                      ? {
-                          ...t,
-                          goalTargetWeight: roadmap.targetWeight,
-                          weeklyRate: roadmap.weeklyRate,
-                          targetBfp: roadmap.targetBfp,
-                        }
-                      : t
-                  )
-                )
-                toast('نقشه راه و مایل‌استون‌های شاگرد با موفقیت ذخیره شد.')
-              }}
+              onSaveRoadmap={handleSaveComprehensiveGoals}
             />
           )}
 
@@ -1610,6 +1783,23 @@ export default function CoachTraineesView() {
             />
           )}
         </div>
+      )}
+
+      {/* VIEW 3: Coach Program Bank & Templates */}
+      {activeMainTab === 'program_bank' && (
+        <CoachProgramBankSection
+          traineesList={traineesList}
+          selectedTrainee={selectedTrainee}
+          starterSplits={STARTER_SPLITS}
+          onApplyWorkoutPlan={handleApplyWorkoutPlanToTrainee}
+          onApplyDietPlan={handleApplyDietPlanToTrainee}
+          onApplySupplements={handleApplySupplementsToTrainee}
+          onOpenTraineeDossier={tId => {
+            setSelectedTraineeId(tId)
+            setActiveMainTab('trainee_dossier')
+          }}
+          toast={toast}
+        />
       )}
 
       {/* Class Attendance Modal */}

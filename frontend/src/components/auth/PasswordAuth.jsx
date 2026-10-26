@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore, hasData } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { t } from '../../lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '../../lib/i18n/i18n.js'
 import { dateLocale } from '../../lib/i18n/i18n-core.js'
 import { api, webauthnOK, passkeyAssertion, passwordLogin, passwordRegister, passwordResetRedeem } from '../../lib/api/api.js'
 import { askAddDeviceData } from '../../sheets.jsx'
@@ -57,6 +57,8 @@ export function passwordError(e) {
     case 'name-taken': return t('Another profile already signs in with this name.')
     case 'email-invalid': return t('That is not an e-mail address.')
     case 'email-taken': return t('Another profile already uses this e-mail address.')
+    case 'phone-invalid': return t('That is not a valid phone number.')
+    case 'phone-taken': return t('Another profile already uses this phone number.')
     case 'invite': return t('That invite code is not valid.')
     case 'current-required': case 'current-wrong': return t('Your current password is not right.')
     case 'passkey': case 'passkey-required': return t('Your passkey could not be confirmed.')
@@ -87,6 +89,7 @@ const codeStyle = { letterSpacing: '.14em', fontWeight: 600, textAlign: 'center'
    sets a new password and signs in. `onPasskey`, when given, offers the passkey instead. The
    inputs carry the autocomplete names password managers look for, inside a real form. */
 export function PasswordSignInSheet({ close, onPasskey }) {
+  const isFa = baseLang(getLang()) === 'fa'
   const [mode, setMode] = useState('signin')   // 'signin' | 'reset'
   const [name, setName] = useState('')
   const [pw, setPw] = useState('')
@@ -102,7 +105,7 @@ export function PasswordSignInSheet({ close, onPasskey }) {
     ev.preventDefault()
     if (busy) return
     const n = name.trim()
-    const bad = !n ? t('Enter your name or e-mail.')
+    const bad = !n ? (isFa ? 'نام کاربری، شماره موبایل یا ایمیل را وارد کنید.' : t('Enter your name or e-mail.'))
       : !reset && !pw ? t('Enter your password.')
       : reset && !code.trim() ? t('Enter the reset code.')
       : reset && length(next) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
@@ -119,11 +122,13 @@ export function PasswordSignInSheet({ close, onPasskey }) {
     <h3>{reset ? t('Reset your password') : t('Sign in with password')}</h3>
     <div className="muted small" style={{ marginBottom: 14 }}>{reset
       ? t('Enter the code your admin gave you and choose a new password. It signs you out everywhere else.')
-      : t('Use your profile name (or the e-mail you added to it) and your password.')}</div>
+      : isFa
+        ? 'از نام کاربری، شماره موبایل ثبت‌شده یا ایمیل و رمز عبور خود برای ورود استفاده کنید.'
+        : t('Use your profile name (or the e-mail you added to it) and your password.')}</div>
     <form onSubmit={submit} noValidate>
       {/* One field for both: the server looks an entry with an "@" up as an e-mail first. Not
           type="email", which would refuse a plain name. */}
-      <input ref={nameRef} className="input" name="username" autoComplete="username" placeholder={t('Name or e-mail')} maxLength={254}
+      <input ref={nameRef} className="input" name="username" autoComplete="username" placeholder={isFa ? 'نام کاربری یا شماره موبایل' : t('Name or e-mail')} maxLength={254}
         value={name} onChange={e => setName(e.target.value)} {...field} />
       <div style={{ height: 10 }} />
       {reset ? <>
@@ -169,6 +174,8 @@ export const openPasswordSignIn = onPasskey => ui().openSheet(close => <Password
 /* The password half of creating a profile. Name and invite code are the caller's state, so
    switching between passkey and password on the sign-up sheet keeps what was typed. */
 export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, setCode }) {
+  const isFa = baseLang(getLang()) === 'fa'
+  const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [again, setAgain] = useState('')
@@ -178,17 +185,29 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     ev.preventDefault()
     if (busy) return
     const n = name.trim()
+    const p = phone.trim()
     const mail = email.trim()
+
+    let cleanPhone = null
+    if (p) {
+      const stripped = p.replace(/[\s\-()]/g, '')
+      cleanPhone = stripped.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    }
+
     const bad = !n ? t('Enter a name')
+      : (isFa && !p) ? 'وارد کردن شماره موبایل الزامی است'
+      : (cleanPhone && !/^(09\d{9}|\+?989\d{9}|00989\d{9}|\+?\d{10,15})$/.test(cleanPhone)) ? (isFa ? 'شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)' : t('That is not a valid phone number.'))
       : mail && !looksLikeEmail(mail) ? t('That is not an e-mail address.')
       : inviteOnly && !code.trim() ? t('An invite code is required')
       : length(pw) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
-      : pw !== again ? t('The two passwords are not the same.')
+      : pw !== again ? (isFa ? 'رمز عبور و تکرار آن یکسان نیستند' : t('The two passwords are not the same.'))
       : null
     if (bad) { setErr(bad); return }
     setBusy(true); setErr(null)
     try {
-      const u = await passwordRegister(n, pw, code.trim(), mail)
+      const u = cleanPhone
+        ? await passwordRegister(n, pw, code.trim(), mail, cleanPhone)
+        : await passwordRegister(n, pw, code.trim(), mail)
       const st = useStore.getState()
       st.setUser(u); close()
       if (hasData(useStore.getState().S)) { await st.pushState(); toast(t('Profile created, and this device’s data moved into it')) }
@@ -197,8 +216,20 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     finally { setBusy(false) }
   }
   return <form onSubmit={submit} noValidate>
-    <input className="input" name="username" autoComplete="username" placeholder={t('Your name')} maxLength={40}
+    <input className="input" name="username" autoComplete="username" placeholder={isFa ? 'نام کاربری (حداقل ۳ حرف)' : t('Your name')} maxLength={40}
       value={name} onChange={e => setName(e.target.value)} {...field} />
+    <div style={{ height: 10 }} />
+    <input className="input" type="tel" name="phone" autoComplete="tel" inputMode="tel"
+      placeholder={isFa ? 'شماره موبایل (اجباری)' : t('Phone number')} maxLength={20}
+      value={phone} onChange={e => setPhone(e.target.value)} {...field}
+      style={{ direction: 'ltr', textAlign: isFa ? 'right' : 'left' }} />
+    <div style={{ height: 10 }} />
+    <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={isFa ? 'رمز عبور' : t('Password')}
+      value={pw} onChange={e => setPw(e.target.value)} />
+    <div style={{ height: 10 }} />
+    <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={isFa ? 'تکرار رمز عبور' : t('Repeat the password')}
+      value={again} onChange={e => setAgain(e.target.value)} />
+    <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
     <div style={{ height: 10 }} />
     <input className="input" type="email" name="email" autoComplete="email" inputMode="email" placeholder={t('E-mail (optional)')} maxLength={254}
       value={email} onChange={e => setEmail(e.target.value)} {...field} />
@@ -209,16 +240,9 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
         onChange={e => setCode(e.target.value.toUpperCase())} style={codeStyle} />
       <div className="dim small" style={{ marginTop: 6 }}>{t('This app is invite-only. Enter the code you were given.')}</div>
     </>}
-    <div style={{ height: 10 }} />
-    <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={t('Password')}
-      value={pw} onChange={e => setPw(e.target.value)} />
-    <div style={{ height: 10 }} />
-    <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
-      value={again} onChange={e => setAgain(e.target.value)} />
-    <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
     {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
     <div style={{ height: 12 }} />
-    <Button type="submit" variant="primary" disabled={busy}>{t('Create profile')}</Button>
+    <Button type="submit" variant="primary" disabled={busy}>{isFa ? 'ثبت‌نام و ایجاد حساب' : t('Create profile')}</Button>
     {isLocalhost() && (
       <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
         <div
