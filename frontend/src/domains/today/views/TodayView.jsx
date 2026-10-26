@@ -18,6 +18,8 @@ import ReadinessHeroCard from '../features/readiness/ReadinessHeroCard.jsx'
 import MorningCheckInBanner from '../features/readiness/MorningCheckInBanner.jsx'
 import RoutineQueueSection from '../features/routine-queue/RoutineQueueSection.jsx'
 import TodayWorkoutHeroCard from '../features/workout-hero/TodayWorkoutHeroCard.jsx'
+import TodayTrialProgramCard from '../features/trial-program/TodayTrialProgramCard.jsx'
+import TodayGoalRingCard from '../features/daily-goals/TodayGoalRingCard.jsx'
 import DailyStatsCards from '../features/daily-stats/DailyStatsCards.jsx'
 import TodayWeekStrip from '../features/week-strip/TodayWeekStrip.jsx'
 import TodaySmartTipBanner from '../features/smart-tip/TodaySmartTipBanner.jsx'
@@ -30,17 +32,60 @@ import CaffeineTodayCard from '../features/caffeine/CaffeineTodayCard.jsx'
 import SleepTodayCard from '../features/sleep/SleepTodayCard.jsx'
 import TodayArticlesCard from '../features/articles/TodayArticlesCard.jsx'
 import TodaySmartEventsBanner from '../features/smart-events/TodaySmartEventsBanner.jsx'
+import TodayDedicatedCoachCard from '../features/coach/TodayDedicatedCoachCard.jsx'
+import TodayChallengesCard from '../features/challenges/TodayChallengesCard.jsx'
 import SystemAnnouncementBanner from '../../../components/ui/SystemAnnouncementBanner.jsx'
+import UserExclusiveBadge from '../../../components/ui/UserExclusiveBadge.jsx'
 import { isAddonActive } from '../../../lib/addons/addon-store.js'
+import { isLocalhost } from '../../../lib/app/dev-auth.js'
 
 export default function TodayView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const update = useStore(s => s.update)
   const trouble = useConnectionTrouble()
   const [weekOffset, setWeekOffset] = useState(0)
 
+  // Clean name without literal "(مدیر)" suffix
+  const cleanName = useMemo(() => {
+    if (!user?.name) return ''
+    return user.name.replace(/\s*\((?:مدیر|ادمین|admin)\)/gi, '').trim()
+  }, [user?.name])
+
+  // Effective badge: assigned custom badge or prestigious admin role badge
+  const displayBadge = useMemo(() => {
+    if (user?.badge && user.badge.title) return user.badge
+    if (user?.admin) {
+      return {
+        id: 'admin_badge',
+        title: user.adminRole === 'content_manager'
+          ? 'مدیر محتوا'
+          : user.adminRole === 'community_manager'
+          ? 'مدیر اعضا'
+          : user.adminRole === 'marketing_manager'
+          ? 'مدیر مارکتینگ'
+          : user.adminRole === 'support_auditor'
+          ? 'ناظر سیستم'
+          : 'مدیر کل',
+        icon: 'crown',
+        color: '#f59e0b',
+        styleType: 'gold',
+        effect: 'shimmer',
+        description: 'مدیریت و راهبری سامانه بیو پاد',
+      }
+    }
+    return null
+  }, [user?.badge, user?.admin, user?.adminRole])
+
   const today = new Date()
+  const isGuest = !user || (typeof window !== 'undefined' && localStorage.getItem('gym_guest') === '1')
+  const hasPersonalRoutines = useMemo(() => (S?.routines || []).some(r => r?.ex && r.ex.length), [S?.routines])
+  const trialDismissed = Boolean(S?.trialPlanDismissed)
+  const trialAdopted = Boolean(S?.trialPlanAdopted)
+  // Show at the very top of the page for guests, new users, or users without an adopted trial plan
+  const showTrialAtTop = !trialDismissed && (isGuest || !hasPersonalRoutines || !trialAdopted)
+
   const todayRoutines = effectiveRoutines(S, todayISO())
   const routine = todayRoutines[0] || null
   const todayName = todayRoutines.map(r => trRoutineName(r.name)).join(' + ')
@@ -149,11 +194,18 @@ export default function TodayView() {
       {/* 1. Header with BioPad Mark & Welcome */}
       <header className="mb-5 mt-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="mb-0.5 flex items-center gap-2">
+          <div className="mb-0.5 flex items-center gap-2.5 flex-wrap">
             <img src="/biopod_mark.svg" alt="" width={28} height={28} className="h-7 w-7 flex-none" />
             <h1 className="truncate text-[22px] font-extrabold leading-tight tracking-tight text-[var(--label)] min-[420px]:text-[26px]">
-              {user ? t('Hi {0}', user.name) : 'بیو پاد'}
+              {user ? t('Hi {0}', cleanName || user.name) : 'بیو پاد'}
             </h1>
+            {displayBadge && (
+              <UserExclusiveBadge
+                badge={displayBadge}
+                size="md"
+                className="shadow-xs hover:scale-105 active:scale-95 transition-transform"
+              />
+            )}
           </div>
           <p className="text-[13px] text-[var(--label-2)]">
             {today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -173,6 +225,15 @@ export default function TodayView() {
       {/* Broadcast System Announcements */}
       <SystemAnnouncementBanner />
 
+      {/* Trial / Recommended Starter Program Card (Prominently at the very top for guests & new users) */}
+      {showTrialAtTop && (
+        <TodayTrialProgramCard
+          S={S}
+          nav={nav}
+          onDismiss={() => update(s => { s.trialPlanDismissed = true })}
+        />
+      )}
+
       {/* Real-time Contextual Smart Notifications (Class/Gym, Calorie Surplus, Weight Log, Hydration) */}
       <TodaySmartEventsBanner
         S={S}
@@ -182,17 +243,25 @@ export default function TodayView() {
         onToday={onToday}
       />
 
-      {/* Morning Recovery Check-In Banner */}
-      <MorningCheckInBanner />
+      {/* Dedicated Coach Status & Follow-up Banner */}
+      <TodayDedicatedCoachCard />
 
-      {/* 2. Hero Readiness & Recovery Card */}
-      <ReadinessHeroCard
-        S={S}
-        doneToday={doneToday}
-        doneDays={doneDays}
-        today={today}
-        routine={routine}
-      />
+      {/* Recovery & Readiness Flow (Admin-only for now) */}
+      {(user?.admin || isLocalhost()) && (
+        <>
+          {/* Morning Recovery Check-In Banner */}
+          <MorningCheckInBanner />
+
+          {/* 2. Hero Readiness & Recovery Card */}
+          <ReadinessHeroCard
+            S={S}
+            doneToday={doneToday}
+            doneDays={doneDays}
+            today={today}
+            routine={routine}
+          />
+        </>
+      )}
 
       {/* 3. Routine Queue Feature */}
       <RoutineQueueSection
@@ -204,22 +273,30 @@ export default function TodayView() {
       />
 
       {/* 4. Today Workout Hero Card */}
-      <TodayWorkoutHeroCard
-        S={S}
-        nav={nav}
-        todayRoutines={todayRoutines}
-        routine={routine}
-        todayName={todayName}
-        doneToday={doneToday}
-        onToday={onToday}
-        doneVol={doneVol}
-        doneSetsCount={doneSetsCount}
-        doneDuration={doneDuration}
-        plannedExCount={plannedExCount}
-        plannedSetsCount={plannedSetsCount}
-      />
+      {hasPersonalRoutines || !showTrialAtTop ? (
+        <TodayWorkoutHeroCard
+          S={S}
+          nav={nav}
+          todayRoutines={todayRoutines}
+          routine={routine}
+          todayName={todayName}
+          doneToday={doneToday}
+          onToday={onToday}
+          doneVol={doneVol}
+          doneSetsCount={doneSetsCount}
+          doneDuration={doneDuration}
+          plannedExCount={plannedExCount}
+          plannedSetsCount={plannedSetsCount}
+        />
+      ) : null}
 
-      {/* 5. Daily & Weekly Stats Features */}
+      {/* 5. Active Challenges Card (Public & Coach Assigned) */}
+      <TodayChallengesCard />
+
+      {/* 5. Daily Goals & Adherence Ring */}
+      <TodayGoalRingCard />
+
+      {/* 6. Daily & Weekly Stats Features */}
       <DailyStatsCards
         S={S}
         nav={nav}

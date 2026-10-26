@@ -1,31 +1,42 @@
 // Every progress photo across every logged workout, in one place, newest first — a quick way to
 // add one to today, and a before/after comparison between any two.
 //
-// WorkoutMedia.jsx already lets a photo or video be attached to a finished workout — that is
-// still the only place one is stored (addWorkoutMedia, a saved workout's own `media` list) and
-// where one is removed. What this view adds is a shortcut for the common case (today's workout
-// is already logged) straight onto the record WorkoutMedia.jsx would have written to anyway, plus
-// lining every still up chronologically and a slider to compare two dates directly. Nothing new
-// to store, sync or back up — one more way to reach and to look at data the media system already
-// keeps, private to the account the same way everything else there is (DATA_DIR/uploads/<uid>/,
-// api/media.js).
-import { useMemo, useRef, useState } from 'react'
+// Structured modular architecture with specialized filtering by pose/angle, coach sharing
+// management, direct check-in logging, and advanced visual comparison.
+import React, { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import { t, tn } from '../../lib/i18n/i18n.js'
 import { fmtDate, todayISO } from '../../lib/i18n/format.js'
 import { workoutMediaOf, WORKOUT_MEDIA_MAX } from '../../lib/media/media-refs.js'
-import { addWorkoutMedia } from '../../lib/media/workout-media.js'
+import { addWorkoutMedia, removeWorkoutMedia } from '../../lib/media/workout-media.js'
 import { syncMedia } from '../../lib/media/media-sync.js'
 import { useMediaPicker } from '../../components/media/CustomMediaField.jsx'
-import { CustomThumb, MediaView, useMediaUrl } from '../../components/media/CustomMedia.jsx'
 import { Button } from '../../components/ui/controls.jsx'
 import Icon from '../../components/ui/Icon.jsx'
-import PageHeader from '../../components/ui/PageHeader.jsx'
 import { toPersianDigits, isFaLang } from '../../lib/i18n/persian-date.js'
 import ProgressPhotosShareDialog from './dialogs/ProgressPhotosShareDialog.jsx'
 import ProgressPhotosInfoDialog from './dialogs/ProgressPhotosInfoDialog.jsx'
+
+// Subcomponents & Features
+import {
+  getPhotoMeta,
+  setPhotoMeta,
+  toggleCoachShare,
+  batchSetCoachShare,
+  filterProgressPhotos,
+  ensureCheckinWorkoutForToday,
+} from './lib/progress-photos-meta.js'
+import ProgressPhotosHeader from './components/progress-photos/ProgressPhotosHeader.jsx'
+import ProgressPhotosMetricsGrid from './components/progress-photos/ProgressPhotosMetricsGrid.jsx'
+import CoachSharingStatusBanner from './components/progress-photos/CoachSharingStatusBanner.jsx'
+import ProgressPhotosFilterBar from './components/progress-photos/ProgressPhotosFilterBar.jsx'
+import ProgressPhotoCard from './components/progress-photos/ProgressPhotoCard.jsx'
+import ProgressPhotoUploadModal from './components/progress-photos/ProgressPhotoUploadModal.jsx'
+import ProgressPhotoDetailModal from './components/progress-photos/ProgressPhotoDetailModal.jsx'
+import ProgressCompareAdvancedModal from './components/progress-photos/ProgressCompareAdvancedModal.jsx'
+import BatchCoachShareModal from './components/progress-photos/BatchCoachShareModal.jsx'
 
 const toast = m => useUI.getState().toast(m)
 
@@ -34,7 +45,7 @@ const toast = m => useUI.getState().toast(m)
 export function todaysWorkout(S) {
   const today = (S.workouts || []).filter(w => w.d === todayISO())
   if (!today.length) return null
-  return today.reduce((a, b) => (b.start || 0) > (a.start || 0) ? b : a)
+  return today.reduce((a, b) => ((b.start || 0) > (a.start || 0) ? b : a))
 }
 
 /**
@@ -72,210 +83,404 @@ export function daysBetween(a, b) {
   return Math.abs(Math.round(ms / 86400000))
 }
 
-function openPhotoView(p) {
-  useUI.getState().openSheet(close => (
-    <div className="mviewer" role="dialog" aria-modal="true" aria-label={t('Photo')}>
-      <div className="mviewer-bar">
-        <button type="button" className="iconbtn" aria-label={t('Close')} onClick={close}><Icon name="xmark" /></button>
-        <span className="mviewer-count">{fmtDate(p.d, true, true)}</span>
-        <span style={{ width: 36 }} />
-      </div>
-      <div className="mviewer-stage"><MediaView m={p.m} cls="exmedia viewer" /></div>
-    </div>
-  ), { kind: 'viewer' })
-}
-
-/** The before/after slider between two progress photos `a` (earlier) and `b` (later). */
-function ProgressCompare({ a, b, close }) {
-  const before = useMediaUrl(a.m)
-  const after = useMediaUrl(b.m)
-  const [pct, setPct] = useState(50)
-  const stageRef = useRef(null)
-  const dragging = useRef(false)
-
-  const setFromClientX = x => {
-    const el = stageRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    if (!rect.width) return
-    setPct(Math.max(0, Math.min(100, ((x - rect.left) / rect.width) * 100)))
-  }
-  const onPointerDown = e => { dragging.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); setFromClientX(e.clientX) }
-  const onPointerMove = e => { if (dragging.current) setFromClientX(e.clientX) }
-  const endDrag = () => { dragging.current = false }
-
-  const days = daysBetween(a.d, b.d)
-
-  return <div className="mviewer" role="dialog" aria-modal="true" aria-label={t('Compare photos')}>
-    <div className="mviewer-bar">
-      <button type="button" className="iconbtn" aria-label={t('Close')} onClick={close}><Icon name="xmark" /></button>
-      <span className="mviewer-count">{days > 0 ? tn('{0} day apart', '{0} days apart', days) : t('Same day')}</span>
-      <span style={{ width: 36 }} />
-    </div>
-    {/* A photo has no reading direction: before stays on the left and the finger drives the
-        handle the same way in Arabic, so the stage is ltr like DurationWheel's wheel. */}
-    <div className="pp-compare" dir="ltr" ref={stageRef} data-swipe-ignore
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
-      {after.url && <img className="pp-img" src={after.url} alt="" draggable={false} />}
-      {before.url && <img className="pp-img" src={before.url} alt="" draggable={false}
-        style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }} />}
-      <div className="pp-handle" style={{ insetInlineStart: pct + '%' }}><div className="pp-grip" /></div>
-      <div className="pp-label pp-label-before">{fmtDate(a.d, true)}</div>
-      <div className="pp-label pp-label-after">{fmtDate(b.d, true)}</div>
-    </div>
-  </div>
-}
-
 /** Opens the before/after slider between two progressPhotosOf() entries, in date order either way. */
-export function openProgressCompare(x, y) {
+export function openProgressCompare(x, y, metaMap = {}) {
   const [a, b] = x.d <= y.d ? [x, y] : [y, x]
-  useUI.getState().openSheet(close => <ProgressCompare a={a} b={b} close={close} />, { kind: 'viewer' })
+  useUI.getState().openSheet(
+    close => (
+      <ProgressCompareAdvancedModal
+        a={a}
+        b={b}
+        close={close}
+        metaA={metaMap[a?.key]}
+        metaB={metaMap[b?.key]}
+        isFa={isFaLang()}
+      />
+    ),
+    { kind: 'viewer' }
+  )
 }
 
 export default function ProgressPhotos() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  const photos = useMemo(() => progressPhotosOf(S), [S.workouts])
-  const groups = useMemo(() => groupByDate(photos), [photos])
+  const isFa = isFaLang()
+
+  // Photos lists
+  const allPhotos = useMemo(() => progressPhotosOf(S), [S.workouts])
+  const metaMap = S.progressPhotosMeta || {}
+
+  // Filter state
+  const [activePose, setActivePose] = useState('all')
+  const [activeCoach, setActiveCoach] = useState('all')
+  const [activeSource, setActiveSource] = useState('all')
+  const [searchQuery, setSearchQuery] = useState('')
+
+  // Filtered photos
+  const filteredPhotos = useMemo(() => {
+    return filterProgressPhotos(
+      allPhotos,
+      { pose: activePose, coach: activeCoach, source: activeSource, search: searchQuery },
+      S
+    )
+  }, [allPhotos, activePose, activeCoach, activeSource, searchQuery, S])
+
+  const groups = useMemo(() => groupByDate(filteredPhotos), [filteredPhotos])
+
+  // Count of coach-shared photos
+  const coachSharedCount = useMemo(() => {
+    return allPhotos.filter(p => getPhotoMeta(S, p.key).shareWithCoach).length
+  }, [allPhotos, S])
+
+  // Compare mode state
   const [comparing, setComparing] = useState(false)
-  const [picked, setPicked] = useState([])   // up to 2 photo keys, in tap order
+  const [picked, setPicked] = useState([]) // photo keys
+
+  // Dialog / Modal states
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
-  const today = todaysWorkout(S)
-  const { pick, busy, canAdd, showAdd } = useMediaPicker()
-  const fileRef = useRef(null)
+  const [showUploadModal, setShowUploadModal] = useState(false)
+  const [showBatchShareModal, setShowBatchShareModal] = useState(false)
+  const [detailPhoto, setDetailPhoto] = useState(null)
 
-  const toggle = p => setPicked(cur => {
-    if (cur.includes(p.key)) return cur.filter(k => k !== p.key)
-    return cur.length >= 2 ? [cur[1], p.key] : [...cur, p.key]
-  })
-  const cancelCompare = () => { setComparing(false); setPicked([]) }
+  const { pick, busy } = useMediaPicker()
+
+  // Toggle selection for comparison
+  const togglePicked = p => {
+    setPicked(cur => {
+      if (cur.includes(p.key)) return cur.filter(k => k !== p.key)
+      return cur.length >= 2 ? [cur[1], p.key] : [...cur, p.key]
+    })
+  }
+
+  const cancelCompare = () => {
+    setComparing(false)
+    setPicked([])
+  }
+
   const runCompare = () => {
     if (picked.length !== 2) return
     const [ha, hb] = picked
-    const a = photos.find(p => p.key === ha)
-    const b = photos.find(p => p.key === hb)
+    const a = allPhotos.find(p => p.key === ha)
+    const b = allPhotos.find(p => p.key === hb)
     cancelCompare()
-    if (a && b) openProgressCompare(a, b)
+    if (a && b) openProgressCompare(a, b, metaMap)
   }
-  // Attaches straight onto today's already-logged workout — the file picker offers the camera
-  // on a phone the same way WorkoutMedia.jsx's does, since it is the very same input.
-  const onFile = async ev => {
-    const file = ev.target.files && ev.target.files[0]
-    ev.target.value = ''
-    if (!file || !today) return
-    if (workoutMediaOf(today).length >= WORKOUT_MEDIA_MAX) { toast(t('Up to {0} photos or videos per workout.', WORKOUT_MEDIA_MAX)); return }
+
+  // Toggle coach share on a single photo
+  const handleToggleCoachShare = photoKey => {
+    let nowShared = false
+    update(s => {
+      nowShared = toggleCoachShare(s, photoKey)
+    })
+    toast(
+      nowShared
+        ? (isFa ? 'عکس به کارتابل ارزیابی مربی اضافه شد' : 'Photo shared with coach')
+        : (isFa ? 'عکس به حالت شخصی تغییر یافت' : 'Photo marked as private')
+    )
+  }
+
+  // Update photo metadata
+  const handleUpdateMeta = (photoKey, patch) => {
+    update(s => {
+      setPhotoMeta(s, photoKey, patch)
+    })
+    toast(isFa ? 'اطلاعات عکس با موفقیت به‌روزرسانی شد' : 'Photo info updated')
+  }
+
+  // Delete photo from its workout
+  const handleDeletePhoto = photo => {
+    if (!photo || !photo.w || !photo.m?.hash) return
+    update(s => {
+      removeWorkoutMedia(s, photo.w, photo.m.hash)
+    })
+    toast(isFa ? 'عکس پیشرفت بدنی حذف شد' : 'Photo removed')
+  }
+
+  // Batch save coach share keys
+  const handleSaveBatchShare = selectedKeysSet => {
+    update(s => {
+      for (const p of allPhotos) {
+        setPhotoMeta(s, p.key, { shareWithCoach: selectedKeysSet.has(p.key) })
+      }
+    })
+    toast(isFa ? 'تنظیمات دسترسی مربی ذخیره شد' : 'Coach access updated')
+  }
+
+  // Confirm upload from custom upload modal
+  const handleConfirmUpload = async ({ file, meta }) => {
+    if (!file) return
     const got = await pick(file)
     if (!got) return
-    let res
-    update(s => { res = addWorkoutMedia(s, today, got) })
-    if (res === 'added') { toast(t('Photo added')); syncMedia({ force: true }) }
-    else if (res === 'full') toast(t('Up to {0} photos or videos per workout.', WORKOUT_MEDIA_MAX))
-    else if (res === 'gone') toast(t('Workout deleted'))
+
+    let targetWorkout = null
+    let res = null
+
+    update(s => {
+      targetWorkout = ensureCheckinWorkoutForToday(s, isFa)
+      if (workoutMediaOf(targetWorkout).length >= WORKOUT_MEDIA_MAX) {
+        res = 'full'
+        return
+      }
+      res = addWorkoutMedia(s, targetWorkout, got)
+      if (res === 'added') {
+        const photoKey = (targetWorkout.id || targetWorkout.start || targetWorkout.d) + ':' + got.hash
+        setPhotoMeta(s, photoKey, {
+          pose: meta.pose || 'front',
+          shareWithCoach: Boolean(meta.shareWithCoach),
+          weightKg: meta.weightKg,
+          notes: meta.notes || '',
+        })
+      }
+    })
+
+    setShowUploadModal(false)
+
+    if (res === 'added') {
+      toast(isFa ? 'عکس پیشرفت با موفقیت ثبت شد' : t('Photo added'))
+      syncMedia({ force: true })
+    } else if (res === 'full') {
+      toast(t('Up to {0} photos or videos per workout.', WORKOUT_MEDIA_MAX))
+    } else {
+      toast(isFa ? 'خطا در ثبت تصویر' : 'Upload error')
+    }
   }
 
-  const isFa = isFaLang()
+  // User's current weight from profile / last log for initial weight suggestion
+  const userCurrentWeight = useMemo(() => {
+    return S.profile?.weight || S.profile?.weightKg || null
+  }, [S.profile])
 
-  return <div className="narrow">
-    <PageHeader
-      title={t('Progress photos')}
-      subtitle={isFa ? `${toPersianDigits(photos.length)} عکس ثبت‌شده` : tn('{0} photo', '{0} photos', photos.length)}
-      icon="person"
-      iconColor="mint"
-      onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
-      onShare={() => setShowShareDialog(true)}
-      shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تصاویر' : 'Share progress photos'}
-      onInfo={() => setShowInfoDialog(true)}
-      infoTitle={isFa ? 'راهنمای ثبت تصاویر پیشرفت فیزیکی' : 'Progress photography guide'}
-      actions={photos.length >= 2 && (comparing
-        ? <Button size="sm" variant="ghost" onClick={cancelCompare}>{t('Cancel')}</Button>
-        : <Button size="sm" variant="tinted" onClick={() => setComparing(true)}>{t('Compare')}</Button>)}
-    />
+  return (
+    <div className="narrow font-sans pb-16">
+      {/* 1. Header */}
+      <ProgressPhotosHeader
+        photosCount={allPhotos.length}
+        comparing={comparing}
+        onToggleCompare={() => (comparing ? cancelCompare() : setComparing(true))}
+        onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+        onShare={() => setShowShareDialog(true)}
+        onInfo={() => setShowInfoDialog(true)}
+        onFastUpload={() => setShowUploadModal(true)}
+        isFa={isFa}
+        busy={busy}
+      />
 
-    {photos.length > 0 && !comparing && (
-      <div className="home-metrics-grid" style={{ marginBottom: 14 }}>
-        <div className="metric-stat-card">
-          <span className="metric-stat-val">{isFa ? toPersianDigits(photos.length) : photos.length}</span>
-          <span className="metric-stat-lbl">{t('Photos')}</span>
-        </div>
-        <div className="metric-stat-card">
-          <span className="metric-stat-val">{isFa ? toPersianDigits(groups.length) : groups.length}</span>
-          <span className="metric-stat-lbl">{t('Days')}</span>
-        </div>
-        <div className="metric-stat-card">
-          <span className="metric-stat-val" style={{ fontSize: 13, fontWeight: 700 }}>
-            {fmtDate(photos[0].d, true)}
-          </span>
-          <span className="metric-stat-lbl">{t('Latest')}</span>
-        </div>
-      </div>
-    )}
+      {/* 2. Key Metrics Row */}
+      {allPhotos.length > 0 && (
+        <ProgressPhotosMetricsGrid
+          totalPhotos={allPhotos.length}
+          totalDays={groupByDate(allPhotos).length}
+          coachSharedCount={coachSharedCount}
+          latestDate={allPhotos[0]?.d}
+          isFa={isFa}
+          onCoachFilterClick={() => setActiveCoach(activeCoach === 'shared' ? 'all' : 'shared')}
+        />
+      )}
 
-    {!comparing && showAdd && <div className="row" style={{ marginBottom: 16 }}>
-      {today
-        ? <Button icon={busy ? 'image' : 'camera'} disabled={!canAdd} onClick={() => fileRef.current?.click()}>
-            {busy ? t('Loading…') : t('Add a photo to today')}
-          </Button>
-        : <Button icon="dumbbell" onClick={() => nav('/workout')}>{t('Log today’s workout to add a photo')}</Button>}
-      <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
-    </div>}
+      {/* 3. Coach Review Sync Banner */}
+      {allPhotos.length > 0 && !comparing && (
+        <CoachSharingStatusBanner
+          coachSharedCount={coachSharedCount}
+          totalPhotos={allPhotos.length}
+          onOpenBatchShare={() => setShowBatchShareModal(true)}
+          onFilterCoachShared={() => setActiveCoach(activeCoach === 'shared' ? 'all' : 'shared')}
+          isCoachFilterActive={activeCoach === 'shared'}
+          isFa={isFa}
+        />
+      )}
 
-    {comparing && <div className="small dim" style={{ margin: '0 0 12px' }}>
-      {picked.length < 2 ? t('Pick two photos to compare.') : t('Ready! Open the comparison.')}
-    </div>}
-
-    {!photos.length
-      ? <div className="card card-spec-empty" style={{ margin: '14px 0' }}>
-          <div className="card-spec-empty-icon teal">
-            <Icon name="image" />
+      {/* 4. Comparison Status Banner */}
+      {comparing && (
+        <div className="p-3 mb-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-300">
+          <div className="flex items-center gap-2">
+            <Icon name="repeat" size={16} />
+            <span>
+              {picked.length === 0
+                ? (isFa ? 'دو عکس را برای مقایسه رو در رو انتخاب کنید.' : t('Pick two photos to compare.'))
+                : picked.length === 1
+                ? (isFa ? '۱ عکس انتخاب شد، عکس دوم را انتخاب کنید.' : '1 photo selected. Pick the second photo.')
+                : (isFa ? 'آماده! برای باز کردن اسلایدر مقایسه دکمه زیر را بزنید.' : t('Ready! Open the comparison.'))}
+            </span>
           </div>
-          <div className="card-spec-empty-title">{t('No progress photos yet')}</div>
-          <div className="card-spec-empty-sub">
-            {t('No progress photos yet. The button above adds one to today, once today has a logged workout.')}
-          </div>
-          {today
-            ? <Button icon="camera" onClick={() => fileRef.current?.click()}>{t('Add a photo to today')}</Button>
-            : <Button icon="dumbbell" onClick={() => nav('/workout')}>{t('Log today’s workout to add a photo')}</Button>}
+          {picked.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setPicked([])}
+              className="text-xs underline cursor-pointer"
+            >
+              {isFa ? 'پاک‌سازی انتخاب' : 'Clear'}
+            </button>
+          )}
         </div>
-      : groups.map(g => (
-        <div key={g.d} style={{ marginBottom: 18 }}>
-          <div className="small muted" style={{ marginBottom: 6 }}>{fmtDate(g.d, true, true)}</div>
-          <div className="wmedia-grid">
-            {g.items.map(p => {
-              const selected = picked.includes(p.key)
-              return (
-                <button key={p.key} type="button" data-swipe-ignore
-                  className={'wmedia-item' + (selected ? ' pp-selected' : '')}
-                  aria-label={fmtDate(p.d, true)}
-                  onClick={() => (comparing ? toggle(p) : openPhotoView(p))}>
-                  <CustomThumb ex={{ custom: true, media: p.m }} />
-                  {selected && <span className="pp-check"><Icon name="check" /></span>}
-                </button>
-              )
-            })}
+      )}
+
+      {/* 5. Filter & Search Bar */}
+      {allPhotos.length > 0 && !comparing && (
+        <ProgressPhotosFilterBar
+          activePose={activePose}
+          onChangePose={setActivePose}
+          activeCoach={activeCoach}
+          onChangeCoach={setActiveCoach}
+          activeSource={activeSource}
+          onChangeSource={setActiveSource}
+          searchQuery={searchQuery}
+          onChangeSearch={setSearchQuery}
+          filteredCount={filteredPhotos.length}
+          totalCount={allPhotos.length}
+          onResetFilters={() => {
+            setActivePose('all')
+            setActiveCoach('all')
+            setActiveSource('all')
+            setSearchQuery('')
+          }}
+          isFa={isFa}
+        />
+      )}
+
+      {/* 6. Empty State */}
+      {allPhotos.length === 0 ? (
+        <div className="card card-spec-empty my-4 p-8 text-center">
+          <div className="card-spec-empty-icon teal mx-auto mb-3">
+            <Icon name="camera" size={32} />
           </div>
+          <div className="card-spec-title text-base font-black mb-1">
+            {isFa ? 'هنوز تصویری از پیشرفت بدنی ثبت نشده است' : t('No progress photos yet')}
+          </div>
+          <div className="card-spec-empty-sub text-xs text-[var(--label-2)] max-w-sm mx-auto mb-4">
+            {isFa
+              ? 'عکس‌های دوره‌ای در زوایای روبرو، پشت و پهلو بهترین سند عینی برای مشاهده تغییرات هایپرتروفی، چربی‌سوزی و تفکیک عضلانی هستند.'
+              : t('No progress photos yet. Tap the button below to log your first progress photo.')}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowUploadModal(true)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer transition-all mx-auto whitespace-nowrap"
+          >
+            <Icon name="camera" size={16} />
+            <span>{isFa ? 'ثبت اولین عکس' : t('Add a photo to today')}</span>
+          </button>
         </div>
-      ))}
+      ) : filteredPhotos.length === 0 ? (
+        <div className="p-8 text-center rounded-2xl bg-[var(--surface)] border border-[var(--sep)] my-4 space-y-2">
+          <Icon name="magnifier" size={24} className="text-[var(--label-3)] mx-auto" />
+          <div className="text-xs font-bold text-[var(--label)]">
+            {isFa ? 'هیچ عکسی با این فیلترها یافت نشد' : 'No photos match your filters'}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setActivePose('all')
+              setActiveCoach('all')
+              setActiveSource('all')
+              setSearchQuery('')
+            }}
+            className="text-xs font-bold text-emerald-600 hover:underline cursor-pointer whitespace-nowrap"
+          >
+            {isFa ? 'حذف فیلترها' : 'Clear filters'}
+          </button>
+        </div>
+      ) : (
+        /* 7. Photos Grouped by Date */
+        groups.map(g => (
+          <div key={g.d} className="mb-6">
+            <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] mb-2 px-1">
+              <span>{fmtDate(g.d, true, true)}</span>
+              <span className="text-[11px] text-[var(--label-3)]">
+                {isFa ? `${toPersianDigits(g.items.length)} عکس` : `${g.items.length} photos`}
+              </span>
+            </div>
 
-    {comparing && picked.length === 2 && <div className="pp-cta">
-      <Button variant="primary" onClick={runCompare}>{t('Compare')}</Button>
-    </div>}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+              {g.items.map(p => {
+                const meta = getPhotoMeta(S, p.key)
+                const isSelected = picked.includes(p.key)
 
-    {/* Share Dialog */}
-    <ProgressPhotosShareDialog
-      isOpen={showShareDialog}
-      onClose={() => setShowShareDialog(false)}
-      totalPhotos={photos.length}
-      totalDays={groups.length}
-      latestDate={photos[0] ? fmtDate(photos[0].d, true) : null}
-      onCopySuccess={msg => toast(msg)}
-    />
+                return (
+                  <ProgressPhotoCard
+                    key={p.key}
+                    photo={p}
+                    meta={meta}
+                    comparing={comparing}
+                    isSelected={isSelected}
+                    onSelect={() => togglePicked(p)}
+                    onClick={() => setDetailPhoto(p)}
+                    onToggleCoachShare={handleToggleCoachShare}
+                    isFa={isFa}
+                  />
+                )
+              })}
+            </div>
+          </div>
+        ))
+      )}
 
-    {/* Info Science Dialog */}
-    <ProgressPhotosInfoDialog
-      isOpen={showInfoDialog}
-      onClose={() => setShowInfoDialog(false)}
-    />
-  </div>
+      {/* 8. Compare Action Bottom Button */}
+      {comparing && picked.length === 2 && (
+        <div className="fixed bottom-6 inset-x-0 z-30 flex justify-center px-4 pointer-events-none">
+          <button
+            type="button"
+            onClick={runCompare}
+            className="pointer-events-auto px-6 py-3 rounded-2xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl cursor-pointer flex items-center gap-2 transition-all transform active:scale-95 shadow-emerald-600/30 border border-white/20 backdrop-blur-md whitespace-nowrap"
+          >
+            <Icon name="repeat" size={17} />
+            <span>{isFa ? 'مقایسه رو در رو' : t('Compare')}</span>
+          </button>
+        </div>
+      )}
+
+      {/* 9. Upload Modal */}
+      <ProgressPhotoUploadModal
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        onConfirmUpload={handleConfirmUpload}
+        initialWeight={userCurrentWeight}
+        isFa={isFa}
+        busy={busy}
+      />
+
+      {/* 10. Photo Detail & Edit Modal */}
+      {detailPhoto && (
+        <ProgressPhotoDetailModal
+          photo={detailPhoto}
+          meta={getPhotoMeta(S, detailPhoto.key)}
+          onClose={() => setDetailPhoto(null)}
+          onUpdateMeta={handleUpdateMeta}
+          onDeletePhoto={handleDeletePhoto}
+          onStartCompareWithThis={photo => {
+            setComparing(true)
+            setPicked([photo.key])
+          }}
+          isFa={isFa}
+        />
+      )}
+
+      {/* 11. Batch Coach Sharing Modal */}
+      <BatchCoachShareModal
+        isOpen={showBatchShareModal}
+        onClose={() => setShowBatchShareModal(false)}
+        photos={allPhotos}
+        S={S}
+        onSaveBatch={handleSaveBatchShare}
+        isFa={isFa}
+      />
+
+      {/* 12. Share Card Dialog */}
+      <ProgressPhotosShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        totalPhotos={allPhotos.length}
+        totalDays={groups.length}
+        latestDate={allPhotos[0] ? fmtDate(allPhotos[0].d, true) : null}
+        onCopySuccess={msg => toast(msg)}
+      />
+
+      {/* 13. Info Science Dialog */}
+      <ProgressPhotosInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
+    </div>
+  )
 }

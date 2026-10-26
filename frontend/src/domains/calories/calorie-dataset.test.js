@@ -90,4 +90,33 @@ describe('Calorie Dataset & State initialization', () => {
     expect(cleaned.days).toEqual({})
     expect(cleaned.waterGlassesByDate).toEqual({})
   })
+
+  it('correctly calculates full nutrients and micronutrients for salad_fasl', async () => {
+    const { FOOD_DATABASE } = await import('./calorie-dataset.js')
+    const { computeFoodNutrients } = await import('./calorie-model.js')
+    const salad = FOOD_DATABASE.find(f => f.id === 'salad_fasl')
+
+    expect(salad).toBeDefined()
+    expect(salad.nameFa).toBe('سالاد فصل')
+    expect(salad.kcalPer100g).toBe(25)
+
+    // Compute for 100 grams
+    const nut100 = computeFoodNutrients(salad, 100, 'grams')
+    expect(nut100.grams).toBe(100)
+    expect(nut100.kcal).toBe(25)
+    expect(nut100.protein).toBe(1.0)
+    expect(nut100.carbs).toBe(5.0)
+    expect(nut100.fat).toBe(0.2)
+    expect(nut100.fiber).toBe(1.5)
+    expect(nut100.sugar).toBe(2.5)
+    expect(nut100.sodium).toBe(120)
+    expect(nut100.cholesterol).toBe(0.0)
+
+    // Micronutrients
+    expect(nut100.micronutrients.gi).toBe(15)
+    expect(nut100.micronutrients.gl).toBe(1)
+    expect(nut100.micronutrients.gi_level).toBe('very_low')
+    expect(nut100.micronutrients.calcium).toBe(30)
+    expect(nut100.micronutrients.potassium).toBe(180)
+  })
 })

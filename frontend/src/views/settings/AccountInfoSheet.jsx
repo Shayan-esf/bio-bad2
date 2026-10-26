@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Icon from '../../components/ui/Icon.jsx'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import {
@@ -49,8 +49,27 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
   const [country, setCountry] = useState(currentProfile.country || 'ایران')
   const [city, setCity] = useState(currentProfile.city || '')
   const [avatarId, setAvatarId] = useState(currentProfile.avatarId || 'gym_titan')
+  const [photoUrl, setPhotoUrl] = useState(currentProfile.photoUrl || '')
 
   const [activeDialog, setActiveDialog] = useState(null) // 'height' | 'weight' | 'blood' | 'goal' | 'gender'
+
+  // Sync state if underlying store profile or bodyweight updates
+  useEffect(() => {
+    const p = profileOf(S, user)
+    if (p.fullName) setFullName(p.fullName)
+    if (p.phone) setPhone(p.phone)
+    if (p.email) setEmail(p.email)
+    if (p.birthDate) setBirthDate(p.birthDate)
+    if (p.gender) setGender(p.gender)
+    if (p.heightCm) setHeightCm(p.heightCm)
+    if (p.weightKg) setWeightKg(p.weightKg)
+    if (p.bloodType) setBloodType(p.bloodType)
+    if (p.goal) setGoal(p.goal)
+    if (p.specialty) setSpecialty(p.specialty)
+    if (p.sports?.length) setSports(p.sports)
+    if (p.avatarId) setAvatarId(p.avatarId)
+    if (p.photoUrl) setPhotoUrl(p.photoUrl)
+  }, [S?.profile, S?.bodyweight, user])
 
   const bmiInfo = calculateBMI(heightCm, weightKg)
   const completionPercent = calculateProfileCompletion({
@@ -66,17 +85,16 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
     deepProfileDone: currentProfile.deepProfileDone,
   })
 
-  // Open the Questionnaire flow
-  const handleOpenCompletion = () => {
+  // Open the Questionnaire flow (now unified with the 18-step Comprehensive Body & Fitness Analysis)
+  const handleOpenCompletion = (startStep = null) => {
     useUI.getState().openSheet(completionClose => (
-      <ProfileCompletionSheet
+      <ComprehensiveBodyAnalysisSheet
         S={S}
         update={update}
         toast={toast}
-        close={() => {
-          completionClose()
-        }}
+        close={completionClose}
         isFa={isFa}
+        startAtStep={startStep}
       />
     ))
   }
@@ -98,18 +116,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
   }
 
   // Open the Comprehensive 18-step Body & Fitness Analysis Sheet
-  const handleOpenComprehensiveAnalysis = (startStep = 0) => {
-    useUI.getState().openSheet(analysisClose => (
-      <ComprehensiveBodyAnalysisSheet
-        S={S}
-        update={update}
-        toast={toast}
-        close={analysisClose}
-        isFa={isFa}
-        startAtStep={startStep}
-      />
-    ))
-  }
+  const handleOpenComprehensiveAnalysis = handleOpenCompletion
 
   // Save all profile changes
   const handleSave = () => {
@@ -131,6 +138,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
       country: country.trim() || 'ایران',
       city: city.trim(),
       avatarId: avatarId || 'gym_titan',
+      photoUrl: photoUrl || '',
     }
 
     update(s => {
@@ -171,20 +179,30 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
         {/* Header Identity Card with Avatar & Completion Bar */}
         <div className="p-4 rounded-3xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 shadow-sm text-center relative overflow-hidden">
           <div className="flex flex-col items-center">
-            {/* Character Avatar with interactive bank picker */}
+            {/* Character Avatar with interactive bank picker or custom photo */}
             <div className="relative mb-2.5">
               <CharacterAvatar
                 id={avatarId}
+                src={photoUrl}
                 size={82}
                 interactive={true}
                 onClick={() => {
                   useUI.getState().openSheet(pickerClose => (
                     <AvatarPickerSheet
                       selectedId={avatarId}
+                      currentPhoto={photoUrl}
                       onSelect={newId => {
                         setAvatarId(newId)
+                        setPhotoUrl('')
                         update(s => {
-                          const next = withProfileUpdated(s, { avatarId: newId })
+                          const next = withProfileUpdated(s, { avatarId: newId, photoUrl: '' })
+                          Object.assign(s, next)
+                        })
+                      }}
+                      onSelectPhoto={newPhoto => {
+                        setPhotoUrl(newPhoto)
+                        update(s => {
+                          const next = withProfileUpdated(s, { photoUrl: newPhoto })
                           Object.assign(s, next)
                         })
                       }}
@@ -200,10 +218,19 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
                   useUI.getState().openSheet(pickerClose => (
                     <AvatarPickerSheet
                       selectedId={avatarId}
+                      currentPhoto={photoUrl}
                       onSelect={newId => {
                         setAvatarId(newId)
+                        setPhotoUrl('')
                         update(s => {
-                          const next = withProfileUpdated(s, { avatarId: newId })
+                          const next = withProfileUpdated(s, { avatarId: newId, photoUrl: '' })
+                          Object.assign(s, next)
+                        })
+                      }}
+                      onSelectPhoto={newPhoto => {
+                        setPhotoUrl(newPhoto)
+                        update(s => {
+                          const next = withProfileUpdated(s, { photoUrl: newPhoto })
                           Object.assign(s, next)
                         })
                       }}
@@ -213,9 +240,9 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
                   ))
                 }}
                 className="absolute -bottom-1 -end-1 w-6.5 h-6.5 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-md cursor-pointer hover:scale-110 active:scale-95 transition-transform border-2 border-[var(--surface-card)]"
-                title="تغییر کاراکتر ورزشی"
+                title="تغییر آواتار یا تصویر پروفایل"
               >
-                <Icon name="sparkles" style={{ fontSize: 11 }} />
+                <Icon name="camera" style={{ fontSize: 11 }} />
               </button>
             </div>
 
@@ -241,77 +268,44 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
             </div>
           </div>
 
-          {/* «بهتر بشناسیمت» Callout Strip */}
+          {/* «تکمیل پروفایل و آنالیز جامع بدن» Banner */}
           <div
-            onClick={handleOpenCompletion}
+            onClick={() => handleOpenCompletion(0)}
             className={`mt-3.5 p-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all ${
-              currentProfile.deepProfileDone
+              currentProfile.fullAnalysisDone || currentProfile.deepProfileDone
                 ? 'bg-[#10B981]/10 border border-[#10B981]/25 hover:bg-[#10B981]/15'
-                : 'bg-gradient-to-r from-[#0284C7]/15 to-[#38BDF8]/15 border border-[#0284C7]/30 hover:opacity-95'
+                : 'bg-gradient-to-r from-amber-400/20 via-orange-400/15 to-[#0284C7]/20 border border-amber-400/40 hover:opacity-95'
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div
                 className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
-                  currentProfile.deepProfileDone ? 'bg-[#10B981] text-white' : 'bg-[#0284C7] text-white'
+                  currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? 'bg-[#10B981] text-white' : 'bg-amber-400 text-stone-950 font-black'
                 }`}
               >
-                <Icon name={currentProfile.deepProfileDone ? 'check' : 'sparkles'} style={{ fontSize: 13 }} />
-              </div>
-              <div className="text-start min-w-0">
-                <div className="text-[12px] font-extrabold text-[var(--label)] leading-snug truncate">
-                  {currentProfile.deepProfileDone
-                    ? (isFa ? 'شناخت اولیه‌ات کامل شد' : 'Initial Profile Completed')
-                    : (isFa ? 'بهتر بشناسیمت (+۳۰٪ امتیاز)' : 'Get to Know You (+30%)')}
-                </div>
-                <div className="text-[10px] text-[var(--label-3)] leading-relaxed truncate">
-                  {currentProfile.deepProfileDone
-                    ? (isFa ? 'پاسخ‌هایت برای تنظیم ریکاوری و کافئین ثبت شده‌اند' : 'Recorded for recovery & caffeine tuning')
-                    : (isFa ? '۵ سوال کوتاه برای شخصی‌سازی تمرین و خواب' : '5 quick questions to personalize training & sleep')}
-                </div>
-              </div>
-            </div>
-
-            <span className="text-[11px] font-extrabold text-[#0284C7] shrink-0 flex items-center gap-1">
-              <span>{currentProfile.deepProfileDone ? (isFa ? 'ویرایش' : 'Edit') : (isFa ? 'شروع' : 'Start')}</span>
-              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
-            </span>
-          </div>
-
-          {/* «آنالیز جامع ۱۸ مرحله‌ای بدن و تمرین» Banner */}
-          <div
-            onClick={() => handleOpenComprehensiveAnalysis(0)}
-            className={`mt-2.5 p-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all ${
-              currentProfile.fullAnalysisDone
-                ? 'bg-amber-400/10 border border-amber-400/30 hover:bg-amber-400/15'
-                : 'bg-gradient-to-r from-amber-400/15 via-orange-400/15 to-[#0284C7]/15 border border-amber-400/40 hover:opacity-95'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
-                  currentProfile.fullAnalysisDone ? 'bg-amber-500 text-stone-950 font-black' : 'bg-amber-400 text-stone-950 font-black'
-                }`}
-              >
-                <Icon name={currentProfile.fullAnalysisDone ? 'check' : 'figureStrength'} style={{ fontSize: 13 }} />
+                <Icon name={currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? 'check' : 'sparkles'} style={{ fontSize: 13 }} />
               </div>
               <div className="text-start min-w-0">
                 <div className="text-[12px] font-extrabold text-[var(--label)] leading-snug flex items-center gap-1.5 truncate">
-                  <span>{isFa ? 'آنالیز جامع ۱۸ مرحله‌ای بدن و تمرین' : 'Comprehensive 18-Step Analysis'}</span>
-                  <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded-md bg-amber-400 text-stone-950">
-                    {isFa ? '۱۸ مرحله' : '18 Steps'}
+                  <span>{isFa ? 'تکمیل پروفایل و آنالیز ۱۸ مرحله‌ای بدن' : '18-Step Body & Fitness Analysis'}</span>
+                  <span className={`text-[9.5px] font-black px-1.5 py-0.2 rounded-md ${
+                    currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? 'bg-[#10B981]/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-400 text-stone-950'
+                  }`}>
+                    {currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? (isFa ? '۱۰۰٪ تکمیل' : '100% Done') : (isFa ? '+۳۰٪ امتیاز' : '+30%')}
                   </span>
                 </div>
                 <div className="text-[10px] text-[var(--label-3)] leading-relaxed truncate">
-                  {currentProfile.fullAnalysisDone
-                    ? (isFa ? 'پرونده کامل بیومتریک، عضلات هدف و آسیب‌ها ثبت شده' : 'Full biometrics, target muscles & injuries recorded')
-                    : (isFa ? 'آنالیز چالش، عضلات تمرکز، آسیب‌ها، قد، وزن هدف و تجهیزات' : 'Challenges, muscle focus, injuries, target weight & equipment')}
+                  {currentProfile.fullAnalysisDone || currentProfile.deepProfileDone
+                    ? (isFa ? 'پرونده بیومتریک، عضلات تمرکز، آسیب‌ها و خواب ثبت شده' : 'Biometrics, target muscles, injuries & sleep recorded')
+                    : (isFa ? 'چالش‌ها، عضلات تمرکز، آسیب‌ها، قد، وزن هدف، تجهیزات و خواب' : 'Challenges, muscle focus, injuries, target weight & equipment')}
                 </div>
               </div>
             </div>
 
-            <span className="text-[11px] font-extrabold text-amber-500 shrink-0 flex items-center gap-1">
-              <span>{currentProfile.fullAnalysisDone ? (isFa ? 'مشاهده/ویرایش' : 'View/Edit') : (isFa ? 'شروع آنالیز' : 'Start Analysis')}</span>
+            <span className={`text-[11px] font-extrabold shrink-0 flex items-center gap-1 ${
+              currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'
+            }`}>
+              <span>{currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? (isFa ? 'ویرایش آنالیز' : 'Edit') : (isFa ? 'شروع آنالیز' : 'Start')}</span>
               <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
             </span>
           </div>

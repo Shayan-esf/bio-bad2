@@ -9,6 +9,7 @@ import {
   calcCaffeineDaySummary,
   addCaffeineEntry,
   formatTime24,
+  DEFAULT_CAFFEINE_SETTINGS,
   DEFAULT_CAFFEINE_DRINKS,
   SLEEP_THRESHOLD_MG,
 } from '../../../../lib/caffeine/caffeine.js'
@@ -22,9 +23,24 @@ export default function CaffeineTodayCard({ S, today = todayISO() }) {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
+  const recoveryGoals = S?.goals?.recovery || {}
   const summary = useMemo(() => {
-    return calcCaffeineDaySummary(S?.caffeine, today)
-  }, [S?.caffeine, today])
+    const base = { ...DEFAULT_CAFFEINE_SETTINGS }
+    if (recoveryGoals.maxCaffeineMg) {
+      base.dailyGoal = Number(recoveryGoals.maxCaffeineMg)
+    }
+    if (recoveryGoals.caffeineCutoffHoursBeforeSleep) {
+      base.bufferHours = Number(recoveryGoals.caffeineCutoffHoursBeforeSleep)
+    }
+    if (recoveryGoals.targetBedTime) {
+      const parts = String(recoveryGoals.targetBedTime).split(':').map(Number)
+      if (Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+        base.bedtime = parts[0] * 60 + parts[1]
+      }
+    }
+    const merged = { ...base, ...(S?.caffeine?.settings || {}) }
+    return calcCaffeineDaySummary(S?.caffeine, today, new Date(), merged)
+  }, [S?.caffeine, today, recoveryGoals])
 
   const cutoffStr = formatTime24(summary.cutoffTime, isFa)
   const isWindowOpen = new Date().getTime() < summary.cutoffTime.getTime()

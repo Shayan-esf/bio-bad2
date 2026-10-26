@@ -155,26 +155,28 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
           </button>
         </div>
 
-        <div className="card-spec-metric-row">
+        <div className="card-spec-metric-row flex flex-wrap items-center gap-2">
           <div className="card-spec-metric-val">
             {isFa ? toPersianDigits(monthW) : monthW}
             <span className="card-spec-metric-max"> / {isFa ? 'ماه جاری' : 'this month'}</span>
           </div>
-          <div className="card-spec-badge green">
-            <span className="card-spec-dot" />
-            <span>
-              {streak > 0
-                ? (isFa ? `${toPersianDigits(streak)} هفته مداوم` : `${streak} wk streak`)
-                : (isFa ? 'شروع زنجیره جدید' : 'New streak')}
-            </span>
-          </div>
-          <div className="card-spec-badge blue">
-            <span className="card-spec-dot" style={{ backgroundColor: 'var(--accent, #3b82f6)' }} />
-            <span>
-              {isFa
-                ? `پایبندی: ${toPersianDigits(adherence.score)}٪ (${toPersianDigits(adherence.done)}/${toPersianDigits(adherence.target)} جلسه)`
-                : `Adherence: ${adherence.score}% (${adherence.done}/${adherence.target})`}
-            </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="card-spec-badge green">
+              <span className="card-spec-dot" />
+              <span>
+                {streak > 0
+                  ? (isFa ? `${toPersianDigits(streak)} هفته مداوم` : `${streak} wk streak`)
+                  : (isFa ? 'شروع زنجیره جدید' : 'New streak')}
+              </span>
+            </div>
+            <div className="card-spec-badge blue">
+              <span className="card-spec-dot" style={{ backgroundColor: 'var(--accent, #3b82f6)' }} />
+              <span>
+                {isFa
+                  ? `پایبندی: ${toPersianDigits(adherence.score)}٪ (${toPersianDigits(adherence.done)}/${toPersianDigits(adherence.target)} جلسه)`
+                  : `Adherence: ${adherence.score}% (${adherence.done}/${adherence.target})`}
+              </span>
+            </div>
           </div>
         </div>
 

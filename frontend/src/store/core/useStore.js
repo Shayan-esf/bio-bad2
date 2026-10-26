@@ -990,10 +990,19 @@ export const useStore = create((set, get) => {
       if (isLocal) {
         const defaultAdmin = {
           id: 'usr_admin',
-          name: 'شایان (مدیر)',
+          name: 'شایان',
           admin: true,
           isLocalAdmin: true,
-          email: 'admin@biopod.local'
+          email: 'admin@biopod.local',
+          badge: {
+            id: 'admin_badge',
+            title: 'مدیر کل',
+            icon: 'crown',
+            color: '#f59e0b',
+            styleType: 'gold',
+            effect: 'shimmer',
+            description: 'مدیریت و راهبری سامانه بیو پاد',
+          },
         }
         localStorage.setItem('gym_user', JSON.stringify(defaultAdmin))
         localStorage.setItem('gym_owner', defaultAdmin.id)

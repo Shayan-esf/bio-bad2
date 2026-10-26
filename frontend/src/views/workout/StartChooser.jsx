@@ -283,12 +283,12 @@ export default function StartChooser() {
         </section>
       ) : (
         /* Rest Day Serene Hero Card */
-        <section className="card p-5 mb-5 rounded-3xl bg-gradient-to-br from-indigo-500/[0.08] via-[var(--surface-1)] to-[var(--surface-1)] border border-indigo-500/20 shadow-xs relative overflow-hidden text-start">
+        <section className="card p-5 mb-5 rounded-3xl bg-gradient-to-br from-slate-500/[0.08] via-[var(--surface-1)] to-[var(--surface-1)] border border-slate-500/20 shadow-xs relative overflow-hidden text-start">
           <div className="flex items-start gap-3 mb-3">
-            <CardIcon name="moon" tone="purple" size="md" />
+            <CardIcon name="batteryCharging" tone="slate" size="md" />
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 mb-1">
-                <Icon name="moon" style={{ fontSize: 10 }} />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/20 mb-1">
+                <Icon name="batteryCharging" style={{ fontSize: 10 }} />
                 <span>{isFa ? 'روز استراحت و ریکاوری' : t('Rest day')}</span>
               </span>
               <h2 className="text-lg font-black text-[var(--label)] m-0 leading-tight">
@@ -309,13 +309,13 @@ export default function StartChooser() {
               onClick={() => dayOverrideSheet(todayISO())}
               className="flex-1 min-w-[140px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/8 dark:border-white/8 text-[var(--label)] text-xs font-bold transition-all active:scale-98 cursor-pointer shadow-2xs"
             >
-              <Icon name="calendar" style={{ fontSize: 13 }} className="text-indigo-500" />
+              <Icon name="calendar" style={{ fontSize: 13 }} className="text-slate-500" />
               <span>{isFa ? 'انتخاب روتین برای امروز' : t('Schedule a routine')}</span>
             </button>
             <button
               type="button"
               onClick={() => startFlow([])}
-              className="flex-1 min-w-[140px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 text-xs font-bold transition-all active:scale-98 cursor-pointer shadow-2xs"
+              className="flex-1 min-w-[140px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 text-white hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-bold transition-all active:scale-98 cursor-pointer shadow-2xs"
             >
               <Icon name="shuffle" style={{ fontSize: 13 }} />
               <span>{isFa ? 'تمرین آزاد و بدون برنامه' : t('Freestyle workout')}</span>

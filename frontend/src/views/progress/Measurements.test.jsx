@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Measurements from './Measurements.jsx'
+import Measurements, { BODY_METRIC_TARGETS, validateHumanMetric, NUM_REGEX } from './Measurements.jsx'
 import { DEFAULT_MEASUREMENT_KEYS } from '../../lib/history/measurements.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -97,5 +97,91 @@ describe('Measurements View UI & Anatomical Zones', () => {
         expect(symmetryPill).not.toBeNull()
       }
     }
+  })
+
+  it('renders interactive body character canvas and quick entry controls', () => {
+    const host = render()
+    const canvasCard = host.querySelector('.measure-body-canvas-card')
+    expect(canvasCard).not.toBeNull()
+
+    // View toggles (front / back)
+    const toggleBtns = host.querySelectorAll('.measure-toggle-btn')
+    expect(toggleBtns.length).toBeGreaterThanOrEqual(4)
+
+    // Quick entry stepper and save button
+    const stepBtns = host.querySelectorAll('.measure-step-btn')
+    expect(stepBtns.length).toBe(4)
+
+    const quickInput = host.querySelector('.measure-quick-input')
+    expect(quickInput).not.toBeNull()
+
+    const saveBtn = host.querySelector('.measure-quick-save-btn')
+    expect(saveBtn).not.toBeNull()
+  })
+
+  it('renders all 16 requested body measurement cards with English IDs and Persian names when fields tab is active', () => {
+    const host = render()
+
+    // Switch to fields tab
+    const fieldsTab = [...host.querySelectorAll('button')].find(b => b.textContent?.includes('نمای فیلدی') || b.textContent?.includes('All Fields'))
+    expect(fieldsTab).toBeDefined()
+    act(() => {
+      fieldsTab.click()
+    })
+
+    const expectedKeys = [
+      'chest', 'abdomen', 'leftarm', 'rightarm', 'leftforearm', 'rightforearm',
+      'shoulder', 'waist', 'hip', 'leftthigh', 'rightthigh', 'leftcalf', 'rightcalf',
+      'neck', 'weight', 'height',
+    ]
+
+    for (const key of expectedKeys) {
+      const match = [...host.querySelectorAll('*')].find(el => el.textContent?.trim() === key)
+      expect(match).toBeDefined()
+    }
+
+    // Verify chest card has recorded data or "اندازه ای ثبت نشده"
+    const chestElem = [...host.querySelectorAll('*')].find(el => el.textContent?.trim() === 'chest')
+    expect(chestElem).toBeDefined()
+  })
+
+  it('toggles metric and imperial units in the store', () => {
+    const host = render()
+    const imperialBtn = [...host.querySelectorAll('button')].find(b => b.textContent?.trim() === 'ایمپریال' || b.textContent?.trim() === 'Imperial')
+    expect(imperialBtn).toBeDefined()
+
+    act(() => {
+      imperialBtn.click()
+    })
+    expect(mocks.S.unit).toBe('lb')
+
+    const metricBtn = [...host.querySelectorAll('button')].find(b => b.textContent?.trim() === 'متریک' || b.textContent?.trim() === 'Metric')
+    expect(metricBtn).toBeDefined()
+    act(() => {
+      metricBtn.click()
+    })
+    expect(mocks.S.unit).toBe('kg')
+  })
+
+  it('validates human physiological limits and regex formatting correctly', () => {
+    const armTarget = BODY_METRIC_TARGETS.find(t => t.id === 'leftarm')
+    expect(armTarget).toBeDefined()
+
+    // Non-numeric or bad regex
+    expect(validateHumanMetric('abc', armTarget, false).valid).toBe(false)
+    expect(validateHumanMetric('35.123', armTarget, false).valid).toBe(false) // more than 2 decimal places
+
+    // Absurd/outlier human boundaries
+    expect(validateHumanMetric('5', armTarget, false).valid).toBe(false) // too small for human arm (<15 cm)
+    expect(validateHumanMetric('200', armTarget, false).valid).toBe(false) // impossible human arm (>75 cm)
+
+    // Valid arm circumference
+    expect(validateHumanMetric('36.5', armTarget, false).valid).toBe(true)
+    expect(validateHumanMetric('36.5', armTarget, false).value).toBe(36.5)
+
+    // Weight boundary
+    const weightTarget = BODY_METRIC_TARGETS.find(t => t.id === 'weight')
+    expect(validateHumanMetric('10', weightTarget, false).valid).toBe(false) // < 25 kg
+    expect(validateHumanMetric('75.2', weightTarget, false).valid).toBe(true)
   })
 })

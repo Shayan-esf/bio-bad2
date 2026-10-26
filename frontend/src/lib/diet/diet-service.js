@@ -207,6 +207,11 @@ export function getPersianDayIndex(dateInput = new Date()) {
  * @param {boolean} fallback If false, returns null when no plan is present
  */
 export function getActiveDietPlan(S, fallback = true) {
+  // 1. Direct plan object with weeklyDays (e.g. from dedicated coach prescription)
+  if (S?.dietPlan?.weeklyDays && !Array.isArray(S?.dietPlan?.plans)) {
+    return S.dietPlan
+  }
+  // 2. Multi-plan structure with plans array
   if (S?.dietPlan?.plans?.length) {
     const activeId = S.dietPlan.activePlanId
     return S.dietPlan.plans.find(p => p.id === activeId) || S.dietPlan.plans[0]
@@ -216,6 +221,33 @@ export function getActiveDietPlan(S, fallback = true) {
     return null
   }
   return fallback ? DEFAULT_DIET_PLAN : null
+}
+
+/**
+ * Ensures weeklyDays is a robust 0-6 dictionary with complete meal slots
+ */
+export function normalizeWeeklyDays(weeklyDays) {
+  const normalized = {}
+  for (let i = 0; i < 7; i++) {
+    const fallbackDay = DEFAULT_DIET_PLAN.weeklyDays[i] || {}
+    const current = weeklyDays?.[i] || fallbackDay
+    normalized[i] = {
+      dayName: WEEK_DAYS_FA[i].name,
+      isRestDay: Boolean(current.isRestDay),
+      targetKcal: Number(current.targetKcal) || 2400,
+      proteinGrams: Number(current.proteinGrams) || 160,
+      carbsGrams: Number(current.carbsGrams) || 260,
+      fatGrams: Number(current.fatGrams) || 65,
+      coachNotes: current.coachNotes || '',
+      meals: {
+        breakfast: Array.isArray(current.meals?.breakfast) ? [...current.meals.breakfast] : [],
+        lunch: Array.isArray(current.meals?.lunch) ? [...current.meals.lunch] : [],
+        dinner: Array.isArray(current.meals?.dinner) ? [...current.meals.dinner] : [],
+        snack: Array.isArray(current.meals?.snack) ? [...current.meals.snack] : [],
+      },
+    }
+  }
+  return normalized
 }
 
 /**
@@ -241,6 +273,11 @@ export function getTodayRegimen(S, dateStr = todayISO(), fallback = true) {
       regimen: null,
       planTitle: null,
       author: null,
+      isCoachPrescribed: false,
+      coachName: null,
+      coachId: null,
+      prescribedAt: null,
+      generalNotes: '',
       hasPlan: false,
     }
   }
@@ -250,6 +287,11 @@ export function getTodayRegimen(S, dateStr = todayISO(), fallback = true) {
     regimen: getDayRegimen(plan, dayIdx),
     planTitle: plan.title,
     author: plan.author,
+    isCoachPrescribed: Boolean(plan.isCoachPrescribed || plan.authorRole === 'coach'),
+    coachName: plan.coachName || (plan.authorRole === 'coach' ? plan.author : null),
+    coachId: plan.coachId || null,
+    prescribedAt: plan.prescribedAt || plan.updatedAt || plan.createdAt,
+    generalNotes: plan.notes || plan.generalNotes || '',
     hasPlan: true,
   }
 }
@@ -413,3 +455,54 @@ export function duplicateDayRegimen(plan, fromIdx, toIdx) {
     updatedAt: new Date().toISOString().split('T')[0],
   }
 }
+
+/**
+ * Calculate athletic nutritional quality metrics (GI, Fiber, Sodium, Protein Energy Density)
+ */
+export function calculateRegimenQualityMetrics(dayRegimen) {
+  const totals = calculateRegimenDayTotals(dayRegimen)
+  const meals = dayRegimen?.meals || {}
+  const slots = ['breakfast', 'lunch', 'dinner', 'snack']
+
+  let totalFiber = 0
+  let totalSodium = 0
+  let weightedGiSum = 0
+  let totalCarbsForGi = 0
+
+  for (const slot of slots) {
+    const items = meals[slot] || []
+    for (const it of items) {
+      const carbs = Number(it.carbs || 0)
+      const fiber = Number(it.fiber || (carbs > 15 ? Math.round(carbs * 0.08 * 10) / 10 : 0))
+      const sodium = Number(it.sodium || (it.kcal ? Math.round(it.kcal * 0.45) : 80))
+      const gi = Number(it.gi || 52)
+
+      totalFiber += fiber
+      totalSodium += sodium
+
+      if (carbs > 0) {
+        weightedGiSum += gi * carbs
+        totalCarbsForGi += carbs
+      }
+    }
+  }
+
+  const avgGi = totalCarbsForGi > 0 ? Math.round(weightedGiSum / totalCarbsForGi) : 48
+  const proteinEnergyRatio = totals.kcal > 0
+    ? Math.round(((totals.protein * 4) / totals.kcal) * 100)
+    : 0
+
+  return {
+    totals,
+    avgGi,
+    giCategory: avgGi <= 55 ? 'low' : avgGi <= 69 ? 'medium' : 'high',
+    giLabelFa: avgGi <= 55 ? 'کم‌گلایسمیک (پایدار)' : avgGi <= 69 ? 'متوسط' : 'بالا (سریع‌جذب)',
+    totalFiber: Math.round(totalFiber * 10) / 10,
+    fiberScore: totalFiber >= 30 ? 'optimal' : totalFiber >= 20 ? 'moderate' : 'low',
+    totalSodium: Math.round(totalSodium),
+    sodiumScore: totalSodium <= 2300 ? 'optimal' : totalSodium <= 3200 ? 'elevated' : 'high',
+    proteinEnergyRatio,
+    proteinRatioScore: proteinEnergyRatio >= 35 ? 'elite' : proteinEnergyRatio >= 25 ? 'athletic' : 'standard',
+  }
+}
+

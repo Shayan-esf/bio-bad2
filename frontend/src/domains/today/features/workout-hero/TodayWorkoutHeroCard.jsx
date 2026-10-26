@@ -149,6 +149,14 @@ const COLOR_THEMES = {
     dotBg: 'bg-cyan-500',
     accentText: 'text-cyan-600 dark:text-cyan-400',
   },
+  slate: {
+    border: 'border-slate-500/25 dark:border-slate-400/20',
+    bg: 'bg-gradient-to-br from-slate-500/10 via-slate-500/[0.02] to-[var(--surface-1)]',
+    iconBg: 'bg-slate-600 text-white shadow-slate-500/25',
+    pillBg: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/20',
+    dotBg: 'bg-slate-400',
+    accentText: 'text-slate-600 dark:text-slate-400',
+  },
 }
 
 export default function TodayWorkoutHeroCard({
@@ -301,10 +309,10 @@ export default function TodayWorkoutHeroCard({
       return { iconName: glyph, colorKey: 'indigo' }
     }
     // Rest day
-    return { iconName: 'moon', colorKey: 'purple' }
+    return { iconName: 'batteryCharging', colorKey: 'slate' }
   }, [isActive, isDone, hasPlanned, currentRoutine])
 
-  const stateTheme = COLOR_THEMES[colorKey] || COLOR_THEMES.purple
+  const stateTheme = COLOR_THEMES[colorKey] || COLOR_THEMES.slate
 
   return (
     <section
@@ -336,7 +344,7 @@ export default function TodayWorkoutHeroCard({
                 </span>
               ) : (
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${stateTheme.pillBg}`}>
-                  <Icon name="moon" style={{ fontSize: 10 }} />
+                  <Icon name="batteryCharging" style={{ fontSize: 10 }} />
                   {isFa ? 'روز استراحت و ریکاوری' : t('Rest day')}
                 </span>
               )}
@@ -639,7 +647,7 @@ export default function TodayWorkoutHeroCard({
               <Icon name="bolt" style={{ fontSize: 11 }} />
               <span>{isFa ? 'تغذیه و هیدراتاسیون' : t('Nutrition & Hydration')}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/[0.08] text-purple-600 dark:text-purple-400 text-[11px] font-bold border border-purple-500/15 shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-500/[0.08] text-slate-700 dark:text-slate-300 text-[11px] font-bold border border-slate-500/15 shrink-0">
               <Icon name="stretch" style={{ fontSize: 12 }} />
               <span>{isFa ? 'موبیلیتی یا کشش سبک' : t('Light mobility')}</span>
             </span>

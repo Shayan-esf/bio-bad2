@@ -10,7 +10,7 @@ import {
 } from '../../lib/history/measurements.js'
 import { fmtDate, fmtNum, todayISO, uid } from '../../lib/i18n/format.js'
 import { t } from '../../lib/i18n/i18n.js'
-import { toPersianDigits, isFaLang } from '../../lib/i18n/persian-date.js'
+import { toPersianDigits, isFaLang, getPersianDate, formatPersianDateLong } from '../../lib/i18n/persian-date.js'
 import LineChart from '../../components/charts/LineChart.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
@@ -19,6 +19,352 @@ import { confirmSheet } from '../../sheets.jsx'
 import MeasurementsShareDialog from './dialogs/MeasurementsShareDialog.jsx'
 import MeasurementsInfoDialog from './dialogs/MeasurementsInfoDialog.jsx'
 import BodyMeasurementMap from './components/BodyMeasurementMap.jsx'
+import FeatureUnlockGate from '../../components/ui/FeatureUnlockGate.jsx'
+import CalendarMonthModal from '../../components/ui/CalendarMonthModal.jsx'
+import MeasurementsGoalCard from './components/MeasurementsGoalCard.jsx'
+
+export const BODY_METRIC_TARGETS = [
+  { id: 'chest', storageKey: 'chest', nameEn: 'chest', nameFa: 'سینه', group: 'Torso', icon: 'shield', min: 45, max: 200, minIn: 18, maxIn: 80 },
+  { id: 'abdomen', storageKey: 'abdomen', nameEn: 'abdomen', nameFa: 'شکم', group: 'Torso', icon: 'ruler', min: 45, max: 200, minIn: 18, maxIn: 80 },
+  { id: 'leftarm', storageKey: 'upperArmLeft', nameEn: 'leftarm', nameFa: 'بازوی چپ', group: 'Arms', icon: 'dumbbell', side: 'left', min: 15, max: 75, minIn: 6, maxIn: 30 },
+  { id: 'rightarm', storageKey: 'upperArmRight', nameEn: 'rightarm', nameFa: 'بازوی راست', group: 'Arms', icon: 'dumbbell', side: 'right', min: 15, max: 75, minIn: 6, maxIn: 30 },
+  { id: 'leftforearm', storageKey: 'forearmLeft', nameEn: 'leftforearm', nameFa: 'ساعد چپ', group: 'Arms', icon: 'dumbbell', side: 'left', min: 12, max: 55, minIn: 5, maxIn: 22 },
+  { id: 'rightforearm', storageKey: 'forearmRight', nameEn: 'rightforearm', nameFa: 'ساعد راست', group: 'Arms', icon: 'dumbbell', side: 'right', min: 12, max: 55, minIn: 5, maxIn: 22 },
+  { id: 'shoulder', storageKey: 'shoulders', nameEn: 'shoulder', nameFa: 'سرشانه', group: 'Torso', icon: 'shield', min: 30, max: 160, minIn: 12, maxIn: 65 },
+  { id: 'waist', storageKey: 'waist', nameEn: 'waist', nameFa: 'کمر', group: 'Torso', icon: 'ruler', min: 40, max: 200, minIn: 16, maxIn: 80 },
+  { id: 'hip', storageKey: 'hips', nameEn: 'hip', nameFa: 'باسن', group: 'Torso', icon: 'ruler', min: 50, max: 200, minIn: 20, maxIn: 80 },
+  { id: 'leftthigh', storageKey: 'thighLeft', nameEn: 'leftthigh', nameFa: 'ران چپ', group: 'Legs', icon: 'figureRun', side: 'left', min: 25, max: 110, minIn: 10, maxIn: 44 },
+  { id: 'rightthigh', storageKey: 'thighRight', nameEn: 'rightthigh', nameFa: 'ران راست', group: 'Legs', icon: 'figureRun', side: 'right', min: 25, max: 110, minIn: 10, maxIn: 44 },
+  { id: 'leftcalf', storageKey: 'calfLeft', nameEn: 'leftcalf', nameFa: 'ساق چپ', group: 'Legs', icon: 'figureRun', side: 'left', min: 18, max: 70, minIn: 7, maxIn: 28 },
+  { id: 'rightcalf', storageKey: 'calfRight', nameEn: 'rightcalf', nameFa: 'ساق راست', group: 'Legs', icon: 'figureRun', side: 'right', min: 18, max: 70, minIn: 7, maxIn: 28 },
+  { id: 'neck', storageKey: 'neck', nameEn: 'neck', nameFa: 'گردن', group: 'Torso', icon: 'shield', min: 20, max: 70, minIn: 8, maxIn: 28 },
+  { id: 'weight', storageKey: 'weight', nameEn: 'weight', nameFa: 'وزن', group: 'Other', icon: 'gauge', isWeight: true, min: 25, max: 350, minIn: 55, maxIn: 770 },
+  { id: 'height', storageKey: 'height', nameEn: 'height', nameFa: 'قد', group: 'Other', icon: 'ruler', isHeight: true, min: 60, max: 260, minIn: 24, maxIn: 102 },
+]
+
+export const NUM_REGEX = /^\d+(\.\d{1,2})?$/
+
+export function validateHumanMetric(val, item, isImperial) {
+  const clean = String(val ?? '').trim()
+  if (!clean) return { valid: false, error: 'لطفاً عددی وارد کنید' }
+  if (!NUM_REGEX.test(clean)) return { valid: false, error: 'فرمت عدد نامعتبر است (تنها رقم و ممیز اعشار مجاز است)' }
+  const num = parseFloat(clean)
+  if (isNaN(num) || num <= 0) return { valid: false, error: 'عدد نامعتبر است' }
+
+  const min = isImperial ? (item.minIn ?? Math.round(item.min / 2.54)) : item.min
+  const max = isImperial ? (item.maxIn ?? Math.round(item.max / 2.54)) : item.max
+  const unit = isImperial ? (item.isWeight ? 'پوند' : 'اینچ') : (item.isWeight ? 'کیلوگرم' : 'سانتی‌متر')
+
+  if (num < min || num > max) {
+    return {
+      valid: false,
+      error: `اندازه خارج از بازه استاندارد بدن انسان است (${toPersianDigits(min)} تا ${toPersianDigits(max)} ${unit})`,
+    }
+  }
+  return { valid: true, value: num }
+}
+
+export function getBilateralCounterpart(key) {
+  const map = {
+    upperArmLeft: 'upperArmRight',
+    upperArmRight: 'upperArmLeft',
+    forearmLeft: 'forearmRight',
+    forearmRight: 'forearmLeft',
+    thighLeft: 'thighRight',
+    thighRight: 'thighLeft',
+    calfLeft: 'calfRight',
+    calfRight: 'calfLeft',
+    wristLeft: 'wristRight',
+    wristRight: 'wristLeft',
+    ankleLeft: 'ankleRight',
+    ankleRight: 'ankleLeft',
+  }
+  return map[key] || null
+}
+
+export function formatSolarDateSlash(iso) {
+  if (!iso) return ''
+  try {
+    const p = getPersianDate(iso)
+    return `${toPersianDigits(p.year)}/${toPersianDigits(p.month)}/${toPersianDigits(p.day)}`
+  } catch {
+    return iso
+  }
+}
+
+function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose, onSave, S }) {
+  const [date, setDate] = useState(todayISO())
+  const [val, setVal] = useState(initialVal != null ? String(initialVal) : '')
+  const [syncBoth, setSyncBoth] = useState(true)
+  const [showCalendar, setShowCalendar] = useState(false)
+  const isBilateral = Boolean(item.side)
+  const unitLabel = isImperial
+    ? (item.isWeight ? (isFa ? 'پوند' : 'lb') : (isFa ? 'اینچ' : 'in'))
+    : (item.isWeight ? (isFa ? 'کیلوگرم' : 'kg') : (isFa ? 'سانتی‌متر' : 'cm'))
+
+  const minBound = isImperial ? (item.minIn ?? Math.round(item.min / 2.54)) : item.min
+  const maxBound = isImperial ? (item.maxIn ?? Math.round(item.max / 2.54)) : item.max
+
+  const adjustStep = delta => {
+    const cur = parseFloat(val) || initialVal || Math.round((minBound + maxBound) / 2)
+    const next = Math.max(1, Math.round((cur + delta) * 10) / 10)
+    setVal(String(next))
+  }
+
+  const handleSave = () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      toast(isFa ? 'لطفاً تاریخ معتبری انتخاب کنید' : 'Please select a valid date')
+      return
+    }
+    if (date > todayISO()) {
+      toast(isFa ? 'تاریخ نمی‌تواند در آینده باشد' : 'Date cannot be in the future')
+      return
+    }
+    const res = validateHumanMetric(val, item, isImperial)
+    if (!res.valid) {
+      toast(res.error)
+      return
+    }
+    onSave({ date, num: res.value, syncBoth })
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-sm rounded-2xl p-5 shadow-2xl flex flex-col gap-4"
+        style={{
+          background: 'var(--surface)',
+          border: 'var(--card-border)',
+          color: 'var(--label)',
+          boxShadow: 'var(--card-shadow)',
+        }}
+        onClick={e => e.stopPropagation()}
+        dir={isFa ? 'rtl' : 'ltr'}
+      >
+        <div className="flex items-center justify-between pb-3" style={{ borderBottom: '1px solid var(--border-hairline)' }}>
+          <div className="flex items-center gap-2.5">
+            <span
+              className="w-8 h-8 rounded-lg flex items-center justify-center"
+              style={{ background: 'rgba(139, 92, 246, 0.15)', color: 'var(--purple)' }}
+            >
+              <Icon name={item.icon || 'ruler'} style={{ fontSize: 16 }} />
+            </span>
+            <div>
+              <h3 className="font-bold text-base" style={{ color: 'var(--label)', margin: 0 }}>
+                {isFa ? `ثبت اندازه ${item.nameFa}` : `Log ${item.nameEn}`}
+              </h3>
+              <span className="text-[11px] font-mono lowercase" style={{ color: 'var(--label-3)' }}>
+                {item.nameEn}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 rounded-lg cursor-pointer"
+            style={{ color: 'var(--label-3)' }}
+            aria-label="Close"
+          >
+            <Icon name="x" style={{ fontSize: 16 }} />
+          </button>
+        </div>
+
+        {/* Persian Solar Hijri Date Selector Button */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-semibold" style={{ color: 'var(--label-2)' }}>{isFa ? 'تاریخ اندازه‌گیری' : 'Date'}</label>
+          <button
+            type="button"
+            onClick={() => setShowCalendar(true)}
+            className="w-full px-3.5 py-2.5 rounded-xl text-sm flex items-center justify-between transition-all cursor-pointer group"
+            style={{
+              background: 'var(--surface-2)',
+              border: '1px solid var(--border-hairline)',
+              color: 'var(--label)',
+            }}
+          >
+            <div className="flex items-center gap-2.5">
+              <span
+                className="w-7 h-7 rounded-lg flex items-center justify-center"
+                style={{ background: 'rgba(139, 92, 246, 0.15)', color: 'var(--purple)' }}
+              >
+                <Icon name="calendar" style={{ fontSize: 14 }} />
+              </span>
+              <span className="font-bold text-xs sm:text-sm" style={{ color: 'var(--label)' }}>
+                {isFa ? formatPersianDateLong(date) : fmtDate(date, true)}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span
+                className="font-mono text-xs px-2 py-0.5 rounded-md"
+                style={{
+                  background: 'rgba(139, 92, 246, 0.12)',
+                  color: 'var(--purple)',
+                  border: '1px solid rgba(139, 92, 246, 0.25)',
+                }}
+              >
+                {isFa ? formatSolarDateSlash(date) : date}
+              </span>
+              <Icon name="chevronDown" style={{ fontSize: 12, color: 'var(--label-3)' }} />
+            </div>
+          </button>
+        </div>
+
+        {/* Persian Solar Hijri Calendar Modal */}
+        <CalendarMonthModal
+          isOpen={showCalendar}
+          onClose={() => setShowCalendar(false)}
+          selectedIso={date}
+          onSelectIso={newIso => {
+            if (newIso <= todayISO()) {
+              setDate(newIso)
+              setShowCalendar(false)
+            } else {
+              toast(isFa ? 'تاریخ نمی‌تواند در آینده باشد' : 'Date cannot be in the future')
+            }
+          }}
+          S={S}
+          tone="purple"
+          title={isFa ? 'تقویم خورشیدی اندازه‌گیری' : 'Select Date'}
+          disableFuture={true}
+        />
+
+        {/* Number Input & Stepper */}
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-xs" style={{ color: 'var(--label-3)' }}>
+            <span>{isFa ? 'مقدار اندازه' : 'Value'}</span>
+            <span className="text-[11px]">
+              {isFa
+                ? `بازه مجاز: ${toPersianDigits(minBound)} تا ${toPersianDigits(maxBound)} ${unitLabel}`
+                : `Range: ${minBound} - ${maxBound} ${unitLabel}`}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => adjustStep(-1)}
+              className="w-10 h-10 rounded-xl active:scale-95 text-xs font-bold cursor-pointer"
+              style={{
+                background: 'var(--surface-2)',
+                border: '1px solid var(--border-hairline)',
+                color: 'var(--label)',
+              }}
+            >
+              {isFa ? '-۱' : '-1'}
+            </button>
+            <button
+              type="button"
+              onClick={() => adjustStep(-0.5)}
+              className="w-10 h-10 rounded-xl active:scale-95 text-xs font-bold cursor-pointer"
+              style={{
+                background: 'var(--surface-2)',
+                border: '1px solid var(--border-hairline)',
+                color: 'var(--label)',
+              }}
+            >
+              {isFa ? '-۰.۵' : '-0.5'}
+            </button>
+
+            <div className="relative flex-1 max-w-[130px]">
+              <input
+                type="text"
+                inputMode="decimal"
+                value={val}
+                placeholder="0"
+                onChange={e => setVal(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') handleSave()
+                }}
+                className="w-full h-10 px-3 rounded-xl text-center text-lg font-bold focus:outline-none tabular-nums"
+                style={{
+                  background: 'var(--surface-input)',
+                  border: '1px solid rgba(139, 92, 246, 0.45)',
+                  color: 'var(--label)',
+                }}
+                autoFocus
+              />
+              <span
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] pointer-events-none"
+                style={{ color: 'var(--label-3)' }}
+              >
+                {unitLabel}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => adjustStep(+0.5)}
+              className="w-10 h-10 rounded-xl active:scale-95 text-xs font-bold cursor-pointer"
+              style={{
+                background: 'var(--surface-2)',
+                border: '1px solid var(--border-hairline)',
+                color: 'var(--label)',
+              }}
+            >
+              {isFa ? '+۰.۵' : '+0.5'}
+            </button>
+            <button
+              type="button"
+              onClick={() => adjustStep(+1)}
+              className="w-10 h-10 rounded-xl active:scale-95 text-xs font-bold cursor-pointer"
+              style={{
+                background: 'var(--surface-2)',
+                border: '1px solid var(--border-hairline)',
+                color: 'var(--label)',
+              }}
+            >
+              {isFa ? '+۱' : '+1'}
+            </button>
+          </div>
+        </div>
+
+        {/* Bilateral sync checkbox */}
+        {isBilateral && (
+          <label className="flex items-center gap-2 cursor-pointer text-xs select-none pt-1" style={{ color: 'var(--label-2)' }}>
+            <input
+              type="checkbox"
+              checked={syncBoth}
+              onChange={e => setSyncBoth(e.target.checked)}
+              className="w-4 h-4 rounded text-purple-600 accent-purple-600 cursor-pointer"
+            />
+            <span>{isFa ? 'ثبت خودکار برای هر دو طرف (چپ و راست)' : 'Apply to both left & right sides'}</span>
+          </label>
+        )}
+
+        <div className="flex items-center gap-2 mt-2 pt-2" style={{ borderTop: '1px solid var(--border-hairline)' }}>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 h-10 rounded-xl text-xs font-semibold cursor-pointer transition-all"
+            style={{
+              background: 'var(--surface-2)',
+              border: '1px solid var(--border-hairline)',
+              color: 'var(--label-2)',
+            }}
+          >
+            {isFa ? 'انصراف' : 'Cancel'}
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="flex-1 h-10 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-md cursor-pointer transition-all"
+            style={{
+              background: 'var(--purple)',
+              color: '#ffffff',
+              boxShadow: '0 2px 10px rgba(139, 92, 246, 0.35)',
+            }}
+          >
+            <Icon name="check" style={{ fontSize: 15 }} />
+            <span>{isFa ? 'ثبت و ذخیره اندازه' : 'Save measurement'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 // Every write leaves the list in its one-entry-per-day shape (normalizeMeasurementsState).
 const update = (fn, ...rest) => useStore.getState().update(s => { fn(s); normalizeMeasurementsState(s) }, ...rest)
@@ -33,6 +379,8 @@ const shownValue = (entry, field, profileUnit) => {
 
 function MeasurementLog({ sourceDate, close }) {
   const S = useStore(s => s.S)
+  const isFa = isFaLang()
+  const [showCalendar, setShowCalendar] = useState(false)
   const source = sourceDate ? S.measurements.find(e => e.d === sourceDate) : null
   const enabled = enabledMeasurementFields(S)
   const fields = [...enabled]
@@ -83,10 +431,49 @@ function MeasurementLog({ sourceDate, close }) {
   return <>
     <h3>{source ? t('Edit measurements') : t('Log measurements')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Fill only what you measured today. Empty fields stay empty.')}</div>
-    <label className="measure-date">
-      <span>{t('Date')}</span>
-      <input className="field" type="date" value={date} max={todayISO()} onChange={e => setDate(e.target.value)} />
-    </label>
+    <div className="measure-date-row" style={{ marginBottom: 14 }}>
+      <label className="text-xs font-bold text-[var(--label-2)] block mb-1.5">
+        {t('Date')}
+      </label>
+      <button
+        type="button"
+        onClick={() => setShowCalendar(true)}
+        className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 text-start transition-all cursor-pointer group"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-7 h-7 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+            <Icon name="calendar" size={13} />
+          </span>
+          <span className="text-xs font-bold text-[var(--label)] truncate">
+            {isFa ? formatPersianDateLong(date) : fmtDate(date, true)}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="font-mono text-[11px] font-bold text-purple-600 dark:text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20">
+            {isFa ? formatSolarDateSlash(date) : date}
+          </span>
+          <Icon name="chevronDown" size={12} className="text-[var(--label-3)] group-hover:text-[var(--label)] transition-colors" />
+        </div>
+      </button>
+
+      <CalendarMonthModal
+        isOpen={showCalendar}
+        onClose={() => setShowCalendar(false)}
+        selectedIso={date}
+        onSelectIso={newIso => {
+          if (newIso <= todayISO()) {
+            setDate(newIso)
+            setShowCalendar(false)
+          } else {
+            toast(isFa ? 'تاریخ نمی‌تواند در آینده باشد' : 'Date cannot be in the future')
+          }
+        }}
+        S={S}
+        tone="purple"
+        title={isFa ? 'تقویم خورشیدی اندازه‌گیری' : 'Select Date'}
+        disableFuture={true}
+      />
+    </div>
     {fields.length ? <div className="measure-form">
       {fields.map(field => <label className="measure-field" key={field.key}>
         <span>{t(field.label)}</span>
@@ -162,10 +549,23 @@ export default function Measurements() {
   const [range, setRange] = useState(90)
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const [viewMode, setViewMode] = useState('visual') // 'visual' | 'fields'
   const isFa = isFaLang()
+
+  const [activeModalItem, setActiveModalItem] = useState(null)
+
+  const handleUnitChange = nextUnit => {
+    update(state => {
+      state.unit = nextUnit
+    })
+  }
 
   const available = useMemo(() => {
     const out = enabledMeasurementFields(S)
+    for (const target of BODY_METRIC_TARGETS) {
+      const f = MEASUREMENT_FIELDS.find(x => x.key === target.storageKey)
+      if (f && !out.some(x => x.key === f.key)) out.push(f)
+    }
     for (const field of MEASUREMENT_FIELDS) {
       if (latestMeasurement(S, field.key) && !out.some(f => f.key === field.key)) out.push(field)
     }
@@ -175,6 +575,103 @@ export default function Measurements() {
     }
     return out
   }, [S])
+
+  const getTargetLatest = item => {
+    const isImperial = S.unit === 'lb'
+    if (item.isWeight) {
+      const latestObj = latestMeasurement(S, 'weight')
+      if (!latestObj || latestObj.value == null) return null
+      const displayVal = isImperial ? Math.round(latestObj.value * 2.20462 * 10) / 10 : latestObj.value
+      return { date: latestObj.entry.d, displayVal }
+    }
+    if (item.isHeight) {
+      const latestObj = latestMeasurement(S, 'height')
+      if (latestObj && latestObj.value != null) {
+        const displayVal = isImperial ? Math.round((latestObj.value / 2.54) * 10) / 10 : latestObj.value
+        return { date: latestObj.entry.d, displayVal }
+      }
+      return null
+    }
+
+    const latestObj = latestMeasurement(S, item.storageKey)
+    if (!latestObj || latestObj.value == null) return null
+    const displayVal = toMeasurementDisplay(latestObj.value, S.unit)
+    return { date: latestObj.entry.d, displayVal }
+  }
+
+  const handleTargetCardClick = item => {
+    setSelected(item.storageKey)
+    if (item.group && availableZones.some(z => z.id === item.group)) {
+      setActiveZone(item.group)
+    }
+  }
+
+  const openQuickMeasureModal = item => {
+    setActiveModalItem(item)
+  }
+
+  const handleSaveQuickModal = ({ date, num, syncBoth }) => {
+    if (!activeModalItem) return
+    const targetKey = activeModalItem.storageKey
+    const isImperial = S.unit === 'lb'
+
+    let canonicalValue
+    if (activeModalItem.isWeight) {
+      canonicalValue = isImperial ? Math.round((num / 2.20462) * 10) / 10 : num
+    } else {
+      canonicalValue = isImperial ? fromMeasurementDisplay(num, 'lb') : num
+    }
+
+    update(state => {
+      let entry = state.measurements.find(e => e.d === date)
+      if (!entry) {
+        entry = emptyMeasurement(date, state.customMeasurements)
+        state.measurements.push(entry)
+      } else {
+        entry = normalizeMeasurementEntry(entry, state.customMeasurements)
+        const idx = state.measurements.findIndex(e => e.d === date)
+        if (idx >= 0) state.measurements[idx] = entry
+      }
+
+      entry[targetKey] = canonicalValue
+
+      if (activeModalItem.isWeight) {
+        state.bodyweight = state.bodyweight || []
+        const bwIndex = state.bodyweight.findIndex(b => b.d === date)
+        if (bwIndex >= 0) {
+          state.bodyweight[bwIndex].w = canonicalValue
+          state.bodyweight[bwIndex].t = Date.now()
+        } else {
+          state.bodyweight.push({ d: date, w: canonicalValue, t: Date.now() })
+        }
+        if (state.profile) {
+          state.profile.weightKg = canonicalValue
+        }
+      }
+
+      if (activeModalItem.isHeight) {
+        if (state.profile) {
+          state.profile.heightCm = canonicalValue
+        }
+      }
+
+      if (syncBoth && activeModalItem.side) {
+        const pairKey = getBilateralCounterpart(targetKey)
+        if (pairKey) {
+          entry[pairKey] = canonicalValue
+        }
+      }
+
+      entry.t = Date.now()
+      normalizeMeasurementsState(state)
+    })
+
+    setActiveModalItem(null)
+    const unitText = isImperial
+      ? (activeModalItem.isWeight ? (isFa ? 'پوند' : 'lb') : (isFa ? 'اینچ' : 'in'))
+      : (activeModalItem.isWeight ? (isFa ? 'کیلوگرم' : 'kg') : (isFa ? 'سانتی‌متر' : 'cm'))
+    toast(isFa ? `اندازه ${activeModalItem.nameFa} (${toPersianDigits(fmtNum(num))} ${unitText}) با موفقیت ثبت شد` : 'Measurement saved')
+  }
 
   const availableZones = useMemo(() => {
     const presentGroups = new Set(available.map(f => f.group))
@@ -204,11 +701,26 @@ export default function Measurements() {
   const key = available.some(f => f.key === selected) ? selected : fallback
   const field = available.find(f => f.key === key)
   const points = key ? measurementSeries(S, key, range) : []
-  const unit = key === 'bodyFat' ? '%' : measurementUnit(S.unit)
+  const unit = key === 'bodyFat'
+    ? '%'
+    : (key === 'weight'
+      ? (S.unit === 'lb' ? (isFa ? 'پوند' : 'lb') : (isFa ? 'کیلوگرم' : 'kg'))
+      : (S.unit === 'lb' ? (isFa ? 'اینچ' : 'in') : (isFa ? 'سانتی‌متر' : 'cm')))
   const all = key ? measurementSeries(S, key) : []
   const latest = all.at(-1)
   const previous = all.at(-2)
   const delta = latest && previous ? Math.round((latest.y - previous.y) * 10) / 10 : null
+  const totalDelta = all.length > 1 && latest ? Math.round((latest.y - all[0].y) * 10) / 10 : null
+
+  const rangeStats = useMemo(() => {
+    if (!points.length) return null
+    const vals = points.map(p => p.y)
+    const min = Math.min(...vals)
+    const max = Math.max(...vals)
+    const avg = Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10
+    return { min, max, avg }
+  }, [points])
+
   const recent = [...S.measurements].reverse()
 
   const remove = entry => confirmSheet({
@@ -378,6 +890,32 @@ export default function Measurements() {
       }
     />
 
+    {/* Feature Unlock Gate if user skipped measurements in questionnaire */}
+    {(!S.measurements || !S.measurements.length) && (
+      <FeatureUnlockGate
+        featureName={isFa ? 'سایز و ابعاد بدن' : 'Body Measurements'}
+        featureBadge={isFa ? 'نیاز به ثبت اولیه' : 'Setup Required'}
+        icon="ruler"
+        title={isFa ? 'ثبت اولین سایز برای فعال‌سازی نقشه آناتومی' : 'Log First Measurement'}
+        description={isFa
+          ? 'در پرسشنامه ثبت سایزها را رد کرده بودید. اکنون با ثبت اولین سایز (مثلاً دور بازو یا کمر)، نقشه آناتومی و نمودار پیشرفت سایز فعال می‌شود.'
+          : 'You skipped body measurements in the questionnaire. Log your first measurement to unlock the body map.'}
+        options={[
+          { value: 'waist', label: isFa ? 'دور کمر' : 'Waist', icon: 'shield' },
+          { value: 'upperArmRight', label: isFa ? 'دور بازو' : 'Arms', icon: 'dumbbell' },
+          { value: 'chest', label: isFa ? 'دور سینه' : 'Chest', icon: 'sparkles' },
+        ]}
+        defaultValue="waist"
+        unlockText={isFa ? 'ثبت اولین سایز و آنلاک نقشه' : 'Log Size & Unlock'}
+        onUnlock={() => {
+          measurementLogSheet()
+        }}
+      />
+    )}
+
+    {/* Goal Circumference & Target BFP Card */}
+    <MeasurementsGoalCard onSelectMetric={handleMetricSelect} />
+
     {/* Golden Ratio Specialized Milestone Cards */}
     {recent.length > 0 && (
       <div className="measure-summary-grid">
@@ -419,111 +957,292 @@ export default function Measurements() {
       </div>
     )}
 
-    {/* Interactive Body Character Map */}
-    <BodyMeasurementMap selected={key} onSelectMetric={handleMetricSelect} />
+    {/* View Mode & Unit Controls Bar */}
+    <div className="measure-mode-bar">
+      {/* Switch between Interactive Body Map and 16-field Grid */}
+      <div className="measure-mode-tabs" role="tablist" aria-label={isFa ? 'حالت نمایش اندازه‌ها' : 'View Mode'}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={viewMode === 'visual'}
+          onClick={() => setViewMode('visual')}
+          className={`measure-mode-tab ${viewMode === 'visual' ? 'active' : ''}`}
+        >
+          <Icon name="figureRun" style={{ fontSize: 14 }} />
+          <span>{isFa ? 'نقشه دیداری بدن' : 'Body Map'}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={viewMode === 'fields'}
+          onClick={() => setViewMode('fields')}
+          className={`measure-mode-tab ${viewMode === 'fields' ? 'active' : ''}`}
+        >
+          <Icon name="grid" style={{ fontSize: 14 }} />
+          <span>{isFa ? 'نمای فیلدی ۱۶ عضله' : 'All Fields (16)'}</span>
+        </button>
+      </div>
 
-    {/* Anatomical Zone Filter Pills */}
-    {availableZones.length > 1 && (
-      <div className="measure-zone-tabs">
-        {availableZones.map(z => {
-          const isActive = activeZone === z.id
+      {/* Right side: Tape guide button + Metric/Imperial toggle */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setShowInfoDialog(true)}
+          className="p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-purple-500/30 text-purple-600 dark:text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+          title={isFa ? 'راهنمای نحوه و محل دقیق مترکشی ۱۶ عضو' : 'Tape Measurement Guide'}
+        >
+          <Icon name="info" style={{ fontSize: 13 }} />
+          <span className="hidden sm:inline">{isFa ? 'راهنمای اندازه‌گیری' : 'Guide'}</span>
+        </button>
+
+        <div className="measure-unit-toggle">
+          <button
+            type="button"
+            onClick={() => handleUnitChange('kg')}
+            className={`measure-unit-btn ${S.unit !== 'lb' ? 'active' : ''}`}
+          >
+            {isFa ? 'متریک' : 'Metric'}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleUnitChange('lb')}
+            className={`measure-unit-btn ${S.unit === 'lb' ? 'active' : ''}`}
+          >
+            {isFa ? 'ایمپریال' : 'Imperial'}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* Primary Anatomical Section: Body Map or 16-Field Grid based on Active Tab */}
+    {viewMode === 'visual' ? (
+      <BodyMeasurementMap
+        selected={key}
+        onSelectMetric={handleMetricSelect}
+        onOpenGuide={() => setShowInfoDialog(true)}
+      />
+    ) : (
+      <div className="measure-target-grid">
+        {BODY_METRIC_TARGETS.map(item => {
+          const isSelected = key === item.storageKey
+          const latestData = getTargetLatest(item)
+          const unitLabel = S.unit === 'lb'
+            ? (item.isWeight ? (isFa ? 'پوند' : 'lb') : (isFa ? 'اینچ' : 'in'))
+            : (item.isWeight ? (isFa ? 'کیلوگرم' : 'kg') : (isFa ? 'سانتی‌متر' : 'cm'))
+
           return (
-            <button
-              key={z.id}
-              type="button"
-              className={`measure-zone-pill ${isActive ? 'active' : ''}`}
-              onClick={() => handleZoneChange(z.id)}
+            <div
+              key={item.id}
+              onClick={() => handleTargetCardClick(item)}
+              className={`measure-target-card ${isSelected ? 'is-selected' : ''}`}
             >
-              <Icon name={z.icon} style={{ fontSize: 13 }} />
-              <span>{z.label}</span>
-            </button>
+              {/* Top: English ID & Persian Name */}
+              <div className="measure-target-card-top">
+                <div>
+                  <div className="measure-target-card-slug">{item.nameEn}</div>
+                  <div className="measure-target-card-title">{item.nameFa}</div>
+                </div>
+                <span className="measure-target-card-icon">
+                  <Icon name={item.icon || 'ruler'} style={{ fontSize: 13 }} />
+                </span>
+              </div>
+
+              {/* Middle: Latest recorded date & value */}
+              <div className="measure-target-card-body">
+                {latestData ? (
+                  <div>
+                    <div className="measure-target-card-date">
+                      {isFa ? formatSolarDateSlash(latestData.date) : fmtDate(latestData.date, false)}
+                    </div>
+                    <div className="measure-target-card-val">
+                      {isFa ? toPersianDigits(fmtNum(latestData.displayVal)) : fmtNum(latestData.displayVal)}
+                      <span className="measure-target-card-unit">{unitLabel}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="measure-target-card-empty">
+                    {isFa ? 'اندازه ای ثبت نشده' : 'No measurement recorded'}
+                  </div>
+                )}
+              </div>
+
+              {/* Bottom: Measure CTA */}
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation()
+                  openQuickMeasureModal(item)
+                }}
+                className="measure-target-card-btn"
+              >
+                <Icon name="plus" style={{ fontSize: 12 }} />
+                <span>{isFa ? 'اندازه‌گیری' : 'Measure'}</span>
+              </button>
+            </div>
           )
         })}
       </div>
     )}
 
-    {/* Single-Row Horizontal Scroll Strip for Active Zone Chips (Decluttered) */}
-    {filteredFields.length > 0 && (
-      <div className="measure-chips-scroll">
-        {filteredFields.map(f => {
-          const isActive = key === f.key
-          return (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => setSelected(f.key)}
-              className={`measure-chip-item ${isActive ? 'active' : ''}`}
-            >
-              <Icon name={fieldIconName(f)} style={{ fontSize: 13.5 }} />
-              <span>{t(f.label)}</span>
-            </button>
-          )
-        })}
-      </div>
-    )}
-
-    {/* Hero Active Measurement Card */}
-    <div className={`card ${zoneStyle.glow} card-spec`}>
-      <div className="row between" style={{ marginBottom: 12, alignItems: 'center' }}>
-        <div className="row" style={{ gap: 12, alignItems: 'center' }}>
-          <span className={`card-icon-squircle ${zoneStyle.squircle} mini`}>
+    {/* Specialized Analytics & Trends Section */}
+    <div className="measure-analytics-section">
+      <div className="measure-section-header">
+        <div className="measure-section-title-wrap">
+          <span className={`card-icon-squircle mini ${zoneStyle.squircle}`}>
             <Icon name={zoneStyle.icon} />
           </span>
           <div>
-            <div className="muted small">{field ? t(field.label) : t('Body measurements')}</div>
-            <div className="big" style={{ marginTop: 2, display: 'flex', alignItems: 'baseline', gap: 6 }}>
-              <span style={{ fontWeight: 800, fontSize: 26, fontVariantNumeric: 'tabular-nums' }}>
-                {latest ? (isFa ? toPersianDigits(fmtNum(latest.y)) : fmtNum(latest.y)) : '–'}
-              </span>
-              <span className="muted" style={{ fontSize: '1rem', fontWeight: 500 }}>{unit}</span>
-              {delta != null && delta !== 0 && (
-                <span
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 700,
-                    marginInlineStart: 6,
-                    padding: '2px 8px',
-                    borderRadius: 99,
-                    background: delta < 0 ? 'rgba(16,185,129,0.12)' : 'rgba(139,92,246,0.12)',
-                    color: delta < 0 ? '#10b981' : '#8b5cf6',
-                  }}
-                >
-                  {delta > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(delta)) : fmtNum(delta)} {unit}
-                </span>
-              )}
-            </div>
+            <h4 className="measure-section-title">
+              {isFa ? 'تحلیل روند و نمودار' : t('Trends & Progress')}
+            </h4>
+            <span className="measure-section-sub">
+              {field ? t(field.label) : ''}
+            </span>
           </div>
         </div>
-        <Button size="sm" icon="plus" onClick={() => measurementLogSheet()}>{t('Log')}</Button>
+        <button
+          type="button"
+          className="measure-log-all-btn"
+          onClick={() => measurementLogSheet()}
+        >
+          <Icon name="plus" style={{ fontSize: 13 }} />
+          <span>{isFa ? 'ثبت کامل' : t('Log all')}</span>
+        </button>
       </div>
 
-      {/* Bilateral Symmetry Pill if viewing bilateral pair */}
-      {symmetryData && (
-        <div className="measure-symmetry-pill">
-          <div className="measure-symmetry-sides">
-            <span className="card-icon-squircle mini blue" style={{ width: 28, height: 28, borderRadius: 8, fontSize: 13 }}>
-              <Icon name="sides" />
-            </span>
-            <span>
-              {isFa ? 'تقارن راست و چپ:' : t('L/R symmetry:')}{' '}
-              <strong>{isFa ? 'چپ' : 'L'}: {isFa ? toPersianDigits(fmtNum(symmetryData.leftVal)) : fmtNum(symmetryData.leftVal)} {unit}</strong>
-              {' · '}
-              <strong>{isFa ? 'راست' : 'R'}: {isFa ? toPersianDigits(fmtNum(symmetryData.rightVal)) : fmtNum(symmetryData.rightVal)} {unit}</strong>
-            </span>
-          </div>
-          <span className={`measure-symmetry-ratio ${symmetryData.isBalanced ? '' : 'imbalanced'}`}>
-            {symmetryData.isBalanced ? '● ' : '▲ '}
-            {isFa ? toPersianDigits(fmtNum(symmetryData.ratio)) + '٪' : fmtNum(symmetryData.ratio) + '%'}
-          </span>
+      {/* Anatomical Zone Filter Pills */}
+      {availableZones.length > 1 && (
+        <div className="measure-zone-tabs">
+          {availableZones.map(z => {
+            const isActive = activeZone === z.id
+            return (
+              <button
+                key={z.id}
+                type="button"
+                className={`measure-zone-pill ${isActive ? 'active' : ''}`}
+                onClick={() => handleZoneChange(z.id)}
+              >
+                <Icon name={z.icon} style={{ fontSize: 13 }} />
+                <span>{z.label}</span>
+              </button>
+            )
+          })}
         </div>
       )}
 
-      <div style={{ marginTop: 10 }}>
-        <Segmented className="seg-range" value={range} onChange={setRange}
-          options={[{ value: 30, label: '1M' }, { value: 90, label: '3M' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
-      </div>
-      <div className="chart" style={{ marginTop: 10 }}>
-        <LineChart points={points} h={170} unit={unit} color={zoneStyle.color} />
+      {/* Single-Row Horizontal Scroll Strip for Active Zone Chips (Decluttered) */}
+      {filteredFields.length > 0 && (
+        <div className="measure-chips-scroll">
+          {filteredFields.map(f => {
+            const isActive = key === f.key
+            return (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setSelected(f.key)}
+                className={`measure-chip-item ${isActive ? 'active' : ''}`}
+              >
+                <Icon name={fieldIconName(f)} style={{ fontSize: 13.5 }} />
+                <span>{t(f.label)}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Hero Active Measurement Card */}
+      <div className={`card ${zoneStyle.glow} card-spec`}>
+        <div className="row between" style={{ marginBottom: 12, alignItems: 'center' }}>
+          <div className="row" style={{ gap: 12, alignItems: 'center' }}>
+            <span className={`card-icon-squircle ${zoneStyle.squircle} mini`}>
+              <Icon name={zoneStyle.icon} />
+            </span>
+            <div>
+              <div className="muted small">{field ? t(field.label) : t('Body measurements')}</div>
+              <div className="big" style={{ marginTop: 2, display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+                <span style={{ fontWeight: 800, fontSize: 26, fontVariantNumeric: 'tabular-nums' }}>
+                  {latest ? (isFa ? toPersianDigits(fmtNum(latest.y)) : fmtNum(latest.y)) : '–'}
+                </span>
+                <span className="muted" style={{ fontSize: '1rem', fontWeight: 500 }}>{unit}</span>
+                {delta != null && delta !== 0 && (
+                  <span
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      marginInlineStart: 4,
+                      padding: '2px 8px',
+                      borderRadius: 99,
+                      background: delta < 0 ? 'rgba(16,185,129,0.12)' : 'rgba(139,92,246,0.12)',
+                      color: delta < 0 ? '#10b981' : '#8b5cf6',
+                    }}
+                  >
+                    {delta > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(delta)) : fmtNum(delta)} {unit}
+                  </span>
+                )}
+                {totalDelta != null && totalDelta !== 0 && (
+                  <span
+                    className="measure-total-badge"
+                    title={isFa ? 'تغییر کل از ابتدا' : 'Total change'}
+                  >
+                    {isFa ? 'تغییر کل: ' : t('Total: ')}
+                    {totalDelta > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(totalDelta)) : fmtNum(totalDelta)} {unit}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+          <Button size="sm" icon="plus" onClick={() => measurementLogSheet()}>{t('Log')}</Button>
+        </div>
+
+        {/* Bilateral Symmetry Pill if viewing bilateral pair */}
+        {symmetryData && (
+          <div className="measure-symmetry-pill">
+            <div className="measure-symmetry-sides">
+              <span className="card-icon-squircle mini blue" style={{ width: 28, height: 28, borderRadius: 8, fontSize: 13 }}>
+                <Icon name="sides" />
+              </span>
+              <span>
+                {isFa ? 'تقارن راست و چپ:' : t('L/R symmetry:')}{' '}
+                <strong>{isFa ? 'چپ' : 'L'}: {isFa ? toPersianDigits(fmtNum(symmetryData.leftVal)) : fmtNum(symmetryData.leftVal)} {unit}</strong>
+                {' · '}
+                <strong>{isFa ? 'راست' : 'R'}: {isFa ? toPersianDigits(fmtNum(symmetryData.rightVal)) : fmtNum(symmetryData.rightVal)} {unit}</strong>
+              </span>
+            </div>
+            <span className={`measure-symmetry-ratio ${symmetryData.isBalanced ? '' : 'imbalanced'}`}>
+              {symmetryData.isBalanced ? '● ' : '▲ '}
+              {isFa ? toPersianDigits(fmtNum(symmetryData.ratio)) + '٪' : fmtNum(symmetryData.ratio) + '%'}
+            </span>
+          </div>
+        )}
+
+        <div style={{ marginTop: 10 }}>
+          <Segmented className="seg-range" value={range} onChange={setRange}
+            options={[{ value: 30, label: '1M' }, { value: 90, label: '3M' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
+        </div>
+
+        {/* Range Stats summary (Min, Avg, Max) */}
+        {rangeStats && points.length > 1 && (
+          <div className="measure-range-stats">
+            <div className="measure-stat-item">
+              <span className="measure-stat-label">{isFa ? 'کمترین' : t('Min')}</span>
+              <span className="measure-stat-val">{isFa ? toPersianDigits(fmtNum(rangeStats.min)) : fmtNum(rangeStats.min)} {unit}</span>
+            </div>
+            <div className="measure-stat-sep" />
+            <div className="measure-stat-item">
+              <span className="measure-stat-label">{isFa ? 'میانگین' : t('Avg')}</span>
+              <span className="measure-stat-val">{isFa ? toPersianDigits(fmtNum(rangeStats.avg)) : fmtNum(rangeStats.avg)} {unit}</span>
+            </div>
+            <div className="measure-stat-sep" />
+            <div className="measure-stat-item">
+              <span className="measure-stat-label">{isFa ? 'بیشترین' : t('Max')}</span>
+              <span className="measure-stat-val">{isFa ? toPersianDigits(fmtNum(rangeStats.max)) : fmtNum(rangeStats.max)} {unit}</span>
+            </div>
+          </div>
+        )}
+
+        <div className="chart" style={{ marginTop: 10 }}>
+          <LineChart points={points} h={170} unit={unit} color={zoneStyle.color} />
+        </div>
       </div>
     </div>
 
@@ -588,5 +1307,18 @@ export default function Measurements() {
       isOpen={showInfoDialog}
       onClose={() => setShowInfoDialog(false)}
     />
+
+    {/* Quick Measure Modal */}
+    {activeModalItem && (
+      <QuickMeasureModal
+        item={activeModalItem}
+        initialVal={getTargetLatest(activeModalItem)?.displayVal}
+        isImperial={S.unit === 'lb'}
+        isFa={isFa}
+        onClose={() => setActiveModalItem(null)}
+        onSave={handleSaveQuickModal}
+        S={S}
+      />
+    )}
   </div>
 }

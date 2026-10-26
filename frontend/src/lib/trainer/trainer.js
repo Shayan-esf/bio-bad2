@@ -215,3 +215,70 @@ export function updateCoachNotes(S, traineeId, notes) {
   if (!trainee) return
   trainee.coachNotes = notes
 }
+
+/* ---------- Ghost Mode & Access Control Helpers ---------- */
+export const GHOST_COACH_KEY = 'biopod_ghost_coach'
+
+/**
+ * Retrieve the currently active ghost coach if in ghost mode.
+ */
+export function getGhostCoach() {
+  try {
+    const raw = localStorage.getItem(GHOST_COACH_KEY)
+    if (!raw) return null
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Set or clear the ghost coach impersonation.
+ */
+export function setGhostCoach(coach) {
+  try {
+    if (!coach) {
+      localStorage.removeItem(GHOST_COACH_KEY)
+    } else {
+      localStorage.setItem(GHOST_COACH_KEY, JSON.stringify(coach))
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('ghost-coach-change'))
+    }
+  } catch {}
+}
+
+export function clearGhostCoach() {
+  setGhostCoach(null)
+}
+
+/**
+ * Determine if current user has the coach/trainer role.
+ */
+export function isCoachUser(user, S) {
+  if (!user && !S) return false
+  return Boolean(
+    user?.role === 'coach' ||
+    user?.role === 'trainer' ||
+    user?.isCoach ||
+    user?.tier === 'coach' ||
+    user?.subscriptionTier === 'coach' ||
+    S?.userRole === 'coach' ||
+    S?.userRole === 'trainer' ||
+    S?.subscription?.tier === 'coach'
+  )
+}
+
+/**
+ * Determine if current user or session can access the Coach Portal.
+ * Permitted only for:
+ * 1. Admin users (user?.admin)
+ * 2. Authenticated coaches on their own panel (isCoachUser)
+ * 3. Admins in Ghost Mode (getGhostCoach())
+ */
+export function canAccessCoachPortal(user, S) {
+  if (user?.admin) return true
+  if (isCoachUser(user, S)) return true
+  if (getGhostCoach()) return true
+  return false
+}

@@ -3,7 +3,76 @@
  * Sourced from Delband Calorie Counter
  */
 
-export const FOOD_DATABASE = [
+import highProteinFoods from './high_protein_foods.json'
+
+const BASE_FOOD_DATABASE = [
+  // سالادها و پیش‌غذاها
+  {
+    id: 'salad_fasl',
+    nameFa: 'سالاد فصل',
+    nameEn: 'Seasonal Garden Salad',
+    category: 'fruits_salads',
+    categoryFa: 'میوه و سالاد',
+    image: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
+    icon: '🥗',
+    defaultUnit: 'grams',
+    defaultAmount: 100,
+    kcalPer100g: 25,
+    proteinPer100g: 1.0,
+    carbsPer100g: 5.0,
+    fatPer100g: 0.2,
+    fiberPer100g: 1.5,
+    sugarPer100g: 2.5,
+    sodiumPer100g: 120,
+    cholesterolPer100g: 0.0,
+    micronutrients: {
+      gi: 15,
+      gl: 1,
+      gi_level: 'very_low',
+      iron: 0.3,
+      zinc: 0.2,
+      calcium: 30,
+      magnesium: 10,
+      potassium: 180,
+      vitamin_a: 70,
+      vitamin_c: 12,
+      vitamin_k: 40,
+      vitamin_b6: 0.1
+    }
+  },
+  {
+    id: 'salad_shirazi',
+    nameFa: 'سالاد شیرازی اصیل با آبغوره',
+    nameEn: 'Shirazi Salad',
+    category: 'fruits_salads',
+    categoryFa: 'میوه و سالاد',
+    image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80',
+    icon: '🥗',
+    defaultUnit: 'bowl',
+    defaultAmount: 1,
+    kcalPer100g: 28,
+    proteinPer100g: 1.1,
+    carbsPer100g: 5.8,
+    fatPer100g: 0.3,
+    fiberPer100g: 1.7,
+    sugarPer100g: 2.8,
+    sodiumPer100g: 95,
+    cholesterolPer100g: 0.0,
+    micronutrients: {
+      gi: 15,
+      gl: 1,
+      gi_level: 'very_low',
+      iron: 0.4,
+      zinc: 0.2,
+      calcium: 25,
+      magnesium: 12,
+      potassium: 210,
+      vitamin_a: 85,
+      vitamin_c: 22,
+      vitamin_k: 35,
+      vitamin_b6: 0.1
+    }
+  },
   // خورش‌ها و پلوها
   {
     id: 'ghormeh_sabzi',
@@ -11,13 +80,32 @@ export const FOOD_DATABASE = [
     nameEn: 'Ghormeh Sabzi with Saffron Rice',
     category: 'stews_rice',
     categoryFa: 'خورش و پلو',
+    image: 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=800&q=80',
     kcalPer100g: 175,
     proteinPer100g: 7.2,
     carbsPer100g: 22.4,
     fatPer100g: 6.8,
+    fiberPer100g: 3.4,
+    sugarPer100g: 1.2,
+    sodiumPer100g: 310,
+    cholesterolPer100g: 22.0,
     defaultUnit: 'ladle',
     defaultAmount: 2,
     icon: '🥘',
+    micronutrients: {
+      gi: 48,
+      gl: 10,
+      gi_level: 'low',
+      iron: 2.8,
+      zinc: 2.1,
+      calcium: 62,
+      magnesium: 34,
+      potassium: 380,
+      vitamin_a: 140,
+      vitamin_c: 18,
+      vitamin_k: 95,
+      vitamin_b6: 0.3
+    }
   },
   {
     id: 'gheimeh',
@@ -508,6 +596,11 @@ export const FOOD_DATABASE = [
   },
 ]
 
+export const FOOD_DATABASE = [
+  ...BASE_FOOD_DATABASE,
+  ...highProteinFoods.filter(hp => !BASE_FOOD_DATABASE.some(b => b.id === hp.id))
+]
+
 /**
  * Expected cumulative share of calories by hour of the day (0-23).
  * Used for the pacing status (روی برنامه، عقب، جلو).
@@ -728,10 +821,10 @@ export function createDefaultCalorieState() {
       macroSplit: 'balanced',
     },
     profile: {
-      sex: 'male',
-      age: 27,
-      heightCm: 178,
-      weightKg: 78,
+      sex: '',
+      age: null,
+      heightCm: null,
+      weightKg: null,
       activityLevel: 'moderate',
     },
     syncWithRegimen: true,

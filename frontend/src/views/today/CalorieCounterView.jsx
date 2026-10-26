@@ -32,6 +32,7 @@ import MealSuggestionSheet from './calories/flows/MealSuggestionSheet.jsx'
 import GoalsSheet from './calories/flows/GoalsSheet.jsx'
 import { isAddonActive } from '../../lib/addons/addon-store.js'
 import { getTodayRegimen, syncRegimenToGoals, populateDayWithRegimen } from '../../lib/diet/diet-service.js'
+import ComingSoonView from '../../components/ui/ComingSoonView.jsx'
 
 export default function CalorieCounterView() {
   const nav = useNavigate()
@@ -39,6 +40,9 @@ export default function CalorieCounterView() {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
+
+  // Coming Soon modal state for Food Scan with AI
+  const [showScanComingSoon, setShowScanComingSoon] = useState(false)
 
   // Current selected date (YYYY-MM-DD)
   const [selectedDate, setSelectedDate] = useState(() => {
@@ -95,7 +99,9 @@ export default function CalorieCounterView() {
     return dayTotals.carbs > 0 ? Math.round(dayTotals.carbs * 0.1) : 0
   }, [dayTotals.carbs])
 
-  const waterGlasses = caloriesState.waterGlassesByDate?.[selectedDate] ?? 0
+  const waterGlasses = S?.hydration?.[selectedDate]?.total != null
+    ? Math.round(S.hydration[selectedDate].total / 250)
+    : (caloriesState.waterGlassesByDate?.[selectedDate] ?? 0)
 
   // Total items logged today
   const totalItemCount = useMemo(() => {
@@ -214,7 +220,7 @@ export default function CalorieCounterView() {
 
   const handleOpenScan = (slot = 'lunch') => {
     setTargetSlot(slot)
-    setActiveFlow('scan')
+    setShowScanComingSoon(true)
   }
 
   const handleOpenManual = (slot = 'lunch') => {
@@ -319,6 +325,11 @@ export default function CalorieCounterView() {
       if (!draft.calories) draft.calories = {}
       if (!draft.calories.waterGlassesByDate) draft.calories.waterGlassesByDate = {}
       draft.calories.waterGlassesByDate[selectedDate] = glasses
+
+      if (!draft.hydration) draft.hydration = {}
+      if (!draft.hydration[selectedDate]) draft.hydration[selectedDate] = {}
+      draft.hydration[selectedDate].total = glasses * 250
+      draft.hydration[selectedDate]._ts = Date.now()
     })
   }
 
@@ -330,6 +341,29 @@ export default function CalorieCounterView() {
     })
     toast?.('اهداف کالری و درشت‌مغذی‌ها به‌روزرسانی شد')
   }
+
+  const scanFeatures = [
+    {
+      icon: 'sparkles',
+      title: 'اسکن هوشمند تصویر و بارکد غذا با هوش مصنوعی',
+      desc: 'تشخیص خودکار غذا، تفکیک اجزا و محاسبه بلادرنگ کالری و درشت‌مغذی‌ها.',
+    },
+    {
+      icon: 'camera',
+      title: 'تفکیک اجزای چندگانه بشقاب',
+      desc: 'شناسایی مجزای برنج، خورش، پروتئین، سالاد و نوشیدنی با یک عکس.',
+    },
+    {
+      icon: 'bolt',
+      title: 'تخمین وزن و حجم به گرم با هوش بصری',
+      desc: 'محاسبه سهم غذایی بدون نیاز به ترازوی آشپزخانه.',
+    },
+    {
+      icon: 'utensils',
+      title: 'ثبت خودکار در وعده و کسر از هدف روزانه',
+      desc: 'افزودن بلادرنگ به وعده منتخب و همگام‌سازی با متابولیسم پایه.',
+    },
+  ]
 
   return (
     <div className="narrow pb-28 select-none" style={{ direction: 'rtl' }}>
@@ -368,7 +402,38 @@ export default function CalorieCounterView() {
 
       {/* Cards Stack */}
       <div className="space-y-4">
-          {/* 2. Diet Regimen Sync Toggle Switch Card */}
+        {/* Dedicated Coach Regimen Badge */}
+        {(todayRegimenData?.isCoachPrescribed || S?.dietPlan?.isCoachPrescribed || goals?.isCoachLocked) && (
+          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-blue-500/10 to-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs flex-wrap gap-2 shadow-2xs">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xl shrink-0">⭐</span>
+              <div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="font-black text-emerald-800 dark:text-emerald-300">
+                    رژیم اختصاصی مربی ({todayRegimenData?.coachName || S?.dietPlan?.coachName || goals?.coachName || 'مربی رسمی'})
+                  </span>
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-600 text-white">
+                    اهداف تجویزی
+                  </span>
+                </div>
+                <span className="text-[10.5px] text-[var(--label-2)] block mt-0.5">
+                  اهداف کالری و ماکروها مستقیماً توسط مربی تعیین شده و در کالری‌شمار اعمال شده است.
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => nav('/diet-plan')}
+              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] shadow-xs cursor-pointer inline-flex items-center gap-1"
+            >
+              <span>مشاهده دستور مربی</span>
+              <Icon name="chevronLeft" size={11} />
+            </button>
+          </div>
+        )}
+
+        {/* 2. Diet Regimen Sync Toggle Switch Card */}
           <div className="card emerald select-none border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent shadow-2xs" data-tone="emerald">
             <div className="card-header flex items-center justify-between p-3.5 gap-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -564,6 +629,18 @@ export default function CalorieCounterView() {
           />
         )}
       </AnimatePresence>
+
+      {/* Food Scan with AI Camera Coming Soon Overlay */}
+      {showScanComingSoon && (
+        <ComingSoonView
+          isOverlay={true}
+          title="اسکن هوشمند تصویر غذا با هوش مصنوعی"
+          subtitle="در حال تکمیل الگوریتم‌های بینایی ماشین برای تشخیص خودکار غذا، تخمین وزن و تفکیک بلادرنگ درشت‌مغذی‌ها هستیم."
+          badgeText="به زودی فعال می‌شود • شمارش معکوس انتشار"
+          features={scanFeatures}
+          onClose={() => setShowScanComingSoon(false)}
+        />
+      )}
     </div>
   )
 }

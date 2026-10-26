@@ -177,6 +177,11 @@ export function withWaterLogged(S, isoDate, amount, type = 'glass') {
     _ts: Date.now(),
   }
 
+  if (next.calories) {
+    if (!next.calories.waterGlassesByDate) next.calories.waterGlassesByDate = {}
+    next.calories.waterGlassesByDate[isoDate] = Math.round(next.hydration[isoDate].total / 250)
+  }
+
   return next
 }
 
@@ -198,6 +203,10 @@ export function withWaterUndo(S, isoDate) {
     total: nextTotal,
     logs,
     _ts: Date.now(),
+  }
+
+  if (next.calories?.waterGlassesByDate) {
+    next.calories.waterGlassesByDate[isoDate] = Math.round(nextTotal / 250)
   }
 
   return next

@@ -22,10 +22,23 @@ startMediaSync(useStore)
 // this keeps the focused field above it. Idle everywhere else.
 startNativeKeyboard()
 
-// Not in the mobile build: the native shell already serves everything from disk.
-if (!MOBILE && 'serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {})
-  // The plan's exercise media, kept by the worker for a workout opened without a network (#281).
-  // It only fetches ahead while the page runs as the installed app; a tab keeps what it has shown.
-  import('./lib/media/media-prefetch.js').then(m => m.startMediaPrefetch(useStore)).catch(() => {})
+// Web & PWA: automatic version check & reload on new deploy
+if (!MOBILE) {
+  import('./lib/app/auto-update.js').then(m => m.initWebAutoUpdate()).catch(() => {})
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.update().catch(() => {})
+    }).catch(() => {})
+    // The plan's exercise media, kept by the worker for a workout opened without a network (#281).
+    // It only fetches ahead while the page runs as the installed app; a tab keeps what it has shown.
+    import('./lib/media/media-prefetch.js').then(m => m.startMediaPrefetch(useStore)).catch(() => {})
+  }
+} else {
+  // Mobile (Android): auto check and install updates on start and resume
+  import('./lib/app/update.js').then(m => m.checkAndAutoUpdateMobile().catch(() => {})).catch(() => {})
+  import('./lib/app/mobile.js').then(m => {
+    m.onAppActive(() => {
+      import('./lib/app/update.js').then(u => u.checkAndAutoUpdateMobile().catch(() => {})).catch(() => {})
+    })
+  }).catch(() => {})
 }

@@ -15,7 +15,7 @@ export default function DietRegimenTodayCard({ S, todayISO }) {
 
   const dateStr = todayISO || new Date().toISOString().split('T')[0]
   const todayInfo = useMemo(() => getTodayRegimen(S, dateStr, false), [S?.dietPlan, dateStr])
-  const { regimen, dayName, planTitle, hasPlan } = todayInfo
+  const { regimen, dayName, planTitle, hasPlan, isCoachPrescribed, coachName } = todayInfo
   const plannedTotals = useMemo(() => calculateRegimenDayTotals(regimen), [regimen])
 
   if (!hasPlan || !regimen) {
@@ -79,6 +79,21 @@ export default function DietRegimenTodayCard({ S, todayISO }) {
         onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
         title={isFa ? 'مشاهده و تنظیم رژیم هفتگی' : 'View weekly diet regimen'}
       >
+        {/* Coach Prescribed Ribbon */}
+        {isCoachPrescribed && (
+          <div className="mb-3 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500/20 via-blue-500/15 to-emerald-500/20 border border-emerald-500/30 flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-amber-500 font-bold shrink-0">★</span>
+              <span className="font-extrabold text-emerald-800 dark:text-emerald-300 text-[11px] truncate">
+                رژیم اختصاصی تجویز مربی: {coachName || 'مربی رسمی بیو پاد'}
+              </span>
+            </div>
+            <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-600 text-white shrink-0">
+              تایید مربی
+            </span>
+          </div>
+        )}
+
         {/* Top Header Row */}
         <div className="flex items-center justify-between gap-2.5 mb-3.5">
           <div className="flex items-center gap-2.5 min-w-0">

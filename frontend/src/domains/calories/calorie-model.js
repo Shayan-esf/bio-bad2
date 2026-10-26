@@ -94,16 +94,57 @@ export function calculatePaceStatus(eatenKcal, targetKcal, currentHour = new Dat
  * Computes food item nutrients from unit and amount
  */
 export function computeFoodNutrients(foodItem, amount, unitId) {
-  const unit = FOOD_UNITS[unitId] || FOOD_UNITS.grams
-  const totalGrams = amount * unit.gramEquivalent
+  let unit = FOOD_UNITS[unitId]
+  if (!unit && foodItem?.units && Array.isArray(foodItem.units)) {
+    const custom = foodItem.units.find(u => u.id === unitId || u.labelFa === unitId)
+    if (custom) {
+      unit = {
+        id: custom.id,
+        labelFa: custom.labelFa,
+        gramEquivalent: custom.gramEquivalent || Math.round((custom.multiplier || 1) * 100),
+      }
+    }
+  }
+  unit = unit || FOOD_UNITS.grams
+  const totalGrams = (Number(amount) || 0) * (unit.gramEquivalent || 1)
   const factor = totalGrams / 100
+
+  const kcalPer100 = foodItem?.kcalPer100g || 0
+  const proteinPer100 = foodItem?.proteinPer100g || 0
+  const carbsPer100 = foodItem?.carbsPer100g || 0
+  const fatPer100 = foodItem?.fatPer100g || 0
+  const fiberPer100 = foodItem?.fiberPer100g ?? 0
+  const sugarPer100 = foodItem?.sugarPer100g ?? 0
+  const sodiumPer100 = foodItem?.sodiumPer100g ?? 0
+  const cholesterolPer100 = foodItem?.cholesterolPer100g ?? 0
+
+  const micros = foodItem?.micronutrients || {}
+  const scaledMicronutrients = {
+    gi: micros.gi ?? null,
+    gl: micros.gl != null ? Number((micros.gl * factor).toFixed(1)) : null,
+    gi_level: micros.gi_level || null,
+    iron: micros.iron != null ? Number((micros.iron * factor).toFixed(2)) : null,
+    zinc: micros.zinc != null ? Number((micros.zinc * factor).toFixed(2)) : null,
+    calcium: micros.calcium != null ? Math.round(micros.calcium * factor) : null,
+    magnesium: micros.magnesium != null ? Math.round(micros.magnesium * factor) : null,
+    potassium: micros.potassium != null ? Math.round(micros.potassium * factor) : null,
+    vitamin_a: micros.vitamin_a != null ? Math.round(micros.vitamin_a * factor) : null,
+    vitamin_c: micros.vitamin_c != null ? Number((micros.vitamin_c * factor).toFixed(1)) : null,
+    vitamin_k: micros.vitamin_k != null ? Number((micros.vitamin_k * factor).toFixed(1)) : null,
+    vitamin_b6: micros.vitamin_b6 != null ? Number((micros.vitamin_b6 * factor).toFixed(2)) : null,
+  }
 
   return {
     grams: Math.round(totalGrams),
-    kcal: Math.round(foodItem.kcalPer100g * factor),
-    protein: Number((foodItem.proteinPer100g * factor).toFixed(1)),
-    carbs: Number((foodItem.carbsPer100g * factor).toFixed(1)),
-    fat: Number((foodItem.fatPer100g * factor).toFixed(1)),
+    kcal: Math.round(kcalPer100 * factor),
+    protein: Number((proteinPer100 * factor).toFixed(1)),
+    carbs: Number((carbsPer100 * factor).toFixed(1)),
+    fat: Number((fatPer100 * factor).toFixed(1)),
+    fiber: Number((fiberPer100 * factor).toFixed(1)),
+    sugar: Number((sugarPer100 * factor).toFixed(1)),
+    sodium: Math.round(sodiumPer100 * factor),
+    cholesterol: Number((cholesterolPer100 * factor).toFixed(1)),
+    micronutrients: scaledMicronutrients,
   }
 }
 

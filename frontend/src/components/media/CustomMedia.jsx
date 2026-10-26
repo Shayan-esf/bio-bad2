@@ -94,16 +94,17 @@ const reducedMotion = () => {
 
 // A still that will not load gets the same neutral tile as an exercise without media, like the
 // catalogue's thumbs (#281). While a poster is on its way the tile shows too, so a row never jumps.
-export function CustomThumb({ ex }) {
+export function CustomThumb({ ex, className = 'thumb' }) {
   const m = mediaOf(ex)
   const link = m ? null : cleanUrl(ex?.url)
-  const poster = useMediaUrl(m?.poster || null)
+  const target = m?.poster || (m?.kind === 'image' || m?.kind === 'gif' ? m : null)
+  const poster = useMediaUrl(target)
   const [broken, setBroken] = useState(null)
   if (poster.url && broken !== poster.url) {
-    return <img className="thumb" loading="lazy" decoding="async" draggable={false} src={poster.url} alt="" onError={() => setBroken(poster.url)} />
+    return <img className={className} loading="lazy" decoding="async" draggable={false} src={poster.url} alt="" onError={() => setBroken(poster.url)} />
   }
   const icon = m?.kind === 'video' || (link && linkKind(link) === 'video') ? 'play' : link ? 'link' : 'dumbbell'
-  return <div className="thumb thumb-x"><Icon name={icon} /></div>
+  return <div className={`${className} thumb-x`}><Icon name={icon} /></div>
 }
 
 /* ------------------------------------------------------------------ links ---------------- */

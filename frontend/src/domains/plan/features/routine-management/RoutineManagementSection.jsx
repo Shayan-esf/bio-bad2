@@ -13,6 +13,7 @@ import { MUSCLE_NAME, muscleGroupsOf, inMuscleOrder } from '../../../../lib/exer
 import { EXIDX } from '../../../../lib/exercise/exercises.js'
 import { weekOrder, weekStartOf, SATURDAY, DAYS } from '../../../../lib/i18n/format.js'
 import { starterPlanSheet, menuSheet } from '../../../../sheets.jsx'
+import RoutineBankSheet from '../../../today/features/trial-program/RoutineBankSheet.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 import SwipeRow from '../../../../components/ui/SwipeRow.jsx'
 import RoutineCard from './RoutineCard.jsx'
@@ -198,6 +199,12 @@ export default function RoutineManagementSection({ S, update, nav }) {
           onClick: addRoutine,
         },
         {
+          icon: 'dumbbell',
+          label: isFa ? 'بانک برنامه‌های تمرینی (۱۰ برنامه آماده)' : 'Curated Routine Bank',
+          sub: isFa ? 'فول‌بادی، بالاتنه/پایین‌تنه، آرنولد، خانگی، ۵×۵ و محافظ مفاصل' : 'Splits, home, strength 5x5 & joint-safe programs',
+          onClick: () => useUI.getState().openSheet(close => <RoutineBankSheet close={close} />),
+        },
+        {
           icon: 'flame',
           label: isFa ? 'روتین گرم کردن و موبیلیتی' : 'Warm-up & Mobility',
           sub: isFa ? 'شامل ۵ حرکت آماده‌سازی مفاصل و پویایی' : 'Standard pre-workout mobility routine',
@@ -331,14 +338,24 @@ export default function RoutineManagementSection({ S, update, nav }) {
               ? 'یک روتین جدید بسازید یا برنامه پیشنهادی استاندارد را برای شروع بارگذاری کنید.'
               : t('Make one, or grab the starter plan to get going.')}
           </div>
-          <button
-            type="button"
-            className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[var(--primary-action)] hover:bg-blue-700 transition-all cursor-pointer border-0 shadow-sm"
-            onClick={starterPlanSheet}
-          >
-            <Icon name="clipboard" />
-            <span>{isFa ? 'بارگذاری برنامه پیشنهادی' : t('Load starter plan')}</span>
-          </button>
+          <div className="flex items-center gap-2 flex-wrap justify-center mt-2">
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[var(--primary-action)] hover:opacity-90 active:scale-95 transition-all cursor-pointer border-0 shadow-sm"
+              onClick={() => useUI.getState().openSheet(close => <RoutineBankSheet close={close} />)}
+            >
+              <Icon name="dumbbell" />
+              <span>{isFa ? 'کاوش در بانک برنامه‌ها (۱۰ برنامه)' : 'Explore Routine Bank'}</span>
+            </button>
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-[var(--label)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] active:scale-95 transition-all cursor-pointer border border-black/8 dark:border-white/8"
+              onClick={starterPlanSheet}
+            >
+              <Icon name="clipboard" />
+              <span>{isFa ? 'برنامه ۳ روزه سریع' : t('Load starter plan')}</span>
+            </button>
+          </div>
         </div>
       )}
 

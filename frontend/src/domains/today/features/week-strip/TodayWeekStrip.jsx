@@ -622,8 +622,8 @@ export default function TodayWeekStrip({
                 <span>{isFa ? 'برنامه تنظیم‌شده' : t('Scheduled')}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/25">
-                <Icon name="moon" style={{ fontSize: 9.5 }} />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/25">
+                <Icon name="batteryCharging" style={{ fontSize: 9.5 }} />
                 <span>{isFa ? 'روز استراحت' : t('Rest day')}</span>
               </span>
             )}
@@ -831,10 +831,10 @@ export default function TodayWeekStrip({
           </div>
         ) : (
           /* Rest Day Message with Quick Set Button */
-          <div className="p-3 rounded-xl bg-purple-500/[0.06] dark:bg-purple-500/[0.08] border border-purple-500/15 flex items-center justify-between gap-2.5">
+          <div className="p-3 rounded-xl bg-slate-500/[0.06] dark:bg-slate-500/[0.08] border border-slate-500/15 flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2 text-xs text-[var(--label-2)] font-bold min-w-0">
-              <span className="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-                <Icon name="moon" style={{ fontSize: 13 }} />
+              <span className="w-6 h-6 rounded-lg bg-slate-500/15 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+                <Icon name="batteryCharging" style={{ fontSize: 13 }} />
               </span>
               <span className="truncate">
                 {isFa ? 'برای این روز برنامه‌ای تنظیم نشده است (روز استراحت و ریکاوری).' : t('No routine scheduled for this day (Rest day).')}

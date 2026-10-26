@@ -7,8 +7,10 @@
 
 import { MOBILE } from './mobile.js'
 
+const GITHUB_REPO = 'Shayan-esf/bio-bad2'
+const GITHUB_RELEASES_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases`
 const GITLAB_PROJECT_ID = 'DuarteSantos8%2Fopengym'
-const RELEASES_URL = `https://gitlab.com/api/v4/projects/${GITLAB_PROJECT_ID}/releases`
+const GITLAB_RELEASES_URL = `https://gitlab.com/api/v4/projects/${GITLAB_PROJECT_ID}/releases`
 
 /**
  * Compares two semver strings (e.g. "1.2.11" vs "1.3.0").
@@ -61,7 +63,14 @@ async function fetchLatest() {
   // Find the APK asset among the release links (generic package links) or assets.sources
   let apkUrl = null
   let hashUrl = null
-  if (latest.assets?.links?.length) {
+  if (Array.isArray(latest.assets)) {
+    // GitHub Releases payload format
+    const apkAsset = latest.assets.find(a => /\.apk$/i.test(a.name) || /\.apk$/i.test(a.browser_download_url))
+    if (apkAsset) apkUrl = apkAsset.browser_download_url || apkAsset.url
+    const hashAsset = latest.assets.find(a => /\.apk\.sha256$/i.test(a.name) || /sha256/i.test(a.name))
+    if (hashAsset) hashUrl = hashAsset.browser_download_url || hashAsset.url
+  } else if (latest.assets?.links?.length) {
+    // GitLab Releases payload format
     const apkLink = latest.assets.links.find(l => /\.apk$/i.test(l.url) || /\.apk$/i.test(l.direct_asset_url))
     if (apkLink) apkUrl = apkLink.direct_asset_url || apkLink.url
     // Look for a matching .sha256 hash file
@@ -153,3 +162,40 @@ export async function downloadAndInstall(url, expectedHash = null, onProgress = 
   const Install = registerPlugin('Install')
   await Install.installApk({ fileName })
 }
+
+/**
+ * Automatically checks for updates and triggers the download & install
+ * flow on Android without manual intervention.
+ */
+let autoUpdating = false
+export async function checkAndAutoUpdateMobile(onProgress = null) {
+  if (!MOBILE || autoUpdating) return false
+
+  const { isAndroid } = await import('./mobile.js')
+  if (!await isAndroid()) return false
+
+  try {
+    const info = await checkForUpdate()
+    if (!info?.hasUpdate || !info.apkUrl) return false
+
+    autoUpdating = true
+    let expectedHash = null
+    if (info.hashUrl) {
+      try {
+        const hRes = await fetch(info.hashUrl)
+        if (hRes.ok) {
+          const text = await hRes.text()
+          expectedHash = text.trim().split(/\s+/)[0]
+        }
+      } catch {}
+    }
+
+    await downloadAndInstall(info.apkUrl, expectedHash, onProgress)
+    return true
+  } catch (err) {
+    console.warn('[MobileUpdate] Automatic update failed:', err)
+    autoUpdating = false
+    return false
+  }
+}
+

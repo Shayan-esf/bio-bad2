@@ -7,10 +7,19 @@ import { askAddDeviceData } from '../../sheets.jsx'
 
 export const LOCAL_ADMIN_USER = {
   id: 'usr_admin',
-  name: 'شایان (مدیر)',
+  name: 'شایان',
   admin: true,
   isLocalAdmin: true,
   email: 'admin@biopod.local',
+  badge: {
+    id: 'admin_badge',
+    title: 'مدیر کل',
+    icon: 'crown',
+    color: '#f59e0b',
+    styleType: 'gold',
+    effect: 'shimmer',
+    description: 'مدیریت و راهبری سامانه بیو پاد',
+  },
 }
 
 export function isLocalhost() {

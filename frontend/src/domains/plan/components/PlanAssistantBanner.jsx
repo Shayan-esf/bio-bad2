@@ -106,9 +106,9 @@ export default function PlanAssistantBanner({ S }) {
           <button
             type="button"
             className="w-8 h-8 rounded-full bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-1)] flex items-center justify-center transition-transform hover:scale-105 active:scale-95 border-0 cursor-pointer shadow-xs"
-            onClick={() => nav('/coach')}
-            aria-label={t('Coach')}
-            title={isFa ? 'گفتگو با مربی هوشمند' : t('Coach')}
+            onClick={() => nav('/assistant')}
+            aria-label={t('Smart Assistant')}
+            title={isFa ? 'گفتگو با دستیار هوشمند' : t('Smart Assistant')}
           >
             <Icon name="sparkles" style={{ fontSize: 14 }} />
           </button>

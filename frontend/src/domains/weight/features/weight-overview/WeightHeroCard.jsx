@@ -14,6 +14,7 @@ export default function WeightHeroCard({
   isLoggedToday,
   goalDelta,
   goalProgressPct,
+  rateAnalysis = null,
 }) {
   const currentWeightFormatted = latest
     ? (isFa ? toPersianDigits(fmtNum(latest.w)) : fmtNum(latest.w))
@@ -26,6 +27,19 @@ export default function WeightHeroCard({
   const goalDeltaFormatted = goalDelta != null
     ? (isFa ? toPersianDigits(fmtNum(Math.abs(goalDelta))) : fmtNum(Math.abs(goalDelta)))
     : null
+
+  // Estimated weeks to goal forecast
+  const estimatedWeeksToGoal = (() => {
+    if (!goalDelta || !rateAnalysis?.avgWeeklyDelta) return null
+    const weeklyRate = Math.abs(rateAnalysis.avgWeeklyDelta)
+    if (weeklyRate < 0.05) return null
+    const isMovingCloser =
+      (goalDelta > 0 && rateAnalysis.isLoss) || (goalDelta < 0 && rateAnalysis.isGain)
+    if (!isMovingCloser) return null
+    const rawWeeks = Math.abs(goalDelta) / weeklyRate
+    const roundedWeeks = Math.max(1, Math.round(rawWeeks))
+    return roundedWeeks
+  })()
 
   return (
     <motion.div
@@ -144,6 +158,18 @@ export default function WeightHeroCard({
                   {isFa ? `${toPersianDigits(goalProgressPct || 0)}٪` : `${goalProgressPct || 0}%`}
                 </span>
               </div>
+
+              {/* Smart Goal Forecast Badge */}
+              {estimatedWeeksToGoal != null && (
+                <div className="pt-1 flex items-center justify-end gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold">
+                  <Icon name="clock" size={11} />
+                  <span>
+                    {isFa
+                      ? `با این سرعت: حدود ${toPersianDigits(estimatedWeeksToGoal)} هفته تا هدف`
+                      : `At this pace: ~${estimatedWeeksToGoal} wks to goal`}
+                  </span>
+                </div>
+              )}
             </div>
           ) : (
             <div className="text-xs text-[var(--label-3)]">

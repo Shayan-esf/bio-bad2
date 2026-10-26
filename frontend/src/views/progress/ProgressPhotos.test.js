@@ -110,3 +110,54 @@ describe('progressPhotosOf — one file on two workouts', () => {
     expect(new Set(keys).size).toBe(2)
   })
 })
+
+describe('progress-photos-meta logic & filtering', () => {
+  it('correctly manages photo metadata and coach sharing toggle', async () => {
+    const { getPhotoMeta, setPhotoMeta, toggleCoachShare } = await import('./lib/progress-photos-meta.js')
+    const state = {}
+    expect(getPhotoMeta(state, 'p1').shareWithCoach).toBe(false)
+    expect(getPhotoMeta(state, 'p1').pose).toBe('front')
+
+    setPhotoMeta(state, 'p1', { pose: 'back', shareWithCoach: true, notes: 'Fasted' })
+    expect(getPhotoMeta(state, 'p1').pose).toBe('back')
+    expect(getPhotoMeta(state, 'p1').shareWithCoach).toBe(true)
+
+    const nowShared = toggleCoachShare(state, 'p1')
+    expect(nowShared).toBe(false)
+    expect(getPhotoMeta(state, 'p1').shareWithCoach).toBe(false)
+  })
+
+  it('filters photos accurately by pose, coach sharing status and search query', async () => {
+    const { filterProgressPhotos, setPhotoMeta } = await import('./lib/progress-photos-meta.js')
+    const S = { progressPhotosMeta: {} }
+    const p1 = { key: 'k1', d: '2026-01-01', w: { name: 'تمرین سینه' } }
+    const p2 = { key: 'k2', d: '2026-01-02', w: { name: 'تمرین پشت' } }
+    const p3 = { key: 'k3', d: '2026-01-03', w: { name: 'پایش دوره‌ای' } }
+
+    setPhotoMeta(S, 'k1', { pose: 'front', shareWithCoach: true, tags: ['سینه'] })
+    setPhotoMeta(S, 'k2', { pose: 'back', shareWithCoach: false, tags: ['پشت'] })
+    setPhotoMeta(S, 'k3', { pose: 'side', shareWithCoach: true, tags: ['شکم'] })
+
+    const list = [p1, p2, p3]
+
+    // Pose filter
+    expect(filterProgressPhotos(list, { pose: 'front' }, S)).toEqual([p1])
+    expect(filterProgressPhotos(list, { pose: 'back' }, S)).toEqual([p2])
+
+    // Coach share filter
+    expect(filterProgressPhotos(list, { coach: 'shared' }, S)).toEqual([p1, p3])
+    expect(filterProgressPhotos(list, { coach: 'private' }, S)).toEqual([p2])
+
+    // Search filter
+    expect(filterProgressPhotos(list, { search: 'سینه' }, S)).toEqual([p1])
+  })
+
+  it('ensures checkin workout for today seamlessly when no workout exists', async () => {
+    const { ensureCheckinWorkoutForToday } = await import('./lib/progress-photos-meta.js')
+    const state = { workouts: [] }
+    const w = ensureCheckinWorkoutForToday(state, true)
+    expect(w).toBeDefined()
+    expect(w.d).toBe(todayISO())
+    expect(state.workouts).toHaveLength(1)
+  })
+})

@@ -10,6 +10,7 @@ const QUALITY_TONES = {
   peach: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
   pink: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
   purple: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30',
+  slate: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
 }
 
 export default function DailyNoteQualitySection({ quality, onSelectQuality }) {

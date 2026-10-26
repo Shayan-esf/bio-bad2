@@ -1,0 +1,83 @@
+/* Weekly Check-in Routes
+ * Endpoints for submitting and reviewing athlete weekly check-ins.
+ */
+
+import {
+  loadCheckinStore,
+  addCheckin,
+  reviewCheckin
+} from './store.js';
+
+export function checkinRoutes({ json, readBody, readSession }) {
+  return {
+    // GET /api/checkins: Fetch checkins for user or specific trainee
+    'GET /api/checkins': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const urlObj = new URL(req.url, 'http://localhost');
+        const targetTraineeId = urlObj.searchParams.get('traineeId');
+        const uid = targetTraineeId ? String(targetTraineeId) : user.id;
+
+        const doc = loadCheckinStore(uid);
+        return json(res, 200, {
+          ok: true,
+          checkins: doc.checkins || [],
+          updatedAt: doc.updatedAt
+        });
+      } catch (err) {
+        console.error('[checkin-routes] GET error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error fetching checkins' });
+      }
+    },
+
+    // POST /api/checkins: Submit a weekly check-in by athlete
+    'POST /api/checkins': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const body = await readBody(req);
+        if (!body || typeof body !== 'object') {
+          return json(res, 400, { ok: false, error: 'body required' });
+        }
+
+        const targetUid = body.targetUserId ? String(body.targetUserId) : user.id;
+        const result = addCheckin(targetUid, {
+          ...body,
+          userId: targetUid,
+          userName: body.userName || user.name || 'ورزشکار',
+        });
+        return json(res, 200, result);
+      } catch (err) {
+        console.error('[checkin-routes] POST error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error saving checkin' });
+      }
+    },
+
+    // POST /api/checkins/review: Coach reviews and leaves feedback
+    'POST /api/checkins/review': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const body = await readBody(req);
+        if (!body || !body.checkinId || !body.targetUserId) {
+          return json(res, 400, { ok: false, error: 'checkinId and targetUserId required' });
+        }
+
+        const result = reviewCheckin(String(body.targetUserId), String(body.checkinId), {
+          comment: body.comment,
+          planAdjustment: body.planAdjustment,
+          coachName: body.coachName || user.name || 'مربی رسمی',
+          coachId: user.id
+        });
+        return json(res, 200, result);
+      } catch (err) {
+        console.error('[checkin-routes] POST review error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error reviewing checkin' });
+      }
+    }
+  };
+}

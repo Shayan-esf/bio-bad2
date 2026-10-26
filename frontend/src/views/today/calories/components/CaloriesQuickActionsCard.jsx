@@ -24,15 +24,21 @@ export default function CaloriesQuickActionsCard({
       </div>
 
       <div className="grid grid-cols-2 gap-2.5">
-        {/* 1. Food Scan (Filled primary card) */}
+        {/* 1. Food Scan (Filled primary card with Coming Soon badge) */}
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={onOpenScan}
           type="button"
-          className="p-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 flex flex-col justify-between text-right transition-all group cursor-pointer"
+          className="p-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 flex flex-col justify-between text-right transition-all group cursor-pointer relative overflow-hidden"
         >
-          <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white mb-3">
-            <Icon name="camera" size={18} />
+          <div className="flex items-center justify-between w-full mb-3">
+            <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white">
+              <Icon name="camera" size={18} />
+            </div>
+            <span className="text-[9.5px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 shadow-xs flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse" />
+              به‌زودی
+            </span>
           </div>
           <div>
             <div className="text-xs font-black tracking-tight">اسکن غذا با دوربین</div>

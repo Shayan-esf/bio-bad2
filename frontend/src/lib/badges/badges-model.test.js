@@ -7,6 +7,7 @@ import {
   evaluateSleepBadges,
   evaluateWorkoutPrBadges,
   evaluateCaffeineBadges,
+  evaluateCalorieBadges,
 } from './badges-model.js'
 
 describe('badges-model evaluations', () => {
@@ -100,7 +101,7 @@ describe('badges-model evaluations', () => {
     expect(eliteBadges.find(b => b.id === 'club_squat_140')?.earned).toBe(true)
   })
 
-  it('evaluates caffeine badges and exact count of 6', () => {
+  it('evaluates caffeine badges and exact count of 12 (6 per scope)', () => {
     const mockStore = {
       caffeine: {
         settings: { dailyGoal: 200, bedtime: 23 * 60 + 30, bufferHours: 8 },
@@ -118,12 +119,14 @@ describe('badges-model evaluations', () => {
 
     const scopes = evaluateCaffeineBadges(mockStore, '2026-10-16')
     expect(scopes.length).toBe(2)
+    expect(scopes[0].badges.length).toBe(6)
+    expect(scopes[1].badges.length).toBe(6)
     const totalBadges = scopes[0].badges.length + scopes[1].badges.length
-    expect(totalBadges).toBe(6)
+    expect(totalBadges).toBe(12)
     expect(scopes[0].badges.find(b => b.id === 'caff_ergogenic_boost')?.earned).toBe(true)
   })
 
-  it('verifies all badge domains have exactly 6 badges (3 per scope)', () => {
+  it('verifies all badge domains have exactly 12 badges (6 per scope: weekly & daily)', () => {
     const mockStore = {}
     const w = evaluateWeightBadges(mockStore)
     const h = evaluateHydrationBadges(mockStore)
@@ -132,12 +135,13 @@ describe('badges-model evaluations', () => {
     const s = evaluateSleepBadges(mockStore)
     const pr = evaluateWorkoutPrBadges(mockStore)
     const c = evaluateCaffeineBadges(mockStore)
+    const cal = evaluateCalorieBadges(mockStore)
 
-    for (const domain of [w, h, n, r, s, pr, c]) {
+    for (const domain of [w, h, n, r, s, pr, c, cal]) {
       expect(domain.length).toBe(2)
-      expect(domain[0].badges.length).toBe(3)
-      expect(domain[1].badges.length).toBe(3)
-      expect(domain[0].badges.length + domain[1].badges.length).toBe(6)
+      expect(domain[0].badges.length).toBe(6)
+      expect(domain[1].badges.length).toBe(6)
+      expect(domain[0].badges.length + domain[1].badges.length).toBe(12)
     }
   })
 })

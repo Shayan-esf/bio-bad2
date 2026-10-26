@@ -211,26 +211,49 @@ function CharacterSvgArtwork({ id, size = 64 }) {
     case 'gym_titan':
       return (
         <svg viewBox="0 0 100 100" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="46" fill="url(#titan-grad)" />
-          {/* Broad Shoulders & Traps */}
-          <path d="M18 90C18 74 30 68 50 68C70 68 82 74 82 90" fill="#1E293B" />
-          <path d="M28 68L36 50H64L72 68Z" fill="#334155" />
-          {/* Jaw & Head */}
-          <polygon points="34,36 34,54 44,66 56,66 66,54 66,36 50,30" fill="#F87171" />
-          {/* Headband */}
-          <rect x="30" y="32" width="40" height="9" rx="2" fill="#0284C7" />
-          <line x1="32" y1="36" x2="68" y2="36" stroke="#38BDF8" strokeWidth="2" />
-          {/* Eyes & Fierce Eyebrows */}
-          <path d="M40 44L47 46M60 44L53 46" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
-          <rect x="42" y="47" width="4" height="2.5" rx="1" fill="#0F172A" />
-          <rect x="54" y="47" width="4" height="2.5" rx="1" fill="#0F172A" />
-          {/* Determined Mouth */}
-          <line x1="45" y1="58" x2="55" y2="58" stroke="#7F1D1D" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="50" cy="50" r="48" fill="url(#titan-bg)" />
+          {/* Subtle glow / halo */}
+          <circle cx="50" cy="38" r="32" fill="url(#titan-glow)" opacity="0.45" />
+          {/* Broad athletic shoulders & traps */}
+          <path d="M12 92C14 74 28 66 50 66C72 66 86 74 88 92" fill="#0F172A" />
+          {/* Muscular Neck & Collarbones */}
+          <path d="M38 52V68C38 72 44 76 50 76C56 76 62 72 62 68V52H38Z" fill="#FDBA74" />
+          <path d="M38 54C42 62 48 65 50 65C52 65 58 62 62 54" stroke="#EA580C" strokeWidth="1.5" strokeLinecap="round" opacity="0.4" />
+          {/* Athletic Tank Top Strap */}
+          <path d="M34 68L26 92H74L66 68C62 74 56 78 50 78C44 78 38 74 34 68Z" fill="#0284C7" />
+          <path d="M40 76C44 80 47 82 50 82C53 82 56 80 60 76" stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" />
+          {/* Sculpted Head & Jaw */}
+          <path d="M33 36C33 24 40 18 50 18C60 18 67 24 67 36C67 48 59 56 50 56C41 56 33 48 33 36Z" fill="#FED7AA" />
+          {/* Ears */}
+          <ellipse cx="32" cy="38" rx="2.5" ry="4.5" fill="#FDBA74" />
+          <ellipse cx="68" cy="38" rx="2.5" ry="4.5" fill="#FDBA74" />
+          {/* Athletic Headband */}
+          <path d="M32 28C38 25 62 25 68 28V33C62 30 38 30 32 33V28Z" fill="#0284C7" />
+          <line x1="33" y1="30.5" x2="67" y2="30.5" stroke="#38BDF8" strokeWidth="1.5" />
+          {/* Stylish Hair tuft above headband */}
+          <path d="M36 26C38 18 46 16 50 16C55 16 62 18 64 26C58 23 42 23 36 26Z" fill="#1E293B" />
+          {/* Determined Confident Eyebrows */}
+          <path d="M38 36L46 34" stroke="#1E293B" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M62 36L54 34" stroke="#1E293B" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Focused Eyes */}
+          <ellipse cx="42" cy="39" rx="2.5" ry="2.2" fill="#0F172A" />
+          <circle cx="43" cy="38.5" r="0.8" fill="#FFF" />
+          <ellipse cx="58" cy="39" rx="2.5" ry="2.2" fill="#0F172A" />
+          <circle cx="59" cy="38.5" r="0.8" fill="#FFF" />
+          {/* Nose */}
+          <path d="M50 38V44L48 45" stroke="#EA580C" strokeWidth="1.4" strokeLinecap="round" />
+          {/* Confident Athletic Smile */}
+          <path d="M44 48C46 51 54 51 56 48" stroke="#9A3412" strokeWidth="2" strokeLinecap="round" />
           <defs>
-            <linearGradient id="titan-grad" x1="0" y1="0" x2="100" y2="100">
-              <stop stopColor="#0EA5E9" />
-              <stop offset="1" stopColor="#1E3A8A" />
+            <linearGradient id="titan-bg" x1="0" y1="0" x2="100" y2="100">
+              <stop stopColor="#0284C7" />
+              <stop offset="0.6" stopColor="#0369A1" />
+              <stop offset="1" stopColor="#075985" />
             </linearGradient>
+            <radialGradient id="titan-glow" cx="50" cy="38" r="32" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#38BDF8" stopOpacity="0.8" />
+              <stop offset="1" stopColor="#0284C7" stopOpacity="0" />
+            </radialGradient>
           </defs>
         </svg>
       )
@@ -550,12 +573,41 @@ function CharacterSvgArtwork({ id, size = 64 }) {
  */
 export function CharacterAvatar({
   id = 'gym_titan',
+  src = null,
   size = 48,
   className = '',
   ring = true,
   interactive = false,
   onClick,
 }) {
+  if (src) {
+    return (
+      <div
+        role={interactive ? 'button' : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        onClick={onClick}
+        onKeyDown={interactive ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.() } } : undefined}
+        className={`relative inline-flex items-center justify-center shrink-0 rounded-full select-none ${
+          interactive ? 'cursor-pointer hover:scale-105 active:scale-95 transition-transform' : ''
+        } ${className}`}
+        style={{ width: size, height: size }}
+        title="تصویر پروفایل"
+      >
+        <div
+          className={`w-full h-full rounded-full overflow-hidden flex items-center justify-center shadow-xs ${
+            ring ? 'ring-2 ring-offset-2 ring-offset-[var(--surface-card)]' : ''
+          }`}
+          style={{
+            boxShadow: ring ? '0 0 10px rgba(2, 132, 199, 0.3)' : undefined,
+            borderColor: ring ? '#0284C7' : undefined,
+          }}
+        >
+          <img src={src} alt="Avatar" className="w-full h-full object-cover" />
+        </div>
+      </div>
+    )
+  }
+
   const char = AVATAR_CHARACTERS.find(c => c.id === id) || AVATAR_CHARACTERS[1]
 
   return (
@@ -571,11 +623,11 @@ export function CharacterAvatar({
       title={char.nameFa}
     >
       <div
-        className={`w-full h-full rounded-full overflow-hidden flex items-center justify-center shadow-sm ${
-          ring ? 'ring-2 ring-offset-2 ring-offset-[var(--surface-1)]' : ''
+        className={`w-full h-full rounded-full overflow-hidden flex items-center justify-center shadow-xs ${
+          ring ? 'ring-2 ring-offset-2 ring-offset-[var(--surface-card)]' : ''
         }`}
         style={{
-          boxShadow: ring ? `0 0 14px ${char.accent}40` : undefined,
+          boxShadow: ring ? `0 0 10px ${char.accent}30` : undefined,
           borderColor: ring ? char.accent : undefined,
         }}
       >
@@ -586,18 +638,29 @@ export function CharacterAvatar({
 }
 
 /**
- * Modal Sheet to pick an Avatar Character
+ * Modal Sheet to pick an Avatar Character or upload photo
  */
-export function AvatarPickerSheet({ selectedId, onSelect, close, isFa = true }) {
+export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelectPhoto, close, isFa = true }) {
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      onSelectPhoto?.(reader.result)
+      if (close) close()
+    }
+    reader.readAsDataURL(file)
+  }
+
   return (
     <div className="w-full max-w-[500px] mx-auto p-4 text-start select-none flex flex-col max-h-[85vh]">
       <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10 mb-3">
         <div>
           <h2 className="text-[16px] font-black text-[var(--label)] leading-tight">
-            {isFa ? 'بانک کاراکترهای ورزشی بیوپاد' : 'BioPad Athletic Avatar Bank'}
+            {isFa ? 'انتخاب آواتار و تصویر پروفایل' : 'Choose Avatar & Profile Picture'}
           </h2>
           <p className="text-[11px] text-[var(--label-3)] mt-0.5">
-            {isFa ? 'کاراکتر نمایانگر انگیزه و سبک ورزشی خود را انتخاب کنید' : 'Pick a character that fits your training spirit'}
+            {isFa ? 'کاراکتر ورزشی خود را انتخاب کنید یا تصویر شخصی بارگذاری نمایید' : 'Pick an athletic avatar or upload your custom photo'}
           </p>
         </div>
         <button
@@ -609,9 +672,39 @@ export function AvatarPickerSheet({ selectedId, onSelect, close, isFa = true }) 
         </button>
       </div>
 
+      {/* Upload Custom Photo Option */}
+      <label className="p-3 rounded-2xl border-2 border-dashed border-[#0284C7]/40 hover:border-[#0284C7] bg-[#0284C7]/5 hover:bg-[#0284C7]/10 flex items-center justify-between gap-3 cursor-pointer transition-all mb-3.5 shadow-2xs">
+        <input
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handlePhotoUpload}
+        />
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-[#0284C7] text-white flex items-center justify-center text-xl shadow-xs">
+            📷
+          </div>
+          <div>
+            <div className="text-[13px] font-black text-[#0284C7]">
+              {isFa ? 'بارگذاری تصویر شخصی از دستگاه' : 'Upload Custom Photo'}
+            </div>
+            <div className="text-[11px] text-[var(--label-2)] font-medium mt-0.5">
+              {isFa ? 'انتخاب عکس دلخواه از گالری یا دوربین' : 'Select any photo from gallery or camera'}
+            </div>
+          </div>
+        </div>
+        <span className="px-3 py-1 rounded-xl bg-[#0284C7] text-white text-[11px] font-black shadow-xs">
+          {isFa ? 'انتخاب عکس' : 'Browse'}
+        </span>
+      </label>
+
+      <div className="text-[11px] font-bold text-[var(--label-3)] mb-2 px-1">
+        {isFa ? 'یا یکی از کاراکترهای ورزشی اختصاصی را انتخاب کنید:' : 'Or choose an athletic character:'}
+      </div>
+
       <div className="flex-1 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-3 gap-2.5 py-1">
         {AVATAR_CHARACTERS.map(c => {
-          const isSelected = selectedId === c.id
+          const isSelected = selectedId === c.id && !currentPhoto
           return (
             <div
               key={c.id}

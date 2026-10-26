@@ -20,6 +20,8 @@ import { assistantRoutes } from './assistant/routes.js';
 import { calorieRoutes } from './calories/routes.js';
 import { healthRoutes } from './health/routes.js';
 import { dietRoutes } from './diet/routes.js';
+import { checkinRoutes } from './checkin/routes.js';
+import { loadCheckinStore } from './checkin/store.js';
 import { membershipRoutes } from './membership/routes.js';
 import { startCadence } from './coach/cadence.js';
 import { startWarmup } from './coach/warmup.js';
@@ -180,17 +182,31 @@ db.deviceLinks = db.deviceLinks || [];   // unused one-time device links, hashed
 db.coaches = db.coaches || [
   {
     id: 'c_1',
-    name: 'استاد امینی',
-    specialty: 'کراس‌فیت، پاورلیفتینگ، هایپرتروفی',
+    name: 'استاد علی امینی',
+    specialty: 'کراس‌فیت، پاورلیفتینگ، هایپرتروفی پیشرفته',
     phone: '۰۹۱۲۳۴۵۶۷۸۹',
     email: 'amini.coach@gmail.com',
     status: 'verified',
+    showInDedicatedSheet: true,
+    photoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
     activeTrainees: 18,
     maxCapacity: 25,
     commissionPct: 20,
     classesCount: 3,
     rating: '۴.۹',
+    experienceYears: 8,
+    sessionPrice: 400000,
+    monthlyPackagePrice: 1400000,
+    vipPackagePrice: 2800000,
     joinDate: '۱۴۰۴/۰۶/۱۰',
+    bio: 'مربی رسمی فدراسیون با سابقه قهرمانی کشور و هدایت بیش از ۲۰۰ ورزشکار حرفه‌ای در مسابقات کشوری و بین‌المللی',
+    category: 'crossfit',
+    services: ['طراحی برنامه تمرینی اختصاصی', 'رژیم غذایی ماکروشمار', 'آنالیز فرم و بیومکانیک حرکات', 'پشتیبانی هفتگی در پیام‌رسان'],
+    packages: [
+      { id: 'single_session', title: 'جلسه تمرینی خصوصی (آنلاین/حضوری)', price: 400000, period: 'هر جلسه', desc: 'آنالیز بیومکانیک و اجرای اصلاحی حرکات زیر نظر مربی' },
+      { id: 'monthly_plan', title: 'پکیج ماهانه برنامه تمرینی و تغذیه', price: 1400000, period: 'ماهانه', desc: 'برنامه اختصاصی هایپرتروفی بر مبنای تیپ بدنی + رژیم ماکروشمار' },
+      { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: 2800000, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم با استاد' },
+    ],
   },
   {
     id: 'c_2',
@@ -199,26 +215,54 @@ db.coaches = db.coaches || [
     phone: '۰۹۳۵۹۸۷۶۵۴۳',
     email: 'sara.ahmadi@yahoo.com',
     status: 'verified',
+    showInDedicatedSheet: true,
+    photoUrl: 'https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=800&q=80',
     activeTrainees: 14,
     maxCapacity: 20,
     commissionPct: 15,
     classesCount: 2,
     rating: '۴.۸',
+    experienceYears: 6,
+    sessionPrice: 350000,
+    monthlyPackagePrice: 1200000,
+    vipPackagePrice: 2400000,
     joinDate: '۱۴۰۴/۰۸/۱۵',
+    bio: 'متخصص حرکات اصلاحی، توانبخشی ستون فقرات و تناسب اندام بانوان با مدارک بین‌المللی ACE و فدراسیون پزشکی ورزشی',
+    category: 'corrective',
+    services: ['برنامه اصلاحی ناهنجاری اسکلتی', 'پیلاتس و انعطاف‌پذیری تخصصی', 'پایش هفتگی درصد چربی', 'پشتیبانی مستقیم'],
+    packages: [
+      { id: 'single_session', title: 'جلسه اختصاصی حرکات اصلاحی و پیلاتس', price: 350000, period: 'هر جلسه', desc: 'بررسی وضعیت بدنی و اجرای تمرینات رفع گودی کمر و افتادگی شانه' },
+      { id: 'monthly_plan', title: 'پکیج ماهانه فانکشنال و تناسب اندام بانوان', price: 1200000, period: 'ماهانه', desc: 'تمرینات فرم‌دهی، رژیم غذایی سالم و اصلاح پاسچر' },
+      { id: 'vip_coaching', title: 'کوچینگ جامع توانبخشی و رژیم VIP', price: 2400000, period: 'ماهانه', desc: 'مشاوره اختصاصی آنلاین، جلسات ویدیویی هفتگی و اصلاح مداوم' },
+    ],
   },
   {
     id: 'c_3',
     name: 'رضا کمالی',
-    specialty: 'فیزیک کلاسیک و فیگورینگ',
+    specialty: 'فیزیک کلاسیک، کات عضلانی و استیج',
     phone: '۰۹۱۹۴۴۴۳۳۲۲',
     email: 'kamali.coach@outlook.com',
-    status: 'pending_review',
-    activeTrainees: 4,
+    status: 'verified',
+    showInDedicatedSheet: true,
+    photoUrl: 'https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=800&q=80',
+    activeTrainees: 12,
     maxCapacity: 15,
     commissionPct: 20,
     classesCount: 1,
-    rating: '۴.۵',
+    rating: '۴.۷',
+    experienceYears: 5,
+    sessionPrice: 450000,
+    monthlyPackagePrice: 1600000,
+    vipPackagePrice: 3200000,
     joinDate: '۱۴۰۴/۱۱/۰۱',
+    bio: 'مربی تخصصی کات عضلانی، آماده‌سازی استیج مسابقات فیزیک، پایش متابولیسم و مکمل‌های ورزشی مجاز',
+    category: 'bodybuilding',
+    services: ['دوره حجم و کات علمی', 'تنظیم تخصصی مکمل‌های مجاز', 'بررسی هفتگی تصاویر تغییرات', 'برنامه تقسیم تمرینات (Split)'],
+    packages: [
+      { id: 'single_session', title: 'جلسه آنالیز تکنیک و فیگورینگ تخصصی', price: 450000, period: 'هر جلسه', desc: 'بررسی بالانس عضلانی، تکنیک حرکات کامپاند و فیگورهای مسابقه‌ای' },
+      { id: 'monthly_plan', title: 'دوره ماهانه کات و هایپرتروفی مسابقه‌ای', price: 1600000, period: 'ماهانه', desc: 'طراحی اسپلیت تمرینی حرفه‌ای با جدول زمان‌بندی مکمل‌ها' },
+      { id: 'vip_coaching', title: 'آماده‌سازی استیج و مربیگری VIP', price: 3200000, period: 'ماهانه', desc: 'آنالیز هفتگی تصاویر کالیپر، کات نهایی و نظارت مستمر ۲۴ ساعته' },
+    ],
   },
 ];
 db.gyms = db.gyms || [
@@ -278,6 +322,60 @@ db.announcements = db.announcements || [
     createdAt: new Date().toISOString(),
     createdBy: 'مدیریت کل',
     active: true,
+  }
+];
+db.changelogs = db.changelogs || [
+  {
+    id: 'chg_v2_4',
+    version: 'v2.4.0',
+    title: 'به‌روزرسانی بیو پاد: دستیار هوشمند و سیستم آنالیز بدن',
+    summary: 'نسخه جدید بیو پاد با هوش مصنوعی ورزشی، شاخص‌های بیومتریک و نشان‌های افتخاری کاربران منتشر شد.',
+    releaseDate: '۱۴۰۵/۰۸/۰۴',
+    badgeText: 'نسخه جدید',
+    added: [
+      {
+        title: 'دستیار هوشمند ورزشی (Smart Assistant)',
+        desc: 'پاسخ‌گویی به سوالات، تحلیل تعادل عضلانی، پیشنهاد حرکات جایگزین و تنظیم بار تمرینی',
+        tag: 'هوش مصنوعی'
+      },
+      {
+        title: 'سیستم جامع آنالیز ترکیبات بدنی و BMI/BFP',
+        desc: 'محاسبه پیشرفته کالری پایه (BMR)، متابولیسم روزانه (TDEE) و تفکیک درصد چربی',
+        tag: 'آنالیز'
+      },
+      {
+        title: 'نشان‌ها و مدال‌های افتخاری کاربر (Badges)',
+        desc: 'امکان اعطای نشان‌های تخصصی مانند تایتان، قهرمان المپیا و مستر پرو در صفحه اصلی',
+        tag: 'اختصاصی'
+      },
+      {
+        title: 'بهینه‌سازی رابط کاربری و عملکرد سریع‌تر',
+        desc: 'لود سبک و روان در دستگاه‌های موبایل همراه با تم‌های بهینه تاریک و روشن',
+        tag: 'بهبود'
+      }
+    ],
+    comingSoon: [
+      {
+        title: 'کالری‌شمار هوشمند تصویری با هوش مصنوعی',
+        desc: 'محاسبه خودکار کالری و درشت‌مغذی‌های وعده غذایی از طریق عکس دوربین',
+        eta: 'نسخه ۲.۵'
+      },
+      {
+        title: 'طراحی خودکار برنامه تمرینی منطبق با خستگی عضلات',
+        desc: 'پیشنهاد هوشمند روتین‌های روزانه بر مبنای حس کوفتگی عضلانی (DOMS)',
+        eta: 'آذر ۱۴۰۵'
+      },
+      {
+        title: 'گزارش‌های هفتگی مربیان و چارت‌های عملکردی PDF',
+        desc: 'خروجی رسمی پیشرفت بدنی و رکوردهای تمرینی با فرمت استاندارد',
+        eta: 'بزودی'
+      }
+    ],
+    active: true,
+    forcePopup: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    updatedBy: 'مدیریت کل',
   }
 ];
 db.remarketingRules = db.remarketingRules || [
@@ -757,6 +855,173 @@ db.authMethods = db.authMethods || {
   updatedAt: new Date().toISOString(),
   updatedBy: 'سیستم',
 };
+
+db.challenges = db.challenges || [
+  {
+    id: 'ch_streak_21',
+    title: 'چالش ۲۱ روزه پیوستگی و نظم آهنین',
+    description: '۲۱ روز بدون وقفه در تمرینات ثبت‌شده یا فعالیت بدنی روزانه جهت تثبیت عادت ورزشی',
+    category: 'streak',
+    creatorType: 'admin',
+    coachId: null,
+    coachName: 'تیم بیوپاد',
+    coachPhoto: null,
+    targetValue: 21,
+    targetUnit: 'روز',
+    exerciseId: null,
+    exerciseName: null,
+    startDate: new Date(Date.now() - 86400000 * 5).toISOString(),
+    endDate: new Date(Date.now() + 86400000 * 16).toISOString(),
+    durationDays: 21,
+    rewardPoints: 250,
+    badgeTitle: 'قهرمان پیوستگی',
+    isPublic: true,
+    traineeIds: [],
+    participants: [
+      {
+        userId: 'u_1',
+        userName: 'ورزشکار نمونه',
+        progressPct: 57,
+        currentVal: 12,
+        lastCheckinDate: new Date().toISOString().slice(0, 10),
+        completed: false,
+        history: [{ date: new Date().toISOString().slice(0, 10), val: 1, note: 'تمرین امروز انجام شد' }]
+      },
+      {
+        userId: 'tr_1',
+        userName: 'سهراب مرادی',
+        progressPct: 76,
+        currentVal: 16,
+        lastCheckinDate: new Date().toISOString().slice(0, 10),
+        completed: false,
+        history: []
+      },
+      {
+        userId: 'u_guest',
+        userName: 'کاربر مهمان',
+        progressPct: 40,
+        currentVal: 8,
+        lastCheckinDate: new Date().toISOString().slice(0, 10),
+        completed: false,
+        history: []
+      }
+    ]
+  },
+  {
+    id: 'ch_fat_loss_30',
+    title: 'چالش ۳۰ روزه چربی‌سوزی و تفکیک بدنی',
+    description: 'کاهش ۳ کیلوگرم وزن با تمرکز بر حفظ حداکثری توده عضلانی و کسر کالری استاندارد',
+    category: 'weight_loss',
+    creatorType: 'admin',
+    coachId: null,
+    coachName: 'دپارتمان تغذیه بیوپاد',
+    coachPhoto: null,
+    targetValue: 3,
+    targetUnit: 'کیلوگرم',
+    exerciseId: null,
+    exerciseName: null,
+    startDate: new Date(Date.now() - 86400000 * 8).toISOString(),
+    endDate: new Date(Date.now() + 86400000 * 22).toISOString(),
+    durationDays: 30,
+    rewardPoints: 300,
+    badgeTitle: 'ستاره چربی‌سوزی',
+    isPublic: true,
+    traineeIds: [],
+    participants: [
+      {
+        userId: 'u_1',
+        userName: 'ورزشکار نمونه',
+        progressPct: 60,
+        currentVal: 1.8,
+        lastCheckinDate: new Date().toISOString().slice(0, 10),
+        completed: false,
+        history: [{ date: new Date().toISOString().slice(0, 10), val: 1.8, note: 'کاهش ۱.۸ کیلو تا امروز' }]
+      },
+      {
+        userId: 'tr_1',
+        userName: 'سهراب مرادی',
+        progressPct: 45,
+        currentVal: 1.35,
+        lastCheckinDate: new Date().toISOString().slice(0, 10),
+        completed: false,
+        history: []
+      }
+    ]
+  },
+  {
+    id: 'ch_coach_bench_pr',
+    title: 'چالش افزایش رکورد پرس سینه (مربی علی امینی)',
+    description: 'افزایش ۱۰ کیلوگرم به رکورد بیشینه (1RM) پرس سینه در دوره ۴ هفته‌ای تمرینات هایپرتروفی',
+    category: 'pr_record',
+    creatorType: 'coach',
+    coachId: 'c_1',
+    coachName: 'استاد علی امینی',
+    coachPhoto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
+    targetValue: 10,
+    targetUnit: 'کیلوگرم',
+    exerciseId: '0025',
+    exerciseName: 'پرس سینه با هالتر',
+    startDate: new Date(Date.now() - 86400000 * 4).toISOString(),
+    endDate: new Date(Date.now() + 86400000 * 24).toISOString(),
+    durationDays: 28,
+    rewardPoints: 400,
+    badgeTitle: 'تایتان پرس سینه',
+    isPublic: false,
+    traineeIds: ['tr_1', 'u_1', 'guest'],
+    participants: [
+      {
+        userId: 'u_1',
+        userName: 'ورزشکار نمونه',
+        progressPct: 50,
+        currentVal: 5,
+        lastCheckinDate: new Date().toISOString().slice(0, 10),
+        completed: false,
+        history: [{ date: new Date().toISOString().slice(0, 10), val: 5, note: 'رکورد جدید: ۸۵ کیلوگرم (+۵)' }]
+      },
+      {
+        userId: 'tr_1',
+        userName: 'سهراب مرادی',
+        progressPct: 80,
+        currentVal: 8,
+        lastCheckinDate: new Date().toISOString().slice(0, 10),
+        completed: false,
+        history: []
+      }
+    ]
+  },
+  {
+    id: 'ch_coach_sessions_16',
+    title: 'چالش ۱۶ جلسه تمرین منظم ماهانه (مربی سارا احمدی)',
+    description: 'تکمیل ۱۶ جلسه تمرین منظم اصلاحی، پیلاتس و فانکشنال در طول یک ماه زیر نظر مربی',
+    category: 'workout_count',
+    creatorType: 'coach',
+    coachId: 'c_2',
+    coachName: 'سارا احمدی',
+    coachPhoto: 'https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=800&q=80',
+    targetValue: 16,
+    targetUnit: 'جلسه',
+    exerciseId: null,
+    exerciseName: null,
+    startDate: new Date(Date.now() - 86400000 * 6).toISOString(),
+    endDate: new Date(Date.now() + 86400000 * 24).toISOString(),
+    durationDays: 30,
+    rewardPoints: 350,
+    badgeTitle: 'انضباط طلایی',
+    isPublic: false,
+    traineeIds: ['tr_1', 'u_1', 'guest'],
+    participants: [
+      {
+        userId: 'u_1',
+        userName: 'ورزشکار نمونه',
+        progressPct: 44,
+        currentVal: 7,
+        lastCheckinDate: new Date().toISOString().slice(0, 10),
+        completed: false,
+        history: [{ date: new Date().toISOString().slice(0, 10), val: 1, note: 'جلسه هفتم ثبت شد' }]
+      }
+    ]
+  }
+];
 const isAdmin = user => !!user && (user.admin === true || ADMIN_UIDS.includes(user.id));
 
 const ADMIN_ROLE_TEMPLATES = {
@@ -779,7 +1044,7 @@ const ADMIN_ROLE_TEMPLATES = {
     badge: 'Content Manager',
     color: '#0284c7',
     description: 'مدیریت بانک و کاتالوگ حرکات، برنامه‌های تمرینی، مقالات علمی و بنرهای اطلاع‌رسانی',
-    permissions: ['overview', 'exercises', 'routines', 'articles', 'announcements'],
+    permissions: ['overview', 'exercises', 'routines', 'articles', 'announcements', 'changelog'],
     canEdit: true,
     canDelete: false,
     canManageAdmins: false,
@@ -848,6 +1113,7 @@ function hasAdminPermission(user, requiredSection = null, action = 'view') {
   // Section / tab checks
   if (!requiredSection) return true;
   const perms = Array.isArray(user.adminPermissions) ? user.adminPermissions : [];
+  if (requiredSection === 'changelog' && perms.includes('announcements')) return true;
   return perms.includes('*') || perms.includes(requiredSection);
 }
 // 0600: db.json holds passkey credential material. It used to be covered by a blanket 0700 on
@@ -1387,7 +1653,7 @@ function requireAdmin(req, res, requiredSection = null, action = 'view') {
   const remoteAddr = req.socket?.remoteAddress || '';
   const isLoopback = remoteAddr === '127.0.0.1' || remoteAddr === '::1' || remoteAddr === '::ffff:127.0.0.1' || req.headers.host?.startsWith('localhost') || req.headers.host?.startsWith('127.0.0.1');
   if (!user && isLoopback) {
-    user = db.users.find(isAdmin) || db.users[0] || { id: 'usr_admin', name: 'شایان (مدیر)', admin: true, adminRole: 'super_admin' };
+    user = db.users.find(isAdmin) || db.users[0] || { id: 'usr_admin', name: 'شایان', admin: true, adminRole: 'super_admin' };
     if (!user.created) user.created = new Date().toISOString();
     user.lastSeen = Date.now();
     if (!db.users.some(u => u.id === user.id)) {
@@ -1890,6 +2156,7 @@ const publicUser = u => ({
   adminPermissions: u.adminPermissions || (isAdmin(u) ? ['*'] : []),
   canEdit: u.canEdit ?? true,
   canDelete: u.canDelete ?? (u.adminRole === 'super_admin' || !u.adminRole),
+  badge: u.badge || null,
 });
 const POLICY_ERRORS = {
   'too-short': `the password needs at least ${MIN_LENGTH} characters`,
@@ -3373,6 +3640,17 @@ function seedDefaultEducationalArticles(forceReset = false) {
 ensureDefaultEducationalArticles();
 
 const routes = {
+  // Version info for client update verification
+  'GET /api/version': async (req, res) => {
+    const version = process.env.APP_VERSION || '1.4.0';
+    json(res, 200, {
+      version,
+      build: process.env.APP_BUILD || null,
+      uptime: Math.floor(process.uptime()),
+      time: Date.now()
+    });
+  },
+
   // 503 rather than a flag in a 200: the container healthcheck is `wget --spider`, which reads
   // the status and nothing else, and an instance that cannot write its data directory is exactly
   // what "unhealthy" is for. The 200 keeps the shape it had, plus the flag it is now asserting.
@@ -3902,6 +4180,7 @@ const routes = {
         lastSeen: u.lastSeen || null,
         hasPush: db.subs.some(s => s.userId === u.id),
         live: livePresence(u.id),
+        badge: u.badge || null,
         tier: sub.tier || 'free',
         daysLeft: sub.daysLeft ?? 0,
         // The sign-in e-mail is an admin's to see (to hand out a reset code, to tell two
@@ -3933,6 +4212,7 @@ const routes = {
     json(res, 200, {
       user: {
         id: u.id, name: u.name, created: u.created || null, disabled: !!u.disabled, admin: isAdmin(u), invitedBy: u.invitedBy || null,
+        badge: u.badge || null,
         // Only on an instance with password sign-in: whether they have one, and until when an
         // unused reset code is good.
         ...(PASSWORD_LOGIN ? { password: hasPassword(u), email: u.email || null, resetUntil: u.pwReset?.exp > Date.now() ? u.pwReset.exp : null } : {})
@@ -4258,6 +4538,44 @@ const routes = {
     json(res, 200, { ok: true, id: u.id });
   },
 
+  /* ---------- User Exclusive Badge Assignment ---------- */
+  'POST /api/admin/user/badge': async (req, res) => {
+    const admin = requireAdmin(req, res, 'users', 'edit');
+    if (!admin) return;
+    const body = await readBody(req);
+    const u = db.users.find(x => x.id === body.id);
+    if (!u) return json(res, 404, { error: 'کاربر یافت نشد' });
+
+    if (body.badge === null || body.badge === false || body.badge === '') {
+      delete u.badge;
+      saveDb();
+      audit(req, 'admin.user.badge.remove', { user: admin, target: u });
+      return json(res, 200, { ok: true, id: u.id, badge: null });
+    }
+
+    if (typeof body.badge === 'object') {
+      const b = body.badge;
+      const title = text(b.title || '').trim().slice(0, 50);
+      if (!title) return json(res, 400, { error: 'عنوان بج نمی‌تواند خالی باشد' });
+      u.badge = {
+        id: text(b.id || 'custom').trim().slice(0, 40),
+        title,
+        icon: text(b.icon || 'trophy').trim().slice(0, 30),
+        color: text(b.color || '#f59e0b').trim().slice(0, 30),
+        styleType: text(b.styleType || 'gold').trim().slice(0, 30),
+        effect: text(b.effect || 'shimmer').trim().slice(0, 30),
+        description: text(b.description || '').trim().slice(0, 120),
+        assignedAt: new Date().toISOString(),
+        assignedBy: admin.name || 'مدیریت',
+      };
+      saveDb();
+      audit(req, 'admin.user.badge.assign', { user: admin, target: u, badge: u.badge });
+      return json(res, 200, { ok: true, id: u.id, badge: u.badge });
+    }
+
+    return json(res, 400, { error: 'فرمت داده نامعتبر است' });
+  },
+
   /* ---------- User Impersonation (Ghost Mode) ---------- */
   'POST /api/admin/impersonate': async (req, res) => {
     const admin = requireAdmin(req, res, 'users', 'view');
@@ -4426,30 +4744,59 @@ const routes = {
     if (!body.name) return json(res, 400, { error: 'Coach name is required' });
     const id = body.id || 'c_' + crypto.randomBytes(4).toString('hex');
     const existingIdx = (db.coaches || []).findIndex(c => c.id === id);
+    const existing = existingIdx >= 0 ? db.coaches[existingIdx] : {};
     const coachRecord = {
+      ...existing,
       id,
       name: text(body.name),
       specialty: text(body.specialty || 'بدنسازی و تناسب اندام'),
       phone: text(body.phone || ''),
       email: text(body.email || ''),
-      status: body.status || 'verified',
-      activeTrainees: Number(body.activeTrainees) || 0,
-      maxCapacity: Number(body.maxCapacity) || 20,
-      commissionPct: Number(body.commissionPct) || 15,
-      classesCount: Number(body.classesCount) || 1,
-      rating: body.rating || '۵.۰',
-      joinDate: body.joinDate || new Date().toISOString().slice(0, 10),
+      photoUrl: text(body.photoUrl || body.avatarUrl || existing.photoUrl || ''),
+      avatarUrl: text(body.photoUrl || body.avatarUrl || existing.photoUrl || ''),
+      bio: text(body.bio || existing.bio || 'مربی رسمی و تخصصی بیوپاد'),
+      category: body.category || existing.category || 'crossfit',
+      status: body.status || existing.status || 'verified',
+      showInDedicatedSheet: body.showInDedicatedSheet !== undefined ? Boolean(body.showInDedicatedSheet) : (existing.showInDedicatedSheet !== undefined ? existing.showInDedicatedSheet : true),
+      sessionPrice: Number(body.sessionPrice) || existing.sessionPrice || 350000,
+      monthlyPackagePrice: Number(body.monthlyPackagePrice) || existing.monthlyPackagePrice || 1200000,
+      vipPackagePrice: Number(body.vipPackagePrice) || existing.vipPackagePrice || 2400000,
+      activeTrainees: Number(body.activeTrainees) || existing.activeTrainees || 0,
+      maxCapacity: Number(body.maxCapacity) || existing.maxCapacity || 20,
+      commissionPct: Number(body.commissionPct) || existing.commissionPct || 15,
+      classesCount: Number(body.classesCount) || existing.classesCount || 1,
+      rating: body.rating || existing.rating || '۴.۹',
+      experienceYears: Number(body.experienceYears) || existing.experienceYears || 5,
+      joinDate: body.joinDate || existing.joinDate || new Date().toISOString().slice(0, 10),
+      services: Array.isArray(body.services) && body.services.length ? body.services : (existing.services || ['طراحی برنامه تمرینی اختصاصی', 'رژیم غذایی هدفمند', 'آنالیز فرم حرکات', 'پشتیبانی مستقیم']),
+      packages: Array.isArray(body.packages) && body.packages.length ? body.packages : (existing.packages || [
+        { id: 'single_session', title: 'جلسه تمرینی خصوصی (حضوری/آنلاین)', price: Number(body.sessionPrice) || 350000, period: 'هر جلسه', desc: 'آنالیز فرم حرکات و اجرای مشترک تمرین زیر نظر مربی' },
+        { id: 'monthly_plan', title: 'پکیج ماهانه برنامه تمرینی و تغذیه', price: Number(body.monthlyPackagePrice) || 1200000, period: 'ماهانه', desc: 'طراحی روتین اختصاصی با پشتیبانی پیام‌رسان و اصلاح مداوم' },
+        { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: Number(body.vipPackagePrice) || 2400000, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم' },
+      ]),
       updatedAt: new Date().toISOString(),
     };
     db.coaches = db.coaches || [];
     if (existingIdx >= 0) {
-      db.coaches[existingIdx] = { ...db.coaches[existingIdx], ...coachRecord };
+      db.coaches[existingIdx] = coachRecord;
     } else {
       db.coaches.push(coachRecord);
     }
     saveDb();
     audit(req, 'admin.coach.save', { user: admin, msg: coachRecord.name });
     json(res, 200, { ok: true, coach: coachRecord });
+  },
+
+  'POST /api/admin/coaches/toggle-sheet': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const coach = (db.coaches || []).find(c => c.id === body.id);
+    if (!coach) return json(res, 404, { error: 'Coach not found' });
+    coach.showInDedicatedSheet = body.showInDedicatedSheet !== undefined ? Boolean(body.showInDedicatedSheet) : !coach.showInDedicatedSheet;
+    coach.updatedAt = new Date().toISOString();
+    saveDb();
+    audit(req, 'admin.coach.toggleSheet', { user: admin, msg: `${coach.name} -> ${coach.showInDedicatedSheet}` });
+    json(res, 200, { ok: true, coach });
   },
 
   'POST /api/admin/coaches/status': async (req, res) => {
@@ -4472,6 +4819,522 @@ const routes = {
     db.coaches = (db.coaches || []).filter(c => c.id !== body.id);
     saveDb();
     audit(req, 'admin.coach.delete', { user: admin, msg: coach.name });
+    json(res, 200, { ok: true });
+  },
+
+  /* ---------- Student Coach Requests Admin Management ---------- */
+  'GET /api/admin/coach-requests': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const requests = (db.coachRequests || []).slice().reverse();
+    json(res, 200, { requests });
+  },
+
+  'POST /api/admin/coach-requests/action': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const { requestId, action, note } = body;
+    db.coachRequests = db.coachRequests || [];
+    const request = db.coachRequests.find(r => r.id === requestId);
+    if (!request) return json(res, 404, { error: 'Request not found' });
+
+    if (action === 'approve') {
+      request.status = 'approved';
+      request.reviewedAt = new Date().toISOString();
+      request.reviewNote = text(note || 'درخواست شما توسط مربی تایید گردید و برنامه شما به زودی بارگذاری می‌شود.');
+
+      // Assign coach to the user
+      const coach = (db.coaches || []).find(c => c.id === request.coachId);
+      if (coach) {
+        coach.activeTrainees = (coach.activeTrainees || 0) + 1;
+      }
+      if (db.users && request.userId) {
+        const targetUser = db.users.find(u => u.id === request.userId);
+        if (targetUser) {
+          targetUser.dedicatedCoachId = request.coachId;
+          targetUser.dedicatedCoachName = request.coachName;
+          targetUser.dedicatedCoachStatus = 'active';
+          targetUser.dedicatedCoachPackage = request.packageTitle || 'پکیج مربیگری اختصاصی';
+          targetUser.dedicatedCoachApprovedAt = new Date().toISOString();
+        }
+      }
+
+      // Add to trainees list for trainer dashboard
+      db.trainees = db.trainees || [];
+      const traineeRecord = {
+        id: request.userId || 'tr_' + crypto.randomBytes(4).toString('hex'),
+        coachId: request.coachId,
+        coachName: request.coachName,
+        name: request.userName || 'شاگرد جدید',
+        initials: (request.userName || 'ش‌ج').slice(0, 2),
+        phone: request.userPhone || '',
+        goal: request.goal || 'تناسب اندام و هایپرتروفی',
+        level: 'متوسط',
+        membershipTier: request.packageId === 'vip_coaching' ? 'private' : 'semi_private',
+        planStatus: 'active',
+        planExpiryDays: 30,
+        currentPlanName: `دوره اختصاصی ${coach?.name || 'مربی'}`,
+        split: 'Push / Pull / Legs (PPL)',
+        daysPerWeek: 4,
+        biometrics: request.biometrics || { weightKg: 75, bodyFatPct: 15, bmi: 23 },
+        joinedAt: new Date().toISOString(),
+      };
+      const existingTraineeIdx = db.trainees.findIndex(t => t.id === traineeRecord.id);
+      if (existingTraineeIdx >= 0) {
+        db.trainees[existingTraineeIdx] = { ...db.trainees[existingTraineeIdx], ...traineeRecord };
+      } else {
+        db.trainees.unshift(traineeRecord);
+      }
+
+      audit(req, 'admin.coachRequest.approve', { user: admin, msg: `${request.userName} -> ${request.coachName}` });
+    } else if (action === 'reject') {
+      request.status = 'rejected';
+      request.reviewedAt = new Date().toISOString();
+      request.reviewNote = text(note || 'متاسفانه به علت تکمیل ظرفیت مربی یا عدم تطابق شرایط، امکان پذیرش در این دوره میسر نشد.');
+      audit(req, 'admin.coachRequest.reject', { user: admin, msg: `${request.userName} -> ${request.coachName}` });
+    } else {
+      return json(res, 400, { error: 'Invalid action. Must be approve or reject.' });
+    }
+
+    saveDb();
+    json(res, 200, { ok: true, request });
+  },
+
+  /* ---------- User Coaches API ---------- */
+  'GET /api/coaches': async (req, res) => {
+    const list = (db.coaches || [])
+      .filter(c => c.status !== 'suspended' && c.showInDedicatedSheet !== false)
+      .map(c => ({
+        id: c.id,
+        name: c.name,
+        specialty: c.specialty || 'بدنسازی و تناسب اندام',
+        phone: c.phone || '',
+        email: c.email || '',
+        photoUrl: c.photoUrl || c.avatarUrl || '',
+        status: c.status || 'verified',
+        activeTrainees: c.activeTrainees || 0,
+        maxCapacity: c.maxCapacity || 20,
+        classesCount: c.classesCount || 1,
+        rating: c.rating || '۴.۹',
+        experienceYears: c.experienceYears || (c.id === 'c_1' ? 8 : c.id === 'c_2' ? 6 : 5),
+        bio: c.bio || (c.id === 'c_1' ? 'مربی رسمی فدراسیون با سابقه قهرمانی کشور و هدایت بیش از ۲۰۰ ورزشکار حرفه‌ای' : c.id === 'c_2' ? 'متخصص حرکات اصلاحی، توانبخشی ستون فقرات و تناسب اندام بانوان' : 'مربی تخصصی کات عضلانی، آماده‌سازی استیج و تغذیه ورزشی پیشرفته'),
+        category: c.category || 'crossfit',
+        sessionPrice: c.sessionPrice || 350000,
+        monthlyPackagePrice: c.monthlyPackagePrice || 1200000,
+        vipPackagePrice: c.vipPackagePrice || 2400000,
+        services: c.services || ['برنامه تمرینی اختصاصی', 'رژیم غذایی هدفمند', 'آنالیز فرم حرکات', 'پشتیبانی هفتگی'],
+        packages: c.packages || [
+          { id: 'single_session', title: 'جلسه تمرینی خصوصی (آنلاین/حضوری)', price: c.sessionPrice || 350000, period: 'هر جلسه', desc: 'آنالیز فرم حرکات و اجرای مشترک تمرین زیر نظر مربی' },
+          { id: 'monthly_plan', title: 'پکیج ماهانه برنامه تمرینی و تغذیه', price: c.monthlyPackagePrice || 1200000, period: 'ماهانه', desc: 'طراحی روتین اختصاصی با پشتیبانی پیام‌رسان و اصلاح مداوم' },
+          { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: c.vipPackagePrice || 2400000, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم' },
+        ],
+        showInDedicatedSheet: c.showInDedicatedSheet !== false,
+      }));
+    json(res, 200, { coaches: list });
+  },
+
+  'GET /api/coaches/my-request': async (req, res) => {
+    const user = sessionOf(req)?.user;
+    const url = new URL(req.url, 'http://localhost');
+    const requestedUserId = url.searchParams.get('userId') || user?.id;
+    db.coachRequests = db.coachRequests || [];
+
+    // Find latest request by this user
+    const userRequest = db.coachRequests
+      .filter(r => !r.dismissed && ((requestedUserId && r.userId === requestedUserId) || (user?.phone && r.userPhone === user.phone)))
+      .slice(-1)[0] || null;
+
+    json(res, 200, { request: userRequest });
+  },
+
+  'POST /api/coaches/select': async (req, res) => {
+    const body = await readBody(req);
+    const { coachId } = body;
+    const coach = (db.coaches || []).find(c => c.id === coachId);
+    if (!coach) return json(res, 404, { error: 'Coach not found' });
+    const user = sessionOf(req)?.user;
+    if (user && db.users) {
+      const u = db.users.find(x => x.id === user.id);
+      if (u) {
+        u.dedicatedCoachId = coach.id;
+        u.dedicatedCoachName = coach.name;
+        saveDb();
+      }
+    }
+    json(res, 200, { ok: true, coachId: coach.id, coachName: coach.name });
+  },
+
+  'POST /api/coaches/request': async (req, res) => {
+    const body = await readBody(req);
+    const { coachId, note, goal, packageId, packageTitle, price, userId, userName, userPhone } = body;
+    const coach = (db.coaches || []).find(c => c.id === coachId);
+    if (!coach) return json(res, 404, { error: 'Coach not found' });
+    const sessionUser = sessionOf(req)?.user;
+    db.coachRequests = db.coachRequests || [];
+    const requestRecord = {
+      id: 'cr_' + crypto.randomBytes(4).toString('hex'),
+      coachId,
+      coachName: coach.name,
+      coachSpecialty: coach.specialty,
+      coachPhotoUrl: coach.photoUrl || coach.avatarUrl || '',
+      userId: userId || sessionUser?.id || 'guest_' + crypto.randomBytes(3).toString('hex'),
+      userName: userName || sessionUser?.name || 'کاربر بیو پاد',
+      userPhone: userPhone || sessionUser?.phone || '',
+      packageId: packageId || 'monthly_plan',
+      packageTitle: packageTitle || 'پکیج ماهانه برنامه تمرینی و تغذیه',
+      price: Number(price) || coach.monthlyPackagePrice || 1200000,
+      note: text(note || ''),
+      goal: text(goal || ''),
+      createdAt: new Date().toISOString(),
+      status: 'pending',
+    };
+    db.coachRequests.push(requestRecord);
+    saveDb();
+    json(res, 200, { ok: true, request: requestRecord });
+  },
+
+  'POST /api/coaches/cancel-request': async (req, res) => {
+    const body = await readBody(req);
+    const { requestId } = body;
+    db.coachRequests = db.coachRequests || [];
+    const reqItem = db.coachRequests.find(r => r.id === requestId);
+    if (!reqItem) return json(res, 404, { error: 'Request not found' });
+    reqItem.status = 'canceled';
+    reqItem.canceledAt = new Date().toISOString();
+    saveDb();
+    json(res, 200, { ok: true });
+  },
+
+  'POST /api/coaches/dismiss-request': async (req, res) => {
+    const body = await readBody(req);
+    const { requestId } = body;
+    db.coachRequests = db.coachRequests || [];
+    const reqItem = db.coachRequests.find(r => r.id === requestId);
+    if (reqItem) {
+      reqItem.dismissed = true;
+      saveDb();
+    }
+    json(res, 200, { ok: true });
+  },
+
+  'GET /api/coach/my-trainees': async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    const coachId = url.searchParams.get('coachId') || '';
+    db.trainees = db.trainees || [];
+    const list = coachId ? db.trainees.filter(t => t.coachId === coachId) : db.trainees;
+    const enrichedList = list.map(t => {
+      try {
+        const doc = loadCheckinStore(t.id);
+        const pendingCheckins = (doc?.checkins || []).filter(c => c.status === 'pending_review');
+        const latestCheckin = doc?.checkins?.[0] || null;
+        return {
+          ...t,
+          hasPendingCheckin: pendingCheckins.length > 0,
+          pendingCheckinCount: pendingCheckins.length,
+          latestCheckin: latestCheckin ? {
+            id: latestCheckin.id,
+            weekNumber: latestCheckin.weekNumber,
+            submittedAt: latestCheckin.submittedAt,
+            status: latestCheckin.status,
+            fastingWeightKg: latestCheckin.fastingWeightKg,
+            jointPainCount: (latestCheckin.jointPain || []).length,
+          } : null,
+        };
+      } catch {
+        return t;
+      }
+    });
+    json(res, 200, { trainees: enrichedList });
+  },
+
+  'GET /api/coach/requests': async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    const coachId = url.searchParams.get('coachId') || '';
+    db.coachRequests = db.coachRequests || [];
+    let list = db.coachRequests;
+    if (coachId) {
+      list = list.filter(r => r.coachId === coachId);
+    }
+    json(res, 200, { requests: list });
+  },
+
+  'POST /api/coach/requests/action': async (req, res) => {
+    const body = await readBody(req);
+    const { requestId, action, note } = body;
+    db.coachRequests = db.coachRequests || [];
+    const request = db.coachRequests.find(r => r.id === requestId);
+    if (!request) return json(res, 404, { error: 'Request not found' });
+
+    if (action === 'approve') {
+      request.status = 'approved';
+      request.reviewedAt = new Date().toISOString();
+      request.reviewNote = text(note || 'درخواست شما توسط مربی تایید گردید و برنامه شما به زودی بارگذاری می‌شود.');
+
+      // Assign coach to user
+      const coach = (db.coaches || []).find(c => c.id === request.coachId);
+      if (coach) coach.activeTrainees = (coach.activeTrainees || 0) + 1;
+      if (db.users && request.userId) {
+        const targetUser = db.users.find(u => u.id === request.userId);
+        if (targetUser) {
+          targetUser.dedicatedCoachId = request.coachId;
+          targetUser.dedicatedCoachName = request.coachName;
+          targetUser.dedicatedCoachStatus = 'active';
+          targetUser.dedicatedCoachPackage = request.packageTitle || 'پکیج مربیگری اختصاصی';
+          targetUser.dedicatedCoachApprovedAt = new Date().toISOString();
+        }
+      }
+
+      // Add to trainees list for trainer dashboard
+      db.trainees = db.trainees || [];
+      const traineeRecord = {
+        id: request.userId || 'tr_' + crypto.randomBytes(4).toString('hex'),
+        coachId: request.coachId,
+        coachName: request.coachName,
+        name: request.userName || 'شاگرد جدید',
+        initials: (request.userName || 'ش‌ج').slice(0, 2),
+        phone: request.userPhone || '',
+        goal: request.goal || 'تناسب اندام و هایپرتروفی',
+        level: 'متوسط',
+        membershipTier: request.packageId === 'vip_coaching' ? 'private' : 'semi_private',
+        planStatus: 'active',
+        planExpiryDays: 30,
+        currentPlanName: `دوره اختصاصی ${coach?.name || 'مربی'}`,
+        split: 'Push / Pull / Legs (PPL)',
+        daysPerWeek: 4,
+        biometrics: request.biometrics || { weightKg: 75, bodyFatPct: 15, bmi: 23 },
+        joinedAt: new Date().toISOString(),
+      };
+      const existingTraineeIdx = db.trainees.findIndex(t => t.id === traineeRecord.id);
+      if (existingTraineeIdx >= 0) {
+        db.trainees[existingTraineeIdx] = { ...db.trainees[existingTraineeIdx], ...traineeRecord };
+      } else {
+        db.trainees.unshift(traineeRecord);
+      }
+    } else if (action === 'reject') {
+      request.status = 'rejected';
+      request.reviewedAt = new Date().toISOString();
+      request.reviewNote = text(note || 'متاسفانه به علت تکمیل ظرفیت مربی یا عدم تطابق شرایط، امکان پذیرش در این دوره میسر نشد.');
+    } else {
+      return json(res, 400, { error: 'Invalid action. Must be approve or reject.' });
+    }
+
+    saveDb();
+    json(res, 200, { ok: true, request });
+  },
+
+  'POST /api/coach/profile': async (req, res) => {
+    const body = await readBody(req);
+    const { coachId, photoUrl, bio, specialty, sessionPrice, monthlyPackagePrice, vipPackagePrice, showInDedicatedSheet } = body;
+    db.coaches = db.coaches || [];
+    const coach = db.coaches.find(c => c.id === coachId);
+    if (!coach) return json(res, 404, { error: 'Coach not found' });
+    if (photoUrl !== undefined) coach.photoUrl = text(photoUrl);
+    if (bio !== undefined) coach.bio = text(bio);
+    if (specialty !== undefined) coach.specialty = text(specialty);
+    if (sessionPrice !== undefined) coach.sessionPrice = Number(sessionPrice) || 0;
+    if (monthlyPackagePrice !== undefined) coach.monthlyPackagePrice = Number(monthlyPackagePrice) || 0;
+    if (vipPackagePrice !== undefined) coach.vipPackagePrice = Number(vipPackagePrice) || 0;
+    if (showInDedicatedSheet !== undefined) coach.showInDedicatedSheet = Boolean(showInDedicatedSheet);
+    coach.updatedAt = new Date().toISOString();
+    saveDb();
+    json(res, 200, { ok: true, coach });
+  },
+
+  /* ---------- Challenges Management API ---------- */
+  'GET /api/challenges': async (req, res) => {
+    const user = sessionOf(req)?.user;
+    const url = new URL(req.url, 'http://localhost');
+    const userId = url.searchParams.get('userId') || user?.id || 'guest';
+    const coachId = url.searchParams.get('coachId') || user?.dedicatedCoachId;
+    db.challenges = db.challenges || [];
+
+    const list = db.challenges.filter(ch => {
+      if (ch.isPublic) return true;
+      if (ch.creatorType === 'coach') {
+        if (coachId && ch.coachId === coachId) return true;
+        if (Array.isArray(ch.traineeIds) && (ch.traineeIds.includes(userId) || ch.traineeIds.includes('guest') || ch.traineeIds.length === 0)) return true;
+      }
+      return false;
+    }).map(ch => {
+      const myPart = (ch.participants || []).find(p => p.userId === userId) || null;
+      return {
+        ...ch,
+        isJoined: Boolean(myPart),
+        myProgress: myPart,
+      };
+    });
+
+    json(res, 200, { challenges: list });
+  },
+
+  'POST /api/challenges/join': async (req, res) => {
+    const body = await readBody(req);
+    const { challengeId } = body;
+    const user = sessionOf(req)?.user;
+    const userId = body.userId || user?.id || 'guest';
+    const userName = body.userName || user?.name || 'ورزشکار بیوپاد';
+
+    db.challenges = db.challenges || [];
+    const challenge = db.challenges.find(c => c.id === challengeId);
+    if (!challenge) return json(res, 404, { error: 'Challenge not found' });
+
+    challenge.participants = challenge.participants || [];
+    let part = challenge.participants.find(p => p.userId === userId);
+    if (!part) {
+      part = {
+        userId,
+        userName,
+        progressPct: 0,
+        currentVal: 0,
+        lastCheckinDate: null,
+        completed: false,
+        joinedAt: new Date().toISOString(),
+        history: [],
+      };
+      challenge.participants.push(part);
+      saveDb();
+    }
+    json(res, 200, { ok: true, challenge, participant: part });
+  },
+
+  'POST /api/challenges/leave': async (req, res) => {
+    const body = await readBody(req);
+    const { challengeId } = body;
+    const user = sessionOf(req)?.user;
+    const userId = body.userId || user?.id || 'guest';
+
+    db.challenges = db.challenges || [];
+    const challenge = db.challenges.find(c => c.id === challengeId);
+    if (!challenge) return json(res, 404, { error: 'Challenge not found' });
+
+    challenge.participants = (challenge.participants || []).filter(p => p.userId !== userId);
+    saveDb();
+    json(res, 200, { ok: true });
+  },
+
+  'POST /api/challenges/log': async (req, res) => {
+    const body = await readBody(req);
+    const { challengeId, val, note, mode = 'increment' } = body;
+    const user = sessionOf(req)?.user;
+    const userId = body.userId || user?.id || 'guest';
+    const userName = body.userName || user?.name || 'ورزشکار بیوپاد';
+
+    db.challenges = db.challenges || [];
+    const challenge = db.challenges.find(c => c.id === challengeId);
+    if (!challenge) return json(res, 404, { error: 'Challenge not found' });
+
+    challenge.participants = challenge.participants || [];
+    let part = challenge.participants.find(p => p.userId === userId);
+    if (!part) {
+      part = {
+        userId,
+        userName,
+        progressPct: 0,
+        currentVal: 0,
+        lastCheckinDate: null,
+        completed: false,
+        joinedAt: new Date().toISOString(),
+        history: [],
+      };
+      challenge.participants.push(part);
+    }
+
+    const numericVal = Number(val) || 1;
+    if (mode === 'set') {
+      part.currentVal = numericVal;
+    } else {
+      part.currentVal = (Number(part.currentVal) || 0) + numericVal;
+    }
+
+    const target = Number(challenge.targetValue) || 1;
+    part.progressPct = Math.min(100, Math.round((part.currentVal / target) * 100));
+    if (part.progressPct >= 100) {
+      part.completed = true;
+    }
+    part.lastCheckinDate = new Date().toISOString().slice(0, 10);
+    part.history = part.history || [];
+    part.history.unshift({
+      date: new Date().toISOString(),
+      val: numericVal,
+      note: text(note || ''),
+      resultingVal: part.currentVal,
+    });
+
+    saveDb();
+    json(res, 200, { ok: true, challenge, participant: part });
+  },
+
+  'GET /api/coach/challenges': async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    const coachId = url.searchParams.get('coachId') || '';
+    db.challenges = db.challenges || [];
+    const list = coachId
+      ? db.challenges.filter(c => c.coachId === coachId)
+      : db.challenges.filter(c => c.creatorType === 'coach');
+    json(res, 200, { challenges: list });
+  },
+
+  'POST /api/coach/challenges': async (req, res) => {
+    const body = await readBody(req);
+    const {
+      coachId,
+      coachName,
+      title,
+      description,
+      category,
+      targetValue,
+      targetUnit,
+      exerciseId,
+      exerciseName,
+      durationDays,
+      traineeIds,
+      badgeTitle,
+      rewardPoints,
+    } = body;
+
+    if (!title) return json(res, 400, { error: 'Challenge title is required' });
+
+    db.challenges = db.challenges || [];
+    const id = 'ch_coach_' + crypto.randomBytes(4).toString('hex');
+    const coach = (db.coaches || []).find(c => c.id === coachId);
+
+    const newChallenge = {
+      id,
+      title: text(title),
+      description: text(description || ''),
+      category: category || 'workout_count',
+      creatorType: 'coach',
+      coachId: coachId || coach?.id || 'c_1',
+      coachName: coachName || coach?.name || 'مربی اختصاصی',
+      coachPhoto: coach?.photoUrl || null,
+      targetValue: Number(targetValue) || 10,
+      targetUnit: text(targetUnit || 'جلسه'),
+      exerciseId: exerciseId || null,
+      exerciseName: exerciseName ? text(exerciseName) : null,
+      startDate: new Date().toISOString(),
+      endDate: new Date(Date.now() + (Number(durationDays) || 30) * 86400000).toISOString(),
+      durationDays: Number(durationDays) || 30,
+      rewardPoints: Number(rewardPoints) || 300,
+      badgeTitle: text(badgeTitle || 'ستاره چالش مربی'),
+      isPublic: false,
+      traineeIds: Array.isArray(traineeIds) && traineeIds.length > 0 ? traineeIds : ['tr_1', 'u_1', 'guest'],
+      participants: [],
+      createdAt: new Date().toISOString(),
+    };
+
+    db.challenges.unshift(newChallenge);
+    saveDb();
+    json(res, 200, { ok: true, challenge: newChallenge });
+  },
+
+  'POST /api/coach/challenges/delete': async (req, res) => {
+    const body = await readBody(req);
+    const { id } = body;
+    db.challenges = db.challenges || [];
+    const idx = db.challenges.findIndex(c => c.id === id);
+    if (idx >= 0) {
+      db.challenges.splice(idx, 1);
+      saveDb();
+    }
     json(res, 200, { ok: true });
   },
 
@@ -4778,6 +5641,87 @@ const routes = {
       return true;
     }).slice(0, 10);
     json(res, 200, { announcements: active });
+  },
+
+  /* ---------- Changelog & Release Notes ---------- */
+  'GET /api/changelog': async (req, res) => {
+    db.changelogs = db.changelogs || [];
+    const active = db.changelogs.filter(c => c.active !== false);
+    json(res, 200, { ok: true, changelogs: active, latest: active[0] || null });
+  },
+
+  'GET /api/admin/changelogs': async (req, res) => {
+    if (!requireAdmin(req, res, 'changelog', 'view')) return;
+    db.changelogs = db.changelogs || [];
+    json(res, 200, { ok: true, changelogs: db.changelogs });
+  },
+
+  'POST /api/admin/changelog': async (req, res) => {
+    const admin = requireAdmin(req, res, 'changelog', 'edit');
+    if (!admin) return;
+    const body = await readBody(req);
+    const version = text(body.version || '').trim().slice(0, 30);
+    const title = text(body.title || '').trim().slice(0, 150);
+    if (!version || !title) return json(res, 400, { error: 'شماره نسخه و عنوان الزامی است' });
+
+    db.changelogs = db.changelogs || [];
+    const id = body.id || ('chg_' + crypto.randomBytes(4).toString('hex'));
+    const existingIdx = db.changelogs.findIndex(c => c.id === id);
+
+    const record = {
+      id,
+      version,
+      title,
+      summary: text(body.summary || '').slice(0, 300),
+      releaseDate: body.releaseDate || new Date().toISOString().slice(0, 10),
+      badgeText: text(body.badgeText || 'آپدیت جدید').slice(0, 40),
+      added: Array.isArray(body.added)
+        ? body.added.map(item => {
+            if (typeof item === 'string') return { title: text(item).slice(0, 120), desc: '', tag: 'جدید' };
+            return {
+              title: text(item.title || '').slice(0, 120),
+              desc: text(item.desc || '').slice(0, 300),
+              tag: text(item.tag || 'جدید').slice(0, 30),
+            };
+          }).filter(x => x.title)
+        : [],
+      comingSoon: Array.isArray(body.comingSoon)
+        ? body.comingSoon.map(item => {
+            if (typeof item === 'string') return { title: text(item).slice(0, 120), desc: '', eta: 'بزودی' };
+            return {
+              title: text(item.title || '').slice(0, 120),
+              desc: text(item.desc || '').slice(0, 300),
+              eta: text(item.eta || 'بزودی').slice(0, 40),
+            };
+          }).filter(x => x.title)
+        : [],
+      active: body.active !== false,
+      forcePopup: !!body.forcePopup,
+      updatedAt: new Date().toISOString(),
+      updatedBy: admin.name || 'مدیر سیستم',
+    };
+
+    if (existingIdx >= 0) {
+      db.changelogs[existingIdx] = { ...db.changelogs[existingIdx], ...record };
+    } else {
+      record.createdAt = new Date().toISOString();
+      db.changelogs.unshift(record);
+    }
+
+    saveDb();
+    audit(req, 'admin.changelog.save', { user: admin, version, id });
+    json(res, 200, { ok: true, changelog: record });
+  },
+
+  'POST /api/admin/changelog/delete': async (req, res) => {
+    const admin = requireAdmin(req, res, 'changelog', 'delete');
+    if (!admin) return;
+    const body = await readBody(req);
+    const id = body.id;
+    db.changelogs = (db.changelogs || []).filter(c => c.id !== id);
+    saveDb();
+    audit(req, 'admin.changelog.delete', { user: admin, id });
+    json(res, 200, { ok: true });
   },
 
   /* ---------- Smart Events & Remarketing Rules ---------- */
@@ -5157,6 +6101,206 @@ const routes = {
     json(res, 200, { ok: true });
   },
 
+  /* ---------- Workout Hub & Category Management ---------- */
+  'GET /api/admin/workout-hub/stats': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    db.systemRoutines = db.systemRoutines || [];
+    db.workoutCategories = db.workoutCategories || [];
+    db.trainees = db.trainees || [];
+    db.assignedWorkouts = db.assignedWorkouts || [];
+
+    const totalRoutines = db.systemRoutines.length;
+    const totalCategories = db.workoutCategories.length || 10;
+    const assignedCount = db.assignedWorkouts.length || db.trainees.filter(t => t.currentPlanName).length;
+    const totalExercises = 1420; // total catalog movement bank size
+
+    json(res, 200, {
+      totalWorkouts: totalRoutines,
+      totalCategories,
+      assignedCount,
+      totalExercises,
+    });
+  },
+
+  'GET /api/admin/workout-categories': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    if (!Array.isArray(db.workoutCategories) || db.workoutCategories.length === 0) {
+      db.workoutCategories = [
+        { id: 'cat_hypertrophy', nameFa: 'هایپرتروفی و حجم عضلانی', nameEn: 'Hypertrophy & Muscle Gain', slug: 'hypertrophy', desc: 'برنامه‌های متمرکز بر افزایش حداکثری حجم فیبرهای عضلانی و هایپرتروفی سارکوپلاسمی', color: '#8b5cf6', icon: 'dumbbell', routineCount: 6, exCount: 420 },
+        { id: 'cat_strength', nameFa: 'قدرت و پاورلیفتینگ', nameEn: 'Strength & Power', slug: 'strength', desc: 'تمرکز بر بارهای سنگین، تکرارهای ۱-۵ و افزایش رکورد سه حرکت اصلی', color: '#ef4444', icon: 'barbell', routineCount: 4, exCount: 260 },
+        { id: 'cat_fat_loss', nameFa: 'تفکیک و چربی‌سوزی', nameEn: 'Fat Loss & Conditioning', slug: 'fat_loss', desc: 'روتین‌های پرتراکم همراه با سوپرست و مدارهای چربی‌سوز حفظ‌کننده عضله', color: '#f59e0b', icon: 'flame', routineCount: 5, exCount: 310 },
+        { id: 'cat_calisthenics', nameFa: 'کالیستنیکس و وزن بدن', nameEn: 'Calisthenics & Bodyweight', slug: 'calisthenics', desc: 'تمرینات بدون وزنه و میله بارفیکس برای کنترل، استقامت و تسلط بدنی', color: '#10b981', icon: 'zap', routineCount: 3, exCount: 180 },
+        { id: 'cat_ppl', nameFa: 'اسپلیت پوش / پول / لگز (PPL)', nameEn: 'Push Pull Legs Split', slug: 'ppl', desc: 'تقسیم‌بندی حرکات فشاری، کششی و عضلات پایین‌تنه با ریکاوری مطلوب', color: '#0284c7', icon: 'clipboard', routineCount: 5, exCount: 380 },
+        { id: 'cat_full_body', nameFa: 'فول‌بادی و کل بدن', nameEn: 'Full Body Workouts', slug: 'full_body', desc: 'برنامه‌های ۲ الی ۳ روزه درگیرکننده تمامی گروه‌های عضلانی مناسب افراد پرمشغله', color: '#ec4899', icon: 'activity', routineCount: 4, exCount: 240 },
+        { id: 'cat_upper_lower', nameFa: 'بالاتنه / پایین‌تنه', nameEn: 'Upper / Lower Split', slug: 'upper_lower', desc: 'تفکیک ۴ روزه به دو جلسه بالاتنه و دو جلسه پایین‌تنه با توازن ساختاری', color: '#6366f1', icon: 'layers', routineCount: 3, exCount: 290 },
+        { id: 'cat_cardio', nameFa: 'کاردیو، هوازی و HIIT', nameEn: 'Cardio & HIIT', slug: 'cardio', desc: 'تمرینات اینتروال شدید و استقامتی جهت ارتقای VO2Max و سلامت عروق', color: '#06b6d4', icon: 'heartPulse', routineCount: 3, exCount: 140 },
+        { id: 'cat_mobility', nameFa: 'موبیلیتی و اصلاحی', nameEn: 'Mobility & Rehab', slug: 'mobility', desc: 'بهبود دامنه حرکتی مفاصل، رفع ناهنجاری‌های اسکلتی و پیشگیری از آسیب', color: '#14b8a6', icon: 'shield', routineCount: 2, exCount: 190 },
+        { id: 'cat_combat', nameFa: 'فانکشنال و رزمی', nameEn: 'Combat & Functional', slug: 'combat', desc: 'تمرینات چندمفصله زنجیره‌ای برای سرعت عمل، تعادل و توان چرخشی', color: '#d97706', icon: 'target', routineCount: 2, exCount: 120 },
+      ];
+      saveDb();
+    }
+    json(res, 200, { categories: db.workoutCategories });
+  },
+
+  'POST /api/admin/workout-categories': async (req, res) => {
+    const admin = requireAdmin(req, res, 'routines', 'edit'); if (!admin) return;
+    const body = await readBody(req);
+    const nameFa = text(body.nameFa || '').trim();
+    if (!nameFa) return json(res, 400, { error: 'نام فارسی دسته‌بندی الزامی است' });
+
+    db.workoutCategories = db.workoutCategories || [];
+    const id = body.id ? text(body.id).trim() : ('cat_' + crypto.randomBytes(4).toString('hex'));
+    const categoryRecord = {
+      id,
+      nameFa,
+      nameEn: text(body.nameEn || '').trim(),
+      slug: text(body.slug || body.nameEn || id).toLowerCase().replace(/[^a-z0-9_-]+/g, '-'),
+      desc: text(body.desc || body.description || '').trim(),
+      color: body.color || '#8b5cf6',
+      icon: body.icon || 'dumbbell',
+      routineCount: Number(body.routineCount) || 0,
+      exCount: Number(body.exCount) || 0,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const existingIdx = db.workoutCategories.findIndex(c => c.id === id);
+    if (existingIdx >= 0) {
+      db.workoutCategories[existingIdx] = { ...db.workoutCategories[existingIdx], ...categoryRecord };
+    } else {
+      categoryRecord.createdAt = new Date().toISOString();
+      db.workoutCategories.unshift(categoryRecord);
+    }
+
+    saveDb();
+    audit(req, 'admin.workout_category.save', { user: admin, msg: `${categoryRecord.nameFa} (${id})` });
+    json(res, 200, { ok: true, category: categoryRecord });
+  },
+
+  'POST /api/admin/workout-categories/delete': async (req, res) => {
+    const admin = requireAdmin(req, res, 'routines', 'delete'); if (!admin) return;
+    const body = await readBody(req);
+    const id = text(body.id).trim();
+    if (!id) return json(res, 400, { error: 'شناسه دسته‌بندی الزامی است' });
+    db.workoutCategories = (db.workoutCategories || []).filter(c => c.id !== id);
+    saveDb();
+    audit(req, 'admin.workout_category.delete', { user: admin, msg: id });
+    json(res, 200, { ok: true });
+  },
+
+  'GET /api/admin/assigned-workouts': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    db.assignedWorkouts = db.assignedWorkouts || [];
+    db.trainees = db.trainees || [];
+
+    // Sync from trainees if assignedWorkouts empty
+    if (db.assignedWorkouts.length === 0 && db.trainees.length > 0) {
+      db.assignedWorkouts = db.trainees.map(t => ({
+        id: 'asg_' + t.id,
+        traineeId: t.id,
+        traineeName: t.name,
+        traineePhone: t.phone || '۰۹۱۲۳۴۵۶۷۸۹',
+        traineeGoal: t.goal || 'هایپرتروفی و تناسب اندام',
+        routineId: 'sys_ppl_1',
+        routineName: t.currentPlanName || 'برنامه تفکیکی هایپرتروفی تخصصی',
+        split: t.split || 'Push / Pull / Legs (PPL)',
+        daysPerWeek: t.daysPerWeek || 5,
+        assignedAt: new Date(Date.now() - 86400000 * 14).toISOString(),
+        expiresInDays: t.planExpiryDays || 16,
+        status: t.planStatus || 'active',
+        complianceRate: t.complianceRate || 88,
+        completedSessions: t.sessionQuota?.completedSessions || 12,
+        totalSessions: t.sessionQuota?.totalPackageSessions || 24,
+        coachName: t.coachName || 'مدیر سیستم / مربی ارشد',
+        workoutDays: t.workoutDays || [],
+      }));
+      saveDb();
+    }
+
+    json(res, 200, { assignedWorkouts: db.assignedWorkouts });
+  },
+
+  'POST /api/admin/assign-workout': async (req, res) => {
+    const admin = requireAdmin(req, res, 'routines', 'edit'); if (!admin) return;
+    const body = await readBody(req);
+    const traineeId = text(body.traineeId || '').trim();
+    const routineName = text(body.routineName || body.name || '').trim();
+    if (!traineeId) return json(res, 400, { error: 'انتخاب ورزشکار الزامی است' });
+    if (!routineName) return json(res, 400, { error: 'انتخاب یا نام برنامه الزامی است' });
+
+    db.assignedWorkouts = db.assignedWorkouts || [];
+    db.trainees = db.trainees || [];
+
+    const trainee = db.trainees.find(t => t.id === traineeId) || {
+      id: traineeId,
+      name: text(body.traineeName || 'ورزشکار'),
+      phone: text(body.traineePhone || ''),
+    };
+
+    const id = body.id || ('asg_' + traineeId + '_' + Date.now().toString(36));
+    const assignedRecord = {
+      id,
+      traineeId,
+      traineeName: trainee.name,
+      traineePhone: trainee.phone,
+      traineeGoal: trainee.goal || text(body.goal || 'هایپرتروفی و تناسب اندام'),
+      routineId: text(body.routineId || 'custom_plan'),
+      routineName,
+      split: text(body.split || 'سفارشی'),
+      daysPerWeek: Number(body.daysPerWeek) || 4,
+      assignedAt: new Date().toISOString(),
+      expiresInDays: Number(body.durationDays) || 30,
+      status: 'active',
+      complianceRate: 100,
+      completedSessions: 0,
+      totalSessions: (Number(body.daysPerWeek) || 4) * 4,
+      coachName: admin.name || 'مدیر سیستم',
+      notes: text(body.notes || ''),
+      workoutDays: Array.isArray(body.workoutDays) ? body.workoutDays : [],
+    };
+
+    const existingIdx = db.assignedWorkouts.findIndex(a => a.traineeId === traineeId);
+    if (existingIdx >= 0) {
+      db.assignedWorkouts[existingIdx] = assignedRecord;
+    } else {
+      db.assignedWorkouts.unshift(assignedRecord);
+    }
+
+    // Also sync to trainee record in db.trainees
+    const tIdx = db.trainees.findIndex(t => t.id === traineeId);
+    if (tIdx >= 0) {
+      db.trainees[tIdx].currentPlanName = routineName;
+      db.trainees[tIdx].split = assignedRecord.split;
+      db.trainees[tIdx].daysPerWeek = assignedRecord.daysPerWeek;
+      db.trainees[tIdx].planStatus = 'active';
+      db.trainees[tIdx].planExpiryDays = assignedRecord.expiresInDays;
+      if (assignedRecord.workoutDays.length > 0) {
+        db.trainees[tIdx].workoutDays = assignedRecord.workoutDays;
+      }
+    }
+
+    saveDb();
+    audit(req, 'admin.workout.assign', { user: admin, msg: `${routineName} -> ${trainee.name}` });
+    json(res, 200, { ok: true, assignedWorkout: assignedRecord });
+  },
+
+  'POST /api/admin/unassign-workout': async (req, res) => {
+    const admin = requireAdmin(req, res, 'routines', 'edit'); if (!admin) return;
+    const body = await readBody(req);
+    const traineeId = text(body.traineeId || '').trim();
+    if (!traineeId) return json(res, 400, { error: 'شناسه ورزشکار الزامی است' });
+
+    db.assignedWorkouts = (db.assignedWorkouts || []).filter(a => a.traineeId !== traineeId);
+    const tIdx = (db.trainees || []).findIndex(t => t.id === traineeId);
+    if (tIdx >= 0) {
+      db.trainees[tIdx].planStatus = 'unassigned';
+      db.trainees[tIdx].currentPlanName = null;
+    }
+
+    saveDb();
+    audit(req, 'admin.workout.unassign', { user: admin, msg: traineeId });
+    json(res, 200, { ok: true });
+  },
+
   /* ---------- Coupons & Promotional Campaigns ---------- */
   'GET /api/admin/coupons': async (req, res) => {
     if (!requireAdmin(req, res)) return;
@@ -5523,9 +6667,6 @@ const routes = {
     audit(req, 'admin.article.save', { user: admin, msg: `${article.title} (${article.id})` });
     json(res, 200, { ok: true, article });
   },
-    audit(req, 'admin.article.save', { user: admin, msg: `${article.title} (${article.id})` });
-    json(res, 200, { ok: true, article });
-  },
 
   'POST /api/admin/articles/status': async (req, res) => {
     const admin = requireAdmin(req, res, 'articles', 'edit'); if (!admin) return;
@@ -5733,6 +6874,9 @@ const routes = {
   /* ---------- Weekly Diet & Nutrition Regimen ---------- */
   ...dietRoutes({ json, readBody, readSession }),
 
+  /* ---------- Weekly Check-ins (Physique, Sleep, Energy & Joint Health) ---------- */
+  ...checkinRoutes({ json, readBody, readSession }),
+
   /* ---------- Gym Membership & Club Pass ---------- */
   ...membershipRoutes({ json, readBody, readSession, sendPush }),
 
@@ -5821,6 +6965,8 @@ const server = http.createServer(async (req, res) => {
   if (mm) { key = req.method + ' /api/media/{hash}'; req.mediaHash = mm[1]; }
   const emm = /^\/api\/exercise-media\/([a-zA-Z0-9_.-]+)$/.exec(url.pathname);
   if (emm) { key = req.method + ' /api/exercise-media/{file}'; req.mediaFile = emm[1]; }
+  const fmm = /^\/api\/calorie\/foods\/([a-zA-Z0-9_.-]+)$/.exec(url.pathname);
+  if (fmm) { key = req.method + ' /api/calorie/foods/{id}'; req.foodId = fmm[1]; }
   const handler = routes[key];
   if (!handler) return json(res, 404, { error: 'not found' });
   if (!csrfOk(req, key)) {

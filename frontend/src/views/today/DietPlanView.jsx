@@ -29,6 +29,8 @@ import {
 import DietDayEditorSheet from '../../domains/today/features/diet-regimen/DietDayEditorSheet.jsx'
 import DietRegimenInfoModal from '../../domains/today/features/diet-regimen/DietRegimenInfoModal.jsx'
 import DietUgcShareModal from '../../domains/today/features/diet-regimen/DietUgcShareModal.jsx'
+import FeatureUnlockGate from '../../components/ui/FeatureUnlockGate.jsx'
+import { DIETARY_STYLE_OPTIONS, withProfileUpdated } from '../../lib/profile/profile-model.js'
 
 export default function DietPlanView() {
   const nav = useNavigate()
@@ -51,6 +53,8 @@ export default function DietPlanView() {
   const plan = useMemo(() => getActiveDietPlan(S, false), [S?.dietPlan])
   const activeDayRegimen = useMemo(() => (plan ? getDayRegimen(plan, selectedDayIdx) : null), [plan, selectedDayIdx])
   const activeDayTotals = useMemo(() => calculateRegimenDayTotals(activeDayRegimen), [activeDayRegimen])
+
+  const hasDietaryStyle = Boolean(S?.profile?.dietaryStyle && S?.profile?.dietaryStyle !== 'none')
 
   // Today UGC data
   const todayRegimenData = useMemo(() => getTodayRegimen(S, todayISO(), false), [S, S?.dietPlan])
@@ -394,6 +398,33 @@ export default function DietPlanView() {
         />
       )}
 
+      {/* Feature Unlock Gate if dietaryStyle was skipped in questionnaire */}
+      {!hasDietaryStyle && (
+        <FeatureUnlockGate
+          featureName={isFa ? 'برنامه رژیم غذایی' : 'Diet Regimen'}
+          featureBadge={isFa ? 'نیاز به تعیین سبک رژیم' : 'Diet Style Required'}
+          icon="apple"
+          title={isFa ? 'فعال‌سازی پلن رژیم بر اساس سبک غذایی شما' : 'Unlock Diet Regimen'}
+          description={isFa
+            ? 'در پرسشنامه این فیلد را رد کرده بودید. اکنون با انتخاب سبک تغذیه خود، این بخش آنلاک می‌شود.'
+            : 'You skipped this in the questionnaire. Select your dietary style to unlock this feature.'}
+          options={DIETARY_STYLE_OPTIONS.map(d => ({
+            value: d.id,
+            label: isFa ? d.labelFa : d.id,
+            icon: 'sparkles',
+          }))}
+          defaultValue="balanced"
+          unlockText={isFa ? 'تکمیل سبک رژیم و آنلاک بخش' : 'Unlock Diet Plan'}
+          onUnlock={style => {
+            update(s => {
+              const next = withProfileUpdated(s, { dietaryStyle: style })
+              Object.assign(s, next)
+            })
+            toast(isFa ? 'سبک رژیم غذایی شما با موفقیت ثبت و بخش آنلاک شد!' : 'Diet style saved!')
+          }}
+        />
+      )}
+
       {/* 2. Empty State View if no plan exists */}
       {!plan ? (
         <div className="card p-6 border border-black/5 dark:border-white/5 rounded-3xl bg-[var(--surface-1)] text-center my-6 shadow-sm">
@@ -444,6 +475,55 @@ export default function DietPlanView() {
         </div>
       ) : (
         <>
+          {/* Dedicated Coach Prescription Hero Banner */}
+          {(plan.isCoachPrescribed || plan.authorRole === 'coach') && (
+            <div className="mb-4 p-4 rounded-3xl bg-gradient-to-br from-emerald-500/15 via-[var(--surface-1)] to-blue-500/10 border-2 border-emerald-500/35 shadow-sm space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-black border border-emerald-500/30">
+                    👨‍🏫
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-black text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full bg-emerald-500/20">
+                        ★ رژیم اختصاصی مربی رسمی
+                      </span>
+                      <span className="text-[10.5px] text-[var(--label-3)]">
+                        تایید شده فدراسیون
+                      </span>
+                    </div>
+                    <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 mt-0.5">
+                      تجویز شده توسط {plan.coachName || plan.author || 'مربی رسمی بیو پاد'}
+                    </h3>
+                  </div>
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-black shadow-xs">
+                  <Icon name="shield" size={12} />
+                  <span>پروتکل رسمی فعال</span>
+                </div>
+              </div>
+
+              {(plan.notes || plan.generalNotes) && (
+                <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs space-y-1">
+                  <div className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                    <Icon name="sparkles" size={13} />
+                    <span>دستورالعمل و توصیه مربی به شما:</span>
+                  </div>
+                  <p className="text-[11.5px] text-[var(--label)] m-0 leading-relaxed font-medium">
+                    {plan.notes || plan.generalNotes}
+                  </p>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between text-[10.5px] text-[var(--label-3)] pt-1 border-t border-black/5 dark:border-white/5">
+                <span>🔒 اهداف کالری و درشت‌مغذی‌ها مستقیماً با کالری‌شمار و پرونده ورزشی شما هماهنگ شده است.</span>
+                {plan.prescribedAt && (
+                  <span className="font-mono">تاریخ تجویز: {toPersianDigits(plan.prescribedAt.slice(0, 10))}</span>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* 3. Top Weekly Intelligence & Sync Card */}
           <div className="card mb-4 p-4 border border-black/5 dark:border-white/5 rounded-2xl bg-[var(--surface-1)]">
             <div className="flex items-start justify-between gap-3 mb-3">

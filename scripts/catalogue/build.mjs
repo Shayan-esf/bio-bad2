@@ -25,7 +25,7 @@ const CAT = path.join(ROOT, 'catalogue')
 const SRC = path.join(ROOT, 'frontend/src')
 const check = process.argv.includes('--check')
 
-const { exercises, i18n, problems } = validateCatalogue(CAT)
+const { exercises, i18n, coaching, problems } = validateCatalogue(CAT)
 if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)
@@ -69,6 +69,8 @@ for (const e of exercises) {
   }
 }
 files['frontend/src/lib/exercise/exercise-muscle-map.json'] = JSON.stringify(muscleMap, null, 1) + '\n'
+files['frontend/src/lib/exercise/exercise-coaching-data.js'] = header +
+  'export const COACHING_DATA = ' + JSON.stringify(coaching || {}, null, 2) + '\n'
 
 const pack = (obj) => header + 'export default ' + JSON.stringify(obj) + '\n'
 const byId = (pick) => Object.fromEntries(exercises.filter(e => !e.variantOf).map(e => [e.id, pick(e)]).filter(([, v]) => v && (!Array.isArray(v) || v.length)))

@@ -1,22 +1,30 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import { todayISO } from '../../../lib/i18n/format.js'
 import { useStore } from '../../../store/core/useStore.js'
 import { useUI } from '../../../store/ui/useUI.js'
+import { api } from '../../../lib/api/api.js'
 import Icon from '../../../components/ui/Icon.jsx'
 import { exercisePicker } from '../../../sheets.jsx'
 import { exerciseNameText } from '../../../lib/i18n/format.js'
 import { exerciseNameFor } from '../../../lib/i18n/i18n.js'
 import { EXIDX } from '../../../lib/exercise/exercises.js'
 import { findExerciseInText } from '../../../lib/assistant/assistant-exercise-matcher.js'
+import { getRoutineBankCatalog } from '../../../lib/workout/trial-plan.js'
 import {
   ensureTrainerState,
   addClass,
   updateClass,
   deleteClass,
   saveAttendance,
+  getGhostCoach,
+  setGhostCoach,
+  clearGhostCoach,
+  isCoachUser,
 } from '../../../lib/trainer/trainer.js'
+import { DEFAULT_COACHES } from '../../../views/settings/DedicatedCoachSheet.jsx'
+import { saveDietPlan } from '../../../lib/diet/diet-api.js'
 
 // Subcomponents & Features
 import CoachKpiRibbon from '../components/CoachKpiRibbon.jsx'
@@ -33,6 +41,15 @@ import CoachNotesLogsSection from '../features/notes-logs/CoachNotesLogsSection.
 import CoachGymMembershipSection from '../features/gym-membership/CoachGymMembershipSection.jsx'
 import CoachFeedbackChatSection from '../features/feedback-chat/CoachFeedbackChatSection.jsx'
 import PlanExportModal from '../features/export-plan/PlanExportModal.jsx'
+import CoachStudentRequestsSection from '../features/requests/CoachStudentRequestsSection.jsx'
+import CoachProfileSettingsModal from '../features/profile/CoachProfileSettingsModal.jsx'
+import TraineePhysiologySection from '../features/body-analysis/TraineePhysiologySection.jsx'
+import TraineeMilestoneRoadmapSection from '../features/milestone-roadmap/TraineeMilestoneRoadmapSection.jsx'
+import CoachRoutineBankModal from '../features/workout-builder/CoachRoutineBankModal.jsx'
+import CoachChallengeCreatorModal from '../features/challenges/CoachChallengeCreatorModal.jsx'
+import TraineeCheckinsSection from '../features/checkins/TraineeCheckinsSection.jsx'
+import CoachActionCenterCard from '../components/CoachActionCenterCard.jsx'
+import QuickFollowUpModal from '../features/trainees-directory/components/QuickFollowUpModal.jsx'
 
 // Initial trainees database
 const INITIAL_TRAINEES = [
@@ -52,6 +69,8 @@ const INITIAL_TRAINEES = [
     daysPerWeek: 5,
     daysSinceLastSession: 1,
     churnRiskLevel: 'low',
+    hasPendingCheckin: true,
+    pendingCheckinCount: 1,
     sessionQuota: {
       totalPackageSessions: 24,
       completedSessions: 18,
@@ -357,6 +376,96 @@ export default function CoachTraineesView() {
   const nav = useNavigate()
 
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
+  const isCoach = isCoachUser(user, S)
+
+  // Ghost Mode state & listener
+  const [ghostCoach, setGhostCoachState] = useState(() => getGhostCoach())
+  const [availableCoaches, setAvailableCoaches] = useState(DEFAULT_COACHES)
+  const [showCoachSwitchModal, setShowCoachSwitchModal] = useState(false)
+  const [showProfileModal, setShowProfileModal] = useState(false)
+  const [showChallengeModal, setShowChallengeModal] = useState(false)
+  const [pendingRequestsCount, setPendingRequestsCount] = useState(0)
+
+  useEffect(() => {
+    const handleGhost = () => setGhostCoachState(getGhostCoach())
+    window.addEventListener('ghost-coach-change', handleGhost)
+    return () => window.removeEventListener('ghost-coach-change', handleGhost)
+  }, [])
+
+  // Guard access: strictly for admin, actual coach user, or active ghost mode
+  useEffect(() => {
+    if (!user?.admin && !isCoach && !ghostCoach) {
+      nav('/home', { replace: true })
+    }
+  }, [user, isCoach, ghostCoach, nav])
+
+  // Fetch coach list for ghost switcher
+  useEffect(() => {
+    if (user?.admin || ghostCoach) {
+      api('/api/admin/coaches')
+        .then(res => {
+          if (Array.isArray(res?.coaches) && res.coaches.length > 0) {
+            setAvailableCoaches(res.coaches)
+          }
+        })
+        .catch(() => {})
+    }
+  }, [user?.admin, ghostCoach])
+
+  // Fetch pending student requests count
+  const fetchPendingCount = () => {
+    const coachId = ghostCoach?.id || user?.coachId || ''
+    api(`/api/coach/requests?coachId=${encodeURIComponent(coachId)}`)
+      .then(res => {
+        if (Array.isArray(res?.requests)) {
+          const count = res.requests.filter(r => r.status === 'pending').length
+          setPendingRequestsCount(count)
+        }
+      })
+      .catch(() => {})
+  }
+
+  useEffect(() => {
+    fetchPendingCount()
+  }, [ghostCoach, user])
+
+  // Reload approved trainees from server
+  const loadApprovedTrainees = () => {
+    const coachId = ghostCoach?.id || user?.coachId || ''
+    api(`/api/coach/my-trainees?coachId=${encodeURIComponent(coachId)}`)
+      .then(res => {
+        if (Array.isArray(res?.trainees) && res.trainees.length > 0) {
+          setTraineesList(prev => {
+            const map = new Map(prev.map(t => [t.id, t]))
+            res.trainees.forEach(serverT => {
+              const existing = map.get(serverT.id)
+              map.set(serverT.id, {
+                workoutDays: [],
+                nutrition: { targetCalories: 2400, proteinGrams: 165, carbsGrams: 240, fatsGrams: 65, waterTargetLiters: 3 },
+                billing: { subscriptionStatus: 'active', monthlyTuitionToman: 1400000, cycleEndDate: '۱۴۰۵/۰۲/۱۵', daysRemaining: 30, receipts: [] },
+                notes: { injuries: 'ندارد', prohibitedExercises: 'ندارد', coachLogs: [] },
+                ...existing,
+                ...serverT,
+              })
+            })
+            return Array.from(map.values())
+          })
+        }
+      })
+      .catch(() => {})
+  }
+
+  // Fetch real-time approved trainees from server & sync with coach roster
+  useEffect(() => {
+    loadApprovedTrainees()
+  }, [ghostCoach, user])
+
+  const handleTraineeApproved = () => {
+    fetchPendingCount()
+    loadApprovedTrainees()
+  }
+
   const bodyweightLogs = S?.bodyweight || EMPTY_LOGS
   const measurementsLogs = S?.measurements || EMPTY_LOGS
   const subscriptionState = S?.subscription || EMPTY_SUB
@@ -402,6 +511,10 @@ export default function CoachTraineesView() {
   const [selectedClassForAttendance, setSelectedClassForAttendance] = useState(null)
   const [isIntakeModalOpen, setIsIntakeModalOpen] = useState(false)
   const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+  const [isRoutineBankModalOpen, setIsRoutineBankModalOpen] = useState(false)
+  const [isFollowUpModalOpen, setIsFollowUpModalOpen] = useState(false)
+  const [followUpTrainee, setFollowUpTrainee] = useState(null)
+  const [followUpContext, setFollowUpContext] = useState('at_risk')
   const [intakeForm, setIntakeForm] = useState({
     name: '',
     age: '',
@@ -428,6 +541,7 @@ export default function CoachTraineesView() {
     if (traineeFilter === 'needs_renewal' && t.planStatus !== 'needs_renewal') return false
     if (traineeFilter === 'active' && t.planStatus !== 'active') return false
     if (traineeFilter === 'expired' && t.planStatus !== 'expired') return false
+    if (traineeFilter === 'pending_checkin' && !t.hasPendingCheckin) return false
     return true
   })
 
@@ -464,9 +578,36 @@ export default function CoachTraineesView() {
     )
   }
 
+  const handleOpenFollowUp = (trainee, context = 'at_risk') => {
+    setFollowUpTrainee(trainee)
+    setFollowUpContext(context)
+    setIsFollowUpModalOpen(true)
+  }
+
+  const handleExtendTraineePlan = traineeId => {
+    setTraineesList(prevList =>
+      prevList.map(t => {
+        if (t.id !== traineeId) return t
+        const prevQuota = t.sessionQuota || { totalPackageSessions: 12, completedSessions: 0, remainingSessions: 0 }
+        toast(`دوره ورزشی «${t.name}» به مدت ۴ هفته و ۱۲ جلسه تمدید شد.`)
+        return {
+          ...t,
+          planStatus: 'active',
+          planExpiryDays: (t.planExpiryDays || 0) + 28,
+          churnRiskLevel: 'low',
+          sessionQuota: {
+            ...prevQuota,
+            totalPackageSessions: prevQuota.totalPackageSessions + 12,
+            remainingSessions: prevQuota.remainingSessions + 12,
+          },
+        }
+      })
+    )
+  }
+
   const handleReEngageTrainee = (trainee, e) => {
     e?.stopPropagation()
-    toast(`پیامک پیگیری و بررسی علت غیبت برای ${trainee.name} ارسال شد.`)
+    handleOpenFollowUp(trainee, 'at_risk')
   }
 
   // Gym Classes Management Handlers (connected to store & backend)
@@ -617,13 +758,24 @@ export default function CoachTraineesView() {
       })
     )
     useStore.getState().update(draft => {
-      if (dietPlan) draft.dietPlan = dietPlan
+      const coachLabel = selectedTrainee?.coachName || 'مربی رسمی بیو پاد'
+      if (dietPlan) {
+        draft.dietPlan = {
+          ...dietPlan,
+          isCoachPrescribed: true,
+          coachName: coachLabel,
+          coachId: selectedTrainee?.coachId || '',
+          prescribedAt: dietPlan.prescribedAt || new Date().toISOString(),
+        }
+      }
       if (!draft.calories) draft.calories = {}
       draft.calories.goals = {
         calories: nutrition.targetCalories,
         protein: nutrition.proteinGrams,
         carbs: nutrition.carbsGrams,
         fat: nutrition.fatsGrams,
+        isCoachLocked: true,
+        coachName: coachLabel,
       }
       if (!draft.nutrition) draft.nutrition = { targets: {}, presets: [], logs: {} }
       draft.nutrition.targets = {
@@ -632,6 +784,8 @@ export default function CoachTraineesView() {
         carbs: nutrition.carbsGrams,
         fat: nutrition.fatsGrams,
         water: nutrition.waterTargetLiters,
+        isCoachLocked: true,
+        coachName: coachLabel,
       }
       if (nutrition.supplements?.length) {
         draft.nutrition.presets = nutrition.supplements.map(s => ({
@@ -642,7 +796,21 @@ export default function CoachTraineesView() {
         }))
       }
     })
+
+    if (dietPlan) {
+      const targetUid = selectedTrainee?.userId || selectedTrainee?.id
+      saveDietPlan(dietPlan, targetUid).catch(err => {
+        console.warn('saveDietPlan error:', err)
+      })
+    }
+
     toast(`رژیم غذایی و مکمل‌های «${selectedTrainee.name}» با موفقیت همگام‌سازی شد!`)
+  }
+
+  const handleSendDietPlan = async (nutrition, dietPlan) => {
+    if (!selectedTrainee) return
+    handleUpdateNutrition(nutrition, dietPlan)
+    toast(`رژیم غذایی اختصاصی با موفقیت به پروفایل «${selectedTrainee.name}» ارسال شد و برای شاگرد فعال گردید!`)
   }
 
   const handleLogWeighIn = ({ w, note }) => {
@@ -791,76 +959,63 @@ export default function CoachTraineesView() {
   }
 
   const handleOpenTemplateModal = () => {
-    openSheet(close => (
-      <div className="p-4 sm:p-5 space-y-4 text-start font-sans">
-        <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-amber-500 font-black text-base">✨</span>
-            <h3 className="text-sm sm:text-base font-extrabold text-[var(--label)] m-0">
-              الگوهای استاندارد و آماده مربی (Starter Splits)
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={close}
-            className="p-1 rounded-lg text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer"
-          >
-            <Icon name="x" size={17} />
-          </button>
-        </div>
+    setIsRoutineBankModalOpen(true)
+  }
 
-        <p className="text-xs text-[var(--label-3)] m-0 leading-relaxed">
-          یک سیستم اسپلیت انتخاب کنید تا جلسات و حرکات استاندارد کاتالوگ در برنامه این شاگرد جایگذاری شود:
-        </p>
+  const handleSelectStarterTemplate = tpl => {
+    setTraineesList(prevList =>
+      prevList.map(t => {
+        if (t.id !== selectedTrainee.id) return t
+        return {
+          ...t,
+          split: tpl.title.split('(')[0].trim(),
+          workoutDays: structuredClone(tpl.days),
+        }
+      })
+    )
+    setActiveDayIdx(0)
+    toast(`الگوی «${tpl.title}» روی برنامه شاگرد اعمال شد.`)
+  }
 
-        <div className="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
-          {STARTER_TEMPLATES.map(tpl => (
-            <div
-              key={tpl.id}
-              onClick={() => {
-                setTraineesList(prevList =>
-                  prevList.map(t => {
-                    if (t.id !== selectedTrainee.id) return t
-                    return {
-                      ...t,
-                      split: tpl.title.split('(')[0].trim(),
-                      workoutDays: structuredClone(tpl.days),
-                    }
-                  })
-                )
-                setActiveDayIdx(0)
-                close()
-                toast(`الگوی «${tpl.title}» روی برنامه شاگرد اعمال شد.`)
-              }}
-              className="p-3.5 rounded-2xl bg-[var(--surface-2)] hover:bg-black/5 dark:hover:bg-white/5 border border-[var(--sep)] hover:border-amber-500/50 cursor-pointer transition-all flex items-start justify-between gap-3 group"
-            >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-black text-[var(--label)] group-hover:text-amber-600 transition-colors">
-                    {tpl.title}
-                  </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold">
-                    {toPersianDigits(tpl.days.length)} روز
-                  </span>
-                </div>
-                <p className="text-[11px] text-[var(--label-3)] m-0 leading-relaxed">
-                  {tpl.desc}
-                </p>
-                <div className="text-[10.5px] text-[var(--label-2)] pt-1 flex items-center gap-1.5 flex-wrap">
-                  {tpl.days.map(d => (
-                    <span key={d.dayId} className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--sep)] text-[10px]">
-                      {d.title.split(':')[0]}
-                    </span>
-                  ))}
-                </div>
-              </div>
+  const handleSelectRoutineBankPlan = item => {
+    const importedDays = (item.plan?.routines || []).map((r, rIdx) => ({
+      dayId: `day_${Date.now()}_${rIdx}`,
+      title: r.name || `جلسه ${toPersianDigits(rIdx + 1)}`,
+      targetMuscles: r.name || 'عضلات هدف',
+      exercises: (r.ex || []).map(exTuple => {
+        const exId = Array.isArray(exTuple) ? exTuple[0] : exTuple.id
+        const sets = Array.isArray(exTuple) ? exTuple[1] : exTuple.sets
+        const reps = Array.isArray(exTuple) ? exTuple[2] : exTuple.reps
+        const load = Array.isArray(exTuple) ? exTuple[3] : exTuple.load
+        const catEx = EXIDX[exId]
+        const exName = catEx ? exerciseNameFor(catEx) : (typeof exId === 'string' ? exId : 'حرکت ورزشی')
+        return {
+          id: String(exId),
+          name: exName,
+          sets: Number(sets) || 3,
+          reps: String(reps || '10-12'),
+          rpe: '8',
+          restSec: 75,
+          load: load ? `${load}kg` : '',
+          setType: 'normal',
+          cue: catEx?.instructions?.[0] || 'فرم استاندارد و تمرکز بر دامنه کامل حرکتی',
+        }
+      }),
+    }))
 
-              <Icon name="chevronLeft" size={16} className="text-[var(--label-3)] group-hover:text-amber-500 shrink-0 mt-1 transition-colors" />
-            </div>
-          ))}
-        </div>
-      </div>
-    ))
+    setTraineesList(prevList =>
+      prevList.map(t => {
+        if (t.id !== selectedTrainee.id) return t
+        return {
+          ...t,
+          split: item.planTitleFa,
+          currentPlanName: item.planTitleFa,
+          workoutDays: importedDays,
+        }
+      })
+    )
+    setActiveDayIdx(0)
+    toast(`برنامه «${item.planTitleFa}» از بانک روتین‌ها با موفقیت درون‌ریزی شد!`)
   }
 
   const handleUpdateExerciseField = (exId, field, val) => {
@@ -923,8 +1078,77 @@ export default function CoachTraineesView() {
     toast('جلسه تمرینی حذف شد.')
   }
 
+  if (!user?.admin && !isCoach && !ghostCoach) return null
+
   return (
     <div className="w-full max-w-6xl mx-auto px-2.5 py-3 sm:p-6 pb-24 space-y-3.5 sm:space-y-5 text-start font-sans select-text">
+      {/* Ghost Impersonation Banner (Visible when admin is viewing as a coach) */}
+      {ghostCoach && (
+        <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-purple-900/95 via-indigo-950/95 to-slate-900/95 text-white border border-purple-500/40 shadow-xl flex items-center justify-between gap-3 flex-wrap animate-[fadeIn_0.15s_ease-out]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-purple-500/25 text-purple-300 flex items-center justify-center text-lg font-black shrink-0 border border-purple-400/30">
+              👁
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 border border-purple-400/40">
+                  حالت گوست فعال (Ghost Mode)
+                </span>
+                <span className="text-sm font-black truncate">
+                  در حال مشاهده پنل: استاد {ghostCoach.name}
+                </span>
+              </div>
+              <p className="text-[11px] text-purple-200/80 m-0 mt-0.5 truncate">
+                تخصص: {ghostCoach.specialty || 'بدنسازی و فیتنس'} · شناسه: {ghostCoach.id} · دسترسی مربیگری
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            {/* Quick Switch Coach Modal Trigger */}
+            <button
+              type="button"
+              onClick={() => setShowCoachSwitchModal(true)}
+              className="px-3 py-1.5 rounded-xl bg-purple-500/30 hover:bg-purple-500/50 active:scale-95 text-purple-100 font-bold text-xs border border-purple-400/30 transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <Icon name="arrowLeftRight" size={13} />
+              <span>تغییر مربی</span>
+            </button>
+
+            {/* Exit Ghost Mode */}
+            <button
+              type="button"
+              onClick={() => {
+                clearGhostCoach()
+                toast('از حالت گوست خارج شدید.')
+                nav('/admin?tab=coaches')
+              }}
+              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-xs border border-white/20 transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <Icon name="xmark" size={12} />
+              <span>خروج و بازگشت به ادمین</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Admin Quick Ghost Mode Trigger (If admin entered without picking a coach) */}
+      {(user?.admin && !ghostCoach) && (
+        <div className="p-2.5 px-3.5 rounded-2xl bg-purple-500/[0.08] dark:bg-purple-950/20 border border-purple-500/20 flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-purple-700 dark:text-purple-300 font-bold min-w-0 truncate">
+            <span>👁</span>
+            <span className="truncate">پنل مربیان در نمای عمومی ادمین · مشاهده پنل مربیان در حالت گوست:</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowCoachSwitchModal(true)}
+            className="px-2.5 py-1 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] shrink-0 border-0 cursor-pointer"
+          >
+            انتخاب مربی گوست
+          </button>
+        </div>
+      )}
+
       {/* Top Header Card */}
       <div className="p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[var(--surface)] to-transparent border border-amber-500/20 shadow-xs flex items-center justify-between flex-wrap gap-3 sm:gap-4">
         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
@@ -934,17 +1158,43 @@ export default function CoachTraineesView() {
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <h1 className="text-sm sm:text-xl font-black text-[var(--label)] m-0 truncate">
-                پنل مدیریت مربی و باشگاه ورزشی
+                {ghostCoach ? `پنل مربیگری: ${ghostCoach.name}` : 'پنل مدیریت مربی و باشگاه ورزشی'}
               </h1>
-      
+              {ghostCoach && (
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-600 dark:text-purple-300 border border-purple-500/30">
+                  گوست
+                </span>
+              )}
             </div>
             <p className="text-[11px] sm:text-xs text-[var(--label-3)] m-0 mt-0.5 sm:mt-1 truncate">
-              مدیریت هوشمند شاگردان VIP، سانس‌های کلاسی و تدوین برنامه‌های ورزشی و تغذیه
+              {ghostCoach
+                ? `مشاهده به عنوان ${ghostCoach.name} · ${ghostCoach.specialty || 'مربی رسمی بیوپاد'}`
+                : 'مدیریت هوشمند شاگردان VIP، سانس‌های کلاسی و تدوین برنامه‌های ورزشی و تغذیه'}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowChallengeModal(true)}
+            className="p-1.5 sm:p-2 px-3 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25 border border-indigo-500/30 cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-bold"
+            title="تعریف چالش جدید برای شاگردان"
+          >
+            <span>🏆</span>
+            <span className="hidden sm:inline">تعریف چالش شاگردان</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowProfileModal(true)}
+            className="p-1.5 sm:p-2 rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] border border-[var(--sep)] cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-bold"
+            title="تنظیمات پروفایل و پکیج‌های مربی"
+          >
+            <Icon name="gear" size={15} />
+            <span className="hidden sm:inline">تنظیمات مربیگری</span>
+          </button>
+
           <button
             type="button"
             onClick={() => nav(-1)}
@@ -958,7 +1208,7 @@ export default function CoachTraineesView() {
 
       {/* Main Mode Navigation Tabs (Pill Segmented Control with Prominent Spacing & Visual Hierarchy) */}
       <div className="p-1 sm:p-2 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-sm">
-        <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setActiveMainTab('dashboard')}
@@ -972,8 +1222,30 @@ export default function CoachTraineesView() {
               <Icon name="dumbbell" size={13} />
             </div>
             <span className="text-xs sm:text-sm whitespace-nowrap">
-              داشبورد کلاس‌ها
+              داشبورد و کلاس‌ها
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveMainTab('requests')}
+            className={`py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
+              activeMainTab === 'requests'
+                ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md font-black'
+                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
+            }`}
+          >
+            <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center shrink-0 ${activeMainTab === 'requests' ? 'bg-white/20 text-white' : 'text-emerald-500 bg-emerald-500/10'}`}>
+              <Icon name="bell" size={13} />
+            </div>
+            <span className="text-xs sm:text-sm whitespace-nowrap">
+              درخواست‌ها
+            </span>
+            {pendingRequestsCount > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black animate-pulse">
+                {toPersianDigits(pendingRequestsCount)}
+              </span>
+            )}
           </button>
 
           <button
@@ -995,11 +1267,32 @@ export default function CoachTraineesView() {
         </div>
       </div>
 
+      {/* VIEW: Coach Student Requests Section */}
+      {activeMainTab === 'requests' && (
+        <CoachStudentRequestsSection
+          coachId={ghostCoach?.id || user?.coachId || ''}
+          coachName={ghostCoach?.name || user?.name || 'مربی بیوپاد'}
+          onTraineeApproved={() => {
+            loadApprovedTrainees()
+            fetchPendingCount()
+          }}
+          toast={toast}
+        />
+      )}
+
       {/* VIEW 1: Integrated Dashboard (KPI Hub + Gym Classes + Trainees Directory) */}
       {activeMainTab === 'dashboard' && (
         <div className="space-y-6">
           {/* KPI Stats Ribbon */}
           <CoachKpiRibbon />
+
+          {/* Rapid Action Center & Anti-Churn Telemetry */}
+          <CoachActionCenterCard
+            trainees={traineesList}
+            onOpenDossier={handleOpenTraineeDossier}
+            onOpenFollowUp={handleOpenFollowUp}
+            onExtendPlan={handleExtendTraineePlan}
+          />
 
           {/* Gym Classes Section */}
           <GymClassesSection
@@ -1028,6 +1321,7 @@ export default function CoachTraineesView() {
             onReEngageTrainee={handleReEngageTrainee}
             onPunchTraineeSession={handlePunchTraineeSession}
             onOpenTraineeDossier={handleOpenTraineeDossier}
+            onOpenFollowUp={handleOpenFollowUp}
           />
         </div>
       )}
@@ -1111,11 +1405,14 @@ export default function CoachTraineesView() {
             <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs font-bold overflow-x-auto scrollbar-none snap-x">
               {[
                 { id: 'workout_builder', label: 'برنامه تمرینی', fullLabel: 'طراحی برنامه تمرینی', icon: 'dumbbell' },
+                { id: 'body_analysis', label: 'آنالیز فیزیولوژی', fullLabel: 'آنالیز جامع فیزیولوژی و بادی‌کامپوزیشن', icon: 'scale' },
+                { id: 'milestone_roadmap', label: 'نقشه راه هدف', fullLabel: 'نقشه راه و مایل‌استون‌های شاگرد', icon: 'flag' },
                 { id: 'muscle_analytics', label: 'آنالیز عضلانی', fullLabel: 'آنالیز و ریپورت عضلانی', icon: 'activity' },
                 { id: 'nutrition_rx', label: 'رژیم و مکمل', fullLabel: 'رژیم و مکمل‌ها', icon: 'apple' },
                 { id: 'feedback_chat', label: 'یادداشت شاگرد', fullLabel: 'یادداشت‌ها و توصیه‌های مربی به شاگرد', icon: 'messageSquare' },
                 { id: 'gym_membership', label: 'کارت باشگاه', fullLabel: 'کارت باشگاه و کلاس‌ها', icon: 'trophy' },
                 { id: 'body_progress', label: 'عکس پیشرفت', fullLabel: 'عکس‌های پیشرفت بدنی', icon: 'camera' },
+                { id: 'weekly_checkins', label: 'چک‌این هفتگی', fullLabel: 'ارزیابی هفتگی هوشمند (Weekly Check-in)', icon: 'clipboard' },
                 { id: 'billing_hub', label: 'شهریه و مالی', fullLabel: 'شهریه و وضعیت مالی', icon: 'creditCard' },
                 { id: 'notes_logs', label: 'پرونده پزشکی', fullLabel: 'پرونده پزشکی و یادداشت‌ها', icon: 'fileText' },
               ].map(tab => {
@@ -1157,6 +1454,35 @@ export default function CoachTraineesView() {
             />
           )}
 
+          {dossierSubTab === 'body_analysis' && (
+            <TraineePhysiologySection
+              selectedTrainee={selectedTrainee}
+              onLogMeasurement={handleLogMeasurement}
+              onLogWeighIn={handleLogWeighIn}
+            />
+          )}
+
+          {dossierSubTab === 'milestone_roadmap' && (
+            <TraineeMilestoneRoadmapSection
+              selectedTrainee={selectedTrainee}
+              onSaveRoadmap={roadmap => {
+                setTraineesList(prev =>
+                  prev.map(t =>
+                    t.id === selectedTrainee.id
+                      ? {
+                          ...t,
+                          goalTargetWeight: roadmap.targetWeight,
+                          weeklyRate: roadmap.weeklyRate,
+                          targetBfp: roadmap.targetBfp,
+                        }
+                      : t
+                  )
+                )
+                toast('نقشه راه و مایل‌استون‌های شاگرد با موفقیت ذخیره شد.')
+              }}
+            />
+          )}
+
           {dossierSubTab === 'muscle_analytics' && (
             <TraineeMuscleAnalyticsSection
               selectedTrainee={selectedTrainee}
@@ -1167,7 +1493,7 @@ export default function CoachTraineesView() {
           {dossierSubTab === 'nutrition_rx' && (
             <NutritionPrescriptionSection
               selectedTrainee={selectedTrainee}
-              onSendPlan={handleSendPlan}
+              onSendPlan={handleSendDietPlan}
               onUpdateNutrition={handleUpdateNutrition}
               onAddSupplementClick={() => toast('افزودن مکمل به پروتکل تجویز شاگرد.')}
             />
@@ -1219,6 +1545,14 @@ export default function CoachTraineesView() {
               measurementsLogs={measurementsLogs}
               onLogWeighIn={handleLogWeighIn}
               onLogMeasurement={handleLogMeasurement}
+            />
+          )}
+
+          {dossierSubTab === 'weekly_checkins' && (
+            <TraineeCheckinsSection
+              selectedTrainee={selectedTrainee}
+              onOpenWorkoutBuilder={() => setDossierSubTab('workout_builder')}
+              onOpenNutritionRx={() => setDossierSubTab('nutrition_rx')}
             />
           )}
 
@@ -1445,6 +1779,144 @@ export default function CoachTraineesView() {
         selectedTrainee={selectedTrainee}
         routines={selectedTrainee?.planDays || []}
         nutrition={selectedTrainee?.nutrition}
+      />
+
+      {/* Switch Coach Modal in Ghost Mode */}
+      {showCoachSwitchModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowCoachSwitchModal(false)}
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none"
+          dir="rtl"
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-[var(--surface,#1c1c1e)] border border-[var(--sep)] text-[var(--label)] shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-[scaleUp_0.15s_ease-out]"
+          >
+            <div className="p-4 border-b border-[var(--sep)] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">👁</span>
+                <h3 className="text-base font-extrabold m-0">انتخاب مربی در حالت گوست</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCoachSwitchModal(false)}
+                className="w-7 h-7 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] flex items-center justify-center border-0 cursor-pointer"
+              >
+                <Icon name="xmark" size={13} />
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-2.5 flex-1 overscroll-contain">
+              {availableCoaches.map(c => {
+                const isCurrent = ghostCoach?.id === c.id
+                return (
+                  <div
+                    key={c.id}
+                    onClick={() => {
+                      setGhostCoach(c)
+                      setGhostCoachState(c)
+                      setShowCoachSwitchModal(false)
+                      toast(`به پنل مربیگری «${c.name}» سوئیچ شد.`)
+                    }}
+                    className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                      isCurrent
+                        ? 'bg-purple-500/15 border-purple-500/40 text-[var(--label)]'
+                        : 'bg-[var(--surface-2)] border-[var(--sep)] hover:border-purple-500/30'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 font-bold flex items-center justify-center shrink-0 border border-purple-500/20">
+                        <Icon name="dumbbell" size={18} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs sm:text-sm font-extrabold truncate">{c.name}</span>
+                          {isCurrent && (
+                            <span className="text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-600 dark:text-purple-300">
+                              فعال
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-[var(--label-2)] truncate mt-0.5">
+                          {c.specialty || 'مربی رسمی'} · {toPersianDigits(c.activeTrainees || 0)} شاگرد
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      className={`px-3 py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer transition-transform active:scale-95 shrink-0 ${
+                        isCurrent
+                          ? 'bg-purple-600 text-white'
+                          : 'bg-[var(--surface-3)] text-[var(--label)] hover:bg-purple-600 hover:text-white'
+                      }`}
+                    >
+                      {isCurrent ? 'درحال مشاهده' : 'مشاهده پنل'}
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Coach Profile & Pricing Settings Modal */}
+      <CoachProfileSettingsModal
+        coach={ghostCoach || user}
+        isOpen={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+        onCoachUpdated={updated => {
+          if (ghostCoach) setGhostCoachState(updated)
+          toast('پروفایل مربی به‌روزرسانی شد.')
+        }}
+        toast={toast}
+      />
+      {/* Coach Profile & Package Pricing Settings Modal */}
+      <CoachProfileSettingsModal
+        coach={ghostCoach || availableCoaches.find(c => c.id === user?.coachId) || availableCoaches[0]}
+        isOpen={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+        onCoachUpdated={(updatedCoach) => {
+          if (ghostCoach && ghostCoach.id === updatedCoach.id) {
+            setGhostCoach(updatedCoach)
+            setGhostCoachState(updatedCoach)
+          }
+          setAvailableCoaches(prev => prev.map(c => c.id === updatedCoach.id ? updatedCoach : c))
+        }}
+        toast={toast}
+      />
+
+      {/* Coach Routine Bank & Templates Modal */}
+      <CoachRoutineBankModal
+        isOpen={isRoutineBankModalOpen}
+        onClose={() => setIsRoutineBankModalOpen(false)}
+        starterTemplates={STARTER_TEMPLATES}
+        routineBankCatalog={getRoutineBankCatalog(selectedTrainee?.profile || {}, S)}
+        onSelectStarterTemplate={handleSelectStarterTemplate}
+        onSelectRoutineBankPlan={handleSelectRoutineBankPlan}
+      />
+
+      {/* Coach Challenge Creator Modal */}
+      {showChallengeModal && (
+        <CoachChallengeCreatorModal
+          onClose={() => setShowChallengeModal(false)}
+          onCreated={() => {
+            setShowChallengeModal(false)
+            toast('چالش اختصاصی مربی با موفقیت برای شاگردان ثبت شد.')
+          }}
+        />
+      )}
+
+      {/* Smart WhatsApp Follow-up Modal */}
+      <QuickFollowUpModal
+        isOpen={isFollowUpModalOpen}
+        onClose={() => setIsFollowUpModalOpen(false)}
+        trainee={followUpTrainee}
+        initialContext={followUpContext}
+        coachName={ghostCoach?.name || user?.name || 'مربی شما'}
       />
     </div>
   )

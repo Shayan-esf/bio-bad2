@@ -7,9 +7,11 @@ import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import PageHeader from '../../../components/ui/PageHeader.jsx'
 import Icon from '../../../components/ui/Icon.jsx'
 import { isAddonActive } from '../../../lib/addons/addon-store.js'
+import { isLocalhost } from '../../../lib/app/dev-auth.js'
 import HealthConnectModalSheet from '../../../views/settings/HealthConnectModalSheet.jsx'
 import HealthSyncHistoryModalSheet from '../components/HealthSyncHistoryModalSheet.jsx'
 import HealthComingSoonModalSheet from '../components/HealthComingSoonModalSheet.jsx'
+import HealthTrackerGuideModal from '../components/HealthTrackerGuideModal.jsx'
 import { fetchHealthLatest } from '../../../lib/app/health-api.js'
 import {
   healthStatus,
@@ -38,6 +40,7 @@ import { MenstrualCycleCard } from '../features/menstrual-cycle/index.js'
 export default function HealthView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const isFa = baseLang(getLang()) === 'fa'
@@ -49,6 +52,7 @@ export default function HealthView() {
   const [syncing, setSyncing] = useState(false)
   const [showSettingsSheet, setShowSettingsSheet] = useState(false)
   const [showHistorySheet, setShowHistorySheet] = useState(false)
+  const [showGuideModal, setShowGuideModal] = useState(false)
   const [comingSoonFeature, setComingSoonFeature] = useState(null)
   const [vitals, setVitals] = useState(null)
   const [backendData, setBackendData] = useState(null)
@@ -135,37 +139,78 @@ export default function HealthView() {
 
   const handleCardClick = (cardConfig) => {
     if (loading) return
+    if (cardConfig?.route) {
+      nav(cardConfig.route)
+      return
+    }
     setComingSoonFeature(cardConfig)
   }
 
   return (
-    <div className="page view-enter p-4 max-w-2xl mx-auto pb-24 text-start">
-      {/* 1. Page Header */}
-      <PageHeader
-        showBack={false}
-        title={isFa ? 'داشبورد سلامت' : 'Health Hub'}
-        subtitle={isFa ? 'پایش جامع شاخص‌های زیستی و داده‌های Health Connect' : 'Connected Biometrics & Wearable Telemetry'}
-        actions={
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowHistorySheet(true)}
-              className="w-9 h-9 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center transition-all border border-[var(--border)] active:scale-95"
-              title={isFa ? 'تاریخچه همگام‌سازی' : 'Sync History'}
-            >
-              <Icon name="history" style={{ fontSize: 16 }} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowSettingsSheet(true)}
-              className="w-9 h-9 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center transition-all border border-[var(--border)] active:scale-95"
-              title={isFa ? 'تنظیمات سلامت' : 'Health Settings'}
-            >
-              <Icon name="gear" style={{ fontSize: 16 }} />
-            </button>
+    <>
+      <div className="page view-enter p-3 sm:p-4 max-w-2xl mx-auto pb-24 text-start transition-all duration-300">
+        {/* 1. Page Header */}
+        <PageHeader
+          showBack={false}
+          title={isFa ? 'داشبورد سلامت' : 'Health Hub'}
+          subtitle={isFa ? 'پایش جامع شاخص‌های زیستی و داده‌های Health Connect' : 'Connected Biometrics & Wearable Telemetry'}
+          actions={
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(true)}
+                className="w-9 h-9 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition-all border border-emerald-500/25 active:scale-95 cursor-pointer shadow-xs"
+                title={isFa ? 'راهنمای اتصال پایشگر و ساعت به Health Connect' : 'Tracker & Health Connect Guide'}
+                aria-label={isFa ? 'راهنمای اتصال پایشگر و ساعت به Health Connect' : 'Tracker & Health Connect Guide'}
+              >
+                <Icon name="info" style={{ fontSize: 16 }} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowHistorySheet(true)}
+                className="w-9 h-9 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center transition-all border border-[var(--border)] active:scale-95 cursor-pointer"
+                title={isFa ? 'تاریخچه همگام‌سازی' : 'Sync History'}
+              >
+                <Icon name="history" style={{ fontSize: 16 }} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSettingsSheet(true)}
+                className="w-9 h-9 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center transition-all border border-[var(--border)] active:scale-95 cursor-pointer"
+                title={isFa ? 'تنظیمات سلامت' : 'Health Settings'}
+              >
+                <Icon name="gear" style={{ fontSize: 16 }} />
+              </button>
+            </div>
+          }
+        />
+
+        {/* 2. Quick Connection Guide Banner */}
+        <div
+          onClick={() => setShowGuideModal(true)}
+          className="mb-4 p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-sky-500/10 border border-emerald-500/20 hover:border-emerald-500/40 flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] group shadow-xs"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <Icon name="sensors" size={16} />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[12.5px] font-black text-[var(--label)] truncate">
+                {isFa ? 'چگونه ساعت یا پایشگر خود را به برنامه وصل کنم؟' : 'How to connect your smartwatch & tracker?'}
+              </div>
+              <div className="text-[11px] text-[var(--label-2)] truncate mt-0.5">
+                {isFa ? 'راهنمای گام‌به‌گام اتصال ساعت‌های سامسونگ، شیائومی، گارمین، هواوی و ترازوها' : 'Step-by-step setup for Samsung, Xiaomi, Garmin, Huawei & scales'}
+              </div>
+            </div>
           </div>
-        }
-      />
+          <button
+            type="button"
+            className="px-3 py-1.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0 transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+          >
+            <Icon name="info" size={13} />
+            <span>{isFa ? 'مشاهده راهنما' : 'View Guide'}</span>
+          </button>
+        </div>
 
 
 
@@ -177,18 +222,9 @@ export default function HealthView() {
           statusInfo={telemetry.syncStatus.statusInfo}
           healthConfig={telemetry.syncStatus.healthConfig}
           onManualSync={handleManualSync}
+          onOpenSettings={() => setShowSettingsSheet(true)}
           syncing={syncing}
-          onClick={() =>
-            handleCardClick({
-              label: isFa ? 'پایشگر و اتصال Health Connect' : 'Health Connect Hub',
-              icon: 'sensors',
-              tone: 'emerald',
-              metricValue: isConnected
-                ? (isFa ? 'همگام‌سازی پیوسته' : 'Active Telemetry')
-                : (isFa ? 'سرویس وصل نیست' : 'Not Connected'),
-              metricSub: isFa ? 'تله‌متری سنسورها' : 'Sensor Telemetry',
-            })
-          }
+          onClick={() => setShowSettingsSheet(true)}
         />
 
         {/* Steps & Activity Card (Gated by Addon) */}
@@ -257,7 +293,7 @@ export default function HealthView() {
             hasData={telemetry.hrv.hasData}
             onClick={() =>
               handleCardClick({
-                route: '/readiness',
+                route: (user?.admin || isLocalhost()) ? '/readiness' : null,
                 label: isFa ? 'ریکاوری و آمادگی' : 'Recovery & Readiness',
                 icon: 'heart',
                 tone: 'purple',
@@ -476,6 +512,15 @@ export default function HealthView() {
           isFa={isFa}
         />
       )}
+
+      {/* 8. Health Tracker Connection Guide Modal */}
+      <HealthTrackerGuideModal
+        isOpen={showGuideModal}
+        onClose={() => setShowGuideModal(false)}
+        onOpenSettings={() => setShowSettingsSheet(true)}
+        isFa={isFa}
+      />
     </div>
+  </>
   )
 }

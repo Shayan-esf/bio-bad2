@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/core/useStore.js'
+import { isLocalhost } from '../../lib/app/dev-auth.js'
 import { t, useLang, baseLang, getLang } from '../../lib/i18n/i18n.js'
 import { todayISO, fmtNum } from '../../lib/i18n/format.js'
 import {
@@ -27,6 +28,15 @@ export default function ReadinessDetailView() {
   const isFa = baseLang(getLang()) === 'fa'
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
+
+  useEffect(() => {
+    if (!user?.admin && !isLocalhost()) {
+      nav('/home', { replace: true })
+    }
+  }, [user, nav])
+
+  if (!user?.admin && !isLocalhost()) return null
 
   const [currentIso, setCurrentIso] = useState(todayISO())
   const [showCheckInForm, setShowCheckInForm] = useState(false)

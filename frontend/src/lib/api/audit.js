@@ -67,6 +67,8 @@ const LABELS = {
   'admin.impersonate.end': 'خروج از حساب کاربر (Ghost Mode)',
   'admin.impersonate.view': 'مشاهده اطلاعات در حالت Ghost Mode',
   'admin.impersonate.blocked': 'مسدودسازی تغییر داده در حالت Ghost Mode (فقط خواندنی)',
+  'admin.user.badge.assign': 'اعطای نشان و بج اختصاصی به کاربر',
+  'admin.user.badge.remove': 'حذف نشان اختصاصی کاربر',
   // Photos and videos of custom exercises: "Reset everything" clearing a profile's files, and the
   // upload or clean-up throttle pausing a profile (`msg` says which).
   'media.sweep': 'Cleared unused photos and videos',

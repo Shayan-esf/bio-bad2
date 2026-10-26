@@ -342,8 +342,8 @@ export function toggleConfirmCaffeineDay(caffeineState, isoDate) {
 /**
  * Summarizes daily metrics against target.
  */
-export function calcCaffeineDaySummary(caffeineState, isoDate = todayISO(), now = new Date()) {
-  const settings = { ...DEFAULT_CAFFEINE_SETTINGS, ...(caffeineState?.settings || {}) }
+export function calcCaffeineDaySummary(caffeineState, isoDate = todayISO(), now = new Date(), customSettings = null) {
+  const settings = customSettings || { ...DEFAULT_CAFFEINE_SETTINGS, ...(caffeineState?.settings || {}) }
   const dayLog = getCaffeineDayLog({ caffeine: caffeineState }, isoDate)
   const cutoff = calcCaffeineCutoff(isoDate, settings)
   const bed = calcBedtime(isoDate, settings)

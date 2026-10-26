@@ -27,6 +27,7 @@ import Modals from './components/app/Modals.jsx'
 import Toast from './components/app/Toast.jsx'
 import SyncBanner from './components/sync/SyncBanner.jsx'
 import GhostModeBanner from './components/ui/GhostModeBanner.jsx'
+import ChangelogModal from './components/ui/ChangelogModal.jsx'
 import RestTimer from './components/workout/RestTimer.jsx'
 import TimerFlash from './components/app/TimerFlash.jsx'
 import { openDeviceLinkRedeem } from './components/auth/Passkeys.jsx'
@@ -68,6 +69,7 @@ import ArticlesView from './views/articles/ArticlesView.jsx'
 import ArticleDetailView from './views/articles/ArticleDetailView.jsx'
 import HealthView from './domains/health/views/HealthView.jsx'
 import NutritionAnalyticsView from './domains/stats/views/NutritionAnalyticsView.jsx'
+import ChallengesView from './domains/challenges/views/ChallengesView.jsx'
 
 // last known scrollY per route, so back-navigation can put the page where it was
 const scrollPositions = new Map()
@@ -263,6 +265,7 @@ function Shell() {
               <Route path="/sleep" element={<SleepTrackerView />} />
               <Route path="/readiness" element={<ReadinessDetailView />} />
               <Route path="/recovery" element={<Navigate to="/readiness" replace />} />
+              <Route path="/challenges" element={<ChallengesView />} />
               <Route path="/assistant" element={<AiAssistantView />} />
               <Route path="/ai" element={<Navigate to="/assistant" replace />} />
               <Route path="/marketplace" element={<AddonsMarketplaceView />} />
@@ -300,6 +303,7 @@ function Shell() {
           including on the sign-in screen, when the server has just ended the session. */}
       <GhostModeBanner />
       <SyncBanner />
+      <ChangelogModal autoCheck />
       {!noTabs && <TabBar onStart={startFlow} />}
       <RestTimer />
       <Modals />

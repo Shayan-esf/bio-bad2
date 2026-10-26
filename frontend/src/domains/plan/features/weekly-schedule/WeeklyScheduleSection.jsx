@@ -317,17 +317,17 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] via-orange-500/[0.02] to-transparent" />
         )}
         {!hasWorkout && (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-purple-500/[0.025] via-indigo-500/[0.015] to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-500/[0.025] via-slate-500/[0.015] to-transparent" />
         )}
 
         <div className="relative flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <span
-              className={`card-icon-squircle mini ${color} flex-none`}
-              style={!hasWorkout ? { background: 'rgba(148, 163, 184, 0.12)', color: 'var(--label-3)', width: 34, height: 34, borderRadius: 11 } : { width: 34, height: 34, borderRadius: 11 }}
+              className={`card-icon-squircle mini ${hasWorkout ? color : 'slate'} flex-none`}
+              style={!hasWorkout ? { background: 'rgba(148, 163, 184, 0.12)', color: 'var(--label-2)', width: 34, height: 34, borderRadius: 11 } : { width: 34, height: 34, borderRadius: 11 }}
             >
               <Icon
-                name={hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'moon'}
+                name={hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'batteryCharging'}
                 style={{ fontSize: 14 }}
               />
             </span>
@@ -345,7 +345,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                 )}
 
                 {!hasWorkout && (
-                  <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-lg border border-purple-500/20 shrink-0">
+                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded-lg border border-slate-500/20 shrink-0">
                     {isFa ? 'استراحت' : t('Rest day')}
                   </span>
                 )}

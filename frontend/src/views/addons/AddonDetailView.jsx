@@ -19,6 +19,7 @@ import {
   removeAddon,
   ADDON_STATUS,
 } from '../../lib/addons/addon-store.js'
+import { isLocalhost } from '../../lib/app/dev-auth.js'
 import AddonPreview from './AddonPreview.jsx'
 
 export default function AddonDetailView() {
@@ -26,8 +27,14 @@ export default function AddonDetailView() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
+
+  if (addonId === 'readiness_recovery' && !user?.admin && !isLocalhost()) {
+    nav('/marketplace', { replace: true })
+    return null
+  }
 
   const addon = useMemo(() => addonById(addonId), [addonId])
   const status = addonStatusOf(S, addonId)

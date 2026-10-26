@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Icon from '../../../components/ui/Icon.jsx'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
 import { fmtDate } from '../../../lib/i18n/format.js'
@@ -6,6 +7,8 @@ import { useUI } from '../../../store/ui/useUI.js'
 import { useStore } from '../../../store/core/useStore.js'
 import { api } from '../../../lib/api/api.js'
 import { confirmSheet } from '../../../sheets.jsx'
+import UserExclusiveBadge from '../../../components/ui/UserExclusiveBadge.jsx'
+import { setGhostCoach } from '../../../lib/trainer/trainer.js'
 
 const rel = ts => {
   if (!ts) return 'هرگز'
@@ -23,6 +26,7 @@ export default function AdminUsersTab({
   isUserActive,
 }) {
   const toast = useUI(s => s.toast)
+  const nav = useNavigate()
   const currentUser = useStore(s => s.user)
   const canManageAdmins = !currentUser?.adminRole || currentUser.adminRole === 'super_admin'
   const [search, setSearch] = useState('')
@@ -338,6 +342,9 @@ export default function AdminUsersTab({
                             : 'مدیر کل'}
                         </span>
                       )}
+                      {u.badge && (
+                        <UserExclusiveBadge badge={u.badge} size="sm" interactive={false} />
+                      )}
                       {u.tier === 'pro' && (
                         <span className="adm-pill" style={{ background: 'rgba(2,132,199,0.15)', color: '#0284c7' }}>
                           Pro {u.daysLeft ? `(${toPersianDigits(u.daysLeft)} روز)` : ''}
@@ -386,6 +393,35 @@ export default function AdminUsersTab({
                   >
                     شناسه: {u.id.slice(0, 8)}…
                   </span>
+
+                  {(u.tier === 'coach' || u.role === 'coach') && (
+                    <button
+                      type="button"
+                      onClick={e => {
+                        e.stopPropagation()
+                        setGhostCoach({ id: u.id, name: u.name, phone: u.phone, email: u.email, specialty: 'مربی رسمی بیوپاد' })
+                        toast(`حالت گوست فعال شد: مشاهده پنل مربیگری «${u.name}»`)
+                        nav('/coach/trainees')
+                      }}
+                      title="مشاهده مستقیم پنل شاگردان و کلاس‌های این مربی"
+                      style={{
+                        padding: '4px 10px',
+                        fontSize: 11,
+                        fontWeight: 800,
+                        background: 'rgba(139, 92, 246, 0.15)',
+                        color: '#7c3aed',
+                        border: '1px solid rgba(139, 92, 246, 0.35)',
+                        borderRadius: 8,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 4,
+                      }}
+                    >
+                      <span>👁</span>
+                      <span>پنل مربی</span>
+                    </button>
+                  )}
 
                   <button
                     type="button"

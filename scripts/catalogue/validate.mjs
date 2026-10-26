@@ -96,7 +96,42 @@ export function validateCatalogue(dir) {
     }
     i18n[lang] = rows
   }
-  return { exercises, i18n, problems }
+
+  const coaching = {}
+  const coachDir = path.join(dir, 'coaching')
+  const COACH_KEYS = ['id', 'tempo', 'rest', 'cues', 'mistakes']
+  if (fs.existsSync(coachDir)) {
+    for (const f of fs.readdirSync(coachDir).filter(f => f.endsWith('.json')).sort()) {
+      const id = f.slice(0, -5)
+      const file = 'catalogue/coaching/' + f
+      const ex = ids.get(id)
+      if (!ex || ex.variantOf) { say(file, `"${id}" is not an exercise id`); continue }
+      let c
+      try { c = JSON.parse(fs.readFileSync(path.join(coachDir, f), 'utf8')) } catch (err) { say(file, 'not valid JSON: ' + err.message); continue }
+      if (c.id !== id) say(file, `"id" must match filename "${id}"`)
+      for (const k of Object.keys(c)) if (!COACH_KEYS.includes(k)) say(file, `unknown field "${k}" (use ${COACH_KEYS.join(', ')})`)
+      if (c.tempo != null && (typeof c.tempo !== 'string' || !/^([0-9X])-([0-9X])-([0-9X])-([0-9X])$/i.test(c.tempo))) {
+        say(file, '"tempo" must be in standard format e.g. "3-0-1-0" or "X-0-1-0"')
+      }
+      if (c.rest != null && (typeof c.rest !== 'number' || c.rest <= 0)) say(file, '"rest" must be a positive number of seconds')
+      for (const listKey of ['cues', 'mistakes']) {
+        if (c[listKey] != null) {
+          if (typeof c[listKey] !== 'object' || c[listKey] === null) {
+            say(file, `"${listKey}" must be an object with language keys e.g. fa, en`)
+          } else {
+            for (const [l, arr] of Object.entries(c[listKey])) {
+              if (!Array.isArray(arr) || arr.some(s => !isText(s))) {
+                say(file, `"${listKey}.${l}" must be an array of non-empty strings`)
+              }
+            }
+          }
+        }
+      }
+      coaching[id] = c
+    }
+  }
+
+  return { exercises, i18n, coaching, problems }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -21,7 +21,7 @@ import { todayISO } from '../i18n/format.js'
 export const DAY_NOTE_TAGS = ['sick', 'travel', 'rest', 'injured']
 export const DAY_NOTE_LABEL = { sick: 'Sick', travel: 'Travelling', rest: 'Rest day', injured: 'Injured' }
 // Icons the set already has (components/ui/Icon.jsx): under the weather, away, asleep, ouch.
-export const DAY_NOTE_ICON = { sick: 'cloud', travel: 'globe', rest: 'moon', injured: 'warning' }
+export const DAY_NOTE_ICON = { sick: 'cloud', travel: 'globe', rest: 'batteryCharging', injured: 'warning' }
 
 /** Energy levels for daily subjective biofeedback (1 to 5) */
 export const ENERGY_LEVELS = [
@@ -39,7 +39,7 @@ export const WORKOUT_QUALITY_OPTIONS = [
   { id: 'normal', label: 'معمولی و استاندارد', enLabel: 'Standard', icon: 'sparkles', tone: 'indigo' },
   { id: 'heavy', label: 'سنگین و پرفشار', enLabel: 'Tough / Heavy', icon: 'flame', tone: 'peach' },
   { id: 'pain_limited', label: 'افت توان یا احساس درد', enLabel: 'Pain / Limited', icon: 'warning', tone: 'pink' },
-  { id: 'rest_day', label: 'استراحت و ریکاوری', enLabel: 'Rest & Recovery', icon: 'moon', tone: 'purple' },
+  { id: 'rest_day', label: 'استراحت و ریکاوری', enLabel: 'Rest & Recovery', icon: 'batteryCharging', tone: 'slate' },
 ]
 
 /** Common muscle and joint soreness regions */
@@ -156,15 +156,15 @@ export function getDayBiofeedbackTone(note) {
   if (note.tag === 'rest' || note.quality === 'rest_day') {
     return {
       type: 'rest',
-      tone: 'purple',
-      color: '#a855f7',
-      border: 'border-purple-500/40',
-      bg: 'bg-purple-500/15',
-      badgeBg: 'bg-purple-500 text-white',
-      dot: 'bg-purple-500',
+      tone: 'slate',
+      color: '#64748b',
+      border: 'border-slate-500/40',
+      bg: 'bg-slate-500/15',
+      badgeBg: 'bg-slate-600 text-white',
+      dot: 'bg-slate-500',
       label: 'روز استراحت',
       enLabel: 'Rest Day',
-      icon: 'moon',
+      icon: 'batteryCharging',
     }
   }
 

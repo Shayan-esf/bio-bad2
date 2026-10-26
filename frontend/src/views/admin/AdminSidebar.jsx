@@ -11,6 +11,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'exercises', label: 'بانک و کاتالوگ حرکات', icon: 'barbell', group: 'content' },
   { id: 'routines', label: 'بانک برنامه‌های تمرینی', icon: 'clipboard', group: 'content' },
   { id: 'articles', label: 'مقالات و وبلاگ عمومی', icon: 'note', group: 'content' },
+  { id: 'changelog', label: 'مدیریت چنج‌لاگ و نسخه‌ها', icon: 'sparkles', group: 'content' },
   { id: 'announcements', label: 'اعلانات و وب‌پوش سراسری', icon: 'bell', group: 'content' },
   { id: 'remarketing', label: 'هوشمندسازی و ریمارکتینگ', icon: 'sparkles', group: 'content' },
   { id: 'coupons', label: 'کدهای تخفیف و جشنواره', icon: 'tag', group: 'finance' },

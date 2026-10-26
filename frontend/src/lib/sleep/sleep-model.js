@@ -163,9 +163,14 @@ export function sleepOf(S, isoDate = todayISO()) {
  * 4. Cumulative Sleep Debt buffer (20% of prior debt up to 30 mins)
  */
 export function calculateSleepNeed(S, isoDate = todayISO()) {
-  let need = BASE_SLEEP_NEED_MINUTES
+  const customTarget = S?.goals?.recovery?.targetSleepMinutes ? Number(S.goals.recovery.targetSleepMinutes) : null
+  const baseNeed = customTarget || BASE_SLEEP_NEED_MINUTES
+  let need = baseNeed
   const reasons = [
-    { labelFa: 'نیاز پایه فیزیولوژیک ورزشکار', extraMins: BASE_SLEEP_NEED_MINUTES }
+    {
+      labelFa: customTarget ? 'هدف خواب تعیین‌شده در اهداف بیوپاد' : 'نیاز پایه فیزیولوژیک ورزشکار',
+      extraMins: baseNeed,
+    }
   ]
 
   // Find workout done on previous day (which last night's sleep restored)
@@ -243,6 +248,8 @@ export function calculateSleepNeed(S, isoDate = todayISO()) {
  */
 function calculateQuickDebtEstimate(S, isoDate) {
   const targetDate = new Date(isoDate + 'T12:00:00')
+  const customTarget = S?.goals?.recovery?.targetSleepMinutes ? Number(S.goals.recovery.targetSleepMinutes) : null
+  const baseTarget = customTarget || BASE_SLEEP_NEED_MINUTES
   let totalDebt = 0
 
   for (let i = 1; i <= 3; i++) {
@@ -252,7 +259,7 @@ function calculateQuickDebtEstimate(S, isoDate) {
     const rec = S?.sleep?.[dIso]
     if (rec && (rec.totalMinutes || rec.mainMinutes)) {
       const dur = rec.totalMinutes || (rec.mainMinutes + (rec.napMinutes || 0))
-      const diff = BASE_SLEEP_NEED_MINUTES - dur
+      const diff = baseTarget - dur
       if (diff > 0) totalDebt += diff
     }
   }

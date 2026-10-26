@@ -17,6 +17,7 @@ export default function TraineesDirectorySection({
   onReEngageTrainee,
   onPunchTraineeSession,
   onOpenTraineeDossier,
+  onOpenFollowUp,
 }) {
   return (
     <div className="space-y-4 mb-6">
@@ -112,6 +113,7 @@ export default function TraineesDirectorySection({
           <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs">
             {[
               { id: 'all', label: 'همه' },
+              { id: 'pending_checkin', label: 'ارزیابی هفتگی' },
               { id: 'needs_renewal', label: 'تمدید' },
               { id: 'active', label: 'فعال' },
               { id: 'expired', label: 'منقضی' },
@@ -199,6 +201,21 @@ export default function TraineesDirectorySection({
                       <span>ریزش: {trainee.churnRiskLevel === 'critical' ? '⚠️ بحرانی' : trainee.churnRiskLevel === 'moderate' ? 'متوسط' : 'پایدار'}</span>
                       <span>({toPersianDigits(trainee.daysSinceLastSession ?? 0)} روز غیبت)</span>
                     </span>
+
+                    {/* Pending Weekly Check-in Alert Badge */}
+                    {trainee.hasPendingCheckin && (
+                      <span
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onOpenTraineeDossier(trainee.id, 'weekly_checkins')
+                        }}
+                        className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 inline-flex items-center gap-1 cursor-pointer animate-pulse hover:bg-amber-500/30 transition-colors"
+                        title="ارزیابی هفتگی هوشمند جدید ارسال شده و نیازمند بررسی مربی است"
+                      >
+                        <Icon name="clipboard" size={10} className="text-amber-600 dark:text-amber-400" />
+                        <span>ارزیابی جدید شاگرد</span>
+                      </span>
+                    )}
                   </div>
 
                   <p className="text-xs text-[var(--label-2)] m-0">
@@ -244,6 +261,18 @@ export default function TraineesDirectorySection({
 
               {/* Action Buttons */}
               <div className="flex items-center gap-2 self-end md:self-center shrink-0 flex-wrap">
+                {trainee.hasPendingCheckin && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenTraineeDossier(trainee.id, 'weekly_checkins')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black text-amber-900 dark:text-amber-200 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 cursor-pointer transition-colors shadow-2xs"
+                    title="مشاهده عکس‌های فیگور ۴ جهت و شاخص‌های ریکاوری"
+                  >
+                    <Icon name="clipboard" size={13} className="text-amber-600 dark:text-amber-400" />
+                    <span>بررسی ارزیابی ({toPersianDigits(trainee.pendingCheckinCount || 1)})</span>
+                  </button>
+                )}
+
                 {isAtRisk && (
                   <button
                     type="button"
@@ -254,6 +283,16 @@ export default function TraineesDirectorySection({
                     <span>پیگیری غیبت</span>
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => onOpenFollowUp?.(trainee, isAtRisk ? 'at_risk' : trainee.hasPendingCheckin ? 'pending_checkin' : isQuotaExpiring ? 'expiring' : 'plan_ready')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 cursor-pointer transition-colors"
+                  title="ارسال پیام اختصاصی در واتساپ"
+                >
+                  <Icon name="messageSquare" size={13} />
+                  <span>پیام واتساپ</span>
+                </button>
 
                 <button
                   type="button"

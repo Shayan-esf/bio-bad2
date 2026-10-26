@@ -31,6 +31,7 @@ export default function CalendarMonthModal({
   tone = 'purple',
   icon = 'calendar',
   title = '',
+  disableFuture = false,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const today = todayISO()
@@ -187,6 +188,7 @@ export default function CalendarMonthModal({
   }
 
   const handleSelectDay = day => {
+    if (disableFuture && day.isFuture) return
     onSelectIso(day.iso)
     onClose()
   }
@@ -318,8 +320,13 @@ export default function CalendarMonthModal({
                 <button
                   key={day.iso}
                   type="button"
+                  disabled={disableFuture && day.isFuture}
                   onClick={() => handleSelectDay(day)}
-                  className={`relative h-11 rounded-xl flex flex-col items-center justify-between p-1 border transition-all cursor-pointer select-none active:scale-95 ${
+                  className={`relative h-11 rounded-xl flex flex-col items-center justify-between p-1 border transition-all select-none ${
+                    disableFuture && day.isFuture
+                      ? 'opacity-25 cursor-not-allowed border-black/5 dark:border-white/5'
+                      : 'cursor-pointer active:scale-95'
+                  } ${
                     isSelected
                       ? `${toneBgClass} text-white border-transparent shadow-sm`
                       : day.isToday

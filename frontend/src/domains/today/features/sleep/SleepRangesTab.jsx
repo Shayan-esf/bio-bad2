@@ -10,6 +10,8 @@ import Icon from '../../../../components/ui/Icon.jsx'
 export default function SleepRangesTab({ S, targetIso }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [activeTab, setActiveTab] = useState('bedtime') // 'bedtime' | 'waketime'
+  const recoveryGoals = S?.goals?.recovery || {}
+  const targetTime = activeTab === 'bedtime' ? (recoveryGoals.targetBedTime || '23:30') : (recoveryGoals.targetWakeTime || '07:30')
 
   const consistency = useMemo(
     () => calculateSleepConsistency(S, targetIso, 7),
@@ -74,11 +76,18 @@ export default function SleepRangesTab({ S, targetIso }) {
               ? (isFa ? 'میانگین ساعت خوابیدن این هفته' : 'Average Weekly Bedtime')
               : (isFa ? 'میانگین ساعت بیداری این هفته' : 'Average Weekly Wake Time')}
           </span>
-          <span className="text-[20px] font-black text-[var(--label)] tracking-tight mt-0.5 block">
-            {activeTab === 'bedtime'
-              ? toPersianDigits(consistency.avgBedTimeStr)
-              : toPersianDigits(consistency.avgWakeTimeStr)}
-          </span>
+          <div className="flex items-baseline gap-2 mt-0.5">
+            <span className="text-[20px] font-black text-[var(--label)] tracking-tight block">
+              {activeTab === 'bedtime'
+                ? toPersianDigits(consistency.avgBedTimeStr)
+                : toPersianDigits(consistency.avgWakeTimeStr)}
+            </span>
+            {targetTime && (
+              <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                {isFa ? `هدف: ${toPersianDigits(targetTime)}` : `Target: ${targetTime}`}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="text-end">

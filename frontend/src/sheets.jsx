@@ -12,6 +12,8 @@ import { beep, vibrate } from './lib/app/sound.js'
 import { t, tn, dateLocale, instrFor, instrTranslated, descFor, exerciseNameFor, exerciseNameClass, getLang, useLang, baseLang } from './lib/i18n/i18n.js'
 import { nav, closeThenNav, navToWorkout } from './lib/app/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/progression/starter.js'
+import GoalSettingSheet from './domains/goals/sheets/GoalSettingSheet.jsx'
+import ChallengesView from './domains/challenges/views/ChallengesView.jsx'
 import Media, { Thumb } from './components/media/Media.jsx'
 import CustomMediaField from './components/media/CustomMediaField.jsx'
 import WorkoutMediaSection, { workoutMediaCount } from './components/media/WorkoutMedia.jsx'
@@ -814,7 +816,10 @@ function GoalSheet({ close }) {
     {st.targetW && <><div style={{ height: 8 }} /><Button variant="danger" onClick={() => { update(s => { s.targetW = null }); close(); toast(t('Goal removed')) }}>{t('Remove goal')}</Button></>}
   </>
 }
-export const goalSheet = () => ui().openSheet(close => <GoalSheet close={close} />)
+export const goalSheet = () => ui().openSheet(close => <GoalSettingSheet close={close} />)
+export const goalHubSheet = () => ui().openSheet(close => <GoalSettingSheet close={close} />)
+export const legacyGoalSheet = () => ui().openSheet(close => <GoalSheet close={close} />)
+export const challengesSheet = () => ui().openSheet(close => <ChallengesView isSheet={true} onClose={close} />)
 
 /* ============================ plate loading ============================ */
 // One editor for every place an exercise's loading shows up (exercise detail, exercise config,
@@ -2978,7 +2983,7 @@ function DayOverride({ iso, close }) {
     </>}
     <div className="list">
       {st.routines.filter(r => !remaining.includes(r.id)).map(row)}
-      <div className="item" {...tappable(() => set('rest'))}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest / skip this day')}</div></div>{effIds.length === 0 && <Icon name="check" className="accent" />}</div>
+      <div className="item" {...tappable(() => set('rest'))}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="batteryCharging" /></span><div className="grow"><div className="tt">{t('Rest / skip this day')}</div></div>{effIds.length === 0 && <Icon name="check" className="accent" />}</div>
       {hasOvr && <div className="item" {...tappable(() => set(''))}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="reset" /></span><div className="grow"><div className="tt">{t('Back to weekly plan')}</div></div></div>}
     </div>
   </>
@@ -3039,7 +3044,7 @@ function DayAssign({ day, close }) {
     <h3 style={{ marginBottom: 2 }}>{t(DAYN[day])}</h3>
     <div className="muted small" style={{ marginBottom: 10 }}>{t('Pick one routine, or more to train them together.')}</div>
     <div className="list menu-list">
-      <div className="item menu-item" {...tappable(rest)}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div><span className={'menu-on' + (!cur.length ? ' is-on' : '')}><Icon name="check" /></span></div>
+      <div className="item menu-item" {...tappable(rest)}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="batteryCharging" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div><span className={'menu-on' + (!cur.length ? ' is-on' : '')}><Icon name="check" /></span></div>
       {st.routines.map(r => {
         const on = cur.includes(r.id)
         return <div key={r.id} className="item menu-item" aria-pressed={on} {...tappable(() => toggle(r.id))}>

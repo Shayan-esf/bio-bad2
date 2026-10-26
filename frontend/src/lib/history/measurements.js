@@ -22,6 +22,8 @@ export const MEASUREMENT_FIELDS = [
   { key: 'ankleLeft', label: 'Left ankle', group: 'Legs', optional: true },
   { key: 'ankleRight', label: 'Right ankle', group: 'Legs', optional: true },
   { key: 'bodyFat', label: 'Body fat', group: 'Other', kind: 'percent', optional: true },
+  { key: 'weight', label: 'Weight', group: 'Other', kind: 'weight', optional: true },
+  { key: 'height', label: 'Height', group: 'Other', kind: 'height', optional: true },
 ]
 
 export const MEASUREMENT_KEYS = MEASUREMENT_FIELDS.map(f => f.key)
@@ -131,6 +133,40 @@ export function measurementSeries(state, key, range = 0, now = Date.now()) {
   const cutoff = range ? now - range * 86400000 : -Infinity
   const unit = state.unit || 'kg'
   const percent = key === 'bodyFat'
+  const isWeight = key === 'weight'
+
+  if (isWeight) {
+    const map = new Map()
+    for (const b of (state.bodyweight || [])) {
+      if (b && b.d && b.w != null) {
+        const at = new Date(b.d + 'T12:00:00').getTime()
+        if (at >= cutoff) map.set(b.d, { t: at, d: b.d, y: unit === 'lb' ? round(b.w * 2.20462) : round(b.w) })
+      }
+    }
+    for (const m of (state.measurements || [])) {
+      if (m && m.d && m.weight != null) {
+        const at = new Date(m.d + 'T12:00:00').getTime()
+        if (at >= cutoff) map.set(m.d, { t: at, d: m.d, y: unit === 'lb' ? round(m.weight * 2.20462) : round(m.weight) })
+      }
+    }
+    return [...map.values()].sort((a, b) => a.d.localeCompare(b.d) || a.t - b.t)
+  }
+
+  if (key === 'height') {
+    const pts = (state.measurements || []).map(entry => {
+      const raw = measurementValue(entry, key)
+      const at = new Date(entry.d + 'T12:00:00').getTime()
+      if (raw == null || at < cutoff) return null
+      return { t: at, d: entry.d, y: toMeasurementDisplay(raw, unit) }
+    }).filter(Boolean)
+    if (!pts.length && state?.profile?.heightCm) {
+      const lastD = (state.measurements || []).at(-1)?.d || '2026-10-24'
+      const at = new Date(lastD + 'T12:00:00').getTime()
+      return [{ t: at, d: lastD, y: toMeasurementDisplay(state.profile.heightCm, unit) }]
+    }
+    return pts
+  }
+
   return (state.measurements || []).map(entry => {
     const raw = measurementValue(entry, key)
     const at = new Date(entry.d + 'T12:00:00').getTime()
@@ -140,6 +176,29 @@ export function measurementSeries(state, key, range = 0, now = Date.now()) {
 }
 
 export function latestMeasurement(state, key) {
+  if (key === 'weight') {
+    for (let i = (state.measurements || []).length - 1; i >= 0; i--) {
+      const value = measurementValue(state.measurements[i], key)
+      if (value != null) return { entry: state.measurements[i], value }
+    }
+    const bwList = state.bodyweight || []
+    if (bwList.length) {
+      const last = bwList[bwList.length - 1]
+      return { entry: { d: last.d, t: last.t, weight: last.w }, value: last.w }
+    }
+    return null
+  }
+  if (key === 'height') {
+    for (let i = (state.measurements || []).length - 1; i >= 0; i--) {
+      const value = measurementValue(state.measurements[i], key)
+      if (value != null) return { entry: state.measurements[i], value }
+    }
+    if (state?.profile?.heightCm) {
+      const lastD = (state.measurements || []).at(-1)?.d || '2026-10-24'
+      return { entry: { d: lastD, height: state.profile.heightCm }, value: state.profile.heightCm }
+    }
+    return null
+  }
   for (let i = (state.measurements || []).length - 1; i >= 0; i--) {
     const value = measurementValue(state.measurements[i], key)
     if (value != null) return { entry: state.measurements[i], value }

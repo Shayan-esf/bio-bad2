@@ -14,8 +14,20 @@ import {
 } from '../../../lib/history/measurements.js'
 import { t } from '../../../lib/i18n/i18n.js'
 import { fmtNum, todayISO } from '../../../lib/i18n/format.js'
-import { toPersianDigits, isFaLang } from '../../../lib/i18n/persian-date.js'
+import { toPersianDigits, isFaLang, getPersianDate, formatPersianDateLong } from '../../../lib/i18n/persian-date.js'
 import Icon from '../../../components/ui/Icon.jsx'
+import Cute3dMascotSvg from '../../../components/ui/Cute3dMascotSvg.jsx'
+import CalendarMonthModal from '../../../components/ui/CalendarMonthModal.jsx'
+
+function formatSolarDateSlash(iso) {
+  if (!iso) return ''
+  try {
+    const p = getPersianDate(iso)
+    return `${toPersianDigits(p.year)}/${toPersianDigits(p.month)}/${toPersianDigits(p.day)}`
+  } catch {
+    return iso
+  }
+}
 
 /**
  * Anatomical Hotspot Coordinates mapped directly to SVG viewBox systems
@@ -110,16 +122,27 @@ function getBilateralPair(key) {
   return null
 }
 
-export default function BodyMeasurementMap({ selected, onSelectMetric }) {
+export default function BodyMeasurementMap({ selected, onSelectMetric, onOpenGuide }) {
   const isFa = isFaLang()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = msg => useUI.getState().toast(msg)
 
   const paths = useBodyPaths()
-  const [gender, setGender] = useState(() => (S?.user?.gender === 'female' ? 'female' : 'male'))
+  const profileGender = S?.profile?.gender || S?.user?.gender || 'female'
+  const [gender, setGender] = useState(profileGender)
   const [viewMode, setViewMode] = useState('front') // 'front' | 'back'
   const [syncBothSides, setSyncBothSides] = useState(true)
+  const [isCollapsed, setIsCollapsed] = useState(false)
+  const [showCalendar, setShowCalendar] = useState(false)
+
+  // Keep gender aligned with profile when user updates profile
+  useEffect(() => {
+    const g = S?.profile?.gender || S?.user?.gender
+    if (g && (g === 'female' || g === 'male')) {
+      setGender(g)
+    }
+  }, [S?.profile?.gender, S?.user?.gender])
 
   // Current logged measurement values for today or latest
   const latestEntry = useMemo(() => {
@@ -293,11 +316,23 @@ export default function BodyMeasurementMap({ selected, onSelectMetric }) {
               <span>{isFa ? 'زن' : 'F'}</span>
             </button>
           </div>
+
+          {/* Collapse Toggle */}
+          <button
+            type="button"
+            className="measure-collapse-btn"
+            onClick={() => setIsCollapsed(v => !v)}
+            title={isCollapsed ? (isFa ? 'نمایش کاراکتر' : 'Show character') : (isFa ? 'جمع‌کردن کاراکتر' : 'Collapse')}
+            aria-label={isCollapsed ? 'Expand character' : 'Collapse character'}
+          >
+            <Icon name={isCollapsed ? 'chevronDown' : 'chevronUp'} style={{ fontSize: 13 }} />
+            <span>{isCollapsed ? (isFa ? 'نمایش کاراکتر' : 'Show') : (isFa ? 'جمع‌کردن' : 'Hide')}</span>
+          </button>
         </div>
       </div>
 
       {/* Interactive Silhouette Canvas */}
-      <div className="measure-canvas-wrapper">
+      <div className={`measure-canvas-wrapper ${isCollapsed ? 'is-collapsed' : ''}`}>
         {currentSvgView ? (
           <svg
             className="measure-svg-silhouette"
@@ -464,7 +499,7 @@ export default function BodyMeasurementMap({ selected, onSelectMetric }) {
               onClick={() => adjustStep(-1)}
               aria-label="-1"
             >
-              -۱
+              {isFa ? '-۱' : '-1'}
             </button>
             <button
               type="button"
@@ -472,7 +507,7 @@ export default function BodyMeasurementMap({ selected, onSelectMetric }) {
               onClick={() => adjustStep(-0.5)}
               aria-label="-0.5"
             >
-              -۰.۵
+              {isFa ? '-۰.۵' : '-0.5'}
             </button>
 
             {/* Direct Input Field */}
@@ -499,7 +534,7 @@ export default function BodyMeasurementMap({ selected, onSelectMetric }) {
               onClick={() => adjustStep(+0.5)}
               aria-label="+0.5"
             >
-              +۰.۵
+              {isFa ? '+۰.۵' : '+0.5'}
             </button>
             <button
               type="button"
@@ -507,36 +542,37 @@ export default function BodyMeasurementMap({ selected, onSelectMetric }) {
               onClick={() => adjustStep(+1)}
               aria-label="+1"
             >
-              +۱
+              {isFa ? '+۱' : '+1'}
             </button>
           </div>
 
-          {/* Bilateral Symmetrical Auto-Sync Option */}
-          {isBilateral && (
-            <label className="measure-sync-both-label">
-              <input
-                type="checkbox"
-                checked={syncBothSides}
-                onChange={e => setSyncBothSides(e.target.checked)}
-                className="measure-sync-checkbox"
-              />
-              <span>
-                {isFa ? 'ثبت خودکار برای هر دو طرف (چپ و راست)' : t('Apply to both sides (L & R)')}
-              </span>
-            </label>
-          )}
+          {/* Bilateral Symmetrical Auto-Sync Option & Save Action */}
+          <div className="measure-quick-bottom-bar">
+            {isBilateral ? (
+              <label className="measure-sync-both-label">
+                <input
+                  type="checkbox"
+                  checked={syncBothSides}
+                  onChange={e => setSyncBothSides(e.target.checked)}
+                  className="measure-sync-checkbox"
+                />
+                <span>
+                  {isFa ? 'همگام‌سازی چپ و راست' : t('Sync L & R')}
+                </span>
+              </label>
+            ) : <div className="measure-quick-bottom-spacer" />}
 
-          {/* Primary Quick Save Button */}
-          <div className="measure-quick-actions">
-            <button
-              type="button"
-              onClick={handleQuickSave}
-              disabled={isSaving || !inputVal.trim()}
-              className="measure-quick-save-btn"
-            >
-              <Icon name="check" style={{ fontSize: 16 }} />
-              <span>{isFa ? 'ثبت اندازه این بخش' : t('Save this measurement')}</span>
-            </button>
+            <div className="measure-quick-actions">
+              <button
+                type="button"
+                onClick={handleQuickSave}
+                disabled={isSaving || !inputVal.trim()}
+                className="measure-quick-save-btn"
+              >
+                <Icon name="check" style={{ fontSize: 15 }} />
+                <span>{isFa ? 'ثبت اندازه' : t('Save')}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -80,6 +80,15 @@ describe('hydration-model', () => {
     expect(hyd.logs).toHaveLength(1)
   })
 
+  it('syncs logged water to calories.waterGlassesByDate when calories state exists', () => {
+    let S = { calories: { waterGlassesByDate: {} } }
+    S = withWaterLogged(S, '2026-10-15', 500, 'bottle')
+    expect(S.calories.waterGlassesByDate['2026-10-15']).toBe(2)
+
+    S = withWaterUndo(S, '2026-10-15')
+    expect(S.calories.waterGlassesByDate['2026-10-15']).toBe(0)
+  })
+
   it('toggles smart electrolyte items for the day', () => {
     let S = {}
     S = withElectrolyteToggled(S, '2026-10-15', 'magnesium')

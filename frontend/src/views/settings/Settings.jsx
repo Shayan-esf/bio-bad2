@@ -22,7 +22,7 @@ import { queueOf } from '../../lib/sync/queue.js'
 import { api, webauthnOK, passkeyRegister, passkeyError, IS_ANDROID } from '../../lib/api/api.js'
 import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '../../lib/app/push.js'
 import { wakeLockSupported } from '../../lib/app/wakelock.js'
-import { t, tn, LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, baseLang, dateLocale } from '../../lib/i18n/i18n.js'
+import { t, tn, LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, baseLang, dateLocale, getLang } from '../../lib/i18n/i18n.js'
 import { effectiveLang } from '../../lib/i18n/default-lang.js'
 import { DEMO, REPO } from '../../lib/app/demo.js'
 import { MOBILE, isAndroid, shareExport, shareExportBlob, syncReminder } from '../../lib/app/mobile.js'
@@ -37,8 +37,9 @@ import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } f
 import { checkForUpdate, downloadAndInstall } from '../../lib/app/update.js'
 import { forgetCoach } from '../../lib/coach/coach-api.js'
 import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '../../lib/progression/duration.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, menuSheet } from '../../sheets.jsx'
+import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, menuSheet, goalSheet } from '../../sheets.jsx'
 import Icon from '../../components/ui/Icon.jsx'
+import ChangelogModal from '../../components/ui/ChangelogModal.jsx'
 import { durationSheet } from '../../components/ui/DurationWheel.jsx'
 import { showsConnection, showsLocalLine } from '../../components/sync/SyncBanner.jsx'
 import BackupFolderRow, { useBackupFolder, autoBackupSubtitle } from '../../components/sync/BackupFolderRow.jsx'
@@ -61,13 +62,16 @@ import {
   calculateBMI,
   FITNESS_GOALS,
   SPECIALTY_OPTIONS,
+  withProfileUpdated,
 } from '../../lib/profile/profile-model.js'
 import ProfileCompletionSheet from './ProfileCompletionSheet.jsx'
 import ComprehensiveBodyAnalysisSheet from './ComprehensiveBodyAnalysisSheet.jsx'
 import AccountInfoSheet from './AccountInfoSheet.jsx'
+import DedicatedCoachSheet from './DedicatedCoachSheet.jsx'
 import HealthConnectModalSheet from './HealthConnectModalSheet.jsx'
-import { CharacterAvatar } from '../../lib/profile/avatar-bank.jsx'
+import { CharacterAvatar, AvatarPickerSheet, AVATAR_CHARACTERS } from '../../lib/profile/avatar-bank.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
+import { getGhostCoach, isCoachUser } from '../../lib/trainer/trainer.js'
 
 /* Settings (v1.3.11). The root is one screen: an account card, eleven rows that each open a page
    (/settings/<page>), and a search over every row. Rare things live one level further down
@@ -131,6 +135,7 @@ export default function Settings({ page = null, find = null, via = null }) {
   const [isDraggingBackup, setIsDraggingBackup] = useState(false)
   const [isImportingBackup, setIsImportingBackup] = useState(false)
   const [isExportingBackup, setIsExportingBackup] = useState(false)
+  const [showChangelogModal, setShowChangelogModal] = useState(false)
 
   // A planner's own queue (no rotationId, or one that doesn't match the saved rotation here) is
   // not this app's to switch off or overwrite. The Scheduling row goes read-only for it.
@@ -495,8 +500,47 @@ export default function Settings({ page = null, find = null, via = null }) {
     },
   }
 
+  const openComprehensiveAnalysisSheet = (stepIndex = null) => {
+    useUI.getState().openSheet(close => (
+      <ComprehensiveBodyAnalysisSheet
+        S={S}
+        update={update}
+        toast={toast}
+        close={close}
+        isFa={lang === 'fa'}
+        startAtStep={stepIndex}
+      />
+    ))
+  }
+
+  const openDedicatedCoachSheet = () => {
+    useUI.getState().openSheet(close => (
+      <DedicatedCoachSheet
+        S={S}
+        update={update}
+        toast={toast}
+        close={close}
+        isFa={lang === 'fa'}
+        user={user}
+      />
+    ))
+  }
+
+  const openHealthConnectSheet = () => {
+    useUI.getState().openSheet(close => (
+      <HealthConnectModalSheet
+        S={S}
+        update={update}
+        toast={toast}
+        close={close}
+      />
+    ))
+  }
+
   const open = id => {
     if (id === 'coach') { nav('/coach/setup'); return }
+    if (id === 'dedicated-coach') { openDedicatedCoachSheet(); return }
+    if (id === 'health-connect' || id === 'smartwatch') { openHealthConnectSheet(); return }
     if (id === 'marketplace' || id === 'addons') { nav('/marketplace'); return }
     if (id === 'trainees' || id === 'coach-trainees' || id === 'trainer') { nav('/coach/trainees'); return }
     nav('/settings/' + id)
@@ -1145,6 +1189,14 @@ export default function Settings({ page = null, find = null, via = null }) {
         ? 'به‌روزرسانی‌های بیو پاد به صورت خودکار یا از این بخش قابل بررسی و دریافت است.'
         : (MOBILE ? (android ? t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.'))}>
         <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={(lang === 'fa' ? 'بیو پاد v' : 'v') + __APP_VERSION__} />
+        <Row
+          icon="sparkles"
+          iconTint="var(--acc)"
+          title={lang === 'fa' ? 'امکانات و تغییرات نسخه (Changelog)' : t("What's New in this Version")}
+          subtitle={lang === 'fa' ? 'مشاهده امکانات جدید این نسخه و به‌زودی' : t('See latest updates and upcoming roadmap')}
+          accessory="chevron"
+          onClick={() => setShowChangelogModal(true)}
+        />
         {MOBILE
           ? android && <Row icon="download" iconTint="var(--green)"
               title={updateInfo?.hasUpdate ? (lang === 'fa' ? `به‌روزرسانی به بیو پاد v${updateInfo.latestVersion}` : t('Update to openGym v{0}', updateInfo.latestVersion)) : t('Check for updates')}
@@ -1172,6 +1224,12 @@ export default function Settings({ page = null, find = null, via = null }) {
         Exercise media © Aliaksandr Makatserchyk, <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a>, gymvisual.com.
         Media licensed for use in openGym only; see <a href="https://github.com/DuarteSantos8/openGym/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>
       </div>
+      {showChangelogModal && (
+        <ChangelogModal
+          isOpen={showChangelogModal}
+          onClose={() => setShowChangelogModal(false)}
+        />
+      )}
     </>,
 
     account: () => {
@@ -1185,14 +1243,28 @@ export default function Settings({ page = null, find = null, via = null }) {
           <AccountInfoSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
         ))
       }
-      const openCompletionSheet = () => {
+      const openCompletionSheet = () => openComprehensiveAnalysisSheet(0)
+      const openHealthSheet = () => {
         useUI.getState().openSheet(close => (
-          <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
+          <HealthConnectModalSheet S={S} update={update} toast={toast} close={close} />
         ))
       }
-      const openComprehensiveAnalysisSheet = (stepIndex = 0) => {
+      const openAvatarPicker = () => {
         useUI.getState().openSheet(close => (
-          <ComprehensiveBodyAnalysisSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} startAtStep={stepIndex} />
+          <AvatarPickerSheet
+            selectedId={p.avatarId || 'gym_titan'}
+            currentPhoto={p.photoUrl}
+            isFa={lang === 'fa'}
+            onSelect={avatarId => {
+              update(s => withProfileUpdated(s, { avatarId, photoUrl: '' }))
+              toast(lang === 'fa' ? 'آواتار ورزشی انتخاب شد' : 'Character avatar selected')
+            }}
+            onSelectPhoto={photoUrl => {
+              update(s => withProfileUpdated(s, { photoUrl }))
+              toast(lang === 'fa' ? 'تصویر شخصی ذخیره شد' : 'Custom photo saved')
+            }}
+            close={close}
+          />
         ))
       }
 
@@ -1200,9 +1272,22 @@ export default function Settings({ page = null, find = null, via = null }) {
         {/* Delband-style Profile & Biometrics Card */}
         <div className="card mb-4 p-4.5 rounded-3xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 shadow-sm text-start">
           <div className="flex items-center gap-3.5 mb-3.5">
-            <div className="w-14 h-14 rounded-full p-[2px] bg-gradient-to-br from-[#0284C7] to-[#38BDF8] shrink-0 shadow-sm">
-              <div className="w-full h-full rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[#0284C7] font-black text-[20px]">
-                {p.fullName ? p.fullName.charAt(0).toUpperCase() : <Icon name="personCircle" />}
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={openAvatarPicker}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvatarPicker() } }}
+              className="relative shrink-0 cursor-pointer group"
+              title={lang === 'fa' ? 'کلیک برای تغییر آواتار یا تصویر پروفایل' : 'Change avatar or profile photo'}
+            >
+              <CharacterAvatar
+                id={p.avatarId || 'gym_titan'}
+                src={p.photoUrl}
+                size={58}
+                ring={true}
+              />
+              <div className="absolute -bottom-1 -end-1 w-6 h-6 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-md border-2 border-[var(--surface-card)] group-hover:scale-110 transition-transform">
+                <Icon name="camera" style={{ fontSize: 11 }} />
               </div>
             </div>
             <div className="min-w-0 flex-1">
@@ -1235,30 +1320,30 @@ export default function Settings({ page = null, find = null, via = null }) {
           </div>
 
           {/* Questionnaire CTA Callout if not 100% */}
-          {!p.deepProfileDone ? (
+          {!(p.fullAnalysisDone || p.deepProfileDone) ? (
             <div
               role="button"
               tabIndex={0}
               onClick={openCompletionSheet}
               onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCompletionSheet() } }}
-              className="p-3 rounded-2xl bg-gradient-to-r from-[#0284C7]/10 to-[#38BDF8]/5 border border-[#0284C7]/20 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#0284C7]/15 transition-all"
+              className="p-3 rounded-2xl bg-gradient-to-r from-amber-400/20 via-orange-400/15 to-[#0284C7]/20 border border-amber-400/40 flex items-center justify-between gap-2 cursor-pointer hover:opacity-95 transition-all"
             >
               <div className="min-w-0">
-                <div className="text-[12.5px] font-black text-[#0284C7] flex items-center gap-1.5">
-                  <Icon name="sparkles" style={{ fontSize: 13 }} />
-                  <span>{lang === 'fa' ? 'پرسشنامه‌ی بهتر بشناسیمت' : 'Get to Know You Flow'}</span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-[#0284C7]/20 text-[#0284C7]">
+                <div className="text-[12.5px] font-black text-[var(--label)] flex items-center gap-1.5">
+                  <Icon name="sparkles" style={{ fontSize: 13, color: '#F59E0B' }} />
+                  <span>{lang === 'fa' ? 'تکمیل پروفایل و آنالیز ۱۸ مرحله‌ای بدن' : '18-Step Body & Fitness Analysis'}</span>
+                  <span className="text-[10px] font-black px-1.5 py-0.2 rounded-md bg-amber-400 text-stone-950">
                     {lang === 'fa' ? '+۳۰٪ امتیاز' : '+30%'}
                   </span>
                 </div>
                 <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate">
                   {lang === 'fa'
-                    ? 'ریتم خواب، پنجره کافئین، سابقه تمرین و مکمل‌ها'
-                    : 'Circadian rhythm, caffeine window & supplements'}
+                    ? 'چالش‌ها، عضلات تمرکز، آسیب‌ها، قد، وزن هدف و خواب'
+                    : 'Challenges, target muscles, injuries & circadian rhythm'}
                 </div>
               </div>
-              <div className="flex items-center gap-1 text-[11.5px] font-bold text-[#0284C7] shrink-0">
-                <span>{lang === 'fa' ? 'شروع' : 'Start'}</span>
+              <div className="flex items-center gap-1 text-[11.5px] font-black text-amber-500 shrink-0">
+                <span>{lang === 'fa' ? 'شروع آنالیز' : 'Start'}</span>
                 <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
               </div>
             </div>
@@ -1266,14 +1351,14 @@ export default function Settings({ page = null, find = null, via = null }) {
             <div className="flex items-center justify-between text-[11px] text-[var(--label-2)] pt-1">
               <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
                 <Icon name="checkCircle" style={{ fontSize: 12 }} />
-                <span>{lang === 'fa' ? 'پروفایل فیزیولوژیک تکمیل است (۱۰۰٪)' : 'Deep profile 100% complete'}</span>
+                <span>{lang === 'fa' ? 'پرونده بیومتریک و آنالیز بدن تکمیل است (۱۰۰٪)' : 'Full analysis 100% complete'}</span>
               </span>
               <button
                 type="button"
                 onClick={openCompletionSheet}
                 className="text-[#0284C7] font-bold hover:underline cursor-pointer"
               >
-                {lang === 'fa' ? 'ویرایش پرسشنامه' : 'Edit answers'}
+                {lang === 'fa' ? 'ویرایش آنالیز' : 'Edit analysis'}
               </button>
             </div>
           )}
@@ -1281,6 +1366,17 @@ export default function Settings({ page = null, find = null, via = null }) {
 
         {/* Section: Biometrics & Physiology (Delband account_info_screen.dart) */}
         <Section title={lang === 'fa' ? 'مشخصات بدنی و فیزیولوژی' : 'Biometrics & Physiology'}>
+          <Row
+            icon="sparkles"
+            iconTint="#0284C7"
+            title={lang === 'fa' ? 'آواتار و تصویر پروفایل' : 'Avatar & Profile Picture'}
+            subtitle={lang === 'fa' ? 'انتخاب از بانک کاراکترهای ورزشی یا عکس دلخواه' : 'Pick athletic character or upload custom photo'}
+            value={p.photoUrl
+              ? (lang === 'fa' ? 'عکس شخصی' : 'Custom photo')
+              : (AVATAR_CHARACTERS.find(c => c.id === p.avatarId)?.nameFa || (lang === 'fa' ? 'کاراکتر ورزشی' : 'Athletic avatar'))}
+            accessory="chevron"
+            onClick={openAvatarPicker}
+          />
           <Row
             icon="figureStrength"
             iconTint="var(--blue)"
@@ -1316,10 +1412,11 @@ export default function Settings({ page = null, find = null, via = null }) {
           <Row
             icon="flame"
             iconTint="var(--orange)"
-            title={lang === 'fa' ? 'هدف ورزشی اصلی' : 'Primary Fitness Goal'}
-            value={goalObj ? (lang === 'fa' ? goalObj.labelFa : goalObj.labelEn) : (lang === 'fa' ? 'تعیین نشده' : 'Not set')}
+            title={lang === 'fa' ? 'هدف‌گذاری و تعهدات بیوپاد' : 'BioPad Goals & Habits'}
+            subtitle={lang === 'fa' ? 'تعریف هدف کلان، ایستگاه‌های ۴گانه و عادات روزانه' : 'Configure North Star, 4-step milestones & daily habits'}
+            value={goalObj ? (lang === 'fa' ? goalObj.labelFa : goalObj.labelEn) : (lang === 'fa' ? 'تنظیم هدف' : 'Set goal')}
             accessory="chevron"
-            onClick={openAccountSheet}
+            onClick={() => goalSheet()}
           />
           <Row
             icon="figureStrength"
@@ -1333,6 +1430,17 @@ export default function Settings({ page = null, find = null, via = null }) {
             onClick={() => openComprehensiveAnalysisSheet(0)}
           />
           <Row
+            icon="trophy"
+            iconTint="#F59E0B"
+            title={lang === 'fa' ? 'استفاده از مربی اختصاصی' : 'Dedicated Coach'}
+            subtitle={p.dedicatedCoachName
+              ? (lang === 'fa' ? `مربی منتخب: ${p.dedicatedCoachName}` : `Coach: ${p.dedicatedCoachName}`)
+              : (lang === 'fa' ? 'انتخاب مربی رسمی فدراسیون و دریافت برنامه' : 'Pick certified coach for custom plan')}
+            value={p.dedicatedCoachName ? (lang === 'fa' ? 'انتخاب شده' : 'Assigned') : (lang === 'fa' ? 'مشاهده مربیان' : 'Browse')}
+            accessory="chevron"
+            onClick={openDedicatedCoachSheet}
+          />
+          <Row
             icon="dumbbell"
             iconTint="var(--teal)"
             title={lang === 'fa' ? 'تخصص و رشته‌های ورزشی' : 'Specialty & Sports'}
@@ -1340,6 +1448,15 @@ export default function Settings({ page = null, find = null, via = null }) {
             value={specialtyObj ? specialtyObj.labelFa : (p.specialty || (lang === 'fa' ? 'تعیین نشده' : 'Not set'))}
             accessory="chevron"
             onClick={openAccountSheet}
+          />
+          <Row
+            icon="heart"
+            iconTint="#EF4444"
+            title={lang === 'fa' ? 'ساعت هوشمند و حسگرهای سلامت' : 'Smartwatch & Health Sensors'}
+            subtitle={lang === 'fa' ? 'اتصال به Health Connect، Apple Health، پایش خواب و ضربان قلب' : 'Sync Health Connect, Apple Health, sleep & heart rate'}
+            value={lang === 'fa' ? 'مدیریت و اتصال' : 'Connect'}
+            accessory="chevron"
+            onClick={openHealthSheet}
           />
           <Row
             icon="person"
@@ -1441,16 +1558,78 @@ export default function Settings({ page = null, find = null, via = null }) {
 
   /* ---------------- the root ---------------- */
   return <SettingsRoot S={S} update={update} ctx={ctx} preview={preview} open={open} user={user} sync={sync} lang={lang}
-    home={() => nav('/home')} nav={nav} signOutHere={signOutHere} toast={toast} go={(hit) => {
+    home={() => nav('/home')} nav={nav} signOutHere={signOutHere} toast={toast}
+    openComprehensiveAnalysisSheet={openComprehensiveAnalysisSheet}
+    openDedicatedCoachSheet={openDedicatedCoachSheet}
+    openHealthConnectSheet={openHealthConnectSheet}
+    go={(hit) => {
       if (hit.page === 'coach') { nav('/coach/setup'); return }
       nav('/settings/' + hit.page, hit.isPage ? undefined : { state: hit.via ? { find: hit.title, via: hit.via } : { find: hit.title } })
     }} />
 }
 
-function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: propNav, go, lang, signOutHere, toast }) {
+function SettingsRoot({
+  S,
+  update,
+  ctx,
+  preview,
+  open,
+  user,
+  sync,
+  home,
+  nav: propNav,
+  go,
+  lang,
+  signOutHere,
+  toast,
+  openComprehensiveAnalysisSheet: propOpenSheet,
+  openDedicatedCoachSheet: propOpenCoachSheet,
+  openHealthConnectSheet: propOpenHealthConnectSheet,
+}) {
   const routerNav = useNavigate()
   const nav = propNav || routerNav
+  const [showChangelogModal, setShowChangelogModal] = useState(false)
+
+  const openHealthConnectSheet = propOpenHealthConnectSheet || (() => {
+    useUI.getState().openSheet(close => (
+      <HealthConnectModalSheet
+        S={S}
+        update={update}
+        toast={toast}
+        close={close}
+      />
+    ))
+  })
+
+  const openComprehensiveAnalysisSheet = propOpenSheet || ((stepIndex = null) => {
+    useUI.getState().openSheet(close => (
+      <ComprehensiveBodyAnalysisSheet
+        S={S}
+        update={update}
+        toast={toast}
+        close={close}
+        isFa={lang === 'fa'}
+        startAtStep={stepIndex}
+      />
+    ))
+  })
+
+  const openDedicatedCoachSheet = propOpenCoachSheet || (() => {
+    useUI.getState().openSheet(close => (
+      <DedicatedCoachSheet
+        S={S}
+        update={update}
+        toast={toast}
+        close={close}
+        isFa={lang === 'fa'}
+        user={user}
+      />
+    ))
+  })
   const profile = profileOf(S, user)
+  const ghostCoach = getGhostCoach()
+  const isCoach = isCoachUser(user, S)
+  const canSeeCoachCard = Boolean(user?.admin || isCoach || ghostCoach)
   const completionPercent = calculateProfileCompletion(profile)
   const bmi = calculateBMI(profile.heightCm, profile.weightKg)
   const goalObj = FITNESS_GOALS.find(g => g.id === profile.goal) || null
@@ -1530,39 +1709,14 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
               {/* Luxury Squircle Avatar with Ring Gradient */}
               <div className="relative shrink-0">
                 <div
-                  className="rounded-full shadow-sm cursor-pointer hover:scale-105 transition-transform"
+                  className="rounded-full cursor-pointer hover:scale-105 transition-transform"
                 >
                   <CharacterAvatar
                     id={profile.avatarId || 'gym_titan'}
+                    src={profile.photoUrl}
                     size={52}
                     ring={true}
                   />
-                </div>
-                {/* Live Sync / Cloud Status Dot */}
-                <div
-                  className="absolute -bottom-1 -end-1 w-4.5 h-4.5 rounded-full bg-[var(--surface-card)] p-[2px] flex items-center justify-center shadow-xs"
-                  title={acct.sub}
-                >
-                  <span
-                    className={`w-full h-full rounded-full flex items-center justify-center text-[8px] font-black ${
-                      sync && sync.status && sync.status !== 'ok'
-                        ? 'bg-amber-500 text-white animate-pulse'
-                        : user
-                          ? 'bg-emerald-500 text-white'
-                          : 'bg-neutral-400 text-white'
-                    }`}
-                  >
-                    <Icon
-                      name={
-                        sync && sync.status && sync.status !== 'ok'
-                          ? 'exclamationmark'
-                          : user
-                            ? 'check'
-                            : 'person'
-                      }
-                      style={{ fontSize: 7.5 }}
-                    />
-                  </span>
                 </div>
               </div>
 
@@ -1793,8 +1947,167 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
         </div>
       </div>
 
-      {/* BioPad Coach & Trainee Hub Card (For Admin or Coach Role) */}
-      {(user?.admin || user?.role === 'coach' || user?.role === 'trainer' || user?.isCoach || S?.userRole === 'coach' || S?.userRole === 'trainer' || isLocalhost()) && (
+      {/* BioPad Dedicated Coach Card (For All Users) */}
+      <div className="mb-4">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={e => {
+            e.preventDefault()
+            openDedicatedCoachSheet()
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              openDedicatedCoachSheet()
+            }
+          }}
+          className="w-full text-start p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[114px] flex flex-col justify-between group"
+          style={{
+            background: 'linear-gradient(135deg, rgba(254, 243, 199, 0.9) 0%, rgba(254, 249, 195, 0.75) 50%, rgba(254, 215, 170, 0.85) 100%)',
+          }}
+        >
+          {/* Subtle Ambient Radial Mesh Aura */}
+          <div
+            className="pointer-events-none absolute -top-12 -end-12 w-40 h-40 rounded-full blur-2xl opacity-60 dark:opacity-30"
+            style={{
+              background: 'radial-gradient(circle, #F59E0B40 0%, #D9770620 50%, transparent 80%)',
+            }}
+          />
+
+          {/* Tier 1: Header Row */}
+          <div className="flex items-center justify-between gap-3 relative z-10">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="shrink-0 p-1 rounded-2xl bg-white/70 dark:bg-black/20 backdrop-blur-xs border border-amber-500/20 shadow-xs">
+                <CoachWhistle3dSvg size={44} idPrefix="dedicatedCoachCard" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[16px] font-extrabold text-[#17131E] truncate">
+                    {lang === 'fa' ? 'استفاده از مربی اختصاصی' : 'Dedicated Coach Service'}
+                  </span>
+                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 shrink-0 border border-amber-500/30">
+                    {profile.dedicatedCoachName
+                      ? (lang === 'fa' ? `مربی: ${profile.dedicatedCoachName}` : `Coach: ${profile.dedicatedCoachName}`)
+                      : (lang === 'fa' ? 'رسمی فدراسیون' : 'Certified')}
+                  </span>
+                </div>
+                <div className="text-[11.5px] text-[#4A4553] truncate mt-0.5 font-medium">
+                  {profile.dedicatedCoachName
+                    ? (lang === 'fa' ? 'پایش فعال روند تمرین، تغذیه و آنالیز هفتگی' : 'Active training, nutrition and progress oversight')
+                    : (lang === 'fa' ? 'انتخاب مربی رسمی، دریافت برنامه اختصاصی و نظارت مستمر' : 'Pick certified coach for custom plan & continuous feedback')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Tier 2: Feature Chips & Action Button */}
+          <div className="mt-3 pt-2.5 border-t border-amber-900/10 dark:border-white/10 flex items-center justify-between gap-2 relative z-10">
+            {/* Active service tags preview */}
+            <div className="flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-amber-900 dark:text-amber-200 border border-amber-600/20">
+                <Icon name="dumbbell" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'برنامه تمرینی' : 'Workout'}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] border border-[#059669]/20">
+                <Icon name="flame" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'رژیم غذایی' : 'Diet'}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] border border-[#0284C7]/20">
+                <Icon name="messageSquare" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'پشتیبانی' : 'Chat'}</span>
+              </span>
+            </div>
+
+            {/* Action Button: Swapped side, Reversed Chevron Arrow */}
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
+              <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+              <span>
+                {profile.dedicatedCoachName
+                  ? (lang === 'fa' ? 'مشاهده و تغییر مربی' : 'View / Change')
+                  : (lang === 'fa' ? 'مشاهده لیست مربیان' : 'Browse Coaches')}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* BioPad Smartwatch & Health Connect Card */}
+      {/* <div className="mb-4">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={e => {
+            e.preventDefault()
+            openHealthConnectSheet()
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              openHealthConnectSheet()
+            }
+          }}
+          className="w-full text-start p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[114px] flex flex-col justify-between group"
+          style={{
+            background: 'linear-gradient(135deg, rgba(254, 226, 226, 0.9) 0%, rgba(255, 241, 242, 0.75) 50%, rgba(254, 205, 211, 0.85) 100%)',
+          }}
+        >
+          <div
+            className="pointer-events-none absolute -top-12 -end-12 w-40 h-40 rounded-full blur-2xl opacity-60 dark:opacity-30"
+            style={{
+              background: 'radial-gradient(circle, #EF444440 0%, #E11D4820 50%, transparent 80%)',
+            }}
+          />
+
+          <div className="flex items-center justify-between gap-3 relative z-10">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="shrink-0 p-2 rounded-2xl bg-white/75 dark:bg-black/20 backdrop-blur-xs border border-rose-500/20 shadow-xs flex items-center justify-center text-rose-500">
+                <Icon name="heart" style={{ fontSize: 26 }} />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[16px] font-extrabold text-[#17131E] truncate">
+                    {lang === 'fa' ? 'ساعت هوشمند و حسگرهای سلامت' : 'Smartwatch & Health Sensors'}
+                  </span>
+                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-800 dark:text-rose-200 shrink-0 border border-rose-500/25">
+                    {lang === 'fa' ? 'Health Connect · Apple Health' : 'Live Sync'}
+                  </span>
+                </div>
+                <div className="text-[11.5px] text-[#4A4553] truncate mt-0.5 font-medium">
+                  {lang === 'fa'
+                    ? 'پایش خودکار ضربان قلب، مراحل خواب عمیق/REM، گام‌شمار و کالری'
+                    : 'Heart rate, sleep stages, daily steps & active calories'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 pt-2.5 border-t border-rose-900/10 dark:border-white/10 flex items-center justify-between gap-2 relative z-10">
+            <div className="flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-rose-600 border border-rose-500/20">
+                <Icon name="heart" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'ضربان قلب' : 'Heart Rate'}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] border border-[#0284C7]/20">
+                <Icon name="moon" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'پایش خواب' : 'Sleep'}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#D97706] border border-[#D97706]/20">
+                <Icon name="steps" style={{ fontSize: 11 }} />
+                <span>{lang === 'fa' ? 'گام‌شمار' : 'Steps'}</span>
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-black text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
+              <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+              <span>{lang === 'fa' ? 'اتصال و پایش' : 'Connect & Sync'}</span>
+            </div>
+          </div>
+        </div>
+      </div> */}
+
+      {/* BioPad Coach & Trainee Hub Card (Strictly for Coach Role or Admin / Ghost Mode) */}
+      {canSeeCoachCard && (
         <div className="mb-4">
           <div
             role="button"
@@ -1811,7 +2124,9 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
             }}
             className="w-full text-start p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[114px] flex flex-col justify-between"
             style={{
-              background: 'linear-gradient(135deg, rgba(209, 250, 229, 0.85) 0%, rgba(236, 253, 245, 0.7) 50%, rgba(224, 231, 255, 0.85) 100%)',
+              background: ghostCoach
+                ? 'linear-gradient(135deg, rgba(237, 233, 254, 0.92) 0%, rgba(245, 243, 255, 0.8) 50%, rgba(221, 214, 254, 0.92) 100%)'
+                : 'linear-gradient(135deg, rgba(209, 250, 229, 0.85) 0%, rgba(236, 253, 245, 0.7) 50%, rgba(224, 231, 255, 0.85) 100%)',
             }}
           >
             {/* Tier 1: Header Row */}
@@ -1821,16 +2136,30 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[16px] font-extrabold text-[#17131E] truncate">
-                      {lang === 'fa' ? 'پنل مربی و مدیریت شاگردان' : 'Coach & Trainee Portal'}
+                      {ghostCoach
+                        ? (lang === 'fa' ? `پنل مربیگری (${ghostCoach.name})` : `Coach Portal (${ghostCoach.name})`)
+                        : (lang === 'fa' ? 'پنل مربی و مدیریت شاگردان' : 'Coach & Trainee Portal')}
                     </span>
-                    <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#059669]/15 text-[#059669] shrink-0 border border-[#059669]/20">
-                      {lang === 'fa' ? `${toPersianDigits(12)} شاگرد فعال` : '12 active trainees'}
-                    </span>
+                    {ghostCoach ? (
+                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-900 dark:text-purple-200 shrink-0 border border-purple-500/30">
+                        {lang === 'fa' ? 'حالت گوست فعال' : 'Ghost Mode'}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#059669]/15 text-[#059669] shrink-0 border border-[#059669]/20">
+                        {lang === 'fa'
+                          ? (user?.admin ? 'دسترسی ادمین' : `${toPersianDigits(profile.coachActiveTrainees || 12)} شاگرد فعال`)
+                          : (user?.admin ? 'Admin Access' : '12 active trainees')}
+                      </span>
+                    )}
                   </div>
                   <div className="text-[11.5px] text-[#4A4553] truncate mt-0.5 font-medium">
-                    {lang === 'fa'
-                      ? 'مدیریت سانس‌ها، پایش پیشرفت و طراحی برنامه تمرینی و تغذیه'
-                      : 'Classes, biometric progress & personalized workout plans'}
+                    {ghostCoach
+                      ? (lang === 'fa'
+                          ? `مشاهده پنل مربی به عنوان «${ghostCoach.name}» (تخصص: ${ghostCoach.specialty || 'بدنسازی'})`
+                          : `Viewing coach panel as ${ghostCoach.name}`)
+                      : (lang === 'fa'
+                          ? 'مدیریت سانس‌ها، پایش پیشرفت و طراحی برنامه تمرینی و تغذیه'
+                          : 'Classes, biometric progress & personalized workout plans')}
                   </div>
                 </div>
               </div>
@@ -1855,9 +2184,17 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
               </div>
 
               {/* Action Button */}
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
+              <div
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95 ${
+                  ghostCoach ? 'bg-purple-600 hover:bg-purple-700' : 'bg-[#059669] hover:bg-[#047857]'
+                }`}
+              >
                 <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
-                <span>{lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub'}</span>
+                <span>
+                  {ghostCoach
+                    ? (lang === 'fa' ? 'مشاهده پنل گوست' : 'Enter Ghost Hub')
+                    : (lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub')}
+                </span>
               </div>
             </div>
           </div>
@@ -1972,8 +2309,29 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
             onClick={() => nav('/admin')}
             className="sp-root-row"
           />
+          <Row
+            icon="clipboard"
+            iconTint="#F59E0B"
+            title={lang === 'fa' ? 'مشاهده پرسشنامه ۱۸ مرحله‌ای (تست ادمین)' : 'View 18-step questionnaire (Admin test)'}
+            subtitle={lang === 'fa' ? 'آنالیز فیزیولوژی، ترکیب بدنی و استانداردهای سلامت' : 'Full 18-step body & fitness analysis flow'}
+            accessory="chevron"
+            onClick={() => openComprehensiveAnalysisSheet(0)}
+            className="sp-root-row"
+          />
         </Section>
       )}
+
+      <Section title={lang === 'fa' ? 'اطلاع‌رسانی و نسخه جدید' : 'Updates & Changelog'}>
+        <Row
+          icon="sparkles"
+          iconTint="var(--acc)"
+          title={lang === 'fa' ? 'تغییرات و امکانات نسخه جدید (Changelog)' : t("What's New in this Version")}
+          subtitle={lang === 'fa' ? 'مشاهده قابلیت‌های اضافه شده و برنامه‌های آینده' : t('See latest updates and upcoming roadmap')}
+          accessory="chevron"
+          onClick={() => setShowChangelogModal(true)}
+          className="sp-root-row"
+        />
+      </Section>
 
       {/* Delband-style Logout Button */}
       {user && !DEMO && (
@@ -1996,6 +2354,13 @@ function SettingsRoot({ S, update, ctx, preview, open, user, sync, home, nav: pr
           : 'BioPad is a health & athletic performance monitoring tool and does not replace medical advice.'}
       </div>
       <div className="dim small sp-version">{lang === 'fa' ? 'بیو پاد · BioPad v' + __APP_VERSION__ : 'openGym v' + __APP_VERSION__}</div>
+
+      {showChangelogModal && (
+        <ChangelogModal
+          isOpen={showChangelogModal}
+          onClose={() => setShowChangelogModal(false)}
+        />
+      )}
     </>}
   </div>
 }
@@ -2115,8 +2480,9 @@ function MobileReminderCard({ S, update, toast }) {
     setReminder({ on })
   }
   return (
-    <Section title={t('Notifications')}
-      footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') + nudgeNote(S) : null}>
+    <>
+      <Section title={t('Notifications')}
+        footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') + nudgeNote(S) : null}>
       <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
         <Switch checked={!!S.reminder?.on} onChange={toggle} />
       </Row>
@@ -2139,7 +2505,9 @@ function MobileReminderCard({ S, update, toast }) {
       )}
       {S.reminder?.on && <NudgeRows S={S} setReminder={setReminder} />}
     </Section>
-  )
+    <WaterReminderSection S={S} setReminder={setReminder} />
+  </>
+)
 }
 
 // The missed-workout nudge (lib/app/nudge.js): a switch and its tone, under the reminder they ride
@@ -2237,8 +2605,86 @@ function PushCard({ S, update, toast }) {
         <NudgeRows S={S} setReminder={patch => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), ...patch, tz: localTZ() } })} />
       )}
     </Section>
+    <WaterReminderSection S={S} setReminder={patch => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), ...patch, tz: localTZ() } })} />
     {on && <div style={{ marginTop: -12, marginBottom: 22 }}><Button size="sm" icon="bell" onClick={test}>{t('Send test notification')}</Button></div>}
   </>
+}
+
+function WaterReminderSection({ S, setReminder }) {
+  const r = S.reminder || {}
+  const lang = getLang()
+  const isFa = baseLang(lang) === 'fa'
+  const isWaterOn = !!r.waterReminder
+  const intervalHours = r.waterIntervalHours || 2
+  const startTime = r.waterStartTime || '08:00'
+  const endTime = r.waterEndTime || '22:00'
+
+  return (
+    <Section
+      title={isFa ? 'یادآور نوشیدن آب و هیدراتاسیون' : 'Hydration & Water Reminder'}
+      footer={
+        isWaterOn
+          ? (isFa
+              ? `ارسال اعلان منظم هر ${toPersianDigits(intervalHours)} ساعت از ${toPersianDigits(startTime)} الی ${toPersianDigits(endTime)} برای تامین آب مورد نیاز عضلات.`
+              : `Periodic water alerts every ${intervalHours} hours between ${startTime} and ${endTime}.`)
+          : null
+      }
+    >
+      <Row
+        icon="drop"
+        iconTint="#0284C7"
+        title={isFa ? 'یادآور نوشیدن آب در طول روز' : 'Daily Water Reminder'}
+        subtitle={isFa ? 'اعلان منظم برای نوشیدن آب و حفظ شادابی' : 'Stay hydrated with smart periodic reminders'}
+      >
+        <Switch
+          checked={isWaterOn}
+          onChange={v => setReminder({ waterReminder: v })}
+        />
+      </Row>
+
+      {isWaterOn && (
+        <>
+          <SelectRow
+            icon="timer"
+            iconTint="var(--teal)"
+            title={isFa ? 'فاصله زمانی یادآوری' : 'Reminder interval'}
+            value={String(intervalHours)}
+            onChange={v => setReminder({ waterIntervalHours: Number(v) })}
+            options={[
+              { value: '1', label: isFa ? 'هر ۱ ساعت' : 'Every 1 hour' },
+              { value: '1.5', label: isFa ? 'هر ۱٫۵ ساعت' : 'Every 1.5 hours' },
+              { value: '2', label: isFa ? 'هر ۲ ساعت (پیشنهادی)' : 'Every 2 hours (Recommended)' },
+              { value: '2.5', label: isFa ? 'هر ۲٫۵ ساعت' : 'Every 2.5 hours' },
+              { value: '3', label: isFa ? 'هر ۳ ساعت' : 'Every 3 hours' },
+            ]}
+          />
+
+          <Row
+            icon="clock"
+            iconTint="var(--purple)"
+            title={isFa ? 'بازه زمانی فعال (شروع و پایان)' : 'Active hours'}
+            subtitle={isFa ? 'در ساعات خواب هیچ اعلانی ارسال نخواهد شد' : 'No alerts during quiet sleep hours'}
+          >
+            <div className="flex items-center gap-1.5" dir="ltr">
+              <input
+                type="time"
+                className="timef"
+                value={startTime}
+                onChange={e => setReminder({ waterStartTime: e.target.value })}
+              />
+              <span className="text-[12px] text-[var(--label-3)] font-bold px-1">{isFa ? 'تا' : 'to'}</span>
+              <input
+                type="time"
+                className="timef"
+                value={endTime}
+                onChange={e => setReminder({ waterEndTime: e.target.value })}
+              />
+            </div>
+          </Row>
+        </>
+      )}
+    </Section>
+  )
 }
 
 // Equipment profiles ("Home", "Gym", ...) — each an id/name/eq-list; the active one filters

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../../../store/core/useStore.js'
 import { t, getLang, baseLang } from '../../../lib/i18n/i18n.js'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { fmtNum } from '../../../lib/i18n/format.js'
+import { fmtNum, todayISO } from '../../../lib/i18n/format.js'
 import { calculateRealCalorieTrends, calculateDayTotals } from '../../calories/calorie-model.js'
 import { bodyweightKgOf } from '../../../lib/progression/structuralBalance.js'
 import { lastBW, workoutDay } from '../../../lib/history/history.js'
@@ -13,6 +13,7 @@ import CardIcon from '../../../components/ui/CardIcon.jsx'
 import Icon from '../../../components/ui/Icon.jsx'
 import { Segmented } from '../../../components/ui/controls.jsx'
 import LineChart from '../../../components/charts/LineChart.jsx'
+import WaterTrackerCard from '../../today/features/water-tracker/WaterTrackerCard.jsx'
 
 export default function NutritionAnalyticsView() {
   const nav = useNavigate()
@@ -352,20 +353,22 @@ export default function NutritionAnalyticsView() {
     }
   }, [dailyRangeData])
 
-  // Hydration average
+  // Hydration average across dailyRangeData
   const hydration = useMemo(() => {
     const waterMap = caloriesState.waterGlassesByDate || {}
-    let sum = 0
+    let sumMl = 0
     let count = 0
     for (const d of dailyRangeData) {
-      const glasses = waterMap[d.dateIso] || 0
-      sum += glasses
+      const entry = S?.hydration?.[d.dateIso]
+      const ml = entry?.total != null ? Number(entry.total) : ((waterMap[d.dateIso] || 0) * 250)
+      sumMl += ml
       count++
     }
-    const avgGlasses = count > 0 ? Math.round((sum / count) * 10) / 10 : 0
-    const avgLiters = Math.round(avgGlasses * 0.25 * 10) / 10
-    return { avgGlasses, avgLiters }
-  }, [caloriesState.waterGlassesByDate, dailyRangeData])
+    const avgMl = count > 0 ? Math.round(sumMl / count) : 0
+    const avgLiters = Math.round((avgMl / 1000) * 10) / 10
+    const avgGlasses = Math.round((avgMl / 250) * 10) / 10
+    return { avgGlasses, avgLiters, avgMl }
+  }, [S?.hydration, caloriesState.waterGlassesByDate, dailyRangeData])
 
   // Copy share report
   const handleShareReport = () => {
@@ -978,35 +981,23 @@ export default function NutritionAnalyticsView() {
         </div>
       </div>
 
-      {/* 9. Hydration Card */}
-      <div className="card card-spec p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <CardIcon name="droplet" tone="blue" size="md" />
-            <div>
-              <h3 className="text-base font-black text-[var(--label)] m-0">
-                {isFa ? 'هیدراتاسیون و مصرف آب' : 'Hydration & Daily Fluids'}
-              </h3>
-              <span className="text-xs text-[var(--label-2)]">
-                {isFa ? 'میانگین آب مصرفی روزانه' : 'Average daily fluid volume'}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-black text-[var(--label)]">
-              {isFa ? `${toPersianDigits(hydration.avgLiters)}L` : `${hydration.avgLiters}L`}
-            </span>
-            <button
-              type="button"
-              className="btn btn-secondary text-xs font-bold py-1 px-2.5"
-              onClick={() => nav('/hydration')}
-            >
-              {isFa ? 'ثبت آب' : 'Log'}
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* 9. Hydration & Water Tracker Card (Synced with TodayView) */}
+      <WaterTrackerCard
+        S={S}
+        today={todayISO()}
+        avgLiters={hydration.avgLiters}
+        timeframeLabel={
+          timeframe === '7d'
+            ? (isFa ? '۷ روزه' : '7d')
+            : timeframe === '14d'
+            ? (isFa ? '۱۴ روزه' : '14d')
+            : timeframe === '30d'
+            ? (isFa ? '۳۰ روزه' : '30d')
+            : (isFa ? 'فصلی' : 'Season')
+        }
+        className="card card-spec blue"
+        style={{ marginBottom: 0 }}
+      />
 
       {/* 10. Interactive Pacing Simulator */}
       <div className="card card-spec p-4">

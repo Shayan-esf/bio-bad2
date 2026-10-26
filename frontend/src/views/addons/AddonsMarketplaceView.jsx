@@ -20,6 +20,7 @@ import {
   activeAddonsCount,
   ADDON_STATUS,
 } from '../../lib/addons/addon-store.js'
+import { isLocalhost } from '../../lib/app/dev-auth.js'
 
 // Add-ons that have functional active engines and routes in the current release
 const LIVE_ADDON_IDS = new Set([
@@ -38,17 +39,26 @@ export default function AddonsMarketplaceView() {
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
 
+  const user = useStore(s => s.user)
+  const isAdmin = Boolean(user?.admin || isLocalhost())
+
+  const allAddons = useMemo(() => {
+    return BIOPOD_ADDONS.filter(a => isAdmin || a.id !== 'readiness_recovery')
+  }, [isAdmin])
+
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all') // 'all' | 'free' | 'paid' | 'phone' | 'band'
 
   const activeCount = useMemo(() => activeAddonsCount(S), [S])
   const freeCount = useMemo(
-    () => BIOPOD_ADDONS.filter(a => a.access === 'free').length,
-    []
+    () => allAddons.filter(a => a.access === 'free').length,
+    [allAddons]
   )
-  const totalCount = BIOPOD_ADDONS.length
+  const totalCount = allAddons.length
 
-  const recommended = useMemo(() => recommendedAddons(), [])
+  const recommended = useMemo(() => {
+    return recommendedAddons().filter(a => isAdmin || a.id !== 'readiness_recovery')
+  }, [isAdmin])
 
   // Open Coming Soon Modal for unreleased modules
   const handleOpenComingSoon = addon => {
@@ -92,12 +102,12 @@ export default function AddonsMarketplaceView() {
   const searchResults = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return []
-    return BIOPOD_ADDONS.filter(a =>
+    return allAddons.filter(a =>
       a.name.toLowerCase().includes(q) ||
       a.englishName.toLowerCase().includes(q) ||
       a.tagline.toLowerCase().includes(q)
     )
-  }, [search])
+  }, [search, allAddons])
 
   const isSearching = search.trim().length > 0
 
@@ -370,7 +380,7 @@ export default function AddonsMarketplaceView() {
           <div className="space-y-6">
             {Object.keys(ADDON_GROUPS).map(groupId => {
               const group = ADDON_GROUPS[groupId]
-              const items = BIOPOD_ADDONS.filter(
+              const items = allAddons.filter(
                 a => a.group === groupId && filterMatches(a)
               )
 

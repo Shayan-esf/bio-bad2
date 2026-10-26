@@ -9,6 +9,8 @@ import { workoutVolume, setsDone } from '../../lib/history/history.js'
 import { confirmSheet } from '../../sheets.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import { Button } from '../../components/ui/controls.jsx'
+import UserExclusiveBadge from '../../components/ui/UserExclusiveBadge.jsx'
+import AdminBadgeModal from './components/AdminBadgeModal.jsx'
 
 import AdminSidebar, { ADMIN_NAV_ITEMS } from './AdminSidebar.jsx'
 import AdminTopBar from './AdminTopBar.jsx'
@@ -23,6 +25,7 @@ import AdminCoachesTab from './tabs/AdminCoachesTab.jsx'
 import AdminGymOwnersTab from './tabs/AdminGymOwnersTab.jsx'
 import AdminAnalyticsTab from './tabs/AdminAnalyticsTab.jsx'
 import AdminAnnouncementsTab from './tabs/AdminAnnouncementsTab.jsx'
+import AdminChangelogTab from './tabs/AdminChangelogTab.jsx'
 import AdminRemarketingTab from './tabs/AdminRemarketingTab.jsx'
 import AdminBackupTab from './tabs/AdminBackupTab.jsx'
 import AdminArticlesTab from './tabs/AdminArticlesTab.jsx'
@@ -76,6 +79,7 @@ function UserDetail({ id, onChanged, close }) {
   const [ghosting, setGhosting] = useState(false)
   const [ghostReason, setGhostReasonState] = useState('بررسی و رفع باگ کاربر')
   const [showGhostSheet, setShowGhostSheet] = useState(false)
+  const [showBadgeModal, setShowBadgeModal] = useState(false)
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
 
@@ -201,6 +205,54 @@ function UserDetail({ id, onChanged, close }) {
     }
   }
 
+  const handleSaveBadge = async badge => {
+    try {
+      const res = await api('/api/admin/user/badge', {
+        method: 'POST',
+        body: JSON.stringify({ id: u.id, badge }),
+      })
+      if (res?.ok) {
+        toast('نشان اختصاصی با موفقیت اعطا شد ✅')
+        const isSelf = currentAdminUser?.id === u.id ||
+          currentAdminUser?.name === u.name ||
+          (currentAdminUser?.email && currentAdminUser.email === u.email) ||
+          (currentAdminUser?.isLocalAdmin && u.admin)
+        if (isSelf) {
+          const nextUser = { ...currentAdminUser, badge: res.badge }
+          useStore.getState().setUser(nextUser)
+        }
+        onChanged()
+        reloadUser()
+      }
+    } catch (e) {
+      toast(e.message || 'خطا در ثبت نشان اختصاصی')
+    }
+  }
+
+  const handleRemoveBadge = async () => {
+    try {
+      const res = await api('/api/admin/user/badge', {
+        method: 'POST',
+        body: JSON.stringify({ id: u.id, badge: null }),
+      })
+      if (res?.ok) {
+        toast('نشان اختصاصی با موفقیت حذف شد')
+        const isSelf = currentAdminUser?.id === u.id ||
+          currentAdminUser?.name === u.name ||
+          (currentAdminUser?.email && currentAdminUser.email === u.email) ||
+          (currentAdminUser?.isLocalAdmin && u.admin)
+        if (isSelf) {
+          const nextUser = { ...currentAdminUser, badge: null }
+          useStore.getState().setUser(nextUser)
+        }
+        onChanged()
+        reloadUser()
+      }
+    } catch (e) {
+      toast(e.message || 'خطا در حذف نشان اختصاصی')
+    }
+  }
+
   const pwInstance = typeof u.password === 'boolean'
   const resetPassword = () => confirmSheet({
     title: 'Reset ' + u.name + '’s password?',
@@ -283,6 +335,43 @@ function UserDetail({ id, onChanged, close }) {
           />
           <button type="button" className="btn" onClick={handleSetDirectPassword} disabled={savingPw || !newPassword} style={{ padding: '7px 14px', fontSize: 12 }}>
             {savingPw ? 'ثبت...' : 'تعیین رمز'}
+          </button>
+        </div>
+      </div>
+
+      {/* Exclusive Badge Management Section */}
+      <div style={{ marginTop: 12, padding: '14px', borderRadius: 12, background: 'color-mix(in srgb, #f59e0b 8%, var(--surface-2))', border: '1px solid color-mix(in srgb, #f59e0b 30%, var(--sep))' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 28, height: 28, borderRadius: 8, background: '#f59e0b', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="crown" size={16} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 13, color: 'var(--label)' }}>نشان و بج اختصاصی کاربر</div>
+              <div style={{ fontSize: 10.5, color: 'var(--label-2)' }}>نمایش بج افتخاری در هدر امروز کنار نام کاربر</div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+          <div>
+            {u.badge ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <UserExclusiveBadge badge={u.badge} size="md" interactive={false} />
+                <span style={{ fontSize: 11, color: 'var(--label-2)' }}>{u.badge.description}</span>
+              </div>
+            ) : (
+              <span style={{ fontSize: 11.5, color: 'var(--label-3)' }}>هنوز نشانی به این کاربر اعطا نشده است.</span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setShowBadgeModal(true)}
+            style={{ fontSize: 12, fontWeight: 700, borderColor: '#f59e0b', color: '#f59e0b', padding: '6px 12px' }}
+          >
+            {u.badge ? 'تغییر یا مدیریت نشان' : 'اعطای نشان افتخاری ✨'}
           </button>
         </div>
       </div>
@@ -452,6 +541,16 @@ function UserDetail({ id, onChanged, close }) {
         </div>
       ) : (
         <div className="adm-empty">No workouts logged.</div>
+      )}
+
+      {showBadgeModal && (
+        <AdminBadgeModal
+          user={u}
+          currentBadge={u.badge}
+          onSave={handleSaveBadge}
+          onRemove={handleRemoveBadge}
+          onClose={() => setShowBadgeModal(false)}
+        />
       )}
     </>
   )
@@ -687,6 +786,11 @@ export default function Admin() {
           {/* TAB: Broadcast Announcements */}
           <div style={{ display: activeTab === 'announcements' ? 'block' : 'none' }}>
             <AdminAnnouncementsTab />
+          </div>
+
+          {/* TAB: Changelog & Release Notes */}
+          <div style={{ display: activeTab === 'changelog' ? 'block' : 'none' }}>
+            <AdminChangelogTab />
           </div>
 
           {/* TAB: Smart Remarketing & Auto Reminders */}

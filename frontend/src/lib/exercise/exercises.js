@@ -1,64 +1,11 @@
 import { EXDB, EXALIAS } from './exercises-data.js'
 import MUSCLE_MAP from './exercise-muscle-map.json' with { type: 'json' }
+import { COACHING_DATA } from './exercise-coaching-data.js'
 import V13_IDS from './catalogue-v13-ids.json' with { type: 'json' }
 import { WARMUP_EXERCISES } from './warmup-exercises.js'
 import { t, getVersion, exerciseNameSearchText } from '../i18n/i18n-core.js'
 
-export { EXDB }
-
-// Coaching data, cues, common mistakes, tempo, and translation enrichments
-export const EXERCISE_ENRICHMENTS = {
-  '4208': {
-    tempo: 'X-0-1-0',
-    rest: 60,
-    descFa: 'پرش انفجاری روی جعبه با هر دو پا و فرود یا گام کنترل‌شده با یک پا. این تمرین باعث تقویت توان انفجاری دوپا و ثبات و کنترل اکسنتریک تک‌پایی می‌شود.',
-    descEn: 'Jump up onto a box with both feet and step down smoothly with one. It builds explosive bilateral leg power while developing single-leg eccentric control and joint stability.',
-    instructionsFa: [
-      'رو به جعبه محکم با پاهایی به عرض شانه بایستید و سینه را بالا نگه دارید.',
-      'دست‌ها را به عقب تاب دهید، زانوها را در وضعیت نیمه‌اسکات خم کنید و با هر دو پا انفجاری به روی جعبه بپرید.',
-      'روی مرکز جعبه به نرمی و با زانوهای خمیده فرود بیایید تا ضربه جذب شود.',
-      'روی جعبه کاملاً صاف بایستید و مفاصل لگن و زانو را باز کنید.',
-      'با دقت با یک پا به آرامی پایین بیایید و سپس پای دیگر را روی زمین بگذارید.',
-      'وضعیت بدن را مرتب کنید و حرکت را تکرار نمایید؛ در هر تکرار پای فرود را جابه‌جا کنید.'
-    ],
-    instructionsEn: [
-      'Stand facing a sturdy box with feet shoulder-width apart and chest upright.',
-      'Swing arms backward, bend knees into a quarter-squat, and jump explosively onto the box with both feet.',
-      'Land softly in the center of the box with knees slightly bent to absorb impact.',
-      'Stand fully upright, extending hips and knees at the top of the box.',
-      'Carefully step down with one leg first, followed by the other.',
-      'Reset your stance and repeat, alternating the step-down leg on each repetition.'
-    ],
-    cues: {
-      fa: [
-        'تاب هماهنگ دست‌ها: دست‌ها را هم‌زمان با خم شدن زانوها به عقب ببرید تا بیشترین توان پرتابی ایجاد شود.',
-        'فرود نرم و بی‌صدا: روی سینه و پنجه پا فرود بیایید و ضربه را با خم کردن ملایم زانوها مستهلک کنید.',
-        'تثبیت کامل در بالا: قبل از پایین آمدن، قامت خود را روی جعبه کاملاً صاف و مفاصل لگن را باز کنید.',
-        'گام تک‌پایی کنترل‌شده: به پایین نپرید؛ با گام تک‌پایی و تمرکز روی کنترل عضله فرود بیایید.'
-      ],
-      en: [
-        'Synchronized arm swing: swing arms back during the dip to maximize vertical drive.',
-        'Soft and quiet landing: absorb impact through the balls of the feet and bent knees.',
-        'Full extension at top: stand completely upright with hips extended before stepping down.',
-        'Controlled step-down: step down one leg at a time rather than jumping down.'
-      ]
-    },
-    mistakes: {
-      fa: [
-        'کوبیدن پاها روی جعبه و فرود با زانوهای قفل‌شده (فشار مخرب روی مفصل زانو)',
-        'پریدن مستقیم به پایین به جای گام تک‌پایی (خطر آسیب به تاندون آشیل)',
-        'خم شدن بیش از حد بالاتنه به جلو در زمان پرش یا فرود',
-        'فرود در لبه جعبه به جای مرکز سطح مقطع'
-      ],
-      en: [
-        'Landing with locked knees and heavy impact on the box joints.',
-        'Jumping down from the box instead of stepping down smoothly.',
-        'Excessive forward trunk lean during take-off or landing.',
-        'Landing too close to the box edge instead of the center.'
-      ]
-    }
-  }
-}
+export { EXDB, COACHING_DATA }
 
 // EXDB carries each exercise as the catalogue describes it in words (target, secondary muscles).
 // Where someone has drawn the muscles more precisely (catalogue "muscleMap": the compound lifts,
@@ -66,15 +13,15 @@ export const EXERCISE_ENRICHMENTS = {
 // the pickers and every muscle map see the corrected model while EXDB stays the plain list.
 const catalogueExercise = ex => {
   const metadata = MUSCLE_MAP[ex?.id]
-  const enrichment = EXERCISE_ENRICHMENTS[ex?.id]
+  const coaching = COACHING_DATA[ex?.id]
   let out = ex
   if (metadata) {
     out = { ...out, ...metadata }
     if (Array.isArray(out.primaries)) out.primaries = [...out.primaries]
     if (Array.isArray(out.secondaries)) out.secondaries = [...out.secondaries]
   }
-  if (enrichment) {
-    out = { ...out, ...enrichment }
+  if (coaching) {
+    out = { ...out, ...coaching }
   }
   return out
 }

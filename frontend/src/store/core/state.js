@@ -10,6 +10,7 @@ import { DEFAULT_NUTRITION_TARGETS, DEFAULT_NUTRITION_PRESETS } from '../../lib/
 import { DEFAULT_CAFFEINE_SETTINGS } from '../../lib/caffeine/caffeine.js'
 import { DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
 import { DEFAULT_PROFILE } from '../../lib/profile/profile-model.js'
+import { DEFAULT_GOALS } from '../../lib/goals/goals-model.js'
 import { createDefaultCalorieState, purgeDummyCalorieData } from '../../domains/calories/calorie-dataset.js'
 import { DEFAULT_TRAINER_STATE } from '../../lib/trainer/trainer-defaults.js'
 
@@ -104,6 +105,10 @@ export const DEF = {
   profile: {
     ...DEFAULT_PROFILE,
   },
+  // Unified Goals & Milestone Architecture (North Star, Daily Process Habits, Roadmaps)
+  goals: {
+    ...DEFAULT_GOALS,
+  },
   // Coach & Trainer Hub: Trainee roster, VIP private & semi-private classes, presets, attendance
   trainer: {
     ...DEFAULT_TRAINER_STATE,
@@ -155,7 +160,7 @@ export const DEF = {
   // server pull, backup import) still falls back to the `showRir` boolean this replaced and
   // keeps the column it had. See effortOf.
   // nudge/tone: the missed-workout nudge (lib/app/nudge.js), opt-in, rides on the reminder.
-  reminder: { on: false, time: '08:00', tz: null, nudge: false, tone: 'friendly', morningCheckIn: true, morningTime: '07:30' }, effort: null, autoBackup: false,
+  reminder: { on: false, time: '08:00', tz: null, nudge: false, tone: 'friendly', morningCheckIn: true, morningTime: '07:30', waterReminder: false, waterIntervalHours: 2, waterStartTime: '08:00', waterEndTime: '22:00' }, effort: null, autoBackup: false,
   // Equipment profiles (issue: filter Library/picker/routines by what you actually own —
   // e.g. "Home" vs "Gym" — building on the session-only equipment filter from issue #6).
   equipProfiles: [], activeEquipId: null, equipFilterOn: false,

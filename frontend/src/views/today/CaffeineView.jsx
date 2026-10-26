@@ -56,10 +56,23 @@ export default function CaffeineView() {
   const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const caffeineState = S?.caffeine || {}
-  const settings = useMemo(
-    () => ({ ...DEFAULT_CAFFEINE_SETTINGS, ...(caffeineState.settings || {}) }),
-    [caffeineState.settings]
-  )
+  const recoveryGoals = S?.goals?.recovery || {}
+  const settings = useMemo(() => {
+    const base = { ...DEFAULT_CAFFEINE_SETTINGS }
+    if (recoveryGoals.maxCaffeineMg) {
+      base.dailyGoal = Number(recoveryGoals.maxCaffeineMg)
+    }
+    if (recoveryGoals.caffeineCutoffHoursBeforeSleep) {
+      base.bufferHours = Number(recoveryGoals.caffeineCutoffHoursBeforeSleep)
+    }
+    if (recoveryGoals.targetBedTime) {
+      const parts = String(recoveryGoals.targetBedTime).split(':').map(Number)
+      if (Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+        base.bedtime = parts[0] * 60 + parts[1]
+      }
+    }
+    return { ...base, ...(caffeineState.settings || {}) }
+  }, [caffeineState.settings, recoveryGoals])
 
   const dayDate = useMemo(() => new Date(selectedIso + 'T12:00:00'), [selectedIso])
   const dayLog = useMemo(
@@ -67,8 +80,8 @@ export default function CaffeineView() {
     [S, selectedIso]
   )
   const daySummary = useMemo(
-    () => calcCaffeineDaySummary(caffeineState, selectedIso),
-    [caffeineState, selectedIso]
+    () => calcCaffeineDaySummary(caffeineState, selectedIso, new Date(), settings),
+    [caffeineState, selectedIso, settings]
   )
   const weeklyTrend = useMemo(
     () => calcCaffeineWeeklyTrend(caffeineState, selectedIso, 7),

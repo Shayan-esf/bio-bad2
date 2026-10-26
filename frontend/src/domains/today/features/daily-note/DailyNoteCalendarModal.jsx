@@ -390,7 +390,7 @@ export default function DailyNoteCalendarModal({
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
-                <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0" style={{ boxShadow: '0 0 6px #a855f7' }} />
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" style={{ boxShadow: '0 0 6px #64748b' }} />
                 <span className="truncate">{isFa ? 'استراحت / یادداشت' : 'Rest / Note'}</span>
               </div>
             </div>

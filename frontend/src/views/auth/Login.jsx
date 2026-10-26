@@ -207,7 +207,7 @@ export default function Login() {
           >
             {t('Use a code from your other device')}
           </Button>
-          {canGuest && (
+          {/* {canGuest && (
             <Button
               variant="ghost"
               className="dim !text-xs !h-8 !py-0.5 !text-[var(--label-3)] hover:!text-[var(--label)]"
@@ -215,7 +215,7 @@ export default function Login() {
             >
               {t('Continue without account')}
             </Button>
-          )}
+          )} */}
         </div>
       </> : pwOn ? <>
         {/* Plain http on a LAN address, or a browser without passkey support: the password is
@@ -239,7 +239,7 @@ export default function Login() {
           >
             {t('Create new profile')}
           </Button>
-          {canGuest && (
+          {/* {canGuest && (
             <Button
               variant="ghost"
               className="dim !text-xs"
@@ -247,13 +247,13 @@ export default function Login() {
             >
               {t('Continue without account')}
             </Button>
-          )}
+          )} */}
         </div>
       </> : <div className="card small muted" style={{ textAlign: 'start' }}>
         {canGuest
           ? t("This browser doesn't do passkeys, but you can still use openGym locally on this device.")
           : t("This browser doesn't support passkeys, and this instance requires an account. Try a browser or device with passkey support.")}
-        {canGuest && (
+        {/* {canGuest && (
           <Button
             variant="ghost"
             className="dim !text-xs mt-3"
@@ -261,7 +261,7 @@ export default function Login() {
           >
             {t('Continue without account')}
           </Button>
-        )}
+        )} */}
       </div>}
 
       <div className="dim small" style={{ marginTop: 22, lineHeight: 1.5 }}>

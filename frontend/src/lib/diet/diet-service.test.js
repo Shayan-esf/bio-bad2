@@ -87,4 +87,32 @@ describe('Diet Service', () => {
     expect(updated.weeklyDays[3].targetKcal).toBe(DEFAULT_DIET_PLAN.weeklyDays[0].targetKcal)
     expect(updated.weeklyDays[3].dayName).toBe('سه‌شنبه')
   })
+
+  it('correctly handles direct coach prescribed diet plan', () => {
+    const coachPrescribed = {
+      id: 'coach_plan_1',
+      title: 'رژیم اختصاصی مربی شایان',
+      isCoachPrescribed: true,
+      coachName: 'استاد شایان',
+      coachId: 'c_1',
+      weeklyDays: {
+        0: {
+          dayName: 'شنبه',
+          targetKcal: 2500,
+          proteinGrams: 170,
+          carbsGrams: 270,
+          fatGrams: 65,
+          meals: { breakfast: [], lunch: [], dinner: [], snack: [] },
+        },
+      },
+    }
+    const store = { dietPlan: coachPrescribed }
+    const active = getActiveDietPlan(store)
+    expect(active.id).toBe('coach_plan_1')
+    expect(active.isCoachPrescribed).toBe(true)
+
+    const todayInfo = getTodayRegimen(store, '2026-10-17')
+    expect(todayInfo.isCoachPrescribed).toBe(true)
+    expect(todayInfo.coachName).toBe('استاد شایان')
+  })
 })

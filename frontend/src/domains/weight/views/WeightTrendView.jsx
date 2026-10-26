@@ -16,6 +16,9 @@ import WeightInfoDialog from '../../../views/progress/dialogs/WeightInfoDialog.j
 // Modular Feature Components
 import WeightHeroCard from '../features/weight-overview/WeightHeroCard.jsx'
 import WeightMetricGrid from '../features/weight-overview/WeightMetricGrid.jsx'
+import WeightMilestoneRoadmapCard from '../features/weight-overview/WeightMilestoneRoadmapCard.jsx'
+import BodyAnalysisCtaBanner from '../features/body-analysis/BodyAnalysisCtaBanner.jsx'
+import BodyAnalysisReportCard from '../features/body-analysis/BodyAnalysisReportCard.jsx'
 import WeightChartSection from '../features/weight-chart/WeightChartSection.jsx'
 import WeightScienceInsightBanner from '../features/weight-insights/WeightScienceInsightBanner.jsx'
 import WeightHistoryList from '../features/weight-history/WeightHistoryList.jsx'
@@ -30,6 +33,9 @@ export default function WeightTrendView() {
   const displayUnit = isFa ? (unit === 'kg' ? 'ک‌گ' : unit) : unit
   const list = S?.bodyweight || []
   const hasData = list.length > 0
+  const hasBiometrics = Boolean(
+    (Number(S?.profile?.weightKg) || Number(list[list.length - 1]?.w)) && Number(S?.profile?.heightCm)
+  )
   const targetW = S?.targetW ? Number(S.targetW) : null
   const today = todayISO()
 
@@ -63,7 +69,7 @@ export default function WeightTrendView() {
 
   // Filtered dataset according to active timeframe
   const filteredList = useMemo(() => {
-    if (range === 'all') return list
+    if (range === 'all' || range >= 9999) return list
     const cutoff = Date.now() - range * 86400000
     const filtered = list.filter(b => {
       const ts = b.t || new Date(b.d + 'T12:00:00').getTime()
@@ -162,7 +168,30 @@ export default function WeightTrendView() {
         isFa={isFa}
       />
 
-      {/* 4. Achievement Badges */}
+      {/* 3.5. Milestones & Progress Roadmap Card */}
+      <WeightMilestoneRoadmapCard />
+
+      {/* 4. Encouraging CTA Banner for Profile Completion & Exclusive Report */}
+      {!S?.profile?.fullAnalysisDone && (
+        <BodyAnalysisCtaBanner
+          S={S}
+          update={update}
+          latestWeight={latest}
+          isFa={isFa}
+        />
+      )}
+
+      {/* 5. Comprehensive Body & Physiology Analysis Report */}
+      {hasBiometrics && (
+        <BodyAnalysisReportCard
+          S={S}
+          update={update}
+          latestWeight={latest}
+          isFa={isFa}
+        />
+      )}
+
+      {/* 5. Achievement Badges */}
       {weightBadgeScopes.length > 0 && (
         <div className="mb-4">
           <AchievementBadgesCard

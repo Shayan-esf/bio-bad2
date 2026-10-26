@@ -12,13 +12,14 @@ import {
   SPECIALTY_OPTIONS,
   SPECIALTY_SPORTS,
   FITNESS_GOALS,
+  BLOOD_TYPES,
 } from '../../lib/profile/profile-model.js'
 import {
   CharacterAvatar,
   AvatarPickerSheet,
   AVATAR_CHARACTERS,
 } from '../../lib/profile/avatar-bank.jsx'
-import { buildStarterPlan } from '../../lib/progression/starter.js'
+import { buildTailoredTrialPlan, applyTrialPlanToStore } from '../../lib/workout/trial-plan.js'
 
 /**
  * Onboarding Intake Questionnaire (پرسش‌نامه اول لاگین برای شناخت کاربر)
@@ -69,6 +70,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
   // Step 3: Biometrics & Goals
   const [heightCm, setHeightCm] = useState(currentProfile.heightCm ? String(currentProfile.heightCm) : '178')
   const [weightKg, setWeightKg] = useState(currentProfile.weightKg ? String(currentProfile.weightKg) : '76')
+  const [bloodType, setBloodType] = useState(currentProfile.bloodType || '')
   const [goal, setGoal] = useState(currentProfile.goal || 'hypertrophy')
   const [workoutDaysPerWeek, setWorkoutDaysPerWeek] = useState(currentProfile.workoutDaysPerWeek || 3)
   const [autoAssignRoutines, setAutoAssignRoutines] = useState(true)
@@ -141,6 +143,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       avatarId: avatarId || 'gym_titan',
       heightCm: numHeight > 0 ? numHeight : null,
       weightKg: numWeight > 0 ? numWeight : null,
+      bloodType: bloodType || currentProfile.bloodType || '',
       goal: goal || '',
       workoutDaysPerWeek: Number(workoutDaysPerWeek) || 3,
     }
@@ -151,14 +154,14 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
 
       // Auto-assign starter routines if requested and user has no existing routines
       if (autoAssignRoutines && (!Array.isArray(s.routines) || s.routines.length === 0)) {
-        const planKey = Number(workoutDaysPerWeek) === 4 ? 'upper-lower' : (Number(workoutDaysPerWeek) >= 5 ? 'ppl' : 'full-body')
-        const planData = buildStarterPlan(planKey)
-        if (planData) {
-          s.routines = planData.routines
-          s.week = s.week || {}
-          planData.schedule.forEach(({ day, routineId }) => {
-            s.week[day] = [routineId]
-          })
+        const trialPlan = buildTailoredTrialPlan(updates, s)
+        if (trialPlan) {
+          applyTrialPlanToStore(
+            fn => { fn(s) },
+            trialPlan,
+            null,
+            true
+          )
         }
       }
     })
@@ -586,7 +589,8 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
                 <div className="p-3 sm:p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-extrabold text-[var(--label-3)] mb-1">
-                      کشور
+                      <span>کشور</span>
+                      <span className="text-[9.5px] font-normal text-[var(--label-3)] mr-1">(اختیاری)</span>
                     </label>
                     <input
                       type="text"
@@ -598,7 +602,8 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
                   </div>
                   <div>
                     <label className="block text-[11px] font-extrabold text-[var(--label-3)] mb-1">
-                      شهر
+                      <span>شهر</span>
+                      <span className="text-[9.5px] font-normal text-[var(--label-3)] mr-1">(اختیاری)</span>
                     </label>
                     <input
                       type="text"
@@ -740,6 +745,34 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
                     </div>
                   </div>
                 </div>
+
+                {/* Blood Type Selector */}
+                <div className="pt-2 border-t border-black/5 dark:border-white/5">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-[11px] font-extrabold text-[var(--label-3)]">گروه خونی (اختیاری)</span>
+                    {bloodType && (
+                      <span className="text-[11px] font-black text-rose-500 font-mono">
+                        {bloodType}
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+                    {(BLOOD_TYPES || ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']).map(bt => (
+                      <button
+                        key={bt}
+                        type="button"
+                        onClick={() => setBloodType(b => (b === bt ? '' : bt))}
+                        className={`py-1.5 rounded-xl text-[11px] font-black font-mono transition-all cursor-pointer ${
+                          bloodType === bt
+                            ? 'bg-rose-500 text-white shadow-xs'
+                            : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
+                        }`}
+                      >
+                        {bt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               {/* 4. Fitness Goal & Schedule (هدف و روزهای تمرین) */}
@@ -804,33 +837,52 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
                   </div>
                 </div>
 
-                {/* Starter Routine Auto-Assignment Checkbox */}
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setAutoAssignRoutines(v => !v)}
-                  className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--surface-2)] cursor-pointer select-none"
-                >
-                  <div className="flex items-center gap-2 min-w-0 pr-1">
-                    <Icon name="calendar" style={{ fontSize: 14 }} className="text-[#0284C7] shrink-0" />
-                    <div>
-                      <span className="text-[11.5px] font-black text-[var(--label)] block">
-                        تنظیم خودکار روتین‌های تمرینی اولیه
-                      </span>
-                      <span className="text-[10px] text-[var(--label-3)] block mt-0.5">
-                        پیشنهاد هوشمند برنامه‌های تمرینی استاندارد متناسب با روزهای انتخابی
-                      </span>
+                {/* Starter Routine Auto-Assignment Checkbox & Adaptive Preview */}
+                <div className="p-2.5 rounded-2xl bg-[var(--surface-2)]">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setAutoAssignRoutines(v => !v)}
+                    className="flex items-center justify-between cursor-pointer select-none"
+                  >
+                    <div className="flex items-center gap-2 min-w-0 pr-1">
+                      <Icon name="calendar" style={{ fontSize: 14 }} className="text-[#0284C7] shrink-0" />
+                      <div>
+                        <span className="text-[11.5px] font-black text-[var(--label)] block">
+                          تنظیم خودکار روتین‌های تمرینی آزمایشی
+                        </span>
+                        <span className="text-[10px] text-[var(--label-3)] block mt-0.5">
+                          پیشنهاد هوشمند برنامه تمرینی سبک و تطبیق‌یافته با هدف شما
+                        </span>
+                      </div>
+                    </div>
+                    <div
+                      className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                        autoAssignRoutines
+                          ? 'bg-[#0284C7] border-[#0284C7] text-white'
+                          : 'border-black/20 dark:border-white/20'
+                      }`}
+                    >
+                      {autoAssignRoutines && <Icon name="check" style={{ fontSize: 11 }} />}
                     </div>
                   </div>
-                  <div
-                    className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
-                      autoAssignRoutines
-                        ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                        : 'border-black/20 dark:border-white/20'
-                    }`}
-                  >
-                    {autoAssignRoutines && <Icon name="check" style={{ fontSize: 11 }} />}
-                  </div>
+
+                  {autoAssignRoutines && (
+                    <div className="mt-2 pt-2 border-t border-black/5 dark:border-white/5 flex items-center gap-1.5 text-[10.5px] font-bold text-[#0284C7] dark:text-sky-400">
+                      <Icon name="sparkles" style={{ fontSize: 11 }} className="shrink-0" />
+                      <span className="truncate">
+                        برنامه پیشنهادی:{' '}
+                        {Number(workoutDaysPerWeek) === 2
+                          ? '۲ روز فول‌بادی آزمایشی'
+                          : Number(workoutDaysPerWeek) === 4
+                          ? '۴ روز بالاتنه / پایین‌تنه آزمایشی'
+                          : Number(workoutDaysPerWeek) >= 5
+                          ? '۵ روز پوش / پول / لگز آزمایشی'
+                          : '۳ روز فول‌بادی آزمایشی'}{' '}
+                        (سبک و شروع روان)
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </motion.div>

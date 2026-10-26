@@ -6,6 +6,7 @@ import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { lazyAssets, stampSw } from './scripts/sw-stamp.mjs'
+import { handleCalorieRequest } from '../api/calories/csv-loader.js'
 
 const backend = process.env.API_TARGET || 'http://127.0.0.1:3000'
 // The API refuses a state-changing request that a browser sent from anywhere other than its own
@@ -74,6 +75,11 @@ const swStamp = {
     if (!existsSync(html) || !existsSync(sw)) return
     const stamp = createHash('sha256').update(readFileSync(html)).digest('hex').slice(0, 10)
     writeFileSync(sw, stampSw(readFileSync(sw, 'utf8'), { stamp, lazy }))
+    writeFileSync(join(outDir, 'version.json'), JSON.stringify({
+      version: appVersion,
+      hash: stamp,
+      buildTime: Date.now()
+    }, null, 2))
   }
 }
 
@@ -101,9 +107,43 @@ const flavor = {
 const pkgVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
 const appVersion = process.env.APP_BUILD ? `${pkgVersion}+${process.env.APP_BUILD}` : pkgVersion
 
+const versionDev = {
+  name: 'opengym-version-dev',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url === '/version.json') {
+        res.setHeader('Content-Type', 'application/json')
+        res.setHeader('Cache-Control', 'no-store')
+        res.end(JSON.stringify({ version: appVersion, hash: 'dev', buildTime: Date.now() }))
+        return
+      }
+      next()
+    })
+  }
+}
+
+const calorieApiDev = {
+  name: 'opengym-calorie-api-dev',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (!req.url.startsWith('/api/calorie/')) return next()
+      try {
+        const handled = handleCalorieRequest(req, res)
+        if (!handled) return next()
+      } catch (err) {
+        console.error('[calorie-api-dev] middleware error:', err)
+        next()
+      }
+    })
+  }
+}
+
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(appVersion) },
-  plugins: [tailwindcss(), react(), umami, flavor, swStamp, catalogueMedia],
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+    __BUILD_TIME__: JSON.stringify(Date.now()),
+  },
+  plugins: [tailwindcss(), react(), umami, flavor, swStamp, catalogueMedia, versionDev, calorieApiDev],
   base: './',
   server: {
     // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/coach/core

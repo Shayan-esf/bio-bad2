@@ -28,6 +28,8 @@ import DateStrip from '../../components/ui/DateStrip.jsx'
 import SleepShareDialog from './sleep/SleepShareDialog.jsx'
 import SleepInfoDialog from './sleep/SleepInfoDialog.jsx'
 import SleepBlogCard from './sleep/SleepBlogCard.jsx'
+import FeatureUnlockGate from '../../components/ui/FeatureUnlockGate.jsx'
+import { withProfileUpdated } from '../../lib/profile/profile-model.js'
 
 export default function SleepTrackerView() {
   const nav = useNavigate()
@@ -58,6 +60,7 @@ export default function SleepTrackerView() {
     [S, currentIso]
   )
 
+  const hasSleepProfile = Boolean(S?.profile?.sleepHours || S?.profile?.sleepTime)
   const hasRecorded = sleepEntry.recorded && sleepEntry.totalMinutes > 0
 
   const handleOpenLog = () => {
@@ -107,6 +110,33 @@ export default function SleepTrackerView() {
           </button>
         }
       />
+
+      {/* Feature Unlock Gate if sleep target was skipped in questionnaire */}
+      {!hasSleepProfile && (
+        <FeatureUnlockGate
+          featureName={isFa ? 'پایشگر خواب هوشمند' : 'Sleep Tracker'}
+          featureBadge={isFa ? 'هدف خواب شبانه' : 'Sleep Target Required'}
+          icon="moon"
+          title={isFa ? 'تنظیم هدف خواب شبانه برای فعال‌سازی شاخص ریکاوری' : 'Set Sleep Target'}
+          description={isFa
+            ? 'در پرسشنامه این فیلد را رد کرده بودید. اکنون با انتخاب میانگین ساعت خواب شبانه، نمودار بدهی خواب و نمره آمادگی شما فعال می‌شود.'
+            : 'You skipped sleep setup in the questionnaire. Select your nightly target to unlock readiness scores.'}
+          options={[
+            { value: '7', label: isFa ? '۷ ساعت (ورزشی)' : '7 hrs', icon: 'moon' },
+            { value: '8', label: isFa ? '۸ ساعت (ایده‌آل)' : '8 hrs', icon: 'sparkles' },
+            { value: '9', label: isFa ? '۹ ساعت (رشد عضلانی)' : '9 hrs', icon: 'bolt' },
+          ]}
+          defaultValue="8"
+          unlockText={isFa ? 'تأیید هدف خواب و آنلاک پایشگر' : 'Unlock Sleep Tracker'}
+          onUnlock={hours => {
+            update(s => {
+              const next = withProfileUpdated(s, { sleepHours: Number(hours) || 8 })
+              Object.assign(s, next)
+            })
+            toast(isFa ? 'هدف خواب شما ثبت و پایشگر فعال شد!' : 'Sleep target set!')
+          }}
+        />
+      )}
 
       {/* Date Navigation Strip */}
       <div className="mb-4">

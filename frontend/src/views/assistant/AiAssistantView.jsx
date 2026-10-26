@@ -35,6 +35,7 @@ import {
 import { uid, todayISO } from '../../lib/i18n/format.js'
 import { withDayNote, dayNoteOf } from '../../lib/workout/day-notes.js'
 import { AssistantStructuredCardDispatcher } from '../../components/assistant/AssistantUiBank.jsx'
+import ComingSoonView from '../../components/ui/ComingSoonView.jsx'
 
 function renderInlineSpans(str, isFa = true) {
   if (!str) return null
@@ -1178,6 +1179,29 @@ export default function AiAssistantView() {
   ]
 
   const displayedShortcuts = activeWorkout ? liveWorkoutShortcuts : primaryShortcuts
+
+  const aiFeatures = [
+    {
+      icon: 'sparkles',
+      title: 'پاسخ‌دهی آنی با مدل هوشمند Gemini 3.8 Flash',
+      desc: 'تحلیل سیستم‌های تمرینی، دوره‌های کات و حجم، و تنظیم علمی ست‌ها و تکرارها.',
+    },
+    {
+      icon: 'dumbbell',
+      title: 'پیشنهاد هوشمند تعویض دستگاه‌های باشگاه',
+      desc: 'جایگزینی سریع حرکات در صورت اشغال بودن دستگاه بر اساس منحنی مقاومت و آناتومی.',
+    },
+    {
+      icon: 'bolt',
+      title: 'تنظیم خودکار حجم و وزنه‌ها بر اساس خستگی (Autoregulation)',
+      desc: 'پیشنهاد وزنه‌های مناسب هر ست بر اساس خستگی فیزیولوژیک و سوابق ثبت‌شده.',
+    },
+    {
+      icon: 'chart',
+      title: 'برنامه‌ریزی و طراحی دوره‌های تمرینی اختصاصی',
+      desc: 'ارائه برنامه‌های هفتگی منطبق با اهداف هایپرتروفی، قدرت، کات و تفکیک عضلانی.',
+    },
+  ]
 
   return (
     <div className="relative min-h-[100dvh] w-full flex flex-col bg-[#f5f7fb] dark:bg-[#09090b] text-[var(--label)] overflow-x-hidden select-none">

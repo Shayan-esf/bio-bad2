@@ -14,6 +14,7 @@ export const DEFAULT_PROFILE = {
   bloodType: '',
   goal: '', // '' | 'hypertrophy' | 'fat_loss' | 'strength' | 'fitness' | 'recovery'
   avatarId: 'gym_titan',
+  photoUrl: '', // Base64 data-URL or custom image URL
 
   // Onboarding intake questionnaire («پرسش‌نامه شناخت و تخصص کاربر»):
   onboardingDone: false,
@@ -50,6 +51,7 @@ export const DEFAULT_PROFILE = {
   bodyMeasurements: {}, // { neck, chest, waist, hips, armLeft, armRight, thighLeft, thighRight, calf }
   workoutLocation: '', // 'commercial_gym' | 'home_gym' | 'private_gym' | 'home' | 'outdoor'
   accessibleEquipment: [], // ['barbell', 'dumbbell', 'machines', 'cable', 'kettlebell', 'pullup_bar', 'resistance_bands', 'bodyweight']
+  sessionDurationMinutes: 60, // 30, 45, 60, 90
   focusMuscles: [], // ['shoulders', 'chest', 'biceps', 'abs', 'quads', 'back', 'triceps', 'glutes', 'hamstrings', 'calves']
   hasInjuries: false,
   injuryZones: [], // ['neck', 'ankle', 'wrist', 'hip', 'spine', 'shoulder', 'elbow', 'knee', 'other']
@@ -314,7 +316,7 @@ export function calculateProfileCompletion(profile) {
   const completedBaseCount = baseFields.filter(Boolean).length
   const baseScore = Math.round((completedBaseCount / 8) * 70)
   let deepScore = 0
-  if (p.deepProfileDone) {
+  if (p.fullAnalysisDone || p.deepProfileDone) {
     deepScore = 30
   } else if (Array.isArray(p.completedSections) && p.completedSections.length > 0) {
     const totalSections = p.gender === 'female' ? 6 : 5
@@ -346,10 +348,14 @@ export function profileOf(S, user = null) {
   } : raw
 
   const fallbackName = p.fullName || (user?.name && user.name !== 'Guest' ? user.name : '')
+  const lastBwVal = S?.bodyweight?.length ? S.bodyweight[S.bodyweight.length - 1]?.w : null
+  const effectiveWeight = (p.weightKg && Number(p.weightKg) > 0) ? Number(p.weightKg) : (lastBwVal || null)
+
   return {
     ...DEFAULT_PROFILE,
     ...p,
     fullName: fallbackName,
+    weightKg: effectiveWeight,
     sports: Array.isArray(p.sports) ? p.sports : (p.sports ? [p.sports] : []),
   }
 }
@@ -393,7 +399,18 @@ export function withProfileUpdated(S, updates) {
   }
 
   // Synchronize target weight or nutrition if weight changed
-  if (updates.weightKg && updates.weightKg > 0) {
+  if (updates.weightKg && Number(updates.weightKg) > 0) {
+    const today = new Date().toISOString().slice(0, 10)
+    const wNum = Math.round(Number(updates.weightKg) * 10) / 10
+    const existing = Array.isArray(nextState.bodyweight) ? [...nextState.bodyweight] : []
+    const idx = existing.findIndex(b => b.d === today)
+    if (idx >= 0) {
+      existing[idx] = { ...existing[idx], w: wNum }
+    } else {
+      existing.push({ d: today, w: wNum })
+    }
+    nextState.bodyweight = existing
+
     if (nextState.nutrition?.targets?.mode === 'smart') {
       const gPerKg = nextState.nutrition.targets.proteinPerKg || 2.0
       nextState.nutrition = {
@@ -404,6 +421,10 @@ export function withProfileUpdated(S, updates) {
         },
       }
     }
+  }
+
+  if (updates.targetWeightKg && Number(updates.targetWeightKg) > 0) {
+    nextState.targetWeight = Number(updates.targetWeightKg)
   }
 
   return nextState

@@ -20,6 +20,7 @@ import LineChart from '../../components/charts/LineChart.jsx'
 import { dayNoteOf } from '../../lib/workout/day-notes.js'
 import AchievementBadgesCard from '../../components/badges/AchievementBadgesCard.jsx'
 import { evaluateWorkoutPrBadges } from '../../lib/badges/badges-model.js'
+import StrengthTargetCard from '../../domains/stats/features/performance/StrengthTargetCard.jsx'
 import HistoryShareDialog from './dialogs/HistoryShareDialog.jsx'
 import HistoryInfoDialog from './dialogs/HistoryInfoDialog.jsx'
 
@@ -295,6 +296,8 @@ export default function History() {
       {/* TAB 1: EXERCISE PROGRESSION & PRs */}
       {activeTab === 'records' && (
         <div className="rec-page">
+          <StrengthTargetCard />
+
           {/* Achievement Badges Card for PRs & Records */}
           {workoutPrBadgeScopes.length > 0 && (
             <div className="mb-4">

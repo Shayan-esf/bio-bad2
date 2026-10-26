@@ -16,7 +16,14 @@ import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'
 import WaterGlass3dSvg from './WaterGlass3dSvg.jsx'
 
-export default function WaterTrackerCard({ S, today = todayISO() }) {
+export default function WaterTrackerCard({
+  S,
+  today = todayISO(),
+  avgLiters,
+  timeframeLabel,
+  className = 'card blue',
+  style = {},
+}) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const update = useStore(s => s.update)
@@ -42,7 +49,7 @@ export default function WaterTrackerCard({ S, today = todayISO() }) {
 
   return (
     <div
-      className="card blue"
+      className={className}
       onClick={() => nav('/hydration')}
       style={{
         padding: '16px',
@@ -50,6 +57,7 @@ export default function WaterTrackerCard({ S, today = todayISO() }) {
         position: 'relative',
         overflow: 'hidden',
         cursor: 'pointer',
+        ...style,
       }}
     >
       {/* 1. Standardized Header Row */}
@@ -82,6 +90,11 @@ export default function WaterTrackerCard({ S, today = todayISO() }) {
               {isFa
                 ? `${toPersianDigits(hyd.total)} از ${toPersianDigits(hyd.target)} میلی‌لیتر هدف روزانه`
                 : `${hyd.total} / ${hyd.target} ml daily goal`}
+              {avgLiters != null && (
+                <span style={{ opacity: 0.85, marginInlineStart: 6 }}>
+                  {isFa ? `• میانگین دوره: ${toPersianDigits(avgLiters)}L` : `• Period avg: ${avgLiters}L`}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -154,6 +167,30 @@ export default function WaterTrackerCard({ S, today = todayISO() }) {
 
           {/* Key Quick Badges: Deficit / Target & Workout bonus */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {avgLiters != null && (
+              <div
+                style={{
+                  padding: '4px 8px',
+                  borderRadius: 8,
+                  background: 'rgba(2, 132, 199, 0.08)',
+                  border: '1px solid rgba(2, 132, 199, 0.25)',
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  color: '#0284C7',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
+              >
+                <Icon name="chart" style={{ fontSize: 11 }} />
+                <span>
+                  {isFa
+                    ? `میانگین ${timeframeLabel || 'دوره'}: ${toPersianDigits(avgLiters)}L`
+                    : `${timeframeLabel || 'Range'} avg: ${avgLiters}L`}
+                </span>
+              </div>
+            )}
+
             <div
               style={{
                 padding: '4px 8px',

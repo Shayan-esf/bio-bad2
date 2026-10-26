@@ -100,6 +100,16 @@ export default function GoalsSheet({
 
         {/* Scrollable Form Content */}
         <div className="p-5 overflow-y-auto flex-1 space-y-4">
+          {/* Coach Locked Alert Banner */}
+          {initialGoals?.isCoachLocked && (
+            <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-center gap-2">
+              <Icon name="shield" size={16} className="text-amber-600 shrink-0" />
+              <span className="font-bold">
+                توجه: اهداف انرژی شما توسط {initialGoals.coachName || 'مربی رسمی'} تجویز و قفل شده است.
+              </span>
+            </div>
+          )}
+
           {/* Results Summary Card */}
           <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md">
             <div className="flex items-center justify-between">

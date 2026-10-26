@@ -6,6 +6,7 @@ import { t, useLang, baseLang, getLang } from '../../../lib/i18n/i18n.js'
 import { calculateComprehensiveReadiness } from '../../../lib/readiness/readiness-model.js'
 import { recommendWorkoutAutoregulation, applyVolumeReduction } from '../../../lib/readiness/readiness-autoregulation.js'
 import { vibrate } from '../../../lib/app/sound.js'
+import { isLocalhost } from '../../../lib/app/dev-auth.js'
 import Icon from '../../../components/ui/Icon.jsx'
 import CardIcon from '../../../components/ui/CardIcon.jsx'
 
@@ -14,12 +15,14 @@ export default function WorkoutAutoregulationBanner() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const active = S?.active
 
   const [dismissed, setDismissed] = useState(false)
   const [applied, setApplied] = useState(false)
 
+  if (!user?.admin && !isLocalhost()) return null
   if (!active || dismissed) return null
 
   const readiness = calculateComprehensiveReadiness(S, todayISO())

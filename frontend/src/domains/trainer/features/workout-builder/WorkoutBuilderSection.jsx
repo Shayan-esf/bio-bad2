@@ -349,6 +349,44 @@ export default function WorkoutBuilderSection({
             />
           </div>
         </div>
+
+        {/* Autoregulation Directives for Trainee */}
+        <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-black text-[var(--label)] flex items-center gap-1.5">
+              <Icon name="sliders" size={14} className="text-amber-500" />
+              <span>دستورالعمل اتورگولاسیون مربی (Autoregulation & Swap Directives)</span>
+            </span>
+            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+              فعال روی اپلیکیشن شاگرد
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px]">
+            <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg bg-[var(--surface)] border border-[var(--sep)]">
+              <input
+                type="checkbox"
+                defaultChecked={selectedTrainee?.allowAutoSwap !== false}
+                className="rounded accent-amber-600"
+              />
+              <span className="font-bold text-[var(--label-2)]">مجوز جایگزینی هوشمند حرکات مشابه</span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg bg-[var(--surface)] border border-[var(--sep)]">
+              <input
+                type="checkbox"
+                defaultChecked={true}
+                className="rounded accent-amber-600"
+              />
+              <span className="font-bold text-[var(--label-2)]">دی‌لود خودکار در افت ریکاوری (زیر ۵۰٪)</span>
+            </label>
+
+            <div className="flex items-center justify-between p-2 rounded-lg bg-[var(--surface)] border border-[var(--sep)]">
+              <span className="text-[var(--label-3)] font-bold">سقف RIR مجاز:</span>
+              <span className="font-black text-amber-600 dark:text-amber-400">۱ الی ۲ تکرار مانده به ناتوانی</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* 2. Trainee Muscle Distribution & Biomechanics Heatmap Section (Prominently Placed) */}

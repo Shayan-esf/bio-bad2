@@ -1,10 +1,14 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Icon from '../../../../components/ui/Icon.jsx'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import { WEEK_DAYS_FA } from '../../../../lib/diet/diet-service.js'
 import { FOOD_DATABASE } from '../../../calories/calorie-dataset.js'
+import { fetchFoods, fetchFoodCategories } from '../../../../lib/calorie/calorie-api.js'
+import DietQualityRadarCard from '../../../trainer/features/nutrition-prescriptions/components/DietQualityRadarCard.jsx'
+import FoodSubstitutesModal from '../../../trainer/features/nutrition-prescriptions/components/FoodSubstitutesModal.jsx'
+import AutoBalanceMealModal from '../../../trainer/features/nutrition-prescriptions/components/AutoBalanceMealModal.jsx'
 
 export default function DietDayEditorSheet({
   isOpen,
@@ -25,6 +29,11 @@ export default function DietDayEditorSheet({
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
 
+  // Athletic High-Protein Filters
+  const [athleteOnly, setAthleteOnly] = useState(false)
+  const [minProtein, setMinProtein] = useState(0)
+  const [proteinSource, setProteinSource] = useState('all')
+
   // Manual entry state
   const [manualItem, setManualItem] = useState({
     name: '',
@@ -42,32 +51,51 @@ export default function DietDayEditorSheet({
   // Copy day state
   const [targetCopyDay, setTargetCopyDay] = useState(dayIndex === 6 ? 0 : dayIndex + 1)
 
+  // Smart Macro Substitutes & Auto-Balancer Modals
+  const [isSubstitutesModalOpen, setIsSubstitutesModalOpen] = useState(false)
+  const [substituteTargetItem, setSubstituteTargetItem] = useState(null)
+  const [isAutoBalanceModalOpen, setIsAutoBalanceModalOpen] = useState(false)
+
   // Categories list
-  const categories = [
+  const [categories, setCategories] = useState([
     { id: 'all', label: 'همه غذاها' },
     { id: 'stews_rice', label: 'خورش و پلو' },
+    { id: 'traditional', label: 'سنتی و آش' },
     { id: 'bread_grains', label: 'نان و غلات' },
     { id: 'dairy_breakfast', label: 'لبنیات و صبحانه' },
     { id: 'fruits_salads', label: 'میوه و سالاد' },
-    { id: 'traditional', label: 'سنتی و پروتئینی' },
-  ]
+    { id: 'fitness_protein', label: 'پروتئین فیتنس' },
+    { id: 'fast_food', label: 'فست‌فود' },
+  ])
+  const [apiFoods, setApiFoods] = useState(FOOD_DATABASE)
 
-  // Filtered Food Database
-  const filteredFoods = useMemo(() => {
-    let list = FOOD_DATABASE
-    if (selectedCategory !== 'all') {
-      list = list.filter(f => f.category === selectedCategory)
+  // Query complete backend foods on search, category or athletic filters
+  useEffect(() => {
+    let mounted = true
+    const timer = setTimeout(() => {
+      fetchFoods({
+        q: searchQuery,
+        category: selectedCategory,
+        onlyHighProtein: athleteOnly || selectedCategory === 'fitness_protein',
+        minProtein: athleteOnly ? minProtein : (selectedCategory === 'fitness_protein' ? 12 : 0),
+        proteinSource: athleteOnly ? proteinSource : 'all',
+        sortBy: athleteOnly ? 'protein_desc' : '',
+        limit: 80
+      })
+        .then(res => {
+          if (mounted && res?.foods) {
+            setApiFoods(res.foods)
+          }
+        })
+    }, 150)
+    return () => {
+      mounted = false
+      clearTimeout(timer)
     }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim()
-      list = list.filter(
-        f =>
-          f.nameFa.toLowerCase().includes(q) ||
-          f.nameEn?.toLowerCase().includes(q)
-      )
-    }
-    return list.slice(0, 36) // Keep performant
-  }, [selectedCategory, searchQuery])
+  }, [searchQuery, selectedCategory, athleteOnly, minProtein, proteinSource])
+
+  // Filtered Food Database (already searched and categorized by backend)
+  const filteredFoods = apiFoods
 
   const handleUpdateField = (field, val) => {
     setFormData(prev => ({ ...prev, [field]: val }))
@@ -139,6 +167,70 @@ export default function DietDayEditorSheet({
     }))
   }
 
+  // Smart Macro Substitutor Handlers
+  const handleOpenSubstitutes = (item) => {
+    setSubstituteTargetItem(item)
+    setIsSubstitutesModalOpen(true)
+  }
+
+  const handleApplySubstitute = (newFoodItem) => {
+    if (!substituteTargetItem) return
+    setFormData(prev => {
+      const slotMeals = (prev.meals?.[selectedSlot] || []).map(it => {
+        if (it.id === substituteTargetItem.id) {
+          return {
+            ...it,
+            ...newFoodItem,
+          }
+        }
+        return it
+      })
+      return {
+        ...prev,
+        meals: {
+          ...prev.meals,
+          [selectedSlot]: slotMeals,
+        },
+      }
+    })
+  }
+
+  const handleAppendNoteToFood = (noteText) => {
+    if (!substituteTargetItem) return
+    setFormData(prev => {
+      const slotMeals = (prev.meals?.[selectedSlot] || []).map(it => {
+        if (it.id === substituteTargetItem.id) {
+          const curr = it.note || ''
+          return {
+            ...it,
+            note: curr ? `${curr} | ${noteText}` : noteText,
+          }
+        }
+        return it
+      })
+      return {
+        ...prev,
+        meals: {
+          ...prev.meals,
+          [selectedSlot]: slotMeals,
+        },
+      }
+    })
+  }
+
+  const handleAddAutoBalancedItems = (newItems) => {
+    setFormData(prev => {
+      const slotMeals = prev.meals?.[selectedSlot] || []
+      return {
+        ...prev,
+        meals: {
+          ...prev.meals,
+          [selectedSlot]: [...slotMeals, ...newItems],
+        },
+      }
+    })
+  }
+
   const handleSave = () => {
     onSaveDay(dayIndex, formData)
     onClose()
@@ -164,6 +256,26 @@ export default function DietDayEditorSheet({
       { kcal: 0, protein: 0, carbs: 0, fat: 0 }
     )
   }, [currentSlotItems])
+
+  const dayTotals = useMemo(() => {
+    let kcal = 0, protein = 0, carbs = 0, fat = 0
+    const allMeals = formData.meals || {}
+    Object.values(allMeals).forEach(mealList => {
+      if (Array.isArray(mealList)) {
+        mealList.forEach(it => {
+          kcal += it.kcal || 0
+          protein += it.protein || 0
+          carbs += it.carbs || 0
+          fat += it.fat || 0
+        })
+      }
+    })
+    return { kcal, protein, carbs, fat }
+  }, [formData.meals])
+
+  const targetProtein = Number(formData.proteinGrams) || 150
+  const proteinGap = Math.max(0, targetProtein - dayTotals.protein)
+  const proteinProgress = targetProtein > 0 ? Math.min(100, Math.round((dayTotals.protein / targetProtein) * 100)) : 0
 
   return (
     <div
@@ -293,6 +405,61 @@ export default function DietDayEditorSheet({
           </div>
         </div>
 
+        {/* Protein Target & Gap Analyzer */}
+        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-center gap-3 w-full sm:w-auto flex-1">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base shrink-0 border border-emerald-500/30">
+              ⚡
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-black text-[var(--label)]">پروتئین ورزشی روز:</span>
+                <span className="font-mono font-black text-emerald-600 dark:text-emerald-400">
+                  {toPersianDigits(dayTotals.protein)} / {toPersianDigits(targetProtein)} گرم ({toPersianDigits(proteinProgress)}٪)
+                </span>
+              </div>
+              <div className="w-full bg-black/10 dark:bg-white/10 rounded-full h-2 mt-1.5 overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300"
+                  style={{ width: `${proteinProgress}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto shrink-0">
+            <div className="text-right sm:text-left font-mono text-[11px]">
+              {proteinGap > 0 ? (
+                <span className="text-amber-600 dark:text-amber-400 font-bold">
+                  کسری: {toPersianDigits(proteinGap)}g پروتئین
+                </span>
+              ) : (
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                  ✓ سقف پروتئین تامین شد
+                </span>
+              )}
+            </div>
+
+            {proteinGap > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAddMode('catalog')
+                  setAthleteOnly(true)
+                  if (minProtein === 0) setMinProtein(15)
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer shadow-xs active:scale-95 transition-all shrink-0 flex items-center gap-1"
+              >
+                <span>تامین کسری</span>
+                <span className="text-xs">⚡</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Athletic Nutrition Quality Radar */}
+        <DietQualityRadarCard dayRegimen={formData} compact />
+
         {/* 3. Slot Selector Tabs */}
         <div>
           <div className="grid grid-cols-4 gap-2">
@@ -329,10 +496,21 @@ export default function DietDayEditorSheet({
 
         {/* 4. Active Slot Meals Summary Card */}
         <div className="p-4 rounded-2xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-black text-[var(--label)] m-0">
-              اقلام برنامه‌ریزی‌شده {slots.find(s => s.key === selectedSlot)?.label}:
-            </h3>
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <h3 className="text-xs font-black text-[var(--label)] m-0">
+                اقلام برنامه‌ریزی‌شده {slots.find(s => s.key === selectedSlot)?.label}:
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsAutoBalanceModalOpen(true)}
+                className="px-2 py-0.5 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 text-teal-700 dark:text-teal-300 text-[10.5px] font-bold cursor-pointer transition-all flex items-center gap-1 border border-teal-500/25"
+                title="چینش خودکار هوشمند پروتئین و کربو این وعده"
+              >
+                <span>⚡</span>
+                <span>چینش خودکار</span>
+              </button>
+            </div>
             <span className="text-[11px] font-mono text-[var(--label-2)]">
               مجموع: {toPersianDigits(slotTotals.kcal)} kcal (P: {toPersianDigits(slotTotals.protein)}g | C: {toPersianDigits(slotTotals.carbs)}g | F: {toPersianDigits(slotTotals.fat)}g)
             </span>
@@ -350,17 +528,28 @@ export default function DietDayEditorSheet({
                     <div className="font-bold text-xs text-[var(--label)] truncate">{item.name}</div>
                     <div className="text-[11px] text-[var(--label-2)] font-mono">
                       {item.amount} • {toPersianDigits(item.kcal)} kcal (P: {toPersianDigits(item.protein)}g | C: {toPersianDigits(item.carbs)}g | F: {toPersianDigits(item.fat)}g)
+                      {item.note && <span className="text-amber-600 dark:text-amber-400 mr-1.5">({item.note})</span>}
                     </div>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveItem(selectedSlot, item.id)}
-                  className="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-500/10 flex items-center justify-center shrink-0 cursor-pointer"
-                  title="حذف"
-                >
-                  <Icon name="trash" style={{ fontSize: 13 }} />
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSubstitutes(item)}
+                    className="w-7 h-7 rounded-lg text-emerald-600 hover:bg-emerald-500/10 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                    title="جایگزین‌های معادل پروتئین"
+                  >
+                    <span className="text-xs">🔄</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveItem(selectedSlot, item.id)}
+                    className="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-500/10 flex items-center justify-center shrink-0 cursor-pointer"
+                    title="حذف"
+                  >
+                    <Icon name="trash" style={{ fontSize: 13 }} />
+                  </button>
+                </div>
               </div>
             ))}
 
@@ -447,6 +636,94 @@ export default function DietDayEditorSheet({
                 ))}
               </div>
 
+              {/* Athletic Sports Food Toolbar */}
+              <div className="p-2.5 rounded-xl bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !athleteOnly
+                      setAthleteOnly(next)
+                      if (next && minProtein === 0) setMinProtein(15)
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${
+                      athleteOnly
+                        ? 'bg-emerald-600 text-white shadow-emerald-500/20'
+                        : 'bg-[var(--surface-2)] text-[var(--label)] border border-emerald-500/30'
+                    }`}
+                  >
+                    <span>⚡</span>
+                    <span>فیلتر غذاهای ورزشی (High-Protein)</span>
+                  </button>
+
+                  {athleteOnly && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAthleteOnly(false)
+                        setMinProtein(0)
+                        setProteinSource('all')
+                      }}
+                      className="text-[11px] text-[var(--label-3)] hover:text-rose-500 underline cursor-pointer"
+                    >
+                      بازنشانی فیلتر ورزشی
+                    </button>
+                  )}
+                </div>
+
+                {athleteOnly && (
+                  <div className="space-y-1.5 pt-1 text-[10.5px]">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                      <span className="font-bold text-[var(--label-2)] shrink-0">حداقل پروتئین:</span>
+                      {[
+                        { label: 'همه', val: 0 },
+                        { label: '+۱۰g', val: 10 },
+                        { label: '+۱۵g', val: 15 },
+                        { label: '+۲۰g', val: 20 },
+                        { label: '+۲۵g', val: 25 },
+                      ].map(p => (
+                        <button
+                          key={p.val}
+                          type="button"
+                          onClick={() => setMinProtein(p.val)}
+                          className={`px-2 py-0.5 rounded-md font-bold font-mono transition-all cursor-pointer ${
+                            minProtein === p.val
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                      <span className="font-bold text-[var(--label-2)] shrink-0">منبع پروتئین:</span>
+                      {[
+                        { id: 'all', label: 'همه 🍽️' },
+                        { id: 'animal', label: 'گوشت و مرغ 🥩' },
+                        { id: 'seafood', label: 'دریایی 🐟' },
+                        { id: 'plant_vegan', label: 'گیاهی 🥗' },
+                        { id: 'dairy', label: 'لبنیات 🧀' },
+                      ].map(s => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => setProteinSource(s.id)}
+                          className={`px-2 py-0.5 rounded-md font-bold transition-all cursor-pointer whitespace-nowrap ${
+                            proteinSource === s.id
+                              ? 'bg-teal-600 text-white'
+                              : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
+                          }`}
+                        >
+                          {s.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Food Items Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
                 {filteredFoods.map(food => (
@@ -457,7 +734,21 @@ export default function DietDayEditorSheet({
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-xl flex-none">{food.icon || '🍽️'}</span>
                       <div className="min-w-0">
-                        <div className="font-bold text-xs text-[var(--label)] truncate">{food.nameFa}</div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-bold text-xs text-[var(--label)] truncate">{food.nameFa}</span>
+                          {(food.isHighProtein || (food.proteinPer100g >= 12) || ((food.percentEnergy || 0) >= 0.25)) && (
+                            <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[9px] font-black shrink-0">
+                              ⚡ {toPersianDigits(food.proteinPer100g)}g
+                            </span>
+                          )}
+                          {food.proteinSource && food.proteinSource !== 'other' && (
+                            <span className="text-[10px]">
+                              {food.proteinSource === 'animal' ? '🥩' :
+                               food.proteinSource === 'seafood' ? '🐟' :
+                               food.proteinSource === 'plant_vegan' ? '🥗' : '🧀'}
+                            </span>
+                          )}
+                        </div>
                         <div className="text-[11px] text-[var(--label-3)] font-mono">
                           ۱۰۰گ: {toPersianDigits(food.kcalPer100g)} kcal | P: {toPersianDigits(food.proteinPer100g)}g
                         </div>
@@ -563,6 +854,25 @@ export default function DietDayEditorSheet({
             </form>
           )}
         </div>
+
+        {/* Smart Food Macro Substitutes Modal */}
+        <FoodSubstitutesModal
+          isOpen={isSubstitutesModalOpen}
+          onClose={() => setIsSubstitutesModalOpen(false)}
+          sourceFood={substituteTargetItem}
+          onApplySubstitute={handleApplySubstitute}
+          onAppendNote={handleAppendNoteToFood}
+        />
+
+        {/* Smart Auto-Balance Meal Modal */}
+        <AutoBalanceMealModal
+          isOpen={isAutoBalanceModalOpen}
+          onClose={() => setIsAutoBalanceModalOpen(false)}
+          initialTargetProtein={Math.round((formData.proteinGrams || 160) / 4)}
+          initialTargetKcal={Math.round((formData.targetKcal || 2200) / 4)}
+          mealTitle={slots.find(s => s.key === selectedSlot)?.label || 'وعده'}
+          onAddItems={handleAddAutoBalancedItems}
+        />
       </div>
     </div>
   )

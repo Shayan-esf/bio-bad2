@@ -48,7 +48,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
 
     expect(container.textContent).toContain('1 / 18')
     expect(container.textContent).toContain('تخصص و نقش ورزشی شما')
-    expect(container.textContent).toContain('راهنمای استفاده')
+    expect(container.querySelector('button[aria-label="بستن"]')).not.toBeNull()
     root.unmount()
   })
 
@@ -178,8 +178,136 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
 
     expect(update).toHaveBeenCalled()
     expect(stateHolder.profile.fullAnalysisDone).toBe(true)
+    expect(stateHolder.profile.sessionDurationMinutes).toBe(60)
     expect(toast).toHaveBeenCalled()
     expect(close).toHaveBeenCalled()
+    root.unmount()
+  })
+
+  it('ProfileCompletionSheet forwards to ComprehensiveBodyAnalysisSheet seamlessly', async () => {
+    const { default: ProfileCompletionSheet } = await import('../../views/settings/ProfileCompletionSheet.jsx')
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <ProfileCompletionSheet
+          S={useStore.getState().S}
+          update={vi.fn()}
+          close={vi.fn()}
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('1 / 18')
+    expect(container.textContent).toContain('تخصص و نقش ورزشی شما')
+    root.unmount()
+  })
+
+  it('clicking step badge resets to step 1 (0)', async () => {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={vi.fn()}
+          close={vi.fn()}
+          startAtStep={5}
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('6 / 18')
+    expect(container.textContent).toContain('از ابتدا')
+
+    const badgeBtn = container.querySelector('button[title*="ویرایش از ابتدا"]')
+    expect(badgeBtn).not.toBeNull()
+
+    await act(async () => {
+      badgeBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+
+    expect(container.textContent).toContain('1 / 18')
+    expect(container.textContent).toContain('تخصص و نقش ورزشی شما')
+    root.unmount()
+  })
+
+  it('directional chevrons advance and backtrack steps properly', async () => {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={vi.fn()}
+          close={vi.fn()}
+          startAtStep={1}
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('2 / 18')
+
+    const prevBtn = container.querySelector('button[aria-label="مرحله قبل"]')
+    const nextBtn = container.querySelector('button[aria-label="مرحله بعد"]')
+    expect(prevBtn).not.toBeNull()
+    expect(nextBtn).not.toBeNull()
+
+    // Step 2 -> Step 3
+    await act(async () => {
+      nextBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(container.textContent).toContain('3 / 18')
+
+    // Step 3 -> Step 2
+    await act(async () => {
+      prevBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(container.textContent).toContain('2 / 18')
+
+    root.unmount()
+  })
+
+  it('automatically syncs biometrics and blood type to store', async () => {
+    const root = createRoot(container)
+    let stateHolder = useStore.getState().S
+    const update = vi.fn(updater => {
+      updater(stateHolder)
+    })
+    const close = vi.fn()
+
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={stateHolder}
+          update={update}
+          close={close}
+          startAtStep={7} // Step 8: Height, Weight & Blood Type
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('8 / 18')
+    expect(container.textContent).toContain('گروه خونی')
+
+    // Click on A+ blood type
+    const aPlusBtn = Array.from(container.querySelectorAll('button')).find(
+      b => b.textContent.trim() === 'A+'
+    )
+    expect(aPlusBtn).toBeTruthy()
+    await act(async () => {
+      aPlusBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+
+    // Advance step to trigger sync
+    const nextBtn = container.querySelector('button[aria-label="مرحله بعد"]')
+    await act(async () => {
+      nextBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+
+    expect(update).toHaveBeenCalled()
+    expect(stateHolder.profile.bloodType).toBe('A+')
+    expect(stateHolder.profile.heightCm).toBe(180)
+    expect(stateHolder.profile.weightKg).toBe(78)
+    expect(Array.isArray(stateHolder.bodyweight)).toBe(true)
+
     root.unmount()
   })
 })
