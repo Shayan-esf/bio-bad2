@@ -273,6 +273,22 @@ P.telegram = <path d="M21.5 2 2 9.5l7 3 2.5 7.5L15 15l6.5-13z" />
 P.whatsapp = <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
 P.bale = <><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.18 1.9 5.82L2.5 21.5l3.86-1.32C7.94 21.24 9.89 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" /><path d="M8 12.5l2.5 2.5 5.5-5.5" /></>
 
+  /* ---- documents, export & administrative ---- */
+  P.file = <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" /></>
+  P.pdf = <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M7.5 12h2.2a1.3 1.3 0 0 1 0 2.6H7.5V17M7.5 14.6h2.2M12 12v5m0-5h1.8a1.6 1.6 0 0 1 0 3.2H12m0-3.2v5M16.5 12h2.5M16.5 14.5h1.8M16.5 12v5" strokeWidth="1.3" /></>
+  P.filePdf = P.pdf
+  P.printer = <><path d="M6 9V3.5h12V9M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="13.5" width="12" height="7.5" rx="1.2" /><circle cx="18" cy="11.5" r=".9" fill="currentColor" stroke="none" /></>
+  P['shield-check'] = <><path d="M12 3.6 5 6.2v5.5c0 4 2.9 7.5 7 8.7 4.1-1.2 7-4.7 7-8.7V6.2Z" /><path d="m9 11.8 2.2 2.2 4.2-4.4" /></>
+  P.shieldCheck = P['shield-check']
+  P['shield-exclamation'] = <><path d="M12 3.6 5 6.2v5.5c0 4 2.9 7.5 7 8.7 4.1-1.2 7-4.7 7-8.7V6.2Z" /><path d="M12 8.8v4.2" /><circle cx="12" cy="15.8" r=".9" fill="currentColor" stroke="none" /></>
+  P.shieldExclamation = P['shield-exclamation']
+  P['badge-check'] = <><circle cx="12" cy="12" r="8.2" /><path d="m8.5 12 2.4 2.4 4.6-4.8" /></>
+  P.badgeCheck = P['badge-check']
+  P.adjustments = P.slider
+  P.user = P.person
+  P['chart-bar'] = P.chart
+  P.chartBar = P.chart
+
 
 
 

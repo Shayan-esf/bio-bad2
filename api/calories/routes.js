@@ -27,16 +27,6 @@ function loadFoods() {
   return [];
 }
 
-const CATEGORIES = [
-  { id: 'all', labelFa: 'همه غذاها', icon: 'utensils' },
-  { id: 'stews_rice', labelFa: 'خورش و پلو', icon: 'bowl-rice' },
-  { id: 'traditional', labelFa: 'سنتی و آش', icon: 'pot-food' },
-  { id: 'bread_grains', labelFa: 'نان و غلات', icon: 'wheat-awn' },
-  { id: 'dairy_breakfast', labelFa: 'لبنیات و صبحانه', icon: 'cheese' },
-  { id: 'fruits_salads', labelFa: 'میوه و سالاد', icon: 'leaf' },
-  { id: 'fitness_protein', labelFa: 'پروتئین فیتنس', icon: 'dumbbell' },
-  { id: 'fast_food', labelFa: 'فست‌فود', icon: 'burger' }
-];
 
 export function calorieRoutes({ json, readBody, readSession }) {
   return {

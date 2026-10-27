@@ -293,4 +293,30 @@ describe('PlanExportModal Universal Export Engine', () => {
     })
     expect(onCloseSpy).toHaveBeenCalled()
   })
+
+  it('defaults to blue theme and provides active exercise GIF toggle', () => {
+    act(() => {
+      root.render(
+        <PlanExportModal
+          isOpen={true}
+          onClose={() => {}}
+          selectedTrainee={sampleTrainee}
+          routines={sampleRoutines}
+        />
+      )
+    })
+
+    // Verify GIF toggle button is present and active
+    const gifToggleBtn = Array.from(host.querySelectorAll('button')).find(b =>
+      b.textContent.includes('گیف حرکات')
+    )
+    expect(gifToggleBtn).toBeDefined()
+    expect(gifToggleBtn.textContent).toContain('فعال')
+
+    // Click toggle to turn off
+    act(() => {
+      gifToggleBtn.click()
+    })
+    expect(gifToggleBtn.textContent).not.toContain('فعال')
+  })
 })

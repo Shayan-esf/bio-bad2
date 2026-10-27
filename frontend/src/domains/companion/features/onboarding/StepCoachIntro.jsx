@@ -1,0 +1,37 @@
+import { motion } from 'framer-motion'
+
+export default function StepCoachIntro({
+  name = 'فندق',
+  onNext,
+  palette,
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      className="w-full flex flex-col items-center text-center space-y-3"
+      style={{ direction: 'rtl' }}
+    >
+      {/* Sub-label tag */}
+      <span className="text-[12px] font-bold text-gray-400 dark:text-gray-400 tracking-wide">
+        با مربی‌ات آشنا شو
+      </span>
+
+      {/* Main Headline */}
+      <h1 className="text-[34px] sm:text-[44px] font-black text-gray-900 dark:text-white tracking-tight m-0 leading-tight">
+        من گردولم.
+      </h1>
+
+      {/* Subtitle */}
+      <p className="text-[26px] sm:text-[34px] font-black text-gray-400 dark:text-gray-400 m-0 leading-snug">
+        همراه مسیرت.
+      </p>
+
+      {/* Friendly note with companion name */}
+      <p className="text-[15px] sm:text-[17px] font-bold text-gray-500 dark:text-gray-400 m-0 pt-2">
+        {name}، قدم‌به‌قدم کنارت می‌مونم.
+      </p>
+    </motion.div>
+  )
+}

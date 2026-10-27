@@ -60,7 +60,7 @@ export default function PlanView() {
       title: t('Plan'),
       subtitle: has ? null : t('Add an exercise to a routine first. An empty plan has nothing to share.'),
       items: [
-        { icon: 'file', label: isFa ? 'خروجی رسمی و PDF' : 'Export PDF & Print', disabled: !has, onClick: () => setExportModalOpen(true) },
+        { icon: 'filePdf', label: isFa ? 'خروجی رسمی و PDF' : 'Export PDF & Print', disabled: !has, onClick: () => setExportModalOpen(true) },
         { icon: 'share', label: t('Export plan file'), sub: t('A small file a friend can import into their own openGym. Routines only, none of your workouts or weigh-ins.'), disabled: !has, onClick: exportPlanFile },
         { icon: 'note', label: t('Print / Save as PDF'), disabled: !has, onClick: () => setExportModalOpen(true) },
         { icon: 'download', label: t('Import a plan file'), onClick: () => setImportModalOpen(true) },
@@ -86,15 +86,15 @@ export default function PlanView() {
         iconColor="blue"
         showBack={false}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              className="iconbtn text-orange-500 hover:text-orange-600"
+              className="iconbtn text-blue-500 hover:text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 transition-all shadow-2xs"
               onClick={() => setExportModalOpen(true)}
               aria-label={isFa ? 'خروجی رسمی و PDF' : 'Export PDF'}
               title={isFa ? 'خروجی رسمی و دانلود PDF' : 'Export official PDF'}
             >
-              <Icon name="file" />
+              <Icon name="filePdf" />
             </button>
             <button
               type="button"
@@ -174,6 +174,7 @@ export default function PlanView() {
         routines={S?.routines || []}
         dietPlan={getActiveDietPlan(S, false)}
         nutrition={S?.nutrition}
+        supplements={S?.nutrition?.supplements || S?.supplements || []}
         coachName={S?.coach?.name || 'مربی رسمی بیوپاد'}
         gymName="سامانه هوشمند بیوپاد (BioPod Performance)"
       />

@@ -21,10 +21,16 @@ import {
   INJURY_BODY_CARDS,
   SUPPLEMENT_OPTIONS,
   BLOOD_TYPES,
+  getFirstIncompleteStep,
+  TOTAL_QUESTIONNAIRE_QUESTIONS,
+  getQuestionnaireStats,
 } from '../../lib/profile/profile-model.js'
 import { CharacterAvatar, AVATAR_CHARACTERS } from '../../lib/profile/avatar-bank.jsx'
 import { useStore } from '../../store/core/useStore.js'
 import { buildTailoredTrialPlan, applyTrialPlanToStore } from '../../lib/workout/trial-plan.js'
+
+// Re-export for external consumers
+export { getFirstIncompleteStep }
 
 // Steps that can be deferred with just-in-time unlocking in their dedicated views
 export const DEFERRED_STEPS = {
@@ -34,32 +40,6 @@ export const DEFERRED_STEPS = {
   15: { name: 'نقشه عضلات و تقارن', path: '/muscles' },
   16: { name: 'پرونده سلامت و پیشگیری از آسیب', path: '/health' },
   17: { name: 'مکمل‌ها و تغذیه ورزشی', path: '/nutrition' },
-}
-
-/**
- * Returns the 0-indexed step number of the first incomplete profile field.
- */
-export function getFirstIncompleteStep(profile = {}) {
-  const p = profile || {}
-  if (!p.specialty || !String(p.specialty).trim()) return 0
-  if (!Array.isArray(p.sports) || p.sports.length === 0) return 1
-  if (!p.fullName || !String(p.fullName).trim()) return 2
-  if (!p.biggestChallenge || !String(p.biggestChallenge).trim()) return 3
-  if (!p.trainingExperienceRange && !p.trainingExperience && p.experienceYears == null) return 4
-  if (!p.dailyActivityIntensity && !p.dailyActivityLevel && !p.dailyActivity) return 5
-  if (!p.goal || !String(p.goal).trim()) return 6
-  if (!p.heightCm || !p.weightKg || Number(p.heightCm) <= 0 || Number(p.weightKg) <= 0) return 7
-  if (!p.wakeTime || !p.sleepTime) return 9
-  if (!p.dietaryStyle || !String(p.dietaryStyle).trim()) return 10
-  if (!p.workoutLocation && !p.workoutEnvironment) return 11
-  if (!Array.isArray(p.accessibleEquipment) || p.accessibleEquipment.length === 0) return 12
-  if (p.workoutDaysPerWeek == null || Number(p.workoutDaysPerWeek) <= 0) return 13
-  if (!p.sessionDurationMinutes && !p.sessionDuration) return 14
-  if (!Array.isArray(p.focusMuscles) || p.focusMuscles.length === 0) return 15
-  if (p.hasInjuries === undefined || p.hasInjuries === null) return 16
-  if (!Array.isArray(p.supplements) || p.supplements.length === 0) return 17
-  if (!p.bodyMeasurements || Object.keys(p.bodyMeasurements).length === 0) return 8
-  return 0
 }
 
 /**

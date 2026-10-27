@@ -6,6 +6,7 @@ import {
   withProfileUpdated,
   calculateBMI,
   calculateProfileCompletion,
+  getQuestionnaireStats,
   FITNESS_GOALS,
   BLOOD_TYPES,
   SPECIALTY_OPTIONS,
@@ -72,6 +73,8 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
   }, [S?.profile, S?.bodyweight, user])
 
   const bmiInfo = calculateBMI(heightCm, weightKg)
+  const questionnaireStats = getQuestionnaireStats(currentProfile)
+  const isQuestionnaireComplete = Boolean(currentProfile.fullAnalysisDone || currentProfile.deepProfileDone || questionnaireStats.isComplete)
   const completionPercent = calculateProfileCompletion({
     fullName,
     phone,
@@ -270,9 +273,9 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
 
           {/* «تکمیل پروفایل و آنالیز جامع بدن» Banner */}
           <div
-            onClick={() => handleOpenCompletion(0)}
+            onClick={() => handleOpenCompletion(isQuestionnaireComplete ? 0 : questionnaireStats.firstIncompleteStep)}
             className={`mt-3.5 p-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all ${
-              currentProfile.fullAnalysisDone || currentProfile.deepProfileDone
+              isQuestionnaireComplete
                 ? 'bg-[#10B981]/10 border border-[#10B981]/25 hover:bg-[#10B981]/15'
                 : 'bg-gradient-to-r from-amber-400/20 via-orange-400/15 to-[#0284C7]/20 border border-amber-400/40 hover:opacity-95'
             }`}
@@ -280,32 +283,40 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
             <div className="flex items-center gap-2.5 min-w-0">
               <div
                 className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
-                  currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? 'bg-[#10B981] text-white' : 'bg-amber-400 text-stone-950 font-black'
+                  isQuestionnaireComplete ? 'bg-[#10B981] text-white' : 'bg-amber-400 text-stone-950 font-black'
                 }`}
               >
-                <Icon name={currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? 'check' : 'sparkles'} style={{ fontSize: 13 }} />
+                <Icon name={isQuestionnaireComplete ? 'check' : 'sparkles'} style={{ fontSize: 13 }} />
               </div>
               <div className="text-start min-w-0">
                 <div className="text-[12px] font-extrabold text-[var(--label)] leading-snug flex items-center gap-1.5 truncate">
                   <span>{isFa ? 'تکمیل پروفایل و آنالیز ۱۸ مرحله‌ای بدن' : '18-Step Body & Fitness Analysis'}</span>
                   <span className={`text-[9.5px] font-black px-1.5 py-0.2 rounded-md ${
-                    currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? 'bg-[#10B981]/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-400 text-stone-950'
+                    isQuestionnaireComplete ? 'bg-[#10B981]/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-400 text-stone-950'
                   }`}>
-                    {currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? (isFa ? '۱۰۰٪ تکمیل' : '100% Done') : (isFa ? '+۳۰٪ امتیاز' : '+30%')}
+                    {isQuestionnaireComplete ? (isFa ? '۱۰۰٪ تکمیل' : '100% Done') : (isFa ? `+۳۰٪ (${toPersianDigits(questionnaireStats.completedCount)} از ۱۸)` : `+30% (${questionnaireStats.completedCount}/18)`)}
                   </span>
                 </div>
                 <div className="text-[10px] text-[var(--label-3)] leading-relaxed truncate">
-                  {currentProfile.fullAnalysisDone || currentProfile.deepProfileDone
+                  {isQuestionnaireComplete
                     ? (isFa ? 'پرونده بیومتریک، عضلات تمرکز، آسیب‌ها و خواب ثبت شده' : 'Biometrics, target muscles, injuries & sleep recorded')
+                    : questionnaireStats.completedCount > 0
+                    ? (isFa ? `${toPersianDigits(questionnaireStats.remainingCount)} سوال باقی‌مانده از ۱۸ سوال (ادامه از مرحله ${toPersianDigits(questionnaireStats.firstIncompleteStep + 1)})` : `${questionnaireStats.remainingCount} questions remaining (resume step ${questionnaireStats.firstIncompleteStep + 1})`)
                     : (isFa ? 'چالش‌ها، عضلات تمرکز، آسیب‌ها، قد، وزن هدف، تجهیزات و خواب' : 'Challenges, muscle focus, injuries, target weight & equipment')}
                 </div>
               </div>
             </div>
 
             <span className={`text-[11px] font-extrabold shrink-0 flex items-center gap-1 ${
-              currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'
+              isQuestionnaireComplete ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'
             }`}>
-              <span>{currentProfile.fullAnalysisDone || currentProfile.deepProfileDone ? (isFa ? 'ویرایش آنالیز' : 'Edit') : (isFa ? 'شروع آنالیز' : 'Start')}</span>
+              <span>
+                {isQuestionnaireComplete
+                  ? (isFa ? 'ویرایش آنالیز' : 'Edit')
+                  : questionnaireStats.completedCount > 0
+                  ? (isFa ? 'ادامه آنالیز' : 'Continue')
+                  : (isFa ? 'شروع آنالیز' : 'Start')}
+              </span>
               <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
             </span>
           </div>

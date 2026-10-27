@@ -4,6 +4,9 @@ import {
   calculateBMI,
   calculateBMR,
   calculateProfileCompletion,
+  getQuestionnaireStats,
+  getFirstIncompleteStep,
+  TOTAL_QUESTIONNAIRE_QUESTIONS,
   profileOf,
   withProfileUpdated,
   FITNESS_GOALS,
@@ -122,6 +125,65 @@ describe('profile-model', () => {
       }
       // 5 completed out of 8 = Math.round((5/8) * 70) = Math.round(43.75) = 44
       expect(calculateProfileCompletion(partial)).toBe(44)
+    })
+
+    it('increases completion score progressively as deep questionnaire questions are answered', () => {
+      const withDeepAnswers = {
+        fullName: 'شایان',
+        phone: '۰۹۱۲۳۴۵۶۷۸۹',
+        email: 'test@biopod.local',
+        birthDate: '۱۳۷۵/۰۱/۰۱',
+        gender: 'male',
+        bloodType: 'O+',
+        goal: 'hypertrophy',
+        heightCm: 180,
+        weightKg: 80,
+        deepProfileDone: false,
+        specialty: 'athlete',
+        sports: ['بدنسازی'],
+        biggestChallenge: 'consistency',
+        trainingExperienceRange: '1_to_2y',
+        dailyActivityIntensity: 'moderate',
+      }
+      // 8 base fields = 70. 5 out of 15 deep fields = Math.round((5/15) * 30) = 10. Total = 80.
+      expect(calculateProfileCompletion(withDeepAnswers)).toBe(80)
+    })
+  })
+
+  describe('getQuestionnaireStats & getFirstIncompleteStep', () => {
+    it('accurately evaluates an empty profile', () => {
+      const stats = getQuestionnaireStats({})
+      expect(stats.total).toBe(TOTAL_QUESTIONNAIRE_QUESTIONS)
+      expect(stats.total).toBe(18)
+      expect(stats.completedCount).toBe(0)
+      expect(stats.remainingCount).toBe(18)
+      expect(stats.percent).toBe(0)
+      expect(stats.isComplete).toBe(false)
+      expect(stats.firstIncompleteStep).toBe(0)
+    })
+
+    it('accurately tracks partially completed steps and identifies the first incomplete step', () => {
+      const partialProfile = {
+        specialty: 'athlete', // Step 0 done
+        sports: ['بدنسازی'], // Step 1 done
+        fullName: 'شایان', // Step 2 done
+        // biggestChallenge missing -> Step 3 incomplete
+        trainingExperienceRange: '1_to_2y',
+      }
+      const stats = getQuestionnaireStats(partialProfile)
+      expect(stats.completedCount).toBe(4)
+      expect(stats.remainingCount).toBe(14)
+      expect(stats.firstIncompleteStep).toBe(3)
+      expect(getFirstIncompleteStep(partialProfile)).toBe(3)
+    })
+
+    it('marks complete when deepProfileDone or fullAnalysisDone is true', () => {
+      const doneProfile = { deepProfileDone: true }
+      const stats = getQuestionnaireStats(doneProfile)
+      expect(stats.completedCount).toBe(18)
+      expect(stats.remainingCount).toBe(0)
+      expect(stats.isComplete).toBe(true)
+      expect(stats.percent).toBe(100)
     })
   })
 

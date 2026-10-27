@@ -59,6 +59,7 @@ import SubscriptionGem from '../../components/subscription/SubscriptionGem.jsx'
 import {
   profileOf,
   calculateProfileCompletion,
+  getQuestionnaireStats,
   calculateBMI,
   FITNESS_GOALS,
   SPECIALTY_OPTIONS,
@@ -1627,6 +1628,8 @@ function SettingsRoot({
     ))
   })
   const profile = profileOf(S, user)
+  const questionnaireStats = getQuestionnaireStats(profile)
+  const isQuestionnaireComplete = Boolean(profile.deepProfileDone || profile.fullAnalysisDone || questionnaireStats.isComplete)
   const ghostCoach = getGhostCoach()
   const isCoach = isCoachUser(user, S)
   const canSeeCoachCard = Boolean(user?.admin || isCoach || ghostCoach)
@@ -1799,24 +1802,20 @@ function SettingsRoot({
             </div>
           </div>
 
-          {/* Delband-style Questionnaire Callout («بهتر بشناسیمت») */}
-          {!profile.deepProfileDone ? (
+          {/* Delband-style Questionnaire Callout («بهتر بشناسیمت» - آنالیز جامع ۱۸ مرحله‌ای) */}
+          {!isQuestionnaireComplete ? (
             <div
               role="button"
               tabIndex={0}
               onClick={e => {
                 e.stopPropagation()
-                useUI.getState().openSheet(close => (
-                  <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
-                ))
+                openComprehensiveAnalysisSheet(questionnaireStats.firstIncompleteStep)
               }}
               onKeyDown={e => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.stopPropagation()
                   e.preventDefault()
-                  useUI.getState().openSheet(close => (
-                    <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
-                  ))
+                  openComprehensiveAnalysisSheet(questionnaireStats.firstIncompleteStep)
                 }
               }}
               className="mt-3 p-3.5 rounded-2xl bg-gradient-to-br from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/25 cursor-pointer hover:bg-sky-500/20 active:scale-[0.99] transition-all text-start shadow-xs group/cta relative z-10"
@@ -1839,17 +1838,51 @@ function SettingsRoot({
               {/* Description without truncation */}
               <p className="text-[11.5px] text-[var(--label-2)] mt-2 leading-relaxed font-medium">
                 {lang === 'fa'
-                  ? 'تنظیم هوشمند ریتم خواب، پنجره کافئین و سابقه تمرین'
-                  : 'Smart circadian rhythm, caffeine window & training history'}
+                  ? 'آنالیز ۱۸ مرحله‌ای فیزیولوژی، ریتم خواب، پنجره کافئین و سابقه تمرین'
+                  : '18-step physiology, circadian sleep rhythm, caffeine window & training history'}
               </p>
+
+              {/* Progress bar if partially completed */}
+              {questionnaireStats.completedCount > 0 && (
+                <div className="mt-2.5 space-y-1">
+                  <div className="flex items-center justify-between text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                    <span>
+                      {lang === 'fa'
+                        ? `${toPersianDigits(questionnaireStats.completedCount)} از ${toPersianDigits(questionnaireStats.total)} سوال پاسخ داده شده`
+                        : `${questionnaireStats.completedCount} of ${questionnaireStats.total} answered`}
+                    </span>
+                    <span className="tabular-nums">
+                      {lang === 'fa'
+                        ? `${toPersianDigits(questionnaireStats.percent)}٪`
+                        : `${questionnaireStats.percent}%`}
+                    </span>
+                  </div>
+                  <div className="w-full bg-black/5 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full transition-all duration-300"
+                      style={{ width: `${questionnaireStats.percent}%` }}
+                    />
+                  </div>
+                </div>
+              )}
 
               {/* Footer action row */}
               <div className="mt-2.5 pt-2 border-t border-sky-500/15 flex items-center justify-between gap-2">
                 <span className="text-[10.5px] font-medium text-sky-600/85 dark:text-sky-400/85">
-                  {lang === 'fa' ? '۵ سوال کوتاه • ۳ دقیقه' : '5 quick questions • 3 min'}
+                  {questionnaireStats.completedCount > 0
+                    ? (lang === 'fa'
+                        ? `${toPersianDigits(questionnaireStats.remainingCount)} سوال باقی‌مانده (مرحله ${toPersianDigits(questionnaireStats.firstIncompleteStep + 1)} از ${toPersianDigits(questionnaireStats.total)})`
+                        : `${questionnaireStats.remainingCount} questions remaining (Step ${questionnaireStats.firstIncompleteStep + 1}/${questionnaireStats.total})`)
+                    : (lang === 'fa'
+                        ? `${toPersianDigits(questionnaireStats.total)} سوال جامع • حدود ۴ دقیقه`
+                        : `${questionnaireStats.total} quick questions • ~4 min`)}
                 </span>
                 <div className="flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1.5 rounded-xl bg-sky-600 text-white shadow-xs shrink-0 group-hover/cta:bg-sky-500 transition-colors">
-                  <span>{lang === 'fa' ? 'شروع پرسشنامه' : 'Start'}</span>
+                  <span>
+                    {questionnaireStats.completedCount > 0
+                      ? (lang === 'fa' ? 'ادامه پرسشنامه' : 'Continue')
+                      : (lang === 'fa' ? 'شروع پرسشنامه' : 'Start')}
+                  </span>
                   <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
                 </div>
               </div>
@@ -1858,19 +1891,21 @@ function SettingsRoot({
             <div className="mt-3 pt-1 flex items-center justify-between text-[11px] relative z-10">
               <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
                 <Icon name="checkCircle" style={{ fontSize: 12.5 }} />
-                <span>{lang === 'fa' ? 'پاسخ‌های تکمیلی ثبت شده است (۱۰۰٪)' : 'Deep profile questionnaire complete'}</span>
+                <span>
+                  {lang === 'fa'
+                    ? `پرسشنامه جامع تکمیل شده است (${toPersianDigits(questionnaireStats.total)} از ${toPersianDigits(questionnaireStats.total)})`
+                    : `Deep questionnaire complete (${questionnaireStats.total}/${questionnaireStats.total})`}
+                </span>
               </span>
               <button
                 type="button"
                 onClick={e => {
                   e.stopPropagation()
-                  useUI.getState().openSheet(close => (
-                    <ProfileCompletionSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
-                  ))
+                  openComprehensiveAnalysisSheet(0)
                 }}
                 className="text-[#0284C7] dark:text-sky-400 font-extrabold hover:underline cursor-pointer flex items-center gap-1"
               >
-                <span>{lang === 'fa' ? 'ویرایش' : 'Edit'}</span>
+                <span>{lang === 'fa' ? 'ویرایش پاسخ‌ها' : 'Edit'}</span>
                 <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 9 }} />
               </button>
             </div>
@@ -1893,7 +1928,7 @@ function SettingsRoot({
               open('marketplace')
             }
           }}
-          className="w-full text-start p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[114px] flex flex-col justify-between"
+          className="w-full text-start p-4 sm:p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[104px] sm:min-h-[114px] flex flex-col justify-between"
           style={{
             background: 'linear-gradient(135deg, rgba(224, 242, 254, 0.85) 0%, rgba(240, 249, 255, 0.7) 50%, rgba(224, 231, 255, 0.85) 100%)',
           }}
@@ -1921,9 +1956,9 @@ function SettingsRoot({
           </div>
 
           {/* Tier 2: Active Chips & Swapped/Reversed Market Action Button */}
-          <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
-            {/* Active module tags preview */}
-            <div className="flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
+          <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-end sm:justify-between gap-2">
+            {/* Active module tags preview - hidden on mobile to avoid badge clutter */}
+            <div className="hidden sm:flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] border border-[#0284C7]/20">
                 <Icon name="drop" style={{ fontSize: 11 }} />
                 <span>{lang === 'fa' ? 'آب' : 'Water'}</span>
@@ -1939,7 +1974,7 @@ function SettingsRoot({
             </div>
 
             {/* Action Button: Swapped side, Reversed Chevron Arrow */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
+            <div className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
               <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
               <span>{lang === 'fa' ? 'جزئیات مارکت' : 'Details & Market'}</span>
             </div>
@@ -1962,7 +1997,7 @@ function SettingsRoot({
               openDedicatedCoachSheet()
             }
           }}
-          className="w-full text-start p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[114px] flex flex-col justify-between group"
+          className="w-full text-start p-4 sm:p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[104px] sm:min-h-[114px] flex flex-col justify-between group"
           style={{
             background: 'linear-gradient(135deg, rgba(254, 243, 199, 0.9) 0%, rgba(254, 249, 195, 0.75) 50%, rgba(254, 215, 170, 0.85) 100%)',
           }}
@@ -2002,9 +2037,9 @@ function SettingsRoot({
           </div>
 
           {/* Tier 2: Feature Chips & Action Button */}
-          <div className="mt-3 pt-2.5 border-t border-amber-900/10 dark:border-white/10 flex items-center justify-between gap-2 relative z-10">
-            {/* Active service tags preview */}
-            <div className="flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
+          <div className="mt-3 pt-2.5 border-t border-amber-900/10 dark:border-white/10 flex items-center justify-end sm:justify-between gap-2 relative z-10">
+            {/* Active service tags preview - hidden on mobile to avoid badge clutter */}
+            <div className="hidden sm:flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-amber-900 dark:text-amber-200 border border-amber-600/20">
                 <Icon name="dumbbell" style={{ fontSize: 11 }} />
                 <span>{lang === 'fa' ? 'برنامه تمرینی' : 'Workout'}</span>
@@ -2020,7 +2055,7 @@ function SettingsRoot({
             </div>
 
             {/* Action Button: Swapped side, Reversed Chevron Arrow */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
+            <div className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
               <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
               <span>
                 {profile.dedicatedCoachName
@@ -2122,7 +2157,7 @@ function SettingsRoot({
                 open('trainees')
               }
             }}
-            className="w-full text-start p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[114px] flex flex-col justify-between"
+            className="w-full text-start p-4 sm:p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[104px] sm:min-h-[114px] flex flex-col justify-between"
             style={{
               background: ghostCoach
                 ? 'linear-gradient(135deg, rgba(237, 233, 254, 0.92) 0%, rgba(245, 243, 255, 0.8) 50%, rgba(221, 214, 254, 0.92) 100%)'
@@ -2166,9 +2201,9 @@ function SettingsRoot({
             </div>
 
             {/* Tier 2: Active Chips & Action Button */}
-            <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
-              {/* Feature Chips */}
-              <div className="flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
+            <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-end sm:justify-between gap-2">
+              {/* Feature Chips - hidden on mobile to avoid badge clutter */}
+              <div className="hidden sm:flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] border border-[#059669]/20">
                   <Icon name="personCircle" style={{ fontSize: 11 }} />
                   <span>{lang === 'fa' ? 'شاگردان' : 'Trainees'}</span>
@@ -2185,7 +2220,7 @@ function SettingsRoot({
 
               {/* Action Button */}
               <div
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95 ${
+                className={`w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95 ${
                   ghostCoach ? 'bg-purple-600 hover:bg-purple-700' : 'bg-[#059669] hover:bg-[#047857]'
                 }`}
               >
@@ -2267,8 +2302,9 @@ function SettingsRoot({
                 </div>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
+              <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-end sm:justify-between gap-2">
+                {/* Feature Chips - hidden on mobile to avoid badge clutter */}
+                <div className="hidden sm:flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[var(--label-2)] border border-black/5 dark:border-white/10">
                     <Icon name="sparkles" style={{ fontSize: 11, color: tier.color }} />
                     <span>{sub.tier === 'premium' ? (lang === 'fa' ? 'پریمیوم نامحدود' : 'Premium VIP') : sub.tier === 'plus' ? (lang === 'fa' ? 'امکانات پلاس' : 'Plus Tier') : (lang === 'fa' ? 'ارتقا به پلاس' : 'Upgrade')}</span>
@@ -2279,7 +2315,7 @@ function SettingsRoot({
                 </div>
 
                 <div
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95"
+                  className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95"
                   style={{ background: tier.color }}
                 >
                   <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
@@ -2316,6 +2352,15 @@ function SettingsRoot({
             subtitle={lang === 'fa' ? 'آنالیز فیزیولوژی، ترکیب بدنی و استانداردهای سلامت' : 'Full 18-step body & fitness analysis flow'}
             accessory="chevron"
             onClick={() => openComprehensiveAnalysisSheet(0)}
+            className="sp-root-row"
+          />
+          <Row
+            icon="sparkles"
+            iconTint="#2563EB"
+            title={lang === 'fa' ? 'آنبوردینگ ساخت کاراکتر ۳بعدی (فندق)' : '3D Companion Character Onboarding'}
+            subtitle={lang === 'fa' ? 'پیش‌نمایش و شخصی‌سازی کاراکتر کیوت ۳بعدی، نام‌گذاری و انتخاب شخصیت' : 'Create & customize cute 3D companion mascot'}
+            accessory="chevron"
+            onClick={() => nav('/companion/onboarding')}
             className="sp-root-row"
           />
         </Section>

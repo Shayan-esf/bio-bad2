@@ -70,6 +70,7 @@ import ArticleDetailView from './views/articles/ArticleDetailView.jsx'
 import HealthView from './domains/health/views/HealthView.jsx'
 import NutritionAnalyticsView from './domains/stats/views/NutritionAnalyticsView.jsx'
 import ChallengesView from './domains/challenges/views/ChallengesView.jsx'
+import { CharacterOnboardingView } from './domains/companion/index.js'
 
 // last known scrollY per route, so back-navigation can put the page where it was
 const scrollPositions = new Map()
@@ -217,12 +218,7 @@ function Shell() {
   }, [isAdmin])
 
   const authed = user || isGuest
-  const hasExistingData = (Array.isArray(S?.workouts) && S.workouts.length > 0) || (Array.isArray(S?.bodyweight) && S.bodyweight.length > 0)
-  const needsOnboarding = authed && !S?.profile?.onboardingDone && !S?.profile?.onboardingSkipped && !hasExistingData && !isAdmin
-
-  // The chat owns the bottom of the screen as well: its composer sits where the tabs would be.
-  // The first-launch card has no tabs either: they changed the route behind it.
-  const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding || needsOnboarding
+  const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding
 
   if (!ready && !authed) {
     return <BrandLoadingScreen message="در حال همگام‌سازی و راه‌اندازی اپلیکیشن..." />
@@ -234,8 +230,9 @@ function Shell() {
           re-mounts the boundary, so the tab bar is always a way out */}
       <div id="app" className={`vfade ${isAdmin ? 'app-admin-shell' : ''}`} key={loc.pathname}>
         <ErrorBoundary>
-          {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : needsOnboarding ? <OnboardingQuestionnaireView /> : (
+          {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : (
             <Routes>
+              <Route path="/" element={<Navigate to="/home" replace />} />
               <Route path="/onboarding" element={<OnboardingQuestionnaireView onComplete={() => navigate('/home')} onSkip={() => navigate('/home')} />} />
               <Route path="/home" element={<Home />} />
               {/* Gym check-in — switched off in Settings, the route falls through to the
@@ -295,6 +292,8 @@ function Shell() {
               <Route path="/coach/proposal" element={<Navigate to="/coach" replace />} />
               <Route path="/coach/setup" element={<CoachSetup />} />
               <Route path="/admin" element={<AdminGuard />} />
+              <Route path="/companion/onboarding" element={<CharacterOnboardingView />} />
+              <Route path="/character-onboarding" element={<CharacterOnboardingView />} />
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>
           )}

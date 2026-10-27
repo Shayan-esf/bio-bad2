@@ -38,12 +38,14 @@ import SystemAnnouncementBanner from '../../../components/ui/SystemAnnouncementB
 import UserExclusiveBadge from '../../../components/ui/UserExclusiveBadge.jsx'
 import { isAddonActive } from '../../../lib/addons/addon-store.js'
 import { isLocalhost } from '../../../lib/app/dev-auth.js'
+import { useCompanion, CompanionBadge } from '../../companion/index.js'
 
 export default function TodayView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const update = useStore(s => s.update)
+  const companion = useCompanion()
   const trouble = useConnectionTrouble()
   const [weekOffset, setWeekOffset] = useState(0)
 
@@ -211,15 +213,32 @@ export default function TodayView() {
             {today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
-        <button
-          className="iconbtn relative flex-none"
-          onClick={() => nav('/settings')}
-          aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}
-          title={t('Settings')}
-        >
-          <Icon name="gear" />
-          {trouble && <span className="tab-dot" aria-hidden="true" />}
-        </button>
+        <div className="flex items-center gap-2">
+          {companion?.name && (
+            <CompanionBadge
+              name={companion.name}
+              colorKey={companion.colorKey}
+              level={companion.level}
+              size={38}
+              onClick={() => {
+                if (user?.admin || isLocalhost()) {
+                  nav('/companion/onboarding')
+                } else {
+                  nav('/settings')
+                }
+              }}
+            />
+          )}
+          <button
+            className="iconbtn relative flex-none"
+            onClick={() => nav('/settings')}
+            aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}
+            title={t('Settings')}
+          >
+            <Icon name="gear" />
+            {trouble && <span className="tab-dot" aria-hidden="true" />}
+          </button>
+        </div>
       </header>
 
       {/* Broadcast System Announcements */}

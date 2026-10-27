@@ -293,11 +293,102 @@ export function calculateBMR(heightCm, weightKg, gender = 'male', birthDateOrAge
   return Math.round(Math.max(800, bmr))
 }
 
+export const TOTAL_QUESTIONNAIRE_QUESTIONS = 18
+
+/**
+ * 18-step Comprehensive Body & Fitness Analysis Step Definitions
+ */
+export const QUESTIONNAIRE_STEPS = [
+  { index: 0, key: 'specialty', titleFa: 'نقش و تخصص ورزشی', check: p => Boolean(p.specialty && String(p.specialty).trim()) },
+  { index: 1, key: 'sports', titleFa: 'رشته‌های ورزشی', check: p => Boolean(Array.isArray(p.sports) && p.sports.length > 0) },
+  { index: 2, key: 'identity', titleFa: 'مشخصات هویتی و آواتار', check: p => Boolean(p.fullName && String(p.fullName).trim()) },
+  { index: 3, key: 'challenge', titleFa: 'بزرگ‌ترین چالش', check: p => Boolean(p.biggestChallenge && String(p.biggestChallenge).trim()) },
+  { index: 4, key: 'experience', titleFa: 'سابقه تمرین', check: p => Boolean(p.trainingExperienceRange || p.trainingExperience || p.experienceYears != null) },
+  { index: 5, key: 'activity', titleFa: 'سطح فعالیت روزمره', check: p => Boolean(p.dailyActivityIntensity || p.dailyActivityLevel || p.dailyActivity) },
+  { index: 6, key: 'goal', titleFa: 'هدف اصلی فیتنس', check: p => Boolean(p.goal && String(p.goal).trim()) },
+  { index: 7, key: 'bodyMetrics', titleFa: 'قد و وزن و هدف وزنی', check: p => Boolean(p.heightCm && p.weightKg && Number(p.heightCm) > 0 && Number(p.weightKg) > 0) },
+  { index: 8, key: 'measurements', titleFa: 'اندازه‌گیری ابعاد بدن', check: p => Boolean(p.bodyMeasurements && Object.keys(p.bodyMeasurements).length > 0) },
+  { index: 9, key: 'circadian', titleFa: 'ریتم خواب و بیداری', check: p => Boolean(p.wakeTime && p.sleepTime) },
+  { index: 10, key: 'diet', titleFa: 'سبک و الگوی تغذیه', check: p => Boolean(p.dietaryStyle && String(p.dietaryStyle).trim()) },
+  { index: 11, key: 'location', titleFa: 'محل تمرین', check: p => Boolean(p.workoutLocation || p.workoutEnvironment) },
+  { index: 12, key: 'equipment', titleFa: 'تجهیزات در دسترس', check: p => Boolean(Array.isArray(p.accessibleEquipment) && p.accessibleEquipment.length > 0) },
+  { index: 13, key: 'workoutDays', titleFa: 'روزهای تمرین در هفته', check: p => Boolean(p.workoutDaysPerWeek != null && Number(p.workoutDaysPerWeek) > 0) },
+  { index: 14, key: 'duration', titleFa: 'مدت هر جلسه تمرینی', check: p => Boolean(p.sessionDurationMinutes || p.sessionDuration) },
+  { index: 15, key: 'muscles', titleFa: 'عضلات هدف و تمرکز', check: p => Boolean(Array.isArray(p.focusMuscles) && p.focusMuscles.length > 0) },
+  { index: 16, key: 'injuries', titleFa: 'سابقه آسیب‌دیدگی', check: p => Boolean(p.hasInjuries !== undefined && p.hasInjuries !== null) },
+  { index: 17, key: 'supplements', titleFa: 'مکمل‌های مصرفی', check: p => Boolean(Array.isArray(p.supplements) && p.supplements.length > 0) },
+]
+
+/**
+ * Returns the 0-indexed step number of the first incomplete profile field.
+ */
+export function getFirstIncompleteStep(profile = {}) {
+  const p = profile || {}
+  if (!p.specialty || !String(p.specialty).trim()) return 0
+  if (!Array.isArray(p.sports) || p.sports.length === 0) return 1
+  if (!p.fullName || !String(p.fullName).trim()) return 2
+  if (!p.biggestChallenge || !String(p.biggestChallenge).trim()) return 3
+  if (!p.trainingExperienceRange && !p.trainingExperience && p.experienceYears == null) return 4
+  if (!p.dailyActivityIntensity && !p.dailyActivityLevel && !p.dailyActivity) return 5
+  if (!p.goal || !String(p.goal).trim()) return 6
+  if (!p.heightCm || !p.weightKg || Number(p.heightCm) <= 0 || Number(p.weightKg) <= 0) return 7
+  if (!p.wakeTime || !p.sleepTime) return 9
+  if (!p.dietaryStyle || !String(p.dietaryStyle).trim()) return 10
+  if (!p.workoutLocation && !p.workoutEnvironment) return 11
+  if (!Array.isArray(p.accessibleEquipment) || p.accessibleEquipment.length === 0) return 12
+  if (p.workoutDaysPerWeek == null || Number(p.workoutDaysPerWeek) <= 0) return 13
+  if (!p.sessionDurationMinutes && !p.sessionDuration) return 14
+  if (!Array.isArray(p.focusMuscles) || p.focusMuscles.length === 0) return 15
+  if (p.hasInjuries === undefined || p.hasInjuries === null) return 16
+  if (!Array.isArray(p.supplements) || p.supplements.length === 0) return 17
+  if (!p.bodyMeasurements || Object.keys(p.bodyMeasurements).length === 0) return 8
+  return 0
+}
+
+/**
+ * Returns detailed progress statistics for the 18-step questionnaire
+ */
+export function getQuestionnaireStats(profile = {}) {
+  const p = profile || {}
+  const total = TOTAL_QUESTIONNAIRE_QUESTIONS
+  if (p.fullAnalysisDone || p.deepProfileDone) {
+    return {
+      total,
+      completedCount: total,
+      remainingCount: 0,
+      percent: 100,
+      isComplete: true,
+      firstIncompleteStep: 0,
+    }
+  }
+
+  let completedCount = 0
+  for (const step of QUESTIONNAIRE_STEPS) {
+    if (step.check(p)) {
+      completedCount++
+    }
+  }
+
+  const isComplete = completedCount === total
+  const remainingCount = Math.max(0, total - completedCount)
+  const percent = Math.round((completedCount / total) * 100)
+  const firstIncompleteStep = isComplete ? 0 : getFirstIncompleteStep(p)
+
+  return {
+    total,
+    completedCount,
+    remainingCount,
+    percent,
+    isComplete,
+    firstIncompleteStep,
+  }
+}
+
 /**
  * Calculates Profile Completion Percentage (0 to 100)
  * Modeled after Delband two-tier scoring:
  * - 8 base identity fields give up to 70 points
- * - Deep questionnaire («بهتر بشناسیمت») completes the remaining 30 points
+ * - Deep questionnaire («بهتر بشناسیمت» و آنالیز ۱۸ مرحله‌ای) completes the remaining 30 points
  */
 export function calculateProfileCompletion(profile) {
   if (!profile) return 0
@@ -318,9 +409,32 @@ export function calculateProfileCompletion(profile) {
   let deepScore = 0
   if (p.fullAnalysisDone || p.deepProfileDone) {
     deepScore = 30
-  } else if (Array.isArray(p.completedSections) && p.completedSections.length > 0) {
-    const totalSections = p.gender === 'female' ? 6 : 5
-    deepScore = Math.round((Math.min(totalSections, p.completedSections.length) / totalSections) * 30)
+  } else {
+    // 15 deep questionnaire fields beyond base fields
+    const deepFields = [
+      Boolean(p.specialty && String(p.specialty).trim()),
+      Boolean(Array.isArray(p.sports) && p.sports.length > 0),
+      Boolean(p.biggestChallenge && String(p.biggestChallenge).trim()),
+      Boolean(p.trainingExperienceRange || p.trainingExperience || p.experienceYears != null),
+      Boolean(p.dailyActivityIntensity || p.dailyActivityLevel || p.dailyActivity),
+      Boolean(p.wakeTime && p.sleepTime),
+      Boolean(p.dietaryStyle && String(p.dietaryStyle).trim()),
+      Boolean(p.workoutLocation || p.workoutEnvironment),
+      Boolean(Array.isArray(p.accessibleEquipment) && p.accessibleEquipment.length > 0),
+      Boolean(p.workoutDaysPerWeek != null && Number(p.workoutDaysPerWeek) > 0),
+      Boolean(p.sessionDurationMinutes || p.sessionDuration),
+      Boolean(Array.isArray(p.focusMuscles) && p.focusMuscles.length > 0),
+      Boolean(p.hasInjuries !== undefined && p.hasInjuries !== null),
+      Boolean(Array.isArray(p.supplements) && p.supplements.length > 0),
+      Boolean(p.bodyMeasurements && Object.keys(p.bodyMeasurements).length > 0),
+    ]
+    const completedDeepCount = deepFields.filter(Boolean).length
+    if (completedDeepCount > 0) {
+      deepScore = Math.round((completedDeepCount / deepFields.length) * 30)
+    } else if (Array.isArray(p.completedSections) && p.completedSections.length > 0) {
+      const totalSections = p.gender === 'female' ? 6 : 5
+      deepScore = Math.round((Math.min(totalSections, p.completedSections.length) / totalSections) * 30)
+    }
   }
   return Math.min(100, Math.max(0, baseScore + deepScore))
 }

@@ -3,8 +3,54 @@ import { toPersianDigits, formatPersianDateLong } from '../../../../lib/i18n/per
 import Icon from '../../../../components/ui/Icon.jsx'
 import BioPodLogo from '../../../../components/ui/BioPodLogo.jsx'
 import QrCanvas from '../../../../components/qr/QrCanvas.jsx'
+import { EXIDX, CATALOGUE, gifSrc, imgSrc, isVideoSrc } from '../../../../lib/exercise/exercises.js'
+
+function resolveExerciseMedia(ex) {
+  if (!ex) return { gif: null, img: null }
+  let found = null
+  if (ex.id && EXIDX[ex.id]) {
+    found = EXIDX[ex.id]
+  } else if (ex.name) {
+    const rawName = String(ex.name).trim().toLowerCase()
+    found = CATALOGUE.find(c =>
+      c.n?.toLowerCase() === rawName ||
+      c.nameFa === ex.name ||
+      c.fa === ex.name ||
+      (c.nameFa && rawName.includes(c.nameFa.toLowerCase())) ||
+      (c.n && rawName.includes(c.n.toLowerCase()))
+    )
+  }
+  const target = found || ex
+  const gif = (target.gif ? gifSrc(target) : null) || target.gifUrl || target.gif || null
+  const img = (target.img ? imgSrc(target) : null) || target.imgUrl || target.poster || null
+  return { gif, img }
+}
 
 const THEME_PALETTES = {
+  blue: {
+    id: 'blue',
+    label: 'آبی بیوپاد (ورزشی و رسمی)',
+    primaryColor: '#2563eb', // blue-600
+    primaryLight: '#eff6ff', // blue-50
+    primaryBorder: '#3b82f6', // blue-500
+    accentBadge: 'bg-blue-500/15 text-blue-700 border-blue-500/30',
+    headerBorder: 'border-blue-600',
+    titleColor: 'text-blue-600',
+    badgeColor: 'bg-blue-600 text-white',
+    stampBorder: 'border-blue-500 text-blue-700 bg-blue-50/50',
+  },
+  navy: {
+    id: 'navy',
+    label: 'سرمه‌ای کلینیکال (پزشکی ورزشی)',
+    primaryColor: '#1d4ed8', // blue-700
+    primaryLight: '#eff6ff', // blue-50
+    primaryBorder: '#2563eb', // blue-600
+    accentBadge: 'bg-blue-600/15 text-blue-800 border-blue-600/30',
+    headerBorder: 'border-blue-700',
+    titleColor: 'text-blue-800',
+    badgeColor: 'bg-blue-700 text-white',
+    stampBorder: 'border-blue-700 text-blue-800 bg-blue-50/60',
+  },
   orange: {
     id: 'orange',
     label: 'بیوپاد تیتانیوم (نارنجی)',
@@ -28,18 +74,6 @@ const THEME_PALETTES = {
     titleColor: 'text-amber-700',
     badgeColor: 'bg-amber-600 text-white',
     stampBorder: 'border-amber-600 text-amber-800 bg-amber-50/60',
-  },
-  navy: {
-    id: 'navy',
-    label: 'سرمه‌ای کلینیکال (پزشکی ورزشی)',
-    primaryColor: '#1d4ed8', // blue-700
-    primaryLight: '#eff6ff', // blue-50
-    primaryBorder: '#2563eb', // blue-600
-    accentBadge: 'bg-blue-500/15 text-blue-700 border-blue-500/30',
-    headerBorder: 'border-blue-600',
-    titleColor: 'text-blue-700',
-    badgeColor: 'bg-blue-600 text-white',
-    stampBorder: 'border-blue-600 text-blue-800 bg-blue-50/60',
   },
   emerald: {
     id: 'emerald',
@@ -110,8 +144,8 @@ export default function PlanExportModal({
   const isCoachMode = mode === 'coach' || Boolean(selectedTrainee)
 
   // Styling & Theme States
-  const [selectedThemeId, setSelectedThemeId] = useState('orange')
-  const theme = THEME_PALETTES[selectedThemeId] || THEME_PALETTES.orange
+  const [selectedThemeId, setSelectedThemeId] = useState('blue')
+  const theme = THEME_PALETTES[selectedThemeId] || THEME_PALETTES.blue
   const [density, setDensity] = useState('standard') // 'compact' | 'standard' | 'spacious'
 
   // Document Branding State
@@ -132,6 +166,7 @@ export default function PlanExportModal({
 
   // Section Visibility Toggles
   const [includeWorkouts, setIncludeWorkouts] = useState(true)
+  const [includeExerciseGifs, setIncludeExerciseGifs] = useState(true)
   const [includeVolumeStats, setIncludeVolumeStats] = useState(true)
   const [includeDiet, setIncludeDiet] = useState(true)
   const [includeHydration, setIncludeHydration] = useState(true)
@@ -352,124 +387,139 @@ export default function PlanExportModal({
   }[density]
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/65 backdrop-blur-xs overflow-y-auto">
-      {/* Container Card */}
-      <div className="bg-[var(--surface,#ffffff)] border border-[var(--sep)] shadow-2xl rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col font-sans text-start overflow-hidden">
-
-        {/* Modal Top Control Bar (Non-printable) */}
-        <div className="p-3 sm:p-4 border-b border-[var(--sep)] flex items-center justify-between flex-wrap gap-2 print:hidden bg-[var(--surface,#1c1c1e)] text-[var(--label,#ffffff)]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-500 flex items-center justify-center shrink-0">
-              <Icon name="file" size={19} />
+    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--surface,#ffffff)] w-full h-full font-sans text-start overflow-hidden">
+      {/* Modal Top Control Bar (Non-printable) */}
+      <div className="px-3 py-2 sm:px-4 sm:py-2.5 border-b border-[var(--sep)] print:hidden bg-[var(--surface,#1c1c1e)] text-[var(--label,#ffffff)] shrink-0 space-y-2">
+        {/* Row 1: Title, Close and Primary Print CTA */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-xl text-[var(--label-3)] hover:text-[var(--label)] hover:bg-white/5 cursor-pointer shrink-0"
+              aria-label="بستن"
+            >
+              <Icon name="x" size={18} />
+            </button>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0">
+              <Icon name="filePdf" size={16} />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-extrabold m-0">
-                  خروجی رسمی برنامه ورزشی و تغذیه (PDF & Print)
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h3 className="text-xs sm:text-base font-extrabold m-0 truncate">
+                  خروجی رسمی برنامه ورزشی و تغذیه
                 </h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono font-bold">
-                  A4 Ready
+                <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-400 font-mono font-bold shrink-0 hidden xs:inline">
+                  A4
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs opacity-70 m-0">
-                طراحی لوکس سربرگ، QR استعلام اصالت، تفکیک وعده‌ها، ماتریس مکمل و مهر رسمی
-              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {/* Quick Theme Switcher Pills */}
-            <div className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-black/20 border border-white/10">
-              {Object.values(THEME_PALETTES).map(pal => (
-                <button
-                  key={pal.id}
-                  type="button"
-                  onClick={() => setSelectedThemeId(pal.id)}
-                  className={`w-5 h-5 rounded-lg border transition-transform cursor-pointer ${
-                    selectedThemeId === pal.id ? 'scale-115 border-white shadow-xs' : 'border-transparent opacity-60 hover:opacity-100'
-                  }`}
-                  style={{ backgroundColor: pal.primaryColor }}
-                  title={pal.label}
-                />
-              ))}
-            </div>
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-xs cursor-pointer transition-all active:scale-95 shrink-0"
+          >
+            <Icon name="printer" size={14} />
+            <span>چاپ / دانلود PDF</span>
+          </button>
+        </div>
 
-            {/* Density Selector */}
-            <div className="hidden sm:flex items-center gap-0.5 p-0.5 rounded-xl bg-black/20 border border-white/10 text-[10px] font-bold">
-              {[
-                { id: 'compact', label: 'تک‌صفحه (فشرده)' },
-                { id: 'standard', label: 'استاندارد' },
-                { id: 'spacious', label: 'خوانا' },
-              ].map(d => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => setDensity(d.id)}
-                  className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
-                    density === d.id ? 'bg-orange-500 text-white font-extrabold' : 'text-neutral-400 hover:text-white'
-                  }`}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
+        {/* Row 2: Secondary Controls in one compact horizontal row */}
+        <div className="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          {/* Quick Theme Switcher */}
+          <div className="flex items-center gap-1 p-0.5 rounded-lg bg-black/20 border border-white/10 shrink-0">
+            {Object.values(THEME_PALETTES).map(pal => (
+              <button
+                key={pal.id}
+                type="button"
+                onClick={() => setSelectedThemeId(pal.id)}
+                className={`w-4 h-4 rounded-md border transition-transform cursor-pointer ${
+                  selectedThemeId === pal.id ? 'scale-110 border-white shadow-xs' : 'border-transparent opacity-60 hover:opacity-100'
+                }`}
+                style={{ backgroundColor: pal.primaryColor }}
+                title={pal.label}
+                aria-label={pal.label}
+              />
+            ))}
+          </div>
+
+          {/* Density Selector (Tablet/Desktop) */}
+          <div className="hidden sm:flex items-center gap-0.5 p-0.5 rounded-lg bg-black/20 border border-white/10 text-[10px] font-bold shrink-0">
+            {[
+              { id: 'compact', label: 'تک‌صفحه (فشرده)' },
+              { id: 'standard', label: 'استاندارد' },
+              { id: 'spacious', label: 'خوانا' },
+            ].map(d => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setDensity(d.id)}
+                className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                  density === d.id ? 'bg-blue-600 text-white font-extrabold' : 'text-neutral-400 hover:text-white'
+                }`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Quick Action Pills: GIF toggle, Customization, Copy, Share */}
+          <div className="flex items-center gap-1 shrink-0 ms-auto">
+            <button
+              type="button"
+              onClick={() => setIncludeExerciseGifs(prev => !prev)}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                includeExerciseGifs
+                  ? 'bg-blue-500/20 text-blue-400 border-blue-500/40 shadow-2xs'
+                  : 'bg-[var(--surface-2,#2c2c2e)] text-[var(--label-2)] border-[var(--sep)] hover:bg-white/5'
+              }`}
+              title="نمایش یا عدم نمایش گیف متحرک حرکات در جدول برنامه"
+            >
+              <Icon name="sparkles" size={11} className={includeExerciseGifs ? 'text-blue-400' : ''} />
+              <span>{includeExerciseGifs ? 'گیف حرکات (فعال)' : 'گیف حرکات'}</span>
+            </button>
 
             <button
               type="button"
               onClick={() => setShowConfigPanel(prev => !prev)}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                 showConfigPanel
-                  ? 'bg-orange-500/20 text-orange-400 border-orange-500/40'
+                  ? 'bg-blue-500/20 text-blue-400 border-blue-500/40'
                   : 'bg-[var(--surface-2,#2c2c2e)] text-[var(--label)] border-[var(--sep)] hover:bg-white/5'
               }`}
               title="تنظیمات بخش‌ها، لوگو و تم رنگی"
             >
-              <Icon name="adjustments" size={13} />
+              <Icon name="adjustments" size={11} />
               <span>شخصی‌سازی سند</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyText}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2,#2c2c2e)] text-[var(--label)] border border-[var(--sep)] hover:bg-white/5 cursor-pointer transition-colors"
+              className="p-1 rounded-lg text-[var(--label-2)] hover:text-white bg-[var(--surface-2,#2c2c2e)] border border-[var(--sep)] hover:bg-white/5 cursor-pointer transition-colors"
+              title={copied ? 'متن کپی شد' : 'کپی متن'}
             >
-              <Icon name={copied ? 'check' : 'copy'} size={13} className={copied ? 'text-emerald-500' : ''} />
-              <span>{copied ? 'متن کپی شد!' : 'کپی متن'}</span>
+              <Icon name={copied ? 'check' : 'copy'} size={12} className={copied ? 'text-emerald-500' : ''} />
             </button>
 
             <button
               type="button"
               onClick={handleNativeShare}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30 hover:bg-blue-500/25 cursor-pointer"
+              className="p-1 rounded-lg text-blue-400 bg-blue-500/15 border border-blue-500/30 hover:bg-blue-500/25 cursor-pointer"
+              title="اشتراک گذاری"
             >
-              <Icon name="share" size={13} />
-              <span>اشتراک</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xs cursor-pointer transition-colors"
-            >
-              <Icon name="printer" size={14} />
-              <span>چاپ / دانلود PDF</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-xl text-[var(--label-3)] hover:text-[var(--label)] hover:bg-white/5 cursor-pointer ml-1"
-              aria-label="بستن"
-            >
-              <Icon name="x" size={18} />
+              <Icon name="share" size={12} />
             </button>
           </div>
         </div>
+      </div>
 
         {/* Customization & Settings Panel (Expandable, Non-printable) */}
         {showConfigPanel && (
           <div className="p-4 bg-[var(--surface-2,#2c2c2e)] border-b border-[var(--sep)] print:hidden space-y-4 text-xs">
-            <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2 font-black text-orange-400">
+            <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2 font-black text-blue-400">
               <span className="flex items-center gap-1.5">
                 <Icon name="sliders" size={14} />
                 <span>شخصی‌سازی سربرگ، لوگوی اختصاصی، تم رنگی و بخش‌های خروجی</span>
@@ -491,7 +541,7 @@ export default function PlanExportModal({
                       onClick={() => setSelectedThemeId(pal.id)}
                       className={`flex items-center gap-2 p-1.5 rounded-xl border text-[11px] font-bold cursor-pointer transition-all ${
                         selectedThemeId === pal.id
-                          ? 'bg-orange-500/15 border-orange-500 text-orange-400'
+                          ? 'bg-blue-500/15 border-blue-500 text-blue-400'
                           : 'bg-[var(--surface)] border-[var(--sep)] text-[var(--label-2)] hover:bg-white/5'
                       }`}
                     >
@@ -516,7 +566,7 @@ export default function PlanExportModal({
                       onClick={() => setDensity(d.id)}
                       className={`p-1.5 rounded-xl border text-center cursor-pointer transition-all ${
                         density === d.id
-                          ? 'bg-orange-500/15 border-orange-500 text-orange-400 font-black'
+                          ? 'bg-blue-500/15 border-blue-500 text-blue-400 font-black'
                           : 'bg-[var(--surface)] border-[var(--sep)] text-[var(--label-2)] hover:bg-white/5'
                       }`}
                     >
@@ -534,6 +584,7 @@ export default function PlanExportModal({
               <div className="flex flex-wrap gap-2">
                 {[
                   { label: 'برنامه تمرین', val: includeWorkouts, set: setIncludeWorkouts, icon: 'dumbbell' },
+                  { label: 'گیف و تصویر حرکات', val: includeExerciseGifs, set: setIncludeExerciseGifs, icon: 'sparkles' },
                   { label: 'آنالیز حجم عضلات', val: includeVolumeStats, set: setIncludeVolumeStats, icon: 'chart-bar' },
                   { label: 'راهنمای شدت RPE', val: includeRpeGuide, set: setIncludeRpeGuide, icon: 'bolt' },
                   { label: 'رژیم غذایی و وعده‌ها', val: includeDiet, set: setIncludeDiet, icon: 'apple' },
@@ -548,7 +599,7 @@ export default function PlanExportModal({
                     key={sIdx}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer select-none transition-all ${
                       sec.val
-                        ? 'bg-orange-500/15 border-orange-500/40 text-orange-400 font-bold'
+                        ? 'bg-blue-500/15 border-blue-500/40 text-blue-400 font-bold'
                         : 'bg-[var(--surface,#1c1c1e)] border-[var(--sep)] text-[var(--label-3)] opacity-60'
                     }`}
                   >
@@ -556,7 +607,7 @@ export default function PlanExportModal({
                       type="checkbox"
                       checked={sec.val}
                       onChange={e => sec.set(e.target.checked)}
-                      className="accent-orange-500"
+                      className="accent-blue-500"
                     />
                     <Icon name={sec.icon} size={12} />
                     <span>{sec.label}</span>
@@ -573,7 +624,7 @@ export default function PlanExportModal({
                   type="text"
                   value={docGymName}
                   onChange={e => setDocGymName(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-orange-500"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-blue-500"
                   placeholder="نام برند یا باشگاه"
                 />
               </div>
@@ -584,7 +635,7 @@ export default function PlanExportModal({
                   type="text"
                   value={docCoachName}
                   onChange={e => setDocCoachName(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-orange-500"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-blue-500"
                   placeholder="نام مربی یا مؤلف"
                 />
               </div>
@@ -660,7 +711,7 @@ export default function PlanExportModal({
                     onClick={() => setSelectedDietDayKey('all')}
                     className={`px-2 py-1 rounded-md text-[10.5px] font-bold cursor-pointer transition-colors ${
                       selectedDietDayKey === 'all'
-                        ? 'bg-orange-500 text-white'
+                        ? 'bg-blue-600 text-white'
                         : 'bg-[var(--surface)] text-[var(--label)] hover:bg-white/5'
                     }`}
                   >
@@ -673,7 +724,7 @@ export default function PlanExportModal({
                       onClick={() => setSelectedDietDayKey(String(d.dayIndex))}
                       className={`px-2 py-1 rounded-md text-[10.5px] font-bold cursor-pointer transition-colors ${
                         selectedDietDayKey === String(d.dayIndex)
-                          ? 'bg-orange-500 text-white'
+                          ? 'bg-blue-600 text-white'
                           : 'bg-[var(--surface)] text-[var(--label)] hover:bg-white/5'
                       }`}
                     >
@@ -686,18 +737,27 @@ export default function PlanExportModal({
           </div>
         )}
 
-        {/* Printable Paper Canvas */}
-        <div
-          id="biopod-plan-printable-canvas"
-          className={`${densityStyles.padding} ${densityStyles.gap} ${densityStyles.fontSize} overflow-y-auto bg-white text-neutral-900 select-text relative print:p-0 print:m-0 print:bg-white print:text-neutral-900 print:shadow-none`}
-          dir="rtl"
-          style={{
-            fontFamily: 'Vazirmatn, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-          }}
-        >
+        {/* Scrollable Document Canvas Viewport */}
+        <div className="flex-1 overflow-y-auto p-2 sm:p-5 md:p-8 bg-neutral-200/70 dark:bg-neutral-900 flex justify-center print:p-0 print:m-0 print:bg-white print:overflow-visible">
+          <div
+            id="biopod-plan-printable-canvas"
+            className={`${densityStyles.padding} ${densityStyles.gap} ${densityStyles.fontSize} w-full max-w-4xl bg-white text-neutral-900 shadow-xl rounded-2xl select-text relative print:p-0 print:m-0 print:bg-white print:text-neutral-900 print:shadow-none print:max-w-none print:rounded-none`}
+            dir="rtl"
+            style={{
+              fontFamily: 'Vazirmatn, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+            }}
+          >
+          {/* Top Luxury Gradient Accent Bar */}
+          <div
+            className="h-2 w-full rounded-full mb-3 print:h-2.5 print:mb-4 shadow-xs"
+            style={{
+              background: `linear-gradient(90deg, ${theme.primaryColor}, ${theme.primaryBorder}, #f59e0b, #10b981)`,
+            }}
+          />
+
           {/* Printable Watermark Background */}
           <div
-            className="absolute inset-0 pointer-events-none opacity-[0.025] flex items-center justify-center print:opacity-[0.03]"
+            className="absolute inset-0 pointer-events-none opacity-[0.02] flex items-center justify-center print:opacity-[0.025]"
             aria-hidden="true"
           >
             <BioPodLogo size={520} interactive={false} />
@@ -708,7 +768,7 @@ export default function PlanExportModal({
             @media print {
               @page {
                 size: A4 portrait;
-                margin: 9mm 10mm 10mm 10mm;
+                margin: 8mm 10mm 8mm 10mm;
               }
               body, html {
                 background: #ffffff !important;
@@ -723,6 +783,13 @@ export default function PlanExportModal({
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
               }
+              tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              table {
+                break-inside: auto !important;
+              }
               .print-border-clean {
                 border-color: #e5e7eb !important;
               }
@@ -735,15 +802,15 @@ export default function PlanExportModal({
           {/* 1. Official Club & Coach Letterhead */}
           {includeBranding && (
             <div
-              className={`border-b-2 pb-3.5 flex items-center justify-between flex-wrap gap-3 print-break-inside-avoid`}
+              className={`border-b-2 pb-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 print-break-inside-avoid`}
               style={{ borderColor: theme.primaryColor }}
             >
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3 sm:gap-3.5">
                 {customLogoUrl ? (
                   <img
                     src={customLogoUrl}
                     alt="Brand Logo"
-                    className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-2xl border border-neutral-200 shadow-xs"
+                    className="w-13 h-13 sm:w-16 sm:h-16 object-contain rounded-2xl border border-neutral-200 shadow-xs"
                   />
                 ) : (
                   <BioPodLogo size={52} interactive={false} />
@@ -755,10 +822,10 @@ export default function PlanExportModal({
                   >
                     {docGymName}
                   </div>
-                  <div className="text-[11.5px] font-bold text-neutral-700">
+                  <div className="text-[11px] sm:text-[11.5px] font-bold text-neutral-700">
                     {docSubtitle}
                   </div>
-                  <div className="text-[11px] text-neutral-500">
+                  <div className="text-[10px] sm:text-[11px] text-neutral-500">
                     صادرکننده و ناظر فنی: <b className="font-extrabold text-neutral-900">{docCoachName}</b>
                     {coachPhone && <span className="mr-2">| تماس و مشاوره: {coachPhone}</span>}
                   </div>
@@ -766,23 +833,23 @@ export default function PlanExportModal({
               </div>
 
               {/* Right Side: QR Code + Certificate Details */}
-              <div className="flex items-center gap-3">
-                <div className="text-left text-[11px] space-y-1 font-mono text-neutral-600">
+              <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-neutral-100">
+                <div className="text-left text-[10.5px] sm:text-[11px] space-y-0.5 sm:space-y-1 font-mono text-neutral-600">
                   <div>تاریخ صدور: <b className="font-bold text-neutral-900">{todayJalali}</b></div>
                   <div>کد شناسه پرونده: <b className="font-bold text-neutral-900">{docCode}</b></div>
-                  <div className="text-[10px] font-bold text-emerald-600">
+                  <div className="text-[9.5px] sm:text-[10px] font-bold text-emerald-600">
                     اعتبار دوره: {cycleDuration}
                   </div>
                 </div>
 
                 {includeQrCode && (
-                  <div className="p-1 rounded-xl border border-neutral-200 bg-neutral-50 text-center shrink-0">
+                  <div className="p-1 rounded-xl border border-neutral-200 bg-neutral-50 text-center shrink-0 shadow-2xs">
                     <QrCanvas
                       value={`https://biopod.app/verify/plan/${docCode}?t=${Date.now()}`}
-                      size={48}
+                      size={46}
                       className="rounded-lg"
                     />
-                    <div className="text-[8px] font-mono text-neutral-400 mt-0.5 font-bold">
+                    <div className="text-[7.5px] font-mono text-neutral-400 mt-0.5 font-bold">
                       استعلام اصالت
                     </div>
                   </div>
@@ -793,33 +860,33 @@ export default function PlanExportModal({
 
           {/* 2. Trainee Demographics & Biometrics Strip */}
           {includeBiometrics && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-neutral-50 border border-neutral-200 print-break-inside-avoid text-[11px]">
-              <div>
-                <span className="text-neutral-500 block text-[10px]">نام ورزشکار:</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-neutral-50 border border-neutral-200 print-break-inside-avoid text-[11px] shadow-2xs">
+              <div className="p-1.5 rounded-lg bg-white/70 border border-neutral-200/60">
+                <span className="text-neutral-500 block text-[10px] font-medium">نام ورزشکار:</span>
                 <span className="font-extrabold text-xs text-neutral-900">{targetPerson?.name || 'شاگرد اختصاصی'}</span>
               </div>
-              <div>
-                <span className="text-neutral-500 block text-[10px]">سن و جنسیت:</span>
+              <div className="p-1.5 rounded-lg bg-white/70 border border-neutral-200/60">
+                <span className="text-neutral-500 block text-[10px] font-medium">سن و جنسیت:</span>
                 <span className="font-bold text-neutral-800">
                   {toPersianDigits(targetPerson?.age || 26)} سال ({targetPerson?.gender === 'female' ? 'بانو' : 'آقا'})
                 </span>
               </div>
-              <div>
-                <span className="text-neutral-500 block text-[10px]">وزن و درصد چربی:</span>
+              <div className="p-1.5 rounded-lg bg-white/70 border border-neutral-200/60">
+                <span className="text-neutral-500 block text-[10px] font-medium">وزن و درصد چربی:</span>
                 <span className="font-mono font-bold text-neutral-800">
                   {toPersianDigits(targetPerson?.weightKg || 75)} kg
                   {targetPerson?.bodyFatPct ? ` (٪${toPersianDigits(targetPerson.bodyFatPct)})` : ''}
                 </span>
               </div>
-              <div>
-                <span className="text-neutral-500 block text-[10px]">هدف پروتکل:</span>
+              <div className="p-1.5 rounded-lg bg-white/70 border border-neutral-200/60">
+                <span className="text-neutral-500 block text-[10px] font-medium">هدف پروتکل:</span>
                 <span className="font-bold" style={{ color: theme.primaryColor }}>
                   {targetPerson?.goal || 'هایپرتروفی و توان بیشینه'}
                 </span>
               </div>
               {targetPerson?.medicalNotes && (
-                <div className="col-span-2 sm:col-span-4 pt-1.5 border-t border-neutral-200/80 text-[10.5px] text-rose-700 flex items-center gap-1.5">
-                  <Icon name="shield-exclamation" size={13} className="shrink-0" />
+                <div className="col-span-2 sm:col-span-4 p-2 rounded-lg bg-rose-50 border border-rose-200/80 text-[10.5px] text-rose-800 flex items-center gap-1.5">
+                  <Icon name="shield-exclamation" size={14} className="shrink-0 text-rose-600" />
                   <span className="font-bold">ملاحظات مفصلی و آسیب‌دیدگی:</span>
                   <span>{targetPerson.medicalNotes}</span>
                 </div>
@@ -878,7 +945,7 @@ export default function PlanExportModal({
                   return (
                     <div
                       key={routine.id || rIdx}
-                      className="rounded-xl border border-neutral-200 overflow-hidden print-break-inside-avoid"
+                      className="rounded-xl border border-neutral-200 overflow-hidden print-break-inside-avoid shadow-2xs"
                     >
                       <div className="bg-neutral-100 px-3.5 py-2 font-bold flex items-center justify-between text-xs text-neutral-900 border-b border-neutral-200">
                         <span className="flex items-center gap-2 font-black">
@@ -895,64 +962,128 @@ export default function PlanExportModal({
                         </span>
                       </div>
 
-                      <table className="w-full text-right border-collapse">
-                        <thead>
-                          <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-600 text-[10.5px]">
-                            <th className={`${densityStyles.tableCellPadding} font-bold w-7 text-center`}>#</th>
-                            <th className={`${densityStyles.tableCellPadding} font-bold`}>نام حرکت تمرینی</th>
-                            <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>ست</th>
-                            <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>تکرار</th>
-                            <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>RPE / شدت</th>
-                            <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>استراحت</th>
-                            <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>سوپرست</th>
-                            <th className={`${densityStyles.tableCellPadding} font-bold`}>نکات اجرای تکنیک و تمپو</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-neutral-200">
-                          {exercises.map((ex, eIdx) => {
-                            const superset = ex.supersetGroup || ex.sg
-                            return (
-                              <tr key={eIdx} className="hover:bg-neutral-50/60">
-                                <td className={`${densityStyles.tableCellPadding} font-mono text-center text-neutral-500`}>
-                                  {toPersianDigits(eIdx + 1)}
-                                </td>
-                                <td className={`${densityStyles.tableCellPadding} font-bold text-neutral-900`}>
-                                  <div>{ex.name}</div>
-                                  {ex.secondaryMuscle && (
-                                    <div className="text-[9.5px] text-neutral-400 font-normal">
-                                      عضله هدف: {ex.secondaryMuscle}
-                                    </div>
-                                  )}
-                                </td>
-                                <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold text-neutral-900`}>
-                                  {toPersianDigits(ex.sets || 3)}
-                                </td>
-                                <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold text-neutral-900`}>
-                                  {toPersianDigits(ex.reps || 10)}
-                                </td>
-                                <td className={`${densityStyles.tableCellPadding} font-mono text-center text-neutral-700`}>
-                                  {toPersianDigits(ex.rpe || 8)}
-                                </td>
-                                <td className={`${densityStyles.tableCellPadding} font-mono text-center text-neutral-700`}>
-                                  {toPersianDigits(ex.restSec || 60)}s
-                                </td>
-                                <td className={`${densityStyles.tableCellPadding} text-center`}>
-                                  {superset ? (
-                                    <span className="px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-800 font-bold text-[10px]">
-                                      {superset}
+                      {/* Responsive horizontal scroll wrapper for mobile screens */}
+                      <div className="overflow-x-auto -mx-0.5 px-0.5 print:overflow-visible print:m-0 print:p-0">
+                        <table className="w-full text-right border-collapse min-w-[580px] sm:min-w-full">
+                          <thead>
+                            <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-600 text-[10.5px]">
+                              <th className={`${densityStyles.tableCellPadding} font-bold w-8 text-center`}>#</th>
+                              <th className={`${densityStyles.tableCellPadding} font-bold`}>نام حرکت تمرینی</th>
+                              <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>ست</th>
+                              <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>تکرار</th>
+                              <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>RPE / شدت</th>
+                              <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>استراحت</th>
+                              <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>سوپرست</th>
+                              <th className={`${densityStyles.tableCellPadding} font-bold`}>نکات اجرای تکنیک و تمپو</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-neutral-200">
+                            {exercises.map((ex, eIdx) => {
+                              const superset = ex.supersetGroup || ex.sg
+                              const media = includeExerciseGifs ? resolveExerciseMedia(ex) : null
+                              return (
+                                <tr key={eIdx} className="hover:bg-neutral-50/60 transition-colors">
+                                  <td className={`${densityStyles.tableCellPadding} font-mono text-center text-neutral-500`}>
+                                    <span className="w-5 h-5 inline-flex items-center justify-center rounded-full bg-neutral-100 text-[10px]">
+                                      {toPersianDigits(eIdx + 1)}
                                     </span>
-                                  ) : (
-                                    <span className="text-neutral-300">–</span>
-                                  )}
-                                </td>
-                                <td className={`${densityStyles.tableCellPadding} text-[10px] text-neutral-600`}>
-                                  {ex.notes || ex.note || ex.cue || 'کنترل فاز منفی (۲ ثانیه) و مکث در انقباض قله'}
-                                </td>
-                              </tr>
-                            )
-                          })}
-                        </tbody>
-                      </table>
+                                  </td>
+                                  <td className={`${densityStyles.tableCellPadding} font-bold text-neutral-900`}>
+                                    <div className="flex items-center gap-2.5">
+                                      {includeExerciseGifs && (
+                                        <div className="w-10 h-10 rounded-lg overflow-hidden bg-neutral-100 border border-neutral-200 shrink-0 flex items-center justify-center shadow-2xs">
+                                          {media?.gif ? (
+                                            isVideoSrc(media.gif) ? (
+                                              <>
+                                                <video
+                                                  src={media.gif}
+                                                  poster={media.img || undefined}
+                                                  autoPlay
+                                                  muted
+                                                  loop
+                                                  playsInline
+                                                  className="w-full h-full object-cover print:hidden"
+                                                />
+                                                {media.img && (
+                                                  <img
+                                                    src={media.img}
+                                                    alt={ex.name}
+                                                    className="w-full h-full object-cover hidden print:block"
+                                                    loading="lazy"
+                                                  />
+                                                )}
+                                              </>
+                                            ) : (
+                                              <img
+                                                src={media.gif}
+                                                alt={ex.name}
+                                                className="w-full h-full object-cover"
+                                                loading="lazy"
+                                              />
+                                            )
+                                          ) : media?.img ? (
+                                            <img
+                                              src={media.img}
+                                              alt={ex.name}
+                                              className="w-full h-full object-cover"
+                                              loading="lazy"
+                                            />
+                                          ) : (
+                                            <Icon name="dumbbell" size={16} className="text-neutral-400" />
+                                          )}
+                                        </div>
+                                      )}
+                                      <div className="min-w-0">
+                                        <div className="font-extrabold text-[11.5px] text-neutral-900 leading-snug">{ex.name}</div>
+                                        {ex.secondaryMuscle && (
+                                          <div className="text-[9.5px] text-neutral-400 font-normal">
+                                            عضله هدف: {ex.secondaryMuscle}
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td className={`${densityStyles.tableCellPadding} text-center`}>
+                                    <span className="px-2 py-0.5 rounded-md bg-neutral-100 font-mono font-black text-neutral-900 text-xs">
+                                      {toPersianDigits(ex.sets || 3)}
+                                    </span>
+                                  </td>
+                                  <td className={`${densityStyles.tableCellPadding} text-center`}>
+                                    <span className="px-2 py-0.5 rounded-md bg-neutral-100 font-mono font-bold text-neutral-900 text-xs">
+                                      {toPersianDigits(ex.reps || 10)}
+                                    </span>
+                                  </td>
+                                  <td className={`${densityStyles.tableCellPadding} text-center`}>
+                                    <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-800 border border-amber-500/20 font-mono font-bold text-[10.5px]">
+                                      {toPersianDigits(ex.rpe || 8)}
+                                    </span>
+                                  </td>
+                                  <td className={`${densityStyles.tableCellPadding} text-center`}>
+                                    <span className="px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-700 font-mono text-[10.5px]">
+                                      {toPersianDigits(ex.restSec || 60)}s
+                                    </span>
+                                  </td>
+                                  <td className={`${densityStyles.tableCellPadding} text-center`}>
+                                    {superset ? (
+                                      <span className="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 font-bold text-[10px] border border-purple-200">
+                                        {superset}
+                                      </span>
+                                    ) : (
+                                      <span className="text-neutral-300">–</span>
+                                    )}
+                                  </td>
+                                  <td className={`${densityStyles.tableCellPadding} text-[10px] text-neutral-600`}>
+                                    {ex.notes || ex.note || ex.cue || 'کنترل فاز منفی (۲ ثانیه) و مکث در انقباض قله'}
+                                  </td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="sm:hidden text-[8.5px] text-neutral-400 font-mono text-center py-1 bg-neutral-50/50 border-t border-neutral-100 print:hidden">
+                        ← جهت مشاهده تمام ستون‌ها به چپ بکشید →
+                      </div>
                     </div>
                   )
                 })}
@@ -1087,40 +1218,42 @@ export default function PlanExportModal({
                                   {toPersianDigits(items.length)} قلم غذا
                                 </span>
                               </div>
-                              <table className="w-full text-right border-collapse">
-                                <thead>
-                                  <tr className="bg-neutral-50/70 border-b border-neutral-200 text-neutral-500 text-[10px]">
-                                    <th className={`${densityStyles.tableCellPadding} font-bold`}>نام ماده غذایی</th>
-                                    <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>مقدار / واحد</th>
-                                    <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>کالری (kcal)</th>
-                                    <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>پروتئین (g)</th>
-                                    <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>کربوهیدرات (g)</th>
-                                    <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>چربی (g)</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-neutral-100">
-                                  {items.map((it, itIdx) => (
-                                    <tr key={itIdx} className="hover:bg-neutral-50/50">
-                                      <td className={`${densityStyles.tableCellPadding} font-bold text-neutral-900`}>{it.name}</td>
-                                      <td className={`${densityStyles.tableCellPadding} font-mono text-center text-neutral-700`}>
-                                        {it.portion || (it.grams ? `${toPersianDigits(it.grams)} گرم` : '۱ سهم')}
-                                      </td>
-                                      <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold text-neutral-900`}>
-                                        {toPersianDigits(Math.round(it.calories || 0))}
-                                      </td>
-                                      <td className={`${densityStyles.tableCellPadding} font-mono text-center text-rose-600`}>
-                                        {toPersianDigits(Math.round(it.protein || 0))}
-                                      </td>
-                                      <td className={`${densityStyles.tableCellPadding} font-mono text-center text-amber-600`}>
-                                        {toPersianDigits(Math.round(it.carbs || 0))}
-                                      </td>
-                                      <td className={`${densityStyles.tableCellPadding} font-mono text-center text-blue-600`}>
-                                        {toPersianDigits(Math.round(it.fat || 0))}
-                                      </td>
+                              <div className="overflow-x-auto -mx-0.5 px-0.5 print:overflow-visible print:m-0 print:p-0">
+                                <table className="w-full text-right border-collapse min-w-[500px] sm:min-w-full">
+                                  <thead>
+                                    <tr className="bg-neutral-50/70 border-b border-neutral-200 text-neutral-500 text-[10px]">
+                                      <th className={`${densityStyles.tableCellPadding} font-bold`}>نام ماده غذایی</th>
+                                      <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>مقدار / واحد</th>
+                                      <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>کالری (kcal)</th>
+                                      <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>پروتئین (g)</th>
+                                      <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>کربوهیدرات (g)</th>
+                                      <th className={`${densityStyles.tableCellPadding} font-bold text-center`}>چربی (g)</th>
                                     </tr>
-                                  ))}
-                                </tbody>
-                              </table>
+                                  </thead>
+                                  <tbody className="divide-y divide-neutral-100">
+                                    {items.map((it, itIdx) => (
+                                      <tr key={itIdx} className="hover:bg-neutral-50/50">
+                                        <td className={`${densityStyles.tableCellPadding} font-bold text-neutral-900`}>{it.name}</td>
+                                        <td className={`${densityStyles.tableCellPadding} font-mono text-center text-neutral-700`}>
+                                          {it.portion || (it.grams ? `${toPersianDigits(it.grams)} گرم` : '۱ سهم')}
+                                        </td>
+                                        <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold text-neutral-900`}>
+                                          {toPersianDigits(Math.round(it.calories || 0))}
+                                        </td>
+                                        <td className={`${densityStyles.tableCellPadding} font-mono text-center text-rose-600`}>
+                                          {toPersianDigits(Math.round(it.protein || 0))}
+                                        </td>
+                                        <td className={`${densityStyles.tableCellPadding} font-mono text-center text-amber-600`}>
+                                          {toPersianDigits(Math.round(it.carbs || 0))}
+                                        </td>
+                                        <td className={`${densityStyles.tableCellPadding} font-mono text-center text-blue-600`}>
+                                          {toPersianDigits(Math.round(it.fat || 0))}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -1151,51 +1284,53 @@ export default function PlanExportModal({
                 </span>
               </div>
 
-              <div className="rounded-xl border border-neutral-200 overflow-hidden">
-                <table className="w-full text-right border-collapse">
-                  <thead>
-                    <tr className="bg-neutral-100 border-b border-neutral-200 text-neutral-900 font-black text-[10.5px]">
-                      <th className={`${densityStyles.tableCellPadding} text-center w-7`}>#</th>
-                      <th className={`${densityStyles.tableCellPadding}`}>نام مکمل ورزشی / ویتامین</th>
-                      <th className={`${densityStyles.tableCellPadding} text-center`}>دوز مصرفی</th>
-                      <th className={`${densityStyles.tableCellPadding} text-center`}>زمان‌بندی دقیق مصرف</th>
-                      <th className={`${densityStyles.tableCellPadding}`}>دستورالعمل و نحوه مصرف</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-200">
-                    {effectiveSupplements.map((sup, sIdx) => (
-                      <tr key={sIdx} className="hover:bg-neutral-50">
-                        <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold text-neutral-500`}>
-                          {toPersianDigits(sIdx + 1)}
-                        </td>
-                        <td className={`${densityStyles.tableCellPadding} font-black text-neutral-900`}>
-                          <div>{sup.name}</div>
-                          {sup.category && (
-                            <span className="text-[9.5px] text-neutral-400 font-normal">
-                              دسته‌بندی: {sup.category}
-                            </span>
-                          )}
-                        </td>
-                        <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold`} style={{ color: theme.primaryColor }}>
-                          {sup.dosage || sup.dose || 'استاندارد'}
-                        </td>
-                        <td className={`${densityStyles.tableCellPadding} py-2 px-3 text-center font-bold text-neutral-800`}>
-                          {sup.timing || 'همراه وعده غذایی'}
-                        </td>
-                        <td className={`${densityStyles.tableCellPadding} py-2 px-3 text-[10.5px] text-neutral-600`}>
-                          {sup.method || 'همراه با یک لیوان آب خنک'}
-                        </td>
+              <div className="rounded-xl border border-neutral-200 overflow-hidden shadow-2xs">
+                <div className="overflow-x-auto -mx-0.5 px-0.5 print:overflow-visible print:m-0 print:p-0">
+                  <table className="w-full text-right border-collapse min-w-[540px] sm:min-w-full">
+                    <thead>
+                      <tr className="bg-neutral-100 border-b border-neutral-200 text-neutral-900 font-black text-[10.5px]">
+                        <th className={`${densityStyles.tableCellPadding} text-center w-7`}>#</th>
+                        <th className={`${densityStyles.tableCellPadding}`}>نام مکمل ورزشی / ویتامین</th>
+                        <th className={`${densityStyles.tableCellPadding} text-center`}>دوز مصرفی</th>
+                        <th className={`${densityStyles.tableCellPadding} text-center`}>زمان‌بندی دقیق مصرف</th>
+                        <th className={`${densityStyles.tableCellPadding}`}>دستورالعمل و نحوه مصرف</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-200">
+                      {effectiveSupplements.map((sup, sIdx) => (
+                        <tr key={sIdx} className="hover:bg-neutral-50">
+                          <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold text-neutral-500`}>
+                            {toPersianDigits(sIdx + 1)}
+                          </td>
+                          <td className={`${densityStyles.tableCellPadding} font-black text-neutral-900`}>
+                            <div>{sup.name}</div>
+                            {sup.category && (
+                              <span className="text-[9.5px] text-neutral-400 font-normal">
+                                دسته‌بندی: {sup.category}
+                              </span>
+                            )}
+                          </td>
+                          <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold`} style={{ color: theme.primaryColor }}>
+                            {sup.dosage || sup.dose || 'استاندارد'}
+                          </td>
+                          <td className={`${densityStyles.tableCellPadding} py-2 px-3 text-center font-bold text-neutral-800`}>
+                            {sup.timing || 'همراه وعده غذایی'}
+                          </td>
+                          <td className={`${densityStyles.tableCellPadding} py-2 px-3 text-[10.5px] text-neutral-600`}>
+                            {sup.method || 'همراه با یک لیوان آب خنک'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
 
           {/* 6. Medical Safety Advice & Coach Signature / Official Stamp */}
           {includeSignature && (
-            <div className="border-t-2 border-neutral-300 pt-4 flex items-center justify-between flex-wrap gap-4 print-break-inside-avoid">
+            <div className="border-t-2 border-neutral-300 pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 print-break-inside-avoid">
               <div className="space-y-1 text-[10.5px] text-neutral-600 max-w-lg">
                 <div className="font-extrabold text-neutral-800 flex items-center gap-1.5">
                   <Icon name="shield-check" size={14} className="text-emerald-600" />
@@ -1213,9 +1348,9 @@ export default function PlanExportModal({
               </div>
 
               {/* Official Stamp & Sign Box */}
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto justify-center sm:justify-end">
                 {/* Trainee Acceptance Box */}
-                <div className="p-2.5 rounded-xl border border-neutral-200 bg-neutral-50/60 text-center min-w-[130px] space-y-1">
+                <div className="p-2.5 rounded-xl border border-neutral-200 bg-neutral-50/60 text-center w-full sm:w-auto min-w-[130px] space-y-1">
                   <div className="text-[9.5px] font-bold text-neutral-500">
                     امضای تعهد ورزشکار
                   </div>
@@ -1229,17 +1364,17 @@ export default function PlanExportModal({
 
                 {/* Coach Official Stamp & Seal */}
                 {customStampUrl ? (
-                  <div className="p-2 rounded-xl border border-neutral-200 text-center">
+                  <div className="p-2 rounded-xl border border-neutral-200 text-center w-full sm:w-auto">
                     <img
                       src={customStampUrl}
                       alt="مهر مربی"
-                      className="w-24 h-24 object-contain"
+                      className="w-24 h-24 object-contain mx-auto"
                     />
                     <div className="text-[9px] font-bold text-neutral-700 mt-1">{docCoachName}</div>
                   </div>
                 ) : (
                   <div
-                    className={`p-3 rounded-2xl border-2 border-dashed text-center min-w-[190px] space-y-1 ${theme.stampBorder}`}
+                    className={`p-3 rounded-2xl border-2 border-dashed text-center w-full sm:w-auto min-w-[190px] space-y-1 ${theme.stampBorder}`}
                   >
                     <div className="text-[9px] font-bold tracking-wider uppercase opacity-80">
                       تأییدیه رسمی فدراسیونی و فنی
