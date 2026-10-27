@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getThree } from '../lib/three-loader.js'
 import { COMPANION_PALETTES } from '../store/companion-store.js'
+import { getCharacterMorph } from '../lib/character-morphs.js'
 
 /**
  * Creates dynamic high-res placard texture with Persian name
@@ -36,6 +37,7 @@ function createPlacardTexture(THREE, name = 'فندق') {
 export default function Companion3DCanvas({
   name = 'فندق',
   colorKey = 'blue',
+  gender = null,
   interactive = true,
   size = 320,
   mood = 'happy',
@@ -50,11 +52,17 @@ export default function Companion3DCanvas({
   const animFrameRef = useRef(null)
   const pointerRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 })
   const jumpRef = useRef(0)
+  const morphRef = useRef(getCharacterMorph(name))
+  const genderRef = useRef(gender)
+  const accessoriesRef = useRef(null)
 
   const palette = COMPANION_PALETTES[colorKey] || COMPANION_PALETTES.blue
 
-  // Handle name update on existing placard texture
+  // Handle name update on existing placard texture and morph accessories
   useEffect(() => {
+    const currentMorph = getCharacterMorph(name)
+    morphRef.current = currentMorph
+
     if (placardRef.current) {
       const { texture, canvas, ctx } = placardRef.current
       ctx.fillStyle = '#FFFFFF'
@@ -74,7 +82,43 @@ export default function Companion3DCanvas({
       // Trigger happy mini-jump
       jumpRef.current = 1.0
     }
+
+    if (accessoriesRef.current) {
+      const acc = accessoriesRef.current
+      if (acc.cheeks) {
+        acc.cheeks.visible = !!currentMorph.cheeks
+        if (currentMorph.cheekColor && acc.cheekMat) {
+          acc.cheekMat.color.set(currentMorph.cheekColor)
+        }
+      }
+      if (acc.lionEars) {
+        acc.lionEars.visible = currentMorph.accessory === 'lion_ears'
+      }
+      if (acc.headband) {
+        acc.headband.visible = currentMorph.accessory === 'headband'
+      }
+      if (acc.sprout) {
+        acc.sprout.visible = currentMorph.accessory === 'sprout'
+      }
+      if (acc.pistachioCap) {
+        acc.pistachioCap.visible = currentMorph.accessory === 'pistachio_cap'
+      }
+    }
   }, [name])
+
+  // Handle dynamic gender updates for female bow and lashes
+  useEffect(() => {
+    genderRef.current = gender
+    if (accessoriesRef.current) {
+      const isFem = gender === 'female'
+      if (accessoriesRef.current.femaleBow) {
+        accessoriesRef.current.femaleBow.visible = isFem
+      }
+      if (accessoriesRef.current.femaleLashes) {
+        accessoriesRef.current.femaleLashes.visible = isFem
+      }
+    }
+  }, [gender])
 
   useEffect(() => {
     let isMounted = true
@@ -237,6 +281,156 @@ export default function Companion3DCanvas({
       smile.rotation.x = -0.1
       charGroup.add(smile)
 
+      // 3b. Rosy Cheeks
+      const initialMorph = morphRef.current || getCharacterMorph(name)
+      const cheekMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(initialMorph.cheekColor || '#F472B6'),
+        roughness: 0.4,
+        transparent: true,
+        opacity: initialMorph.cheekOpacity || 0.6,
+      })
+      const cheekGeo = new THREE.SphereGeometry(0.12, 16, 16)
+      const cheeksGroup = new THREE.Group()
+      const leftCheek = new THREE.Mesh(cheekGeo, cheekMat)
+      leftCheek.scale.set(1.4, 0.8, 0.4)
+      leftCheek.position.set(-0.55, 0.58, 0.84)
+      cheeksGroup.add(leftCheek)
+      const rightCheek = new THREE.Mesh(cheekGeo, cheekMat)
+      rightCheek.scale.set(1.4, 0.8, 0.4)
+      rightCheek.position.set(0.55, 0.58, 0.84)
+      cheeksGroup.add(rightCheek)
+      cheeksGroup.visible = !!initialMorph.cheeks
+      charGroup.add(cheeksGroup)
+
+      // 3c. Accessories (Lion Ears, Headband, Sprout, Pistachio Cap)
+      const lionEarsGroup = new THREE.Group()
+      const earMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 })
+      const innerEarMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 })
+      const earGeo = new THREE.SphereGeometry(0.24, 20, 20)
+      const innerEarGeo = new THREE.SphereGeometry(0.14, 16, 16)
+
+      const leftEar = new THREE.Mesh(earGeo, earMat)
+      leftEar.position.set(-0.65, 1.42, 0.1)
+      lionEarsGroup.add(leftEar)
+      const leftInner = new THREE.Mesh(innerEarGeo, innerEarMat)
+      leftInner.position.set(-0.65, 1.42, 0.22)
+      lionEarsGroup.add(leftInner)
+
+      const rightEar = new THREE.Mesh(earGeo, earMat)
+      rightEar.position.set(0.65, 1.42, 0.1)
+      lionEarsGroup.add(rightEar)
+      const rightInner = new THREE.Mesh(innerEarGeo, innerEarMat)
+      rightInner.position.set(0.65, 1.42, 0.22)
+      lionEarsGroup.add(rightInner)
+      lionEarsGroup.visible = initialMorph.accessory === 'lion_ears'
+      charGroup.add(lionEarsGroup)
+
+      const headbandMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 })
+      const headbandGeo = new THREE.TorusGeometry(0.92, 0.08, 16, 32)
+      const headbandMesh = new THREE.Mesh(headbandGeo, headbandMat)
+      headbandMesh.rotation.x = Math.PI / 2 + 0.1
+      headbandMesh.position.set(0, 1.05, 0.08)
+      headbandMesh.visible = initialMorph.accessory === 'headband'
+      charGroup.add(headbandMesh)
+
+      const sproutGroup = new THREE.Group()
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.3 })
+      const stemGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.32, 12)
+      const stem = new THREE.Mesh(stemGeo, stemMat)
+      stem.position.set(0, 1.68, 0)
+      sproutGroup.add(stem)
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.3 })
+      const leafGeo = new THREE.SphereGeometry(0.12, 14, 14)
+      const leaf1 = new THREE.Mesh(leafGeo, leafMat)
+      leaf1.scale.set(1.4, 0.4, 0.8)
+      leaf1.position.set(-0.14, 1.82, 0)
+      leaf1.rotation.z = 0.4
+      sproutGroup.add(leaf1)
+      const leaf2 = new THREE.Mesh(leafGeo, leafMat)
+      leaf2.scale.set(1.4, 0.4, 0.8)
+      leaf2.position.set(0.14, 1.82, 0)
+      leaf2.rotation.z = -0.4
+      sproutGroup.add(leaf2)
+      sproutGroup.visible = initialMorph.accessory === 'sprout'
+      charGroup.add(sproutGroup)
+
+      const capMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.4 })
+      const capGeo = new THREE.ConeGeometry(0.65, 0.38, 24)
+      const pistachioCapMesh = new THREE.Mesh(capGeo, capMat)
+      pistachioCapMesh.position.set(0, 1.62, 0)
+      pistachioCapMesh.rotation.z = -0.15
+      pistachioCapMesh.visible = initialMorph.accessory === 'pistachio_cap'
+      charGroup.add(pistachioCapMesh)
+
+      // Female Pink Bow Hairpin
+      const femaleBowGroup = new THREE.Group()
+      femaleBowGroup.position.set(0.66, 1.25, 0.42)
+      femaleBowGroup.rotation.set(0.12, -0.22, -0.25)
+
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.8 })
+      const pinGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.36, 10)
+      const pinMesh = new THREE.Mesh(pinGeo, pinMat)
+      pinMesh.rotation.z = Math.PI / 3
+      femaleBowGroup.add(pinMesh)
+
+      const bowKnotMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.3 })
+      const knotGeo = new THREE.SphereGeometry(0.065, 16, 16)
+      const knotMesh = new THREE.Mesh(knotGeo, bowKnotMat)
+      femaleBowGroup.add(knotMesh)
+
+      const bowWingMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.35 })
+      const wingGeo = new THREE.SphereGeometry(0.11, 16, 16)
+
+      const leftWing = new THREE.Mesh(wingGeo, bowWingMat)
+      leftWing.scale.set(1.4, 0.7, 0.5)
+      leftWing.position.set(-0.11, 0.05, 0)
+      leftWing.rotation.z = 0.35
+      femaleBowGroup.add(leftWing)
+
+      const rightWing = new THREE.Mesh(wingGeo, bowWingMat)
+      rightWing.scale.set(1.4, 0.7, 0.5)
+      rightWing.position.set(0.11, 0.05, 0)
+      rightWing.rotation.z = -0.35
+      femaleBowGroup.add(rightWing)
+
+      femaleBowGroup.visible = genderRef.current === 'female'
+      charGroup.add(femaleBowGroup)
+
+      // Female Delicate Eyelashes
+      const femaleLashesGroup = new THREE.Group()
+      const lashMat = new THREE.LineBasicMaterial({ color: 0x0f172a, linewidth: 3 })
+
+      const leftLashPoints = [
+        new THREE.Vector3(-0.46, 0.88, 0.92),
+        new THREE.Vector3(-0.52, 0.94, 0.88),
+      ]
+      const leftLashGeo = new THREE.BufferGeometry().setFromPoints(leftLashPoints)
+      const leftLash = new THREE.Line(leftLashGeo, lashMat)
+      femaleLashesGroup.add(leftLash)
+
+      const rightLashPoints = [
+        new THREE.Vector3(0.46, 0.88, 0.92),
+        new THREE.Vector3(0.52, 0.94, 0.88),
+      ]
+      const rightLashGeo = new THREE.BufferGeometry().setFromPoints(rightLashPoints)
+      const rightLash = new THREE.Line(rightLashGeo, lashMat)
+      femaleLashesGroup.add(rightLash)
+
+      femaleLashesGroup.visible = genderRef.current === 'female'
+      charGroup.add(femaleLashesGroup)
+
+      accessoriesRef.current = {
+        cheeks: cheeksGroup,
+        cheekMat,
+        lionEars: lionEarsGroup,
+        headband: headbandMesh,
+        sprout: sproutGroup,
+        pistachioCap: pistachioCapMesh,
+        femaleBow: femaleBowGroup,
+        femaleLashes: femaleLashesGroup,
+      }
+
       // 4. White Name Placard
       const placardTextureObj = createPlacardTexture(THREE, name)
       placardRef.current = placardTextureObj
@@ -384,11 +578,12 @@ export default function Companion3DCanvas({
           }
           const jumpOffset = Math.sin(jumpRef.current * Math.PI) * 0.35
 
+          const m = morphRef.current || { scaleX: 1, scaleY: 1 }
           charGroup.position.y = -0.15 + floatBob + jumpOffset
           charGroup.scale.set(
-            1.0 - breath * 0.6 + jumpOffset * 0.15,
-            1.0 + breath + jumpOffset * 0.25,
-            1.0 - breath * 0.6
+            (1.0 - breath * 0.6 + jumpOffset * 0.15) * (m.scaleX || 1),
+            (1.0 + breath + jumpOffset * 0.25) * (m.scaleY || 1),
+            (1.0 - breath * 0.6) * (m.scaleX || 1)
           )
 
           // Tilt with pointer

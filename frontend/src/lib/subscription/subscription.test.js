@@ -12,6 +12,9 @@ import {
   KNOWN_COUPONS,
   DEFAULT_SUBSCRIPTION,
   effectiveSubscription,
+  grantWelcomeTrial,
+  grantProfileBonus,
+  isNewUserWithinFirst3Days,
 } from './subscription.js'
 
 describe('Subscription Domain Logic', () => {
@@ -106,5 +109,51 @@ describe('Subscription Domain Logic', () => {
 
     const activeCoupons = getActiveCoupons(customS)
     expect(activeCoupons.SPRING50.discountPct).toBe(50)
+  })
+
+  it('grants 10-day welcome trial for new users', () => {
+    const profile = {}
+    const sub = grantWelcomeTrial(DEFAULT_SUBSCRIPTION, profile)
+
+    expect(sub.tier).toBe('plus')
+    expect(sub.isTrial).toBe(true)
+    expect(sub.daysLeft).toBe(10)
+    expect(sub.periodDays).toBe(10)
+    expect(sub.trialGrantedAt).toBeTypeOf('number')
+    expect(sub.profileBonusClaimed).toBe(false)
+    expect(profile.firstLoginAt).toBe(sub.trialGrantedAt)
+  })
+
+  it('grants +20 days bonus upon profile completion (total 30 days)', () => {
+    const trialSub = {
+      tier: 'plus',
+      isTrial: true,
+      daysLeft: 10,
+      periodDays: 10,
+      trialGrantedAt: Date.now(),
+      profileBonusClaimed: false,
+    }
+
+    const res = grantProfileBonus(trialSub)
+    expect(res.granted).toBe(true)
+    expect(res.daysLeft).toBe(30)
+    expect(res.sub.profileBonusClaimed).toBe(true)
+    expect(res.sub.tier).toBe('plus')
+    expect(res.sub.isTrial).toBe(true)
+
+    // Second call should not grant bonus again
+    const res2 = grantProfileBonus(res.sub)
+    expect(res2.granted).toBe(false)
+    expect(res2.daysLeft).toBe(30)
+  })
+
+  it('correctly detects if new user is within first 3 days', () => {
+    const now = Date.now()
+    expect(isNewUserWithinFirst3Days({ firstLoginAt: now })).toBe(true)
+    expect(isNewUserWithinFirst3Days({ firstLoginAt: now - 2 * 24 * 60 * 60 * 1000 })).toBe(true)
+    // 4 days ago -> false
+    expect(isNewUserWithinFirst3Days({ firstLoginAt: now - 4 * 24 * 60 * 60 * 1000 })).toBe(false)
+    // No login date -> false
+    expect(isNewUserWithinFirst3Days({})).toBe(false)
   })
 })

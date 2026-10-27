@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../../store/core/useStore.js'
 import {
   effectiveRoutines, effectiveRoutineIds, nextTrainingDay,
-  lastBW, workoutVolume, setsDone, workSetsDone
+  lastBW, workoutVolume, setsDone
 } from '../../../lib/history/history.js'
 import { fmtDur, todayISO, isoOf, weekStartOf, SATURDAY, weekDayOffset, trRoutineName } from '../../../lib/i18n/format.js'
 import { t, dateLocale, baseLang, getLang } from '../../../lib/i18n/i18n.js'
@@ -121,7 +121,7 @@ export default function TodayView() {
       const vol = Number.isFinite(w.vol) ? w.vol : workoutVolume(w)
       return acc + (Number.isFinite(vol) ? vol : 0)
     }, 0)
-    const sets = list.reduce((acc, w) => acc + (workSetsDone(w) || setsDone(w) || 0), 0)
+    const sets = list.reduce((acc, w) => acc + (setsDone(w) || 0), 0)
     return { volume, sets }
   }, [S?.workouts, wkStart, wkEnd])
 
@@ -169,7 +169,7 @@ export default function TodayView() {
   }
 
   const doneVol = doneToday ? (Number.isFinite(doneToday.vol) ? doneToday.vol : workoutVolume(doneToday)) : 0
-  const doneSetsCount = doneToday ? (workSetsDone(doneToday) || setsDone(doneToday) || 0) : 0
+  const doneSetsCount = doneToday ? (setsDone(doneToday) || 0) : 0
   const doneDuration = doneToday?.end && doneToday?.start && doneToday.end > doneToday.start ? fmtDur(doneToday.end - doneToday.start) : null
   const plannedSetsCount = useMemo(() => {
     const list = todayRoutines.length > 0 ? todayRoutines : (routine ? [routine] : [])

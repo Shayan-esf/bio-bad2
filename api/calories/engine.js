@@ -4,8 +4,6 @@
  * or built-in intelligent mock engine for Iranian cuisine when API keys are not supplied.
  */
 
-import { FOOD_DATABASE } from '../../frontend/src/domains/calories/calorie-dataset.js';
-
 // Pre-configured Iranian meal combinations for mock AI scanner recognition
 const MOCK_SCAN_PRESETS = [
   {

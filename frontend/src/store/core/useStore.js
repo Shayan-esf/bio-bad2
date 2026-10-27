@@ -23,11 +23,12 @@ import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, ren
 import { loadCfAccess } from '../../lib/api/cf-access.js'
 import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '../../lib/coach/coach-device.js'
 import { sanitizeAccent } from '../../lib/app/accent.js'
+import { ensureHydratedProfileOnImport } from '../../lib/profile/profile-model.js'
 import { createPersistence, readStoredSync, storedOwed } from './sync-marks.js'
 import {
   KEY, SYNC_KEY, WID_KEY, WID_OWNER_KEY, DIRTY_KEY, LEGACY_KEY, SYNCED_AT_KEY, SYNCED_FP_KEY,
   STASH_KEY, STASH_FILE, ADOPT_KEY, MIRROR_OWNER_FILE, CHECK_MIN_MS, POLL_MS, AUTO_BACKUP_SOON_MS,
-  logoutOwed, gainedWorkoutMedia, clone, DEF, freshState, restartedState, loadState, hasData, restoredStateFor,
+  logoutOwed, gainedWorkoutMedia, clone, DEF, freshState, restartedState, loadState, hasData, restoredStateFor, sanitizeWorkouts,
 } from './state.js'
 export { DEF, freshState, restartedState, restoredStateFor, hasData } from './state.js'
 
@@ -1054,6 +1055,7 @@ export const useStore = create((set, get) => {
       const prev = get().S
       const S = clone(prev)
       mut(S)
+      sanitizeWorkouts(S.workouts)
       // What the change removed, and which routines, workouts, settings and plan days it touched,
       // each with one time that comes after every stamp the copy already carries: a conflict then
       // keeps a removal and the edit made last, even from a device whose clock runs behind
@@ -1162,6 +1164,22 @@ export const useStore = create((set, get) => {
       const server = read?.state || null
       const now = Math.max(Date.now(), highestStamp(cur) + 1, highestStamp(server) + 1, highestStamp(backup) + 1)
       const next = sanitizeAccent(Object.assign(clone(DEF), backup))
+      ensureHydratedProfileOnImport(next, get().user)
+
+      // Sync active user if imported profile provides a name and user is guest or lacks name
+      const impName = next.profile?.fullName
+      if (impName && impName.trim()) {
+        try {
+          localStorage.setItem('gym_owner_name', impName.trim())
+          const curUser = get().user
+          if (!curUser || curUser.name === 'Guest' || !curUser.name || curUser.name === 'کاربر') {
+            const updatedUser = { id: curUser?.id || ('usr_' + Date.now()), name: impName.trim() }
+            set({ user: updatedUser })
+            localStorage.setItem('gym_user', JSON.stringify(updatedUser))
+          }
+        } catch {}
+      }
+
       // A workout running here lives on this device only: no backup and no server copy holds it,
       // so the import keeps it (in the backup's unit). Only with none running does a backup taken
       // mid-workout bring its own session back. Both the replace and "Merge them in" dropped it.
@@ -1181,6 +1199,7 @@ export const useStore = create((set, get) => {
       // The merge keeps the backup's reset stamp (prefer); a later one this copy or the server's
       // holds stays, as it does on a replace.
       const merged = keepReset(others, keepReset(cur, Object.assign(clone(DEF), mergeStates(next, others, { prefer: 'a' }))))
+      ensureHydratedProfileOnImport(merged, get().user)
       stampRestore(merged, [cur, mergeWith.state, next], now)
       merged._ts = now
       merged.active = carryActive({ unit: next.unit, active: running }, merged)

@@ -6,6 +6,22 @@ import { openHealthConnect } from '../../../lib/app/health-sync.js'
 
 export const BRAND_GUIDES = [
   {
+    id: 'apple',
+    brand: 'اپل واچ (Apple Watch & HealthKit)',
+    models: 'Apple Watch Series 4 تا 10، Ultra 1/2 و Apple Watch SE',
+    icon: 'heart',
+    tone: 'pink',
+    steps: [
+      'برنامه سلامت «Apple Health» را در آیفون خود باز کنید.',
+      'روی عکس پروفایل در گوشه بالا بزنید و وارد بخش «برنامه‌ها» (Apps) شوید.',
+      'برنامه «BioPad» را انتخاب کنید.',
+      'کلید «روشن کردن همه» (Turn On All) را فعال کنید تا مجوز خواندن ضربان قلب، خواب، گام‌ها، اکسیژن و ثبت تمرینات صادر شود.',
+      'داده‌های ثبت‌شده توسط اپل واچ مستقیماً در کارت‌های سلامت BioPad نمایش داده می‌شوند.'
+    ],
+    tip: 'در صورت استفاده از اپل واچ، سیستم عامل watchOS دقیق‌ترین داده‌های مراحل خواب (REM/Deep/Core)، نوسان ضربان HRV و اکسیژن خون را ثبت می‌کند.',
+    supported: ['نوسان ضربان HRV', 'ضربان قلب و نبض', 'مراحل خواب عمیق/REM', 'گام‌شمار و کالری فعال', 'اکسیژن خون SpO2']
+  },
+  {
     id: 'samsung',
     brand: 'سامسونگ (Samsung Galaxy Watch)',
     models: 'Galaxy Watch 4, 5, 6, 7, Ultra و مچ‌بندهای سری Fit',

@@ -471,8 +471,8 @@ export function bestWeightFor(S, exId, as) {
   const H = as ? historyAs(S, exId, as) : S
   // 0 means "nothing logged with a load yet" and must not win a min() for an assisted machine.
   let best = 0
-  H.workouts.forEach(w => w.entries.forEach(e => {
-    if (e.id !== exId) return
+  ;(Array.isArray(H?.workouts) ? H.workouts : []).forEach(w => (Array.isArray(w?.entries) ? w.entries : []).forEach(e => {
+    if (e?.id !== exId) return
     const entryBest = bestWeightForEntry(e)
     if (entryBest > 0) best = best > 0 ? betterWeight(exId, best, entryBest) : entryBest
   }))
@@ -818,16 +818,16 @@ export const setUnits = s => (isSideSet(s) ? 2 : 1)
 // How many of a row's units are done: both sides independently for a per-side row, else 0/1.
 export const doneUnits = s => (isSideSet(s) ? (s.sides.L.done ? 1 : 0) + (s.sides.R.done ? 1 : 0) : (s.done ? 1 : 0))
 // Total completion-units across a session's rows (both sides of every unilateral set counted).
-export const setUnitsTotal = entries => (entries || []).reduce((n, e) => n + (e.sets || []).reduce((m, s) => m + setUnits(s), 0), 0)
+export const setUnitsTotal = entries => (entries || []).reduce((n, e) => n + (Array.isArray(e?.sets) ? e.sets : []).reduce((m, s) => m + setUnits(s), 0), 0)
 
 export function setsDone(w) {
   let n = 0
-  w.entries.forEach(e => e.sets.forEach(s => { n += doneUnits(s) }))
+  ;(Array.isArray(w?.entries) ? w.entries : []).forEach(e => (Array.isArray(e?.sets) ? e.sets : []).forEach(s => { n += doneUnits(s) }))
   return n
 }
 export function setsDoneActive(A) {
   let n = 0
-  if (A) A.entries.forEach(e => e.sets.forEach(s => { n += doneUnits(s) }))
+  if (A) (Array.isArray(A?.entries) ? A.entries : []).forEach(e => (Array.isArray(e?.sets) ? e.sets : []).forEach(s => { n += doneUnits(s) }))
   return n
 }
 export const lastBW = S => (S.bodyweight.length ? S.bodyweight[S.bodyweight.length - 1] : null)
@@ -1185,7 +1185,7 @@ export const removeLastSet = rows => rows.length ? removeRowAt(rows, rows.length
  *  warm-ups on a workout that had none. */
 export function workSetsDone(w) {
   return (w?.entries || []).reduce(
-    (n, e) => n + (e.sets || []).reduce((m, s) => m + (isWarmupRow(s) ? 0 : doneUnits(s)), 0), 0,
+    (n, e) => n + (Array.isArray(e?.sets) ? e.sets : []).reduce((m, s) => m + (isWarmupRow(s) ? 0 : doneUnits(s)), 0), 0,
   )
 }
 

@@ -122,7 +122,13 @@ function getBilateralPair(key) {
   return null
 }
 
-export default function BodyMeasurementMap({ selected, onSelectMetric, onOpenGuide }) {
+export default function BodyMeasurementMap({
+  selected,
+  onSelectMetric,
+  onOpenGuide,
+  measurements: propMeasurements,
+  onMeasurementChange,
+}) {
   const isFa = isFaLang()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
@@ -162,10 +168,13 @@ export default function BodyMeasurementMap({ selected, onSelectMetric, onOpenGui
 
   // Current value of active field (in display unit)
   const currentDisplayVal = useMemo(() => {
+    if (propMeasurements && propMeasurements[activeKey] != null) {
+      return toMeasurementDisplay(propMeasurements[activeKey], S.unit)
+    }
     const entry = todayEntry || latestEntry
     if (!entry || entry[activeKey] == null) return null
     return toMeasurementDisplay(entry[activeKey], S.unit)
-  }, [todayEntry, latestEntry, activeKey, S.unit])
+  }, [propMeasurements, todayEntry, latestEntry, activeKey, S.unit])
 
   // Quick edit value buffer
   const [inputVal, setInputVal] = useState('')
@@ -210,6 +219,14 @@ export default function BodyMeasurementMap({ selected, onSelectMetric, onOpenGui
     setIsSaving(true)
     const targetDate = logDate || todayISO()
     const cmValue = fromMeasurementDisplay(num, S.unit)
+
+    if (onMeasurementChange) {
+      onMeasurementChange(activeKey, cmValue)
+      const pairKey = getBilateralPair(activeKey)
+      if (syncBothSides && pairKey) {
+        onMeasurementChange(pairKey, cmValue)
+      }
+    }
 
     update(state => {
       let entry = state.measurements.find(e => e.d === targetDate)
@@ -375,7 +392,10 @@ export default function BodyMeasurementMap({ selected, onSelectMetric, onOpenGui
             {currentHotspots.map((spot, idx) => {
               const isSelected = spot.key === activeKey
               const entry = todayEntry || latestEntry
-              const loggedVal = entry && entry[spot.key] != null ? toMeasurementDisplay(entry[spot.key], S.unit) : null
+              const rawVal = propMeasurements && propMeasurements[spot.key] != null
+                ? propMeasurements[spot.key]
+                : (entry && entry[spot.key] != null ? entry[spot.key] : null)
+              const loggedVal = rawVal != null ? toMeasurementDisplay(rawVal, S.unit) : null
 
               const badgeX = spot.x + (spot.badgeDx || 45)
               const badgeY = spot.y + (spot.badgeDy || -12)

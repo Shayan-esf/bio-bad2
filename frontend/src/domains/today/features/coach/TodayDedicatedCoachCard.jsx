@@ -193,72 +193,41 @@ export default function TodayDedicatedCoachCard({ className = '' }) {
   // 3. Case: Active Dedicated Coach
   if (activeCoachName) {
     const isPending = latestCheckin?.status === 'pending_review'
-    const isReviewed = latestCheckin?.status === 'reviewed'
 
     return (
       <div
-        className={`mb-3.5 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/5 border border-emerald-500/30 flex flex-col gap-3 shadow-xs select-none text-start ${className}`}
+        onClick={openSheet}
+        className={`mb-3 p-3 rounded-2xl bg-[var(--surface-2)] border border-emerald-500/25 flex items-center justify-between gap-3 shadow-2xs select-none text-start cursor-pointer hover:border-emerald-500/40 transition-all active:scale-[0.99] ${className}`}
       >
-        <div
-          onClick={openSheet}
-          className="flex items-center justify-between gap-3 cursor-pointer"
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-xs shrink-0 border border-emerald-500/20">
+            ✓
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 truncate">
+              <span className="text-xs font-black text-[var(--label)] truncate">
+                {isFa ? `مربی: ${activeCoachName}` : `Coach: ${activeCoachName}`}
+              </span>
+              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+                {isFa ? 'شاگرد رسمی' : 'Active'}
+              </span>
+            </div>
+            <div className="text-[10px] text-[var(--label-3)] mt-0.5 truncate">
+              {isPending
+                ? (isFa ? 'ارزیابی هفتگی در صف بررسی مربی ⏳' : 'Check-in pending review')
+                : (isFa ? 'نظارت بر تمرینات و ارزیابی هفتگی' : 'Active training oversight')}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={openCheckinSheet}
+          className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs cursor-pointer inline-flex items-center gap-1 shrink-0 transition-transform active:scale-95"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black text-[14px] shrink-0 shadow-xs">
-              ✓
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[12.5px] font-black text-emerald-800 dark:text-emerald-300 truncate">
-                  {isFa ? `مربی اختصاصی شما: ${activeCoachName}` : `Coach: ${activeCoachName}`}
-                </span>
-                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                  {isFa ? 'شاگرد رسمی' : 'Active'}
-                </span>
-              </div>
-              <div className="text-[10px] text-emerald-700/80 dark:text-emerald-400/80 mt-0.5 truncate">
-                {isFa ? 'نظارت مستمر بر روند تمرینات، حجم و تغذیه' : 'Active training & progress oversight'}
-              </div>
-            </div>
-          </div>
-
-          <div className="text-[10.5px] font-black text-emerald-700 dark:text-emerald-300 flex items-center gap-1 shrink-0">
-            <span>{isFa ? 'مدیریت' : 'Manage'}</span>
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
-          </div>
-        </div>
-
-        {/* Weekly Check-in Action Strip */}
-        <div className="pt-2.5 border-t border-emerald-500/20 flex items-center justify-between flex-wrap gap-2 text-xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-base shrink-0">📋</span>
-            <div className="min-w-0">
-              <span className="font-bold text-xs text-[var(--label)] block truncate">
-                {isPending
-                  ? `ارزیابی هفته ${toPersianDigits(latestCheckin.weekNumber || 1)} در صف بررسی مربی`
-                  : isReviewed
-                  ? `ارزیابی هفته ${toPersianDigits(latestCheckin.weekNumber || 1)} تایید شد`
-                  : 'ارزیابی هفتگی هوشمند (Weekly Check-in)'}
-              </span>
-              <span className="text-[10px] text-[var(--label-3)] block truncate">
-                {isPending
-                  ? 'عکس‌های ۴ جهت، خواب و سلامت مفاصل ارسال شد ⏳'
-                  : isReviewed
-                  ? (latestCheckin.coachFeedback?.comment || 'تایید شده توسط مربی ✅')
-                  : 'عکس فیگور ۴ جهت، وزن ناشتا و سلامت مفاصل'}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={openCheckinSheet}
-            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] shadow-xs cursor-pointer inline-flex items-center gap-1 shrink-0 transition-transform active:scale-95"
-          >
-            <Icon name="camera" size={12} />
-            <span>{isPending ? 'مشاهده فرم ارسالی' : 'ثبت ارزیابی هفتگی'}</span>
-          </button>
-        </div>
+          <Icon name="camera" size={13} />
+          <span>{isPending ? (isFa ? 'مشاهده فرم' : 'View') : (isFa ? 'ارزیابی هفتگی' : 'Check-in')}</span>
+        </button>
       </div>
     )
   }

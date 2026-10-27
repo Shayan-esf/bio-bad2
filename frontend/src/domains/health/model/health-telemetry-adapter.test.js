@@ -222,5 +222,46 @@ describe('health-telemetry-adapter', () => {
       expect(telemetry.bodyComposition.bmi).toBe(25.1)
       expect(telemetry.skinTemperature.deltaCelsius).toBe(0.2)
     })
+
+    it('correctly maps live Apple Health payload into biometric cards', () => {
+      const applePayload = {
+        isConnected: true,
+        syncing: false,
+        statusInfo: { provider: 'healthkit', status: 'available', granted: true },
+        healthConfig: { on: true, at: Date.now() },
+        aggregates: {
+          steps: 10450,
+          activeCalories: 680,
+          totalCalories: 2200,
+          distanceMeters: 7800,
+        },
+        vitals: {
+          restingHeartRate: [56],
+          hrv: [68],
+          oxygenSaturation: [99],
+          weightKg: 79.5,
+          bodyFatPercent: 14.5,
+          bloodPressure: [{ systolic: 118, diastolic: 76 }]
+        },
+        S: {
+          profile: { height: 182, bmr: 1800 },
+          goals: { steps: 10000, activeCalories: 700 },
+          unit: 'kg'
+        }
+      }
+
+      const telemetry = resolveHealthTelemetry(applePayload)
+      expect(telemetry.syncStatus.isConnected).toBe(true)
+      expect(telemetry.steps.steps).toBe(10450)
+      expect(telemetry.steps.distanceMeters).toBe(7800)
+      expect(telemetry.calories.activeCalories).toBe(680)
+      expect(telemetry.heartRate.restingBpm).toBe(56)
+      expect(telemetry.hrv.hrvMs).toBe(68)
+      expect(telemetry.bloodOxygen.spo2).toBe(99)
+      expect(telemetry.bloodPressure.systolic).toBe(118)
+      expect(telemetry.bloodPressure.diastolic).toBe(76)
+      expect(telemetry.bodyComposition.weightKg).toBe(79.5)
+      expect(telemetry.bodyComposition.bmi).toBe(24.0)
+    })
   })
 })

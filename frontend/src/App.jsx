@@ -28,6 +28,7 @@ import Toast from './components/app/Toast.jsx'
 import SyncBanner from './components/sync/SyncBanner.jsx'
 import GhostModeBanner from './components/ui/GhostModeBanner.jsx'
 import ChangelogModal from './components/ui/ChangelogModal.jsx'
+import WelcomeSubscriptionModal from './components/subscription/WelcomeSubscriptionModal.jsx'
 import RestTimer from './components/workout/RestTimer.jsx'
 import TimerFlash from './components/app/TimerFlash.jsx'
 import { openDeviceLinkRedeem } from './components/auth/Passkeys.jsx'
@@ -206,11 +207,16 @@ function Shell() {
   // brings it back.
   const inWorkout = loc.pathname === '/workout' && !!S.active
   const isAdmin = loc.pathname.startsWith('/admin')
+  const isCompanionOnboarding = loc.pathname === '/companion/onboarding' || loc.pathname === '/character-onboarding'
 
   useEffect(() => {
-    document.body.classList.toggle('no-tabbar', inWorkout)
-    return () => document.body.classList.remove('no-tabbar')
-  }, [inWorkout])
+    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding)
+    document.body.classList.toggle('hide-tabbar', isCompanionOnboarding)
+    return () => {
+      document.body.classList.remove('no-tabbar')
+      document.body.classList.remove('hide-tabbar')
+    }
+  }, [inWorkout, isCompanionOnboarding])
 
   useEffect(() => {
     document.body.classList.toggle('is-admin-route', isAdmin)
@@ -218,7 +224,7 @@ function Shell() {
   }, [isAdmin])
 
   const authed = user || isGuest
-  const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding
+  const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding || isCompanionOnboarding
 
   if (!ready && !authed) {
     return <BrandLoadingScreen message="در حال همگام‌سازی و راه‌اندازی اپلیکیشن..." />
@@ -305,6 +311,7 @@ function Shell() {
       <GhostModeBanner />
       <SyncBanner />
       <ChangelogModal autoCheck />
+      <WelcomeSubscriptionModal />
       {!noTabs && <TabBar onStart={startFlow} />}
       <RestTimer />
       <Modals />

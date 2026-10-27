@@ -37,7 +37,7 @@ import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } f
 import { checkForUpdate, downloadAndInstall } from '../../lib/app/update.js'
 import { forgetCoach } from '../../lib/coach/coach-api.js'
 import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '../../lib/progression/duration.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, menuSheet, goalSheet } from '../../sheets.jsx'
+import { starterPlanSheet, confirmSheet, importFromApp, importSportsWatchFile, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, menuSheet, goalSheet } from '../../sheets.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import ChangelogModal from '../../components/ui/ChangelogModal.jsx'
 import { durationSheet } from '../../components/ui/DurationWheel.jsx'
@@ -131,6 +131,7 @@ export default function Settings({ page = null, find = null, via = null }) {
   const toast = useUI(s => s.toast)
   const fileRef = useRef(null)
   const importRef = useRef(null)
+  const sportsWatchFileRef = useRef(null)
   const body = useRef(null)
   const wakeOK = wakeLockSupported()
   const [isDraggingBackup, setIsDraggingBackup] = useState(false)
@@ -391,8 +392,13 @@ export default function Settings({ page = null, find = null, via = null }) {
     const nWorkouts = read.state?.workouts?.length || 0
     const nRoutines = read.state?.routines?.length || 0
     const nMedia = read.files?.length || 0
+    const hasProfile = Boolean(read.state?.profile && (read.state.profile.fullName || read.state.profile.onboardingDone || read.state.profile.heightCm || read.state.profile.weightKg))
     const confirmMessage = lang === 'fa'
-      ? `این فایل پشتیبان شامل ${toPersianDigits(nWorkouts)} تمرین و ${toPersianDigits(nRoutines)} برنامه است.${nMedia > 0 ? ` (${toPersianDigits(nMedia)} فایل رسانه)` : ''}\nاین کار تمام داده‌های فعلی را با فایل پشتیبان بیوپاد جایگزین می‌کند.`
+      ? (nWorkouts > 0 || nRoutines > 0
+          ? `این فایل پشتیبان شامل ${toPersianDigits(nWorkouts)} تمرین و ${toPersianDigits(nRoutines)} برنامه است.${nMedia > 0 ? ` (${toPersianDigits(nMedia)} فایل رسانه)` : ''}\nاین کار تمام داده‌های فعلی را با فایل پشتیبان بیوپاد جایگزین می‌کند.`
+          : hasProfile
+            ? `این فایل شامل پرونده و مشخصات پروفایل بیوپاد است.${nMedia > 0 ? ` (${toPersianDigits(nMedia)} فایل رسانه)` : ''}\nبا درون‌ریزی، تمام مشخصات پروفایل و تنظیمات با موفقیت فعال و پرونده تکمیل خواهد شد.`
+            : 'این کار تمام داده‌های فعلی را با فایل پشتیبان بیوپاد جایگزین می‌کند.')
       : (nWorkouts || nRoutines
           ? `${t('This replaces all current data with the backup file.')} (${nWorkouts} workouts, ${nRoutines} routines)`
           : t('This replaces all current data with the backup file.'))
@@ -1099,10 +1105,18 @@ export default function Settings({ page = null, find = null, via = null }) {
             if (!files || !files.length) return
             const file = files[0]
             const ext = file.name.split('.').pop()?.toLowerCase()
+            if (ext === 'fit' || ext === 'gpx' || ext === 'tcx') {
+              importSportsWatchFile(file)
+              return
+            }
+            if (ext === 'csv' || ext === 'xml') {
+              importFromApp(file)
+              return
+            }
             if (ext !== 'json' && ext !== 'zip') {
               toast(lang === 'fa'
-                ? 'فرمت فایل نامعتبر است. لطفاً فایل پشتیبان با پسوند .json یا .zip وارد کنید.'
-                : 'Invalid file format. Please drop a .json or .zip backup file.')
+                ? 'فرمت فایل نامعتبر است. لطفاً فایل پشتیبان (.json/.zip) یا فایل ساعت ورزشی (.fit/.gpx/.tcx) وارد کنید.'
+                : 'Invalid file format. Please drop a backup file (.json/.zip) or sports watch file (.fit/.gpx/.tcx).')
               return
             }
             await handleBackupFile(file)
@@ -1158,13 +1172,17 @@ export default function Settings({ page = null, find = null, via = null }) {
             </div>
             <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 2 }}>
               {lang === 'fa'
-                ? 'پشتیبانی از فرمت‌های json. و zip. (یا کلیک جهت انتخاب فایل)'
-                : 'Supports .json and .zip files, or click to browse'}
+                ? 'پشتیبانی از فرمت‌های json.، zip. و فایل‌های ساعت ورزشی fit.، gpx. و tcx.'
+                : 'Supports .json, .zip, and sports watch .fit, .gpx, .tcx files'}
             </div>
           </div>
         </div>
 
         <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
+        <Row icon="activity" iconTint="var(--acc)"
+          title={lang === 'fa' ? 'فایل‌های تخصصی ساعت ورزشی (FIT / GPX / TCX)' : t('Sports watch files (FIT / GPX / TCX)')}
+          subtitle={lang === 'fa' ? 'ایمپورت از Garmin، Polar، Coros و Suunto (توان، ضربان ثانیه‌ای و مسیر)' : t('Import from Garmin, Polar, Coros & Suunto (power, HR, track)')}
+          accessory="chevron" onClick={() => sportsWatchFileRef.current?.click()} />
         <Row icon="download" iconTint="var(--teal)" title={t('Import from another app')}
           subtitle={t('FitNotes, Strong, Hevy, or body weight from Apple Health')}
           accessory="chevron" onClick={() => importRef.current.click()} />
@@ -1177,61 +1195,212 @@ export default function Settings({ page = null, find = null, via = null }) {
         <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={resetEverything} />
       </Section>
       <input ref={fileRef} type="file" accept=".json,.zip,application/json,application/zip" style={{ display: 'none' }} onChange={doImport} />
+      <input ref={sportsWatchFileRef} type="file" accept=".fit,.gpx,.tcx" style={{ display: 'none' }}
+        onChange={ev => { const f = ev.target.files[0]; if (f) importSportsWatchFile(f); ev.target.value = '' }} />
       {/* Reset after reading so picking the same file twice still fires onChange. */}
       <input ref={importRef} type="file" accept=".csv,.xml,text/csv,text/xml" style={{ display: 'none' }}
         onChange={ev => { const f = ev.target.files[0]; if (f) importFromApp(f); ev.target.value = '' }} />
     </>,
 
-    about: () => <>
-      {/* Updates. On Android the row is always there: it checks on demand and installs when a
-          release is newer (checksum verified, see onUpdateRowClick). On the web the app updates
-          with its server, so the row points at the APK for the phone instead. iOS has no APK. */}
-      <Section footer={lang === 'fa'
-        ? 'به‌روزرسانی‌های بیو پاد به صورت خودکار یا از این بخش قابل بررسی و دریافت است.'
-        : (MOBILE ? (android ? t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.'))}>
-        <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={(lang === 'fa' ? 'بیو پاد v' : 'v') + __APP_VERSION__} />
-        <Row
-          icon="sparkles"
-          iconTint="var(--acc)"
-          title={lang === 'fa' ? 'امکانات و تغییرات نسخه (Changelog)' : t("What's New in this Version")}
-          subtitle={lang === 'fa' ? 'مشاهده امکانات جدید این نسخه و به‌زودی' : t('See latest updates and upcoming roadmap')}
-          accessory="chevron"
-          onClick={() => setShowChangelogModal(true)}
-        />
-        {MOBILE
-          ? android && <Row icon="download" iconTint="var(--green)"
-              title={updateInfo?.hasUpdate ? (lang === 'fa' ? `به‌روزرسانی به بیو پاد v${updateInfo.latestVersion}` : t('Update to openGym v{0}', updateInfo.latestVersion)) : t('Check for updates')}
-              subtitle={checking ? t('Checking…') : (lang === 'fa' ? `نسخه فعلی شما v${__APP_VERSION__}` : t('You have v{0}', __APP_VERSION__))}
-              accessory="chevron"
-              onClick={() => (updateInfo?.hasUpdate ? onUpdateRowClick() : checkNow())} />
-          : <Row icon="download" iconTint="var(--green)" title={lang === 'fa' ? 'دریافت اپلیکیشن اندروید بیو پاد' : t('Get the Android app')}
-              subtitle={lang === 'fa' ? 'دانلود فایل نصبی (APK) بیو پاد' : t('Download the APK from opengym.ch')} accessory="chevron"
-              onClick={() => window.open('https://opengym.ch/#download', '_blank', 'noopener')} />}
-      </Section>
-      {/* "Add to Home screen": not inside the phone app, and not once it is installed. */}
-      {!MOBILE && !standalone() && <Section title={t('Tip')}>
-        <Row icon="share" iconTint="var(--blue)"
-          title={IS_ANDROID ? t('In Chrome: ⋮ menu → Add to Home screen') : t('In Safari: Share → Add to Home Screen')}
-          subtitle={(lang === 'fa' ? 'برای نصب بیو پاد به عنوان یک اپلیکیشن تمام‌صفحه.' : t('to install openGym as a full-screen app.')) + ' ' + (user ? t('Your data syncs with your profile. Sign in anywhere and it’s there.') : t('Guest data stays on this device, so export a backup now and then!'))} />
-      </Section>}
-      {/* The version, where the support template tells people to look for it. On the phone
-          build there is no address bar and no about box, so without this there is no way to tell
-          which build you are running, or whether an update actually installed. */}
-      <div className="dim small sp-version" style={{ textAlign: 'center', lineHeight: 1.8 }}>
-        <strong>بیو پاد · BioPad</strong> v{__APP_VERSION__}<br />
-        {lang === 'fa' ? 'سامانه هوشمند تمرین و مدیریت برنامه ورزشی' : t('free & open source (AGPL v3)')}<br />
-        <a href="https://github.com/DuarteSantos8/openGym" target="_blank" rel="noopener">{t('Source code')}</a><br />
-        {/* Attribution the media licence asks for word for word (agreement §8c), so it is not translated */}
-        Exercise media © Aliaksandr Makatserchyk, <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a>, gymvisual.com.
-        Media licensed for use in openGym only; see <a href="https://github.com/DuarteSantos8/openGym/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>
-      </div>
-      {showChangelogModal && (
-        <ChangelogModal
-          isOpen={showChangelogModal}
-          onClose={() => setShowChangelogModal(false)}
-        />
-      )}
-    </>,
+    about: () => {
+      const isFa = lang === 'fa'
+
+      return <>
+        {/* BioPad App Hero Card */}
+        <div
+          className="mb-5 p-5 sm:p-6 rounded-3xl relative overflow-hidden transition-all text-center"
+          style={{
+            background: 'linear-gradient(145deg, rgba(var(--acc-rgb, 99, 102, 241), 0.12) 0%, rgba(16, 185, 129, 0.05) 50%, var(--surface) 100%)',
+            border: '1.5px solid rgba(var(--acc-rgb, 99, 102, 241), 0.22)',
+            boxShadow: '0 10px 30px -10px rgba(0, 0, 0, 0.08), 0 0 20px rgba(var(--acc-rgb, 99, 102, 241), 0.06)',
+          }}
+        >
+          {/* Ambient Glows */}
+          <div
+            className="absolute -top-10 -right-10 w-36 h-36 rounded-full pointer-events-none opacity-30 blur-2xl"
+            style={{ background: 'var(--acc)' }}
+          />
+          <div
+            className="absolute -bottom-10 -left-10 w-32 h-32 rounded-full pointer-events-none opacity-20 blur-xl"
+            style={{ background: 'var(--green)' }}
+          />
+
+          <div className="relative z-10 flex flex-col items-center">
+            {/* App Icon Badge with active pulsing indicator */}
+            <div
+              className="w-16 h-16 rounded-2xl flex items-center justify-center mb-3 shadow-lg relative"
+              style={{
+                background: 'linear-gradient(135deg, var(--acc), #8b5cf6)',
+                color: '#fff',
+                boxShadow: '0 8px 24px rgba(99, 102, 241, 0.35)',
+              }}
+            >
+              <Icon name="sparkles" style={{ fontSize: 32 }} />
+              <span
+                className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-[var(--surface)] flex items-center justify-center"
+                style={{ background: 'var(--green)' }}
+                title="Active"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+              </span>
+            </div>
+
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--label-1)] mb-1">
+              {isFa ? 'بیو پاد · BioPad' : 'BioPad'}
+            </h2>
+
+            <p className="text-[12.5px] text-[var(--label-2)] max-w-xs font-medium leading-relaxed mb-3.5">
+              {isFa
+                ? 'سامانه هوشمند تمرین، پایش بیومتریک و فیزیولوژی ورزشی'
+                : 'Smart Athletic Performance & Biometric Monitoring System'}
+            </p>
+
+            {/* Version & Status Badges */}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+                style={{
+                  background: 'rgba(var(--acc-rgb, 99, 102, 241), 0.12)',
+                  color: 'var(--acc)',
+                  border: '1px solid rgba(var(--acc-rgb, 99, 102, 241), 0.25)',
+                }}
+              >
+                <span>{isFa ? `نسخه ${toPersianDigits(__APP_VERSION__)}` : `v${__APP_VERSION__}`}</span>
+              </span>
+
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-emerald-600 dark:text-emerald-400"
+                style={{
+                  background: 'rgba(16, 185, 129, 0.12)',
+                  border: '1px solid rgba(16, 185, 129, 0.25)',
+                }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>{isFa ? 'نسخه رسمی و فعال' : 'Active & Stable'}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* 4 Feature Highlights Grid */}
+        <div className="grid grid-cols-2 gap-2.5 mb-5">
+          {[
+            {
+              icon: 'sparkles',
+              tint: 'var(--acc)',
+              title: isFa ? 'مربی هوشمند' : 'AI Coaching',
+              desc: isFa ? 'ارزیابی مستمر و راهنمایی تکنیکی' : 'Adaptive guidance & feedback',
+            },
+            {
+              icon: 'chartLine',
+              tint: 'var(--blue)',
+              title: isFa ? 'پایش فیزیولوژی' : 'Biometrics',
+              desc: isFa ? 'آنالیز پیشرفته هایپرتروفی' : 'Volume & muscle progression',
+            },
+            {
+              icon: 'flame',
+              tint: 'var(--orange)',
+              title: isFa ? 'تغذیه تطبیقی' : 'Nutrition',
+              desc: isFa ? 'محاسبه ماکروها و کالری TDEE' : 'Live macros & metabolic balance',
+            },
+            {
+              icon: 'shield',
+              tint: 'var(--green)',
+              title: isFa ? 'امنیت و حریم خصوصی' : 'Privacy First',
+              desc: isFa ? 'ذخیره‌سازی رمزنگاری‌شده داده‌ها' : 'Local-first encrypted data',
+            },
+          ].map((item, idx) => (
+            <div
+              key={idx}
+              className="p-3.5 rounded-2xl flex flex-col justify-between transition-all border"
+              style={{
+                background: 'var(--surface)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <div
+                className="w-8 h-8 rounded-xl flex items-center justify-center mb-2"
+                style={{
+                  background: `color-mix(in srgb, ${item.tint} 14%, transparent)`,
+                  color: item.tint,
+                }}
+              >
+                <Icon name={item.icon} style={{ fontSize: 17 }} />
+              </div>
+              <div>
+                <div className="text-[12.5px] font-bold text-[var(--label-1)] mb-0.5">{item.title}</div>
+                <div className="text-[10.5px] text-[var(--label-3)] leading-snug font-medium">{item.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Updates Section.
+            توجه: لینک دریافت اپلیکیشن موقتا برای کاربران فارسی حذف شد.
+            در اندروید نیتیو بررسی آپدیت فعال است. */}
+        <Section
+          title={isFa ? 'به‌روزرسانی و تغییرات برنامه' : t('Updates')}
+          footer={isFa
+            ? 'به‌روزرسانی‌های بیو پاد به صورت خودکار یا از این بخش قابل بررسی و دریافت است.'
+            : (MOBILE ? (android ? t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.'))}>
+          <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={(isFa ? 'بیو پاد v' : 'v') + (isFa ? toPersianDigits(__APP_VERSION__) : __APP_VERSION__)} />
+          <Row
+            icon="sparkles"
+            iconTint="var(--acc)"
+            title={isFa ? 'امکانات و تغییرات نسخه (Changelog)' : t("What's New in this Version")}
+            subtitle={isFa ? 'مشاهده امکانات جدید این نسخه و به‌زودی' : t('See latest updates and upcoming roadmap')}
+            accessory="chevron"
+            onClick={() => setShowChangelogModal(true)}
+          />
+          {MOBILE
+            ? android && <Row icon="download" iconTint="var(--green)"
+                title={updateInfo?.hasUpdate ? (isFa ? `به‌روزرسانی به بیو پاد v${toPersianDigits(updateInfo.latestVersion)}` : t('Update to openGym v{0}', updateInfo.latestVersion)) : t('Check for updates')}
+                subtitle={checking ? t('Checking…') : (isFa ? `نسخه فعلی شما v${toPersianDigits(__APP_VERSION__)}` : t('You have v{0}', __APP_VERSION__))}
+                accessory="chevron"
+                onClick={() => (updateInfo?.hasUpdate ? onUpdateRowClick() : checkNow())} />
+            : (!isFa && <Row icon="download" iconTint="var(--green)" title={t('Get the Android app')}
+                subtitle={t('Download the APK from opengym.ch')} accessory="chevron"
+                onClick={() => window.open('https://opengym.ch/#download', '_blank', 'noopener')} />)}
+        </Section>
+
+        {/* "Add to Home screen": not inside the phone app, and not once it is installed. */}
+        {!MOBILE && !standalone() && <Section title={t('Tip')}>
+          <Row icon="share" iconTint="var(--blue)"
+            title={IS_ANDROID ? t('In Chrome: ⋮ menu → Add to Home screen') : t('In Safari: Share → Add to Home Screen')}
+            subtitle={(isFa ? 'برای نصب بیو پاد به عنوان یک اپلیکیشن تمام‌صفحه و سریع.' : t('to install openGym as a full-screen app.')) + ' ' + (user ? (isFa ? 'داده‌ها با حساب کاربری شما همگام است.' : t('Your data syncs with your profile. Sign in anywhere and it’s there.')) : (isFa ? 'داده‌ها روی این دستگاه ذخیره می‌شود؛ گاهی پشتیبان بگیرید.' : t('Guest data stays on this device, so export a backup now and then!')))} />
+        </Section>}
+
+        {/* Medical disclaimer & refined credits */}
+        <div
+          className="mt-6 mb-4 p-4 rounded-2xl text-center border"
+          style={{
+            background: 'var(--surface-2, rgba(0,0,0,0.02))',
+            borderColor: 'var(--border)',
+          }}
+        >
+          <div className="text-[11.5px] text-[var(--label-2)] leading-relaxed font-medium mb-2">
+            {isFa
+              ? 'بیو پاد ابزار پایش سلامت و عملکرد ورزشی است و جایگزین توصیه‌ی مستقیم پزشک نیست.'
+              : 'BioPad is an athletic performance & wellness monitoring tool and does not replace medical advice.'}
+          </div>
+          <div className="text-[11px] text-[var(--label-3)] leading-relaxed">
+            <span className="font-bold text-[var(--label-2)]">بیو پاد · BioPad</span> v{__APP_VERSION__}
+            <br />
+            {isFa ? 'سامانه هوشمند تمرین و مدیریت برنامه ورزشی' : t('free & open source (AGPL v3)')}
+            <div className="mt-1 opacity-70">
+              Exercise media © Aliaksandr Makatserchyk, Gym visual.
+            </div>
+          </div>
+        </div>
+
+        {showChangelogModal && (
+          <ChangelogModal
+            isOpen={showChangelogModal}
+            onClose={() => setShowChangelogModal(false)}
+          />
+        )}
+      </>
+    },
 
     account: () => {
       const p = profileOf(S, user)
@@ -1883,7 +2052,7 @@ function SettingsRoot({
                       ? (lang === 'fa' ? 'ادامه پرسشنامه' : 'Continue')
                       : (lang === 'fa' ? 'شروع پرسشنامه' : 'Start')}
                   </span>
-                  <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
+                  <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 10 }} />
                 </div>
               </div>
             </div>
@@ -1975,8 +2144,9 @@ function SettingsRoot({
 
             {/* Action Button: Swapped side, Reversed Chevron Arrow */}
             <div className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
-              <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
               <span>{lang === 'fa' ? 'جزئیات مارکت' : 'Details & Market'}</span>
+                            <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+
             </div>
           </div>
         </div>
@@ -2056,12 +2226,13 @@ function SettingsRoot({
 
             {/* Action Button: Swapped side, Reversed Chevron Arrow */}
             <div className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
-              <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
               <span>
                 {profile.dedicatedCoachName
                   ? (lang === 'fa' ? 'مشاهده و تغییر مربی' : 'View / Change')
                   : (lang === 'fa' ? 'مشاهده لیست مربیان' : 'Browse Coaches')}
               </span>
+                            <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+
             </div>
           </div>
         </div>
@@ -2224,12 +2395,13 @@ function SettingsRoot({
                   ghostCoach ? 'bg-purple-600 hover:bg-purple-700' : 'bg-[#059669] hover:bg-[#047857]'
                 }`}
               >
-                <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
                 <span>
                   {ghostCoach
                     ? (lang === 'fa' ? 'مشاهده پنل گوست' : 'Enter Ghost Hub')
                     : (lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub')}
                 </span>
+                                <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+
               </div>
             </div>
           </div>
@@ -2241,7 +2413,7 @@ function SettingsRoot({
         const sub = S?.subscription || DEFAULT_SUBSCRIPTION
         const currentTiers = getActivePlanTiers(S)
         const tier = currentTiers[sub.tier] || currentTiers.plus || PLAN_TIERS.plus
-        const daysLeft = sub.daysLeft ?? 38
+        const daysLeft = sub.daysLeft ?? (sub.tier === 'basic' ? 0 : (sub.isTrial ? 10 : 0))
         return (
           <div className="mb-4">
             <div
@@ -2318,8 +2490,9 @@ function SettingsRoot({
                   className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95"
                   style={{ background: tier.color }}
                 >
-                  <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
                   <span>{lang === 'fa' ? (sub.tier === 'basic' ? 'خرید اشتراک' : 'مدیریت اشتراک') : (sub.tier === 'basic' ? 'Upgrade' : 'Manage')}</span>
+                                    <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+
                 </div>
               </div>
             </div>

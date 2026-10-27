@@ -1,21 +1,27 @@
 import { motion } from 'framer-motion'
 import { COMPANION_PALETTES } from '../store/companion-store.js'
+import { getCharacterMorph } from '../lib/character-morphs.js'
 
 export default function CompanionSvgRenderer({
   name = 'فندق',
   colorKey = 'blue',
+  gender = null,
+  occupation = null,
   size = 300,
   mood = 'happy',
-  pose = 'holding_card', // 'holding_card' | 'shy_thinking' | 'standing' | 'holding_heart' | 'shadow_monster' | 'coach_kneeling' | 'coach_meditation' | 'thinking_bubble' | 'wearing_glasses'
+  pose = 'holding_card', // 'holding_card' | 'shy_thinking' | 'standing' | 'holding_heart' | 'shadow_monster' | 'coach_kneeling' | 'coach_meditation' | 'coach_pushups' | 'thinking_bubble' | 'wearing_glasses'
   onTap,
   interactive = true,
   className = '',
 }) {
   const palette = COMPANION_PALETTES[colorKey] || COMPANION_PALETTES.blue
+  const morph = getCharacterMorph(name)
+  const isFemale = gender === 'female'
 
   const isMonster = pose === 'shadow_monster'
   const isCoachKneel = pose === 'coach_kneeling'
   const isCoachMeditate = pose === 'coach_meditation'
+  const isCoachPushups = pose === 'coach_pushups'
   const isThinking = pose === 'thinking_bubble'
 
   const viewBox = isMonster
@@ -24,6 +30,8 @@ export default function CompanionSvgRenderer({
     ? '0 0 340 420'
     : isCoachMeditate
     ? '0 0 340 400'
+    : isCoachPushups
+    ? '0 0 380 320'
     : isThinking
     ? '0 0 320 420'
     : '0 0 320 380'
@@ -34,6 +42,8 @@ export default function CompanionSvgRenderer({
     ? size * 1.25
     : isCoachMeditate
     ? size * 1.2
+    : isCoachPushups
+    ? size * 0.95
     : isThinking
     ? size * 1.3
     : size * 1.18
@@ -88,6 +98,13 @@ export default function CompanionSvgRenderer({
             <stop offset="100%" stopColor="#1E3A8A" />
           </linearGradient>
 
+          {/* Coach Apparel / Armor Gradient */}
+          <linearGradient id="coachArmorGrad" x1="120" y1="160" x2="120" y2="280" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="60%" stopColor="#1E293B" />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+
           {/* Top Head Specular Glow */}
           <radialGradient id="compHeadHighlight" cx="150" cy="85" r="90" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
@@ -116,96 +133,228 @@ export default function CompanionSvgRenderer({
         </defs>
 
         {/* ======================================================== */}
-        {/* 1. COACH KNEELING POSE (Image 12: Big Coach Gordol + Tiny Mascot) */}
+        {/* 1. COACH KNEELING POSE (Smart AI Coach + User Selected Companion) */}
         {/* ======================================================== */}
         {isCoachKneel && (
           <g>
-            {/* Ground Shadow */}
-            <ellipse cx="170" cy="396" rx="140" ry="18" fill="url(#compGroundShadow)" />
+            {/* Ground Shadows */}
+            <ellipse cx="130" cy="372" rx="110" ry="16" fill="url(#compGroundShadow)" />
+            <ellipse cx="270" cy="372" rx="36" ry="9" fill="url(#compGroundShadow)" />
 
-            {/* Giant Muscular Coach Body */}
-            {/* Left Knee on ground */}
-            <ellipse cx="90" cy="365" rx="36" ry="24" fill="#1D4ED8" />
-            <ellipse cx="80" cy="360" rx="20" ry="14" fill="#2563EB" />
-
-            {/* Right Upright Knee */}
+            {/* --- SMART ATHLETIC COACH --- */}
+            {/* Left Knee on ground (back layer) */}
             <path
-              d="M 175 385 C 175 330, 205 270, 230 260 C 255 250, 265 295, 250 360 C 240 395, 185 395, 175 385 Z"
+              d="M 76 295 C 55 315, 48 348, 64 362 C 82 368, 106 354, 98 320 Z"
               fill="url(#coachGrad)"
             />
-
-            {/* Shorts */}
+            {/* Left athletic sneaker on ground */}
             <path
-              d="M 110 270 C 130 255, 190 255, 215 270 L 225 320 L 165 315 L 105 320 Z"
+              d="M 50 354 C 44 358, 48 368, 62 368 C 76 368, 86 360, 80 352 Z"
               fill="#1E293B"
+              stroke="#38BDF8"
+              strokeWidth="1.5"
             />
-            {/* Shorts texture/camo */}
-            <path d="M 120 280 Q 140 295 130 305" stroke="#334155" strokeWidth="3" fill="none" />
-            <path d="M 180 280 Q 200 290 190 305" stroke="#334155" strokeWidth="3" fill="none" />
 
-            {/* Massive Torso and Abs */}
+            {/* Right Upright Leg (bent knee forward) */}
             <path
-              d="M 115 160
-                 C 100 210, 105 260, 160 270
-                 C 215 260, 220 210, 205 160
-                 C 195 120, 135 120, 115 160 Z"
+              d="M 142 290 C 168 294, 184 312, 176 342 C 168 366, 140 368, 132 344 C 128 328, 132 300, 142 290 Z"
               fill="url(#coachGrad)"
             />
-            {/* Pectoral & Ab Lines */}
-            <path d="M 125 195 Q 160 210 195 195" stroke="#1E40AF" strokeWidth="3.5" fill="none" />
-            <line x1="160" y1="195" x2="160" y2="255" stroke="#1E40AF" strokeWidth="3" />
-            <path d="M 138 220 Q 160 226 182 220" stroke="#1E40AF" strokeWidth="2.5" fill="none" />
-            <path d="M 142 242 Q 160 248 178 242" stroke="#1E40AF" strokeWidth="2.5" fill="none" />
-
-            {/* Muscular Left Arm */}
+            {/* Right athletic sneaker planted firmly */}
             <path
-              d="M 120 150 C 70 170, 60 230, 80 270 C 95 300, 120 270, 115 240 Z"
+              d="M 130 358 C 130 350, 148 350, 168 354 C 174 358, 172 368, 154 368 C 138 368, 130 365, 130 358 Z"
+              fill="#1E293B"
+              stroke="#38BDF8"
+              strokeWidth="1.5"
+            />
+
+            {/* Sporty Coach Shorts */}
+            <path
+              d="M 82 258 C 98 252, 150 252, 166 258 L 176 304 Q 124 316 74 304 Z"
+              fill="#0F172A"
+            />
+            {/* Shorts Cyan Athletic Trim */}
+            <path
+              d="M 76 302 Q 124 313 174 302"
+              stroke="#38BDF8"
+              strokeWidth="2.5"
+              fill="none"
+            />
+
+            {/* Left Arm (resting comfortably on left knee) */}
+            <path
+              d="M 70 170 C 48 195, 42 235, 58 260 C 68 270, 84 260, 80 238 Z"
+              fill="url(#coachGrad)"
+            />
+            <ellipse cx="76" cy="266" rx="14" ry="10" fill="#3B82F6" stroke="#1D4ED8" strokeWidth="1.8" />
+
+            {/* Muscular Coach Torso Base */}
+            <path
+              d="M 68 168 C 64 225, 82 265, 124 270 C 166 265, 184 225, 180 168 Z"
               fill="url(#coachGrad)"
             />
 
-            {/* Muscular Right Arm resting gently on knee */}
+            {/* Athletic Tank Top / Suit */}
             <path
-              d="M 195 150 C 245 170, 260 230, 240 270 C 220 310, 180 290, 175 270 Z"
+              d="M 72 168 C 68 220, 86 260, 124 265 C 162 260, 180 220, 176 168 L 152 162 Q 124 176 96 162 Z"
+              fill="url(#coachArmorGrad)"
+            />
+            {/* Athletic Seams & Chest Tone */}
+            <path d="M 88 202 Q 124 216 160 202" stroke="#334155" strokeWidth="2" fill="none" />
+            <line x1="124" y1="202" x2="124" y2="250" stroke="#334155" strokeWidth="1.8" />
+            {/* Glowing BioPad Smart AI Core Emblem */}
+            <circle cx="124" cy="190" r="9.5" fill="#0F172A" stroke="#38BDF8" strokeWidth="1.8" />
+            <polygon points="124,183 130,190 124,197 118,190" fill="#38BDF8" />
+
+            {/* Right Arm (extended warmly in greeting toward companion) */}
+            <path
+              d="M 178 170 C 206 195, 218 225, 206 246 C 196 256, 182 242, 178 220 Z"
               fill="url(#coachGrad)"
             />
-            {/* Gentle Hand resting on knee */}
-            <ellipse cx="215" cy="275" rx="22" ry="15" fill="#3B82F6" stroke="#1D4ED8" strokeWidth="2" />
-
-            {/* Coach Head looking down warmly */}
+            {/* Open Welcoming Hand */}
             <path
-              d="M 135 90 C 135 50, 185 50, 185 90 C 185 125, 135 125, 135 90 Z"
+              d="M 204 238 C 215 242, 226 246, 230 252 C 232 258, 224 262, 212 258 Z"
+              fill="#3B82F6"
+              stroke="#1D4ED8"
+              strokeWidth="1.8"
+            />
+            <ellipse cx="228" cy="249" rx="7" ry="5.5" fill="#60A5FA" />
+
+            {/* Traps & Neck (smooth connection from shoulders to head) */}
+            <path
+              d="M 64 172 C 60 156, 90 142, 108 160 L 140 160 C 158 142, 188 156, 184 172 Z"
               fill="url(#coachGrad)"
             />
-            {/* Light blue face circle */}
-            <ellipse cx="166" cy="98" rx="24" ry="22" fill="#93C5FD" />
-            {/* Coach Eyes looking down at tiny companion */}
-            <ellipse cx="158" cy="98" rx="7" ry="9" fill="#0F172A" />
-            <circle cx="160" cy="96" r="2.5" fill="#FFFFFF" />
-            <ellipse cx="178" cy="98" rx="7" ry="9" fill="#0F172A" />
-            <circle cx="180" cy="96" r="2.5" fill="#FFFFFF" />
-            {/* Coach Warm Smile */}
-            <path d="M 164 108 Q 170 114 176 108" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
+            <path
+              d="M 110 132 Q 108 152 106 162 L 142 162 Q 140 152 138 132 Z"
+              fill="url(#coachGrad)"
+            />
 
-            {/* Tiny Companion (Fandogh) Standing Looking Up in Awe */}
-            <g transform="translate(230, 290) scale(0.38)">
-              {/* Feet */}
-              <ellipse cx="116" cy="338" rx="22" ry="18" fill="#1D4ED8" />
-              <ellipse cx="116" cy="336" rx="20" ry="16" fill="#2563EB" />
-              <ellipse cx="204" cy="338" rx="22" ry="18" fill="#1D4ED8" />
-              <ellipse cx="204" cy="336" rx="20" ry="16" fill="#2563EB" />
-              {/* Body */}
+            {/* Coach Head (Tilted warmly towards the companion) */}
+            <g transform="rotate(4 124 108)">
+              {/* Head Base */}
+              <ellipse cx="124" cy="104" rx="36" ry="34" fill="url(#coachGrad)" />
+              {/* Specular 3D Highlight */}
+              <ellipse cx="114" cy="88" rx="22" ry="12" fill="#FFFFFF" opacity="0.32" />
+
+              {/* Athletic AI Headband */}
               <path
-                d="M 160 48 C 215 48, 246 86, 246 142 C 246 178, 238 214, 252 260 C 262 295, 238 344, 160 344 C 82 344, 58 295, 68 260 C 82 214, 74 178, 74 142 C 74 86, 105 48, 160 48 Z"
+                d="M 91 99 Q 124 88 157 99 L 158 107 Q 124 96 90 107 Z"
+                fill="#0F172A"
+              />
+              <path
+                d="M 95 103 Q 124 93 153 103"
+                stroke="#38BDF8"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+
+              {/* Face Area */}
+              <ellipse cx="132" cy="112" rx="26" ry="20" fill="#93C5FD" />
+
+              {/* Eyes looking down and right at tiny companion */}
+              <ellipse cx="125" cy="110" rx="6.5" ry="8" fill="#0F172A" />
+              <circle cx="127" cy="108" r="2.4" fill="#FFFFFF" />
+              <circle cx="124" cy="114" r="1.2" fill="#FFFFFF" />
+
+              <ellipse cx="143" cy="110" rx="6.5" ry="8" fill="#0F172A" />
+              <circle cx="145" cy="108" r="2.4" fill="#FFFFFF" />
+              <circle cx="142" cy="114" r="1.2" fill="#FFFFFF" />
+
+              {/* Big Warm Encouraging Smile */}
+              <path
+                d="M 129 122 Q 137 129 146 122"
+                stroke="#0F172A"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+
+              {/* Cheerful Cheek Blushes */}
+              <ellipse cx="118" cy="116" rx="4.5" ry="3" fill="#60A5FA" opacity="0.65" />
+              <ellipse cx="150" cy="116" rx="4.5" ry="3" fill="#60A5FA" opacity="0.65" />
+            </g>
+
+            {/* --- USER'S CHOSEN COMPANION (Standing Happily on Right) --- */}
+            <g
+              transform={`translate(268, 305) scale(${morph.scaleX || 1}, ${morph.scaleY || 1}) translate(-268, -305)`}
+            >
+              {/* Companion Feet */}
+              <ellipse cx="254" cy="364" rx="14" ry="9" fill={palette.secondary} />
+              <ellipse cx="254" cy="362" rx="12" ry="7" fill={palette.primary} />
+              <ellipse cx="282" cy="364" rx="14" ry="9" fill={palette.secondary} />
+              <ellipse cx="282" cy="362" rx="12" ry="7" fill={palette.primary} />
+
+              {/* Companion Body */}
+              <path
+                d="M 268 252
+                   C 298 252, 308 278, 308 312
+                   C 308 340, 298 360, 268 360
+                   C 238 360, 228 340, 228 312
+                   C 228 278, 238 252, 268 252 Z"
                 fill="url(#compBodyGrad)"
               />
-              {/* Eyes Looking Up and Left at Coach */}
-              <ellipse cx="132" cy="120" rx="20" ry="24" fill="#FFFFFF" />
-              <ellipse cx="128" cy="116" rx="13" ry="16" fill="#0F172A" />
-              <circle cx="124" cy="112" r="4.5" fill="#FFFFFF" />
-              <ellipse cx="190" cy="120" rx="20" ry="24" fill="#FFFFFF" />
-              <ellipse cx="186" cy="116" rx="13" ry="16" fill="#0F172A" />
-              <circle cx="182" cy="112" r="4.5" fill="#FFFFFF" />
-              <path d="M 152 142 Q 160 148 168 142" stroke="#0F172A" strokeWidth="4" strokeLinecap="round" />
+
+              {/* Head Highlight */}
+              <ellipse cx="260" cy="265" rx="18" ry="10" fill="#FFFFFF" opacity="0.35" />
+
+              {/* Blushing Cheeks */}
+              <ellipse
+                cx="246"
+                cy="312"
+                rx="6"
+                ry="4"
+                fill={morph.cheekColor || '#FB7185'}
+                opacity={morph.cheekOpacity || 0.55}
+              />
+              <ellipse
+                cx="290"
+                cy="312"
+                rx="6"
+                ry="4"
+                fill={morph.cheekColor || '#FB7185'}
+                opacity={morph.cheekOpacity || 0.55}
+              />
+
+              {/* Adorable Big Shiny Eyes looking UP & LEFT at Coach */}
+              <ellipse cx="252" cy="296" rx="9" ry="11" fill="#FFFFFF" />
+              <ellipse cx="250" cy="293" rx="6.5" ry="8.5" fill="#0F172A" />
+              <circle cx="248" cy="289" r="3" fill="#FFFFFF" />
+              <circle cx="253" cy="296" r="1.3" fill="#FFFFFF" />
+
+              <ellipse cx="278" cy="296" rx="9" ry="11" fill="#FFFFFF" />
+              <ellipse cx="276" cy="293" rx="6.5" ry="8.5" fill="#0F172A" />
+              <circle cx="274" cy="289" r="3" fill="#FFFFFF" />
+              <circle cx="279" cy="296" r="1.3" fill="#FFFFFF" />
+
+              {/* Happy Smiling Mouth looking up */}
+              <path
+                d="M 260 310 Q 266 318 272 310"
+                stroke="#0F172A"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+
+              {/* Little Cheering Arms */}
+              <ellipse
+                cx="226"
+                cy="298"
+                rx="8"
+                ry="6"
+                fill={palette.primary}
+                stroke={palette.secondary}
+                strokeWidth="1.2"
+                transform="rotate(-20 226 298)"
+              />
+              <ellipse
+                cx="310"
+                cy="298"
+                rx="8"
+                ry="6"
+                fill={palette.primary}
+                stroke={palette.secondary}
+                strokeWidth="1.2"
+                transform="rotate(20 310 298)"
+              />
             </g>
           </g>
         )}
@@ -323,6 +472,202 @@ export default function CompanionSvgRenderer({
         )}
 
         {/* ======================================================== */}
+        {/* 2.5 COACH PUSHUPS POSE (Coach Gordol doing pushups with companion on back) */}
+        {/* ======================================================== */}
+        {isCoachPushups && (
+          <g>
+            {/* Floor Ambient Shadows */}
+            <ellipse cx="200" cy="290" rx="150" ry="14" fill="url(#compGroundShadow)" />
+            {/* Hand shadow */}
+            <ellipse cx="106" cy="285" rx="20" ry="6" fill="#0F172A" opacity="0.3" />
+            <ellipse cx="160" cy="285" rx="18" ry="6" fill="#0F172A" opacity="0.25" />
+            {/* Feet shadow */}
+            <ellipse cx="320" cy="285" rx="26" ry="6" fill="#0F172A" opacity="0.3" />
+
+            {/* Coach Gordol Body in Pushup Plank */}
+            <g>
+              {/* Back Leg (Left Leg extended) */}
+              <path
+                d="M 235 200 L 315 265 L 305 278 L 225 215 Z"
+                fill="#1D4ED8"
+              />
+              {/* Back Foot / Shoe */}
+              <ellipse cx="318" cy="275" rx="14" ry="9" fill="#1E293B" transform="rotate(-15 318 275)" />
+
+              {/* Front Leg (Right Leg extended) */}
+              <path
+                d="M 225 195 L 325 270 L 315 284 L 215 210 Z"
+                fill="url(#coachGrad)"
+              />
+              {/* Front Foot / Shoe resting on toes */}
+              <ellipse cx="328" cy="280" rx="16" ry="9" fill="#0F172A" transform="rotate(-10 328 280)" />
+              <path d="M 334 276 L 342 284 L 328 287 Z" fill="#3B82F6" />
+
+              {/* Shorts */}
+              <path
+                d="M 195 180 Q 235 188 255 195 L 245 235 Q 215 230 185 210 Z"
+                fill="url(#coachArmorGrad)"
+              />
+              <path d="M 220 190 Q 240 196 250 216" stroke="#38BDF8" strokeWidth="2.5" fill="none" opacity="0.8" />
+
+              {/* Muscular Torso Plank */}
+              <path
+                d="M 95 185
+                   C 95 160, 130 155, 175 160
+                   C 215 165, 230 180, 215 210
+                   C 185 225, 125 220, 95 185 Z"
+                fill="url(#coachGrad)"
+              />
+              {/* Abs & Rib definition */}
+              <path d="M 130 185 Q 165 180 195 190" stroke="#1E40AF" strokeWidth="3" fill="none" />
+              <path d="M 140 200 Q 165 196 190 204" stroke="#1E40AF" strokeWidth="2.5" fill="none" />
+
+              {/* Left Arm (supporting body on floor, background) */}
+              <path
+                d="M 145 175 L 155 240 L 150 282 L 168 282 L 172 240 L 165 175 Z"
+                fill="#1D4ED8"
+              />
+              <ellipse cx="160" cy="282" rx="14" ry="6" fill="#1E40AF" />
+
+              {/* Coach Head (Facing camera proudly) */}
+              <g transform="translate(62, 130)">
+                <circle cx="28" cy="28" r="28" fill="url(#coachGrad)" />
+                {/* Light Blue Face Patch */}
+                <ellipse cx="28" cy="32" rx="18" ry="16" fill="#93C5FD" />
+                {/* Big cute friendly eyes */}
+                <ellipse cx="20" cy="30" rx="5.5" ry="7" fill="#0F172A" />
+                <circle cx="21" cy="28" r="2" fill="#FFFFFF" />
+                <ellipse cx="36" cy="30" rx="5.5" ry="7" fill="#0F172A" />
+                <circle cx="37" cy="28" r="2" fill="#FFFFFF" />
+                {/* Determined friendly smile */}
+                <path d="M 24 40 Q 28 44 32 40" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+                {/* Sweat droplet of hard work */}
+                <path d="M 48 24 C 48 20, 52 18, 54 22 C 55 25, 50 26, 48 24 Z" fill="#38BDF8" />
+              </g>
+
+              {/* Right Arm (Foreground arm planted firmly on floor) */}
+              <g>
+                {/* Massive Bicep & Shoulder */}
+                <circle cx="104" cy="188" r="18" fill="url(#coachGrad)" />
+                {/* Forearm straight down */}
+                <path
+                  d="M 94 196 L 94 278 C 94 284, 118 284, 118 278 L 118 196 Z"
+                  fill="url(#coachGrad)"
+                />
+                {/* Muscular line */}
+                <path d="M 106 205 L 106 260" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+                {/* Palm Flat on the Floor */}
+                <ellipse cx="106" cy="282" rx="18" ry="7" fill="#3B82F6" stroke="#1D4ED8" strokeWidth="1.8" />
+              </g>
+            </g>
+
+            {/* Little Companion Riding Joyfully on Coach's Back! */}
+            <motion.g
+              animate={{
+                y: [0, -4, 0],
+                rotate: [0, 1.5, 0],
+              }}
+              transition={{
+                duration: 1.6,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+              transform="translate(142, 60)"
+            >
+              {/* Companion scaled by chosen morph */}
+              <g
+                transform={`scale(${morph.scaleX * 0.72}, ${morph.scaleY * 0.72})`}
+                style={{ transformOrigin: '40px 60px' }}
+              >
+                {/* Companion pear body */}
+                <path
+                  d="M 40 12
+                     C 58 12, 68 24, 68 42
+                     C 68 54, 65 65, 70 80
+                     C 74 91, 65 106, 40 106
+                     C 15 106, 6 91, 10 80
+                     C 15 65, 12 54, 12 42
+                     C 12 24, 22 12, 40 12 Z"
+                  fill="url(#compBodyGrad)"
+                />
+                {/* Specular head highlight */}
+                <ellipse cx="40" cy="32" rx="22" ry="18" fill="url(#compHeadHighlight)" />
+
+                {/* Name Morph Accessories on little companion */}
+                {morph.accessory === 'lion_ears' && (
+                  <g>
+                    <circle cx="18" cy="18" r="8" fill="#F59E0B" stroke="#D97706" strokeWidth="1.5" />
+                    <circle cx="62" cy="18" r="8" fill="#F59E0B" stroke="#D97706" strokeWidth="1.5" />
+                  </g>
+                )}
+                {morph.accessory === 'sprout' && (
+                  <g>
+                    <path d="M 40 14 Q 38 4 40 -2" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+                    <circle cx="40" cy="10" r="3" fill="#EF4444" />
+                  </g>
+                )}
+                {morph.accessory === 'headband' && (
+                  <path d="M 16 30 Q 40 26 64 30" stroke="#EF4444" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+                )}
+
+                {/* Female Bow if chosen */}
+                {isFemale && (
+                  <g transform="translate(56, 22) scale(0.65) rotate(14)">
+                    <path d="M 0 0 C -18 -18, -26 6, 0 4 Z" fill="#F472B6" stroke="#DB2777" strokeWidth="2" />
+                    <path d="M 0 0 C 18 -18, 26 6, 0 4 Z" fill="#F472B6" stroke="#DB2777" strokeWidth="2" />
+                    <circle cx="0" cy="2" r="4" fill="#E11D48" />
+                  </g>
+                )}
+
+                {/* Big joyful eyes */}
+                <ellipse cx="30" cy="38" rx="6" ry="8" fill="#0F172A" />
+                <circle cx="32" cy="35" r="2.2" fill="#FFFFFF" />
+                <ellipse cx="50" cy="38" rx="6" ry="8" fill="#0F172A" />
+                <circle cx="52" cy="35" r="2.2" fill="#FFFFFF" />
+
+                {/* Eyelashes if female */}
+                {isFemale && (
+                  <g stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" fill="none">
+                    <path d="M 24 33 Q 20 28 18 31" />
+                    <path d="M 56 33 Q 60 28 62 31" />
+                  </g>
+                )}
+
+                {/* Rosy Cheeks */}
+                <ellipse cx="22" cy="45" rx="5" ry="3.5" fill="#F472B6" opacity="0.5" />
+                <ellipse cx="58" cy="45" rx="5" ry="3.5" fill="#F472B6" opacity="0.5" />
+
+                {/* Joyful open mouth */}
+                <path d="M 36 47 Q 40 54 44 47 Z" fill="#E11D48" />
+
+                {/* Both arms raised in cheering celebration (\o/) */}
+                {/* Left Arm cheering up */}
+                <path
+                  d="M 18 52 C 4 36, -2 16, 8 10 C 14 6, 18 20, 22 42 Z"
+                  fill={palette.primary}
+                  stroke={palette.secondary}
+                  strokeWidth="1.8"
+                />
+                <circle cx="8" cy="10" r="4.5" fill={palette.primary} />
+
+                {/* Right Arm cheering up */}
+                <path
+                  d="M 62 52 C 76 36, 82 16, 72 10 C 66 6, 62 20, 58 42 Z"
+                  fill={palette.primary}
+                  stroke={palette.secondary}
+                  strokeWidth="1.8"
+                />
+                <circle cx="72" cy="10" r="4.5" fill={palette.primary} />
+
+                {/* Little feet resting on Coach's back */}
+                <ellipse cx="28" cy="104" rx="7" ry="5" fill={palette.secondary} />
+                <ellipse cx="52" cy="104" rx="7" ry="5" fill={palette.secondary} />
+              </g>
+            </motion.g>
+          </g>
+        )}
+
+        {/* ======================================================== */}
         {/* 3. SHADOW MONSTER (Pose: shadow_monster) */}
         {/* ======================================================== */}
         {isMonster && (
@@ -373,7 +718,7 @@ export default function CompanionSvgRenderer({
         {/* ======================================================== */}
         {/* 4. STANDARD MASCOT BODY (Used in standing, card, shy, heart, glasses, thinking) */}
         {/* ======================================================== */}
-        {!isCoachKneel && !isCoachMeditate && (
+        {!isCoachKneel && !isCoachMeditate && !isCoachPushups && (
           <g transform={isMonster ? 'translate(10, 80) scale(0.92)' : isThinking ? 'translate(0, 40)' : undefined}>
             {/* 1. Floor Ambient Occlusion Shadow */}
             <ellipse cx="160" cy="358" rx="82" ry="14" fill="url(#compGroundShadow)" />
@@ -387,30 +732,285 @@ export default function CompanionSvgRenderer({
               </g>
             )}
 
-            {/* 2. Feet / Legs */}
-            <g>
-              <ellipse cx="116" cy="338" rx="22" ry="18" fill={palette.secondary} />
-              <ellipse cx="116" cy="336" rx="20" ry="16" fill={palette.primary} />
-            </g>
-            <g>
-              <ellipse cx="204" cy="338" rx="22" ry="18" fill={palette.secondary} />
-              <ellipse cx="204" cy="336" rx="20" ry="16" fill={palette.primary} />
-            </g>
+            {/* Mascot Scaled Core Body and Accessories via morph */}
+            <motion.g
+              animate={{
+                scaleX: morph.scaleX,
+                scaleY: morph.scaleY,
+              }}
+              transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+              style={{ transformOrigin: '160px 220px' }}
+            >
+              {/* 2. Feet / Legs */}
+              <g>
+                <ellipse cx="116" cy="338" rx="22" ry="18" fill={palette.secondary} />
+                <ellipse cx="116" cy="336" rx="20" ry="16" fill={palette.primary} />
+              </g>
+              <g>
+                <ellipse cx="204" cy="338" rx="22" ry="18" fill={palette.secondary} />
+                <ellipse cx="204" cy="336" rx="20" ry="16" fill={palette.primary} />
+              </g>
 
-            {/* 3. Main Chubby Pear Body */}
-            <path
-              d="M 160 48
-                 C 215 48, 246 86, 246 142
-                 C 246 178, 238 214, 252 260
-                 C 262 295, 238 344, 160 344
-                 C 82 344, 58 295, 68 260
-                 C 82 214, 74 178, 74 142
-                 C 74 86, 105 48, 160 48 Z"
-              fill="url(#compBodyGrad)"
-            />
+              {/* 3. Main Chubby Pear Body */}
+              <path
+                d="M 160 48
+                   C 215 48, 246 86, 246 142
+                   C 246 178, 238 214, 252 260
+                   C 262 295, 238 344, 160 344
+                   C 82 344, 58 295, 68 260
+                   C 82 214, 74 178, 74 142
+                   C 74 86, 105 48, 160 48 Z"
+                fill="url(#compBodyGrad)"
+              />
 
-            {/* 4. Head Top Soft Lighting Dome */}
-            <ellipse cx="160" cy="115" rx="74" ry="60" fill="url(#compHeadHighlight)" />
+              {/* 4. Head Top Soft Lighting Dome */}
+              <ellipse cx="160" cy="115" rx="74" ry="60" fill="url(#compHeadHighlight)" />
+
+              {/* Pointy Almond Peak for 'بادوم' */}
+              {morph.pointyHead && (
+                <path
+                  d="M 148 56 Q 160 36 172 56"
+                  stroke={palette.secondary}
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  fill="none"
+                  opacity="0.6"
+                />
+              )}
+
+              {/* Character Accessories based on Name */}
+              {morph.accessory === 'lion_ears' && (
+                <g>
+                  {/* Left lion ear */}
+                  <circle cx="94" cy="62" r="18" fill="#F59E0B" stroke="#D97706" strokeWidth="2.5" />
+                  <circle cx="94" cy="62" r="10" fill="#FEF3C7" />
+                  {/* Right lion ear */}
+                  <circle cx="226" cy="62" r="18" fill="#F59E0B" stroke="#D97706" strokeWidth="2.5" />
+                  <circle cx="226" cy="62" r="10" fill="#FEF3C7" />
+                </g>
+              )}
+
+              {morph.accessory === 'sprout' && (
+                <g>
+                  {/* Little plant sprout */}
+                  <path d="M 160 52 Q 158 32 160 20" stroke="#10B981" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                  <path d="M 160 24 C 146 20, 142 10, 150 6 C 158 6, 160 16, 160 24 Z" fill="#22C55E" />
+                  <path d="M 160 22 C 174 18, 178 8, 170 4 C 162 4, 160 14, 160 22 Z" fill="#16A34A" />
+                  <circle cx="160" cy="46" r="4.5" fill="#EF4444" />
+                </g>
+              )}
+
+              {morph.accessory === 'headband' && (
+                <g>
+                  {/* Athletic champion red headband */}
+                  <path
+                    d="M 86 98 Q 160 88 234 98"
+                    stroke="#EF4444"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <circle cx="160" cy="93" r="5.5" fill="#FBBF24" stroke="#B45309" strokeWidth="1" />
+                </g>
+              )}
+
+              {morph.accessory === 'pistachio_cap' && (
+                <g transform="rotate(-6 160 45)">
+                  {/* Pistachio shell cap */}
+                  <path
+                    d="M 112 60 Q 160 22 208 60 Q 160 48 112 60 Z"
+                    fill="#FEF08A"
+                    stroke="#CA8A04"
+                    strokeWidth="2.5"
+                  />
+                  <path d="M 160 28 L 160 48" stroke="#EAB308" strokeWidth="2" strokeLinecap="round" />
+                </g>
+              )}
+
+              {/* Rosy Cheeks */}
+              {morph.cheeks && (
+                <g>
+                  <ellipse
+                    cx="100"
+                    cy="146"
+                    rx={morph.id === 'topolche' ? 18 : 13}
+                    ry={morph.id === 'topolche' ? 11 : 8}
+                    fill={morph.cheekColor || '#F472B6'}
+                    opacity={morph.cheekOpacity || 0.45}
+                  />
+                  <ellipse
+                    cx="220"
+                    cy="146"
+                    rx={morph.id === 'topolche' ? 18 : 13}
+                    ry={morph.id === 'topolche' ? 11 : 8}
+                    fill={morph.cheekColor || '#F472B6'}
+                    opacity={morph.cheekOpacity || 0.45}
+                  />
+                </g>
+              )}
+
+              {/* Feminine Pink Bow Hairpin for Female Gender */}
+              {isFemale && (
+                <g transform="translate(216, 76) rotate(16)">
+                  {/* Silver Hairpin Slide */}
+                  <path d="M -18 8 L 18 -6" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" />
+                  <circle cx="18" cy="-6" r="2" fill="#E2E8F0" />
+
+                  {/* Left Bow Loop */}
+                  <path
+                    d="M 0 0 C -18 -18, -26 6, 0 4 Z"
+                    fill="#F472B6"
+                    stroke="#DB2777"
+                    strokeWidth="1.8"
+                  />
+                  <path d="M -3 1 C -12 -9, -16 3, -2 3" stroke="#FBCFE8" strokeWidth="1.2" fill="none" />
+
+                  {/* Right Bow Loop */}
+                  <path
+                    d="M 0 0 C 18 -18, 26 6, 0 4 Z"
+                    fill="#F472B6"
+                    stroke="#DB2777"
+                    strokeWidth="1.8"
+                  />
+                  <path d="M 3 1 C 12 -9, 16 3, 2 3" stroke="#FBCFE8" strokeWidth="1.2" fill="none" />
+
+                  {/* Ribbon Tails */}
+                  <path d="M -2 4 Q -8 18 -12 22 L -7 19 L -3 23 Q -1 12 0 4" fill="#F472B6" stroke="#DB2777" strokeWidth="1.2" />
+                  <path d="M 2 4 Q 8 18 12 22 L 7 19 L 3 23 Q 1 12 0 4" fill="#F472B6" stroke="#DB2777" strokeWidth="1.2" />
+
+                  {/* Center Knot & Pearl */}
+                  <ellipse cx="0" cy="2" rx="4.5" ry="5" fill="#E11D48" stroke="#BE123C" strokeWidth="1.2" />
+                  <circle cx="-1" cy="0.5" r="1.4" fill="#FFFFFF" />
+                </g>
+              )}
+
+              {/* Occupation Tailored Layered Accessories */}
+              {occupation === 'student' && pose !== 'wearing_glasses' && (
+                <g>
+                  {/* Round Student Glasses */}
+                  <circle cx="128" cy="126" r="26" stroke="#475569" strokeWidth="3.5" fill="none" />
+                  <circle cx="192" cy="126" r="26" stroke="#475569" strokeWidth="3.5" fill="none" />
+                  <path d="M 154 124 Q 160 120 166 124" stroke="#475569" strokeWidth="3.5" fill="none" />
+                  <path d="M 102 126 L 86 128" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" />
+                  <path d="M 218 126 L 234 128" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" />
+                  {/* Yellow Study Pencil tucked behind ear */}
+                  <g transform="translate(76, 75) rotate(-35)">
+                    <rect x="0" y="0" width="7" height="28" rx="2" fill="#FBBF24" stroke="#D97706" strokeWidth="1" />
+                    <polygon points="0,28 7,28 3.5,35" fill="#FDE68A" stroke="#D97706" strokeWidth="0.8" />
+                    <polygon points="2,32 5,32 3.5,35" fill="#1E293B" />
+                    <rect x="0" y="0" width="7" height="7" rx="1.5" fill="#F472B6" />
+                  </g>
+                </g>
+              )}
+
+              {occupation === 'student' && pose === 'wearing_glasses' && (
+                <g>
+                  {/* Pencil behind ear when already wearing glasses */}
+                  <g transform="translate(76, 75) rotate(-35)">
+                    <rect x="0" y="0" width="7" height="28" rx="2" fill="#FBBF24" stroke="#D97706" strokeWidth="1" />
+                    <polygon points="0,28 7,28 3.5,35" fill="#FDE68A" stroke="#D97706" strokeWidth="0.8" />
+                    <polygon points="2,32 5,32 3.5,35" fill="#1E293B" />
+                    <rect x="0" y="0" width="7" height="7" rx="1.5" fill="#F472B6" />
+                  </g>
+                </g>
+              )}
+
+              {occupation === 'desk_job' && (
+                <g>
+                  {/* Lanyard Strap around neck */}
+                  <path d="M 132 154 Q 160 215 158 238" stroke="#0284C7" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+                  <path d="M 188 154 Q 160 215 162 238" stroke="#0284C7" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+                  <rect x="156" y="235" width="8" height="6" rx="1.5" fill="#94A3B8" />
+                  {/* ID Card Badge */}
+                  <rect x="146" y="241" width="28" height="36" rx="4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" filter="url(#compCardShadow)" />
+                  <rect x="146" y="241" width="28" height="9" rx="3" fill="#0284C7" />
+                  <rect x="150" y="254" width="8" height="9" rx="1.5" fill="#93C5FD" />
+                  <line x1="161" y1="256" x2="170" y2="256" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" />
+                  <line x1="161" y1="260" x2="168" y2="260" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
+                </g>
+              )}
+
+              {occupation === 'physical_job' && (
+                <g>
+                  {/* Sporty Orange Sweatband */}
+                  <path d="M 100 86 Q 160 76 220 86" stroke="#EA580C" strokeWidth="9" strokeLinecap="round" fill="none" />
+                  <circle cx="160" cy="81" r="4.5" fill="#FED7AA" />
+                  {/* Utility Wristband */}
+                  <rect x="74" y="270" width="16" height="8" rx="3" fill="#EA580C" stroke="#C2410C" strokeWidth="1" />
+                </g>
+              )}
+
+              {occupation === 'business_owner' && (
+                <g>
+                  {/* Collar notch */}
+                  <polygon points="144,166 160,174 146,180" fill="#1E293B" />
+                  <polygon points="176,166 160,174 174,180" fill="#1E293B" />
+                  {/* Tie Knot */}
+                  <polygon points="154,174 166,174 163,184 157,184" fill="#0F172A" />
+                  {/* Tie Body */}
+                  <polygon points="156,184 164,184 168,228 160,236 152,228" fill="#1E293B" stroke="#0F172A" strokeWidth="1" />
+                  {/* Gold Tie Clip */}
+                  <line x1="154" y1="198" x2="166" y2="198" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+                  {/* Golden watch */}
+                  <rect x="230" y="272" width="14" height="6" rx="2" fill="#F59E0B" stroke="#D97706" strokeWidth="1" />
+                  <circle cx="237" cy="275" r="4" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1" />
+                </g>
+              )}
+
+              {occupation === 'homemaker' && (
+                <g>
+                  <path d="M 132 205 Q 160 212 188 205 L 196 280 Q 160 290 124 280 Z" fill="#FDF2F8" stroke="#F472B6" strokeWidth="1.8" opacity="0.92" />
+                  <path d="M 138 205 L 126 170" stroke="#F472B6" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M 182 205 L 194 170" stroke="#F472B6" strokeWidth="2.5" strokeLinecap="round" />
+                  <rect x="146" y="235" width="28" height="24" rx="4" fill="#FCE7F3" stroke="#F472B6" strokeWidth="1.4" />
+                  <path d="M 160 248 C 160 244, 154 241, 152 244 C 150 247, 154 251, 160 254 C 166 251, 170 247, 168 244 C 166 241, 160 244, 160 248 Z" fill="#EC4899" />
+                </g>
+              )}
+
+              {occupation === 'shift_worker' && (
+                <g transform="translate(160, 74) rotate(-5)">
+                  <path d="M -50 2 Q 0 -12 50 2" stroke="#6366F1" strokeWidth="3" fill="none" strokeLinecap="round" />
+                  <rect x="-38" y="-12" width="76" height="24" rx="12" fill="#4F46E5" stroke="#3730A3" strokeWidth="2" />
+                  <path d="M -8 -4 A 6 6 0 1 0 1 5 A 4.5 4.5 0 1 1 -8 -4 Z" fill="#FDE047" />
+                  <text x="12" y="4" fill="#C7D2FE" fontSize="11" fontWeight="900" fontFamily="sans-serif">z</text>
+                </g>
+              )}
+
+              {occupation === 'retired' && (
+                <g>
+                  <circle cx="128" cy="126" r="22" stroke="#D97706" strokeWidth="2.8" fill="none" />
+                  <circle cx="192" cy="126" r="22" stroke="#D97706" strokeWidth="2.8" fill="none" />
+                  <path d="M 150 124 Q 160 120 170 124" stroke="#D97706" strokeWidth="2.8" fill="none" />
+                  <path d="M 106 128 C 96 150, 102 180, 114 190" stroke="#F59E0B" strokeWidth="1.6" fill="none" strokeDasharray="3 2" />
+                  <path d="M 214 128 C 224 150, 218 180, 206 190" stroke="#F59E0B" strokeWidth="1.6" fill="none" strokeDasharray="3 2" />
+                </g>
+              )}
+
+              {occupation === 'job_seeker' && (
+                <g transform="translate(68, 225) rotate(10)">
+                  <rect x="0" y="0" width="26" height="42" rx="4" fill="#334155" stroke="#1E293B" strokeWidth="1.5" />
+                  <rect x="3" y="3" width="20" height="36" rx="2" fill="#F8FAFC" />
+                  <line x1="6" y1="12" x2="18" y2="12" stroke="#64748B" strokeWidth="1.6" strokeLinecap="round" />
+                  <line x1="6" y1="18" x2="16" y2="18" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" />
+                  <line x1="6" y1="24" x2="14" y2="24" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" />
+                  <rect x="8" y="-3" width="10" height="5" rx="1.5" fill="#F59E0B" />
+                </g>
+              )}
+
+              {occupation === 'life_transition' && (
+                <g transform="translate(160, 185)">
+                  <path d="M 0 0 C -14 -14, -20 4, 0 6 Z" fill="#A855F7" stroke="#7E22CE" strokeWidth="1.2" />
+                  <path d="M 0 0 C 14 -14, 20 4, 0 6 Z" fill="#EC4899" stroke="#BE185D" strokeWidth="1.2" />
+                  <ellipse cx="0" cy="3" rx="2.5" ry="5.5" fill="#581C87" />
+                </g>
+              )}
+
+              {occupation === 'other' && (
+                <g transform="translate(160, 185)">
+                  <circle cx="0" cy="0" r="11" fill="#38BDF8" stroke="#0284C7" strokeWidth="1.5" />
+                  <polygon points="0,-7 2.5,-2 8,-2 3.5,1.5 5.5,7 0,3.5 -5.5,7 -3.5,1.5 -8,-2 -2.5,-2" fill="#FFFFFF" />
+                </g>
+              )}
 
             {/* 5. Expressions & Accessories */}
             {pose === 'shy_thinking' && (
@@ -423,6 +1023,14 @@ export default function CompanionSvgRenderer({
                   <ellipse cx="209" cy="122" rx="12" ry="15" fill="#0F172A" />
                   <circle cx="212" cy="116" r="4" fill="#FFFFFF" />
                 </g>
+                {isFemale && (
+                  <g stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" fill="none">
+                    <path d="M 132 108 Q 124 100 120 104" />
+                    <path d="M 138 102 Q 132 94 130 98" />
+                    <path d="M 216 110 Q 222 102 226 106" />
+                    <path d="M 210 104 Q 214 96 216 100" />
+                  </g>
+                )}
                 <path d="M 172 136 Q 178 142 184 136" stroke="#0F172A" strokeWidth="3.2" strokeLinecap="round" />
                 <path d="M 94 186 C 88 206, 114 238, 154 218 C 165 212, 170 188, 168 165" fill={palette.primary} stroke={palette.secondary} strokeWidth="2.5" />
                 <path d="M 236 195 C 240 215, 218 238, 185 218 C 176 212, 172 188, 174 165" fill={palette.primary} stroke={palette.secondary} strokeWidth="2.5" />
@@ -443,6 +1051,14 @@ export default function CompanionSvgRenderer({
                   <circle cx="200" cy="122" r="7.5" fill="#FFFFFF" />
                   <circle cx="188" cy="138" r="3.2" fill="#FFFFFF" opacity="0.85" />
                 </g>
+                {isFemale && (
+                  <g stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" fill="none">
+                    <path d="M 112 118 Q 104 112 101 116" />
+                    <path d="M 118 110 Q 112 102 110 106" />
+                    <path d="M 208 118 Q 216 112 219 116" />
+                    <path d="M 202 110 Q 208 102 210 106" />
+                  </g>
+                )}
                 <path d="M 152 144 Q 160 151 168 144" stroke="#0F172A" strokeWidth="3.6" strokeLinecap="round" />
                 <path d="M 88 196 C 76 208, 78 240, 104 246 C 114 248, 122 240, 124 232" fill={palette.primary} stroke={palette.secondary} strokeWidth="2.5" />
                 <path d="M 232 196 C 244 208, 242 240, 216 246 C 206 248, 198 240, 196 232" fill={palette.primary} stroke={palette.secondary} strokeWidth="2.5" />
@@ -468,6 +1084,14 @@ export default function CompanionSvgRenderer({
                   <ellipse cx="193" cy="127" rx="13" ry="10" fill="#0F172A" />
                   <path d="M 174 122 C 180 110, 208 110, 214 122" stroke={palette.secondary} strokeWidth="3" fill="none" />
                 </g>
+                {isFemale && (
+                  <g stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" fill="none">
+                    <path d="M 112 116 Q 104 108 100 112" />
+                    <path d="M 118 108 Q 112 100 110 104" />
+                    <path d="M 208 116 Q 216 108 220 112" />
+                    <path d="M 202 108 Q 208 100 210 104" />
+                  </g>
+                )}
                 <path d="M 152 140 Q 160 146 168 140" stroke="#0F172A" strokeWidth="3.2" strokeLinecap="round" />
                 <g filter="url(#compCardShadow)">
                   <path d="M 160 186 C 160 162, 124 150, 120 184 C 116 216, 144 242, 160 262 C 176 242, 204 216, 200 184 C 196 150, 160 162, 160 186 Z" fill="url(#heartGrad)" />
@@ -498,6 +1122,14 @@ export default function CompanionSvgRenderer({
                   <ellipse cx="196" cy="116" rx="14" ry="17" fill="#0F172A" />
                   <circle cx="198" cy="110" r="4.5" fill="#FFFFFF" />
                 </g>
+                {isFemale && (
+                  <g stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" fill="none">
+                    <path d="M 114 110 Q 106 102 102 106" />
+                    <path d="M 120 102 Q 114 94 112 98" />
+                    <path d="M 206 110 Q 214 102 218 106" />
+                    <path d="M 200 102 Q 206 94 208 98" />
+                  </g>
+                )}
                 {/* Thoughtful Smile */}
                 <path d="M 154 142 Q 160 146 166 142" stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
                 {/* Hand on Chin / Cheek */}
@@ -522,6 +1154,14 @@ export default function CompanionSvgRenderer({
                   <circle cx="194" cy="120" r="5" fill="#FFFFFF" />
                   <circle cx="184" cy="132" r="2.2" fill="#FFFFFF" opacity="0.8" />
                 </g>
+                {isFemale && (
+                  <g stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" fill="none">
+                    <path d="M 112 114 Q 104 106 100 110" />
+                    <path d="M 118 106 Q 112 98 110 102" />
+                    <path d="M 208 114 Q 216 106 220 110" />
+                    <path d="M 202 106 Q 208 98 210 102" />
+                  </g>
+                )}
 
                 {isMonster ? (
                   <path d="M 152 152 Q 160 146 168 152" stroke="#0F172A" strokeWidth="3.4" strokeLinecap="round" />
@@ -555,6 +1195,7 @@ export default function CompanionSvgRenderer({
                 </g>
               </>
             )}
+            </motion.g>
           </g>
         )}
       </motion.svg>

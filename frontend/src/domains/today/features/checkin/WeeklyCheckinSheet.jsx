@@ -5,7 +5,7 @@ import { submitCheckin } from '../../../../lib/checkin/checkin-api.js'
 
 const JOINT_AREAS = [
   { id: 'neck', name: 'گردن و مهره‌های گردنی', icon: '👤' },
-  { id: 'shoulder', name: 'سرشانه و تاندون روتاتور کاف', icon: '💪' },
+  { id: 'shoulder', name: 'سرشانه و روتاتور کاف', icon: '💪' },
   { id: 'elbow', name: 'آرنج و تاندون‌های بازو', icon: '🦾' },
   { id: 'lower_back', name: 'کمر و فیله‌های کمری', icon: '🧍' },
   { id: 'knee', name: 'زانو و کشکک / مینیسک', icon: '🦵' },
@@ -20,23 +20,83 @@ const SLEEP_QUALITIES = [
   { id: 'poor', name: 'ضعیف و نامنظم', icon: '😫' },
 ]
 
+const DEFAULT_COACH_TASKS = [
+  {
+    id: 't_photos',
+    title: '📸 ثبت عکس‌های فیگور ۴ جهته ناشتا',
+    desc: 'نمای روبرو، پشت، پهلوی چپ و راست در نور یکنواخت و طبیعی',
+    required: true,
+  },
+  {
+    id: 't_metrics',
+    title: '⚖️ ثبت وزن ناشتا و اندازه دور کمر',
+    desc: 'ثبت دقیق وزن اول صبح پس از تخلیه و پیش از صبحانه',
+    required: true,
+  },
+  {
+    id: 't_sleep',
+    title: '💤 سنجش کیفیت خواب و سطح انرژی',
+    desc: 'بررسی ریکاوری سیستم عصبی، ساعات خواب شبانه و خستگی عضلانی',
+    required: true,
+  },
+  {
+    id: 't_joints',
+    title: '🩺 پایش دردهای مفصلی و تاندونی',
+    desc: 'گزارش هرگونه درد حین اجرای حرکات سنگین جهت تنظیم تمرین',
+    required: false,
+  },
+  {
+    id: 't_adherence',
+    title: '🥗 درصد پایبندی به رژیم و مکمل‌ها',
+    desc: 'میزان تعهد به گرم پروتئین، کالری روزانه و مکمل‌های ورزشی',
+    required: true,
+  },
+  {
+    id: 't_notes',
+    title: '💬 یادداشت اختصاصی و سوالات برای مربی',
+    desc: 'ثبت نکات خاص، احساس نیاز به تغییر وزنه، تمرین یا وعده‌ها',
+    required: false,
+  },
+]
+
+const QUICK_TAGS = [
+  'افزایش توان در وزنه‌ها',
+  'انرژی عالی حین تمرین',
+  'افت انرژی در اواخر تمرین',
+  'خستگی عضلانی زیاد',
+  'پایبندی ۱۰۰٪ به ماکروها',
+  'نیاز به تغییر روز استراحت',
+  'حجم رژیم زیاد بود',
+  'کیفیت خواب عالی',
+]
+
 export default function WeeklyCheckinSheet({
   S,
   user,
   close,
   onCheckinSuccess,
-  coachName = 'مربی اختصاصی',
+  coachName = 'استاد امینی',
   coachId = '',
   existingCheckin = null,
 }) {
   const [viewExisting, setViewExisting] = useState(
     Boolean(existingCheckin && (existingCheckin.status === 'pending_review' || existingCheckin.status === 'reviewed'))
   )
-  const [step, setStep] = useState(1) // 1: Photos, 2: Metrics, 3: Joint Pain, 4: Adherence & Notes
+  // Steps: 1: Coach Directives & Tasks, 2: Photos, 3: Biometrics & Sleep, 4: Joint Health, 5: Adherence & Message
+  const [step, setStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [successMessage, setSuccessMessage] = useState(null)
 
-  // 1. Photos state (4 angles: Front, Back, Left, Right)
+  // 1. Tasks completion checklist
+  const [completedTaskIds, setCompletedTaskIds] = useState(['t_photos', 't_metrics', 't_sleep', 't_adherence'])
+
+  const toggleTask = taskId => {
+    setCompletedTaskIds(prev =>
+      prev.includes(taskId) ? prev.filter(id => id !== taskId) : [...prev, taskId]
+    )
+  }
+
+  // 2. Photos state (4 angles)
   const [photos, setPhotos] = useState({
     front: null,
     back: null,
@@ -44,7 +104,7 @@ export default function WeeklyCheckinSheet({
     right: null,
   })
 
-  // 2. Metrics state
+  // 3. Metrics state
   const lastWeight = useMemo(() => {
     if (Array.isArray(S?.bodyweight) && S.bodyweight.length > 0) {
       return S.bodyweight[0]?.w || 80
@@ -52,21 +112,30 @@ export default function WeeklyCheckinSheet({
     return S?.profile?.weightKg || 80
   }, [S?.bodyweight, S?.profile?.weightKg])
 
+  const lastWaist = useMemo(() => {
+    const m = S?.measurements?.[0]?.waist
+    return m ? Number(m) : ''
+  }, [S?.measurements])
+
   const [fastingWeight, setFastingWeight] = useState(String(lastWeight))
+  const [waistCircumference, setWaistCircumference] = useState(lastWaist ? String(lastWaist) : '')
   const [avgSleepHours, setAvgSleepHours] = useState('7.5')
   const [sleepQuality, setSleepQuality] = useState('good')
   const [energyLevel, setEnergyLevel] = useState(4)
+  const [stressLevel, setStressLevel] = useState(2)
+  const [waterLiters, setWaterLiters] = useState('3.0')
 
-  // 3. Joint Pain State
+  // 4. Joint Pain State
   const [hasJointPain, setHasJointPain] = useState(false)
-  const [selectedJoints, setSelectedJoints] = useState({}) // { [jointId]: { severity: 'mild'|'moderate'|'severe', note: '' } }
+  const [selectedJoints, setSelectedJoints] = useState({})
 
-  // 4. Adherence & Notes
+  // 5. Adherence & Notes
   const [dietAdherence, setDietAdherence] = useState(90)
   const [workoutAdherence, setWorkoutAdherence] = useState(95)
+  const [supplementAdherence, setSupplementAdherence] = useState(90)
   const [traineeNotes, setTraineeNotes] = useState('')
 
-  // Handle image upload from file or camera
+  // Handle photo upload
   const handlePhotoUpload = (angleKey, e) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -77,7 +146,7 @@ export default function WeeklyCheckinSheet({
     reader.readAsDataURL(file)
   }
 
-  // Toggle joint pain
+  // Joint pain handlers
   const toggleJoint = jointId => {
     setSelectedJoints(prev => {
       const next = { ...prev }
@@ -104,6 +173,11 @@ export default function WeeklyCheckinSheet({
     }))
   }
 
+  const handleAddQuickTag = tag => {
+    if (traineeNotes.includes(tag)) return
+    setTraineeNotes(prev => (prev ? `${prev} • ${tag}` : tag))
+  }
+
   // Submit check-in
   const handleSubmitCheckin = async () => {
     setIsSubmitting(true)
@@ -119,17 +193,22 @@ export default function WeeklyCheckinSheet({
 
     const payload = {
       coachId: coachId || S?.profile?.dedicatedCoachId || '',
-      coachName: coachName || S?.profile?.dedicatedCoachName || 'مربی رسمی',
+      coachName: coachName || S?.profile?.dedicatedCoachName || 'استاد امینی',
       userName: user?.name || S?.profile?.name || 'ورزشکار',
       fastingWeightKg: Number(fastingWeight) || lastWeight,
+      waistCircumferenceCm: Number(waistCircumference) || null,
       avgSleepHours: Number(avgSleepHours) || 7.5,
       sleepQuality,
       energyLevel,
+      stressLevel,
+      waterLiters: Number(waterLiters) || 3.0,
       dietAdherencePct: Number(dietAdherence),
       workoutAdherencePct: Number(workoutAdherence),
+      supplementAdherencePct: Number(supplementAdherence),
       jointPain: hasJointPain ? formattedJoints : [],
       photos,
       traineeNotes: traineeNotes.trim(),
+      tasksCompleted: completedTaskIds,
       submittedAt: new Date().toISOString(),
     }
 
@@ -137,7 +216,7 @@ export default function WeeklyCheckinSheet({
       const res = await submitCheckin(payload)
       setIsSubmitting(false)
       if (res.ok) {
-        setSuccessMessage('فرم ارزیابی هفتگی با موفقیت برای مربی ارسال شد!')
+        setSuccessMessage('فرم ارزیابی هوشمند با موفقیت به مربی ارسال شد!')
         onCheckinSuccess?.(res.checkin)
         setTimeout(() => {
           close?.()
@@ -154,8 +233,16 @@ export default function WeeklyCheckinSheet({
   const photoAngles = [
     { key: 'front', label: 'نمای روبرو (Front)', cue: 'دست‌ها کنار بدن، شانه‌ها باز، شکم بدون انقباض شدید' },
     { key: 'back', label: 'نمای پشت (Back)', cue: 'پشت به دوربین، عضلات فیله و زیربغل مشخص' },
-    { key: 'left', label: 'پهلوی چپ (Left Side)', cue: 'دید جانبی راستا، زاویه ۹۰ درجه نسبت به دوربین' },
-    { key: 'right', label: 'پهلوی راست (Right Side)', cue: 'زاویه دید نیم‌رخ، وضعیت ستون فقرات و شکم' },
+    { key: 'left', label: 'پهلوی چپ (Left Side)', cue: 'دید جانبی، زاویه ۹۰ درجه نسبت به دوربین' },
+    { key: 'right', label: 'پهلوی راست (Right Side)', cue: 'وضعیت ستون فقرات و نمای جانبی شکم' },
+  ]
+
+  const stepsList = [
+    { s: 1, title: 'ابلاغیه مربی' },
+    { s: 2, title: 'عکس فیگور' },
+    { s: 3, title: 'وزن و خواب' },
+    { s: 4, title: 'سلامت مفاصل' },
+    { s: 5, title: 'پایبندی و پیام' },
   ]
 
   return (
@@ -176,7 +263,7 @@ export default function WeeklyCheckinSheet({
               </span>
             </div>
             <p className="text-xs text-[var(--label-2)] m-0 mt-0.5">
-              مربی ناظر: {coachName} • پایش فیگور، خواب، انرژی و سلامت مفاصل
+              مربی ناظر: {coachName} • پایش تسک‌ها، فیگور، خواب و سلامت مفاصل
             </p>
           </div>
         </div>
@@ -260,7 +347,7 @@ export default function WeeklyCheckinSheet({
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-              <span className="text-[10px] text-[var(--label-3)] block">پایبندی به رژیم</span>
+              <span className="text-[10px] text-[var(--label-3)] block">پایبندی رژیم</span>
               <span className="font-mono font-black text-xs text-emerald-600 mt-0.5 block">
                 ٪{toPersianDigits(existingCheckin.dietAdherencePct || 0)}
               </span>
@@ -313,29 +400,24 @@ export default function WeeklyCheckinSheet({
         /* Fill Form Mode */
         <>
           {/* Stepper Progress Indicator */}
-          <div className="py-2 px-1 border-b border-black/5 dark:border-white/10 flex items-center justify-between text-xs font-bold text-[var(--label-2)] mt-2">
-            {[
-              { s: 1, title: 'عکس فیگور' },
-              { s: 2, title: 'وزن و خواب' },
-              { s: 3, title: 'سلامت مفاصل' },
-              { s: 4, title: 'پایبندی و پیام' },
-            ].map(it => {
+          <div className="py-2.5 px-1 border-b border-black/5 dark:border-white/10 flex items-center justify-between text-xs font-bold text-[var(--label-2)] mt-1 overflow-x-auto scrollbar-none">
+            {stepsList.map(it => {
               const isDone = step > it.s
               const isCurr = step === it.s
               return (
                 <div
                   key={it.s}
                   onClick={() => setStep(it.s)}
-                  className={`flex items-center gap-1.5 cursor-pointer transition-all ${
+                  className={`flex items-center gap-1.5 cursor-pointer transition-all shrink-0 px-1 ${
                     isCurr ? 'text-emerald-600 dark:text-emerald-400 font-black' : isDone ? 'text-[var(--label)]' : 'opacity-50'
                   }`}
                 >
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 ${
                     isCurr ? 'bg-emerald-600 text-white' : isDone ? 'bg-emerald-500/20 text-emerald-600' : 'bg-black/10 dark:bg-white/10'
                   }`}>
                     {isDone ? '✓' : toPersianDigits(it.s)}
                   </div>
-                  <span className="text-[11px]">{it.title}</span>
+                  <span className="text-[10.5px] whitespace-nowrap">{it.title}</span>
                 </div>
               )
             })}
@@ -355,8 +437,99 @@ export default function WeeklyCheckinSheet({
               </div>
             ) : (
               <>
-                {/* Step 1: 4-Angle Physique Photos */}
+                {/* STEP 1: Coach Directives & Tasks Checklist */}
                 {step === 1 && (
+                  <div className="space-y-3.5">
+                    {/* Coach Directive / Announcement Card */}
+                    <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-blue-500/10 border border-emerald-500/20 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">📢</span>
+                          <span className="font-black text-xs text-emerald-800 dark:text-emerald-300">
+                            پیام و ابلاغیه مربی ({coachName}):
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">
+                          هفته جاری
+                        </span>
+                      </div>
+
+                      <p className="text-[11.5px] text-[var(--label)] leading-relaxed m-0">
+                        {existingCheckin?.coachFeedback?.comment
+                          ? existingCheckin.coachFeedback.comment
+                          : `سلام قهرمان! به موعد ارزیابی هفتگی رسیدیم. با توجه به فاز هایپرتروفی و شدت تمرینات، ارسال دقیق عکس‌های فیگور، وزن ناشتا و وضعیت مفاصل برای تصمیم‌گیری در مورد پیشروی وزنه‌ها و کالری الزامی است.`}
+                      </p>
+
+                      <div className="pt-2 border-t border-emerald-500/15 flex items-center justify-between text-[10.5px] text-[var(--label-2)]">
+                        <span>🎯 فاز: هایپرتروفی و افزایش توده خالص</span>
+                        <span>⏱ مهلت ارسال: تا پایان امشب</span>
+                      </div>
+                    </div>
+
+                    {/* Coach Tasks Checklist */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-extrabold text-xs text-[var(--label)]">
+                          تسک‌ها و تکالیف تعیین‌شده توسط مربی:
+                        </span>
+                        <span className="text-[10.5px] text-emerald-600 font-bold">
+                          {toPersianDigits(completedTaskIds.length)} از {toPersianDigits(DEFAULT_COACH_TASKS.length)} انجام شده
+                        </span>
+                      </div>
+
+                      <div className="space-y-2">
+                        {DEFAULT_COACH_TASKS.map(task => {
+                          const isDone = completedTaskIds.includes(task.id)
+                          return (
+                            <div
+                              key={task.id}
+                              onClick={() => toggleTask(task.id)}
+                              className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
+                                isDone
+                                  ? 'bg-emerald-500/5 border-emerald-500/25 text-[var(--label)]'
+                                  : 'bg-[var(--surface-2)] border-black/5 dark:border-white/10 text-[var(--label-2)]'
+                              }`}
+                            >
+                              <div className={`w-5 h-5 rounded-lg flex items-center justify-center text-xs mt-0.5 shrink-0 border ${
+                                isDone
+                                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                                  : 'border-black/20 dark:border-white/20 bg-[var(--surface)]'
+                              }`}>
+                                {isDone ? '✓' : ''}
+                              </div>
+
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between">
+                                  <span className={`text-xs font-bold block ${isDone ? 'text-[var(--label)]' : 'text-[var(--label-2)]'}`}>
+                                    {task.title}
+                                  </span>
+                                  {task.required && (
+                                    <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-md shrink-0">
+                                      الزامی
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-[10.5px] text-[var(--label-3)] block mt-0.5 leading-snug">
+                                  {task.desc}
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300 flex items-center gap-2">
+                      <Icon name="info" size={16} className="shrink-0" />
+                      <span className="text-[11px] leading-relaxed">
+                        با زدن «شروع تکمیل ارزیابی»، اطلاعات و عکس‌های خود را در ۴ مرحله بعد ثبت کنید تا برای مربی ارسال شود.
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 2: 4-Angle Physique Photos */}
+                {step === 2 && (
                   <div className="space-y-3.5">
                     <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300">
                       <span className="font-black text-xs block mb-1">📸 راهنمای ثبت عکس‌های فیگور:</span>
@@ -414,30 +587,55 @@ export default function WeeklyCheckinSheet({
                   </div>
                 )}
 
-                {/* Step 2: Weight, Sleep & Daily Energy */}
-                {step === 2 && (
+                {/* STEP 3: Weight, Waist, Sleep & Energy */}
+                {step === 3 && (
                   <div className="space-y-3.5">
-                    {/* Fasting Weight */}
-                    <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <label className="font-black text-xs text-[var(--label)]">
-                          وزن ناشتای امروز (Fasting Bodyweight):
-                        </label>
-                        <span className="text-[10px] text-[var(--label-3)]">
-                          وزن ثبت‌شده قبلی: {toPersianDigits(lastWeight)} kg
-                        </span>
+                    {/* Fasting Weight & Waist */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="font-black text-xs text-[var(--label)]">
+                            وزن ناشتای امروز:
+                          </label>
+                          <span className="text-[10px] text-[var(--label-3)]">
+                            قبلی: {toPersianDigits(lastWeight)} kg
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="number"
+                            step="0.1"
+                            value={fastingWeight}
+                            onChange={e => setFastingWeight(e.target.value)}
+                            className="flex-1 px-3 py-2 rounded-xl border border-black/10 dark:border-white/10 bg-[var(--surface)] text-sm font-mono font-bold text-[var(--label)] focus:outline-none focus:border-emerald-500"
+                            placeholder="78.5"
+                          />
+                          <span className="text-xs font-bold text-[var(--label-2)]">کیلوگرم</span>
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="number"
-                          step="0.1"
-                          value={fastingWeight}
-                          onChange={e => setFastingWeight(e.target.value)}
-                          className="flex-1 px-3 py-2 rounded-xl border border-black/10 dark:border-white/10 bg-[var(--surface)] text-sm font-mono font-bold text-[var(--label)] focus:outline-none focus:border-emerald-500"
-                          placeholder="78.5"
-                        />
-                        <span className="text-xs font-bold text-[var(--label-2)]">کیلوگرم</span>
+                      <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="font-black text-xs text-[var(--label)]">
+                            اندازه دور کمر ناشتا:
+                          </label>
+                          <span className="text-[10px] text-[var(--label-3)]">
+                            اختیاری
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="number"
+                            step="0.5"
+                            value={waistCircumference}
+                            onChange={e => setWaistCircumference(e.target.value)}
+                            className="flex-1 px-3 py-2 rounded-xl border border-black/10 dark:border-white/10 bg-[var(--surface)] text-sm font-mono font-bold text-[var(--label)] focus:outline-none focus:border-emerald-500"
+                            placeholder="82.0"
+                          />
+                          <span className="text-xs font-bold text-[var(--label-2)]">سانتی‌متر</span>
+                        </div>
                       </div>
                     </div>
 
@@ -466,7 +664,7 @@ export default function WeeklyCheckinSheet({
 
                       <div>
                         <span className="text-[11px] font-bold text-[var(--label-2)] block mb-1.5">
-                          کیفیت خواب و احساس سرزندگی صبحگاهی:
+                          کیفیت خواب و بازیابی زیستی:
                         </span>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                           {SLEEP_QUALITIES.map(sq => (
@@ -488,39 +686,64 @@ export default function WeeklyCheckinSheet({
                       </div>
                     </div>
 
-                    {/* Energy & Recovery Rating */}
-                    <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <label className="font-black text-xs text-[var(--label)]">
-                          سطح انرژی و آمادگی بدنی حین تمرینات (۱ تا ۵):
-                        </label>
-                        <span className="font-mono font-bold text-amber-500 text-sm">
-                          {'★'.repeat(energyLevel)}{'☆'.repeat(5 - energyLevel)}
-                        </span>
+                    {/* Energy & Stress */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="font-black text-xs text-[var(--label)]">
+                            سطح انرژی حین تمرین (۱ تا ۵):
+                          </label>
+                          <span className="font-mono font-bold text-amber-500 text-sm">
+                            {'★'.repeat(energyLevel)}{'☆'.repeat(5 - energyLevel)}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-5 gap-1 text-center">
+                          {[1, 2, 3, 4, 5].map(lvl => (
+                            <button
+                              key={lvl}
+                              type="button"
+                              onClick={() => setEnergyLevel(lvl)}
+                              className={`py-1.5 rounded-xl border font-bold text-xs cursor-pointer transition-all ${
+                                energyLevel === lvl
+                                  ? 'bg-amber-500 text-stone-950 border-amber-500'
+                                  : 'bg-[var(--surface)] border-black/5 dark:border-white/5 text-[var(--label-2)]'
+                              }`}
+                            >
+                              {toPersianDigits(lvl)}
+                            </button>
+                          ))}
+                        </div>
                       </div>
 
-                      <div className="grid grid-cols-5 gap-1.5 text-center">
-                        {[1, 2, 3, 4, 5].map(lvl => (
-                          <button
-                            key={lvl}
-                            type="button"
-                            onClick={() => setEnergyLevel(lvl)}
-                            className={`py-2 rounded-xl border font-bold text-xs cursor-pointer transition-all ${
-                              energyLevel === lvl
-                                ? 'bg-amber-500 text-stone-950 border-amber-500 shadow-2xs'
-                                : 'bg-[var(--surface)] border-black/5 dark:border-white/5 text-[var(--label-2)]'
-                            }`}
-                          >
-                            {toPersianDigits(lvl)}
-                          </button>
-                        ))}
+                      <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="font-black text-xs text-[var(--label)]">
+                            میزان مصرف آب روزانه:
+                          </label>
+                          <span className="font-mono font-bold text-blue-600 text-xs">
+                            {toPersianDigits(waterLiters)} لیتر
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="range"
+                            min="1.5"
+                            max="6.0"
+                            step="0.5"
+                            value={waterLiters}
+                            onChange={e => setWaterLiters(e.target.value)}
+                            className="w-full accent-blue-600 cursor-pointer"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* Step 3: Joint Pain & Musculoskeletal Health */}
-                {step === 3 && (
+                {/* STEP 4: Joint Pain & Musculoskeletal Health */}
+                {step === 4 && (
                   <div className="space-y-3.5">
                     <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 flex items-center justify-between">
                       <div>
@@ -528,7 +751,7 @@ export default function WeeklyCheckinSheet({
                           آیا در این هفته احساس درد مفصل یا آسیب‌دیدگی داشته‌اید؟
                         </span>
                         <span className="text-[10.5px] text-[var(--label-3)]">
-                          گزارش درد به مربی اجازه می‌دهد حرکات خطرزا را اصلاح کند.
+                          گزارش درد به مربی اجازه می‌دهد حرکات خطرزا را فوراً اصلاح کند.
                         </span>
                       </div>
 
@@ -617,14 +840,14 @@ export default function WeeklyCheckinSheet({
                   </div>
                 )}
 
-                {/* Step 4: Adherence & Notes to Coach */}
-                {step === 4 && (
+                {/* STEP 5: Adherence & Message to Coach */}
+                {step === 5 && (
                   <div className="space-y-3.5">
                     {/* Diet Adherence */}
                     <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
                       <div className="flex items-center justify-between">
                         <label className="font-black text-xs text-[var(--label)]">
-                          درصد پایبندی به رژیم غذایی تجویزی مربی:
+                          درصد پایبندی به رژیم غذایی تجویزی:
                         </label>
                         <span className="font-mono font-bold text-emerald-600 text-xs">
                           ٪{toPersianDigits(dietAdherence)}
@@ -662,16 +885,35 @@ export default function WeeklyCheckinSheet({
                       />
                     </div>
 
-                    {/* Personal Notes to Coach */}
+                    {/* Quick Tags */}
+                    <div>
+                      <span className="text-[11px] font-bold text-[var(--label-2)] block mb-1.5">
+                        برچسب‌های سریع وضعیت هفته:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {QUICK_TAGS.map(tag => (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => handleAddQuickTag(tag)}
+                            className="px-2.5 py-1 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 text-[10.5px] font-medium text-[var(--label-2)] hover:border-emerald-500/50 hover:text-emerald-600 transition-colors cursor-pointer"
+                          >
+                            + {tag}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Trainee Message */}
                     <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-1.5">
                       <label className="font-black text-xs text-[var(--label)] block">
-                        پیام و توضیحات اختیاری شما به {coachName}:
+                        پیام، توضیحات و سوالات شما به {coachName}:
                       </label>
                       <textarea
                         rows={3}
                         value={traineeNotes}
                         onChange={e => setTraineeNotes(e.target.value)}
-                        placeholder="اگر احساس خستگی، ضعف در عضله خاص، یا درخواست تغییر در وعده یا حرکتی دارید، اینجا بنویسید..."
+                        placeholder="اگر احساس خستگی، ضعف در عضله خاص یا درخواست تغییر در وعده یا حرکتی دارید، اینجا بنویسید..."
                         className="w-full p-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-[var(--surface)] text-xs text-[var(--label)] focus:outline-none focus:border-emerald-500 resize-none leading-relaxed"
                       />
                     </div>
@@ -696,13 +938,13 @@ export default function WeeklyCheckinSheet({
                 <div />
               )}
 
-              {step < 4 ? (
+              {step < 5 ? (
                 <button
                   type="button"
                   onClick={() => setStep(s => s + 1)}
                   className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-xs cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  <span>مرحله بعد</span>
+                  <span>{step === 1 ? 'شروع تکمیل ارزیابی' : 'مرحله بعد'}</span>
                   <Icon name="chevronLeft" size={12} />
                 </button>
               ) : (

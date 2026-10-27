@@ -5,12 +5,16 @@ import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import { baseLang, getLang } from '../../lib/i18n/i18n.js'
 import { isAddonActive, toggleAddon } from '../../lib/addons/addon-store.js'
 import {
-  healthStatus,
-  loadHealth,
-  enableHealth,
-  disableHealth,
-  openHealthConnect,
-  syncHealthVitalsToBackend,
+  getProviderType,
+  getProviderStatus,
+  enableHealthProvider,
+  disableHealthProvider,
+  loadHealthConfig,
+  openHealthSettings,
+  syncHealth,
+  HEALTH_PROVIDERS
+} from '../../lib/app/health-provider.js'
+import {
   readHealthAggregates,
   readHealthVitals,
 } from '../../lib/app/health-sync.js'
@@ -159,15 +163,22 @@ const BIOMETRIC_CARDS = [
  */
 export default function HealthConnectModalSheet({ S, update, toast, close, isFa: isFaProp }) {
   const isFa = isFaProp !== undefined ? isFaProp : baseLang(getLang()) === 'fa'
+  const [providerType, setProviderType] = useState(HEALTH_PROVIDERS.NONE)
   const [statusInfo, setStatusInfo] = useState({ status: 'checking', granted: false })
   const [healthConfig, setHealthConfig] = useState({ on: false, written: {}, at: 0 })
   const [syncing, setSyncing] = useState(false)
   const [liveVitals, setLiveVitals] = useState(null)
 
+  const isAppleHealth = providerType === HEALTH_PROVIDERS.HEALTHKIT
+  const providerLabel = isAppleHealth
+    ? (isFa ? 'Apple Health' : 'Apple Health')
+    : (isFa ? 'Health Connect' : 'Google Health Connect')
+
   useEffect(() => {
     let mounted = true
-    Promise.all([healthStatus(), loadHealth()]).then(([st, cfg]) => {
+    Promise.all([getProviderType(), getProviderStatus(), loadHealthConfig()]).then(([pType, st, cfg]) => {
       if (!mounted) return
+      setProviderType(pType)
       setStatusInfo(st || { status: 'unsupported', granted: false })
       setHealthConfig(cfg || { on: false, written: {}, at: 0 })
     }).catch(() => {})
@@ -178,23 +189,23 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
   const handleToggleMaster = async () => {
     if (healthConfig.on) {
       try {
-        const next = await disableHealth({ removeWritten: false })
+        const next = await disableHealthProvider({ removeWritten: false })
         setHealthConfig(next)
-        toast(isFa ? 'همگام‌سازی با Health Connect متوقف شد' : 'Health Connect sync paused')
+        toast(isFa ? `همگام‌سازی با ${providerLabel} متوقف شد` : `${providerLabel} sync paused`)
       } catch (err) {
         toast(isFa ? 'خطا در توقف سرویس' : 'Failed to stop service')
       }
     } else {
       try {
-        const res = await enableHealth(S)
+        const res = await enableHealthProvider(S)
         if (res.ok) {
-          setHealthConfig(res.health || (await loadHealth()))
-          toast(isFa ? 'اتصال به Health Connect برقرار شد' : 'Connected to Health Connect')
+          setHealthConfig(res.health || (await loadHealthConfig()))
+          toast(isFa ? `اتصال به ${providerLabel} برقرار شد` : `Connected to ${providerLabel}`)
         } else {
           toast(isFa ? 'مجوز دسترسی داده نشد یا برنامه موجود نیست' : 'Permission denied or app missing')
         }
       } catch (err) {
-        toast(isFa ? 'خطا در فعال‌سازی Health Connect' : 'Error enabling Health Connect')
+        toast(isFa ? `خطا در فعال‌سازی ${providerLabel}` : `Error enabling ${providerLabel}`)
       }
     }
   }
@@ -202,14 +213,14 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
   const handleManualSync = async () => {
     setSyncing(true)
     try {
-      const res = await syncHealthVitalsToBackend()
+      const res = await syncHealth(S, { delta: false })
       const [aggs, vitals] = await Promise.all([
         readHealthAggregates().catch(() => null),
         readHealthVitals().catch(() => null)
       ])
       setLiveVitals({ aggs, vitals })
 
-      const updated = await loadHealth()
+      const updated = await loadHealthConfig()
       setHealthConfig(updated)
 
       if (res?.ok) {
@@ -226,12 +237,8 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
 
   const handleOpenSystemSettings = async () => {
     try {
-      const res = await openHealthConnect()
-      if (res?.ok) {
-        toast(isFa ? 'برنامه Health Connect باز شد' : 'Opened Health Connect settings')
-      } else {
-        toast(isFa ? 'تنظیمات سیستمی Health Connect تنها در دستگاه‌های اندرویدی قابل باز شدن است' : 'Health Connect system settings available on Android only')
-      }
+      await openHealthSettings()
+      toast(isFa ? `تنظیمات ${providerLabel} باز شد` : `Opened ${providerLabel} settings`)
     } catch (err) {
       toast(isFa ? 'خطا در باز کردن تنظیمات سیستم' : 'Error opening system settings')
     }
@@ -292,7 +299,7 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
             <CardIcon name="sensors" tone="emerald" size="md" />
             <div>
               <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 900, color: 'var(--label)', letterSpacing: '-0.02em' }}>
-                {isFa ? 'مدیریت داده‌های Health Connect' : 'Google Health Connect'}
+                {isFa ? `مدیریت داده‌های ${providerLabel}` : (isAppleHealth ? 'Apple Health (HealthKit)' : 'Google Health Connect')}
               </h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
                 <span style={{
@@ -418,10 +425,12 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
                 <CardIcon name="dumbbell" tone="blue" size="sm" />
                 <div>
                   <div style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--label)' }}>
-                    {isFa ? 'ارسال تمرینات به هلث کانکت (Write)' : 'Export Workouts & Logs'}
+                    {isFa ? `ارسال تمرینات به ${providerLabel} (Write)` : `Export Workouts to ${providerLabel}`}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--label-2)', marginTop: 2 }}>
-                    {isFa ? 'ذخیره تمرین‌ها برای Google Fit، سامسونگ و برنامه‌های دیگر' : 'Sync finished sessions with system health ecosystem'}
+                    {isFa
+                      ? (isAppleHealth ? 'ذخیره تمرین‌ها در Apple Health و همگام با اکوسیستم اپل' : 'ذخیره تمرین‌ها برای Google Fit، سامسونگ و برنامه‌های دیگر')
+                      : (isAppleHealth ? 'Sync finished sessions with Apple HealthKit ecosystem' : 'Sync finished sessions with system health ecosystem')}
                   </div>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import Icon from '../../../../components/ui/Icon.jsx'
 
@@ -79,6 +80,13 @@ export default function StepOccupationReaction({
   onNext,
 }) {
   const data = OCCUPATION_REACTIONS[occupation] || OCCUPATION_REACTIONS.student
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onNext()
+    }, 3000)
+    return () => clearTimeout(timer)
+  }, [onNext])
 
   return (
     <motion.div

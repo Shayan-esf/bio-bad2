@@ -81,7 +81,14 @@ export async function exportBackupZip(S, { media = mediaStore, fetchOne = null, 
   return { blob, included: entries.length - 2, missing }
 }
 
-const isBackup = d => !!d && typeof d === 'object' && !Array.isArray(d) && Array.isArray(d.workouts) && Array.isArray(d.routines)
+export const isBackup = d => {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return false
+  if (Array.isArray(d.workouts) || Array.isArray(d.routines)) return true
+  if (d.profile && typeof d.profile === 'object') return true
+  if (d.state && typeof d.state === 'object' && (d.state.profile || Array.isArray(d.state.workouts) || Array.isArray(d.state.routines))) return true
+  if (d.fullName || d.heightCm || d.weightKg || d.specialty || d.sports || d.goal) return true
+  return false
+}
 
 const notBackup = () => Object.assign(new Error('not an openGym backup'), { code: 'not-backup' })
 
@@ -93,6 +100,24 @@ export function backupImportError(e) {
   if (e?.code === 'compressed') return t('That zip was repacked. Import the original backup file.')
   if (e?.code === 'not-backup' || e?.code === 'not-zip' || e?.code === 'encrypted' || e instanceof SyntaxError) return t('That file isn’t an openGym backup.')
   return t('Couldn’t read that file.')
+}
+
+/**
+ * Normalizes an imported raw state or profile payload into a valid app state structure.
+ */
+function normalizeImportedState(state) {
+  let s = state
+  if (s?.state && typeof s.state === 'object') {
+    s = s.state
+  }
+  // Standalone profile object imported directly
+  if (!s.profile && (s.fullName || s.heightCm || s.weightKg || s.specialty || s.sports || s.goal)) {
+    s = { profile: { ...s } }
+  }
+  if (!Array.isArray(s.workouts)) s.workouts = []
+  if (!Array.isArray(s.routines)) s.routines = []
+  if (!Array.isArray(s.bodyweight)) s.bodyweight = []
+  return s
 }
 
 /**
@@ -110,6 +135,7 @@ export async function readBackupFile(file) {
     if (!json) throw notBackup()
     state = JSON.parse(await json.blob.text())
     if (!isBackup(state)) throw notBackup()
+    state = normalizeImportedState(state)
     const wanted = new Set(referencedFiles(state).map(f => f.hash))
     const seen = new Set()
     for (const e of entries) {
@@ -121,6 +147,7 @@ export async function readBackupFile(file) {
   } else {
     state = JSON.parse(await file.text())
     if (!isBackup(state)) throw notBackup()
+    state = normalizeImportedState(state)
   }
   return { state: sanitizeCustomMedia(state), files, zip }
 }

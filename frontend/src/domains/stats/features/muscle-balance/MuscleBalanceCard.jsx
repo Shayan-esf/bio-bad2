@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { workoutAt } from '../../../../lib/history/history.js'
 import { fmtNum, fmtDate, todayISO, weekStartOf, exerciseNameText } from '../../../../lib/i18n/format.js'
+import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
 import { t, tn, getLang, baseLang } from '../../../../lib/i18n/i18n.js'
 import { exerciseHistorySheet } from '../../../../sheets.jsx'
 import Icon from '../../../../components/ui/Icon.jsx'

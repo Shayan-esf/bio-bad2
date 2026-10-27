@@ -9,6 +9,7 @@ import {
   TOTAL_QUESTIONNAIRE_QUESTIONS,
   profileOf,
   withProfileUpdated,
+  ensureHydratedProfileOnImport,
   FITNESS_GOALS,
   SPECIALTY_OPTIONS,
   SPECIALTY_SPORTS,
@@ -341,6 +342,50 @@ describe('profile-model', () => {
       for (const sport of expectedSports) {
         expect(SPECIALTY_SPORTS).toContain(sport)
       }
+    })
+  })
+
+  describe('ensureHydratedProfileOnImport', () => {
+    it('marks onboarding as completed and dismisses trial program upon importing state', () => {
+      const rawState = {
+        workouts: [{ id: 'w1', name: 'سینه' }],
+        routines: [{ id: 'r1', name: 'تمرین الف' }, { id: 'r2', name: 'تمرین ب' }],
+        bodyweight: [{ d: '2026-10-25', w: 79.5 }],
+        profile: {
+          fullName: 'شایان اصفهانی‌زاده',
+        },
+      }
+      const hydrated = ensureHydratedProfileOnImport(rawState)
+      expect(hydrated.profile.onboardingDone).toBe(true)
+      expect(hydrated.profile.onboardingSkipped).toBe(false)
+      expect(typeof hydrated.profile.onboardingCompletedAt).toBe('number')
+      expect(hydrated.profile.fullName).toBe('شایان اصفهانی‌زاده')
+      expect(hydrated.profile.firstName).toBe('شایان')
+      expect(hydrated.profile.lastName).toBe('اصفهانی‌زاده')
+      expect(hydrated.profile.weightKg).toBe(79.5)
+      expect(hydrated.profile.workoutDaysPerWeek).toBe(2)
+      expect(hydrated.profile.specialty).toBe('athlete')
+      expect(hydrated.profile.sports).toEqual(['بدنسازی'])
+      expect(hydrated.trialPlanAdopted).toBe(true)
+      expect(hydrated.trialPlanDismissed).toBe(true)
+    })
+
+    it('handles raw profile payload without nested profile key', () => {
+      const rawProfilePayload = {
+        fullName: 'مهسا راد',
+        heightCm: 168,
+        weightKg: 58,
+        goal: 'fat_loss',
+        specialty: 'athlete',
+        sports: ['پیلاتس', 'دویدن'],
+      }
+      const hydrated = ensureHydratedProfileOnImport(rawProfilePayload)
+      expect(hydrated.profile.onboardingDone).toBe(true)
+      expect(hydrated.profile.fullName).toBe('مهسا راد')
+      expect(hydrated.profile.heightCm).toBe(168)
+      expect(hydrated.profile.weightKg).toBe(58)
+      expect(hydrated.profile.sports).toEqual(['پیلاتس', 'دویدن'])
+      expect(hydrated.profile.goal).toBe('fat_loss')
     })
   })
 })

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 
 export default function StepObstaclesReaction({
@@ -6,6 +7,13 @@ export default function StepObstaclesReaction({
   onNext,
 }) {
   const hasObstacles = obstacles.length > 0 && !obstacles.includes('هیچ‌کدوم، سد راهم نیست')
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onNext()
+    }, 3000)
+    return () => clearTimeout(timer)
+  }, [onNext])
 
   return (
     <motion.div

@@ -121,6 +121,28 @@ function loadInitialState() {
         feelings: parsed.feelings || [],
         obstacles: parsed.obstacles || [],
         philosophyPriority: parsed.philosophyPriority || 'diet_first',
+        workoutDays: parsed.workoutDays || 3,
+        targetMuscles: parsed.targetMuscles || ['all'],
+        fitnessLevel: parsed.fitnessLevel || 'advanced',
+        previousJourney: parsed.previousJourney || 'reached_lost',
+        injuries: parsed.injuries || [],
+        workoutIntensity: parsed.workoutIntensity || 'challenging',
+        workoutDuration: parsed.workoutDuration || 60,
+        mindsetStatements: parsed.mindsetStatements || [],
+        dailyMeals: parsed.dailyMeals || '3',
+        allergies: parsed.allergies || [],
+        dietPreference: parsed.dietPreference || 'regular',
+        height: parsed.height || 176,
+        weight: parsed.weight || 78,
+        bodyType: parsed.bodyType || 'average',
+        bellyType: parsed.bellyType || 'firm_protruding',
+        targetBodyType: parsed.targetBodyType || 'muscular',
+        targetWeight: parsed.targetWeight || 119,
+        lastIdealBodyTime: parsed.lastIdealBodyTime || '1_to_3_years',
+        dailyActivityLevel: parsed.dailyActivityLevel || 'heavy_labor',
+        weightLossPace: parsed.weightLossPace || 500,
+        targetReward: parsed.targetReward || 'gift',
+        avatarCustomization: parsed.avatarCustomization || { hairStyle: 'slick', hairColor: 'default', glasses: 'nerd' },
         occupation: parsed.occupation || 'student',
         voiceEnabled: parsed.voiceEnabled ?? true,
         completedOnboarding: !!parsed.completedOnboarding,
@@ -149,6 +171,28 @@ function loadInitialState() {
     feelings: [],
     obstacles: [],
     philosophyPriority: 'diet_first',
+    workoutDays: 3,
+    targetMuscles: ['all'],
+    fitnessLevel: 'advanced',
+    previousJourney: 'reached_lost',
+    injuries: [],
+    workoutIntensity: 'challenging',
+    workoutDuration: 60,
+    mindsetStatements: [],
+    dailyMeals: '3',
+    allergies: [],
+    dietPreference: 'regular',
+    height: 176,
+    weight: 78,
+    bodyType: 'average',
+    bellyType: 'firm_protruding',
+    targetBodyType: 'muscular',
+    targetWeight: 119,
+    lastIdealBodyTime: '1_to_3_years',
+    dailyActivityLevel: 'heavy_labor',
+    weightLossPace: 500,
+    targetReward: 'gift',
+    avatarCustomization: { hairStyle: 'slick', hairColor: 'default', glasses: 'nerd' },
     occupation: 'student',
     voiceEnabled: true,
     completedOnboarding: false,
@@ -176,6 +220,28 @@ function persistState(state) {
       feelings: state.feelings,
       obstacles: state.obstacles,
       philosophyPriority: state.philosophyPriority,
+      workoutDays: state.workoutDays,
+      targetMuscles: state.targetMuscles,
+      fitnessLevel: state.fitnessLevel,
+      previousJourney: state.previousJourney,
+      injuries: state.injuries,
+      workoutIntensity: state.workoutIntensity,
+      workoutDuration: state.workoutDuration,
+      mindsetStatements: state.mindsetStatements,
+      dailyMeals: state.dailyMeals,
+      allergies: state.allergies,
+      dietPreference: state.dietPreference,
+      height: state.height,
+      weight: state.weight,
+      bodyType: state.bodyType,
+      bellyType: state.bellyType,
+      targetBodyType: state.targetBodyType,
+      targetWeight: state.targetWeight,
+      lastIdealBodyTime: state.lastIdealBodyTime,
+      dailyActivityLevel: state.dailyActivityLevel,
+      weightLossPace: state.weightLossPace,
+      targetReward: state.targetReward,
+      avatarCustomization: state.avatarCustomization,
       occupation: state.occupation,
       voiceEnabled: state.voiceEnabled,
       completedOnboarding: state.completedOnboarding,
@@ -214,7 +280,7 @@ export const useCompanionStore = create((set, get) => ({
   },
 
   setAge: (age) => {
-    const num = Math.max(10, Math.min(100, Number(age) || 36))
+    const num = Math.max(12, Math.min(90, Number(age) || 36))
     set({ age: num })
     persistState(get())
   },
@@ -246,6 +312,125 @@ export const useCompanionStore = create((set, get) => ({
 
   setPhilosophyPriority: (philosophyPriority) => {
     set({ philosophyPriority })
+    persistState(get())
+  },
+
+  setWorkoutDays: (workoutDays) => {
+    set({ workoutDays: Number(workoutDays) || 3 })
+    persistState(get())
+  },
+
+  setTargetMuscles: (targetMuscles) => {
+    set({ targetMuscles: Array.isArray(targetMuscles) ? targetMuscles : [targetMuscles] })
+    persistState(get())
+  },
+
+  setFitnessLevel: (fitnessLevel) => {
+    set({ fitnessLevel })
+    persistState(get())
+  },
+
+  setPreviousJourney: (previousJourney) => {
+    set({ previousJourney })
+    persistState(get())
+  },
+
+  setInjuries: (injuries) => {
+    const list = Array.isArray(injuries) ? injuries : [injuries]
+    set({ injuries: list })
+    persistState(get())
+  },
+
+  setWorkoutIntensity: (workoutIntensity) => {
+    set({ workoutIntensity })
+    persistState(get())
+  },
+
+  setWorkoutDuration: (workoutDuration) => {
+    const num = Math.max(15, Math.min(120, Number(workoutDuration) || 60))
+    set({ workoutDuration: num })
+    persistState(get())
+  },
+
+  setMindsetStatements: (mindsetStatements) => {
+    const list = Array.isArray(mindsetStatements) ? mindsetStatements : [mindsetStatements]
+    set({ mindsetStatements: list })
+    persistState(get())
+  },
+
+  setDailyMeals: (dailyMeals) => {
+    set({ dailyMeals })
+    persistState(get())
+  },
+
+  setAllergies: (allergies) => {
+    const list = Array.isArray(allergies) ? allergies : [allergies]
+    set({ allergies: list })
+    persistState(get())
+  },
+
+  setDietPreference: (dietPreference) => {
+    set({ dietPreference })
+    persistState(get())
+  },
+
+  setHeight: (height) => {
+    const num = Math.max(100, Math.min(230, Number(height) || 176))
+    set({ height: num })
+    persistState(get())
+  },
+
+  setWeight: (weight) => {
+    const num = Math.max(30, Math.min(200, Number(weight) || 78))
+    set({ weight: num })
+    persistState(get())
+  },
+
+  setBodyType: (bodyType) => {
+    set({ bodyType })
+    persistState(get())
+  },
+
+  setBellyType: (bellyType) => {
+    set({ bellyType })
+    persistState(get())
+  },
+
+  setTargetBodyType: (targetBodyType) => {
+    set({ targetBodyType })
+    persistState(get())
+  },
+
+  setTargetWeight: (targetWeight) => {
+    const num = Math.max(30, Math.min(200, Number(targetWeight) || 119))
+    set({ targetWeight: num })
+    persistState(get())
+  },
+
+  setLastIdealBodyTime: (lastIdealBodyTime) => {
+    set({ lastIdealBodyTime })
+    persistState(get())
+  },
+
+  setDailyActivityLevel: (dailyActivityLevel) => {
+    set({ dailyActivityLevel })
+    persistState(get())
+  },
+
+  setWeightLossPace: (weightLossPace) => {
+    set({ weightLossPace: Number(weightLossPace) || 500 })
+    persistState(get())
+  },
+
+  setTargetReward: (targetReward) => {
+    set({ targetReward })
+    persistState(get())
+  },
+
+  setAvatarCustomization: (avatarCustomization) => {
+    set((state) => ({
+      avatarCustomization: { ...state.avatarCustomization, ...avatarCustomization },
+    }))
     persistState(get())
   },
 

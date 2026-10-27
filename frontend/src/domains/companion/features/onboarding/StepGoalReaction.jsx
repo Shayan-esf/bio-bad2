@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 
 export function getGoalReaction(goal = 'lose_weight') {
@@ -24,6 +25,13 @@ export default function StepGoalReaction({
   onNext,
 }) {
   const reaction = getGoalReaction(goal)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onNext()
+    }, 3000)
+    return () => clearTimeout(timer)
+  }, [onNext])
 
   return (
     <motion.div

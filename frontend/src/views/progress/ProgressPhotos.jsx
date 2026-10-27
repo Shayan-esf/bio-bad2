@@ -30,7 +30,7 @@ import {
 } from './lib/progress-photos-meta.js'
 import ProgressPhotosHeader from './components/progress-photos/ProgressPhotosHeader.jsx'
 import ProgressPhotosMetricsGrid from './components/progress-photos/ProgressPhotosMetricsGrid.jsx'
-import CoachSharingStatusBanner from './components/progress-photos/CoachSharingStatusBanner.jsx'
+import CompanionPhotoAdvisor from './components/progress-photos/CompanionPhotoAdvisor.jsx'
 import ProgressPhotosFilterBar from './components/progress-photos/ProgressPhotosFilterBar.jsx'
 import ProgressPhotoCard from './components/progress-photos/ProgressPhotoCard.jsx'
 import ProgressPhotoUploadModal from './components/progress-photos/ProgressPhotoUploadModal.jsx'
@@ -272,22 +272,19 @@ export default function ProgressPhotos() {
         <ProgressPhotosMetricsGrid
           totalPhotos={allPhotos.length}
           totalDays={groupByDate(allPhotos).length}
-          coachSharedCount={coachSharedCount}
           latestDate={allPhotos[0]?.d}
           isFa={isFa}
-          onCoachFilterClick={() => setActiveCoach(activeCoach === 'shared' ? 'all' : 'shared')}
         />
       )}
 
-      {/* 3. Coach Review Sync Banner */}
-      {allPhotos.length > 0 && !comparing && (
-        <CoachSharingStatusBanner
-          coachSharedCount={coachSharedCount}
-          totalPhotos={allPhotos.length}
-          onOpenBatchShare={() => setShowBatchShareModal(true)}
-          onFilterCoachShared={() => setActiveCoach(activeCoach === 'shared' ? 'all' : 'shared')}
-          isCoachFilterActive={activeCoach === 'shared'}
+      {/* 3. Companion Photo Advisor */}
+      {!comparing && (
+        <CompanionPhotoAdvisor
+          allPhotos={allPhotos}
+          S={S}
+          onUpload={() => setShowUploadModal(true)}
           isFa={isFa}
+          busy={busy}
         />
       )}
 

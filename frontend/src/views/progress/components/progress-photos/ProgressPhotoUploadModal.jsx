@@ -9,16 +9,24 @@ export default function ProgressPhotoUploadModal({
   onClose,
   onConfirmUpload,
   initialWeight = null,
+  initialPose = 'front',
   isFa = true,
   busy = false,
 }) {
-  const [selectedPose, setSelectedPose] = useState('front')
+  const [selectedPose, setSelectedPose] = useState(initialPose || 'front')
   const [shareWithCoach, setShareWithCoach] = useState(true)
   const [weightKg, setWeightKg] = useState(initialWeight ? String(initialWeight) : '')
   const [notes, setNotes] = useState('')
   const [file, setFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState(null)
   const fileInputRef = useRef(null)
+
+  // Sync initialPose when modal opens or prop changes
+  React.useEffect(() => {
+    if (isOpen && initialPose) {
+      setSelectedPose(initialPose)
+    }
+  }, [isOpen, initialPose])
 
   if (!isOpen) return null
 

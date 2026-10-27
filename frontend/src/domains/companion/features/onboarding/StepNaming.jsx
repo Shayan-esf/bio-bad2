@@ -1,16 +1,18 @@
 import { useRef } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { NAME_SUGGESTIONS } from '../../store/companion-store.js'
+import { getCharacterMorph } from '../../lib/character-morphs.js'
 
 export default function StepNaming({ name = 'فندق', onNameChange }) {
   const inputRef = useRef(null)
+  const morph = getCharacterMorph(name)
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      className="w-full flex flex-col items-center text-center space-y-4"
+      className="w-full flex flex-col items-center text-center space-y-3.5"
       style={{ direction: 'rtl' }}
     >
       {/* Subtitle tag */}
@@ -34,15 +36,32 @@ export default function StepNaming({ name = 'فندق', onNameChange }) {
           <input
             ref={inputRef}
             type="text"
+            name="name"
+            autoComplete="name"
             value={name}
             maxLength={18}
             onChange={(e) => onNameChange(e.target.value)}
             placeholder="مثلاً: فندق"
-            className="w-full py-3.5 px-4 rounded-2xl bg-white dark:bg-[#181824] border border-gray-200 dark:border-white/10 text-center font-black text-[20px] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 shadow-xs transition-all"
+            className="w-full py-3 px-4 rounded-2xl bg-white dark:bg-[#181824] border border-gray-200 dark:border-white/10 text-center font-black text-[20px] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 shadow-xs transition-all"
             dir="auto"
           />
         </div>
       </div>
+
+      {/* Active Character Trait Badge */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={morph.id}
+          initial={{ opacity: 0, y: 4, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.96 }}
+          transition={{ duration: 0.2 }}
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 text-blue-600 dark:text-blue-400 text-[11.5px] font-bold select-none"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+          <span>فرم: {morph.tag}</span>
+        </motion.div>
+      </AnimatePresence>
 
       {/* Suggestion Chips */}
       <div className="flex flex-wrap items-center justify-center gap-2 max-w-sm pt-1">

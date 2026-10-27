@@ -20,6 +20,7 @@ export const DEFAULT_PROFILE = {
   onboardingDone: false,
   onboardingSkipped: false,
   onboardingCompletedAt: null,
+  occupation: '', // 'student' | 'desk_job' | 'physical_job' | 'business_owner' | 'homemaker' | 'shift_worker' | 'retired' | 'job_seeker' | 'life_transition' | 'other'
   specialty: '', // 'gym_coach' | 'personal_trainer' | 'nutritionist' | 'physiotherapist' | 'physician' | 'chiropractor' | 'corrective_exercise' | 'athlete' | 'other'
   specialtyOther: '',
   sports: [], // array of selected sports strings
@@ -51,6 +52,9 @@ export const DEFAULT_PROFILE = {
   bodyMeasurements: {}, // { neck, chest, waist, hips, armLeft, armRight, thighLeft, thighRight, calf }
   workoutLocation: '', // 'commercial_gym' | 'home_gym' | 'private_gym' | 'home' | 'outdoor'
   accessibleEquipment: [], // ['barbell', 'dumbbell', 'machines', 'cable', 'kettlebell', 'pullup_bar', 'resistance_bands', 'bodyweight']
+  preferredMachines: [],
+  mascotName: 'فندق',
+  mascotColor: 'blue',
   sessionDurationMinutes: 60, // 30, 45, 60, 90
   focusMuscles: [], // ['shoulders', 'chest', 'biceps', 'abs', 'quads', 'back', 'triceps', 'glutes', 'hamstrings', 'calves']
   hasInjuries: false,
@@ -111,6 +115,19 @@ export const SUPPLEMENT_OPTIONS = [
   { id: 'multivitamin', labelFa: 'مولتی‌ویتامین ورزشی', labelEn: 'Sport Multivitamin', icon: 'sparkles' },
   { id: 'omega3', labelFa: 'امگا ۳ روغن ماهی', labelEn: 'Omega-3', icon: 'heart' },
   { id: 'none', labelFa: 'هیچ دارویی یا مکملی مصرف نمی‌کنم', labelEn: 'None', exclusive: true },
+]
+
+export const OCCUPATION_OPTIONS = [
+  { id: 'student', labelFa: 'دانش‌آموز یا دانشجو', icon: 'sparkles', descFa: 'ساعات کلاس، امتحان و برنامه منعطف' },
+  { id: 'desk_job', labelFa: 'کارمند پشت میز', icon: 'person', descFa: 'نشستن طولانی و نیاز به تحرک اصلاحی' },
+  { id: 'physical_job', labelFa: 'کار ایستاده یا فیزیکی', icon: 'figureStrength', descFa: 'فعالیت بدنی مداوم و نیاز به ریکاوری' },
+  { id: 'business_owner', labelFa: 'صاحب کسب‌وکار', icon: 'bolt', descFa: 'مشغله بالا و تمرین بهینه با زمان محدود' },
+  { id: 'homemaker', labelFa: 'خانه‌دار', icon: 'heart', descFa: 'مدیریت امور منزل و روتین منعطف روزانه' },
+  { id: 'shift_worker', labelFa: 'شیفتی', icon: 'refresh', descFa: 'ساعات کاری متغیر و گردش شیفت' },
+  { id: 'retired', labelFa: 'بازنشسته', icon: 'sun', descFa: 'حفظ شادابی، سلامت مفاصل و تندرستی' },
+  { id: 'job_seeker', labelFa: 'دنبال فرصت تازه‌ام', icon: 'figureRun', descFa: 'برنامه‌ریزی آزاد و ساخت عادات سلامت' },
+  { id: 'life_transition', labelFa: 'مرحلهٔ تازه‌ای از زندگی', icon: 'star', descFa: 'تغییر سبک زندگی و شروع مسیر جدید فیتنس' },
+  { id: 'other', labelFa: 'یه چیز دیگه', icon: 'sparkles', descFa: 'سایر سبک‌ها و شرایط کاری' },
 ]
 
 export const SPECIALTY_OPTIONS = [
@@ -175,6 +192,18 @@ export const ACCESSIBLE_EQUIPMENT_OPTIONS = [
   { id: 'pullup_bar', labelFa: 'میله بارفیکس یا پارالل' },
   { id: 'resistance_bands', labelFa: 'کش‌های مقاومتی پیلاتس/لوپ' },
   { id: 'bodyweight_only', labelFa: 'فقط وزن بدن (بدون وسیله)' },
+]
+
+export const GYM_MACHINES_OPTIONS = [
+  { id: 'cables', labelFa: 'دستگاه‌های سیم‌کش و کراس‌اور', icon: 'refresh', equipment: ['machines'] },
+  { id: 'smith', labelFa: 'دستگاه اسمیت (Smith Machine)', icon: 'figureStrength', equipment: ['machines', 'barbell'] },
+  { id: 'barbell_racks', labelFa: 'هالتر آزاد، نیمکت و رک اسکوات', icon: 'dumbbell', equipment: ['barbell'] },
+  { id: 'dumbbells', labelFa: 'دمبل‌های متغیر و ثابت', icon: 'dumbbell', equipment: ['dumbbell'] },
+  { id: 'leg_machines', labelFa: 'دستگاه‌های پا (پرس پا، هاگ، جلو/پشت‌ران)', icon: 'figureRun', equipment: ['machines'] },
+  { id: 'plate_loaded', labelFa: 'دستگاه‌های اهرمی و وزنه‌آزاد (Plate-Loaded)', icon: 'bolt', equipment: ['machines'] },
+  { id: 'pullup_dips', labelFa: 'میله بارفیکس و پارالل (دیپ)', icon: 'figureStrength', equipment: ['pullup_bar'] },
+  { id: 'bands_kettlebell', labelFa: 'کش‌های لوپ/پیلاتس و کتل‌بل', icon: 'sparkles', equipment: ['resistance_bands', 'kettlebell'] },
+  { id: 'bodyweight', labelFa: 'تمرین با وزن بدن (کالیستنیکس)', icon: 'heart', equipment: ['bodyweight_only'] },
 ]
 
 export const MUSCLE_ZONES_FRONT = [
@@ -293,25 +322,118 @@ export function calculateBMR(heightCm, weightKg, gender = 'male', birthDateOrAge
   return Math.round(Math.max(800, bmr))
 }
 
+/**
+ * Ideal weight range based on gender and anthropometric formulas (Devine & Lorentz)
+ */
+export function calculateIdealWeightRange(heightCm, gender = 'male') {
+  if (!heightCm || heightCm <= 0) return { min: 60, max: 75, mid: 68, labelFa: '–' }
+  const baseH = Math.max(120, Math.min(230, Number(heightCm)))
+  const inchesOver5ft = (baseH - 152.4) / 2.54
+  const devineBase = gender === 'female' ? 45.5 + 2.3 * inchesOver5ft : 50.0 + 2.3 * inchesOver5ft
+  const mid = Math.round(Math.max(40, Math.min(130, devineBase)))
+  const min = Math.round(mid * 0.93)
+  const max = Math.round(mid * 1.07)
+  return { min, max, mid, labelFa: `${min} تا ${max} کیلوگرم` }
+}
+
+/**
+ * Circadian Sleep & Metabolic Timing Metrics
+ */
+export function calculateCircadianMetrics(wakeTime = '07:00', sleepTime = '23:00') {
+  const [wH, wM] = String(wakeTime || '07:00').split(':').map(n => parseInt(n, 10) || 0)
+  const [sH, sM] = String(sleepTime || '23:00').split(':').map(n => parseInt(n, 10) || 0)
+
+  const wakeMinutes = wH * 60 + wM
+  const sleepMinutes = sH * 60 + sM
+
+  let diffMin = wakeMinutes - sleepMinutes
+  if (diffMin <= 0) diffMin += 24 * 60
+
+  const sleepHours = Math.floor(diffMin / 60)
+  const sleepRemainingMin = diffMin % 60
+  const sleepDecimal = Math.round((diffMin / 60) * 10) / 10
+
+  let status = 'optimal'
+  let labelFa = 'پنجره طلایی ریکاوری و هورمون رشد'
+  let color = '#10B981'
+
+  if (sleepDecimal < 6.5) {
+    status = 'insufficient'
+    labelFa = 'خواب ناکافی - ریسک افت انرژی و استپ وزنی'
+    color = '#EF4444'
+  } else if (sleepDecimal > 9.2) {
+    status = 'long'
+    labelFa = 'خواب طولانی - ریکاوری کامل'
+    color = '#0284C7'
+  }
+
+  const caffeineH = (wH + 9) % 24
+  const caffeineCutoff = `${String(caffeineH).padStart(2, '0')}:${String(wM).padStart(2, '0')}`
+  const peakWorkoutStartH = (wH + 9) % 24
+  const peakWorkout = `${String(peakWorkoutStartH).padStart(2, '0')}:00`
+
+  return {
+    sleepHours,
+    sleepMinutes: sleepRemainingMin,
+    sleepDecimal,
+    durationTextFa: sleepRemainingMin > 0 ? `${sleepHours} ساعت و ${sleepRemainingMin} دقیقه` : `${sleepHours} ساعت`,
+    status,
+    labelFa,
+    color,
+    caffeineCutoff,
+    peakWorkout,
+  }
+}
+
+/**
+ * Progressive Profiling Tiers Configuration
+ */
+export const PROGRESSIVE_TIERS = {
+  quick: {
+    id: 'quick',
+    totalSteps: 7,
+    labelFa: 'پرونده سریع روز اول',
+    stepKeys: ['occupation', 'identity', 'challenge', 'goal', 'height', 'weight', 'machines'],
+  },
+  circadian: {
+    id: 'circadian',
+    totalSteps: 3,
+    labelFa: 'پایش ریتم بیولوژیک و خواب (روز ۳)',
+    stepKeys: ['circadian', 'workoutDays', 'duration'],
+  },
+  measurements: {
+    id: 'measurements',
+    totalSteps: 1,
+    labelFa: 'آنالیز ابعاد و سایز بدنی (هفته ۱)',
+    stepKeys: ['measurements'],
+  },
+  advanced: {
+    id: 'advanced',
+    totalSteps: 7,
+    labelFa: 'تنظیمات پیشرفته بیومتریک (هفته ۳)',
+    stepKeys: ['muscles', 'injuries', 'supplements', 'diet', 'activity', 'experience', 'location'],
+  },
+}
+
 export const TOTAL_QUESTIONNAIRE_QUESTIONS = 18
 
 /**
  * 18-step Comprehensive Body & Fitness Analysis Step Definitions
  */
 export const QUESTIONNAIRE_STEPS = [
-  { index: 0, key: 'specialty', titleFa: 'نقش و تخصص ورزشی', check: p => Boolean(p.specialty && String(p.specialty).trim()) },
-  { index: 1, key: 'sports', titleFa: 'رشته‌های ورزشی', check: p => Boolean(Array.isArray(p.sports) && p.sports.length > 0) },
-  { index: 2, key: 'identity', titleFa: 'مشخصات هویتی و آواتار', check: p => Boolean(p.fullName && String(p.fullName).trim()) },
-  { index: 3, key: 'challenge', titleFa: 'بزرگ‌ترین چالش', check: p => Boolean(p.biggestChallenge && String(p.biggestChallenge).trim()) },
-  { index: 4, key: 'experience', titleFa: 'سابقه تمرین', check: p => Boolean(p.trainingExperienceRange || p.trainingExperience || p.experienceYears != null) },
-  { index: 5, key: 'activity', titleFa: 'سطح فعالیت روزمره', check: p => Boolean(p.dailyActivityIntensity || p.dailyActivityLevel || p.dailyActivity) },
-  { index: 6, key: 'goal', titleFa: 'هدف اصلی فیتنس', check: p => Boolean(p.goal && String(p.goal).trim()) },
-  { index: 7, key: 'bodyMetrics', titleFa: 'قد و وزن و هدف وزنی', check: p => Boolean(p.heightCm && p.weightKg && Number(p.heightCm) > 0 && Number(p.weightKg) > 0) },
+  { index: 0, key: 'occupation', titleFa: 'شغل و سبک زندگی', check: p => Boolean((p.occupation || p.specialty) && String(p.occupation || p.specialty).trim()) },
+  { index: 1, key: 'identity', titleFa: 'مشخصات هویتی و کاراکتر سه‌بعدی', check: p => Boolean(p.fullName && String(p.fullName).trim()) },
+  { index: 2, key: 'challenge', titleFa: 'بزرگ‌ترین چالش', check: p => Boolean(p.biggestChallenge && String(p.biggestChallenge).trim()) },
+  { index: 3, key: 'experience', titleFa: 'سابقه تمرین', check: p => Boolean(p.trainingExperienceRange || p.trainingExperience || p.experienceYears != null) },
+  { index: 4, key: 'activity', titleFa: 'سطح فعالیت روزمره', check: p => Boolean(p.dailyActivityIntensity || p.dailyActivityLevel || p.dailyActivity) },
+  { index: 5, key: 'goal', titleFa: 'هدف اصلی فیتنس', check: p => Boolean(p.goal && String(p.goal).trim()) },
+  { index: 6, key: 'height', titleFa: 'قد و استایل بدنی', check: p => Boolean(p.heightCm && Number(p.heightCm) > 0) },
+  { index: 7, key: 'weight', titleFa: 'وزن، هدف وزنی و BMI', check: p => Boolean(p.weightKg && Number(p.weightKg) > 0) },
   { index: 8, key: 'measurements', titleFa: 'اندازه‌گیری ابعاد بدن', check: p => Boolean(p.bodyMeasurements && Object.keys(p.bodyMeasurements).length > 0) },
   { index: 9, key: 'circadian', titleFa: 'ریتم خواب و بیداری', check: p => Boolean(p.wakeTime && p.sleepTime) },
   { index: 10, key: 'diet', titleFa: 'سبک و الگوی تغذیه', check: p => Boolean(p.dietaryStyle && String(p.dietaryStyle).trim()) },
   { index: 11, key: 'location', titleFa: 'محل تمرین', check: p => Boolean(p.workoutLocation || p.workoutEnvironment) },
-  { index: 12, key: 'equipment', titleFa: 'تجهیزات در دسترس', check: p => Boolean(Array.isArray(p.accessibleEquipment) && p.accessibleEquipment.length > 0) },
+  { index: 12, key: 'machines', titleFa: 'دستگاه‌ها و تجهیزات تمرینی', check: p => Boolean((Array.isArray(p.preferredMachines) && p.preferredMachines.length > 0) || (Array.isArray(p.accessibleEquipment) && p.accessibleEquipment.length > 0)) },
   { index: 13, key: 'workoutDays', titleFa: 'روزهای تمرین در هفته', check: p => Boolean(p.workoutDaysPerWeek != null && Number(p.workoutDaysPerWeek) > 0) },
   { index: 14, key: 'duration', titleFa: 'مدت هر جلسه تمرینی', check: p => Boolean(p.sessionDurationMinutes || p.sessionDuration) },
   { index: 15, key: 'muscles', titleFa: 'عضلات هدف و تمرکز', check: p => Boolean(Array.isArray(p.focusMuscles) && p.focusMuscles.length > 0) },
@@ -324,18 +446,19 @@ export const QUESTIONNAIRE_STEPS = [
  */
 export function getFirstIncompleteStep(profile = {}) {
   const p = profile || {}
-  if (!p.specialty || !String(p.specialty).trim()) return 0
-  if (!Array.isArray(p.sports) || p.sports.length === 0) return 1
-  if (!p.fullName || !String(p.fullName).trim()) return 2
-  if (!p.biggestChallenge || !String(p.biggestChallenge).trim()) return 3
-  if (!p.trainingExperienceRange && !p.trainingExperience && p.experienceYears == null) return 4
-  if (!p.dailyActivityIntensity && !p.dailyActivityLevel && !p.dailyActivity) return 5
-  if (!p.goal || !String(p.goal).trim()) return 6
-  if (!p.heightCm || !p.weightKg || Number(p.heightCm) <= 0 || Number(p.weightKg) <= 0) return 7
+  if (!p.occupation && (!p.specialty || !String(p.specialty).trim())) return 0
+  if (!p.fullName || !String(p.fullName).trim()) return 1
+  if (!p.biggestChallenge || !String(p.biggestChallenge).trim()) return 2
+  if (!p.trainingExperienceRange && !p.trainingExperience && p.experienceYears == null) return 3
+  if (!p.dailyActivityIntensity && !p.dailyActivityLevel && !p.dailyActivity) return 4
+  if (!p.goal || !String(p.goal).trim()) return 5
+  if (!p.heightCm || Number(p.heightCm) <= 0) return 6
+  if (!p.weightKg || Number(p.weightKg) <= 0) return 7
   if (!p.wakeTime || !p.sleepTime) return 9
   if (!p.dietaryStyle || !String(p.dietaryStyle).trim()) return 10
   if (!p.workoutLocation && !p.workoutEnvironment) return 11
-  if (!Array.isArray(p.accessibleEquipment) || p.accessibleEquipment.length === 0) return 12
+  if ((!Array.isArray(p.preferredMachines) || p.preferredMachines.length === 0) &&
+      (!Array.isArray(p.accessibleEquipment) || p.accessibleEquipment.length === 0)) return 12
   if (p.workoutDaysPerWeek == null || Number(p.workoutDaysPerWeek) <= 0) return 13
   if (!p.sessionDurationMinutes && !p.sessionDuration) return 14
   if (!Array.isArray(p.focusMuscles) || p.focusMuscles.length === 0) return 15
@@ -394,6 +517,11 @@ export function calculateProfileCompletion(profile) {
   if (!profile) return 0
   const p = profile
 
+  // Full analysis or completed 18-step questionnaire guarantees 100% completion
+  if (p.fullAnalysisDone) return 100
+  const qStats = getQuestionnaireStats(p)
+  if (qStats.isComplete) return 100
+
   const baseFields = [
     Boolean(p.fullName && String(p.fullName).trim().length > 0),
     Boolean(p.phone && String(p.phone).trim().length > 0),
@@ -406,13 +534,14 @@ export function calculateProfileCompletion(profile) {
   ]
   const completedBaseCount = baseFields.filter(Boolean).length
   const baseScore = Math.round((completedBaseCount / 8) * 70)
+
   let deepScore = 0
-  if (p.fullAnalysisDone || p.deepProfileDone) {
-    deepScore = 30
+  if (p.deepProfileDone) {
+    deepScore = completedBaseCount >= 4 ? (100 - baseScore) : 30
   } else {
     // 15 deep questionnaire fields beyond base fields
     const deepFields = [
-      Boolean(p.specialty && String(p.specialty).trim()),
+      Boolean((p.occupation || p.specialty) && String(p.occupation || p.specialty).trim()),
       Boolean(Array.isArray(p.sports) && p.sports.length > 0),
       Boolean(p.biggestChallenge && String(p.biggestChallenge).trim()),
       Boolean(p.trainingExperienceRange || p.trainingExperience || p.experienceYears != null),
@@ -436,7 +565,10 @@ export function calculateProfileCompletion(profile) {
       deepScore = Math.round((Math.min(totalSections, p.completedSections.length) / totalSections) * 30)
     }
   }
-  return Math.min(100, Math.max(0, baseScore + deepScore))
+
+  // Questionnaire progression lifts score dynamically
+  const qBonus = Math.round((qStats.completedCount / qStats.total) * 100)
+  return Math.min(100, Math.max(0, baseScore + deepScore, qBonus))
 }
 
 /**
@@ -542,4 +674,74 @@ export function withProfileUpdated(S, updates) {
   }
 
   return nextState
+}
+
+/**
+ * Ensures imported backup or profile payload has a fully hydrated, completed profile
+ * so that the user is not prompted with onboarding or intake questionnaires again.
+ */
+export function ensureHydratedProfileOnImport(state, user = null) {
+  if (!state || typeof state !== 'object') return state
+  const rawProfile = state.profile || (state.fullName || state.heightCm || state.weightKg ? state : {})
+  const baseProfile = profileOf({ ...state, profile: rawProfile }, user)
+
+  const hasWorkouts = Array.isArray(state.workouts) && state.workouts.length > 0
+  const hasRoutines = Array.isArray(state.routines) && state.routines.length > 0
+  const hasWeightLogs = Array.isArray(state.bodyweight) && state.bodyweight.length > 0
+  const lastWeight = hasWeightLogs ? state.bodyweight[state.bodyweight.length - 1]?.w : null
+
+  const resolvedWeight = (baseProfile.weightKg && Number(baseProfile.weightKg) > 0)
+    ? Number(baseProfile.weightKg)
+    : (lastWeight && Number(lastWeight) > 0 ? Number(lastWeight) : null)
+
+  const resolvedFullName = baseProfile.fullName || (user?.name && user.name !== 'Guest' ? user.name : '')
+  const nameParts = resolvedFullName ? resolvedFullName.trim().split(/\s+/) : []
+  const resolvedFirstName = baseProfile.firstName || (nameParts[0] || '')
+  const resolvedLastName = baseProfile.lastName || (nameParts.slice(1).join(' ') || '')
+
+  const resolvedSports = Array.isArray(baseProfile.sports) && baseProfile.sports.length > 0
+    ? baseProfile.sports
+    : ['بدنسازی']
+
+  const resolvedDays = baseProfile.workoutDaysPerWeek || (hasRoutines ? Math.min(6, Math.max(2, state.routines.length)) : 3)
+  const resolvedExpYears = baseProfile.experienceYears != null
+    ? baseProfile.experienceYears
+    : (hasWorkouts ? 2 : 1)
+
+  const hydratedProfile = {
+    ...DEFAULT_PROFILE,
+    ...baseProfile,
+    onboardingDone: true,
+    onboardingSkipped: false,
+    onboardingCompletedAt: baseProfile.onboardingCompletedAt || Date.now(),
+    specialty: baseProfile.specialty || 'athlete',
+    sports: resolvedSports,
+    fullName: resolvedFullName,
+    firstName: resolvedFirstName,
+    lastName: resolvedLastName,
+    avatarId: baseProfile.avatarId || 'gym_titan',
+    weightKg: resolvedWeight,
+    workoutDaysPerWeek: resolvedDays,
+    experienceYears: resolvedExpYears,
+    trainingExperienceRange: baseProfile.trainingExperienceRange || (resolvedExpYears >= 2 ? '2_to_4y' : '1_to_2y'),
+    goal: baseProfile.goal || 'fitness',
+    dailyActivityIntensity: baseProfile.dailyActivityIntensity || baseProfile.dailyActivityLevel || 'moderate',
+    sessionDurationMinutes: baseProfile.sessionDurationMinutes || 60,
+    dietaryStyle: baseProfile.dietaryStyle || 'standard',
+    biggestChallenge: baseProfile.biggestChallenge || 'consistency',
+    _ts: Date.now(),
+  }
+
+  // If already deep profile or all 18 steps check out, ensure deepProfileDone is true
+  const stats = getQuestionnaireStats(hydratedProfile)
+  if (baseProfile.deepProfileDone || baseProfile.fullAnalysisDone || stats.isComplete) {
+    hydratedProfile.deepProfileDone = true
+    hydratedProfile.fullAnalysisDone = true
+  }
+
+  state.profile = hydratedProfile
+  state.trialPlanAdopted = true
+  state.trialPlanDismissed = true
+
+  return state
 }

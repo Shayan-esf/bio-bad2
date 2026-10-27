@@ -5,6 +5,7 @@ import { todayISO } from '../../../lib/i18n/format.js'
 import { t, getLang, baseLang } from '../../../lib/i18n/i18n.js'
 import { loadOfWeeklyPlan } from '../../../lib/exercise/muscles.js'
 import { hasEffort, hasEstimableEffort } from '../../../lib/progression/effort.js'
+import { isAddonActive } from '../../../lib/addons/addon-store.js'
 import Icon from '../../../components/ui/Icon.jsx'
 import PageHeader from '../../../components/ui/PageHeader.jsx'
 
@@ -86,7 +87,7 @@ export default function StatsView() {
       <ExerciseProgressCard S={S} workouts={workouts} />
 
       {/* 5. Structural Balance Spec Card */}
-      {workouts.length > 0 && <StructuralBalanceCard S={S} nav={nav} />}
+      {isAddonActive(S, 'structural_balance') && <StructuralBalanceCard S={S} nav={nav} />}
 
       {/* 6. Progress Photos Spec Card */}
       <ProgressPhotosCard S={S} nav={nav} />

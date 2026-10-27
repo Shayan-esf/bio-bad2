@@ -1,9 +1,17 @@
+import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 
 export default function StepCategoryIntro({
   onNext,
   palette,
 }) {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onNext()
+    }, 3000)
+    return () => clearTimeout(timer)
+  }, [onNext])
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.96 }}

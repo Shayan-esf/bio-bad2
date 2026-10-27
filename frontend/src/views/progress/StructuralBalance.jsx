@@ -14,6 +14,7 @@ import { computeBalance, overrideKey, withOverride, bodyweightKgOf, targetFor } 
 import { balanceStatusView } from '../../lib/progression/structuralBalance-view.js'
 import { TEMPLATES, TEMPLATE_LIST, DEFAULT_TEMPLATE_ID, EVALUATION_MODES } from '../../lib/progression/structuralBalanceTemplates.js'
 import { convertWeight } from '../../lib/progression/units.js'
+import { isAddonActive, activateAddon } from '../../lib/addons/addon-store.js'
 import StructuralBalanceShareDialog from './dialogs/StructuralBalanceShareDialog.jsx'
 import StructuralBalanceInfoDialog from './dialogs/StructuralBalanceInfoDialog.jsx'
 
@@ -98,6 +99,34 @@ export default function StructuralBalance() {
       onInfo={() => setShowInfoDialog(true)}
       infoTitle={isFa ? 'راهنمای علمی تعادل ساختاری عضلات' : 'Structural balance guide'}
     />
+
+    {/* Addon Activation Banner if not active */}
+    {!isAddonActive(S, 'structural_balance') && (
+      <div className="card mb-4 p-3.5 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-transparent border border-blue-500/20 rounded-2xl flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-500 flex items-center justify-center shrink-0">
+            <Icon name="sparkles" style={{ fontSize: 16 }} />
+          </div>
+          <div className="text-xs">
+            <div className="font-extrabold text-[var(--label)]">
+              {isFa ? 'افزودنی تعادل ساختاری غیرفعال است' : 'Structural Balance Addon Inactive'}
+            </div>
+            <div className="text-[var(--label-2)] mt-0.5 text-[11px]">
+              {isFa
+                ? 'برای نمایش دائمی کارت در تب آمار، آن را فعال کنید.'
+                : 'Activate to show this card permanently on Stats tab.'}
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => activateAddon(update, 'structural_balance', toast, isFa)}
+          className="px-3 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs shrink-0 cursor-pointer shadow-sm transition-all"
+        >
+          {isFa ? 'فعال‌سازی' : 'Activate'}
+        </button>
+      </div>
+    )}
 
     {/* Summary Metric Cards */}
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">

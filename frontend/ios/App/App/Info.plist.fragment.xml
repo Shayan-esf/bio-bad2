@@ -1,0 +1,10 @@
+<!--
+  BioPad Apple HealthKit Permissions
+  Add these keys to your Info.plist in Xcode
+-->
+<dict>
+    <key>NSHealthShareUsageDescription</key>
+    <string>BioPad needs permission to read steps, heart rate, sleep stages, HRV, and biometrics to analyze your recovery and training progress.</string>
+    <key>NSHealthUpdateUsageDescription</key>
+    <string>BioPad needs permission to record completed workouts and weigh-ins to Apple Health.</string>
+</dict>

@@ -47,7 +47,8 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     })
 
     expect(container.textContent).toContain('1 / 18')
-    expect(container.textContent).toContain('تخصص و نقش ورزشی شما')
+    expect(container.textContent).toContain('کارت چیه؟')
+    expect(container.textContent).toContain('کمی دربارهٔ تو')
     expect(container.querySelector('button[aria-label="بستن"]')).not.toBeNull()
     root.unmount()
   })
@@ -69,7 +70,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     })
 
     expect(container.textContent).toContain('8 / 18')
-    expect(container.textContent).toContain('قد و وزن')
+    expect(container.textContent).toContain('وزن، وزن هدف و گروه خونی')
     expect(container.textContent).toContain('پیش‌نمایش شاخص توده بدنی (BMI)')
     expect(container.textContent).toContain('وزن هدف خود را انتخاب کنید')
     root.unmount()
@@ -198,7 +199,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     })
 
     expect(container.textContent).toContain('1 / 18')
-    expect(container.textContent).toContain('تخصص و نقش ورزشی شما')
+    expect(container.textContent).toContain('کارت چیه؟')
     root.unmount()
   })
 
@@ -226,7 +227,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     })
 
     expect(container.textContent).toContain('1 / 18')
-    expect(container.textContent).toContain('تخصص و نقش ورزشی شما')
+    expect(container.textContent).toContain('کارت چیه؟')
     root.unmount()
   })
 
@@ -308,6 +309,83 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     expect(stateHolder.profile.weightKg).toBe(78)
     expect(Array.isArray(stateHolder.bodyweight)).toBe(true)
 
+    root.unmount()
+  })
+
+  it('supports progressive profiling quick mode with 7 essential steps', async () => {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={vi.fn()}
+          close={vi.fn()}
+          mode="quick"
+          startAtStep={0}
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('1 / 7')
+    expect(container.textContent).toContain('سریع')
+    expect(container.textContent).toContain('جامع')
+    root.unmount()
+  })
+
+  it('renders Step 7 with HeightStadiometerRuler component', async () => {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={vi.fn()}
+          close={vi.fn()}
+          startAtStep={6} // Step 7
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('7 / 18')
+    expect(container.textContent).toContain('استادیومتر قد بدنی')
+    expect(container.textContent).toContain('میانگین جامعه')
+    root.unmount()
+  })
+
+  it('renders Step 10 with CircadianSkyDial component', async () => {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={vi.fn()}
+          close={vi.fn()}
+          startAtStep={9} // Step 10
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('10 / 18')
+    expect(container.textContent).toContain('مدت خواب شبانه')
+    expect(container.textContent).toContain('سقف مصرف کافئین')
+    root.unmount()
+  })
+
+  it('renders Step 15 with WorkoutDurationStopwatchDial component', async () => {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={vi.fn()}
+          close={vi.fn()}
+          startAtStep={14} // Step 15
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('15 / 18')
+    expect(container.textContent).toContain('کرونومتر مدت جلسه تمرین')
+    expect(container.textContent).toContain('هایپرتروفی')
     root.unmount()
   })
 })

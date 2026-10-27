@@ -1,5 +1,6 @@
 // Progress Photos Metadata & Coach Sync Domain Logic
 import { todayISO } from '../../../lib/i18n/format.js'
+export { progressPhotosOf, groupByDate, todaysWorkout } from '../ProgressPhotos.jsx'
 
 /** Whole days between two ISO dates, always ≥ 0 regardless of which comes first. */
 export function daysBetween(a, b) {
@@ -143,7 +144,10 @@ export function ensureCheckinWorkoutForToday(state, isFa = true) {
   const today = todayISO()
   const existing = (state.workouts || []).filter(w => w.d === today)
   if (existing.length > 0) {
-    return existing.reduce((a, b) => ((b.start || 0) > (a.start || 0) ? b : a))
+    const target = existing.reduce((a, b) => ((b.start || 0) > (a.start || 0) ? b : a))
+    if (!Array.isArray(target.entries)) target.entries = []
+    if (!Array.isArray(target.media)) target.media = []
+    return target
   }
 
   const newWorkout = {
@@ -151,7 +155,7 @@ export function ensureCheckinWorkoutForToday(state, isFa = true) {
     d: today,
     start: Date.now(),
     name: isFa ? 'ثبت تصویر و پایش بدنی' : 'Body Progress Check-in',
-    exercises: [],
+    entries: [],
     media: [],
   }
 

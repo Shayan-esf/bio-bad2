@@ -19,18 +19,18 @@ export default function StepCoachIntro({
       </span>
 
       {/* Main Headline */}
-      <h1 className="text-[34px] sm:text-[44px] font-black text-gray-900 dark:text-white tracking-tight m-0 leading-tight">
-        من گردولم.
+      <h1 className="text-[30px] sm:text-[38px] font-black text-gray-900 dark:text-white tracking-tight m-0 leading-tight">
+        من مربی هوشمند تو هستم.
       </h1>
 
       {/* Subtitle */}
-      <p className="text-[26px] sm:text-[34px] font-black text-gray-400 dark:text-gray-400 m-0 leading-snug">
-        همراه مسیرت.
+      <p className="text-[24px] sm:text-[30px] font-black text-gray-400 dark:text-gray-400 m-0 leading-snug">
+        قراره بهت کمک کنم.
       </p>
 
       {/* Friendly note with companion name */}
       <p className="text-[15px] sm:text-[17px] font-bold text-gray-500 dark:text-gray-400 m-0 pt-2">
-        {name}، قدم‌به‌قدم کنارت می‌مونم.
+        {name}، توی مسیر تمرین و تغذیه قدم‌به‌قدم کنارت می‌مونم.
       </p>
     </motion.div>
   )

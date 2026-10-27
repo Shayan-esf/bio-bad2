@@ -451,7 +451,7 @@ export const BIOPOD_ADDONS = [
     englishName: 'Structural Balance & Symmetry',
     tagline: 'ارزیابی نسبت قدرت عضلات موافق و مخالف (Push/Pull) و پیشگیری از آسیب',
     group: 'analytics',
-    access: 'plus',
+    access: 'free',
     needs: 'phone',
     icon: 'dumbbell',
     colors: ['#8B5CF6', '#C4B5FD'],
@@ -459,7 +459,6 @@ export const BIOPOD_ADDONS = [
     badge: 'پیشگیری از آسیب',
     surface: 'صفحه تعادل ساختاری در تب عضلات',
     route: '/structural-balance',
-    plans: PLUS_PLANS,
     recommendedBecause: 'برای حفظ بالانس مفاصل شانه و زانو و پیشگیری از ناهنجاری قامتی',
     jobs: [
       {

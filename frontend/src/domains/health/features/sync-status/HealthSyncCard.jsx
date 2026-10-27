@@ -15,7 +15,8 @@ export default function HealthSyncCard({
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const isChecking = loading || statusInfo?.status === 'checking'
-  const isConnected = !isChecking && statusInfo?.status === 'available' && healthConfig?.on
+  const isConnected = !isChecking && (statusInfo?.status === 'available' || statusInfo?.granted) && healthConfig?.on
+  const isApple = statusInfo?.provider === 'healthkit'
   const lastSyncDate = healthConfig?.at ? new Date(healthConfig.at) : null
   const lastSyncStr = lastSyncDate
     ? `${String(lastSyncDate.getHours()).padStart(2, '0')}:${String(lastSyncDate.getMinutes()).padStart(2, '0')}`
@@ -62,11 +63,13 @@ export default function HealthSyncCard({
                 letterSpacing: '-0.02em',
               }}
             >
-              {isFa ? 'پایشگر و اتصال Health Connect' : 'Health Connect Hub'}
+              {isFa
+                ? (isApple ? 'پایشگر و اتصال Apple Health' : 'پایشگر و اتصال Health Connect')
+                : (isApple ? 'Apple Health Hub' : 'Health Connect Hub')}
             </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
               {isChecking
-                ? (isFa ? 'بررسی ارتباط با Health Connect و وضعیت سنسورها' : 'Checking Health Connect & sensor stream')
+                ? (isFa ? `بررسی ارتباط با ${isApple ? 'Apple Health' : 'Health Connect'} و وضعیت سنسورها` : `Checking ${isApple ? 'Apple Health' : 'Health Connect'} & sensor stream`)
                 : (isFa ? 'جریان تله‌متری خودکار ساعت هوشمند و سنسورهای زیستی' : 'Wearable sensor telemetry stream')}
             </div>
           </div>

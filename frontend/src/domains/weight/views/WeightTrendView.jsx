@@ -12,11 +12,21 @@ import AchievementBadgesCard from '../../../components/badges/AchievementBadgesC
 import { evaluateWeightBadges } from '../../../lib/badges/badges-model.js'
 import WeightShareDialog from '../../../views/progress/dialogs/WeightShareDialog.jsx'
 import WeightInfoDialog from '../../../views/progress/dialogs/WeightInfoDialog.jsx'
+import ProgressPhotoUploadModal from '../../../views/progress/components/progress-photos/ProgressPhotoUploadModal.jsx'
+import {
+  ensureCheckinWorkoutForToday,
+  setPhotoMeta,
+} from '../../../views/progress/lib/progress-photos-meta.js'
+import { workoutMediaOf, WORKOUT_MEDIA_MAX } from '../../../lib/media/media-refs.js'
+import { addWorkoutMedia } from '../../../lib/media/workout-media.js'
+import { syncMedia } from '../../../lib/media/media-sync.js'
+import { useMediaPicker } from '../../../components/media/CustomMediaField.jsx'
 
 // Modular Feature Components
 import WeightHeroCard from '../features/weight-overview/WeightHeroCard.jsx'
 import WeightMetricGrid from '../features/weight-overview/WeightMetricGrid.jsx'
 import WeightMilestoneRoadmapCard from '../features/weight-overview/WeightMilestoneRoadmapCard.jsx'
+import WeightProgressPhotoCtaCard from '../features/photos/WeightProgressPhotoCtaCard.jsx'
 import BodyAnalysisCtaBanner from '../features/body-analysis/BodyAnalysisCtaBanner.jsx'
 import BodyAnalysisReportCard from '../features/body-analysis/BodyAnalysisReportCard.jsx'
 import WeightChartSection from '../features/weight-chart/WeightChartSection.jsx'
@@ -41,7 +51,50 @@ export default function WeightTrendView() {
 
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const [showPhotoModal, setShowPhotoModal] = useState(false)
+  const [photoModalPose, setPhotoModalPose] = useState('front')
   const [range, setRange] = useState(90)
+
+  const { pick, busy: pickerBusy } = useMediaPicker()
+
+  // Handler for confirmed photo upload from modal
+  const handleConfirmPhotoUpload = async ({ file, meta }) => {
+    if (!file) return
+    const got = await pick(file)
+    if (!got) return
+
+    let targetWorkout = null
+    let res = null
+
+    update(s => {
+      targetWorkout = ensureCheckinWorkoutForToday(s, isFa)
+      if (workoutMediaOf(targetWorkout).length >= WORKOUT_MEDIA_MAX) {
+        res = 'full'
+        return
+      }
+      res = addWorkoutMedia(s, targetWorkout, got)
+      if (res === 'added') {
+        const photoKey = (targetWorkout.id || targetWorkout.start || targetWorkout.d) + ':' + got.hash
+        setPhotoMeta(s, photoKey, {
+          pose: meta.pose || 'front',
+          shareWithCoach: Boolean(meta.shareWithCoach),
+          weightKg: meta.weightKg != null ? Number(meta.weightKg) : (latest?.w != null ? Number(latest.w) : null),
+          notes: meta.notes || '',
+        })
+      }
+    })
+
+    setShowPhotoModal(false)
+
+    if (res === 'added') {
+      toast(isFa ? 'عکس پیشرفت با موفقیت به پرونده اضافه شد' : t('Photo added'))
+      syncMedia({ force: true })
+    } else if (res === 'full') {
+      toast(t('Up to {0} photos or videos per workout.', WORKOUT_MEDIA_MAX))
+    } else {
+      toast(isFa ? 'خطا در بارگذاری تصویر' : 'Upload error')
+    }
+  }
 
   // Latest and Previous entries
   const latest = hasData ? list[list.length - 1] : null
@@ -171,6 +224,16 @@ export default function WeightTrendView() {
       {/* 3.5. Milestones & Progress Roadmap Card */}
       <WeightMilestoneRoadmapCard />
 
+      {/* 3.8. Visual Progress Photo CTA with Dynamic Recommendation */}
+      <WeightProgressPhotoCtaCard
+        S={S}
+        isFa={isFa}
+        onOpenUpload={pose => {
+          setPhotoModalPose(pose || 'front')
+          setShowPhotoModal(true)
+        }}
+      />
+
       {/* 4. Encouraging CTA Banner for Profile Completion & Exclusive Report */}
       {!S?.profile?.fullAnalysisDone && (
         <BodyAnalysisCtaBanner
@@ -248,6 +311,17 @@ export default function WeightTrendView() {
       <WeightInfoDialog
         isOpen={showInfoDialog}
         onClose={() => setShowInfoDialog(false)}
+      />
+
+      {/* Progress Photo Upload Modal with Recommended Pose Preselection */}
+      <ProgressPhotoUploadModal
+        isOpen={showPhotoModal}
+        onClose={() => setShowPhotoModal(false)}
+        onConfirmUpload={handleConfirmPhotoUpload}
+        initialWeight={latest?.w || S?.profile?.weight || S?.profile?.weightKg || null}
+        initialPose={photoModalPose}
+        isFa={isFa}
+        busy={pickerBusy}
       />
     </div>
   )

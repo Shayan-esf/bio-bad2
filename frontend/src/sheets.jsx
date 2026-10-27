@@ -48,6 +48,8 @@ import { toPersianDigits } from './lib/i18n/persian-date.js'
 import { refillAfter } from './lib/workout/rotation.js'
 import { isWarmupRow, hasCompletedWork } from './lib/workout/workout-model.js'
 import { saveSessionAsRoutine } from './lib/workout/session-routines.js'
+import { parseSportsWatchFile, sportsWatchSessionToWorkout } from './lib/import/sports-watch-parser.js'
+import { SportsWatchImportSheet } from './views/settings/SportsWatchImportSheet.jsx'
 import { repeatSessionEntries } from './lib/workout/session-repeat.js'
 import { swapActiveExercise } from './lib/workout/active-exercise-swap.js'
 import { useSheetKeyboard, useRevealActiveChip, tappable } from './lib/hooks/use-sheet-keyboard.js'
@@ -593,6 +595,56 @@ export function importFromApp(file, onDone) {
   }
   rd.onerror = () => toast(t('Could not read that file'))
   rd.readAsText(file)
+}
+
+/** Read a sports watch file (.FIT / .GPX / .TCX) from Garmin, Polar, Coros, Suunto. */
+export function importSportsWatchFile(file, onDone) {
+  if (!file) return
+  const isFit = file.name?.toLowerCase().endsWith('.fit')
+  const rd = new FileReader()
+
+  rd.onload = () => {
+    let session
+    try {
+      session = parseSportsWatchFile(rd.result, { fileName: file.name })
+    } catch (e) {
+      toast(t('Could not read that sports watch file'))
+      return
+    }
+
+    if (!session || (!session.durationSeconds && !session.samplesCount)) {
+      toast(t('Nothing to import from that file'))
+      return
+    }
+
+    ui().openSheet(close => (
+      <SportsWatchImportSheet
+        session={session}
+        close={close}
+        onConfirm={() => {
+          const workout = sportsWatchSessionToWorkout(session, S().unit)
+          update(s => {
+            s.workouts = [workout, ...(s.workouts || [])].sort((a, b) => (a.d > b.d ? -1 : 1))
+          })
+          close()
+          toast(
+            S().lang === 'fa'
+              ? `تمرین با موفقیت درون‌ریزی شد (${session.distanceMeters ? (session.distanceMeters / 1000).toFixed(1) + ' کیلومتر / ' : ''}${Math.round(session.durationSeconds / 60)} دقیقه)`
+              : t('Sports watch workout imported successfully')
+          )
+          onDone && onDone()
+        }}
+      />
+    ))
+  }
+
+  rd.onerror = () => toast(t('Could not read that file'))
+
+  if (isFit) {
+    rd.readAsArrayBuffer(file)
+  } else {
+    rd.readAsText(file)
+  }
 }
 
 /* ============================ import from Hevy API ============================ */

@@ -4,7 +4,7 @@ import Icon from '../../../../components/ui/Icon.jsx'
 export default function OnboardingProgressBar({
   step = 1,
   totalSteps = 4,
-  title = 'گردولک · روز اول',
+  title = 'همراه · روز اول',
   voiceEnabled = true,
   onToggleVoice,
   onBack,
@@ -28,15 +28,15 @@ export default function OnboardingProgressBar({
         <button
           type="button"
           onClick={onToggleVoice}
-          className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
             voiceEnabled
-              ? 'bg-black/5 dark:bg-white/10 text-gray-700 dark:text-gray-200 hover:bg-black/10'
-              : 'bg-black/5 dark:bg-white/5 text-gray-400 dark:text-gray-500'
+              ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/20'
+              : 'bg-black/5 dark:bg-white/5 text-gray-400 dark:text-gray-500 hover:bg-black/10'
           }`}
           title={voiceEnabled ? 'صدا فعال' : 'صدا غیرفعال'}
-          aria-label="Toggle Sound"
+          aria-label={voiceEnabled ? 'صدا فعال' : 'صدا غیرفعال'}
         >
-          <Icon name={voiceEnabled ? 'volume2' : 'volumeX'} size={17} />
+          <Icon name={voiceEnabled ? 'volume2' : 'volumeX'} size={18} />
         </button>
 
         {/* Center: Title / Day Badge */}

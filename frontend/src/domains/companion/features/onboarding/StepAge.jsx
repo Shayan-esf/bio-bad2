@@ -1,7 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import Icon from '../../../../components/ui/Icon.jsx'
 
 export default function StepAge({
   age = 36,
@@ -9,30 +8,58 @@ export default function StepAge({
   palette,
 }) {
   const rulerRef = useRef(null)
+  const selectedRef = useRef(null)
   const isDraggingRef = useRef(false)
   const startXRef = useRef(0)
   const startAgeRef = useRef(age)
 
-  const minAge = 14
-  const maxAge = 80
+  const minAge = 12
+  const maxAge = 90
   const itemWidth = 14 // pixels per year tick mark
 
-  // Scroll ruler so current age is centered
+  const isProgrammaticScrollRef = useRef(false)
+  const scrollTimeoutRef = useRef(null)
+  const isInitialMount = useRef(true)
+
+  // Center selected age on change
   useEffect(() => {
-    const el = rulerRef.current
-    if (!el) return
-    const containerWidth = el.clientWidth || 320
-    const targetScroll = (age - minAge) * itemWidth - containerWidth / 2 + itemWidth / 2
-    el.scrollTo({ left: targetScroll, behavior: 'smooth' })
+    if (!isDraggingRef.current && rulerRef.current) {
+      const targetScrollLeft = (age - minAge) * itemWidth
+      isProgrammaticScrollRef.current = true
+
+      rulerRef.current.scrollTo({
+        left: targetScrollLeft,
+        behavior: isInitialMount.current ? 'auto' : 'smooth',
+      })
+      isInitialMount.current = false
+
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current)
+      scrollTimeoutRef.current = setTimeout(() => {
+        isProgrammaticScrollRef.current = false
+      }, 350)
+    }
   }, [age])
 
   const handleScroll = () => {
     const el = rulerRef.current
-    if (!el || isDraggingRef.current) return
-    const containerWidth = el.clientWidth || 320
-    const scrollLeft = el.scrollLeft
-    const calculatedAge = Math.round((scrollLeft + containerWidth / 2 - itemWidth / 2) / itemWidth) + minAge
-    const clamped = Math.max(minAge, Math.min(maxAge, calculatedAge))
+    if (!el || isDraggingRef.current || isProgrammaticScrollRef.current) return
+    const containerRect = el.getBoundingClientRect()
+    const centerX = containerRect.left + containerRect.width / 2
+
+    let closestVal = age
+    let minDiff = Infinity
+    const children = el.querySelectorAll('[data-age-tick]')
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i]
+      const rect = child.getBoundingClientRect()
+      const childCenter = rect.left + rect.width / 2
+      const diff = Math.abs(childCenter - centerX)
+      if (diff < minDiff) {
+        minDiff = diff
+        closestVal = Number(child.getAttribute('data-age-tick'))
+      }
+    }
+    const clamped = Math.max(minAge, Math.min(maxAge, closestVal))
     if (clamped !== age) {
       onAgeChange(clamped)
     }
@@ -48,9 +75,11 @@ export default function StepAge({
   const handlePointerMove = (e) => {
     if (!isDraggingRef.current) return
     const currentX = e.clientX || (e.touches && e.touches[0].clientX) || 0
-    const deltaX = startXRef.current - currentX
+    // LTR ruler: left is smaller, right is larger
+    // Dragging right brings smaller numbers (left) to center; dragging left brings larger numbers (right) to center
+    const deltaX = currentX - startXRef.current
     const deltaAge = Math.round(deltaX / itemWidth)
-    const newAge = Math.max(minAge, Math.min(maxAge, startAgeRef.current + deltaAge))
+    const newAge = Math.max(minAge, Math.min(maxAge, startAgeRef.current - deltaAge))
     if (newAge !== age) {
       onAgeChange(newAge)
     }
@@ -58,6 +87,13 @@ export default function StepAge({
 
   const handlePointerUp = () => {
     isDraggingRef.current = false
+    if (selectedRef.current) {
+      selectedRef.current.scrollIntoView({
+        behavior: 'smooth',
+        inline: 'center',
+        block: 'nearest',
+      })
+    }
   }
 
   const ticks = []
@@ -95,7 +131,7 @@ export default function StepAge({
 
       {/* Horizontal Interactive Ruler Slider */}
       <div className="relative w-full max-w-sm px-4 py-2 select-none">
-        {/* Center Indicator Bar (Highlighted light blue capsule) */}
+        {/* Center Indicator Bar (Highlighted blue capsule matching Image 18) */}
         <div className="absolute left-1/2 top-0 bottom-6 -translate-x-1/2 w-4 pointer-events-none z-10 flex flex-col items-center justify-center">
           <div
             className="w-1.5 h-10 rounded-full shadow-xs"
@@ -103,7 +139,7 @@ export default function StepAge({
           />
         </div>
 
-        {/* Ruler Track */}
+        {/* Ruler Track (LTR: left is smaller, right is larger) */}
         <div
           ref={rulerRef}
           onScroll={handleScroll}
@@ -114,8 +150,10 @@ export default function StepAge({
           onTouchStart={handlePointerDown}
           onTouchMove={handlePointerMove}
           onTouchEnd={handlePointerUp}
+          dir="ltr"
           className="w-full overflow-x-auto no-scrollbar py-3 cursor-grab active:cursor-grabbing flex items-end"
           style={{
+            direction: 'ltr',
             scrollSnapType: 'x proximity',
             WebkitOverflowScrolling: 'touch',
             paddingLeft: '50%',
@@ -129,6 +167,8 @@ export default function StepAge({
               return (
                 <div
                   key={val}
+                  data-age-tick={val}
+                  ref={isSelected ? selectedRef : null}
                   onClick={() => onAgeChange(val)}
                   className="flex flex-col items-center shrink-0 cursor-pointer"
                   style={{

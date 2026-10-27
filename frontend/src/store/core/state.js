@@ -308,6 +308,17 @@ export function restartedState(cur) {
   return s
 }
 
+export function sanitizeWorkouts(workouts) {
+  if (!Array.isArray(workouts)) return []
+  for (const w of workouts) {
+    if (w && typeof w === 'object') {
+      if (!Array.isArray(w.entries)) w.entries = []
+      if (!Array.isArray(w.media)) w.media = []
+    }
+  }
+  return workouts
+}
+
 export function loadState() {
   try {
     const raw = localStorage.getItem(KEY)
@@ -316,6 +327,7 @@ export function loadState() {
       const s = sanitizeAccent(Object.assign(clone(DEF), saved))
       if (!saved.lang) s.lang = detectedLang()
       if (s.calories) s.calories = purgeDummyCalorieData(s.calories)
+      sanitizeWorkouts(s.workouts)
       return s
     }
   } catch (e) { /* ignore */ }

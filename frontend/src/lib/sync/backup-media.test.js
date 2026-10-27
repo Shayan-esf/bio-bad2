@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { exportBackupZip, readBackupFile, backupImportError, storeBackupMedia, sanitizeCustomMedia, BACKUP_JSON } from './backup-media.js'
+import { exportBackupZip, readBackupFile, backupImportError, storeBackupMedia, sanitizeCustomMedia, BACKUP_JSON, isBackup } from './backup-media.js'
 import { createMediaStore, memoryBackend } from '../media/media-store.js'
 import { zipStore, readZip } from '../api/zip.js'
 import { sha256Hex } from '../api/sha256.js'
@@ -92,6 +92,20 @@ describe('import', () => {
     expect(read.files).toEqual([])
     expect(read.state.customEx[0]).toEqual({ id: 'a' })
     expect(read.state.customEx[1].media.mime).toBe('image/jpeg')
+  })
+
+  it('accepts and normalizes profile payloads as valid backups', async () => {
+    const profileJson = {
+      fullName: 'شایان',
+      heightCm: 180,
+      weightKg: 78,
+      specialty: 'athlete',
+    }
+    expect(isBackup(profileJson)).toBe(true)
+    const read = await readBackupFile(new File([JSON.stringify(profileJson)], 'profile.json', { type: 'application/json' }))
+    expect(read.state.profile.fullName).toBe('شایان')
+    expect(Array.isArray(read.state.workouts)).toBe(true)
+    expect(Array.isArray(read.state.routines)).toBe(true)
   })
 
   it('refuses what is not an openGym backup, zipped or not', async () => {

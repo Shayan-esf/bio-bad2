@@ -5,33 +5,61 @@ import Icon from '../../../../components/ui/Icon.jsx'
 
 export function getAgeInsight(age = 24) {
   const num = Number(age) || 24
-  if (num <= 20) {
+  const digits = toPersianDigits(num)
+
+  // 12 - 17: نوجوانی و رشد
+  if (num <= 17) {
     return {
-      title: `${toPersianDigits(num)} سال زندگی.`,
-      subtitle: 'اوج شادابی و پتانسیل طلایی.',
+      title: `${digits} سال زندگی.`,
+      subtitle: 'فصل رشد، انرژی بی‌پایان و ساختن پایه قدرت.',
+      tag: 'رشد و پتانسیل بالا',
     }
   }
-  if (num <= 29) {
+  // 18 - 24: شروع جوانی (مطابق تصویر رفرنس گردول ۲۴ سال)
+  if (num <= 24) {
     return {
-      title: `${toPersianDigits(num)} سال زندگی.`,
+      title: `${digits} سال زندگی.`,
       subtitle: 'یک شروع تازه.',
+      tag: 'شروع تازه و پرانرژی',
     }
   }
-  if (num <= 39) {
+  // 25 - 32: اوج جوانی و آمادگی بدنی
+  if (num <= 32) {
     return {
-      title: `${toPersianDigits(num)} سال زندگی.`,
-      subtitle: 'زمان اوج ثبات و ساختن بدن ایده‌آل.',
+      title: `${digits} سال زندگی.`,
+      subtitle: 'بهترین دوران برای اوج آمادگی بدنی و عضله‌سازی.',
+      tag: 'اوج آمادگی بدنی',
     }
   }
-  if (num <= 49) {
+  // 33 - 42: ثبات، انضباط و ریتم زندگی
+  if (num <= 42) {
     return {
-      title: `${toPersianDigits(num)} سال زندگی.`,
-      subtitle: 'فصل درخشش قدرت و نظم پایدار.',
+      title: `${digits} سال زندگی.`,
+      subtitle: 'زمان اوج ثبات، تعادل و ساختن سبک زندگی پایدار.',
+      tag: 'تمرکز و ثبات بالا',
     }
   }
+  // 43 - 54: پختگی و حفظ جوانی متابولیسم
+  if (num <= 54) {
+    return {
+      title: `${digits} سال زندگی.`,
+      subtitle: 'فصل درخشش قدرت، استمرار و شادابی بافت‌های بدن.',
+      tag: 'استمرار و قدرت پخته',
+    }
+  }
+  // 55 - 69: سرزندگی، سلامت مفاصل و قلب
+  if (num <= 69) {
+    return {
+      title: `${digits} سال زندگی.`,
+      subtitle: 'اراده پولادین، مراقبت هوشمندانه و سرزندگی ماندگار.',
+      tag: 'سلامت هوشمند و ماندگار',
+    }
+  }
+  // 70 - 90: پیشکسوت، انگیزه خالص
   return {
-    title: `${toPersianDigits(num)} سال زندگی.`,
-    subtitle: 'اراده پولادین و سرزندگی ماندگار.',
+    title: `${digits} سال زندگی.`,
+    subtitle: 'الهام‌بخش واقعی؛ سن فقط یه عدده، درود به این انگیزه.',
+    tag: 'الگوی انگیزه و سلامت',
   }
 }
 
@@ -39,6 +67,7 @@ export default function StepAgeInsight({
   age = 24,
   name = 'فندق',
   palette,
+  onNext,
 }) {
   const [loading, setLoading] = useState(true)
   const insight = getAgeInsight(age)
@@ -51,8 +80,21 @@ export default function StepAgeInsight({
     return () => clearTimeout(timer)
   }, [])
 
+  useEffect(() => {
+    if (!loading && onNext) {
+      const timer = setTimeout(() => {
+        onNext()
+      }, 3000)
+      return () => clearTimeout(timer)
+    }
+  }, [loading, onNext])
+
   return (
-    <div className="w-full flex flex-col items-center justify-center text-center select-none" style={{ direction: 'rtl' }}>
+    <div
+      onClick={!loading && onNext ? onNext : undefined}
+      className={`w-full flex flex-col items-center justify-center text-center select-none ${!loading && onNext ? 'cursor-pointer' : ''}`}
+      style={{ direction: 'rtl' }}
+    >
       <AnimatePresence mode="wait">
         {loading ? (
           <motion.div

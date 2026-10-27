@@ -19,34 +19,21 @@ export default function ProgressPhotosHeader({
     ? `${toPersianDigits(photosCount)} عکس ثبت‌شده در آرشیو`
     : tn('{0} photo recorded', '{0} photos recorded', photosCount)
 
-  const headerActions = (
+  const headerActions = photosCount >= 2 ? (
     <div className="flex items-center gap-1 sm:gap-1.5 flex-none shrink-0">
-      {photosCount >= 2 && (
-        <button
-          type="button"
-          onClick={onToggleCompare}
-          className={`iconbtn cursor-pointer transition-all active:scale-95 ${
-            comparing ? 'bg-emerald-600 text-white border-emerald-600/30' : ''
-          }`}
-          title={comparing ? t('Cancel') : (isFa ? 'مقایسه هوشمند' : t('Compare'))}
-          aria-label={comparing ? t('Cancel') : (isFa ? 'مقایسه هوشمند' : t('Compare'))}
-        >
-          <Icon name={comparing ? 'xmark' : 'repeat'} style={{ fontSize: 14 }} />
-        </button>
-      )}
-
       <button
         type="button"
-        disabled={busy}
-        onClick={onFastUpload}
-        className="iconbtn bg-blue-600 hover:bg-blue-500 text-white border-blue-600/30 cursor-pointer shadow-xs disabled:opacity-50 transition-all active:scale-95"
-        title={isFa ? 'ثبت سریع عکس جدید' : 'Add new progress photo'}
-        aria-label={isFa ? 'ثبت سریع عکس جدید' : 'Add new progress photo'}
+        onClick={onToggleCompare}
+        className={`iconbtn cursor-pointer transition-all active:scale-95 ${
+          comparing ? 'bg-emerald-600 text-white border-emerald-600/30' : ''
+        }`}
+        title={comparing ? t('Cancel') : (isFa ? 'مقایسه هوشمند' : t('Compare'))}
+        aria-label={comparing ? t('Cancel') : (isFa ? 'مقایسه هوشمند' : t('Compare'))}
       >
-        <Icon name="camera" style={{ fontSize: 15 }} />
+        <Icon name={comparing ? 'xmark' : 'repeat'} style={{ fontSize: 14 }} />
       </button>
     </div>
-  )
+  ) : null
 
   return (
     <PageHeader

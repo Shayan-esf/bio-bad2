@@ -14,12 +14,12 @@ import HealthComingSoonModalSheet from '../components/HealthComingSoonModalSheet
 import HealthTrackerGuideModal from '../components/HealthTrackerGuideModal.jsx'
 import { fetchHealthLatest } from '../../../lib/app/health-api.js'
 import {
-  healthStatus,
-  loadHealth,
-  syncHealthVitalsToBackend,
-  readHealthAggregates,
-  readHealthVitals,
-} from '../../../lib/app/health-sync.js'
+  getProviderStatus,
+  loadHealthConfig,
+  readProviderAggregates,
+  readProviderVitals,
+  syncProviderVitalsToBackend,
+} from '../../../lib/app/health-provider.js'
 
 // Sub-components & Features
 import HealthSyncBanner from '../components/HealthSyncBanner.jsx'
@@ -61,10 +61,10 @@ export default function HealthView() {
     let mounted = true
     setLoading(true)
     Promise.all([
-      healthStatus().catch(() => ({ status: 'unsupported', granted: false })),
-      loadHealth().catch(() => ({ on: false, written: {}, at: 0 })),
-      readHealthAggregates().catch(() => null),
-      readHealthVitals().catch(() => null),
+      getProviderStatus().catch(() => ({ status: 'unsupported', granted: false })),
+      loadHealthConfig().catch(() => ({ on: false, written: {}, at: 0 })),
+      readProviderAggregates().catch(() => null),
+      readProviderVitals().catch(() => null),
       fetchHealthLatest().catch(() => null),
     ]).then(([st, cfg, aggs, vit, backendLatest]) => {
       if (!mounted) return
@@ -94,19 +94,19 @@ export default function HealthView() {
         ? S.bodyweight[S.bodyweight.length - 1]
         : null
 
-      const res = await syncHealthVitalsToBackend({
+      const res = await syncProviderVitalsToBackend({
         weightKg: lastWeightEntry?.w,
         bodyFatPercent: lastWeightEntry?.fat
       })
 
       const [aggs, vit, backendLatest] = await Promise.all([
-        readHealthAggregates().catch(() => null),
-        readHealthVitals().catch(() => null),
+        readProviderAggregates().catch(() => null),
+        readProviderVitals().catch(() => null),
         fetchHealthLatest().catch(() => null),
       ])
       setVitals({ aggs, vit })
       if (backendLatest?.ok) setBackendData(backendLatest)
-      const updatedCfg = await loadHealth()
+      const updatedCfg = await loadHealthConfig()
       setHealthConfig(updatedCfg)
 
       if (res?.ok) {
@@ -153,7 +153,7 @@ export default function HealthView() {
         <PageHeader
           showBack={false}
           title={isFa ? 'داشبورد سلامت' : 'Health Hub'}
-          subtitle={isFa ? 'پایش جامع شاخص‌های زیستی و داده‌های Health Connect' : 'Connected Biometrics & Wearable Telemetry'}
+          subtitle={isFa ? 'پایش جامع شاخص‌های زیستی، Health Connect و Apple Health' : 'Connected Biometrics & Wearable Telemetry'}
           actions={
             <div className="flex items-center gap-1.5">
               <button

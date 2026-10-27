@@ -320,17 +320,19 @@ export default function AddonPreview({ addon, isFa }) {
       : {
           ...S,
           unit: S?.unit || 'kg',
-          bodyweight: S?.bodyweight?.length ? S.bodyweight : [{ d: '2026-10-01', w: 78 }],
+          bodyweight: S?.bodyweight?.length ? S.bodyweight : [{ d: '2026-10-01', w: 80 }],
           workouts: [
             {
               id: 'preview_w1',
-              date: '2026-10-20',
-              exercises: [
-                { id: '0025', name: 'Barbell Bench Press', sets: [{ weight: 100, reps: 5 }] },
-                { id: '0652', name: 'Pull-up', sets: [{ weight: 20, reps: 6 }] },
-                { id: '0032', name: 'Incline Barbell Bench Press', sets: [{ weight: 80, reps: 6 }] },
-                { id: '0073', name: 'Barbell Squat', sets: [{ weight: 135, reps: 5 }] },
-                { id: '0047', name: 'Barbell Deadlift', sets: [{ weight: 160, reps: 5 }] },
+              d: '2026-10-20',
+              entries: [
+                { id: '0030', sets: [{ w: 100, r: 1, done: true }] },
+                { id: '0047', sets: [{ w: 90, r: 1, done: true }] },
+                { id: '0652', sets: [{ w: 0, r: 5, done: true }] },
+                { id: '0031', sets: [{ w: 40, r: 1, done: true }] },
+                { id: '0043', sets: [{ w: 140, r: 1, done: true }] },
+                { id: '0042', sets: [{ w: 115, r: 1, done: true }] },
+                { id: '0032', sets: [{ w: 175, r: 1, done: true }] },
               ],
             },
           ],

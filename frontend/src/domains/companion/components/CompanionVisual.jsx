@@ -6,6 +6,8 @@ import { getThree } from '../lib/three-loader.js'
 export default function CompanionVisual({
   name = 'فندق',
   colorKey = 'blue',
+  gender = null,
+  occupation = null,
   size = 310,
   prefer3D = true,
   interactive = true,
@@ -62,15 +64,18 @@ export default function CompanionVisual({
     'holding_heart',
     'coach_kneeling',
     'coach_meditation',
+    'coach_pushups',
     'thinking_bubble',
     'wearing_glasses',
   ]
 
-  if (!hasChecked || !canUse3D || specialSvgPoses.includes(pose)) {
+  if (!hasChecked || !canUse3D || specialSvgPoses.includes(pose) || occupation) {
     return (
       <CompanionSvgRenderer
         name={name}
         colorKey={colorKey}
+        gender={gender}
+        occupation={occupation}
         size={size}
         mood={mood}
         pose={pose}
@@ -85,6 +90,7 @@ export default function CompanionVisual({
     <Companion3DCanvas
       name={name}
       colorKey={colorKey}
+      gender={gender}
       size={size}
       mood={mood}
       pose={pose}

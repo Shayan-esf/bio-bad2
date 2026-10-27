@@ -247,9 +247,84 @@ export const DEFAULT_SUBSCRIPTION = {
   daysLeft: null,
   periodDays: null,
   isTrial: false,
+  trialGrantedAt: null,
+  profileBonusClaimed: false,
+  welcomeModalSeen: false,
   renewalDate: null,
   renewalDateISO: null,
   invoices: [],
+}
+
+/**
+ * Grants 10-day welcome trial for new users
+ */
+export function grantWelcomeTrial(subscription = {}, profile = {}) {
+  const sub = { ...(subscription || DEFAULT_SUBSCRIPTION) }
+  const now = Date.now()
+
+  if (!sub.trialGrantedAt && (!sub.tier || sub.tier === 'basic' || sub.isTrial)) {
+    sub.tier = 'plus'
+    sub.isTrial = true
+    sub.daysLeft = 10
+    sub.periodDays = 10
+    sub.trialGrantedAt = now
+    sub.profileBonusClaimed = false
+
+    if (profile && !profile.firstLoginAt) {
+      profile.firstLoginAt = now
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('biopod_trial_granted', 'true')
+        if (!localStorage.getItem('biopod_first_login_at')) {
+          localStorage.setItem('biopod_first_login_at', String(now))
+        }
+      } catch {}
+    }
+  }
+
+  return sub
+}
+
+/**
+ * Grants +20 bonus days upon profile questionnaire completion (total 30 days)
+ */
+export function grantProfileBonus(subscription = {}) {
+  const sub = { ...(subscription || DEFAULT_SUBSCRIPTION) }
+
+  if (!sub.profileBonusClaimed) {
+    sub.profileBonusClaimed = true
+    sub.tier = 'plus'
+    sub.isTrial = true
+    sub.daysLeft = Math.max(30, (Number(sub.daysLeft) || 10) + 20)
+    sub.periodDays = 30
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('biopod_profile_bonus_claimed', 'true')
+      } catch {}
+    }
+    return { granted: true, daysLeft: sub.daysLeft, sub }
+  }
+
+  return { granted: false, daysLeft: sub.daysLeft, sub }
+}
+
+/**
+ * Checks if user is within their first 3 days (72 hours) since first login / registration
+ */
+export function isNewUserWithinFirst3Days(profile = {}) {
+  let firstLoginAt = profile?.firstLoginAt
+  if (!firstLoginAt && typeof window !== 'undefined') {
+    try {
+      const stored = localStorage.getItem('biopod_first_login_at')
+      if (stored) firstLoginAt = Number(stored)
+    } catch {}
+  }
+  if (!firstLoginAt) return false
+  const diffMs = Date.now() - Number(firstLoginAt)
+  return diffMs >= 0 && diffMs < 3 * 24 * 60 * 60 * 1000
 }
 
 /**

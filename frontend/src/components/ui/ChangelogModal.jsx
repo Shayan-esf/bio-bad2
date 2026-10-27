@@ -1,9 +1,66 @@
 import React, { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import Icon from './Icon.jsx'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import { api } from '../../lib/api/api.js'
+import { useStore } from '../../store/core/useStore.js'
+import { isNewUserWithinFirst3Days } from '../../lib/subscription/subscription.js'
 
 export const CHANGELOG_SEEN_KEY = 'biopod_seen_changelog_ver'
+export const AUTO_POPUP_DELAY_MS = 15000
+
+export const DEFAULT_CHANGELOG = {
+  id: 'chg_v2_4',
+  version: 'v2.4.0',
+  title: 'به‌روزرسانی بیو پاد: دستیار هوشمند، مربی اختصاصی و آنالیز بدن',
+  summary: 'نسخه جدید بیو پاد با هوش مصنوعی ورزشی، سیستم جامع آنالیز ۱۸ مرحله‌ای و همراه ۳بعدی منتشر شد.',
+  releaseDate: '۱۴۰۵/۰۸/۰۴',
+  badgeText: 'نسخه جدید',
+  added: [
+    {
+      title: 'دستیار هوشمند ورزشی (Smart Assistant)',
+      desc: 'پاسخ‌گویی به سوالات، تحلیل تعادل عضلانی، پیشنهاد حرکات جایگزین و تنظیم بار تمرینی',
+      tag: 'هوش مصنوعی'
+    },
+    {
+      title: 'سیستم جامع آنالیز ۱۸ مرحله‌ای ترکیبات بدنی',
+      desc: 'محاسبه پیشرفته کالری پایه (BMR)، متابولیسم روزانه (TDEE)، تفکیک درصد چربی و عضلات هدف',
+      tag: 'آنالیز'
+    },
+    {
+      title: 'کاراکتر ۳بعدی و همراه هوشمند (فندق)',
+      desc: 'پیش‌نمایش و شخصی‌سازی کاراکتر کیوت ۳بعدی، نام‌گذاری، حالات پویای انگیزشی و همراهی در تمرینات',
+      tag: '۳بعدی'
+    },
+    {
+      title: 'مربی اختصاصی و خروجی رسمی برنامه تمرینی PDF',
+      desc: 'ارتباط مستقیم با مربیان رسمی فدراسیون، دریافت برنامه و خروجی چاپی A4 با نمایش گیف حرکات',
+      tag: 'مربیگری'
+    },
+    {
+      title: 'بهینه‌سازی رابط کاربری موبایل',
+      desc: 'بهینه‌سازی کارت‌های تنظیمات، حذف شلوغی بج‌ها در صفحات کوچک و عملکرد سریع‌تر',
+      tag: 'بهبود'
+    }
+  ],
+  comingSoon: [
+    {
+      title: 'کالری‌شمار هوشمند تصویری با هوش مصنوعی',
+      desc: 'محاسبه خودکار کالری و درشت‌مغذی‌های وعده غذایی از روی عکس دوربین',
+      eta: 'نسخه ۲.۵'
+    },
+    {
+      title: 'طراحی خودکار برنامه تمرینی منطبق با خستگی عضلات',
+      desc: 'پیشنهاد هوشمند روتین‌های روزانه بر مبنای حس کوفتگی عضلانی (DOMS)',
+      eta: 'آذر ۱۴۰۵'
+    },
+    {
+      title: 'سینک خودکار با اپل واچ و ساعت‌های هوشمند',
+      desc: 'ثبت خودکار ضربان قلب، خواب و گام‌ها از طریق حسگرهای سلامت',
+      eta: 'بزودی'
+    }
+  ]
+}
 
 export default function ChangelogModal({
   changelog = null,
@@ -11,7 +68,7 @@ export default function ChangelogModal({
   onClose,
   autoCheck = false,
 }) {
-  const [data, setData] = useState(changelog)
+  const [data, setData] = useState(() => changelog || (autoCheck ? null : DEFAULT_CHANGELOG))
   const [visible, setVisible] = useState(isOpen)
   const [activeTab, setActiveTab] = useState('all') // 'all' | 'added' | 'coming'
 
@@ -24,29 +81,93 @@ export default function ChangelogModal({
     if (isOpen !== undefined) setVisible(isOpen)
   }, [isOpen])
 
-  // Auto-check on mount if enabled
+  // Auto-check: Wait for first user click, delay 15 seconds, and show only once
   useEffect(() => {
     if (!autoCheck) return
+
+    // Suppress changelog popup for new users within their first 3 days (72h)
+    const profile = useStore.getState()?.S?.profile
+    if (isNewUserWithinFirst3Days(profile)) {
+      return
+    }
+
+    let unmounted = false
+    let timerId = null
+    let removeInteractionListener = null
+
+    const attachFirstInteraction = (targetData) => {
+      const onFirstInteraction = () => {
+        window.removeEventListener('click', onFirstInteraction, true)
+        window.removeEventListener('pointerdown', onFirstInteraction, true)
+
+        timerId = setTimeout(() => {
+          if (unmounted) return
+          try {
+            const currentSeen = localStorage.getItem(CHANGELOG_SEEN_KEY)
+            if (currentSeen === targetData.version) return
+            // Persist as seen so it only shows once
+            localStorage.setItem(CHANGELOG_SEEN_KEY, targetData.version || 'v2.4.0')
+          } catch {}
+          setData(targetData)
+          setVisible(true)
+        }, AUTO_POPUP_DELAY_MS)
+      }
+
+      window.addEventListener('click', onFirstInteraction, { capture: true, once: true })
+      window.addEventListener('pointerdown', onFirstInteraction, { capture: true, once: true })
+
+      return () => {
+        window.removeEventListener('click', onFirstInteraction, true)
+        window.removeEventListener('pointerdown', onFirstInteraction, true)
+      }
+    }
+
+    api('/api/changelog')
+      .then(res => {
+        if (unmounted) return
+        const latest = res?.latest || (Array.isArray(res?.changelogs) && res.changelogs[0]) || DEFAULT_CHANGELOG
+        if (!latest || latest.active === false || latest.forcePopup === false) return
+
+        try {
+          const seen = localStorage.getItem(CHANGELOG_SEEN_KEY)
+          if (seen === latest.version) return
+        } catch {}
+
+        removeInteractionListener = attachFirstInteraction(latest)
+      })
+      .catch(() => {
+        if (unmounted) return
+        try {
+          const seen = localStorage.getItem(CHANGELOG_SEEN_KEY)
+          if (seen === DEFAULT_CHANGELOG.version) return
+        } catch {}
+        removeInteractionListener = attachFirstInteraction(DEFAULT_CHANGELOG)
+      })
+
+    return () => {
+      unmounted = true
+      if (timerId) clearTimeout(timerId)
+      removeInteractionListener?.()
+    }
+  }, [autoCheck])
+
+  // Manual open (from Settings / About) without static changelog prop
+  useEffect(() => {
+    if (!visible || changelog || autoCheck) return
     let unmounted = false
     api('/api/changelog')
       .then(res => {
         if (unmounted) return
-        const latest = res?.latest
-        if (!latest || latest.active === false || !latest.forcePopup) return
-        try {
-          const seen = localStorage.getItem(CHANGELOG_SEEN_KEY)
-          if (seen !== latest.version) {
-            setData(latest)
-            setVisible(true)
-          }
-        } catch {
+        const latest = res?.latest || (Array.isArray(res?.changelogs) && res.changelogs[0])
+        if (latest) {
           setData(latest)
-          setVisible(true)
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        // Keep DEFAULT_CHANGELOG if API is unreachable
+      })
     return () => { unmounted = true }
-  }, [autoCheck])
+  }, [visible, changelog, autoCheck])
 
   const handleClose = () => {
     if (data?.version) {
@@ -63,7 +184,7 @@ export default function ChangelogModal({
   const addedList = Array.isArray(data.added) ? data.added : []
   const comingSoonList = Array.isArray(data.comingSoon) ? data.comingSoon : []
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
@@ -278,4 +399,9 @@ export default function ChangelogModal({
       `}</style>
     </div>
   )
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body)
+  }
+  return modalContent
 }
