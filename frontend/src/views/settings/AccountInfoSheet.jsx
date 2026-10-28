@@ -290,18 +290,18 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
               </div>
               <div className="text-start min-w-0">
                 <div className="text-[12px] font-extrabold text-[var(--label)] leading-snug flex items-center gap-1.5 truncate">
-                  <span>{isFa ? 'تکمیل پروفایل و آنالیز ۱۸ مرحله‌ای بدن' : '18-Step Body & Fitness Analysis'}</span>
+                  <span>{isFa ? 'تکمیل پروفایل و آنالیز ۱۷ مرحله‌ای بدن' : '17-Step Body & Fitness Analysis'}</span>
                   <span className={`text-[9.5px] font-black px-1.5 py-0.2 rounded-md ${
                     isQuestionnaireComplete ? 'bg-[#10B981]/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-400 text-stone-950'
                   }`}>
-                    {isQuestionnaireComplete ? (isFa ? '۱۰۰٪ تکمیل' : '100% Done') : (isFa ? `+۳۰٪ (${toPersianDigits(questionnaireStats.completedCount)} از ۱۸)` : `+30% (${questionnaireStats.completedCount}/18)`)}
+                    {isQuestionnaireComplete ? (isFa ? '۱۰۰٪ تکمیل' : '100% Done') : (isFa ? `+۳۰٪ (${toPersianDigits(questionnaireStats.completedCount)} از ۱۷)` : `+30% (${questionnaireStats.completedCount}/17)`)}
                   </span>
                 </div>
                 <div className="text-[10px] text-[var(--label-3)] leading-relaxed truncate">
                   {isQuestionnaireComplete
                     ? (isFa ? 'پرونده بیومتریک، عضلات تمرکز، آسیب‌ها و خواب ثبت شده' : 'Biometrics, target muscles, injuries & sleep recorded')
                     : questionnaireStats.completedCount > 0
-                    ? (isFa ? `${toPersianDigits(questionnaireStats.remainingCount)} سوال باقی‌مانده از ۱۸ سوال (ادامه از مرحله ${toPersianDigits(questionnaireStats.firstIncompleteStep + 1)})` : `${questionnaireStats.remainingCount} questions remaining (resume step ${questionnaireStats.firstIncompleteStep + 1})`)
+                    ? (isFa ? `${toPersianDigits(questionnaireStats.remainingCount)} سوال باقی‌مانده از ۱۷ سوال (ادامه از مرحله ${toPersianDigits(questionnaireStats.firstIncompleteStep + 1)})` : `${questionnaireStats.remainingCount} questions remaining (resume step ${questionnaireStats.firstIncompleteStep + 1})`)
                     : (isFa ? 'چالش‌ها، عضلات تمرکز، آسیب‌ها، قد، وزن هدف، تجهیزات و خواب' : 'Challenges, muscle focus, injuries, target weight & equipment')}
                 </div>
               </div>

@@ -1650,6 +1650,18 @@ function sessionOf(req) {
   }
   return { user, exp: +exp, bearer: !cookie };
 }
+
+function userFromToken(req) {
+  const auth = req.headers.authorization || '';
+  const cookie = cookieToken(req);
+  const tok = cookie || (auth.startsWith('Bearer ') ? auth.slice(7).trim() : null);
+  if (!tok) return null;
+  const payload = verifySig(tok);
+  if (!payload) return null;
+  const [uid, exp] = payload.split(':');
+  if (!uid || +exp < Date.now()) return null;
+  return db.users.find(u => u.id === uid) || null;
+}
 function readSession(req) {
   return sessionOf(req)?.user || null;
 }
@@ -2351,7 +2363,16 @@ const passwordRoutes = {
     if (user.disabled) {
       check.void();
       audit(req, 'auth.password.fail', { ok: false, user, msg: 'account-disabled' });
-      return json(res, 403, { error: 'this account has been disabled', code: 'disabled' });
+      return json(res, 403, {
+        error: 'this account has been disabled',
+        code: 'account_disabled',
+        disabled: true,
+        banned: true,
+        reason: user.banReason || '',
+        banDate: user.banDate || null,
+        bannedBy: user.bannedBy || null,
+        userName: user.name
+      });
     }
     check.ok();
     // A hash made with older parameters is replaced now, while the password is at hand.
@@ -3893,7 +3914,16 @@ const routes = {
     }
     if (user.disabled) {
       audit(req, 'auth.login.fail', { ok: false, user, msg: 'account-disabled' });
-      return json(res, 403, { error: 'this account has been disabled', code: 'disabled' });
+      return json(res, 403, {
+        error: 'this account has been disabled',
+        code: 'account_disabled',
+        disabled: true,
+        banned: true,
+        reason: user.banReason || '',
+        banDate: user.banDate || null,
+        bannedBy: user.bannedBy || null,
+        userName: user.name
+      });
     }
     audit(req, 'auth.login.ok', { user });
     json(res, 200, { user: { id: user.id, name: user.name, admin: isAdmin(user) } }, { 'Set-Cookie': sessionCookie(user) });
@@ -4213,7 +4243,11 @@ const routes = {
       const sub = S.subscription || {};
       return {
         id: u.id, name: u.name, created: u.created || null,
-        disabled: !!u.disabled, admin: isAdmin(u),
+        disabled: !!u.disabled,
+        banReason: u.banReason || '',
+        banDate: u.banDate || null,
+        bannedBy: u.bannedBy || null,
+        admin: isAdmin(u),
         adminRole: u.adminRole || (isAdmin(u) ? 'super_admin' : null),
         adminPermissions: u.adminPermissions || (isAdmin(u) ? ['*'] : []),
         canEdit: u.canEdit ?? true,
@@ -4258,7 +4292,12 @@ const routes = {
     const S = readState(u.id) || {};
     json(res, 200, {
       user: {
-        id: u.id, name: u.name, created: u.created || null, disabled: !!u.disabled, admin: isAdmin(u), invitedBy: u.invitedBy || null,
+        id: u.id, name: u.name, created: u.created || null,
+        disabled: !!u.disabled,
+        banReason: u.banReason || '',
+        banDate: u.banDate || null,
+        bannedBy: u.bannedBy || null,
+        admin: isAdmin(u), invitedBy: u.invitedBy || null,
         badge: u.badge || null,
         // Only on an instance with password sign-in: whether they have one, and until when an
         // unused reset code is good.
@@ -4282,12 +4321,20 @@ const routes = {
     if (!u) return json(res, 404, { error: 'no such user' });
     if (isAdmin(u)) return json(res, 400, { error: 'cannot disable an admin' });
     u.disabled = !!body.disabled;
-    if (u.disabled) presence.delete(u.id);   // drop them off "training now" at once
-    // A device link made before the lock would otherwise still be waiting when it is lifted.
-    if (u.disabled) dropDeviceLinks(db, u.id);
+    if (u.disabled) {
+      if (body.reason !== undefined) u.banReason = String(body.reason).trim();
+      u.banDate = u.banDate || Date.now();
+      u.bannedBy = admin.name || admin.id;
+      presence.delete(u.id);   // drop them off "training now" at once
+      dropDeviceLinks(db, u.id);
+    } else {
+      u.banReason = '';
+      u.banDate = null;
+      u.bannedBy = null;
+    }
     saveDb();
-    audit(req, u.disabled ? 'admin.user.disable' : 'admin.user.enable', { user: admin, target: u });
-    json(res, 200, { ok: true, id: u.id, disabled: u.disabled });
+    audit(req, u.disabled ? 'admin.user.disable' : 'admin.user.enable', { user: admin, target: u, reason: u.banReason });
+    json(res, 200, { ok: true, id: u.id, disabled: u.disabled, banReason: u.banReason || '', banDate: u.banDate || null, bannedBy: u.bannedBy || null });
   },
 
   // Disable locks an account out; this removes it. The one destructive action in the app, so the
@@ -7518,6 +7565,23 @@ const server = http.createServer(async (req, res) => {
           act: key
         });
       }
+    }
+  }
+
+  // Banned / Disabled user strict guard:
+  if (!key.startsWith('POST /api/admin/') && !key.startsWith('GET /api/admin/') && key !== 'POST /api/logout') {
+    const rawUser = userFromToken(req);
+    if (rawUser && rawUser.disabled) {
+      return json(res, 403, {
+        error: 'حساب کاربری شما مسدود شده است',
+        code: 'account_disabled',
+        disabled: true,
+        banned: true,
+        reason: rawUser.banReason || '',
+        banDate: rawUser.banDate || null,
+        bannedBy: rawUser.bannedBy || null,
+        user: { id: rawUser.id, name: rawUser.name }
+      });
     }
   }
 

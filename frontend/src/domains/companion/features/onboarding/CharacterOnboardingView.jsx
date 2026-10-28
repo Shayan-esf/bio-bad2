@@ -61,13 +61,26 @@ import StepCommitmentHealthy from './StepCommitmentHealthy.jsx'
 import StepGraduationFinal from './StepGraduationFinal.jsx'
 import CompanionVisual from '../../components/CompanionVisual.jsx'
 import { useCompanion } from '../../hooks/useCompanion.js'
+import { useCompanionStore } from '../../store/companion-store.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 import { beep } from '../../../../lib/app/sound.js'
 import { readHealthProfile, readWorkoutHistory } from '../../../../lib/app/health-provider.js'
 import { inferDeviceEnvironment } from '../../../../lib/app/device-environment.js'
+import { useStore } from '../../../../store/core/useStore.js'
+import { syncProfileFields } from '../../../../lib/profile/profile-sync.js'
+import { profileOf } from '../../../../lib/profile/profile-model.js'
+import { isLocalhost } from '../../../../lib/app/dev-auth.js'
 
 export default function CharacterOnboardingView() {
   const navigate = useNavigate()
+  const user = useStore(s => s.user)
+
+  // Character onboarding experimental: admin/dev access only
+  useEffect(() => {
+    if (!user?.admin && !isLocalhost()) {
+      navigate('/today', { replace: true })
+    }
+  }, [user?.admin, navigate])
   const {
     name,
     colorKey,
@@ -140,6 +153,53 @@ export default function CharacterOnboardingView() {
     completeOnboarding,
     palette,
   } = useCompanion()
+
+  // Pre-seed from existing profile if available
+  useEffect(() => {
+    try {
+      const sProfile = profileOf(useStore.getState().S, useStore.getState().user)
+      if (sProfile.weightKg && !weight) setWeight(Number(sProfile.weightKg))
+      if (sProfile.heightCm && !height) setHeight(Number(sProfile.heightCm))
+      if (sProfile.gender && !gender) setGender(sProfile.gender)
+      if (sProfile.age && !age) setAge(Number(sProfile.age))
+      if (sProfile.goal && !goal) setGoal(sProfile.goal)
+      if (sProfile.occupation && !occupation) setOccupation(sProfile.occupation)
+    } catch {}
+  }, [])
+
+  const handleFinishOnboarding = () => {
+    completeOnboarding()
+    try {
+      const c = useCompanionStore.getState()
+      const update = useStore.getState().update
+      syncProfileFields({
+        mascotName: c.name,
+        mascotColor: c.colorKey,
+        gender: c.gender,
+        age: c.age,
+        heightCm: c.height,
+        weightKg: c.weight,
+        targetWeightKg: c.targetWeight,
+        weightLossPace: c.weightLossPace,
+        goal: c.goal,
+        occupation: c.occupation,
+        dailyActivityLevel: c.dailyActivityLevel,
+        workoutDaysPerWeek: c.workoutDays,
+        sessionDurationMinutes: c.workoutDuration,
+        fitnessLevel: c.fitnessLevel,
+        previousJourney: c.previousJourney,
+        workoutIntensity: c.workoutIntensity,
+        injuries: c.injuries,
+        focusMuscles: c.targetMuscles,
+        dietaryStyle: c.dietPreference,
+        allergies: c.allergies,
+        dailyMeals: c.dailyMeals,
+      }, update)
+    } catch (err) {
+      console.error('Failed syncing onboarding data to profile', err)
+    }
+    navigate('/settings')
+  }
 
   // 1: Naming
   // 2: Greeting Splash
@@ -302,8 +362,7 @@ export default function CharacterOnboardingView() {
     if (step < 54) {
       setStep((s) => s + 1)
     } else {
-      completeOnboarding()
-      navigate('/settings')
+      handleFinishOnboarding()
     }
   }
 
@@ -924,8 +983,7 @@ export default function CharacterOnboardingView() {
                 colorKey={colorKey}
                 avatarCustomization={avatarCustomization}
                 onComplete={() => {
-                  completeOnboarding()
-                  navigate('/settings')
+                  handleFinishOnboarding()
                 }}
                 palette={palette}
               />

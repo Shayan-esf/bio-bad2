@@ -18,11 +18,15 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
   const {
     sessionStreak = 0,
     streakWeeks = 0,
+    streakMonths = 0,
     target = 3,
+    targetMonth = 12,
     doneThisWeek = 0,
+    doneThisMonth = 0,
     freezesRemainingThisMonth = 2,
     freezeShieldActive = false,
     isThisWeekDone,
+    isThisMonthDone,
   } = streakData
 
   const weekProgressPct = Math.min(100, Math.round((doneThisWeek / target) * 100))
@@ -50,8 +54,8 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
               </div>
               <p className="text-[11px] text-[var(--label-3)] font-semibold m-0 truncate mt-0.5">
                 {isFa
-                  ? `هدف برنامه: ${toPersianDigits(target)} جلسه در هفته`
-                  : `Target: ${target} sessions / week`}
+                  ? `بازه ماهانه · هدف: ${toPersianDigits(targetMonth)} جلسه در ماه`
+                  : `Monthly cycle · Target: ${targetMonth} sessions / mo`}
               </p>
             </div>
           </div>
@@ -82,18 +86,28 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
             {/* Streak Counter */}
             <div className="flex items-baseline gap-1.5" dir="rtl">
               <span className="text-2xl font-black tabular-nums tracking-tight text-amber-600 dark:text-amber-400 leading-none">
-                {isFa ? toPersianDigits(sessionStreak || streakWeeks) : (sessionStreak || streakWeeks)}
+                {isFa ? toPersianDigits(sessionStreak || streakMonths || streakWeeks) : (sessionStreak || streakMonths || streakWeeks)}
               </span>
               <span className="text-xs font-bold text-[var(--label-2)]">
                 {sessionStreak > 0
                   ? (isFa ? 'جلسه پیوسته' : 'sessions')
-                  : (isFa ? 'هفته متوالی' : t('weeks'))}
+                  : streakMonths > 0
+                    ? (isFa ? 'ماه متوالی' : 'months')
+                    : (isFa ? 'هفته متوالی' : t('weeks'))}
               </span>
-              {streakWeeks > 0 && sessionStreak > 0 && (
+              {streakMonths > 0 ? (
+                <span className="text-[10px] font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full me-1">
+                  {isFa ? `${toPersianDigits(streakMonths)} ماه` : `${streakMonths}m`}
+                </span>
+              ) : streakWeeks > 0 && sessionStreak > 0 ? (
                 <span className="text-[10px] font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full me-1">
                   {isFa ? `${toPersianDigits(streakWeeks)} هفته` : `${streakWeeks}w`}
                 </span>
-              )}
+              ) : sessionStreak === 0 && streakMonths === 0 ? (
+                <span className="text-[10px] font-bold text-[var(--label-3)] bg-[var(--surface-3)] px-2 py-0.5 rounded-full me-1 border border-black/5 dark:border-white/5">
+                  {isFa ? 'شروع نشده' : 'Not started'}
+                </span>
+              ) : null}
             </div>
 
             {/* Current Week Status */}

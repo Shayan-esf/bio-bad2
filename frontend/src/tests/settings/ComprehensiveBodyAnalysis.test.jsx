@@ -30,7 +30,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     })
   })
 
-  it('renders Step 1 with 1/18 badge and navigation controls', async () => {
+  it('renders Step 1 with 1/17 badge and navigation controls', async () => {
     const root = createRoot(container)
     const update = vi.fn()
     const close = vi.fn()
@@ -46,14 +46,37 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('1 / 18')
+    expect(container.textContent).toContain('1 / 17')
     expect(container.textContent).toContain('کارت چیه؟')
     expect(container.textContent).toContain('کمی دربارهٔ تو')
     expect(container.querySelector('button[aria-label="بستن"]')).not.toBeNull()
     root.unmount()
   })
 
-  it('renders Step 8 with BMI preview and target weight', async () => {
+  it('renders Step 7 with BMI preview and target weight', async () => {
+    const root = createRoot(container)
+    const update = vi.fn()
+    const close = vi.fn()
+
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={update}
+          close={close}
+          startAtStep={6} // Step 7
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('7 / 17')
+    expect(container.textContent).toContain('وزن، وزن هدف و گروه خونی')
+    expect(container.textContent).toContain('پیش‌نمایش شاخص توده بدنی (BMI)')
+    expect(container.textContent).toContain('وزن هدف خود را انتخاب کنید')
+    root.unmount()
+  })
+
+  it('renders Step 8 with single-layer BodyMeasurementMap without nested wrapper', async () => {
     const root = createRoot(container)
     const update = vi.fn()
     const close = vi.fn()
@@ -69,14 +92,17 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('8 / 18')
-    expect(container.textContent).toContain('وزن، وزن هدف و گروه خونی')
-    expect(container.textContent).toContain('پیش‌نمایش شاخص توده بدنی (BMI)')
-    expect(container.textContent).toContain('وزن هدف خود را انتخاب کنید')
+    expect(container.textContent).toContain('8 / 17')
+    expect(container.textContent).toContain('اندازه‌گیری اعضای بدن')
+    expect(container.textContent).toContain('کاراکتر تعاملی اندازه‌گیری')
+    // Ensure single layer: only one .measure-body-canvas-card directly inside the step motion.div
+    const canvasCard = container.querySelector('.measure-body-canvas-card')
+    expect(canvasCard).not.toBeNull()
+    expect(canvasCard.parentElement.classList.contains('space-y-3')).toBe(true)
     root.unmount()
   })
 
-  it('renders Step 16 with muscle focus selector and front/back view toggle', async () => {
+  it('renders Step 15 with muscle focus selector and front/back view toggle', async () => {
     const root = createRoot(container)
     const update = vi.fn()
     const close = vi.fn()
@@ -87,12 +113,12 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
           S={useStore.getState().S}
           update={update}
           close={close}
-          startAtStep={15} // Step 16
+          startAtStep={14} // Step 15
         />
       )
     })
 
-    expect(container.textContent).toContain('16 / 18')
+    expect(container.textContent).toContain('15 / 17')
     expect(container.textContent).toContain('کدام عضلات تمرکز اصلی شماست؟')
     expect(container.textContent).toContain('نمای پشت')
 
@@ -109,7 +135,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     root.unmount()
   })
 
-  it('renders Step 17 with injury yes/no toggle and body cards', async () => {
+  it('renders Step 16 with injury yes/no toggle and body cards', async () => {
     const root = createRoot(container)
     const update = vi.fn()
     const close = vi.fn()
@@ -120,12 +146,12 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
           S={useStore.getState().S}
           update={update}
           close={close}
-          startAtStep={16} // Step 17
+          startAtStep={15} // Step 16
         />
       )
     })
 
-    expect(container.textContent).toContain('17 / 18')
+    expect(container.textContent).toContain('16 / 17')
     expect(container.textContent).toContain('آیا آسیب دیدگی خاصی دارید؟')
 
     // Click "بله"
@@ -144,7 +170,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     root.unmount()
   })
 
-  it('completes Step 18 and triggers update with fullAnalysisDone', async () => {
+  it('completes Step 17 and triggers update with fullAnalysisDone', async () => {
     const root = createRoot(container)
     let stateHolder = useStore.getState().S
     const update = vi.fn(updater => {
@@ -160,12 +186,12 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
           update={update}
           close={close}
           toast={toast}
-          startAtStep={17} // Step 18
+          startAtStep={16} // Step 17
         />
       )
     })
 
-    expect(container.textContent).toContain('18 / 18')
+    expect(container.textContent).toContain('17 / 17')
     expect(container.textContent).toContain('مکمل‌ها و تغذیه ورزشی')
 
     // Click finish button
@@ -198,7 +224,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('1 / 18')
+    expect(container.textContent).toContain('1 / 17')
     expect(container.textContent).toContain('کارت چیه؟')
     root.unmount()
   })
@@ -216,7 +242,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('6 / 18')
+    expect(container.textContent).toContain('6 / 17')
     expect(container.textContent).toContain('از ابتدا')
 
     const badgeBtn = container.querySelector('button[title*="ویرایش از ابتدا"]')
@@ -226,7 +252,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       badgeBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
 
-    expect(container.textContent).toContain('1 / 18')
+    expect(container.textContent).toContain('1 / 17')
     expect(container.textContent).toContain('کارت چیه؟')
     root.unmount()
   })
@@ -244,7 +270,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('2 / 18')
+    expect(container.textContent).toContain('2 / 17')
 
     const prevBtn = container.querySelector('button[aria-label="مرحله قبل"]')
     const nextBtn = container.querySelector('button[aria-label="مرحله بعد"]')
@@ -255,13 +281,13 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     await act(async () => {
       nextBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
-    expect(container.textContent).toContain('3 / 18')
+    expect(container.textContent).toContain('3 / 17')
 
     // Step 3 -> Step 2
     await act(async () => {
       prevBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
-    expect(container.textContent).toContain('2 / 18')
+    expect(container.textContent).toContain('2 / 17')
 
     root.unmount()
   })
@@ -280,12 +306,12 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
           S={stateHolder}
           update={update}
           close={close}
-          startAtStep={7} // Step 8: Height, Weight & Blood Type
+          startAtStep={6} // Step 7: Height, Weight & Blood Type
         />
       )
     })
 
-    expect(container.textContent).toContain('8 / 18')
+    expect(container.textContent).toContain('7 / 17')
     expect(container.textContent).toContain('گروه خونی')
 
     // Click on A+ blood type
@@ -332,7 +358,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     root.unmount()
   })
 
-  it('renders Step 7 with HeightStadiometerRuler component', async () => {
+  it('renders Step 6 with HeightStadiometerRuler component', async () => {
     const root = createRoot(container)
     await act(async () => {
       root.render(
@@ -340,18 +366,18 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
           S={useStore.getState().S}
           update={vi.fn()}
           close={vi.fn()}
-          startAtStep={6} // Step 7
+          startAtStep={5} // Step 6
         />
       )
     })
 
-    expect(container.textContent).toContain('7 / 18')
+    expect(container.textContent).toContain('6 / 17')
     expect(container.textContent).toContain('استادیومتر قد بدنی')
     expect(container.textContent).toContain('میانگین جامعه')
     root.unmount()
   })
 
-  it('renders Step 10 with CircadianSkyDial component', async () => {
+  it('renders Step 9 with CircadianSkyDial component', async () => {
     const root = createRoot(container)
     await act(async () => {
       root.render(
@@ -359,18 +385,18 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
           S={useStore.getState().S}
           update={vi.fn()}
           close={vi.fn()}
-          startAtStep={9} // Step 10
+          startAtStep={8} // Step 9
         />
       )
     })
 
-    expect(container.textContent).toContain('10 / 18')
+    expect(container.textContent).toContain('9 / 17')
     expect(container.textContent).toContain('مدت خواب شبانه')
     expect(container.textContent).toContain('سقف مصرف کافئین')
     root.unmount()
   })
 
-  it('renders Step 15 with WorkoutDurationStopwatchDial component', async () => {
+  it('renders Step 14 with WorkoutDurationStopwatchDial component', async () => {
     const root = createRoot(container)
     await act(async () => {
       root.render(
@@ -378,14 +404,105 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
           S={useStore.getState().S}
           update={vi.fn()}
           close={vi.fn()}
-          startAtStep={14} // Step 15
+          startAtStep={13} // Step 14
         />
       )
     })
 
-    expect(container.textContent).toContain('15 / 18')
+    expect(container.textContent).toContain('14 / 17')
     expect(container.textContent).toContain('کرونومتر مدت جلسه تمرین')
     expect(container.textContent).toContain('هایپرتروفی')
+    root.unmount()
+  })
+
+  it('hides free gift banner in Step 1 if user already completed analysis', async () => {
+    const root = createRoot(container)
+    const completedState = {
+      ...useStore.getState().S,
+      profile: {
+        ...useStore.getState().S.profile,
+        fullAnalysisDone: true,
+      },
+    }
+
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={completedState}
+          update={vi.fn()}
+          close={vi.fn()}
+          startAtStep={0}
+        />
+      )
+    })
+
+    expect(container.textContent).not.toContain('هدیه ویژه تکمیل پرونده')
+    expect(container.textContent).toContain('کارت چیه؟')
+    root.unmount()
+  })
+
+  it('renders Step 2 with personal identity details without titan/companion controls', async () => {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={vi.fn()}
+          close={vi.fn()}
+          startAtStep={1} // Step 2
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('2 / 17')
+    expect(container.textContent).toContain('مشخصات فردی و هویت')
+    expect(container.textContent).toContain('نام و نام خانوادگی')
+    expect(container.textContent).toContain('جنسیت')
+    expect(container.textContent).not.toContain('مشخصات و کاراکتر تایتان')
+    expect(container.textContent).not.toContain('انتخاب فرم کاراکتر')
+    root.unmount()
+  })
+
+  it('shows companion reaction on list option selection and auto-advances to next step', async () => {
+    vi.useFakeTimers()
+    const root = createRoot(container)
+    const update = vi.fn()
+    const close = vi.fn()
+
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={update}
+          close={close}
+          startAtStep={0}
+        />
+      )
+    })
+
+    expect(container.textContent).toContain('1 / 17')
+    expect(container.textContent).toContain('کارت چیه؟')
+
+    const optionBtn = Array.from(container.querySelectorAll('button')).find(
+      b => b.textContent.includes('کارمندی') || b.textContent.includes('دانشجو')
+    )
+    expect(optionBtn).toBeTruthy()
+
+    await act(async () => {
+      optionBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+
+    expect(container.textContent).toContain('در حال رفتن به مرحله بعد')
+    expect(container.textContent).toContain('عبور سریع به مرحله بعد')
+
+    await act(async () => {
+      vi.advanceTimersByTime(2300)
+    })
+
+    expect(container.textContent).toContain('2 / 17')
+    expect(container.textContent).toContain('مشخصات فردی و هویت')
+
+    vi.useRealTimers()
     root.unmount()
   })
 })

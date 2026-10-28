@@ -5,7 +5,8 @@
 import {
   loadCheckinStore,
   addCheckin,
-  reviewCheckin
+  reviewCheckin,
+  saveDirective
 } from './store.js';
 
 export function checkinRoutes({ json, readBody, readSession }) {
@@ -24,6 +25,7 @@ export function checkinRoutes({ json, readBody, readSession }) {
         return json(res, 200, {
           ok: true,
           checkins: doc.checkins || [],
+          directive: doc.directive || null,
           updatedAt: doc.updatedAt
         });
       } catch (err) {
@@ -77,6 +79,30 @@ export function checkinRoutes({ json, readBody, readSession }) {
       } catch (err) {
         console.error('[checkin-routes] POST review error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error reviewing checkin' });
+      }
+    },
+
+    // POST /api/checkins/directive: Coach sets directive & task requirements for trainee
+    'POST /api/checkins/directive': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const body = await readBody(req);
+        if (!body || !body.targetUserId) {
+          return json(res, 400, { ok: false, error: 'targetUserId required' });
+        }
+
+        const result = saveDirective(String(body.targetUserId), {
+          message: body.message || '',
+          requiredTasks: Array.isArray(body.requiredTasks) ? body.requiredTasks : [],
+          coachName: body.coachName || user.name || 'استاد امینی',
+          coachId: user.id
+        });
+        return json(res, 200, result);
+      } catch (err) {
+        console.error('[checkin-routes] POST directive error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error saving directive' });
       }
     }
   };

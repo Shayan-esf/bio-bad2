@@ -8,7 +8,7 @@ import { t, baseLang, getLang, dateLocale, exerciseNameFor } from '../../lib/i18
 import { glyphOf } from '../../lib/app/glyphs.js'
 import { pinState } from '../../lib/sync/queue.js'
 import { EXIDX } from '../../lib/exercise/exercises.js'
-import { startFlow, dayOverrideSheet, exerciseDetailSheet } from '../../sheets.jsx'
+import { startFlow, dayOverrideSheet, exerciseDetailSheet, logPastWorkoutSheet } from '../../sheets.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import CardIcon from '../../components/ui/CardIcon.jsx'
 
@@ -474,6 +474,34 @@ export default function StartChooser() {
           >
             <Icon name="play" style={{ fontSize: 10 }} />
             <span>{isFa ? 'شروع آزاد' : t('Start')}</span>
+          </button>
+        </div>
+      </section>
+
+      {/* 5. Past Workout Backfill Banner */}
+      <section className="mb-4">
+        <div className="rounded-2xl p-4 bg-gradient-to-r from-amber-500/10 via-[var(--surface-2)] to-rose-500/10 border border-amber-500/20 dark:border-amber-400/20 shadow-2xs flex items-center justify-between gap-3 text-start">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+              <Icon name="history" style={{ fontSize: 16 }} />
+            </div>
+            <div className="min-w-0">
+              <h4 className="text-xs sm:text-[13.5px] font-black text-[var(--label)] m-0 leading-snug">
+                {isFa ? 'ثبت دستی جلسه تمرینی روزهای گذشته' : t('Log a past workout')}
+              </h4>
+              <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5 truncate">
+                {isFa ? 'جلسات قبلی یا جامانده را با تاریخ دلخواه ثبت و ادیت نمایید' : t('Backfill or edit missed workouts from earlier days')}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => logPastWorkoutSheet()}
+            className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--surface-1)] hover:bg-[var(--surface-3)] border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-2xs"
+          >
+            <Icon name="plusCircle" style={{ fontSize: 12 }} />
+            <span>{isFa ? 'ثبت دستی' : t('Log past')}</span>
           </button>
         </div>
       </section>

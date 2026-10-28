@@ -19,6 +19,7 @@ export default function ProgressPhotoUploadModal({
   const [notes, setNotes] = useState('')
   const [file, setFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState(null)
+  const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef(null)
 
   // Sync initialPose when modal opens or prop changes
@@ -30,12 +31,38 @@ export default function ProgressPhotoUploadModal({
 
   if (!isOpen) return null
 
-  const handleFileChange = e => {
-    const f = e.target.files && e.target.files[0]
-    if (f) {
+  const applyFile = f => {
+    if (f && f.type.startsWith('image/')) {
       setFile(f)
       const url = URL.createObjectURL(f)
       setPreviewUrl(url)
+    }
+  }
+
+  const handleFileChange = e => {
+    const f = e.target.files && e.target.files[0]
+    applyFile(f)
+  }
+
+  const handleDragOver = e => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (!isDragging) setIsDragging(true)
+  }
+
+  const handleDragLeave = e => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(false)
+  }
+
+  const handleDrop = e => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(false)
+    const dt = e.dataTransfer
+    if (dt && dt.files && dt.files[0]) {
+      applyFile(dt.files[0])
     }
   }
 
@@ -100,13 +127,27 @@ export default function ProgressPhotoUploadModal({
           ) : (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="aspect-4/3 w-full rounded-2xl border-2 border-dashed border-[var(--sep)] hover:border-emerald-500 bg-[var(--surface-2)] flex flex-col items-center justify-center gap-2.5 cursor-pointer transition-all p-5 text-center group active:scale-[0.99]"
+              onDragOver={handleDragOver}
+              onDragEnter={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`aspect-4/3 w-full rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2.5 cursor-pointer transition-all p-5 text-center group active:scale-[0.99] ${
+                isDragging
+                  ? 'border-emerald-500 bg-emerald-500/10 scale-[1.01]'
+                  : 'border-[var(--sep)] hover:border-emerald-500 bg-[var(--surface-2)]'
+              }`}
             >
-              <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                <Icon name="camera" size={26} />
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-xs transition-transform ${
+                isDragging
+                  ? 'bg-emerald-500 text-white scale-110'
+                  : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 group-hover:scale-105'
+              }`}>
+                <Icon name={isDragging ? 'arrow-down' : 'camera'} size={26} />
               </div>
               <div className="text-xs font-bold text-[var(--label)]">
-                {isFa ? 'برای انتخاب یا گرفتن عکس کلیک کنید' : 'Tap to take or choose photo'}
+                {isDragging
+                  ? (isFa ? 'عکس را اینجا رها کنید' : 'Drop photo here')
+                  : (isFa ? 'برای انتخاب، درگ یا گرفتن عکس کلیک کنید' : 'Tap, drag or drop photo here')}
               </div>
               <div className="text-[11px] text-[var(--label-3)]">
                 {isFa ? 'پشتیبانی از انواع فرمت‌های JPG، PNG و WEBP' : 'Supports JPG, PNG, WEBP'}

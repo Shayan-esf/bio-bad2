@@ -5,6 +5,7 @@ export const DIET_OPTIONS = [
   { id: 'regular', label: 'معمولی' },
   { id: 'high_protein', label: 'پروتئین بالا' },
   { id: 'keto', label: 'کتوژنیک' },
+  { id: 'fasting', label: 'فستینگ (ناشتایی)' },
   { id: 'vegetarian', label: 'گیاه‌خواری' },
   { id: 'low_carb', label: 'کم‌کربوهیدرات' },
 ]

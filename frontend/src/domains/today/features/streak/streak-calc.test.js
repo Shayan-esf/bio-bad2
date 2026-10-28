@@ -88,4 +88,83 @@ describe('streak-calc (Session Continuity & Weekly Target)', () => {
     expect(res.freezesUsedThisMonth).toBe(0)
     expect(res.sessionStreak).toBe(1)
   })
+
+  it('resets streak to 0 and switches to not_started when freezes (2 chances) are exhausted', () => {
+    // 3 past workouts, target is 5 per week. Gaps and missed target exhaust both monthly freezes
+    const workouts = [
+      { d: '2026-10-12' },
+      { d: '2026-10-14' },
+      { d: '2026-10-19' }, // 5-day gap: uses 1st freeze
+    ]
+    // Today is 2026-10-28 (9 days after last workout): consumes 2nd freeze, exhausting all 2 freeze chances
+    const res = calculateTargetStreak({
+      S: { workouts },
+      today: new Date('2026-10-28T12:00:00Z'),
+      plannedPerWeek: 5,
+    })
+
+    expect(res.freezesRemainingThisMonth).toBe(0)
+    expect(res.sessionStreak).toBe(0)
+    expect(res.streakWeeks).toBe(0)
+    expect(res.streakState).toBe('not_started')
+    expect(res.isSessionStreakActive).toBe(false)
+    expect(res.freezeShieldActive).toBe(false)
+  })
+
+  it('resets freezes to full 2 when a new calendar month begins', () => {
+    // Workouts in October 2026 consumed all freezes
+    const workouts = [
+      { d: '2026-10-12' },
+      { d: '2026-10-14' },
+      { d: '2026-10-19' },
+    ]
+    // Today is in the new month: 2026-11-01
+    const res = calculateTargetStreak({
+      S: { workouts },
+      today: new Date('2026-11-01T12:00:00Z'),
+      plannedPerWeek: 3,
+    })
+
+    // In the new month, freezes reset and are full 2
+    expect(res.freezesRemainingThisMonth).toBe(2)
+    expect(res.freezesUsedThisMonth).toBe(0)
+    expect(res.sessionStreak).toBe(0)
+    expect(res.streakState).toBe('not_started')
+  })
+
+  it('provides full 2 freezes when streak is broken or starting fresh in a new month', () => {
+    const workouts = [
+      { d: '2026-08-01' },
+    ]
+    // 2 months later
+    const res = calculateTargetStreak({
+      S: { workouts },
+      today: new Date('2026-10-28T12:00:00Z'),
+      plannedPerWeek: 3,
+    })
+
+    expect(res.sessionStreak).toBe(0)
+    expect(res.freezesRemainingThisMonth).toBe(2)
+    expect(res.freezesUsedThisMonth).toBe(0)
+    expect(res.streakState).toBe('not_started')
+  })
+
+  it('calculates monthly continuity (streakMonths) based on monthly target', () => {
+    // 12 workouts in September, 12 workouts in October
+    const workouts = []
+    for (let day = 1; day <= 12; day++) {
+      workouts.push({ d: `2026-09-${String(day).padStart(2, '0')}` })
+      workouts.push({ d: `2026-10-${String(day).padStart(2, '0')}` })
+    }
+    const res = calculateTargetStreak({
+      S: { workouts },
+      today: new Date('2026-10-28T12:00:00Z'),
+      plannedPerWeek: 3, // targetMonth = 12
+    })
+
+    expect(res.doneThisMonth).toBe(12)
+    expect(res.targetMonth).toBe(12)
+    expect(res.isThisMonthDone).toBe(true)
+    expect(res.streakMonths).toBe(2)
+  })
 })

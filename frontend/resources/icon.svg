@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
-  <!-- App-icon source == the PWA icon (public/icon-512.png), geometry traced 1:1 so the
-       native app, the home-screen PWA and the website favicon all show the same icon.
-       Generate platform icons + splash via `npx @capacitor/assets generate` — docs/MOBILE.md. -->
+  <!-- App-icon source for BioPod mark.
+       Generate platform icons + splash via `npx @capacitor/assets generate`. -->
   <rect width="512" height="512" fill="#0c0e12"/>
-  <g fill="#a3e635">
-    <rect x="80" y="242" width="352" height="28"/>
-    <rect x="80" y="199" width="36" height="114"/>
-    <rect x="131" y="169" width="47" height="174"/>
-    <rect x="334" y="169" width="47" height="174"/>
-    <rect x="396" y="199" width="36" height="114"/>
+  <g transform="translate(56, 56) scale(2)">
+    <path d="M147.93,57.59 A64,64 0 1 1 90.65,36.69" fill="none" stroke="#155DFC" stroke-width="19" stroke-linecap="round"/>
+    <path d="M133.98,101.19 A34,34 0 0 1 66.02,101.19" fill="none" stroke="#6796FE" stroke-width="17" stroke-linecap="round"/>
+    <circle cx="121.89" cy="39.86" r="11" fill="#155DFC"/>
   </g>
 </svg>

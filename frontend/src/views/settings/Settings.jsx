@@ -67,9 +67,11 @@ import {
 } from '../../lib/profile/profile-model.js'
 import ProfileCompletionSheet from './ProfileCompletionSheet.jsx'
 import ComprehensiveBodyAnalysisSheet from './ComprehensiveBodyAnalysisSheet.jsx'
+import ProfileSettingsHub from './ProfileSettingsHub.jsx'
 import AccountInfoSheet from './AccountInfoSheet.jsx'
 import DedicatedCoachSheet from './DedicatedCoachSheet.jsx'
 import HealthConnectModalSheet from './HealthConnectModalSheet.jsx'
+import NotificationsCard from './NotificationsCard.jsx'
 import { CharacterAvatar, AvatarPickerSheet, AVATAR_CHARACTERS } from '../../lib/profile/avatar-bank.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
 import { getGhostCoach, isCoachUser } from '../../lib/trainer/trainer.js'
@@ -1404,16 +1406,11 @@ export default function Settings({ page = null, find = null, via = null }) {
 
     account: () => {
       const p = profileOf(S, user)
-      const completion = calculateProfileCompletion(p)
-      const bmi = calculateBMI(p.heightCm, p.weightKg)
-      const goalObj = FITNESS_GOALS.find(g => g.id === p.goal) || null
-      const specialtyObj = SPECIALTY_OPTIONS.find(s => s.id === p.specialty) || null
       const openAccountSheet = () => {
         useUI.getState().openSheet(close => (
           <AccountInfoSheet S={S} update={update} toast={toast} close={close} isFa={lang === 'fa'} />
         ))
       }
-      const openCompletionSheet = () => openComprehensiveAnalysisSheet(0)
       const openHealthSheet = () => {
         useUI.getState().openSheet(close => (
           <HealthConnectModalSheet S={S} update={update} toast={toast} close={close} />
@@ -1439,204 +1436,14 @@ export default function Settings({ page = null, find = null, via = null }) {
       }
 
       return <>
-        {/* Delband-style Profile & Biometrics Card */}
-        <div className="card mb-4 p-4.5 rounded-3xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 shadow-sm text-start">
-          <div className="flex items-center gap-3.5 mb-3.5">
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={openAvatarPicker}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvatarPicker() } }}
-              className="relative shrink-0 cursor-pointer group"
-              title={lang === 'fa' ? 'کلیک برای تغییر آواتار یا تصویر پروفایل' : 'Change avatar or profile photo'}
-            >
-              <CharacterAvatar
-                id={p.avatarId || 'gym_titan'}
-                src={p.photoUrl}
-                size={58}
-                ring={true}
-              />
-              <div className="absolute -bottom-1 -end-1 w-6 h-6 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-md border-2 border-[var(--surface-card)] group-hover:scale-110 transition-transform">
-                <Icon name="camera" style={{ fontSize: 11 }} />
-              </div>
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[17px] font-extrabold text-[var(--label)] truncate">
-                  {p.fullName || (user?.name) || (lang === 'fa' ? 'ورزشکار بیوپاد' : 'BioPad Athlete')}
-                </span>
-                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#0284C7]/15 text-[#0284C7] border border-[#0284C7]/20 shrink-0">
-                  {lang === 'fa' ? `${toPersianDigits(completion)}٪ تکمیل` : `${completion}% complete`}
-                </span>
-              </div>
-              <div className="text-[12px] text-[var(--label-2)] mt-0.5 font-medium flex items-center gap-2">
-                <span>{p.phone || user?.email || (lang === 'fa' ? 'حساب محلی' : 'Local account')}</span>
-                {goalObj && (
-                  <>
-                    <span>•</span>
-                    <span>{lang === 'fa' ? goalObj.labelFa : goalObj.labelEn}</span>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Completion Progress Bar */}
-          <div className="w-full bg-black/5 dark:bg-white/10 h-2 rounded-full overflow-hidden mb-3">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8] transition-all duration-500"
-              style={{ width: `${completion}%` }}
-            />
-          </div>
-
-          {/* Questionnaire CTA Callout if not 100% */}
-          {!(p.fullAnalysisDone || p.deepProfileDone) ? (
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={openCompletionSheet}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCompletionSheet() } }}
-              className="p-3 rounded-2xl bg-gradient-to-r from-amber-400/20 via-orange-400/15 to-[#0284C7]/20 border border-amber-400/40 flex items-center justify-between gap-2 cursor-pointer hover:opacity-95 transition-all"
-            >
-              <div className="min-w-0">
-                <div className="text-[12.5px] font-black text-[var(--label)] flex items-center gap-1.5">
-                  <Icon name="sparkles" style={{ fontSize: 13, color: '#F59E0B' }} />
-                  <span>{lang === 'fa' ? 'تکمیل پروفایل و آنالیز ۱۸ مرحله‌ای بدن' : '18-Step Body & Fitness Analysis'}</span>
-                  <span className="text-[10px] font-black px-1.5 py-0.2 rounded-md bg-amber-400 text-stone-950">
-                    {lang === 'fa' ? '+۳۰٪ امتیاز' : '+30%'}
-                  </span>
-                </div>
-                <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate">
-                  {lang === 'fa'
-                    ? 'چالش‌ها، عضلات تمرکز، آسیب‌ها، قد، وزن هدف و خواب'
-                    : 'Challenges, target muscles, injuries & circadian rhythm'}
-                </div>
-              </div>
-              <div className="flex items-center gap-1 text-[11.5px] font-black text-amber-500 shrink-0">
-                <span>{lang === 'fa' ? 'شروع آنالیز' : 'Start'}</span>
-                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between text-[11px] text-[var(--label-2)] pt-1">
-              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-                <Icon name="checkCircle" style={{ fontSize: 12 }} />
-                <span>{lang === 'fa' ? 'پرونده بیومتریک و آنالیز بدن تکمیل است (۱۰۰٪)' : 'Full analysis 100% complete'}</span>
-              </span>
-              <button
-                type="button"
-                onClick={openCompletionSheet}
-                className="text-[#0284C7] font-bold hover:underline cursor-pointer"
-              >
-                {lang === 'fa' ? 'ویرایش آنالیز' : 'Edit analysis'}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Section: Biometrics & Physiology (Delband account_info_screen.dart) */}
-        <Section title={lang === 'fa' ? 'مشخصات بدنی و فیزیولوژی' : 'Biometrics & Physiology'}>
-          <Row
-            icon="sparkles"
-            iconTint="#0284C7"
-            title={lang === 'fa' ? 'آواتار و تصویر پروفایل' : 'Avatar & Profile Picture'}
-            subtitle={lang === 'fa' ? 'انتخاب از بانک کاراکترهای ورزشی یا عکس دلخواه' : 'Pick athletic character or upload custom photo'}
-            value={p.photoUrl
-              ? (lang === 'fa' ? 'عکس شخصی' : 'Custom photo')
-              : (AVATAR_CHARACTERS.find(c => c.id === p.avatarId)?.nameFa || (lang === 'fa' ? 'کاراکتر ورزشی' : 'Athletic avatar'))}
-            accessory="chevron"
-            onClick={openAvatarPicker}
-          />
-          <Row
-            icon="figureStrength"
-            iconTint="var(--blue)"
-            title={lang === 'fa' ? 'قد' : 'Height'}
-            value={p.heightCm > 0 ? (lang === 'fa' ? `${toPersianDigits(p.heightCm)} سانتی‌متر` : `${p.heightCm} cm`) : (lang === 'fa' ? 'ثبت نشده' : 'Not set')}
-            accessory="chevron"
-            onClick={openAccountSheet}
-          />
-          <Row
-            icon="scale"
-            iconTint="var(--acc)"
-            title={lang === 'fa' ? 'وزن بدن' : 'Body Weight'}
-            value={p.weightKg > 0 ? (lang === 'fa' ? `${toPersianDigits(p.weightKg)} کیلوگرم` : `${p.weightKg} kg`) : (lang === 'fa' ? 'ثبت نشده' : 'Not set')}
-            accessory="chevron"
-            onClick={openAccountSheet}
-          />
-          <Row
-            icon="chart"
-            iconTint="var(--teal)"
-            title={lang === 'fa' ? 'شاخص توده‌ی بدنی (BMI)' : 'Body Mass Index (BMI)'}
-            subtitle={lang === 'fa' ? bmi.labelFa : bmi.labelEn}
-            value={bmi.bmi > 0 ? (lang === 'fa' ? toPersianDigits(bmi.bmi) : String(bmi.bmi)) : '–'}
-            accessory={null}
-          />
-          <Row
-            icon="heart"
-            iconTint="var(--red)"
-            title={lang === 'fa' ? 'گروه خونی' : 'Blood Type'}
-            value={p.bloodType || (lang === 'fa' ? 'ثبت نشده' : 'Not set')}
-            accessory="chevron"
-            onClick={openAccountSheet}
-          />
-          <Row
-            icon="flame"
-            iconTint="var(--orange)"
-            title={lang === 'fa' ? 'هدف‌گذاری و تعهدات بیوپاد' : 'BioPad Goals & Habits'}
-            subtitle={lang === 'fa' ? 'تعریف هدف کلان، ایستگاه‌های ۴گانه و عادات روزانه' : 'Configure North Star, 4-step milestones & daily habits'}
-            value={goalObj ? (lang === 'fa' ? goalObj.labelFa : goalObj.labelEn) : (lang === 'fa' ? 'تنظیم هدف' : 'Set goal')}
-            accessory="chevron"
-            onClick={() => goalSheet()}
-          />
-          <Row
-            icon="figureStrength"
-            iconTint="var(--orange)"
-            title={lang === 'fa' ? 'آنالیز جامع ۱۸ مرحله‌ای بدن و تمرین' : 'Comprehensive 18-Step Analysis'}
-            subtitle={p.fullAnalysisDone
-              ? (lang === 'fa' ? 'پرونده بیومتریک و آناتومیک تکمیل است' : 'Biometric & anatomical profile completed')
-              : (lang === 'fa' ? 'چالش‌ها، عضلات تمرکز، تجهیزات، آسیب‌ها و وزن هدف' : 'Challenges, muscle focus, equipment, injuries & target weight')}
-            value={p.fullAnalysisDone ? (lang === 'fa' ? 'تکمیل شده' : 'Complete') : (lang === 'fa' ? 'شروع آنالیز' : 'Start')}
-            accessory="chevron"
-            onClick={() => openComprehensiveAnalysisSheet(0)}
-          />
-          <Row
-            icon="trophy"
-            iconTint="#F59E0B"
-            title={lang === 'fa' ? 'استفاده از مربی اختصاصی' : 'Dedicated Coach'}
-            subtitle={p.dedicatedCoachName
-              ? (lang === 'fa' ? `مربی منتخب: ${p.dedicatedCoachName}` : `Coach: ${p.dedicatedCoachName}`)
-              : (lang === 'fa' ? 'انتخاب مربی رسمی فدراسیون و دریافت برنامه' : 'Pick certified coach for custom plan')}
-            value={p.dedicatedCoachName ? (lang === 'fa' ? 'انتخاب شده' : 'Assigned') : (lang === 'fa' ? 'مشاهده مربیان' : 'Browse')}
-            accessory="chevron"
-            onClick={openDedicatedCoachSheet}
-          />
-          <Row
-            icon="dumbbell"
-            iconTint="var(--teal)"
-            title={lang === 'fa' ? 'تخصص و رشته‌های ورزشی' : 'Specialty & Sports'}
-            subtitle={p.sports?.length ? (lang === 'fa' ? `${toPersianDigits(p.sports.length)} رشته ورزشی انتخاب شده` : `${p.sports.length} sports selected`) : null}
-            value={specialtyObj ? specialtyObj.labelFa : (p.specialty || (lang === 'fa' ? 'تعیین نشده' : 'Not set'))}
-            accessory="chevron"
-            onClick={openAccountSheet}
-          />
-          <Row
-            icon="heart"
-            iconTint="#EF4444"
-            title={lang === 'fa' ? 'ساعت هوشمند و حسگرهای سلامت' : 'Smartwatch & Health Sensors'}
-            subtitle={lang === 'fa' ? 'اتصال به Health Connect، Apple Health، پایش خواب و ضربان قلب' : 'Sync Health Connect, Apple Health, sleep & heart rate'}
-            value={lang === 'fa' ? 'مدیریت و اتصال' : 'Connect'}
-            accessory="chevron"
-            onClick={openHealthSheet}
-          />
-          <Row
-            icon="person"
-            iconTint="var(--indigo)"
-            title={lang === 'fa' ? 'ویرایش اطلاعات حساب و بیومتریک' : 'Edit Account Info & Biometrics'}
-            subtitle={lang === 'fa' ? 'نام، تلفن، ایمیل، تاریخ تولد و مقادیر دقیق' : 'Name, phone, email & exact values'}
-            accessory="chevron"
-            onClick={openAccountSheet}
-          />
-        </Section>
+        <ProfileSettingsHub
+          openComprehensiveAnalysisSheet={openComprehensiveAnalysisSheet}
+          openAvatarPicker={openAvatarPicker}
+          openAccountSheet={openAccountSheet}
+          openDedicatedCoachSheet={openDedicatedCoachSheet}
+          openHealthSheet={openHealthSheet}
+          nav={nav}
+        />
 
         {/* The server: which one, which account, how that stands, "Sync now". A paired phone's
             Admin and Disconnect sit in the same block; a browser's account rows follow in their own. */}
@@ -2007,8 +1814,8 @@ function SettingsRoot({
               {/* Description without truncation */}
               <p className="text-[11.5px] text-[var(--label-2)] mt-2 leading-relaxed font-medium">
                 {lang === 'fa'
-                  ? 'آنالیز ۱۸ مرحله‌ای فیزیولوژی، ریتم خواب، پنجره کافئین و سابقه تمرین'
-                  : '18-step physiology, circadian sleep rhythm, caffeine window & training history'}
+                  ? 'آنالیز ۱۷ مرحله‌ای فیزیولوژی، ریتم خواب، پنجره کافئین و سابقه تمرین'
+                  : '17-step physiology, circadian sleep rhythm, caffeine window & training history'}
               </p>
 
               {/* Progress bar if partially completed */}
@@ -2521,8 +2328,8 @@ function SettingsRoot({
           <Row
             icon="clipboard"
             iconTint="#F59E0B"
-            title={lang === 'fa' ? 'مشاهده پرسشنامه ۱۸ مرحله‌ای (تست ادمین)' : 'View 18-step questionnaire (Admin test)'}
-            subtitle={lang === 'fa' ? 'آنالیز فیزیولوژی، ترکیب بدنی و استانداردهای سلامت' : 'Full 18-step body & fitness analysis flow'}
+            title={lang === 'fa' ? 'مشاهده پرسشنامه ۱۷ مرحله‌ای (تست ادمین)' : 'View 17-step questionnaire (Admin test)'}
+            subtitle={lang === 'fa' ? 'آنالیز فیزیولوژی، ترکیب بدنی و استانداردهای سلامت' : 'Full 17-step body & fitness analysis flow'}
             accessory="chevron"
             onClick={() => openComprehensiveAnalysisSheet(0)}
             className="sp-root-row"
@@ -2679,231 +2486,8 @@ function effortHelpSheet() {
   </>)
 }
 
-function NotificationsCard({ S, update, toast }) {
-  if (MOBILE) return <MobileReminderCard S={S} update={update} toast={toast} />
-  return <PushCard S={S} update={update} toast={toast} />
-}
-
-// Mobile build: the reminder is a native local notification scheduled on planned weekdays —
-// no push server involved. The schedule itself is (re)synced by the store on every persist;
-// this card only owns the OS permission prompt when the switch turns on.
-function MobileReminderCard({ S, update, toast }) {
-  const setReminder = patch => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), ...patch, tz: localTZ() } })
-  const toggle = async () => {
-    const on = !S.reminder?.on
-    if (on) {
-      const ok = await syncReminder({ ...S, reminder: { ...(S.reminder || DEF.reminder), on: true } }, true)
-      if (!ok) { toast(t('Could not change notification settings')); return }
-    }
-    setReminder({ on })
-  }
-  return (
-    <>
-      <Section title={t('Notifications')}
-        footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') + nudgeNote(S) : null}>
-      <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
-        <Switch checked={!!S.reminder?.on} onChange={toggle} />
-      </Row>
-      {S.reminder?.on && (
-        <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
-          <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}
-            onChange={e => setReminder({ time: e.target.value })} />
-        </Row>
-      )}
-      {S.reminder?.on && (
-        <Row icon="sun" iconTint="var(--amber)" title={t('Morning recovery check-in')}>
-          <Switch checked={S.reminder?.morningCheckIn !== false} onChange={() => setReminder({ morningCheckIn: S.reminder?.morningCheckIn === false ? true : false })} />
-        </Row>
-      )}
-      {S.reminder?.on && S.reminder?.morningCheckIn !== false && (
-        <Row icon="clock" iconTint="var(--blue)" title={t('Check-in time')}>
-          <input type="time" className="timef" value={S.reminder?.morningTime || '07:30'}
-            onChange={e => setReminder({ morningTime: e.target.value })} />
-        </Row>
-      )}
-      {S.reminder?.on && <NudgeRows S={S} setReminder={setReminder} />}
-    </Section>
-    <WaterReminderSection S={S} setReminder={setReminder} />
-  </>
-)
-}
-
-// The missed-workout nudge (lib/app/nudge.js): a switch and its tone, under the reminder they ride
-// on — the server sends it with the same push (or the phone schedules it beside the reminder).
-function NudgeRows({ S, setReminder }) {
-  const r = S.reminder || {}
-  return <>
-    <Row icon="bell" iconTint="var(--red)" title={t('Nudge me when I skip a planned workout')}>
-      <Switch checked={!!r.nudge} onChange={() => setReminder({ nudge: !r.nudge })} />
-    </Row>
-    {r.nudge && (
-      <SelectRow icon="chat" iconTint="var(--blue)" title={t('Nudge tone')}
-        value={toneOf(r)} onChange={v => setReminder({ tone: v })}
-        options={NUDGE_TONES.map(k => ({ value: k, label: toneLabel(k), subtitle: t(NUDGE_COPY[k].title) }))} />
-    )}
-  </>
-}
-const toneLabel = k => k === 'guilt' ? t('Guilt trip') : k === 'drill' ? t('Drill sergeant') : t('Friendly')
-const nudgeNote = S => S.reminder?.nudge
-  ? ' ' + t('One nudge in the evening of a planned day with nothing logged, between 20:00 and 21:30. After 3 missed days in a row it goes quiet until your next workout.')
-  : ''
-
-function PushCard({ S, update, toast }) {
-  const [on, setOn] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const supported = pushSupported()
-
-  // "On" means the server holds this browser's subscription, not merely that the browser has
-  // one: a row the instance dropped (dead send, rebuilt db.json) left the switch on with nothing
-  // ever arriving. syncPushSubscription re-registers on the way; if the server cannot be asked
-  // (offline), the browser's side is the best answer available.
-  useEffect(() => {
-    if (!supported) return
-    let gone = false
-    syncPushSubscription()
-      .then(ok => { if (!gone) setOn(ok) })
-      .catch(() => navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription()).then(sub => { if (!gone) setOn(!!sub) }).catch(() => {}))
-    return () => { gone = true }
-  }, [supported])
-
-  const toggle = async v => {
-    setBusy(true)
-    try {
-      if (!v) { await disablePush(); setOn(false); toast(t('Notifications off')) }
-      else { await enablePush(); setOn(true); toast(t('Notifications on')) }
-    } catch (e) { toast(e.message || t('Could not change notification settings')) }
-    setBusy(false)
-  }
-  const test = async () => {
-    try { await sendTestPush(); toast(t('Test sent! Should pop up any second')) }
-    catch (e) { toast(e.message || t('Test failed')) }
-  }
-
-  if (!supported) return (
-    <Section title={t('Notifications')}>
-      <Row icon="bellSlash" iconTint="var(--grey)" title={t('Not supported in this browser.')} />
-    </Section>
-  )
-
-  return <>
-    <Section
-      title={t('Notifications')}
-      footer={on && S.reminder?.on
-        ? t("Only sent on days you have a routine planned and haven't logged a workout yet.") +
-          (S.reminder?.tz ? ' ' + t('Timezone: {0} (auto-detected, updates if you travel).', S.reminder.tz) : '') +
-          nudgeNote(S)
-        : null}
-    >
-      <Row icon="bell" iconTint="var(--red)" title={t('Push notifications')} subtitle={t('Rest-timer alerts, even if openGym is closed.')}>
-        <Switch checked={on} disabled={busy} onChange={toggle} />
-      </Row>
-      {on && (
-        <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
-          <Switch checked={!!S.reminder?.on} onChange={() => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), on: !s.reminder?.on, tz: localTZ() } })} />
-        </Row>
-      )}
-      {on && S.reminder?.on && (
-        <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
-          <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}
-            onChange={e => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), time: e.target.value, tz: localTZ() } })} />
-        </Row>
-      )}
-      {on && S.reminder?.on && (
-        <Row icon="sun" iconTint="var(--amber)" title={t('Morning recovery check-in')}>
-          <Switch checked={S.reminder?.morningCheckIn !== false} onChange={() => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), morningCheckIn: s.reminder?.morningCheckIn === false ? true : false, tz: localTZ() } })} />
-        </Row>
-      )}
-      {on && S.reminder?.on && S.reminder?.morningCheckIn !== false && (
-        <Row icon="clock" iconTint="var(--blue)" title={t('Check-in time')}>
-          <input type="time" className="timef" value={S.reminder?.morningTime || '07:30'}
-            onChange={e => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), morningTime: e.target.value, tz: localTZ() } })} />
-        </Row>
-      )}
-      {on && S.reminder?.on && (
-        <NudgeRows S={S} setReminder={patch => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), ...patch, tz: localTZ() } })} />
-      )}
-    </Section>
-    <WaterReminderSection S={S} setReminder={patch => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), ...patch, tz: localTZ() } })} />
-    {on && <div style={{ marginTop: -12, marginBottom: 22 }}><Button size="sm" icon="bell" onClick={test}>{t('Send test notification')}</Button></div>}
-  </>
-}
-
-function WaterReminderSection({ S, setReminder }) {
-  const r = S.reminder || {}
-  const lang = getLang()
-  const isFa = baseLang(lang) === 'fa'
-  const isWaterOn = !!r.waterReminder
-  const intervalHours = r.waterIntervalHours || 2
-  const startTime = r.waterStartTime || '08:00'
-  const endTime = r.waterEndTime || '22:00'
-
-  return (
-    <Section
-      title={isFa ? 'یادآور نوشیدن آب و هیدراتاسیون' : 'Hydration & Water Reminder'}
-      footer={
-        isWaterOn
-          ? (isFa
-              ? `ارسال اعلان منظم هر ${toPersianDigits(intervalHours)} ساعت از ${toPersianDigits(startTime)} الی ${toPersianDigits(endTime)} برای تامین آب مورد نیاز عضلات.`
-              : `Periodic water alerts every ${intervalHours} hours between ${startTime} and ${endTime}.`)
-          : null
-      }
-    >
-      <Row
-        icon="drop"
-        iconTint="#0284C7"
-        title={isFa ? 'یادآور نوشیدن آب در طول روز' : 'Daily Water Reminder'}
-        subtitle={isFa ? 'اعلان منظم برای نوشیدن آب و حفظ شادابی' : 'Stay hydrated with smart periodic reminders'}
-      >
-        <Switch
-          checked={isWaterOn}
-          onChange={v => setReminder({ waterReminder: v })}
-        />
-      </Row>
-
-      {isWaterOn && (
-        <>
-          <SelectRow
-            icon="timer"
-            iconTint="var(--teal)"
-            title={isFa ? 'فاصله زمانی یادآوری' : 'Reminder interval'}
-            value={String(intervalHours)}
-            onChange={v => setReminder({ waterIntervalHours: Number(v) })}
-            options={[
-              { value: '1', label: isFa ? 'هر ۱ ساعت' : 'Every 1 hour' },
-              { value: '1.5', label: isFa ? 'هر ۱٫۵ ساعت' : 'Every 1.5 hours' },
-              { value: '2', label: isFa ? 'هر ۲ ساعت (پیشنهادی)' : 'Every 2 hours (Recommended)' },
-              { value: '2.5', label: isFa ? 'هر ۲٫۵ ساعت' : 'Every 2.5 hours' },
-              { value: '3', label: isFa ? 'هر ۳ ساعت' : 'Every 3 hours' },
-            ]}
-          />
-
-          <Row
-            icon="clock"
-            iconTint="var(--purple)"
-            title={isFa ? 'بازه زمانی فعال (شروع و پایان)' : 'Active hours'}
-            subtitle={isFa ? 'در ساعات خواب هیچ اعلانی ارسال نخواهد شد' : 'No alerts during quiet sleep hours'}
-          >
-            <div className="flex items-center gap-1.5" dir="ltr">
-              <input
-                type="time"
-                className="timef"
-                value={startTime}
-                onChange={e => setReminder({ waterStartTime: e.target.value })}
-              />
-              <span className="text-[12px] text-[var(--label-3)] font-bold px-1">{isFa ? 'تا' : 'to'}</span>
-              <input
-                type="time"
-                className="timef"
-                value={endTime}
-                onChange={e => setReminder({ waterEndTime: e.target.value })}
-              />
-            </div>
-          </Row>
-        </>
-      )}
-    </Section>
-  )
-}
+// NotificationsCard and reminder cards are extracted to ./NotificationsCard.jsx
+export { NotificationsCard }
 
 // Equipment profiles ("Home", "Gym", ...) — each an id/name/eq-list; the active one filters
 // the Library, exercise picker, and flags routine entries that need something outside it

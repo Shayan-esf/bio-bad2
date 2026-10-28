@@ -32,6 +32,7 @@ import WelcomeSubscriptionModal from './components/subscription/WelcomeSubscript
 import RestTimer from './components/workout/RestTimer.jsx'
 import TimerFlash from './components/app/TimerFlash.jsx'
 import { openDeviceLinkRedeem } from './components/auth/Passkeys.jsx'
+import AccountBannedScreen from './components/auth/AccountBannedScreen.jsx'
 import Login from './views/auth/Login.jsx'
 import MobileOnboarding from './views/auth/MobileOnboarding.jsx'
 import OnboardingQuestionnaireView from './views/auth/OnboardingQuestionnaireView.jsx'
@@ -96,7 +97,7 @@ function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
   const navType = useNavigationType()
-  const { S, user, ready } = useStore()
+  const { S, user, ready, banInfo } = useStore()
   // iOS: whether timer sounds get past the ring/silent switch (Settings → Sounds). Page-level,
   // so it is applied here on load and on change rather than at each beep.
   useEffect(() => { setPlayOnSilent(!!S.soundOnSilent) }, [S.soundOnSilent])
@@ -225,6 +226,15 @@ function Shell() {
 
   const authed = user || isGuest
   const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding || isCompanionOnboarding
+
+  if (banInfo?.isBanned) {
+    return (
+      <div id="app" className="vfade">
+        <AccountBannedScreen />
+        <Toast />
+      </div>
+    )
+  }
 
   if (!ready && !authed) {
     return <BrandLoadingScreen message="در حال همگام‌سازی و راه‌اندازی اپلیکیشن..." />

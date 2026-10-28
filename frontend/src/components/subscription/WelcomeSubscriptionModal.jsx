@@ -201,7 +201,7 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
               </h2>
 
               <p className="text-xs text-[var(--label-2)] mt-1.5 leading-relaxed px-1 font-medium">
-                با تکمیل مشخصات و آنالیز ۱۸ مرحله‌ای، تمام سرویس‌ها و هوش مصنوعی برای شما باز شده و <strong className="text-emerald-600 dark:text-emerald-400 font-black">۲۰ روز اشتراک رایگان دیگر</strong> هدیه می‌گیرید:
+                با تکمیل مشخصات و آنالیز ۱۷ مرحله‌ای، تمام سرویس‌ها و هوش مصنوعی برای شما باز شده و <strong className="text-emerald-600 dark:text-emerald-400 font-black">۲۰ روز اشتراک رایگان دیگر</strong> هدیه می‌گیرید:
               </p>
 
               {/* Perks List */}

@@ -18,7 +18,7 @@ import ReadinessHeroCard from '../features/readiness/ReadinessHeroCard.jsx'
 import MorningCheckInBanner from '../features/readiness/MorningCheckInBanner.jsx'
 import RoutineQueueSection from '../features/routine-queue/RoutineQueueSection.jsx'
 import TodayWorkoutHeroCard from '../features/workout-hero/TodayWorkoutHeroCard.jsx'
-import TodayTrialProgramCard from '../features/trial-program/TodayTrialProgramCard.jsx'
+import { ThirtyDayChallengesSection } from '../features/thirty-day-challenges/index.js'
 import TodayGoalRingCard from '../features/daily-goals/TodayGoalRingCard.jsx'
 import DailyStatsCards from '../features/daily-stats/DailyStatsCards.jsx'
 import TodayWeekStrip from '../features/week-strip/TodayWeekStrip.jsx'
@@ -27,10 +27,12 @@ import DailyNoteCard from '../features/daily-note/DailyNoteCard.jsx'
 import NutritionTodayCard from '../features/nutrition/NutritionTodayCard.jsx'
 import DietRegimenTodayCard from '../features/diet-regimen/DietRegimenTodayCard.jsx'
 import CalorieTodayCard from '../features/calories/CalorieTodayCard.jsx'
+import FastingTodayCard from '../features/fasting/FastingTodayCard.jsx'
 import WaterTrackerCard from '../features/water-tracker/WaterTrackerCard.jsx'
 import CaffeineTodayCard from '../features/caffeine/CaffeineTodayCard.jsx'
 import SleepTodayCard from '../features/sleep/SleepTodayCard.jsx'
 import TodayArticlesCard from '../features/articles/TodayArticlesCard.jsx'
+import { WorkplaceStretchCard } from '../features/workplace-stretch/index.js'
 import TodaySmartEventsBanner from '../features/smart-events/TodaySmartEventsBanner.jsx'
 import TodayDedicatedCoachCard from '../features/coach/TodayDedicatedCoachCard.jsx'
 import TodayChallengesCard from '../features/challenges/TodayChallengesCard.jsx'
@@ -83,10 +85,6 @@ export default function TodayView() {
   const today = new Date()
   const isGuest = !user || (typeof window !== 'undefined' && localStorage.getItem('gym_guest') === '1')
   const hasPersonalRoutines = useMemo(() => (S?.routines || []).some(r => r?.ex && r.ex.length), [S?.routines])
-  const trialDismissed = Boolean(S?.trialPlanDismissed)
-  const trialAdopted = Boolean(S?.trialPlanAdopted)
-  // Show at the very top of the page for guests, new users, or users without an adopted trial plan
-  const showTrialAtTop = !trialDismissed && (isGuest || !hasPersonalRoutines || !trialAdopted)
 
   const todayRoutines = effectiveRoutines(S, todayISO())
   const routine = todayRoutines[0] || null
@@ -214,18 +212,14 @@ export default function TodayView() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {companion?.name && (
+          {(user?.admin || isLocalhost()) && companion?.name && (
             <CompanionBadge
               name={companion.name}
               colorKey={companion.colorKey}
               level={companion.level}
               size={38}
               onClick={() => {
-                if (user?.admin || isLocalhost()) {
-                  nav('/companion/onboarding')
-                } else {
-                  nav('/settings')
-                }
+                nav('/companion/onboarding')
               }}
             />
           )}
@@ -244,15 +238,6 @@ export default function TodayView() {
       {/* Broadcast System Announcements */}
       <SystemAnnouncementBanner />
 
-      {/* Trial / Recommended Starter Program Card (Prominently at the very top for guests & new users) */}
-      {showTrialAtTop && (
-        <TodayTrialProgramCard
-          S={S}
-          nav={nav}
-          onDismiss={() => update(s => { s.trialPlanDismissed = true })}
-        />
-      )}
-
       {/* Real-time Contextual Smart Notifications (Class/Gym, Calorie Surplus, Weight Log, Hydration) */}
       <TodaySmartEventsBanner
         S={S}
@@ -263,7 +248,7 @@ export default function TodayView() {
       />
 
       {/* Dedicated Coach Status & Follow-up Banner */}
-      <TodayDedicatedCoachCard />
+      <TodayDedicatedCoachCard isDoneToday={Boolean(doneToday)} />
 
       {/* Recovery & Readiness Flow (Temporarily disabled / commented out) */}
       {/* {(user?.admin || isLocalhost()) && (
@@ -289,22 +274,20 @@ export default function TodayView() {
       />
 
       {/* 4. Today Workout Hero Card */}
-      {hasPersonalRoutines || !showTrialAtTop ? (
-        <TodayWorkoutHeroCard
-          S={S}
-          nav={nav}
-          todayRoutines={todayRoutines}
-          routine={routine}
-          todayName={todayName}
-          doneToday={doneToday}
-          onToday={onToday}
-          doneVol={doneVol}
-          doneSetsCount={doneSetsCount}
-          doneDuration={doneDuration}
-          plannedExCount={plannedExCount}
-          plannedSetsCount={plannedSetsCount}
-        />
-      ) : null}
+      <TodayWorkoutHeroCard
+        S={S}
+        nav={nav}
+        todayRoutines={todayRoutines}
+        routine={routine}
+        todayName={todayName}
+        doneToday={doneToday}
+        onToday={onToday}
+        doneVol={doneVol}
+        doneSetsCount={doneSetsCount}
+        doneDuration={doneDuration}
+        plannedExCount={plannedExCount}
+        plannedSetsCount={plannedSetsCount}
+      />
 
       {/* 5. Active Challenges Card (Public & Coach Assigned - Gated by Addon) */}
       {isAddonActive(S, 'challenges_gamification') && (
@@ -338,12 +321,25 @@ export default function TodayView() {
         weekGoalPct={weekGoalPct}
       />
 
+      {/* 30-Day Challenges Feature (Ready-made Challenge Workout Programs) */}
+      <ThirtyDayChallengesSection />
+
       {/* 7. Weekly Diet & Meal Regimen Card (Gated by Addon) */}
       {isAddonActive(S, 'diet_regimen') && (
         <DietRegimenTodayCard
           S={S}
           todayISO={todayISO()}
         />
+      )}
+
+      {/* 8. Intermittent Fasting Card (Only when fasting is chosen in user's diet) */}
+      {(user?.dietaryStyle === 'fasting' ||
+        user?.dietStyle === 'fasting' ||
+        S?.profile?.dietaryStyle === 'fasting' ||
+        S?.profile?.dietStyle === 'fasting' ||
+        S?.dietPlan?.dietaryStyle === 'fasting' ||
+        S?.dietPlan?.style === 'fasting') && (
+        <FastingTodayCard S={S} />
       )}
 
       {/* 8. Calorie Counter & Macronutrients Card */}
@@ -381,13 +377,16 @@ export default function TodayView() {
         />
       )}
 
-      {/* 11. Daily Training Note, Mood & Energy Tag (Penultimate) */}
+      {/* 11. Daily Training Note, Mood & Energy Tag */}
       <DailyNoteCard
         S={S}
         todayISO={todayISO()}
       />
 
-      {/* 12. BioPad Knowledge, Articles & Podcast Card */}
+      {/* 12. Workplace & Desk Stretch Feature ("الان چی بهت می‌خوره؟") */}
+      <WorkplaceStretchCard />
+
+      {/* 13. BioPad Knowledge, Articles & Podcast Card */}
       <TodayArticlesCard />
 
       {/* 9. Contextual Daily Smart Tip Banner (Last) */}

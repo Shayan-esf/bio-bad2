@@ -12,9 +12,10 @@ export function calculateSlotTotals(items = []) {
       acc.protein += it.protein || 0
       acc.carbs += it.carbs || 0
       acc.fat += it.fat || 0
+      acc.fiber += it.fiber || (it.carbs > 15 ? Math.round(it.carbs * 0.08 * 10) / 10 : 0)
       return acc
     },
-    { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+    { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
   )
 }
 
@@ -25,6 +26,7 @@ export function calculateDayTotals(dayLogs = {}) {
   let totalProtein = 0
   let totalCarbs = 0
   let totalFat = 0
+  let totalFiber = 0
 
   for (const slot of slots) {
     const slotItems = dayLogs[slot] || []
@@ -34,6 +36,7 @@ export function calculateDayTotals(dayLogs = {}) {
     totalProtein += slotTotal.protein
     totalCarbs += slotTotal.carbs
     totalFat += slotTotal.fat
+    totalFiber += slotTotal.fiber
   }
 
   return {
@@ -41,6 +44,7 @@ export function calculateDayTotals(dayLogs = {}) {
     protein: Math.round(totalProtein),
     carbs: Math.round(totalCarbs),
     fat: Math.round(totalFat),
+    fiber: Math.round(totalFiber * 10) / 10,
     bySlot,
   }
 }
@@ -245,6 +249,7 @@ export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate 
       protein: totals.protein,
       carbs: totals.carbs,
       fat: totals.fat,
+      fiber: totals.fiber,
       eaten: totals.kcal,
       burned,
       steps,

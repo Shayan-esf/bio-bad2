@@ -32,9 +32,9 @@ function ExerciseGifPreview({ def, figure, name, index, isFa }) {
   }, [isVideo, mediaUrl])
 
   return (
-    <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[var(--surface-3)] shrink-0 flex items-center justify-center border border-black/8 dark:border-white/10 shadow-2xs select-none">
+    <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-[var(--surface-3)] shrink-0 flex items-center justify-center border border-black/8 dark:border-white/10 shadow-2xs select-none">
       {/* Index Badge */}
-      <span className="absolute top-1.5 start-1.5 z-10 px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-xs text-[10px] font-black text-white tabular-nums border border-white/15 leading-none">
+      <span className="absolute top-1 start-1 z-10 px-1 py-0.5 rounded bg-black/70 backdrop-blur-xs text-[9px] font-black text-white tabular-nums border border-white/15 leading-none">
         {isFa ? toPersianDigits(index + 1) : `#${index + 1}`}
       </span>
 
@@ -340,9 +340,9 @@ export default function WorkoutRoutinePreviewSheet({
               />
 
               {/* Information & Stats */}
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 flex flex-col justify-center py-0.5">
                 <div className="flex items-center justify-between gap-1">
-                  <h4 className="text-xs sm:text-[13px] font-extrabold text-[var(--label)] truncate leading-snug">
+                  <h4 className="text-[13px] sm:text-[13.5px] font-black text-[var(--label)] truncate leading-snug">
                     {item.name}
                   </h4>
                   <Icon
@@ -352,41 +352,35 @@ export default function WorkoutRoutinePreviewSheet({
                   />
                 </div>
 
-                {/* Badges Row */}
-                <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
-                  {/* Sets Badge */}
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-[11px] font-black border border-emerald-500/20 tabular-nums">
-                    <span>{isFa ? `${toPersianDigits(item.sets)} ست` : `${item.sets} sets`}</span>
-                  </span>
-
-                  {/* Reps Badge */}
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--surface-3)] text-[var(--label-1)] text-[11px] font-bold tabular-nums">
-                    <span>{isFa ? `${toPersianDigits(item.reps)} تکرار` : `${item.reps} reps`}</span>
+                {/* Clean Inline Metrics Row */}
+                <div className="flex items-center gap-2 mt-1 text-[11px] font-semibold text-[var(--label-2)] tabular-nums flex-wrap">
+                  {/* Sets × Reps */}
+                  <span className="font-black text-emerald-600 dark:text-emerald-400">
+                    {isFa
+                      ? `${toPersianDigits(item.sets)} ست × ${toPersianDigits(item.reps)} تکرار`
+                      : `${item.sets} sets × ${item.reps} reps`}
                   </span>
 
                   {/* Weight if available */}
                   {item.weight != null && item.weight > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--surface-3)] text-[var(--label-1)] text-[11px] font-bold tabular-nums">
-                      <span>{isFa ? `${toPersianDigits(item.weight)} ک‌گ` : `${item.weight} kg`}</span>
+                    <span className="text-[var(--label-3)] flex items-center gap-1">
+                      <span>•</span>
+                      <span className="font-bold text-[var(--label-1)]">
+                        {isFa ? `${toPersianDigits(item.weight)} ک‌گ` : `${item.weight} kg`}
+                      </span>
                     </span>
                   )}
 
                   {/* Rest Time */}
-                  {item.restSec && (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[var(--label-2)] tabular-nums">
-                      <Icon name="timer" size={11} className="text-[var(--label-3)]" />
-                      <span>{fmtRest(item.restSec)}</span>
+                  {item.restSec > 0 && (
+                    <span className="text-[var(--label-3)] flex items-center gap-1">
+                      <span>•</span>
+                      <span className="text-[10.5px]">
+                        {fmtRest(item.restSec)}
+                      </span>
                     </span>
                   )}
                 </div>
-
-                {/* Target Muscle Tag */}
-                {(item.tg || item.bp) && (
-                  <div className="text-[10px] font-medium text-[var(--label-3)] mt-1 truncate">
-                    <span>{isFa ? 'عضله هدف: ' : 'Target: '}</span>
-                    <span className="text-[var(--label-2)] font-bold">{t(item.tg || item.bp)}</span>
-                  </div>
-                )}
               </div>
             </div>
           ))

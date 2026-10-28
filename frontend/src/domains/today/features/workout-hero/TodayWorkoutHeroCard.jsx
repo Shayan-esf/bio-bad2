@@ -33,9 +33,9 @@ function ExerciseGifPreview({ def, figure, name, index, isFa }) {
   }, [isVideo, mediaUrl])
 
   return (
-    <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[var(--surface-3)] shrink-0 flex items-center justify-center border border-black/5 dark:border-white/8 shadow-2xs group-hover:shadow-md transition-all">
+    <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-[var(--surface-3)] shrink-0 flex items-center justify-center border border-black/5 dark:border-white/8 shadow-2xs group-hover:shadow-md transition-all">
       {/* Index Number Badge */}
-      <span className="absolute top-1.5 start-1.5 z-10 px-1.5 py-0.5 rounded-md bg-black/65 backdrop-blur-xs text-[10px] font-black text-white tabular-nums border border-white/10 leading-none">
+      <span className="absolute top-1 start-1 z-10 px-1 py-0.5 rounded bg-black/70 backdrop-blur-xs text-[9px] font-black text-white tabular-nums border border-white/10 leading-none">
         {isFa ? toPersianDigits(index + 1) : `#${index + 1}`}
       </span>
 
@@ -534,55 +534,40 @@ export default function TodayWorkoutHeroCard({
                           />
 
                           {/* 2. Exercise Info & Planned Metrics */}
-                          <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
-                            <div>
-                              {/* Muscle & Equipment category pills */}
-                              <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                                {ex.bp && (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/15">
-                                    {t(ex.bp)}
-                                  </span>
-                                )}
-                                {ex.eq && (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-[var(--surface-3)] text-[var(--label-2)] border border-black/5 dark:border-white/5">
-                                    {t(ex.eq)}
-                                  </span>
-                                )}
-                              </div>
+                          <div className="flex-1 min-w-0 flex flex-col justify-center py-0.5">
+                            {/* Exercise Name */}
+                            <h4 className="text-[13px] sm:text-[13.5px] font-black text-[var(--label)] leading-snug line-clamp-1 m-0">
+                              {ex.name}
+                            </h4>
 
-                              {/* Localized Name */}
-                              <h4 className="text-[13.5px] sm:text-sm font-black text-[var(--label)] leading-snug line-clamp-1 m-0">
-                                {ex.name}
-                              </h4>
-                              {ex.def?.n && ex.def.n.toLowerCase() !== ex.name.toLowerCase() && (
-                                <span className="text-[10px] text-[var(--label-3)] truncate block font-medium" dir="ltr">
-                                  {ex.def.n}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Target Sets, Reps, Weight & Rest metric pills */}
-                            <div className="flex items-center gap-1.5 flex-wrap mt-2 pt-1.5 border-t border-black/5 dark:border-white/5">
-                              {/* Sets & Reps */}
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10.5px] sm:text-[11px] font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 tabular-nums">
-                                <Icon name="dumbbell" style={{ fontSize: 11 }} />
-                                <span>{isFa ? `${toPersianDigits(ex.sets)} ست` : `${ex.sets} sets`}</span>
-                                <span className="opacity-60">×</span>
-                                <span>{isFa ? `${toPersianDigits(ex.reps)} تکرار` : `${ex.reps} reps`}</span>
+                            {/* Clean Inline Metrics Row */}
+                            <div className="flex items-center gap-2 mt-1 text-[11px] font-semibold text-[var(--label-2)] tabular-nums flex-wrap">
+                              {/* Sets × Reps */}
+                              <span className="font-black text-emerald-600 dark:text-emerald-400">
+                                {isFa
+                                  ? `${toPersianDigits(ex.sets)} ست × ${toPersianDigits(ex.reps)} تکرار`
+                                  : `${ex.sets} sets × ${ex.reps} reps`}
                               </span>
 
                               {/* Target Weight (if any) */}
                               {ex.weight != null && ex.weight > 0 && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10.5px] sm:text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 tabular-nums">
-                                  <span>{isFa ? `${toPersianDigits(ex.weight)} ${S?.unit || 'kg'}` : `${ex.weight} ${S?.unit || 'kg'}`}</span>
+                                <span className="text-[var(--label-3)] flex items-center gap-1">
+                                  <span>•</span>
+                                  <span className="font-bold text-[var(--label-1)]">
+                                    {isFa
+                                      ? `${toPersianDigits(ex.weight)} ${S?.unit === 'kg' ? 'ک‌گ' : S?.unit || 'ک‌گ'}`
+                                      : `${ex.weight} ${S?.unit || 'kg'}`}
+                                  </span>
                                 </span>
                               )}
 
                               {/* Rest duration */}
                               {ex.restSec > 0 && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] sm:text-[10.5px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/15 tabular-nums">
-                                  <Icon name="timer" style={{ fontSize: 10.5 }} />
-                                  <span>{isFa ? `${toPersianDigits(ex.restSec)} ثانیه استراحت` : `${ex.restSec}s rest`}</span>
+                                <span className="text-[var(--label-3)] flex items-center gap-1">
+                                  <span>•</span>
+                                  <span className="text-[10.5px]">
+                                    {isFa ? `${toPersianDigits(ex.restSec)} ثانیه` : `${ex.restSec}s`}
+                                  </span>
                                 </span>
                               )}
                             </div>

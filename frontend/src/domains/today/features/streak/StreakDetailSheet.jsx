@@ -13,9 +13,12 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
     sessionStreak = 0,
     isSessionStreakActive = false,
     streakWeeks = 0,
+    streakMonths = 0,
     totalStreakSessions = 0,
     target = 3,
+    targetMonth = 12,
     doneThisWeek = 0,
+    doneThisMonth = 0,
     freezesRemainingThisMonth = 2,
     freezesUsedThisMonth = 0,
     freezeShieldActive = false,
@@ -95,30 +98,36 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
                 {isFa ? toPersianDigits(sessionStreak) : sessionStreak}
               </span>
               <span className="text-[9.5px] text-[var(--label-3)] mt-0.5">
-                {isFa ? 'جلسه منظم' : 'Sessions'}
+                {sessionStreak > 0
+                  ? (isFa ? 'جلسه منظم' : 'Sessions')
+                  : (isFa ? 'شروع نشده' : 'Not started')}
               </span>
             </div>
 
-            {/* Active Streak Weeks */}
+            {/* Active Streak Months */}
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-black/5 dark:border-white/5 flex flex-col items-center text-center">
               <span className="text-[10px] font-bold text-[var(--label-3)] mb-1">
-                {isFa ? 'هفته متوالی' : t('Streak')}
+                {isFa ? 'پایداری ماهانه' : t('Streak')}
               </span>
               <span className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">
-                {isFa ? toPersianDigits(streakWeeks) : streakWeeks}
+                {isFa ? toPersianDigits(streakMonths || streakWeeks) : (streakMonths || streakWeeks)}
               </span>
               <span className="text-[9.5px] text-[var(--label-3)] mt-0.5">
-                {isFa ? 'هفته مداوم' : t('Weeks')}
+                {streakMonths > 0
+                  ? (isFa ? 'ماه مداوم' : t('Months'))
+                  : streakWeeks > 0
+                    ? (isFa ? 'هفته مداوم' : t('Weeks'))
+                    : (isFa ? 'شروع نشده' : 'Not started')}
               </span>
             </div>
 
-            {/* Weekly Target Progress */}
+            {/* Monthly Target Progress */}
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-black/5 dark:border-white/5 flex flex-col items-center text-center">
               <span className="text-[10px] font-bold text-[var(--label-3)] mb-1">
-                {isFa ? 'هدف این هفته' : t('This Week')}
+                {isFa ? 'هدف این ماه' : t('This Month')}
               </span>
               <span className="text-lg font-black text-blue-600 dark:text-blue-400 tabular-nums">
-                {isFa ? `${toPersianDigits(doneThisWeek)}/${toPersianDigits(target)}` : `${doneThisWeek}/${target}`}
+                {isFa ? `${toPersianDigits(doneThisMonth)}/${toPersianDigits(targetMonth)}` : `${doneThisMonth}/${targetMonth}`}
               </span>
               <span className="text-[9.5px] text-[var(--label-3)] mt-0.5">
                 {isFa ? 'جلسه انجام‌شده' : t('Sessions')}
@@ -134,7 +143,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
                 {isFa ? toPersianDigits(freezesRemainingThisMonth) : freezesRemainingThisMonth}
               </span>
               <span className="text-[9.5px] text-[var(--label-3)] mt-0.5">
-                {isFa ? 'سهمیه این ماه' : t('Available')}
+                {isFa ? 'از ۲ سهمیه ماهانه' : t('Available')}
               </span>
             </div>
           </div>
@@ -146,11 +155,11 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
             </span>
             <div className="text-xs text-[var(--label-2)] leading-relaxed">
               <span className="font-bold text-[var(--label)] block mb-0.5">
-                {isFa ? 'مکانیزم سپر فریز (Streak Freeze):' : t('Monthly Streak Freeze:')}
+                {isFa ? 'مکانیزم بازه ماهانه و سپر فریز (Streak Freeze):' : t('Monthly Streak Freeze:')}
               </span>
               {isFa
-                ? 'برای اینکه در مواقع بیماری، سفر کاری یا نیاز به استراحت بیشتر استریک شما نسوزد، هر ماه ۲ سهمیه فریز خودکار فعال است که از زنجیره جلسات شما محافظت می‌کند.'
-                : t('Up to 2 monthly freezes automatically protect your streak during illness, travel, or needed rest.')}
+                ? 'بازه پیوستگی و فریزها یک‌ماهه است. اول هر ماه ۲ سهمیه فریز ریست و فول می‌شود تا زنجیره پیشرفت شما در مواقع استراحت، سفر کاری یا بیماری به طور خودکار محافظت گردد.'
+                : t('Streak continuity and freezes run on a 1-month cycle. Every month 2 freeze shields reset to full to protect your streak.')}
             </div>
           </div>
 

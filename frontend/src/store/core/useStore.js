@@ -819,8 +819,8 @@ export const useStore = create((set, get) => {
     catch (e) {
       failed(e)
       // Nothing decided: with a sign-in that marked it, sync stays held and the next check asks
-      // again (checkRev); a bare call has nothing to hold for.
-      if (!owedMark) releaseAdopt()
+      // again (checkRev); a bare call has nothing to hold for. If unauthorized (401), session is gone.
+      if (!owedMark || e?.status === 401) releaseAdopt()
       throw e   // the caller's toast: sign-in needed the server anyway
     }
     let { state, rev } = res
@@ -1020,6 +1020,23 @@ export const useStore = create((set, get) => {
   return {
     S: S0,
     user: user0,
+    banInfo: (() => {
+      try {
+        const stored = sessionStorage.getItem('gym_ban_info')
+        return stored ? JSON.parse(stored) : null
+      } catch { return null }
+    })(),
+    setBanInfo(info) {
+      try {
+        if (info) sessionStorage.setItem('gym_ban_info', JSON.stringify(info))
+        else sessionStorage.removeItem('gym_ban_info')
+      } catch {}
+      set({ banInfo: info || null })
+    },
+    clearBanInfo() {
+      try { sessionStorage.removeItem('gym_ban_info') } catch {}
+      set({ banInfo: null })
+    },
     isGhost: false,
     ghostAdmin: null,
     ghostReason: null,
@@ -1394,7 +1411,18 @@ export const useStore = create((set, get) => {
           mergeInto(S, state, rev)
           pushPending = false
           await get().pushState()
-        } catch (e) { failed(e) /* keep local; the poll retries */ }
+        } catch (e) {
+          if (e?.status === 403 && (e?.data?.code === 'account_disabled' || e?.data?.banned)) {
+            get().setBanInfo({
+              isBanned: true,
+              reason: e.data.reason || '',
+              banDate: e.data.banDate,
+              bannedBy: e.data.bannedBy,
+              userName: e.data.user?.name || get().user?.name || 'کاربر'
+            })
+          }
+          failed(e) /* keep local; the poll retries */
+        }
         finally { pulling = null }
       })()
       return pulling
@@ -1492,7 +1520,13 @@ export const useStore = create((set, get) => {
         // A phone whose pairing ended here: what connectToServer does after its own adoption.
         if (MOBILE) { await nativePersist(true); if (get().needsMobileOnboarding) set({ needsMobileOnboarding: false }) }
         return r
-      } catch { return null }
+      } catch (e) {
+        if (e?.status === 401) {
+          releaseAdopt()
+          get().setUser(null)
+        }
+        return null
+      }
     },
 
     /* Signing out wipes this device's copy — never while it holds changes the server has not
@@ -1622,6 +1656,15 @@ export const useStore = create((set, get) => {
             await get().pullState()
             if (!get().sync.lastError) await applyStash()   // only once the server really answered
           } catch (e) {
+            if (e?.status === 403 && (e?.data?.code === 'account_disabled' || e?.data?.banned)) {
+              get().setBanInfo({
+                isBanned: true,
+                reason: e.data.reason || '',
+                banDate: e.data.banDate,
+                bannedBy: e.data.bannedBy,
+                userName: e.data.user?.name || get().user?.name || 'کاربر'
+              })
+            }
             // Whatever the answer — no network, a server error, a token the server no longer
             // accepts — the pairing, this copy and the account all stay, and what is owed stays
             // owed. A refused token used to unpair the phone on the spot while it went on showing
@@ -1694,6 +1737,7 @@ export const useStore = create((set, get) => {
         } else {
           get().setGhostMode(null)
         }
+        get().clearBanInfo()
         get().setUser(me.user)
         // Re-stamp the reminder's timezone on every load — keeps it correct if you're travelling,
         // without needing to revisit Settings.
@@ -1714,12 +1758,15 @@ export const useStore = create((set, get) => {
         if (!get().sync.lastError) await applyStash()   // only once the server really answered
         restampTz()
       } catch (e) {
-        // The session ended (expired, revoked, signed out everywhere): back to the sign-in
-        // screen, which says so. The copy stays here with its owner, and signing in again as the
-        // same account merges it (adoptProfile). A later reload still says so while that copy
-        // owes its account changes — the user is gone by then, the owner and the copy are not —
-        // unless whoever is here chose to go on as a guest.
-        if (e.status === 401) {
+        if (e?.status === 403 && (e?.data?.code === 'account_disabled' || e?.data?.banned)) {
+          get().setBanInfo({
+            isBanned: true,
+            reason: e.data.reason || '',
+            banDate: e.data.banDate,
+            bannedBy: e.data.bannedBy,
+            userName: e.data.user?.name || get().user?.name || 'کاربر'
+          })
+        } else if (e.status === 401) {
           const kept = !!get().user || (!get().isGuest() && !!localStorage.getItem('gym_owner') && owes())
           get().setUser(null)
           if (kept) failed(e, { pending: owes() })

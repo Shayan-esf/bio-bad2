@@ -124,6 +124,16 @@ export default function Login() {
       await adoptProfile(askAddDeviceData)
       useUI.getState().toast(t('Welcome back, {0}', u.name))
     } catch (e) {
+      if (e?.status === 403 && (e?.data?.code === 'account_disabled' || e?.data?.banned)) {
+        useStore.getState().setBanInfo({
+          isBanned: true,
+          reason: e.data.reason || '',
+          banDate: e.data.banDate,
+          bannedBy: e.data.bannedBy,
+          userName: e.data.userName || 'کاربر'
+        })
+        return
+      }
       const isNotRegistered = e?.data?.code === 'unknown-credential' || e.name === 'NotAllowedError' || e.name === 'NotFoundError'
       if (isNotRegistered) {
         useUI.getState().toast(isFa ? 'کلید عبوری یافت نشد. لطفاً حساب کاربری ایجاد کنید.' : t('No passkey found. Create an account.'))

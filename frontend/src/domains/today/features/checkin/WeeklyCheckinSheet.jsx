@@ -1,73 +1,24 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Icon from '../../../../components/ui/Icon.jsx'
 import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { submitCheckin } from '../../../../lib/checkin/checkin-api.js'
+import { submitCheckin, fetchCheckins } from '../../../../lib/checkin/checkin-api.js'
 
 const JOINT_AREAS = [
-  { id: 'neck', name: 'گردن و مهره‌های گردنی', icon: '👤' },
-  { id: 'shoulder', name: 'سرشانه و روتاتور کاف', icon: '💪' },
-  { id: 'elbow', name: 'آرنج و تاندون‌های بازو', icon: '🦾' },
-  { id: 'lower_back', name: 'کمر و فیله‌های کمری', icon: '🧍' },
-  { id: 'knee', name: 'زانو و کشکک / مینیسک', icon: '🦵' },
-  { id: 'wrist', name: 'مچ دست و ساعد', icon: '✋' },
-  { id: 'ankle', name: 'مچ پا و تاندون آشیل', icon: '🦶' },
-]
-
-const SLEEP_QUALITIES = [
-  { id: 'excellent', name: 'عالی و عمیق', icon: '😴' },
-  { id: 'good', name: 'خوب و کافی', icon: '🙂' },
-  { id: 'fair', name: 'متوسط و مقطعی', icon: '😐' },
-  { id: 'poor', name: 'ضعیف و نامنظم', icon: '😫' },
-]
-
-const DEFAULT_COACH_TASKS = [
-  {
-    id: 't_photos',
-    title: '📸 ثبت عکس‌های فیگور ۴ جهته ناشتا',
-    desc: 'نمای روبرو، پشت، پهلوی چپ و راست در نور یکنواخت و طبیعی',
-    required: true,
-  },
-  {
-    id: 't_metrics',
-    title: '⚖️ ثبت وزن ناشتا و اندازه دور کمر',
-    desc: 'ثبت دقیق وزن اول صبح پس از تخلیه و پیش از صبحانه',
-    required: true,
-  },
-  {
-    id: 't_sleep',
-    title: '💤 سنجش کیفیت خواب و سطح انرژی',
-    desc: 'بررسی ریکاوری سیستم عصبی، ساعات خواب شبانه و خستگی عضلانی',
-    required: true,
-  },
-  {
-    id: 't_joints',
-    title: '🩺 پایش دردهای مفصلی و تاندونی',
-    desc: 'گزارش هرگونه درد حین اجرای حرکات سنگین جهت تنظیم تمرین',
-    required: false,
-  },
-  {
-    id: 't_adherence',
-    title: '🥗 درصد پایبندی به رژیم و مکمل‌ها',
-    desc: 'میزان تعهد به گرم پروتئین، کالری روزانه و مکمل‌های ورزشی',
-    required: true,
-  },
-  {
-    id: 't_notes',
-    title: '💬 یادداشت اختصاصی و سوالات برای مربی',
-    desc: 'ثبت نکات خاص، احساس نیاز به تغییر وزنه، تمرین یا وعده‌ها',
-    required: false,
-  },
+  { id: 'knee', name: 'زانو' },
+  { id: 'lower_back', name: 'کمر و فیله' },
+  { id: 'shoulder', name: 'سرشانه' },
+  { id: 'wrist', name: 'مچ دست' },
+  { id: 'elbow', name: 'آرنج' },
+  { id: 'neck', name: 'گردن' },
 ]
 
 const QUICK_TAGS = [
   'افزایش توان در وزنه‌ها',
-  'انرژی عالی حین تمرین',
-  'افت انرژی در اواخر تمرین',
+  'پایبندی ۱۰۰٪ به رژیم',
   'خستگی عضلانی زیاد',
-  'پایبندی ۱۰۰٪ به ماکروها',
-  'نیاز به تغییر روز استراحت',
-  'حجم رژیم زیاد بود',
+  'افت انرژی در اواخر تمرین',
   'کیفیت خواب عالی',
+  'نیاز به تغییر روز استراحت',
 ]
 
 export default function WeeklyCheckinSheet({
@@ -79,24 +30,48 @@ export default function WeeklyCheckinSheet({
   coachId = '',
   existingCheckin = null,
 }) {
-  const [viewExisting, setViewExisting] = useState(
-    Boolean(existingCheckin && (existingCheckin.status === 'pending_review' || existingCheckin.status === 'reviewed'))
-  )
-  // Steps: 1: Coach Directives & Tasks, 2: Photos, 3: Biometrics & Sleep, 4: Joint Health, 5: Adherence & Message
-  const [step, setStep] = useState(1)
+  const [currentCheckin, setCurrentCheckin] = useState(existingCheckin)
+  const [directive, setDirective] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [successMessage, setSuccessMessage] = useState(null)
 
-  // 1. Tasks completion checklist
-  const [completedTaskIds, setCompletedTaskIds] = useState(['t_photos', 't_metrics', 't_sleep', 't_adherence'])
+  // Mode: 'overview' (اطلاع‌رسانی وضعیت و ابلاغیه) | 'quick_action' (اقدامات کوتاه و ثبت سریع)
+  const [activeTab, setActiveTab] = useState(
+    existingCheckin && (existingCheckin.status === 'pending_review' || existingCheckin.status === 'reviewed')
+      ? 'overview'
+      : 'quick_action'
+  )
 
-  const toggleTask = taskId => {
-    setCompletedTaskIds(prev =>
-      prev.includes(taskId) ? prev.filter(id => id !== taskId) : [...prev, taskId]
-    )
-  }
+  // Load directive and checkins
+  useEffect(() => {
+    let unmounted = false
+    const load = async () => {
+      const res = await fetchCheckins()
+      if (!unmounted && res.ok) {
+        if (res.directive) setDirective(res.directive)
+        if (Array.isArray(res.checkins) && res.checkins.length > 0 && !currentCheckin) {
+          setCurrentCheckin(res.checkins[0])
+        }
+      }
+    }
+    load()
+    return () => { unmounted = true }
+  }, [])
 
-  // 2. Photos state (4 angles)
+  // Biometrics & inputs
+  const defaultWeight = useMemo(() => {
+    if (Array.isArray(S?.bodyweight) && S.bodyweight.length > 0) {
+      return S.bodyweight[0]?.w || 80
+    }
+    return S?.profile?.weightKg || 80
+  }, [S?.bodyweight, S?.profile?.weightKg])
+
+  const [weight, setWeight] = useState(Number(defaultWeight))
+  const [energyLevel, setEnergyLevel] = useState(4) // 5: عالی, 4: خوب, 2: خسته
+  const [hasJointPain, setHasJointPain] = useState(false)
+  const [selectedJoints, setSelectedJoints] = useState([])
+  const [jointNote, setJointNote] = useState('')
+  const [traineeNote, setTraineeNote] = useState('')
   const [photos, setPhotos] = useState({
     front: null,
     back: null,
@@ -104,38 +79,7 @@ export default function WeeklyCheckinSheet({
     right: null,
   })
 
-  // 3. Metrics state
-  const lastWeight = useMemo(() => {
-    if (Array.isArray(S?.bodyweight) && S.bodyweight.length > 0) {
-      return S.bodyweight[0]?.w || 80
-    }
-    return S?.profile?.weightKg || 80
-  }, [S?.bodyweight, S?.profile?.weightKg])
-
-  const lastWaist = useMemo(() => {
-    const m = S?.measurements?.[0]?.waist
-    return m ? Number(m) : ''
-  }, [S?.measurements])
-
-  const [fastingWeight, setFastingWeight] = useState(String(lastWeight))
-  const [waistCircumference, setWaistCircumference] = useState(lastWaist ? String(lastWaist) : '')
-  const [avgSleepHours, setAvgSleepHours] = useState('7.5')
-  const [sleepQuality, setSleepQuality] = useState('good')
-  const [energyLevel, setEnergyLevel] = useState(4)
-  const [stressLevel, setStressLevel] = useState(2)
-  const [waterLiters, setWaterLiters] = useState('3.0')
-
-  // 4. Joint Pain State
-  const [hasJointPain, setHasJointPain] = useState(false)
-  const [selectedJoints, setSelectedJoints] = useState({})
-
-  // 5. Adherence & Notes
-  const [dietAdherence, setDietAdherence] = useState(90)
-  const [workoutAdherence, setWorkoutAdherence] = useState(95)
-  const [supplementAdherence, setSupplementAdherence] = useState(90)
-  const [traineeNotes, setTraineeNotes] = useState('')
-
-  // Handle photo upload
+  // Photo upload handler
   const handlePhotoUpload = (angleKey, e) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -146,69 +90,52 @@ export default function WeeklyCheckinSheet({
     reader.readAsDataURL(file)
   }
 
-  // Joint pain handlers
-  const toggleJoint = jointId => {
-    setSelectedJoints(prev => {
-      const next = { ...prev }
-      if (next[jointId]) {
-        delete next[jointId]
-      } else {
-        next[jointId] = { severity: 'mild', note: '' }
-      }
-      return next
-    })
+  const removePhoto = (angleKey, e) => {
+    e.stopPropagation()
+    setPhotos(prev => ({ ...prev, [angleKey]: null }))
   }
 
-  const setJointSeverity = (jointId, severity) => {
-    setSelectedJoints(prev => ({
-      ...prev,
-      [jointId]: { ...(prev[jointId] || {}), severity },
-    }))
+  const toggleJoint = id => {
+    setSelectedJoints(prev =>
+      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    )
   }
 
-  const setJointNote = (jointId, note) => {
-    setSelectedJoints(prev => ({
-      ...prev,
-      [jointId]: { ...(prev[jointId] || {}), note },
-    }))
-  }
-
-  const handleAddQuickTag = tag => {
-    if (traineeNotes.includes(tag)) return
-    setTraineeNotes(prev => (prev ? `${prev} • ${tag}` : tag))
+  const addQuickTag = tag => {
+    if (traineeNote.includes(tag)) return
+    setTraineeNote(prev => (prev ? `${prev} • ${tag}` : tag))
   }
 
   // Submit check-in
-  const handleSubmitCheckin = async () => {
+  const handleSubmit = async () => {
     setIsSubmitting(true)
-    const formattedJoints = Object.entries(selectedJoints).map(([areaId, data]) => {
-      const areaObj = JOINT_AREAS.find(j => j.id === areaId)
-      return {
-        area: areaId,
-        areaName: areaObj?.name || areaId,
-        severity: data.severity,
-        notes: data.note || '',
-      }
-    })
+    const formattedJoints = hasJointPain
+      ? selectedJoints.map(id => {
+          const areaObj = JOINT_AREAS.find(j => j.id === id)
+          return {
+            area: id,
+            areaName: areaObj?.name || id,
+            severity: 'moderate',
+            notes: jointNote.trim(),
+          }
+        })
+      : []
 
     const payload = {
       coachId: coachId || S?.profile?.dedicatedCoachId || '',
       coachName: coachName || S?.profile?.dedicatedCoachName || 'استاد امینی',
       userName: user?.name || S?.profile?.name || 'ورزشکار',
-      fastingWeightKg: Number(fastingWeight) || lastWeight,
-      waistCircumferenceCm: Number(waistCircumference) || null,
-      avgSleepHours: Number(avgSleepHours) || 7.5,
-      sleepQuality,
+      fastingWeightKg: Number(weight) || defaultWeight,
+      avgSleepHours: 7.5,
+      sleepQuality: energyLevel >= 4 ? 'good' : 'fair',
       energyLevel,
-      stressLevel,
-      waterLiters: Number(waterLiters) || 3.0,
-      dietAdherencePct: Number(dietAdherence),
-      workoutAdherencePct: Number(workoutAdherence),
-      supplementAdherencePct: Number(supplementAdherence),
-      jointPain: hasJointPain ? formattedJoints : [],
+      stressLevel: 2,
+      dietAdherencePct: 92,
+      workoutAdherencePct: 95,
+      jointPain: formattedJoints,
       photos,
-      traineeNotes: traineeNotes.trim(),
-      tasksCompleted: completedTaskIds,
+      traineeNotes: traineeNote.trim(),
+      tasksCompleted: ['t_metrics', 't_photos', 't_sleep'],
       submittedAt: new Date().toISOString(),
     }
 
@@ -216,13 +143,15 @@ export default function WeeklyCheckinSheet({
       const res = await submitCheckin(payload)
       setIsSubmitting(false)
       if (res.ok) {
-        setSuccessMessage('فرم ارزیابی هوشمند با موفقیت به مربی ارسال شد!')
+        setSuccessMessage('ارزیابی هفتگی با موفقیت برای مربی ارسال شد.')
+        setCurrentCheckin(res.checkin)
         onCheckinSuccess?.(res.checkin)
         setTimeout(() => {
-          close?.()
-        }, 1800)
+          setActiveTab('overview')
+          setSuccessMessage(null)
+        }, 1500)
       } else {
-        alert(`خطا در ارسال فرم: ${res.error || 'عدم دسترسی'}`)
+        alert(`خطا در ثبت: ${res.error || 'عدم دسترسی'}`)
       }
     } catch (err) {
       setIsSubmitting(false)
@@ -230,40 +159,32 @@ export default function WeeklyCheckinSheet({
     }
   }
 
-  const photoAngles = [
-    { key: 'front', label: 'نمای روبرو (Front)', cue: 'دست‌ها کنار بدن، شانه‌ها باز، شکم بدون انقباض شدید' },
-    { key: 'back', label: 'نمای پشت (Back)', cue: 'پشت به دوربین، عضلات فیله و زیربغل مشخص' },
-    { key: 'left', label: 'پهلوی چپ (Left Side)', cue: 'دید جانبی، زاویه ۹۰ درجه نسبت به دوربین' },
-    { key: 'right', label: 'پهلوی راست (Right Side)', cue: 'وضعیت ستون فقرات و نمای جانبی شکم' },
-  ]
-
-  const stepsList = [
-    { s: 1, title: 'ابلاغیه مربی' },
-    { s: 2, title: 'عکس فیگور' },
-    { s: 3, title: 'وزن و خواب' },
-    { s: 4, title: 'سلامت مفاصل' },
-    { s: 5, title: 'پایبندی و پیام' },
+  const photoAngleLabels = [
+    { key: 'front', label: 'روبرو' },
+    { key: 'back', label: 'پشت' },
+    { key: 'left', label: 'پهلوی چپ' },
+    { key: 'right', label: 'پهلوی راست' },
   ]
 
   return (
-    <div className="w-full max-w-xl mx-auto flex flex-col text-start select-none font-sans" dir="rtl">
-      {/* Header */}
-      <div className="pb-3.5 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg border border-emerald-500/30 shrink-0">
+    <div className="w-full max-w-lg mx-auto flex flex-col text-start select-none font-sans" dir="rtl">
+      {/* 1. Header */}
+      <div className="pb-3 border-b border-[var(--sep)] flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-base border border-emerald-500/20 shrink-0">
             📋
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm sm:text-base font-black text-[var(--label)] m-0">
-                ارزیابی هفتگی هوشمند (Weekly Check-in)
+              <h2 className="text-sm font-black text-[var(--label)] m-0">
+                ارزیابی هفتگی هوشمند
               </h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shrink-0">
-                ارسال به مربی
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                مربی: {coachName}
               </span>
             </div>
-            <p className="text-xs text-[var(--label-2)] m-0 mt-0.5">
-              مربی ناظر: {coachName} • پایش تسک‌ها، فیگور، خواب و سلامت مفاصل
+            <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
+              اطلاع‌رسانی وضعیت، ابلاغیه مربی و اقدامات سریع
             </p>
           </div>
         </div>
@@ -271,696 +192,396 @@ export default function WeeklyCheckinSheet({
         <button
           type="button"
           onClick={close}
-          className="w-8 h-8 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+          className="w-7 h-7 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center cursor-pointer transition-colors shrink-0"
         >
           ✕
         </button>
       </div>
 
-      {/* View Existing Checkin Mode */}
-      {viewExisting && existingCheckin ? (
-        <div className="py-4 space-y-4 text-xs">
-          {/* Status Alert Banner */}
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
-            existingCheckin.status === 'reviewed'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
-              : 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200'
-          }`}>
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-xl shrink-0">{existingCheckin.status === 'reviewed' ? '✅' : '⏳'}</span>
-              <div className="min-w-0">
-                <span className="font-black text-xs block">
-                  {existingCheckin.status === 'reviewed'
-                    ? `ارزیابی هفته ${toPersianDigits(existingCheckin.weekNumber || 1)} بررسی و تایید شد`
-                    : `ارزیابی هفته ${toPersianDigits(existingCheckin.weekNumber || 1)} در صف بررسی مربی`}
+      {/* 2. Top Segmented Switcher (اطلاع‌رسانی vs اقدامات سریع) */}
+      <div className="pt-3 pb-2">
+        <div className="grid grid-cols-2 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            className={`py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              activeTab === 'overview'
+                ? 'bg-[var(--surface)] text-[var(--label)] shadow-xs font-black'
+                : 'text-[var(--label-2)] hover:text-[var(--label)]'
+            }`}
+          >
+            <span>📢</span>
+            <span>اطلاع‌رسانی و وضعیت</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('quick_action')}
+            className={`py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              activeTab === 'quick_action'
+                ? 'bg-emerald-600 text-white shadow-xs font-black'
+                : 'text-[var(--label-2)] hover:text-[var(--label)]'
+            }`}
+          >
+            <span>⚡</span>
+            <span>اقدامات سریع</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 3. Tab Contents */}
+      {activeTab === 'overview' ? (
+        /* SECTION: اطلاع‌رسانی وضعیت و ابلاغیه مربی */
+        <div className="py-2 space-y-3">
+          {/* Status Banner */}
+          {currentCheckin ? (
+            <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+              currentCheckin.status === 'reviewed'
+                ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-900 dark:text-emerald-200'
+                : 'bg-amber-500/10 border-amber-500/25 text-amber-900 dark:text-amber-200'
+            }`}>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="text-xl shrink-0">
+                  {currentCheckin.status === 'reviewed' ? '✅' : '⏳'}
                 </span>
-                <span className="text-[11px] opacity-80 block truncate">
-                  {existingCheckin.submittedAt
-                    ? `تاریخ ارسال: ${new Date(existingCheckin.submittedAt).toLocaleDateString('fa-IR')}`
-                    : 'ارسال شده برای مربی'}
-                </span>
+                <div className="min-w-0">
+                  <span className="font-black text-xs block">
+                    {currentCheckin.status === 'reviewed'
+                      ? `ارزیابی هفته ${toPersianDigits(currentCheckin.weekNumber || 1)} تایید شد`
+                      : `ارزیابی هفته ${toPersianDigits(currentCheckin.weekNumber || 1)} در صف بررسی`}
+                  </span>
+                  <span className="text-[10.5px] opacity-80 block truncate">
+                    {currentCheckin.submittedAt
+                      ? `ثبت شده در: ${toPersianDigits(new Date(currentCheckin.submittedAt).toLocaleDateString('fa-IR'))}`
+                      : 'ارسال شده برای مربی'}
+                  </span>
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('quick_action')}
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] shrink-0 cursor-pointer shadow-xs"
+              >
+                ثبت ارزیابی جدید
+              </button>
             </div>
+          ) : (
+            <div className="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-between gap-3 text-blue-900 dark:text-blue-200">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">ℹ️</span>
+                <span className="text-xs font-bold">ارزیابی این هفته هنوز ثبت نشده است.</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('quick_action')}
+                className="px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-[11px] shrink-0"
+              >
+                شروع ثبت
+              </button>
+            </div>
+          )}
 
-            <button
-              type="button"
-              onClick={() => setViewExisting(false)}
-              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] shrink-0 cursor-pointer shadow-xs"
-            >
-              ثبت ارزیابی جدید
-            </button>
-          </div>
-
-          {/* Coach Feedback if Reviewed */}
-          {existingCheckin.coachFeedback && (
-            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+          {/* Coach's Feedback (if reviewed) */}
+          {currentCheckin?.coachFeedback && (
+            <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="font-black text-xs text-emerald-800 dark:text-emerald-300">
-                  بازخورد و تحلیل مربی ({coachName}):
+                <span className="font-black text-xs text-emerald-600 dark:text-emerald-400">
+                  بازخورد مربی ({coachName}):
                 </span>
-                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                  {existingCheckin.coachFeedback.planAdjustment === 'minor_adjust'
-                    ? 'اصلاح جزیی برنامه'
-                    : existingCheckin.coachFeedback.planAdjustment === 'overhaul'
-                    ? 'بازنگری کلی برنامه'
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  {currentCheckin.coachFeedback.planAdjustment === 'adjust_workout'
+                    ? 'اصلاح برنامه تمرین'
+                    : currentCheckin.coachFeedback.planAdjustment === 'adjust_diet'
+                    ? 'اصلاح رژیم غذایی'
+                    : currentCheckin.coachFeedback.planAdjustment === 'adjust_both'
+                    ? 'اصلاح تمرین و رژیم'
                     : 'ادامه برنامه فعلی'}
                 </span>
               </div>
-              <p className="text-[11.5px] text-[var(--label)] leading-relaxed m-0">
-                {existingCheckin.coachFeedback.comment || 'برنامه و پیشرفت شما مورد تایید است.'}
+              <p className="text-xs text-[var(--label)] leading-relaxed m-0">
+                {currentCheckin.coachFeedback.comment || 'برنامه و پیشرفت شما مورد تایید مربی قرار گرفت.'}
               </p>
             </div>
           )}
 
-          {/* Submitted Metrics Summary */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-            <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-              <span className="text-[10px] text-[var(--label-3)] block">وزن ناشتا</span>
-              <span className="font-mono font-black text-xs text-[var(--label)] mt-0.5 block">
-                {toPersianDigits(existingCheckin.fastingWeightKg || 0)} kg
+          {/* Coach Weekly Directive / Announcement Card */}
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-[var(--surface-2)] to-teal-500/5 border border-emerald-500/20 space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="text-base">📢</span>
+              <span className="font-black text-xs text-emerald-800 dark:text-emerald-300">
+                ابلاغیه این هفته مربی:
               </span>
             </div>
-            <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-              <span className="text-[10px] text-[var(--label-3)] block">میانگین خواب</span>
-              <span className="font-mono font-black text-xs text-[var(--label)] mt-0.5 block">
-                {toPersianDigits(existingCheckin.avgSleepHours || 0)} ساعت
-              </span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-              <span className="text-[10px] text-[var(--label-3)] block">پایبندی رژیم</span>
-              <span className="font-mono font-black text-xs text-emerald-600 mt-0.5 block">
-                ٪{toPersianDigits(existingCheckin.dietAdherencePct || 0)}
-              </span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-              <span className="text-[10px] text-[var(--label-3)] block">پایبندی تمرین</span>
-              <span className="font-mono font-black text-xs text-blue-600 mt-0.5 block">
-                ٪{toPersianDigits(existingCheckin.workoutAdherencePct || 0)}
-              </span>
-            </div>
+            <p className="text-xs text-[var(--label)] leading-relaxed m-0">
+              {directive?.message ||
+                'لطفاً وزن ناشتای اول صبح جمعه و عکس‌های ۴ جهت را با نور یکنواخت ارسال کنید تا در صورت نیاز بار تمرینی و کالری رژیم به‌روزرسانی شود.'}
+            </p>
+
+            {directive?.requiredTasks && directive.requiredTasks.length > 0 && (
+              <div className="pt-1.5 border-t border-black/5 dark:border-white/5 flex items-center gap-1.5 flex-wrap">
+                <span className="text-[10px] text-[var(--label-3)] font-bold">تسک‌های الزامی:</span>
+                {directive.requiredTasks.map(t => (
+                  <span
+                    key={t}
+                    className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-[var(--surface)] border border-[var(--sep)] text-[var(--label-2)]"
+                  >
+                    {t === 't_photos' ? '📸 عکس ۴ جهته' : t === 't_metrics' ? '⚖️ وزن ناشتا' : t === 't_joints' ? '🩺 درد مفاصل' : '💤 خواب'}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Submitted Photos if Any */}
-          {existingCheckin.photos && Object.values(existingCheckin.photos).some(Boolean) && (
-            <div className="space-y-2">
-              <span className="font-bold text-xs text-[var(--label)] block">عکس‌های فیگور ارسال شده:</span>
-              <div className="grid grid-cols-4 gap-2">
-                {photoAngles.map(angle => {
-                  const img = existingCheckin.photos[angle.key]
-                  return (
-                    <div key={angle.key} className="space-y-1 text-center">
-                      <div className="aspect-[3/4] rounded-xl overflow-hidden bg-black/10 border border-black/5 dark:border-white/5 flex items-center justify-center">
-                        {img ? (
-                          <img src={img} alt={angle.label} className="w-full h-full object-cover" />
-                        ) : (
-                          <span className="text-[10px] text-[var(--label-3)]">بدون عکس</span>
-                        )}
-                      </div>
-                      <span className="text-[9.5px] text-[var(--label-2)] block truncate">
-                        {angle.label.split(' ')[0]}
-                      </span>
-                    </div>
-                  )
-                })}
+          {/* Latest Recorded Metrics Chips */}
+          {currentCheckin && (
+            <div className="grid grid-cols-3 gap-2 text-center pt-1">
+              <div className="p-2.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)]">
+                <span className="text-[10px] text-[var(--label-3)] block">آخرین وزن</span>
+                <span className="font-mono font-black text-xs text-[var(--label)] mt-0.5 block">
+                  {toPersianDigits(currentCheckin.fastingWeightKg || 0)} kg
+                </span>
               </div>
-            </div>
-          )}
-
-          {/* Trainee Notes */}
-          {existingCheckin.traineeNotes && (
-            <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-              <span className="text-[10px] font-bold text-[var(--label-3)] block mb-1">یادداشت ارسالی شما:</span>
-              <p className="text-xs text-[var(--label)] m-0 leading-relaxed">
-                {existingCheckin.traineeNotes}
-              </p>
+              <div className="p-2.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)]">
+                <span className="text-[10px] text-[var(--label-3)] block">کیفیت خواب</span>
+                <span className="font-bold text-xs text-blue-600 mt-0.5 block">
+                  {currentCheckin.sleepQuality === 'excellent' ? 'عالی' : 'خوب'}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)]">
+                <span className="text-[10px] text-[var(--label-3)] block">پایبندی</span>
+                <span className="font-mono font-black text-xs text-emerald-600 mt-0.5 block">
+                  ٪{toPersianDigits(currentCheckin.workoutAdherencePct || 95)}
+                </span>
+              </div>
             </div>
           )}
         </div>
       ) : (
-        /* Fill Form Mode */
-        <>
-          {/* Stepper Progress Indicator */}
-          <div className="py-2.5 px-1 border-b border-black/5 dark:border-white/10 flex items-center justify-between text-xs font-bold text-[var(--label-2)] mt-1 overflow-x-auto scrollbar-none">
-            {stepsList.map(it => {
-              const isDone = step > it.s
-              const isCurr = step === it.s
-              return (
-                <div
-                  key={it.s}
-                  onClick={() => setStep(it.s)}
-                  className={`flex items-center gap-1.5 cursor-pointer transition-all shrink-0 px-1 ${
-                    isCurr ? 'text-emerald-600 dark:text-emerald-400 font-black' : isDone ? 'text-[var(--label)]' : 'opacity-50'
-                  }`}
-                >
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 ${
-                    isCurr ? 'bg-emerald-600 text-white' : isDone ? 'bg-emerald-500/20 text-emerald-600' : 'bg-black/10 dark:bg-white/10'
-                  }`}>
-                    {isDone ? '✓' : toPersianDigits(it.s)}
-                  </div>
-                  <span className="text-[10.5px] whitespace-nowrap">{it.title}</span>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Form Body */}
-          <div className="py-3.5 space-y-4 text-xs">
-            {successMessage ? (
-              <div className="py-10 text-center space-y-3">
-                <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-600 flex items-center justify-center text-2xl mx-auto border border-emerald-500/30">
-                  ✓
-                </div>
-                <h3 className="text-base font-black text-[var(--label)] m-0">{successMessage}</h3>
-                <p className="text-xs text-[var(--label-3)]">
-                  مربی پس از بررسی عکس‌ها و شاخص‌ها، برنامه شما را تایید یا به‌روزرسانی می‌کند.
-                </p>
+        /* SECTION: اقدامات کوتاه (Zero Clutter Fast Action Form) */
+        <div className="py-2 space-y-3.5 text-xs">
+          {successMessage ? (
+            <div className="py-8 text-center space-y-2">
+              <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-600 flex items-center justify-center text-xl mx-auto border border-emerald-500/30">
+                ✓
               </div>
-            ) : (
-              <>
-                {/* STEP 1: Coach Directives & Tasks Checklist */}
-                {step === 1 && (
-                  <div className="space-y-3.5">
-                    {/* Coach Directive / Announcement Card */}
-                    <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-blue-500/10 border border-emerald-500/20 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">📢</span>
-                          <span className="font-black text-xs text-emerald-800 dark:text-emerald-300">
-                            پیام و ابلاغیه مربی ({coachName}):
-                          </span>
-                        </div>
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">
-                          هفته جاری
-                        </span>
-                      </div>
+              <h3 className="text-sm font-black text-[var(--label)] m-0">{successMessage}</h3>
+              <p className="text-[11px] text-[var(--label-3)]">در حال بازگشت به نمای وضعیت...</p>
+            </div>
+          ) : (
+            <>
+              {/* Action 1: وزن ناشتا */}
+              <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-center justify-between gap-3">
+                <div>
+                  <span className="font-bold text-xs text-[var(--label)] block">
+                    ۱. ثبت وزن ناشتا
+                  </span>
+                  <span className="text-[10.5px] text-[var(--label-3)] block">
+                    اول صبح پس از تخلیه و پیش از صبحانه
+                  </span>
+                </div>
 
-                      <p className="text-[11.5px] text-[var(--label)] leading-relaxed m-0">
-                        {existingCheckin?.coachFeedback?.comment
-                          ? existingCheckin.coachFeedback.comment
-                          : `سلام قهرمان! به موعد ارزیابی هفتگی رسیدیم. با توجه به فاز هایپرتروفی و شدت تمرینات، ارسال دقیق عکس‌های فیگور، وزن ناشتا و وضعیت مفاصل برای تصمیم‌گیری در مورد پیشروی وزنه‌ها و کالری الزامی است.`}
-                      </p>
+                <div className="flex items-center gap-1.5 bg-[var(--surface)] p-1 rounded-xl border border-[var(--sep)]">
+                  <button
+                    type="button"
+                    onClick={() => setWeight(w => Number((w - 0.2).toFixed(1)))}
+                    className="w-7 h-7 rounded-lg bg-[var(--surface-2)] font-black text-sm flex items-center justify-center cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 active:scale-95"
+                  >
+                    -
+                  </button>
 
-                      <div className="pt-2 border-t border-emerald-500/15 flex items-center justify-between text-[10.5px] text-[var(--label-2)]">
-                        <span>🎯 فاز: هایپرتروفی و افزایش توده خالص</span>
-                        <span>⏱ مهلت ارسال: تا پایان امشب</span>
-                      </div>
-                    </div>
+                  <div className="flex items-center px-1 font-mono font-black text-sm text-[var(--label)]">
+                    <span>{toPersianDigits(weight)}</span>
+                    <span className="text-[10px] text-[var(--label-3)] mr-1 font-sans">kg</span>
+                  </div>
 
-                    {/* Coach Tasks Checklist */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="font-extrabold text-xs text-[var(--label)]">
-                          تسک‌ها و تکالیف تعیین‌شده توسط مربی:
-                        </span>
-                        <span className="text-[10.5px] text-emerald-600 font-bold">
-                          {toPersianDigits(completedTaskIds.length)} از {toPersianDigits(DEFAULT_COACH_TASKS.length)} انجام شده
-                        </span>
-                      </div>
+                  <button
+                    type="button"
+                    onClick={() => setWeight(w => Number((w + 0.2).toFixed(1)))}
+                    className="w-7 h-7 rounded-lg bg-[var(--surface-2)] font-black text-sm flex items-center justify-center cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 active:scale-95"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
 
-                      <div className="space-y-2">
-                        {DEFAULT_COACH_TASKS.map(task => {
-                          const isDone = completedTaskIds.includes(task.id)
+              {/* Action 2: عکس‌های وضعیت (۴ کاشی مینیمال) */}
+              <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-xs text-[var(--label)]">
+                    ۲. عکس‌های فیگور ۴ جهت (اختیاری)
+                  </span>
+                  <span className="text-[10px] text-[var(--label-3)]">نور یکنواخت</span>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2">
+                  {photoAngleLabels.map(angle => {
+                    const img = photos[angle.key]
+                    return (
+                      <label
+                        key={angle.key}
+                        className={`aspect-[3/4] rounded-xl border flex flex-col items-center justify-center relative overflow-hidden cursor-pointer transition-all ${
+                          img
+                            ? 'border-emerald-500/40 bg-black/5'
+                            : 'border-dashed border-[var(--sep)] bg-[var(--surface)] hover:border-emerald-500/40'
+                        }`}
+                      >
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={e => handlePhotoUpload(angle.key, e)}
+                          className="hidden"
+                        />
+                        {img ? (
+                          <>
+                            <img src={img} alt={angle.label} className="w-full h-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={e => removePhoto(angle.key, e)}
+                              className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white text-[10px] flex items-center justify-center cursor-pointer"
+                            >
+                              ✕
+                            </button>
+                          </>
+                        ) : (
+                          <div className="text-center p-1">
+                            <span className="text-base opacity-40 block mb-0.5">📷</span>
+                            <span className="text-[9.5px] font-bold text-[var(--label-3)] block truncate">
+                              {angle.label}
+                            </span>
+                          </div>
+                        )}
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Action 3: حس عمومی و ریکاوری */}
+              <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2">
+                <span className="font-bold text-xs text-[var(--label)] block">
+                  ۳. سطح انرژی و ریکاوری این هفته
+                </span>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { level: 5, label: 'عالی و پرانرژی', icon: '⚡' },
+                    { level: 4, label: 'خوب و نرمال', icon: '🙂' },
+                    { level: 2, label: 'خسته یا بی‌خواب', icon: '🥱' },
+                  ].map(it => (
+                    <button
+                      key={it.level}
+                      type="button"
+                      onClick={() => setEnergyLevel(it.level)}
+                      className={`py-2 px-2 rounded-xl text-center cursor-pointer transition-all border flex flex-col items-center gap-1 ${
+                        energyLevel === it.level
+                          ? 'bg-emerald-600 text-white border-emerald-600 font-bold shadow-xs'
+                          : 'bg-[var(--surface)] border-[var(--sep)] text-[var(--label-2)]'
+                      }`}
+                    >
+                      <span className="text-sm">{it.icon}</span>
+                      <span className="text-[10px]">{it.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Optional Joint Pain Toggle */}
+                <div className="pt-2 border-t border-[var(--sep)]">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={hasJointPain}
+                      onChange={e => setHasJointPain(e.target.checked)}
+                      className="rounded accent-emerald-600 cursor-pointer"
+                    />
+                    <span className="text-[11px] font-bold text-[var(--label)]">
+                      آسیب یا درد مفصلی حین تمرین داشتم
+                    </span>
+                  </label>
+
+                  {hasJointPain && (
+                    <div className="mt-2 space-y-2 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--sep)]">
+                      <div className="flex flex-wrap gap-1.5">
+                        {JOINT_AREAS.map(j => {
+                          const isSel = selectedJoints.includes(j.id)
                           return (
-                            <div
-                              key={task.id}
-                              onClick={() => toggleTask(task.id)}
-                              className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
-                                isDone
-                                  ? 'bg-emerald-500/5 border-emerald-500/25 text-[var(--label)]'
-                                  : 'bg-[var(--surface-2)] border-black/5 dark:border-white/10 text-[var(--label-2)]'
+                            <button
+                              key={j.id}
+                              type="button"
+                              onClick={() => toggleJoint(j.id)}
+                              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition-colors ${
+                                isSel
+                                  ? 'bg-rose-500 text-white'
+                                  : 'bg-[var(--surface-2)] text-[var(--label-2)]'
                               }`}
                             >
-                              <div className={`w-5 h-5 rounded-lg flex items-center justify-center text-xs mt-0.5 shrink-0 border ${
-                                isDone
-                                  ? 'bg-emerald-600 border-emerald-600 text-white'
-                                  : 'border-black/20 dark:border-white/20 bg-[var(--surface)]'
-                              }`}>
-                                {isDone ? '✓' : ''}
-                              </div>
-
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between">
-                                  <span className={`text-xs font-bold block ${isDone ? 'text-[var(--label)]' : 'text-[var(--label-2)]'}`}>
-                                    {task.title}
-                                  </span>
-                                  {task.required && (
-                                    <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-md shrink-0">
-                                      الزامی
-                                    </span>
-                                  )}
-                                </div>
-                                <span className="text-[10.5px] text-[var(--label-3)] block mt-0.5 leading-snug">
-                                  {task.desc}
-                                </span>
-                              </div>
-                            </div>
+                              {j.name}
+                            </button>
                           )
                         })}
                       </div>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300 flex items-center gap-2">
-                      <Icon name="info" size={16} className="shrink-0" />
-                      <span className="text-[11px] leading-relaxed">
-                        با زدن «شروع تکمیل ارزیابی»، اطلاعات و عکس‌های خود را در ۴ مرحله بعد ثبت کنید تا برای مربی ارسال شود.
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* STEP 2: 4-Angle Physique Photos */}
-                {step === 2 && (
-                  <div className="space-y-3.5">
-                    <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300">
-                      <span className="font-black text-xs block mb-1">📸 راهنمای ثبت عکس‌های فیگور:</span>
-                      <span className="text-[11px] opacity-90 block leading-relaxed">
-                        عکس‌ها باید در نور طبیعی و یکسان، ترجیحاً صبح ناشتا و با لباس ورزشی مناسب گرفته شوند تا تغییرات درصد چربی و تقارن عضلانی به درستی قابل رویت باشد.
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2.5">
-                      {photoAngles.map(angle => {
-                        const currentImg = photos[angle.key]
-                        return (
-                          <div
-                            key={angle.key}
-                            className="p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 flex flex-col justify-between space-y-2 relative"
-                          >
-                            <div>
-                              <span className="font-extrabold text-[var(--label)] text-xs block truncate">
-                                {angle.label}
-                              </span>
-                              <span className="text-[10px] text-[var(--label-3)] block mt-0.5 line-clamp-1">
-                                {angle.cue}
-                              </span>
-                            </div>
-
-                            {currentImg ? (
-                              <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-black/20 border border-black/10 dark:border-white/10 group">
-                                <img src={currentImg} alt={angle.label} className="w-full h-full object-cover" />
-                                <button
-                                  type="button"
-                                  onClick={() => setPhotos(p => ({ ...p, [angle.key]: null }))}
-                                  className="absolute top-1.5 start-1.5 p-1 rounded-lg bg-black/60 text-white hover:bg-rose-600 transition-colors cursor-pointer"
-                                >
-                                  ✕
-                                </button>
-                              </div>
-                            ) : (
-                              <label className="aspect-[3/4] rounded-xl border-2 border-dashed border-black/15 dark:border-white/15 hover:border-emerald-500/50 bg-[var(--surface)] flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors p-2 text-center">
-                                <Icon name="camera" size={20} className="text-[var(--label-3)]" />
-                                <span className="text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400">
-                                  افزودن عکس
-                                </span>
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  className="hidden"
-                                  onChange={e => handlePhotoUpload(angle.key, e)}
-                                />
-                              </label>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* STEP 3: Weight, Waist, Sleep & Energy */}
-                {step === 3 && (
-                  <div className="space-y-3.5">
-                    {/* Fasting Weight & Waist */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <label className="font-black text-xs text-[var(--label)]">
-                            وزن ناشتای امروز:
-                          </label>
-                          <span className="text-[10px] text-[var(--label-3)]">
-                            قبلی: {toPersianDigits(lastWeight)} kg
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            step="0.1"
-                            value={fastingWeight}
-                            onChange={e => setFastingWeight(e.target.value)}
-                            className="flex-1 px-3 py-2 rounded-xl border border-black/10 dark:border-white/10 bg-[var(--surface)] text-sm font-mono font-bold text-[var(--label)] focus:outline-none focus:border-emerald-500"
-                            placeholder="78.5"
-                          />
-                          <span className="text-xs font-bold text-[var(--label-2)]">کیلوگرم</span>
-                        </div>
-                      </div>
-
-                      <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <label className="font-black text-xs text-[var(--label)]">
-                            اندازه دور کمر ناشتا:
-                          </label>
-                          <span className="text-[10px] text-[var(--label-3)]">
-                            اختیاری
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            step="0.5"
-                            value={waistCircumference}
-                            onChange={e => setWaistCircumference(e.target.value)}
-                            className="flex-1 px-3 py-2 rounded-xl border border-black/10 dark:border-white/10 bg-[var(--surface)] text-sm font-mono font-bold text-[var(--label)] focus:outline-none focus:border-emerald-500"
-                            placeholder="82.0"
-                          />
-                          <span className="text-xs font-bold text-[var(--label-2)]">سانتی‌متر</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Sleep Duration & Quality */}
-                    <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <label className="font-black text-xs text-[var(--label)]">
-                          میانگین ساعات خواب شبانه این هفته:
-                        </label>
-                        <span className="font-mono font-bold text-xs text-emerald-600">
-                          {toPersianDigits(avgSleepHours)} ساعت
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="range"
-                          min="4"
-                          max="12"
-                          step="0.5"
-                          value={avgSleepHours}
-                          onChange={e => setAvgSleepHours(e.target.value)}
-                          className="w-full accent-emerald-600 cursor-pointer"
-                        />
-                      </div>
-
-                      <div>
-                        <span className="text-[11px] font-bold text-[var(--label-2)] block mb-1.5">
-                          کیفیت خواب و بازیابی زیستی:
-                        </span>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                          {SLEEP_QUALITIES.map(sq => (
-                            <button
-                              key={sq.id}
-                              type="button"
-                              onClick={() => setSleepQuality(sq.id)}
-                              className={`p-2 rounded-xl border text-center transition-all flex flex-col items-center gap-1 cursor-pointer ${
-                                sleepQuality === sq.id
-                                  ? 'bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300 font-bold'
-                                  : 'bg-[var(--surface)] border-black/5 dark:border-white/5 text-[var(--label-2)]'
-                              }`}
-                            >
-                              <span className="text-base">{sq.icon}</span>
-                              <span className="text-[10.5px]">{sq.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Energy & Stress */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <label className="font-black text-xs text-[var(--label)]">
-                            سطح انرژی حین تمرین (۱ تا ۵):
-                          </label>
-                          <span className="font-mono font-bold text-amber-500 text-sm">
-                            {'★'.repeat(energyLevel)}{'☆'.repeat(5 - energyLevel)}
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-5 gap-1 text-center">
-                          {[1, 2, 3, 4, 5].map(lvl => (
-                            <button
-                              key={lvl}
-                              type="button"
-                              onClick={() => setEnergyLevel(lvl)}
-                              className={`py-1.5 rounded-xl border font-bold text-xs cursor-pointer transition-all ${
-                                energyLevel === lvl
-                                  ? 'bg-amber-500 text-stone-950 border-amber-500'
-                                  : 'bg-[var(--surface)] border-black/5 dark:border-white/5 text-[var(--label-2)]'
-                              }`}
-                            >
-                              {toPersianDigits(lvl)}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <label className="font-black text-xs text-[var(--label)]">
-                            میزان مصرف آب روزانه:
-                          </label>
-                          <span className="font-mono font-bold text-blue-600 text-xs">
-                            {toPersianDigits(waterLiters)} لیتر
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="1.5"
-                            max="6.0"
-                            step="0.5"
-                            value={waterLiters}
-                            onChange={e => setWaterLiters(e.target.value)}
-                            className="w-full accent-blue-600 cursor-pointer"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* STEP 4: Joint Pain & Musculoskeletal Health */}
-                {step === 4 && (
-                  <div className="space-y-3.5">
-                    <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 flex items-center justify-between">
-                      <div>
-                        <span className="font-black text-xs text-[var(--label)] block">
-                          آیا در این هفته احساس درد مفصل یا آسیب‌دیدگی داشته‌اید؟
-                        </span>
-                        <span className="text-[10.5px] text-[var(--label-3)]">
-                          گزارش درد به مربی اجازه می‌دهد حرکات خطرزا را فوراً اصلاح کند.
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setHasJointPain(v => !v)}
-                        className={`px-3 py-1.5 rounded-xl font-black text-xs cursor-pointer transition-all ${
-                          hasJointPain
-                            ? 'bg-rose-500 text-white'
-                            : 'bg-emerald-600 text-white'
-                        }`}
-                      >
-                        {hasJointPain ? 'بله، درد داشتم' : 'خیر، کاملاً سالم'}
-                      </button>
-                    </div>
-
-                    {hasJointPain && (
-                      <div className="space-y-3">
-                        <div className="font-bold text-xs text-rose-600 dark:text-rose-400">
-                          انتخاب نواحی دردناک برای گزارش به مربی:
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {JOINT_AREAS.map(joint => {
-                            const isSelected = Boolean(selectedJoints[joint.id])
-                            const jointData = selectedJoints[joint.id] || {}
-
-                            return (
-                              <div
-                                key={joint.id}
-                                className={`p-3 rounded-2xl border transition-all space-y-2 ${
-                                  isSelected
-                                    ? 'bg-rose-500/10 border-rose-500 text-[var(--label)]'
-                                    : 'bg-[var(--surface-2)] border-black/5 dark:border-white/10 text-[var(--label-2)]'
-                                }`}
-                              >
-                                <div
-                                  onClick={() => toggleJoint(joint.id)}
-                                  className="flex items-center justify-between cursor-pointer"
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <span>{joint.icon}</span>
-                                    <span className="font-bold text-xs">{joint.name}</span>
-                                  </div>
-                                  <span className="text-xs">{isSelected ? '✓' : '+'}</span>
-                                </div>
-
-                                {isSelected && (
-                                  <div className="pt-2 border-t border-rose-500/20 space-y-2 text-xs">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-[10.5px] text-[var(--label-3)]">شدت:</span>
-                                      {['mild', 'moderate', 'severe'].map(sev => {
-                                        const sevLabel = sev === 'mild' ? 'خفیف' : sev === 'moderate' ? 'متوسط' : 'شدید'
-                                        return (
-                                          <button
-                                            key={sev}
-                                            type="button"
-                                            onClick={() => setJointSeverity(joint.id, sev)}
-                                            className={`px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer ${
-                                              jointData.severity === sev
-                                                ? 'bg-rose-600 text-white'
-                                                : 'bg-[var(--surface)] border border-black/10 dark:border-white/10 text-[var(--label-2)]'
-                                            }`}
-                                          >
-                                            {sevLabel}
-                                          </button>
-                                        )
-                                      })}
-                                    </div>
-
-                                    <input
-                                      type="text"
-                                      placeholder="در چه حرکتی درد احساس شد؟"
-                                      value={jointData.note || ''}
-                                      onChange={e => setJointNote(joint.id, e.target.value)}
-                                      className="w-full px-2.5 py-1 rounded-lg border border-black/10 dark:border-white/10 bg-[var(--surface)] text-[11px] text-[var(--label)] focus:outline-none"
-                                    />
-                                  </div>
-                                )}
-                              </div>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* STEP 5: Adherence & Message to Coach */}
-                {step === 5 && (
-                  <div className="space-y-3.5">
-                    {/* Diet Adherence */}
-                    <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <label className="font-black text-xs text-[var(--label)]">
-                          درصد پایبندی به رژیم غذایی تجویزی:
-                        </label>
-                        <span className="font-mono font-bold text-emerald-600 text-xs">
-                          ٪{toPersianDigits(dietAdherence)}
-                        </span>
-                      </div>
                       <input
-                        type="range"
-                        min="50"
-                        max="100"
-                        step="5"
-                        value={dietAdherence}
-                        onChange={e => setDietAdherence(e.target.value)}
-                        className="w-full accent-emerald-600 cursor-pointer"
+                        type="text"
+                        value={jointNote}
+                        onChange={e => setJointNote(e.target.value)}
+                        placeholder="توضیح کوتاه درد (مثلاً تیر کشیدن زانو در اسکوات)..."
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] outline-none"
                       />
                     </div>
+                  )}
+                </div>
+              </div>
 
-                    {/* Workout Adherence */}
-                    <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <label className="font-black text-xs text-[var(--label)]">
-                          درصد پایبندی به جلسات تمرینی و وزنه‌ها:
-                        </label>
-                        <span className="font-mono font-bold text-blue-600 text-xs">
-                          ٪{toPersianDigits(workoutAdherence)}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="50"
-                        max="100"
-                        step="5"
-                        value={workoutAdherence}
-                        onChange={e => setWorkoutAdherence(e.target.value)}
-                        className="w-full accent-blue-600 cursor-pointer"
-                      />
-                    </div>
+              {/* Action 4: یادداشت کوتاه برای مربی */}
+              <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2">
+                <span className="font-bold text-xs text-[var(--label)] block">
+                  ۴. یادداشت کوتاه یا سوال از مربی
+                </span>
 
-                    {/* Quick Tags */}
-                    <div>
-                      <span className="text-[11px] font-bold text-[var(--label-2)] block mb-1.5">
-                        برچسب‌های سریع وضعیت هفته:
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {QUICK_TAGS.map(tag => (
-                          <button
-                            key={tag}
-                            type="button"
-                            onClick={() => handleAddQuickTag(tag)}
-                            className="px-2.5 py-1 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 text-[10.5px] font-medium text-[var(--label-2)] hover:border-emerald-500/50 hover:text-emerald-600 transition-colors cursor-pointer"
-                          >
-                            + {tag}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_TAGS.slice(0, 4).map(tag => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => addQuickTag(tag)}
+                      className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-[var(--surface)] hover:bg-black/5 dark:hover:bg-white/5 border border-[var(--sep)] text-[var(--label-2)] cursor-pointer"
+                    >
+                      + {tag}
+                    </button>
+                  ))}
+                </div>
 
-                    {/* Trainee Message */}
-                    <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-1.5">
-                      <label className="font-black text-xs text-[var(--label)] block">
-                        پیام، توضیحات و سوالات شما به {coachName}:
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={traineeNotes}
-                        onChange={e => setTraineeNotes(e.target.value)}
-                        placeholder="اگر احساس خستگی، ضعف در عضله خاص یا درخواست تغییر در وعده یا حرکتی دارید، اینجا بنویسید..."
-                        className="w-full p-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-[var(--surface)] text-xs text-[var(--label)] focus:outline-none focus:border-emerald-500 resize-none leading-relaxed"
-                      />
-                    </div>
-                  </div>
+                <textarea
+                  value={traineeNote}
+                  onChange={e => setTraineeNote(e.target.value)}
+                  placeholder="نکات خاص این هفته برای مربی..."
+                  rows={2}
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] resize-none outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              {/* Submit Button */}
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-black text-xs cursor-pointer shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Icon name="refreshCw" size={14} className="animate-spin" />
+                    <span>در حال ارسال برای مربی...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>📤</span>
+                    <span>ارسال نهایی ارزیابی به مربی ({coachName})</span>
+                  </>
                 )}
-              </>
-            )}
-          </div>
-
-          {/* Modal Footer Controls */}
-          {!successMessage && (
-            <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between">
-              {step > 1 ? (
-                <button
-                  type="button"
-                  onClick={() => setStep(s => s - 1)}
-                  className="px-4 py-2 rounded-xl border border-black/10 dark:border-white/10 text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer"
-                >
-                  مرحله قبل
-                </button>
-              ) : (
-                <div />
-              )}
-
-              {step < 5 ? (
-                <button
-                  type="button"
-                  onClick={() => setStep(s => s + 1)}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-xs cursor-pointer inline-flex items-center gap-1.5"
-                >
-                  <span>{step === 1 ? 'شروع تکمیل ارزیابی' : 'مرحله بعد'}</span>
-                  <Icon name="chevronLeft" size={12} />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={handleSubmitCheckin}
-                  className="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-md cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
-                >
-                  <Icon name="check" size={13} />
-                  <span>{isSubmitting ? 'در حال ارسال فرم...' : 'ارسال نهایی به مربی'}</span>
-                </button>
-              )}
-            </div>
+              </button>
+            </>
           )}
-        </>
+        </div>
       )}
     </div>
   )

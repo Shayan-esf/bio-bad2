@@ -335,9 +335,7 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
           <div>
             <h2 className="text-[16px] font-black text-[var(--label)] leading-tight flex items-center gap-2">
               <span>{isFa ? 'مربیان اختصاصی بیو پاد' : 'BioPad Dedicated Coaches'}</span>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                {isFa ? 'رسمی فدراسیون' : 'Certified'}
-              </span>
+          
             </h2>
             <div className="text-[11px] text-[var(--label-3)] mt-0.5">
               {isFa
@@ -369,9 +367,7 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
                   <span className="text-[12.5px] font-black text-emerald-800 dark:text-emerald-300 truncate">
                     {isFa ? `مربی اختصاصی شما: ${currentCoachName}` : `Your Coach: ${currentCoachName}`}
                   </span>
-                  <span className="text-[9.5px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                    {isFa ? 'شاگرد رسمی' : 'Active Student'}
-                  </span>
+                
                 </div>
                 <div className="text-[10.5px] text-emerald-700/80 dark:text-emerald-400/80 mt-0.5">
                   {isFa
@@ -595,12 +591,12 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
                 }`}
               >
                 {/* 5.1. Hero Large Photo Header */}
-                <div className="h-44 sm:h-48 w-full relative overflow-hidden bg-stone-950 group">
+                <div className="h-64 sm:h-72 w-full relative overflow-hidden bg-stone-950 group">
                   {coach.photoUrl ? (
                     <img
                       src={coach.photoUrl}
                       alt={coach.name}
-                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                      className="w-full h-full object-cover object-[center_18%] transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"
                     />
                   ) : (
@@ -609,19 +605,20 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
                     </div>
                   )}
 
-                  {/* Dark Vignette / Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent" />
+                  {/* Dual Scrim / Gradient Overlay: top for badges, bottom for title */}
+                  <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-stone-950/70 via-stone-950/20 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 via-35% to-transparent pointer-events-none" />
 
                   {/* Top Badges Inside Photo */}
                   <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
                     {/* Federation Seal */}
-                    <div className="px-2.5 py-1 rounded-xl bg-amber-500/90 text-stone-950 font-black text-[10.5px] backdrop-blur-md shadow-xs flex items-center gap-1.5">
+                    <div className="px-2.5 py-1 rounded-full bg-amber-500/90 text-stone-950 font-black text-[10.5px] backdrop-blur-md shadow-xs flex items-center gap-1.5">
                       <Icon name="shield" size={13} />
                       <span>{isFa ? 'مربی رسمی فدراسیون' : 'Certified Federation'}</span>
                     </div>
 
                     {/* Rating Pill */}
-                    <div className="px-2.5 py-1 rounded-xl bg-stone-950/70 text-amber-400 font-black text-[11px] backdrop-blur-md border border-white/10 flex items-center gap-1">
+                    <div className="px-2.5 py-1 rounded-full bg-stone-950/70 text-amber-400 font-black text-[11px] backdrop-blur-md border border-white/10 flex items-center gap-1 shadow-xs">
                       <span>★</span>
                       <span>{isFa ? toPersianDigits(coach.rating || '۴.۹') : coach.rating}</span>
                     </div>
@@ -631,7 +628,7 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
                   <div className="absolute bottom-3 inset-x-3.5 flex items-end justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h3 className="text-[17px] font-black text-white drop-shadow-md truncate">
+                        <h3 className="text-[18px] sm:text-[19px] font-black text-white drop-shadow-md truncate">
                           {coach.name}
                         </h3>
                         <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black shadow-xs shrink-0">
@@ -644,7 +641,7 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
                     </div>
 
                     {/* Capacity Indicator Tag */}
-                    <div className="flex items-center gap-1 px-2 py-0.8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[9.5px] font-bold shrink-0">
+                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/30 text-emerald-300 text-[10px] font-bold shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       <span>{isFa ? 'پذیرش فعال' : 'Open'}</span>
                     </div>
@@ -653,25 +650,24 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
 
                 {/* 5.2. Card Body Content */}
                 <div className="p-4 flex flex-col gap-3">
-                  {/* Bio */}
-                  <div>
-                    <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed line-clamp-3">
+                  {/* Bio & Social Channels */}
+                  <div className="flex flex-col gap-2">
+                    <p className="text-[12px] text-[var(--label-2)] leading-relaxed line-clamp-2">
                       {coach.bio}
                     </p>
 
-                    {/* Social & Messaging Channels */}
+                    {/* Social & Messaging Channels - Compact & Clean Icon Buttons */}
                     {(coach.instagram || coach.telegram || coach.whatsapp || coach.bale) && (
-                      <div className="flex items-center gap-1.5 flex-wrap pt-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         {coach.instagram && (
                           <a
                             href={`https://instagram.com/${coach.instagram.replace('@', '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-pink-500/10 hover:bg-pink-500/20 text-pink-600 dark:text-pink-400 border border-pink-500/20 text-[10.5px] font-bold transition-colors no-underline font-mono"
+                            className="w-7 h-7 rounded-xl bg-pink-500/10 hover:bg-pink-500/20 text-pink-600 dark:text-pink-400 border border-pink-500/20 flex items-center justify-center transition-colors cursor-pointer"
                             title="اینستاگرام مربی"
                           >
-                            <Icon name="instagram" size={12} />
-                            <span>@{coach.instagram.replace('@', '')}</span>
+                            <Icon name="instagram" size={13} />
                           </a>
                         )}
                         {coach.telegram && (
@@ -679,11 +675,10 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
                             href={`https://t.me/${coach.telegram.replace('@', '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/20 text-[10.5px] font-bold transition-colors no-underline font-mono"
+                            className="w-7 h-7 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/20 flex items-center justify-center transition-colors cursor-pointer"
                             title="تلگرام مربی"
                           >
-                            <Icon name="telegram" size={12} />
-                            <span>@{coach.telegram.replace('@', '')}</span>
+                            <Icon name="telegram" size={13} />
                           </a>
                         )}
                         {coach.whatsapp && (
@@ -691,11 +686,10 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
                             href={`https://wa.me/${coach.whatsapp.replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10.5px] font-bold transition-colors no-underline font-mono"
+                            className="w-7 h-7 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center transition-colors cursor-pointer"
                             title="واتس‌اپ مربی"
                           >
-                            <Icon name="whatsapp" size={12} />
-                            <span>واتس‌اپ</span>
+                            <Icon name="whatsapp" size={13} />
                           </a>
                         )}
                         {coach.bale && (
@@ -703,105 +697,103 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
                             href={`https://ble.ir/${coach.bale.replace('@', '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-[10.5px] font-bold transition-colors no-underline font-mono"
+                            className="w-7 h-7 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-600 dark:text-teal-400 border border-teal-500/20 flex items-center justify-center transition-colors cursor-pointer"
                             title="پیام‌رسان بله مربی"
                           >
-                            <Icon name="bale" size={12} />
-                            <span>بله</span>
+                            <Icon name="bale" size={13} />
                           </a>
                         )}
                       </div>
                     )}
                   </div>
 
-                  {/* 3-Column Metrics Ribbon */}
-                  <div className="grid grid-cols-3 gap-2 text-[10.5px]">
-                    <div className="flex flex-col items-center justify-center p-2 rounded-2xl bg-[var(--surface-2)] text-center">
-                      <span className="text-[var(--label-3)] text-[10px]">{isFa ? 'شاگردان فعال' : 'Trainees'}</span>
-                      <strong className="text-[12px] text-[var(--label)] font-black mt-0.5">
+                  {/* 3-Column Minimalist Metrics Strip */}
+                  <div className="grid grid-cols-3 divide-x divide-x-reverse divide-black/5 dark:divide-white/10 py-2 px-1 rounded-2xl bg-[var(--surface-2)]/60 border border-black/5 dark:border-white/5 text-center">
+                    <div className="flex flex-col items-center justify-center px-1">
+                      <span className="text-[10px] text-[var(--label-3)]">{isFa ? 'شاگردان فعال' : 'Trainees'}</span>
+                      <strong className="text-[12.5px] text-[var(--label)] font-black mt-0.5">
                         {isFa ? toPersianDigits(coach.activeTrainees || 15) : coach.activeTrainees}
                       </strong>
                     </div>
 
-                    <div className="flex flex-col items-center justify-center p-2 rounded-2xl bg-[var(--surface-2)] text-center">
-                      <span className="text-[var(--label-3)] text-[10px]">{isFa ? 'سابقه مربیگری' : 'Experience'}</span>
-                      <strong className="text-[12px] text-[var(--label)] font-black mt-0.5">
+                    <div className="flex flex-col items-center justify-center px-1">
+                      <span className="text-[10px] text-[var(--label-3)]">{isFa ? 'سابقه مربیگری' : 'Experience'}</span>
+                      <strong className="text-[12.5px] text-[var(--label)] font-black mt-0.5">
                         {isFa ? `${toPersianDigits(coach.experienceYears || 5)} سال` : `${coach.experienceYears}y`}
                       </strong>
                     </div>
 
-                    <div className="flex flex-col items-center justify-center p-2 rounded-2xl bg-[var(--surface-2)] text-center">
-                      <span className="text-[var(--label-3)] text-[10px]">{isFa ? 'رضایت ورزشکاران' : 'Satisfaction'}</span>
-                      <strong className="text-[12px] text-emerald-600 dark:text-emerald-400 font-black mt-0.5">
+                    <div className="flex flex-col items-center justify-center px-1">
+                      <span className="text-[10px] text-[var(--label-3)]">{isFa ? 'رضایت هنرجویان' : 'Satisfaction'}</span>
+                      <strong className="text-[12.5px] text-emerald-600 dark:text-emerald-400 font-black mt-0.5">
                         {isFa ? '۹۸٪' : '98%'}
                       </strong>
                     </div>
                   </div>
 
-                  {/* 5.3. Transparent Pricing & Package Box */}
-                  <div className="p-3 rounded-2xl bg-gradient-to-br from-amber-500/10 via-[var(--surface-2)] to-amber-500/5 border border-amber-500/20 flex flex-col gap-2">
-                    <div className="flex items-center justify-between text-[11.5px]">
-                      <span className="font-bold text-[var(--label-2)]">
-                        {isFa ? 'نرخ هر جلسه تمرین خصوصی:' : 'Private session rate:'}
-                      </span>
-                      <span className="font-black text-amber-600 dark:text-amber-400 text-[13px]">
-                        {formatToman(coach.sessionPrice)} {isFa ? 'تومان' : 'Toman'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-black/5 dark:border-white/5">
-                      <span className="text-[var(--label-3)]">
-                        {isFa ? 'پکیج ماهانه برنامه تمرینی + تغذیه:' : 'Monthly plan & diet package:'}
-                      </span>
-                      <span className="font-extrabold text-[var(--label)]">
-                        {formatToman(coach.monthlyPackagePrice)} {isFa ? 'تومان' : 'Toman'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Included Services Tags */}
+                  {/* Key Services Tags (Top 3) */}
                   {coach.services && coach.services.length > 0 && (
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {coach.services.map((srv, idx) => (
+                      {coach.services.slice(0, 3).map((srv, idx) => (
                         <span
                           key={idx}
-                          className="text-[9.5px] font-bold px-2 py-0.5 rounded-lg bg-[var(--surface-2)] text-[var(--label-2)] border border-black/5 dark:border-white/5"
+                          className="text-[10px] font-medium px-2 py-0.5 rounded-lg bg-[var(--surface-2)]/50 text-[var(--label-2)] border border-black/5 dark:border-white/5"
                         >
-                          ✓ {srv}
+                          • {srv}
                         </span>
                       ))}
                     </div>
                   )}
 
-                  {/* Action Buttons */}
-                  <div className="pt-2 border-t border-black/5 dark:border-white/10 flex items-center gap-2">
+                  {/* 5.3. Footer Bar: Price & CTA Action */}
+                  <div className="pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
                     {isCurrent ? (
-                      <div className="flex-1 py-2.5 px-3 rounded-2xl bg-emerald-600 text-white font-black text-[12px] flex items-center justify-center gap-1.5 shadow-xs">
+                      <div className="w-full py-2.5 px-3 rounded-2xl bg-emerald-600/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-black text-[12px] flex items-center justify-center gap-1.5">
                         <Icon name="check" size={14} />
                         <span>{isFa ? 'مربی اختصاصی شماست' : 'Your Active Coach'}</span>
                       </div>
                     ) : hasPendingHere ? (
-                      <div className="flex-1 py-2.5 px-3 rounded-2xl bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-black text-[11.5px] flex items-center justify-center gap-1.5">
+                      <div className="w-full py-2.5 px-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-black text-[11.5px] flex items-center justify-center gap-1.5">
                         <span>⏳</span>
                         <span>{isFa ? 'درخواست در صف تایید مربی' : 'Request Pending Approval'}</span>
                       </div>
-                    ) : hasOtherPending ? (
-                      <button
-                        type="button"
-                        disabled
-                        className="flex-1 py-2.5 px-3 rounded-2xl bg-[var(--surface-2)] text-[var(--label-3)] font-bold text-[11.5px] opacity-60 cursor-not-allowed"
-                      >
-                        {isFa ? 'شما یک درخواست در جریان دارید' : 'Pending Request Active'}
-                      </button>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => openRequestModal(coach)}
-                        className="flex-1 py-2.5 px-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-[12px] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.99]"
-                      >
-                        <Icon name="chat" size={13} />
-                        <span>{isFa ? 'درخواست برنامه و همکاری' : 'Request Coaching'}</span>
-                      </button>
+                      <>
+                        {/* Price Preview */}
+                        <div className="flex flex-col justify-center min-w-0">
+                          <span className="text-[10px] text-[var(--label-3)] font-medium">
+                            {isFa ? 'شروع پکیج‌ها از' : 'Starting from'}
+                          </span>
+                          <div className="flex items-baseline gap-1">
+                            <span className="text-[14.5px] font-black text-amber-600 dark:text-amber-400 leading-tight">
+                              {formatToman(coach.monthlyPackagePrice || coach.sessionPrice)}
+                            </span>
+                            <span className="text-[9.5px] text-[var(--label-3)] font-bold">
+                              {isFa ? 'تومان' : 'Toman'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* CTA Button */}
+                        {hasOtherPending ? (
+                          <button
+                            type="button"
+                            disabled
+                            className="py-2.5 px-3.5 rounded-2xl bg-[var(--surface-2)] text-[var(--label-3)] font-bold text-[11px] opacity-60 cursor-not-allowed"
+                          >
+                            {isFa ? 'شما یک درخواست در جریان دارید' : 'Pending Request Active'}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openRequestModal(coach)}
+                            className="py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-black text-[12px] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.98]"
+                          >
+                            <Icon name="chat" size={13} />
+                            <span>{isFa ? 'درخواست برنامه' : 'Request Coaching'}</span>
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>

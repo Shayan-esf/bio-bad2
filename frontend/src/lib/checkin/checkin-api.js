@@ -48,3 +48,22 @@ export async function reviewCheckin(targetUserId, checkinId, feedbackData) {
     return { ok: false, error: err.message }
   }
 }
+
+export async function saveCoachDirective(targetUserId, directiveData) {
+  if (!targetUserId) {
+    return { ok: false, error: 'targetUserId required' }
+  }
+  try {
+    return await api('/api/checkins/directive', {
+      method: 'POST',
+      body: JSON.stringify({
+        targetUserId,
+        ...directiveData,
+      }),
+    })
+  } catch (err) {
+    console.warn('[checkin-api] saveCoachDirective failed:', err.message)
+    return { ok: false, error: err.message }
+  }
+}
+

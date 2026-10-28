@@ -61,35 +61,70 @@ export default function WorkoutDurationStopwatchDial({
         </div>
 
         {/* Stopwatch Dial Gauge */}
-        <div className="relative flex items-center justify-center py-2">
-          {/* Bezel */}
-          <div className="w-44 h-44 rounded-full bg-gradient-to-br from-black/10 via-[var(--surface-1)] to-black/20 p-2 shadow-inner border border-black/10 dark:border-white/10 flex items-center justify-center relative">
-            <div className="w-full h-full rounded-full bg-[var(--surface-card)] relative flex flex-col items-center justify-center shadow-xs border border-black/5 dark:border-white/5 overflow-hidden">
-              {/* Ticks ring */}
-              <svg className="w-full h-full absolute inset-0 text-[var(--label-3)] opacity-30" viewBox="0 0 200 200">
-                <circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="2 8" />
-              </svg>
+        <div className="relative flex items-center justify-center py-1">
+          {/* Stopwatch Crown & Bezel Container */}
+          <div className="flex flex-col items-center justify-center">
+            {/* Stopwatch Top Crown Button */}
+            <div className="flex flex-col items-center -mb-1 z-10 pointer-events-none">
+              <div className="w-6 h-2 rounded-t-sm bg-stone-300 dark:bg-stone-700 border border-black/10 dark:border-white/10 shadow-xs" />
+              <div className="w-3 h-1 bg-stone-400 dark:bg-stone-600" />
+            </div>
 
-              {/* Rotating Stopwatch Needle */}
-              <div
-                className="absolute w-1 bg-[#0284C7] rounded-full shadow-md z-10 transition-transform duration-200"
-                style={{
-                  height: '62px',
-                  bottom: '50%',
-                  transformOrigin: 'bottom center',
-                  transform: `rotate(${needleAngle}deg)`,
-                }}
-              />
+            {/* Bezel */}
+            <div className="w-48 h-48 aspect-square rounded-full bg-gradient-to-br from-black/10 via-[var(--surface-1)] to-black/20 p-2.5 shadow-inner border border-black/10 dark:border-white/10 flex items-center justify-center relative">
+              <div className="w-full h-full aspect-square rounded-full bg-[var(--surface-card)] relative flex items-center justify-center shadow-xs border border-black/5 dark:border-white/5 overflow-hidden">
+                {/* Ticks ring & Track */}
+                <svg className="w-full h-full absolute inset-0 pointer-events-none" viewBox="0 0 200 200">
+                  {/* Background track */}
+                  <circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" strokeWidth="2" className="text-black/5 dark:text-white/5" />
+                  {/* Dashed ticks ring */}
+                  <circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="2 8" className="text-[var(--label-3)] opacity-40" />
+                  {/* Active Progress Arc */}
+                  <circle
+                    cx="100"
+                    cy="100"
+                    r="86"
+                    fill="none"
+                    stroke="#0284C7"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 86}
+                    strokeDashoffset={2 * Math.PI * 86 * (1 - Math.min(1, currentDuration / 120))}
+                    className="transition-all duration-200 origin-center -rotate-90"
+                  />
+                  {/* Minute numerals */}
+                  <text x="100" y="27" textAnchor="middle" className="text-[9px] font-black fill-[var(--label-3)] font-mono">۰</text>
+                  <text x="174" y="103" textAnchor="middle" className="text-[9px] font-black fill-[var(--label-3)] font-mono">۳۰</text>
+                  <text x="100" y="180" textAnchor="middle" className="text-[9px] font-black fill-[var(--label-3)] font-mono">۶۰</text>
+                  <text x="26" y="103" textAnchor="middle" className="text-[9px] font-black fill-[var(--label-3)] font-mono">۹۰</text>
+                </svg>
 
-              {/* Pivot */}
-              <div className="w-5 h-5 rounded-full bg-gray-700 dark:bg-gray-300 shadow-md z-20" />
+                {/* Rotating Stopwatch Needle - Anchored at EXACT center */}
+                <div
+                  className="absolute left-1/2 -translate-x-1/2 bottom-1/2 w-1 bg-[#0284C7] rounded-full shadow-md z-15 transition-transform duration-200 pointer-events-none"
+                  style={{
+                    height: '56px',
+                    transformOrigin: 'bottom center',
+                    transform: `rotate(${needleAngle}deg)`,
+                  }}
+                >
+                  <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#0284C7] shadow-xs" />
+                </div>
 
-              {/* Digital Readout */}
-              <div className="mt-4 z-20 text-center">
-                <span className="text-[32px] font-black font-mono text-[#0284C7] dark:text-sky-400 tabular-nums">
-                  {toPersianDigits(currentDuration)}
-                </span>
-                <span className="text-[11px] font-bold text-[var(--label-2)] mr-1">دقیقه</span>
+                {/* Center Pivot Pin - Placed at EXACT center */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-800 dark:bg-slate-200 border-2 border-[#0284C7] shadow-md z-25 flex items-center justify-center pointer-events-none">
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#0284C7]" />
+                </div>
+
+                {/* Digital Readout Badge */}
+                <div className="absolute bottom-4 inset-x-0 flex flex-col items-center justify-center z-20 pointer-events-none">
+                  <div className="px-2.5 py-0.5 rounded-xl bg-[var(--surface-card)]/90 backdrop-blur-xs border border-black/5 dark:border-white/5 flex items-baseline gap-1 shadow-xs">
+                    <span className="text-[22px] font-black font-mono text-[#0284C7] dark:text-sky-400 tabular-nums leading-none">
+                      {toPersianDigits(currentDuration)}
+                    </span>
+                    <span className="text-[10px] font-bold text-[var(--label-2)]">دقیقه</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

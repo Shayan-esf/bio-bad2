@@ -2986,10 +2986,12 @@ function DayOverride({ iso, close }) {
   // one here collapses a combined day to it (docs/dev/COMBINE_ROUTINES.md §8). The check marks
   // show everything currently planned for the day.
   const effIds = effectiveRoutineIds(st, iso)
+  const isFa = baseLang(getLang()) === 'fa'
   // A planned day in the past with nothing logged was missed — or trained and never logged,
   // like a run you forgot to start the app for (#284). Logging it opens "Log a past workout" on
   // that date with the day's routines picked, where the time and the duration can still change.
   const missed = iso < todayISO() && effIds.length > 0 && !workoutsOn(st, iso).length
+  const pastUnlogged = iso < todayISO() && !workoutsOn(st, iso).length
   const logIt = () => { close(); logPastWorkoutSheet({ iso, routineIds: effIds }) }
   // A note on a day off (#261, lib/workout/day-notes.js): offered on today and past days with nothing
   // logged, kept in view on any day that already has one. Quiet on purpose: a row, not a button.
@@ -3019,7 +3021,35 @@ function DayOverride({ iso, close }) {
   return <>
     <h3>{fmtDate(iso, true)}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Weekly plan:')} {weeklyNames.length ? deriveSessionName(weeklyNames) : t('Rest')}{changed && <span style={{ color: 'var(--orange)' }}> · {t('changed for this day')}</span>}<br />{t('Sick, missed a day or want a different session? Pick what to train instead.')}</div>
-    {missed && <div style={{ marginBottom: 14 }}><Button variant="primary" icon="checkCircle" onClick={logIt}>{t('Log this workout')}</Button></div>}
+    {missed && (
+      <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+        <Button variant="primary" icon="plusCircle" onClick={logIt} style={{ flex: 1, minWidth: 140 }}>
+          {isFa ? 'ثبت دستی جلسه این روز' : t('Log this workout')}
+        </Button>
+        {effIds[0] && (
+          <Button
+            variant="secondary"
+            icon="pencil"
+            onClick={() => closeThenNav(close, `/plan/r/${effIds[0]}`)}
+            style={{ flex: 1, minWidth: 140 }}
+          >
+            {isFa ? 'ویرایش حرکات روتین در برنامه' : t('Edit routine exercises')}
+          </Button>
+        )}
+      </div>
+    )}
+    {!missed && pastUnlogged && (
+      <div style={{ marginBottom: 14 }}>
+        <Button
+          variant="secondary"
+          icon="plusCircle"
+          onClick={() => { close(); logPastWorkoutSheet({ iso, routineIds: [] }) }}
+          style={{ width: '100%' }}
+        >
+          {isFa ? 'ثبت دستی تمرین در این روز (آزاد)' : t('Log a workout on this day')}
+        </Button>
+      </div>
+    )}
     {canNote && <div className="day-note" style={{ marginBottom: 14 }}>
       <div className="item day-note-row" {...tappable(() => dayNoteSheet(iso))}>
         <span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name={note?.tag ? DAY_NOTE_ICON[note.tag] : 'note'} /></span>

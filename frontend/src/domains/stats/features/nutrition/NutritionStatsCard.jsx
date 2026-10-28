@@ -46,6 +46,9 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
   const avgFat = hasData
     ? Math.round(validDays.reduce((s, b) => s + (b.fat || 0), 0) / validDays.length)
     : 0
+  const avgFiber = hasData
+    ? Math.round((validDays.reduce((s, b) => s + (b.fiber || 0), 0) / validDays.length) * 10) / 10
+    : 0
 
   const bw = bodyweightKgOf(S) || lastBW(S)?.w || caloriesState.profile?.weightKg || 75
   const proteinPerKg = avgProtein > 0 && bw > 0 ? Math.round((avgProtein / bw) * 10) / 10 : 0
@@ -143,8 +146,8 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
           />
         </div>
 
-        {/* 4. Compact 3-Column Macro Legend */}
-        <div className="grid grid-cols-3 gap-1 mt-2 text-center">
+        {/* 4. Compact 4-Column Macro & Fiber Legend */}
+        <div className="grid grid-cols-4 gap-1 mt-2 text-center">
           <div className="flex flex-col items-center">
             <span className="text-[10.5px] font-bold text-blue-500 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
@@ -177,6 +180,16 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
             </span>
             <span className="text-xs font-black text-[var(--label)] mt-0.5">
               {hasData ? (isFa ? `${toPersianDigits(avgFat)}g` : `${avgFat}g`) : '–'}
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center">
+            <span className="text-[10.5px] font-bold text-teal-600 dark:text-teal-400 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
+              {isFa ? 'فیبر' : 'Fiber'}
+            </span>
+            <span className="text-xs font-black text-[var(--label)] mt-0.5">
+              {hasData ? (isFa ? `${toPersianDigits(avgFiber)}g` : `${avgFiber}g`) : '–'}
             </span>
           </div>
         </div>

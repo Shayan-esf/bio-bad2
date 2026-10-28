@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Coach Gordol Bodybuilder Character Preview</title>
+  <style>
+    body {
+      background: #0b1120;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 28px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+      max-width: 400px;
+      width: 100%;
+    }
+    .svg-container {
+      width: 320px;
+      height: 400px;
+      position: relative;
+    }
+    .hotspots-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: #ef4444;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3 style="margin: 0 0 4px; font-weight: 900; font-size: 20px;">کاراکتر بدنساز حرفه‌ای و تخصصی</h3>
+    <p style="margin: 0 0 16px; color: #94a3b8; font-size: 13px;">طراحی فیگور عضلانی V-Taper، سرشانه ۳D، شکم شش تکه و پاهای کات خورده</p>
+
+    <div class="svg-container" id="svg-wrap">
+      <svg
+        viewBox="0 0 340 430"
+        style="width: 100%; height: 100%; overflow: visible;"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        id="bodybuilder-svg"
+      >
+        <defs>
+          <!-- Ground Shadow -->
+          <radialGradient id="injGroundShadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#020617" stopOpacity="0.45" />
+            <stop offset="60%" stopColor="#020617" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#020617" stopOpacity="0" />
+          </radialGradient>
+
+          <!-- 3D Athletic Blue Body Gradient -->
+          <linearGradient id="injCoachGrad" x1="170" y1="40" x2="170" y2="415" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#93C5FD" />
+            <stop offset="18%" stopColor="#3B82F6" />
+            <stop offset="60%" stopColor="#1D4ED8" />
+            <stop offset="90%" stopColor="#1E3A8A" />
+            <stop offset="100%" stopColor="#172554" />
+          </linearGradient>
+
+          <!-- Specular Light Sheen for Muscles -->
+          <linearGradient id="muscleSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+            <stop offset="50%" stopColor="#BAE6FD" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#60A5FA" stopOpacity="0" />
+          </linearGradient>
+
+          <!-- Muscle Shadow Gradient -->
+          <linearGradient id="muscleDark" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#0F172A" stopOpacity="0" />
+            <stop offset="100%" stopColor="#0F172A" stopOpacity="0.4" />
+          </linearGradient>
+
+          <!-- Modern Athletic Gym Shorts -->
+          <linearGradient id="injShortsGrad" x1="170" y1="210" x2="170" y2="275" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="50%" stopColor="#1E293B" />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+
+          <!-- Sneaker Midsole Gradient -->
+          <linearGradient id="sneakerSoleGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="65%" stopColor="#E2E8F0" />
+            <stop offset="100%" stopColor="#94A3B8" />
+          </linearGradient>
+
+          <!-- Red Hotspot Radial Glow Filter -->
+          <radialGradient id="redAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#EF4444" stopOpacity="0.8" />
+            <stop offset="45%" stopColor="#EF4444" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#EF4444" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Ambient Floor Shadow -->
+        <ellipse cx="170" cy="417" rx="105" ry="12" fill="url(#injGroundShadow)" />
+        <ellipse cx="138" cy="415" rx="30" ry="6" fill="#020617" opacity="0.3" />
+        <ellipse cx="202" cy="415" rx="30" ry="6" fill="#020617" opacity="0.3" />
+
+        <!-- ======================================================== -->
+        <!-- COACH GORDOL ELITE ATHLETIC BODYBUILDER -->
+        <!-- ======================================================== -->
+        <g id="coach-body">
+
+          <!-- 1. ATHLETIC LEGS (QUADS, KNEES, CALVES & SNEAKERS) -->
+          <!-- Left Leg (Viewer's Left) -->
+          <g id="left-leg">
+            <!-- Thigh / Quadriceps with muscular sweep -->
+            <path
+              d="M 124 252
+                 C 114 275, 112 300, 126 322
+                 C 130 328, 140 332, 148 328
+                 C 158 322, 160 300, 160 258 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Vastus Medialis (Teardrop muscle above knee) -->
+            <path
+              d="M 144 296
+                 C 142 312, 146 324, 154 322
+                 C 158 316, 158 302, 152 296 Z"
+              fill="#60A5FA"
+              opacity="0.35"
+            />
+            <!-- Quad Muscle Division line -->
+            <path d="M 134 262 Q 132 292 142 318" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+
+            <!-- Knee Joint & Patella -->
+            <ellipse cx="140" cy="328" rx="12" ry="9" fill="url(#injCoachGrad)" />
+            <ellipse cx="140" cy="327" rx="8" ry="5.5" fill="#93C5FD" opacity="0.35" />
+            <path d="M 132 333 Q 140 336 148 333" stroke="#1E40AF" strokeWidth="1.8" strokeLinecap="round" />
+
+            <!-- Calf / Gastrocnemius (Muscular lower leg) -->
+            <path
+              d="M 128 332
+                 C 118 350, 118 372, 128 392
+                 L 146 392
+                 C 156 372, 156 350, 148 332 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Calf muscle inner contour -->
+            <path d="M 146 342 Q 152 360 144 382" stroke="#1E40AF" strokeWidth="1.8" strokeLinecap="round" opacity="0.6" />
+
+            <!-- Left Sneaker (High Performance Gym Shoe) -->
+            <!-- Ankle Collar -->
+            <path d="M 127 388 Q 137 385 147 388 L 148 398 L 126 398 Z" fill="#1E293B" />
+            <!-- Shoe Body -->
+            <path
+              d="M 124 396
+                 C 118 402, 116 410, 118 414
+                 L 158 414
+                 C 162 411, 160 401, 152 396
+                 C 146 394, 132 393, 124 396 Z"
+              fill="#0F172A"
+            />
+            <!-- Neon Athletic Swoosh/Stripe -->
+            <path d="M 126 405 Q 138 401 154 406" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
+            <!-- High-tech Cushioned Sole -->
+            <path
+              d="M 116 412
+                 C 116 416, 122 417, 138 417
+                 C 154 417, 160 416, 162 412
+                 L 160 410 L 118 410 Z"
+              fill="url(#sneakerSoleGrad)"
+            />
+            <line x1="120" y1="417" x2="158" y2="417" stroke="#0F172A" strokeWidth="1.5" />
+          </g>
+
+          <!-- Right Leg (Viewer's Right) -->
+          <g id="right-leg">
+            <!-- Thigh / Quadriceps -->
+            <path
+              d="M 216 252
+                 C 226 275, 228 300, 214 322
+                 C 210 328, 200 332, 192 328
+                 C 182 322, 180 300, 180 258 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Vastus Medialis (Teardrop) -->
+            <path
+              d="M 196 296
+                 C 198 312, 194 324, 186 322
+                 C 182 316, 182 302, 188 296 Z"
+              fill="#60A5FA"
+              opacity="0.35"
+            />
+            <!-- Quad Muscle Division line -->
+            <path d="M 206 262 Q 208 292 198 318" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+
+            <!-- Knee Joint & Patella -->
+            <ellipse cx="200" cy="328" rx="12" ry="9" fill="url(#injCoachGrad)" />
+            <ellipse cx="200" cy="327" rx="8" ry="5.5" fill="#93C5FD" opacity="0.35" />
+            <path d="M 192 333 Q 200 336 208 333" stroke="#1E40AF" strokeWidth="1.8" strokeLinecap="round" />
+
+            <!-- Calf / Gastrocnemius -->
+            <path
+              d="M 212 332
+                 C 222 350, 222 372, 212 392
+                 L 194 392
+                 C 184 350, 184 350, 192 332 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <path d="M 194 342 Q 188 360 196 382" stroke="#1E40AF" strokeWidth="1.8" strokeLinecap="round" opacity="0.6" />
+
+            <!-- Right Sneaker -->
+            <path d="M 193 388 Q 203 385 213 388 L 214 398 L 192 398 Z" fill="#1E293B" />
+            <path
+              d="M 188 396
+                 C 180 401, 178 411, 182 414
+                 L 222 414
+                 C 224 410, 222 402, 216 396
+                 C 208 393, 194 394, 188 396 Z"
+              fill="#0F172A"
+            />
+            <path d="M 186 406 Q 202 401 214 405" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
+            <path
+              d="M 178 412
+                 C 180 416, 186 417, 202 417
+                 C 218 417, 224 416, 224 412
+                 L 222 410 L 180 410 Z"
+              fill="url(#sneakerSoleGrad)"
+            />
+            <line x1="182" y1="417" x2="220" y2="417" stroke="#0F172A" strokeWidth="1.5" />
+          </g>
+
+          <!-- 2. MODERN ATHLETIC SHORTS (FIT & ERGONOMIC) -->
+          <g id="athletic-shorts">
+            <!-- Shorts main body with athletic contour -->
+            <path
+              d="M 128 214
+                 C 114 238, 110 262, 154 266
+                 C 166 267, 169 256, 170 248
+                 C 171 256, 174 267, 186 266
+                 C 230 262, 226 238, 212 214 Z"
+              fill="url(#injShortsGrad)"
+            />
+            <!-- Split Hem Accent Cuts -->
+            <path d="M 112 258 Q 134 267 155 264" stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" fill="none" />
+            <path d="M 185 264 Q 206 267 228 258" stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" fill="none" />
+            <!-- Athletic Ergonomic Seam -->
+            <path d="M 170 216 L 170 248" stroke="#475569" strokeWidth="2" strokeDasharray="3 2" />
+            <!-- Technical Waistband -->
+            <rect x="127" y="210" width="86" height="8" rx="4" fill="#0F172A" />
+            <path d="M 130 214 L 210 214" stroke="#38BDF8" strokeWidth="1.8" strokeLinecap="round" />
+            <!-- Athletic Brand / Speed Mark on left leg -->
+            <polygon points="124,244 130,242 128,247" fill="#38BDF8" />
+          </g>
+
+          <!-- 3. POWERFUL V-TAPER TORSO & SCULPTED ABS -->
+          <g id="torso-abs">
+            <!-- Latissimus Dorsi & Torso Foundation (Flaring V-Wings) -->
+            <path
+              d="M 112 124
+                 C 86 148, 86 178, 102 208
+                 C 114 220, 130 220, 132 216
+                 L 208 216
+                 C 210 220, 226 220, 238 208
+                 C 254 178, 254 148, 228 124
+                 C 206 102, 134 102, 112 124 Z"
+              fill="url(#injCoachGrad)"
+            />
+
+            <!-- Trapezius / Neck Base (کول‌های پرقدرت متصل به گردن) -->
+            <path
+              d="M 148 92
+                 C 134 100, 114 116, 110 126
+                 L 230 126
+                 C 226 116, 206 100, 192 92 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <path d="M 148 92 Q 132 110 114 126" stroke="#93C5FD" strokeWidth="2" opacity="0.45" strokeLinecap="round" />
+            <path d="M 192 92 Q 208 110 226 126" stroke="#1E40AF" strokeWidth="2" opacity="0.6" strokeLinecap="round" />
+
+            <!-- Clavicle / Collarbones (استخوان ترقوه بدنسازی) -->
+            <path d="M 126 126 Q 148 131 168 128" stroke="#1E40AF" strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M 172 128 Q 192 131 214 126" stroke="#1E40AF" strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M 128 125 Q 148 129 168 126" stroke="#BAE6FD" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
+            <path d="M 172 126 Q 192 129 212 125" stroke="#BAE6FD" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
+
+            <!-- Pectoralis Major (عضلات سینه کات‌خورده و برجسته) -->
+            <!-- Left Pec Plate -->
+            <path
+              d="M 124 130
+                 C 114 146, 116 164, 136 166
+                 C 152 168, 168 168, 168 156
+                 L 168 130 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Left Pec Top 3D Highlight Sheen -->
+            <path
+              d="M 126 133
+                 C 120 144, 122 155, 138 158
+                 C 148 160, 162 160, 166 150
+                 L 166 132 Z"
+              fill="url(#muscleSheen)"
+              opacity="0.4"
+            />
+            <!-- Left Pec Deep Lower Cut Line -->
+            <path d="M 118 150 C 120 165, 140 167, 168 166" stroke="#172554" strokeWidth="3" strokeLinecap="round" />
+
+            <!-- Right Pec Plate -->
+            <path
+              d="M 216 130
+                 C 226 146, 224 164, 204 166
+                 C 188 168, 172 168, 172 156
+                 L 172 130 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Right Pec 3D Sheen -->
+            <path
+              d="M 214 133
+                 C 220 144, 218 155, 202 158
+                 C 192 160, 178 160, 174 150
+                 L 174 132 Z"
+              fill="url(#muscleSheen)"
+              opacity="0.4"
+            />
+            <!-- Right Pec Deep Lower Cut Line -->
+            <path d="M 222 150 C 220 165, 200 167, 172 166" stroke="#172554" strokeWidth="3" strokeLinecap="round" />
+
+            <!-- Sternum Center Division (خط وسط جناغ سینه) -->
+            <line x1="170" y1="128" x2="170" y2="167" stroke="#172554" strokeWidth="2.8" strokeLinecap="round" />
+
+            <!-- Serratus Anterior Ribs (عضلات دندانه‌ای پهلو) -->
+            <g stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" opacity="0.6">
+              <path d="M 116 172 Q 124 177 132 176" />
+              <path d="M 118 184 Q 126 189 134 187" />
+              <path d="M 122 196 Q 128 201 136 199" />
+
+              <path d="M 224 172 Q 216 177 208 176" />
+              <path d="M 222 184 Q 214 189 206 187" />
+              <path d="M 218 196 Q 212 201 204 199" />
+            </g>
+
+            <!-- Six-Pack Abs (عضلات شش‌تکه شکم تفکیک شده با عمق ۳D) -->
+            <!-- Linea Alba (خط وسط عمودی شکم) -->
+            <line x1="170" y1="167" x2="170" y2="216" stroke="#172554" strokeWidth="2.5" strokeLinecap="round" />
+
+            <!-- Upper Abs Pair -->
+            <g id="upper-abs">
+              <rect x="148" y="171" width="18" height="13" rx="4" fill="url(#injCoachGrad)" stroke="#1E40AF" strokeWidth="1.6" />
+              <rect x="150" y="172" width="14" height="6" rx="3" fill="#BAE6FD" opacity="0.35" />
+
+              <rect x="174" y="171" width="18" height="13" rx="4" fill="url(#injCoachGrad)" stroke="#1E40AF" strokeWidth="1.6" />
+              <rect x="176" y="172" width="14" height="6" rx="3" fill="#BAE6FD" opacity="0.35" />
+            </g>
+
+            <!-- Mid Abs Pair -->
+            <g id="mid-abs">
+              <rect x="149" y="187" width="17" height="13" rx="4" fill="url(#injCoachGrad)" stroke="#1E40AF" strokeWidth="1.6" />
+              <rect x="151" y="188" width="13" height="6" rx="3" fill="#BAE6FD" opacity="0.35" />
+
+              <rect x="174" y="187" width="17" height="13" rx="4" fill="url(#injCoachGrad)" stroke="#1E40AF" strokeWidth="1.6" />
+              <rect x="176" y="188" width="13" height="6" rx="3" fill="#BAE6FD" opacity="0.35" />
+            </g>
+
+            <!-- Lower Abs Pair -->
+            <g id="lower-abs">
+              <rect x="151" y="203" width="16" height="13" rx="4" fill="url(#injCoachGrad)" stroke="#1E40AF" strokeWidth="1.6" />
+              <rect x="153" y="204" width="12" height="6" rx="3" fill="#BAE6FD" opacity="0.3" />
+
+              <rect x="173" y="203" width="16" height="13" rx="4" fill="url(#injCoachGrad)" stroke="#1E40AF" strokeWidth="1.6" />
+              <rect x="175" y="204" width="12" height="6" rx="3" fill="#BAE6FD" opacity="0.3" />
+            </g>
+
+            <!-- Apollo's Belt / Inguinal V-Line (خط V کمر و لگن) -->
+            <path d="M 136 210 Q 152 222 168 222" stroke="#172554" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            <path d="M 204 210 Q 188 222 172 222" stroke="#172554" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          </g>
+
+          <!-- 4. ATHLETIC 3D ARMS & HANDS (DELTOIDS, BICEPS, FOREARMS, WRISTS) -->
+          <!-- Left Arm (Viewer's Left) -->
+          <g id="left-arm">
+            <!-- Bicep & Tricep Upper Arm -->
+            <path
+              d="M 94 154
+                 C 78 180, 80 206, 94 228
+                 C 102 232, 114 230, 118 224
+                 C 126 200, 124 172, 114 154 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Bicep Peak Muscle Contour & Sheen -->
+            <path d="M 104 182 Q 116 195 110 216" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" />
+            <ellipse cx="106" cy="196" rx="7" ry="14" fill="#93C5FD" opacity="0.25" transform="rotate(-10 106 196)" />
+
+            <!-- Forearm with athletic taper -->
+            <path
+              d="M 94 226
+                 C 86 246, 86 270, 94 294
+                 L 108 294
+                 C 114 270, 116 246, 110 226 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Brachioradialis Muscle Line -->
+            <path d="M 96 236 Q 90 260 98 284" stroke="#1E40AF" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+
+            <!-- Athletic Gym Wristband (مچ‌بند بدنسازی) -->
+            <rect x="91" y="290" width="18" height="8" rx="3" fill="#0F172A" />
+            <line x1="92" y1="294" x2="108" y2="294" stroke="#38BDF8" strokeWidth="1.6" />
+
+            <!-- Clenched Athletic Fist / Hand (دست پرقدرت با انگشتان تفکیک شده) -->
+            <path
+              d="M 92 298
+                 C 86 304, 88 316, 94 322
+                 C 102 326, 110 322, 112 314
+                 C 114 306, 108 298, 102 298 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Knuckle / Thumb Definition -->
+            <path d="M 94 308 Q 102 312 110 308" stroke="#1E40AF" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M 94 314 Q 102 318 108 314" stroke="#1E40AF" strokeWidth="1.4" strokeLinecap="round" />
+            <!-- Thumb -->
+            <ellipse cx="102" cy="304" rx="4" ry="2.5" fill="#60A5FA" />
+
+            <!-- Massive 3D Boulder Deltoid (سرشانه گرد و حجیم) - rendered on top of arm -->
+            <path
+              d="M 112 126
+                 C 86 134, 78 158, 92 176
+                 C 102 184, 118 178, 126 166
+                 C 134 152, 128 132, 112 126 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Deltoid 3D Sheen Highlight -->
+            <ellipse cx="104" cy="150" rx="12" ry="15" fill="url(#muscleSheen)" opacity="0.4" transform="rotate(-15 104 150)" />
+            <!-- Deltoid Striation / Cut Line -->
+            <path d="M 102 138 C 96 150, 98 162, 108 172" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" />
+          </g>
+
+          <!-- Right Arm (Viewer's Right) -->
+          <g id="right-arm">
+            <!-- Bicep & Tricep Upper Arm -->
+            <path
+              d="M 246 154
+                 C 262 180, 260 206, 246 228
+                 C 238 232, 226 230, 222 224
+                 C 214 200, 216 172, 226 154 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Bicep Peak Muscle Contour & Sheen -->
+            <path d="M 236 182 Q 224 195 230 216" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" />
+            <ellipse cx="234" cy="196" rx="7" ry="14" fill="#93C5FD" opacity="0.25" transform="rotate(10 234 196)" />
+
+            <!-- Forearm -->
+            <path
+              d="M 246 226
+                 C 254 246, 254 270, 246 294
+                 L 232 294
+                 C 226 270, 224 246, 230 226 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <path d="M 244 236 Q 250 260 242 284" stroke="#1E40AF" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+
+            <!-- Athletic Gym Wristband -->
+            <rect x="231" y="290" width="18" height="8" rx="3" fill="#0F172A" />
+            <line x1="232" y1="294" x2="248" y2="294" stroke="#38BDF8" strokeWidth="1.6" />
+
+            <!-- Clenched Fist -->
+            <path
+              d="M 248 298
+                 C 254 304, 252 316, 246 322
+                 C 238 326, 230 322, 228 314
+                 C 226 306, 232 298, 238 298 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <path d="M 246 308 Q 238 312 230 308" stroke="#1E40AF" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M 246 314 Q 238 318 232 314" stroke="#1E40AF" strokeWidth="1.4" strokeLinecap="round" />
+            <ellipse cx="238" cy="304" rx="4" ry="2.5" fill="#60A5FA" />
+
+            <!-- Massive 3D Boulder Deltoid -->
+            <path
+              d="M 228 126
+                 C 254 134, 262 158, 248 176
+                 C 238 184, 222 178, 214 166
+                 C 206 152, 212 132, 228 126 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <ellipse cx="236" cy="150" rx="12" ry="15" fill="url(#muscleSheen)" opacity="0.4" transform="rotate(15 236 150)" />
+            <path d="M 238 138 C 244 150, 242 162, 232 172" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" />
+          </g>
+
+          <!-- 5. CHARISMATIC & ATHLETIC HEAD (STRONG JAW, ATHLETIC HAIR & CONFIDENT FACE) -->
+          <g id="athletic-head">
+            <!-- Muscular Neck Base -->
+            <path
+              d="M 152 78
+                 C 152 94, 148 116, 150 126
+                 L 190 126
+                 C 192 116, 188 94, 188 78 Z"
+              fill="url(#injCoachGrad)"
+            />
+            <!-- Neck Muscle / Sternocleidomastoid Lines -->
+            <path d="M 158 92 Q 166 112 168 126" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+            <path d="M 182 92 Q 174 112 172 126" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+
+            <!-- Chiseled Athletic Head & Jawline (فک زاویه‌دار بدنسازی) -->
+            <path
+              d="M 144 56
+                 C 144 42, 154 36, 170 36
+                 C 186 36, 196 42, 196 56
+                 C 196 68, 194 78, 186 86
+                 C 180 92, 176 94, 170 94
+                 C 164 94, 160 92, 154 86
+                 C 146 78, 144 68, 144 56 Z"
+              fill="url(#injCoachGrad)"
+            />
+
+            <!-- Athletic High-Tech Headband (هدبند اسپرت مدرن مربی هوشمند) -->
+            <path
+              d="M 143 54
+                 C 151 51, 169 51, 177 51
+                 C 185 51, 193 52, 197 54
+                 L 196 61
+                 C 188 58, 172 58, 168 58
+                 C 156 58, 148 59, 144 61 Z"
+              fill="#0F172A"
+            />
+            <!-- Neon Cyan Glow Strip on Headband -->
+            <path
+              d="M 144 57 Q 170 54 196 57"
+              stroke="#38BDF8"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+
+            <!-- Athletic Hair Volume / Fade at top -->
+            <path
+              d="M 146 50
+                 C 148 38, 156 32, 170 32
+                 C 184 32, 192 38, 194 50
+                 C 188 44, 178 42, 170 42
+                 C 162 42, 152 44, 146 50 Z"
+              fill="#0F172A"
+            />
+            <path d="M 156 36 Q 170 33 184 36" stroke="#38BDF8" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
+
+            <!-- Handsome Athletic Face Mask / Skin Plate -->
+            <path
+              d="M 148 64
+                 C 148 60, 154 59, 170 59
+                 C 186 59, 192 60, 192 64
+                 C 192 74, 188 84, 182 87
+                 C 176 90, 174 91, 170 91
+                 C 166 91, 164 90, 158 87
+                 C 152 84, 148 74, 148 64 Z"
+              fill="#93C5FD"
+            />
+
+            <!-- Confident Athletic Eyebrows (ابروهای باابهت و پرانرژی) -->
+            <path d="M 154 66 L 165 67" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M 186 66 L 175 67" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
+
+            <!-- Expressive, Charismatic Eyes (چشم‌های الهام‌بخش با برق نور) -->
+            <!-- Left Eye -->
+            <ellipse cx="160" cy="73" rx="4.5" ry="5.5" fill="#0F172A" />
+            <circle cx="161.5" cy="71.5" r="1.8" fill="#FFFFFF" />
+            <circle cx="159" cy="75" r="0.9" fill="#38BDF8" />
+
+            <!-- Right Eye -->
+            <ellipse cx="180" cy="73" rx="4.5" ry="5.5" fill="#0F172A" />
+            <circle cx="181.5" cy="71.5" r="1.8" fill="#FFFFFF" />
+            <circle cx="179" cy="75" r="0.9" fill="#38BDF8" />
+
+            <!-- Athletic Nose Contour -->
+            <path d="M 170 73 L 169 79 L 172 79" stroke="#1E40AF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+
+            <!-- Confident Champion Smile (لبخند گرم و مطمئن مربی) -->
+            <path
+              d="M 164 83
+                 Q 170 87 176 83"
+              stroke="#0F172A"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            <!-- Athletic Chin Dimple / Cut -->
+            <ellipse cx="170" cy="88" rx="2" ry="1.2" fill="#1E40AF" opacity="0.4" />
+          </g>
+
+        </g>
+
+        <!-- ======================================================== -->
+        <!-- INTERACTIVE INJURY HOTSPOTS (Click & Glow Targets) -->
+        <!-- ======================================================== -->
+
+        <!-- 1. Neck (گردن) -->
+        <g id="hotspot-neck" class="cursor-pointer" onclick="toggle('neck')">
+          <ellipse id="aura-neck" cx="170" cy="106" rx="24" ry="14" fill="url(#redAura)" style="display:none;" />
+          <ellipse
+            id="ring-neck"
+            cx="170"
+            cy="106"
+            rx="20"
+            ry="11"
+            stroke="transparent"
+            stroke-width="2.5"
+            fill="transparent"
+          />
+        </g>
+
+        <!-- 2. Shoulders (شانه - چپ و راست) -->
+        <g id="hotspot-shoulder" class="cursor-pointer" onclick="toggle('shoulder')">
+          <circle id="aura-shoulder-l" cx="112" cy="154" r="26" fill="url(#redAura)" style="display:none;" />
+          <circle id="aura-shoulder-r" cx="228" cy="154" r="26" fill="url(#redAura)" style="display:none;" />
+          <circle id="ring-shoulder-l" cx="112" cy="154" r="17" stroke="transparent" stroke-width="2.5" fill="transparent" />
+          <circle id="ring-shoulder-r" cx="228" cy="154" r="17" stroke="transparent" stroke-width="2.5" fill="transparent" />
+        </g>
+
+        <!-- 3. Elbows (آرنج - چپ و راست) -->
+        <g id="hotspot-elbow" class="cursor-pointer" onclick="toggle('elbow')">
+          <circle id="aura-elbow-l" cx="102" cy="226" r="22" fill="url(#redAura)" style="display:none;" />
+          <circle id="aura-elbow-r" cx="238" cy="226" r="22" fill="url(#redAura)" style="display:none;" />
+          <circle id="ring-elbow-l" cx="102" cy="226" r="14" stroke="transparent" stroke-width="2.5" fill="transparent" />
+          <circle id="ring-elbow-r" cx="238" cy="226" r="14" stroke="transparent" stroke-width="2.5" fill="transparent" />
+        </g>
+
+        <!-- 4. Wrists (مچ دست - چپ و راست) -->
+        <g id="hotspot-wrist" class="cursor-pointer" onclick="toggle('wrist')">
+          <circle id="aura-wrist-l" cx="96" cy="296" r="20" fill="url(#redAura)" style="display:none;" />
+          <circle id="aura-wrist-r" cx="244" cy="296" r="20" fill="url(#redAura)" style="display:none;" />
+          <circle id="ring-wrist-l" cx="96" cy="296" r="13" stroke="transparent" stroke-width="2.5" fill="transparent" />
+          <circle id="ring-wrist-r" cx="244" cy="296" r="13" stroke="transparent" stroke-width="2.5" fill="transparent" />
+        </g>
+
+        <!-- 5. Lower Back / Waist (کمر) -->
+        <g id="hotspot-lower_back" class="cursor-pointer" onclick="toggle('lower_back')">
+          <rect id="aura-lower_back" x="124" y="172" width="92" height="28" rx="14" fill="url(#redAura)" style="display:none;" />
+          <rect id="ring-lower_back" x="136" y="176" width="68" height="20" rx="10" stroke="transparent" stroke-width="2.5" fill="transparent" />
+        </g>
+
+        <!-- 6. Pelvis / Hips (لگن) -->
+        <g id="hotspot-pelvis" class="cursor-pointer" onclick="toggle('pelvis')">
+          <rect id="aura-pelvis" x="130" y="226" width="80" height="28" rx="14" fill="url(#redAura)" style="display:none;" />
+          <rect id="ring-pelvis" x="142" y="230" width="56" height="20" rx="10" stroke="transparent" stroke-width="2.5" fill="transparent" />
+        </g>
+
+        <!-- 7. Knees (زانو - چپ و راست) -->
+        <g id="hotspot-knee" class="cursor-pointer" onclick="toggle('knee')">
+          <circle id="aura-knee-l" cx="140" cy="328" r="22" fill="url(#redAura)" style="display:none;" />
+          <circle id="aura-knee-r" cx="200" cy="328" r="22" fill="url(#redAura)" style="display:none;" />
+          <circle id="ring-knee-l" cx="140" cy="328" r="14" stroke="transparent" stroke-width="2.5" fill="transparent" />
+          <circle id="ring-knee-r" cx="200" cy="328" r="14" stroke="transparent" stroke-width="2.5" fill="transparent" />
+        </g>
+
+        <!-- 8. Ankles (مچ پا - چپ و راست) -->
+        <g id="hotspot-ankle" class="cursor-pointer" onclick="toggle('ankle')">
+          <circle id="aura-ankle-l" cx="138" cy="392" r="22" fill="url(#redAura)" style="display:none;" />
+          <circle id="aura-ankle-r" cx="202" cy="392" r="22" fill="url(#redAura)" style="display:none;" />
+          <circle id="ring-ankle-l" cx="138" cy="392" r="14" stroke="transparent" stroke-width="2.5" fill="transparent" />
+          <circle id="ring-ankle-r" cx="202" cy="392" r="14" stroke="transparent" stroke-width="2.5" fill="transparent" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Toggle Buttons -->
+    <div class="hotspots-btn-row">
+      <button class="pill" onclick="toggle('neck')">گردن</button>
+      <button class="pill" onclick="toggle('shoulder')">شانه</button>
+      <button class="pill" onclick="toggle('elbow')">آرنج</button>
+      <button class="pill" onclick="toggle('wrist')">مچ دست</button>
+      <button class="pill" onclick="toggle('lower_back')">کمر</button>
+      <button class="pill" onclick="toggle('pelvis')">لگن</button>
+      <button class="pill" onclick="toggle('knee')">زانو</button>
+      <button class="pill" onclick="toggle('ankle')">مچ پا</button>
+    </div>
+  </div>
+
+  <script>
+    const activeZones = new Set();
+    function toggle(id) {
+      if (activeZones.has(id)) activeZones.delete(id);
+      else activeZones.add(id);
+      update();
+    }
+    function update() {
+      const zones = ['neck', 'shoulder', 'elbow', 'wrist', 'lower_back', 'pelvis', 'knee', 'ankle'];
+      zones.forEach(id => {
+        const isAct = activeZones.has(id);
+        const btn = Array.from(document.querySelectorAll('.pill')).find(b => b.innerText.includes(
+          id==='neck'?'گردن':id==='shoulder'?'شانه':id==='elbow'?'آرنج':id==='wrist'?'مچ دست':id==='lower_back'?'کمر':id==='pelvis'?'لگن':id==='knee'?'زانو':'مچ پا'
+        ));
+        if (btn) btn.classList.toggle('active', isAct);
+
+        // auras & rings
+        if (id === 'neck' || id === 'lower_back' || id === 'pelvis') {
+          const a = document.getElementById('aura-' + id);
+          const r = document.getElementById('ring-' + id);
+          if (a) a.style.display = isAct ? 'inline' : 'none';
+          if (r) {
+            r.setAttribute('stroke', isAct ? '#EF4444' : 'transparent');
+            r.setAttribute('fill', isAct ? 'rgba(239, 68, 68, 0.25)' : 'transparent');
+          }
+        } else {
+          ['l', 'r'].forEach(side => {
+            const a = document.getElementById(`aura-${id}-${side}`);
+            const r = document.getElementById(`ring-${id}-${side}`);
+            if (a) a.style.display = isAct ? 'inline' : 'none';
+            if (r) {
+              r.setAttribute('stroke', isAct ? '#EF4444' : 'transparent');
+              r.setAttribute('fill', isAct ? 'rgba(239, 68, 68, 0.25)' : 'transparent');
+            }
+          });
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -115,7 +115,20 @@ export function PasswordSignInSheet({ close, onPasskey }) {
     if (bad) { setErr(bad); return }
     setBusy(true); setErr(null)
     try { await signedIn(reset ? await passwordResetRedeem(n, code.trim(), next) : await passwordLogin(n, pw), close) }
-    catch (e) { setErr(passwordError(e)) }
+    catch (e) {
+      if (e?.status === 403 && (e?.data?.code === 'account_disabled' || e?.data?.banned)) {
+        useStore.getState().setBanInfo({
+          isBanned: true,
+          reason: e.data.reason || '',
+          banDate: e.data.banDate,
+          bannedBy: e.data.bannedBy,
+          userName: e.data.userName || n
+        })
+        close()
+        return
+      }
+      setErr(passwordError(e))
+    }
     finally { setBusy(false) }
   }
   return <>

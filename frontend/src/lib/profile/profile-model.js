@@ -76,11 +76,11 @@ export const DEFAULT_PROFILE = {
 }
 
 export const FITNESS_GOALS = [
-  { id: 'hypertrophy', labelFa: 'هایپرتروفی و عضله‌سازی', labelEn: 'Muscle Hypertrophy', desc: 'افزایش توده خالص عضلانی با تمرکز بر حجم و شدت بهینه', icon: 'figureStrength' },
-  { id: 'fat_loss', labelFa: 'چربی‌سوزی و کات بدنی', labelEn: 'Fat Loss & Definition', desc: 'کاهش درصد چربی و حفظ بافت عضلانی با کسری کالری هوشمند', icon: 'flame' },
-  { id: 'strength', labelFa: 'افزایش قدرت و رکورد', labelEn: 'Strength & Power', desc: 'ارتقای توان سیستم عصبی و رکوردهای پایه‌ای ۱RM', icon: 'bolt' },
-  { id: 'fitness', labelFa: 'تناسب اندام و سلامت عمومی', labelEn: 'General Fitness', desc: 'بهبود توان قلبی-عروقی، استقامت و سلامت متابولیک', icon: 'heart' },
-  { id: 'recovery', labelFa: 'بهبود خواب و ریکاوری', labelEn: 'Sleep & CNS Recovery', desc: 'بهینه‌سازی امواج خواب، کاهش کورتیزول و ریکاوری عصبی', icon: 'moon' },
+  { id: 'hypertrophy', labelFa: 'هایپرتروفی و عضله‌سازی', labelEn: 'Muscle Hypertrophy', desc: 'افزایش توده خالص عضلانی با تمرکز بر حجم و شدت بهینه', icon: 'figureStrength', badgeFa: 'حجم خالص', color: '#0284C7' },
+  { id: 'fat_loss', labelFa: 'چربی‌سوزی و کات بدنی', labelEn: 'Fat Loss & Definition', desc: 'کاهش درصد چربی و حفظ بافت عضلانی با کسری کالری هوشمند', icon: 'flame', badgeFa: 'کات عضلانی', color: '#F59E0B' },
+  { id: 'strength', labelFa: 'افزایش قدرت و رکورد', labelEn: 'Strength & Power', desc: 'ارتقای توان سیستم عصبی و رکوردهای پایه‌ای ۱RM', icon: 'bolt', badgeFa: 'توان انفجاری', color: '#8B5CF6' },
+  { id: 'fitness', labelFa: 'تناسب اندام و سلامت عمومی', labelEn: 'General Fitness', desc: 'بهبود توان قلبی-عروقی، استقامت و سلامت متابولیک', icon: 'heart', badgeFa: 'تندرستی پایدار', color: '#10B981' },
+  { id: 'recovery', labelFa: 'بهبود خواب و ریکاوری', labelEn: 'Sleep & CNS Recovery', desc: 'بهینه‌سازی امواج خواب، کاهش کورتیزول و ریکاوری عصبی', icon: 'moon', badgeFa: 'ریکاوری CNS', color: '#6366F1' },
 ]
 
 export const TRAINING_LEVELS = [
@@ -107,14 +107,14 @@ export const INJURY_OPTIONS = [
 ]
 
 export const SUPPLEMENT_OPTIONS = [
-  { id: 'whey', labelFa: 'پروتئین وی (Whey)', labelEn: 'Whey Protein', icon: 'flame' },
-  { id: 'creatine', labelFa: 'کراتین منوهیدرات', labelEn: 'Creatine Monohydrate', icon: 'bolt' },
-  { id: 'vitamin_c', labelFa: 'قرص جوشان ویتامین C', labelEn: 'Effervescent Vitamin C', icon: 'sun' },
-  { id: 'magnesium', labelFa: 'منیزیم / بیزگلیسینات', labelEn: 'Magnesium Bisglycinate', icon: 'moon' },
-  { id: 'electrolytes', labelFa: 'پودر یا جوشان الکترولیت ورزشی', labelEn: 'Hydration Electrolytes', icon: 'drop' },
-  { id: 'multivitamin', labelFa: 'مولتی‌ویتامین ورزشی', labelEn: 'Sport Multivitamin', icon: 'sparkles' },
-  { id: 'omega3', labelFa: 'امگا ۳ روغن ماهی', labelEn: 'Omega-3', icon: 'heart' },
-  { id: 'none', labelFa: 'هیچ دارویی یا مکملی مصرف نمی‌کنم', labelEn: 'None', exclusive: true },
+  { id: 'whey', labelFa: 'پروتئین وی (Whey)', labelEn: 'Whey Protein', icon: 'flame', badgeFa: 'عضله‌سازی', descFa: 'سنتز پروتئین و تسریع ریکاوری عضلانی' },
+  { id: 'creatine', labelFa: 'کراتین منوهیدرات', labelEn: 'Creatine Monohydrate', icon: 'bolt', badgeFa: 'قدرت و توان', descFa: 'افزایش ذخایر فسفاژن و توان انفجاری' },
+  { id: 'multivitamin', labelFa: 'مولتی‌ویتامین ورزشی', labelEn: 'Sport Multivitamin', icon: 'sparkles', badgeFa: 'تامین ریزمغذی‌ها', descFa: 'پشتیبانی از متابولیسم و سیستم ایمنی' },
+  { id: 'magnesium', labelFa: 'منیزیم / بیزگلیسینات', labelEn: 'Magnesium Bisglycinate', icon: 'moon', badgeFa: 'ریکاوری و خواب', descFa: 'ریلکسیشن عضلات و بهبود کیفیت خواب' },
+  { id: 'omega3', labelFa: 'امگا ۳ روغن ماهی', labelEn: 'Omega-3', icon: 'heart', badgeFa: 'مفاصل و قلب', descFa: 'کاهش التهاب و سلامت سیستم قلبی-عروقی' },
+  { id: 'electrolytes', labelFa: 'الکترولیت ورزشی', labelEn: 'Hydration Electrolytes', icon: 'drop', badgeFa: 'هیدراتاسیون', descFa: 'تعادل سدیم و پتاسیم حین تمرین سنگین' },
+  { id: 'vitamin_c', labelFa: 'ویتامین C جوشان', labelEn: 'Effervescent Vitamin C', icon: 'sun', badgeFa: 'آنتی‌اکسیدان', descFa: 'کاهش استرس اکسیداتیو و تقویت ایمنی' },
+  { id: 'none', labelFa: 'هیچ دارویی یا مکملی مصرف نمی‌کنم', labelEn: 'None', icon: 'check', badgeFa: 'طبیعی', descFa: 'تغذیه ۱۰۰٪ طبیعی از سفره روزانه', exclusive: true },
 ]
 
 export const OCCUPATION_OPTIONS = [
@@ -143,20 +143,44 @@ export const SPECIALTY_OPTIONS = [
 ]
 
 export const CHALLENGE_OPTIONS = [
-  { id: 'motivation', labelFa: 'عدم انگیزه و هدف مشخص' },
-  { id: 'cost', labelFa: 'هزینه تمرین' },
-  { id: 'time', labelFa: 'عدم وجود زمان کافی' },
-  { id: 'equipment', labelFa: 'عدم وجود تجهیزات' },
-  { id: 'coach', labelFa: 'عدم وجود مربی آگاه' },
-  { id: 'consistency', labelFa: 'عدم ثبات در تمرین' },
-  { id: 'other', labelFa: 'دلایل دیگر...' },
+  { id: 'motivation', labelFa: 'عدم انگیزه و هدف مشخص', icon: 'bolt', descFa: 'نیاز به ردیابی پیشرفت و ایجاد انگیزه پایدار' },
+  { id: 'cost', labelFa: 'هزینه‌های بالای مربی و باشگاه', icon: 'sparkles', descFa: 'به‌دنبال راهکاری باکیفیت و اقتصادی' },
+  { id: 'time', labelFa: 'عدم وجود زمان کافی و مشغله زیاد', icon: 'clock', descFa: 'نیازمند تمرینات بهینه و متناسب با وقت روزانه' },
+  { id: 'equipment', labelFa: 'عدم دسترسی به تجهیزات کافی', icon: 'dumbbell', descFa: 'نیاز به حرکات سازگار با ابزارهای در دسترس' },
+  { id: 'coach', labelFa: 'عدم وجود مربی آگاه و راهنما', icon: 'user', descFa: 'نیاز به برنامه‌ریزی علمی و هوشمند' },
+  { id: 'consistency', labelFa: 'عدم ثبات و استمرار در تمرین', icon: 'refresh', descFa: 'سختی در نگه‌داشتن ریتم منظم تمرین' },
+  { id: 'other', labelFa: 'دلایل دیگر...', icon: 'sparkles', descFa: 'سایر چالش‌های شخصی مسیر سلامت' },
 ]
 
 export const EXPERIENCE_YEARS_OPTIONS = [
-  { id: 'under_1y', labelFa: 'کمتر از ۱ سال' },
-  { id: '1_to_2y', labelFa: '۱ تا ۲ سال' },
-  { id: '2_to_4y', labelFa: '۲ تا ۴ سال' },
-  { id: 'over_4y', labelFa: 'بیشتر از ۴ سال' },
+  {
+    id: 'under_1y',
+    labelFa: 'کمتر از ۱ سال',
+    levelFa: 'تازه‌کار',
+    descFa: 'شروع تازه یا وقفه طولانی — فرم و مبانی پایه',
+    icon: 'seedling',
+  },
+  {
+    id: '1_to_2y',
+    labelFa: '۱ تا ۲ سال',
+    levelFa: 'متوسط',
+    descFa: 'آشنا با حرکات و اجرای منظم برنامه',
+    icon: 'dumbbell',
+  },
+  {
+    id: '2_to_4y',
+    labelFa: '۲ تا ۴ سال',
+    levelFa: 'پیشرفته',
+    descFa: 'تسلط بر تکنیک‌ها و رکوردگیری مستمر',
+    icon: 'bolt',
+  },
+  {
+    id: 'over_4y',
+    labelFa: 'بیشتر از ۴ سال',
+    levelFa: 'حرفه‌ای',
+    descFa: 'سابقه بالا و تسلط تخصصی بر تمرینات',
+    icon: 'trophy',
+  },
 ]
 
 export const DAILY_ACTIVITY_INTENSITY_OPTIONS = [
@@ -168,42 +192,46 @@ export const DAILY_ACTIVITY_INTENSITY_OPTIONS = [
 ]
 
 export const DIETARY_STYLE_OPTIONS = [
-  { id: 'keto', labelFa: 'کتوژنیک' },
-  { id: 'fasting', labelFa: 'فستینگ' },
-  { id: 'vegetarian', labelFa: 'گیاه‌خواری' },
-  { id: 'vegan', labelFa: 'وگان' },
-  { id: 'none', labelFa: 'بدون رژیم' },
-  { id: 'other', labelFa: 'سایر' },
+  { id: 'keto', labelFa: 'کتوژنیک', icon: 'flame', descFa: 'چربی بالا، کربوهیدرات بسیار کم', badgeFa: 'کتوزیس' },
+  { id: 'fasting', labelFa: 'فستینگ (ناشتایی)', icon: 'clock', descFa: 'پنجره غذا خوردن و ناشتایی ۱۶/۸', badgeFa: 'ناشتایی' },
+  { id: 'vegetarian', labelFa: 'گیاه‌خواری (وجترین)', icon: 'leaf', descFa: 'پروتئین گیاهی، لبنیات و تخم‌مرغ', badgeFa: 'وجترین' },
+  { id: 'vegan', labelFa: 'وگان (کاملاً گیاهی)', icon: 'sparkles', descFa: '۱۰۰٪ گیاهی بدون فرآورده‌های حیوانی', badgeFa: 'گیاهی' },
+  { id: 'none', labelFa: 'بدون رژیم خاص', icon: 'utensils', descFa: 'تغذیه آزاد، متوازن و روزمره', badgeFa: 'آزاد' },
+  { id: 'other', labelFa: 'سایر الگوها', icon: 'bolt', descFa: 'رژیم‌های متناوب، تفکیکی یا ویژه', badgeFa: 'تلفیقی' },
 ]
 
 export const WORKOUT_LOCATION_OPTIONS = [
-  { id: 'commercial_gym', labelFa: 'باشگاه بزرگ' },
-  { id: 'home_gym', labelFa: 'باشگاه خانگی' },
-  { id: 'private_gym', labelFa: 'باشگاه شخصی' },
-  { id: 'home', labelFa: 'در خانه' },
-  { id: 'outdoor', labelFa: 'فضای باز' },
+  { id: 'commercial_gym', labelFa: 'باشگاه بزرگ و مجهز', icon: 'dumbbell', badgeFa: 'کامل‌ترین تجهیزات', descFa: 'دستگاه‌های سیم‌کش، اسمیت، رک و وزنه‌های آزاد' },
+  { id: 'home_gym', labelFa: 'باشگاه خانگی (Home Gym)', icon: 'home', badgeFa: 'نیمه مجهز', descFa: 'میز پرس، هالتر، دمبل‌های متغیر یا کتل‌بل' },
+  { id: 'home', labelFa: 'منزل با تجهیزات سبک', icon: 'figureStrength', badgeFa: 'وزن بدن و کش', descFa: 'کالیستنیکس، کش‌های مقاومتی و مت ورزشی' },
+  { id: 'outdoor', labelFa: 'فضای باز و پارک', icon: 'sun', badgeFa: 'هوازی و کالیستنیکس', descFa: 'دویدن، پارالل، میله‌های بارفیکس و استقامتی' },
+  { id: 'private_gym', labelFa: 'باشگاه خصوصی / شخصی', icon: 'sparkles', badgeFa: 'اختصاصی', descFa: 'استودیوهای شخصی با مربی و تجهیزات منتخب' },
 ]
 
 export const ACCESSIBLE_EQUIPMENT_OPTIONS = [
-  { id: 'barbell', labelFa: 'هالتر و صفحه وزنه‌ها' },
+  { id: 'barbell', labelFa: 'هالتر و صفحه‌های وزنه' },
   { id: 'dumbbell', labelFa: 'دمبل‌های متغیر یا ثابت' },
-  { id: 'machines', labelFa: 'دستگاه‌های سیم‌کش و اهرمی' },
+  { id: 'cable', labelFa: 'دستگاه‌های سیم‌کش و کراس‌اور' },
+  { id: 'machine', labelFa: 'دستگاه‌های بدنسازی و وزنه ثابت' },
+  { id: 'leverage machine', labelFa: 'دستگاه‌های اهرمی و وزنه‌آزاد' },
+  { id: 'smith machine', labelFa: 'دستگاه اسمیت' },
+  { id: 'bench', labelFa: 'نیمکت مدرج یا تخت' },
+  { id: 'pull-up bar', labelFa: 'میله بارفیکس یا پارالل' },
   { id: 'kettlebell', labelFa: 'کتل‌بل' },
-  { id: 'pullup_bar', labelFa: 'میله بارفیکس یا پارالل' },
-  { id: 'resistance_bands', labelFa: 'کش‌های مقاومتی پیلاتس/لوپ' },
-  { id: 'bodyweight_only', labelFa: 'فقط وزن بدن (بدون وسیله)' },
+  { id: 'band', labelFa: 'کش‌های مقاومتی و لوپ' },
+  { id: 'body weight', labelFa: 'تمرینات وزن بدن (کالیستنیکس)' },
 ]
 
 export const GYM_MACHINES_OPTIONS = [
-  { id: 'cables', labelFa: 'دستگاه‌های سیم‌کش و کراس‌اور', icon: 'refresh', equipment: ['machines'] },
-  { id: 'smith', labelFa: 'دستگاه اسمیت (Smith Machine)', icon: 'figureStrength', equipment: ['machines', 'barbell'] },
-  { id: 'barbell_racks', labelFa: 'هالتر آزاد، نیمکت و رک اسکوات', icon: 'dumbbell', equipment: ['barbell'] },
-  { id: 'dumbbells', labelFa: 'دمبل‌های متغیر و ثابت', icon: 'dumbbell', equipment: ['dumbbell'] },
-  { id: 'leg_machines', labelFa: 'دستگاه‌های پا (پرس پا، هاگ، جلو/پشت‌ران)', icon: 'figureRun', equipment: ['machines'] },
-  { id: 'plate_loaded', labelFa: 'دستگاه‌های اهرمی و وزنه‌آزاد (Plate-Loaded)', icon: 'bolt', equipment: ['machines'] },
-  { id: 'pullup_dips', labelFa: 'میله بارفیکس و پارالل (دیپ)', icon: 'figureStrength', equipment: ['pullup_bar'] },
-  { id: 'bands_kettlebell', labelFa: 'کش‌های لوپ/پیلاتس و کتل‌بل', icon: 'sparkles', equipment: ['resistance_bands', 'kettlebell'] },
-  { id: 'bodyweight', labelFa: 'تمرین با وزن بدن (کالیستنیکس)', icon: 'heart', equipment: ['bodyweight_only'] },
+  { id: 'cables', labelFa: 'دستگاه‌های سیم‌کش و کراس‌اور', icon: 'refresh', equipment: ['cable', 'machine'] },
+  { id: 'smith', labelFa: 'دستگاه اسمیت (Smith Machine)', icon: 'figureStrength', equipment: ['smith machine', 'machine', 'barbell', 'bench'] },
+  { id: 'barbell_racks', labelFa: 'هالتر آزاد، نیمکت و رک اسکوات', icon: 'dumbbell', equipment: ['barbell', 'bench'] },
+  { id: 'dumbbells', labelFa: 'دمبل‌های متغیر و ثابت', icon: 'dumbbell', equipment: ['dumbbell', 'bench'] },
+  { id: 'leg_machines', labelFa: 'دستگاه‌های پا (پرس پا، هاگ، جلو/پشت‌ران)', icon: 'figureRun', equipment: ['machine', 'leverage machine'] },
+  { id: 'plate_loaded', labelFa: 'دستگاه‌های اهرمی و وزنه‌آزاد (Plate-Loaded)', icon: 'bolt', equipment: ['leverage machine', 'machine'] },
+  { id: 'pullup_dips', labelFa: 'میله بارفیکس و پارالل (دیپ)', icon: 'figureStrength', equipment: ['pull-up bar', 'body weight'] },
+  { id: 'bands_kettlebell', labelFa: 'کش‌های لوپ/پیلاتس و کتل‌بل', icon: 'sparkles', equipment: ['band', 'kettlebell'] },
+  { id: 'bodyweight', labelFa: 'تمرین با وزن بدن (کالیستنیکس)', icon: 'heart', equipment: ['body weight'] },
 ]
 
 export const MUSCLE_ZONES_FRONT = [
@@ -415,30 +443,29 @@ export const PROGRESSIVE_TIERS = {
   },
 }
 
-export const TOTAL_QUESTIONNAIRE_QUESTIONS = 18
+export const TOTAL_QUESTIONNAIRE_QUESTIONS = 17
 
 /**
- * 18-step Comprehensive Body & Fitness Analysis Step Definitions
+ * 17-step Comprehensive Body & Fitness Analysis Step Definitions
  */
 export const QUESTIONNAIRE_STEPS = [
   { index: 0, key: 'occupation', titleFa: 'شغل و سبک زندگی', check: p => Boolean((p.occupation || p.specialty) && String(p.occupation || p.specialty).trim()) },
   { index: 1, key: 'identity', titleFa: 'مشخصات هویتی و کاراکتر سه‌بعدی', check: p => Boolean(p.fullName && String(p.fullName).trim()) },
   { index: 2, key: 'challenge', titleFa: 'بزرگ‌ترین چالش', check: p => Boolean(p.biggestChallenge && String(p.biggestChallenge).trim()) },
   { index: 3, key: 'experience', titleFa: 'سابقه تمرین', check: p => Boolean(p.trainingExperienceRange || p.trainingExperience || p.experienceYears != null) },
-  { index: 4, key: 'activity', titleFa: 'سطح فعالیت روزمره', check: p => Boolean(p.dailyActivityIntensity || p.dailyActivityLevel || p.dailyActivity) },
-  { index: 5, key: 'goal', titleFa: 'هدف اصلی فیتنس', check: p => Boolean(p.goal && String(p.goal).trim()) },
-  { index: 6, key: 'height', titleFa: 'قد و استایل بدنی', check: p => Boolean(p.heightCm && Number(p.heightCm) > 0) },
-  { index: 7, key: 'weight', titleFa: 'وزن، هدف وزنی و BMI', check: p => Boolean(p.weightKg && Number(p.weightKg) > 0) },
-  { index: 8, key: 'measurements', titleFa: 'اندازه‌گیری ابعاد بدن', check: p => Boolean(p.bodyMeasurements && Object.keys(p.bodyMeasurements).length > 0) },
-  { index: 9, key: 'circadian', titleFa: 'ریتم خواب و بیداری', check: p => Boolean(p.wakeTime && p.sleepTime) },
-  { index: 10, key: 'diet', titleFa: 'سبک و الگوی تغذیه', check: p => Boolean(p.dietaryStyle && String(p.dietaryStyle).trim()) },
-  { index: 11, key: 'location', titleFa: 'محل تمرین', check: p => Boolean(p.workoutLocation || p.workoutEnvironment) },
-  { index: 12, key: 'machines', titleFa: 'دستگاه‌ها و تجهیزات تمرینی', check: p => Boolean((Array.isArray(p.preferredMachines) && p.preferredMachines.length > 0) || (Array.isArray(p.accessibleEquipment) && p.accessibleEquipment.length > 0)) },
-  { index: 13, key: 'workoutDays', titleFa: 'روزهای تمرین در هفته', check: p => Boolean(p.workoutDaysPerWeek != null && Number(p.workoutDaysPerWeek) > 0) },
-  { index: 14, key: 'duration', titleFa: 'مدت هر جلسه تمرینی', check: p => Boolean(p.sessionDurationMinutes || p.sessionDuration) },
-  { index: 15, key: 'muscles', titleFa: 'عضلات هدف و تمرکز', check: p => Boolean(Array.isArray(p.focusMuscles) && p.focusMuscles.length > 0) },
-  { index: 16, key: 'injuries', titleFa: 'سابقه آسیب‌دیدگی', check: p => Boolean(p.hasInjuries !== undefined && p.hasInjuries !== null) },
-  { index: 17, key: 'supplements', titleFa: 'مکمل‌های مصرفی', check: p => Boolean(Array.isArray(p.supplements) && p.supplements.length > 0) },
+  { index: 4, key: 'goal', titleFa: 'هدف اصلی فیتنس', check: p => Boolean(p.goal && String(p.goal).trim()) },
+  { index: 5, key: 'height', titleFa: 'قد و استایل بدنی', check: p => Boolean(p.heightCm && Number(p.heightCm) > 0) },
+  { index: 6, key: 'weight', titleFa: 'وزن، هدف وزنی و BMI', check: p => Boolean(p.weightKg && Number(p.weightKg) > 0) },
+  { index: 7, key: 'measurements', titleFa: 'اندازه‌گیری ابعاد بدن', check: p => Boolean(p.bodyMeasurements && Object.keys(p.bodyMeasurements).length > 0) },
+  { index: 8, key: 'circadian', titleFa: 'ریتم خواب و بیداری', check: p => Boolean(p.wakeTime && p.sleepTime) },
+  { index: 9, key: 'diet', titleFa: 'سبک و الگوی تغذیه', check: p => Boolean(p.dietaryStyle && String(p.dietaryStyle).trim()) },
+  { index: 10, key: 'location', titleFa: 'محل تمرین', check: p => Boolean(p.workoutLocation || p.workoutEnvironment) },
+  { index: 11, key: 'machines', titleFa: 'دستگاه‌ها و تجهیزات تمرینی', check: p => Boolean((Array.isArray(p.preferredMachines) && p.preferredMachines.length > 0) || (Array.isArray(p.accessibleEquipment) && p.accessibleEquipment.length > 0)) },
+  { index: 12, key: 'workoutDays', titleFa: 'روزهای تمرین در هفته', check: p => Boolean(p.workoutDaysPerWeek != null && Number(p.workoutDaysPerWeek) > 0) },
+  { index: 13, key: 'duration', titleFa: 'مدت هر جلسه تمرینی', check: p => Boolean(p.sessionDurationMinutes || p.sessionDuration) },
+  { index: 14, key: 'muscles', titleFa: 'عضلات هدف و تمرکز', check: p => Boolean(Array.isArray(p.focusMuscles) && p.focusMuscles.length > 0) },
+  { index: 15, key: 'injuries', titleFa: 'سابقه آسیب‌دیدگی', check: p => Boolean(p.hasInjuries !== undefined && p.hasInjuries !== null) },
+  { index: 16, key: 'supplements', titleFa: 'مکمل‌های مصرفی', check: p => Boolean(Array.isArray(p.supplements) && p.supplements.length > 0) },
 ]
 
 /**
@@ -450,21 +477,20 @@ export function getFirstIncompleteStep(profile = {}) {
   if (!p.fullName || !String(p.fullName).trim()) return 1
   if (!p.biggestChallenge || !String(p.biggestChallenge).trim()) return 2
   if (!p.trainingExperienceRange && !p.trainingExperience && p.experienceYears == null) return 3
-  if (!p.dailyActivityIntensity && !p.dailyActivityLevel && !p.dailyActivity) return 4
-  if (!p.goal || !String(p.goal).trim()) return 5
-  if (!p.heightCm || Number(p.heightCm) <= 0) return 6
-  if (!p.weightKg || Number(p.weightKg) <= 0) return 7
-  if (!p.wakeTime || !p.sleepTime) return 9
-  if (!p.dietaryStyle || !String(p.dietaryStyle).trim()) return 10
-  if (!p.workoutLocation && !p.workoutEnvironment) return 11
+  if (!p.goal || !String(p.goal).trim()) return 4
+  if (!p.heightCm || Number(p.heightCm) <= 0) return 5
+  if (!p.weightKg || Number(p.weightKg) <= 0) return 6
+  if (!p.wakeTime || !p.sleepTime) return 8
+  if (!p.dietaryStyle || !String(p.dietaryStyle).trim()) return 9
+  if (!p.workoutLocation && !p.workoutEnvironment) return 10
   if ((!Array.isArray(p.preferredMachines) || p.preferredMachines.length === 0) &&
-      (!Array.isArray(p.accessibleEquipment) || p.accessibleEquipment.length === 0)) return 12
-  if (p.workoutDaysPerWeek == null || Number(p.workoutDaysPerWeek) <= 0) return 13
-  if (!p.sessionDurationMinutes && !p.sessionDuration) return 14
-  if (!Array.isArray(p.focusMuscles) || p.focusMuscles.length === 0) return 15
-  if (p.hasInjuries === undefined || p.hasInjuries === null) return 16
-  if (!Array.isArray(p.supplements) || p.supplements.length === 0) return 17
-  if (!p.bodyMeasurements || Object.keys(p.bodyMeasurements).length === 0) return 8
+      (!Array.isArray(p.accessibleEquipment) || p.accessibleEquipment.length === 0)) return 11
+  if (p.workoutDaysPerWeek == null || Number(p.workoutDaysPerWeek) <= 0) return 12
+  if (!p.sessionDurationMinutes && !p.sessionDuration) return 13
+  if (!Array.isArray(p.focusMuscles) || p.focusMuscles.length === 0) return 14
+  if (p.hasInjuries === undefined || p.hasInjuries === null) return 15
+  if (!Array.isArray(p.supplements) || p.supplements.length === 0) return 16
+  if (!p.bodyMeasurements || Object.keys(p.bodyMeasurements).length === 0) return 7
   return 0
 }
 

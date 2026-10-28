@@ -34,6 +34,8 @@ export default function CalorieTodayCard({ S, todayISO }) {
   const proteinPct = Math.min(100, Math.round(((totals.protein || 0) / (goals.proteinGrams || 1)) * 100))
   const carbsPct = Math.min(100, Math.round(((totals.carbs || 0) / (goals.carbsGrams || 1)) * 100))
   const fatPct = Math.min(100, Math.round(((totals.fat || 0) / (goals.fatGrams || 1)) * 100))
+  const targetFiber = goals.fiberGrams || 28
+  const fiberPct = Math.min(100, Math.round(((totals.fiber || 0) / (targetFiber || 1)) * 100))
 
   const healthDaily = S?.healthMetrics?.dailySummaries?.[dateStr]
   const steps = healthDaily?.steps || 0
@@ -162,8 +164,8 @@ export default function CalorieTodayCard({ S, todayISO }) {
         </div>
       </div>
 
-      {/* 3. Tactile 3-Macro Progress Grid (Protein, Carbs, Fats) */}
-      <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-black/5 dark:border-white/5">
+      {/* 3. Tactile 4-Indicator Macro & Fiber Grid (Protein, Carbs, Fats, Fiber) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-black/5 dark:border-white/5">
         {/* Protein Macro */}
         <div className="relative p-2.5 rounded-2xl bg-gradient-to-b from-sky-500/[0.07] via-[var(--surface-2)] to-[var(--surface-2)] border border-sky-500/20 dark:border-sky-400/15 flex flex-col justify-between overflow-hidden">
           <div className="flex items-center justify-between text-[11px]">
@@ -235,6 +237,31 @@ export default function CalorieTodayCard({ S, todayISO }) {
             {toFaNum(totals.fat)}{' '}
             <span className="text-[9.5px] font-medium text-[var(--label-3)]">
               / {toFaNum(goals.fatGrams)}g
+            </span>
+          </div>
+        </div>
+
+        {/* Fiber Macro */}
+        <div className="relative p-2.5 rounded-2xl bg-gradient-to-b from-emerald-500/[0.07] via-[var(--surface-2)] to-[var(--surface-2)] border border-emerald-500/20 dark:border-emerald-400/15 flex flex-col justify-between overflow-hidden">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-bold text-[var(--label-2)] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {isFa ? 'فیبر سلامت' : 'Fiber'}
+            </span>
+            <span className="font-black text-emerald-500 text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/10">
+              {toFaNum(fiberPct)}٪
+            </span>
+          </div>
+          <div className="my-2 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden p-[1px]">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_6px_rgba(16,185,129,0.5)] transition-all duration-300"
+              style={{ width: `${fiberPct}%` }}
+            />
+          </div>
+          <div className="text-[12px] font-black text-[var(--label)] leading-none">
+            {toFaNum(totals.fiber || 0)}{' '}
+            <span className="text-[9.5px] font-medium text-[var(--label-3)]">
+              / {toFaNum(targetFiber)}g
             </span>
           </div>
         </div>

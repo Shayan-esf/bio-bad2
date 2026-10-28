@@ -370,6 +370,93 @@ export default function NutritionAnalyticsView() {
     return { avgGlasses, avgLiters, avgMl }
   }, [S?.hydration, caloriesState.waterGlassesByDate, dailyRangeData])
 
+  // Food Diversity & Micronutrient Quality Analysis across dailyRangeData
+  const foodDiversity = useMemo(() => {
+    const slots = ['breakfast', 'lunch', 'dinner', 'snack']
+    const uniqueFoodsMap = new Map()
+    let totalFiberSum = 0
+    let daysWithLogs = 0
+
+    const groups = {
+      protein: { count: 0, labelFa: 'منابع پروتئین و حبوبات', icon: '🍗' },
+      greens: { count: 0, labelFa: 'سبزیجات و سالادها', icon: '🥗' },
+      fruits: { count: 0, labelFa: 'میوه‌ها و آنتی‌اکسیدان', icon: '🍎' },
+      grains: { count: 0, labelFa: 'غلات و کربوهیدرات کمپلکس', icon: '🌾' },
+      healthy_fats: { count: 0, labelFa: 'لبنیات، مغزها و چربی سالم', icon: '🥑' },
+    }
+
+    for (const d of dailyRangeData) {
+      const dayData = days[d.dateIso]
+      if (!dayData) continue
+      let dayLogged = false
+      let dayFiber = 0
+
+      for (const slot of slots) {
+        const items = dayData[slot] || []
+        for (const it of items) {
+          if (it.consumed === false) continue
+          dayLogged = true
+          const name = it.nameFa || it.nameEn || it.name || 'غذا'
+          uniqueFoodsMap.set(name, (uniqueFoodsMap.get(name) || 0) + 1)
+
+          const cat = (it.category || '').toLowerCase()
+          const n = name.toLowerCase()
+
+          // Categorization heuristic
+          if (cat.includes('salad') || cat.includes('veg') || n.includes('سالاد') || n.includes('سبزی') || n.includes('بروکلی') || n.includes('خیار') || n.includes('گوجه') || n.includes('کاهو') || n.includes('اسفناج')) {
+            groups.greens.count++
+          } else if (cat.includes('fruit') || n.includes('سیب') || n.includes('موز') || n.includes('پرتقال') || n.includes('خرما') || n.includes('توت') || n.includes('میوه')) {
+            groups.fruits.count++
+          } else if (cat.includes('protein') || cat.includes('meat') || n.includes('مرغ') || n.includes('ماهی') || n.includes('گوشت') || n.includes('تخم‌مرغ') || n.includes('وی') || n.includes('استیک') || n.includes('تن')) {
+            groups.protein.count++
+          } else if (cat.includes('grain') || cat.includes('bread') || n.includes('برنج') || n.includes('نان') || n.includes('جو') || n.includes('سیب‌زمینی') || n.includes('ماکارونی') || n.includes('کینوا')) {
+            groups.grains.count++
+          } else {
+            groups.healthy_fats.count++
+          }
+
+          dayFiber += (it.fiber || (it.carbs > 15 ? Math.round(it.carbs * 0.08 * 10) / 10 : 0))
+        }
+      }
+
+      if (dayLogged) {
+        daysWithLogs++
+        totalFiberSum += dayFiber
+      }
+    }
+
+    const uniqueCount = uniqueFoodsMap.size
+    const activeGroupsCount = Object.values(groups).filter(g => g.count > 0).length
+    const avgDailyFiber = daysWithLogs > 0 ? Math.round((totalFiberSum / daysWithLogs) * 10) / 10 : 0
+
+    // Diversity Score 0 to 10
+    let score = 0
+    if (uniqueCount >= 18) score += 5
+    else if (uniqueCount >= 12) score += 4
+    else if (uniqueCount >= 8) score += 3
+    else if (uniqueCount >= 4) score += 2
+    else if (uniqueCount > 0) score += 1
+
+    score += Math.min(5, activeGroupsCount)
+
+    return {
+      daysWithLogs,
+      uniqueCount,
+      activeGroupsCount,
+      totalGroups: 5,
+      groups,
+      avgDailyFiber,
+      score: Math.min(10, score),
+      uniqueFoods: Array.from(uniqueFoodsMap.entries()).slice(0, 10).map(([name, count]) => ({ name, count })),
+      statusFa: score >= 8
+        ? 'تنوع غذایی عالی (پوشش کامل تمام گروه‌های تغذیه و سلامت میکروبیوم)'
+        : score >= 5
+        ? 'تنوع متوسط (بهبود مصرف سبزیجات، میوه‌ها و ریزمغذی‌ها توصیه می‌شود)'
+        : 'تنوع محدود (تغذیه یکنواخت؛ تنوع بیشتر به کاهش التهاب و جذب بهتر کمک می‌کند)',
+      statusEn: score >= 8 ? 'High Diversity' : score >= 5 ? 'Moderate Diversity' : 'Low Diversity',
+    }
+  }, [dailyRangeData, days])
+
   // Copy share report
   const handleShareReport = () => {
     const summaryText = isFa
@@ -891,7 +978,92 @@ export default function NutritionAnalyticsView() {
         </div>
       </div>
 
-      {/* 7. Adaptive Metabolism & Weight Correlation */}
+      {/* 7. Food Diversity, Fiber & Nutritional Quality Radar */}
+      <div className="card card-spec p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2.5">
+            <CardIcon name="sparkles" tone="purple" size="md" />
+            <div>
+              <h3 className="text-base font-black text-[var(--label)] m-0">
+                {isFa ? 'تنوع غذایی و غنای میکروبیوم' : 'Food Diversity & Quality'}
+              </h3>
+              <span className="text-xs text-[var(--label-2)]">
+                {isFa ? 'پایش تنوع ۵ گروه اصلی غذایی و دریافت فیبر' : 'Diversity score across 5 primary food groups'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black bg-purple-500/15 text-purple-600 dark:text-purple-400">
+            <span>{toPersianDigits(foodDiversity.score)}/۱۰</span>
+            <span className="text-[10px] font-normal">{isFa ? 'امتیاز' : 'Score'}</span>
+          </div>
+        </div>
+
+        {/* Top Summary Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 py-2 border-b border-black/[0.04] dark:border-white/[0.05]">
+          <div className="p-2.5 rounded-2xl bg-[var(--surface-2)]">
+            <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'پوشش گروه‌ها' : 'Groups Covered'}</span>
+            <div className="text-lg font-black text-[var(--label)] mt-0.5">
+              {toPersianDigits(foodDiversity.activeGroupsCount)} / {toPersianDigits(foodDiversity.totalGroups)}
+            </div>
+            <span className="text-[10px] text-[var(--label-3)]">{isFa ? 'گروه غذایی فعال' : 'Active food groups'}</span>
+          </div>
+
+          <div className="p-2.5 rounded-2xl bg-[var(--surface-2)]">
+            <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'غذاهای مجزا' : 'Unique Foods'}</span>
+            <div className="text-lg font-black text-[var(--label)] mt-0.5">
+              {toPersianDigits(foodDiversity.uniqueCount)}
+            </div>
+            <span className="text-[10px] text-[var(--label-3)]">{isFa ? 'منبع غذایی مختلف' : 'Distinct food sources'}</span>
+          </div>
+
+          <div className="p-2.5 rounded-2xl bg-[var(--surface-2)] col-span-2 sm:col-span-1">
+            <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'میانگین فیبر روزانه' : 'Avg Daily Fiber'}</span>
+            <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+              {toPersianDigits(foodDiversity.avgDailyFiber)} g
+            </div>
+            <span className="text-[10px] text-[var(--label-3)]">{isFa ? 'هدف بهینه: ۲۵-۳۵g' : 'Optimal: 25-35g'}</span>
+          </div>
+        </div>
+
+        {/* 5-Group Pills */}
+        <div className="mt-3">
+          <div className="text-xs font-bold text-[var(--label-2)] mb-2">
+            {isFa ? 'پوشش سبد غذایی در این بازه:' : 'Food basket coverage:'}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            {Object.entries(foodDiversity.groups).map(([key, grp]) => {
+              const active = grp.count > 0
+              return (
+                <div
+                  key={key}
+                  className={`p-2 rounded-xl border flex items-center gap-2 text-xs transition-colors ${
+                    active
+                      ? 'bg-purple-500/[0.06] border-purple-500/20 text-[var(--label)]'
+                      : 'bg-black/[0.02] dark:bg-white/[0.02] border-transparent text-[var(--label-3)] opacity-60'
+                  }`}
+                >
+                  <span className="text-base">{grp.icon}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold truncate text-[11px]">{isFa ? grp.labelFa : key}</div>
+                    <div className="text-[9.5px] opacity-75">
+                      {active ? (isFa ? `${toPersianDigits(grp.count)} ثبت` : `${grp.count} logs`) : (isFa ? 'بدون ثبت' : 'No logs')}
+                    </div>
+                  </div>
+                  {active && <span className="text-emerald-500 font-black text-xs">✓</span>}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Status Insight Banner */}
+        <div className="mt-3 p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/15 text-[11.5px] leading-relaxed text-purple-900 dark:text-purple-200 font-medium">
+          💡 {isFa ? foodDiversity.statusFa : foodDiversity.statusEn}
+        </div>
+      </div>
+
+      {/* 8. Adaptive Metabolism & Weight Correlation */}
       {weightCorrelation && (
         <div className="card card-spec p-4">
           <div className="flex items-center justify-between mb-2">

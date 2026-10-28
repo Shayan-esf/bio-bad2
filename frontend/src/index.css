@@ -6627,6 +6627,13 @@ body.no-tabbar.resting.resting-pacer #app {
 
 .sheet:has(.comprehensive-analysis-sheet) {
   background: var(--surface-card);
+  height: 92vh;
+  height: min(92vh, calc(100dvh - var(--sat) - 8px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: 6px;
+  padding-bottom: max(16px, calc(12px + var(--sab)));
 }
 
 @keyframes sheetup {

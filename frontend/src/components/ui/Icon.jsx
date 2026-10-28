@@ -86,6 +86,7 @@ const P = {
   play: <path d="M8.4 5.6 18 12l-9.6 6.4Z" />,
   pause: <path d="M9.4 5.8v12.4M14.6 5.8v12.4" />,
   skipForward: <><path d="M6.4 5.8 15.2 12l-8.8 6.2Z" /><path d="M18.2 5.8v12.4" /></>,
+  skipBack: <><path d="M17.6 5.8 8.8 12l8.8 6.2Z" /><path d="M5.8 5.8v12.4" /></>,
   reset: <><path d="M4.4 12a7.6 7.6 0 1 0 2.3-5.4" /><path d="M4 4.4v4.4h4.4" /></>,
   repeat: <><path d="m17 2 4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></>,
   // undo: an arrow curling back to the start
@@ -298,6 +299,10 @@ P.bale = <><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.18 1.9 5.82L2.5 21.5l3.8
   P['volume-mute'] = P.volumeMute
   P.sound = P.volume2
   P.audio = P.volume2
+  P.speakerWave = P.volume2
+  P['speaker-wave'] = P.volume2
+  P.speakerMute = P.volumeX
+  P['speaker-mute'] = P.volumeX
 
 
 

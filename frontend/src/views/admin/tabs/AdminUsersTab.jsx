@@ -356,7 +356,17 @@ export default function AdminUsersTab({
                         </span>
                       )}
                       {(!u.tier || u.tier === 'free') && <span className="adm-pill">رایگان</span>}
-                      {u.disabled && <span className="adm-pill bad">مسدود</span>}
+                      {u.disabled && (
+                        <span
+                          className="adm-pill bad"
+                          title={u.banReason ? `دلیل مسدودی: ${u.banReason}` : 'حساب مسدود است'}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                        >
+                          <Icon name="lock" size={11} />
+                          <span>مسدود</span>
+                          {u.banReason && <span style={{ opacity: 0.85, fontSize: 10 }}>({u.banReason.slice(0, 18)}{u.banReason.length > 18 ? '…' : ''})</span>}
+                        </span>
+                      )}
                     </div>
 
                     <div className="ss" style={{ fontSize: 12, color: 'var(--label-2)', marginTop: 2 }}>
@@ -364,6 +374,13 @@ export default function AdminUsersTab({
                         ? `در حال تمرین زنده: ${u.live.name || 'تمرین جاری'}`
                         : `${toPersianDigits(u.workouts ?? 0)} تمرین ثبت‌شده ${u.lastWorkout ? `· آخرین در ${fmtDate(u.lastWorkout)}` : ''} · همگام‌سازی: ${rel(u.lastSync)}`}
                     </div>
+
+                    {u.disabled && u.banReason && (
+                      <div style={{ fontSize: 11, color: 'var(--red)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <Icon name="info" size={12} />
+                        <span>دلیل مسدودی: {u.banReason}</span>
+                      </div>
+                    )}
 
                     {u.email && (
                       <div className="ss" title="sign-in e-mail" style={{ fontSize: 11.5, color: 'var(--label-3)', direction: 'ltr', textAlign: 'right' }}>

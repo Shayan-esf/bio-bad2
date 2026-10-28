@@ -18,6 +18,7 @@ const DEFAULT_CHECKIN_DOC = uid => ({
   version: 1,
   uid: String(uid || ''),
   checkins: [],
+  directive: null,
   updatedAt: null
 });
 
@@ -35,6 +36,7 @@ export function loadCheckinStore(uid) {
       version: 1,
       uid: String(uid),
       checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
+      directive: parsed.directive || null,
       updatedAt: parsed.updatedAt || null
     };
   } catch (err) {
@@ -52,11 +54,25 @@ export function saveCheckinStore(uid, doc) {
     version: 1,
     uid: String(uid),
     checkins: Array.isArray(doc.checkins) ? doc.checkins : [],
+    directive: doc.directive || null,
     updatedAt: new Date().toISOString()
   };
 
   atomicWrite(filePath, JSON.stringify(payload, null, 2));
   return payload;
+}
+
+export function saveDirective(uid, directiveData) {
+  const doc = loadCheckinStore(uid);
+  doc.directive = {
+    message: directiveData.message || '',
+    requiredTasks: Array.isArray(directiveData.requiredTasks) ? directiveData.requiredTasks : [],
+    coachName: directiveData.coachName || '',
+    coachId: directiveData.coachId || '',
+    updatedAt: new Date().toISOString()
+  };
+  saveCheckinStore(uid, doc);
+  return { ok: true, directive: doc.directive };
 }
 
 export function addCheckin(uid, checkinData) {

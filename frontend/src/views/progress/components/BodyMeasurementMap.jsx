@@ -128,6 +128,7 @@ export default function BodyMeasurementMap({
   onOpenGuide,
   measurements: propMeasurements,
   onMeasurementChange,
+  className = '',
 }) {
   const isFa = isFaLang()
   const S = useStore(s => s.S)
@@ -273,7 +274,7 @@ export default function BodyMeasurementMap({
   const isBilateral = Boolean(getBilateralPair(activeKey))
 
   return (
-    <div className="card card-spec measure-body-canvas-card">
+    <div className={`card card-spec measure-body-canvas-card ${className}`.trim()}>
       {/* Character Header Controls */}
       <div className="measure-body-header">
         <div className="measure-body-title-group">

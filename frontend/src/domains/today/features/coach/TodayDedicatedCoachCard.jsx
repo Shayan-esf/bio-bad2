@@ -1,17 +1,25 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useStore } from '../../../../store/core/useStore.js'
 import { useUI } from '../../../../store/ui/useUI.js'
 import Icon from '../../../../components/ui/Icon.jsx'
-import CoachWhistle3dSvg from '../../../../components/ui/CoachWhistle3dSvg.jsx'
 import DedicatedCoachSheet from '../../../../views/settings/DedicatedCoachSheet.jsx'
 import WeeklyCheckinSheet from '../checkin/WeeklyCheckinSheet.jsx'
 import { api } from '../../../../lib/api/api.js'
 import { fetchCheckins } from '../../../../lib/checkin/checkin-api.js'
 import { withProfileUpdated } from '../../../../lib/profile/profile-model.js'
-import { formatToman } from '../../../../lib/i18n/format.js'
+import { todayISO } from '../../../../lib/i18n/format.js'
 import { getLang } from '../../../../lib/i18n/i18n.js'
 
-export default function TodayDedicatedCoachCard({ className = '' }) {
+/**
+ * TodayDedicatedCoachCard
+ * ONLY displays when:
+ * 1. Coach assigned a new program, directive, or left feedback/notes
+ * 2. Coach in-flight request is pending review or was rejected
+ * 3. After workout, coach requested progress photos / check-in
+ *
+ * Otherwise remains completely hidden (returns null).
+ */
+export default function TodayDedicatedCoachCard({ className = '', isDoneToday = false }) {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const update = useStore(s => s.update)
@@ -22,17 +30,20 @@ export default function TodayDedicatedCoachCard({ className = '' }) {
   const activeCoachName = profile.dedicatedCoachName || user?.dedicatedCoachName
 
   const [myRequest, setMyRequest] = useState(null)
-  const [loadingRequest, setLoadingRequest] = useState(false)
   const [latestCheckin, setLatestCheckin] = useState(null)
+  const [directive, setDirective] = useState(null)
 
-  // Load latest weekly check-in if user has an active coach
+  // Load latest weekly check-in & directive if user has an active coach
   useEffect(() => {
     if (!activeCoachId && !activeCoachName) return
     let unmounted = false
     const loadCheckin = async () => {
       const res = await fetchCheckins()
-      if (!unmounted && res.ok && Array.isArray(res.checkins) && res.checkins.length > 0) {
-        setLatestCheckin(res.checkins[0])
+      if (!unmounted && res.ok) {
+        if (res.directive) setDirective(res.directive)
+        if (Array.isArray(res.checkins) && res.checkins.length > 0) {
+          setLatestCheckin(res.checkins[0])
+        }
       }
     }
     loadCheckin()
@@ -44,7 +55,6 @@ export default function TodayDedicatedCoachCard({ className = '' }) {
     let unmounted = false
     const fetchRequest = async () => {
       try {
-        setLoadingRequest(true)
         const res = await api('/api/coaches/my-request')
         if (!unmounted && res) {
           const reqData = res.request || null
@@ -64,8 +74,6 @@ export default function TodayDedicatedCoachCard({ className = '' }) {
         }
       } catch {
         // quiet fallback
-      } finally {
-        if (!unmounted) setLoadingRequest(false)
       }
     }
     fetchRequest()
@@ -99,7 +107,22 @@ export default function TodayDedicatedCoachCard({ className = '' }) {
     ))
   }
 
-  // 1. Case: In-flight Pending Coach Request
+  const today = todayISO()
+  const hasWorkoutToday = Boolean(isDoneToday || (S?.workouts || []).some(w => w?.d === today))
+
+  // Days since last checkin
+  const diffDaysSinceCheckin = useMemo(() => {
+    if (!latestCheckin?.createdAt) return 999
+    return (Date.now() - new Date(latestCheckin.createdAt).getTime()) / (1000 * 60 * 60 * 24)
+  }, [latestCheckin])
+
+  // Did user already upload checkin/photo today?
+  const checkinDoneToday = useMemo(() => {
+    if (!latestCheckin?.createdAt) return false
+    return latestCheckin.createdAt.startsWith(today)
+  }, [latestCheckin, today])
+
+  // 1. In-flight Pending Coach Request
   if (myRequest && myRequest.status === 'pending') {
     return (
       <div
@@ -163,7 +186,7 @@ export default function TodayDedicatedCoachCard({ className = '' }) {
     )
   }
 
-  // 2. Case: Rejected Request Notice
+  // 2. Rejected Request Notice
   if (myRequest && myRequest.status === 'rejected') {
     return (
       <div
@@ -190,32 +213,37 @@ export default function TodayDedicatedCoachCard({ className = '' }) {
     )
   }
 
-  // 3. Case: Active Dedicated Coach
-  if (activeCoachName) {
-    const isPending = latestCheckin?.status === 'pending_review'
+  // If no active coach assigned, remain completely hidden
+  if (!activeCoachName) {
+    return null
+  }
+
+  // 3. Coach has issued a Directive, Workout Task, or Plan Adjustment
+  const hasDirective = Boolean(directive?.text || directive?.note || latestCheckin?.directive)
+  if (hasDirective) {
+    const directiveText = directive?.text || directive?.note || latestCheckin?.directive
+    const directiveTitle = directive?.title || (isFa ? 'دستور و برنامه جدید مربی' : 'Coach Directive')
 
     return (
       <div
-        onClick={openSheet}
-        className={`mb-3 p-3 rounded-2xl bg-[var(--surface-2)] border border-emerald-500/25 flex items-center justify-between gap-3 shadow-2xs select-none text-start cursor-pointer hover:border-emerald-500/40 transition-all active:scale-[0.99] ${className}`}
+        onClick={openCheckinSheet}
+        className={`mb-3.5 p-3.5 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-sky-500/5 border border-sky-500/30 flex items-center justify-between gap-3 shadow-xs cursor-pointer hover:border-sky-500/50 transition-all select-none text-start ${className}`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-xs shrink-0 border border-emerald-500/20">
-            ✓
+          <div className="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
+            📋
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 truncate">
-              <span className="text-xs font-black text-[var(--label)] truncate">
-                {isFa ? `مربی: ${activeCoachName}` : `Coach: ${activeCoachName}`}
+              <span className="text-xs font-black text-sky-950 dark:text-sky-100 truncate">
+                {directiveTitle}
               </span>
-              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
-                {isFa ? 'شاگرد رسمی' : 'Active'}
+              <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded-md bg-sky-500/20 text-sky-800 dark:text-sky-300 shrink-0">
+                {activeCoachName}
               </span>
             </div>
-            <div className="text-[10px] text-[var(--label-3)] mt-0.5 truncate">
-              {isPending
-                ? (isFa ? 'ارزیابی هفتگی در صف بررسی مربی ⏳' : 'Check-in pending review')
-                : (isFa ? 'نظارت بر تمرینات و ارزیابی هفتگی' : 'Active training oversight')}
+            <div className="text-[10.5px] text-sky-800/80 dark:text-sky-200/80 mt-0.5 truncate">
+              {directiveText}
             </div>
           </div>
         </div>
@@ -223,46 +251,135 @@ export default function TodayDedicatedCoachCard({ className = '' }) {
         <button
           type="button"
           onClick={openCheckinSheet}
-          className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs cursor-pointer inline-flex items-center gap-1 shrink-0 transition-transform active:scale-95"
+          className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-xs cursor-pointer shrink-0 transition-transform active:scale-95"
         >
-          <Icon name="camera" size={13} />
-          <span>{isPending ? (isFa ? 'مشاهده فرم' : 'View') : (isFa ? 'ارزیابی هفتگی' : 'Check-in')}</span>
+          {isFa ? 'مشاهده دستور' : 'View'}
         </button>
       </div>
     )
   }
 
-  // 4. Default: Invite user to select a certified coach
-  return (
-    <div
-      onClick={openSheet}
-      className={`mb-3.5 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[var(--surface-2)] to-orange-500/5 border border-amber-500/25 flex items-center justify-between gap-3 shadow-2xs cursor-pointer hover:border-amber-500/40 transition-all select-none text-start group ${className}`}
-    >
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/25">
-          <CoachWhistle3dSvg size={26} idPrefix="todayCoachWhistle" />
-        </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-[12.5px] font-black text-[var(--label)]">
-              {isFa ? 'مربی اختصاصی بیو پاد' : 'BioPad Dedicated Coach'}
-            </span>
-            <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-300">
-              {isFa ? 'رسمی فدراسیون' : 'Certified'}
-            </span>
+  // 4. Coach reviewed athlete check-in with feedback / reviewNote
+  if (latestCheckin?.status === 'reviewed' && latestCheckin?.reviewNote) {
+    return (
+      <div
+        onClick={openCheckinSheet}
+        className={`mb-3.5 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/5 border border-emerald-500/30 flex items-center justify-between gap-3 shadow-xs cursor-pointer hover:border-emerald-500/50 transition-all select-none text-start ${className}`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
+            💬
           </div>
-          <div className="text-[10.5px] text-[var(--label-3)] mt-0.5 truncate">
-            {isFa
-              ? 'طراحی برنامه اختصاصی، رژیم غذایی و نظارت مستمر'
-              : 'Custom program, nutrition and weekly oversight'}
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 truncate">
+              <span className="text-xs font-black text-emerald-950 dark:text-emerald-100 truncate">
+                {isFa ? `بازخورد جدید مربی (${activeCoachName})` : `Coach Feedback (${activeCoachName})`}
+              </span>
+              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 shrink-0">
+                {isFa ? 'پاسخ داده شد' : 'Reviewed'}
+              </span>
+            </div>
+            <div className="text-[10.5px] text-emerald-800/80 dark:text-emerald-200/80 mt-0.5 truncate">
+              {latestCheckin.reviewNote}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex items-center gap-1 text-[11px] font-black text-amber-600 dark:text-amber-400 shrink-0 group-hover:translate-x-[-2px] transition-transform">
-        <span>{isFa ? 'مشاهده' : 'Browse'}</span>
-        <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
+        <button
+          type="button"
+          onClick={openCheckinSheet}
+          className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs cursor-pointer shrink-0 transition-transform active:scale-95"
+        >
+          {isFa ? 'مشاهده' : 'View'}
+        </button>
       </div>
-    </div>
+    )
+  }
+
+  // 5. Check-in is in pending review
+  if (latestCheckin?.status === 'pending_review') {
+    return (
+      <div
+        onClick={openCheckinSheet}
+        className={`mb-3 p-3 rounded-2xl bg-[var(--surface-2)] border border-amber-500/25 flex items-center justify-between gap-3 shadow-2xs select-none text-start cursor-pointer hover:border-amber-500/40 transition-all active:scale-[0.99] ${className}`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black text-xs shrink-0 border border-amber-500/20">
+            ⏳
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 truncate">
+              <span className="text-xs font-black text-[var(--label)] truncate">
+                {isFa ? `مربی: ${activeCoachName}` : `Coach: ${activeCoachName}`}
+              </span>
+              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">
+                {isFa ? 'در صف بررسی' : 'Pending'}
+              </span>
+            </div>
+            <div className="text-[10px] text-[var(--label-3)] mt-0.5 truncate">
+              {isFa ? 'ارزیابی هفتگی و عکس‌ها در صف بررسی مربی است' : 'Weekly check-in pending coach review'}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={openCheckinSheet}
+          className="px-3 py-1.5 rounded-xl bg-[var(--surface-3)] hover:bg-[var(--surface-4)] text-[var(--label)] font-bold text-xs cursor-pointer shrink-0 transition-colors"
+        >
+          {isFa ? 'مشاهده فرم' : 'View'}
+        </button>
+      </div>
+    )
+  }
+
+  // 6. After Workout: Coach requested progress photos / check-in
+  const coachRequestedPhoto = Boolean(
+    directive?.requestPhoto ||
+    directive?.photoRequested ||
+    profile.coachRequestedPhoto ||
+    diffDaysSinceCheckin >= 7
   )
+
+  if (hasWorkoutToday && coachRequestedPhoto && !checkinDoneToday) {
+    return (
+      <div
+        onClick={openCheckinSheet}
+        className={`mb-3.5 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/5 border border-emerald-500/30 flex items-center justify-between gap-3 shadow-xs cursor-pointer hover:border-emerald-500/50 transition-all select-none text-start ${className}`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
+            📸
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 truncate">
+              <span className="text-xs font-black text-[var(--label)] truncate">
+                {isFa ? `درخواست عکس بعد تمرین (${activeCoachName})` : `Post-Workout Photos: ${activeCoachName}`}
+              </span>
+              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 shrink-0">
+                {isFa ? 'اقدام لازم' : 'Action'}
+              </span>
+            </div>
+            <div className="text-[10px] text-[var(--label-2)] mt-0.5 truncate">
+              {isFa
+                ? 'مربی منتظر عکس فرم بدنی و ثبت وضعیت بعد از تمرین امروز است'
+                : 'Coach requested progress photos following your workout'}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={openCheckinSheet}
+          className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-transform active:scale-95"
+        >
+          <Icon name="camera" size={13} />
+          <span>{isFa ? 'ارسال عکس' : 'Send Photo'}</span>
+        </button>
+      </div>
+    )
+  }
+
+  // In all other cases (no pending request, no directive, no photo requested), hide completely
+  return null
 }
