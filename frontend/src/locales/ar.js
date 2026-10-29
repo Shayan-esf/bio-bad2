@@ -27,6 +27,7 @@ export default {
   'Exercises': 'التمارين',
   'History': 'السجل',
   'Settings': 'الإعدادات',
+  'Connected gyms': 'الصالات المتصلة',
   'Freestyle': 'تمرين حر',
   'Routine': 'روتين',
   'routine': 'روتين',

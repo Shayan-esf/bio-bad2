@@ -157,6 +157,11 @@ tags:
     description: >-
       AI Coach: plans, reviews and debriefs. Every route here answers 503 unless the
       instance has the Coach switched on and a provider connected.
+  - name: gyms
+    description: >-
+      Connected gyms: the facilities that run BioPad's gate, smart card and coaching
+      integration. The public list is what the app's Settings → Connected gyms page reads;
+      the `/api/admin/gyms*` routes are the admin dashboard's management surface.
 
 security:
   - cookieAuth: []
@@ -2954,6 +2959,225 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /api/gyms:
+    get:
+      tags: [gyms]
+      operationId: listGyms
+      summary: The connected gyms the app may show
+      description: |
+        Every facility whose `status` is `active`, with the whole profile the app renders
+        (cover, amenities, sessions, coaches, capacity, live attendance). Public: the
+        Settings → Connected gyms page is reachable before sign-in, and a facility is not
+        private data.
+
+        Seeds itself: an instance whose store has no gyms at all is filled with the built-in
+        set on this call, so a fresh server renders the page rather than an empty list.
+      security: []
+      responses:
+        '200':
+          description: The active facilities, in stored order.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gyms:
+                    type: array
+                    items: { $ref: '#/components/schemas/Gym' }
+
+  /api/gyms/connect:
+    post:
+      tags: [gyms]
+      operationId: connectGym
+      summary: Confirm a gym is connectable, by id
+      description: >-
+        Answers whether the id names a facility the server knows, and echoes its name in a
+        message worded for the app. It stores nothing: the app records the chosen gym in its
+        own state (`gymMembership`) and syncs that through `/api/data` like any other field.
+        A signed-out caller is answered the same way.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [gymId]
+              properties:
+                gymId: { type: string }
+      responses:
+        '200':
+          description: The facility, echoed back with a ready-to-show message.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+                  gymId: { type: string }
+                  gymName: { type: string }
+                  message: { type: string }
+        '404':
+          description: No facility with that id (`Gym not found`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/admin/gyms:
+    get:
+      tags: [admin]
+      operationId: adminListGyms
+      summary: 'Admin: every gym, whatever its status'
+      description: >-
+        The management list: suspended and still-contracting facilities included, since the
+        dashboard is where they are reactivated. Unlike the public list this seeds nothing.
+      responses:
+        '200':
+          description: All facilities, in stored order.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gyms:
+                    type: array
+                    items: { $ref: '#/components/schemas/Gym' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/gyms/save:
+    post:
+      tags: [admin]
+      operationId: adminSaveGym
+      summary: 'Admin: create or update a gym'
+      description: |
+        Without an `id` a new record is created (`gym_` plus four random hex) and put at the
+        front of the list; with one, the fields sent replace that record's and unset ones keep
+        their stored value, so a form that omits `sessions` does not wipe them. `name` is the
+        one required field. Recorded in the audit log as `admin.gym.save`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                id: { type: string, description: Omit to create. }
+                name: { type: string }
+                managerName: { type: string }
+                city: { type: string }
+                district: { type: string }
+                address: { type: string }
+                phone: { type: string }
+                mobile: { type: string }
+                hallCapacity: { type: integer }
+                currentAttendance: { type: integer }
+                coachCount: { type: integer }
+                rating: { type: number }
+                contractUntil: { type: string }
+                status: { type: string, enum: [active, suspended, pending_contract] }
+                licensed: { type: boolean }
+                coverImage: { type: string }
+                logoUrl: { type: string }
+                description: { type: string }
+                features: { type: array, items: { type: string } }
+                sessions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      title: { type: string }
+                      time: { type: string }
+                coaches: { type: array, items: { type: string } }
+                membershipFeeMonthly: { type: integer }
+      responses:
+        '200':
+          description: Saved. The record as stored comes back.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+                  gym: { $ref: '#/components/schemas/Gym' }
+        '400':
+          description: '`name` is missing (`نام مجموعه ورزشی الزامی است`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/gyms/status:
+    post:
+      tags: [admin]
+      operationId: adminGymStatus
+      summary: 'Admin: activate, suspend or unlist a gym'
+      description: >-
+        Sets `status` outright, or flips it between `active` and `suspended` when none is sent.
+        A suspended facility disappears from `GET /api/gyms` and so from the app's page.
+        Recorded as `admin.gym.status`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                status: { type: string, enum: [active, suspended, pending_contract] }
+      responses:
+        '200':
+          description: The updated record.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+                  gym: { $ref: '#/components/schemas/Gym' }
+        '404':
+          description: No facility with that id (`مجموعه ورزشی یافت نشد`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/gyms/delete:
+    post:
+      tags: [admin]
+      operationId: adminDeleteGym
+      summary: 'Admin: remove a gym'
+      description: >-
+        Drops the record for good and records `admin.gym.delete` in the audit log. A user who
+        had it as their gym keeps their own `gymMembership` in their state; nothing rewrites
+        user data here.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+      responses:
+        '200':
+          description: Removed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '404':
+          description: No facility with that id (`مجموعه ورزشی یافت نشد`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -3122,6 +3346,52 @@ components:
       type: object
       properties:
         ok: { type: boolean, const: true }
+
+    Gym:
+      type: object
+      description: >-
+        One connected facility. The public list carries only the profile the app renders;
+        the admin list carries every record whatever its `status`.
+      properties:
+        id: { type: string, description: '`gym_` plus four random hex characters, or a seeded id.' }
+        name: { type: string }
+        managerName: { type: string }
+        city: { type: string }
+        district: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        mobile: { type: string }
+        status: { type: string, enum: [active, suspended, pending_contract] }
+        licensed:
+          type: boolean
+          description: Whether the facility holds a federation licence.
+        hallCapacity: { type: integer, description: Simultaneous capacity of the hall. }
+        currentAttendance: { type: integer, description: People inside right now, as last written. }
+        coachCount: { type: integer }
+        rating: { type: number, description: 0-5, as shown on the card. }
+        membershipFeeMonthly: { type: integer, description: Walking-in monthly fee, in rial. }
+        contractUntil: { type: string, description: Jalali date, as typed by the admin. }
+        coverImage: { type: string, description: Banner URL. }
+        logoUrl: { type: string }
+        description: { type: string }
+        features:
+          type: array
+          description: Amenities shown as chips.
+          items: { type: string }
+        sessions:
+          type: array
+          description: Working hours, one row per session.
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              title: { type: string }
+              time: { type: string }
+        coaches:
+          type: array
+          description: Coaches resident at the facility.
+          items: { type: string }
+        updatedAt: { type: string, format: date-time }
 
     PasskeyList:
       type: object

@@ -33,6 +33,7 @@ export default {
   'Also trains': 'Sollicite aussi',
   'History': 'Historique',
   'Settings': 'Réglages',
+  'Connected gyms': 'Salles connectées',
   'Freestyle': 'Libre',
   'Routine': 'Routine',
   'routine': 'routine',

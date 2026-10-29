@@ -134,6 +134,8 @@ function loadInitialState() {
         dietPreference: parsed.dietPreference || 'regular',
         height: parsed.height || 176,
         weight: parsed.weight || 78,
+        waist: parsed.waist || null,
+        wrist: parsed.wrist || null,
         bodyType: parsed.bodyType || 'average',
         bellyType: parsed.bellyType || 'firm_protruding',
         targetBodyType: parsed.targetBodyType || 'muscular',
@@ -184,6 +186,8 @@ function loadInitialState() {
     dietPreference: 'regular',
     height: 176,
     weight: 78,
+    waist: null,
+    wrist: null,
     bodyType: 'average',
     bellyType: 'firm_protruding',
     targetBodyType: 'muscular',
@@ -233,6 +237,8 @@ function persistState(state) {
       dietPreference: state.dietPreference,
       height: state.height,
       weight: state.weight,
+      waist: state.waist,
+      wrist: state.wrist,
       bodyType: state.bodyType,
       bellyType: state.bellyType,
       targetBodyType: state.targetBodyType,
@@ -383,6 +389,18 @@ export const useCompanionStore = create((set, get) => ({
   setWeight: (weight) => {
     const num = Math.max(30, Math.min(200, Number(weight) || 78))
     set({ weight: num })
+    persistState(get())
+  },
+
+  setWaist: (waist) => {
+    const num = waist ? Math.max(40, Math.min(180, Number(waist))) : null
+    set({ waist: num })
+    persistState(get())
+  },
+
+  setWrist: (wrist) => {
+    const num = wrist ? Math.max(8, Math.min(30, Number(wrist))) : null
+    set({ wrist: num })
     persistState(get())
   },
 

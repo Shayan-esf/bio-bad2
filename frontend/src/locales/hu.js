@@ -35,6 +35,7 @@ export default {
   'Also trains': 'Emellett edzi',
   'History': 'Előzmények',
   'Settings': 'Beállítások',
+  'Connected gyms': 'Kapcsolódó edzőtermek',
   'Freestyle': 'Szabad edzés',
   'Routine': 'Rutin',
   'routine': 'rutin',

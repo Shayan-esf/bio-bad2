@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useStore } from '../../store/core/useStore.js'
 import { exOr, isMachineExercise } from '../../lib/exercise/exercises.js'
 import { clampIncline, hasIncline, inclineFits, INCLINE_MAX, INCLINE_STEP } from '../../lib/workout/incline.js'
@@ -20,6 +20,9 @@ import { baseWeightFor, inventoryFor, loadKindFor, rowLoad } from '../../lib/wor
 import { ownedWeightsFor, stepOwned } from '../../lib/exercise/dumbbells.js'
 import Icon from '../../components/ui/Icon.jsx'
 import { Button, Stepper } from '../../components/ui/controls.jsx'
+import VisionCoachModal from '../../components/vision/VisionCoachModal.jsx'
+import { findClientVisionRule } from '../../lib/vision/rules.js'
+import { api } from '../../lib/api/api.js'
 import './FocusView.css'
 
 const firstIncomplete = entry => {
@@ -217,11 +220,51 @@ export default function FocusView({
     sides.forEach((side, index) => onToggleSide(setIdx, side, index === sides.length - 1 ? onProgress : undefined))
   }
 
+  const [visionModalOpen, setVisionModalOpen] = useState(false)
+  const visionRule = useMemo(() => {
+    return findClientVisionRule(entry.id, ex?.n || '')
+  }, [entry.id, ex?.n])
+
+  const handleVisionSetComplete = async summary => {
+    setVisionModalOpen(false)
+    if (summary.completedReps > 0) {
+      onField(setIdx, 'r', summary.completedReps)
+    }
+    onField(setIdx, 'vision', {
+      completedReps: summary.completedReps,
+      averageRomPct: summary.averageRomPct,
+      tempo: summary.tempo,
+      formScore: summary.formScore || Math.round(summary.averageRomPct || 90),
+      repsCount: (summary.reps || []).length,
+    })
+    complete()
+    try {
+      await api('/api/vision/session-log', {
+        method: 'POST',
+        body: JSON.stringify({
+          workoutId: S.active?.id || 'workout',
+          exerciseId: entry.id,
+          setIndex: setIdx,
+          targetReps: entry.sets[setIdx]?.r || entry.target?.r || 10,
+          weight: set.w || 0,
+          unit: S.unit,
+          completedReps: summary.completedReps,
+          averageRomPct: summary.averageRomPct,
+          tempo: summary.tempo,
+          reps: summary.reps || [],
+        }),
+      })
+    } catch (err) {
+      console.warn('[FocusView] Telemetry log failed:', err)
+    }
+  }
+
   const openEffort = () => effortPickerSheet(effort, effortValue, value => onField(setIdx, effortField, value))
 
   const openExerciseMenu = () => menuSheet({
     title: exerciseNameFor(exOr(entry.id)),
     items: [
+      { icon: 'camera', label: t('مربی هوشمند با دوربین (AI Vision)'), onClick: () => setVisionModalOpen(true) },
       { icon: 'pencil', label: entry.note ? t('Edit note') : t('Add note'), onClick: () => exerciseNoteSheet(entryIdx) },
       { icon: 'info', label: t('Details'), onClick: () => exerciseDetailSheet(exOr(entry.id)) },
       { icon: 'history', label: t('History'), onClick: () => exerciseHistorySheet(entry.id) },
@@ -260,6 +303,14 @@ export default function FocusView({
       </div>}
       <header className="focus-card-header">
         <h2>{exerciseNameFor(ex)}</h2>
+        <button
+          className="iconbtn vision-cam-btn"
+          aria-label={t('مربی هوشمند با دوربین')}
+          title={t('شمارش و بررسی هوشمند تکنیک با دوربین')}
+          onClick={() => setVisionModalOpen(true)}
+        >
+          <Icon name="camera" />
+        </button>
         <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
         {isWarmupRow(set) && <span className="focus-warmup" aria-label={t('Warm-up')}>🔥</span>}
         {isFailureSet(set) && <span className="focus-failure" role="img" aria-label={t('Taken to failure')}>{t('F')}</span>}
@@ -362,5 +413,17 @@ export default function FocusView({
       </div>
       <button aria-label={t('Next set')} disabled={setIdx === entry.sets.length - 1} onClick={() => selectSet(setIdx + 1)}><Icon name="chevronRight" /></button>
     </footer>
+
+    {visionModalOpen && (
+      <VisionCoachModal
+        rule={visionRule}
+        exerciseName={exerciseNameFor(ex)}
+        targetReps={set.r || entry.target?.r || 10}
+        currentSetIdx={setIdx}
+        totalSets={entry.sets.length}
+        onCompleteSet={handleVisionSetComplete}
+        onClose={() => setVisionModalOpen(false)}
+      />
+    )}
   </div>
 }

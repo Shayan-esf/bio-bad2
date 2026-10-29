@@ -1837,6 +1837,17 @@ h4.sec {
   background: var(--surface-2)
 }
 
+.vision-cam-btn {
+  color: #38bdf8 !important;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.vision-cam-btn:hover {
+  color: #0284c7 !important;
+  transform: scale(1.08);
+}
+
+
 .btn.sm {
   padding: 8px 14px;
   min-height: 38px;

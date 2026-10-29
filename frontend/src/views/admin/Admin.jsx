@@ -18,6 +18,7 @@ import AdminOverviewTab from './tabs/AdminOverviewTab.jsx'
 import AdminUsersTab from './tabs/AdminUsersTab.jsx'
 import AdminInvitesTab from './tabs/AdminInvitesTab.jsx'
 import AdminAiCoachTab from './tabs/AdminAiCoachTab.jsx'
+import AdminVisionRulesTab from './tabs/AdminVisionRulesTab.jsx'
 import AdminSubscriptionsTab from './tabs/AdminSubscriptionsTab.jsx'
 import AdminAuditTab from './tabs/AdminAuditTab.jsx'
 import AdminSystemTab from './tabs/AdminSystemTab.jsx'
@@ -995,6 +996,11 @@ export default function Admin() {
           {/* TAB 4: AI Coach & Models */}
           <div style={{ display: activeTab === 'coach' ? 'block' : 'none' }}>
             <AdminAiCoachTab />
+          </div>
+
+          {/* TAB: Vision Biomechanics Rules & Pose Tracking */}
+          <div style={{ display: activeTab === 'vision_rules' ? 'block' : 'none' }}>
+            <AdminVisionRulesTab />
           </div>
 
           {/* TAB: Promotional Coupons & Discount Campaigns */}

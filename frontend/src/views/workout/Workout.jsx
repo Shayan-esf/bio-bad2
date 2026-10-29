@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import SwipeCards from '../../components/ui/SwipeCards.jsx'
 import SwipeRow from '../../components/ui/SwipeRow.jsx'
 import { useNavigate } from 'react-router-dom'
@@ -33,6 +33,8 @@ import Elapsed from '../../components/ui/Elapsed.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import { Button, Check, NumberField } from '../../components/ui/controls.jsx'
 import { defaultIncrement, weightIncrement, stepWeight } from '../../lib/progression/progression.js'
+import VisionCoachModal from '../../components/vision/VisionCoachModal.jsx'
+import { findClientVisionRule } from '../../lib/vision/rules.js'
 import { progressionGuidance } from '../../lib/progression/progression-copy.js'
 import { buildPlannedEntry, plannedConfigOf, builtOutOfProgression } from '../../lib/workout/session-start.js'
 import { routineChangesFromEntry, updateRoutineFromEntry } from '../../lib/workout/routines.js'
@@ -82,7 +84,50 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const setFlash = useUI(s => (s.setFlash?.idx === entryIdx ? s.setFlash : null))
   const optsId = useId()
   const [notesExpanded, setNotesExpanded] = useState(false)
+  const [visionModalOpen, setVisionModalOpen] = useState(false)
   const entry = S.active.entries[entryIdx]
+  const ex = exOr(entry.id)
+  const visionRule = useMemo(() => findClientVisionRule(entry.id, ex?.n || ''), [entry.id, ex?.n])
+  const activeSetIdx = useMemo(() => {
+    const idx = entry.sets.findIndex(s => !s.done)
+    return idx >= 0 ? idx : 0
+  }, [entry.sets])
+
+  const handleVisionSetComplete = async summary => {
+    setVisionModalOpen(false)
+    if (summary.completedReps > 0) {
+      onField(activeSetIdx, 'r', summary.completedReps)
+    }
+    onField(activeSetIdx, 'vision', {
+      completedReps: summary.completedReps,
+      averageRomPct: summary.averageRomPct,
+      tempo: summary.tempo,
+      formScore: summary.formScore || Math.round(summary.averageRomPct || 90),
+      repsCount: (summary.reps || []).length,
+    })
+    if (!entry.sets[activeSetIdx]?.done) {
+      onToggle(activeSetIdx)
+    }
+    try {
+      await api('/api/vision/session-log', {
+        method: 'POST',
+        body: JSON.stringify({
+          workoutId: S.active?.id || 'workout',
+          exerciseId: entry.id,
+          setIndex: activeSetIdx,
+          targetReps: entry.sets[activeSetIdx]?.r || entry.target?.r || 10,
+          weight: entry.sets[activeSetIdx]?.w || 0,
+          unit: S.unit,
+          completedReps: summary.completedReps,
+          averageRomPct: summary.averageRomPct,
+          tempo: summary.tempo,
+          reps: summary.reps || [],
+        }),
+      })
+    } catch (err) {
+      console.warn('[Workout] Vision telemetry error:', err)
+    }
+  }
   // Drops/bursts mutate the row in place — same card, not a new set with its own long rest.
   // A planned exercise (see the exercise's "Intensifier" config) arrives with these already
   // filled in by applyIntensifierPlan; these only add/edit/remove entries live from here on.
@@ -150,7 +195,6 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     const delta = (Number(v) || 0) - (clustersOf(row)[ci]?.r || 0)
     return { ...setClusterAt(row, ci, { r: v }), r: Math.max(0, (row.r || 0) + delta) }
   })
-  const ex = exOr(entry.id)
   const thumb = !dense && S.gifSize === 'mini' && hasWorkoutMedia(ex)
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
   const cardio = mode === 'cardio'
@@ -397,6 +441,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     titleClass: exerciseNameClass(ex),
     sections: [
       { title: t('Today'), items: [
+        { icon: 'camera', label: t('مربی هوشمند با دوربین (AI Vision)'), onClick: () => setVisionModalOpen(true) },
         onSwap && { icon: 'swap', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
         { icon: 'sunrise', label: t('Add warm-up set'), onClick: onAddWarmup },
         { icon: 'note', label: entry.note ? t('Edit note') : t('Add note'), sub: entry.note || undefined, onClick: () => exerciseNoteSheet(entryIdx) },
@@ -632,6 +677,15 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
       {thumb && <WorkoutThumb ex={ex} onExpand={() => update(s => { s.gifSize = 'full' })} />}
       <div style={{ flex: 1, minWidth: 0, fontSize: (compact || dense) ? 17 : 20, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1.25 }} className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</div>
       <div className="row" style={{ gap: 4, flex: 'none' }}>
+        <button
+          type="button"
+          className="iconbtn vision-cam-btn"
+          aria-label={t('مربی هوشمند با دوربین')}
+          title={t('شمارش و بررسی هوشمند تکنیک با دوربین')}
+          onClick={() => setVisionModalOpen(true)}
+        >
+          <Icon name="camera" />
+        </button>
         {onSwap && (
           <button
             type="button"
@@ -828,6 +882,17 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
         <Button size="sm" variant="primary" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>
       </div> : <Button size="sm" variant="primary" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>}
     </div>
+    {visionModalOpen && (
+      <VisionCoachModal
+        rule={visionRule}
+        exerciseName={exerciseNameFor(ex)}
+        targetReps={entry.sets[activeSetIdx]?.r || entry.target?.r || 10}
+        currentSetIdx={activeSetIdx}
+        totalSets={entry.sets.length}
+        onCompleteSet={handleVisionSetComplete}
+        onClose={() => setVisionModalOpen(false)}
+      />
+    )}
   </>
 }
 

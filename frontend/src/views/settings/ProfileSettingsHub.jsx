@@ -12,6 +12,10 @@ import ProfileFieldEditSheet, {
   FITNESS_LEVEL_OPTIONS,
   COOKING_PREF_OPTIONS,
   MEAL_VARIETY_OPTIONS,
+  ALL_GOAL_OPTIONS,
+  DAILY_MEAL_OPTIONS,
+  ALLERGY_CHIPS,
+  FOCUS_MUSCLE_OPTIONS,
 } from './components/ProfileFieldEditSheet.jsx'
 import {
   FITNESS_GOALS,
@@ -19,8 +23,10 @@ import {
   DAILY_ACTIVITY_INTENSITY_OPTIONS,
   WORKOUT_LOCATION_OPTIONS,
   DIETARY_STYLE_OPTIONS,
+  INJURY_BODY_CARDS,
   calculateProfileCompletion,
 } from '../../lib/profile/profile-model.js'
+import { INJURY_ZONES } from '../../domains/companion/features/onboarding/StepInjury.jsx'
 import { starterPlanSheet, confirmSheet } from '../../sheets.jsx'
 import NotificationsCard from './NotificationsCard.jsx'
 import { CharacterAvatar } from '../../lib/profile/avatar-bank.jsx'
@@ -42,8 +48,69 @@ export default function ProfileSettingsHub({
   const profile = useMemo(() => getMergedProfile(S, user), [S, user])
   const completionPercent = useMemo(() => calculateProfileCompletion(profile), [profile])
 
-  // Helper to open micro-edit sheet
+  // Helper to format injuries list cleanly e.g. "شانه، آرنج و ۲ مورد دیگر"
+  const formattedInjuries = useMemo(() => {
+    const list = Array.isArray(profile.injuries) ? profile.injuries.filter(Boolean) : []
+    if (list.length === 0 || list.includes('none')) return 'سالم و بدون آسیب'
+    const names = list.map(id => {
+      const fromCards = INJURY_BODY_CARDS?.find(c => c.id === id)?.labelFa
+      const fromZones = INJURY_ZONES?.find(z => z.id === id)?.label
+      return fromCards || fromZones || id
+    })
+    if (names.length <= 2) {
+      return names.join('، ')
+    }
+    const firstTwo = names.slice(0, 2).join('، ')
+    const remaining = names.length - 2
+    return `${firstTwo} و ${toPersianDigits(remaining)} مورد دیگر`
+  }, [profile.injuries])
+
+  // Helper to format allergies list cleanly
+  const formattedAllergies = useMemo(() => {
+    const list = Array.isArray(profile.allergies) ? profile.allergies.filter(Boolean) : []
+    if (list.length === 0 || list.includes('none')) return 'بدون حساسیت'
+    const names = list.map(id => {
+      const chip = ALLERGY_CHIPS?.find(c => c.id === id)
+      return chip?.label?.split(' ')[0] || chip?.label || id
+    })
+    if (names.length <= 2) {
+      return names.join('، ')
+    }
+    const firstTwo = names.slice(0, 2).join('، ')
+    const remaining = names.length - 2
+    return `${firstTwo} و ${toPersianDigits(remaining)} مورد دیگر`
+  }, [profile.allergies])
+
+  // Helper to format daily meals label
+  const formattedDailyMeals = useMemo(() => {
+    const dm = profile.dailyMeals
+    if (!dm) return '۳ وعده'
+    const opt = DAILY_MEAL_OPTIONS?.find(o => o.id === String(dm))
+    if (opt) return opt.label
+    return isNaN(dm) ? String(dm) : `${toPersianDigits(dm)} وعده`
+  }, [profile.dailyMeals])
+
+  // Helper to resolve goal label
+  const goalLabel = useMemo(() => {
+    const g = ALL_GOAL_OPTIONS?.find(item => item.id === profile.goal)
+    return g?.labelFa || g?.titleFa || 'کم کردن وزن'
+  }, [profile.goal])
+
+  // Helper to format focus muscles
+  const formattedFocusMuscles = useMemo(() => {
+    const muscles = profile.focusMuscles
+    if (!Array.isArray(muscles) || muscles.length === 0 || muscles.includes('all')) {
+      return 'کل بدن'
+    }
+    const names = muscles.map(m => FOCUS_MUSCLE_OPTIONS?.find(o => o.id === m)?.label || m)
+    if (names.length <= 2) {
+      return names.join('، ')
+    }
+    return `${names.slice(0, 2).join('، ')} و ${toPersianDigits(names.length - 2)} دیگر`
+  }, [profile.focusMuscles])
   const openEdit = (fieldKey, title, subtitle, initialVal, stepIndex = null) => {
+    // Sheet field keys that differ from syncProfileFields payload keys
+    const SYNC_KEY_ALIASES = { waist: 'waistCm', wrist: 'wristCm' }
     openSheet(close => (
       <ProfileFieldEditSheet
         fieldKey={fieldKey}
@@ -52,7 +119,7 @@ export default function ProfileSettingsHub({
         initialValue={initialVal}
         profile={profile}
         onSave={newVal => {
-          syncProfileFields({ [fieldKey]: newVal }, update)
+          syncProfileFields({ [SYNC_KEY_ALIASES[fieldKey] || fieldKey]: newVal }, update)
           toast('تغییرات با موفقیت ذخیره شد')
         }}
         close={close}
@@ -231,7 +298,7 @@ export default function ProfileSettingsHub({
           icon="trophy"
           iconTint="var(--orange)"
           title="هدف اصلی"
-          value={FITNESS_GOALS.find(g => g.id === profile.goal)?.labelFa || 'کم کردن وزن'}
+          value={goalLabel}
           accessory="chevron"
           onClick={() => openEdit('goal', 'هدف اصلی تمرین و فیتنس', 'اولویت برنامه‌ریزی هوشمند بیوپاد', profile.goal, 4)}
         />
@@ -347,7 +414,7 @@ export default function ProfileSettingsHub({
           icon="figureStrength"
           iconTint="var(--red)"
           title="تمرکز تمرین"
-          value={profile.focusMuscles?.includes('all') ? 'کل بدن' : `${toPersianDigits(profile.focusMuscles.length)} گروه عضلانی`}
+          value={formattedFocusMuscles}
           accessory="chevron"
           onClick={() => openEdit('focusMuscles', 'تمرکز عضلانی و تقارن', 'اولویت‌های هایپرتروفی و رشد', profile.focusMuscles, 14)}
         />
@@ -371,7 +438,7 @@ export default function ProfileSettingsHub({
           icon="shield"
           iconTint="var(--red)"
           title="آسیب و محدودیت"
-          value={profile.injuries?.length ? `${toPersianDigits(profile.injuries.length)} مورد ثبت شده` : 'سالم و بدون آسیب'}
+          value={formattedInjuries}
           accessory="chevron"
           onClick={() => openEdit('injuries', 'آسیب‌دیدگی و محدودیت حرکتی', 'حذف حرکات پرخطر از برنامه تمرینی', profile.injuries, 15)}
         />
@@ -407,7 +474,7 @@ export default function ProfileSettingsHub({
           icon="shield"
           iconTint="var(--orange)"
           title="حساسیت و محدودیت"
-          value={profile.allergies?.length ? `${toPersianDigits(profile.allergies.length)} مورد ثبت شده` : 'بدون حساسیت'}
+          value={formattedAllergies}
           accessory="chevron"
           onClick={() => openEdit('allergies', 'حساسیت‌های غذایی', 'غذاهای آلرژی‌زا و ممنوعه', profile.allergies)}
         />
@@ -415,7 +482,7 @@ export default function ProfileSettingsHub({
           icon="utensils"
           iconTint="var(--teal)"
           title="وعده‌های روز"
-          value={`${toPersianDigits(profile.dailyMeals || 3)} وعده`}
+          value={formattedDailyMeals}
           accessory="chevron"
           onClick={() => openEdit('dailyMeals', 'تعداد وعده‌های غذایی در روز', 'تقسیم کالری و پروتئین بین وعده‌ها', profile.dailyMeals)}
         />

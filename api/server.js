@@ -23,6 +23,7 @@ import { dietRoutes } from './diet/routes.js';
 import { checkinRoutes } from './checkin/routes.js';
 import { loadCheckinStore } from './checkin/store.js';
 import { membershipRoutes } from './membership/routes.js';
+import { visionRoutes } from './vision/routes.js';
 import { startCadence } from './coach/cadence.js';
 import { startWarmup } from './coach/warmup.js';
 import { dayReminderPush, nudgePush, restTimerPush, testPush } from './push-messages.js';
@@ -277,7 +278,7 @@ db.coaches = db.coaches || [
     ],
   },
 ];
-db.gyms = db.gyms || [
+const GYM_SEED = [
   {
     id: 'gym_1',
     name: 'مجموعه ورزشی و تندرستی اسپیناس',
@@ -285,6 +286,8 @@ db.gyms = db.gyms || [
     phone: '۰۲۱۲۲۳۳۴۴۵۵',
     mobile: '۰۹۱۲۱۱۱۰۰۹۹',
     city: 'تهران - سعادت‌آباد',
+    district: '۲',
+    address: 'تهران، سعادت‌آباد، میدان کاج، خیابان ۲۴ متری، پلاک ۴۵',
     status: 'active',
     hallCapacity: 85,
     currentAttendance: 48,
@@ -292,6 +295,18 @@ db.gyms = db.gyms || [
     coachCount: 5,
     licensed: true,
     contractUntil: '۱۴۰۵/۰۹/۳۰',
+    rating: 4.7,
+    membershipFeeMonthly: 2200000,
+    coverImage: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80',
+    description: 'مجموعه ورزشی اسپیناس با محیط مدرن و آرام در قلب سعادت‌آباد. دارای سالن‌های مجزا برای آقایان و بانوان، استخر اختصاصی و تجهیزات کامل تناسب اندام.',
+    features: ['گیت هوشمند بیوپاد', 'استخر اختصاصی', 'سونا و بخار', 'جکوزی', 'فیزیوتراپی', 'کلاس‌های گروهی', 'کافه سالم', 'پارکینگ'],
+    sessions: [
+      { title: 'آقایان (صبح)', time: '۰۷:۰۰ - ۱۳:۰۰' },
+      { title: 'بانوان (صبح)', time: '۰۸:۳۰ - ۱۳:۳۰' },
+      { title: 'آقایان (عصر)', time: '۱۶:۰۰ - ۲۲:۰۰' },
+      { title: 'بانوان (عصر)', time: '۱۴:۰۰ - ۱۹:۰۰' },
+    ],
+    coaches: ['استاد موسوی (بدنسازی)', 'مربی رحیمی (فیتنس)', 'مربی اکبری (ایروبیک)'],
   },
   {
     id: 'gym_2',
@@ -300,6 +315,8 @@ db.gyms = db.gyms || [
     phone: '۰۲۱۸۸۷۷۶۶۵۵',
     mobile: '۰۹۳۰۲۲۲۳۳۴۴',
     city: 'تهران - شهرک غرب',
+    district: '۲',
+    address: 'تهران، شهرک غرب، فاز ۴، بلوار درختی، پلاک ۱۸',
     status: 'active',
     hallCapacity: 50,
     currentAttendance: 32,
@@ -307,6 +324,17 @@ db.gyms = db.gyms || [
     coachCount: 3,
     licensed: true,
     contractUntil: '۱۴۰۵/۰۶/۱۵',
+    rating: 4.5,
+    membershipFeeMonthly: 1600000,
+    coverImage: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=80',
+    description: 'آیرون فیت، تخصصی‌ترین مرکز کراس‌فیت و پاورلیفتینگ تهران. با تجهیزات اختصاصی وزنه‌برداری، پلتفرم المپیک و مربیان دارای گواهینامه CrossFit Level 2.',
+    features: ['گیت هوشمند بیوپاد', 'پلتفرم المپیک', 'تجهیزات کراس‌فیت', 'مونیتور قلب', 'رینگ‌های جیمناستیک', 'کلاس WOD روزانه'],
+    sessions: [
+      { title: 'WOD صبح', time: '۰۶:۰۰ - ۰۸:۰۰' },
+      { title: 'WOD ظهر', time: '۱۲:۰۰ - ۱۴:۰۰' },
+      { title: 'WOD عصر', time: '۱۷:۰۰ - ۱۹:۰۰ · ۱۹:۰۰ - ۲۱:۰۰' },
+    ],
+    coaches: ['مربی شریفی (CF-L2)', 'مربی منصوری (پاورلیفتینگ)', 'مربی داودی (تغذیه ورزشی)'],
   },
   {
     id: 'gym_3',
@@ -323,7 +351,65 @@ db.gyms = db.gyms || [
     licensed: false,
     contractUntil: '۱۴۰۵/۰۲/۰۱',
   },
+  {
+    id: 'gym_4',
+    name: 'مجموعه ورزشی مدرن انقلاب',
+    managerName: 'دکتر محمدی',
+    phone: '۰۲۱۶۶۴۴۵۵۶۶',
+    mobile: '۰۹۱۲۳۴۵۶۷۸۹',
+    city: 'تهران - انقلاب',
+    district: '۶',
+    address: 'تهران، میدان انقلاب، خیابان فلسطین، پلاک ۱۲',
+    status: 'active',
+    hallCapacity: 120,
+    currentAttendance: 67,
+    activeClassesCount: 9,
+    coachCount: 8,
+    licensed: true,
+    contractUntil: '۱۴۰۶/۰۳/۳۱',
+    rating: 4.8,
+    membershipFeeMonthly: 1800000,
+    coverImage: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1200&q=80',
+    description: 'مجموعه ورزشی مدرن انقلاب با بیش از ۲۰ سال سابقه، مجهز به دستگاه‌های پیشرفته روز دنیا، استخر نیمه‌المپیک، سونا و جکوزی. میزبان تیم‌های ملی و قهرمانان ملی کشور.',
+    features: ['استخر نیمه‌المپیک', 'سونا و جکوزی', 'گیت هوشمند بیوپاد', 'رینگ بوکس', 'تتو فیتنس', 'کلاس‌های گروهی', 'پارکینگ اختصاصی', 'بوفه تخصصی ورزشی'],
+    sessions: [
+      { title: 'آقایان (صبح)', time: '۰۶:۰۰ - ۱۲:۰۰' },
+      { title: 'بانوان (صبح)', time: '۰۸:۰۰ - ۱۳:۰۰' },
+      { title: 'آقایان (عصر)', time: '۱۵:۰۰ - ۲۳:۰۰' },
+      { title: 'بانوان (عصر)', time: '۱۴:۰۰ - ۲۰:۰۰' },
+    ],
+    coaches: ['استاد کریمی (بدنسازی)', 'مربی رضایی (کراس‌فیت)', 'مربی احمدی (ایروبیک)', 'دکتر صادقی (فیزیوتراپی)'],
+  },
+  {
+    id: 'gym_5',
+    name: 'باشگاه تناسب اندام هیرو سنتر شیراز',
+    managerName: 'آقای نوری',
+    phone: '۰۷۱۳۲۲۲۱۱۰۰',
+    mobile: '۰۹۱۷۷۷۸۸۹۹۰',
+    city: 'شیراز',
+    district: 'بلوار زند',
+    address: 'شیراز، بلوار زند، نبش خیابان لطفعلی‌خان زند، ساختمان هیرو، طبقه دوم',
+    status: 'active',
+    hallCapacity: 75,
+    currentAttendance: 41,
+    activeClassesCount: 7,
+    coachCount: 6,
+    licensed: true,
+    contractUntil: '۱۴۰۵/۱۲/۲۸',
+    rating: 4.6,
+    membershipFeeMonthly: 1400000,
+    coverImage: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=80',
+    description: 'هیرو سنتر، لوکس‌ترین باشگاه تناسب اندام شیراز با طراحی داخلی مدرن، تجهیزات اروپایی، و تیم مربیان حرفه‌ای دارای مدارک بین‌المللی ISSA و ACE. تنها باشگاه شیراز با سیستم کامل بیوپاد.',
+    features: ['گیت هوشمند بیوپاد', 'تجهیزات Life Fitness', 'کلاس TRX و پیلاتس', 'سونا خشک', 'کافه سالم', 'لاکر اختصاصی', 'WiFi پرسرعت', 'اتاق ماساژ'],
+    sessions: [
+      { title: 'آقایان', time: '۰۶:۳۰ - ۱۴:۰۰ · ۱۶:۰۰ - ۲۲:۳۰' },
+      { title: 'بانوان', time: '۰۸:۰۰ - ۱۶:۰۰' },
+      { title: 'کلاس‌های گروهی', time: '۰۹:۰۰ · ۱۷:۰۰ · ۱۹:۳۰' },
+    ],
+    coaches: ['مربی نجفی (ISSA)', 'مربی قاسمی (پیلاتس)', 'مربی تهرانی (TRX)', 'مربی زارع (یوگا)'],
+  },
 ];
+db.gyms = db.gyms || structuredClone(GYM_SEED);
 db.announcements = db.announcements || [
   {
     id: 'ann_1',
@@ -5485,6 +5571,113 @@ const routes = {
     json(res, 200, { history });
   },
 
+  /* ---------- Connected Gyms & Facilities API ---------- */
+  'GET /api/gyms': async (req, res) => {
+    db.gyms = db.gyms || structuredClone(GYM_SEED);
+    if (db.gyms.length === 0) db.gyms = structuredClone(GYM_SEED);
+
+    const activeGyms = db.gyms.filter(g => g.status === 'active');
+    json(res, 200, { gyms: activeGyms });
+  },
+
+  'GET /api/admin/gyms': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    db.gyms = db.gyms || [];
+    json(res, 200, { gyms: db.gyms || [] });
+  },
+
+  'POST /api/admin/gyms/save': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    if (!body.name) return json(res, 400, { error: 'نام مجموعه ورزشی الزامی است' });
+
+    db.gyms = db.gyms || [];
+    const id = body.id || ('gym_' + crypto.randomBytes(4).toString('hex'));
+    const existingIdx = db.gyms.findIndex(g => g.id === id);
+    const existing = existingIdx >= 0 ? db.gyms[existingIdx] : {};
+
+    const gymRecord = {
+      ...existing,
+      id,
+      name: text(body.name).trim(),
+      managerName: text(body.managerName || existing.managerName || '').trim(),
+      city: text(body.city || existing.city || 'تهران').trim(),
+      district: text(body.district || existing.district || '').trim(),
+      address: text(body.address || existing.address || '').trim(),
+      phone: text(body.phone || existing.phone || '').trim(),
+      mobile: text(body.mobile || existing.mobile || '').trim(),
+      hallCapacity: Number(body.hallCapacity) || existing.hallCapacity || 60,
+      currentAttendance: Number(body.currentAttendance) || existing.currentAttendance || 0,
+      coachCount: Number(body.coachCount) || existing.coachCount || 1,
+      rating: Number(body.rating) || existing.rating || 5.0,
+      contractUntil: text(body.contractUntil || existing.contractUntil || '۱۴۰۵/۱۲/۲۹').trim(),
+      status: body.status || existing.status || 'active',
+      licensed: body.licensed !== undefined ? Boolean(body.licensed) : (existing.licensed !== undefined ? existing.licensed : true),
+      coverImage: text(body.coverImage || existing.coverImage || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80').trim(),
+      logoUrl: text(body.logoUrl || existing.logoUrl || '').trim(),
+      description: text(body.description || existing.description || 'مجموعه ورزشی متصل به شبکه بیوپاد.').trim(),
+      features: Array.isArray(body.features) && body.features.length ? body.features : (existing.features || ['گیت هوشمند بیوپاد', 'کمد هوشمند', 'بوفه سلامت']),
+      sessions: Array.isArray(body.sessions) && body.sessions.length ? body.sessions : (existing.sessions || [
+        { id: 'men', title: 'سانس آقایان', time: '۱۴:۰۰ الی ۲۳:۰۰' },
+        { id: 'women', title: 'سانس بانوان', time: '۰۸:۰۰ الی ۱۳:۳۰' }
+      ]),
+      coaches: Array.isArray(body.coaches) ? body.coaches : (existing.coaches || []),
+      membershipFeeMonthly: Number(body.membershipFeeMonthly) || existing.membershipFeeMonthly || 1800000,
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (existingIdx >= 0) {
+      db.gyms[existingIdx] = gymRecord;
+    } else {
+      db.gyms.unshift(gymRecord);
+    }
+
+    saveDb();
+    audit(req, 'admin.gym.save', { user: admin, msg: `${gymRecord.name} (${gymRecord.id})` });
+    json(res, 200, { ok: true, gym: gymRecord });
+  },
+
+  'POST /api/admin/gyms/status': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    db.gyms = db.gyms || [];
+    const gym = db.gyms.find(g => g.id === body.id);
+    if (!gym) return json(res, 404, { error: 'مجموعه ورزشی یافت نشد' });
+    gym.status = body.status || (gym.status === 'active' ? 'suspended' : 'active');
+    gym.updatedAt = new Date().toISOString();
+    saveDb();
+    audit(req, 'admin.gym.status', { user: admin, msg: `${gym.name} -> ${gym.status}` });
+    json(res, 200, { ok: true, gym });
+  },
+
+  'POST /api/admin/gyms/delete': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    db.gyms = db.gyms || [];
+    const gym = db.gyms.find(g => g.id === body.id);
+    if (!gym) return json(res, 404, { error: 'مجموعه ورزشی یافت نشد' });
+    db.gyms = db.gyms.filter(g => g.id !== body.id);
+    saveDb();
+    audit(req, 'admin.gym.delete', { user: admin, msg: `${gym.name} (${gym.id})` });
+    json(res, 200, { ok: true });
+  },
+
+  'POST /api/gyms/connect': async (req, res) => {
+    const user = readSession(req);
+    const body = await readBody(req);
+    const { gymId } = body;
+    db.gyms = db.gyms || [];
+    const gym = db.gyms.find(g => g.id === gymId);
+    if (!gym) return json(res, 404, { error: 'Gym not found' });
+
+    json(res, 200, {
+      ok: true,
+      gymId: gym.id,
+      gymName: gym.name,
+      message: `باشگاه «${gym.name}» با موفقیت متصل گردید.`
+    });
+  },
+
   /* ---------- Sales Analytics, Renewals & Trainee Feedback API ---------- */
   'GET /api/admin/sales-analytics': async (req, res) => {
     if (!requireAdmin(req, res)) return;
@@ -5881,68 +6074,6 @@ const routes = {
       db.challenges.splice(idx, 1);
       saveDb();
     }
-    json(res, 200, { ok: true });
-  },
-
-  /* ---------- Gym Facilities Management ---------- */
-  'GET /api/admin/gyms': async (req, res) => {
-    if (!requireAdmin(req, res)) return;
-    json(res, 200, { gyms: db.gyms || [] });
-  },
-
-  'POST /api/admin/gyms/save': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
-    const body = await readBody(req);
-    if (!body.name) return json(res, 400, { error: 'Gym name is required' });
-    const id = body.id || 'gym_' + crypto.randomBytes(4).toString('hex');
-    const existingIdx = (db.gyms || []).findIndex(g => g.id === id);
-    const gymRecord = {
-      id,
-      name: text(body.name),
-      managerName: text(body.managerName || ''),
-      phone: text(body.phone || ''),
-      mobile: text(body.mobile || ''),
-      city: text(body.city || ''),
-      status: body.status || 'active',
-      hallCapacity: Number(body.hallCapacity) || 50,
-      currentAttendance: Number(body.currentAttendance) || 0,
-      activeClassesCount: Number(body.activeClassesCount) || 1,
-      coachCount: Number(body.coachCount) || 1,
-      licensed: !!body.licensed,
-      contractUntil: text(body.contractUntil || ''),
-      updatedAt: new Date().toISOString(),
-    };
-    db.gyms = db.gyms || [];
-    if (existingIdx >= 0) {
-      db.gyms[existingIdx] = { ...db.gyms[existingIdx], ...gymRecord };
-    } else {
-      db.gyms.push(gymRecord);
-    }
-    saveDb();
-    audit(req, 'admin.gym.save', { user: admin, msg: gymRecord.name });
-    json(res, 200, { ok: true, gym: gymRecord });
-  },
-
-  'POST /api/admin/gyms/status': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
-    const body = await readBody(req);
-    const gym = (db.gyms || []).find(g => g.id === body.id);
-    if (!gym) return json(res, 404, { error: 'Gym not found' });
-    gym.status = body.status;
-    gym.updatedAt = new Date().toISOString();
-    saveDb();
-    audit(req, 'admin.gym.status', { user: admin, msg: `${gym.name} -> ${body.status}` });
-    json(res, 200, { ok: true, gym });
-  },
-
-  'POST /api/admin/gyms/delete': async (req, res) => {
-    const admin = requireAdmin(req, res); if (!admin) return;
-    const body = await readBody(req);
-    const gym = (db.gyms || []).find(g => g.id === body.id);
-    if (!gym) return json(res, 404, { error: 'Gym not found' });
-    db.gyms = (db.gyms || []).filter(g => g.id !== body.id);
-    saveDb();
-    audit(req, 'admin.gym.delete', { user: admin, msg: gym.name });
     json(res, 200, { ok: true });
   },
 
@@ -6479,6 +6610,41 @@ const routes = {
       const stream = fs.createReadStream(filePath);
       stream.pipe(res);
     }
+  },
+
+  'GET /api/vision/models/{file}': async (req, res) => {
+    const filename = path.basename(req.modelFile || '');
+    if (!filename || filename === '.' || filename === '..') {
+      return json(res, 400, { error: 'نام فایل نامعتبر است' });
+    }
+    const candidates = [
+      path.join(DATA, 'models', filename),
+      path.resolve(process.cwd(), 'data', 'models', filename),
+      path.resolve(process.cwd(), '..', 'frontend', 'public', 'models', filename),
+      path.resolve(process.cwd(), 'frontend', 'public', 'models', filename),
+    ];
+    const filePath = candidates.find(f => fs.existsSync(f));
+    if (!filePath) {
+      return json(res, 404, { error: 'فایل مدل یافت نشد' });
+    }
+    const stat = fs.statSync(filePath);
+    const totalSize = stat.size;
+    const ext = path.extname(filename).toLowerCase();
+    const mimeMap = {
+      '.wasm': 'application/wasm',
+      '.task': 'application/octet-stream',
+      '.tflite': 'application/octet-stream',
+      '.js': 'application/javascript',
+      '.json': 'application/json',
+    };
+    const mime = mimeMap[ext] || 'application/octet-stream';
+    res.writeHead(200, {
+      'Content-Length': totalSize,
+      'Content-Type': mime,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Access-Control-Allow-Origin': '*',
+    });
+    fs.createReadStream(filePath).pipe(res);
   },
 
   'POST /api/admin/exercises/bulk': async (req, res) => {
@@ -7426,6 +7592,9 @@ const routes = {
   /* ---------- Gym Membership & Club Pass ---------- */
   ...membershipRoutes({ json, readBody, readSession, sendPush }),
 
+  /* ---------- Vision Coach, Pose Analysis & ROM Tracking ---------- */
+  ...visionRoutes({ json, readBody, readSession, requireAdmin }),
+
   /* ---------- photos & videos ---------- */
   // Absent, not refusing, when MEDIA_UPLOADS=0: a 404 is what a server from before the feature
   // answers, and the client already treats that as "this server does not store them".
@@ -7513,6 +7682,8 @@ const server = http.createServer(async (req, res) => {
   if (emm) { key = req.method + ' /api/exercise-media/{file}'; req.mediaFile = emm[1]; }
   const fmm = /^\/api\/calorie\/foods\/([a-zA-Z0-9_.-]+)$/.exec(url.pathname);
   if (fmm) { key = req.method + ' /api/calorie/foods/{id}'; req.foodId = fmm[1]; }
+  const vmm = /^\/api\/vision\/models\/([a-zA-Z0-9_.-]+)$/.exec(url.pathname);
+  if (vmm) { key = req.method + ' /api/vision/models/{file}'; req.modelFile = vmm[1]; }
   const handler = routes[key];
   if (!handler) return json(res, 404, { error: 'not found' });
   if (!csrfOk(req, key)) {

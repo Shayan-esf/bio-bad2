@@ -3,6 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toFaNum, MEAL_SLOTS } from '../../../../domains/calories/calorie-data.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
+import { appBase } from '../../../../lib/api/app-base.js'
+
+// Where this copy of the app is served from (lib/api/app-base.js). A bare '/api/...' reached the
+// reverse proxy's own root under a subpath deployment instead of the app's own API.
+const scanUrl = () => appBase().replace(/\/$/, '') + '/api/calorie/scan'
 
 const PIPELINE_STEPS = [
   'دریافت تصویر و تحلیل بافت نوری...',
@@ -44,7 +49,7 @@ export default function FoodScanFlow({
       const t3 = setTimeout(() => setAnalysisStep(3), 1800)
 
       try {
-        const resp = await fetch('/api/calorie/scan', {
+        const resp = await fetch(scanUrl(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -85,7 +90,7 @@ export default function FoodScanFlow({
     setTimeout(() => setAnalysisStep(3), 1500)
 
     try {
-      const resp = await fetch('/api/calorie/scan', {
+      const resp = await fetch(scanUrl(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

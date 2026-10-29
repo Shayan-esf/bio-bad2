@@ -36,7 +36,6 @@ import { WorkplaceStretchCard } from '../features/workplace-stretch/index.js'
 import TodaySmartEventsBanner from '../features/smart-events/TodaySmartEventsBanner.jsx'
 import TodayDedicatedCoachCard from '../features/coach/TodayDedicatedCoachCard.jsx'
 import TodayChallengesCard from '../features/challenges/TodayChallengesCard.jsx'
-import SystemAnnouncementBanner from '../../../components/ui/SystemAnnouncementBanner.jsx'
 import UserExclusiveBadge from '../../../components/ui/UserExclusiveBadge.jsx'
 import { isAddonActive } from '../../../lib/addons/addon-store.js'
 import { isLocalhost } from '../../../lib/app/dev-auth.js'
@@ -234,9 +233,6 @@ export default function TodayView() {
           </button>
         </div>
       </header>
-
-      {/* Broadcast System Announcements */}
-      <SystemAnnouncementBanner />
 
       {/* Real-time Contextual Smart Notifications (Class/Gym, Calorie Surplus, Weight Log, Hydration) */}
       <TodaySmartEventsBanner

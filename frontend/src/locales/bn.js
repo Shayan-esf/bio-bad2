@@ -33,6 +33,7 @@ export default {
   'Also trains': 'এগুলোকেও ট্রেন করে',
   'History': 'ইতিহাস',
   'Settings': 'সেটিংস',
+  'Connected gyms': 'সংযুক্ত জিম',
   'Freestyle': 'ফ্রিস্টাইল',
   'Routine': 'রুটিন',
   'routine': 'রুটিন',

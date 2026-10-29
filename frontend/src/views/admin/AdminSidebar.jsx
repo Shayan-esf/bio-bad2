@@ -21,6 +21,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'auth_methods', label: 'روش‌های ورود و احراز هویت', icon: 'lock', group: 'finance' },
   { id: 'invites', label: 'کدهای دعوت و ثبت‌نام', icon: 'key', group: 'finance', hasBadge: 'invites' },
   { id: 'coach', label: 'مربی و هوش مصنوعی', icon: 'sparkles', group: 'system' },
+  { id: 'vision_rules', label: 'هوش بینایی و بیومکانیک', icon: 'camera', group: 'system' },
   { id: 'backup', label: 'پشتیبان‌گیری و دیسک', icon: 'database', group: 'system' },
   { id: 'audit', label: 'لاگ‌های امنیتی و ممیزی', icon: 'shield', group: 'system', hasBadge: 'audit' },
   { id: 'system', label: 'سلامت و تنظیمات سرور', icon: 'wrench', group: 'system' },

@@ -33,6 +33,8 @@ import StepDietStyle from './StepDietStyle.jsx'
 import StepMetricsSplash from './StepMetricsSplash.jsx'
 import StepHeight from './StepHeight.jsx'
 import StepWeight from './StepWeight.jsx'
+import StepWaist from './StepWaist.jsx'
+import StepWrist from './StepWrist.jsx'
 import StepBodyType from './StepBodyType.jsx'
 import StepBodyTypeReaction from './StepBodyTypeReaction.jsx'
 import StepBellyType from './StepBellyType.jsx'
@@ -105,6 +107,8 @@ export default function CharacterOnboardingView() {
     dietPreference,
     height,
     weight,
+    waist,
+    wrist,
     bodyType,
     bellyType,
     targetBodyType,
@@ -139,6 +143,8 @@ export default function CharacterOnboardingView() {
     setDietPreference,
     setHeight,
     setWeight,
+    setWaist,
+    setWrist,
     setBodyType,
     setBellyType,
     setTargetBodyType,
@@ -179,6 +185,8 @@ export default function CharacterOnboardingView() {
         age: c.age,
         heightCm: c.height,
         weightKg: c.weight,
+        waistCm: c.waist,
+        wristCm: c.wrist,
         targetWeightKg: c.targetWeight,
         weightLossPace: c.weightLossPace,
         goal: c.goal,
@@ -232,31 +240,37 @@ export default function CharacterOnboardingView() {
   // 29: Metrics Splash ("متناسب با تو" - "چند عدد ساده. یک شروع دقیق‌تر.")
   // 30: Height ("اندازه‌های تو" - "قدت چقدره؟")
   // 31: Weight ("نقطۀ شروع" - "وزن امروزت؟")
-  // 32: Body Type ("بدن امروزت" - "الان شکل بدنت چطوره؟")
-  // 33: Body Type Reaction ("درشت‌اندام؛ یعنی پایۀ قوی...")
-  // 34: Belly Type ("بدن امروزت" - "شکمت شبیه کدومه؟")
-  // 35: Body Summary Insight ("شناخت بدنت" - "نقطۀ شروع تو." - scale mascot + BMI + healthy range)
-  // 36: Body Composition Jar ("ترکیب بدنت" - "یه نگاه دقیق‌تر.")
-  // 37: Target Physique ("مقصد تو" - "بدن دلخواهت کدومه؟ با انگشتت بکشش.")
-  // 38: Target Physique Reaction ("این مقصده. عضلانی، قدم‌به‌قدم.")
-  // 39: Target Weight ("مقصد تو" - "وزن هدفت؟ دوست داری به چه وزنی برسی؟")
-  // 40: Face Transformation Insight ("لاغر شدن، فقط وزن نیست - صورتت هم عوض می‌شه.")
-  // 41: Last Ideal Body ("یه نگاه به گذشته" - "آخرین بار کی به بدن ایده‌آلت نزدیک بودی؟")
-  // 42: Daily Activity ("ریتم زندگی‌ات" - "روزت چقدر فعاله؟")
-  // 43: Pace Speed ("با ریتم خودت" - "با چه سرعتی پیش بریم؟")
-  // 44: Target Milestone Reaction ("حدوداً ۴۴ هفته. تا ۱۰ شهریور.")
-  // 45: Target Reward ("بعد از رسیدن" - "به خودت چی هدیه می‌دی؟")
-  // 46: Occupation ("کارت چیه؟")
-  // 47: Occupation Reaction ("هم درس، هم تمرین." + tailored states)
-  // 48: Avatar Customization ("شخصیت تو" - "حالا، کمی شبیه تو.")
-  // 49: Plan Building Splash (Coach Gordol drawing on whiteboard)
-  // 50: Plan Overview (Trajectory chart, metrics, macro donut)
-  // 51: Commitment 1 ("آماده‌ای که انرژیت رو بالا ببری؟")
-  // 52: Commitment 2 ("آماده‌ای که دوستات رو شگفت‌زده کنی؟")
-  // 53: Commitment 3 ("آماده‌ای که زندگی روشن‌تر شروع کنی؟")
-  // 54: Graduation Final ("یک شروع تازه. از همین امروز. بزن بریم!")
-  const [step, setStep] = useState(1)
-  const totalSteps = gender === 'female' ? 54 : 53
+  // 32: Waist ("اندازههای دقیق" - "دور کمرت چقدره؟")
+  // 33: Wrist ("ساختار استخوانی" - "دور مچ دستت چقدره؟")
+  // 34: Body Type ("بدن امروزت" - "الان شکل بدنت چطوره؟")
+  // 35: Body Type Reaction ("درشت‌اندام؛ یعنی پایۀ قوی...")
+  // 36: Belly Type ("بدن امروزت" - "شکمت شبیه کدومه؟")
+  // 37: Body Summary Insight ("شناخت بدنت" - "نقطۀ شروع تو." - scale mascot + BMI + healthy range)
+  // 38: Body Composition Jar ("ترکیب بدنت" - "یه نگاه دقیق‌تر.")
+  // 39: Target Physique ("مقصد تو" - "بدن دلخواهت کدومه؟ با انگشتت بکشش.")
+  // 40: Target Physique Reaction ("این مقصده. عضلانی، قدم‌به‌قدم.")
+  // 41: Target Weight ("مقصد تو" - "وزن هدفت؟ دوست داری به چه وزنی برسی؟")
+  // 42: Face Transformation Insight ("لاغر شدن، فقط وزن نیست - صورتت هم عوض می‌شه.")
+  // 43: Last Ideal Body ("یه نگاه به گذشته" - "آخرین بار کی به بدن ایده‌آلت نزدیک بودی؟")
+  // 44: Daily Activity ("ریتم زندگی‌ات" - "روزت چقدر فعاله؟")
+  // 45: Pace Speed ("با ریتم خودت" - "با چه سرعتی پیش بریم؟")
+  // 46: Target Milestone Reaction ("حدوداً ۴۴ هفته. تا ۱۰ شهریور.")
+  // 47: Target Reward ("بعد از رسیدن" - "به خودت چی هدیه می‌دی؟")
+  // 48: Occupation ("کارت چیه؟")
+  // 49: Occupation Reaction ("هم درس، هم تمرین." + tailored states)
+  // 50: Avatar Customization ("شخصیت تو" - "حالا، کمی شبیه تو.")
+  // 51: Plan Building Splash (Coach Gordol drawing on whiteboard)
+  // 52: Plan Overview (Trajectory chart, metrics, macro donut)
+  // 53: Commitment 1 ("آماده‌ای که انرژیت رو بالا ببری؟")
+  // 54: Commitment 2 ("آماده‌ای که دوستات رو شگفت‌زده کنی؟")
+  // 55: Commitment 3 ("آماده‌ای که زندگی روشن‌تر شروع کنی؟")
+  // 56: Graduation Final ("یک شروع تازه. از همین امروز. بزن بریم!")
+  const totalSteps = gender === 'female' ? 56 : 55
+  const [step, setStep] = useState(() => {
+    const q = parseInt(new URLSearchParams(window.location.search).get('step'), 10)
+    if (!Number.isFinite(q) || q < 1) return 1
+    return Math.min(q, 56)
+  })
 
   const headerTitle = useMemo(() => {
     return `${name || 'همراه'} · روز اول`
@@ -264,7 +278,7 @@ export default function CharacterOnboardingView() {
 
   // Guarantee onboarding character always defaults to canonical blue before color theme step
   const activeColorKey = useMemo(() => {
-    return step >= 48 ? colorKey : 'blue'
+    return step >= 50 ? colorKey : 'blue'
   }, [step, colorKey])
 
   // Seamless Apple Health profile & workout history detection
@@ -292,13 +306,13 @@ export default function CharacterOnboardingView() {
     if (step === 13) return 'coach_kneeling'
     if (step === 14) return 'coach_meditation'
     if (step === 21) return 'coach_pushups'
-    if (step === 46) return 'thinking_bubble'
-    if (step === 47) {
+    if (step === 48) return 'thinking_bubble'
+    if (step === 49) {
       return occupation === 'student'
         ? 'wearing_glasses'
         : OCCUPATION_REACTIONS[occupation]?.pose || 'standing'
     }
-    if (step === 50) return 'holding_card'
+    if (step === 52) return 'holding_card'
     return 'standing'
   }, [step, occupation])
 
@@ -337,14 +351,16 @@ export default function CharacterOnboardingView() {
     step === 43 ||
     step === 44 ||
     step === 45 ||
-    step >= 48
+    step === 46 ||
+    step === 47 ||
+    step >= 50
 
   const visualSize = useMemo(() => {
     if (step === 21) return 330
     if (step === 13) return 315
     if (step === 14) return 305
     if (step === 11) return 290
-    if (step === 46 || step === 47) return 280
+    if (step === 48 || step === 49) return 280
     if (step === 3 || step === 4) return 260
     return 275
   }, [step])
@@ -359,7 +375,7 @@ export default function CharacterOnboardingView() {
       }
       return
     }
-    if (step < 54) {
+    if (step < 56) {
       setStep((s) => s + 1)
     } else {
       handleFinishOnboarding()
@@ -421,7 +437,7 @@ export default function CharacterOnboardingView() {
 
   const handleSelectOccupation = (val) => {
     setOccupation(val)
-    setStep(47)
+    setStep(49)
   }
 
   return (
@@ -753,6 +769,30 @@ export default function CharacterOnboardingView() {
             )}
 
             {step === 32 && (
+              <StepWaist
+                key="step-waist"
+                waist={waist}
+                onWaistChange={setWaist}
+                onNext={handleNext}
+                name={name}
+                gender={gender}
+                palette={palette}
+              />
+            )}
+
+            {step === 33 && (
+              <StepWrist
+                key="step-wrist"
+                wrist={wrist}
+                onWristChange={setWrist}
+                onNext={handleNext}
+                name={name}
+                gender={gender}
+                palette={palette}
+              />
+            )}
+
+            {step === 34 && (
               <StepBodyType
                 key="step-body-type"
                 bodyType={bodyType}
@@ -762,7 +802,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 33 && (
+            {step === 35 && (
               <StepBodyTypeReaction
                 key="step-body-type-reaction"
                 bodyType={bodyType}
@@ -771,7 +811,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 34 && (
+            {step === 36 && (
               <StepBellyType
                 key="step-belly-type"
                 bellyType={bellyType}
@@ -781,7 +821,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 35 && (
+            {step === 37 && (
               <StepBodySummaryInsight
                 key="step-body-summary-insight"
                 height={height}
@@ -791,7 +831,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 36 && (
+            {step === 38 && (
               <StepBodyCompositionJar
                 key="step-body-composition"
                 bodyFatPct={33}
@@ -800,7 +840,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 37 && (
+            {step === 39 && (
               <StepTargetPhysique
                 key="step-target-physique"
                 targetBodyType={targetBodyType}
@@ -810,7 +850,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 38 && (
+            {step === 40 && (
               <StepTargetPhysiqueReaction
                 key="step-target-reaction"
                 targetBodyType={targetBodyType}
@@ -819,7 +859,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 39 && (
+            {step === 41 && (
               <StepTargetWeight
                 key="step-target-weight"
                 targetWeight={targetWeight}
@@ -831,7 +871,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 40 && (
+            {step === 42 && (
               <StepFaceTransformationInsight
                 key="step-face-transformation"
                 onNext={handleNext}
@@ -839,7 +879,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 41 && (
+            {step === 43 && (
               <StepLastIdealBody
                 key="step-last-ideal-body"
                 lastIdealBodyTime={lastIdealBodyTime}
@@ -851,7 +891,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 42 && (
+            {step === 44 && (
               <StepDailyActivity
                 key="step-daily-activity"
                 dailyActivityLevel={dailyActivityLevel}
@@ -861,7 +901,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 43 && (
+            {step === 45 && (
               <StepPaceSpeed
                 key="step-pace-speed"
                 weightLossPace={weightLossPace}
@@ -873,7 +913,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 44 && (
+            {step === 46 && (
               <StepTargetMilestoneReaction
                 key="step-target-milestone"
                 weightLossPace={weightLossPace}
@@ -884,7 +924,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 45 && (
+            {step === 47 && (
               <StepTargetReward
                 key="step-target-reward"
                 targetReward={targetReward}
@@ -895,7 +935,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 46 && (
+            {step === 48 && (
               <StepOccupation
                 key="step-occupation"
                 occupation={occupation}
@@ -904,7 +944,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 47 && (
+            {step === 49 && (
               <StepOccupationReaction
                 key="step-occ-reaction"
                 occupation={occupation}
@@ -912,7 +952,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 48 && (
+            {step === 50 && (
               <StepAvatarCustomization
                 key="step-avatar-customization"
                 name={name}
@@ -925,7 +965,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 49 && (
+            {step === 51 && (
               <StepPlanGenerating
                 key="step-plan-generating"
                 onNext={handleNext}
@@ -933,7 +973,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 50 && (
+            {step === 52 && (
               <StepPlanOverview
                 key="step-plan-overview"
                 name={name}
@@ -949,7 +989,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 51 && (
+            {step === 53 && (
               <StepCommitmentEnergy
                 key="step-commitment-energy"
                 name={name}
@@ -958,7 +998,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 52 && (
+            {step === 54 && (
               <StepCommitmentImpress
                 key="step-commitment-impress"
                 name={name}
@@ -967,7 +1007,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 53 && (
+            {step === 55 && (
               <StepCommitmentHealthy
                 key="step-commitment-healthy"
                 name={name}
@@ -976,7 +1016,7 @@ export default function CharacterOnboardingView() {
               />
             )}
 
-            {step === 54 && (
+            {step === 56 && (
               <StepGraduationFinal
                 key="step-graduation-final"
                 name={name}
@@ -1101,7 +1141,9 @@ export default function CharacterOnboardingView() {
             step === 43 ||
             step === 44 ||
             step === 45 ||
-            step >= 47 ? (
+            step === 46 ||
+            step === 47 ||
+            step >= 49 ? (
           /* Steps with internal auto-advance or dedicated buttons */
           null
         ) : step === 5 ||
@@ -1112,7 +1154,7 @@ export default function CharacterOnboardingView() {
           step === 25 ||
           step === 26 ||
           step === 28 ||
-          step === 46 ? (
+          step === 48 ? (
           /* Selection steps have direct pill buttons, but provide fallback continue button */
           <motion.button
             type="button"
@@ -1144,9 +1186,9 @@ export default function CharacterOnboardingView() {
             style={{ backgroundColor: palette.primary }}
           >
             <span>
-              {step === 50
+              {step === 52
                 ? `شروع همراهی با ${name}`
-                : step === 49
+                : step === 51
                 ? 'مرحله بعد'
                 : 'ادامه'}
             </span>

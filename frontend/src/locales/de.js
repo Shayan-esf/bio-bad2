@@ -34,6 +34,7 @@ export default {
   'Also trains': 'Trainiert auch',
   'History': 'Verlauf',
   'Settings': 'Einstellungen',
+  'Connected gyms': 'Verbundene Studios',
   'Freestyle': 'Freies Training',
   'Routine': 'Routine',
   'routine': 'Routine',

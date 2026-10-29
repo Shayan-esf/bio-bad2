@@ -33,6 +33,7 @@ export default {
   'Also trains': '同时训练',
   'History': '历史',
   'Settings': '设置',
+  'Connected gyms': '已连接健身房',
   'Freestyle': '自由训练',
   'Routine': '训练日',
   'routine': '训练日',

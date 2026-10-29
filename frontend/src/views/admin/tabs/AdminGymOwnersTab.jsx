@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import Icon from '../../../components/ui/Icon.jsx'
 import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
+import { formatToman } from '../../../lib/i18n/format.js'
 import { useUI } from '../../../store/ui/useUI.js'
 import { api } from '../../../lib/api/api.js'
 
@@ -59,13 +60,21 @@ export default function AdminGymOwnersTab() {
   }
 
   const openAddGymModal = () => {
-    openSheet(close => <AddGymSheet close={close} onSaved={loadGyms} />)
+    openSheet(close => <AddEditGymSheet close={close} onSaved={loadGyms} />)
+  }
+
+  const openEditGymModal = (gym) => {
+    openSheet(close => <AddEditGymSheet initialGym={gym} close={close} onSaved={loadGyms} />)
   }
 
   const filteredGyms = gyms.filter(g => {
     if (search.trim()) {
       const q = search.toLowerCase()
-      const match = g.name?.toLowerCase().includes(q) || g.managerName?.toLowerCase().includes(q) || g.city?.toLowerCase().includes(q)
+      const match =
+        g.name?.toLowerCase().includes(q) ||
+        g.managerName?.toLowerCase().includes(q) ||
+        g.city?.toLowerCase().includes(q) ||
+        g.district?.toLowerCase().includes(q)
       if (!match) return false
     }
     if (filter !== 'all' && g.status !== filter) return false
@@ -73,68 +82,43 @@ export default function AdminGymOwnersTab() {
   })
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="flex flex-col gap-4 font-sans text-start">
       {/* Quick Gym Overview Stats */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: 12,
-        }}
-      >
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--sep)', borderRadius: 14, padding: 14 }}>
-          <div style={{ fontSize: 12, color: 'var(--label-3)' }}>باشگاه‌های طرف قرارداد</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--label)', marginTop: 4 }}>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
+          <div className="text-xs text-[var(--label-3)] font-medium">باشگاه‌های طرف قرارداد</div>
+          <div className="text-xl sm:text-2xl font-black text-[var(--label)] mt-1">
             {toPersianDigits(gyms.length)} مجموعه ورزشی
           </div>
         </div>
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--sep)', borderRadius: 14, padding: 14 }}>
-          <div style={{ fontSize: 12, color: 'var(--label-3)' }}>کل ظرفیت اسمی سالن‌ها</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--label)', marginTop: 4 }}>
-            {toPersianDigits(gyms.reduce((acc, g) => acc + (g.hallCapacity || 0), 0))} ورزشکار همزمان
+        <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
+          <div className="text-xs text-[var(--label-3)] font-medium">کل ظرفیت اسمی سالن‌ها</div>
+          <div className="text-xl sm:text-2xl font-black text-[var(--label)] mt-1">
+            {toPersianDigits(gyms.reduce((acc, g) => acc + (g.hallCapacity || 0), 0))} ورزشکار
           </div>
         </div>
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--sep)', borderRadius: 14, padding: 14 }}>
-          <div style={{ fontSize: 12, color: 'var(--label-3)' }}>ورزشکاران حاضر در سالن‌ها</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--green)', marginTop: 4 }}>
+        <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
+          <div className="text-xs text-[var(--label-3)] font-medium">ورزشکاران حاضر در سالن‌ها</div>
+          <div className="text-xl sm:text-2xl font-black text-teal-600 dark:text-teal-400 mt-1">
             {toPersianDigits(gyms.reduce((acc, g) => acc + (g.currentAttendance || 0), 0))} نفر
           </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div
-        style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--sep)',
-          borderRadius: 14,
-          padding: '12px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 12,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 220 }}>
-          <Icon name="magnifier" size={16} style={{ color: 'var(--label-3)' }} />
+      <div className="p-3 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] flex items-center justify-between flex-wrap gap-3 shadow-xs">
+        <div className="flex items-center gap-2 flex-1 min-w-[220px] px-3 py-1.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+          <Icon name="magnifier" size={16} className="text-[var(--label-3)] shrink-0" />
           <input
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="جستجوی مجموعه (نام باشگاه، مدیر، منطقه)..."
-            style={{
-              width: '100%',
-              background: 'transparent',
-              border: 0,
-              outline: 'none',
-              fontSize: 13,
-              color: 'var(--label)',
-            }}
+            className="w-full bg-transparent border-0 outline-none text-xs text-[var(--label)] placeholder:text-[var(--label-3)]"
           />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <div className="flex items-center gap-1.5 flex-wrap">
           {[
             { id: 'all', label: 'همه باشگاه‌ها' },
             { id: 'active', label: 'فعال' },
@@ -144,17 +128,11 @@ export default function AdminGymOwnersTab() {
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
-              style={{
-                padding: '5px 12px',
-                borderRadius: 9,
-                fontSize: 12,
-                fontWeight: 600,
-                border: 0,
-                cursor: 'pointer',
-                background: filter === f.id ? 'var(--surface-3)' : 'transparent',
-                color: filter === f.id ? 'var(--label)' : 'var(--label-3)',
-                transition: 'all 0.15s ease',
-              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                filter === f.id
+                  ? 'bg-teal-500 text-white shadow-xs'
+                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
+              }`}
             >
               {f.label}
             </button>
@@ -162,20 +140,7 @@ export default function AdminGymOwnersTab() {
 
           <button
             onClick={openAddGymModal}
-            className="btn"
-            style={{
-              background: 'var(--acc)',
-              color: 'var(--on-acc)',
-              padding: '6px 14px',
-              borderRadius: 10,
-              fontSize: 12.5,
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              cursor: 'pointer',
-              border: 'none',
-            }}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-teal-600 hover:bg-teal-700 text-white flex items-center gap-1.5 shadow-sm cursor-pointer transition-transform active:scale-95 ms-auto sm:ms-2"
           >
             <Icon name="plus" size={14} />
             <span>ثبت باشگاه جدید</span>
@@ -184,11 +149,15 @@ export default function AdminGymOwnersTab() {
       </div>
 
       {/* Gyms List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="flex flex-col gap-3">
         {loading ? (
-          <div style={{ textAlign: 'center', padding: 40, color: 'var(--label-3)' }}>درحال بارگذاری باشگاه‌ها...</div>
+          <div className="text-center py-12 text-xs text-[var(--label-3)] font-medium">
+            درحال بارگذاری باشگاه‌ها...
+          </div>
         ) : filteredGyms.length === 0 ? (
-          <div className="adm-empty">هیچ باشگاه ورزشی مطابق با جستجو پیدا نشد.</div>
+          <div className="p-8 text-center rounded-2xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label-3)]">
+            هیچ باشگاه ورزشی مطابق با جستجو پیدا نشد.
+          </div>
         ) : (
           filteredGyms.map(g => {
             const isActive = g.status === 'active'
@@ -196,92 +165,64 @@ export default function AdminGymOwnersTab() {
             return (
               <div
                 key={g.id}
-                style={{
-                  background: 'var(--surface)',
-                  border: '1px solid var(--sep)',
-                  borderRadius: 14,
-                  padding: '16px 18px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 12,
-                }}
+                className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] flex flex-col gap-3 shadow-xs hover:border-teal-500/30 transition-colors"
               >
-                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: 12,
-                        background: 'var(--surface-2)',
-                        border: '1px solid var(--sep)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 800,
-                        color: 'var(--label)',
-                        fontSize: 15,
-                      }}
-                    >
-                      <Icon name="tag" size={20} />
+                <div className="flex items-start justify-between flex-wrap gap-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-center justify-center font-black text-[var(--label)] overflow-hidden shrink-0">
+                      {g.coverImage ? (
+                        <img src={g.coverImage} alt={g.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <Icon name="tag" size={20} className="text-teal-600 dark:text-teal-400" />
+                      )}
                     </div>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--label)' }}>{g.name}</span>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-black text-[var(--label)]">{g.name}</span>
                         <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 700,
-                            padding: '2px 8px',
-                            borderRadius: 999,
-                            background: isActive
-                              ? 'color-mix(in srgb, var(--green) 14%, transparent)'
+                          className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                            isActive
+                              ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30'
                               : isPending
-                              ? 'color-mix(in srgb, var(--yellow) 16%, transparent)'
-                              : 'color-mix(in srgb, var(--red) 14%, transparent)',
-                            color: isActive ? 'var(--green)' : isPending ? 'var(--yellow)' : 'var(--red)',
-                          }}
+                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                              : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                          }`}
                         >
                           {isActive ? 'فعال و متصل' : isPending ? 'قرارداد درحال بررسی' : 'معلق'}
                         </span>
                         {g.licensed && (
-                          <span style={{ fontSize: 11, color: 'var(--green)', fontWeight: 600 }}>✓ دارای مجوز رسمی</span>
+                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                            ✓ دارای مجوز رسمی
+                          </span>
                         )}
                       </div>
-                      <div style={{ fontSize: 12.5, color: 'var(--label-2)', marginTop: 2 }}>
-                        مدیر: {g.managerName} · {g.city}
+                      <div className="text-xs text-[var(--label-2)] mt-0.5 font-medium">
+                        مدیر: {g.managerName || '–'} · {g.city} {g.district ? `· ${g.district}` : ''}
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => openEditGymModal(g)}
+                      className="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label)] hover:bg-[var(--surface-3)] cursor-pointer flex items-center gap-1"
+                    >
+                      <Icon name="pencil" size={13} />
+                      <span>ویرایش</span>
+                    </button>
                     <button
                       onClick={() => toggleGymStatus(g.id)}
-                      style={{
-                        padding: '6px 14px',
-                        borderRadius: 10,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        border: '1px solid var(--sep)',
-                        background: isActive ? 'var(--surface-2)' : 'var(--acc)',
-                        color: isActive ? 'var(--label-2)' : 'var(--on-acc)',
-                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${
+                        isActive
+                          ? 'border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)]'
+                          : 'bg-teal-600 text-white'
+                      }`}
                     >
-                      {isActive ? 'تعلیق فعالیت' : 'فعال‌سازی همکاری'}
+                      {isActive ? 'تعلیق' : 'فعال‌سازی'}
                     </button>
                     <button
                       onClick={() => deleteGym(g.id, g.name)}
-                      style={{
-                        padding: '6px 10px',
-                        borderRadius: 10,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        border: '1px solid color-mix(in srgb, var(--red) 30%, transparent)',
-                        background: 'color-mix(in srgb, var(--red) 10%, transparent)',
-                        color: 'var(--red)',
-                      }}
+                      className="p-1.5 rounded-xl text-xs font-bold cursor-pointer border border-rose-500/30 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20"
                       title="حذف باشگاه"
                     >
                       <Icon name="trash" size={14} />
@@ -290,42 +231,41 @@ export default function AdminGymOwnersTab() {
                 </div>
 
                 {/* Facility Telemetry */}
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                    gap: 10,
-                    padding: '10px 14px',
-                    borderRadius: 10,
-                    background: 'var(--surface-2)',
-                    fontSize: 12,
-                  }}
-                >
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded-xl bg-[var(--surface-2)] text-xs">
                   <div>
-                    <span style={{ color: 'var(--label-3)' }}>ظرفیت همزمان: </span>
-                    <strong style={{ color: 'var(--label)' }}>
+                    <span className="text-[var(--label-3)]">ظرفیت سالن: </span>
+                    <strong className="text-[var(--label)]">
                       {toPersianDigits(g.hallCapacity || 50)} نفر
                     </strong>
                   </div>
                   <div>
-                    <span style={{ color: 'var(--label-3)' }}>ورزشکاران حاضر: </span>
-                    <strong style={{ color: 'var(--green)' }}>
+                    <span className="text-[var(--label-3)]">ورزشکاران حاضر: </span>
+                    <strong className="text-teal-600 dark:text-teal-400">
                       {toPersianDigits(g.currentAttendance || 0)} نفر
                     </strong>
                   </div>
                   <div>
-                    <span style={{ color: 'var(--label-3)' }}>مربیان مستقر: </span>
-                    <strong style={{ color: 'var(--label)' }}>{toPersianDigits(g.coachCount || 1)} مربی</strong>
+                    <span className="text-[var(--label-3)]">مربیان: </span>
+                    <strong className="text-[var(--label)]">{toPersianDigits(g.coachCount || 1)} نفر</strong>
                   </div>
                   <div>
-                    <span style={{ color: 'var(--label-3)' }}>پایان قرارداد: </span>
-                    <span style={{ color: 'var(--label)' }}>{g.contractUntil || '–'}</span>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--label-3)' }}>تلفن ثابت / همراه: </span>
-                    <span style={{ color: 'var(--label)', direction: 'ltr', display: 'inline-block' }}>{g.phone || g.mobile}</span>
+                    <span className="text-[var(--label-3)]">تماس: </span>
+                    <span className="text-[var(--label)] ltr-text font-semibold">{g.phone || g.mobile || '–'}</span>
                   </div>
                 </div>
+
+                {/* Description & Address */}
+                {(g.description || g.address) && (
+                  <div className="text-xs text-[var(--label-2)] leading-relaxed">
+                    {g.description && <p className="m-0 mb-1 line-clamp-1">{g.description}</p>}
+                    {g.address && (
+                      <div className="text-[11px] text-[var(--label-3)] flex items-center gap-1">
+                        <Icon name="mapPin" size={11} />
+                        <span>{g.address}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )
           })
@@ -335,16 +275,25 @@ export default function AdminGymOwnersTab() {
   )
 }
 
-function AddGymSheet({ close, onSaved }) {
+function AddEditGymSheet({ initialGym = null, close, onSaved }) {
   const toast = useUI(s => s.toast)
-  const [name, setName] = useState('')
-  const [managerName, setManagerName] = useState('')
-  const [city, setCity] = useState('')
-  const [phone, setPhone] = useState('')
-  const [mobile, setMobile] = useState('')
-  const [hallCapacity, setHallCapacity] = useState('60')
-  const [contractUntil, setContractUntil] = useState('۱۴۰۵/۱۲/۲۹')
-  const [licensed, setLicensed] = useState(true)
+  const isEditing = Boolean(initialGym?.id)
+
+  const [name, setName] = useState(initialGym?.name || '')
+  const [managerName, setManagerName] = useState(initialGym?.managerName || '')
+  const [city, setCity] = useState(initialGym?.city || 'تهران')
+  const [district, setDistrict] = useState(initialGym?.district || '')
+  const [address, setAddress] = useState(initialGym?.address || '')
+  const [phone, setPhone] = useState(initialGym?.phone || '')
+  const [mobile, setMobile] = useState(initialGym?.mobile || '')
+  const [hallCapacity, setHallCapacity] = useState(String(initialGym?.hallCapacity || 60))
+  const [contractUntil, setContractUntil] = useState(initialGym?.contractUntil || '۱۴۰۵/۱۲/۲۹')
+  const [licensed, setLicensed] = useState(initialGym ? Boolean(initialGym.licensed) : true)
+  const [coverImage, setCoverImage] = useState(initialGym?.coverImage || '')
+  const [description, setDescription] = useState(initialGym?.description || '')
+  const [featuresText, setFeaturesText] = useState(
+    Array.isArray(initialGym?.features) ? initialGym.features.join('، ') : 'گیت هوشمند بیوپاد، دستگاه‌های پیشرفته، بوفه سلامت'
+  )
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (e) => {
@@ -352,21 +301,32 @@ function AddGymSheet({ close, onSaved }) {
     if (!name.trim()) return toast('نام مجموعه ورزشی الزامی است.')
     try {
       setSubmitting(true)
+      const features = featuresText
+        .split(/[،,]/)
+        .map(f => f.trim())
+        .filter(Boolean)
+
       await api('/api/admin/gyms/save', {
         method: 'POST',
         body: JSON.stringify({
+          id: initialGym?.id,
           name: name.trim(),
           managerName: managerName.trim(),
           city: city.trim() || 'تهران',
+          district: district.trim(),
+          address: address.trim(),
           phone: phone.trim(),
           mobile: mobile.trim(),
+          coverImage: coverImage.trim(),
+          description: description.trim(),
+          features,
           hallCapacity: Number(hallCapacity) || 50,
           contractUntil: contractUntil.trim(),
           licensed,
-          status: 'active',
+          status: initialGym?.status || 'active',
         })
       })
-      toast('مجموعه ورزشی با موفقیت ثبت شد.')
+      toast(isEditing ? 'مشخصات مجموعه با موفقیت بروزرسانی شد.' : 'مجموعه ورزشی با موفقیت ثبت شد.')
       onSaved?.()
       close()
     } catch (err) {
@@ -377,125 +337,180 @@ function AddGymSheet({ close, onSaved }) {
   }
 
   return (
-    <div style={{ padding: '8px 4px', direction: 'rtl' }}>
-      <h3 style={{ margin: '0 0 16px', fontSize: 16 }}>ثبت مجموعه ورزشی جدید</h3>
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="p-3 sm:p-5 font-sans text-start max-w-xl mx-auto">
+      <h3 className="text-base font-black text-[var(--label)] m-0 mb-4">
+        {isEditing ? `ویرایش مجموعه ورزشی «${initialGym.name}»` : 'ثبت مجموعه ورزشی متصل جدید'}
+      </h3>
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
-          <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--label-2)', marginBottom: 4 }}>نام باشگاه / سالن ورزشی</label>
+          <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
+            نام باشگاه / سالن ورزشی *
+          </label>
           <input
             type="text"
-            className="input"
             value={name}
             onChange={e => setName(e.target.value)}
             placeholder="مثال: مجموعه ورزشی آریو"
-            style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sep)', background: 'var(--surface-2)', color: 'var(--label)' }}
+            className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
             required
           />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--label-2)', marginBottom: 4 }}>نام مدیر / مسئول</label>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">نام مدیر / مسئول</label>
             <input
               type="text"
-              className="input"
               value={managerName}
               onChange={e => setManagerName(e.target.value)}
-              placeholder="مثال: آقای محمدی"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sep)', background: 'var(--surface-2)', color: 'var(--label)' }}
+              placeholder="مثال: مهندس رضایی"
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
             />
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--label-2)', marginBottom: 4 }}>شهر / منطقه</label>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">شهر</label>
             <input
               type="text"
-              className="input"
               value={city}
               onChange={e => setCity(e.target.value)}
-              placeholder="مثال: تهران - ونک"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sep)', background: 'var(--surface-2)', color: 'var(--label)' }}
+              placeholder="مثال: تهران"
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
             />
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--label-2)', marginBottom: 4 }}>تلفن ثابت</label>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">منطقه / محله</label>
             <input
               type="text"
-              className="input"
+              value={district}
+              onChange={e => setDistrict(e.target.value)}
+              placeholder="مثال: زعفرانیه"
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">لینک تصویر کاور باشگاه</label>
+            <input
+              type="url"
+              value={coverImage}
+              onChange={e => setCoverImage(e.target.value)}
+              placeholder="https://..."
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none ltr-text"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-[var(--label-2)] mb-1">آدرس کامل مجموعه</label>
+          <input
+            type="text"
+            value={address}
+            onChange={e => setAddress(e.target.value)}
+            placeholder="مثال: خیابان شریعتی، بالاتر از پل صدر، کوچه..."
+            className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">تلفن ثابت مجموعه</label>
+            <input
+              type="text"
               value={phone}
               onChange={e => setPhone(e.target.value)}
               placeholder="۰۲۱..."
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sep)', background: 'var(--surface-2)', color: 'var(--label)', direction: 'ltr' }}
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none ltr-text"
             />
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--label-2)', marginBottom: 4 }}>موبایل مدیر</label>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">شماره همراه مدیر</label>
             <input
               type="text"
-              className="input"
               value={mobile}
               onChange={e => setMobile(e.target.value)}
               placeholder="۰۹۱۲..."
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sep)', background: 'var(--surface-2)', color: 'var(--label)', direction: 'ltr' }}
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none ltr-text"
             />
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <div>
+          <label className="block text-xs font-bold text-[var(--label-2)] mb-1">درباره مجموعه و خدمات</label>
+          <textarea
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            rows={2}
+            placeholder="معرفی کوتاه امکانات و محیط سالن..."
+            className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
+            امکانات و تجهیزات (با کاما یا ویرگول جدا کنید)
+          </label>
+          <input
+            type="text"
+            value={featuresText}
+            onChange={e => setFeaturesText(e.target.value)}
+            placeholder="گیت هوشمند بیوپاد، سونا، پارکینگ، بوفه"
+            className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--label-2)', marginBottom: 4 }}>ظرفیت سالن (ورزشکار همزمان)</label>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">ظرفیت سالن (نفر همزمان)</label>
             <input
               type="number"
-              className="input"
               value={hallCapacity}
               onChange={e => setHallCapacity(e.target.value)}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sep)', background: 'var(--surface-2)', color: 'var(--label)' }}
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
             />
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--label-2)', marginBottom: 4 }}>تاریخ پایان قرارداد</label>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">تاریخ پایان قرارداد</label>
             <input
               type="text"
-              className="input"
               value={contractUntil}
               onChange={e => setContractUntil(e.target.value)}
               placeholder="۱۴۰۵/۱۲/۲۹"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sep)', background: 'var(--surface-2)', color: 'var(--label)' }}
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
             />
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0' }}>
+        <div className="flex items-center gap-2 pt-1">
           <input
             type="checkbox"
-            id="licensedCheck"
+            id="licensedCheckModal"
             checked={licensed}
             onChange={e => setLicensed(e.target.checked)}
+            className="rounded"
           />
-          <label htmlFor="licensedCheck" style={{ fontSize: 13, fontWeight: 600, color: 'var(--label)', cursor: 'pointer' }}>
-            دارای مجوز رسمی وزارت ورزش و فدراسیون
+          <label htmlFor="licensedCheckModal" className="text-xs font-bold text-[var(--label)] cursor-pointer">
+            دارای مجوز رسمی فدراسیون و وزارت ورزش
           </label>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+        <div className="flex gap-2.5 pt-3 border-t border-[var(--sep)]">
           <button
             type="submit"
-            className="btn primary"
             disabled={submitting}
-            style={{ flex: 1, padding: 12, borderRadius: 10, fontWeight: 700 }}
+            className="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black bg-teal-600 hover:bg-teal-500 text-white shadow-sm cursor-pointer transition-transform active:scale-95"
           >
-            {submitting ? 'درحال ثبت...' : 'ذخیره مجموعه ورزشی'}
+            {submitting ? 'درحال ثبت...' : isEditing ? 'ذخیره تغییرات' : 'ثبت مجموعه ورزشی'}
           </button>
           <button
             type="button"
-            className="btn"
             onClick={close}
-            style={{ padding: 12, borderRadius: 10 }}
+            className="py-2.5 px-5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs sm:text-sm font-bold text-[var(--label)] hover:bg-[var(--surface-3)] cursor-pointer"
           >
             انصراف
           </button>

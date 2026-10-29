@@ -1,67 +1,38 @@
-import { describe, it, expect, vi } from 'vitest'
-import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
-import WorkplaceStretchCard from './WorkplaceStretchCard.jsx'
-import WorkplaceStretchSheet from './WorkplaceStretchSheet.jsx'
-import { WORKPLACE_STRETCH_ROUTINES } from './workplace-stretch-data.js'
-import { EXIDX } from '../../../../lib/exercise/exercises.js'
+import { describe, it, expect } from 'vitest'
+import { buildStretchRoutines, STRETCH_PROGRAMS } from './workplace-stretch-data.js'
 
-describe('WorkplaceStretch Feature', () => {
-  it('has valid routines mapped to official catalog exercises (EXIDX)', () => {
-    expect(WORKPLACE_STRETCH_ROUTINES.length).toBeGreaterThanOrEqual(2)
-    const desk = WORKPLACE_STRETCH_ROUTINES.find(r => r.id === 'desk-stretch')
-    expect(desk).toBeDefined()
-    expect(desk.title).toBe('کشش پشت میز')
-    expect(desk.exercises.length).toBeGreaterThan(0)
-    desk.exercises.forEach(ex => {
-      expect(ex.exerciseId).toBeDefined()
-      expect(EXIDX[ex.exerciseId]).toBeDefined()
-      expect(EXIDX[ex.exerciseId].cat).toBe('stretching')
-      expect(ex.durationSec).toBeGreaterThan(0)
-    })
+/**
+ * The card renders buildStretchRoutines() straight into its two rows, so that function's contract
+ * is what this file pins down. The rendered markup is not asserted here: the repo has no
+ * @testing-library/react installed, so a render test could not run. Add it (plus a vitest
+ * `environment`) and the DOM assertions can come back.
+ */
+describe('WorkplaceStretchCard data contract', () => {
+  it('gives the card exactly two rows to map', () => {
+    expect(buildStretchRoutines({ hour: 13, dayIndex: 20000 })).toHaveLength(2)
+  })
 
-    const morning = WORKPLACE_STRETCH_ROUTINES.find(r => r.id === 'morning-stretch')
-    expect(morning).toBeDefined()
-    expect(morning.title).toBe('کشش صبحگاهی')
-    expect(morning.exercises.length).toBeGreaterThan(0)
-    morning.exercises.forEach(ex => {
-      expect(ex.exerciseId).toBeDefined()
-      expect(EXIDX[ex.exerciseId]).toBeDefined()
+  it('gives every row a title and subtitle to render', () => {
+    buildStretchRoutines({ hour: 13, dayIndex: 20000 }).forEach(routine => {
+      expect(routine.title).toBeTruthy()
+      expect(routine.subtitle).toBeTruthy()
     })
   })
 
-  it('renders header, plus badge, subtitle, and routine items', () => {
-    render(<WorkplaceStretchCard />)
-
-    expect(screen.getByText('الان چی بهت می‌خوره؟')).toBeDefined()
-    expect(screen.getByText('پلاس')).toBeDefined()
-    expect(screen.getByText('یه استراحت کوتاه از پشت میز')).toBeDefined()
-    expect(screen.getByText('کشش پشت میز')).toBeDefined()
-    expect(screen.getByText('کشش صبحگاهی')).toBeDefined()
+  it('badges one row only', () => {
+    const routines = buildStretchRoutines({ hour: 13, dayIndex: 20000 })
+    expect(routines.filter(r => r.isNow)).toHaveLength(1)
   })
 
-  it('opens sheet when clicking routine item or play button', () => {
-    render(<WorkplaceStretchCard />)
-
-    const deskRow = screen.getByText('کشش پشت میز')
-    fireEvent.click(deskRow)
-
-    expect(screen.getByText(/ساعات کاری و پشت میز/)).toBeDefined()
-    expect(screen.getByText(/شروع کشش هدایت‌شده با گیف و تایمر/)).toBeDefined()
+  it('titles every row from the program registry', () => {
+    const titles = new Set(STRETCH_PROGRAMS.map(p => p.title))
+    buildStretchRoutines({ hour: 13, dayIndex: 20000 }).forEach(routine => {
+      expect(titles.has(routine.title)).toBe(true)
+    })
   })
 
-  it('runs timer in WorkplaceStretchSheet runner mode with live catalog gif preview', () => {
-    const routine = WORKPLACE_STRETCH_ROUTINES[0]
-    const close = vi.fn()
-
-    render(
-      <WorkplaceStretchSheet
-        routine={routine}
-        close={close}
-        initialAutoStart={true}
-      />
-    )
-
-    expect(screen.getByText('مشاهده لیست تمام حرکات')).toBeDefined()
+  it('never offers the same program in both rows', () => {
+    const ids = buildStretchRoutines({ hour: 9, dayIndex: 20000 }).map(r => r.id)
+    expect(new Set(ids).size).toBe(ids.length)
   })
 })

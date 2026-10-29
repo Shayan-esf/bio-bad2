@@ -60,3 +60,15 @@
   .focus-extra{grid-template-columns:1fr 1fr}
   .focus-extra>span:first-child{grid-column:1/-1}
 }
+
+.vision-cam-btn {
+  color: #38bdf8;
+  position: relative;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.vision-cam-btn:hover {
+  color: #0284c7;
+  transform: scale(1.08);
+}
+

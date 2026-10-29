@@ -259,7 +259,8 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
     let subText = ''
     if (hasWorkout) {
       if (rs.length === 1) {
-        subText = exCount(primaryRoutine?.ex?.length || 0)
+        const exLen = primaryRoutine?.ex?.length || 0
+        subText = exLen > 0 ? exCount(exLen) : (isFa ? 'هنوز حرکتی اضافه نشده' : t('No exercises yet'))
       } else {
         subText = tn('{0} routine', '{0} routines', rs.length)
       }
@@ -355,7 +356,9 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                 {isFa
                   ? (hasWorkout
                       ? (rs.length === 1
-                          ? `${toPersianDigits(primaryRoutine?.ex?.length || 0)} حرکت برنامه‌ریزی‌شده`
+                          ? ((primaryRoutine?.ex?.length || 0) > 0
+                              ? `${toPersianDigits(primaryRoutine.ex.length)} حرکت برنامه‌ریزی‌شده`
+                              : 'هنوز حرکتی اضافه نشده')
                           : `${toPersianDigits(rs.length)} روتین ورزشی`)
                       : 'روز استراحت · برای افزودن تمرین ضربه بزنید')
                   : subText}
@@ -553,7 +556,11 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                     </span>
                   </div>
                   <div className="text-xs font-semibold text-[var(--label-2)] mt-0.5 truncate">
-                    {isFa ? `${toPersianDigits(nextRoutine.ex?.length || 0)} حرکت برنامه‌ریزی‌شده` : exCount(nextRoutine.ex?.length || 0)}
+                    {isFa
+                      ? ((nextRoutine.ex?.length || 0) > 0
+                          ? `${toPersianDigits(nextRoutine.ex.length)} حرکت برنامه‌ریزی‌شده`
+                          : 'هنوز حرکتی اضافه نشده')
+                      : ((nextRoutine.ex?.length || 0) > 0 ? exCount(nextRoutine.ex.length) : t('No exercises yet'))}
                   </div>
                 </div>
               </div>

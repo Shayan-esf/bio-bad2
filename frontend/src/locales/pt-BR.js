@@ -44,6 +44,7 @@ export const PT_BR_OVERRIDES = {
   'Save': 'Salvar',
   'Log': 'Registrar',
   'Settings': 'Configurações',
+  'Connected gyms': 'Academias conectadas',
   'English exercise names': 'Nomes de exercícios em inglês',
   'Show the English name in parentheses next to the translated one.': 'Mostra o nome em inglês entre parênteses ao lado do traduzido.',
   'English names only': 'Apenas nomes em inglês',

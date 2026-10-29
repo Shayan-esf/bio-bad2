@@ -122,8 +122,8 @@ export function getMergedProfile(S, user = null) {
     birthDate: p.birthDate || '',
     heightCm: effectiveHeight,
     weightKg: effectiveWeight,
-    waistCm: bodyMeasurements.waist || null,
-    wristCm: bodyMeasurements.wrist || null,
+    waistCm: bodyMeasurements.waist || cStore.waist || null,
+    wristCm: bodyMeasurements.wrist || cStore.wrist || null,
     bodyMeasurements,
     bmi: calculateBMI(effectiveHeight, effectiveWeight),
 
@@ -160,7 +160,7 @@ export function getMergedProfile(S, user = null) {
 
     // 6. Nutrition
     dietaryStyle: p.dietaryStyle || cStore.dietPreference || 'regular',
-    allergies: Array.isArray(cStore.allergies) ? cStore.allergies : [],
+    allergies: Array.isArray(p.allergies) && p.allergies.length ? p.allergies : (Array.isArray(cStore.allergies) ? cStore.allergies : []),
     dailyMeals: cStore.dailyMeals || p.mealFrequency || '3',
     fastingHours: p.fastingHours || 14,
     cookingPreference: p.cookingPreference || 'moderate',
@@ -213,6 +213,8 @@ export function syncProfileFields(updates = {}, updateFn = null) {
     if (updates.dietaryStyle && cStore.setDietPreference) cStore.setDietPreference(updates.dietaryStyle)
     if (updates.allergies && cStore.setAllergies) cStore.setAllergies(updates.allergies)
     if (updates.dailyMeals && cStore.setDailyMeals) cStore.setDailyMeals(String(updates.dailyMeals))
+    if (updates.waistCm !== undefined && cStore.setWaist) cStore.setWaist(updates.waistCm)
+    if (updates.wristCm !== undefined && cStore.setWrist) cStore.setWrist(updates.wristCm)
   } catch (err) {
     console.error('Failed syncing to companion store', err)
   }
@@ -242,6 +244,7 @@ export function syncProfileFields(updates = {}, updateFn = null) {
         ...(updates.focusMuscles ? { focusMuscles: updates.focusMuscles } : {}),
         ...(updates.injuries ? { injuryZones: updates.injuries, hasInjuries: updates.injuries.length > 0 } : {}),
         ...(updates.dietaryStyle ? { dietaryStyle: updates.dietaryStyle } : {}),
+        ...(updates.allergies ? { allergies: updates.allergies } : {}),
         ...(updates.dailyMeals ? { mealFrequency: String(updates.dailyMeals) } : {}),
         ...(updates.fastingHours ? { fastingHours: Number(updates.fastingHours) } : {}),
         ...(updates.cookingPreference ? { cookingPreference: updates.cookingPreference } : {}),

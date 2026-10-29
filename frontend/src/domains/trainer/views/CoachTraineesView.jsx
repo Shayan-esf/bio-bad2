@@ -52,6 +52,7 @@ import TraineeCheckinsSection from '../features/checkins/TraineeCheckinsSection.
 import CoachActionCenterCard from '../components/CoachActionCenterCard.jsx'
 import QuickFollowUpModal from '../features/trainees-directory/components/QuickFollowUpModal.jsx'
 import CoachProgramBankSection from '../features/program-bank/CoachProgramBankSection.jsx'
+import TraineeVisionAnalyticsSection from '../features/vision-analytics/TraineeVisionAnalyticsSection.jsx'
 import { STARTER_SPLITS } from '../features/program-bank/data/starter-splits.js'
 
 // Initial trainees database
@@ -1629,6 +1630,7 @@ export default function CoachTraineesView() {
                 { id: 'body_analysis', label: 'آنالیز فیزیولوژی', fullLabel: 'آنالیز جامع فیزیولوژی و بادی‌کامپوزیشن', icon: 'scale' },
                 { id: 'milestone_roadmap', label: 'نقشه راه هدف', fullLabel: 'نقشه راه و مایل‌استون‌های شاگرد', icon: 'flag' },
                 { id: 'muscle_analytics', label: 'آنالیز عضلانی', fullLabel: 'آنالیز و ریپورت عضلانی', icon: 'activity' },
+                { id: 'vision_analytics', label: 'بینایی و تکنیک', fullLabel: 'آنالیز بیومکانیک و خطاهای تکنیکی دوربین', icon: 'camera' },
                 { id: 'nutrition_rx', label: 'رژیم و مکمل', fullLabel: 'رژیم و مکمل‌ها', icon: 'apple' },
                 { id: 'feedback_chat', label: 'یادداشت شاگرد', fullLabel: 'یادداشت‌ها و توصیه‌های مربی به شاگرد', icon: 'messageSquare' },
                 { id: 'gym_membership', label: 'کارت باشگاه', fullLabel: 'کارت باشگاه و کلاس‌ها', icon: 'trophy' },
@@ -1694,6 +1696,12 @@ export default function CoachTraineesView() {
             <TraineeMuscleAnalyticsSection
               selectedTrainee={selectedTrainee}
               activeDayIdx={activeDayIdx}
+            />
+          )}
+
+          {dossierSubTab === 'vision_analytics' && (
+            <TraineeVisionAnalyticsSection
+              selectedTrainee={selectedTrainee}
             />
           )}
 

@@ -33,6 +33,7 @@ export default {
   'Also trains': 'यह भी प्रशिक्षित करता है',
   'History': 'इतिहास',
   'Settings': 'सेटिंग्स',
+  'Connected gyms': 'जुड़े जिम',
   'Freestyle': 'फ्रीस्टाइल',
   'Routine': 'रूटीन',
   'routine': 'रूटीन',

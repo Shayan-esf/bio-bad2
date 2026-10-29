@@ -35,6 +35,7 @@ export default {
   'Also trains': 'ฝึกกล้ามเนื้อนี้ด้วย',
   'History': 'ประวัติ',
   'Settings': 'ตั้งค่า',
+  'Connected gyms': 'ยิมที่เชื่อมต่อ',
   'Freestyle': 'ฟรีสไตล์',
   'Routine': 'รูทีน',
   'routine': 'รูทีน',

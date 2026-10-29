@@ -33,6 +33,7 @@ export default {
   'Also trains': 'Allena anche',
   'History': 'Cronologia',
   'Settings': 'Impostazioni',
+  'Connected gyms': 'Palestre collegate',
   'Freestyle': 'Libero',
   'Routine': 'Routine',
   'routine': 'routine',

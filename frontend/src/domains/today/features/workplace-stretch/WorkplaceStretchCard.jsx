@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '../../../../components/ui/Icon.jsx'
-import { WORKPLACE_STRETCH_ROUTINES, getRecommendedRoutineId } from './workplace-stretch-data.js'
+import { buildStretchRoutines } from './workplace-stretch-data.js'
+import { useCompanionStore } from '../../../companion/store/companion-store.js'
 import { DeskWorkerMascotSvg, MorningMascotSvg } from './MascotDeskAvatars.jsx'
 import WorkplaceStretchSheet from './WorkplaceStretchSheet.jsx'
 
@@ -13,7 +14,15 @@ import WorkplaceStretchSheet from './WorkplaceStretchSheet.jsx'
 export default function WorkplaceStretchCard({ className = '' }) {
   const [selectedRoutine, setSelectedRoutine] = useState(null)
   const [autoStartTimer, setAutoStartTimer] = useState(false)
-  const recommendedId = getRecommendedRoutineId()
+
+  const injuries = useCompanionStore(s => s.injuries)
+  const occupation = useCompanionStore(s => s.occupation)
+  const dailyActivityLevel = useCompanionStore(s => s.dailyActivityLevel)
+
+  const routines = useMemo(
+    () => buildStretchRoutines({ injuries, occupation, dailyActivityLevel }),
+    [injuries, occupation, dailyActivityLevel]
+  )
 
   const handleOpenRoutine = (routine, autoStart = false) => {
     setSelectedRoutine(routine)
@@ -45,9 +54,7 @@ export default function WorkplaceStretchCard({ className = '' }) {
         {/* White / Surface Container Card with Rounded Corners & Shadow */}
         <div className="rounded-3xl bg-white dark:bg-[var(--surface-card)] border border-black/8 dark:border-white/10 shadow-xs overflow-hidden">
           <div className="divide-y divide-black/6 dark:divide-white/6">
-            {WORKPLACE_STRETCH_ROUTINES.map(routine => {
-              const isRecommended = routine.id === recommendedId
-
+            {routines.map(routine => {
               return (
                 <div
                   key={routine.id}
@@ -73,7 +80,7 @@ export default function WorkplaceStretchCard({ className = '' }) {
                         </h4>
 
                         {/* "الان" Badge (Teal/Emerald Pill) */}
-                        {isRecommended && (
+                        {routine.isNow && (
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-[#CCFBF1] dark:bg-teal-500/20 text-[#0F766E] dark:text-teal-300">
                             الان
                           </span>

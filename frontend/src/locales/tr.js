@@ -33,6 +33,7 @@ export default {
   'Also trains': 'Ayrıca çalıştırır',
   'History': 'Geçmiş',
   'Settings': 'Ayarlar',
+  'Connected gyms': 'Bağlı spor salonları',
   'Freestyle': 'Serbest',
   'Routine': 'Rutin',
   'routine': 'rutine',

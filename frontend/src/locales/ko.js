@@ -33,6 +33,7 @@ export default {
   'Also trains': '함께 훈련',
   'History': '기록',
   'Settings': '설정',
+  'Connected gyms': '연결된 체육관',
   'Freestyle': '자유 운동',
   'Routine': '루틴',
   'routine': '루틴',

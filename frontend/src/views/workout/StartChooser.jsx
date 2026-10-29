@@ -74,7 +74,7 @@ export default function StartChooser() {
   const todayOvr = Boolean(S?.dayPlan?.[todayISO()] !== undefined && pinState(S, S?.dayPlan?.[todayISO()]) !== 'done')
 
   const idSet = useMemo(() => new Set(todayIds), [todayIds])
-  const others = useMemo(() => (S?.routines || []).filter(r => !idSet.has(r.id)), [S?.routines, idSet])
+  const others = useMemo(() => (S?.routines || []).filter(r => !idSet.has(r.id) && (r.ex?.length || 0) > 0), [S?.routines, idSet])
 
   // Aggregate metrics for today's routine(s)
   const todayExercises = useMemo(() => todayRoutines.flatMap(r => r.ex || []), [todayRoutines])

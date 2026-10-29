@@ -26,6 +26,7 @@ export default {
   'Exercises': 'Вправи',
   'History': 'Історія',
   'Settings': 'Налаштування',
+  'Connected gyms': 'Підключені зали',
   'Freestyle': 'Довільна',
   'Routine': 'Програма',
   'routine': 'програму',

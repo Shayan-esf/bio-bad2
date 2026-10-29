@@ -49,10 +49,42 @@ export const ALLERGY_CHIPS = [
   { id: 'nuts', label: 'آجیل و مغزها' },
   { id: 'dairy', label: 'لبنیات و لاکتوز' },
   { id: 'gluten', label: 'گلوتن / گندم' },
+  { id: 'egg', label: 'تخم‌مرغ' },
   { id: 'eggs', label: 'تخم‌مرغ' },
   { id: 'soy', label: 'سویا' },
   { id: 'seafood', label: 'غذاهای دریایی' },
   { id: 'none', label: 'هیچ حساسیتی ندارم' },
+]
+
+export const DAILY_MEAL_OPTIONS = [
+  { id: '1-2', label: '۱ تا ۲ وعده' },
+  { id: '3', label: '۳ وعده' },
+  { id: '4-5', label: '۴ تا ۵ وعده' },
+  { id: 'irregular', label: 'نامنظمه' },
+]
+
+export const FOCUS_MUSCLE_OPTIONS = [
+  { id: 'all', label: 'کل بدن (Full Body)' },
+  { id: 'chest', label: 'سینه' },
+  { id: 'shoulders_back', label: 'سرشانه و پشت' },
+  { id: 'shoulders', label: 'سرشانه' },
+  { id: 'back', label: 'زیربغل و پشت' },
+  { id: 'arms', label: 'بازو' },
+  { id: 'biceps', label: 'جلو بازو' },
+  { id: 'triceps', label: 'پشت بازو' },
+  { id: 'abs', label: 'شکم و پهلو' },
+  { id: 'legs', label: 'پا' },
+  { id: 'quads', label: 'چهار سر ران' },
+  { id: 'hamstrings', label: 'پشت ران' },
+  { id: 'glutes', label: 'باسن (گلوت)' },
+  { id: 'calves', label: 'ساق پا' },
+]
+
+export const ALL_GOAL_OPTIONS = [
+  { id: 'lose_weight', labelFa: 'کم کردن وزن', desc: 'کاهش درصد چربی و سبک‌تر شدن بدن', icon: 'flame' },
+  { id: 'gain_weight', labelFa: 'اضافه کردن وزن', desc: 'افزایش وزن و حجم عضلانی', icon: 'figureStrength' },
+  { id: 'maintain', labelFa: 'حفظ وزن و تناسب', desc: 'تثبیت وزن فعلی و سلامت پایدار', icon: 'heart' },
+  ...FITNESS_GOALS,
 ]
 
 export const DISLIKED_FOOD_CHIPS = [
@@ -241,7 +273,7 @@ export default function ProfileFieldEditSheet({
         {/* 6. Main Goal */}
         {fieldKey === 'goal' && (
           <div className="space-y-2.5">
-            {FITNESS_GOALS.map(g => {
+            {ALL_GOAL_OPTIONS.map(g => {
               const active = val === g.id
               return (
                 <div
@@ -567,19 +599,7 @@ export default function ProfileFieldEditSheet({
               عضلاتی که می‌خواهید در اولویت رشد و برنامه تمرینی باشند را انتخاب کنید:
             </p>
             <div className="flex flex-wrap gap-2">
-              {[
-                { id: 'all', label: 'کل بدن (Full Body)' },
-                { id: 'chest', label: 'سینه' },
-                { id: 'shoulders', label: 'سرشانه' },
-                { id: 'back', label: 'زیربغل و پشت' },
-                { id: 'biceps', label: 'جلو بازو' },
-                { id: 'triceps', label: 'پشت بازو' },
-                { id: 'abs', label: 'شکم و پهلو' },
-                { id: 'quads', label: 'چهار سر ران' },
-                { id: 'hamstrings', label: 'پشت ران' },
-                { id: 'glutes', label: 'باسن (گلوت)' },
-                { id: 'calves', label: 'ساق پا' },
-              ].map(m => {
+              {FOCUS_MUSCLE_OPTIONS.map(m => {
                 const list = Array.isArray(val) ? val : []
                 const active = list.includes(m.id)
                 return (
@@ -812,23 +832,22 @@ export default function ProfileFieldEditSheet({
 
         {/* 25. Daily Meals */}
         {fieldKey === 'dailyMeals' && (
-          <div className="grid grid-cols-4 gap-2 text-center">
-            {['2', '3', '4', '5'].map(m => {
-              const active = String(val) === m
+          <div className="grid grid-cols-2 gap-2 text-center">
+            {DAILY_MEAL_OPTIONS.map(m => {
+              const active = String(val) === m.id
               return (
                 <button
-                  key={m}
+                  key={m.id}
                   type="button"
                   onClick={() => {
-                    setVal(m)
-                    handleSaveAndClose(m)
+                    setVal(m.id)
+                    handleSaveAndClose(m.id)
                   }}
-                  className={`py-4 rounded-2xl border text-center font-black cursor-pointer transition-all ${
+                  className={`py-3.5 px-3 rounded-2xl border text-center font-black cursor-pointer transition-all ${
                     active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-[var(--surface-2)] border-black/5 text-[var(--label)]'
                   }`}
                 >
-                  <div className="text-[18px]">{toPersianDigits(m)}</div>
-                  <div className="text-[11px] mt-0.5 opacity-90">وعده</div>
+                  <div className="text-[15px]">{m.label}</div>
                 </button>
               )
             })}

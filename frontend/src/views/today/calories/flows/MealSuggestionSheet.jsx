@@ -3,6 +3,11 @@ import { motion } from 'framer-motion'
 import { toFaNum, MEAL_SLOTS } from '../../../../domains/calories/calorie-data.js'
 import Icon from '../../../../components/ui/Icon.jsx'
 import CardIcon from '../../../../components/ui/CardIcon.jsx'
+import { appBase } from '../../../../lib/api/app-base.js'
+
+// Where this copy of the app is served from (lib/api/app-base.js). A bare '/api/...' reached the
+// reverse proxy's own root under a subpath deployment instead of the app's own API.
+const suggestUrl = () => appBase().replace(/\/$/, '') + '/api/calorie/suggest'
 
 export default function MealSuggestionSheet({
   remainingKcal = 600,
@@ -19,7 +24,7 @@ export default function MealSuggestionSheet({
     let cancel = false
     setLoading(true)
 
-    fetch('/api/calorie/suggest', {
+    fetch(suggestUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
