@@ -34,6 +34,7 @@ export default {
   'History': 'ইতিহাস',
   'Settings': 'সেটিংস',
   'Connected gyms': 'সংযুক্ত জিম',
+  'Partner gyms': 'অংশীদার জিম',
   'Freestyle': 'ফ্রিস্টাইল',
   'Routine': 'রুটিন',
   'routine': 'রুটিন',

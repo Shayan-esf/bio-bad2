@@ -87,7 +87,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const [visionModalOpen, setVisionModalOpen] = useState(false)
   const entry = S.active.entries[entryIdx]
   const ex = exOr(entry.id)
-  const visionRule = useMemo(() => findClientVisionRule(entry.id, ex?.n || ''), [entry.id, ex?.n])
+  const visionRule = useMemo(() => findClientVisionRule(entry.id, ex?.n || '', ex), [entry.id, ex])
   const activeSetIdx = useMemo(() => {
     const idx = entry.sets.findIndex(s => !s.done)
     return idx >= 0 ? idx : 0

@@ -34,6 +34,7 @@ export default {
   'History': 'Historia',
   'Settings': 'Ustawienia',
   'Connected gyms': 'Połączone siłownie',
+  'Partner gyms': 'Zaprzyjaźnione siłownie',
   'Freestyle': 'Dowolny',
   'Routine': 'Plan treningowy',
   'routine': 'planu',

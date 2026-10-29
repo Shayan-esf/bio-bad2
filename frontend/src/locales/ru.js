@@ -34,6 +34,7 @@ export default {
   'History': 'История',
   'Settings': 'Настройки',
   'Connected gyms': 'Подключённые залы',
+  'Partner gyms': 'Залы-партнёры',
   'Freestyle': 'Свободная',
   'Routine': 'Программа',
   'routine': 'программу',

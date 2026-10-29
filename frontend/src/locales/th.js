@@ -36,6 +36,7 @@ export default {
   'History': 'ประวัติ',
   'Settings': 'ตั้งค่า',
   'Connected gyms': 'ยิมที่เชื่อมต่อ',
+  'Partner gyms': 'ยิมพันธมิตร',
   'Freestyle': 'ฟรีสไตล์',
   'Routine': 'รูทีน',
   'routine': 'รูทีน',

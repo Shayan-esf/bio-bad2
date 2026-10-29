@@ -34,6 +34,7 @@ export default {
   'History': 'इतिहास',
   'Settings': 'सेटिंग्स',
   'Connected gyms': 'जुड़े जिम',
+  'Partner gyms': 'साझेदार जिम',
   'Freestyle': 'फ्रीस्टाइल',
   'Routine': 'रूटीन',
   'routine': 'रूटीन',

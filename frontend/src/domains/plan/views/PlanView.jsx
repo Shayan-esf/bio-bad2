@@ -23,7 +23,11 @@ import PlanExerciseManagerSheet from '../components/PlanExerciseManagerSheet.jsx
 import RoutineManagementSection from '../features/routine-management/RoutineManagementSection.jsx'
 import WeeklyScheduleSection from '../features/weekly-schedule/WeeklyScheduleSection.jsx'
 import PlanAssistantBanner from '../components/PlanAssistantBanner.jsx'
+import { isDevOrAdmin } from '../../../lib/assistant/ai-models-manager.js'
 import PlanStatsBar from '../components/PlanStatsBar.jsx'
+import NutritionTodayCard from '../../today/features/nutrition/NutritionTodayCard.jsx'
+import { todayISO } from '../../../lib/i18n/format.js'
+import { isAddonActive } from '../../../lib/addons/addon-store.js'
 
 export const PLAN_VIEW_KEY = 'gym_plan_view'
 const readView = () => {
@@ -132,8 +136,13 @@ export default function PlanView() {
       {/* Plan Stats Overview */}
       <PlanStatsBar S={S} />
 
-      {/* Plan Health Assistant Banner */}
-      <PlanAssistantBanner S={S} />
+      {/* Plan Health Assistant Banner — admin-only (feature not yet active) */}
+      {isDevOrAdmin(user) && <PlanAssistantBanner S={S} />}
+
+      {/* Daily Nutrition & Protein Card — moved from Today (gated by addon) */}
+      {isAddonActive(S, 'protein_nutrition') && (
+        <NutritionTodayCard S={S} todayISO={todayISO()} />
+      )}
 
       {/* Segmented Switcher */}
       <div className="pt-1">

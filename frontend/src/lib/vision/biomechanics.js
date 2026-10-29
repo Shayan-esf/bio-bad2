@@ -220,3 +220,141 @@ export function checkExcessiveLean(shoulder, hip) {
   // Lean angle > 45 deg relative to vertical is excessive forward flexion
   return leanAngle > 45;
 }
+
+const MIN_VISIBILITY = 0.4;
+
+/** Is this landmark present and confidently tracked? */
+function isTracked(p, minVisibility = MIN_VISIBILITY) {
+  return !!p && (p.visibility == null || p.visibility >= minVisibility);
+}
+
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: ((a.z || 0) + (b.z || 0)) / 2 });
+
+/**
+ * Lateral inclination of the torso, in degrees away from vertical — the measurement a
+ * side bend is actually made of.
+ *
+ * A side bend is not a joint angle: nothing folds at the hip, knee or elbow, the whole
+ * trunk leans, so every angle-based rule reads a flat line and never counts a rep (the
+ * knee stays at ~173° through a cable side bend). This returns the torso axis
+ * (hip midline → shoulder midline) against the image vertical instead, which is what the
+ * spine's lateral flexion moves.
+ *
+ * The axis is built from the shoulder *line* and the hip *line*, never from the arms:
+ * both segments rotate with the spine but are unaffected by the working arm reaching for
+ * the handle or the free hand resting behind the head.
+ *
+ * MediaPipe normalises x/y to the image, so "vertical" here is the camera's vertical. A
+ * phone propped at an angle therefore reads a standing athlete as a few degrees off —
+ * rules that use this metric declare `calibrated: true` and the rep counter learns the
+ * neutral from the athlete's own posture instead of trusting the absolute number.
+ *
+ * @param {Array} landmarks MediaPipe 33 pose landmarks
+ * @returns {{ tilt: number, signedTilt: number, confidence: number }}
+ *   `tilt` is the unsigned magnitude (left and right bends both count), `signedTilt`
+ *   carries the direction, `confidence` is 0 when the torso cannot be measured.
+ */
+export function calculateTrunkTilt(landmarks) {
+  if (!Array.isArray(landmarks) || landmarks.length < 25) {
+    return { tilt: 0, signedTilt: 0, confidence: 0 };
+  }
+
+  const lShoulder = landmarks[11];
+  const rShoulder = landmarks[12];
+  const lHip = landmarks[23];
+  const rHip = landmarks[24];
+
+  const shouldersOk = isTracked(lShoulder) && isTracked(rShoulder);
+  const hipsOk = isTracked(lHip) && isTracked(rHip);
+
+  // Tilt of a vector away from "straight up". 0 = upright, + leans toward image right.
+  const axisTilt = (from, to) => {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    if (Math.hypot(dx, dy) < 1e-4) return null;
+    return wrapDeg((Math.atan2(dx, -dy) * 180) / Math.PI);
+  };
+
+  // Tilt of a segment away from horizontal. 0 = level.
+  const lineTilt = (a, b) => {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    if (Math.hypot(dx, dy) < 1e-4) return null;
+    return wrapDeg((Math.atan2(dy, dx) * 180) / Math.PI);
+  };
+
+  // Preferred: the full torso axis from the hip midline up to the shoulder midline.
+  // Both segments are averaged so a hip pushed out to the side cannot fake a bend.
+  if (shouldersOk && hipsOk) {
+    const signedTilt = axisTilt(mid(lHip, rHip), mid(lShoulder, rShoulder));
+    if (signedTilt == null) return { tilt: 0, signedTilt: 0, confidence: 0 };
+    return {
+      tilt: Math.abs(signedTilt),
+      signedTilt,
+      confidence: Math.min(visibilityOf(lShoulder, rShoulder, lHip, rHip), 1),
+    };
+  }
+
+  // One side of the frame: a single shoulder→hip axis is still a long lever and measures
+  // the same lean, so a forearm or the opposite edge being cropped does not stop the set.
+  const sides = [
+    [lShoulder, lHip],
+    [rShoulder, rHip],
+  ];
+  for (const [shoulder, hip] of sides) {
+    if (isTracked(shoulder) && isTracked(hip)) {
+      const signedTilt = axisTilt(hip, shoulder);
+      if (signedTilt == null) continue;
+      return {
+        tilt: Math.abs(signedTilt),
+        signedTilt,
+        confidence: Math.min(visibilityOf(shoulder, hip), 1) * 0.7,
+      };
+    }
+  }
+
+  // Last resort: only the shoulders are in view. The shoulder line is perpendicular to the
+  // torso axis, so its tilt from horizontal carries the same signal — but it is a short
+  // lever (≈0.16 of the frame), where a percent of landmark noise turns into several
+  // degrees. Reported for telemetry, deliberately below the 0.5 tracking gate.
+  if (shouldersOk) {
+    const signedTilt = lineTilt(lShoulder, rShoulder);
+    if (signedTilt == null) return { tilt: 0, signedTilt: 0, confidence: 0 };
+    return {
+      tilt: Math.abs(signedTilt),
+      signedTilt,
+      confidence: Math.min(visibilityOf(lShoulder, rShoulder), 1) * 0.4,
+    };
+  }
+
+  return { tilt: 0, signedTilt: 0, confidence: 0 };
+}
+
+// Fold an angle into (-90°, 90°]: a line has no direction, so ±180° is the same as 0°.
+function wrapDeg(deg) {
+  let d = deg;
+  while (d > 90) d -= 180;
+  while (d <= -90) d += 180;
+  return d;
+}
+
+function visibilityOf(...points) {
+  let sum = 0;
+  let n = 0;
+  for (const p of points) {
+    if (p && p.visibility != null) {
+      sum += p.visibility;
+      n++;
+    }
+  }
+  return n === 0 ? 1 : sum / n;
+}
+
+/**
+ * Fault Detector: Excessive Lateral Flexion (side bend)
+ * Bending past ~50° loads the lumbar spine in shear without adding oblique work, and is
+ * usually the lifter swinging the whole ribcage rather than crunching the waist.
+ */
+export function checkExcessiveSideBend(tilt, limit = 50) {
+  return Number.isFinite(tilt) && Math.abs(tilt) > limit;
+}

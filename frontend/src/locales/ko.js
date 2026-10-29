@@ -34,6 +34,7 @@ export default {
   'History': '기록',
   'Settings': '설정',
   'Connected gyms': '연결된 체육관',
+  'Partner gyms': '제휴 헬스장',
   'Freestyle': '자유 운동',
   'Routine': '루틴',
   'routine': '루틴',

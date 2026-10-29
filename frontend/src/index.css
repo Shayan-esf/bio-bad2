@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+/* ── Vision Coach keyframes (used via Tailwind arbitrary animate-[...]) ── */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+  to   { opacity: 1; transform: translate(-50%, 0)     scale(1);    }
+}
+/* Scale + a status tint only: the base colour comes from the element's own class, which
+   carries the light/dark pair. Baking slate-950-appropriate blue in here repainted the
+   number bright blue mid-flash on the light theme. */
+@keyframes repFlashFull {
+  0%   { transform: scale(1); }
+  28%  { transform: scale(1.38); color: #10b981; }
+  100% { transform: scale(1); }
+}
+@keyframes repFlashPartial {
+  0%   { transform: scale(1); }
+  28%  { transform: scale(1.28); color: #f59e0b; }
+  100% { transform: scale(1); }
+}
+/* Finish card: the trophy badge arrives with a little overshoot instead of just appearing. */
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.7); }
+  70%  { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
 /* The app themes from `data-theme` on <html> (the settings switch), not from the OS.
    Tailwind v4's stock `dark:` follows prefers-color-scheme, so the two disagreed
    whenever they were set differently — measured with the OS dark and the app light,

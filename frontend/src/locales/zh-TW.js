@@ -33,6 +33,7 @@ export default {
   'History': '歷史紀錄',
   'Settings': '設定',
   'Connected gyms': '已連接健身房',
+  'Partner gyms': '合作健身房',
   'Freestyle': '自由訓練',
   'Routine': '課表',
   'routine': '課表',

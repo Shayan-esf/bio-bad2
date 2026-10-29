@@ -1,18 +1,13 @@
-import { useState, useMemo } from 'react'
+import { useMemo } from 'react'
 import { toPersianDigits } from '../../../../../lib/i18n/persian-date.js'
 import { baseLang, getLang } from '../../../../../lib/i18n/i18n.js'
 import CardIcon from '../../../../../components/ui/CardIcon.jsx'
 import Icon from '../../../../../components/ui/Icon.jsx'
+import SupplementPickerSheet from './SupplementPickerSheet.jsx'
 import { useStore } from '../../../../../store/core/useStore.js'
 import { useUI } from '../../../../../store/ui/useUI.js'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   SUPPLEMENT_CATALOG,
-  SUPPLEMENT_CATEGORIES,
-  filterSupplements,
-  QUICK_TIMING_PRESETS,
-  QUICK_DOSAGE_PRESETS,
-  QUICK_METHOD_PRESETS,
   groupSupplementsByTimingWindow,
   detectSupplementInteractions,
 } from '../../../../../lib/supplements/supplement-catalog.js'
@@ -39,18 +34,8 @@ export default function NutritionMedicalSupplementsSection({
     return S?.nutrition?.targets?.customSupplements || []
   }, [S?.nutrition?.targets?.customSupplements])
 
-  // Modal State: "مکمل را انتخاب کنید..."
-  const [isPickerOpen, setIsPickerOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
-
-  // Sub-modal for adding custom supplement
-  const [isAddingCustom, setIsAddingCustom] = useState(false)
-  const [customName, setCustomName] = useState('')
-  const [customTiming, setCustomTiming] = useState('')
-  const [customDosage, setCustomDosage] = useState('')
-  const [customMethod, setCustomMethod] = useState('')
-
+  // Modal State: «مکمل را انتخاب کنید...»
+  // (picker moved to bottom sheet — no local open state needed)
   const takenList = dayLog.medicalSupplements || []
 
   // Combine built-in medical supplements and all 69 supplement catalog items
@@ -73,10 +58,10 @@ export default function NutritionMedicalSupplementsSection({
     return list
   }, [])
 
-  // Filtered catalog inside picker modal
-  const filteredCatalog = useMemo(() => {
-    return filterSupplements(unifiedCatalog, searchQuery, selectedCategory)
-  }, [unifiedCatalog, searchQuery, selectedCategory])
+  // Per-user timing override chosen in the picker add-flow: { [supplementId]: timingText }
+  const supplementTimings = useMemo(() => {
+    return S?.nutrition?.targets?.supplementTimings || {}
+  }, [S?.nutrition?.targets?.supplementTimings])
 
   // Active items list: combining activeMedicalSupplements IDs, custom user supplements, and coach prescriptions
   const activeItems = useMemo(() => {
@@ -102,7 +87,7 @@ export default function NutritionMedicalSupplementsSection({
           id: foundInUnified.id,
           title: foundInUnified.name,
           dose: foundInUnified.defaultDosage,
-          timing: foundInUnified.defaultTiming,
+          timing: supplementTimings[id] || foundInUnified.defaultTiming,
           method: foundInUnified.defaultMethod,
           isCoachPrescribed: false,
         })
@@ -114,7 +99,7 @@ export default function NutritionMedicalSupplementsSection({
           id: foundInMed.id,
           title: foundInMed.title,
           dose: foundInMed.dose,
-          timing: foundInMed.timing,
+          timing: supplementTimings[id] || foundInMed.timing,
           method: 'همراه با آب',
           isCoachPrescribed: false,
         })
@@ -135,7 +120,7 @@ export default function NutritionMedicalSupplementsSection({
     })
 
     return items
-  }, [coachPrescribed, activeMedicalSupplements, unifiedCatalog, customSupplements])
+  }, [coachPrescribed, activeMedicalSupplements, unifiedCatalog, customSupplements, supplementTimings])
 
   const takenCount = activeItems.filter(m => takenList.includes(m.id)).length
 
@@ -150,19 +135,29 @@ export default function NutritionMedicalSupplementsSection({
   }, [activeItems])
 
   // Handlers with Direct Profile Sync
-  const handleToggleFromCatalog = sup => {
-    const isAlreadyActive = activeMedicalSupplements.includes(sup.id)
+  // `chosenTiming` comes from the picker's timing chooser (workout window + optional clock/range)
+  const handleToggleFromCatalog = (sup, chosenTiming) => {
+    const current =
+      useStore.getState().S?.nutrition?.targets?.activeMedicalSupplements || activeMedicalSupplements
+    const isAlreadyActive = current.includes(sup.id)
     onToggleActiveMedicalSupplement(sup.id)
 
     // Direct synchronization to profile
     update(draft => {
       if (!draft.profile) draft.profile = {}
       if (!Array.isArray(draft.profile.supplements)) draft.profile.supplements = []
+      if (!draft.nutrition) draft.nutrition = {}
+      if (!draft.nutrition.targets) draft.nutrition.targets = {}
+      if (!draft.nutrition.targets.supplementTimings) draft.nutrition.targets.supplementTimings = {}
       if (isAlreadyActive) {
         draft.profile.supplements = draft.profile.supplements.filter(s => s !== sup.id && s !== sup.name)
+        delete draft.nutrition.targets.supplementTimings[sup.id]
       } else {
         if (!draft.profile.supplements.includes(sup.id)) {
           draft.profile.supplements.push(sup.id)
+        }
+        if (chosenTiming) {
+          draft.nutrition.targets.supplementTimings[sup.id] = chosenTiming
         }
       }
       draft.profile._ts = Date.now()
@@ -171,20 +166,19 @@ export default function NutritionMedicalSupplementsSection({
     toast(
       isAlreadyActive
         ? `مکمل «${sup.name}» از روتین و پروفایل شما حذف شد.`
-        : `مکمل «${sup.name}» به برنامه روزانه و پروفایل شما اضافه شد.`
+        : `مکمل «${sup.name}»${chosenTiming ? ` برای ${chosenTiming}` : ''} به برنامه روزانه و پروفایل شما اضافه شد.`
     )
   }
 
-  const handleSaveCustom = e => {
-    e?.preventDefault()
-    if (!customName.trim()) return
+  const handleSaveCustom = ({ name, timing, dosage, method }) => {
+    if (!name.trim()) return
 
     const newCustom = {
       id: `usr_sup_${Date.now()}`,
-      name: customName.trim(),
-      timing: customTiming.trim() || 'روزانه',
-      dosage: customDosage.trim() || '۱ وعده استاندارد',
-      method: customMethod.trim() || 'همراه با آب',
+      name: name.trim(),
+      timing: timing.trim() || 'روزانه',
+      dosage: dosage.trim() || '۱ وعده استاندارد',
+      method: method.trim() || 'همراه با آب',
     }
 
     update(draft => {
@@ -211,11 +205,6 @@ export default function NutritionMedicalSupplementsSection({
     })
 
     toast(`مکمل سفارشی «${newCustom.name}» در پروفایل و صفحه مکمل‌ها با موفقیت ثبت شد.`)
-    setCustomName('')
-    setCustomTiming('')
-    setCustomDosage('')
-    setCustomMethod('')
-    setIsAddingCustom(false)
   }
 
   const handleRemoveCustom = customId => {
@@ -255,6 +244,19 @@ export default function NutritionMedicalSupplementsSection({
     }
   }
 
+  // Open supplement picker as bottom sheet (70% height)
+  const openPicker = () => {
+    useUI.getState().openSheet(close => (
+      <SupplementPickerSheet
+        close={close}
+        activeMedicalSupplements={activeMedicalSupplements}
+        unifiedCatalog={unifiedCatalog}
+        onToggleFromCatalog={handleToggleFromCatalog}
+        onSaveCustom={handleSaveCustom}
+      />
+    ))
+  }
+
   return (
     <div className="card purple p-4 sm:p-5 mb-5 rounded-3xl bg-[var(--surface)] border border-purple-500/20 shadow-xs relative overflow-hidden backdrop-blur-xs text-start select-text">
       {/* Header */}
@@ -280,10 +282,10 @@ export default function NutritionMedicalSupplementsSection({
           </div>
         </div>
 
-        {/* Action Button: Opens Modal "مکمل را انتخاب کنید..." */}
+        {/* Action Button: Opens bottom sheet picker */}
         <button
           type="button"
-          onClick={() => setIsPickerOpen(true)}
+          onClick={openPicker}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black cursor-pointer transition-all shadow-xs active:scale-95"
         >
           <Icon name="plus" size={12} />
@@ -305,7 +307,7 @@ export default function NutritionMedicalSupplementsSection({
           </p>
           <button
             type="button"
-            onClick={() => setIsPickerOpen(true)}
+            onClick={openPicker}
             className="px-4 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold cursor-pointer hover:bg-purple-500 transition-colors inline-flex items-center gap-1.5"
           >
             <Icon name="sparkles" size={13} />
@@ -476,286 +478,6 @@ export default function NutritionMedicalSupplementsSection({
         </div>
       )}
 
-      {/* MODAL: "مکمل را انتخاب کنید..." */}
-      <AnimatePresence>
-        {isPickerOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs select-text overflow-y-auto">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-[var(--surface)] border border-[var(--sep)] shadow-2xl rounded-3xl p-4 sm:p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4 text-start font-sans"
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-                    <Icon name="sparkles" size={17} />
-                  </div>
-                  <div>
-                    <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0">
-                      مکمل را انتخاب کنید...
-                    </h3>
-                    <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
-                      جست و جو و افزودن مکمل‌های ورزشی، ویتامین‌ها و مکمل‌های سلامتی
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsPickerOpen(false)
-                    setIsAddingCustom(false)
-                  }}
-                  className="w-8 h-8 rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center cursor-pointer transition-colors"
-                >
-                  <Icon name="xmark" size={14} />
-                </button>
-              </div>
-
-              {/* Action Strip: "افزودن مکمل" */}
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-bold text-[var(--label-2)]">
-                  جست و جوی مکمل
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setIsAddingCustom(v => !v)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                    isAddingCustom
-                      ? 'bg-purple-600 text-white border-purple-600'
-                      : 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25 hover:bg-purple-500/20'
-                  }`}
-                >
-                  <Icon name={isAddingCustom ? 'xmark' : 'plus'} size={12} />
-                  <span>افزودن مکمل</span>
-                </button>
-              </div>
-
-              {/* Form: افزودن مکمل سفارشی */}
-              {isAddingCustom && (
-                <form
-                  onSubmit={handleSaveCustom}
-                  className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/25 space-y-3 animate-[fadeIn_0.15s_ease-out] text-xs"
-                >
-                  <div className="font-black text-purple-800 dark:text-purple-300">
-                    افزودن مکمل سفارشی جدید:
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {/* نام مکمل */}
-                    <div className="space-y-1">
-                      <label className="font-bold text-[var(--label)] text-[11px] block">
-                        نام مکمل <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={customName}
-                        onChange={e => setCustomName(e.target.value)}
-                        placeholder="نام مکمل را وارد کنید..."
-                        required
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-bold text-xs focus:outline-none focus:border-purple-500"
-                      />
-                    </div>
-
-                    {/* مقدار مصرف */}
-                    <div className="space-y-1">
-                      <label className="font-bold text-[var(--label)] text-[11px] block">
-                        مقدار مصرف
-                      </label>
-                      <input
-                        type="text"
-                        value={customDosage}
-                        onChange={e => setCustomDosage(e.target.value)}
-                        placeholder="مقدار مصرف مکمل را وارد کنید..."
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs focus:outline-none focus:border-purple-500 font-mono"
-                      />
-                      <div className="flex items-center gap-1 overflow-x-auto pt-0.5 scrollbar-none snap-x">
-                        {QUICK_DOSAGE_PRESETS.slice(0, 4).map((p, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setCustomDosage(p)}
-                            className="shrink-0 snap-start text-[9.5px] px-1.5 py-0.5 rounded bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)] cursor-pointer"
-                          >
-                            {p}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* زمان مصرف */}
-                    <div className="space-y-1">
-                      <label className="font-bold text-[var(--label)] text-[11px] block">
-                        زمان مصرف
-                      </label>
-                      <input
-                        type="text"
-                        value={customTiming}
-                        onChange={e => setCustomTiming(e.target.value)}
-                        placeholder="زمان مصرف مکمل را وارد کنید..."
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs focus:outline-none focus:border-purple-500"
-                      />
-                      <div className="flex items-center gap-1 overflow-x-auto pt-0.5 scrollbar-none snap-x">
-                        {QUICK_TIMING_PRESETS.slice(0, 4).map((p, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setCustomTiming(p)}
-                            className="shrink-0 snap-start text-[9.5px] px-1.5 py-0.5 rounded bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)] cursor-pointer"
-                          >
-                            {p}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* نحوه مصرف */}
-                    <div className="space-y-1">
-                      <label className="font-bold text-[var(--label)] text-[11px] block">
-                        نحوه مصرف
-                      </label>
-                      <input
-                        type="text"
-                        value={customMethod}
-                        onChange={e => setCustomMethod(e.target.value)}
-                        placeholder="نحوه مصرف مکمل را وارد کنید..."
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs focus:outline-none focus:border-purple-500"
-                      />
-                      <div className="flex items-center gap-1 overflow-x-auto pt-0.5 scrollbar-none snap-x">
-                        {QUICK_METHOD_PRESETS.slice(0, 3).map((p, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setCustomMethod(p)}
-                            className="shrink-0 snap-start text-[9.5px] px-1.5 py-0.5 rounded bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)] cursor-pointer"
-                          >
-                            {p}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-end gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setIsAddingCustom(false)}
-                      className="px-3 py-1.5 rounded-xl text-xs font-bold text-[var(--label-2)] cursor-pointer"
-                    >
-                      انصراف
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs cursor-pointer shadow-xs"
-                    >
-                      ثبت مکمل سفارشی
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* Search Input: "مکمل مد نظر خود را جست و جو نمایید!" */}
-              <div className="relative">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="مکمل مد نظر خود را جست و جو نمایید!"
-                  className="w-full ps-9 pe-3 py-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] font-bold focus:outline-none focus:border-purple-500 transition-colors placeholder:text-[var(--label-3)]"
-                />
-                <Icon
-                  name="search"
-                  size={14}
-                  className="absolute start-3 top-1/2 -translate-y-1/2 text-[var(--label-3)]"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute end-3 top-1/2 -translate-y-1/2 text-xs text-[var(--label-3)] hover:text-[var(--label)]"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-
-              {/* Categories */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none snap-x">
-                {SUPPLEMENT_CATEGORIES.map(cat => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`shrink-0 snap-start px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                      selectedCategory === cat.id
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-                        : 'bg-[var(--surface-2)] text-[var(--label-2)] border-[var(--sep)] hover:text-[var(--label)]'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Catalog Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto pe-1 scrollbar-thin">
-                {filteredCatalog.map(item => {
-                  const isActive = activeMedicalSupplements.includes(item.id)
-                  return (
-                    <div
-                      key={item.id}
-                      className={`p-3 rounded-2xl border transition-all flex flex-col justify-between gap-2 text-start ${
-                        isActive
-                          ? 'bg-purple-500/10 border-purple-500/40'
-                          : 'bg-[var(--surface-2)] border-[var(--sep)] hover:border-purple-500/30'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-1.5">
-                          <span className="font-black text-xs text-[var(--label)]">
-                            {item.name}
-                          </span>
-                          <span className="text-[9.5px] px-1.5 py-0.5 rounded-md bg-[var(--surface)] text-purple-600 dark:text-purple-400 border border-[var(--sep)] font-bold shrink-0">
-                            {item.tag || 'ورزشی'}
-                          </span>
-                        </div>
-
-                        <div className="text-[10px] text-[var(--label-3)] mt-1 font-mono">
-                          دوز مصرف: {item.defaultDosage}
-                        </div>
-                        <div className="text-[10px] text-[var(--label-3)] font-mono">
-                          زمان مصرف: {item.defaultTiming}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-1.5 border-t border-[var(--sep)]">
-                        <span className="text-[9.5px] text-[var(--label-3)] truncate max-w-[150px]">
-                          {item.defaultMethod}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => handleToggleFromCatalog(item)}
-                          className={`px-2.5 py-1 rounded-lg font-bold text-[10.5px] cursor-pointer transition-colors flex items-center gap-1 shrink-0 ${
-                            isActive
-                              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25'
-                              : 'bg-purple-600 hover:bg-purple-500 text-white shadow-2xs'
-                          }`}
-                        >
-                          <span>{isActive ? '✓ در برنامه (حذف)' : '+ افزودن'}</span>
-                        </button>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   )
 }

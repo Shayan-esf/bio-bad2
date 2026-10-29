@@ -17,6 +17,7 @@ import {
   SUPPLEMENT_CATALOG,
   SUPPLEMENT_CATEGORIES,
   filterSupplements,
+  groupSupplementsByTimingWindow,
 } from '../../../../../lib/supplements/supplement-catalog.js'
 
 const FOOD_CATEGORY_PILLS = [
@@ -103,6 +104,11 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
   const filteredSupplements = useMemo(() => {
     return filterSupplements(SUPPLEMENT_CATALOG, supplementQuery, supplementCategory)
   }, [supplementQuery, supplementCategory])
+
+  // Group filtered supplements by biological timing window (صبح/قبل/حین/بعد تمرین و...)
+  const groupedSupplements = useMemo(() => {
+    return groupSupplementsByTimingWindow(filteredSupplements)
+  }, [filteredSupplements])
 
   const handleSaveTargets = () => {
     onUpdateTargets({
@@ -733,45 +739,74 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
           </div>
         </div>
 
-        {/* Supplement Roster Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-80 overflow-y-auto pe-1 scrollbar-thin">
-          {filteredSupplements.map(sup => {
-            const isChecked = activeMedicalSupplements.includes(sup.id) || activeMedicalSupplements.includes(sup.name)
-            return (
-              <label
-                key={sup.id}
-                className={`p-2.5 rounded-xl border flex flex-col justify-between gap-1.5 cursor-pointer transition-all ${
-                  isChecked
-                    ? 'bg-purple-500/10 border-purple-500/40 shadow-xs'
-                    : 'bg-[var(--surface-2)] border-[var(--sep)] opacity-80 hover:opacity-100 hover:border-purple-500/30'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => toggleSupplement(sup.id)}
-                      className="accent-purple-600 w-4 h-4 rounded cursor-pointer shrink-0"
-                    />
-                    <span className="text-xs font-black text-[var(--label)] truncate">
-                      {sup.name}
-                    </span>
-                  </div>
-                  {sup.tag && (
-                    <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-[var(--surface)] text-purple-600 dark:text-purple-400 border border-[var(--sep)] shrink-0">
-                      {sup.tag}
-                    </span>
-                  )}
-                </div>
+        {/* Supplement Roster Grid grouped by timing window */}
+        <div className="max-h-80 overflow-y-auto pe-1 scrollbar-thin space-y-3">
+          {groupedSupplements.map(group => (
+            <div key={group.id} className="space-y-2">
+              {/* Window Header */}
+              <div className="flex items-center gap-2">
+                <span className={`w-6 h-6 rounded-lg ${group.bg} ${group.color} flex items-center justify-center shrink-0`}>
+                  <Icon name={group.icon} size={12} />
+                </span>
+                <span className="text-[11px] font-black text-[var(--label)]">{group.label}</span>
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-md bg-[var(--surface-2)] text-[var(--label-3)] border border-[var(--sep)]">
+                  {toPersianDigits(group.items.length)}
+                </span>
+              </div>
 
-                <div className="text-[10px] text-[var(--label-3)] font-mono flex items-center justify-between gap-2 border-t border-[var(--sep)] pt-1">
-                  <span>دوز: {sup.defaultDosage}</span>
-                  <span className="truncate">{sup.defaultTiming}</span>
-                </div>
-              </label>
-            )
-          })}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                {group.items.map(sup => {
+                  const isChecked = activeMedicalSupplements.includes(sup.id) || activeMedicalSupplements.includes(sup.name)
+                  return (
+                    <label
+                      key={sup.id}
+                      className={`p-2.5 rounded-xl border flex flex-col justify-between gap-1.5 cursor-pointer transition-all ${
+                        isChecked
+                          ? 'bg-purple-500/10 border-purple-500/40 shadow-xs'
+                          : 'bg-[var(--surface-2)] border-[var(--sep)] opacity-80 hover:opacity-100 hover:border-purple-500/30'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleSupplement(sup.id)}
+                            className="accent-purple-600 w-4 h-4 rounded cursor-pointer shrink-0"
+                          />
+                          <span className="text-xs font-black text-[var(--label)] truncate">
+                            {sup.name}
+                          </span>
+                        </div>
+                        {sup.tag && (
+                          <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-[var(--surface)] text-purple-600 dark:text-purple-400 border border-[var(--sep)] shrink-0">
+                            {sup.tag}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Timing window badge */}
+                      <span className={`inline-flex items-center gap-1 text-[8.5px] px-1.5 py-0.5 rounded-md border border-[var(--sep)] font-bold self-start ${group.bg} ${group.color}`}>
+                        <Icon name={group.icon} size={8} />
+                        {group.label}
+                      </span>
+
+                      <div className="text-[10px] text-[var(--label-3)] font-mono flex items-center justify-between gap-2 border-t border-[var(--sep)] pt-1">
+                        <span>دوز: {sup.defaultDosage}</span>
+                        <span className="truncate">{sup.defaultTiming}</span>
+                      </div>
+                    </label>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+
+          {groupedSupplements.length === 0 && (
+            <div className="p-6 text-center text-xs font-bold text-[var(--label-3)]">
+              مکملی با این جست و جو یافت نشد.
+            </div>
+          )}
         </div>
       </div>
     </div>

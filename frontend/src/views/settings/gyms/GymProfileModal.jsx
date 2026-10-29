@@ -87,7 +87,7 @@ export default function GymProfileModal({
           )}
 
           {/* Stats Bar */}
-          <div className="grid grid-cols-3 gap-2.5 p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center">
             <div>
               <div className="text-[10.5px] text-[var(--label-3)] font-medium">ظرفیت همزمان</div>
               <div className="text-sm sm:text-base font-black text-[var(--label)] mt-0.5">
@@ -106,6 +106,38 @@ export default function GymProfileModal({
                 {toPersianDigits(gym.coachCount || 1)} مربی
               </div>
             </div>
+            <div>
+              <div className="text-[10.5px] text-[var(--label-3)] font-medium">کلاس‌های فعال</div>
+              <div className="text-sm sm:text-base font-black text-[var(--label)] mt-0.5">
+                {toPersianDigits(gym.activeClassesCount || 0)} کلاس
+              </div>
+            </div>
+          </div>
+
+          {/* License & Contract Info */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+              <Icon
+                name={gym.licensed ? 'shieldCheck' : 'shieldExclamation'}
+                size={17}
+                className={gym.licensed ? 'text-emerald-500 shrink-0' : 'text-amber-500 shrink-0'}
+              />
+              <div className="min-w-0">
+                <div className="text-[10.5px] text-[var(--label-3)] font-medium">مجوز رسمی</div>
+                <div className={`font-black mt-0.5 ${gym.licensed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                  {gym.licensed ? 'دارای مجوز فدراسیون' : 'در انتظار مجوز'}
+                </div>
+              </div>
+            </div>
+            {gym.contractUntil && (
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+                <Icon name="calendar" size={17} className="text-teal-500 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[10.5px] text-[var(--label-3)] font-medium">قرارداد فعال با بیوپاد تا</div>
+                  <div className="font-black text-[var(--label)] mt-0.5">{gym.contractUntil}</div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Features & Amenities */}
@@ -140,8 +172,11 @@ export default function GymProfileModal({
                     key={idx}
                     className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-center justify-between text-xs"
                   >
-                    <span className="font-bold text-[var(--label)]">{s.title}</span>
-                    <span className="text-[var(--label-2)] font-medium">{s.time}</span>
+                    <span className="font-bold text-[var(--label)] flex items-center gap-2">
+                      <Icon name="clock" size={14} className="text-teal-500 shrink-0" />
+                      {s.title}
+                    </span>
+                    <span className="text-[var(--label-2)] font-medium font-mono">{s.time}</span>
                   </div>
                 ))}
               </div>
@@ -169,29 +204,40 @@ export default function GymProfileModal({
           )}
 
           {/* Address & Contact Info */}
-          <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2 text-xs">
+          <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2.5 text-xs">
             {gym.address && (
               <div className="flex items-start gap-2">
                 <Icon name="mapPin" size={15} className="text-[var(--label-3)] shrink-0 mt-0.5" />
                 <span className="text-[var(--label)] leading-relaxed font-medium">{gym.address}</span>
               </div>
             )}
-            <div className="flex items-center gap-4 flex-wrap pt-2 border-t border-[var(--sep)]">
-              {(gym.phone || gym.mobile) && (
-                <a
-                  href={`tel:${gym.phone || gym.mobile}`}
-                  className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 font-bold hover:underline"
-                >
-                  <Icon name="phone" size={14} />
-                  <span className="ltr-text">{gym.phone || gym.mobile}</span>
-                </a>
-              )}
-              {gym.membershipFeeMonthly > 0 && (
-                <div className="text-[var(--label-2)] ms-auto">
-                  شهریه ماهانه آزاد: <strong className="text-[var(--label)]">{formatToman(gym.membershipFeeMonthly)}</strong> تومان
-                </div>
-              )}
-            </div>
+            {(gym.phone || gym.mobile) && (
+              <div className="flex items-center gap-4 flex-wrap">
+                {gym.phone && (
+                  <a
+                    href={`tel:${gym.phone}`}
+                    className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 font-bold hover:underline"
+                  >
+                    <Icon name="phone" size={14} />
+                    <span className="ltr-text">{gym.phone}</span>
+                  </a>
+                )}
+                {gym.mobile && (
+                  <a
+                    href={`tel:${gym.mobile}`}
+                    className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 font-bold hover:underline"
+                  >
+                    <Icon name="phoneScreen" size={14} />
+                    <span className="ltr-text">{gym.mobile}</span>
+                  </a>
+                )}
+              </div>
+            )}
+            {gym.membershipFeeMonthly > 0 && (
+              <div className="pt-2 border-t border-[var(--sep)] text-[var(--label-2)]">
+                شهریه ماهانه آزاد: <strong className="text-[var(--label)]">{formatToman(gym.membershipFeeMonthly)}</strong> تومان
+              </div>
+            )}
           </div>
 
           {/* Action Buttons */}

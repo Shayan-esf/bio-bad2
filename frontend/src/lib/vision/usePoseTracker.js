@@ -5,7 +5,15 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { LandmarkSmoother, calculateAngle, checkKneeValgus, checkElbowFlare, checkExcessiveLean } from './biomechanics.js';
+import {
+  LandmarkSmoother,
+  calculateAngle,
+  calculateTrunkTilt,
+  checkKneeValgus,
+  checkElbowFlare,
+  checkExcessiveLean,
+  checkExcessiveSideBend,
+} from './biomechanics.js';
 import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
 
 // MediaPipe is ~1 MB of JS, and most sessions never open the vision coach, so it is a
@@ -31,6 +39,10 @@ const CDN_WASM_PATH = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${ME
 const CDN_MODEL_PATH = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 
 let cachedLandmarker = null;
+
+// A landmark whose visibility MediaPipe reports below this is treated as off-screen.
+const MIN_LANDMARK_VISIBILITY = 0.4;
+const isLandmarkVisible = p => !!p && (p.visibility == null || p.visibility >= MIN_LANDMARK_VISIBILITY);
 
 // FilesetResolver.forVisionTasks() only builds URLs — it never fetches, so a missing
 // local asset surfaces later inside createFromOptions as an opaque failure. Probe the
@@ -120,6 +132,10 @@ export function usePoseTracker({
     state: FSM_STATES.IDLE,
     fps: 0,
     activeFaults: [],
+    // False when the joints this rule needs are not on screen. Without it, a plant or a
+    // shadow that the model mistakes for a body quietly feeds garbage angles to the FSM
+    // and the athlete sees "0 reps" with nothing explaining why.
+    poseVisible: false,
   });
 
   // Latest callbacks, so the FSM is never rebuilt just because the parent re-rendered.
@@ -260,32 +276,51 @@ export function usePoseTracker({
             // Smooth landmarks to eliminate video jitter
             const smoothed = smootherRef.current.smooth(rawLandmarks, now);
 
-            // Compute joint angle based on exercise rule
-            const side = 'left'; // default side
-            const joints = rule.angleJoints?.[side] || [23, 25, 27];
-            const ptA = smoothed[joints[0]];
-            const ptB = smoothed[joints[1]];
-            const ptC = smoothed[joints[2]];
+            // Which quantity this movement is made of. A side bend leans the whole trunk,
+            // so it is measured as torso tilt; everything else is a joint angle.
+            const usesTrunkTilt = rule.metric === 'trunkTilt';
+            let angle = 0;
+            let poseVisible = false;
+            let tilt = null;
 
-            const angle = calculateAngle(ptA, ptB, ptC, true);
-
-            // Check faults
-            const detectedFaults = [];
-            if (rule.id === 'squat') {
-              if (checkKneeValgus(smoothed[23], smoothed[25], smoothed[27], smoothed[24], smoothed[26], smoothed[28])) {
-                detectedFaults.push('kneeValgus');
-              }
-              if (checkExcessiveLean(smoothed[11], smoothed[23])) {
-                detectedFaults.push('excessiveForwardLean');
-              }
-            } else if (rule.id === 'bench_press') {
-              if (checkElbowFlare(smoothed[23], smoothed[11], smoothed[13])) {
-                detectedFaults.push('elbowFlaring');
+            if (usesTrunkTilt) {
+              tilt = calculateTrunkTilt(smoothed);
+              poseVisible = tilt.confidence >= 0.5;
+              angle = tilt.tilt;
+            } else {
+              // Compute joint angle based on exercise rule
+              const side = 'left'; // default side
+              const joints = rule.angleJoints?.[side] || [23, 25, 27];
+              poseVisible = joints.every(idx => isLandmarkVisible(smoothed[idx]));
+              if (poseVisible) {
+                angle = calculateAngle(smoothed[joints[0]], smoothed[joints[1]], smoothed[joints[2]], true);
               }
             }
 
-            // Update FSM
-            if (fsmRef.current) {
+            // Check faults — only meaningful on a pose we can actually see.
+            const detectedFaults = [];
+            if (poseVisible) {
+              if (usesTrunkTilt) {
+                if (checkExcessiveSideBend(tilt?.tilt, rule.maxTilt ?? 50)) {
+                  detectedFaults.push('excessiveSideBend');
+                }
+              } else if (rule.id === 'squat') {
+                if (checkKneeValgus(smoothed[23], smoothed[25], smoothed[27], smoothed[24], smoothed[26], smoothed[28])) {
+                  detectedFaults.push('kneeValgus');
+                }
+                if (checkExcessiveLean(smoothed[11], smoothed[23])) {
+                  detectedFaults.push('excessiveForwardLean');
+                }
+              } else if (rule.id === 'bench_press') {
+                if (checkElbowFlare(smoothed[23], smoothed[11], smoothed[13])) {
+                  detectedFaults.push('elbowFlaring');
+                }
+              }
+            }
+
+            // Update FSM. Skipped entirely when the measured joints are not on screen:
+            // a landmark that drifted onto a plant is not a rep.
+            if (poseVisible && fsmRef.current) {
               fsmRef.current.update(angle, detectedFaults, now);
             }
 
@@ -294,6 +329,7 @@ export function usePoseTracker({
               landmarks: smoothed,
               fps: currentFps,
               activeFaults: detectedFaults,
+              poseVisible,
             }));
           }
         }

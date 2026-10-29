@@ -500,7 +500,7 @@ export default function Settings({ page = null, find = null, via = null }) {
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : t('Everything')),
     look: () => themeLabel + ' · ' + accentLabel(S),
     coach: () => (coachLocal?.mode === 'server' ? t('Your server') : coachLocal?.mode === 'byok' ? t('Your API key') : t('Off')),
-    gyms: () => S?.gymMembership?.gymName || (lang === 'fa' ? 'مشاهده باشگاه‌ها' : 'Browse gyms'),
+    gyms: () => S?.gymMembership?.gymName || '',
     data: () => '',
     about: () => 'v' + __APP_VERSION__,
     subscription: () => {
@@ -1548,145 +1548,6 @@ export default function Settings({ page = null, find = null, via = null }) {
     }} />
 }
 
-// ─── ConnectedGymsMiniCard ─────────────────────────────────────────────────
-// A compact card that lives inside the Plan section of the Settings root.
-// Shows the two most-recently-loaded BioPad gyms with photo, name, city and
-// a quick-select chevron. Tapping the card opens the full Gyms page.
-function ConnectedGymsMiniCard({ open, lang }) {
-  const S = useStore(s => s.S)
-  const [gyms, setGyms] = useState(null) // null = loading, [] = none / error
-
-  useEffect(() => {
-    let cancelled = false
-    api('/api/gyms')
-      .then(res => { if (!cancelled) setGyms(res?.gyms?.slice(0, 2) || []) })
-      .catch(() => { if (!cancelled) setGyms([]) })
-    return () => { cancelled = true }
-  }, [])
-
-  const currentGymName = S?.gymMembership?.gymName || ''
-
-  // Loading skeleton
-  if (gyms === null) {
-    return (
-      <div style={{ margin: '4px 0 8px', padding: '10px 14px', borderRadius: 14,
-        background: 'var(--surface-2)', opacity: 0.6 }}>
-        <div style={{ height: 11, width: '55%', borderRadius: 6, background: 'var(--fill-3)' }} />
-        <div style={{ height: 9, width: '35%', borderRadius: 6, background: 'var(--fill-3)', marginTop: 6 }} />
-      </div>
-    )
-  }
-
-  // No gyms yet — render nothing so the section stays clean
-  if (gyms.length === 0) return null
-
-  return (
-    <div style={{ margin: '2px 0 6px' }}>
-      {/* Section label */}
-      <div style={{
-        fontSize: 10.5, fontWeight: 700, color: 'var(--teal)',
-        letterSpacing: '0.04em', textTransform: 'uppercase',
-        padding: '0 14px', marginBottom: 6,
-      }}>
-        {lang === 'fa' ? 'باشگاه‌های متصل بیوپاد' : 'Connected BioPad Gyms'}
-      </div>
-
-      {/* Gym mini-cards */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 0 4px' }}>
-        {gyms.map(gym => {
-          const isCurrent = currentGymName === gym.name
-          return (
-            <button
-              key={gym.id}
-              type="button"
-              onClick={() => open('gyms')}
-              style={{
-                all: 'unset',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                width: '100%',
-                boxSizing: 'border-box',
-                padding: '8px 14px',
-                borderRadius: 13,
-                cursor: 'pointer',
-                background: isCurrent
-                  ? 'linear-gradient(135deg, color-mix(in srgb, var(--teal) 12%, var(--surface)) 0%, color-mix(in srgb, var(--teal) 6%, var(--surface)) 100%)'
-                  : 'var(--surface-2)',
-                border: isCurrent ? '1px solid color-mix(in srgb, var(--teal) 35%, transparent)' : '1px solid var(--sep)',
-                transition: 'all 0.18s',
-              }}
-            >
-              {/* Thumbnail */}
-              <div style={{
-                width: 40, height: 40, borderRadius: 10, overflow: 'hidden', flexShrink: 0,
-                background: 'var(--fill-3)',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
-              }}>
-                <img
-                  src={gym.coverImage || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=120&q=70'}
-                  alt={gym.name}
-                  loading="lazy"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              </div>
-
-              {/* Text */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{
-                  fontSize: 12.5, fontWeight: 700, color: 'var(--label)',
-                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                }}>
-                  {isCurrent && (
-                    <Icon name="checkCircle" style={{ fontSize: 11, color: 'var(--teal)', marginLeft: 4, marginRight: 4, verticalAlign: 'middle' }} />
-                  )}
-                  {gym.name}
-                </div>
-                <div style={{
-                  fontSize: 10.5, fontWeight: 500, color: 'var(--label-3)',
-                  marginTop: 1.5, display: 'flex', alignItems: 'center', gap: 4,
-                }}>
-                  <Icon name="mapPin" style={{ fontSize: 9.5, color: 'var(--teal)' }} />
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {gym.city}{gym.district ? ` · ${gym.district}` : ''}
-                  </span>
-                  {gym.rating && (
-                    <span style={{
-                      marginRight: 'auto', marginLeft: 0, display: 'flex', alignItems: 'center', gap: 2,
-                      fontSize: 10, color: '#D97706',
-                    }}>
-                      <Icon name="starFill" style={{ fontSize: 9 }} />
-                      {toPersianDigits(gym.rating)}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Chevron */}
-              <Icon name="chevronLeft" style={{ fontSize: 12, color: 'var(--label-3)', flexShrink: 0 }} />
-            </button>
-          )
-        })}
-      </div>
-
-      {/* "Show all gyms" tap row */}
-      <button
-        type="button"
-        onClick={() => open('gyms')}
-        style={{
-          all: 'unset', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          gap: 4, width: '100%', boxSizing: 'border-box',
-          padding: '6px 14px', cursor: 'pointer',
-          fontSize: 11, fontWeight: 700, color: 'var(--teal)',
-        }}
-      >
-        <span>{lang === 'fa' ? 'مشاهده همه باشگاه‌ها' : 'Browse all gyms'}</span>
-        <Icon name="chevronLeft" style={{ fontSize: 10 }} />
-      </button>
-    </div>
-  )
-}
-
 function SettingsRoot({
   S,
   update,
@@ -2450,9 +2311,6 @@ function SettingsRoot({
       })()}
       {ROOT_GROUPS.map(g => g.filter(id => pageVisible(id, ctx))).filter(g => g.length).map(g => (
         <Section key={g[0]}>
-          {g[0] === 'plan' && (
-            <ConnectedGymsMiniCard open={open} lang={lang} />
-          )}
           {g.map(id => <Row key={id} icon={PAGES[id].icon} iconTint={PAGES[id].tint} title={t(PAGES[id].title)}
             value={preview[id]?.() || null} accessory="chevron" onClick={() => open(id)} className="sp-root-row" />)}
         </Section>

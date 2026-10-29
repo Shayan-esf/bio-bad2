@@ -9,7 +9,41 @@ import CreatineTubSvg from './components/CreatineTubSvg.jsx'
 import {
   calcDailyProteinTarget,
   getNutritionDayLog,
+  VITAMIN_CATALOG,
+  MEDICAL_SUPPLEMENTS_CATALOG,
 } from '../../../../lib/nutrition/nutrition.js'
+
+// One chip per supplement/vitamin, so the wide tile says WHICH ones are left
+// rather than only how many — the count alone was the whole tile before.
+function RosterChips({ items, tone, isFa }) {
+  if (!items.length) return null
+  const shown = items.slice(0, isFa ? 3 : 4)
+  const rest = items.length - shown.length
+  return (
+    <div className="flex flex-wrap items-center gap-1 mt-1.5">
+      {shown.map(it => (
+        <span
+          key={it.id}
+          className={`inline-flex items-center gap-1 max-w-[132px] px-1.5 py-0.5 rounded-md text-[9.5px] font-bold border ${
+            it.taken
+              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+              : 'bg-black/[0.04] dark:bg-white/[0.06] text-[var(--label-3)] border-black/5 dark:border-white/10'
+          }`}
+        >
+          {it.taken
+            ? <Icon name="check" style={{ fontSize: 8, strokeWidth: 3 }} />
+            : <span className={`w-1 h-1 rounded-full shrink-0 ${tone}`} />}
+          <span className="truncate">{it.name}</span>
+        </span>
+      ))}
+      {rest > 0 && (
+        <span className="text-[9.5px] font-bold text-[var(--label-3)] px-0.5">
+          +{toPersianDigits(rest)}
+        </span>
+      )}
+    </div>
+  )
+}
 
 export default function NutritionTodayCard({ S, todayISO: iso }) {
   const nav = useNavigate()
@@ -67,15 +101,30 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
   const creatineConsumed = Math.round((dayLog.creatine || 0) * 10) / 10
   const vitaminsTakenCount = (dayLog.vitamins || []).filter(v => activeVitamins.includes(v)).length
 
-  // Count taken supplements from active roster
-  const takenSupplementsCount = (dayLog.medicalSupplements || []).filter(id =>
-    allActiveSupplements.some(s => s.id === id || s.name === id)
-  ).length
+  // The roster behind the supplements tile: what the day still owes, item by item.
+  const medName = id => {
+    const med = MEDICAL_SUPPLEMENTS_CATALOG.find(m => m.id === id)
+    return med ? (isFa ? med.title : med.enTitle) : id
+  }
+  const supplementRoster = (() => {
+    const taken = dayLog.medicalSupplements || []
+    if (allActiveSupplements.length > 0) {
+      return allActiveSupplements.map(s => ({
+        id: s.id,
+        name: s.isMed ? medName(s.name || s.id) : (s.name || s.id),
+        taken: taken.includes(s.id) || taken.includes(s.name),
+      }))
+    }
+    return activeMedicalSupplements.map(id => ({ id, name: medName(id), taken: taken.includes(id) }))
+  })()
 
-  const totalSupplements = allActiveSupplements.length || activeMedicalSupplements.length
-  const effectiveTakenSupplements = allActiveSupplements.length > 0
-    ? takenSupplementsCount
-    : (dayLog.medicalSupplements || []).filter(m => activeMedicalSupplements.includes(m)).length
+  const vitaminRoster = activeVitamins.map(id => {
+    const v = VITAMIN_CATALOG.find(x => x.id === id)
+    return { id, name: v ? (isFa ? v.title : v.enTitle) : id, taken: (dayLog.vitamins || []).includes(id) }
+  })
+
+  const totalSupplements = supplementRoster.length
+  const effectiveTakenSupplements = supplementRoster.filter(s => s.taken).length
   const leftSupplements = Math.max(0, totalSupplements - effectiveTakenSupplements)
   const supplementsPct = totalSupplements > 0
     ? Math.min(100, Math.round((effectiveTakenSupplements / totalSupplements) * 100))
@@ -89,6 +138,9 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
   const totalExtra = (showVitamins ? 1 : 0) + (showSupplementsTile ? 1 : 0)
   if (totalExtra === 1) colsClass = 'grid-cols-2 sm:grid-cols-3'
   if (totalExtra === 2) colsClass = 'grid-cols-2 sm:grid-cols-4'
+  // Three tiles in a two-column phone grid leave a dead cell — that lone third
+  // tile stretches across the row instead, with room for its own detail.
+  const oddExtra = totalExtra === 1
 
   return (
     <section className="mb-4">
@@ -252,43 +304,82 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
 
           {/* 3. Optional Vitamins Tile (Enabled via Settings) */}
           {showVitamins && (
-            <div className="relative p-3 rounded-2xl bg-gradient-to-b from-purple-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-purple-500/20 dark:border-purple-400/15 flex flex-col justify-between overflow-hidden">
+            <div className={`relative p-3 rounded-2xl bg-gradient-to-b from-purple-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-purple-500/20 dark:border-purple-400/15 flex flex-col justify-between overflow-hidden ${oddExtra ? 'col-span-2 sm:col-span-1' : ''}`}>
               <div className="relative z-10 flex items-center justify-between gap-1 text-[11px]">
-                <span className="font-bold text-[var(--label-2)]">{isFa ? 'ویتامین‌ها' : 'Vitamins'}</span>
+                <span className="font-bold text-[var(--label-2)] flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                  {isFa ? 'ویتامین‌ها' : 'Vitamins'}
+                </span>
                 <span className="font-black text-purple-500 px-1.5 py-0.5 rounded-md bg-purple-500/10 text-[10px]">
                   {toPersianDigits(vitaminsTakenCount)}/{toPersianDigits(activeVitamins.length)}
                 </span>
               </div>
-              <div className="relative z-10 my-2.5">
-                <div className="text-[12px] font-extrabold text-[var(--label)]">
-                  {vitaminsTakenCount === activeVitamins.length && activeVitamins.length > 0 ? (
-                    <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد' : 'Complete'}</span>
-                  ) : (
-                    <span>
-                      {toPersianDigits(Math.max(0, activeVitamins.length - vitaminsTakenCount))}{' '}
-                      <span className="text-[10px] font-medium text-[var(--label-3)]">
-                        {isFa ? 'مورد مانده' : 'left'}
-                      </span>
-                    </span>
-                  )}
+
+              {oddExtra ? (
+                <div className="relative z-10 my-2 flex items-center gap-3">
+                  <div className="shrink-0 pe-3 border-e border-[var(--sep)]">
+                    {vitaminsTakenCount === activeVitamins.length && activeVitamins.length > 0 ? (
+                      <span className="text-[11.5px] font-black text-emerald-500">{isFa ? 'کامل مصرف شد' : 'Complete'}</span>
+                    ) : (
+                      <>
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-[22px] font-black tracking-tight text-[var(--label)] leading-none">
+                            {toPersianDigits(Math.max(0, activeVitamins.length - vitaminsTakenCount))}
+                          </span>
+                          <span className="text-[10px] font-bold text-[var(--label-3)]">{isFa ? 'مورد مانده' : 'left'}</span>
+                        </div>
+                        <div className="text-[9.5px] font-bold text-[var(--label-3)] mt-1">
+                          {isFa
+                            ? `${toPersianDigits(vitaminsTakenCount)} از ${toPersianDigits(activeVitamins.length)} مصرف شد`
+                            : `${vitaminsTakenCount} of ${activeVitamins.length} taken`}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 shadow-[0_0_6px_rgba(168,85,247,0.4)] transition-all duration-300"
+                        style={{ width: `${activeVitamins.length > 0 ? (vitaminsTakenCount / activeVitamins.length) * 100 : 0}%` }}
+                      />
+                    </div>
+                    <RosterChips items={vitaminRoster} tone="bg-purple-400" isFa={isFa} />
+                  </div>
                 </div>
-              </div>
-              <div className="relative z-10 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 shadow-[0_0_6px_rgba(168,85,247,0.4)] transition-all duration-300"
-                  style={{
-                    width: `${activeVitamins.length > 0 ? (vitaminsTakenCount / activeVitamins.length) * 100 : 0}%`,
-                  }}
-                />
-              </div>
+              ) : (
+                <>
+                  <div className="relative z-10 my-2.5">
+                    <div className="text-[12px] font-extrabold text-[var(--label)]">
+                      {vitaminsTakenCount === activeVitamins.length && activeVitamins.length > 0 ? (
+                        <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد' : 'Complete'}</span>
+                      ) : (
+                        <span>
+                          {toPersianDigits(Math.max(0, activeVitamins.length - vitaminsTakenCount))}{' '}
+                          <span className="text-[10px] font-medium text-[var(--label-3)]">
+                            {isFa ? 'مورد مانده' : 'left'}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="relative z-10 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-400 shadow-[0_0_6px_rgba(168,85,247,0.4)] transition-all duration-300"
+                      style={{
+                        width: `${activeVitamins.length > 0 ? (vitaminsTakenCount / activeVitamins.length) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           )}
 
           {/* 4. Smart Supplements Tile (Auto-shown when active or coach-prescribed) */}
           {showSupplementsTile && (
-            <div className="relative p-3 rounded-2xl bg-gradient-to-b from-indigo-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-indigo-500/20 dark:border-indigo-400/15 flex flex-col justify-between overflow-hidden">
+            <div className={`relative p-3 rounded-2xl bg-gradient-to-b from-indigo-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-indigo-500/20 dark:border-indigo-400/15 flex flex-col justify-between overflow-hidden ${oddExtra ? 'col-span-2 sm:col-span-1' : ''}`}>
               <div className="relative z-10 flex items-center justify-between gap-1 text-[11px]">
-                <span className="font-bold text-[var(--label-2)] flex items-center gap-1">
+                <span className="font-bold text-[var(--label-2)] flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
                   <span>{isFa ? 'مکمل‌های روز' : 'Supplements'}</span>
                 </span>
@@ -296,32 +387,72 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
                   {toPersianDigits(effectiveTakenSupplements)}/{toPersianDigits(totalSupplements)}
                 </span>
               </div>
-              <div className="relative z-10 my-2.5">
-                <div className="text-[12px] font-extrabold text-[var(--label)]">
-                  {effectiveTakenSupplements >= totalSupplements && totalSupplements > 0 ? (
-                    <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد ✓' : 'Complete ✓'}</span>
-                  ) : (
-                    <span>
-                      {toPersianDigits(leftSupplements)}{' '}
-                      <span className="text-[10px] font-medium text-[var(--label-3)]">
-                        {isFa ? 'مورد مانده' : 'left'}
-                      </span>
-                    </span>
-                  )}
+
+              {oddExtra ? (
+                <div className="relative z-10 my-2 flex items-center gap-3">
+                  <div className="shrink-0 pe-3 border-e border-[var(--sep)]">
+                    {effectiveTakenSupplements >= totalSupplements && totalSupplements > 0 ? (
+                      <span className="text-[11.5px] font-black text-emerald-500">{isFa ? 'کامل مصرف شد ✓' : 'Complete ✓'}</span>
+                    ) : (
+                      <>
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-[22px] font-black tracking-tight text-[var(--label)] leading-none">
+                            {toPersianDigits(leftSupplements)}
+                          </span>
+                          <span className="text-[10px] font-bold text-[var(--label-3)]">{isFa ? 'مورد مانده' : 'left'}</span>
+                        </div>
+                        <div className="text-[9.5px] font-bold text-[var(--label-3)] mt-1">
+                          {isFa
+                            ? `${toPersianDigits(effectiveTakenSupplements)} از ${toPersianDigits(totalSupplements)} مصرف شد`
+                            : `${effectiveTakenSupplements} of ${totalSupplements} taken`}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          effectiveTakenSupplements >= totalSupplements && totalSupplements > 0
+                            ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
+                            : 'bg-gradient-to-r from-indigo-500 to-violet-400 shadow-[0_0_6px_rgba(99,102,241,0.4)]'
+                        }`}
+                        style={{ width: `${supplementsPct}%` }}
+                      />
+                    </div>
+                    <RosterChips items={supplementRoster} tone="bg-indigo-400" isFa={isFa} />
+                  </div>
                 </div>
-              </div>
-              <div className="relative z-10 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    effectiveTakenSupplements >= totalSupplements && totalSupplements > 0
-                      ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
-                      : 'bg-gradient-to-r from-indigo-500 to-violet-400 shadow-[0_0_6px_rgba(99,102,241,0.4)]'
-                  }`}
-                  style={{
-                    width: `${supplementsPct}%`,
-                  }}
-                />
-              </div>
+              ) : (
+                <>
+                  <div className="relative z-10 my-2.5">
+                    <div className="text-[12px] font-extrabold text-[var(--label)]">
+                      {effectiveTakenSupplements >= totalSupplements && totalSupplements > 0 ? (
+                        <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد ✓' : 'Complete ✓'}</span>
+                      ) : (
+                        <span>
+                          {toPersianDigits(leftSupplements)}{' '}
+                          <span className="text-[10px] font-medium text-[var(--label-3)]">
+                            {isFa ? 'مورد مانده' : 'left'}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="relative z-10 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        effectiveTakenSupplements >= totalSupplements && totalSupplements > 0
+                          ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
+                          : 'bg-gradient-to-r from-indigo-500 to-violet-400 shadow-[0_0_6px_rgba(99,102,241,0.4)]'
+                      }`}
+                      style={{
+                        width: `${supplementsPct}%`,
+                      }}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>

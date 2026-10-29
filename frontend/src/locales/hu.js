@@ -36,6 +36,7 @@ export default {
   'History': 'Előzmények',
   'Settings': 'Beállítások',
   'Connected gyms': 'Kapcsolódó edzőtermek',
+  'Partner gyms': 'Partner edzőtermek',
   'Freestyle': 'Szabad edzés',
   'Routine': 'Rutin',
   'routine': 'rutin',

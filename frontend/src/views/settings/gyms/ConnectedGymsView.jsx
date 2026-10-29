@@ -27,7 +27,7 @@ export default function ConnectedGymsView() {
         setGyms(res.gyms)
       }
     } catch (err) {
-      toast(err.message || 'خطا در بارگذاری لیست باشگاه‌های متصل')
+      toast(err.message || 'خطا در بارگذاری لیست باشگاه‌های همکار')
     } finally {
       setLoading(false)
     }
@@ -81,14 +81,14 @@ export default function ConnectedGymsView() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base sm:text-lg font-black text-[var(--label)] m-0">
-                شبکه باشگاه‌های متصل بیوپاد
+                باشگاه‌های همکار بیوپاد
               </h2>
               <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30">
                 سیستم گیت و عضویت
               </span>
             </div>
             <p className="text-xs text-[var(--label-2)] mt-0.5 leading-relaxed font-medium">
-              مجموعه‌های ورزشی طرف قرارداد که از گیت تردد، کارت هوشمند و مربیگری هماهنگ بیوپاد پشتیبانی می‌کنند.
+              معرفی مجموعه‌های ورزشی طرف قرارداد که از گیت تردد، کارت هوشمند و مربیگری هماهنگ بیوپاد پشتیبانی می‌کنند.
             </p>
           </div>
         </div>
@@ -143,113 +143,71 @@ export default function ConnectedGymsView() {
         )}
       </div>
 
-      {/* 3. Gym Cards Grid */}
+      {/* 3. Gym Simple List */}
       {loading ? (
         <div className="text-center py-16 text-xs text-[var(--label-3)] font-medium">
-          درحال فراخوانی لیست باشگاه‌های متصل...
+          درحال فراخوانی لیست باشگاه‌های همکار...
         </div>
       ) : filteredGyms.length === 0 ? (
         <div className="p-8 text-center rounded-2xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label-3)]">
           باشگاهی با مشخصات جستجوشده یافت نشد.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className="rounded-2xl bg-[var(--surface)] border border-[var(--sep)] overflow-hidden shadow-xs divide-y divide-[var(--sep)]">
           {filteredGyms.map(gym => {
             const isCurrent = currentGymName === gym.name
             return (
-              <div
+              <button
                 key={gym.id}
+                type="button"
                 onClick={() => setSelectedGym(gym)}
-                className={`group rounded-2xl border transition-all duration-200 overflow-hidden bg-[var(--surface)] hover:shadow-md cursor-pointer flex flex-col justify-between ${
-                  isCurrent ? 'border-teal-500/60 ring-2 ring-teal-500/20' : 'border-[var(--sep)] hover:border-teal-500/30'
+                className={`w-full flex items-center gap-3 p-3 text-start cursor-pointer transition-colors ${
+                  isCurrent ? 'bg-teal-500/8' : 'hover:bg-[var(--surface-2)]'
                 }`}
               >
-                {/* Image & Status Badge */}
-                <div className="relative h-36 w-full bg-[var(--surface-2)] overflow-hidden">
+                {/* Thumbnail */}
+                <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 bg-[var(--surface-2)]">
                   <img
-                    src={gym.coverImage || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80'}
+                    src={gym.coverImage || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=120&q=70'}
                     alt={gym.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                </div>
 
-                  <div className="absolute top-2.5 start-2.5 flex items-center gap-1.5 flex-wrap">
+                {/* Text */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
                     {isCurrent && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-teal-500 text-white text-[10px] font-black shadow-xs flex items-center gap-1">
-                        <Icon name="checkCircle" size={11} />
-                        باشگاه فعال شما
+                      <Icon name="checkCircle" size={13} className="text-teal-500 shrink-0" />
+                    )}
+                    <span className="text-xs font-black text-[var(--label)] truncate">
+                      {gym.name}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[10.5px] text-[var(--label-3)] mt-0.5 font-medium">
+                    <Icon name="mapPin" size={10} className="text-teal-500 shrink-0" />
+                    <span className="truncate">{gym.city}{gym.district ? ` · ${gym.district}` : ''}</span>
+                    {gym.rating && (
+                      <span className="flex items-center gap-0.5 text-amber-500 font-bold shrink-0 ms-1">
+                        <Icon name="starFill" size={9} />
+                        {toPersianDigits(gym.rating)}
                       </span>
                     )}
                     {gym.licensed && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/80 backdrop-blur-sm text-white text-[10px] font-bold">
-                        دارای مجوز رسمی
+                      <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                        دارای مجوز
                       </span>
                     )}
                   </div>
-
-                  <div className="absolute bottom-2.5 start-3 end-3 flex items-end justify-between text-white">
-                    <div>
-                      <h3 className="text-sm sm:text-base font-black drop-shadow-sm m-0">
-                        {gym.name}
-                      </h3>
-                      <div className="text-[11px] text-white/80 font-medium flex items-center gap-1.5 mt-0.5">
-                        <Icon name="mapPin" size={11} />
-                        <span>{gym.city} {gym.district ? `· ${gym.district}` : ''}</span>
-                      </div>
-                    </div>
-                    {gym.rating && (
-                      <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/40 backdrop-blur-sm text-amber-300 text-xs font-black">
-                        <Icon name="starFill" size={11} />
-                        <span className="tabular-nums">{toPersianDigits(gym.rating)}</span>
-                      </div>
-                    )}
-                  </div>
                 </div>
 
-                {/* Details Body */}
-                <div className="p-3.5 flex flex-col justify-between flex-1 gap-3">
-                  <p className="text-xs text-[var(--label-2)] leading-relaxed font-medium line-clamp-2 m-0">
-                    {gym.description}
-                  </p>
-
-                  {/* Feature Badges */}
-                  {Array.isArray(gym.features) && gym.features.length > 0 && (
-                    <div className="flex items-center gap-1 flex-wrap">
-                      {gym.features.slice(0, 3).map((f, i) => (
-                        <span
-                          key={i}
-                          className="px-2 py-0.5 rounded-md bg-[var(--surface-2)] text-[var(--label-2)] text-[10px] font-semibold border border-[var(--sep)]"
-                        >
-                          {f}
-                        </span>
-                      ))}
-                      {gym.features.length > 3 && (
-                        <span className="text-[10px] text-[var(--label-3)] font-bold">
-                          +{toPersianDigits(gym.features.length - 3)}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Footer Card Row */}
-                  <div className="pt-2.5 border-t border-[var(--sep)] flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2 text-[var(--label-3)] text-[11px]">
-                      <span>ظرفیت: <strong>{toPersianDigits(gym.hallCapacity || 50)}</strong> نفر</span>
-                      {gym.currentAttendance > 0 && (
-                        <span className="text-teal-600 dark:text-teal-400 font-bold">
-                          ({toPersianDigits(gym.currentAttendance)} نفر حاضر)
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1 text-teal-600 dark:text-teal-400 font-bold group-hover:translate-x-[-2px] transition-transform">
-                      <span>مشاهده پروفایل</span>
-                      <Icon name="chevronLeft" size={12} />
-                    </div>
-                  </div>
+                {/* View profile */}
+                <div className="flex items-center gap-1 text-teal-600 dark:text-teal-400 shrink-0 ps-1">
+                  <span className="text-[10px] font-bold hidden sm:inline">مشاهده پروفایل</span>
+                  <Icon name="eye" size={14} />
                 </div>
-              </div>
+              </button>
             )
           })}
         </div>

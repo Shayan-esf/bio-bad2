@@ -34,6 +34,7 @@ export default {
   'History': 'Cronologia',
   'Settings': 'Impostazioni',
   'Connected gyms': 'Palestre collegate',
+  'Partner gyms': 'Palestre partner',
   'Freestyle': 'Libero',
   'Routine': 'Routine',
   'routine': 'routine',

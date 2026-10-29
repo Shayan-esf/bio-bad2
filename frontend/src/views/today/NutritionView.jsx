@@ -10,16 +10,16 @@ import Icon from '../../components/ui/Icon.jsx'
 import {
   calcDailyProteinTarget,
   getNutritionDayLog,
-  addNutritionEntry,
   removeNutritionEntry,
   toggleVitaminLog,
   toggleMedicalSupplementLog,
   toggleActiveMedicalSupplement,
-  DEFAULT_NUTRITION_PRESETS,
+  VITAMIN_CATALOG,
+  MEDICAL_SUPPLEMENTS_CATALOG,
 } from '../../lib/nutrition/nutrition.js'
+import { SUPPLEMENT_CATALOG } from '../../lib/supplements/supplement-catalog.js'
 import {
   NutritionHeroGauge,
-  NutritionQuickFillGrid,
   NutritionLogsTimeline,
   NutritionMedicalSupplementsSection,
   NutritionAnalyticsSection,
@@ -46,7 +46,6 @@ export default function NutritionView() {
   const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const targets = S?.nutrition?.targets || {}
-  const presets = S?.nutrition?.presets || DEFAULT_NUTRITION_PRESETS
   const targetProtein = useMemo(() => calcDailyProteinTarget(S), [S])
   const targetCreatine = targets.creatineTarget || 5
   const activeVitamins = targets.activeVitamins || ['vit_d3', 'zinc', 'omega3', 'multivitamin']
@@ -55,6 +54,36 @@ export default function NutritionView() {
   const dayLog = useMemo(() => {
     return getNutritionDayLog(S, selectedIso)
   }, [S?.nutrition?.logs, selectedIso])
+
+  // Resolve ticked supplement IDs (dayLog.medicalSupplements) into display rows for the timeline
+  const takenSupplements = useMemo(() => {
+    const customSupplements = S?.nutrition?.targets?.customSupplements || []
+    return (dayLog.medicalSupplements || [])
+      .map(id => {
+        const inCatalog = SUPPLEMENT_CATALOG.find(c => c.id === id)
+        if (inCatalog) {
+          return { id, title: inCatalog.name, dose: inCatalog.defaultDosage, timing: inCatalog.defaultTiming }
+        }
+        const inMedical = MEDICAL_SUPPLEMENTS_CATALOG.find(m => m.id === id)
+        if (inMedical) {
+          return { id, title: inMedical.title, dose: inMedical.dose, timing: inMedical.timing }
+        }
+        const inCustom = customSupplements.find(c => c.id === id)
+        if (inCustom) {
+          return { id, title: inCustom.name, dose: inCustom.dosage, timing: inCustom.timing }
+        }
+        return { id, title: id, dose: '', timing: '' }
+      })
+  }, [dayLog.medicalSupplements, S?.nutrition?.targets?.customSupplements])
+
+  // Resolve ticked vitamin IDs (dayLog.vitamins) into display rows for the timeline
+  const takenVitamins = useMemo(() => {
+    return (dayLog.vitamins || [])
+      .map(id => {
+        const found = VITAMIN_CATALOG.find(v => v.id === id)
+        return found ? { id, title: found.title, dose: found.dose } : { id, title: id, dose: '' }
+      })
+  }, [dayLog.vitamins])
 
   const nutritionBadgeScopes = useMemo(
     () => evaluateNutritionBadges(S, selectedIso),
@@ -80,26 +109,6 @@ export default function NutritionView() {
       s.nutrition = toggleActiveMedicalSupplement(s.nutrition, mId)
     })
     toast(isFa ? (isAdding ? 'مکمل دارویی به روتین اضافه شد' : 'مکمل از روتین حذف شد') : 'Routine updated')
-  }
-
-  const handleAddPreset = preset => {
-    update(s => {
-      s.nutrition = addNutritionEntry(s.nutrition, selectedIso, {
-        presetId: preset.id,
-        title: preset.title,
-        proteinGrams: preset.proteinGrams || 0,
-        creatineGrams: preset.creatineGrams || 0,
-        type: preset.type,
-      })
-    })
-    toast(isFa ? `ثبت شد: ${preset.title}` : `Logged: ${preset.title}`)
-  }
-
-  const handleAddCustom = customData => {
-    update(s => {
-      s.nutrition = addNutritionEntry(s.nutrition, selectedIso, customData)
-    })
-    toast(isFa ? `ثبت شد: ${customData.title}` : `Logged: ${customData.title}`)
   }
 
   const handleDeleteEntry = entryId => {
@@ -186,7 +195,7 @@ export default function NutritionView() {
           }`}
         >
           <Icon name="gear" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'اهداف و منابع' : 'Settings'}</span>
+          <span>{isFa ? 'اهداف' : 'Settings'}</span>
         </button>
       </div>
 
@@ -220,12 +229,6 @@ export default function NutritionView() {
             onToggleActiveMedicalSupplement={handleToggleActiveMedicalSupplement}
           />
 
-          <NutritionQuickFillGrid
-            presets={presets}
-            onAddPreset={handleAddPreset}
-            onAddCustom={handleAddCustom}
-          />
-
           {nutritionBadgeScopes.length > 0 && (
             <div className="mb-4">
               <AchievementBadgesCard
@@ -239,7 +242,11 @@ export default function NutritionView() {
 
           <NutritionLogsTimeline
             entries={dayLog.entries}
+            takenSupplements={takenSupplements}
+            takenVitamins={takenVitamins}
             onDeleteEntry={handleDeleteEntry}
+            onUntickSupplement={handleToggleDayMedicalSupplement}
+            onUntickVitamin={handleToggleVitamin}
           />
 
           {/* Educational & Blog Carousel */}

@@ -66,6 +66,16 @@ describe('stretch programs', () => {
       })
     })
   })
+
+  it('draws every namesake zone from the program\'s own focus', () => {
+    // `primary` is what cancellation is decided on, so a typo there silently disables the injury
+    // guard for that program while every other test still passes.
+    STRETCH_PROGRAMS.forEach(p => {
+      p.primary.forEach(zone => {
+        expect(p.focus, `${p.id} primary "${zone}" is not in its focus`).toContain(zone)
+      })
+    })
+  })
 })
 
 describe('selectStretchPrograms', () => {
@@ -75,11 +85,43 @@ describe('selectStretchPrograms', () => {
     }
   })
 
+  it('keeps both rows at every hour, for every single injury', () => {
+    // The card is built for two rows and reads as broken with one. An injury may change which
+    // programs appear and how full each session is, but never how many rows the card renders.
+    for (let h = 0; h < 24; h += 1) {
+      for (const zone of ALL_ZONES) {
+        const rows = selectStretchPrograms({ hour: h, injuries: [zone], dayIndex: 20000 })
+        expect(rows, `hour ${h}, injured ${zone}`).toHaveLength(2)
+      }
+    }
+  })
+
+  it('cancels a program only for the zone it is named for', () => {
+    // An injured neck must not cancel the wrist session, which merely opens with a neck stretch.
+    // Only the namesake zone cancels, so `primary` — not the wider `focus` — is the test.
+    const rows = selectStretchPrograms({ hour: 15, injuries: ['neck'], dayIndex: 20000 })
+    expect(rows.map(p => p.id)).not.toContain('neck-shoulder')
+    expect(rows.map(p => p.id)).toContain('wrist-forearm')
+  })
+
+  it('never cancels a program that is named for no single zone', () => {
+    const rows = selectStretchPrograms({ hour: 15, injuries: ALL_ZONES, dayIndex: 20000 })
+    expect(rows.length).toBeGreaterThan(0)
+    rows.forEach(p => expect(p.primary).toEqual([]))
+  })
+
   it('leads with the program the hour calls for', () => {
     for (let h = 0; h < 24; h += 1) {
       const rows = selectStretchPrograms({ hour: h, dayIndex: 20000 })
       expect(rows[0].id).toBe(getRecommendedProgramId(h))
     }
+  })
+
+  it('leads with the best remaining fit when an injury cancels the hour\'s program', () => {
+    // 22:00 calls for back-hip; an injured low back cancels it, and something must take the row.
+    const rows = selectStretchPrograms({ hour: 22, injuries: ['lower_back'], dayIndex: 20000 })
+    expect(rows).toHaveLength(2)
+    expect(rows.map(p => p.id)).not.toContain('back-hip')
   })
 
   it('never picks the same program twice', () => {
@@ -208,6 +250,18 @@ describe('buildStretchRoutines', () => {
       const routines = buildStretchRoutines({ hour: h, dayIndex: 20000 })
       expect(routines.filter(r => r.isNow)).toHaveLength(1)
       expect(routines[0].isNow).toBe(true)
+    }
+  })
+
+  it('badges a row at every hour whatever the user is injured in', () => {
+    // When an injury cancels the hour's program the badge used to disappear, leaving a card with
+    // no "الان" on it at all. It now follows the row that took the first slot.
+    for (let h = 0; h < 24; h += 1) {
+      for (const zone of ALL_ZONES) {
+        const routines = buildStretchRoutines({ hour: h, injuries: [zone], dayIndex: 20000 })
+        expect(routines.filter(r => r.isNow), `hour ${h}, injured ${zone}`).toHaveLength(1)
+        expect(routines[0].isNow).toBe(true)
+      }
     }
   })
 

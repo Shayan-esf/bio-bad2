@@ -8,8 +8,12 @@
  * `programs` is a menu, not a display order: buildStretchRoutines() picks the two that fit the
  * hour and the user, so the card keeps its two rows however many programs exist here.
  *
- * `focus` is what the program exists to work. The selector uses it both to bias the pick toward
- * matching movements and to drop the program outright when an injury rules its whole point out.
+ * `focus` is every zone this program works, and only scores the match. `primary` is the zone(s)
+ * the program is *named for* — `wrist-forearm` lists neck in its focus, but an injured neck must
+ * not cancel the wrist session, only drop its neck movements. Only a `primary` zone colliding
+ * with an injury cancels the program, because then it has nothing left to be about.
+ * A program named for nothing in particular (`full-reset`, the morning wake-up) has an empty
+ * `primary`: no single injury can cancel it, the movement filter just narrows it.
  */
 export const STRETCH_PROGRAMS = [
   {
@@ -18,6 +22,7 @@ export const STRETCH_PROGRAMS = [
     subtitle: 'رفع گرفتگی کول و سرشانه',
     kind: 'desk',
     focus: ['neck', 'shoulder', 'chest'],
+    primary: ['neck', 'shoulder'],
     size: 6,
     avatarType: 'desk',
     accentColor: '#38BDF8',
@@ -30,6 +35,7 @@ export const STRETCH_PROGRAMS = [
     subtitle: 'رفع خستگی موس و کیبورد',
     kind: 'desk',
     focus: ['wrist', 'forearm', 'neck'],
+    primary: ['wrist', 'forearm'],
     size: 5,
     avatarType: 'desk',
     accentColor: '#F59E0B',
@@ -42,6 +48,7 @@ export const STRETCH_PROGRAMS = [
     subtitle: 'آزادسازی مهره‌های کمری و باسن',
     kind: 'desk',
     focus: ['back', 'lower_back', 'hip', 'glute'],
+    primary: ['lower_back', 'hip'],
     size: 6,
     avatarType: 'desk',
     accentColor: '#10B981',
@@ -54,6 +61,7 @@ export const STRETCH_PROGRAMS = [
     subtitle: 'سر تا پا در چند دقیقه',
     kind: 'desk',
     focus: ['back', 'neck', 'hip', 'hamstring', 'calf', 'shoulder'],
+    primary: [],
     size: 7,
     avatarType: 'desk',
     accentColor: '#8B5CF6',
@@ -66,6 +74,7 @@ export const STRETCH_PROGRAMS = [
     subtitle: 'فعال‌سازی ستون فقرات و بیدارباش آرام بدن',
     kind: 'morning',
     focus: ['back', 'neck', 'hip', 'shoulder'],
+    primary: [],
     size: 5,
     avatarType: 'morning',
     accentColor: '#818CF8',
@@ -261,22 +270,32 @@ function contextTags(program, { occupation, dailyActivityLevel, hour }) {
   return weights
 }
 
-/** The zones of a program an injury rules out entirely — the ones its `focus` is built from. */
-function blockedFocus(program, blocked) {
-  return program.focus.filter(zone => blocked.has(zone)).length
+/**
+ * Is this program cancelled outright by the user's injuries?
+ *
+ * Only the zones the program is *named for* count. A program that works the neck on the way to
+ * something else (the wrist session, which opens with a neck stretch) must survive an injured
+ * neck — the movement filter drops its neck work and it goes on being a wrist session. Testing
+ * the full `focus` instead would cancel almost everything: neck and shoulder appear in four of
+ * the five programs, so one injury would empty the card.
+ *
+ * A program with no namesake zone is never cancelled: `full-reset` and the morning wake-up are
+ * about the whole body, so no one injury takes away what they are for.
+ */
+function isCancelled(program, blocked) {
+  return program.primary.some(zone => blocked.has(zone))
 }
 
 /**
  * Chooses the programs the card shows: how many the card has rows for, best fit first.
  *
- * A program whose whole focus an injury rules out is dropped — a knee program offered to someone
- * with a knee injury is worse than showing no program. Programs that only partly collide stay,
- * and their colliding movements are filtered out of the session by selectStretchExercises, so a
- * partial injury narrows the session instead of cancelling it.
+ * A program named for a zone the user is injured in is dropped — a knee program offered to
+ * someone with a knee injury is worse than showing no program. Programs that only partly collide
+ * stay, and their colliding movements are filtered out of the session by selectStretchExercises,
+ * so a partial injury narrows the session instead of cancelling it.
  *
- * The hour's own program is always one of the rows: a work-day card that never showed the break
- * its hour calls for would read as broken. The remaining rows come from the day-seeded order, so
- * the second row turns over while the first stays predictable.
+ * The hour's own program leads when it survives. If an injury cancelled it, the best remaining
+ * fit takes the first row instead of the card collapsing to one entry.
  */
 export function selectStretchPrograms(context = {}) {
   const {
@@ -296,7 +315,7 @@ export function selectStretchPrograms(context = {}) {
   // so nothing else stops it scoring well at 3pm — where "کشش صبحگاهی" reads as a mistake.
   const inSeason = p => p.kind !== 'morning' || hourProgram === 'morning-stretch'
 
-  const eligible = STRETCH_PROGRAMS.filter(p => blockedFocus(p, blocked) === 0 && inSeason(p))
+  const eligible = STRETCH_PROGRAMS.filter(p => !isCancelled(p, blocked) && inSeason(p))
 
   const scored = eligible.map(program => {
     const weights = contextTags(program, { occupation, dailyActivityLevel, hour })
@@ -313,7 +332,7 @@ export function selectStretchPrograms(context = {}) {
   const chosen = []
   const hourly = scored.find(s => s.program.id === hourProgram)
   if (hourly) chosen.push(hourly.program)
-  // The hour's own program leads, but if an injury dropped it the best fit simply takes the row.
+  // The hour's own program leads; if an injury dropped it, the best fit takes the first row.
   for (const { program } of scored) {
     if (chosen.length >= count) break
     if (!chosen.some(c => c.id === program.id)) chosen.push(program)
@@ -451,12 +470,15 @@ export function getContextualSubtitle(program, isRecommended, focusLabel = '', h
  */
 export function buildStretchRoutines(context = {}) {
   const hour = context.hour ?? new Date().getHours()
-  const recommendedId = getRecommendedProgramId(hour)
 
-  return selectStretchPrograms({ ...context, hour }).map(program => {
+  return selectStretchPrograms({ ...context, hour }).map((program, index) => {
     const exercises = selectStretchExercises(program.id, { ...context, hour })
     const totalSec = exercises.reduce((sum, ex) => sum + (ex.durationSec || 0), 0)
-    const isNow = program.id === recommendedId
+    // selectStretchPrograms leads with the hour's program whenever it survives, so the first row
+    // is always the recommendation — including when an injury cancelled the hour's own program
+    // and the best remaining fit took the slot. Badging the first row keeps the badge from
+    // vanishing and leaving a card with no "الان" on it at all.
+    const isNow = index === 0
 
     return {
       ...program,

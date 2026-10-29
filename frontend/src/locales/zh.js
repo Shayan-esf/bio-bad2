@@ -34,6 +34,7 @@ export default {
   'History': '历史',
   'Settings': '设置',
   'Connected gyms': '已连接健身房',
+  'Partner gyms': '合作健身房',
   'Freestyle': '自由训练',
   'Routine': '训练日',
   'routine': '训练日',

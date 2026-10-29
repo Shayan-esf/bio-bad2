@@ -64,7 +64,7 @@ export default function WorkplaceStretchCard({ className = '' }) {
                   {/* Right Side: Avatar + Titles */}
                   <div className="flex items-center gap-3.5 min-w-0">
                     {/* Illustrated Mascot Avatar */}
-                    <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center bg-slate-50 dark:bg-slate-800/40 ring-1 ring-black/5 dark:ring-white/10 shadow-2xs">
+                    <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center  ">
                       {routine.avatarType === 'desk' ? (
                         <DeskWorkerMascotSvg size={56} />
                       ) : (

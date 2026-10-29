@@ -24,7 +24,6 @@ import DailyStatsCards from '../features/daily-stats/DailyStatsCards.jsx'
 import TodayWeekStrip from '../features/week-strip/TodayWeekStrip.jsx'
 import TodaySmartTipBanner from '../features/smart-tip/TodaySmartTipBanner.jsx'
 import DailyNoteCard from '../features/daily-note/DailyNoteCard.jsx'
-import NutritionTodayCard from '../features/nutrition/NutritionTodayCard.jsx'
 import DietRegimenTodayCard from '../features/diet-regimen/DietRegimenTodayCard.jsx'
 import CalorieTodayCard from '../features/calories/CalorieTodayCard.jsx'
 import FastingTodayCard from '../features/fasting/FastingTodayCard.jsx'
@@ -340,14 +339,6 @@ export default function TodayView() {
 
       {/* 8. Calorie Counter & Macronutrients Card */}
       <CalorieTodayCard S={S} todayISO={todayISO()} />
-
-      {/* 8. Daily Nutrition & Supplements Card (Gated by Addon) */}
-      {isAddonActive(S, 'protein_nutrition') && (
-        <NutritionTodayCard
-          S={S}
-          todayISO={todayISO()}
-        />
-      )}
 
       {/* 8. Daily Water & Hydration Tracker Card (Gated by Addon) */}
       {isAddonActive(S, 'water_hydration') && (

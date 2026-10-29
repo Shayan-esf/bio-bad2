@@ -222,30 +222,33 @@ export default function FocusView({
 
   const [visionModalOpen, setVisionModalOpen] = useState(false)
   const visionRule = useMemo(() => {
-    return findClientVisionRule(entry.id, ex?.n || '')
-  }, [entry.id, ex?.n])
+    return findClientVisionRule(entry.id, ex?.n || '', ex)
+  }, [entry.id, ex])
 
-  const handleVisionSetComplete = async summary => {
+  const handleVisionSetComplete = async (summary, completedSetIdx) => {
+    const targetSetIdx = typeof completedSetIdx === 'number' ? completedSetIdx : setIdx
     setVisionModalOpen(false)
     if (summary.completedReps > 0) {
-      onField(setIdx, 'r', summary.completedReps)
+      onField(targetSetIdx, 'r', summary.completedReps)
     }
-    onField(setIdx, 'vision', {
+    onField(targetSetIdx, 'vision', {
       completedReps: summary.completedReps,
       averageRomPct: summary.averageRomPct,
       tempo: summary.tempo,
       formScore: summary.formScore || Math.round(summary.averageRomPct || 90),
       repsCount: (summary.reps || []).length,
     })
-    complete()
+    // Only call complete() on the last set (modal closes on done screen)
+    const isLastSet = completedSetIdx >= entry.sets.length - 1
+    if (isLastSet) complete()
     try {
       await api('/api/vision/session-log', {
         method: 'POST',
         body: JSON.stringify({
           workoutId: S.active?.id || 'workout',
           exerciseId: entry.id,
-          setIndex: setIdx,
-          targetReps: entry.sets[setIdx]?.r || entry.target?.r || 10,
+          setIndex: targetSetIdx,
+          targetReps: entry.sets[targetSetIdx]?.r || entry.target?.r || 10,
           weight: set.w || 0,
           unit: S.unit,
           completedReps: summary.completedReps,
@@ -421,6 +424,7 @@ export default function FocusView({
         targetReps={set.r || entry.target?.r || 10}
         currentSetIdx={setIdx}
         totalSets={entry.sets.length}
+        restSec={entry.target?.restSec || S.restSec || 90}
         onCompleteSet={handleVisionSetComplete}
         onClose={() => setVisionModalOpen(false)}
       />

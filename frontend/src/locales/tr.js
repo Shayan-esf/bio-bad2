@@ -34,6 +34,7 @@ export default {
   'History': 'Geçmiş',
   'Settings': 'Ayarlar',
   'Connected gyms': 'Bağlı spor salonları',
+  'Partner gyms': 'İş ortağı salonlar',
   'Freestyle': 'Serbest',
   'Routine': 'Rutin',
   'routine': 'rutine',

@@ -27,10 +27,15 @@ export const DEFAULT_RULES = {
     category: 'legs',
     primaryJoint: 'knee',
     bilateral: true,
+    metric: 'jointAngle',
     angleJoints: {
       left: [LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_KNEE, LANDMARK_INDEXES.LEFT_ANKLE],
       right: [LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_KNEE, LANDMARK_INDEXES.RIGHT_ANKLE],
     },
+    // Body parts that fall back to this rule when neither the id nor the name matched
+    // (a custom or newly imported exercise). "What the exercise trains" then picks the
+    // joint that gets watched, instead of every unknown movement being counted as a squat.
+    bodyParts: ['upper legs', 'lower legs'],
     thresholds: {
       readyAngle: 165,
       startEccentric: 150,
@@ -61,10 +66,12 @@ export const DEFAULT_RULES = {
     category: 'chest',
     primaryJoint: 'elbow',
     bilateral: true,
+    metric: 'jointAngle',
     angleJoints: {
       left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_ELBOW, LANDMARK_INDEXES.LEFT_WRIST],
       right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_ELBOW, LANDMARK_INDEXES.RIGHT_WRIST],
     },
+    bodyParts: ['chest'],
     thresholds: {
       readyAngle: 160,
       startEccentric: 145,
@@ -89,10 +96,12 @@ export const DEFAULT_RULES = {
     category: 'arms',
     primaryJoint: 'elbow',
     bilateral: true,
+    metric: 'jointAngle',
     angleJoints: {
       left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_ELBOW, LANDMARK_INDEXES.LEFT_WRIST],
       right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_ELBOW, LANDMARK_INDEXES.RIGHT_WRIST],
     },
+    bodyParts: ['upper arms', 'lower arms'],
     thresholds: {
       readyAngle: 155,
       startEccentric: 135,
@@ -117,10 +126,12 @@ export const DEFAULT_RULES = {
     category: 'back_legs',
     primaryJoint: 'hip',
     bilateral: true,
+    metric: 'jointAngle',
     angleJoints: {
       left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_KNEE],
       right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_KNEE],
     },
+    bodyParts: ['back', 'hips', 'glutes'],
     thresholds: {
       readyAngle: 170,
       startEccentric: 150,
@@ -145,10 +156,12 @@ export const DEFAULT_RULES = {
     category: 'shoulders',
     primaryJoint: 'elbow',
     bilateral: true,
+    metric: 'jointAngle',
     angleJoints: {
       left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_ELBOW, LANDMARK_INDEXES.LEFT_WRIST],
       right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_ELBOW, LANDMARK_INDEXES.RIGHT_WRIST],
     },
+    bodyParts: ['shoulders'],
     thresholds: {
       readyAngle: 75,
       startEccentric: 95,
@@ -166,11 +179,80 @@ export const DEFAULT_RULES = {
       },
     },
   },
+
+  /**
+   * Lateral flexion / side bend family: standing cable side bend (0222), the Bosu-ball
+   * crunch variation (0221) and the v2 (5657), dumbbell and 45° side bends.
+   *
+   * These movements have no joint that folds — the trunk itself leans. Watching a knee or
+   * elbow angle here reads a flat ~173° line no matter how many reps are performed, which
+   * is exactly why the generic squat fallback never counted them. The measured quantity is
+   * therefore the torso's tilt from vertical (`metric: 'trunkTilt'`), and the thresholds
+   * are degrees of lean rather than degrees of joint flexion:
+   *
+   *   upright (0–7°)  →  bend begins at 7°  →  full range at 30°  →  back to upright
+   *
+   * `calibrated: true` lets the rep counter learn the athlete's own neutral, because a
+   * phone propped against a bench tilts the image's vertical by a few degrees — the same
+   * reason the absolute number is meaningless here but not for a squat's knee angle.
+   */
+  side_bend: {
+    id: 'side_bend',
+    name: 'خم شدن به پهلو',
+    aliases: [
+      '0222', '0221', '5657', '2576',
+      'cable side bend', 'side bend', 'dumbbell side bend', '45 degree side bend',
+      'lateral bend', 'lateral flexion', 'خم شدن به پهلو', 'کرانچ جانبی',
+    ],
+    category: 'core',
+    primaryJoint: 'trunk',
+    bilateral: false,
+    metric: 'trunkTilt',
+    calibrated: true,
+    // Shown at the "joint angle" slot of the HUD: there is no joint, the trunk is leaning.
+    angleLabel: 'شیب تنه',
+    focus: 'trunk',
+    // Degrees of lean: ready ≈ upright, fullRom = a bend to about knee height.
+    thresholds: {
+      readyAngle: 2,
+      startEccentric: 9,
+      fullRom: 30,
+      parallelRom: 25, // accepted as "full" at the top of the visible arc
+      partialCutoff: 15,
+      lockoutAngle: 5,
+    },
+    // A quarter-bend still counts, but is scored as a partial rep rather than ignored:
+    // 12° of real lean (≈ a hand to the ribs) is unambiguous; a 5° sway is not.
+    minAngleSwing: 12,
+    // One second down, one second up is textbook; 0.35 s still leaves room for brisk
+    // reps while a landmark snap (100–200 ms) cannot produce a count.
+    minEccentricMs: 350,
+    maxTilt: 50,
+    bodyParts: ['waist'],
+    targets: ['obliques'],
+    faults: {
+      excessiveSideBend: {
+        id: 'excessive_side_bend',
+        nameFa: 'خم شدن بیش از حد به پهلو',
+        nameEn: 'Excessive Lateral Flexion',
+        cueFa: 'تا پایین‌تر از زانو خم نشو',
+      },
+    },
+  },
 };
 
-export function findClientVisionRule(id = '', name = '') {
+/**
+ * Pick the tracking rule for an exercise.
+ *
+ * @param {string} id Exercise id, e.g. "0222"
+ * @param {string} name Exercise name in any language ("cable side bend")
+ * @param {object} [ex] Full catalogue record (`bp`, `tg`, `mg`, `eq`), used only when the
+ *   id and name match nothing — a custom exercise named in a language we have no alias for
+ *   still gets a sensible joint from the body part it trains.
+ */
+export function findClientVisionRule(id = '', name = '', ex = null) {
   const normId = String(id).toLowerCase().trim();
-  const normName = String(name).toLowerCase().trim();
+  const normName = String(name || ex?.n || '').toLowerCase().trim();
 
   for (const rule of Object.values(DEFAULT_RULES)) {
     if (rule.id === normId) return rule;
@@ -179,13 +261,30 @@ export function findClientVisionRule(id = '', name = '') {
     }
   }
 
-  // Fallback heuristic: keyword matching
-  if (/squat|اسکات|legs|پا/i.test(normName) || /squat/i.test(normId)) return DEFAULT_RULES.squat;
+  // Fallback 1: keyword matching on the name, in the languages the app ships.
+  if (/side ?bend|lateral (flexion|bend)|پهلو|جانبی/.test(normName)) return DEFAULT_RULES.side_bend;
+  if (/squat|اسکات|legs|پا|لانژ|lunge/i.test(normName) || /squat/i.test(normId)) return DEFAULT_RULES.squat;
   if (/bench|push|سینه|شنا/i.test(normName)) return DEFAULT_RULES.bench_press;
   if (/curl|بازو/i.test(normName)) return DEFAULT_RULES.bicep_curl;
   if (/deadlift|ددلیفت|rdl/i.test(normName)) return DEFAULT_RULES.deadlift;
   if (/press|سرشانه|shoulder/i.test(normName)) return DEFAULT_RULES.shoulder_press;
 
-  // Default to squat rule if movement unknown
+  // Fallback 2: the muscle group the exercise trains. This is the "what kind of movement
+  // is this" question answered from the catalogue rather than from its name — a waist
+  // exercise bends the trunk, an upper-arm one bends the elbow.
+  const bodyPart = String(ex?.bp || '').toLowerCase().trim();
+  if (bodyPart) {
+    for (const rule of Object.values(DEFAULT_RULES)) {
+      if (rule.bodyParts?.includes(bodyPart)) return rule;
+    }
+  }
+  const target = String(ex?.tg || '').toLowerCase().trim();
+  if (target) {
+    for (const rule of Object.values(DEFAULT_RULES)) {
+      if (rule.targets?.includes(target)) return rule;
+    }
+  }
+
+  // Nothing to go on: the squat rule is the safest neutral (a big, forgiving angle range).
   return DEFAULT_RULES.squat;
 }

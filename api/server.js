@@ -409,7 +409,30 @@ const GYM_SEED = [
     coaches: ['مربی نجفی (ISSA)', 'مربی قاسمی (پیلاتس)', 'مربی تهرانی (TRX)', 'مربی زارع (یوگا)'],
   },
 ];
-db.gyms = db.gyms || structuredClone(GYM_SEED);
+// The gym list is seeded, not just defaulted. A store saved before a seed row existed would keep
+// it forever under a plain `|| []`, which is how the two sample facilities and the profile fields
+// the cards render (features, sessions, coaches, description, cover) never reached a running
+// instance. `gymSeed` records which seed the store has already taken, so the fill happens once per
+// seed version and an admin's own edit is never overwritten: a stored gym wins on every field it
+// already carries, and only seed rows whose id is absent are added.
+const GYM_SEED_VERSION = 2;
+db.gyms = db.gyms || [];
+const gymSeedTaken = Number(db.gymSeed) || 0;
+let gymSeedChanged = gymSeedTaken !== GYM_SEED_VERSION;
+{
+  const byId = new Map(db.gyms.map(g => [g.id, g]));
+  for (const seed of GYM_SEED) {
+    const stored = byId.get(seed.id);
+    if (!stored) { db.gyms.push(structuredClone(seed)); gymSeedChanged = true; continue; }
+    // Past the version this store has taken, a field it already carries is the admin's: the fill
+    // only ever adds what is missing, so an edit made in the dashboard survives a later seed.
+    if (gymSeedTaken >= GYM_SEED_VERSION) continue;
+    for (const [k, v] of Object.entries(seed)) {
+      if (stored[k] === undefined) { stored[k] = structuredClone(v); gymSeedChanged = true; }
+    }
+  }
+  db.gymSeed = GYM_SEED_VERSION;
+}
 db.announcements = db.announcements || [
   {
     id: 'ann_1',
@@ -5573,10 +5596,9 @@ const routes = {
 
   /* ---------- Connected Gyms & Facilities API ---------- */
   'GET /api/gyms': async (req, res) => {
-    db.gyms = db.gyms || structuredClone(GYM_SEED);
-    if (db.gyms.length === 0) db.gyms = structuredClone(GYM_SEED);
-
-    const activeGyms = db.gyms.filter(g => g.status === 'active');
+    // Seeded at boot (see GYM_SEED_VERSION): a store whose list is empty is one an admin emptied
+    // on purpose, so it stays empty here rather than growing back on the next page load.
+    const activeGyms = (db.gyms || []).filter(g => g.status === 'active');
     json(res, 200, { gyms: activeGyms });
   },
 
@@ -7783,6 +7805,11 @@ const server = http.createServer(async (req, res) => {
 // every other route's body still has to arrive within five minutes (bodyDeadline above).
 server.requestTimeout = 30 * 60000;
 server.headersTimeout = 60000;
+// The gym seed's fill (GYM_SEED_VERSION, above) changes the store at boot. Writing it now means
+// the backfill survives a restart even if nothing else touches the store, and the next boot finds
+// the version already taken. A store that could not be written is left as it is: the fill is in
+// memory either way, and the next successful save carries it.
+if (gymSeedChanged) { try { saveDb(); } catch (e) { console.error('db save failed', e.message); } }
 // The port is read back off the listener rather than echoed from PORT, so the line states the
 // port that was actually bound: with PORT=0 the OS picks one, and a caller that did not choose it
 // (the tests spawn the server that way, and so does anyone running two instances on one box) has

@@ -1,96 +1,138 @@
 /**
  * frontend/src/components/vision/PoseCanvas.jsx
- * Canvas 2D overlay rendering:
- * 1. Full-body skeleton lines and keypoint vertexes
- * 2. Virtual Barbell (میله هالتر) with grip knurling, sleeves, and Olympic weight plates
- * 3. Live Bar Path Trajectory (رد مسیر میله هالتر و انحراف عمودی)
- * 4. Horizontal Level / Tilt Meter (تراز افقی میله)
- * 5. Joint Angle Badge and Biomechanical Fault Highlights
+ * Canvas 2D overlay:
+ * 1. Full-body skeleton lines + keypoint dots
+ * 2. Live joint angle badge / trunk-tilt axis at the measured segment
+ * 3. No-pose silhouette guide
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 
-// Landmark connection pairs for drawing wireframe
 const SKELETON_CONNECTIONS = [
-  // Upper body
-  [11, 12], // shoulder to shoulder
+  [11, 12], // shoulders
   [11, 13], [13, 15], // left arm
   [12, 14], [14, 16], // right arm
-  // Torso
-  [11, 23], [12, 24], // shoulders to hips
-  [23, 24], // hip to hip
-  // Lower body
+  [11, 23], [12, 24], // torso sides
+  [23, 24], // hips
   [23, 25], [25, 27], // left leg
   [24, 26], [26, 28], // right leg
+];
+
+// The four landmarks a side bend is measured from: both shoulders and both hips.
+const TRUNK_JOINTS = [11, 12, 23, 24];
+
+// Normalized [0-1] silhouette shown when no pose is detected
+const GUIDE_SILHOUETTE = [
+  { circle: 0.045, from: [0.5, 0.08] },
+  { from: [0.38, 0.18], to: [0.62, 0.18] },
+  { from: [0.38, 0.18], to: [0.42, 0.45] },
+  { from: [0.62, 0.18], to: [0.58, 0.45] },
+  { from: [0.42, 0.45], to: [0.58, 0.45] },
+  { from: [0.38, 0.18], to: [0.28, 0.33] },
+  { from: [0.28, 0.33], to: [0.24, 0.48] },
+  { from: [0.62, 0.18], to: [0.72, 0.33] },
+  { from: [0.72, 0.33], to: [0.76, 0.48] },
+  { from: [0.42, 0.45], to: [0.40, 0.68] },
+  { from: [0.40, 0.68], to: [0.39, 0.90] },
+  { from: [0.58, 0.45], to: [0.60, 0.68] },
+  { from: [0.60, 0.68], to: [0.61, 0.90] },
 ];
 
 export default function PoseCanvas({
   landmarks,
   currentAngle,
-  activeJoints = [23, 25, 27], // primary joint vertex is [1]
+  activeJoints = [23, 25, 27],
   hasFault = false,
-  exerciseId = 'squat',
-  width = 640,
-  height = 480,
   className = '',
+  videoRef = null,
+  // 'joint' draws the angle badge over the measured joint; 'trunk' draws the torso axis
+  // the side-bend rule measures, with the vertical it is compared against.
+  focus = 'joint',
+  // The front camera is shown mirrored (a selfie reads like a mirror). The geometry is
+  // flipped here rather than with a CSS transform, because flipping the element would also
+  // mirror the angle text drawn on it.
+  mirrored = false,
 }) {
   const canvasRef = useRef(null);
-  const barPathHistoryRef = useRef([]);
+
+  const syncSize = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const video = videoRef?.current;
+    if (video && video.videoWidth > 0 && video.videoHeight > 0) {
+      if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+      }
+    }
+  }, [videoRef]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    syncSize();
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    const W = canvas.width || 640;
+    const H = canvas.height || 480;
+
+    // Normalized landmark → canvas pixels, with the selfie flip folded in.
+    const X = p => (mirrored ? 1 - p.x : p.x) * W;
+    const Y = p => p.y * H;
+
+    const isTracked = (p, min = 0.4) => !!p && (p.visibility == null || p.visibility > min);
+
+    // ── No pose: silhouette guide ──────────────────────────────────
     if (!landmarks || landmarks.length < 25) {
-      // Clear path when no subject is visible
-      barPathHistoryRef.current = [];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      GUIDE_SILHOUETTE.forEach(seg => {
+        ctx.beginPath();
+        if (seg.circle) {
+          ctx.arc(seg.from[0] * W, seg.from[1] * H, seg.circle * Math.min(W, H), 0, 2 * Math.PI);
+        } else {
+          ctx.moveTo(seg.from[0] * W, seg.from[1] * H);
+          ctx.lineTo(seg.to[0] * W, seg.to[1] * H);
+        }
+        ctx.stroke();
+      });
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.textAlign = 'center';
+      ctx.fillText('در کادر بایست تا ردیابی شروع شود', W / 2, H * 0.96);
+      ctx.restore();
       return;
     }
 
-    const W = canvas.width;
-    const H = canvas.height;
-
-    // ─────────────────────────────────────────────────────────────
-    // 1. Draw Skeleton Lines
-    // ─────────────────────────────────────────────────────────────
+    // ── Skeleton lines ─────────────────────────────────────────────
     ctx.save();
     ctx.lineWidth = 3.5;
     ctx.lineCap = 'round';
-    ctx.strokeStyle = hasFault ? 'rgba(239, 68, 68, 0.75)' : 'rgba(59, 130, 246, 0.65)';
-
+    ctx.strokeStyle = hasFault ? 'rgba(239,68,68,0.75)' : 'rgba(59,130,246,0.65)';
     SKELETON_CONNECTIONS.forEach(([i, j]) => {
       const p1 = landmarks[i];
       const p2 = landmarks[j];
-      if (
-        p1 &&
-        p2 &&
-        (p1.visibility == null || p1.visibility > 0.4) &&
-        (p2.visibility == null || p2.visibility > 0.4)
-      ) {
+      if (isTracked(p1) && isTracked(p2)) {
         ctx.beginPath();
-        ctx.moveTo(p1.x * W, p1.y * H);
-        ctx.lineTo(p2.x * W, p2.y * H);
+        ctx.moveTo(X(p1), Y(p1));
+        ctx.lineTo(X(p2), Y(p2));
         ctx.stroke();
       }
     });
     ctx.restore();
 
-    // ─────────────────────────────────────────────────────────────
-    // 2. Draw Skeleton Joint Dots
-    // ─────────────────────────────────────────────────────────────
+    // ── Joint dots ─────────────────────────────────────────────────
+    const trunkMode = focus === 'trunk';
     landmarks.forEach((p, idx) => {
-      if (!p || (p.visibility != null && p.visibility < 0.4)) return;
-      if (idx > 0 && idx < 11) return; // Skip minor facial points
-
-      const x = p.x * W;
-      const y = p.y * H;
-      const isVertex = idx === activeJoints[1];
-
+      if (!isTracked(p)) return;
+      if (idx > 0 && idx < 11) return; // skip face micro-points
+      // In trunk mode the four corners of the torso are the landmarks that matter.
+      const isVertex = trunkMode ? TRUNK_JOINTS.includes(idx) : idx === activeJoints[1];
       ctx.beginPath();
-      ctx.arc(x, y, isVertex ? 8 : 4.5, 0, 2 * Math.PI);
-
+      ctx.arc(X(p), Y(p), isVertex ? 8 : 4.5, 0, 2 * Math.PI);
       if (isVertex) {
         ctx.fillStyle = hasFault ? '#ef4444' : '#10b981';
         ctx.strokeStyle = '#ffffff';
@@ -98,266 +140,114 @@ export default function PoseCanvas({
         ctx.fill();
         ctx.stroke();
       } else {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
         ctx.fill();
       }
     });
 
-    // ─────────────────────────────────────────────────────────────
-    // 3. Virtual Barbell & Bar Path Tracking (میله هالتر و رد میله)
-    // ─────────────────────────────────────────────────────────────
-    const leftWrist = landmarks[15];
-    const rightWrist = landmarks[16];
-    const leftShoulder = landmarks[11];
-    const rightShoulder = landmarks[12];
+    // ── Trunk axis (side bends) ────────────────────────────────────
+    // Draws the line the rep counter is actually measuring — hip midline up to shoulder
+    // midline — against the vertical it is compared with, so "did that count?" is visible
+    // on screen instead of being an opaque number.
+    let badgePoint = null;
+    if (trunkMode) {
+      const [lSh, rSh, lHip, rHip] = [landmarks[11], landmarks[12], landmarks[23], landmarks[24]];
+      if ([lSh, rSh, lHip, rHip].every(p => isTracked(p))) {
+        const sx = (X(lSh) + X(rSh)) / 2;
+        const sy = (Y(lSh) + Y(rSh)) / 2;
+        const hx = (X(lHip) + X(rHip)) / 2;
+        const hy = (Y(lHip) + Y(rHip)) / 2;
+        const len = Math.hypot(sx - hx, sy - hy);
+        if (len > 1) {
+          const colour = hasFault ? '#ef4444' : '#10b981';
 
-    const isSquat = exerciseId === 'squat';
-    let barP1 = null;
-    let barP2 = null;
-
-    if (isSquat && leftShoulder && rightShoulder && (leftShoulder.visibility == null || leftShoulder.visibility > 0.35) && (rightShoulder.visibility == null || rightShoulder.visibility > 0.35)) {
-      // For squat, barbell rests across shoulder girdle
-      barP1 = { x: leftShoulder.x * W, y: (leftShoulder.y - 0.035) * H };
-      barP2 = { x: rightShoulder.x * W, y: (rightShoulder.y - 0.035) * H };
-    } else if (leftWrist && rightWrist && (leftWrist.visibility == null || leftWrist.visibility > 0.3) && (rightWrist.visibility == null || rightWrist.visibility > 0.3)) {
-      // Both wrists detected: bar spans between hands
-      barP1 = { x: leftWrist.x * W, y: leftWrist.y * H };
-      barP2 = { x: rightWrist.x * W, y: rightWrist.y * H };
-    } else if (leftWrist && (leftWrist.visibility == null || leftWrist.visibility > 0.4)) {
-      // Side profile view (left)
-      barP1 = { x: leftWrist.x * W - 60, y: leftWrist.y * H };
-      barP2 = { x: leftWrist.x * W + 60, y: leftWrist.y * H };
-    } else if (rightWrist && (rightWrist.visibility == null || rightWrist.visibility > 0.4)) {
-      // Side profile view (right)
-      barP1 = { x: rightWrist.x * W - 60, y: rightWrist.y * H };
-      barP2 = { x: rightWrist.x * W + 60, y: rightWrist.y * H };
-    }
-
-    if (barP1 && barP2) {
-      const dx = barP2.x - barP1.x;
-      const dy = barP2.y - barP1.y;
-      const barLen = Math.sqrt(dx * dx + dy * dy);
-
-      if (barLen > 15) {
-        const ux = dx / barLen;
-        const uy = dy / barLen;
-        const perpX = -uy;
-        const perpY = ux;
-
-        // Barbell extensions for sleeves & weight plates
-        const extension = Math.max(35, barLen * 0.32);
-        const extP1 = { x: barP1.x - ux * extension, y: barP1.y - uy * extension };
-        const extP2 = { x: barP2.x + ux * extension, y: barP2.y + uy * extension };
-        const barCenter = { x: (extP1.x + extP2.x) / 2, y: (extP1.y + extP2.y) / 2 };
-
-        // Record Bar Path History (last 40 frames)
-        const history = barPathHistoryRef.current;
-        history.push({ x: barCenter.x, y: barCenter.y, time: Date.now() });
-        if (history.length > 40) history.shift();
-
-        // 3a. Draw Bar Path Trajectory (Glowing trajectory line)
-        if (history.length > 2) {
+          // Vertical reference the tilt is measured against
           ctx.save();
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(hx, hy);
+          ctx.lineTo(hx, hy - len);
+          ctx.stroke();
+          ctx.restore();
+
+          // Torso axis
+          ctx.save();
+          ctx.strokeStyle = colour;
+          ctx.lineWidth = 4;
           ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-
-          // Reference Plumb Line (vertical laser line through initial X)
-          const firstPoint = history[0];
           ctx.beginPath();
-          ctx.setLineDash([4, 4]);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-          ctx.lineWidth = 1.5;
-          ctx.moveTo(firstPoint.x, Math.min(...history.map(p => p.y)) - 25);
-          ctx.lineTo(firstPoint.x, Math.max(...history.map(p => p.y)) + 25);
+          ctx.moveTo(hx, hy);
+          ctx.lineTo(sx, sy);
           ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Glowing Bar Path Trail
-          for (let k = 1; k < history.length; k++) {
-            const alpha = (k / history.length) * 0.85;
-            ctx.beginPath();
-            ctx.strokeStyle = hasFault ? `rgba(239, 68, 68, ${alpha})` : `rgba(6, 182, 212, ${alpha})`;
-            ctx.lineWidth = 3.5;
-            ctx.shadowBlur = 8;
-            ctx.shadowColor = hasFault ? '#ef4444' : '#06b6d4';
-            ctx.moveTo(history[k - 1].x, history[k - 1].y);
-            ctx.lineTo(history[k].x, history[k].y);
-            ctx.stroke();
-          }
           ctx.restore();
+
+          // Arc between the vertical and the axis
+          const axisAngle = Math.atan2(sy - hy, sx - hx);
+          ctx.save();
+          ctx.strokeStyle = colour;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(hx, hy, Math.min(len * 0.4, 56), -Math.PI / 2, axisAngle, axisAngle < -Math.PI / 2);
+          ctx.stroke();
+          ctx.restore();
+
+          badgePoint = { x: sx, y: sy };
         }
-
-        // 3b. Draw Virtual Barbell Shaft (Metallic glowing bar)
-        ctx.save();
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = hasFault ? '#ef4444' : '#06b6d4';
-
-        // Outer glow shaft
-        ctx.beginPath();
-        ctx.strokeStyle = hasFault ? 'rgba(239, 68, 68, 0.9)' : 'rgba(6, 182, 212, 0.95)';
-        ctx.lineWidth = 6;
-        ctx.lineCap = 'round';
-        ctx.moveTo(extP1.x, extP1.y);
-        ctx.lineTo(extP2.x, extP2.y);
-        ctx.stroke();
-
-        // Inner metallic silver core
-        ctx.beginPath();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.lineWidth = 2.5;
-        ctx.moveTo(extP1.x, extP1.y);
-        ctx.lineTo(extP2.x, extP2.y);
-        ctx.stroke();
-        ctx.restore();
-
-        // 3c. Draw Grip Knurling Marks
-        [barP1, barP2].forEach(p => {
-          ctx.save();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(p.x - perpX * 7, p.y - perpY * 7);
-          ctx.lineTo(p.x + perpX * 7, p.y + perpY * 7);
-          ctx.stroke();
-          ctx.restore();
-        });
-
-        // 3d. Draw Olympic Weight Plates (صفحه وزنه‌های هالتر در دو طرف)
-        const plateHeight = 44;
-        const plateWidth = 10;
-
-        [extP1, extP2].forEach((p, plateIdx) => {
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          const angleRad = Math.atan2(dy, dx);
-          ctx.rotate(angleRad);
-
-          // Plate outer cylinder
-          ctx.fillStyle = hasFault ? 'rgba(239, 68, 68, 0.9)' : 'rgba(13, 148, 136, 0.9)';
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.5;
-          ctx.shadowBlur = 6;
-          ctx.shadowColor = '#000000';
-
-          ctx.beginPath();
-          ctx.roundRect(-plateWidth / 2, -plateHeight / 2, plateWidth, plateHeight, 3);
-          ctx.fill();
-          ctx.stroke();
-
-          // Outer secondary bumper plate
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-          const offsetSign = plateIdx === 0 ? -1 : 1;
-          ctx.beginPath();
-          ctx.roundRect(-plateWidth / 2 + offsetSign * 6, -plateHeight / 2 + 4, plateWidth * 0.6, plateHeight - 8, 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.restore();
-        });
-
-        // 3e. Barbell Center Lock Crosshair Reticle (نشانه قفل میله)
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(barCenter.x, barCenter.y, 6, 0, 2 * Math.PI);
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowBlur = 6;
-        ctx.shadowColor = '#06b6d4';
-        ctx.fill();
-
-        // Crosshairs
-        ctx.strokeStyle = '#06b6d4';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(barCenter.x - 12, barCenter.y);
-        ctx.lineTo(barCenter.x + 12, barCenter.y);
-        ctx.moveTo(barCenter.x, barCenter.y - 12);
-        ctx.lineTo(barCenter.x, barCenter.y + 12);
-        ctx.stroke();
-        ctx.restore();
-
-        // 3f. Horizontal Tilt Meter (تراز و شیب افقی میله)
-        const tiltDeg = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
-        const absTilt = Math.abs(tiltDeg);
-        const isLevel = absTilt <= 4;
-
-        ctx.save();
-        ctx.font = 'bold 11px monospace, sans-serif';
-        const tiltText = isLevel ? `تراز هالتر: ${absTilt}° ✓` : `شیب میله: ${absTilt}° ⚠️`;
-        const badgeW = 96;
-        const badgeH = 20;
-
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-        ctx.beginPath();
-        ctx.roundRect(barCenter.x - badgeW / 2, barCenter.y - 32, badgeW, badgeH, 6);
-        ctx.fill();
-
-        ctx.strokeStyle = isLevel ? '#10b981' : '#f59e0b';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.fillStyle = isLevel ? '#34d399' : '#fbbf24';
-        ctx.textAlign = 'center';
-        ctx.fillText(tiltText, barCenter.x, barCenter.y - 18);
-        ctx.restore();
       }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // 4. Live Joint Angle Badge beside Active Vertex
-    // ─────────────────────────────────────────────────────────────
-    const vertex = landmarks[activeJoints[1]];
+    // ── Angle badge ────────────────────────────────────────────────
+    const vertex = badgePoint ||
+      (trunkMode ? null : (isTracked(landmarks[activeJoints[1]]) ? landmarks[activeJoints[1]] : null));
     if (vertex && currentAngle != null) {
-      const vx = vertex.x * W;
-      const vy = vertex.y * H;
-
-      const badgeX = vx + 16;
-      const badgeY = vy - 10;
-
+      const vx = badgePoint ? badgePoint.x : X(vertex);
+      const vy = badgePoint ? badgePoint.y : Y(vertex);
+      const bx = vx + 16;
+      const by = vy - 10;
       ctx.save();
       ctx.font = 'bold 14px monospace, sans-serif';
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+      ctx.fillStyle = 'rgba(0,0,0,0.82)';
       ctx.beginPath();
-      ctx.roundRect(badgeX - 4, badgeY - 14, 54, 22, 6);
+      ctx.roundRect(bx - 4, by - 14, trunkMode ? 74 : 54, 22, 6);
       ctx.fill();
-
       ctx.strokeStyle = hasFault ? '#ef4444' : '#10b981';
       ctx.lineWidth = 1;
       ctx.stroke();
-
       ctx.fillStyle = hasFault ? '#f87171' : '#34d399';
-      ctx.fillText(`${currentAngle}°`, badgeX + 4, badgeY + 2);
+      ctx.fillText(`${currentAngle}°`, bx + 4, by + 2);
+      if (trunkMode) {
+        ctx.font = 'bold 9px sans-serif';
+        ctx.fillStyle = 'rgba(226,232,240,0.85)';
+        ctx.fillText('TILT', bx + 46, by + 1);
+      }
       ctx.restore();
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // 5. Vision AI HUD Tracker Banner (Top Left)
-    // ─────────────────────────────────────────────────────────────
+    // ── AI tracking banner ─────────────────────────────────────────
     ctx.save();
     ctx.font = 'bold 10px monospace, sans-serif';
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    ctx.fillStyle = 'rgba(0,0,0,0.68)';
     ctx.beginPath();
-    ctx.roundRect(12, 12, 168, 24, 6);
+    ctx.roundRect(12, 12, 148, 24, 6);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(6, 182, 212, 0.4)';
+    ctx.strokeStyle = 'rgba(16,185,129,0.35)';
     ctx.lineWidth = 1;
     ctx.stroke();
-
     ctx.fillStyle = '#10b981';
     ctx.beginPath();
     ctx.arc(22, 24, 3.5, 0, 2 * Math.PI);
     ctx.fill();
-
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillText('AI BARBELL LOCK · ACTIVE', 32, 28);
+    ctx.fillText('AI POSE TRACKING · ON', 32, 28);
     ctx.restore();
 
-  }, [landmarks, currentAngle, activeJoints, hasFault, exerciseId]);
+  }, [landmarks, currentAngle, activeJoints, hasFault, syncSize, focus, mirrored]);
 
   return (
     <canvas
       ref={canvasRef}
-      width={width}
-      height={height}
       className={`pose-canvas ${className}`}
       style={{
         position: 'absolute',

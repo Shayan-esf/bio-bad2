@@ -1,6 +1,5 @@
 export { default as NutritionTodayCard } from './NutritionTodayCard.jsx'
 export { default as NutritionHeroGauge } from './components/NutritionHeroGauge.jsx'
-export { default as NutritionQuickFillGrid } from './components/NutritionQuickFillGrid.jsx'
 export { default as NutritionLogsTimeline } from './components/NutritionLogsTimeline.jsx'
 export { default as NutritionMedicalSupplementsSection } from './components/NutritionMedicalSupplementsSection.jsx'
 export { default as NutritionAnalyticsSection } from './components/NutritionAnalyticsSection.jsx'

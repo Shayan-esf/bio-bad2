@@ -28,6 +28,7 @@ export default {
   'History': 'السجل',
   'Settings': 'الإعدادات',
   'Connected gyms': 'الصالات المتصلة',
+  'Partner gyms': 'الصالات الشريكة',
   'Freestyle': 'تمرين حر',
   'Routine': 'روتين',
   'routine': 'روتين',

@@ -84,6 +84,7 @@ export default {
   'History': 'تاریخچه',
   'Settings': 'تنظیمات',
   'Connected gyms': 'باشگاه‌های متصل',
+  'Partner gyms': 'باشگاه‌های همکار',
   'Connected Gyms': 'باشگاه‌های متصل',
   'Freestyle': 'تمرین آزاد',
   'Routine': 'روتین',

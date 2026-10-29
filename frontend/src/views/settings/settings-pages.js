@@ -22,7 +22,7 @@ export const PAGES = {
   account: { title: 'Account', icon: 'personCircle', tint: 'var(--grey)' },
   advanced: { title: 'Fine-tuning', icon: 'wrench', tint: 'var(--grey)', parent: 'workout' },
   subscription: { title: 'Subscription', icon: 'gem', tint: 'var(--purple)' },
-  gyms: { title: 'Connected gyms', icon: 'tag', tint: 'var(--teal)' },
+  gyms: { title: 'Partner gyms', icon: 'tag', tint: 'var(--teal)' },
 }
 export const PAGE_IDS = Object.keys(PAGES)
 

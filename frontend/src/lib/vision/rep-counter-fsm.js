@@ -4,7 +4,7 @@
  * ROM validation, and automatic set completion.
  */
 
-import { calculateAngle, calculateRomPct } from './biomechanics.js';
+import { calculateRomPct } from './biomechanics.js';
 
 export const FSM_STATES = {
   IDLE: 'IDLE',
@@ -13,6 +13,15 @@ export const FSM_STATES = {
   INFLECTION: 'INFLECTION',
   CONCENTRIC: 'CONCENTRIC',
 };
+
+// A calibrated metric is only allowed to shift by this much: enough for a phone propped at
+// an angle, not enough to turn "leaning on the rack" into full ROM.
+const MAX_CALIBRATION_OFFSET = 25;
+// Degrees a rep must retreat from its own peak before the turn-around is believed: a fixed
+// 12° would never fire on a metric that bottoms out at 0 (a side bend returns to upright, it
+// does not overshoot it), while a percentage keeps shallow reps detectable.
+const MIN_REVERSAL_DEG = 5;
+const REVERSAL_RATIO = 0.35;
 
 export class RepCounterFSM {
   constructor(rule, options = {}) {
@@ -31,6 +40,7 @@ export class RepCounterFSM {
     // Current rep tracking
     this.currentMinAngle = 180;
     this.currentMaxAngle = 0;
+    this.eccentricStartAngle = 180;
     this.eccentricStartTime = 0;
     this.inflectionTime = 0;
     this.currentRepFaults = new Set();
@@ -39,6 +49,10 @@ export class RepCounterFSM {
     this.readySince = 0;
     this.lastMovementTime = Date.now();
     this.isSetCompleted = false;
+    // A rep may only begin from the start position. Without this, the tail of the return
+    // that ended the last rep is itself past the "moved off the start" line and starts a
+    // phantom rep — the athlete sees the counter jump while doing nothing.
+    this.returnedToStart = true;
 
     // Hysteresis threshold buffers
     this.thresholds = rule.thresholds || {
@@ -49,6 +63,22 @@ export class RepCounterFSM {
       partialCutoff: 115,
       lockoutAngle: 165,
     };
+
+    // Which way the measured angle travels during the working phase. Every rule so far is
+    // "ready 170 → full 85" (squat, curl, press) except the trunk-tilt rules, where 0° is
+    // upright and the number grows as the athlete bends, so the comparisons flip.
+    this.isDecreasingMotion = this.thresholds.readyAngle > this.thresholds.fullRom;
+
+    // Anti-ghost-rep guards:
+    // Rep must swing at least this many degrees total (eccentric + concentric combined)
+    this.minAngleSwing = rule.minAngleSwing ?? 25;
+    // Rep eccentric phase must last at least this many ms (prevents noise-triggered reps)
+    this.minEccentricMs = rule.minEccentricMs ?? 400;
+
+    // Cameras are not plumb. Metrics measured against the image (trunk tilt) opt into
+    // learning the athlete's own neutral instead of trusting the rule's nominal angle.
+    this.calibrated = !!rule.calibrated;
+    this.calibration = null;
   }
 
   reset() {
@@ -60,6 +90,8 @@ export class RepCounterFSM {
     this.currentRepFaults.clear();
     this.isSetCompleted = false;
     this.readySince = 0;
+    this.calibration = null;
+    this.returnedToStart = true;
   }
 
   setState(nextState) {
@@ -73,16 +105,51 @@ export class RepCounterFSM {
   }
 
   /**
+   * Learn the athlete's neutral so a tilted phone does not read as a permanent bend.
+   * Only ever runs while the FSM sits in the start position, so a rep cannot drag the
+   * baseline with it. Before the first rep the *most neutral* reading seen wins (a bend
+   * only ever moves away from upright, so the running min is the true baseline); after
+   * that it drifts slowly with posture.
+   * @param {number} rawAngle
+   * @returns {number} angle expressed on the rule's nominal scale
+   */
+  calibrate(rawAngle) {
+    if (!this.calibrated) return rawAngle;
+    const nominal = this.thresholds.readyAngle;
+
+    if (this.calibration == null) {
+      this.calibration = rawAngle;
+    } else if (this.state === FSM_STATES.IDLE || this.state === FSM_STATES.READY) {
+      if (this.repCount === 0) {
+        this.calibration = this.isDecreasingMotion
+          ? Math.max(this.calibration, rawAngle)
+          : Math.min(this.calibration, rawAngle);
+      } else {
+        this.calibration += (rawAngle - this.calibration) * 0.02;
+      }
+    }
+
+    const offset = Math.max(
+      -MAX_CALIBRATION_OFFSET,
+      Math.min(MAX_CALIBRATION_OFFSET, this.calibration - nominal),
+    );
+    return rawAngle - offset;
+  }
+
+  /**
    * Process a frame's joint angle and check for state transitions
-   * @param {number} angle Measured joint angle
+   * @param {number} rawAngle Measured joint angle / torso tilt, as read from the camera
    * @param {Array<string>} activeFaults Any faults detected on this frame
    * @param {number} now Timestamp in ms
    */
-  update(angle, activeFaults = [], now = Date.now()) {
+  update(rawAngle, activeFaults = [], now = Date.now()) {
     if (this.isSetCompleted) return;
 
+    // `angle` is what the state machine reasons about (baseline-corrected); `rawAngle`
+    // is what the athlete is shown, so the HUD never displays an invented number.
+    const angle = this.calibrate(rawAngle);
     const t = this.thresholds;
-    const isDecreasingMotion = t.readyAngle > t.fullRom; // e.g. Squat (170 -> 85)
+    const isDecreasingMotion = this.isDecreasingMotion;
 
     // Calculate ROM progress percentage
     const romPct = calculateRomPct(angle, t.readyAngle, t.fullRom);
@@ -104,12 +171,16 @@ export class RepCounterFSM {
       }
 
       case FSM_STATES.READY: {
-        const hasStarted = isDecreasingMotion
+        // Re-arm the counter only once the athlete is actually back at the start position.
+        if (Math.abs(angle - t.readyAngle) <= 4) this.returnedToStart = true;
+
+        const hasStarted = this.returnedToStart && (isDecreasingMotion
           ? angle <= t.startEccentric
-          : angle >= t.startEccentric;
+          : angle >= t.startEccentric);
 
         if (hasStarted) {
           this.eccentricStartTime = now;
+          this.eccentricStartAngle = angle;
           this.currentMinAngle = angle;
           this.currentMaxAngle = angle;
           this.currentRepFaults.clear();
@@ -133,12 +204,18 @@ export class RepCounterFSM {
           ? (angle <= t.fullRom || angle <= t.parallelRom)
           : (angle >= t.fullRom || angle >= t.parallelRom);
 
-        // Or starting to reverse direction before full ROM (partial rep)
+        // Or starting to reverse direction before full ROM (partial rep). Measured
+        // against the ground travelled so far, so it also fires when the metric bottoms
+        // out at the start position instead of passing it — the shape of a side bend.
+        const travelled = Math.abs(angle - this.eccentricStartAngle);
+        const reversal = Math.max(MIN_REVERSAL_DEG, travelled * REVERSAL_RATIO);
         const isReversing = isDecreasingMotion
-          ? (angle >= this.currentMinAngle + 12 && angle < t.startEccentric)
-          : (angle <= this.currentMaxAngle - 12 && angle > t.startEccentric);
+          ? (angle >= this.currentMinAngle + reversal)
+          : (angle <= this.currentMaxAngle - reversal);
 
         if (reachedInflection || isReversing) {
+          // A reverse that never cleared the start threshold is still a rep worth
+          // scoring (it is what "partial" means) — the swing guard below decides.
           this.inflectionTime = now;
           this.setState(FSM_STATES.INFLECTION);
         }
@@ -169,6 +246,21 @@ export class RepCounterFSM {
           : angle <= t.lockoutAngle + 8;
 
         if (reachedLockout) {
+          // Anti-ghost-rep guards: discard reps that are too fast or too small
+          const totalSwing = this.currentMaxAngle - this.currentMinAngle;
+          const eccentricMs = this.inflectionTime - this.eccentricStartTime;
+          const isTooFast = eccentricMs < this.minEccentricMs;
+          const isTooSmall = totalSwing < this.minAngleSwing;
+
+          if (isTooFast || isTooSmall) {
+            // Ghost rep: reset back to READY without counting
+            this.readySince = now;
+            this.currentRepFaults.clear();
+            this.returnedToStart = false;
+            this.setState(FSM_STATES.READY);
+            break;
+          }
+
           // Rep successfully completed!
           this.repCount++;
 
@@ -196,6 +288,7 @@ export class RepCounterFSM {
 
           // Return to READY state
           this.readySince = now;
+          this.returnedToStart = false;
           this.setState(FSM_STATES.READY);
 
           // Check if target reps reached -> finish set
@@ -223,7 +316,7 @@ export class RepCounterFSM {
 
     this.onProgress({
       state: this.state,
-      currentAngle: angle,
+      currentAngle: rawAngle,
       romPct,
       repCount: this.repCount,
       targetReps: this.targetReps,

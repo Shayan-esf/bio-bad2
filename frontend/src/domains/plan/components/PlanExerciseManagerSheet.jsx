@@ -265,25 +265,27 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
                 className="rounded-2xl border border-[var(--sep)] bg-[var(--surface-1)] p-3 shadow-xs"
               >
                 {/* Routine Header */}
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--sep)]">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-base">{glyphOf(r.emoji)}</span>
+                <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[var(--sep)]">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span className="w-6 h-6 rounded-lg bg-[var(--surface-3)] text-[var(--label-2)] flex items-center justify-center shrink-0">
+                      <Icon name={glyphOf(r.emoji)} style={{ fontSize: 13 }} />
+                    </span>
                     <span className="font-extrabold text-sm truncate">
                       {r.name || (isFa ? 'روتین بدون نام' : t('Unnamed routine'))}
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)]">
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)] shrink-0 whitespace-nowrap">
                       {isFa ? `${toPersianDigits(exercises.length)} حرکت` : `${exercises.length} ex`}
                     </span>
                   </div>
 
                   <button
                     type="button"
-                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline bg-transparent border-0 cursor-pointer p-0"
+                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-[var(--surface-2)] border border-[var(--sep)] rounded-lg px-2 py-1 hover:underline cursor-pointer shrink-0 whitespace-nowrap"
                     onClick={() => toggleSelectRoutine(r.id, exercises)}
                   >
                     {allRoutineSelected
-                      ? (isFa ? 'لغو انتخاب روتین' : t('Deselect routine'))
-                      : (isFa ? 'انتخاب روتین' : t('Select routine'))}
+                      ? (isFa ? 'لغو' : t('Deselect'))
+                      : (isFa ? 'انتخاب' : t('Select'))}
                   </button>
                 </div>
 
