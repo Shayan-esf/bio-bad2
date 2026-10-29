@@ -2029,7 +2029,7 @@ function SettingsRoot({
                 <span>{lang === 'fa' ? 'رژیم غذایی' : 'Diet'}</span>
               </span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] border border-[#0284C7]/20">
-                <Icon name="messageSquare" style={{ fontSize: 11 }} />
+                <Icon name="chat" style={{ fontSize: 11 }} />
                 <span>{lang === 'fa' ? 'پشتیبانی' : 'Chat'}</span>
               </span>
             </div>

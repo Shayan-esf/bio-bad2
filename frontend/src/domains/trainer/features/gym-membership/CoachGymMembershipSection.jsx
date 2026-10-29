@@ -396,7 +396,7 @@ export default function CoachGymMembershipSection({
         <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <Icon name="messageSquare" size={17} />
+              <Icon name="chat" size={17} />
             </div>
             <div>
               <h3 className="text-sm font-extrabold text-[var(--label)] m-0">

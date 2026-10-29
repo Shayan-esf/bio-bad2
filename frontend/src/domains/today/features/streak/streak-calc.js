@@ -1,6 +1,7 @@
 import { weekStartOf, weekKey, isoOf, SATURDAY } from '../../../../lib/i18n/format.js'
 import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
 import { getPersianDate } from '../../../../lib/i18n/persian-date.js'
+import { effectiveRoutineIds, workoutDay } from '../../../../lib/history/history.js'
 
 /**
  * Returns a calendar month key for grouping.
@@ -38,8 +39,14 @@ export function getPreviousMonthKey(monthKey) {
  * Calculates training streak based on:
  * 1. Session Continuity Streak (پیوستگی جلسات منظم بین هم):
  *    Counts consecutive workouts where the rest interval between sessions does not exceed
- *    the standard recovery threshold (<= 3 days, e.g. 1-2 rest days). If a gap is 4-7 days,
- *    an automatic freeze token (max 2/month) can bridge the gap and keep the streak alive.
+ *    the standard recovery threshold (<= 3 days, e.g. 1-2 rest days). A longer gap ends the
+ *    counted run: rest days are not sessions, so freeze tokens never add days to this number.
+ *    A freeze only shields the streak while the user is *currently* resting (4-14 days since
+ *    the last session), keeping it from resetting instead of inflating the count.
+ *
+ *    Planned session days that have already passed without a workout are what the month's
+ *    two freeze tokens cover: the most recent misses are frozen first, and those days read as
+ *    protected on the calendar. They are still rest days, never sessions.
  *
  * 2. Monthly Target Streak & Continuity (پیوستگی و پایداری در بازه ماهانه):
  *    Tracks monthly target completion and continuity across calendar months.
@@ -78,6 +85,7 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
       freezesRemainingThisMonth: 2,
       freezeShieldActive: false,
       daysSinceLastWorkout: null,
+      frozenDays: [],
       history: [],
       recentSessionChain: [],
       isThisWeekDone: false,
@@ -96,6 +104,7 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
   let isSessionStreakActive = false
   let freezeShieldActive = false
   let daysSinceLastWorkout = null
+  let frozenDays = []
   const recentSessionChain = []
 
   if (sortedDates.length > 0) {
@@ -145,6 +154,17 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
       }
     }
 
+    // The rest days the shield is covering right now: no session was logged in them and a
+    // freeze token is paying for them. The calendar strip marks them so those empty days read
+    // as "protected", not as missed sessions.
+    if (freezeShieldActive) {
+      const cursor = new Date(lastWorkoutIso + 'T12:00:00')
+      for (let k = 0; k < daysSinceLastWorkout; k++) {
+        cursor.setDate(cursor.getDate() + 1)
+        frozenDays.push(isoOf(cursor))
+      }
+    }
+
     if (currentAlive) {
       // Walk backwards through sorted dates to calculate session chain length
       let chainCount = 1
@@ -169,53 +189,41 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
             gap: gapDays,
             status: 'connected',
           })
-        } else if (gapDays <= 7) {
-          // Gap of 4-7 days: check if a monthly freeze covers this gap
-          const mKey = getMonthKey(currIso, isFa)
-          const usedInMonth = monthlyFreezesUsed.get(mKey) || 0
-          if (usedInMonth < 2) {
-            monthlyFreezesUsed.set(mKey, usedInMonth + 1)
-            chainCount++
-            recentSessionChain.push({
-              d: prevIso,
-              gap: gapDays,
-              status: 'frozen',
-            })
-            freezeEvents.push({
-              date: currIso,
-              monthKey: mKey,
-              reason: 'historical_gap',
-            })
-          } else {
-            // Freeze budget exhausted for that month -> chain ends
-            break
-          }
-        } else if (gapDays <= 14) {
-          // Gap of 8-14 days: requires 2 monthly freezes
-          const mKey = getMonthKey(currIso, isFa)
-          const usedInMonth = monthlyFreezesUsed.get(mKey) || 0
-          if (usedInMonth === 0) {
-            monthlyFreezesUsed.set(mKey, 2)
-            chainCount++
-            recentSessionChain.push({
-              d: prevIso,
-              gap: gapDays,
-              status: 'frozen',
-            })
-            freezeEvents.push({
-              date: currIso,
-              monthKey: mKey,
-              reason: 'historical_double_gap',
-            })
-          } else {
-            break
-          }
         } else {
-          // Gap > 14 days -> unbroken session continuity ends
+          // Anything longer than the standard rest window is rest, not training. Freeze
+          // tokens shield the streak while it is *currently* resting (see
+          // daysSinceLastWorkout above); they never turn rest days into sessions, so the
+          // run of consecutive sessions ends at this gap and is not counted past it.
           break
         }
       }
       sessionStreak = chainCount
+    }
+
+    // Missed planned session days: walking back from yesterday, every day the plan had a
+    // session for but no workout was logged is covered by a freeze token, newest first, until
+    // the month's two tokens are gone. Only days inside the live chain qualify — a miss before
+    // the chain started has nothing to protect — and the covered days are handed to the
+    // calendar so they read as protected instead of missed. They never join the chain count
+    // above: a freeze hides a rest day, it does not invent a session.
+    if (isSessionStreakActive && S?.week && Array.isArray(S?.routines) && S?.dayPlan) {
+      const chainStartIso = recentSessionChain[recentSessionChain.length - 1]?.d || sortedDates[0]
+      const loggedDays = new Set(workouts.map(workoutDay).filter(Boolean))
+      const covered = new Set(frozenDays)
+      let tokensLeft = Math.max(0, 2 - (monthlyFreezesUsed.get(currentMonthKey) || 0))
+      const cursor = new Date(todayRefDate)
+      while (tokensLeft > 0) {
+        cursor.setDate(cursor.getDate() - 1)
+        const iso = isoOf(cursor)
+        if (iso < chainStartIso || getMonthKey(iso, isFa) !== currentMonthKey) break
+        if (loggedDays.has(iso) || covered.has(iso)) continue
+        if (!effectiveRoutineIds(S, iso).length) continue
+        frozenDays.push(iso)
+        covered.add(iso)
+        tokensLeft--
+        monthlyFreezesUsed.set(currentMonthKey, (monthlyFreezesUsed.get(currentMonthKey) || 0) + 1)
+      }
+      frozenDays.sort()
     }
   }
 
@@ -375,6 +383,7 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
     totalStreakSessions = 0
     isSessionStreakActive = false
     freezeShieldActive = false
+    frozenDays = []
   }
 
   // Overall status tag
@@ -398,6 +407,7 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
     freezesRemainingThisMonth,
     freezeShieldActive,
     daysSinceLastWorkout,
+    frozenDays,
     streakState,
     history,
     recentSessionChain,

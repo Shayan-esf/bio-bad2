@@ -176,93 +176,98 @@ export default function FastingTodayCard({ S }) {
       className="card purple"
       data-tone="purple"
       style={{
-        padding: '16px',
+        padding: '14px',
         marginBottom: 16,
         position: 'relative',
         overflow: 'hidden',
       }}
     >
-      {/* 1. Header: Clean title, status indicator & protocol pill */}
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="timer" tone="purple" size="md" />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">
-                {isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
-              </h3>
-              <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
-                  !isRunning
-                    ? 'bg-black/5 dark:bg-white/5 text-[var(--label-3)]'
-                    : isFasting
-                    ? 'bg-purple-500/15 text-purple-600 dark:text-purple-400'
-                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                }`}
-              >
-                {!isRunning
-                  ? (isFa ? 'آماده شروع' : 'Idle')
+      {/* 1. Header: title and status share the width, the protocol choices get their own row */}
+      <div className="flex items-center gap-2.5 min-w-0">
+        <CardIcon name="timer" tone="purple" size="md" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <h3 className="m-0 text-sm font-black text-[var(--label)] leading-tight">
+              {isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
+            </h3>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded-full font-black whitespace-nowrap ${
+                !isRunning
+                  ? 'bg-black/5 dark:bg-white/5 text-[var(--label-3)]'
                   : isFasting
-                  ? (isFa ? 'درحال ناشتایی' : 'Fasting')
-                  : (isFa ? 'پنجره تغذیه' : 'Eating Window')}
-              </span>
-            </div>
-            <p className="text-xs text-[var(--label-2)] m-0 mt-0.5">
-              {isFa
-                ? `پروتکل ${activeProtocol.labelFa}`
-                : `${activeProtocol.shortFa} Protocol`}
-            </p>
+                  ? 'bg-purple-500/15 text-purple-600 dark:text-purple-400'
+                  : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+              }`}
+            >
+              {!isRunning
+                ? (isFa ? 'آماده شروع' : 'Idle')
+                : isFasting
+                ? (isFa ? 'درحال ناشتایی' : 'Fasting')
+                : (isFa ? 'پنجره تغذیه' : 'Eating Window')}
+            </span>
           </div>
+          <p className="text-[11.5px] text-[var(--label-2)] m-0 mt-1 truncate">
+            {isFa
+              ? `پروتکل ${activeProtocol.labelFa}`
+              : `${activeProtocol.shortFa} Protocol`}
+          </p>
         </div>
+      </div>
 
-        {/* Protocol Selector Pill / Chips */}
-        <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-xl shrink-0">
-          {FASTING_PROTOCOLS.map(p => {
-            const active = protocolId === p.id
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => changeProtocol(p.id)}
-                className={`px-2 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
-                  active
-                    ? 'bg-purple-600 text-white shadow-xs'
-                    : 'text-[var(--label-3)] hover:text-[var(--label)]'
-                }`}
-              >
-                {p.shortFa}
-              </button>
-            )
-          })}
-        </div>
+      {/* Protocol selector — four equal cells, full width, thumb-sized on a phone */}
+      <div className="mt-2.5 grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/5 dark:bg-white/5">
+        {FASTING_PROTOCOLS.map(p => {
+          const active = protocolId === p.id
+          return (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => changeProtocol(p.id)}
+              className={`py-1.5 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
+                active
+                  ? 'bg-purple-600 text-white shadow-xs'
+                  : 'text-[var(--label-3)] hover:text-[var(--label)]'
+              }`}
+            >
+              {p.shortFa}
+            </button>
+          )
+        })}
       </div>
 
       {/* 2. Main Content Body */}
       {!isRunning ? (
-        /* Idle State: Clean preparation card */
-        <div className="py-2.5 px-3 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 my-2">
-          <div className="flex items-center justify-between gap-3 text-xs text-[var(--label-2)]">
-            <span>{isFa ? activeProtocol.descFa : `${activeProtocol.fastHours}h fast • ${activeProtocol.eatHours}h eating`}</span>
-            <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">
-              {isFa ? `هدف: ${toPersianDigits(activeProtocol.fastHours)} ساعت` : `Goal: ${activeProtocol.fastHours}h`}
-            </span>
+        /* Idle State: the two windows at a glance, then the one action */
+        <>
+          <div className="grid grid-cols-2 gap-2 mt-2.5">
+            <div className="flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl border border-black/5 dark:border-white/5 bg-black/[0.03] dark:bg-white/[0.04]">
+              <Icon name="moon" style={{ fontSize: 12 }} className="text-purple-500 shrink-0" />
+              <span className="text-[11px] font-black text-[var(--label)]">{toPersianDigits(activeProtocol.fastHours)} ساعت</span>
+              <span className="text-[10px] font-bold text-[var(--label-3)]">{isFa ? 'ناشتایی' : 'fast'}</span>
+            </div>
+            <div className="flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl border border-black/5 dark:border-white/5 bg-black/[0.03] dark:bg-white/[0.04]">
+              <Icon name="utensils" style={{ fontSize: 12 }} className="text-emerald-500 shrink-0" />
+              <span className="text-[11px] font-black text-[var(--label)]">{toPersianDigits(activeProtocol.eatHours)} ساعت</span>
+              <span className="text-[10px] font-bold text-[var(--label-3)]">{isFa ? 'تغذیه' : 'eating'}</span>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={startFasting}
-            className="mt-3 w-full py-2.5 px-4 rounded-xl text-xs font-black bg-purple-600 hover:bg-purple-500 text-white shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            className="mt-2.5 w-full py-2.5 px-4 rounded-xl text-xs font-black bg-purple-600 hover:bg-purple-500 text-white shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
           >
-            <Icon name="play" style={{ fontSize: 13 }} />
+            <Icon name="play" style={{ fontSize: 12 }} />
             <span>{isFa ? `شروع ناشتایی (${activeProtocol.shortFa})` : `Start Fast (${activeProtocol.shortFa})`}</span>
           </button>
-        </div>
+        </>
       ) : (
         /* Running State: Crisp timer, gauge & status */
         <>
-          <div className="flex items-center justify-between gap-3 my-2.5">
+          <div className="flex items-center gap-3 mt-2.5">
             <div className="flex-1 min-w-0">
-              <div className="text-[11px] font-bold text-[var(--label-3)] mb-0.5">
+              <div className="text-[10.5px] font-bold text-[var(--label-3)]">
                 {isGoalReached
                   ? (isFa ? '🎉 هدف زمان فست تکمیل شد!' : '🎉 Fast Goal Achieved!')
                   : isFasting
@@ -270,30 +275,24 @@ export default function FastingTodayCard({ S }) {
                   : (isFa ? 'زمان باقی‌مانده پنجره غذا:' : 'Eating window remaining:')}
               </div>
 
-              <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-[var(--label)]">
+              <div className="mt-0.5 text-[26px] sm:text-3xl font-black font-mono tabular-nums tracking-tight leading-none text-[var(--label)]">
                 {isFa
                   ? `${toPersianDigits(String(remH).padStart(2, '0'))}:${toPersianDigits(String(remM).padStart(2, '0'))}:${toPersianDigits(String(remS).padStart(2, '0'))}`
                   : `${String(remH).padStart(2, '0')}:${String(remM).padStart(2, '0')}:${String(remS).padStart(2, '0')}`}
               </div>
 
-              <div className="text-[11px] text-[var(--label-2)] mt-1 flex items-center gap-1.5 font-medium">
-                <span className={`w-1.5 h-1.5 rounded-full ${isFasting ? 'bg-purple-500 animate-pulse' : 'bg-emerald-500 animate-pulse'}`} />
-                <span>
+              <div className="mt-1.5 flex items-center gap-1.5 text-[10.5px] text-[var(--label-2)] font-medium min-w-0">
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isFasting ? 'bg-purple-500 animate-pulse' : 'bg-emerald-500 animate-pulse'}`} />
+                <span className="truncate">
                   {isFa
-                    ? `سپری شده: ${toPersianDigits(elpH)} ساعت و ${toPersianDigits(elpM)} دقیقه`
-                    : `Elapsed: ${elpH}h ${elpM}m`}
-                </span>
-                <span className="text-[var(--label-3)]">•</span>
-                <span>
-                  {isFa
-                    ? `هدف: ${toPersianDigits(targetHours)} ساعت`
-                    : `Goal: ${targetHours}h`}
+                    ? `سپری شده ${toPersianDigits(elpH)}:${toPersianDigits(String(elpM).padStart(2, '0'))} از ${toPersianDigits(targetHours)} ساعت`
+                    : `${elpH}:${String(elpM).padStart(2, '0')} of ${targetHours}h`}
                 </span>
               </div>
             </div>
 
             {/* Circular Progress Gauge */}
-            <div className="relative shrink-0 flex items-center justify-center w-16 h-16">
+            <div className="relative shrink-0 flex items-center justify-center w-14 h-14">
               <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 68 68">
                 <circle
                   cx="34"
@@ -318,7 +317,7 @@ export default function FastingTodayCard({ S }) {
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xs font-black text-[var(--label)] leading-none">
+                <span className="text-[11px] font-black text-[var(--label)] leading-none">
                   {toPersianDigits(pct)}٪
                 </span>
               </div>
@@ -327,18 +326,18 @@ export default function FastingTodayCard({ S }) {
 
           {/* Biological State Banner (Fasting Mode Only) */}
           {isFasting && (
-            <div className={`mt-2 p-2 rounded-xl border flex items-center gap-2.5 text-xs ${autophagy.badgeBg}`}>
-              <Icon name={autophagy.icon} style={{ fontSize: 16 }} className="shrink-0" />
+            <div className={`mt-2 p-2 rounded-xl border flex items-center gap-2 text-xs ${autophagy.badgeBg}`}>
+              <Icon name={autophagy.icon} style={{ fontSize: 15 }} className="shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`font-black text-[11px] ${autophagy.color}`}>
+                  <span className={`font-black text-[10.5px] truncate ${autophagy.color}`}>
                     {isFa ? autophagy.titleFa : autophagy.titleEn}
                   </span>
-                  <span className="text-[10px] opacity-75 font-bold shrink-0">
+                  <span className="text-[9.5px] opacity-75 font-bold shrink-0">
                     {isFa ? `فاز ${toPersianDigits(autophagy.phase)}/۵` : `Phase ${autophagy.phase}/5`}
                   </span>
                 </div>
-                <p className="text-[10px] opacity-90 m-0 mt-0.5 truncate">
+                <p className="text-[9.5px] opacity-90 m-0 mt-0.5 truncate">
                   {isFa ? autophagy.descFa : autophagy.descEn}
                 </p>
               </div>
@@ -346,20 +345,20 @@ export default function FastingTodayCard({ S }) {
           )}
 
           {/* Action Row */}
-          <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/5 flex items-center gap-2">
+          <div className="mt-2.5 pt-2.5 border-t border-black/5 dark:border-white/5 flex items-center gap-2">
             <button
               type="button"
               onClick={isFasting ? endFastAndEat : startFasting}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${
+              className={`flex-1 min-w-0 py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] ${
                 isFasting
                   ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs'
                   : 'bg-purple-600 hover:bg-purple-500 text-white shadow-xs'
               }`}
             >
-              <Icon name={isFasting ? 'utensils' : 'timer'} style={{ fontSize: 13 }} />
-              <span>
+              <Icon name={isFasting ? 'utensils' : 'timer'} style={{ fontSize: 12 }} className="shrink-0" />
+              <span className="truncate">
                 {isFasting
-                  ? (isFa ? 'پایان ناشتایی و شروع پنجره غذا' : 'End Fast & Start Eating')
+                  ? (isFa ? 'پایان ناشتایی و شروع غذا' : 'End Fast & Eat')
                   : (isFa ? 'آغاز مجدد فستینگ' : 'Start Fasting')}
               </span>
             </button>
@@ -368,9 +367,10 @@ export default function FastingTodayCard({ S }) {
               type="button"
               onClick={resetFast}
               title={isFa ? 'تنظیم مجدد یا ریست' : 'Reset'}
-              className="p-2 rounded-xl text-[var(--label-3)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
+              aria-label={isFa ? 'ریست فستینگ' : 'Reset fasting'}
+              className="w-9 h-9 flex items-center justify-center rounded-xl border border-black/5 dark:border-white/5 bg-black/[0.03] dark:bg-white/[0.04] text-[var(--label-3)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
             >
-              <Icon name="reset" style={{ fontSize: 14 }} />
+              <Icon name="reset" style={{ fontSize: 13 }} />
             </button>
           </div>
         </>

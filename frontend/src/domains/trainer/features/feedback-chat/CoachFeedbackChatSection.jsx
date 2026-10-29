@@ -57,7 +57,7 @@ export default function CoachFeedbackChatSection({
       <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex items-center justify-between flex-wrap gap-2.5 sm:gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-            <Icon name="messageSquare" size={16} />
+            <Icon name="chat" size={16} />
           </div>
           <div className="min-w-0">
             <h2 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0 truncate">

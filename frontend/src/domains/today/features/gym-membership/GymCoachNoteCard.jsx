@@ -24,7 +24,7 @@ export default function GymCoachNoteCard({
       <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-            <Icon name="messageSquare" size={13} />
+            <Icon name="chat" size={13} />
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-black text-[var(--label)]">
@@ -49,7 +49,7 @@ export default function GymCoachNoteCard({
               className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-[var(--label-2)] cursor-pointer"
               title="ویرایش یادداشت مربی"
             >
-              <Icon name="edit" size={12} />
+              <Icon name="pencil" size={12} />
             </button>
           )}
         </div>

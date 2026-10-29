@@ -41,8 +41,10 @@ export default function TodayWeekStrip({
     doneThisWeek: streakDoneThisWeek = 0,
     freezesRemainingThisMonth = 2,
     freezeShieldActive = false,
+    frozenDays = [],
     streakState = 'empty',
   } = streakData
+  const frozenDaySet = useMemo(() => new Set(frozenDays), [frozenDays])
   const [streakExpanded, setStreakExpanded] = useState(false)
 
   // Selected date state (defaults to today)
@@ -81,6 +83,7 @@ export default function TodayWeekStrip({
 
   const isSelectedToday = selectedIso === today
   const isSelectedDone = doneDays?.has?.(selectedIso)
+  const isSelectedFrozen = frozenDaySet.has(selectedIso)
   const isSelectedOverride = S?.dayPlan?.[selectedIso] !== undefined
   const hasSelectedRoutine = selectedRoutines.length > 0
 
@@ -129,6 +132,7 @@ export default function TodayWeekStrip({
       const done = doneDays?.has?.(iso)
       const isDayToday = iso === today
       const isDaySelected = iso === selectedIso
+      const isFrozenDay = frozenDaySet.has(iso)
       const note = dayNoteOf(S, iso)
       const isPast = iso < today
 
@@ -161,7 +165,7 @@ export default function TodayWeekStrip({
             setSelectedIso(iso)
             setExpandedExercises(false)
           }}
-          aria-label={`${t(DAYS[d.getDay()])} ${fmtDayNum(d)}`}
+          aria-label={`${t(DAYS[d.getDay()])} ${fmtDayNum(d)}${isFrozenDay ? (isFa ? ' — پوشش فریز' : ' — frozen') : ''}`}
           className="group relative flex flex-col items-center gap-1.5 py-1.5 px-0.5 transition-all duration-200 active:scale-95 cursor-pointer bg-transparent border-0 select-none"
         >
           {/* Weekday name */}
@@ -177,26 +181,47 @@ export default function TodayWeekStrip({
             {t(DAYS[d.getDay()])}
           </span>
 
-          {/* Day number badge */}
+          {/* Day number badge — a frozen day trades its number for the freeze glyph */}
           <span
             className={`grid h-8 w-8 place-items-center rounded-xl text-[14px] font-black tabular-nums transition-all ${
               isDaySelected
                 ? 'bg-[#155dfc] text-white shadow-xs shadow-blue-600/30 scale-105'
-                : isDayToday
-                  ? 'bg-amber-500 text-white shadow-2xs shadow-amber-500/25 font-black'
-                  : 'text-[var(--label)] group-hover:text-[#155dfc]'
+                : isFrozenDay
+                  ? `bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 shadow-2xs ${
+                      isDayToday ? 'ring-2 ring-amber-500/70' : 'ring-1 ring-cyan-500/30'
+                    }`
+                  : isDayToday
+                    ? 'bg-amber-500 text-white shadow-2xs shadow-amber-500/25 font-black'
+                    : 'text-[var(--label)] group-hover:text-[#155dfc]'
             }`}
           >
-            {isFa ? toPersianDigits(fmtDayNum(d)) : fmtDayNum(d)}
+            {isFrozenDay ? (
+              <Icon name="snowflake" style={{ fontSize: 13 }} />
+            ) : isFa ? (
+              toPersianDigits(fmtDayNum(d))
+            ) : (
+              fmtDayNum(d)
+            )}
           </span>
 
-          {/* Indicator dot */}
-          <span className={`h-1.5 w-1.5 rounded-full transition-all ${dotClass} ${isDaySelected ? 'scale-125' : ''}`} />
+          {/* Footer slot: the freeze badge replaces the status dot on a shielded day */}
+          <span className="flex h-3 items-center justify-center">
+            {isFrozenDay ? (
+              <span
+                className="inline-flex items-center gap-0.5 rounded-full bg-cyan-500/15 px-1 py-[1px] text-[8.5px] font-black leading-none text-cyan-700 dark:text-cyan-300"
+                title={isFa ? 'این روز با فریز پوشش داده شد' : 'This day was covered by a freeze'}
+              >
+                <Icon name="snowflake" style={{ fontSize: 7 }} />
+              </span>
+            ) : (
+              <span className={`h-1.5 w-1.5 rounded-full transition-all ${dotClass} ${isDaySelected ? 'scale-125' : ''}`} />
+            )}
+          </span>
         </button>
       )
     }
     return items
-  }, [wkStart, S, doneDays, today, selectedIso, isFa])
+  }, [wkStart, S, doneDays, today, selectedIso, isFa, frozenDaySet])
 
   // Deficit calculation for weekly target
   const weekDeficitInfo = useMemo(() => {
@@ -523,9 +548,6 @@ export default function TodayWeekStrip({
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                         <span>{fmtDate(s.d)}</span>
-                        {s.status === 'frozen' && (
-                          <span className="text-cyan-500 text-[9px]">❄️</span>
-                        )}
                       </span>
                     ))}
                   </div>
@@ -601,7 +623,7 @@ export default function TodayWeekStrip({
               <p className="text-[11px] text-[var(--label-2)] font-medium mt-1 leading-relaxed m-0">
                 {weekDeficitInfo.message}
               </p>
-              {weekDeficitInfo.firstMissedIso && (
+              {/* {weekDeficitInfo.firstMissedIso && (
                 <div className="mt-2.5 pt-2 border-t border-rose-500/20 flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-[10.5px] font-semibold text-rose-800 dark:text-rose-200">
                     {isFa ? 'تمرین این روز را انجام داده‌اید؟' : t('Did you complete this missed session?')}
@@ -634,7 +656,7 @@ export default function TodayWeekStrip({
                     </button>
                   </div>
                 </div>
-              )}
+              )} */}
             </div>
           </motion.div>
         )}
@@ -681,6 +703,11 @@ export default function TodayWeekStrip({
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25">
                 <Icon name="sparkles" style={{ fontSize: 10 }} />
                 <span>{isFa ? 'تمرین فوق‌العاده (خارج از برنامه)' : t('Bonus workout (Off plan)')}</span>
+              </span>
+            ) : !isSelectedDone && isSelectedFrozen ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25">
+                <Icon name="snowflake" style={{ fontSize: 10 }} />
+                <span>{isFa ? 'پوشش فریز' : t('Freeze day')}</span>
               </span>
             ) : !isSelectedDone && hasSelectedRoutine && selectedIso < today ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">
@@ -746,7 +773,9 @@ export default function TodayWeekStrip({
                 title={isFa ? 'تنظیم یا ادیت برنامه این روز' : t('Edit')}
               >
                 <Icon name="pencil" style={{ fontSize: 10.5 }} />
-                <span>{isFa ? 'ادیت برنامه' : t('Edit plan')}</span>
+                <span>
+                  {hasSelectedRoutine ? (isFa ? 'تغییر برنامه' : t('Change plan')) : (isFa ? 'تنظیم برنامه' : t('Set plan'))}
+                </span>
               </button>
             </div>
           ) : (
@@ -762,61 +791,22 @@ export default function TodayWeekStrip({
           )}
         </div>
 
-        {/* Past Uncompleted Workout Callout */}
-        {selectedIso < today && !isSelectedDone && (
-          <div className="p-3 mb-3 rounded-xl bg-gradient-to-r from-rose-500/[0.12] via-amber-500/[0.08] to-rose-500/[0.04] border border-rose-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-start">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                <Icon name={hasSelectedRoutine ? 'alertCircle' : 'calendar'} style={{ fontSize: 16 }} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-xs font-black text-[var(--label)] leading-snug">
-                  {hasSelectedRoutine
-                    ? (isFa ? 'جلسه این روز انجام نشده است' : t('Scheduled session was not completed'))
-                    : (isFa ? 'تمرینی در این روز گذشته ثبت نشده است' : t('No workout logged for this past day'))}
-                </div>
-                <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 leading-relaxed">
-                  {isFa
-                    ? 'می‌توانید برنامه و حرکات این روز را تغییر داده و ادیت کنید، یا جلسه تمرینی را به صورت دستی ثبت نمایید.'
-                    : 'You can edit the routine for this day or manually log your past workout.'}
-                </div>
+        {/* Past planned-but-missed session: explains the red day. A rest day, a frozen day or a
+            day that was trained has nothing to warn about, so no rose panel appears for them. */}
+        {selectedIso < today && !isSelectedDone && !isSelectedFrozen && hasSelectedRoutine && (
+          <div className="p-3 mb-3 rounded-xl bg-gradient-to-r from-rose-500/[0.12] via-amber-500/[0.08] to-rose-500/[0.04] border border-rose-500/25 flex items-center gap-2.5 text-start">
+            <span className="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <Icon name="alertCircle" style={{ fontSize: 16 }} />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-black text-[var(--label)] leading-snug">
+                {isFa ? 'جلسه این روز انجام نشده است' : t('Scheduled session was not completed')}
               </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0 flex-wrap">
-              <button
-                type="button"
-                onClick={() =>
-                  logPastWorkoutSheet({
-                    iso: selectedIso,
-                    routineIds: effectiveRoutineIds(S, selectedIso),
-                  })
-                }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 transition-all cursor-pointer shadow-xs active:scale-95 border-0"
-              >
-                <Icon name="plusCircle" style={{ fontSize: 13 }} />
-                <span>{isFa ? 'ثبت دستی جلسه' : t('Log workout')}</span>
-              </button>
-
-              {hasSelectedRoutine && selectedRoutines[0]?.id && nav && (
-                <button
-                  type="button"
-                  onClick={() => nav(`/plan/r/${selectedRoutines[0].id}`)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#155dfc] dark:text-[#38bdf8] bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 transition-all cursor-pointer active:scale-95"
-                >
-                  <Icon name="pencil" style={{ fontSize: 11 }} />
-                  <span>{isFa ? 'ویرایش حرکات روتین' : t('Edit routine')}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => dayOverrideSheet(selectedIso)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[var(--label)] bg-[var(--surface-1)] hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 transition-all cursor-pointer active:scale-95"
-              >
-                <Icon name="sliders" style={{ fontSize: 11 }} />
-                <span>{isFa ? 'تغییر برنامه' : t('Change routine')}</span>
-              </button>
+              <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 leading-relaxed">
+                {isFa
+                  ? 'می‌توانید همین جلسه را دستی ثبت کنید یا برنامه این روز را تغییر دهید.'
+                  : 'You can log this session manually or change the plan for this day.'}
+              </div>
             </div>
           </div>
         )}
@@ -1009,35 +999,15 @@ export default function TodayWeekStrip({
             </AnimatePresence>
           </div>
         ) : (
-          /* Rest Day Message with Quick Set Button */
-          <div className="p-3 rounded-xl bg-slate-500/[0.06] dark:bg-slate-500/[0.08] border border-slate-500/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2 text-xs text-[var(--label-2)] font-bold min-w-0">
-              <span className="w-6 h-6 rounded-lg bg-slate-500/15 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
-                <Icon name="batteryCharging" style={{ fontSize: 13 }} />
-              </span>
-              <span className="truncate">
-                {isFa ? 'برای این روز برنامه‌ای تنظیم نشده است (روز استراحت و ریکاوری).' : t('No routine scheduled for this day (Rest day).')}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {selectedIso < today && !isSelectedDone && (
-                <button
-                  type="button"
-                  onClick={() => logPastWorkoutSheet({ iso: selectedIso, routineIds: [] })}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-black text-white bg-blue-600 hover:bg-blue-500 transition-colors cursor-pointer border-0 inline-flex items-center gap-1"
-                >
-                  <Icon name="plusCircle" style={{ fontSize: 11 }} />
-                  <span>{isFa ? 'ثبت دستی تمرین' : t('Log workout')}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => dayOverrideSheet(selectedIso)}
-                className="px-2.5 py-1.5 rounded-lg text-[11px] font-black text-[#155dfc] dark:text-[#38bdf8] bg-[#155dfc]/10 hover:bg-[#155dfc]/15 border border-[#155dfc]/25 transition-colors cursor-pointer"
-              >
-                {isFa ? '+ تنظیم برنامه' : t('+ Set plan')}
-              </button>
-            </div>
+          /* Rest day: a quiet note. The header already carries the day's actions, so repeating
+             "log workout" and "set plan" here only made the panel look crowded. */
+          <div className="p-3 rounded-xl bg-slate-500/[0.06] dark:bg-slate-500/[0.08] border border-slate-500/15 flex items-center gap-2">
+            <span className="w-6 h-6 rounded-lg bg-slate-500/15 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+              <Icon name="batteryCharging" style={{ fontSize: 13 }} />
+            </span>
+            <span className="text-xs text-[var(--label-2)] font-bold min-w-0">
+              {isFa ? 'برای این روز برنامه‌ای تنظیم نشده است (روز استراحت و ریکاوری).' : t('No routine scheduled for this day (Rest day).')}
+            </span>
           </div>
         )}
       </div>

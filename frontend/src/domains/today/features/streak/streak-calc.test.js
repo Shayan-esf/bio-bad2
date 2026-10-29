@@ -33,24 +33,89 @@ describe('streak-calc (Session Continuity & Weekly Target)', () => {
     expect(res.recentSessionChain).toHaveLength(4)
   })
 
-  it('preserves session continuity when rest gap is protected by monthly streak freeze', () => {
-    // Gap of 5 days between 2026-10-14 and 2026-10-19: should consume 1 freeze
+  it('ends the consecutive-session count at a rest gap instead of counting frozen days', () => {
     const workouts = [
-      { d: '2026-10-12' },
+      { d: '2026-10-02' },
+      { d: '2026-10-04' },
+      { d: '2026-10-09' }, // 5-day rest gap: not sessions, so the run stops before it
+      { d: '2026-10-11' },
       { d: '2026-10-14' },
-      { d: '2026-10-19' }, // 5-day gap, covered by monthly freeze
-      { d: '2026-10-21' },
-      { d: '2026-10-24' },
     ]
     const res = calculateTargetStreak({
       S: { workouts },
-      today: new Date('2026-10-24T12:00:00Z'),
+      today: new Date('2026-10-14T12:00:00Z'),
       plannedPerWeek: 3,
     })
 
-    expect(res.sessionStreak).toBe(5)
+    // Only the sessions after the gap are a run of consecutive sessions
+    expect(res.sessionStreak).toBe(3)
+    expect(res.recentSessionChain.map(s => s.d)).toEqual(['2026-10-14', '2026-10-11', '2026-10-09'])
+    // A past gap cannot be shielded retroactively, so no freeze is spent on it
+    expect(res.freezesUsedThisMonth).toBe(0)
+    expect(res.freezesRemainingThisMonth).toBe(2)
+  })
+
+  it('does not let a long rest gap (8-14 days) add days to the session count', () => {
+    const workouts = [
+      { d: '2026-10-02' },
+      { d: '2026-10-04' },
+      { d: '2026-10-15' }, // 11-day rest gap
+      { d: '2026-10-17' },
+    ]
+    const res = calculateTargetStreak({
+      S: { workouts },
+      today: new Date('2026-10-17T12:00:00Z'),
+      plannedPerWeek: 3,
+    })
+
+    expect(res.sessionStreak).toBe(2)
+    expect(res.recentSessionChain.map(s => s.d)).toEqual(['2026-10-17', '2026-10-15'])
+    expect(res.freezesUsedThisMonth).toBe(0)
+  })
+
+  it('freezes a missed planned session day instead of leaving it missed', () => {
+    // Planned every day; only Sunday 18th and Tuesday 20th were trained, so Monday 19th was
+    // a planned session that never happened.
+    const res = calculateTargetStreak({
+      S: {
+        workouts: [{ d: '2026-10-18' }, { d: '2026-10-20' }],
+        week: { 0: ['r1'], 1: ['r1'], 2: ['r1'], 3: ['r1'], 4: ['r1'], 5: ['r1'], 6: ['r1'] },
+        routines: [{ id: 'r1', name: 'Full Body', ex: [] }],
+        dayPlan: {},
+      },
+      today: new Date('2026-10-20T12:00:00Z'),
+      plannedPerWeek: 4,
+    })
+
+    expect(res.frozenDays).toEqual(['2026-10-19'])
     expect(res.freezesUsedThisMonth).toBe(1)
     expect(res.freezesRemainingThisMonth).toBe(1)
+    // The frozen day stays out of the session count
+    expect(res.sessionStreak).toBe(2)
+  })
+
+  it('covers the newest missed days first and stops at the two monthly freezes', () => {
+    const res = calculateTargetStreak({
+      S: {
+        workouts: [
+          { d: '2026-10-14' },
+          { d: '2026-10-16' },
+          { d: '2026-10-18' },
+          { d: '2026-10-20' },
+        ],
+        week: { 0: ['r1'], 1: ['r1'], 2: ['r1'], 3: ['r1'], 4: ['r1'], 5: ['r1'], 6: ['r1'] },
+        routines: [{ id: 'r1', name: 'Full Body', ex: [] }],
+        dayPlan: {},
+      },
+      today: new Date('2026-10-20T12:00:00Z'),
+      plannedPerWeek: 4,
+    })
+
+    // 15th, 17th and 19th were missed; only two tokens exist, newest first
+    expect(res.frozenDays).toEqual(['2026-10-17', '2026-10-19'])
+    expect(res.freezesUsedThisMonth).toBe(2)
+    expect(res.freezesRemainingThisMonth).toBe(0)
+    expect(res.sessionStreak).toBe(4)
   })
 
   it('activates freeze shield when user is currently overdue but within protected freeze window', () => {
@@ -70,6 +135,14 @@ describe('streak-calc (Session Continuity & Weekly Target)', () => {
     expect(res.isSessionStreakActive).toBe(true)
     expect(res.sessionStreak).toBe(3)
     expect(res.freezesRemainingThisMonth).toBe(1)
+    // the five shielded rest days, so the calendar can badge them
+    expect(res.frozenDays).toEqual([
+      '2026-10-20',
+      '2026-10-21',
+      '2026-10-22',
+      '2026-10-23',
+      '2026-10-24',
+    ])
   })
 
   it('does not falsely assign freezes to empty weeks before the user ever started working out', () => {
@@ -109,6 +182,7 @@ describe('streak-calc (Session Continuity & Weekly Target)', () => {
     expect(res.streakState).toBe('not_started')
     expect(res.isSessionStreakActive).toBe(false)
     expect(res.freezeShieldActive).toBe(false)
+    expect(res.frozenDays).toEqual([])
   })
 
   it('resets freezes to full 2 when a new calendar month begins', () => {

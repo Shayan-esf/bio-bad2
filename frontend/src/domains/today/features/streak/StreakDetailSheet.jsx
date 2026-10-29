@@ -190,15 +190,9 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
                             : `${item.gap}d gap`}
                         </span>
                       )}
-                      {item.status === 'frozen' ? (
-                        <span className="px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
-                          {isFa ? 'حفظ با فریز 🛡️' : 'Frozen'}
-                        </span>
-                      ) : (
-                        <span className="px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                          {isFa ? 'پیوسته ✓' : 'Active'}
-                        </span>
-                      )}
+                      <span className="px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                        {isFa ? 'پیوسته ✓' : 'Active'}
+                      </span>
                     </div>
                   </div>
                 ))}

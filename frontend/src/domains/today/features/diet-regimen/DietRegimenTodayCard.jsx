@@ -81,20 +81,7 @@ export default function DietRegimenTodayCard({ S, todayISO }) {
         onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
         title={isFa ? 'مشاهده و تنظیم رژیم هفتگی' : 'View weekly diet regimen'}
       >
-        {/* Coach Prescribed Ribbon */}
-        {isCoachPrescribed && (
-          <div className="mb-3 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500/20 via-blue-500/15 to-emerald-500/20 border border-emerald-500/30 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-amber-500 font-bold shrink-0">★</span>
-              <span className="font-extrabold text-emerald-800 dark:text-emerald-300 text-[11px] truncate">
-                رژیم اختصاصی تجویز مربی: {coachName || 'مربی رسمی بیو پاد'}
-              </span>
-            </div>
-            <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-600 text-white shrink-0">
-              تایید مربی
-            </span>
-          </div>
-        )}
+        
 
         {/* Top Header Row */}
         <div className="flex items-center justify-between gap-2.5 mb-3.5">
@@ -102,9 +89,9 @@ export default function DietRegimenTodayCard({ S, todayISO }) {
             <CardIcon name="clipboard" tone="emerald" size="md" />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="m-0 text-[15px] font-black text-[var(--label)] tracking-tight truncate">
+                {/* <h3 className="m-0 text-[15px] font-black text-[var(--label)] tracking-tight truncate">
                   {isFa ? 'رژیم غذایی روز' : 'Daily Meal Plan'}
-                </h3>
+                </h3> */}
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">
                   {dayName} • {regimen.isRestDay ? (isFa ? 'استراحت' : 'Rest') : (isFa ? 'تمرینی' : 'Training')}
                 </span>
@@ -118,14 +105,7 @@ export default function DietRegimenTodayCard({ S, todayISO }) {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0" onClick={e => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => setIsExportModalOpen(true)}
-              className="w-8 h-8 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 border border-orange-500/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              title={isFa ? 'خروجی رسمی و PDF' : 'Export PDF'}
-            >
-              <Icon name="file" style={{ fontSize: 13 }} />
-            </button>
+          
             <button
               type="button"
               onClick={() => nav('/diet-plan')}
