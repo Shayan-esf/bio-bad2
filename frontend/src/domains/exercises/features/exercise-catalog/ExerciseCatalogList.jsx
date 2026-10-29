@@ -1,13 +1,13 @@
-import { t, exerciseNameFor, exerciseNameClass } from '../../../../lib/i18n/i18n.js'
-import { fmtNum } from '../../../../lib/i18n/format.js'
-import { MUSCLE_NAME } from '../../../../lib/exercise/muscles.js'
-import { isFav } from '../../../../lib/exercise/favourites.js'
-import { bestWeightFor } from '../../../../lib/history/history.js'
-import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../../../../sheets.jsx'
-import { Thumb } from '../../../../components/media/Media.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { Button } from '../../../../components/ui/controls.jsx'
-import { tappable } from '../../../../lib/hooks/use-sheet-keyboard.js'
+import { t, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
+import { MUSCLE_NAME } from '../../lib/muscles.js'
+import { isFav } from '../../lib/favourites.js'
+import { bestWeightFor } from '../../../workout/lib/history/history.js'
+import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '@app/sheets.jsx'
+import { Thumb } from '../../../media/index.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { Button } from '@shared/ui/controls.jsx'
+import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 
 export default function ExerciseCatalogList({ S, exercises, shown, moreRef, onMore, similar, q }) {
   const visible = exercises.slice(0, shown)

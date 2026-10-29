@@ -1,7 +1,7 @@
 import { useId, useMemo } from 'react'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { fmtNum } from '../../../../lib/i18n/format.js'
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 /**
  * RecoveryBattery3dSvg

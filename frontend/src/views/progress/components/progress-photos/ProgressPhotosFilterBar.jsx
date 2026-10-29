@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { POSE_ANGLES, COACH_SHARING_FILTERS, SOURCE_FILTERS } from '../../lib/progress-photos-meta.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { POSE_ANGLES, COACH_SHARING_FILTERS, SOURCE_FILTERS } from '@domains/stats/lib/progress-photos-meta.js'
 
 export default function ProgressPhotosFilterBar({
   activePose = 'all',

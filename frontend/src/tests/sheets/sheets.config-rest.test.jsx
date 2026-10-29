@@ -2,10 +2,10 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { EXDB } from '../../lib/exercise/exercises.js'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exConfigSheet } from '../../sheets.jsx'
+import { exConfigSheet } from '../../app/sheets.jsx'
 
 // v1.3.11: an exercise's own rest is set on the same wheel as the default rest timer, where 0:00
 // means "no rest of its own" and the row says which default applies then.

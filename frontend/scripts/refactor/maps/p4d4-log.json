@@ -1,0 +1,23 @@
+{
+  "host": "src/app/sheets.jsx",
+  "hostImport": "@app/sheets.jsx",
+  "module": "src/domains/workout/sheets/log-sheets.jsx",
+  "barrel": "src/domains/workout/sheets/index.js",
+  "note": "Calendar, workout rows and the flows that start, repeat or backfill a session.",
+  "members": [
+    "Calendar",
+    "calendarSheet",
+    "WorkoutRow",
+    "DayNoteRow",
+    "startFlow",
+    "beginWorkout",
+    "repeatWorkout",
+    "PLANNED_DAY",
+    "LogPastWorkout",
+    "SameDayChoice",
+    "logPastWorkoutSheet",
+    "beginBackfill",
+    "AddRoutineToSession",
+    "addRoutineToSessionSheet"
+  ]
+}

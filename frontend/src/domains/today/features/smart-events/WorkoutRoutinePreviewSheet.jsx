@@ -1,10 +1,10 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
-import { t, baseLang, getLang, exerciseNameFor } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { EXIDX, gifSrc, imgSrc, isVideoSrc, figureOf } from '../../../../lib/exercise/exercises.js'
-import { fmtRest } from '../../../../lib/progression/duration.js'
-import { exerciseDetailSheet } from '../../../../sheets.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { t, baseLang, getLang, exerciseNameFor } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { EXIDX, gifSrc, imgSrc, isVideoSrc, figureOf } from '../../../exercises/lib/exercises.js'
+import { fmtRest } from '../../../workout/lib/progression/duration.js'
+import { exerciseDetailSheet } from '@app/sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 
 /**
  * Animated GIF/Video thumbnail with live playback and fallback

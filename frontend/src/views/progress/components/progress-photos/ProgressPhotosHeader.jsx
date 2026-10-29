@@ -1,8 +1,8 @@
 import React from 'react'
-import PageHeader from '../../../../components/ui/PageHeader.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { t, tn } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
+import PageHeader from '@shared/ui/PageHeader.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { t, tn } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 export default function ProgressPhotosHeader({
   photosCount = 0,

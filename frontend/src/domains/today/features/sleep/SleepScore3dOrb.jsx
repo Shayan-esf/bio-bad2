@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 /**
  * SleepScore3dOrb

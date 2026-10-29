@@ -2,11 +2,11 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { EXDB } from '../../lib/exercise/exercises.js'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exConfigSheet } from '../../sheets.jsx'
-import { exLine } from '../../lib/history/history.js'
+import { exConfigSheet } from '../../app/sheets.jsx'
+import { exLine } from '../../domains/workout/lib/history/history.js'
 
 // Back-off sets (lib/progression/backoff.js): a switch under the progression Step, saved as `backoff: true`.
 const ex = EXDB.find(e => e.id === '0025')          // barbell bench press

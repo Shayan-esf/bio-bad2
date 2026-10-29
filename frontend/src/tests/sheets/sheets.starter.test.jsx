@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { loadStarterPlan, starterPlanSheet } from '../../sheets.jsx'
+import { loadStarterPlan, starterPlanSheet } from '../../app/sheets.jsx'
 
 const mounted = []
 

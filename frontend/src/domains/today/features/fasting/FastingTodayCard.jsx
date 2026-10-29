@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useStore } from '../../../../store/core/useStore.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { vibrate } from '../../../../lib/app/sound.js'
+import { useStore } from '@store/core/useStore.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { vibrate } from '@app/lib/sound.js'
 
 export const FASTING_PROTOCOLS = [
   { id: '16_8', fastHours: 16, eatHours: 8, labelFa: '۱۶:۸ استاندارد', shortFa: '۱۶:۸', descFa: '۱۶ ساعت ناشتایی • ۸ ساعت تغذیه' },

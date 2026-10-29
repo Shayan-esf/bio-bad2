@@ -8,12 +8,12 @@
    saw it (review of 771184c9). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
 vi.mock('../ui/useUI.js', () => ({ useUI: { getState: () => ({ toast: vi.fn() }) } }))
 
-import { api } from '../../lib/api/api.js'
+import { api } from '@shared/api/api.js'
 import { DEF, useStore } from './useStore.js'
-import { resetIdsOf } from '../../lib/sync/sync-merge.js'
+import { resetIdsOf } from '@domains/sync/lib/sync-merge.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const ids = xs => (xs || []).map(x => x.id)

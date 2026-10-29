@@ -3,11 +3,11 @@
 // http is not encrypted. Not for https://, a bare address (tried as https://) or the phone itself.
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../store/core/useStore.js', () => ({ useStore: () => ({}) }))
-vi.mock('../../store/ui/useUI.js', () => ({ useUI: { getState: () => ({}) } }))
-vi.mock('../../sheets.jsx', () => ({ askAddDeviceData: () => {} }))
-vi.mock('../../components/ui/Icon.jsx', () => ({ default: () => null }))
-vi.mock('../../components/ui/controls.jsx', () => ({ Button: () => null }))
+vi.mock('@store/core/useStore.js', () => ({ useStore: () => ({}) }))
+vi.mock('@store/ui/useUI.js', () => ({ useUI: { getState: () => ({}) } }))
+vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: () => {} }))
+vi.mock('@shared/ui/Icon.jsx', () => ({ default: () => null }))
+vi.mock('@shared/ui/controls.jsx', () => ({ Button: () => null }))
 
 const { plainHttp } = await import('./MobileOnboarding.jsx')
 

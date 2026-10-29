@@ -8,9 +8,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore, DEF } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { barWeightSheet, plateInventorySheet } from '../../sheets.jsx'
-import { EXIDX } from '../../lib/exercise/exercises.js'
-import { loadKindFor } from '../../lib/workout/plates.js'
+import { barWeightSheet, plateInventorySheet } from '../../app/sheets.jsx'
+import { EXIDX } from '../../domains/exercises/lib/exercises.js'
+import { loadKindFor } from '../../domains/workout/lib/plates.js'
 
 const SQUAT = '0043'      // barbell
 const COCOONS = '0260'    // body weight

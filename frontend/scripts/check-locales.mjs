@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Guards what every locale in src/locales/ has to get right about a string it translates:
+// Guards what every locale in src/data/i18n/locales/ has to get right about a string it translates:
 // the key is there, it is not blank, and it keeps the {n} placeholders of the English original.
 // English is the source language and has no locale file, so a key that exists in only
 // some locales falls back to English silently, mid-sentence, with nothing failing
@@ -14,7 +14,7 @@ import { readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const localesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'locales')
+const localesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'i18n', 'locales')
 const files = readdirSync(localesDir).filter(f => f.endsWith('.js')).sort()
 
 if (!files.length) {

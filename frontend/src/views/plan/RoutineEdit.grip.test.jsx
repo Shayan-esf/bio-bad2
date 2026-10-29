@@ -11,13 +11,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const sheets = vi.hoisted(() => ({
   exConfigSheet: vi.fn(), exercisePicker: vi.fn(), glyphPicker: vi.fn(), confirmSheet: vi.fn(),
 }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
-vi.mock('../../sheets.jsx', () => sheets)
-vi.mock('../../components/media/Media.jsx', () => ({ Thumb: ({ ex }) => <span data-thumb={ex.id} /> }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
+vi.mock('@app/sheets.jsx', () => sheets)
+vi.mock('@domains/media/components/Media.jsx', () => ({ Thumb: ({ ex }) => <span data-thumb={ex.id} /> }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({ default: () => null }))
 
 import RoutineEdit, { ROUTINE_LONG_PRESS_MS } from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/core/useStore.js'
+import { DEF, useStore } from '@store/core/useStore.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const clone = value => JSON.parse(JSON.stringify(value))
@@ -81,7 +81,7 @@ afterEach(() => {
 })
 
 const grip = i => rows()[i].querySelector('[data-drag-handle]')
-const cssSource = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
+const cssSource = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
 
 describe('routine drag handle', () => {
   it('puts a grip on every row, out of the accessibility tree, named for what it does', () => {

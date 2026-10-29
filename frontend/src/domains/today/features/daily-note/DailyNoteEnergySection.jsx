@@ -1,8 +1,8 @@
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import { ENERGY_LEVELS } from '../../../../lib/workout/day-notes.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { ENERGY_LEVELS } from '../../../workout/lib/day-notes.js'
 
 const ENERGY_TONE_STYLES = {
   emerald: {

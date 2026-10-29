@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { getRoutineBankCatalog } from '../../../../lib/workout/trial-plan.js'
-import { SPORTS_DIET_PRESETS } from '../../../../lib/diet/sports-diet-presets.js'
-import { SUPPLEMENT_STACKS } from '../../../../lib/supplements/supplement-catalog.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { getRoutineBankCatalog } from '@domains/workout/lib/trial-plan.js'
+import { SPORTS_DIET_PRESETS } from '@domains/nutrition/lib/diet/sports-diet-presets.js'
+import { SUPPLEMENT_STACKS } from '@domains/nutrition/lib/supplements/supplement-catalog.js'
 
 export default function AdminPlanEditorModal({
   trainee,

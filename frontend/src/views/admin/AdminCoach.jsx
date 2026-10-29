@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useUI } from '../../store/ui/useUI.js'
-import { useStore } from '../../store/core/useStore.js'
-import { api } from '../../lib/api/api.js'
-import Icon from '../../components/ui/Icon.jsx'
-import { Button, Switch, TextArea, TextField } from '../../components/ui/controls.jsx'
-import { confirmSheet } from '../../sheets.jsx'
+import { useUI } from '@store/ui/useUI.js'
+import { useStore } from '@store/core/useStore.js'
+import { api } from '@shared/api/api.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { Button, Switch, TextArea, TextField } from '@shared/ui/controls.jsx'
+import { confirmSheet } from '@app/sheets.jsx'
 
 /* The operator's side of the Coach, laid out as a guided setup: one master switch, numbered
    steps that each say what they are for, and everything an owner rarely needs folded away

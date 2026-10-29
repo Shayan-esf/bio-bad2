@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
-import { fmtNum, fmtDate } from '../../../../lib/i18n/format.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { t } from '../../../../lib/i18n/i18n.js'
+import { fmtNum, fmtDate } from '@shared/lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { t } from '@shared/lib/i18n/i18n.js'
 
 export default function WeightSparklineChart({
   chart,

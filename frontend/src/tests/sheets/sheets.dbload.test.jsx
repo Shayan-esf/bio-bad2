@@ -5,11 +5,11 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { EXIDX } from '../../lib/exercise/exercises.js'
+import { EXIDX } from '../../domains/exercises/lib/exercises.js'
 import { useStore, DEF } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exConfigSheet, exerciseDetailSheet } from '../../sheets.jsx'
-import { withDbLoad } from '../../lib/exercise/dumbbells.js'
+import { exConfigSheet, exerciseDetailSheet } from '../../app/sheets.jsx'
+import { withDbLoad } from '../../domains/exercises/lib/dumbbells.js'
 
 const BENCH = EXIDX['0289']   // dumbbell bench press
 const SQUAT = EXIDX['0043']   // barbell

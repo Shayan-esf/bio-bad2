@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exercisePicker } from '../../sheets.jsx'
+import { exercisePicker } from '../../app/sheets.jsx'
 import Library from '../../views/exercises/Library.jsx'
 import Muscles from '../../views/exercises/Muscles.jsx'
 
@@ -102,7 +102,7 @@ describe('exercise list or cards', () => {
   // The desktop layout turns every #app list into two columns and forces every sheet list back
   // into one column, both on an id selector — the grid has to win over each of them.
   it('lays the cards out as a grid over the desktop two-column and the sheet column rules', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
+    const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
     const rule = css.match(/^([^{}\n]*\.list\.ex-grid[^{}\n]*)\{([^}]*)\}/m)
     expect(rule?.[1]).toContain('#app .list.ex-grid')
     expect(rule[1]).toContain('#modal-root .list.ex-grid')

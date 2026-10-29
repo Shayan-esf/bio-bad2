@@ -8,13 +8,13 @@
    reads what is pending — except in the test that registers a runner of its own. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
 const { toast } = vi.hoisted(() => ({ toast: vi.fn() }))
 vi.mock('../ui/useUI.js', () => ({ useUI: { getState: () => ({ toast }) } }))
 
-import { api } from '../../lib/api/api.js'
-import { createMediaStore, memoryBackend, _setMediaStore } from '../../lib/media/media-store.js'
-import { _resetMediaOwed, registerMediaRunner } from '../../lib/media/media-owed.js'
+import { api } from '@shared/api/api.js'
+import { createMediaStore, memoryBackend, _setMediaStore } from '@domains/media/lib/media-store.js'
+import { _resetMediaOwed, registerMediaRunner } from '@domains/media/lib/media-owed.js'
 import { DEF, useStore } from './useStore.js'
 
 const clone = value => JSON.parse(JSON.stringify(value))

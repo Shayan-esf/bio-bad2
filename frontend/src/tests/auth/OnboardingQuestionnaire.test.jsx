@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { SPECIALTY_OPTIONS } from '../../lib/profile/profile-model.js'
+import { SPECIALTY_OPTIONS } from '../../shared/lib/profile/profile-model.js'
 import OnboardingQuestionnaireView from '../../views/auth/OnboardingQuestionnaireView.jsx'
 
 // The step content leaves with an exit animation, so give it time before asserting the next step.

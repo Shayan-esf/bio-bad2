@@ -20,24 +20,24 @@ const mocks = vi.hoisted(() => {
   })
   return state
 })
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const useStore = selector => selector ? selector(mocks.snapshot()) : mocks.snapshot()
   useStore.getState = mocks.snapshot
   return { useStore, DEF: { reminder: { time: '17:30' } }, hasData: () => false }
 })
-vi.mock('../../store/ui/useUI.js', () => {
+vi.mock('@store/ui/useUI.js', () => {
   const snap = () => ({ toast: mocks.toast, openSheet: render => { mocks.sheets.push(render); return { close: vi.fn() } } })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap
   return { useUI }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => (...a) => mocks.navs.push(a) }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(path => Promise.resolve(path === '/api/account/passkeys' ? { passkeys: [] } : {})), webauthnOK: () => false, passkeyLogin: vi.fn(), passkeyRegister: vi.fn(), IS_ANDROID: false }))
-vi.mock('../../lib/app/push.js', () => ({ pushSupported: () => mocks.push, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn(), syncPushSubscription: vi.fn(() => Promise.resolve(mocks.pushOn)) }))
-vi.mock('../../lib/app/wakelock.js', () => ({ wakeLockSupported: () => true }))
-vi.mock('../../lib/app/mobile.js', () => ({ get MOBILE() { return mocks.MOBILE }, isAndroid: () => Promise.resolve(false), shareExport: vi.fn(), shareExportBlob: vi.fn(), syncReminder: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(path => Promise.resolve(path === '/api/account/passkeys' ? { passkeys: [] } : {})), webauthnOK: () => false, passkeyLogin: vi.fn(), passkeyRegister: vi.fn(), IS_ANDROID: false }))
+vi.mock('@app/lib/push.js', () => ({ pushSupported: () => mocks.push, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn(), syncPushSubscription: vi.fn(() => Promise.resolve(mocks.pushOn)) }))
+vi.mock('@app/lib/wakelock.js', () => ({ wakeLockSupported: () => true }))
+vi.mock('@app/lib/mobile.js', () => ({ get MOBILE() { return mocks.MOBILE }, isAndroid: () => Promise.resolve(false), shareExport: vi.fn(), shareExportBlob: vi.fn(), syncReminder: vi.fn() }))
 vi.mock('../auth/MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), confirmSheet: vi.fn(), importFromApp: vi.fn(), importFromHevy: vi.fn(),
   equipmentProfileSheet: vi.fn(), plateInventorySheet: vi.fn(), menuSheet: vi.fn(),
 }))
@@ -111,7 +111,7 @@ describe('the root', () => {
     const rows = ['Workout', 'Timer alerts', 'Plan & schedule', 'Units & language', 'Look & Home'].map(rowTitled)
     for (const r of rows) expect(r.classList.contains('sp-root-row')).toBe(true)
     // index.css: the marked rows' value may wrap, and never shrinks below its longest word
-    const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
+    const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
     const rule = css.match(/^\.lrow\.sp-root-row \.lrow-v\{([^}]*)\}/m)?.[1] || ''
     expect(rule).toMatch(/white-space:normal/)
     expect(rule).toMatch(/line-clamp:3/)
@@ -415,7 +415,7 @@ describe('searchSettings', () => {
   })
 
   it('finds the translated choices of a row, and words of its own language', async () => {
-    const { setLang, t } = await import('../../lib/i18n/i18n.js')
+    const { setLang, t } = await import('@shared/lib/i18n/i18n.js')
     try {
       await setLang('de')
       const first = q => searchSettings(q, guestWeb, t)[0]?.title
@@ -431,7 +431,7 @@ describe('searchSettings', () => {
   })
 
   it('English words match from the start of a word only, so "ton" never finds "buttons"', async () => {
-    const { setLang, t } = await import('../../lib/i18n/i18n.js')
+    const { setLang, t } = await import('@shared/lib/i18n/i18n.js')
     try {
       await setLang('de')
       const titles = searchSettings('ton', guestWeb, t).map(h => h.title)
@@ -444,7 +444,7 @@ describe('searchSettings', () => {
 })
 
 describe('translations', () => {
-  const packs = import.meta.glob('../../locales/*.js', { eager: true, import: 'default' })
+  const packs = import.meta.glob('../../data/i18n/locales/*.js', { eager: true, import: 'default' })
   it('every page and searchable row title has a word in each pack', () => {
     const keys = [...new Set([...PAGE_IDS.map(id => PAGES[id].title), ...SEARCH.map(e => e.title)])]
     for (const [file, pack] of Object.entries(packs)) {

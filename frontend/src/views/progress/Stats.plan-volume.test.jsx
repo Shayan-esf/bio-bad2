@@ -7,15 +7,15 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({ S: null }))
-vi.mock('../../store/core/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
+vi.mock('@store/core/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   bwSheet: vi.fn(), goalSheet: vi.fn(), calendarSheet: vi.fn(), workoutDetailSheet: vi.fn(),
   exerciseHistorySheet: vi.fn(), WorkoutRow: () => React.createElement('div'), bwDeltaColor: () => '', weighInsSheet: vi.fn(),
 }))
-vi.mock('../../components/charts/Heatmap.jsx', () => ({ default: () => React.createElement('div') }))
-vi.mock('../../components/charts/LineChart.jsx', () => ({ default: () => React.createElement('div') }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => React.createElement('div'), BodyMapLegend: () => null }))
+vi.mock('@shared/ui/charts/Heatmap.jsx', () => ({ default: () => React.createElement('div') }))
+vi.mock('@shared/ui/charts/LineChart.jsx', () => ({ default: () => React.createElement('div') }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({ default: () => React.createElement('div'), BodyMapLegend: () => null }))
 
 import Stats, { WeeklyPlanVolume } from './Stats.jsx'
 

@@ -4,8 +4,8 @@
 // one that ended while the app was away is written to its set as held to the end.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
+vi.mock('@app/lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
 
 import { useUI, restoreWork, WORK_KEY } from './useUI.js'
 import { useStore } from '../core/useStore.js'

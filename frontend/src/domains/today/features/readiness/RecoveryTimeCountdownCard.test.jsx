@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import RecoveryTimeCountdownCard from './RecoveryTimeCountdownCard.jsx'
-import { useStore } from '../../../../store/core/useStore.js'
+import { useStore } from '@store/core/useStore.js'
 
 describe('RecoveryTimeCountdownCard', () => {
   it('renders estimated badge and connection prompt when wearable sensor is not connected', () => {

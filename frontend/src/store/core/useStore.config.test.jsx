@@ -6,9 +6,9 @@
 // enabled" to a server whose admin was looking at a green test.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn() }))
 
-import { api } from '../../lib/api/api.js'
+import { api } from '@shared/api/api.js'
 import { useStore } from './useStore.js'
 
 beforeEach(() => { api.mockReset(); useStore.setState({ config: null }) })

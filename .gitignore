@@ -6,9 +6,14 @@ media/gif/
 # Runtime data — users, passkeys, per-user state, session secret (the server's own folder)
 data/
 
-# A source folder that happens to be called data is not runtime state: the trainer program
+# A source folder that happens to be called data is not runtime state: the coaching program
 # bank ships starter splits from here, and an ignored copy fails the build on a fresh checkout.
-!frontend/src/domains/trainer/features/program-bank/data/
+!frontend/src/domains/coaching/features/program-bank/data/
+
+# The frontend's data layer (locales, instructions, exercise names/descriptions) is source,
+# not runtime state.
+!frontend/src/data/
+!frontend/src/data/**
 
 # Local config
 .env

@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react'
-import { Section, Row } from '../../components/ui/controls.jsx'
-import Icon from '../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { getMergedProfile, syncProfileFields, calculateAdaptiveTargets } from '../../lib/profile/profile-sync.js'
+import { Section, Row } from '@shared/ui/controls.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { getMergedProfile, syncProfileFields, calculateAdaptiveTargets } from '@shared/lib/profile/profile-sync.js'
 import ProfileFieldEditSheet, {
   PACE_OPTIONS,
   PREVIOUS_JOURNEY_OPTIONS,
@@ -25,11 +25,11 @@ import {
   DIETARY_STYLE_OPTIONS,
   INJURY_BODY_CARDS,
   calculateProfileCompletion,
-} from '../../lib/profile/profile-model.js'
-import { INJURY_ZONES } from '../../domains/companion/features/onboarding/StepInjury.jsx'
-import { starterPlanSheet, confirmSheet } from '../../sheets.jsx'
+} from '@shared/lib/profile/profile-model.js'
+import { INJURY_ZONES } from '../companion/StepInjury.jsx'
+import { starterPlanSheet, confirmSheet } from '@app/sheets.jsx'
 import NotificationsCard from './NotificationsCard.jsx'
-import { CharacterAvatar } from '../../lib/profile/avatar-bank.jsx'
+import { CharacterAvatar } from '@domains/companion/lib/avatar-bank.jsx'
 
 export default function ProfileSettingsHub({
   openComprehensiveAnalysisSheet = null,

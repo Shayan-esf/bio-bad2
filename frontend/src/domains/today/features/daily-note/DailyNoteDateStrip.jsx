@@ -1,4 +1,4 @@
-import DateStrip from '../../../../components/ui/DateStrip.jsx'
+import DateStrip from '@shared/ui/DateStrip.jsx'
 
 export default function DailyNoteDateStrip({ S, selectedIso, onSelectIso }) {
   return (

@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { toPersianDigits, getPersianDate } from '../../../../lib/i18n/persian-date.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
+import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function DietUgcShareModal({
   isOpen,

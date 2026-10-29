@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { logPastWorkoutSheet } from '../../sheets.jsx'
-import { todayISO } from '../../lib/i18n/format.js'
+import { logPastWorkoutSheet } from '../../app/sheets.jsx'
+import { todayISO } from '../../shared/lib/i18n/format.js'
 
 const mounted = []
 function type(el, value) {
@@ -24,7 +24,7 @@ function mountTopSheet() {
   return host
 }
 const button = (host, text) => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === text)
-const cssSource = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
+const cssSource = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
 
 describe('log a past workout', () => {
   beforeEach(() => {

@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import Cute3dMascotSvg from '../../../../components/ui/Cute3dMascotSvg.jsx'
-import { useStore } from '../../../../store/core/useStore.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Cute3dMascotSvg from '@shared/ui/Cute3dMascotSvg.jsx'
+import { useStore } from '@store/core/useStore.js'
 
 /**
  * Mascot State Configuration

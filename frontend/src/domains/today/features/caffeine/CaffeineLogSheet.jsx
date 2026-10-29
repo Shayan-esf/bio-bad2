@@ -1,14 +1,14 @@
 import { useState, useMemo } from 'react'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   DEFAULT_CAFFEINE_DRINKS,
   DEFAULT_CAFFEINE_SETTINGS,
   calcDrinkBedtimeImpact,
   formatTime24,
-} from '../../../../lib/caffeine/caffeine.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
+} from '../../../nutrition/lib/caffeine/caffeine.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import CaffeineTimePicker24 from './CaffeineTimePicker24.jsx'
 
 export default function CaffeineLogSheet({

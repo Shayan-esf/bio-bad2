@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { THIRTY_DAY_CHALLENGES } from '../../../../lib/challenges/thirty-day-challenges-data.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { THIRTY_DAY_CHALLENGES } from '../../../challenges/lib/thirty-day-challenges-data.js'
 import ThirtyDayChallengeDetailView from './ThirtyDayChallengeDetailView.jsx'
 
 export default function ThirtyDayChallengesSection({ className = '' }) {

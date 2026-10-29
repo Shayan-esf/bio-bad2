@@ -4,10 +4,10 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { EXIDX } from '../../lib/exercise/exercises.js'
+import { EXIDX } from '../../domains/exercises/lib/exercises.js'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exConfigSheet } from '../../sheets.jsx'
+import { exConfigSheet } from '../../app/sheets.jsx'
 
 const mounted = []
 function open(settings, existing) {

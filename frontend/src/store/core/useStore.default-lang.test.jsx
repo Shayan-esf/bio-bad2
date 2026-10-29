@@ -8,11 +8,11 @@
 // answers over each other on every sync round.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn() }))
 vi.mock('../ui/useUI.js', () => ({ useUI: { getState: () => ({ toast: vi.fn() }) } }))
 
-import { api } from '../../lib/api/api.js'
-import { effectiveLang } from '../../lib/i18n/default-lang.js'
+import { api } from '@shared/api/api.js'
+import { effectiveLang } from '@shared/lib/i18n/default-lang.js'
 import { useStore, freshState, DEF } from './useStore.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))

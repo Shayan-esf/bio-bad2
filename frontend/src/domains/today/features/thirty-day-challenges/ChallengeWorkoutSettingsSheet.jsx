@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { vibrate } from '../../../../lib/app/sound.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { vibrate } from '@app/lib/sound.js'
 
 const SETTINGS_STORAGE_KEY = 'biopod_challenge_workout_settings'
 

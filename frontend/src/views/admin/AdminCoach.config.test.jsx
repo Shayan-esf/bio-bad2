@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
     jobsToday: 0, lastSuccess: null, lastError: null, recent: [],
   },
 }))
-vi.mock('../../lib/api/api.js', () => ({
+vi.mock('@shared/api/api.js', () => ({
   api: async (path, opts) => {
     mocks.calls.push([path, opts?.method || 'GET'])
     if (path === '/api/admin/coach') return structuredClone(mocks.status)
@@ -30,13 +30,13 @@ vi.mock('../../lib/api/api.js', () => ({
     return {}
   },
 }))
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const snap = () => ({ refreshConfig: mocks.refreshConfig })
   const useStore = selector => selector ? selector(snap()) : snap()
   useStore.getState = snap
   return { useStore }
 })
-vi.mock('../../store/ui/useUI.js', () => {
+vi.mock('@store/ui/useUI.js', () => {
   const snap = () => ({ toast: vi.fn(), openSheet: vi.fn() })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap

@@ -1,5 +1,5 @@
 import React from 'react'
-import ComprehensiveBodyAnalysisSheet from './ComprehensiveBodyAnalysisSheet.jsx'
+import ComprehensiveBodyAnalysisSheet from '@domains/weight/components/ComprehensiveBodyAnalysisSheet.jsx'
 
 /**
  * Interactive Profile Completion Questionnaire («تکمیل پروفایل و آنالیز جامع بدن»)

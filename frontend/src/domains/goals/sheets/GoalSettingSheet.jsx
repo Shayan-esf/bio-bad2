@@ -1,19 +1,19 @@
 import React, { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useStore } from '../../../store/core/useStore.js'
-import { useUI } from '../../../store/ui/useUI.js'
-import { lastBW } from '../../../lib/history/history.js'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { fmtNum } from '../../../lib/i18n/format.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { lastBW } from '../../workout/lib/history/history.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 import {
   DEFAULT_GOALS,
   GOAL_TYPES,
   WEEKLY_PACE_OPTIONS,
   generateMilestones,
   buildSyncedGoals,
-} from '../../../lib/goals/goals-model.js'
-import Icon from '../../../components/ui/Icon.jsx'
-import CardIcon from '../../../components/ui/CardIcon.jsx'
+} from '../lib/goals-model.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function GoalSettingSheet({ close }) {
   const S = useStore(s => s.S)

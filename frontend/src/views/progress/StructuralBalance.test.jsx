@@ -2,12 +2,12 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
 import StructuralBalance from './StructuralBalance.jsx'
 import Stats from './Stats.jsx'
-import { buildDemoState } from '../../lib/app/demoSeed.js'
-import { TEMPLATE_LIST } from '../../lib/progression/structuralBalanceTemplates.js'
+import { buildDemoState } from '@app/lib/demoSeed.js'
+import { TEMPLATE_LIST } from '@domains/workout/lib/progression/structuralBalanceTemplates.js'
 
 const navSpy = vi.fn()
 vi.mock('react-router-dom', () => ({ useNavigate: () => navSpy }))

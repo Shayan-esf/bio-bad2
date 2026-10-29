@@ -1,11 +1,11 @@
 import { useRef, useEffect, useState, useMemo } from 'react'
-import { t, tn, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { equipmentIcon } from '../../../../components/exercises/ExerciseFilterSheet.jsx'
-import ExerciseViewToggle from '../../../../components/exercises/ExerciseViewToggle.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { useStore } from '../../../../store/core/useStore.js'
-import { EXIDX } from '../../../../lib/exercise/exercises.js'
+import { t, tn, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { equipmentIcon } from '../../components/ExerciseFilterSheet.jsx'
+import ExerciseViewToggle from '../../components/ExerciseViewToggle.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { useStore } from '@store/core/useStore.js'
+import { EXIDX } from '../../lib/exercises.js'
 
 function getSmartTopMuscles(S, availableBps = []) {
   const defaultMuscles = ['chest', 'waist', 'back']

@@ -1,14 +1,14 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { t, baseLang, getLang } from '../../lib/i18n/i18n.js'
-import { todayISO } from '../../lib/i18n/format.js'
-import PageHeader from '../../components/ui/PageHeader.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import {
   dayNoteOf,
   withDayNote,
-} from '../../lib/workout/day-notes.js'
+} from '@domains/workout/lib/day-notes.js'
 import {
   DailyNoteDateStrip,
   DailyNoteEnergySection,
@@ -17,7 +17,7 @@ import {
   DailyNoteContextSection,
   DailyNoteReflectionSection,
   DailyNoteHistorySection,
-} from '../../domains/today/features/daily-note/index.js'
+} from '@domains/today/features/daily-note/index.js'
 
 export default function DailyNotesView() {
   const isFa = baseLang(getLang()) === 'fa'

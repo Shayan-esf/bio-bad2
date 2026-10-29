@@ -2,14 +2,14 @@ import { useMemo, useState } from 'react'
 import {
   hasEffort, hasEstimableEffort, displayScale, scaleName, toScale, effortSummary, effortWeeks,
   effortHistogram, HARD_RIR, MIN_RATED
-} from '../../../../lib/progression/effort.js'
-import { anchorsByWorkout, resolveSetRir, LB_TO_KG } from '../../../../lib/progression/recovery.js'
-import { fmtNum } from '../../../../lib/i18n/format.js'
-import { t, getLang, baseLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import LineChart from '../../../../components/charts/LineChart.jsx'
-import { Segmented } from '../../../../components/ui/controls.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
+} from '../../../workout/lib/progression/effort.js'
+import { anchorsByWorkout, resolveSetRir, LB_TO_KG } from '../../../workout/lib/progression/recovery.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
+import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import LineChart from '@shared/ui/charts/LineChart.jsx'
+import { Segmented } from '@shared/ui/controls.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 
 function profileBodyweightKg(S) {
   const entries = S.bodyweight || []

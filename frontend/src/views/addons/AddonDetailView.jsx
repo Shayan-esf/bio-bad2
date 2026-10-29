@@ -1,16 +1,16 @@
 import { useState, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { baseLang, getLang } from '../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
-import Icon from '../../components/ui/Icon.jsx'
-import { confirmSheet } from '../../sheets.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { confirmSheet } from '@app/sheets.jsx'
 import {
   addonById,
   ADDON_ACCESS,
   ADDON_NEEDS,
-} from '../../lib/addons/addons-data.js'
+} from '@domains/addons/lib/addons-data.js'
 import {
   addonStatusOf,
   isAddonActive,
@@ -18,8 +18,8 @@ import {
   toggleAddon,
   removeAddon,
   ADDON_STATUS,
-} from '../../lib/addons/addon-store.js'
-import { isLocalhost } from '../../lib/app/dev-auth.js'
+} from '@domains/addons/lib/addon-store.js'
+import { isLocalhost } from '@app/lib/dev-auth.js'
 import AddonPreview from './AddonPreview.jsx'
 
 export default function AddonDetailView() {

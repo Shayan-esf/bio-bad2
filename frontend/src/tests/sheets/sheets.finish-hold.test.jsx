@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { finishWorkout, finishWorkoutSheet } from '../../sheets.jsx'
-import { EXDB } from '../../lib/exercise/exercises-data.js'
+import { finishWorkout, finishWorkoutSheet } from '../../app/sheets.jsx'
+import { EXDB } from '../../domains/exercises/lib/exercises-data.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const S = () => useStore.getState().S

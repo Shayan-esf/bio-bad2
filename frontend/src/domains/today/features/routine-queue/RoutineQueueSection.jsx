@@ -1,8 +1,8 @@
-import { t } from '../../../../lib/i18n/i18n.js'
-import { todayISO } from '../../../../lib/i18n/format.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import QueueRow from '../../../../components/plan/QueueRow.jsx'
+import { t } from '@shared/lib/i18n/i18n.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { QueueRow } from '../../../plan/index.js'
 
 // A coach week / rotation pass waiting in the queue. QueueRow renders the whole
 // progress row itself (it reads queueView internally), so it is mounted once —

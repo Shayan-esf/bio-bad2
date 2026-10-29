@@ -1,8 +1,8 @@
-import { measurementEntryHasValues, toMeasurementDisplay } from '../../../../lib/history/measurements.js'
-import { tappable } from '../../../../lib/hooks/use-sheet-keyboard.js'
-import { t, getLang, baseLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { measurementEntryHasValues, toMeasurementDisplay } from '../../../workout/lib/history/measurements.js'
+import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
+import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function BodyMeasurementsCard({ S, nav }) {
   const isFa = baseLang(getLang()) === 'fa'

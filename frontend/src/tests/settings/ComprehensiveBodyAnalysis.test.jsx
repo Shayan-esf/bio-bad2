@@ -3,8 +3,8 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useStore } from '../../store/core/useStore.js'
-import { OCCUPATION_OPTIONS } from '../../lib/profile/profile-model.js'
-import ComprehensiveBodyAnalysisSheet from '../../views/settings/ComprehensiveBodyAnalysisSheet.jsx'
+import { OCCUPATION_OPTIONS } from '../../shared/lib/profile/profile-model.js'
+import ComprehensiveBodyAnalysisSheet from '../../domains/weight/components/ComprehensiveBodyAnalysisSheet.jsx'
 
 describe('ComprehensiveBodyAnalysisSheet', () => {
   let container

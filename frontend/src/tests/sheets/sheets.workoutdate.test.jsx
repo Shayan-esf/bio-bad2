@@ -7,9 +7,9 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { workoutDateSheet, workoutDetailSheet, workoutDurationSheet } from '../../sheets.jsx'
-import { backfillStart } from '../../lib/history/backfill.js'
-import { startTimeOf } from '../../lib/workout/workout-date.js'
+import { workoutDateSheet, workoutDetailSheet, workoutDurationSheet } from '../../app/sheets.jsx'
+import { backfillStart } from '../../domains/workout/lib/history/backfill.js'
+import { startTimeOf } from '../../domains/workout/lib/workout-date.js'
 
 const mounted = []
 function render(open) {

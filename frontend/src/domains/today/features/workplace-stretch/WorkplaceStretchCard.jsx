@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Icon from '../../../../components/ui/Icon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 import { buildStretchRoutines } from './workplace-stretch-data.js'
 import { useCompanionStore } from '../../../companion/store/companion-store.js'
 import { DeskWorkerMascotSvg, MorningMascotSvg } from './MascotDeskAvatars.jsx'

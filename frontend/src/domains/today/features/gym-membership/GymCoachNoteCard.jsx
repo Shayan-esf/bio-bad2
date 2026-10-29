@@ -1,4 +1,4 @@
-import Icon from '../../../../components/ui/Icon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function GymCoachNoteCard({
   membership,

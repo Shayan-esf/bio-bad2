@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { useStore } from '../../../../store/core/useStore.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { fmtNum } from '../../../../lib/i18n/format.js'
-import { best1RM, formulaOf } from '../../../../lib/progression/onerm.js'
-import { calculate1RMProgress } from '../../../../lib/goals/goals-model.js'
-import { goalSheet } from '../../../../sheets.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
+import { best1RM, formulaOf } from '../../../workout/lib/progression/onerm.js'
+import { calculate1RMProgress } from '../../../goals/lib/goals-model.js'
+import { goalSheet } from '@app/sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function StrengthTargetCard() {
   const S = useStore(s => s.S)

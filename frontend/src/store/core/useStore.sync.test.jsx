@@ -6,13 +6,13 @@
    pulled; coming back to the tab pulls. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn() }))
 const { toast } = vi.hoisted(() => ({ toast: vi.fn() }))
 vi.mock('../ui/useUI.js', () => ({ useUI: { getState: () => ({ toast }) } }))
 
-import { api } from '../../lib/api/api.js'
+import { api } from '@shared/api/api.js'
 import { DEF, useStore } from './useStore.js'
-import { editCompletedSession } from '../../lib/workout/session-edit.js'
+import { editCompletedSession } from '@domains/workout/lib/session-edit.js'
 
 const clone = value => JSON.parse(JSON.stringify(value))
 const routine = id => ({ id, name: id, ex: [] })

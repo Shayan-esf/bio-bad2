@@ -7,12 +7,12 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { EXIDX, registerCustom } from '../../lib/exercise/exercises.js'
+import { EXIDX, registerCustom } from '../../domains/exercises/lib/exercises.js'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { _setLangState } from '../../lib/i18n/i18n-core.js'
-import { bindUI } from '../../components/ui/controls.jsx'
-import { customExSheet } from '../../sheets.jsx'
+import { _setLangState } from '../../shared/lib/i18n/i18n-core.js'
+import { bindUI } from '../../shared/ui/controls.jsx'
+import { customExSheet } from '../../app/sheets.jsx'
 
 bindUI(useUI)   // the multi-select rows open their sheet through the shared controls
 

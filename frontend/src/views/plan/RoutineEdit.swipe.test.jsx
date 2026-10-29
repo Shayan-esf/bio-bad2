@@ -10,16 +10,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const sheets = vi.hoisted(() => ({
   exConfigSheet: vi.fn(), exercisePicker: vi.fn(), glyphPicker: vi.fn(), confirmSheet: vi.fn(),
 }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), beacon: vi.fn(), appBase: () => '/' }))
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
-vi.mock('../../sheets.jsx', () => sheets)
-vi.mock('../../components/media/Media.jsx', () => ({ Thumb: ({ ex }) => <span data-thumb={ex.id} /> }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), beacon: vi.fn(), appBase: () => '/' }))
+vi.mock('@app/lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
+vi.mock('@app/sheets.jsx', () => sheets)
+vi.mock('@domains/media/components/Media.jsx', () => ({ Thumb: ({ ex }) => <span data-thumb={ex.id} /> }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({ default: () => null }))
 
 import RoutineEdit, { ROUTINE_LONG_PRESS_MS, removeRoutineExercise } from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { closeOpenRow } from '../../lib/hooks/use-swipe-row.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { closeOpenRow } from '@shared/hooks/use-swipe-row.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const clone = value => JSON.parse(JSON.stringify(value))

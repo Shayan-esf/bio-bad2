@@ -3,11 +3,11 @@
 // the old time, and resuming books the push again for the new one. The timed hold is its own timer.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
 const { beep, chime } = vi.hoisted(() => ({ beep: vi.fn(), chime: vi.fn() }))
-vi.mock('../../lib/app/sound.js', () => ({ beep, chime, vibrate: vi.fn(), alertBuzz: vi.fn() }))
+vi.mock('@app/lib/sound.js', () => ({ beep, chime, vibrate: vi.fn(), alertBuzz: vi.fn() }))
 
-import { api } from '../../lib/api/api.js'
+import { api } from '@shared/api/api.js'
 import { useUI } from './useUI.js'
 import { useStore } from '../core/useStore.js'
 

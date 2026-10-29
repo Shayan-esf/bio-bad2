@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo, useDeferredValue, useRef } from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { useUI } from '../../../store/ui/useUI.js'
-import { useStore } from '../../../store/core/useStore.js'
-import { api } from '../../../lib/api/api.js'
-import { confirmSheet, exerciseDetailSheet } from '../../../sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { useUI } from '@store/ui/useUI.js'
+import { useStore } from '@store/core/useStore.js'
+import { api } from '@shared/api/api.js'
+import { confirmSheet, exerciseDetailSheet } from '@app/sheets.jsx'
 import {
   allExercises,
   BODYPARTS,
@@ -14,11 +14,11 @@ import {
   setServerExercises,
   isCustomEx,
   isVideoSrc,
-} from '../../../lib/exercise/exercises.js'
-import { ALL_EQUIPMENT } from '../../../lib/exercise/equipment.js'
-import { MUSCLES, MUSCLE_NAME } from '../../../lib/exercise/muscles.js'
-import { t } from '../../../lib/i18n/i18n.js'
-import { exerciseNameFor } from '../../../lib/i18n/i18n-core.js'
+} from '@domains/exercises/lib/exercises.js'
+import { ALL_EQUIPMENT } from '@domains/exercises/lib/equipment.js'
+import { MUSCLES, MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
+import { t } from '@shared/lib/i18n/i18n.js'
+import { exerciseNameFor } from '@shared/lib/i18n/i18n-core.js'
 
 const DIFFICULTY_MAP = {
   beginner: { label: 'مبتدی', color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)', border: 'rgba(16, 185, 129, 0.3)' },

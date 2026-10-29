@@ -1,14 +1,14 @@
 import React, { useState } from 'react'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { buildComprehensiveAnalysis } from '../../../../lib/profile/body-analysis.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { buildComprehensiveAnalysis } from '../../../stats/lib/body-analysis.js'
 import {
   FITNESS_GOALS,
   MUSCLE_ZONES_FRONT,
   MUSCLE_ZONES_BACK,
-} from '../../../../lib/profile/profile-model.js'
-import { useUI } from '../../../../store/ui/useUI.js'
-import ComprehensiveBodyAnalysisSheet from '../../../../views/settings/ComprehensiveBodyAnalysisSheet.jsx'
+} from '@shared/lib/profile/profile-model.js'
+import { useUI } from '@store/ui/useUI.js'
+import ComprehensiveBodyAnalysisSheet from '../../components/ComprehensiveBodyAnalysisSheet.jsx'
 import BioTitanMascot from './BioTitanMascot.jsx'
 import BodyGaugesAndTablesWidget from './BodyGaugesAndTablesWidget.jsx'
 import BodyMetabolismChartsWidget from './BodyMetabolismChartsWidget.jsx'

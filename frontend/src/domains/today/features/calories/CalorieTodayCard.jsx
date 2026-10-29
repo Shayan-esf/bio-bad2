@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { calculateDayTotals, calculatePaceStatus } from '../../../calories/calorie-model.js'
-import { toFaNum } from '../../../calories/calorie-data.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { calculateDayTotals, calculatePaceStatus } from '../../../nutrition/features/calories/calorie-model.js'
+import { toFaNum } from '../../../nutrition/features/calories/calorie-data.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 import CalorieFlameRing3d from './CalorieFlameRing3d.jsx'
 
 export default function CalorieTodayCard({ S, todayISO }) {

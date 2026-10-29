@@ -7,8 +7,8 @@ import { resolve } from 'node:path'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Library from './Library.jsx'
-import { EXDB } from '../../lib/exercise/exercises.js'
-import { CASED_NAME_LANGS, EXERCISE_NAME_LANGS, _setLangState } from '../../lib/i18n/i18n-core.js'
+import { EXDB } from '@domains/exercises/lib/exercises.js'
+import { CASED_NAME_LANGS, EXERCISE_NAME_LANGS, _setLangState } from '@shared/lib/i18n/i18n-core.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -17,13 +17,13 @@ const mocks = vi.hoisted(() => {
   state.snapshot = () => ({ S: state.S, user: null, update: mut => { const next = structuredClone(state.S); mut(next); state.S = next } })
   return state
 })
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const useStore = selector => selector ? selector(mocks.snapshot()) : mocks.snapshot()
   useStore.getState = mocks.snapshot
   return { useStore }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../sheets.jsx', () => ({ exerciseDetailSheet: vi.fn(), addToRoutineSheet: vi.fn(), customExSheet: vi.fn() }))
+vi.mock('@app/sheets.jsx', () => ({ exerciseDetailSheet: vi.fn(), addToRoutineSheet: vi.fn(), customExSheet: vi.fn() }))
 
 const mounted = []
 function render() {
@@ -35,7 +35,7 @@ function render() {
   return host
 }
 const names = host => [...host.querySelectorAll('.item .tt')].map(el => el.textContent).slice(1)   // drop "Create your own"
-const cssSource = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
+const cssSource = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
 
 beforeEach(() => {
   mocks.S = { unit: 'kg', lang: 'en', routines: [], workouts: [], customEx: [], exWeights: {}, equipProfiles: [], activeEquipId: null, equipFilterOn: false }
@@ -91,12 +91,12 @@ describe('Library favourites', () => {
 // #290 took the title-casing off every translated name; the packs stored lower-case then read
 // lower-case down the whole list. Only German's own casing is left alone.
 describe('Library exercise-name casing per language', () => {
-  const packs = import.meta.glob('../../exercise-names/*.js', { eager: true, import: 'default' })
+  const packs = import.meta.glob('../../data/i18n/exercise-names/*.js', { eager: true, import: 'default' })
   afterEach(() => _setLangState('en', {}, null, null))
 
   for (const lang of EXERCISE_NAME_LANGS) {
     it(`${lang}: every translated row is ${CASED_NAME_LANGS.includes(lang) ? 'left in its own casing' : 'title-cased'}`, () => {
-      const pack = packs[`../../exercise-names/${lang}.js`]
+      const pack = packs[`../../data/i18n/exercise-names/${lang}.js`]
       _setLangState(lang, {}, null, pack)
       // Starred so they render on the first page: a partial pack may not cover the first rows.
       mocks.S.favEx = Object.keys(pack).slice(0, 3)
@@ -132,7 +132,7 @@ describe('Library header count', () => {
   })
 
   it('uses the language\'s own plural forms (Russian: 1 своё, 2 своих, 5 своих)', async () => {
-    const { default: ru } = await import('../../locales/ru.js')
+    const { default: ru } = await import('@data/i18n/locales/ru.js')
     _setLangState('ru', ru, null, null)
     const forms = ru['{1} animated exercises + {0} of your own']
     expect(typeof forms).toBe('object')

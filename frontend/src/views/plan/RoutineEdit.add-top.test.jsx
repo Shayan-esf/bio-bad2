@@ -7,15 +7,15 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
-vi.mock('../../sheets.jsx', () => ({ exConfigSheet: vi.fn(), exercisePicker: vi.fn(), glyphPicker: vi.fn(), confirmSheet: vi.fn() }))
-vi.mock('../../components/media/Media.jsx', () => ({ Thumb: () => null }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
+vi.mock('@app/sheets.jsx', () => ({ exConfigSheet: vi.fn(), exercisePicker: vi.fn(), glyphPicker: vi.fn(), confirmSheet: vi.fn() }))
+vi.mock('@domains/media/components/Media.jsx', () => ({ Thumb: () => null }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({ default: () => null }))
 
 import RoutineEdit from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { exercisePicker, exConfigSheet } from '../../sheets.jsx'
-import { EXIDX } from '../../lib/exercise/exercises.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { exercisePicker, exConfigSheet } from '@app/sheets.jsx'
+import { EXIDX } from '@domains/exercises/lib/exercises.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 let root, host

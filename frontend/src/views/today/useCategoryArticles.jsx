@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { api } from '../../lib/api/api.js'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+import { api } from '@shared/api/api.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 const CATEGORY_META = {
   readiness: {

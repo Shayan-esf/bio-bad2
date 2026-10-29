@@ -7,18 +7,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn(), useParams: () => ({}) }))
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), beacon: vi.fn(), appBase: () => '/' }))
-vi.mock('../../components/media/Media.jsx', () => ({ Thumb: () => null }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
+vi.mock('@app/lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), beacon: vi.fn(), appBase: () => '/' }))
+vi.mock('@domains/media/components/Media.jsx', () => ({ Thumb: () => null }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({ default: () => null }))
 
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
 import { deleteRoutineWithUndo, takeOutOfLoop } from './Plan.jsx'
 import { removeRoutineExercise } from './RoutineEdit.jsx'
-import { mergeStates, stampChange } from '../../lib/sync/sync-merge.js'
-import { saveRotation } from '../../lib/workout/rotation.js'
-import { stampPut } from '../../../../api/sync-stamps.js'
+import { mergeStates, stampChange } from '@domains/sync/lib/sync-merge.js'
+import { saveRotation } from '@domains/workout/lib/rotation.js'
+import { stampPut } from '@server/sync-stamps.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const S = () => useStore.getState().S

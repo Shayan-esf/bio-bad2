@@ -7,21 +7,21 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ native: null }))
-vi.mock('../../lib/app/mobile.js', async importOriginal => ({ ...(await importOriginal()), MOBILE: true }))
-vi.mock('../../lib/workout/rest-alert.js', () => ({
+vi.mock('@app/lib/mobile.js', async importOriginal => ({ ...(await importOriginal()), MOBILE: true }))
+vi.mock('@domains/workout/lib/rest-alert.js', () => ({
   armRestAlert: vi.fn(() => Promise.resolve(true)),
   holdRestAlert: vi.fn(),
   disarmRestAlert: vi.fn(),
   bindNativeRest: vi.fn(cb => { h.native = cb }),
 }))
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
+vi.mock('@app/lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
 
 import { useUI } from './useUI.js'
 import { useStore } from '../core/useStore.js'
-import { api } from '../../lib/api/api.js'
-import { armRestAlert, disarmRestAlert, holdRestAlert } from '../../lib/workout/rest-alert.js'
-import { beep, chime } from '../../lib/app/sound.js'
+import { api } from '@shared/api/api.js'
+import { armRestAlert, disarmRestAlert, holdRestAlert } from '@domains/workout/lib/rest-alert.js'
+import { beep, chime } from '@app/lib/sound.js'
 
 const hide = hidden => {
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })

@@ -4,11 +4,11 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Workout from './Workout.jsx'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { _setLangState } from '../../lib/i18n/i18n-core.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
+vi.mock('@app/lib/sound.js', () => ({ beep: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 let root, container

@@ -1,61 +1,61 @@
 import { useEffect, useRef, useState, forwardRef, useSyncExternalStore } from 'react'
 import { useNavigate, useParams, useLocation, Navigate } from 'react-router-dom'
-import { useStore, DEF, hasData } from '../../store/core/useStore.js'
-import { healthStatus, loadHealth, enableHealth, disableHealth, openHealthConnect, onHealthChange } from '../../lib/app/health-sync.js'
-import { workoutControls } from '../../lib/workout/workout-controls.js'
-import { speedUnitOf } from '../../lib/progression/speed.js'
-import { formulaOf, FORMULA_NAMES } from '../../lib/progression/onerm.js'
-import { copyText } from '../../lib/app/clipboard.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, SATURDAY, fmtPlate } from '../../lib/i18n/format.js'
-import { inventoryFor, ownsPlates } from '../../lib/workout/plates.js'
-import { newProfile } from '../../lib/exercise/equipment.js'
-import { dumbbellsOf } from '../../lib/exercise/dumbbells.js'
-import { effortOf } from '../../lib/history/history.js'
-import { figureOf } from '../../lib/exercise/exercises.js'
-import { unlock, chime, playOnSilentSupported, vibrateSupported, appleTouchDevice } from '../../lib/app/sound.js'
-import { REST_SOUND_IDS, restSoundOf } from '../../lib/workout/rest-sounds.js'
-import { scheduleModeOf, chooseFixedWeek, chooseRotation } from '../../lib/workout/rotation.js'
-import { deleteRoutine } from '../../lib/workout/routines.js'
-import PlanExerciseManagerSheet from '../../domains/plan/components/PlanExerciseManagerSheet.jsx'
-import { queueOf } from '../../lib/sync/queue.js'
-import { api, webauthnOK, passkeyRegister, passkeyError, IS_ANDROID } from '../../lib/api/api.js'
-import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '../../lib/app/push.js'
-import { wakeLockSupported } from '../../lib/app/wakelock.js'
-import { t, tn, LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, baseLang, dateLocale, getLang } from '../../lib/i18n/i18n.js'
-import { effectiveLang } from '../../lib/i18n/default-lang.js'
-import { DEMO, REPO } from '../../lib/app/demo.js'
-import { MOBILE, isAndroid, shareExport, shareExportBlob, syncReminder } from '../../lib/app/mobile.js'
-import { NUDGE_COPY, NUDGE_TONES, toneOf } from '../../lib/app/nudge.js'
-import { referencedFiles } from '../../lib/media/media-refs.js'
-import { mediaStore } from '../../lib/media/media-store.js'
-import { syncMedia, fetchToStore } from '../../lib/media/media-sync.js'
-import { getMediaStatus, subscribeMediaStatus, pendingRefCount } from '../../lib/media/media-owed.js'
-import { limitsFrom, fmtMB, MB } from '../../lib/media/media-limits.js'
-import { setRestAccent } from '../../lib/workout/rest-alert.js'
-import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../../lib/app/accent.js'
-import { checkForUpdate, downloadAndInstall } from '../../lib/app/update.js'
-import { forgetCoach } from '../../lib/coach/coach-api.js'
-import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '../../lib/progression/duration.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importSportsWatchFile, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, menuSheet, goalSheet } from '../../sheets.jsx'
-import Icon from '../../components/ui/Icon.jsx'
-import ChangelogModal from '../../components/ui/ChangelogModal.jsx'
-import { durationSheet } from '../../components/ui/DurationWheel.jsx'
-import { showsConnection, showsLocalLine } from '../../components/sync/SyncBanner.jsx'
-import BackupFolderRow, { useBackupFolder, autoBackupSubtitle } from '../../components/sync/BackupFolderRow.jsx'
-import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '../../components/sync/ServerSync.jsx'
-import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } from '../../components/auth/PasswordAuth.jsx'
-import { usePasskeys, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem } from '../../components/auth/Passkeys.jsx'
-import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, SearchField } from '../../components/ui/controls.jsx'
+import { useStore, DEF, hasData } from '@store/core/useStore.js'
+import { healthStatus, loadHealth, enableHealth, disableHealth, openHealthConnect, onHealthChange } from '@domains/health/platform/health-sync.js'
+import { workoutControls } from '@domains/workout/lib/workout-controls.js'
+import { speedUnitOf } from '@domains/workout/lib/progression/speed.js'
+import { formulaOf, FORMULA_NAMES } from '@domains/workout/lib/progression/onerm.js'
+import { copyText } from '@app/lib/clipboard.js'
+import { useUI } from '@store/ui/useUI.js'
+import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, SATURDAY, fmtPlate } from '@shared/lib/i18n/format.js'
+import { inventoryFor, ownsPlates } from '@domains/workout/lib/plates.js'
+import { newProfile } from '@domains/exercises/lib/equipment.js'
+import { dumbbellsOf } from '@domains/exercises/lib/dumbbells.js'
+import { effortOf } from '@domains/workout/lib/history/history.js'
+import { figureOf } from '@domains/exercises/lib/exercises.js'
+import { unlock, chime, playOnSilentSupported, vibrateSupported, appleTouchDevice } from '@app/lib/sound.js'
+import { REST_SOUND_IDS, restSoundOf } from '@domains/workout/lib/rest-sounds.js'
+import { scheduleModeOf, chooseFixedWeek, chooseRotation } from '@domains/workout/lib/rotation.js'
+import { deleteRoutine } from '@domains/workout/lib/routines.js'
+import PlanExerciseManagerSheet from '@domains/plan/components/PlanExerciseManagerSheet.jsx'
+import { queueOf } from '@domains/sync/lib/queue.js'
+import { api, webauthnOK, passkeyRegister, passkeyError, IS_ANDROID } from '@shared/api/api.js'
+import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '@app/lib/push.js'
+import { wakeLockSupported } from '@app/lib/wakelock.js'
+import { t, tn, LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, baseLang, dateLocale, getLang } from '@shared/lib/i18n/i18n.js'
+import { effectiveLang } from '@shared/lib/i18n/default-lang.js'
+import { DEMO, REPO } from '@app/lib/demo.js'
+import { MOBILE, isAndroid, shareExport, shareExportBlob, syncReminder } from '@app/lib/mobile.js'
+import { NUDGE_COPY, NUDGE_TONES, toneOf } from '@app/lib/nudge.js'
+import { referencedFiles } from '@domains/media/lib/media-refs.js'
+import { mediaStore } from '@domains/media/lib/media-store.js'
+import { syncMedia, fetchToStore } from '@domains/media/lib/media-sync.js'
+import { getMediaStatus, subscribeMediaStatus, pendingRefCount } from '@domains/media/lib/media-owed.js'
+import { limitsFrom, fmtMB, MB } from '@domains/media/lib/media-limits.js'
+import { setRestAccent } from '@domains/workout/lib/rest-alert.js'
+import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '@app/lib/accent.js'
+import { checkForUpdate, downloadAndInstall } from '@app/lib/update.js'
+import { forgetCoach } from '@domains/coaching/lib/coach/coach-api.js'
+import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '@domains/workout/lib/progression/duration.js'
+import { starterPlanSheet, confirmSheet, importFromApp, importSportsWatchFile, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, menuSheet, goalSheet } from '@app/sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import ChangelogModal from '@shared/ui/ChangelogModal.jsx'
+import { durationSheet } from '@shared/ui/DurationWheel.jsx'
+import { showsConnection, showsLocalLine } from '@domains/sync/components/SyncBanner.jsx'
+import BackupFolderRow, { useBackupFolder, autoBackupSubtitle } from '@domains/sync/components/BackupFolderRow.jsx'
+import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '@domains/sync/components/ServerSync.jsx'
+import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } from '@domains/auth/components/PasswordAuth.jsx'
+import { usePasskeys, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem } from '@domains/auth/components/Passkeys.jsx'
+import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, SearchField } from '@shared/ui/controls.jsx'
 import { PAGES, ROOT_GROUPS, pageVisible, searchSettings, pageTrail } from './settings-pages.js'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
-import { activeAddonsCount } from '../../lib/addons/addon-store.js'
-import SubscriptionManagementView from './SubscriptionManagementView.jsx'
-import { PLAN_TIERS, getActivePlanTiers, DEFAULT_SUBSCRIPTION, effectiveSubscription } from '../../lib/subscription/subscription.js'
-import AddonCube3dSvg from '../../components/ui/AddonCube3dSvg.jsx'
-import GemDiamond3dSvg from '../../components/ui/GemDiamond3dSvg.jsx'
-import CoachWhistle3dSvg from '../../components/ui/CoachWhistle3dSvg.jsx'
-import SubscriptionGem from '../../components/subscription/SubscriptionGem.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { activeAddonsCount } from '@domains/addons/lib/addon-store.js'
+import SubscriptionManagementView from '../subscription/SubscriptionManagementView.jsx'
+import { PLAN_TIERS, getActivePlanTiers, DEFAULT_SUBSCRIPTION, effectiveSubscription } from '@domains/subscription/lib/subscription.js'
+import AddonCube3dSvg from '@shared/ui/AddonCube3dSvg.jsx'
+import GemDiamond3dSvg from '@shared/ui/GemDiamond3dSvg.jsx'
+import CoachWhistle3dSvg from '@shared/ui/CoachWhistle3dSvg.jsx'
+import SubscriptionGem from '@domains/subscription/components/SubscriptionGem.jsx'
 import {
   profileOf,
   calculateProfileCompletion,
@@ -64,17 +64,17 @@ import {
   FITNESS_GOALS,
   SPECIALTY_OPTIONS,
   withProfileUpdated,
-} from '../../lib/profile/profile-model.js'
+} from '@shared/lib/profile/profile-model.js'
 import ProfileCompletionSheet from './ProfileCompletionSheet.jsx'
-import ComprehensiveBodyAnalysisSheet from './ComprehensiveBodyAnalysisSheet.jsx'
+import ComprehensiveBodyAnalysisSheet from '@domains/weight/components/ComprehensiveBodyAnalysisSheet.jsx'
 import ProfileSettingsHub from './ProfileSettingsHub.jsx'
 import AccountInfoSheet from './AccountInfoSheet.jsx'
-import DedicatedCoachSheet from './DedicatedCoachSheet.jsx'
-import HealthConnectModalSheet from './HealthConnectModalSheet.jsx'
+import DedicatedCoachSheet from '@domains/coaching/components/DedicatedCoachSheet.jsx'
+import HealthConnectModalSheet from '@domains/health/components/HealthConnectModalSheet.jsx'
 import NotificationsCard from './NotificationsCard.jsx'
-import { CharacterAvatar, AvatarPickerSheet, AVATAR_CHARACTERS } from '../../lib/profile/avatar-bank.jsx'
-import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
-import { getGhostCoach, isCoachUser } from '../../lib/trainer/trainer.js'
+import { CharacterAvatar, AvatarPickerSheet, AVATAR_CHARACTERS } from '@domains/companion/lib/avatar-bank.jsx'
+import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
+import { getGhostCoach, isCoachUser } from '@domains/coaching/lib/trainer/trainer.js'
 import ConnectedGymsView from './gyms/ConnectedGymsView.jsx'
 
 /* Settings (v1.3.11). The root is one screen: an account card, eleven rows that each open a page
@@ -322,7 +322,7 @@ export default function Settings({ page = null, find = null, via = null }) {
     setIsExportingBackup(true)
     toast(lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان کامل...' : 'Preparing full backup...')
     try {
-      const { exportBackupZip } = await import('../../lib/sync/backup-media.js')
+      const { exportBackupZip } = await import('@domains/sync/lib/backup-media.js')
       const st = useStore.getState()
       const signedIn = !!(st.user && st.config?.media)
       let out
@@ -347,11 +347,11 @@ export default function Settings({ page = null, find = null, via = null }) {
     setIsImportingBackup(true)
     let read
     try {
-      const { readBackupFile } = await import('../../lib/sync/backup-media.js')
+      const { readBackupFile } = await import('@domains/sync/lib/backup-media.js')
       read = await readBackupFile(f)
     } catch (e) {
       setIsImportingBackup(false)
-      const { backupImportError } = await import('../../lib/sync/backup-media.js')
+      const { backupImportError } = await import('@domains/sync/lib/backup-media.js')
       toast(backupImportError(e)); return
     }
     setIsImportingBackup(false)
@@ -360,7 +360,7 @@ export default function Settings({ page = null, find = null, via = null }) {
       setIsImportingBackup(true)
       try {
         if (read.files.length) {
-          const { storeBackupMedia } = await import('../../lib/sync/backup-media.js')
+          const { storeBackupMedia } = await import('@domains/sync/lib/backup-media.js')
           await storeBackupMedia(read.files, { limits: limitsFrom(useStore.getState().config) })
         }
         importBackup(read.state, { mergeWith })

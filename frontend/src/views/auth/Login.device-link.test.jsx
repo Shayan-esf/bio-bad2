@@ -18,24 +18,24 @@ const mocks = vi.hoisted(() => {
   })
   return state
 })
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const useStore = selector => selector ? selector(mocks.snapshot()) : mocks.snapshot()
   useStore.getState = mocks.snapshot
   return { useStore, hasData: () => false }
 })
-vi.mock('../../store/ui/useUI.js', () => {
+vi.mock('@store/ui/useUI.js', () => {
   const snap = () => ({ toast: vi.fn(), openSheet: render => { mocks.sheets.push(render); return {} } })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap
   return { useUI }
 })
-vi.mock('../../lib/api/api.js', () => ({
+vi.mock('@shared/api/api.js', () => ({
   webauthnOK: () => mocks.webauthn, passkeyLogin: vi.fn(), passkeyRegister: vi.fn(), BIO: 'your fingerprint', bio: () => 'your fingerprint',
   api: vi.fn(), passkeyAssertion: vi.fn(), passwordLogin: vi.fn(), passwordRegister: vi.fn(), passwordResetRedeem: vi.fn(),
   createPasskey: vi.fn(),
 }))
-vi.mock('../../lib/app/demo.js', () => ({ DEMO: false, REPO: 'https://example.invalid' }))
-vi.mock('../../sheets.jsx', () => ({ askAddDeviceData: vi.fn(), confirmSheet: vi.fn() }))
+vi.mock('@app/lib/demo.js', () => ({ DEMO: false, REPO: 'https://example.invalid' }))
+vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: vi.fn(), confirmSheet: vi.fn() }))
 
 const mounted = []
 function mount(el) {

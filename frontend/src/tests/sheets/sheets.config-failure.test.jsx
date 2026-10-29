@@ -2,11 +2,11 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { EXDB } from '../../lib/exercise/exercises.js'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exConfigSheet, setsLine } from '../../sheets.jsx'
-import { bindUI } from '../../components/ui/controls.jsx'
+import { exConfigSheet, setsLine } from '../../app/sheets.jsx'
+import { bindUI } from '../../shared/ui/controls.jsx'
 
 // Sets to failure: "Last set to failure" on the exercise's settings, written only when on.
 const ex = EXDB.find(e => e.id === '0009')

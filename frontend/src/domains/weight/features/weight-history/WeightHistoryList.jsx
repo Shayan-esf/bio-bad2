@@ -1,8 +1,8 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { fmtNum, fmtDate } from '../../../../lib/i18n/format.js'
-import { bwDeltaColor } from '../../../../sheets.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum, fmtDate } from '@shared/lib/i18n/format.js'
+import { bwDeltaColor } from '@app/sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function WeightHistoryList({
   weeks,

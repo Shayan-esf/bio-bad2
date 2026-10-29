@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
-import { fmtNum } from '../../../../lib/i18n/format.js'
-import { t, useLang, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { fmtNum } from '@shared/lib/i18n/format.js'
+import { t, useLang, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
   useLang()

@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { addRoutineToSessionSheet, workoutDetailSheet } from '../../sheets.jsx'
-import { EXDB } from '../../lib/exercise/exercises.js'
+import { addRoutineToSessionSheet, workoutDetailSheet } from '../../app/sheets.jsx'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const ids = EXDB.filter(e => e.bp !== 'cardio').slice(0, 4).map(e => e.id)

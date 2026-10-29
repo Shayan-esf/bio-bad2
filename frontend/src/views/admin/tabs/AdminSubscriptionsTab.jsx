@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import AdminSubscription from '../AdminSubscription.jsx'
 import AdminSubscriptionCodes from './AdminSubscriptionCodes.jsx'
-import Icon from '../../../components/ui/Icon.jsx'
-import { BIOPOD_ADDONS, ADDON_ACCESS } from '../../../lib/addons/addons-data.js'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { formatToman } from '../../../lib/i18n/format.js'
-import { api } from '../../../lib/api/api.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { BIOPOD_ADDONS, ADDON_ACCESS } from '@domains/addons/lib/addons-data.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { formatToman } from '@shared/lib/i18n/format.js'
+import { api } from '@shared/api/api.js'
 
 export default function AdminSubscriptionsTab() {
   const [subTab, setSubTab] = useState('plans') // plans | codes | addons | history

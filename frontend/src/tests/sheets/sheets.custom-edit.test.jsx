@@ -7,13 +7,13 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 
-import { registerCustom } from '../../lib/exercise/exercises.js'
+import { registerCustom } from '../../domains/exercises/lib/exercises.js'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { _setLangState } from '../../lib/i18n/i18n-core.js'
-import { bindUI } from '../../components/ui/controls.jsx'
-import { Thumb } from '../../components/media/Media.jsx'
-import { customExSheet, exerciseDetailSheet, exConfigSheet } from '../../sheets.jsx'
+import { _setLangState } from '../../shared/lib/i18n/i18n-core.js'
+import { bindUI } from '../../shared/ui/controls.jsx'
+import { Thumb } from '../../domains/media/components/Media.jsx'
+import { customExSheet, exerciseDetailSheet, exConfigSheet } from '../../app/sheets.jsx'
 
 bindUI(useUI)
 

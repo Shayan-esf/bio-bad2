@@ -2,25 +2,25 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import React, { act } from 'react'
-import { LANGS, DERIVED_LOCALES } from '../../lib/i18n/i18n-core.js'
+import { LANGS, DERIVED_LOCALES } from '@shared/lib/i18n/i18n-core.js'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RoutineEdit from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { _setLangState } from '../../lib/i18n/i18n-core.js'
-import de from '../../locales/de.js'
-import { buildPlanBundle, parsePlan } from '../../lib/workout/plan-share.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
+import de from '@data/i18n/locales/de.js'
+import { buildPlanBundle, parsePlan } from '@domains/workout/lib/plan-share.js'
 
-const cssSource = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
+const cssSource = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
 
 const mocks = vi.hoisted(() => ({ exConfigSheet: vi.fn() }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
+vi.mock('@app/sheets.jsx', () => ({
   glyphPicker: vi.fn(), exercisePicker: vi.fn(), exConfigSheet: mocks.exConfigSheet, confirmSheet: vi.fn()
 }))
-vi.mock('../../components/media/Media.jsx', () => ({ Thumb: () => null }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
+vi.mock('@domains/media/components/Media.jsx', () => ({ Thumb: () => null }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({ default: () => null }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const clone = value => JSON.parse(JSON.stringify(value))
@@ -281,7 +281,7 @@ describe('routine move controls', () => {
 })
 
 describe('routine move-control locale coverage', () => {
-  const packs = import.meta.glob('../../locales/*.js', { eager: true, import: 'default' })
+  const packs = import.meta.glob('../../data/i18n/locales/*.js', { eager: true, import: 'default' })
 
   it('defines both accessible names in every non-English locale pack', () => {
     expect(Object.keys(packs)).toHaveLength(Object.keys(LANGS).filter(c => c !== 'en' && !DERIVED_LOCALES[c]).length)

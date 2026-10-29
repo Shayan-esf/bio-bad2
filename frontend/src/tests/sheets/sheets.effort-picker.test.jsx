@@ -9,7 +9,7 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useUI } from '../../store/ui/useUI.js'
-import { effortPickerSheet } from '../../sheets.jsx'
+import { effortPickerSheet } from '../../app/sheets.jsx'
 
 const mounted = []
 

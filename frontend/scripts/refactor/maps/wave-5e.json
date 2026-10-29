@@ -1,0 +1,14 @@
+[
+  { "from": "src/lib/readiness", "to": "src/domains/health/lib/readiness" },
+  { "from": "src/lib/sleep", "to": "src/domains/health/lib/sleep" },
+  { "from": "src/app/lib/health-api.js", "to": "src/domains/health/platform/health-api.js" },
+  { "from": "src/app/lib/health-connect.js", "to": "src/domains/health/platform/health-connect.js" },
+  { "from": "src/app/lib/health-connect.test.js", "to": "src/domains/health/platform/health-connect.test.js" },
+  { "from": "src/app/lib/health-provider.js", "to": "src/domains/health/platform/health-provider.js" },
+  { "from": "src/app/lib/health-provider.test.js", "to": "src/domains/health/platform/health-provider.test.js" },
+  { "from": "src/app/lib/health-sync.js", "to": "src/domains/health/platform/health-sync.js" },
+  { "from": "src/app/lib/health-sync.test.js", "to": "src/domains/health/platform/health-sync.test.js" },
+  { "from": "src/app/lib/health-types.js", "to": "src/domains/health/platform/health-types.js" },
+  { "from": "src/app/lib/healthkit.js", "to": "src/domains/health/platform/healthkit.js" },
+  { "from": "src/app/lib/healthkit.test.js", "to": "src/domains/health/platform/healthkit.test.js" }
+]

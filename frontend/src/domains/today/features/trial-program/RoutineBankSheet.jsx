@@ -1,17 +1,17 @@
 import React, { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useStore } from '../../../../store/core/useStore.js'
-import { useUI } from '../../../../store/ui/useUI.js'
-import { profileOf } from '../../../../lib/profile/profile-model.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { vibrate } from '../../../../lib/app/sound.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { profileOf } from '@shared/lib/profile/profile-model.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { vibrate } from '@app/lib/sound.js'
+import Icon from '@shared/ui/Icon.jsx'
 import {
   getRoutineBankCatalog,
   savePlanToRoutineBank,
   applyTrialPlanToStore,
-} from '../../../../lib/workout/trial-plan.js'
+} from '../../../workout/lib/trial-plan.js'
 import TrialProgramPreviewModal from './TrialProgramPreviewModal.jsx'
 
 export default function RoutineBankSheet({ close }) {

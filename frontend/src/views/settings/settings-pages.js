@@ -5,8 +5,8 @@
 // are the English keys the pages render with t(), so a search hit can find its row on the page
 // by the same text and flash it (views/settings/Settings.jsx). settings-pages.test.jsx renders every page
 // and checks that each entry below really is a row there.
-import { t } from '../../lib/i18n/i18n.js'
-import { ACCENT_NAMES } from '../../lib/i18n/format.js'
+import { t } from '@shared/lib/i18n/i18n.js'
+import { ACCENT_NAMES } from '@shared/lib/i18n/format.js'
 
 export const PAGES = {
   workout: { title: 'Workout', icon: 'play', tint: 'var(--green)' },

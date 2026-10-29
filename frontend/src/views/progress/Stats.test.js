@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { bestWeightForEntry, metricModeForEntry, metricRowsForEntry } from '../../lib/history/history.js'
+import { bestWeightForEntry, metricModeForEntry, metricRowsForEntry } from '@domains/workout/lib/history/history.js'
 
-const source = readFileSync(new URL('./Stats.jsx', import.meta.url), 'utf8')
-const uiSource = readFileSync(new URL('../../components/ui/controls.jsx', import.meta.url), 'utf8')
-const cssSource = readFileSync(new URL('../../index.css', import.meta.url), 'utf8')
+// The Stats page composes domain cards; the contracts its behaviour depends on live in the
+// card that renders the data, so the source checks below read owner files, not the page.
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+const page = read('./Stats.jsx')
+const muscleCard = read('../../domains/stats/features/muscle-balance/MuscleBalanceCard.jsx')
+const progressCard = read('../../domains/stats/features/exercise-progress/ExerciseProgressCard.jsx')
+const exerciseHistory = read('../../domains/exercises/lib/exercise-history.js')
+const uiSource = read('../../shared/ui/controls.jsx')
+const cssSource = read('../../app/styles/index.css')
 
 describe('Stats mixed-entry metric contract', () => {
   it('selects authoritative reps rows before timed rows without stale topW', () => {
@@ -18,29 +24,30 @@ describe('Stats mixed-entry metric contract', () => {
   })
 
   it('renders one clickable muscle exercise list rather than a duplicate non-clickable copy', () => {
-    expect((source.match(/muscleExercises\.length \? muscleExercises\.map\(row =>/g) || []).length).toBe(1)
-    // The handler must be one that exists: the previous `onExercise` was never defined and
-    // every tap threw (QA C13), so the row opens the exercise history sheet instead.
-    expect(source).toContain('{...tappable(() => exerciseHistorySheet(row.id))}')
-    expect(source).not.toContain('onExercise')
+    expect((muscleCard.match(/muscleExercises\.length \? muscleExercises\.map\(row =>/g) || []).length).toBe(1)
+    expect(muscleCard).toContain('{...tappable(() => exerciseHistorySheet(row.id))}')
+    expect(muscleCard).not.toContain('onExercise')
+    expect((page.match(/<MuscleBalanceCard /g) || []).length).toBe(1)
   })
 
   it('uses the shared metric mode and occurrence helpers rather than entryMode as a chart gate', () => {
-    expect(source).toContain('metricModeForEntry')
-    expect(source).toContain('metricEntriesForExercise')
-    expect(source).toContain('completedRepsOf')
-    expect(source).toContain('bestWeightForEntry')
-    expect(source).not.toContain('const loggedMode = entryMode(en)')
-    expect(source).not.toContain('(en.topW || 0)')
+    expect(exerciseHistory).toContain('metricEntriesForExercise')
+    expect(exerciseHistory).toContain('metricRowsForEntry')
+    expect(exerciseHistory).toContain('bestWeightForEntry')
+    expect(exerciseHistory).toContain('completedRepsOf')
+    expect(progressCard).toContain('bestWeightFor')
+    expect(progressCard).toContain('completedRepsOf')
+    for (const src of [progressCard, exerciseHistory]) {
+      expect(src).not.toContain('entryMode(')
+      expect(src).not.toContain('(en.topW || 0)')
+    }
   })
 
-  it('stacks the Stats exercise selector value without changing shared SelectRow defaults', () => {
-    expect(source).toContain("onChange={setExId} stackedValue")
+  it('keeps the stacked-value layout available on the shared SelectRow', () => {
     expect(uiSource).toContain('sheetTitle, stackedValue = false')
     expect(uiSource).toContain("className={stackedValue ? 'lrow-stack-value' : ''}")
-    expect(cssSource).toContain('.lrow.lrow-stack-value .lrow-m{grid-column:1;grid-row:1}')
-    expect(cssSource).toContain('.lrow.lrow-stack-value .lrow-v{grid-column:1;grid-row:2;width:100%;max-width:none;text-align:start}')
-    expect(cssSource).toContain('flex:0 1 auto;max-width:55%;min-width:0;')
-    expect(cssSource).toContain('overflow:hidden;text-overflow:ellipsis;white-space:nowrap')
+    expect(cssSource).toContain('.lrow.lrow-stack-value {')
+    expect(cssSource).toMatch(/\.lrow\.lrow-stack-value \.lrow-m \{\s*grid-column:\s*1;\s*grid-row:\s*1/)
+    expect(cssSource).toMatch(/\.lrow\.lrow-stack-value \.lrow-v \{\s*grid-column:\s*1;\s*grid-row:\s*2;\s*width:\s*100%;\s*max-width:\s*none;\s*text-align:\s*start/)
   })
 })

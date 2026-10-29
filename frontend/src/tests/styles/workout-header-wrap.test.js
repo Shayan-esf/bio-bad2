@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 
 describe('the workout header subtitle', () => {
   it('wraps to a second line instead of cutting the set count', () => {

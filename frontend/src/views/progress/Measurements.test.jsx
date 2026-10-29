@@ -3,7 +3,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Measurements, { BODY_METRIC_TARGETS, validateHumanMetric, NUM_REGEX } from './Measurements.jsx'
-import { DEFAULT_MEASUREMENT_KEYS } from '../../lib/history/measurements.js'
+import { DEFAULT_MEASUREMENT_KEYS } from '@domains/workout/lib/history/measurements.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -13,15 +13,15 @@ const mocks = vi.hoisted(() => {
   return state
 })
 
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const useStore = selector => selector ? selector(mocks.snapshot()) : mocks.snapshot()
   useStore.getState = mocks.snapshot
   return { useStore }
 })
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../sheets.jsx', () => ({ confirmSheet: vi.fn() }))
-vi.mock('../../components/charts/LineChart.jsx', () => ({ default: () => <div data-testid="line-chart" /> }))
+vi.mock('@app/sheets.jsx', () => ({ confirmSheet: vi.fn() }))
+vi.mock('@shared/ui/charts/LineChart.jsx', () => ({ default: () => <div data-testid="line-chart" /> }))
 
 const mounted = []
 function render() {

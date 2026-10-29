@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect } from 'vitest'
 import { progressPhotosOf, groupByDate, daysBetween, todaysWorkout } from './ProgressPhotos.jsx'
-import { todayISO } from '../../lib/i18n/format.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 
 // normalizeMediaRef (lib/media/media-refs.js) only accepts a 64-hex-char hash — workoutMediaOf drops
 // anything else, so the fixtures need real ones. A short label maps to a stable fake hash.
@@ -113,7 +113,7 @@ describe('progressPhotosOf — one file on two workouts', () => {
 
 describe('progress-photos-meta logic & filtering', () => {
   it('correctly manages photo metadata and coach sharing toggle', async () => {
-    const { getPhotoMeta, setPhotoMeta, toggleCoachShare } = await import('./lib/progress-photos-meta.js')
+    const { getPhotoMeta, setPhotoMeta, toggleCoachShare } = await import('@domains/stats/lib/progress-photos-meta.js')
     const state = {}
     expect(getPhotoMeta(state, 'p1').shareWithCoach).toBe(false)
     expect(getPhotoMeta(state, 'p1').pose).toBe('front')
@@ -128,7 +128,7 @@ describe('progress-photos-meta logic & filtering', () => {
   })
 
   it('filters photos accurately by pose, coach sharing status and search query', async () => {
-    const { filterProgressPhotos, setPhotoMeta } = await import('./lib/progress-photos-meta.js')
+    const { filterProgressPhotos, setPhotoMeta } = await import('@domains/stats/lib/progress-photos-meta.js')
     const S = { progressPhotosMeta: {} }
     const p1 = { key: 'k1', d: '2026-01-01', w: { name: 'تمرین سینه' } }
     const p2 = { key: 'k2', d: '2026-01-02', w: { name: 'تمرین پشت' } }
@@ -153,7 +153,7 @@ describe('progress-photos-meta logic & filtering', () => {
   })
 
   it('ensures checkin workout for today seamlessly when no workout exists', async () => {
-    const { ensureCheckinWorkoutForToday } = await import('./lib/progress-photos-meta.js')
+    const { ensureCheckinWorkoutForToday } = await import('@domains/stats/lib/progress-photos-meta.js')
     const state = { workouts: [] }
     const w = ensureCheckinWorkoutForToday(state, true)
     expect(w).toBeDefined()

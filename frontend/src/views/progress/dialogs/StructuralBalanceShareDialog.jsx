@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { motion } from 'framer-motion'
-import { toPersianDigits, getPersianDate } from '../../../lib/i18n/persian-date.js'
-import Icon from '../../../components/ui/Icon.jsx'
+import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function StructuralBalanceShareDialog({
   isOpen,

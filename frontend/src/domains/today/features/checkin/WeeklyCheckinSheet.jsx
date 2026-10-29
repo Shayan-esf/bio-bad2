@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { submitCheckin, fetchCheckins } from '../../../../lib/checkin/checkin-api.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { submitCheckin, fetchCheckins } from '../../lib/checkin-api.js'
 
 const JOINT_AREAS = [
   { id: 'knee', name: 'زانو' },

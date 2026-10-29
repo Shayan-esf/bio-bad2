@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { t, baseLang, getLang } from '../../../lib/i18n/i18n.js'
-import Icon from '../../../components/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import Icon from '@shared/ui/Icon.jsx'
 import { countItemSets } from '../features/routine-management/RoutineManagementSection.jsx'
 
 export default function PlanStatsBar({ S }) {

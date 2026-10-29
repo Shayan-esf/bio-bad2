@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it } from 'vitest'
-import { useUI } from '../../store/ui/useUI.js'
+import { useUI } from '@store/ui/useUI.js'
 import { openProgressCompare } from './ProgressPhotos.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

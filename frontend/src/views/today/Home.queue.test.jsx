@@ -7,14 +7,14 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { useStore } from '../../store/core/useStore.js'
-import { startFlow } from '../../sheets.jsx'
-import { todayISO, isoOf, fmtDate } from '../../lib/i18n/format.js'
+import { useStore } from '@store/core/useStore.js'
+import { startFlow } from '@app/sheets.jsx'
+import { todayISO, isoOf, fmtDate } from '@shared/lib/i18n/format.js'
 import Home from './Home.jsx'
-import { setLang } from '../../lib/i18n/i18n.js'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
   calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '',
 }))
@@ -76,7 +76,7 @@ describe('Home — coach week progress row', () => {
     mount()
     expect(chips()[0].querySelector('.qstate').textContent).toBe('Up next')
     const { readFileSync } = await import('node:fs')
-    const css = readFileSync(`${process.cwd()}/src/index.css`, 'utf8')
+    const css = readFileSync(`${process.cwd()}/src/app/styles/index.css`, 'utf8')
     expect(css).toMatch(/\.chip \.qstate\{text-transform:none\}/)
   })
 

@@ -2,17 +2,17 @@
 // and the builders that make one (fresh, restarted, loaded, restored over a server's).
 // Module-level and import-safe — the store (useStore.js) owns the behaviour; this file owns
 // the shape. Its only side effect is reading localStorage in loadState, when a copy is asked for.
-import { RTL_LANGS } from '../../lib/i18n/i18n-core.js'
-import { WC_DEFAULT } from '../../lib/workout/workout-controls.js'
-import { DEFAULT_TEMPLATE_ID } from '../../lib/progression/structuralBalanceTemplates.js'
-import { sanitizeAccent } from '../../lib/app/accent.js'
-import { DEFAULT_NUTRITION_TARGETS, DEFAULT_NUTRITION_PRESETS } from '../../lib/nutrition/nutrition.js'
-import { DEFAULT_CAFFEINE_SETTINGS } from '../../lib/caffeine/caffeine.js'
-import { DEFAULT_SUBSCRIPTION } from '../../lib/subscription/subscription.js'
-import { DEFAULT_PROFILE } from '../../lib/profile/profile-model.js'
-import { DEFAULT_GOALS } from '../../lib/goals/goals-model.js'
-import { createDefaultCalorieState, purgeDummyCalorieData } from '../../domains/calories/calorie-dataset.js'
-import { DEFAULT_TRAINER_STATE } from '../../lib/trainer/trainer-defaults.js'
+import { RTL_LANGS } from '@shared/lib/i18n/i18n-core.js'
+import { WC_DEFAULT } from '@domains/workout/lib/workout-controls.js'
+import { DEFAULT_TEMPLATE_ID } from '@domains/workout/lib/progression/structuralBalanceTemplates.js'
+import { sanitizeAccent } from '@app/lib/accent.js'
+import { DEFAULT_NUTRITION_TARGETS, DEFAULT_NUTRITION_PRESETS } from '@domains/nutrition/lib/nutrition/nutrition.js'
+import { DEFAULT_CAFFEINE_SETTINGS } from '@domains/nutrition/lib/caffeine/caffeine.js'
+import { DEFAULT_SUBSCRIPTION } from '@domains/subscription/lib/subscription.js'
+import { DEFAULT_PROFILE } from '@shared/lib/profile/profile-model.js'
+import { DEFAULT_GOALS } from '@domains/goals/lib/goals-model.js'
+import { createDefaultCalorieState, purgeDummyCalorieData } from '@shared/lib/nutrition/calorie-dataset.js'
+import { DEFAULT_TRAINER_STATE } from '@domains/coaching/lib/trainer/trainer-defaults.js'
 
 export const KEY = 'gym_state_v1'
 // Where the saved copy stands with the server: the revision it descends from, and its own `_ts`

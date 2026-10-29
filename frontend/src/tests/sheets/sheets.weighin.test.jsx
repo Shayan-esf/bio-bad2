@@ -3,7 +3,7 @@ import { act } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { startFlow } from '../../sheets.jsx'
+import { startFlow } from '../../app/sheets.jsx'
 
 // Start opens the quick weigh-in unless Settings → During a workout → "Weigh in before
 // workouts" is off (issue #137) — then the session begins at once, with no body weight on it.

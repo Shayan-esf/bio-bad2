@@ -11,27 +11,27 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
    close. Only an instance with password sign-in sends `password` on the user, and only then is
    any of this there. */
 const mocks = vi.hoisted(() => ({ answers: {}, sheets: [], posts: [], confirm: vi.fn() }))
-vi.mock('../../lib/api/api.js', () => ({
+vi.mock('@shared/api/api.js', () => ({
   api: (path, init) => {
     if (init?.method === 'POST') mocks.posts.push({ path, body: JSON.parse(init.body) })
     const key = path.split('?')[0]
     return key in mocks.answers ? Promise.resolve(mocks.answers[key]) : Promise.reject(new Error('not found'))
   }
 }))
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const snap = () => ({ user: { id: 'adm', name: 'Admin', admin: true }, S: {} })
   const useStore = selector => selector ? selector(snap()) : snap()
   useStore.getState = snap
   return { useStore }
 })
-vi.mock('../../store/ui/useUI.js', () => {
+vi.mock('@store/ui/useUI.js', () => {
   const snap = () => ({ toast: () => {}, openSheet: (render, opts) => mocks.sheets.push({ render, opts }) })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap
   return { useUI }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../sheets.jsx', () => ({ confirmSheet: (...a) => mocks.confirm(...a) }))
+vi.mock('@app/sheets.jsx', () => ({ confirmSheet: (...a) => mocks.confirm(...a) }))
 vi.mock('./AdminCoach.jsx', () => ({ default: () => null }))
 
 const mounted = []

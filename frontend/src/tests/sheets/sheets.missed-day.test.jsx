@@ -7,9 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { dayOverrideSheet, logPastWorkoutSheet, finishWorkout } from '../../sheets.jsx'
-import { markAllSetsDone } from '../../lib/history/backfill.js'
-import { EXDB } from '../../lib/exercise/exercises-data.js'
+import { dayOverrideSheet, logPastWorkoutSheet, finishWorkout } from '../../app/sheets.jsx'
+import { markAllSetsDone } from '../../domains/workout/lib/history/backfill.js'
+import { EXDB } from '../../domains/exercises/lib/exercises-data.js'
 
 const BENCH = '0025'
 const ROW = EXDB.find(e => e.id !== BENCH && e.bp === 'back' && e.eq === 'barbell').id

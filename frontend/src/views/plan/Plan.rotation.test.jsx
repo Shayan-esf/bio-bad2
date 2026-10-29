@@ -19,24 +19,24 @@ const mocks = vi.hoisted(() => {
   })
   return state
 })
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const useStore = selector => selector ? selector(mocks.snapshot()) : mocks.snapshot()
   useStore.getState = mocks.snapshot
   return { useStore }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.nav }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   dayAssignSheet: vi.fn(), starterPlanSheet: vi.fn(), menuSheet: vi.fn(), confirmSheet: vi.fn(),
   planHasRoutines: () => true, exportPlanFile: vi.fn(), printWholePlan: vi.fn(), importPlanFile: vi.fn(),
 }))
-vi.mock('../../lib/app/mobile.js', () => ({ MOBILE: false }))
-vi.mock('../../lib/app/demo.js', () => ({ DEMO: false }))
-vi.mock('../../lib/coach/coach.js', () => ({ coachAvailable: () => false }))
+vi.mock('@app/lib/mobile.js', () => ({ MOBILE: false }))
+vi.mock('@app/lib/demo.js', () => ({ DEMO: false }))
+vi.mock('@domains/coaching/lib/coach/coach.js', () => ({ coachAvailable: () => false }))
 
-import { useUI } from '../../store/ui/useUI.js'
+import { useUI } from '@store/ui/useUI.js'
 import Plan from './Plan.jsx'
-import { menuSheet, confirmSheet } from '../../sheets.jsx'
-import { todayISO, isoOf, fmtDate } from '../../lib/i18n/format.js'
+import { menuSheet, confirmSheet } from '@app/sheets.jsx'
+import { todayISO, isoOf, fmtDate } from '@shared/lib/i18n/format.js'
 
 const routines = [
   { id: 'a', name: 'A', emoji: null, ex: [{ id: '0025' }] },
@@ -104,7 +104,7 @@ describe('Plan — How you train', () => {
     expect(acts).toBeTruthy()
     expect(acts.querySelector('button[aria-label="Add routine to the rotation"]')).toBeTruthy()
     const { readFileSync } = await import('node:fs')
-    const css = readFileSync(process.cwd() + '/src/index.css', 'utf8')
+    const css = readFileSync(process.cwd() + '/src/app/styles/index.css', 'utf8')
     expect(css).toMatch(/^\.plan-sec-h\{[^}]*flex-wrap:wrap/m)
     expect(css).toMatch(/^\.plan-sec-h>\.plan-sec-acts\{[^}]*margin-inline-start:auto/m)
   })

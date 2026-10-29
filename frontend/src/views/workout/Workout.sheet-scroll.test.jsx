@@ -8,18 +8,18 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Workout from './Workout.jsx'
-import Modals from '../../components/app/Modals.jsx'
-import { useUI } from '../../store/ui/useUI.js'
-import { DEF, useStore } from '../../store/core/useStore.js'
+import Modals from '@app/components/Modals.jsx'
+import { useUI } from '@store/ui/useUI.js'
+import { DEF, useStore } from '@store/core/useStore.js'
 
-vi.mock('../../lib/app/sound.js', async importOriginal => ({
+vi.mock('@app/lib/sound.js', async importOriginal => ({
   ...(await importOriginal()), beep: vi.fn(), chime: vi.fn(), unlock: vi.fn(), vibrate: vi.fn(),
 }))
-vi.mock('../../lib/api/api.js', () => ({
+vi.mock('@shared/api/api.js', () => ({
   api: vi.fn(() => Promise.resolve({})), IS_APPLE: false, IS_ANDROID: false, BIO: 'biometrics',
 }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../components/media/Media.jsx', () => ({ default: () => null }))
+vi.mock('@domains/media/components/Media.jsx', () => ({ default: () => null }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 

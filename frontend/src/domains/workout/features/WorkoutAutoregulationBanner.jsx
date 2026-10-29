@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../../store/core/useStore.js'
-import { todayISO, fmtNum } from '../../../lib/i18n/format.js'
-import { t, useLang, baseLang, getLang } from '../../../lib/i18n/i18n.js'
-import { calculateComprehensiveReadiness } from '../../../lib/readiness/readiness-model.js'
-import { recommendWorkoutAutoregulation, applyVolumeReduction } from '../../../lib/readiness/readiness-autoregulation.js'
-import { vibrate } from '../../../lib/app/sound.js'
-import { isLocalhost } from '../../../lib/app/dev-auth.js'
-import Icon from '../../../components/ui/Icon.jsx'
-import CardIcon from '../../../components/ui/CardIcon.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { todayISO, fmtNum } from '@shared/lib/i18n/format.js'
+import { t, useLang, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { calculateComprehensiveReadiness } from '../../health/lib/readiness/readiness-model.js'
+import { recommendWorkoutAutoregulation, applyVolumeReduction } from '../../health/lib/readiness/readiness-autoregulation.js'
+import { vibrate } from '@app/lib/sound.js'
+import { isLocalhost } from '@app/lib/dev-auth.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function WorkoutAutoregulationBanner() {
   useLang()

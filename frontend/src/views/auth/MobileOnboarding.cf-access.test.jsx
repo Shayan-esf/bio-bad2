@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
-// A Cloudflare Access token belongs to one server and is only sent there (lib/api/cf-access.js): the
+// A Cloudflare Access token belongs to one server and is only sent there (shared/api/cf-access.js): the
 // sheet asks for that server's address beside the token, says where it goes, and a stored token
 // shows its own server rather than whatever address is being typed for a pairing.
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { useUI } from '../../store/ui/useUI.js'
-import { _setLangState } from '../../lib/i18n/i18n-core.js'
+import { useUI } from '@store/ui/useUI.js'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 
 const cf = vi.hoisted(() => ({ stored: null, save: null }))
-vi.mock('../../lib/api/cf-access.js', () => ({
+vi.mock('@shared/api/cf-access.js', () => ({
   loadCfAccess: async () => cf.stored,
   saveCfAccess: (...a) => cf.save(...a)
 }))

@@ -1,0 +1,17 @@
+export { default as CoachKpiRibbon } from './components/CoachKpiRibbon.jsx'
+export { default as CoachBioPadBanner } from './components/CoachBioPadBanner.jsx'
+export { default as CoachSessionQuotaBanner } from './components/CoachSessionQuotaBanner.jsx'
+export { default as GymClassesSection } from './features/gym-classes/GymClassesSection.jsx'
+export { default as TraineesDirectorySection } from './features/trainees-directory/TraineesDirectorySection.jsx'
+export { default as WorkoutBuilderSection } from './features/workout-builder/WorkoutBuilderSection.jsx'
+export { default as NutritionPrescriptionSection } from './features/nutrition-prescriptions/NutritionPrescriptionSection.jsx'
+export { default as ProgressPhotosReviewSection } from './features/progress-photos-review/ProgressPhotosReviewSection.jsx'
+export { default as TuitionBillingSection } from './features/tuition-billing/TuitionBillingSection.jsx'
+export { default as CoachNotesLogsSection } from './features/notes-logs/CoachNotesLogsSection.jsx'
+
+// cross-domain surface
+export { default as CoachChallengeCreatorModal } from './features/challenges/CoachChallengeCreatorModal.jsx'
+export { default as DedicatedCoachSheet } from './components/DedicatedCoachSheet.jsx'
+export { default as DietQualityRadarCard } from './features/nutrition-prescriptions/components/DietQualityRadarCard.jsx'
+export { default as FoodSubstitutesModal } from './features/nutrition-prescriptions/components/FoodSubstitutesModal.jsx'
+export { default as AutoBalanceMealModal } from './features/nutrition-prescriptions/components/AutoBalanceMealModal.jsx'

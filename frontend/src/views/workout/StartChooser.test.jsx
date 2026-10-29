@@ -4,10 +4,10 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import StartChooser from './StartChooser.jsx'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import * as sheets from '../../sheets.jsx'
+import { DEF, useStore } from '@store/core/useStore.js'
+import * as sheets from '@app/sheets.jsx'
 
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   startFlow: vi.fn(),
   dayOverrideSheet: vi.fn(),
   exerciseDetailSheet: vi.fn(),

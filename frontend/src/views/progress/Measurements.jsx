@@ -1,26 +1,26 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
 import {
   MEASUREMENT_FIELDS, MEASUREMENT_KEYS, emptyMeasurement, enabledMeasurementFields,
   fromMeasurementDisplay, latestMeasurement, measurementEntryHasValues,
   measurementSeries, measurementUnit, measurementValue, normalizeMeasurementEntry,
   toMeasurementDisplay, normalizeMeasurementsState,
-} from '../../lib/history/measurements.js'
-import { fmtDate, fmtNum, todayISO, uid } from '../../lib/i18n/format.js'
-import { t } from '../../lib/i18n/i18n.js'
-import { toPersianDigits, isFaLang, getPersianDate, formatPersianDateLong } from '../../lib/i18n/persian-date.js'
-import LineChart from '../../components/charts/LineChart.jsx'
-import Icon from '../../components/ui/Icon.jsx'
-import PageHeader from '../../components/ui/PageHeader.jsx'
-import { Button, NumberField, Section, Segmented, SelectRow, Switch, TextField } from '../../components/ui/controls.jsx'
-import { confirmSheet } from '../../sheets.jsx'
+} from '@domains/workout/lib/history/measurements.js'
+import { fmtDate, fmtNum, todayISO, uid } from '@shared/lib/i18n/format.js'
+import { t } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits, isFaLang, getPersianDate, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
+import LineChart from '@shared/ui/charts/LineChart.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
+import { Button, NumberField, Section, Segmented, SelectRow, Switch, TextField } from '@shared/ui/controls.jsx'
+import { confirmSheet } from '@app/sheets.jsx'
 import MeasurementsShareDialog from './dialogs/MeasurementsShareDialog.jsx'
 import MeasurementsInfoDialog from './dialogs/MeasurementsInfoDialog.jsx'
-import BodyMeasurementMap from './components/BodyMeasurementMap.jsx'
-import FeatureUnlockGate from '../../components/ui/FeatureUnlockGate.jsx'
-import CalendarMonthModal from '../../components/ui/CalendarMonthModal.jsx'
+import BodyMeasurementMap from '@domains/stats/components/BodyMeasurementMap.jsx'
+import FeatureUnlockGate from '@shared/ui/FeatureUnlockGate.jsx'
+import CalendarMonthModal from '@shared/ui/CalendarMonthModal.jsx'
 import MeasurementsGoalCard from './components/MeasurementsGoalCard.jsx'
 
 export const BODY_METRIC_TARGETS = [

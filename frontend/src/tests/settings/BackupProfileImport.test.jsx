@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useStore, DEF } from '../../store/core/useStore.js'
-import { readBackupFile, isBackup } from '../../lib/sync/backup-media.js'
+import { readBackupFile, isBackup } from '../../domains/sync/lib/backup-media.js'
 
 describe('Backup & Profile Import Auto-Hydration', () => {
   beforeEach(() => {

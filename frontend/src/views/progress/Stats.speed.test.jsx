@@ -7,15 +7,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Stats from './Stats.jsx'
 
 const mocks = vi.hoisted(() => ({ charts: [], S: null }))
-vi.mock('../../store/core/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
+vi.mock('@store/core/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   bwSheet: () => {}, goalSheet: () => {}, calendarSheet: () => {}, workoutDetailSheet: () => {}, exerciseHistorySheet: () => {},
   WorkoutRow: () => null, bwDeltaColor: () => 'inherit',
 }))
-vi.mock('../../components/charts/LineChart.jsx', () => ({ default: props => { mocks.charts.push(props); return null } }))
-vi.mock('../../components/charts/Heatmap.jsx', () => ({ default: () => null }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null, BodyMapLegend: () => null }))
+vi.mock('@shared/ui/charts/LineChart.jsx', () => ({ default: props => { mocks.charts.push(props); return null } }))
+vi.mock('@shared/ui/charts/Heatmap.jsx', () => ({ default: () => null }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({ default: () => null, BodyMapLegend: () => null }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const BIKE = '2138'

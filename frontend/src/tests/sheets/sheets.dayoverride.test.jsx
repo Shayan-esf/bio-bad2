@@ -9,8 +9,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { dayOverrideSheet } from '../../sheets.jsx'
-import { todayISO, isoOf, fmtDate, exCount } from '../../lib/i18n/format.js'
+import { dayOverrideSheet } from '../../app/sheets.jsx'
+import { todayISO, isoOf, fmtDate, exCount } from '../../shared/lib/i18n/format.js'
 
 const routines = [
   { id: 'd1', name: 'US W1 D1', emoji: null, ex: [{ id: '0025' }] },

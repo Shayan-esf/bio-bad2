@@ -1,7 +1,7 @@
-import { weekStartOf, weekKey, isoOf, SATURDAY } from '../../../../lib/i18n/format.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { getPersianDate } from '../../../../lib/i18n/persian-date.js'
-import { effectiveRoutineIds, workoutDay } from '../../../../lib/history/history.js'
+import { weekStartOf, weekKey, isoOf, SATURDAY } from '@shared/lib/i18n/format.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { getPersianDate } from '@shared/lib/i18n/persian-date.js'
+import { effectiveRoutineIds, workoutDay } from '../../../workout/lib/history/history.js'
 
 /**
  * Returns a calendar month key for grouping.

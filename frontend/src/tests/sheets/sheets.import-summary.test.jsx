@@ -4,8 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { importFromApp } from '../../sheets.jsx'
-import { fmtDateRange } from '../../lib/i18n/format.js'
+import { importFromApp } from '../../app/sheets.jsx'
+import { fmtDateRange } from '../../shared/lib/i18n/format.js'
 
 // The import summary's date range said "Sun, 3 Feb – Sun, 21 Dec" for a history that ran over
 // two years: without the year, a span across a new year read as a few months.

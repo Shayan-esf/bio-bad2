@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import Icon from '../../components/ui/Icon.jsx'
-import BioPodLogo from '../../components/ui/BioPodLogo.jsx'
-import { useUI } from '../../store/ui/useUI.js'
-import { useStore } from '../../store/core/useStore.js'
-import { baseLang, getLang } from '../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import BioPodLogo from '@shared/ui/BioPodLogo.jsx'
+import { useUI } from '@store/ui/useUI.js'
+import { useStore } from '@store/core/useStore.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   sendAssistantMessage,
   sendAssistantStreamMessage,
@@ -13,29 +13,29 @@ import {
   loadSavedChatSessions,
   saveChatSessions,
   clearSavedChatSessions
-} from '../../lib/assistant/assistant-api.js'
-import { AI_SHORTCUTS, PROMPT_SPECIALISTS } from '../../lib/assistant/assistant-prompt-bank.js'
+} from '@domains/assistant/lib/assistant-api.js'
+import { AI_SHORTCUTS, PROMPT_SPECIALISTS } from '@domains/assistant/lib/assistant-prompt-bank.js'
 import {
   isDevOrAdmin,
   getActiveModel,
   setActiveModelId,
   AI_MODELS_CATALOG,
   getApiKeys
-} from '../../lib/assistant/ai-models-manager.js'
-import { exerciseDetailSheet } from '../../sheets.jsx'
-import { Thumb } from '../../components/media/Media.jsx'
-import { exerciseNameFor, exerciseNameClass, t } from '../../lib/i18n/i18n.js'
-import { MUSCLE_NAME } from '../../lib/exercise/muscles.js'
-import { resolveExerciseFromCatalogue } from '../../lib/assistant/assistant-engine.js'
+} from '@domains/assistant/lib/ai-models-manager.js'
+import { exerciseDetailSheet } from '@app/sheets.jsx'
+import { Thumb } from '@domains/media/components/Media.jsx'
+import { exerciseNameFor, exerciseNameClass, t } from '@shared/lib/i18n/i18n.js'
+import { MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
+import { resolveExerciseFromCatalogue } from '@domains/assistant/lib/assistant-engine.js'
 import {
   findExerciseInText,
   getSmartExerciseSwaps,
   getPersonalizedExerciseStats
-} from '../../lib/assistant/assistant-exercise-matcher.js'
-import { uid, todayISO } from '../../lib/i18n/format.js'
-import { withDayNote, dayNoteOf } from '../../lib/workout/day-notes.js'
-import { AssistantStructuredCardDispatcher } from '../../components/assistant/AssistantUiBank.jsx'
-import ComingSoonView from '../../components/ui/ComingSoonView.jsx'
+} from '@domains/assistant/lib/assistant-exercise-matcher.js'
+import { uid, todayISO } from '@shared/lib/i18n/format.js'
+import { withDayNote, dayNoteOf } from '@domains/workout/lib/day-notes.js'
+import { AssistantStructuredCardDispatcher } from '@domains/assistant/components/AssistantUiBank.jsx'
+import ComingSoonView from '@shared/ui/ComingSoonView.jsx'
 
 function renderInlineSpans(str, isFa = true) {
   if (!str) return null

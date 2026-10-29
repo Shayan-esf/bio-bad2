@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { DEF } from '../../store/core/useStore.js'
-import { Section, Row, SelectRow, Switch, Button } from '../../components/ui/controls.jsx'
-import { t, getLang, baseLang } from '../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
-import { localTZ } from '../../lib/i18n/format.js'
-import { MOBILE, syncReminder } from '../../lib/app/mobile.js'
-import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '../../lib/app/push.js'
-import { NUDGE_COPY, NUDGE_TONES, toneOf } from '../../lib/app/nudge.js'
+import { DEF } from '@store/core/useStore.js'
+import { Section, Row, SelectRow, Switch, Button } from '@shared/ui/controls.jsx'
+import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { localTZ } from '@shared/lib/i18n/format.js'
+import { MOBILE, syncReminder } from '@app/lib/mobile.js'
+import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '@app/lib/push.js'
+import { NUDGE_COPY, NUDGE_TONES, toneOf } from '@app/lib/nudge.js'
 
 export default function NotificationsCard({ S, update, toast }) {
   if (MOBILE) return <MobileReminderCard S={S} update={update} toast={toast} />

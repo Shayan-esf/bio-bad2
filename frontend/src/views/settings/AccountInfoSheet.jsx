@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import Icon from '../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   profileOf,
   withProfileUpdated,
@@ -11,13 +11,13 @@ import {
   BLOOD_TYPES,
   SPECIALTY_OPTIONS,
   SPECIALTY_SPORTS,
-} from '../../lib/profile/profile-model.js'
+} from '@shared/lib/profile/profile-model.js'
 import ProfileCompletionSheet from './ProfileCompletionSheet.jsx'
-import OnboardingQuestionnaireView from '../auth/OnboardingQuestionnaireView.jsx'
-import ComprehensiveBodyAnalysisSheet from './ComprehensiveBodyAnalysisSheet.jsx'
-import { CharacterAvatar, AvatarPickerSheet, AVATAR_CHARACTERS } from '../../lib/profile/avatar-bank.jsx'
-import { useUI } from '../../store/ui/useUI.js'
-import { useStore } from '../../store/core/useStore.js'
+import { OnboardingQuestionnaireView } from '@views/auth/index.js'
+import ComprehensiveBodyAnalysisSheet from '@domains/weight/components/ComprehensiveBodyAnalysisSheet.jsx'
+import { CharacterAvatar, AvatarPickerSheet, AVATAR_CHARACTERS } from '@domains/companion/lib/avatar-bank.jsx'
+import { useUI } from '@store/ui/useUI.js'
+import { useStore } from '@store/core/useStore.js'
 
 /**
  * Account Info & Biometrics Management Sheet

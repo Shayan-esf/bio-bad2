@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { Segmented } from '../../../../components/ui/controls.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { Segmented } from '@shared/ui/controls.jsx'
 import WeightInteractiveLineChart from './WeightInteractiveLineChart.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { fmtNum } from '../../../../lib/i18n/format.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 
 export default function WeightChartSection({
   chartPoints,

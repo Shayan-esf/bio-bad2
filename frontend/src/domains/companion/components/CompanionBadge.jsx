@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { COMPANION_PALETTES } from '../store/companion-store.js'
 
 export default function CompanionBadge({

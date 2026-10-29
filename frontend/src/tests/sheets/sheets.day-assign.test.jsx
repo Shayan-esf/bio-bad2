@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { dayAssignSheet } from '../../sheets.jsx'
+import { dayAssignSheet } from '../../app/sheets.jsx'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 let host, root

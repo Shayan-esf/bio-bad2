@@ -1,24 +1,24 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { toPersianDigits } from '../../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../../lib/i18n/i18n.js'
-import CardIcon from '../../../../../components/ui/CardIcon.jsx'
-import Icon from '../../../../../components/ui/Icon.jsx'
-import { lastBW } from '../../../../../lib/history/history.js'
-import { useUI } from '../../../../../store/ui/useUI.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { lastBW } from '../../../../workout/lib/history/history.js'
+import { useUI } from '@store/ui/useUI.js'
 import {
   DEFAULT_NUTRITION_TARGETS,
   DEFAULT_NUTRITION_PRESETS,
-} from '../../../../../lib/nutrition/nutrition.js'
-import { FOOD_DATABASE } from '../../../../calories/calorie-dataset.js'
-import { fetchFoods } from '../../../../../lib/calorie/calorie-api.js'
-import { FREQUENT_FITNESS_FOODS } from '../../../../../lib/diet/diet-combos.js'
+} from '../../../../nutrition/lib/nutrition/nutrition.js'
+import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
+import { fetchFoods } from '../../../../nutrition/lib/calorie/calorie-api.js'
+import { FREQUENT_FITNESS_FOODS } from '../../../../nutrition/lib/diet/diet-combos.js'
 import {
   SUPPLEMENT_CATALOG,
   SUPPLEMENT_CATEGORIES,
   filterSupplements,
   groupSupplementsByTimingWindow,
-} from '../../../../../lib/supplements/supplement-catalog.js'
+} from '../../../../nutrition/lib/supplements/supplement-catalog.js'
 
 const FOOD_CATEGORY_PILLS = [
   { id: 'all', label: 'همه غذاها', icon: '🍽️' },

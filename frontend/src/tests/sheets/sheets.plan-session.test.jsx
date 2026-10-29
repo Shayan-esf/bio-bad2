@@ -5,10 +5,10 @@
 // what the workout screen would render.
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { beginWorkout, finishWorkout } from '../../sheets.jsx'
+import { beginWorkout, finishWorkout } from '../../app/sheets.jsx'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { isWarmupRow } from '../../lib/workout/workout-model.js'
+import { isWarmupRow } from '../../domains/workout/lib/workout-model.js'
 
 const BENCH = '0025'
 const clone = v => JSON.parse(JSON.stringify(v))

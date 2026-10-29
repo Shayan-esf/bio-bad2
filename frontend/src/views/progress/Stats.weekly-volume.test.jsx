@@ -2,22 +2,22 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MUSCLES } from '../../lib/exercise/muscles.js'
+import { MUSCLES } from '@domains/exercises/lib/muscles.js'
 import Stats from './Stats.jsx'
 
 const NOW = new Date(2026, 8, 30, 12).getTime()
 const press = { id: 'press', n: 'Press', primaries: ['chest'], secondaries: ['triceps'], custom: true }
 const mocks = vi.hoisted(() => ({ S: null, bodyMaps: [] }))
 
-vi.mock('../../store/core/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
+vi.mock('@store/core/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   bwSheet: vi.fn(), goalSheet: vi.fn(), calendarSheet: vi.fn(), workoutDetailSheet: vi.fn(),
   exerciseHistorySheet: vi.fn(), WorkoutRow: () => React.createElement('div'), bwDeltaColor: () => '', weighInsSheet: vi.fn(),
 }))
-vi.mock('../../components/charts/Heatmap.jsx', () => ({ default: () => React.createElement('div') }))
-vi.mock('../../components/charts/LineChart.jsx', () => ({ default: () => React.createElement('div') }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({
+vi.mock('@shared/ui/charts/Heatmap.jsx', () => ({ default: () => React.createElement('div') }))
+vi.mock('@shared/ui/charts/LineChart.jsx', () => ({ default: () => React.createElement('div') }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({
   default: props => {
     mocks.bodyMaps.push(props)
     return React.createElement('div', { 'data-body-map': true, 'data-selected': props.selected || '' },

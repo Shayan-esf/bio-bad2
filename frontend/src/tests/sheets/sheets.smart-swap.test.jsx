@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { EXDB } from '../../lib/exercise/exercises.js'
-import { exercisePicker, swapActiveWorkoutExercise } from '../../sheets.jsx'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
+import { exercisePicker, swapActiveWorkoutExercise } from '../../app/sheets.jsx'
 
 const mounted = []
 function renderTop() {

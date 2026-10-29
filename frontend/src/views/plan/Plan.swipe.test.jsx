@@ -5,19 +5,19 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { closeOpenRow } from '../../lib/hooks/use-swipe-row.js'
-import { restoreRoutine, routineSnapshot, deleteRoutine } from '../../lib/workout/routines.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { closeOpenRow } from '@shared/hooks/use-swipe-row.js'
+import { restoreRoutine, routineSnapshot, deleteRoutine } from '@domains/workout/lib/routines.js'
 import Plan, { deleteRoutineWithUndo, takeOutOfLoop } from './Plan.jsx'
-import { chooseFixedWeek, saveRotation, scheduleModeOf } from '../../lib/workout/rotation.js'
+import { chooseFixedWeek, saveRotation, scheduleModeOf } from '@domains/workout/lib/rotation.js'
 
 const nav = vi.fn()
 vi.mock('react-router-dom', () => ({ useNavigate: () => nav }))
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), beacon: vi.fn(), appBase: () => '/' }))
+vi.mock('@app/lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), beacon: vi.fn(), appBase: () => '/' }))
 const confirmSheet = vi.hoisted(() => vi.fn())
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   dayAssignSheet: vi.fn(), starterPlanSheet: vi.fn(), menuSheet: vi.fn(), confirmSheet,
   planHasRoutines: () => true, exportPlanFile: vi.fn(), printWholePlan: vi.fn(), importPlanFile: vi.fn(),
 }))

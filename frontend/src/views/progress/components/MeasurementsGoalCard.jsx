@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { useStore } from '../../../store/core/useStore.js'
-import { toPersianDigits, isFaLang } from '../../../lib/i18n/persian-date.js'
-import { fmtNum } from '../../../lib/i18n/format.js'
-import { toMeasurementDisplay, latestMeasurement } from '../../../lib/history/measurements.js'
-import { calculateMeasurementProgress } from '../../../lib/goals/goals-model.js'
-import { goalSheet } from '../../../sheets.jsx'
-import Icon from '../../../components/ui/Icon.jsx'
-import CardIcon from '../../../components/ui/CardIcon.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { toPersianDigits, isFaLang } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
+import { toMeasurementDisplay, latestMeasurement } from '@domains/workout/lib/history/measurements.js'
+import { calculateMeasurementProgress } from '@domains/goals/lib/goals-model.js'
+import { goalSheet } from '@app/sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function MeasurementsGoalCard({ onSelectMetric }) {
   const S = useStore(s => s.S)

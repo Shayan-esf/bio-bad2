@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function StreakDetailSheet({ isOpen, onClose, streakInfo, totalWorkouts = 0 }) {
   if (!isOpen) return null

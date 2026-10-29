@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import Icon from '../../../components/ui/Icon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 import { COMPANION_PALETTES } from '../store/companion-store.js'
 
 export default function CompanionMoodBubble({

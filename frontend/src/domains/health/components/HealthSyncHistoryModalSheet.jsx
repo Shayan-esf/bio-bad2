@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import CardIcon from '../../../components/ui/CardIcon.jsx'
-import { toPersianDigits, getPersianDate, formatPersianDateShort } from '../../../lib/i18n/persian-date.js'
-import { fetchHealthSyncHistory } from '../../../lib/app/health-api.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { toPersianDigits, getPersianDate, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
+import { fetchHealthSyncHistory } from '../platform/health-api.js'
 
 function formatTime(timestamp, isFa) {
   if (!timestamp) return isFa ? 'نامشخص' : 'Unknown'

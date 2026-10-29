@@ -1,6 +1,6 @@
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import { SORENESS_REGIONS } from '../../../../lib/workout/day-notes.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { SORENESS_REGIONS } from '../../../workout/lib/day-notes.js'
 
 const SEVERITY_LEVELS = [
   { id: 'mild', label: 'خفیف', enLabel: 'Mild' },

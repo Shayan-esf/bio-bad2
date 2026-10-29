@@ -1,14 +1,14 @@
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { trRoutineName, exCount } from '../../../../lib/i18n/format.js'
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { glyphOf } from '../../../../lib/app/glyphs.js'
-import { startFlow } from '../../../../sheets.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { trRoutineName, exCount } from '@shared/lib/i18n/format.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { glyphOf } from '@app/lib/glyphs.js'
+import { startFlow } from '@app/sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
 import { countItemSets } from './RoutineManagementSection.jsx'
-import { EXIDX } from '../../../../lib/exercise/exercises.js'
+import { EXIDX } from '../../../exercises/lib/exercises.js'
 
 export default function RoutineCard({
   routine,

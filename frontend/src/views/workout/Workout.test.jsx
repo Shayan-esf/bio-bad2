@@ -3,12 +3,12 @@ import { createRoot } from 'react-dom/client'
 import { parseHTML } from 'linkedom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Workout from './Workout.jsx'
-import { api, beacon } from '../../lib/api/api.js'
-import { nextPrescription } from '../../lib/progression/progression.js'
-import { buildCombinedEntries } from '../../lib/workout/session-merge.js'
-import { buildCompletedWorkout } from '../../lib/workout/finish-workout.js'
-import { isWarmupRow } from '../../lib/workout/workout-model.js'
-import { finishWorkout, finishWorkoutSheet } from '../../sheets.jsx'
+import { api, beacon } from '@shared/api/api.js'
+import { nextPrescription } from '@domains/workout/lib/progression/progression.js'
+import { buildCombinedEntries } from '@domains/workout/lib/session-merge.js'
+import { buildCompletedWorkout } from '@domains/workout/lib/finish-workout.js'
+import { isWarmupRow } from '@domains/workout/lib/workout-model.js'
+import { finishWorkout, finishWorkoutSheet } from '@app/sheets.jsx'
 
 // A menu's actions in order, whether it came as one list or in groups (menuSheet `sections`).
 const menuItemsOf = menu => (menu.sections ? menu.sections.flatMap(g => g.items || []) : menu.items || []).filter(Boolean)
@@ -65,12 +65,12 @@ const mocks = vi.hoisted(() => {
   return state
 })
 
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const useStore = selector => selector(mocks.storeSnapshot())
   useStore.getState = mocks.storeSnapshot
   return { useStore }
 })
-vi.mock('../../store/ui/useUI.js', () => {
+vi.mock('@store/ui/useUI.js', () => {
   const useUI = selector => selector ? selector(mocks.uiSnapshot()) : mocks.uiSnapshot()
   useUI.getState = mocks.uiSnapshot
   // A move hands the running rest to its exercise's new index (Workout.jsx moveUnitAt).
@@ -82,7 +82,7 @@ vi.mock('../../store/ui/useUI.js', () => {
   return { useUI }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.nav }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   startFlow: vi.fn(),
   exercisePicker: mocks.exercisePicker,
   exConfigSheet: mocks.exConfigSheet,
@@ -106,16 +106,16 @@ vi.mock('../../sheets.jsx', () => ({
   exerciseHistorySheet: mocks.exerciseHistorySheet,
   addRoutineToSessionSheet: vi.fn(),
 }))
-vi.mock('../../components/media/Media.jsx', () => ({ default: () => null }))
-vi.mock('../../components/media/WorkoutThumb.jsx', () => ({
+vi.mock('@domains/media/components/Media.jsx', () => ({ default: () => null }))
+vi.mock('@domains/media/components/WorkoutThumb.jsx', () => ({
   default: ({ onExpand }) => React.createElement('button', { className: 'wthumb', 'aria-label': 'Expand', onClick: onExpand }),
   hasWorkoutMedia: () => true,
 }))
-vi.mock('../../components/ui/DurationWheel.jsx', () => ({ durationSheet: mocks.durationSheet }))
-vi.mock('../../components/workout/WorkoutSettingsSheet.jsx', () => ({ workoutSettingsSheet: mocks.workoutSettingsSheet }))
+vi.mock('@shared/ui/DurationWheel.jsx', () => ({ durationSheet: mocks.durationSheet }))
+vi.mock('@domains/workout/components/WorkoutSettingsSheet.jsx', () => ({ workoutSettingsSheet: mocks.workoutSettingsSheet }))
 // api.js reads navigator.userAgent at module scope. This file installs its own DOM inside the
 // tests rather than declaring a vitest environment, so it must not depend on an ambient one.
-vi.mock('../../lib/api/api.js', () => ({
+vi.mock('@shared/api/api.js', () => ({
   api: vi.fn(() => Promise.resolve({})),
   beacon: vi.fn(),
   IS_APPLE: false, IS_ANDROID: false, BIO: 'biometrics',
@@ -862,7 +862,7 @@ describe('Workout discard timer lifecycle', () => {
   })
 })
 
-// The live-presence "left" signal goes through lib/api/api.js beacon() (upstream's: the web app's
+// The live-presence "left" signal goes through shared/api/api.js beacon() (upstream's: the web app's
 // own origin, nothing on a phone, where the api() call beside it reaches the server).
 describe('Workout live-presence heartbeat', () => {
   it('leaving the screen signed in sends the "left" signal through beacon() and the API, as navigated', async () => {
@@ -3010,7 +3010,7 @@ describe('per-side effort completion', () => {
 // exercise name has to show the same label the detail sheet does (Glutes), not the raw id.
 describe('Workout exercise tags', () => {
   it('names a custom exercise\'s target muscle by its display name', async () => {
-    const { registerCustom } = await import('../../lib/exercise/exercises.js')
+    const { registerCustom } = await import('@domains/exercises/lib/exercises.js')
     registerCustom([{ id: 'cqa1', n: 'QA Custom Thrust', bp: 'upper legs', eq: 'barbell', custom: true, tg: 'gluteal', sm: [], primaries: ['gluteal'], secondaries: [], muscleGroups: ['gluteal'] }])
     try {
       await mount([exercise('cqa1', [false])])
@@ -3023,8 +3023,8 @@ describe('Workout exercise tags', () => {
   // The cardio target "cardiovascular system" is a translated key of its own; mapping it through
   // MUSCLE_NAME must not turn "Herz-Kreislauf" back into English for every built-in cardio exercise.
   it('keeps the cardio target translated (burpee, de)', async () => {
-    const { _setLangState } = await import('../../lib/i18n/i18n-core.js')
-    const { default: de } = await import('../../locales/de.js')
+    const { _setLangState } = await import('@shared/lib/i18n/i18n-core.js')
+    const { default: de } = await import('@data/i18n/locales/de.js')
     _setLangState('de', de, null, null)
     try {
       await mount([exercise('1160', [false])])
@@ -3182,8 +3182,8 @@ describe('the reference line: last time or best set', () => {
   // right, each word stood on the wrong side of its numbers and the numbers after it turned
   // round; isolated in its own direction it reads as before, next to sets that are forced.
   it('leaves a set with right-to-left words in its own direction', async () => {
-    const { _setLangState } = await import('../../lib/i18n/i18n-core.js')
-    const { default: ar } = await import('../../locales/ar.js')
+    const { _setLangState } = await import('@shared/lib/i18n/i18n-core.js')
+    const { default: ar } = await import('@data/i18n/locales/ar.js')
     const side = r => ({ w: 15, r, done: true })
     const sided = [{ d: '2026-08-26', start: Date.parse('2026-08-26T18:00:00'), routineIds: ['A'],
       entries: [{ id: 'plain-bench', rid: 'A', target: { mode: 'reps', side: true, reps: 16, weight: 15, bodyweight: false },

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { formatToman } from '../../../lib/i18n/format.js'
-import { api } from '../../../lib/api/api.js'
-import { useUI } from '../../../store/ui/useUI.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { formatToman } from '@shared/lib/i18n/format.js'
+import { api } from '@shared/api/api.js'
+import { useUI } from '@store/ui/useUI.js'
 
 const formatUptimeFa = s => {
   if (!s || s < 60) return `${toPersianDigits(Math.floor(s || 0))} ثانیه`

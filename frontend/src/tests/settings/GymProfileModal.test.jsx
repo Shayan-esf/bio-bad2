@@ -1,0 +1,178 @@
+// @vitest-environment happy-dom
+import React, { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import GymProfileModal from '../../views/settings/gyms/GymProfileModal.jsx'
+
+const GYM = {
+  id: 'gym_test',
+  name: 'مجموعه ورزشی آزمون',
+  managerName: 'مهندس رضایی',
+  city: 'تهران - سعادت‌آباد',
+  district: '۲',
+  address: 'تهران، سعادت‌آباد، میدان کاج، پلاک ۴۵',
+  phone: '۰۲۱۲۲۳۳۴۴۵۵',
+  mobile: '۰۹۱۲۱۱۱۰۰۹۹',
+  licensed: true,
+  rating: 4.7,
+  hallCapacity: 85,
+  currentAttendance: 48,
+  coachCount: 5,
+  activeClassesCount: 6,
+  membershipFeeMonthly: 2200000,
+  coverImage: 'https://example.com/cover.jpg',
+  description: 'مجموعه‌ای مدرن با سالن‌های مجزا برای آقایان و بانوان.',
+  features: ['گیت هوشمند بیوپاد', 'استخر اختصاصی', 'پارکینگ', 'کافه سالم'],
+  sessions: [{ title: 'سانس آقایان', time: '۰۷:۰۰ - ۱۳:۰۰' }],
+  coaches: ['استاد موسوی (بدنسازی)', 'مربی رحیمی (فیتنس)'],
+  gallery: [
+    { url: 'https://example.com/g1.jpg', caption: 'سالن اصلی' },
+    'https://example.com/g2.jpg',
+    { url: 'https://example.com/g3.jpg', caption: 'استخر' },
+  ],
+}
+
+const click = async el => {
+  await act(async () => {
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  })
+}
+
+const unmount = async root => {
+  await act(async () => {
+    root.unmount()
+  })
+}
+
+describe('GymProfileModal', () => {
+  let container
+
+  beforeEach(() => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true
+    container = document.createElement('div')
+    document.body.appendChild(container)
+  })
+
+  async function render(props = {}) {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <GymProfileModal
+          gym={GYM}
+          onSelectAsActive={vi.fn()}
+          onClose={vi.fn()}
+          {...props}
+        />
+      )
+    })
+    return root
+  }
+
+  it('renders the full-screen presentation with hero, stats and partner badges', async () => {
+    const root = await render()
+
+    expect(container.textContent).toContain('باشگاه همکار بیوپاد')
+    expect(container.textContent).toContain('دارای مجوز')
+    expect(container.textContent).toContain('مجموعه ورزشی آزمون')
+    expect(container.textContent).toContain('امتیاز ورزشکاران')
+    expect(container.textContent).toContain('ظرفیت همزمان')
+    expect(container.textContent).toContain('مربیان مستقر')
+    expect(container.textContent).toContain('کلاس‌های فعال')
+    expect(container.textContent).toContain('درباره مجموعه')
+    expect(container.textContent).toContain('مدیریت: مهندس رضایی')
+
+    await unmount(root)
+  })
+
+  it('shows the gallery with captions and opens/closes the lightbox', async () => {
+    const root = await render()
+
+    expect(container.textContent).toContain('گالری تصاویر مجموعه')
+    expect(container.textContent).toContain('۳ تصویر از سالن و امکانات')
+    expect(container.textContent).toContain('سالن اصلی')
+
+    const galleryButtons = Array.from(container.querySelectorAll('button[aria-label^="مشاهده تصویر"]'))
+    expect(galleryButtons.length).toBe(3)
+
+    await click(galleryButtons[0])
+    const closeLightbox = container.querySelector('button[aria-label="بستن گالری"]')
+    expect(closeLightbox).not.toBeNull()
+
+    await click(closeLightbox)
+    expect(container.querySelector('button[aria-label="بستن گالری"]')).toBeNull()
+
+    await unmount(root)
+  })
+
+  it('lists amenities, working hours and coaches', async () => {
+    const root = await render()
+
+    expect(container.textContent).toContain('امکانات قابل پشتیبانی')
+    expect(container.textContent).toContain('۴ امکان فعال در این مجموعه')
+    expect(container.textContent).toContain('استخر اختصاصی')
+    expect(container.textContent).toContain('ساعات کاری و سانس‌ها')
+    expect(container.textContent).toContain('سانس آقایان')
+    expect(container.textContent).toContain('مربیان مستقر در سالن')
+    expect(container.textContent).toContain('استاد موسوی (بدنسازی)')
+
+    await unmount(root)
+  })
+
+  it('builds a map link from the address and dialable tel links', async () => {
+    const root = await render()
+
+    const mapLink = container.querySelector('a[href*="google.com/maps/search"]')
+    expect(mapLink).not.toBeNull()
+    expect(decodeURIComponent(mapLink.getAttribute('href'))).toContain('میدان کاج')
+
+    const telLinks = Array.from(container.querySelectorAll('a[href^="tel:"]'))
+    expect(telLinks.length).toBeGreaterThan(0)
+    // Persian digits are converted so the link is dialable on real devices
+    expect(telLinks.map(a => a.getAttribute('href'))).toContain('tel:02122334455')
+
+    await unmount(root)
+  })
+
+  it('shows pricing and lets the user select the gym as active', async () => {
+    const onSelectAsActive = vi.fn()
+    const root = await render({ onSelectAsActive })
+
+    expect(container.textContent).toContain('شهریه ماهانه آزاد')
+    expect(container.textContent).toContain('تومان')
+
+    const selectBtn = Array.from(container.querySelectorAll('button')).find(
+      b => b.textContent.includes('انتخاب به عنوان باشگاه من')
+    )
+    expect(selectBtn).toBeTruthy()
+    await click(selectBtn)
+    expect(onSelectAsActive).toHaveBeenCalledTimes(1)
+
+    await unmount(root)
+  })
+
+  it('marks the current gym as active and disables re-selecting it', async () => {
+    const onSelectAsActive = vi.fn()
+    const root = await render({ isCurrent: true, onSelectAsActive })
+
+    const activeBtn = Array.from(container.querySelectorAll('button')).find(
+      b => b.textContent.includes('این باشگاه، باشگاه فعال شماست')
+    )
+    expect(activeBtn).toBeTruthy()
+    expect(activeBtn.disabled).toBe(true)
+    expect(container.textContent).toContain('باشگاه فعال شما')
+
+    await unmount(root)
+  })
+
+  it('closes through the header button', async () => {
+    const onClose = vi.fn()
+    const root = await render({ onClose })
+
+    const closeBtn = container.querySelector('button[aria-label="بستن پروفایل باشگاه"]')
+    expect(closeBtn).not.toBeNull()
+    await click(closeBtn)
+    expect(onClose).toHaveBeenCalledTimes(1)
+
+    await unmount(root)
+  })
+})

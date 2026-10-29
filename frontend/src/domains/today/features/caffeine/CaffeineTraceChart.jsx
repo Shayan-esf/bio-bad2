@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   caffeineRemaining,
   calcBedtime,
@@ -8,9 +8,9 @@ import {
   SLEEP_THRESHOLD_MG,
   DEFAULT_CAFFEINE_SETTINGS,
   formatTime24,
-} from '../../../../lib/caffeine/caffeine.js'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
+} from '../../../nutrition/lib/caffeine/caffeine.js'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function CaffeineTraceChart({
   entries = [],

@@ -12,9 +12,9 @@
 
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../lib/app/scan.js', () => ({ scanCode: vi.fn(), importCodeFromImage: vi.fn() }))
-vi.mock('../../components/qr/CameraScan.jsx', () => ({ default: () => null }))
-vi.mock('../../sheets.jsx', () => ({ confirmSheet: vi.fn() }))
+vi.mock('@app/lib/scan.js', () => ({ scanCode: vi.fn(), importCodeFromImage: vi.fn() }))
+vi.mock('@shared/ui/qr/CameraScan.jsx', () => ({ default: () => null }))
+vi.mock('@app/sheets.jsx', () => ({ confirmSheet: vi.fn() }))
 
 import { moveGymCard } from './CheckIn.jsx'
 

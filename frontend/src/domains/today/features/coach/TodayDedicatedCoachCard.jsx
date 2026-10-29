@@ -1,14 +1,14 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useStore } from '../../../../store/core/useStore.js'
-import { useUI } from '../../../../store/ui/useUI.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import DedicatedCoachSheet from '../../../../views/settings/DedicatedCoachSheet.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { DedicatedCoachSheet } from '../../../coaching/index.js'
 import WeeklyCheckinSheet from '../checkin/WeeklyCheckinSheet.jsx'
-import { api } from '../../../../lib/api/api.js'
-import { fetchCheckins } from '../../../../lib/checkin/checkin-api.js'
-import { withProfileUpdated } from '../../../../lib/profile/profile-model.js'
-import { todayISO } from '../../../../lib/i18n/format.js'
-import { getLang } from '../../../../lib/i18n/i18n.js'
+import { api } from '@shared/api/api.js'
+import { fetchCheckins } from '../../lib/checkin-api.js'
+import { withProfileUpdated } from '@shared/lib/profile/profile-model.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import { getLang } from '@shared/lib/i18n/i18n.js'
 
 /**
  * TodayDedicatedCoachCard

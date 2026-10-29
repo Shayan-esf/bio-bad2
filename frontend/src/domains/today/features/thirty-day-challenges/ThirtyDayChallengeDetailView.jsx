@@ -1,19 +1,19 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { useUI } from '../../../../store/ui/useUI.js'
-import { useStore } from '../../../../store/core/useStore.js'
-import { vibrate } from '../../../../lib/app/sound.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { useUI } from '@store/ui/useUI.js'
+import { useStore } from '@store/core/useStore.js'
+import { vibrate } from '@app/lib/sound.js'
 import {
   generateChallengeDayPlan,
   calculateChallengeDayStats,
-} from '../../../../lib/challenges/challenge-day-generator.js'
+} from '../../../challenges/lib/challenge-day-generator.js'
 import ChallengeGordolMascot from './ChallengeGordolMascot.jsx'
 import ChallengeExerciseRow from './ChallengeExerciseRow.jsx'
 import ChallengeWorkoutSettingsSheet from './ChallengeWorkoutSettingsSheet.jsx'
-import { startFlow } from '../../../../sheets.jsx'
+import { startFlow } from '@app/sheets.jsx'
 
 export default function ThirtyDayChallengeDetailView({
   challenge,

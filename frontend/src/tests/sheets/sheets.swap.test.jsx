@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-import { LANGS, DERIVED_LOCALES } from '../../lib/i18n/i18n-core.js'
+import { LANGS, DERIVED_LOCALES } from '../../shared/lib/i18n/i18n-core.js'
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { swapActiveWorkoutExercise } from '../../sheets.jsx'
-import { EXDB } from '../../lib/exercise/exercises.js'
+import { swapActiveWorkoutExercise } from '../../app/sheets.jsx'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 
@@ -108,7 +108,7 @@ describe('active exercise swap locale coverage', () => {
     'Insert after this group',
     'Logged sets stay with the original exercise. The replacement will be inserted afterward.'
   ]
-  const packs = import.meta.glob('../../locales/*.js', { eager: true, import: 'default' })
+  const packs = import.meta.glob('../../data/i18n/locales/*.js', { eager: true, import: 'default' })
 
   it('defines every new prompt in all twelve locale packs', () => {
     // Minus English (the source language) and minus any derived locale, which transforms its

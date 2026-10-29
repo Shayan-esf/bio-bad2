@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { useUI } from '../../../store/ui/useUI.js'
-import { api } from '../../../lib/api/api.js'
-import { confirmSheet } from '../../../sheets.jsx'
-import { allExercises } from '../../../lib/exercise/exercises.js'
-import { exerciseNameFor } from '../../../lib/i18n/i18n.js'
-import { useStore } from '../../../store/core/useStore.js'
-import WorkoutSetSchemePicker from '../../../components/workout/WorkoutSetSchemePicker.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { useUI } from '@store/ui/useUI.js'
+import { api } from '@shared/api/api.js'
+import { confirmSheet } from '@app/sheets.jsx'
+import { allExercises } from '@domains/exercises/lib/exercises.js'
+import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
+import { useStore } from '@store/core/useStore.js'
+import WorkoutSetSchemePicker from '@domains/workout/components/WorkoutSetSchemePicker.jsx'
 
 function CustomSelect({ value, onChange, options = [], style, ...props }) {
   return (

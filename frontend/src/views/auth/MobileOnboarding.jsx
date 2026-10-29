@@ -2,14 +2,14 @@
 // everything on this device, or connect to a self-hosted openGym server instead. See
 // lib/sync/remote.js for the pairing flow this hands off to.
 import { useState, useRef, useEffect } from 'react'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { t } from '../../lib/i18n/i18n.js'
-import Icon from '../../components/ui/Icon.jsx'
-import { Button } from '../../components/ui/controls.jsx'
-import { askAddDeviceData } from '../../sheets.jsx'
-import { normalizeServerUrl } from '../../lib/sync/remote.js'
-import { loadCfAccess, saveCfAccess } from '../../lib/api/cf-access.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { t } from '@shared/lib/i18n/i18n.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { Button } from '@shared/ui/controls.jsx'
+import { askAddDeviceData } from '@app/sheets.jsx'
+import { normalizeServerUrl } from '@domains/sync/lib/remote.js'
+import { loadCfAccess, saveCfAccess } from '@shared/api/cf-access.js'
 
 // A plain http:// server works (#428), but whatever the app sends, the pairing code and then its
 // token, crosses the network readable. Said once under the field, not in the way: on a home
@@ -25,7 +25,7 @@ export function plainHttp(raw) {
 // `server`: the address the token is most likely for (the one being typed into ConnectSheet).
 const openCfAccess = server => useUI.getState().openSheet(close => <CfAccessSheet close={close} server={server} />)
 
-// A server behind Cloudflare Access (lib/api/cf-access.js): the service token that lets this phone
+// A server behind Cloudflare Access (shared/api/cf-access.js): the service token that lets this phone
 // through, entered before pairing because the pairing request has to get through as well. It is
 // saved with the address of its server and only ever sent there, so the sheet asks for that
 // address too and says it: a stored token shows the server it belongs to, not `server`.

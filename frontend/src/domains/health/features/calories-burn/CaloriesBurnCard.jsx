@@ -1,8 +1,8 @@
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CalorieFlameRing3d from '../../../today/features/calories/CalorieFlameRing3d.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { CalorieFlameRing3d } from '../../../today/index.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 export default function CaloriesBurnCard({
   activeCalories = 620,

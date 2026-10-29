@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
-import { MediaView } from '../../../../components/media/CustomMedia.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { fmtDate } from '../../../../lib/i18n/format.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { POSE_ANGLES } from '../../lib/progress-photos-meta.js'
+import { MediaView } from '@domains/media/components/CustomMedia.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { fmtDate } from '@shared/lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { POSE_ANGLES } from '@domains/stats/lib/progress-photos-meta.js'
 
 export default function ProgressPhotoDetailModal({
   photo,

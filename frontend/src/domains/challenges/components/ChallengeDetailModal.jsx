@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Icon from '../../../components/ui/Icon.jsx'
-import CardIcon from '../../../components/ui/CardIcon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { getCategoryMeta, formatRemainingDays } from '../../../lib/challenges/challenges-model.js'
-import { api } from '../../../lib/api/api.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { getCategoryMeta, formatRemainingDays } from '../lib/challenges-model.js'
+import { api } from '@shared/api/api.js'
 
 export default function ChallengeDetailModal({ challenge, onClose, onRefresh, user }) {
   const [valInput, setValInput] = useState('')

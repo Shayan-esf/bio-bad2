@@ -8,10 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exercisePicker } from '../../sheets.jsx'
+import { exercisePicker } from '../../app/sheets.jsx'
 import Library from '../../views/exercises/Library.jsx'
-import MuscleExplorer from '../../components/exercises/MuscleExplorer.jsx'
-import { BODYPARTS, EXDB } from '../../lib/exercise/exercises.js'
+import MuscleExplorer from '../../domains/exercises/components/MuscleExplorer.jsx'
+import { BODYPARTS, EXDB } from '../../domains/exercises/lib/exercises.js'
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
 

@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exerciseHistorySheet, exerciseDetailSheet } from '../../sheets.jsx'
-import { EXIDX } from '../../lib/exercise/exercises.js'
+import { exerciseHistorySheet, exerciseDetailSheet } from '../../app/sheets.jsx'
+import { EXIDX } from '../../domains/exercises/lib/exercises.js'
 
 const mounted = []
 

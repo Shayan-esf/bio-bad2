@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
+const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
 
 // The inside of one @media block, by brace depth (same helper shape as list-columns.test.js).
 function mediaBody(query) {

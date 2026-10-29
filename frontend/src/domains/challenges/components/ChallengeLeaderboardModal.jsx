@@ -1,8 +1,8 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import Icon from '../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { getCategoryMeta } from '../../../lib/challenges/challenges-model.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { getCategoryMeta } from '../lib/challenges-model.js'
 
 export default function ChallengeLeaderboardModal({ challenge, onClose }) {
   if (!challenge) return null

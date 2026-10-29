@@ -2,7 +2,7 @@
  *
  * The script is a program, and what CI gets from it is an exit code, so it is executed rather
  * than imported: a copy of the real file is dropped into a throwaway tree laid out the way it
- * expects (scripts/ beside src/locales/) with two tiny packs in it. Copying keeps the fixture
+ * expects (scripts/ beside src/data/i18n/locales/) with two tiny packs in it. Copying keeps the fixture
  * from having to be one of the app's 14 real locales, and the file under test is still the file
  * that ships, byte for byte. */
 import { describe, expect, it } from 'vitest'
@@ -19,10 +19,10 @@ const run = packs => {
   const dir = mkdtempSync(join(tmpdir(), 'check-locales-'))
   try {
     mkdirSync(join(dir, 'scripts'))
-    mkdirSync(join(dir, 'src', 'locales'), { recursive: true })
+    mkdirSync(join(dir, 'src', 'data', 'i18n', 'locales'), { recursive: true })
     copyFileSync(script, join(dir, 'scripts', 'check-locales.mjs'))
     for (const [lang, dict] of Object.entries(packs))
-      writeFileSync(join(dir, 'src', 'locales', `${lang}.js`), `export default ${JSON.stringify(dict, null, 2)}\n`)
+      writeFileSync(join(dir, 'src', 'data', 'i18n', 'locales', `${lang}.js`), `export default ${JSON.stringify(dict, null, 2)}\n`)
     const r = spawnSync(process.execPath, [join(dir, 'scripts', 'check-locales.mjs')], { encoding: 'utf8' })
     return { code: r.status, out: r.stdout + r.stderr }
   } finally { rmSync(dir, { recursive: true, force: true }) }

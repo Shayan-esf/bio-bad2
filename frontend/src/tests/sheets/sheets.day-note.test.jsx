@@ -8,10 +8,10 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { dayOverrideSheet, dayNoteSheet, calendarSheet } from '../../sheets.jsx'
-import Heatmap from '../../components/charts/Heatmap.jsx'
+import { dayOverrideSheet, dayNoteSheet, calendarSheet } from '../../app/sheets.jsx'
+import Heatmap from '../../shared/ui/charts/Heatmap.jsx'
 import History, { historyRows } from '../../views/progress/History.jsx'
-import { withDayNote, dayNoteOf } from '../../lib/workout/day-notes.js'
+import { withDayNote, dayNoteOf } from '../../domains/workout/lib/day-notes.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const S = () => useStore.getState().S

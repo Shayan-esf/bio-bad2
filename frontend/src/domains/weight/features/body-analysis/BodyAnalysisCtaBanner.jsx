@@ -1,8 +1,8 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { useUI } from '../../../../store/ui/useUI.js'
-import ComprehensiveBodyAnalysisSheet from '../../../../views/settings/ComprehensiveBodyAnalysisSheet.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { useUI } from '@store/ui/useUI.js'
+import ComprehensiveBodyAnalysisSheet from '../../components/ComprehensiveBodyAnalysisSheet.jsx'
 
 export default function BodyAnalysisCtaBanner({
   S,

@@ -1,19 +1,19 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../../../store/core/useStore.js'
-import { useUI } from '../../../../store/ui/useUI.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { api } from '../../../../lib/api/api.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { api } from '@shared/api/api.js'
 import {
   FALLBACK_CHALLENGES,
   getCategoryMeta,
   formatRemainingDays,
-} from '../../../../lib/challenges/challenges-model.js'
-import ChallengeDetailModal from '../../../challenges/components/ChallengeDetailModal.jsx'
-import { challengesSheet } from '../../../../sheets.jsx'
+} from '../../../challenges/lib/challenges-model.js'
+import { ChallengeDetailModal } from '../../../challenges/index.js'
+import { challengesSheet } from '@app/sheets.jsx'
 
 export default function TodayChallengesCard({ className = '' }) {
   const nav = useNavigate()

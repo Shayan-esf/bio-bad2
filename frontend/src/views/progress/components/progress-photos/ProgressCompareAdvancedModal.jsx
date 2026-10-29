@@ -1,9 +1,9 @@
 import React, { useState, useRef } from 'react'
-import { useMediaUrl } from '../../../../components/media/CustomMedia.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { fmtDate } from '../../../../lib/i18n/format.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { daysBetween } from '../../lib/progress-photos-meta.js'
+import { useMediaUrl } from '@domains/media/components/CustomMedia.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { fmtDate } from '@shared/lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { daysBetween } from '@domains/stats/lib/progress-photos-meta.js'
 
 export default function ProgressCompareAdvancedModal({ a, b, close, metaA, metaB, isFa = true }) {
   const before = useMediaUrl(a.m)

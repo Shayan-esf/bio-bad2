@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   BMI_CATEGORIES,
   BFP_CATEGORIES_MALE,
   BFP_CATEGORIES_FEMALE,
-} from '../../../../lib/profile/body-analysis.js'
+} from '../../../stats/lib/body-analysis.js'
 
 /**
  * Polar to Cartesian coordinate converter for SVG Arcs

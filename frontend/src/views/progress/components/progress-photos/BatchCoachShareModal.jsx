@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
 import { ProgressPhotoThumb } from './ProgressPhotoCard.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { Button } from '../../../../components/ui/controls.jsx'
-import { fmtDate } from '../../../../lib/i18n/format.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { getPhotoMeta, POSE_ANGLES } from '../../lib/progress-photos-meta.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { Button } from '@shared/ui/controls.jsx'
+import { fmtDate } from '@shared/lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { getPhotoMeta, POSE_ANGLES } from '@domains/stats/lib/progress-photos-meta.js'
 
 export default function BatchCoachShareModal({
   isOpen,

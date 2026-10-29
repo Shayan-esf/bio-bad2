@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import Icon from '../../../../../components/ui/Icon.jsx'
-import { useStore } from '../../../../../store/core/useStore.js'
-import { toPersianDigits } from '../../../../../lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   SUPPLEMENT_CATEGORIES,
   filterSupplements,
@@ -10,7 +10,7 @@ import {
   QUICK_TIMING_PRESETS,
   QUICK_DOSAGE_PRESETS,
   QUICK_METHOD_PRESETS,
-} from '../../../../../lib/supplements/supplement-catalog.js'
+} from '../../../../nutrition/lib/supplements/supplement-catalog.js'
 
 // Bottom-sheet supplement picker, opened from NutritionMedicalSupplementsSection through
 // useUI.getState().openSheet. The sheet shell (components/app/Modals.jsx) already gives us the

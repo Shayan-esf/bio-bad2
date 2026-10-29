@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exercisePicker } from '../../sheets.jsx'
+import { exercisePicker } from '../../app/sheets.jsx'
 
 const mounted = []
 

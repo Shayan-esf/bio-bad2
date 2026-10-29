@@ -8,6 +8,22 @@ import react from '@vitejs/plugin-react'
 import { lazyAssets, stampSw } from './scripts/sw-stamp.mjs'
 import { handleCalorieRequest } from '../api/calories/csv-loader.js'
 
+// The layers the source is split into (see frontend/src/app, shared, domains, views, data,
+// store). A specifier that crosses a layer names the layer instead of counting `../`:
+// `@domains/workout` survives a file moving inside its own layer.
+const layer = name => fileURLToPath(new URL(`./src/${name}/`, import.meta.url))
+const aliases = [
+  { find: '@app', replacement: layer('app') },
+  { find: '@shared', replacement: layer('shared') },
+  { find: '@domains', replacement: layer('domains') },
+  { find: '@views', replacement: layer('views') },
+  { find: '@data', replacement: layer('data') },
+  { find: '@store', replacement: layer('store') },
+  // The Coach's core (payload, validator, prompts, HTTP adapters) lives beside the frontend in
+  // ../api/coach/core and is bundled into the phone build.
+  { find: '@server', replacement: fileURLToPath(new URL('../api/', import.meta.url)) },
+]
+
 const backend = process.env.API_TARGET || 'http://127.0.0.1:3000'
 // The API refuses a state-changing request that a browser sent from anywhere other than its own
 // ORIGIN (the CSRF guard in api/server.js). The dev server is on a different port, so the page's
@@ -139,6 +155,7 @@ const calorieApiDev = {
 }
 
 export default defineConfig({
+  resolve: { alias: aliases },
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
     __BUILD_TIME__: JSON.stringify(Date.now()),

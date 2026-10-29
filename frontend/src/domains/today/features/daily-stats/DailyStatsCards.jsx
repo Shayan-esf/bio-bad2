@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import TodayWeightCard from './TodayWeightCard.jsx'
 
 // Biometric Metric Tile with refined visual hierarchy, clean priority, and cohesive glass styling

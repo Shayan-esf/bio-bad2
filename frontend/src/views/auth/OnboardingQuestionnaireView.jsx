@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Icon from '../../components/ui/Icon.jsx'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   profileOf,
   withProfileUpdated,
@@ -15,13 +15,13 @@ import {
   BLOOD_TYPES,
   toggleCappedChoice,
   isChoiceLocked,
-} from '../../lib/profile/profile-model.js'
+} from '@shared/lib/profile/profile-model.js'
 import {
   CharacterAvatar,
   AvatarPickerSheet,
   AVATAR_CHARACTERS,
-} from '../../lib/profile/avatar-bank.jsx'
-import { buildTailoredTrialPlan, applyTrialPlanToStore } from '../../lib/workout/trial-plan.js'
+} from '@domains/companion/lib/avatar-bank.jsx'
+import { buildTailoredTrialPlan, applyTrialPlanToStore } from '@domains/workout/lib/trial-plan.js'
 
 /**
  * Onboarding Intake Questionnaire (پرسش‌نامه اول لاگین برای شناخت کاربر)

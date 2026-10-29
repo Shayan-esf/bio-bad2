@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const srcDir = join(root, 'src')
-const localesDir = join(srcDir, 'locales')
+const localesDir = join(srcDir, 'data', 'i18n', 'locales')
 const strict = process.argv.includes('--strict')
 
 function walk(dir, out = []) {

@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { api } from '../../lib/api/api.js'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { api } from '@shared/api/api.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   DEFAULT_PLAN_TIERS,
   getActivePlanTiers,
@@ -11,10 +11,10 @@ import {
   resetAdminSubscriptionConfig,
   formatToman,
   calcPlanPrice,
-} from '../../lib/subscription/subscription.js'
-import Icon from '../../components/ui/Icon.jsx'
-import { Button } from '../../components/ui/controls.jsx'
-import { confirmSheet } from '../../sheets.jsx'
+} from '@domains/subscription/lib/subscription.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { Button } from '@shared/ui/controls.jsx'
+import { confirmSheet } from '@app/sheets.jsx'
 
 const COLOR_PRESETS = [
   { name: 'خاکستری (ساده)', color: '#64748b' },

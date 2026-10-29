@@ -8,7 +8,7 @@ import {
   focusLabelOf,
   getRecommendedProgramId,
 } from './workplace-stretch-data.js'
-import { EXIDX } from '../../../../lib/exercise/exercises.js'
+import { EXIDX } from '../../../exercises/lib/exercises.js'
 
 const STRETCH_CATEGORIES = ['stretching', 'mobility', 'yoga', 'pilates', 'rehab']
 const ALL_ZONES = ['shoulder', 'elbow', 'wrist', 'knee', 'ankle', 'lower_back', 'neck', 'pelvis']

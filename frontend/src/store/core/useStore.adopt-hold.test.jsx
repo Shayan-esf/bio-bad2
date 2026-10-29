@@ -9,7 +9,7 @@
    Now nothing syncs between the pairing and the answer, the answer is applied to the server's
    copy as it is when the question closes, and a start with the question still open asks it again.
 
-   Real modules: store/core/useStore.js, lib/api/api.js, lib/sync/remote.js, lib/app/mobile.js. Mocked: the Capacitor
+   Real modules: store/core/useStore.js, shared/api/api.js, lib/sync/remote.js, lib/app/mobile.js. Mocked: the Capacitor
    plugins (an in-memory Directory.Data), the question sheet, and fetch, which plays the server. */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -37,7 +37,7 @@ vi.mock('@capacitor/app', () => ({ App: { addListener: () => ({ remove() {} }) }
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true }, registerPlugin: () => ({}) }))
 vi.mock('../ui/useUI.js', () => ({ useUI: { getState: () => ({ toast: () => {} }) } }))
 // The question a resumed adoption asks (useStore resumeAdoption): the sign-in's own sheet.
-vi.mock('../../sheets.jsx', () => ({ askAddDeviceData: extras => h.ask(extras) }))
+vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: extras => h.ask(extras) }))
 
 const BASE = 'https://gym.example.com'
 const USER = { id: 'u1', name: 'andi' }

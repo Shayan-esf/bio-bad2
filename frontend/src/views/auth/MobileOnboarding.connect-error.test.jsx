@@ -4,9 +4,9 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { _setLangState } from '../../lib/i18n/i18n-core.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { ConnectSheet } from './MobileOnboarding.jsx'
 
 let root, host

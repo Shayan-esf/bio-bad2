@@ -1,16 +1,16 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { todayISO } from '../../../../lib/i18n/format.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   sleepOf,
   calculateSleepNeed,
   calculateSleepScore,
   formatDurationFa,
-} from '../../../../lib/sleep/sleep-model.js'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
+} from '../../../health/lib/sleep/sleep-model.js'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 import SleepScore3dOrb from './SleepScore3dOrb.jsx'
 
 /**

@@ -1,14 +1,14 @@
 import { useState, useMemo } from 'react'
-import { useStore } from '../../../store/core/useStore.js'
-import { useUI } from '../../../store/ui/useUI.js'
-import { EXIDX } from '../../../lib/exercise/exercises.js'
-import { exerciseNameFor, t, baseLang, getLang } from '../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { Thumb } from '../../../components/media/Media.jsx'
-import Icon from '../../../components/ui/Icon.jsx'
-import { glyphOf } from '../../../lib/app/glyphs.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { EXIDX } from '../../exercises/lib/exercises.js'
+import { exerciseNameFor, t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { Thumb } from '../../media/index.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { glyphOf } from '@app/lib/glyphs.js'
 import { countItemSets } from '../features/routine-management/RoutineManagementSection.jsx'
-import { confirmSheet } from '../../../sheets.jsx'
+import { confirmSheet } from '@app/sheets.jsx'
 
 export default function PlanExerciseManagerSheet({ close, nav }) {
   const S = useStore(s => s.S)

@@ -1,6 +1,6 @@
 import React from 'react'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function CoachSharingStatusBanner({
   coachSharedCount = 0,

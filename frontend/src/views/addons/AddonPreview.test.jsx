@@ -4,8 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import AddonPreview from './AddonPreview.jsx'
-import { BIOPOD_ADDONS, addonById } from '../../lib/addons/addons-data.js'
-import { _setLangState } from '../../lib/i18n/i18n-core.js'
+import { BIOPOD_ADDONS, addonById } from '@domains/addons/lib/addons-data.js'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 

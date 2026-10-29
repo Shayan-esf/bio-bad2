@@ -8,9 +8,9 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exercisePicker } from '../../sheets.jsx'
+import { exercisePicker } from '../../app/sheets.jsx'
 import Library from '../../views/exercises/Library.jsx'
-import { EXDB, searchExercises } from '../../lib/exercise/exercises.js'
+import { EXDB, searchExercises } from '../../domains/exercises/lib/exercises.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const mounted = []

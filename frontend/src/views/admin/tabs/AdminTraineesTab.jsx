@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { useUI } from '../../../store/ui/useUI.js'
-import { useStore } from '../../../store/core/useStore.js'
-import { api } from '../../../lib/api/api.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { useUI } from '@store/ui/useUI.js'
+import { useStore } from '@store/core/useStore.js'
+import { api } from '@shared/api/api.js'
 import {
   ensureTrainerState,
   updateTrainee,
   updateTraineePlanWithHistory,
-} from '../../../lib/trainer/trainer.js'
-import { TRAINEES } from '../../../lib/trainer/trainer-defaults.js'
+} from '@domains/coaching/lib/trainer/trainer.js'
+import { TRAINEES } from '@domains/coaching/lib/trainer/trainer-defaults.js'
 
 // Subcomponents
 import AdminTraineesKpiBar from './trainees/AdminTraineesKpiBar.jsx'

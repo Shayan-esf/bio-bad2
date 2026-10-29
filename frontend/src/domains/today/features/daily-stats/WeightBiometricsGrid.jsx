@@ -1,6 +1,6 @@
-import { t } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { fmtNum } from '../../../../lib/i18n/format.js'
+import { t } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 
 export default function WeightBiometricsGrid({
   hasData,

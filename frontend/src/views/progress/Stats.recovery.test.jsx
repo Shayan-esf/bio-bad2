@@ -3,14 +3,14 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Window } from 'happy-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EXIDX } from '../../lib/exercise/exercises.js'
-import { MUSCLES, levelsOf } from '../../lib/exercise/muscles.js'
-import { FATIGUE_STATES, STRENGTH_FLOOR, fatigueHalfLifeOf, FATIGUE_SETS_PER_UNIT } from '../../lib/progression/recovery.js'
-import { fatigueStateOf } from '../../lib/progression/recovery-view.js'
+import { EXIDX } from '@domains/exercises/lib/exercises.js'
+import { MUSCLES, levelsOf } from '@domains/exercises/lib/muscles.js'
+import { FATIGUE_STATES, STRENGTH_FLOOR, fatigueHalfLifeOf, FATIGUE_SETS_PER_UNIT } from '@domains/workout/lib/progression/recovery.js'
+import { fatigueStateOf } from '@domains/workout/lib/progression/recovery-view.js'
 import Stats from './Stats.jsx'
-import Modals from '../../components/app/Modals.jsx'
-import { bindUI } from '../../components/ui/controls.jsx'
-import { useUI } from '../../store/ui/useUI.js'
+import Modals from '@app/components/Modals.jsx'
+import { bindUI } from '@shared/ui/controls.jsx'
+import { useUI } from '@store/ui/useUI.js'
 
 const DAY = 86400000
 const HOUR = 3600000
@@ -28,22 +28,22 @@ const mocks = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('../../store/core/useStore.js', () => ({
+vi.mock('@store/core/useStore.js', () => ({
   useStore: selector => selector({ S: mocks.S }),
 }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   bwSheet: () => {}, goalSheet: () => {}, calendarSheet: () => {}, workoutDetailSheet: () => {},
   exerciseHistorySheet: mocks.exerciseHistorySheet,
   WorkoutRow: () => React.createElement('div'), bwDeltaColor: () => 'inherit', weighInsSheet: () => {},
 }))
-vi.mock('../../components/charts/LineChart.jsx', () => ({ default: props => {
+vi.mock('@shared/ui/charts/LineChart.jsx', () => ({ default: props => {
   mocks.charts.push(props)
   return React.createElement('div')
 } }))
-vi.mock('../../components/charts/Heatmap.jsx', () => ({ default: () => React.createElement('div') }))
-vi.mock('../../components/ui/Icon.jsx', () => ({ default: props => React.createElement('span', props) }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({
+vi.mock('@shared/ui/charts/Heatmap.jsx', () => ({ default: () => React.createElement('div') }))
+vi.mock('@shared/ui/Icon.jsx', () => ({ default: props => React.createElement('span', props) }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({
   default: props => {
     mocks.maps.push(props)
     React.useEffect(() => {

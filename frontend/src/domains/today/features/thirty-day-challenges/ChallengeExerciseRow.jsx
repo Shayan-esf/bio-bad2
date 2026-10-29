@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { EXIDX, exOr, imgSrc } from '../../../../lib/exercise/exercises.js'
-import { exerciseDetailSheet } from '../../../../sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { EXIDX, exOr, imgSrc } from '../../../exercises/lib/exercises.js'
+import { exerciseDetailSheet } from '@app/sheets.jsx'
 
 /**
  * 3-bar signal indicator for exercise difficulty

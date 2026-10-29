@@ -1,12 +1,12 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { todayISO } from '../../../../lib/i18n/format.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
 import { detectTodayEvents } from './smart-events-detector.js'
-import { api } from '../../../../lib/api/api.js'
-import { useUI } from '../../../../store/ui/useUI.js'
+import { api } from '@shared/api/api.js'
+import { useUI } from '@store/ui/useUI.js'
 import WorkoutRoutinePreviewSheet from './WorkoutRoutinePreviewSheet.jsx'
 
 export default function TodaySmartEventsBanner({

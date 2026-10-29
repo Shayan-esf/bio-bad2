@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react'
-import { useStore } from '../../../../store/core/useStore.js'
-import { useUI } from '../../../../store/ui/useUI.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { todayISO } from '../../../../lib/i18n/format.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import {
   sleepOf,
   calculateSleepNeed,
@@ -14,8 +14,8 @@ import {
   NAP_PRESETS,
   SLEEP_QUALITY_OPTIONS,
   SLEEP_FACTORS,
-} from '../../../../lib/sleep/sleep-model.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+} from '../../../health/lib/sleep/sleep-model.js'
+import Icon from '@shared/ui/Icon.jsx'
 import CaffeineTimePicker24 from '../caffeine/CaffeineTimePicker24.jsx'
 
 export default function SleepLogModalSheet({

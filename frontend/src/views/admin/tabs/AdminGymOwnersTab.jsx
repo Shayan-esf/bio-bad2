@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { formatToman } from '../../../lib/i18n/format.js'
-import { useUI } from '../../../store/ui/useUI.js'
-import { api } from '../../../lib/api/api.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { formatToman } from '@shared/lib/i18n/format.js'
+import { useUI } from '@store/ui/useUI.js'
+import { api } from '@shared/api/api.js'
 
 export default function AdminGymOwnersTab() {
   const toast = useUI(s => s.toast)
@@ -290,10 +290,19 @@ function AddEditGymSheet({ initialGym = null, close, onSaved }) {
   const [contractUntil, setContractUntil] = useState(initialGym?.contractUntil || '۱۴۰۵/۱۲/۲۹')
   const [licensed, setLicensed] = useState(initialGym ? Boolean(initialGym.licensed) : true)
   const [coverImage, setCoverImage] = useState(initialGym?.coverImage || '')
+  const [logoUrl, setLogoUrl] = useState(initialGym?.logoUrl || '')
+  const [galleryText, setGalleryText] = useState(
+    Array.isArray(initialGym?.gallery)
+      ? initialGym.gallery.map(item => (typeof item === 'string' ? item : item?.url)).filter(Boolean).join('\n')
+      : ''
+  )
   const [description, setDescription] = useState(initialGym?.description || '')
   const [featuresText, setFeaturesText] = useState(
     Array.isArray(initialGym?.features) ? initialGym.features.join('، ') : 'گیت هوشمند بیوپاد، دستگاه‌های پیشرفته، بوفه سلامت'
   )
+  const [instagram, setInstagram] = useState(initialGym?.instagram || '')
+  const [website, setWebsite] = useState(initialGym?.website || '')
+  const [mapUrl, setMapUrl] = useState(initialGym?.mapUrl || '')
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (e) => {
@@ -318,6 +327,14 @@ function AddEditGymSheet({ initialGym = null, close, onSaved }) {
           phone: phone.trim(),
           mobile: mobile.trim(),
           coverImage: coverImage.trim(),
+          logoUrl: logoUrl.trim(),
+          gallery: galleryText
+            .split('\n')
+            .map(url => url.trim())
+            .filter(Boolean),
+          instagram: instagram.trim(),
+          website: website.trim(),
+          mapUrl: mapUrl.trim(),
           description: description.trim(),
           features,
           hallCapacity: Number(hallCapacity) || 50,
@@ -412,6 +429,67 @@ function AddEditGymSheet({ initialGym = null, close, onSaved }) {
             onChange={e => setAddress(e.target.value)}
             placeholder="مثال: خیابان شریعتی، بالاتر از پل صدر، کوچه..."
             className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">لینک لوگوی باشگاه</label>
+            <input
+              type="url"
+              value={logoUrl}
+              onChange={e => setLogoUrl(e.target.value)}
+              placeholder="https://..."
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none ltr-text"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">اینستاگرام باشگاه</label>
+            <input
+              type="text"
+              value={instagram}
+              onChange={e => setInstagram(e.target.value)}
+              placeholder="biopod.gym یا لینک کامل"
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none ltr-text"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">وب‌سایت باشگاه</label>
+            <input
+              type="text"
+              value={website}
+              onChange={e => setWebsite(e.target.value)}
+              placeholder="example.com"
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none ltr-text"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[var(--label-2)] mb-1">لینک نقشه (اختیاری)</label>
+            <input
+              type="url"
+              value={mapUrl}
+              onChange={e => setMapUrl(e.target.value)}
+              placeholder="خالی بماند، از آدرس جستجو می‌شود"
+              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none ltr-text"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
+            گالری تصاویر باشگاه (هر لینک تصویر در یک خط)
+          </label>
+          <textarea
+            value={galleryText}
+            onChange={e => setGalleryText(e.target.value)}
+            rows={3}
+            placeholder={'https://.../salon.jpg\nhttps://.../pool.jpg'}
+            className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none ltr-text"
           />
         </div>
 

@@ -1,13 +1,13 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { t, baseLang, getLang, exerciseNameFor } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { fmtNum, todayISO } from '../../../../lib/i18n/format.js'
-import { EXIDX, gifSrc, imgSrc, isVideoSrc, figureOf } from '../../../../lib/exercise/exercises.js'
-import { glyphOf } from '../../../../lib/app/glyphs.js'
-import { dayOverrideSheet, exerciseDetailSheet } from '../../../../sheets.jsx'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
+import { t, baseLang, getLang, exerciseNameFor } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum, todayISO } from '@shared/lib/i18n/format.js'
+import { EXIDX, gifSrc, imgSrc, isVideoSrc, figureOf } from '../../../exercises/lib/exercises.js'
+import { glyphOf } from '@app/lib/glyphs.js'
+import { dayOverrideSheet, exerciseDetailSheet } from '@app/sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 /** Animated GIF/Video exercise thumbnail with live movement indicator and fallback */
 function ExerciseGifPreview({ def, figure, name, index, isFa }) {

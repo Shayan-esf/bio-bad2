@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react'
-import { toFaNum } from '../../../calories/calorie-data.js'
-import { baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { toFaNum } from '../../../nutrition/features/calories/calorie-data.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 /**
  * CalorieFlameRing3d

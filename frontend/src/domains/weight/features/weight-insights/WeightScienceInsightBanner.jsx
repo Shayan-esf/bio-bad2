@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { fmtNum } from '../../../../lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 
 export default function WeightScienceInsightBanner({
   targetW,

@@ -1,7 +1,7 @@
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
-import { WORKOUT_QUALITY_OPTIONS } from '../../../../lib/workout/day-notes.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { WORKOUT_QUALITY_OPTIONS } from '../../../workout/lib/day-notes.js'
 
 const QUALITY_TONES = {
   emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',

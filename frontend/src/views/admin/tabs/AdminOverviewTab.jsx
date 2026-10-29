@@ -1,7 +1,7 @@
 import React from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { fmtDate, fmtNum } from '../../../lib/i18n/format.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtDate, fmtNum } from '@shared/lib/i18n/format.js'
 
 const TIER_PRICES = {
   plus: 99000,

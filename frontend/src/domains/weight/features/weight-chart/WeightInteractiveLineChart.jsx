@@ -1,12 +1,12 @@
 import { useState, useRef, useMemo, useLayoutEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { fmtNum } from '../../../../lib/i18n/format.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 import {
   toPersianDigits,
   formatPersianDateLong,
   formatPersianDateShort,
-} from '../../../../lib/i18n/persian-date.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+} from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 /**
  * Monotone Cubic Spline (Fritsch-Carlson) for smooth, natural weight curves without overshoot

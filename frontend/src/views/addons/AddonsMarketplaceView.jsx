@@ -1,25 +1,25 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { baseLang, getLang } from '../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../lib/i18n/persian-date.js'
-import Icon from '../../components/ui/Icon.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
 import {
   BIOPOD_ADDONS,
   ADDON_ACCESS,
   ADDON_NEEDS,
   ADDON_GROUPS,
   recommendedAddons,
-} from '../../lib/addons/addons-data.js'
+} from '@domains/addons/lib/addons-data.js'
 import {
   addonStatusOf,
   isAddonActive,
   activateAddon,
   activeAddonsCount,
   ADDON_STATUS,
-} from '../../lib/addons/addon-store.js'
-import { isLocalhost } from '../../lib/app/dev-auth.js'
+} from '@domains/addons/lib/addon-store.js'
+import { isLocalhost } from '@app/lib/dev-auth.js'
 
 export default function AddonsMarketplaceView() {
   const nav = useNavigate()

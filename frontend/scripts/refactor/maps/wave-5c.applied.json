@@ -1,0 +1,47 @@
+{
+  "at": "2026-10-29T18:27:16.259Z",
+  "moves": [
+    {
+      "from": "src/domains/calories/calorie-dataset.test.js",
+      "to": "src/shared/lib/nutrition/calorie-dataset.test.js"
+    },
+    {
+      "from": "src/domains/calories/calorie-dataset.js",
+      "to": "src/shared/lib/nutrition/calorie-dataset.js"
+    },
+    {
+      "from": "src/domains/calories",
+      "to": "src/domains/nutrition/features/calories"
+    },
+    {
+      "from": "src/lib/supplements",
+      "to": "src/domains/nutrition/lib/supplements"
+    },
+    {
+      "from": "src/domains/calorie",
+      "to": "src/domains/nutrition/features/calorie"
+    },
+    {
+      "from": "src/lib/nutrition",
+      "to": "src/domains/nutrition/lib/nutrition"
+    },
+    {
+      "from": "src/lib/hydration",
+      "to": "src/domains/nutrition/lib/hydration"
+    },
+    {
+      "from": "src/lib/caffeine",
+      "to": "src/domains/nutrition/lib/caffeine"
+    },
+    {
+      "from": "src/lib/calorie",
+      "to": "src/domains/nutrition/lib/calorie"
+    },
+    {
+      "from": "src/lib/diet",
+      "to": "src/domains/nutrition/lib/diet"
+    }
+  ],
+  "rewrites": 103,
+  "files": 66
+}

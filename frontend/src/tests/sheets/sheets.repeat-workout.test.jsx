@@ -6,10 +6,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { workoutDetailSheet } from '../../sheets.jsx'
-import { setNav } from '../../lib/app/nav.js'
-import { EXDB } from '../../lib/exercise/exercises.js'
-import { todayISO } from '../../lib/i18n/format.js'
+import { workoutDetailSheet } from '../../app/sheets.jsx'
+import { setNav } from '../../app/lib/nav.js'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
+import { todayISO } from '../../shared/lib/i18n/format.js'
 
 const mounted = []
 const [A, B] = EXDB.filter(e => e.bp !== 'cardio').slice(0, 2).map(e => e.id)

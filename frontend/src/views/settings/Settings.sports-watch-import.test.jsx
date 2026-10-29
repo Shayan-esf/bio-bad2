@@ -32,13 +32,13 @@ const mocks = vi.hoisted(() => {
   return state
 })
 
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const useStore = selector => selector ? selector(mocks.snapshot()) : mocks.snapshot()
   useStore.getState = mocks.snapshot
   return { useStore, DEF: { reminder: { time: '17:30' } }, hasData: () => false }
 })
 
-vi.mock('../../store/ui/useUI.js', () => {
+vi.mock('@store/ui/useUI.js', () => {
   const snap = () => ({ toast: mocks.toast, openSheet: vi.fn() })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap
@@ -46,16 +46,16 @@ vi.mock('../../store/ui/useUI.js', () => {
 })
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(), webauthnOK: () => false, passkeyLogin: vi.fn(), passkeyRegister: vi.fn(), IS_ANDROID: false }))
-vi.mock('../../lib/app/push.js', () => ({ pushSupported: () => false, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn() }))
-vi.mock('../../lib/app/wakelock.js', () => ({ wakeLockSupported: () => false }))
-vi.mock('../../lib/app/health-provider.js', () => ({
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(), webauthnOK: () => false, passkeyLogin: vi.fn(), passkeyRegister: vi.fn(), IS_ANDROID: false }))
+vi.mock('@app/lib/push.js', () => ({ pushSupported: () => false, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn() }))
+vi.mock('@app/lib/wakelock.js', () => ({ wakeLockSupported: () => false }))
+vi.mock('@domains/health/platform/health-provider.js', () => ({
   HEALTH_PROVIDERS: { HEALTH_CONNECT: 'health-connect', HEALTHKIT: 'healthkit', NONE: 'none' },
   getProviderType: vi.fn().mockResolvedValue('none'),
   getProviderStatus: vi.fn().mockResolvedValue({ provider: 'none', status: 'unsupported', granted: false })
 }))
 
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   starterPlanSheet: vi.fn(),
   confirmSheet: vi.fn(),
   importFromApp: mocks.importFromApp,

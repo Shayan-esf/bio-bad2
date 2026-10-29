@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { vibrate } from '../../../lib/app/sound.js'
-import HeightStadiometerRuler from '../../../components/pickers/HeightStadiometerRuler.jsx'
-import TactileWeightScaleDial from '../../../components/pickers/TactileWeightScaleDial.jsx'
-import WorkoutDurationStopwatchDial from '../../../components/pickers/WorkoutDurationStopwatchDial.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { vibrate } from '@app/lib/sound.js'
+import HeightStadiometerRuler from '@shared/ui/pickers/HeightStadiometerRuler.jsx'
+import TactileWeightScaleDial from '@shared/ui/pickers/TactileWeightScaleDial.jsx'
+import WorkoutDurationStopwatchDial from '@shared/ui/pickers/WorkoutDurationStopwatchDial.jsx'
 import {
   FITNESS_GOALS,
   OCCUPATION_OPTIONS,
@@ -14,8 +14,8 @@ import {
   INJURY_BODY_CARDS,
   MUSCLE_ZONES_FRONT,
   MUSCLE_ZONES_BACK,
-} from '../../../lib/profile/profile-model.js'
-import { NAME_SUGGESTIONS } from '../../../domains/companion/store/companion-store.js'
+} from '@shared/lib/profile/profile-model.js'
+import { NAME_SUGGESTIONS } from '@domains/companion/store/companion-store.js'
 
 export const PACE_OPTIONS = [
   { value: 250, title: '۲۵۰ گرم در هفته', subtitle: 'پیوسته و آسان، کمترین فشار' },

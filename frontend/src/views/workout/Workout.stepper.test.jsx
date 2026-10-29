@@ -41,18 +41,18 @@ const mocks = vi.hoisted(() => {
   return state
 })
 
-vi.mock('../../store/core/useStore.js', () => {
+vi.mock('@store/core/useStore.js', () => {
   const useStore = selector => selector(mocks.storeSnapshot())
   useStore.getState = mocks.storeSnapshot
   return { useStore }
 })
-vi.mock('../../store/ui/useUI.js', () => {
+vi.mock('@store/ui/useUI.js', () => {
   const useUI = selector => selector ? selector(mocks.uiSnapshot()) : mocks.uiSnapshot()
   useUI.getState = mocks.uiSnapshot
   return { useUI }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../sheets.jsx', () => ({
+vi.mock('@app/sheets.jsx', () => ({
   startFlow: vi.fn(),
   exercisePicker: vi.fn(),
   exConfigSheet: vi.fn(),
@@ -68,8 +68,8 @@ vi.mock('../../sheets.jsx', () => ({
   sessionMediaSheet: vi.fn(),
   renameWorkoutSheet: vi.fn(),
 }))
-vi.mock('../../components/media/Media.jsx', () => ({ default: () => null }))
-vi.mock('../../lib/api/api.js', () => ({
+vi.mock('@domains/media/components/Media.jsx', () => ({ default: () => null }))
+vi.mock('@shared/api/api.js', () => ({
   api: vi.fn(() => Promise.resolve({})),
   IS_APPLE: false, IS_ANDROID: false, BIO: 'biometrics',
 }))

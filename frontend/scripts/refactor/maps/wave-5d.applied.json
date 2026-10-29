@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-29T18:32:48.489Z",
+  "moves": [
+    {
+      "from": "src/domains/trainer",
+      "to": "src/domains/coaching"
+    },
+    {
+      "from": "src/lib/trainer",
+      "to": "src/domains/coaching/lib/trainer"
+    },
+    {
+      "from": "src/lib/coach",
+      "to": "src/domains/coaching/lib/coach"
+    }
+  ],
+  "rewrites": 117,
+  "files": 46
+}

@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { workoutDetailSheet } from '../../sheets.jsx'
-import { setNav } from '../../lib/app/nav.js'
+import { workoutDetailSheet } from '../../app/sheets.jsx'
+import { setNav } from '../../app/lib/nav.js'
 
 const mounted = []
 const workout = () => ({

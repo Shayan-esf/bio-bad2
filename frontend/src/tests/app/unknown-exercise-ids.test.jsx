@@ -11,10 +11,10 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEF, useStore, restoredStateFor } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { EXIDX, exOr } from '../../lib/exercise/exercises.js'
-import { mergeStates } from '../../lib/sync/sync-merge.js'
-import { todayISO } from '../../lib/i18n/format.js'
-import { beginWorkout, exerciseDetailSheet, exerciseHistorySheet, workoutDetailSheet, finishWorkout } from '../../sheets.jsx'
+import { EXIDX, exOr } from '../../domains/exercises/lib/exercises.js'
+import { mergeStates } from '../../domains/sync/lib/sync-merge.js'
+import { todayISO } from '../../shared/lib/i18n/format.js'
+import { beginWorkout, exerciseDetailSheet, exerciseHistorySheet, workoutDetailSheet, finishWorkout } from '../../app/sheets.jsx'
 import Home from '../../views/today/Home.jsx'
 import Plan from '../../views/plan/Plan.jsx'
 import RoutineEdit from '../../views/plan/RoutineEdit.jsx'
@@ -24,8 +24,8 @@ import Stats from '../../views/progress/Stats.jsx'
 import Library from '../../views/exercises/Library.jsx'
 import StructuralBalance from '../../views/progress/StructuralBalance.jsx'
 
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn(), restOver: vi.fn() }))
-vi.mock('../../lib/api/api.js', async importOriginal => ({ ...(await importOriginal()), api: vi.fn(() => Promise.resolve({})), beacon: vi.fn() }))
+vi.mock('../../app/lib/sound.js', () => ({ beep: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn(), restOver: vi.fn() }))
+vi.mock('../../shared/api/api.js', async importOriginal => ({ ...(await importOriginal()), api: vi.fn(() => Promise.resolve({})), beacon: vi.fn() }))
 
 const clone = v => JSON.parse(JSON.stringify(v))
 // An id no catalogue of this build knows: v1.3.11 shipped this test with '4321', which v1.4.0 made a

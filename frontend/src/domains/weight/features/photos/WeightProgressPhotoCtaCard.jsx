@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { progressPhotosOf, getPhotoMeta, POSE_ANGLES } from '../../../../views/progress/lib/progress-photos-meta.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { todayISO } from '../../../../lib/i18n/format.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { progressPhotosOf, getPhotoMeta, POSE_ANGLES } from '../../../stats/lib/progress-photos-meta.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 
 /**
  * Smart recommendation engine determining which progress photo angle

@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useStore } from '../../../../store/core/useStore.js'
-import { useUI } from '../../../../store/ui/useUI.js'
-import { fmtNum } from '../../../../lib/i18n/format.js'
-import { t, useLang, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
+import { t, useLang, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   readinessOf,
   withReadinessLogged,
@@ -10,8 +10,8 @@ import {
   MOOD_LEVELS,
   ENERGY_RATINGS,
   SORENESS_LEVELS,
-} from '../../../../lib/readiness/readiness-model.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+} from '../../../health/lib/readiness/readiness-model.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function ReadinessCheckInSection({ targetIso, onLogged }) {
   useLang()

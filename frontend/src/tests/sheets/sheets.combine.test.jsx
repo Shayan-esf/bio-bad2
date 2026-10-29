@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { beginWorkout } from '../../sheets.jsx'
-import { EXDB } from '../../lib/exercise/exercises.js'
+import { beginWorkout } from '../../app/sheets.jsx'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 

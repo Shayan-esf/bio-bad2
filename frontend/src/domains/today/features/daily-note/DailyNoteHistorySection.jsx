@@ -1,13 +1,13 @@
 import { useState, useMemo } from 'react'
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { fmtDate } from '../../../../lib/i18n/format.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { fmtDate } from '@shared/lib/i18n/format.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import {
   ENERGY_LEVELS,
   WORKOUT_QUALITY_OPTIONS,
   SORENESS_REGIONS,
-} from '../../../../lib/workout/day-notes.js'
+} from '../../../workout/lib/day-notes.js'
 
 export default function DailyNoteHistorySection({
   historyEntries = [],

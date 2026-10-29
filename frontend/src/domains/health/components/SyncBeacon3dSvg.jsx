@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 /**
  * SyncBeacon3dSvg

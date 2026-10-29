@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { loadOfWeeklyPlan, rankOf, MUSCLE_NAME } from '../../../../lib/exercise/muscles.js'
-import { t, getLang, baseLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { tappable } from '../../../../lib/hooks/use-sheet-keyboard.js'
-import Icon from '../../../../components/ui/Icon.jsx'
+import { loadOfWeeklyPlan, rankOf, MUSCLE_NAME } from '../../../exercises/lib/muscles.js'
+import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 const INITIAL_ROWS = 6
 

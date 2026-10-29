@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { bwSheet, weighInsSheet } from '../../sheets.jsx'
+import { bwSheet, weighInsSheet } from '../../app/sheets.jsx'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const mounted = []

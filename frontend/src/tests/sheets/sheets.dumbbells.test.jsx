@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore, DEF } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { dumbbellInventorySheet } from '../../sheets.jsx'
+import { dumbbellInventorySheet } from '../../app/sheets.jsx'
 
 const mounted = []
 function mountTopSheet() {

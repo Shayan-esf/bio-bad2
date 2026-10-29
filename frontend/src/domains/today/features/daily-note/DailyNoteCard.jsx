@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { useStore } from '../../../../store/core/useStore.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { useStore } from '@store/core/useStore.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import {
   dayNoteOf,
   withDayNote,
   ENERGY_LEVELS,
-} from '../../../../lib/workout/day-notes.js'
+} from '../../../workout/lib/day-notes.js'
 
 export default function DailyNoteCard({ S, todayISO: iso }) {
   const isFa = baseLang(getLang()) === 'fa'

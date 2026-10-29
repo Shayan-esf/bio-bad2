@@ -8,16 +8,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 
 const h = vi.hoisted(() => ({ ingest: null }))
-vi.mock('../../lib/media/media-ingest.js', () => ({ ingestMediaFile: (...a) => h.ingest(...a) }))
+vi.mock('../../domains/media/lib/media-ingest.js', () => ({ ingestMediaFile: (...a) => h.ingest(...a) }))
 
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { _setLangState } from '../../lib/i18n/i18n-core.js'
-import { bindUI } from '../../components/ui/controls.jsx'
-import { createMediaStore, memoryBackend, _setMediaStore } from '../../lib/media/media-store.js'
-import { workoutDetailSheet, WorkoutRow } from '../../sheets.jsx'
-import WorkoutMediaSection, { openWorkoutMediaViewer } from '../../components/media/WorkoutMedia.jsx'
-import { WORKOUT_MEDIA_MAX } from '../../lib/media/media-refs.js'
+import { _setLangState } from '../../shared/lib/i18n/i18n-core.js'
+import { bindUI } from '../../shared/ui/controls.jsx'
+import { createMediaStore, memoryBackend, _setMediaStore } from '../../domains/media/lib/media-store.js'
+import { workoutDetailSheet, WorkoutRow } from '../../app/sheets.jsx'
+import WorkoutMediaSection, { openWorkoutMediaViewer } from '../../domains/media/components/WorkoutMedia.jsx'
+import { WORKOUT_MEDIA_MAX } from '../../domains/media/lib/media-refs.js'
 
 bindUI(useUI)
 

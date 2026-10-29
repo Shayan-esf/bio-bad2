@@ -1,29 +1,29 @@
 import { create } from 'zustand'
-import { api, setRemoteAuth } from '../../lib/api/api.js'
-import { localTZ } from '../../lib/i18n/format.js'
-import { t } from '../../lib/i18n/i18n.js'
-import { registerCustom, healCustomEx } from '../../lib/exercise/exercises.js'
-import { DEMO, DEMO_SEEDED } from '../../lib/app/demo.js'
-import { rememberDefaultLang } from '../../lib/i18n/default-lang.js'
-import { guestAllowed } from '../../lib/app/guest.js'
-import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, syncReminder, writeAutoBackup, writeJsonFile } from '../../lib/app/mobile.js'
-import { initHealthSync, syncHealth } from '../../lib/app/health-sync.js'
-import { refillIfComplete } from '../../lib/workout/rotation.js'
-import { liftLegacy } from '../../lib/sync/sync-legacy.js'
-import { mergeStates, localExtras, stampChange, highestStamp, stampRestore, stampReplace, inUnitOf, keepReset, resetIdsOf, mergeResetIds, entryKey } from '../../lib/sync/sync-merge.js'
-import { convertStateUnit } from '../../lib/progression/units.js'
-import { pendingRefCount, settleMedia, loadPending } from '../../lib/media/media-owed.js'
-import { referencedHashes } from '../../lib/media/media-refs.js'
-import { mediaStore, mediaStoreInUse } from '../../lib/media/media-store.js'
-import { countChanges, syncFingerprint } from '../../lib/sync/sync-changes.js'
-import { saveWorkoutEdit, deleteEditedWorkout } from '../../lib/workout/session-edit.js'
-import { appBase } from '../../lib/api/app-base.js'
-import { linkTokenFromSearch, stripLinkFromUrl } from '../../lib/api/device-link.js'
-import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, renewToken } from '../../lib/sync/remote.js'
-import { loadCfAccess } from '../../lib/api/cf-access.js'
-import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '../../lib/coach/coach-device.js'
-import { sanitizeAccent } from '../../lib/app/accent.js'
-import { ensureHydratedProfileOnImport } from '../../lib/profile/profile-model.js'
+import { api, setRemoteAuth } from '@shared/api/api.js'
+import { localTZ } from '@shared/lib/i18n/format.js'
+import { t } from '@shared/lib/i18n/i18n.js'
+import { registerCustom, healCustomEx } from '@domains/exercises/lib/exercises.js'
+import { DEMO, DEMO_SEEDED } from '@app/lib/demo.js'
+import { rememberDefaultLang } from '@shared/lib/i18n/default-lang.js'
+import { guestAllowed } from '@app/lib/guest.js'
+import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, syncReminder, writeAutoBackup, writeJsonFile } from '@app/lib/mobile.js'
+import { initHealthSync, syncHealth } from '@domains/health/platform/health-sync.js'
+import { refillIfComplete } from '@domains/workout/lib/rotation.js'
+import { liftLegacy } from '@domains/sync/lib/sync-legacy.js'
+import { mergeStates, localExtras, stampChange, highestStamp, stampRestore, stampReplace, inUnitOf, keepReset, resetIdsOf, mergeResetIds, entryKey } from '@domains/sync/lib/sync-merge.js'
+import { convertStateUnit } from '@domains/workout/lib/progression/units.js'
+import { pendingRefCount, settleMedia, loadPending } from '@domains/media/lib/media-owed.js'
+import { referencedHashes } from '@domains/media/lib/media-refs.js'
+import { mediaStore, mediaStoreInUse } from '@domains/media/lib/media-store.js'
+import { countChanges, syncFingerprint } from '@domains/sync/lib/sync-changes.js'
+import { saveWorkoutEdit, deleteEditedWorkout } from '@domains/workout/lib/session-edit.js'
+import { appBase } from '@shared/api/app-base.js'
+import { linkTokenFromSearch, stripLinkFromUrl } from '@shared/api/device-link.js'
+import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, renewToken } from '@domains/sync/lib/remote.js'
+import { loadCfAccess } from '@shared/api/cf-access.js'
+import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '@domains/coaching/lib/coach/coach-device.js'
+import { sanitizeAccent } from '@app/lib/accent.js'
+import { ensureHydratedProfileOnImport } from '@shared/lib/profile/profile-model.js'
 import { createPersistence, readStoredSync, storedOwed } from './sync-marks.js'
 import {
   KEY, SYNC_KEY, WID_KEY, WID_OWNER_KEY, DIRTY_KEY, LEGACY_KEY, SYNCED_AT_KEY, SYNCED_FP_KEY,
@@ -1515,7 +1515,7 @@ export const useStore = create((set, get) => {
       if (!m) { if (adoptHold && !adopting) releaseAdopt(); return null }
       if (adopting) return adopting
       try {
-        if (typeof ask !== 'function') ask = (await import('../../sheets.jsx')).askAddDeviceData
+        if (typeof ask !== 'function') ask = (await import('@app/sheets.jsx')).askAddDeviceData
         const r = await get().adoptProfile(ask, { alwaysAsk: !!m.alwaysAsk })
         // A phone whose pairing ended here: what connectToServer does after its own adoption.
         if (MOBILE) { await nativePersist(true); if (get().needsMobileOnboarding) set({ needsMobileOnboarding: false }) }
@@ -1609,7 +1609,7 @@ export const useStore = create((set, get) => {
     // Demo build only: drop the seeded example profile back in (Settings → "Reset demo data").
     // Dynamic import so the generator never ships in a self-hosted bundle.
     async resetDemo() {
-      const { buildDemoState } = await import('../../lib/app/demoSeed.js')
+      const { buildDemoState } = await import('@app/lib/demoSeed.js')
       markOwed(false)
       persist(Object.assign(clone(DEF), buildDemoState()), false)
       // The demo's photos and videos were only ever in this browser, and the reset takes them too.
@@ -1669,7 +1669,7 @@ export const useStore = create((set, get) => {
             // accepts — the pairing, this copy and the account all stay, and what is owed stays
             // owed. A refused token used to unpair the phone on the spot while it went on showing
             // the account: every change after that "synced" into the app's own files (see
-            // lib/api/api.js) and was gone on the next Disconnect. Now the screens say the server
+            // shared/api/api.js) and was gone on the next Disconnect. Now the screens say the server
             // refuses this phone, and pairing it again merges what it kept.
             get().setUser(remote.user || get().user)
             failed(e, { pending: owes() })

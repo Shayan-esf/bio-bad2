@@ -4,7 +4,7 @@ import {
   getCategoryMeta,
   formatRemainingDays,
   FALLBACK_CHALLENGES,
-} from '../../../../lib/challenges/challenges-model.js'
+} from '../../../challenges/lib/challenges-model.js'
 
 describe('Challenges Model & Logic', () => {
   it('returns valid metadata for each challenge category', () => {

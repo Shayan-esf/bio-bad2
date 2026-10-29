@@ -7,12 +7,12 @@
    brings a copy in the other unit over before anything is compared (lib/sync/sync-merge.js). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(), setRemoteAuth: vi.fn() }))
 vi.mock('../ui/useUI.js', () => ({ useUI: { getState: () => ({ toast: vi.fn() }) } }))
 
-import { api } from '../../lib/api/api.js'
+import { api } from '@shared/api/api.js'
 import { DEF, useStore } from './useStore.js'
-import { convertBodyWeight, convertStateUnit, convertWeight } from '../../lib/progression/units.js'
+import { convertBodyWeight, convertStateUnit, convertWeight } from '@domains/workout/lib/progression/units.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const TODAY = '2026-09-27'

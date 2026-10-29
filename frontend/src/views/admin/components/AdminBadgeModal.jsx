@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import UserExclusiveBadge from '../../../components/ui/UserExclusiveBadge.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import UserExclusiveBadge from '@shared/ui/UserExclusiveBadge.jsx'
 import {
   BADGE_PRESETS,
   BADGE_STYLES,
   BADGE_CATEGORIES,
   BADGE_EFFECTS,
-} from '../../../lib/badges/exclusiveBadges.js'
+} from '@domains/badges/lib/exclusiveBadges.js'
 
 const ICON_CHOICES = [
   { id: 'crown', label: 'تاج سلطنتی', emoji: '👑' },

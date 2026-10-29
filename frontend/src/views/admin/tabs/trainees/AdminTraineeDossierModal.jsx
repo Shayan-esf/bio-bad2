@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import Icon from '../../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import QuickFollowUpModal from '../../../../domains/trainer/features/trainees-directory/components/QuickFollowUpModal.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import QuickFollowUpModal from '@domains/coaching/features/trainees-directory/components/QuickFollowUpModal.jsx'
 
 export default function AdminTraineeDossierModal({
   trainee,

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import Icon from '../../../components/ui/Icon.jsx'
-import { toPersianDigits } from '../../../lib/i18n/persian-date.js'
-import { api } from '../../../lib/api/api.js'
-import { useStore } from '../../../store/core/useStore.js'
-import { useUI } from '../../../store/ui/useUI.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { api } from '@shared/api/api.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
 import GymProfileModal from './GymProfileModal.jsx'
 
 export default function ConnectedGymsView() {

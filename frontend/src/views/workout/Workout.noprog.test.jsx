@@ -7,17 +7,17 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Workout from './Workout.jsx'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { buildCompletedWorkout } from '../../lib/workout/finish-workout.js'
-import { nextPrescription } from '../../lib/progression/progression.js'
-import { lastEntryFor } from '../../lib/history/history.js'
-import { buildSessionEntries } from '../../lib/workout/session-start.js'
-import { swapActiveWorkoutExercise } from '../../sheets.jsx'
-import { EXDB } from '../../lib/exercise/exercises.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { buildCompletedWorkout } from '@domains/workout/lib/finish-workout.js'
+import { nextPrescription } from '@domains/workout/lib/progression/progression.js'
+import { lastEntryFor } from '@domains/workout/lib/history/history.js'
+import { buildSessionEntries } from '@domains/workout/lib/session-start.js'
+import { swapActiveWorkoutExercise } from '@app/sheets.jsx'
+import { EXDB } from '@domains/exercises/lib/exercises.js'
 
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), appBase: () => '/' }))
+vi.mock('@app/lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), appBase: () => '/' }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const clone = value => JSON.parse(JSON.stringify(value))

@@ -6,7 +6,7 @@ import AdminTraineesTab from './AdminTraineesTab.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-vi.mock('../../../lib/api/api.js', () => ({
+vi.mock('@shared/api/api.js', () => ({
   api: vi.fn(path => {
     if (path === '/api/admin/coaches') return Promise.resolve({ coaches: [{ id: 'c1', name: 'استاد علوی' }] })
     if (path === '/api/admin/trainees') {
@@ -32,11 +32,11 @@ vi.mock('../../../lib/api/api.js', () => ({
   }),
 }))
 
-vi.mock('../../../store/ui/useUI.js', () => ({
+vi.mock('@store/ui/useUI.js', () => ({
   useUI: selector => (selector ? selector({ toast: vi.fn() }) : { toast: vi.fn() }),
 }))
 
-vi.mock('../../../store/core/useStore.js', () => ({
+vi.mock('@store/core/useStore.js', () => ({
   useStore: {
     getState: () => ({ S: { trainer: { trainees: [] } }, update: vi.fn() }),
   },

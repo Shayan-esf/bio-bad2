@@ -6,11 +6,11 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import App from '../../App.jsx'
+import App from '../../app/App.jsx'
 import { DEF, useStore } from '../../store/core/useStore.js'
 
-vi.mock('../../lib/app/sound.js', () => ({ setPlayOnSilent: vi.fn(), setVibrate: vi.fn(), setAlarmBuzzer: vi.fn() }))
-vi.mock('../../lib/api/api.js', async importOriginal => {
+vi.mock('../../app/lib/sound.js', () => ({ setPlayOnSilent: vi.fn(), setVibrate: vi.fn(), setAlarmBuzzer: vi.fn() }))
+vi.mock('../../shared/api/api.js', async importOriginal => {
   const actual = await importOriginal()
   return { ...actual, api: vi.fn(() => Promise.resolve({})), beacon: vi.fn() }
 })

@@ -7,20 +7,20 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const env = vi.hoisted(() => ({ mobile: false, printHtml: null }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
-vi.mock('../../sheets.jsx', () => ({ exConfigSheet: vi.fn(), exercisePicker: vi.fn(), glyphPicker: vi.fn(), confirmSheet: vi.fn() }))
-vi.mock('../../components/media/Media.jsx', () => ({ Thumb: () => null }))
-vi.mock('../../components/charts/BodyMap.jsx', () => ({ default: () => null }))
-vi.mock('../../lib/workout/plan-share.js', async importOriginal => ({ ...await importOriginal(), printPlan: vi.fn() }))
-vi.mock('../../lib/app/mobile.js', async importOriginal => {
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
+vi.mock('@app/sheets.jsx', () => ({ exConfigSheet: vi.fn(), exercisePicker: vi.fn(), glyphPicker: vi.fn(), confirmSheet: vi.fn() }))
+vi.mock('@domains/media/components/Media.jsx', () => ({ Thumb: () => null }))
+vi.mock('@shared/ui/charts/BodyMap.jsx', () => ({ default: () => null }))
+vi.mock('@domains/workout/lib/plan-share.js', async importOriginal => ({ ...await importOriginal(), printPlan: vi.fn() }))
+vi.mock('@app/lib/mobile.js', async importOriginal => {
   const real = await importOriginal()
   env.printHtml = vi.fn(() => Promise.resolve())
   return { ...real, get MOBILE() { return env.mobile }, printHtml: env.printHtml }
 })
 
 import RoutineEdit from './RoutineEdit.jsx'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { printPlan } from '../../lib/workout/plan-share.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { printPlan } from '@domains/workout/lib/plan-share.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 let root, host

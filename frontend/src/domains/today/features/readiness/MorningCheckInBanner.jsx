@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../../../store/core/useStore.js'
-import { t, useLang, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
-import { todayISO } from '../../../../lib/i18n/format.js'
-import { sleepOf, withSleepLogged } from '../../../../lib/sleep/sleep-model.js'
-import { readinessOf, withReadinessLogged } from '../../../../lib/readiness/readiness-model.js'
-import { vibrate } from '../../../../lib/app/sound.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { t, useLang, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import { sleepOf, withSleepLogged } from '../../../health/lib/sleep/sleep-model.js'
+import { readinessOf, withReadinessLogged } from '../../../health/lib/readiness/readiness-model.js'
+import { vibrate } from '@app/lib/sound.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function MorningCheckInBanner() {
   useLang()

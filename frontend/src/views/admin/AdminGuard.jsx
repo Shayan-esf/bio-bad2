@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { useStore } from '../../store/core/useStore.js'
-import { isLocalhost, loginAsLocalAdmin } from '../../lib/app/dev-auth.js'
+import { useStore } from '@store/core/useStore.js'
+import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
 import Admin from './Admin.jsx'
-import Icon from '../../components/ui/Icon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function AdminGuard() {
   const user = useStore(s => s.user)

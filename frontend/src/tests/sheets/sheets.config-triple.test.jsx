@@ -2,11 +2,11 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { EXDB } from '../../lib/exercise/exercises.js'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exConfigSheet } from '../../sheets.jsx'
-import { bindUI } from '../../components/ui/controls.jsx'
+import { exConfigSheet } from '../../app/sheets.jsx'
+import { bindUI } from '../../shared/ui/controls.jsx'
 
 // Triple progression (issue #179) on the exercise's settings: picked like any rule, with the set
 // ceiling next to the rep range.

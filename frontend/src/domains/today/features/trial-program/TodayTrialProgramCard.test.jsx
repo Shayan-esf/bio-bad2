@@ -7,7 +7,7 @@ import TodayTrialProgramCard from './TodayTrialProgramCard.jsx'
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 // Mock useStore
-vi.mock('../../../../store/core/useStore.js', () => ({
+vi.mock('@store/core/useStore.js', () => ({
   useStore: vi.fn(selector =>
     selector({
       user: { id: 'test_user', name: 'کاربر تستی' },
@@ -27,7 +27,7 @@ vi.mock('../../../../store/core/useStore.js', () => ({
 }))
 
 // Mock useUI
-vi.mock('../../../../store/ui/useUI.js', () => ({
+vi.mock('@store/ui/useUI.js', () => ({
   useUI: vi.fn(selector =>
     selector({
       toast: vi.fn(),

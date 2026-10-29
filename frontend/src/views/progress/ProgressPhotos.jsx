@@ -5,17 +5,17 @@
 // management, direct check-in logging, and advanced visual comparison.
 import React, { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { t, tn } from '../../lib/i18n/i18n.js'
-import { fmtDate, todayISO } from '../../lib/i18n/format.js'
-import { workoutMediaOf, WORKOUT_MEDIA_MAX } from '../../lib/media/media-refs.js'
-import { addWorkoutMedia, removeWorkoutMedia } from '../../lib/media/workout-media.js'
-import { syncMedia } from '../../lib/media/media-sync.js'
-import { useMediaPicker } from '../../components/media/CustomMediaField.jsx'
-import { Button } from '../../components/ui/controls.jsx'
-import Icon from '../../components/ui/Icon.jsx'
-import { toPersianDigits, isFaLang } from '../../lib/i18n/persian-date.js'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { t, tn } from '@shared/lib/i18n/i18n.js'
+import { fmtDate, todayISO } from '@shared/lib/i18n/format.js'
+import { workoutMediaOf, WORKOUT_MEDIA_MAX } from '@domains/media/lib/media-refs.js'
+import { addWorkoutMedia, removeWorkoutMedia } from '@domains/media/lib/workout-media.js'
+import { syncMedia } from '@domains/media/lib/media-sync.js'
+import { useMediaPicker } from '@domains/media/components/CustomMediaField.jsx'
+import { Button } from '@shared/ui/controls.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits, isFaLang } from '@shared/lib/i18n/persian-date.js'
 import ProgressPhotosShareDialog from './dialogs/ProgressPhotosShareDialog.jsx'
 import ProgressPhotosInfoDialog from './dialogs/ProgressPhotosInfoDialog.jsx'
 
@@ -27,61 +27,23 @@ import {
   batchSetCoachShare,
   filterProgressPhotos,
   ensureCheckinWorkoutForToday,
-} from './lib/progress-photos-meta.js'
+} from '@domains/stats/lib/progress-photos-meta.js'
 import ProgressPhotosHeader from './components/progress-photos/ProgressPhotosHeader.jsx'
 import ProgressPhotosMetricsGrid from './components/progress-photos/ProgressPhotosMetricsGrid.jsx'
 import CompanionPhotoAdvisor from './components/progress-photos/CompanionPhotoAdvisor.jsx'
 import ProgressPhotosFilterBar from './components/progress-photos/ProgressPhotosFilterBar.jsx'
 import ProgressPhotoCard from './components/progress-photos/ProgressPhotoCard.jsx'
-import ProgressPhotoUploadModal from './components/progress-photos/ProgressPhotoUploadModal.jsx'
+import ProgressPhotoUploadModal from '@domains/stats/components/progress-photos/ProgressPhotoUploadModal.jsx'
 import ProgressPhotoDetailModal from './components/progress-photos/ProgressPhotoDetailModal.jsx'
 import ProgressCompareAdvancedModal from './components/progress-photos/ProgressCompareAdvancedModal.jsx'
 import BatchCoachShareModal from './components/progress-photos/BatchCoachShareModal.jsx'
 
 const toast = m => useUI.getState().toast(m)
 
-/** Today's own logged workout, the latest one if there is more than one — where "Add photo"
- *  attaches to, same as opening that workout and using WorkoutMedia.jsx there directly. */
-export function todaysWorkout(S) {
-  const today = (S.workouts || []).filter(w => w.d === todayISO())
-  if (!today.length) return null
-  return today.reduce((a, b) => ((b.start || 0) > (a.start || 0) ? b : a))
-}
-
-/**
- * Every still photo (no video — the comparison wants two stills, not two clips) across every
- * logged workout, newest first. Each entry carries the date and the workout it came from, so the
- * grid and the comparator can both say when a photo was taken without re-deriving it.
- */
-export function progressPhotosOf(S) {
-  const out = []
-  for (const w of (S && S.workouts) || []) {
-    for (const m of workoutMediaOf(w)) {
-      if (m.kind === 'video') continue
-      // `key`: the same file can sit on two workouts (one hash), and each is its own photo here.
-      out.push({ key: (w.id || w.start || w.d) + ':' + m.hash, d: w.d, start: w.start || 0, w, m })
-    }
-  }
-  out.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.start - a.start))
-  return out
-}
-
-/** Runs an already-sorted progressPhotosOf() list into { d, items }[] groups of the same date. */
-export function groupByDate(photos) {
-  const out = []
-  for (const p of photos) {
-    const last = out[out.length - 1]
-    if (last && last.d === p.d) last.items.push(p)
-    else out.push({ d: p.d, items: [p] })
-  }
-  return out
-}
-
-/** Whole days between two ISO dates, always ≥ 0 regardless of which comes first. */
-export function daysBetween(a, b) {
-  const ms = new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')
-  return Math.abs(Math.round(ms / 86400000))
-}
+import {
+  todaysWorkout, progressPhotosOf, groupByDate, daysBetween,
+} from '@domains/stats/lib/progress-photos-meta.js'
+export { todaysWorkout, progressPhotosOf, groupByDate, daysBetween }
 
 /** Opens the before/after slider between two progressPhotosOf() entries, in date order either way. */
 export function openProgressCompare(x, y, metaMap = {}) {

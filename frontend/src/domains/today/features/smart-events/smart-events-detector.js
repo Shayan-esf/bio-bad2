@@ -1,9 +1,9 @@
-import { todayISO } from '../../../../lib/i18n/format.js'
-import { toPersianDigits } from '../../../../lib/i18n/persian-date.js'
-import { lastBW } from '../../../../lib/history/history.js'
-import { calculateDayTotals } from '../../../calories/calorie-model.js'
-import { calculateMembershipStats } from '../../../../lib/membership/membership-model.js'
-import { hydrationOf } from '../../../../lib/hydration/hydration-model.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { lastBW } from '../../../workout/lib/history/history.js'
+import { calculateDayTotals } from '../../../nutrition/features/calories/calorie-model.js'
+import { calculateMembershipStats } from '../../../membership/lib/membership-model.js'
+import { hydrationOf } from '../../../nutrition/lib/hydration/hydration-model.js'
 
 /**
  * Helper to get rule override if defined in rules array

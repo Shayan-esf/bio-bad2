@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect } from 'react'
-import { t, baseLang, getLang } from '../../../../lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   toPersianDigits,
   getPersianDate,
   PERSIAN_WEEKDAYS,
   formatPersianDateLong,
-} from '../../../../lib/i18n/persian-date.js'
+} from '@shared/lib/i18n/persian-date.js'
 import {
   todayISO,
   isoOf,
@@ -15,13 +15,13 @@ import {
   effectiveWeekStart,
   weekDayOffset,
   getWeekdayLabels,
-} from '../../../../lib/i18n/format.js'
+} from '@shared/lib/i18n/format.js'
 import {
   dayNoteOf,
   getDayBiofeedbackTone,
-} from '../../../../lib/workout/day-notes.js'
-import Icon from '../../../../components/ui/Icon.jsx'
-import CardIcon from '../../../../components/ui/CardIcon.jsx'
+} from '../../../workout/lib/day-notes.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function DailyNoteCalendarModal({
   isOpen,

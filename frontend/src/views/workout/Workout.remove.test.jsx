@@ -4,12 +4,12 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Workout, { removeActiveExercise } from './Workout.jsx'
-import { DEF, useStore } from '../../store/core/useStore.js'
-import { useUI } from '../../store/ui/useUI.js'
-import { LANGS, DERIVED_LOCALES } from '../../lib/i18n/i18n-core.js'
+import { DEF, useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { LANGS, DERIVED_LOCALES } from '@shared/lib/i18n/i18n-core.js'
 
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
+vi.mock('@app/lib/sound.js', () => ({ beep: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const clone = value => JSON.parse(JSON.stringify(value))
@@ -204,7 +204,7 @@ describe('remove-exercise locale coverage', () => {
     'Remove',
     'Which exercise in this superset do you want to remove?'
   ]
-  const packs = import.meta.glob('../../locales/*.js', { eager: true, import: 'default' })
+  const packs = import.meta.glob('../../data/i18n/locales/*.js', { eager: true, import: 'default' })
   // Every non-English language has its own pack (English is the source, so it has none),
   // except a derived locale such as de-CH, which transforms its base language's pack at load
   // time — computed from LANGS rather than hardcoded so adding a language doesn't silently

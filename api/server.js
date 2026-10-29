@@ -298,6 +298,11 @@ const GYM_SEED = [
     rating: 4.7,
     membershipFeeMonthly: 2200000,
     coverImage: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      { url: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=900&q=70', caption: 'سالن بدنسازی اصلی' },
+      { url: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=900&q=70', caption: 'استخر اختصاصی' },
+      { url: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=70', caption: 'تجهیزات وزنه' },
+    ],
     description: 'مجموعه ورزشی اسپیناس با محیط مدرن و آرام در قلب سعادت‌آباد. دارای سالن‌های مجزا برای آقایان و بانوان، استخر اختصاصی و تجهیزات کامل تناسب اندام.',
     features: ['گیت هوشمند بیوپاد', 'استخر اختصاصی', 'سونا و بخار', 'جکوزی', 'فیزیوتراپی', 'کلاس‌های گروهی', 'کافه سالم', 'پارکینگ'],
     sessions: [
@@ -327,6 +332,11 @@ const GYM_SEED = [
     rating: 4.5,
     membershipFeeMonthly: 1600000,
     coverImage: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      { url: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=900&q=70', caption: 'پلتفرم کراس‌فیت' },
+      { url: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=70', caption: 'قفسه‌های وزنه' },
+      { url: 'https://images.unsplash.com/photo-1558611848-73f7eb4001a1?auto=format&fit=crop&w=900&q=70', caption: 'محدوده تمرین آزاد' },
+    ],
     description: 'آیرون فیت، تخصصی‌ترین مرکز کراس‌فیت و پاورلیفتینگ تهران. با تجهیزات اختصاصی وزنه‌برداری، پلتفرم المپیک و مربیان دارای گواهینامه CrossFit Level 2.',
     features: ['گیت هوشمند بیوپاد', 'پلتفرم المپیک', 'تجهیزات کراس‌فیت', 'مونیتور قلب', 'رینگ‌های جیمناستیک', 'کلاس WOD روزانه'],
     sessions: [
@@ -370,6 +380,11 @@ const GYM_SEED = [
     rating: 4.8,
     membershipFeeMonthly: 1800000,
     coverImage: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      { url: 'https://images.unsplash.com/photo-1593079831268-3381b0db4a77?auto=format&fit=crop&w=900&q=70', caption: 'دستگاه‌های بدنسازی' },
+      { url: 'https://images.unsplash.com/photo-1550345332-09e3ac987658?auto=format&fit=crop&w=900&q=70', caption: 'سالن تمرین گروهی' },
+      { url: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=900&q=70', caption: 'استخر نیمه‌المپیک' },
+    ],
     description: 'مجموعه ورزشی مدرن انقلاب با بیش از ۲۰ سال سابقه، مجهز به دستگاه‌های پیشرفته روز دنیا، استخر نیمه‌المپیک، سونا و جکوزی. میزبان تیم‌های ملی و قهرمانان ملی کشور.',
     features: ['استخر نیمه‌المپیک', 'سونا و جکوزی', 'گیت هوشمند بیوپاد', 'رینگ بوکس', 'تتو فیتنس', 'کلاس‌های گروهی', 'پارکینگ اختصاصی', 'بوفه تخصصی ورزشی'],
     sessions: [
@@ -399,6 +414,11 @@ const GYM_SEED = [
     rating: 4.6,
     membershipFeeMonthly: 1400000,
     coverImage: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      { url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=70', caption: 'سالن کشش و پیلاتس' },
+      { url: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=900&q=70', caption: 'سالن اصلی تمرین' },
+      { url: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=70', caption: 'تجهیزات Life Fitness' },
+    ],
     description: 'هیرو سنتر، لوکس‌ترین باشگاه تناسب اندام شیراز با طراحی داخلی مدرن، تجهیزات اروپایی، و تیم مربیان حرفه‌ای دارای مدارک بین‌المللی ISSA و ACE. تنها باشگاه شیراز با سیستم کامل بیوپاد.',
     features: ['گیت هوشمند بیوپاد', 'تجهیزات Life Fitness', 'کلاس TRX و پیلاتس', 'سونا خشک', 'کافه سالم', 'لاکر اختصاصی', 'WiFi پرسرعت', 'اتاق ماساژ'],
     sessions: [
@@ -415,7 +435,7 @@ const GYM_SEED = [
 // instance. `gymSeed` records which seed the store has already taken, so the fill happens once per
 // seed version and an admin's own edit is never overwritten: a stored gym wins on every field it
 // already carries, and only seed rows whose id is absent are added.
-const GYM_SEED_VERSION = 2;
+const GYM_SEED_VERSION = 3;
 db.gyms = db.gyms || [];
 const gymSeedTaken = Number(db.gymSeed) || 0;
 let gymSeedChanged = gymSeedTaken !== GYM_SEED_VERSION;
@@ -5640,6 +5660,12 @@ const routes = {
       licensed: body.licensed !== undefined ? Boolean(body.licensed) : (existing.licensed !== undefined ? existing.licensed : true),
       coverImage: text(body.coverImage || existing.coverImage || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80').trim(),
       logoUrl: text(body.logoUrl || existing.logoUrl || '').trim(),
+      gallery: Array.isArray(body.gallery)
+        ? body.gallery.map(item => (typeof item === 'string' ? text(item).trim() : item)).filter(item => (typeof item === 'string' ? item : item?.url))
+        : (existing.gallery || []),
+      instagram: text(body.instagram || existing.instagram || '').trim(),
+      website: text(body.website || existing.website || '').trim(),
+      mapUrl: text(body.mapUrl || existing.mapUrl || '').trim(),
       description: text(body.description || existing.description || 'مجموعه ورزشی متصل به شبکه بیوپاد.').trim(),
       features: Array.isArray(body.features) && body.features.length ? body.features : (existing.features || ['گیت هوشمند بیوپاد', 'کمد هوشمند', 'بوفه سلامت']),
       sessions: Array.isArray(body.sessions) && body.sessions.length ? body.sessions : (existing.sessions || [

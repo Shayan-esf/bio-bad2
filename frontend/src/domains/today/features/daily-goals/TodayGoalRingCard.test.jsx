@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import TodayGoalRingCard from './TodayGoalRingCard.jsx'
-import { useStore } from '../../../../store/core/useStore.js'
+import { useStore } from '@store/core/useStore.js'
 
 describe('TodayGoalRingCard', () => {
   it('renders goal ring and daily adherence information', () => {

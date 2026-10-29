@@ -4,10 +4,10 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { EXDB } from '../../lib/exercise/exercises.js'
+import { EXDB } from '../../domains/exercises/lib/exercises.js'
 import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { exerciseDetailSheet, exercisePicker } from '../../sheets.jsx'
+import { exerciseDetailSheet, exercisePicker } from '../../app/sheets.jsx'
 
 const mounted = []
 const S = () => useStore.getState().S

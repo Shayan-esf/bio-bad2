@@ -5,20 +5,20 @@
 // App.jsx points at the native alarm buzz). A set tick stays an ordinary buzz.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../lib/app/mobile.js', async importOriginal => ({ ...(await importOriginal()), MOBILE: true }))
-vi.mock('../../lib/workout/rest-alert.js', () => ({
+vi.mock('@app/lib/mobile.js', async importOriginal => ({ ...(await importOriginal()), MOBILE: true }))
+vi.mock('@domains/workout/lib/rest-alert.js', () => ({
   armRestAlert: vi.fn(() => Promise.resolve(true)),
   holdRestAlert: vi.fn(),
   disarmRestAlert: vi.fn(),
   bindNativeRest: vi.fn(),
 }))
-vi.mock('../../lib/app/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
-vi.mock('../../lib/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
+vi.mock('@app/lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
+vi.mock('@shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve({ ok: true })) }))
 
 import { useUI } from './useUI.js'
 import { useStore } from '../core/useStore.js'
-import { armRestAlert } from '../../lib/workout/rest-alert.js'
-import { alertBuzz, chime, vibrate } from '../../lib/app/sound.js'
+import { armRestAlert } from '@domains/workout/lib/rest-alert.js'
+import { alertBuzz, chime, vibrate } from '@app/lib/sound.js'
 
 let original
 beforeEach(() => {
