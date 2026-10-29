@@ -3436,8 +3436,9 @@ components:
       properties:
         id: { type: string, description: Stable user id (16 base64url chars). }
         name: { type: string }
+        created: { type: string, description: ISO 8601 time the profile was created; absent on a record from before it was kept. }
         admin: { type: boolean }
-      example: { id: "Zk3q9XyPbA2LmN0v", name: "Ada", admin: false }
+      example: { id: "Zk3q9XyPbA2LmN0v", name: "Ada", created: "2026-10-01T09:00:00.000Z", admin: false }
 
     # ------------------------------------------------------------------ WebAuthn
     # These mirror @simplewebauthn/server v13's JSON shapes (themselves the W3C

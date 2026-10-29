@@ -12,7 +12,8 @@ export const DEFAULT_PROFILE = {
   heightCm: null,
   weightKg: null,
   bloodType: '',
-  goal: '', // '' | 'hypertrophy' | 'fat_loss' | 'strength' | 'fitness' | 'recovery'
+  goal: '', // first of `goals` — kept as a single value for the plan/energy consumers
+  goals: [], // several goals may be picked, never all of them
   avatarId: 'gym_titan',
   photoUrl: '', // Base64 data-URL or custom image URL
 
@@ -20,8 +21,10 @@ export const DEFAULT_PROFILE = {
   onboardingDone: false,
   onboardingSkipped: false,
   onboardingCompletedAt: null,
-  occupation: '', // 'student' | 'desk_job' | 'physical_job' | 'business_owner' | 'homemaker' | 'shift_worker' | 'retired' | 'job_seeker' | 'life_transition' | 'other'
-  specialty: '', // 'gym_coach' | 'personal_trainer' | 'nutritionist' | 'physiotherapist' | 'physician' | 'chiropractor' | 'corrective_exercise' | 'athlete' | 'other'
+  occupation: '', // first of `occupations`
+  occupations: [],
+  specialty: '', // first of `specialties`
+  specialties: [],
   specialtyOther: '',
   sports: [], // array of selected sports strings
   experienceYears: null, // number of years
@@ -45,7 +48,8 @@ export const DEFAULT_PROFILE = {
   medicationNote: '',
 
   // Comprehensive 18-step Analysis («آنالیز جامع فیزیولوژی و تمرین»):
-  biggestChallenge: '', // 'motivation' | 'cost' | 'time' | 'equipment' | 'coach' | 'consistency' | 'other'
+  biggestChallenge: '', // first of `biggestChallenges`
+  biggestChallenges: [],
   trainingExperienceRange: '', // 'under_1y' | '1_to_2y' | '2_to_4y' | 'over_4y'
   dailyActivityIntensity: '', // 'sedentary' | 'light' | 'moderate' | 'heavy' | 'extreme'
   targetWeightKg: null,
@@ -298,6 +302,34 @@ export const SPECIALTY_SPORTS = [
 ]
 
 /**
+ * Toggles an answer on a question where several may be picked but never all of them: once every
+ * option except one is picked, the last one left is locked. Clearing every answer stays allowed.
+ */
+export function toggleCappedChoice(selected, id, optionCount) {
+  const list = Array.isArray(selected) ? selected : []
+  if (list.includes(id)) return list.filter(x => x !== id)
+  if (list.length >= optionCount - 1) return list
+  return [...list, id]
+}
+
+export function isChoiceLocked(selected, id, optionCount) {
+  const list = Array.isArray(selected) ? selected : []
+  return !list.includes(id) && list.length >= optionCount - 1
+}
+
+/** An answer is present whether it was stored as a list or as the old single value. */
+export function hasChoice(profile, pluralKey, singularKey) {
+  const p = profile || {}
+  if (Array.isArray(p[pluralKey]) && p[pluralKey].length > 0) return true
+  return Boolean(p[singularKey] && String(p[singularKey]).trim())
+}
+
+function choiceList(list, fallback) {
+  if (Array.isArray(list)) return list.filter(Boolean)
+  return fallback ? [fallback] : []
+}
+
+/**
  * Calculate BMI with medical classification
  */
 export function calculateBMI(heightCm, weightKg) {
@@ -449,11 +481,11 @@ export const TOTAL_QUESTIONNAIRE_QUESTIONS = 17
  * 17-step Comprehensive Body & Fitness Analysis Step Definitions
  */
 export const QUESTIONNAIRE_STEPS = [
-  { index: 0, key: 'occupation', titleFa: 'شغل و سبک زندگی', check: p => Boolean((p.occupation || p.specialty) && String(p.occupation || p.specialty).trim()) },
+  { index: 0, key: 'occupation', titleFa: 'شغل و سبک زندگی', check: p => Boolean((p.occupation || p.specialty) && String(p.occupation || p.specialty).trim()) || hasChoice(p, 'occupations', 'occupation') },
   { index: 1, key: 'identity', titleFa: 'مشخصات هویتی و کاراکتر سه‌بعدی', check: p => Boolean(p.fullName && String(p.fullName).trim()) },
-  { index: 2, key: 'challenge', titleFa: 'بزرگ‌ترین چالش', check: p => Boolean(p.biggestChallenge && String(p.biggestChallenge).trim()) },
+  { index: 2, key: 'challenge', titleFa: 'بزرگ‌ترین چالش', check: p => hasChoice(p, 'biggestChallenges', 'biggestChallenge') },
   { index: 3, key: 'experience', titleFa: 'سابقه تمرین', check: p => Boolean(p.trainingExperienceRange || p.trainingExperience || p.experienceYears != null) },
-  { index: 4, key: 'goal', titleFa: 'هدف اصلی فیتنس', check: p => Boolean(p.goal && String(p.goal).trim()) },
+  { index: 4, key: 'goal', titleFa: 'هدف اصلی فیتنس', check: p => hasChoice(p, 'goals', 'goal') },
   { index: 5, key: 'height', titleFa: 'قد و استایل بدنی', check: p => Boolean(p.heightCm && Number(p.heightCm) > 0) },
   { index: 6, key: 'weight', titleFa: 'وزن، هدف وزنی و BMI', check: p => Boolean(p.weightKg && Number(p.weightKg) > 0) },
   { index: 7, key: 'measurements', titleFa: 'اندازه‌گیری ابعاد بدن', check: p => Boolean(p.bodyMeasurements && Object.keys(p.bodyMeasurements).length > 0) },
@@ -473,11 +505,11 @@ export const QUESTIONNAIRE_STEPS = [
  */
 export function getFirstIncompleteStep(profile = {}) {
   const p = profile || {}
-  if (!p.occupation && (!p.specialty || !String(p.specialty).trim())) return 0
+  if (!p.occupation && (!p.specialty || !String(p.specialty).trim()) && !hasChoice(p, 'occupations', 'occupation')) return 0
   if (!p.fullName || !String(p.fullName).trim()) return 1
-  if (!p.biggestChallenge || !String(p.biggestChallenge).trim()) return 2
+  if (!hasChoice(p, 'biggestChallenges', 'biggestChallenge')) return 2
   if (!p.trainingExperienceRange && !p.trainingExperience && p.experienceYears == null) return 3
-  if (!p.goal || !String(p.goal).trim()) return 4
+  if (!hasChoice(p, 'goals', 'goal')) return 4
   if (!p.heightCm || Number(p.heightCm) <= 0) return 5
   if (!p.weightKg || Number(p.weightKg) <= 0) return 6
   if (!p.wakeTime || !p.sleepTime) return 8
@@ -555,7 +587,7 @@ export function calculateProfileCompletion(profile) {
     Boolean(p.birthDate && String(p.birthDate).trim().length > 0),
     Boolean(p.gender),
     Boolean(p.bloodType),
-    Boolean(p.goal),
+    Boolean(p.goal || (Array.isArray(p.goals) && p.goals.length > 0)),
     Boolean(p.heightCm && p.weightKg && Number(p.heightCm) > 0 && Number(p.weightKg) > 0),
   ]
   const completedBaseCount = baseFields.filter(Boolean).length
@@ -567,9 +599,9 @@ export function calculateProfileCompletion(profile) {
   } else {
     // 15 deep questionnaire fields beyond base fields
     const deepFields = [
-      Boolean((p.occupation || p.specialty) && String(p.occupation || p.specialty).trim()),
+      Boolean((p.occupation || p.specialty) && String(p.occupation || p.specialty).trim()) || hasChoice(p, 'occupations', 'occupation'),
       Boolean(Array.isArray(p.sports) && p.sports.length > 0),
-      Boolean(p.biggestChallenge && String(p.biggestChallenge).trim()),
+      hasChoice(p, 'biggestChallenges', 'biggestChallenge'),
       Boolean(p.trainingExperienceRange || p.trainingExperience || p.experienceYears != null),
       Boolean(p.dailyActivityIntensity || p.dailyActivityLevel || p.dailyActivity),
       Boolean(p.wakeTime && p.sleepTime),
@@ -629,6 +661,10 @@ export function profileOf(S, user = null) {
     fullName: fallbackName,
     weightKg: effectiveWeight,
     sports: Array.isArray(p.sports) ? p.sports : (p.sports ? [p.sports] : []),
+    occupations: choiceList(p.occupations, p.occupation),
+    biggestChallenges: choiceList(p.biggestChallenges, p.biggestChallenge),
+    goals: choiceList(p.goals, p.goal),
+    specialties: Array.isArray(p.specialties) ? p.specialties.filter(Boolean) : [],
   }
 }
 
@@ -641,6 +677,26 @@ export function withProfileUpdated(S, updates) {
     ...cur,
     ...updates,
     _ts: Date.now(),
+  }
+
+  // A question answered with several picks keeps the first one mirrored in the old single-value
+  // field, and a single value handed in alone becomes a one-item list.
+  const pairs = [
+    ['occupations', 'occupation'],
+    ['biggestChallenges', 'biggestChallenge'],
+    ['goals', 'goal'],
+    ['specialties', 'specialty'],
+  ]
+  for (const [plural, singular] of pairs) {
+    if (updates[plural] !== undefined) {
+      const list = Array.isArray(updates[plural]) ? updates[plural].filter(Boolean) : []
+      nextProfile[plural] = list
+      nextProfile[singular] = list[0] || ''
+    } else if (updates[singular] !== undefined) {
+      const value = updates[singular] ? String(updates[singular]) : ''
+      nextProfile[singular] = value
+      nextProfile[plural] = value ? [value] : []
+    }
   }
 
   const nextState = {
@@ -734,13 +790,18 @@ export function ensureHydratedProfileOnImport(state, user = null) {
     ? baseProfile.experienceYears
     : (hasWorkouts ? 2 : 1)
 
+  const resolvedSpecialties = baseProfile.specialties.length ? baseProfile.specialties : ['athlete']
+  const resolvedGoals = baseProfile.goals.length ? baseProfile.goals : ['fitness']
+  const resolvedChallenges = baseProfile.biggestChallenges.length ? baseProfile.biggestChallenges : ['consistency']
+
   const hydratedProfile = {
     ...DEFAULT_PROFILE,
     ...baseProfile,
     onboardingDone: true,
     onboardingSkipped: false,
     onboardingCompletedAt: baseProfile.onboardingCompletedAt || Date.now(),
-    specialty: baseProfile.specialty || 'athlete',
+    specialty: resolvedSpecialties[0],
+    specialties: resolvedSpecialties,
     sports: resolvedSports,
     fullName: resolvedFullName,
     firstName: resolvedFirstName,
@@ -750,11 +811,13 @@ export function ensureHydratedProfileOnImport(state, user = null) {
     workoutDaysPerWeek: resolvedDays,
     experienceYears: resolvedExpYears,
     trainingExperienceRange: baseProfile.trainingExperienceRange || (resolvedExpYears >= 2 ? '2_to_4y' : '1_to_2y'),
-    goal: baseProfile.goal || 'fitness',
+    goal: resolvedGoals[0],
+    goals: resolvedGoals,
     dailyActivityIntensity: baseProfile.dailyActivityIntensity || baseProfile.dailyActivityLevel || 'moderate',
     sessionDurationMinutes: baseProfile.sessionDurationMinutes || 60,
     dietaryStyle: baseProfile.dietaryStyle || 'standard',
-    biggestChallenge: baseProfile.biggestChallenge || 'consistency',
+    biggestChallenge: resolvedChallenges[0],
+    biggestChallenges: resolvedChallenges,
     _ts: Date.now(),
   }
 

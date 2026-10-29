@@ -58,6 +58,10 @@ COPY coach ./coach
 COPY assistant ./assistant
 COPY calories ./calories
 COPY health ./health
+COPY diet ./diet
+COPY checkin ./checkin
+COPY membership ./membership
+COPY vision ./vision
 ENV NODE_ENV=production
 ENV PORT=3000
 EXPOSE 3000

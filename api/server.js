@@ -2296,6 +2296,9 @@ const passkeyCount = u => db.creds.filter(c => c.userId === u.id).length;
 const publicUser = u => ({
   id: u.id,
   name: u.name,
+  // When the profile was made. The app uses it to keep announcements (the changelog popup) away
+  // from someone who has only just registered. Left out of a record from before it was kept.
+  ...(u.created ? { created: u.created } : {}),
   phone: u.phone || null,
   email: u.email || null,
   admin: isAdmin(u),

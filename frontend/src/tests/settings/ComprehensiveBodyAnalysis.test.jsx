@@ -3,6 +3,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useStore } from '../../store/core/useStore.js'
+import { OCCUPATION_OPTIONS } from '../../lib/profile/profile-model.js'
 import ComprehensiveBodyAnalysisSheet from '../../views/settings/ComprehensiveBodyAnalysisSheet.jsx'
 
 describe('ComprehensiveBodyAnalysisSheet', () => {
@@ -463,8 +464,64 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     root.unmount()
   })
 
-  it('shows companion reaction on list option selection and auto-advances to next step', async () => {
-    vi.useFakeTimers()
+  it('caps occupation multi-select: several at once allowed, never all, clearing allowed', async () => {
+    const root = createRoot(container)
+
+    await act(async () => {
+      root.render(
+        <ComprehensiveBodyAnalysisSheet
+          S={useStore.getState().S}
+          update={vi.fn()}
+          close={vi.fn()}
+          startAtStep={0}
+        />
+      )
+    })
+
+    const findBtn = label => Array.from(container.querySelectorAll('button')).find(
+      b => b.textContent.includes(label)
+    )
+    const click = async el => {
+      await act(async () => {
+        el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      })
+    }
+
+    expect(container.textContent).toContain('هیچ موردی انتخاب نشده')
+
+    const all = OCCUPATION_OPTIONS.map(o => o.labelFa)
+    const lastLabel = all[all.length - 1]
+
+    // Select every option except the last one
+    for (const label of all.slice(0, -1)) {
+      await click(findBtn(label))
+    }
+
+    expect(container.textContent).toContain('۹ مورد انتخاب شده')
+    expect(findBtn(lastLabel).disabled).toBe(true)
+
+    // Deselecting re-opens the last option
+    await click(findBtn(all[0]))
+    expect(findBtn(lastLabel).disabled).toBe(false)
+
+    await click(findBtn(lastLabel))
+    expect(container.textContent).toContain('۹ مورد انتخاب شده')
+    expect(findBtn(all[0]).disabled).toBe(true)
+
+    // Clearing everything is allowed
+    for (const label of all.slice(1)) {
+      await click(findBtn(label))
+    }
+    expect(container.textContent).toContain('هیچ موردی انتخاب نشده')
+    expect(findBtn(lastLabel).disabled).toBe(false)
+
+    root.unmount()
+  })
+
+  it('shows companion reaction on single-choice list selection and auto-advances to next step', async () => {
+    const settle = ms => act(async () => {
+      await new Promise(r => setTimeout(r, ms))
+    })
     const root = createRoot(container)
     const update = vi.fn()
     const close = vi.fn()
@@ -475,34 +532,33 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
           S={useStore.getState().S}
           update={update}
           close={close}
-          startAtStep={0}
+          startAtStep={3}
         />
       )
     })
 
-    expect(container.textContent).toContain('1 / 17')
-    expect(container.textContent).toContain('کارت چیه؟')
+    expect(container.textContent).toContain('4 / 17')
+    expect(container.textContent).toContain('چقدر تجربه تمرین دارید؟')
 
     const optionBtn = Array.from(container.querySelectorAll('button')).find(
-      b => b.textContent.includes('کارمندی') || b.textContent.includes('دانشجو')
+      b => b.textContent.includes('۱ تا ۲ سال')
     )
     expect(optionBtn).toBeTruthy()
 
     await act(async () => {
       optionBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
+    await settle(400)
 
     expect(container.textContent).toContain('در حال رفتن به مرحله بعد')
     expect(container.textContent).toContain('عبور سریع به مرحله بعد')
 
-    await act(async () => {
-      vi.advanceTimersByTime(2300)
-    })
+    await settle(2600)
 
-    expect(container.textContent).toContain('2 / 17')
-    expect(container.textContent).toContain('مشخصات فردی و هویت')
+    // Auto-advanced to the goal step (5/17)
+    expect(container.textContent).toContain('5 / 17')
+    expect(container.textContent).toContain('هدف اصلی از ورزش')
 
-    vi.useRealTimers()
     root.unmount()
   })
 })

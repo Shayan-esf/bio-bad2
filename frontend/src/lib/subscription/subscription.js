@@ -312,19 +312,31 @@ export function grantProfileBonus(subscription = {}) {
 }
 
 /**
- * Checks if user is within their first 3 days (72 hours) since first login / registration
+ * Milliseconds since the account was made. `account.created` is the server's stamp (ISO string,
+ * or epoch ms) and is the answer whenever it is there; a record from before that stamp existed
+ * falls back to the first-login time this app remembers for it. null when neither is known —
+ * a guest, or an account this device has never seen sign in.
  */
-export function isNewUserWithinFirst3Days(profile = {}) {
-  let firstLoginAt = profile?.firstLoginAt
-  if (!firstLoginAt && typeof window !== 'undefined') {
-    try {
-      const stored = localStorage.getItem('biopod_first_login_at')
-      if (stored) firstLoginAt = Number(stored)
-    } catch {}
+export function accountAgeMs(account = null, profile = {}) {
+  const candidates = [account?.created, profile?.firstLoginAt]
+  if (typeof window !== 'undefined') {
+    try { candidates.push(Number(localStorage.getItem('biopod_first_login_at'))) } catch {}
   }
-  if (!firstLoginAt) return false
-  const diffMs = Date.now() - Number(firstLoginAt)
-  return diffMs >= 0 && diffMs < 3 * 24 * 60 * 60 * 1000
+  for (const raw of candidates) {
+    if (raw == null) continue
+    const made = typeof raw === 'number' ? raw : Date.parse(raw)
+    if (Number.isFinite(made)) return Math.max(0, Date.now() - made)
+  }
+  return null
+}
+
+/**
+ * A profile that registered less than `days` ago. Used to keep announcements (the changelog
+ * popup) off someone still finding their way around the app.
+ */
+export function isNewAccountWithinDays(account = null, profile = {}, days = 7) {
+  const age = accountAgeMs(account, profile)
+  return age !== null && age < days * 24 * 60 * 60 * 1000
 }
 
 /**

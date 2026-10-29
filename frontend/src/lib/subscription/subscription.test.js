@@ -14,7 +14,8 @@ import {
   effectiveSubscription,
   grantWelcomeTrial,
   grantProfileBonus,
-  isNewUserWithinFirst3Days,
+  accountAgeMs,
+  isNewAccountWithinDays,
 } from './subscription.js'
 
 describe('Subscription Domain Logic', () => {
@@ -147,13 +148,16 @@ describe('Subscription Domain Logic', () => {
     expect(res2.daysLeft).toBe(30)
   })
 
-  it('correctly detects if new user is within first 3 days', () => {
+  it('treats a profile registered within the week as new, and an older one as not', () => {
     const now = Date.now()
-    expect(isNewUserWithinFirst3Days({ firstLoginAt: now })).toBe(true)
-    expect(isNewUserWithinFirst3Days({ firstLoginAt: now - 2 * 24 * 60 * 60 * 1000 })).toBe(true)
-    // 4 days ago -> false
-    expect(isNewUserWithinFirst3Days({ firstLoginAt: now - 4 * 24 * 60 * 60 * 1000 })).toBe(false)
-    // No login date -> false
-    expect(isNewUserWithinFirst3Days({})).toBe(false)
+    const day = 24 * 60 * 60 * 1000
+    expect(isNewAccountWithinDays({ created: new Date(now - 2 * day).toISOString() })).toBe(true)
+    expect(isNewAccountWithinDays({ created: new Date(now - 8 * day).toISOString() })).toBe(false)
+    // A record from before the server kept a creation stamp falls back to the first-login time.
+    expect(isNewAccountWithinDays(null, { firstLoginAt: now - day })).toBe(true)
+    // Nothing known at all — a guest, or an account this device never saw sign in.
+    expect(isNewAccountWithinDays(null, {})).toBe(false)
+    expect(accountAgeMs(null, {})).toBeNull()
+    expect(accountAgeMs({ created: new Date(now - 3 * day).toISOString() })).toBeGreaterThanOrEqual(3 * day)
   })
 })

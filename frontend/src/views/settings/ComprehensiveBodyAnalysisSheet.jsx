@@ -25,6 +25,8 @@ import {
   TOTAL_QUESTIONNAIRE_QUESTIONS,
   getQuestionnaireStats,
   PROGRESSIVE_TIERS,
+  toggleCappedChoice,
+  isChoiceLocked,
 } from '../../lib/profile/profile-model.js'
 import HeightStadiometerRuler from '../../components/pickers/HeightStadiometerRuler.jsx'
 import TactileWeightScaleDial from '../../components/pickers/TactileWeightScaleDial.jsx'
@@ -421,148 +423,6 @@ export const STEP_HEADERS = [
 ]
 
 export const LIST_SELECTION_REACTIONS = {
-  occupation: {
-    student: {
-      tag: 'سرت با درس گرمه',
-      title: 'هم درس، هم تمرین.',
-      subtitle: 'جلسه‌های کوتاه و بدون وسیله؛ توی هر فاصله‌ای جا می‌شن.',
-      desc: 'برنامه رو سبک و انعطاف‌پذیر می‌چینیم تا بدون لطمه به درست، پرانرژی و متناسب با وقتت جلو بری.',
-    },
-    desk_job: {
-      tag: 'نشستن طولانی',
-      title: 'رفع خستگی و رهایی ستون فقرات.',
-      subtitle: 'حرکات اصلاحی و کششی ضدقوز.',
-      desc: 'برنامه‌ای ویژه برای رهایی از سفتی گردن و شانه و افزایش گردش خون در طول روز.',
-    },
-    physical_job: {
-      tag: 'کار پرتحرک و ایستاده',
-      title: 'ریکاوری عضلات، انرژی پایدار.',
-      subtitle: 'کاهش فشار روی مفاصل و زانوها.',
-      desc: 'تمرکز روی تقویت مفاصل و ریکاوری تا در محیط کار احساس سبکی و قدرت کنی.',
-    },
-    business_owner: {
-      tag: 'ذهن پرمشغله',
-      title: 'بیشترین بازدهی در کمترین زمان.',
-      subtitle: 'تمرین‌های هدفمند و فوق‌سریع.',
-      desc: 'برنامه‌ای هماهنگ با تقویم فشرده و مشغله‌های مدیریتی‌ات بدون اتلاف حتی یک دقیقه.',
-    },
-    homemaker: {
-      tag: 'تلاش مداوم در خانه',
-      title: 'وقت طلایی، فقط برای خودت.',
-      subtitle: 'تمرینات شاداب و دلنشین خانگی.',
-      desc: 'جلسات بدون نیاز به دستگاه‌های سنگین، برای ساختن بدنی ورزیده و شاداب در منزل.',
-    },
-    shift_worker: {
-      tag: 'ساعات متغیر',
-      title: 'برنامه شناور، سازگار با ریتمت.',
-      subtitle: 'هر موقع از شبانه‌روز که فرصت داشتی.',
-      desc: 'مربی با برنامه حاضر منتظرته تا با هر الگوی شیفتی، ریتم ورزشت حفظ بشه.',
-    },
-    retired: {
-      tag: 'سلامت مفاصل و آرامش',
-      title: 'سرزندگی مداوم و جوانی بدن.',
-      subtitle: 'تمرینات اصولی، ملایم و کنترل‌شده.',
-      desc: 'برای حفظ تعادل، سلامت استخوان‌ها و نشاط روزمره در کمال ایمنی.',
-    },
-    job_seeker: {
-      tag: 'شروع یک تحول نو',
-      title: 'انرژی مثبت و نظم ذهنی.',
-      subtitle: 'ورزش روزانه، بهترین محرک اعتمادبه‌نفس.',
-      desc: 'ساختن آمادگی بدنی و ذهنی برای بهترین استفاده از فرصت‌های جدید زندگی.',
-    },
-    life_transition: {
-      tag: 'فصل تازه زندگی',
-      title: 'شروع قدرتمند و تحول نو.',
-      subtitle: 'ساختن عادات پایدار و ورزیدگی.',
-      desc: 'برنامه‌ریزی منعطف برای تطبیق با شرایط جدید زندگی و افزایش انرژی روزانه.',
-    },
-    other: {
-      tag: 'ریتم شخصی تو',
-      title: 'طراحی کاملاً اختصاصی.',
-      subtitle: 'برای روزهای منحصربه‌فرد تو.',
-      desc: 'برنامه‌ای منعطف که خودش را با سبک زندگی و شیوه کار اختصاصی‌ات هماهنگ می‌کند.',
-    },
-  },
-  challenge: {
-    time: {
-      tag: 'مدیریت هوشمند زمان',
-      title: 'جلسات فشرده ۲۰ تا ۳۰ دقیقه‌ای.',
-      subtitle: 'حداکثر اثر در کمترین زمان ممکن.',
-      desc: 'برنامه‌ای بهینه تا حتی در پرمشغله‌ترین روزها هم ریتم تمرینت پایدار بماند.',
-    },
-    lack_of_time: {
-      tag: 'مدیریت هوشمند زمان',
-      title: 'جلسات فشرده ۲۰ تا ۳۰ دقیقه‌ای.',
-      subtitle: 'حداکثر اثر در کمترین زمان ممکن.',
-      desc: 'برنامه‌ای بهینه تا حتی در پرمشغله‌ترین روزها هم ریتم تمرینت پایدار بماند.',
-    },
-    motivation: {
-      tag: 'انگیزه و پایبندی',
-      title: 'قدم‌های کوچک، نتایج بزرگ.',
-      subtitle: 'پایش مستمر و مربی همیشه همراه.',
-      desc: 'با شکستن مسیر به هدف‌های کوتاه‌مدت، اشتیاقت در طول مسیر پایدار خواهد ماند.',
-    },
-    lack_of_motivation: {
-      tag: 'انگیزه و پایبندی',
-      title: 'قدم‌های کوچک، نتایج بزرگ.',
-      subtitle: 'پایش مستمر و مربی همیشه همراه.',
-      desc: 'با شکستن مسیر به هدف‌های کوتاه‌مدت، اشتیاقت در طول مسیر پایدار خواهد ماند.',
-    },
-    cost: {
-      tag: 'اقتصادی و باکیفیت',
-      title: 'تخصصی‌ترین مربی، بدون هزینه گزاف.',
-      subtitle: 'تمام ابزارهای پریمیوم در دسترس تو.',
-      desc: 'نیازی به صرف هزینه‌های سنگین نیست؛ با بالاترین استاندارد علمی کنارت هستیم.',
-    },
-    equipment: {
-      tag: 'باشگاه در هر فضا',
-      title: 'تمرین مؤثر با وسایل در دسترس.',
-      subtitle: 'سازگار با امکانات موجود شما.',
-      desc: 'برنامه به صورت کاملاً هوشمند بر اساس تجهیزات فعلی شما بهینه‌سازی می‌شود.',
-    },
-    no_gym_access: {
-      tag: 'باشگاه در خانه تو',
-      title: 'تمرین مؤثر بدون وسایل گران.',
-      subtitle: 'فقط با وزن بدن، کش و دمبل خانگی.',
-      desc: 'حرکات قدرتی و چربی‌سوزی عالی که در هر فضایی به سادگی قابل اجرا هستند.',
-    },
-    coach: {
-      tag: 'مربی هوشمند همراه',
-      title: 'هدایت علمی، گام به گام.',
-      subtitle: 'پاسخ به ابهامات و بازطراحی دوره‌ای برنامه.',
-      desc: 'هیچ‌وقت در باشگاه یا تمرین سردرگم نمی‌مانی؛ مسیر کاملاً مشخص و علمی است.',
-    },
-    consistency: {
-      tag: 'استمرار و ریتم پایدار',
-      title: 'عادت‌سازی، نه فشار طاقت‌فرسا.',
-      subtitle: 'پیگیری روزانه و انگیزه‌بخشی مداوم.',
-      desc: 'با تکنیک‌های روانشناسی ورزشی، ورزش به بخش لذت‌بخش و ثابت روزت تبدیل می‌شود.',
-    },
-    joint_pain: {
-      tag: 'محافظت از مفاصل',
-      title: 'ورزش ایمن و توانبخشی حرکتی.',
-      subtitle: 'تمرینات اصلاحی بدون ضربه سنگین.',
-      desc: 'تمام حرکات آسیب‌رسان فیلتر و تمرکز روی پایداری و تقویت تاندون‌ها قرار می‌گیرد.',
-    },
-    nutrition_confusion: {
-      tag: 'تغذیه شفاف و علمی',
-      title: 'بدون رژیم‌های سخت و غیرواقعی.',
-      subtitle: 'تعادل کالری و ماکروها با سفره خانوادگی.',
-      desc: 'راهنمای شفاف و گام‌به‌گام برای اینکه با لذت غذا بخوری و به هدفت برسی.',
-    },
-    plateaus: {
-      tag: 'شکستن استپ بدنی',
-      title: 'شوک به عضلات و پیشرفت نو.',
-      subtitle: 'تغییر هوشمند متغیرهای تمرین و بار.',
-      desc: 'بدنت را از حالت سازگاری خارج کرده و فاز جدیدی از رشد و چربی‌سوزی را کلید می‌زنیم.',
-    },
-    other: {
-      tag: 'پشتیبانی اختصاصی',
-      title: 'مسیر متناسب با شرایط تو.',
-      subtitle: 'راهکارهای شخصی‌سازی شده.',
-      desc: 'برای هر مانعی راه‌حل علمی و ساده‌ای در نظر گرفته‌ایم تا بدون دغدغه پیش بروی.',
-    },
-  },
   experience: {
     under_1y: {
       tag: 'شروع پرانرژی',
@@ -611,68 +471,6 @@ export const LIST_SELECTION_REACTIONS = {
       title: 'پریودایزیشن تخصصی.',
       subtitle: 'مدیریت خستگی، ریکاوری و اوج توانایی.',
       desc: 'استراتژی‌های پیشرفته تمرینی برای رسیدن به بالاترین سقف پتانسیل ژنتیکی.',
-    },
-  },
-  goal: {
-    hypertrophy: {
-      tag: 'عضله‌سازی و هایپرتروفی',
-      title: 'کمی قوی‌تر، عضلانی‌تر.',
-      subtitle: 'پنجره طلایی هایپرتروفی.',
-      desc: 'تمرکز بر بار پیش‌رونده و حجم تمرینی بهینه برای ساختن توده عضلانی باکیفیت.',
-    },
-    muscle_hypertrophy: {
-      tag: 'عضله‌سازی و هایپرتروفی',
-      title: 'کمی قوی‌تر، عضلانی‌تر.',
-      subtitle: 'پنجره طلایی هایپرتروفی.',
-      desc: 'تمرکز بر بار پیش‌رونده و حجم تمرینی بهینه برای ساختن توده عضلانی باکیفیت.',
-    },
-    fat_loss: {
-      tag: 'چربی‌سوزی و تفکیک',
-      title: 'کمی سبک‌تر و چابک‌تر.',
-      subtitle: 'سوزاندن چربی‌ها همراه با حفظ کامل عضلات.',
-      desc: 'ترکیب تمرینات قدرتی و متناوب برای بالا بردن سوخت‌وساز در طول ۲۴ ساعت شبانه‌روز.',
-    },
-    fat_loss_tone: {
-      tag: 'چربی‌سوزی و تفکیک',
-      title: 'کمی سبک‌تر و چابک‌تر.',
-      subtitle: 'سوزاندن چربی‌ها همراه با حفظ کامل عضلات.',
-      desc: 'ترکیب تمرینات قدرتی و متناوب برای بالا بردن سوخت‌وساز در طول ۲۴ ساعت شبانه‌روز.',
-    },
-    strength: {
-      tag: 'قدرت و توان بدنی',
-      title: 'قدرت پولادین و انفجاری.',
-      subtitle: 'افزایش رکوردهای حرکات پایه‌ای.',
-      desc: 'تمرکز روی حرکات ترکیبی و سیستم عصبی-عضلانی برای تقویت حداکثر توان بدن.',
-    },
-    strength_power: {
-      tag: 'قدرت و توان بدنی',
-      title: 'قدرت پولادین و انفجاری.',
-      subtitle: 'افزایش رکوردهای حرکات پایه‌ای.',
-      desc: 'تمرکز روی حرکات ترکیبی و سیستم عصبی-عضلانی برای تقویت حداکثر توان بدن.',
-    },
-    fitness: {
-      tag: 'تندرستی و شادابی',
-      title: 'سلامت پایدار و انرژی بالا.',
-      subtitle: 'سرزندگی و آرامش در تمام طول روز.',
-      desc: 'تقویت سلامت قلب و عروق، افزایش انعطاف‌پذیری و دفع استرس‌های روزمره.',
-    },
-    general_health: {
-      tag: 'تندرستی و شادابی',
-      title: 'سلامت پایدار و انرژی بالا.',
-      subtitle: 'سرزندگی و آرامش در تمام طول روز.',
-      desc: 'تقویت سلامت قلب و عروق، افزایش انعطاف‌پذیری و دفع استرس‌های روزمره.',
-    },
-    recovery: {
-      tag: 'ریکاوری و خواب عمیق',
-      title: 'آرامش اعصاب و ترمیم سلولی.',
-      subtitle: 'کاهش کورتیزول و بهبود خواب شبانه.',
-      desc: 'تمرکز بر تکنیک‌های ضد استرس، افزایش انعطاف‌پذیری و بازسازی کامل بافت‌های خسته.',
-    },
-    endurance_stamina: {
-      tag: 'استقامت و چابکی',
-      title: 'نفس گرم و استقامت طولانی.',
-      subtitle: 'بدنی خستگی‌ناپذیر در فعالیت‌های طولانی.',
-      desc: 'ارتقای ظرفیت ریوی و توان هوازی بالا برای لذت بردن از چالش‌های پرتحرک.',
     },
   },
   diet: {
@@ -867,8 +665,13 @@ export default function ComprehensiveBodyAnalysisSheet({
 
   const [step, setStep] = useState(initialStep)
 
-  // 1. Occupation & Lifestyle (کارت چیه؟)
-  const [occupation, setOccupation] = useState(currentProfile.occupation || currentProfile.specialty || 'student')
+  // 1. Occupation & Lifestyle (کارت چیه؟) — several answers allowed, never all of them
+  const [occupations, setOccupations] = useState(
+    Array.isArray(currentProfile.occupations) && currentProfile.occupations.length
+      ? currentProfile.occupations
+      : []
+  )
+  const occupation = occupations[0] || ''
 
   // 2. Identity & Solar Birth Date
   const [fullName, setFullName] = useState(currentProfile.fullName || '')
@@ -879,8 +682,13 @@ export default function ComprehensiveBodyAnalysisSheet({
   const [birthDate, setBirthDate] = useState(currentProfile.birthDate || '1375/01/01')
   const [bloodType, setBloodType] = useState(currentProfile.bloodType || '')
 
-  // 3. Biggest Challenge
-  const [biggestChallenge, setBiggestChallenge] = useState(currentProfile.biggestChallenge || 'consistency')
+  // 3. Biggest Challenge — several answers allowed, never all of them
+  const [biggestChallenges, setBiggestChallenges] = useState(
+    Array.isArray(currentProfile.biggestChallenges) && currentProfile.biggestChallenges.length
+      ? currentProfile.biggestChallenges
+      : []
+  )
+  const biggestChallenge = biggestChallenges[0] || ''
 
   // 4. Training Experience
   const [trainingExperience, setTrainingExperience] = useState(currentProfile.trainingExperienceRange || '1_to_2y')
@@ -895,8 +703,13 @@ export default function ComprehensiveBodyAnalysisSheet({
     return 'extreme'
   }, [workoutDays])
 
-  // 6. Fitness Goal
-  const [goal, setGoal] = useState(currentProfile.goal || 'hypertrophy')
+  // 6. Fitness Goal — several answers allowed, never all of them
+  const [goals, setGoals] = useState(
+    Array.isArray(currentProfile.goals) && currentProfile.goals.length
+      ? currentProfile.goals
+      : []
+  )
+  const goal = goals[0] || ''
 
   // 7. Height & Body Frame
   const [heightUnit, setHeightUnit] = useState('metric') // 'metric' | 'imperial'
@@ -1083,8 +896,7 @@ export default function ComprehensiveBodyAnalysisSheet({
     const fName = String(fullName || '').trim() || currentProfile.fullName || ''
     const updates = {
       occupation,
-      specialty: occupation,
-      specialtyOther: currentProfile.specialtyOther || '',
+      occupations,
       preferredMachines,
       sports: currentProfile.sports || ['بدنسازی'],
       fullName: fName,
@@ -1095,9 +907,11 @@ export default function ComprehensiveBodyAnalysisSheet({
       birthDate: String(birthDate || '').trim(),
       bloodType: bloodType || currentProfile.bloodType || '',
       biggestChallenge,
+      biggestChallenges,
       trainingExperienceRange: trainingExperience,
       dailyActivityIntensity: dailyActivity,
       goal,
+      goals,
       heightCm: Number(heightCm) > 0 ? Number(heightCm) : null,
       weightKg: Number(weightKg) > 0 ? Number(weightKg) : null,
       targetWeightKg: Number(targetWeightKg) > 0 ? Number(targetWeightKg) : null,
@@ -1176,8 +990,8 @@ export default function ComprehensiveBodyAnalysisSheet({
       syncCurrentDataToStore()
     }
   }, [
-    occupation, preferredMachines, fullName, gender, mascotName, mascotColor, avatarId, birthDate, bloodType, biggestChallenge,
-    trainingExperience, dailyActivity, goal, heightCm, weightKg, targetWeightKg,
+    occupations, preferredMachines, fullName, gender, mascotName, mascotColor, avatarId, birthDate, bloodType, biggestChallenges,
+    trainingExperience, dailyActivity, goals, heightCm, weightKg, targetWeightKg,
     measurements, wakeTime, sleepTime, dietaryStyle, workoutLocation, equipment,
     workoutDays, sessionDuration, focusMuscles, hasInjuries, injuryZones, supplements
   ])
@@ -1242,7 +1056,7 @@ export default function ComprehensiveBodyAnalysisSheet({
       if (!Array.isArray(s.routines) || s.routines.length === 0) {
         const trialPlan = buildTailoredTrialPlan({
           occupation,
-          specialty: occupation,
+          occupations,
           preferredMachines,
           sports: currentProfile.sports || ['بدنسازی'],
           fullName: String(fullName || '').trim() || currentProfile.fullName,
@@ -1253,9 +1067,11 @@ export default function ComprehensiveBodyAnalysisSheet({
           birthDate: String(birthDate || '').trim(),
           bloodType: bloodType || currentProfile.bloodType,
           biggestChallenge,
+          biggestChallenges,
           trainingExperienceRange: trainingExperience,
           dailyActivityIntensity: dailyActivity,
           goal,
+          goals,
           heightCm: Number(heightCm) || null,
           weightKg: Number(weightKg) || null,
           targetWeightKg: Number(targetWeightKg) || null,
@@ -1614,20 +1430,27 @@ export default function ComprehensiveBodyAnalysisSheet({
                 <p className="text-[11.5px] text-[var(--label-2)] font-bold">
                   برای اینکه برنامه با وقتت جور باشه
                 </p>
+                <p className="text-[11px] text-[var(--label-3)]">
+                  چند مورد را می‌توانید با هم انتخاب کنید، اما نه همه را؛ انتخاب‌نکردن هم آزاد است.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                 {OCCUPATION_OPTIONS.map(opt => {
-                  const sel = occupation === opt.id
+                  const sel = occupations.includes(opt.id)
+                  const locked = isChoiceLocked(occupations, opt.id, OCCUPATION_OPTIONS.length)
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => handleListSelect('occupation', opt.id, () => setOccupation(opt.id))}
-                      className={`p-3.5 rounded-2xl border text-start flex items-center justify-between cursor-pointer transition-all ${
-                        sel
-                          ? 'bg-[#0284C7]/15 border-[#0284C7] ring-1 ring-[#0284C7] text-[#0284C7]'
-                          : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)]'
+                      disabled={locked}
+                      onClick={() => setOccupations(toggleCappedChoice(occupations, opt.id, OCCUPATION_OPTIONS.length))}
+                      className={`p-3.5 rounded-2xl border text-start flex items-center justify-between transition-all ${
+                        locked
+                          ? 'bg-[var(--surface-2)] border-transparent text-[var(--label)] opacity-45 cursor-not-allowed'
+                          : sel
+                          ? 'bg-[#0284C7]/15 border-[#0284C7] ring-1 ring-[#0284C7] text-[#0284C7] cursor-pointer'
+                          : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)] cursor-pointer'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -1639,12 +1462,18 @@ export default function ComprehensiveBodyAnalysisSheet({
                           {opt.descFa && <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">{opt.descFa}</div>}
                         </div>
                       </div>
-                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mr-1 ${sel ? 'bg-[#0284C7] border-[#0284C7]' : 'border-black/20 dark:border-white/20'}`}>
-                        {sel && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mr-1 ${sel ? 'bg-[#0284C7] border-[#0284C7] text-white' : 'border-black/20 dark:border-white/20'}`}>
+                        {sel && <Icon name="check" style={{ fontSize: 9 }} />}
                       </div>
                     </button>
                   )
                 })}
+              </div>
+
+              <div className="text-[10.5px] text-[var(--label-3)] font-bold text-center">
+                {occupations.length > 0
+                  ? `${toPersianDigits(occupations.length)} مورد انتخاب شده`
+                  : 'هیچ موردی انتخاب نشده — می‌توانید این مرحله را خالی رد کنید'}
               </div>
             </motion.div>
           )}
@@ -1749,18 +1578,27 @@ export default function ComprehensiveBodyAnalysisSheet({
           {!activeReaction && step === 2 && (
             <motion.div key="s2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-3">
               <h2 className="text-[18px] font-black text-[var(--label)] text-center leading-snug">
-                بزرگترین چالش شما برای رسیدن به هدفتان چیست؟
+                بزرگترین چالش‌های شما برای رسیدن به هدفتان چیست؟
               </h2>
+              <p className="text-[11px] text-[var(--label-3)] text-center">
+                چند مورد را می‌توانید با هم انتخاب کنید، اما نه همه را؛ انتخاب‌نکردن هم آزاد است.
+              </p>
               <div className="space-y-2 pt-2">
                 {CHALLENGE_OPTIONS.map(opt => {
-                  const sel = biggestChallenge === opt.id
+                  const sel = biggestChallenges.includes(opt.id)
+                  const locked = isChoiceLocked(biggestChallenges, opt.id, CHALLENGE_OPTIONS.length)
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => handleListSelect('challenge', opt.id, () => setBiggestChallenge(opt.id))}
-                      className={`w-full p-3 rounded-2xl border text-start flex items-center justify-between cursor-pointer transition-all ${
-                        sel ? 'bg-[#0284C7]/15 border-[#0284C7] ring-1 ring-[#0284C7] text-[#0284C7] font-black' : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)]'
+                      disabled={locked}
+                      onClick={() => setBiggestChallenges(toggleCappedChoice(biggestChallenges, opt.id, CHALLENGE_OPTIONS.length))}
+                      className={`w-full p-3 rounded-2xl border text-start flex items-center justify-between transition-all ${
+                        locked
+                          ? 'bg-[var(--surface-2)] border-transparent text-[var(--label)] opacity-45 cursor-not-allowed'
+                          : sel
+                          ? 'bg-[#0284C7]/15 border-[#0284C7] ring-1 ring-[#0284C7] text-[#0284C7] font-black cursor-pointer'
+                          : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)] cursor-pointer'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -1772,12 +1610,17 @@ export default function ComprehensiveBodyAnalysisSheet({
                           {opt.descFa && <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">{opt.descFa}</div>}
                         </div>
                       </div>
-                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mr-1 ${sel ? 'bg-[#0284C7] border-[#0284C7]' : 'border-black/20 dark:border-white/20'}`}>
-                        {sel && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mr-1 ${sel ? 'bg-[#0284C7] border-[#0284C7] text-white' : 'border-black/20 dark:border-white/20'}`}>
+                        {sel && <Icon name="check" style={{ fontSize: 9 }} />}
                       </div>
                     </button>
                   )
                 })}
+              </div>
+              <div className="text-[10.5px] text-[var(--label-3)] font-bold text-center">
+                {biggestChallenges.length > 0
+                  ? `${toPersianDigits(biggestChallenges.length)} مورد انتخاب شده`
+                  : 'هیچ موردی انتخاب نشده — می‌توانید این مرحله را خالی رد کنید'}
               </div>
             </motion.div>
           )}
@@ -1835,21 +1678,28 @@ export default function ComprehensiveBodyAnalysisSheet({
           {!activeReaction && step === 4 && (
             <motion.div key="s4" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-3">
               <h2 className="text-[18px] font-black text-[var(--label)] text-center leading-snug">
-                هدف اصلی شما از تمرین چیست؟
+                اهدافتان از تمرین چیست؟
               </h2>
+              <p className="text-[11px] text-[var(--label-3)] text-center">
+                چند هدف را می‌توانید با هم انتخاب کنید، اما نه همه را؛ انتخاب‌نکردن هم آزاد است.
+              </p>
               <div className="space-y-2 pt-2">
                 {FITNESS_GOALS.map(g => {
-                  const sel = goal === g.id
+                  const sel = goals.includes(g.id)
+                  const locked = isChoiceLocked(goals, g.id, FITNESS_GOALS.length)
                   const accentColor = g.color || '#0284C7'
                   return (
                     <button
                       key={g.id}
                       type="button"
-                      onClick={() => handleListSelect('goal', g.id, () => setGoal(g.id))}
-                      className={`w-full p-3 rounded-2xl border text-start flex items-center justify-between cursor-pointer transition-all ${
-                        sel
-                          ? 'ring-1 shadow-xs'
-                          : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)]'
+                      disabled={locked}
+                      onClick={() => setGoals(toggleCappedChoice(goals, g.id, FITNESS_GOALS.length))}
+                      className={`w-full p-3 rounded-2xl border text-start flex items-center justify-between transition-all ${
+                        locked
+                          ? 'bg-[var(--surface-2)] border-transparent text-[var(--label)] opacity-45 cursor-not-allowed'
+                          : sel
+                          ? 'ring-1 shadow-xs cursor-pointer'
+                          : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)] cursor-pointer'
                       }`}
                       style={{
                         backgroundColor: sel ? `${accentColor}18` : undefined,
@@ -1886,17 +1736,23 @@ export default function ComprehensiveBodyAnalysisSheet({
                         </div>
                       </div>
                       <div
-                        className="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mr-1.5 transition-colors"
+                        className="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mr-1.5 transition-colors"
                         style={{
                           borderColor: sel ? accentColor : 'var(--border-subtle, rgba(128,128,128,0.3))',
                           backgroundColor: sel ? accentColor : 'transparent',
+                          color: '#ffffff',
                         }}
                       >
-                        {sel && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        {sel && <Icon name="check" style={{ fontSize: 9 }} />}
                       </div>
                     </button>
                   )
                 })}
+              </div>
+              <div className="text-[10.5px] text-[var(--label-3)] font-bold text-center">
+                {goals.length > 0
+                  ? `${toPersianDigits(goals.length)} مورد انتخاب شده`
+                  : 'هیچ هدفی انتخاب نشده — می‌توانید این مرحله را خالی رد کنید'}
               </div>
             </motion.div>
           )}

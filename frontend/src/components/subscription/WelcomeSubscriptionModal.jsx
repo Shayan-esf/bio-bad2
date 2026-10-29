@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '../ui/Icon.jsx'
 import SubscriptionGem from './SubscriptionGem.jsx'
@@ -7,60 +8,120 @@ import ComprehensiveBodyAnalysisSheet from '../../views/settings/ComprehensiveBo
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import { grantWelcomeTrial } from '../../lib/subscription/subscription.js'
+import { CHANGELOG_SHOWN_AT_KEY } from '../ui/ChangelogModal.jsx'
 
 export const WELCOME_MODAL_SEEN_KEY = 'biopod_welcome_modal_seen'
+// A signed-in account is offered the gift after it has had a look around — a little time in the
+// app and a few screens, or a while on one — rather than the moment it signs in. Someone who
+// just arrived is reading the app, not shopping.
+export const OFFER_MIN_DWELL_MS = 20000
+export const OFFER_IDLE_DWELL_MS = 60000
+export const OFFER_MIN_ROUTES = 3
+// Ten quiet minutes after the changelog popup: two full-screen overlays in a row are the spam
+// this offer is meant not to be.
+const CHANGELOG_QUIET_MS = 10 * 60 * 1000
+const BUSY_ROUTE = /^\/(workout|admin|coach)(?:\/|$)/
 
 export default function WelcomeSubscriptionModal({ forceOpen = false, onClose }) {
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
+  const loc = useLocation()
   const [isOpen, setIsOpen] = useState(false)
   const [step, setStep] = useState(1) // 1 | 2
+  const [offered, setOffered] = useState(false)
+  const trialClaimed = !!S?.subscription?.trialGrantedAt
+  // When the browsing clock started for this account, and which screens it has been on since.
+  const browse = useRef({ since: Date.now(), routes: new Set() })
 
-  // Auto-detect first time user and grant 10 days free subscription
+  useEffect(() => {
+    browse.current = { since: Date.now(), routes: new Set([loc.pathname]) }
+    setOffered(false)
+  }, [user?.id])
+
+  useEffect(() => {
+    if (user && !trialClaimed) browse.current.routes.add(loc.pathname)
+  }, [loc.pathname, user, trialClaimed])
+
+  // An offer, never a silent grant. Shown only to a signed-in account that has not claimed the
+  // welcome trial, and only once it has browsed a little; nothing is written to the subscription
+  // until the person presses one of its buttons.
   useEffect(() => {
     if (forceOpen) {
       setIsOpen(true)
       return
     }
-
+    if (!user || trialClaimed || offered) return
     try {
-      const seen = localStorage.getItem(WELCOME_MODAL_SEEN_KEY)
-      if (seen === 'true') return
-
-      const sub = S?.subscription
-      // Grant trial if not granted yet
-      if (!sub?.trialGrantedAt) {
-        update(draft => {
-          if (!draft.subscription) draft.subscription = {}
-          const updated = grantWelcomeTrial(draft.subscription, draft.profile)
-          Object.assign(draft.subscription, updated)
-        })
-      }
-
-      // Show welcome popup after brief delay for smooth entry
-      const timer = setTimeout(() => {
-        setIsOpen(true)
-      }, 700)
-
-      return () => clearTimeout(timer)
+      if (localStorage.getItem(WELCOME_MODAL_SEEN_KEY) === 'true') return
     } catch {}
-  }, [forceOpen, S?.subscription, update])
 
-  const handleClose = () => {
+    const offerWhenReady = () => {
+      const { since, routes } = browse.current
+      const waited = Date.now() - since
+      if (waited < OFFER_MIN_DWELL_MS) return
+      if (routes.size < OFFER_MIN_ROUTES && waited < OFFER_IDLE_DWELL_MS) return
+      // Not on top of a workout, onboarding, an admin screen or the coach, and not behind the app.
+      const live = useStore.getState()
+      if (BUSY_ROUTE.test(loc.pathname) || live.S?.active || live.needsMobileOnboarding) return
+      if (document.visibilityState === 'hidden') return
+      try {
+        const shown = Number(localStorage.getItem(CHANGELOG_SHOWN_AT_KEY))
+        if (shown && Date.now() - shown < CHANGELOG_QUIET_MS) return
+      } catch {}
+      setOffered(true)
+      setIsOpen(true)
+    }
+
+    const timer = setInterval(offerWhenReady, 2000)
+    return () => clearInterval(timer)
+  }, [forceOpen, user, trialClaimed, offered, loc.pathname])
+
+
+  const markSeen = () => {
     try {
       localStorage.setItem(WELCOME_MODAL_SEEN_KEY, 'true')
     } catch {}
+  }
+
+  // The only place the trial is written: someone pressed the offer's button. A dismiss writes
+  // nothing at all, so the gift is still there the next time the app opens.
+  const claimTrial = () => {
+    if (useStore.getState().S?.subscription?.trialGrantedAt) return
+    let granted = false
+    update(draft => {
+      if (!draft.subscription) draft.subscription = {}
+      const updated = grantWelcomeTrial(draft.subscription, draft.profile)
+      granted = !draft.subscription.trialGrantedAt && !!updated.trialGrantedAt
+      Object.assign(draft.subscription, updated)
+    })
+    if (granted) toast('۱۰ روز اشتراک پلاس فعال شد')
+  }
+
+  // Dismissing without choosing activates nothing; the offer is still waiting next launch.
+  const handleDismiss = () => {
+    setIsOpen(false)
+    if (onClose) onClose()
+  }
+
+  const handleAcceptAndClose = () => {
+    claimTrial()
+    markSeen()
     setIsOpen(false)
     if (onClose) onClose()
   }
 
   const handleGoToStep2 = () => {
+    claimTrial()
+    markSeen()
     setStep(2)
   }
 
   const handleStartProfileCompletion = () => {
-    handleClose()
+    markSeen()
+    setIsOpen(false)
+    if (onClose) onClose()
     // Open 18-step comprehensive body analysis sheet
     useUI.getState().openSheet(closeSheet => (
       <ComprehensiveBodyAnalysisSheet
@@ -83,7 +144,7 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
     >
       <div
         className="fixed inset-0"
-        onClick={handleClose}
+        onClick={handleDismiss}
         aria-hidden="true"
       />
 
@@ -102,7 +163,7 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
           {/* Top Subtle Close Button */}
           <button
             type="button"
-            onClick={handleClose}
+            onClick={handleDismiss}
             className="absolute top-4 left-4 w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 flex items-center justify-center text-[var(--label-2)] transition-colors cursor-pointer"
             aria-label="بستن"
           >
@@ -132,11 +193,11 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
 
               {/* Main Headline */}
               <h2 className="text-xl font-black text-[var(--label)] mt-2">
-                ۱۰ روز اشتراک رایگان فعال شد!
+                هدیه ۱۰ روز اشتراک رایگان پلاس
               </h2>
 
               <p className="text-sm text-[var(--label-2)] mt-2 leading-relaxed px-2 font-medium">
-                به جمع ورزشکاران بیوپاد خوش آمدید. پلن <strong className="text-sky-500 font-black">پلاس</strong> شامل هوش مصنوعی ورزشی، آنالیز اختصاصی عضلات و تحلیل تمرین به مدت ۱۰ روز رایگان برای شما فعال گردید.
+                به جمع ورزشکاران بیوپاد خوش آمدید. با فعال‌سازی این هدیه، پلن <strong className="text-sky-500 font-black">پلاس</strong> شامل هوش مصنوعی ورزشی، آنالیز اختصاصی عضلات و تحلیل تمرین، ۱۰ روز رایگان در اختیار شماست.
               </p>
 
               {/* Special Offer Box */}
@@ -167,10 +228,10 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
 
                 <button
                   type="button"
-                  onClick={handleClose}
+                  onClick={handleAcceptAndClose}
                   className="w-full py-2.5 px-4 text-xs font-bold text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
                 >
-                  شروع استفاده با ۱۰ روز رایگان
+                  فعال‌سازی همین حالا و شروع با ۱۰ روز رایگان
                 </button>
               </div>
             </div>
@@ -247,7 +308,7 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
 
                 <button
                   type="button"
-                  onClick={handleClose}
+                  onClick={handleDismiss}
                   className="w-full py-2.5 px-4 text-xs font-bold text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
                 >
                   فعلاً با ۱۰ روز ادامه می‌دم

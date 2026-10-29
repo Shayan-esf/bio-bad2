@@ -4,10 +4,16 @@ import Icon from './Icon.jsx'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import { api } from '../../lib/api/api.js'
 import { useStore } from '../../store/core/useStore.js'
-import { isNewUserWithinFirst3Days } from '../../lib/subscription/subscription.js'
+import { isNewAccountWithinDays } from '../../lib/subscription/subscription.js'
 
 export const CHANGELOG_SEEN_KEY = 'biopod_seen_changelog_ver'
+// When the popup last showed, for another popup to keep its distance: two overlays arriving
+// within seconds of each other is the noise both of them promise not to be.
+export const CHANGELOG_SHOWN_AT_KEY = 'biopod_changelog_shown_at'
 export const AUTO_POPUP_DELAY_MS = 15000
+// A profile this young is still finding its way around; the changelog waits until it has had a
+// week and can read it as "what is new" rather than "more screens to get through".
+export const NEW_ACCOUNT_QUIET_DAYS = 7
 
 export const DEFAULT_CHANGELOG = {
   id: 'chg_v2_4',
@@ -85,12 +91,6 @@ export default function ChangelogModal({
   useEffect(() => {
     if (!autoCheck) return
 
-    // Suppress changelog popup for new users within their first 3 days (72h)
-    const profile = useStore.getState()?.S?.profile
-    if (isNewUserWithinFirst3Days(profile)) {
-      return
-    }
-
     let unmounted = false
     let timerId = null
     let removeInteractionListener = null
@@ -102,11 +102,16 @@ export default function ChangelogModal({
 
         timerId = setTimeout(() => {
           if (unmounted) return
+          // Asked at the moment it would appear: the account may only have been signed in (and
+          // its age known) after this effect ran, and a fresh profile gets no announcement yet.
+          const state = useStore.getState()
+          if (isNewAccountWithinDays(state?.user, state?.S?.profile, NEW_ACCOUNT_QUIET_DAYS)) return
           try {
             const currentSeen = localStorage.getItem(CHANGELOG_SEEN_KEY)
             if (currentSeen === targetData.version) return
             // Persist as seen so it only shows once
             localStorage.setItem(CHANGELOG_SEEN_KEY, targetData.version || 'v2.4.0')
+            localStorage.setItem(CHANGELOG_SHOWN_AT_KEY, String(Date.now()))
           } catch {}
           setData(targetData)
           setVisible(true)

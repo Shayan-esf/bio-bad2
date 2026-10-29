@@ -13,6 +13,8 @@ import {
   SPECIALTY_SPORTS,
   FITNESS_GOALS,
   BLOOD_TYPES,
+  toggleCappedChoice,
+  isChoiceLocked,
 } from '../../lib/profile/profile-model.js'
 import {
   CharacterAvatar,
@@ -42,8 +44,13 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
 
   const [step, setStep] = useState(0) // 0: specialty, 1: sports, 2: personal info, biometrics & character avatar
 
-  // Step 1: Specialty
-  const [specialty, setSpecialty] = useState(currentProfile.specialty || '')
+  // Step 1: Specialty — several roles may be picked, but never all of them, and none is fine.
+  const [specialties, setSpecialties] = useState(() => {
+    const stored = Array.isArray(currentProfile.specialties) ? currentProfile.specialties.filter(Boolean) : []
+    if (stored.length) return stored
+    return SPECIALTY_OPTIONS.some(o => o.id === currentProfile.specialty) ? [currentProfile.specialty] : []
+  })
+  const specialty = specialties[0] || ''
   const [specialtyOther, setSpecialtyOther] = useState(currentProfile.specialtyOther || '')
 
   // Step 2: Specialty Sports
@@ -109,12 +116,13 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       })
       Object.assign(s, next)
     })
-    if (user) {
-      try { await pushState() } catch { /* ignore sync errors on skip */ }
-    }
     toast('می‌توانید بعداً از بخش تنظیمات و پروفایل، مشخصات خود را تکمیل کنید.')
     if (onSkip) onSkip()
     if (close) close()
+    // Let the flow leave right away; the sync finishes in the background.
+    if (user) {
+      try { await pushState() } catch { /* ignore sync errors on skip */ }
+    }
   }
 
   // Handle Complete & Save
@@ -129,8 +137,9 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       onboardingDone: true,
       onboardingSkipped: false,
       onboardingCompletedAt: Date.now(),
-      specialty: specialty || 'athlete',
-      specialtyOther: specialty === 'other' ? specialtyOther.trim() : '',
+      specialty,
+      specialties,
+      specialtyOther: specialties.includes('other') ? specialtyOther.trim() : '',
       sports,
       firstName: fName,
       lastName: lName,
@@ -166,13 +175,14 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       }
     })
 
-    if (user) {
-      try { await pushState() } catch { /* ignore sync error */ }
-    }
-
     toast('پروفایل بیومتریک و کاراکتر ورزشی شما با موفقیت فعال شد! خوش آمدید.')
     if (onComplete) onComplete()
     if (close) close()
+
+    // Let the flow leave right away; the sync finishes in the background.
+    if (user) {
+      try { await pushState() } catch { /* ignore sync error */ }
+    }
   }
 
   // Step names & progress calculation
@@ -252,30 +262,44 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
                   تخصص شما چیست؟
                 </h1>
                 <p className="text-[12px] text-[var(--label-3)] mt-1 leading-relaxed">
-                  نقش و حوزه اصلی فعالیت خود را انتخاب کنید تا بیوپاد ابزارهای مناسب را در اختیارتان بگذارد.
+                  نقش و حوزه‌های فعالیت خود را انتخاب کنید؛ چند مورد با هم هم مجاز است، اما نه همه. می‌توانید هیچ‌کدام را هم انتخاب نکنید.
                 </p>
+                {specialties.length > 0 && (
+                  <span className="inline-flex items-center gap-1 mt-2 text-[11px] font-black text-[#0284C7]">
+                    <Icon name="check" style={{ fontSize: 11 }} />
+                    {toPersianDigits(specialties.length)} مورد انتخاب شده
+                  </span>
+                )}
               </div>
 
               {/* Roles Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 {SPECIALTY_OPTIONS.map(opt => {
-                  const isSelected = specialty === opt.id
+                  const isSelected = specialties.includes(opt.id)
+                  const isLocked = isChoiceLocked(specialties, opt.id, SPECIALTY_OPTIONS.length)
+                  const toggle = () => {
+                    if (isLocked) return
+                    setSpecialties(toggleCappedChoice(specialties, opt.id, SPECIALTY_OPTIONS.length))
+                  }
                   return (
                     <div
                       key={opt.id}
                       role="button"
                       tabIndex={0}
-                      onClick={() => setSpecialty(opt.id)}
+                      aria-disabled={isLocked}
+                      onClick={toggle}
                       onKeyDown={e => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault()
-                          setSpecialty(opt.id)
+                          toggle()
                         }
                       }}
-                      className={`p-3.5 rounded-2xl border transition-all text-start flex items-center justify-between gap-3 cursor-pointer select-none ${
-                        isSelected
-                          ? 'bg-[#0284C7]/10 border-[#0284C7] ring-1 ring-[#0284C7] shadow-sm'
-                          : 'bg-[var(--surface-card)] hover:bg-[var(--surface-2)] border-black/5 dark:border-white/5'
+                      className={`p-3.5 rounded-2xl border transition-all text-start flex items-center justify-between gap-3 select-none ${
+                        isLocked
+                          ? 'bg-[var(--surface-card)] border-black/5 dark:border-white/5 opacity-45 cursor-not-allowed'
+                          : isSelected
+                          ? 'bg-[#0284C7]/10 border-[#0284C7] ring-1 ring-[#0284C7] shadow-sm cursor-pointer'
+                          : 'bg-[var(--surface-card)] hover:bg-[var(--surface-2)] border-black/5 dark:border-white/5 cursor-pointer'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -299,7 +323,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
                       </div>
 
                       <div
-                        className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                           isSelected
                             ? 'border-[#0284C7] bg-[#0284C7] text-white'
                             : 'border-black/20 dark:border-white/20'
@@ -313,7 +337,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
               </div>
 
               {/* Other Specialty Input */}
-              {specialty === 'other' && (
+              {specialties.includes('other') && (
                 <motion.div
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -896,12 +920,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
           <button
             type="button"
             onClick={() => setStep(s => Math.min(2, s + 1))}
-            disabled={step === 0 && !specialty}
-            className={`w-full h-12 rounded-2xl text-[14px] font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md ${
-              step === 0 && !specialty
-                ? 'bg-black/10 dark:bg-white/10 text-[var(--label-3)] cursor-not-allowed'
-                : 'bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-white hover:brightness-105 active:scale-[0.99] shadow-sky-500/20'
-            }`}
+            className="w-full h-12 rounded-2xl text-[14px] font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-white hover:brightness-105 active:scale-[0.99] shadow-sky-500/20"
           >
             <span>مرحله بعد</span>
             <Icon name="chevronLeft" style={{ fontSize: 13 }} />

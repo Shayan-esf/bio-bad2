@@ -4,7 +4,17 @@ import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
+import { SPECIALTY_OPTIONS } from '../../lib/profile/profile-model.js'
 import OnboardingQuestionnaireView from '../../views/auth/OnboardingQuestionnaireView.jsx'
+
+// The step content leaves with an exit animation, so give it time before asserting the next step.
+const settle = () => act(async () => { await new Promise(r => setTimeout(r, 400)) })
+
+const click = async el => {
+  await act(async () => {
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  })
+}
 
 describe('OnboardingQuestionnaireView', () => {
   let container
@@ -67,9 +77,8 @@ describe('OnboardingQuestionnaireView', () => {
       el => el.textContent.includes('مرحله بعد')
     )
     expect(nextBtn).toBeTruthy()
-    await act(async () => {
-      nextBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    })
+    await click(nextBtn)
+    await settle()
 
     // Step 2: 'ورزش‌های تخصصی شما'
     expect(container.textContent).toContain('ورزش‌های تخصصی شما')
@@ -80,24 +89,21 @@ describe('OnboardingQuestionnaireView', () => {
       el => el.textContent.includes('بدنسازی')
     )
     expect(bodyBuildingBtn).toBeTruthy()
-    await act(async () => {
-      bodyBuildingBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    })
+    await click(bodyBuildingBtn)
 
     // Next to Step 3
     const nextBtn2 = Array.from(container.querySelectorAll('button')).find(
       el => el.textContent.includes('مرحله بعد')
     )
-    await act(async () => {
-      nextBtn2.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    })
+    await click(nextBtn2)
+    await settle()
 
     // Step 3: 'اطلاعات شخصی و بیومتریک'
     expect(container.textContent).toContain('اطلاعات شخصی و بیومتریک')
     expect(container.textContent).toContain('بانک کاراکترهای ورزشی بیوپاد')
     expect(container.textContent).toContain('شاخص‌های آناتومیک و فیزیولوژیک پایه')
     expect(container.textContent).toContain('هدف اصلی و برنامه تمرینی')
-    expect(container.textContent).toContain('تنظیم خودکار روتین‌های تمرینی اولیه')
+    expect(container.textContent).toContain('تنظیم خودکار روتین‌های تمرینی آزمایشی')
 
     // Submit final form
     const finishBtn = Array.from(container.querySelectorAll('button')).find(
@@ -122,6 +128,43 @@ describe('OnboardingQuestionnaireView', () => {
 
     // Verify starter routines auto-assigned
     expect(st.routines.length).toBeGreaterThan(0)
+
+    root.unmount()
+  })
+
+  it('lets several specialties be picked at once, never all of them, and allows none', async () => {
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(<OnboardingQuestionnaireView />)
+    })
+
+    const card = label =>
+      Array.from(container.querySelectorAll('[role="button"]')).find(el => el.textContent.includes(label))
+
+    const lockedCard = () => card(SPECIALTY_OPTIONS[SPECIALTY_OPTIONS.length - 1].labelFa)
+
+    // Pick every specialty except the last one.
+    for (const opt of SPECIALTY_OPTIONS.slice(0, -1)) {
+      await click(card(opt.labelFa))
+    }
+    expect(container.textContent).toContain('۸ مورد انتخاب شده')
+    expect(lockedCard().getAttribute('aria-disabled')).toBe('true')
+
+    // Dropping one pick re-opens the last card.
+    await click(card(SPECIALTY_OPTIONS[0].labelFa))
+    expect(lockedCard().getAttribute('aria-disabled')).toBe('false')
+    await click(lockedCard())
+    expect(container.textContent).toContain('۸ مورد انتخاب شده')
+
+    // Clearing every pick is free, and the flow still allows moving on.
+    for (const opt of SPECIALTY_OPTIONS.slice(1)) {
+      await click(card(opt.labelFa))
+    }
+    expect(container.textContent).not.toContain('مورد انتخاب شده')
+    const nextBtn = Array.from(container.querySelectorAll('button')).find(
+      el => el.textContent.includes('مرحله بعد')
+    )
+    expect(nextBtn.disabled).toBe(false)
 
     root.unmount()
   })

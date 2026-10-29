@@ -9,6 +9,8 @@ import {
   TOTAL_QUESTIONNAIRE_QUESTIONS,
   profileOf,
   withProfileUpdated,
+  toggleCappedChoice,
+  isChoiceLocked,
   ensureHydratedProfileOnImport,
   FITNESS_GOALS,
   SPECIALTY_OPTIONS,
@@ -290,6 +292,44 @@ describe('profile-model', () => {
       expect(next.profile.experienceYears).toBe(7)
       expect(next.profile.city).toBe('تهران')
       expect(next.profile.fullName).toBe('سامان نیکزاد')
+    })
+  })
+
+  describe('Capped multi-select helpers', () => {
+    it('adds picks one by one but reserves the last remaining option', () => {
+      expect(toggleCappedChoice([], 'a', 3)).toEqual(['a'])
+      expect(toggleCappedChoice(['a'], 'b', 3)).toEqual(['a', 'b'])
+      // Third pick would select everything, so it is ignored
+      expect(toggleCappedChoice(['a', 'b'], 'c', 3)).toEqual(['a', 'b'])
+      // Deselecting is always allowed
+      expect(toggleCappedChoice(['a', 'b'], 'b', 3)).toEqual(['a'])
+    })
+
+    it('reports the last unselected option as locked and keeps chosen ones clickable', () => {
+      expect(isChoiceLocked([], 'a', 3)).toBe(false)
+      expect(isChoiceLocked(['a'], 'c', 3)).toBe(false)
+      expect(isChoiceLocked(['a', 'b'], 'c', 3)).toBe(true)
+      expect(isChoiceLocked(['a', 'b'], 'a', 3)).toBe(false)
+    })
+
+    it('mirrors plural answers to the scalar field and back', () => {
+      const S = { profile: { ...DEFAULT_PROFILE, goals: [], goal: '' } }
+      const withPlural = withProfileUpdated(S, { goals: ['fat_loss', 'hypertrophy'] })
+      expect(withPlural.profile.goals).toEqual(['fat_loss', 'hypertrophy'])
+      expect(withPlural.profile.goal).toBe('fat_loss')
+
+      const withScalar = withProfileUpdated(withPlural, { biggestChallenge: 'consistency' })
+      expect(withScalar.profile.biggestChallenges).toEqual(['consistency'])
+      expect(withScalar.profile.biggestChallenge).toBe('consistency')
+    })
+
+    it('derives plural lists from legacy scalar profiles', () => {
+      const p = profileOf({
+        profile: { occupation: 'student', biggestChallenge: 'time' },
+      })
+      expect(p.occupations).toEqual(['student'])
+      expect(p.biggestChallenges).toEqual(['time'])
+      expect(profileOf({ profile: { goal: 'fat_loss' } }).goals).toEqual(['fat_loss'])
     })
   })
 
