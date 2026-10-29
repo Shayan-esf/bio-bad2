@@ -3,8 +3,12 @@
 media/img/
 media/gif/
 
-# Runtime data — users, passkeys, per-user state, session secret
+# Runtime data — users, passkeys, per-user state, session secret (the server's own folder)
 data/
+
+# A source folder that happens to be called data is not runtime state: the trainer program
+# bank ships starter splits from here, and an ignored copy fails the build on a fresh checkout.
+!frontend/src/domains/trainer/features/program-bank/data/
 
 # Local config
 .env
