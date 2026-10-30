@@ -2,14 +2,16 @@ import { useState, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { t, tn, baseLang, getLang, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
+import { t, tn, baseLang, getLang, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { EXIDX, exOr } from '@domains/exercises/lib/exercises.js'
-import { MUSCLE_NAME, MUSCLES, canonicalMuscle } from '@domains/exercises/lib/muscles.js'
-import { bestWeightFor, completedRepsOf } from '@domains/workout/lib/history/history.js'
-import { best1RM } from '@domains/workout/lib/progression/onerm.js'
+import { MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
 import { exerciseHistory } from '@domains/exercises/lib/exercise-history.js'
+import {
+  historyRows, exerciseRecordsOf, progressionCounts, filterExerciseRecords,
+  muscleChipsFor, chartPointsFor,
+} from '@domains/stats/lib/history-records.js'
 import { WorkoutRow, DayNoteRow, workoutDetailSheet, logPastWorkoutSheet, exerciseHistorySheet } from '@app/sheets.jsx'
 import { Thumb } from '@domains/media/components/Media.jsx'
 import { Segmented } from '@shared/ui/controls.jsx'
@@ -17,22 +19,13 @@ import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import LineChart from '@shared/ui/charts/LineChart.jsx'
-import { dayNoteOf } from '@domains/workout/lib/day-notes.js'
 import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
 import { evaluateWorkoutPrBadges } from '@domains/badges/lib/badges-model.js'
 import StrengthTargetCard from '@domains/stats/features/performance/StrengthTargetCard.jsx'
 import HistoryShareDialog from './dialogs/HistoryShareDialog.jsx'
 import HistoryInfoDialog from './dialogs/HistoryInfoDialog.jsx'
 
-// Newest first: every workout, and in between them the days off you left a note on (#261). A
-// note on a day that has a workout too stays in the day sheet; the workout speaks for that day.
-export function historyRows(S) {
-  const trained = new Set((S.workouts || []).map(w => w?.d))
-  const notes = Object.keys(S.dayNotes || {}).filter(d => !trained.has(d)).map(d => ({ d, note: dayNoteOf(S, d) })).filter(x => x.note)
-  const rows = [...(S.workouts || []).map(w => ({ d: w.d, w })), ...notes]
-  // Stable, so workouts keep the order they are stored in (by day, then start) within a day.
-  return rows.map((r, i) => [r, i]).sort((a, b) => (a[0].d < b[0].d ? 1 : a[0].d > b[0].d ? -1 : b[1] - a[1])).map(([r]) => r)
-}
+export { historyRows } from '@domains/stats/lib/history-records.js'
 
 export default function History() {
   const nav = useNavigate()
@@ -63,145 +56,20 @@ export default function History() {
 
   const rows = useMemo(() => historyRows(S), [S])
 
-  // Extract all unique exercises with their best records, 1RM, session-over-session history.
-  // `targetMuscle` is canonicalised here so the muscle filter compares against body map slugs.
-  const exerciseRecords = useMemo(() => {
-    if (!workouts.length) return []
-
-    const chronological = [...workouts].sort((a, b) => (a.d > b.d ? 1 : a.d < b.d ? -1 : 0))
-    const exMap = new Map()
-
-    for (const w of chronological) {
-      for (const entry of w.entries || []) {
-        if (!entry.id) continue
-        const exId = entry.id
-        if (!exMap.has(exId)) {
-          const snap = entry.muscleSnapshot || {}
-          exMap.set(exId, {
-            id: exId,
-            name: EXIDX[exId] ? exerciseNameFor(exOr(exId)) : (snap.n || entry.n || exId),
-            targetMuscle: canonicalMuscle(EXIDX[exId]?.tg) || canonicalMuscle(EXIDX[exId]?.bp)
-              || canonicalMuscle(snap.tg) || '',
-            eq: EXIDX[exId]?.eq || snap.eq || '',
-            bestWeight: 0,
-            bestReps: 0,
-            best1rm: 0,
-            sessions: 0,
-            totalSets: 0,
-            totalVolume: 0,
-            lastDate: w.d,
-            sessionHistory: [],
-          })
-        }
-
-        const record = exMap.get(exId)
-        record.sessions += 1
-        record.lastDate = w.d
-
-        let sessionMaxW = 0
-        let sessionMaxR = 0
-        let sessionDoneSets = 0
-        let sessionVolume = 0
-
-        for (const set of entry.sets || []) {
-          if (set && set.done) {
-            const wVal = Number(set.w || 0)
-            const rVal = Number(completedRepsOf(set) || 0)
-            sessionDoneSets += 1
-            sessionVolume += (wVal * rVal)
-            record.totalSets += 1
-            record.totalVolume += (wVal * rVal)
-
-            if (wVal > sessionMaxW || (wVal === sessionMaxW && rVal > sessionMaxR)) {
-              sessionMaxW = wVal
-              sessionMaxR = rVal
-            }
-            if (wVal > record.bestWeight || (wVal === record.bestWeight && rVal > record.bestReps)) {
-              record.bestWeight = wVal
-              record.bestReps = rVal
-            }
-          }
-        }
-
-        if (sessionDoneSets > 0 || sessionMaxW > 0) {
-          record.sessionHistory.push({
-            date: w.d,
-            maxW: sessionMaxW,
-            maxR: sessionMaxR,
-            sets: sessionDoneSets,
-            volume: sessionVolume,
-          })
-        }
-      }
-    }
-
-    for (const [id, rec] of exMap.entries()) {
-      const e1 = best1RM(S, id)
-      if (e1 && e1.est > 0) {
-        rec.best1rm = Math.round(e1.est * 10) / 10
-      }
-      if (!rec.bestWeight) {
-        const bwBest = bestWeightFor(S, id)
-        if (bwBest > 0) rec.bestWeight = bwBest
-      }
-
-      const h = rec.sessionHistory
-      if (h.length >= 2) {
-        const curr = h[h.length - 1]
-        const prev = h[h.length - 2]
-        rec.diffWeight = Math.round((curr.maxW - prev.maxW) * 10) / 10
-        rec.diffSets = curr.sets - prev.sets
-        rec.diffReps = curr.maxR - prev.maxR
-      } else {
-        rec.diffWeight = null
-        rec.diffSets = null
-        rec.diffReps = null
-      }
-    }
-
-    return [...exMap.values()].sort((a, b) => {
-      const aVal = a.best1rm || a.bestWeight || 0
-      const bVal = b.best1rm || b.bestWeight || 0
-      if (bVal !== aVal) return bVal - aVal
-      return b.sessions - a.sessions
-    })
-  }, [workouts, S])
+  const exerciseRecords = useMemo(() => exerciseRecordsOf(S, workouts), [workouts, S])
 
   // Distinct progression metrics
-  const weightGainsCount = exerciseRecords.filter(r => r.diffWeight > 0).length
-  const volumeGainsCount = exerciseRecords.filter(r => r.diffSets > 0 || (r.diffWeight >= 0 && r.diffReps > 0)).length
-  const maintainedCount = exerciseRecords.filter(r => r.sessionHistory.length >= 2 && r.diffWeight === 0 && r.diffSets === 0 && r.diffReps === 0).length
-  const totalSetsSum = exerciseRecords.reduce((acc, r) => acc + r.totalSets, 0)
-  const top1RM = Math.max(0, ...exerciseRecords.map(r => r.best1rm || r.bestWeight || 0))
+  const { weightGainsCount, volumeGainsCount, maintainedCount, totalSetsSum, top1RM } = progressionCounts(exerciseRecords)
   const topLiftRecord = exerciseRecords[0]
 
   // Filtered exercises by search, muscle & overload type
-  const filteredExercises = useMemo(() => {
-    return exerciseRecords.filter(rec => {
-      const matchQ = !q.trim() || rec.name.toLowerCase().includes(q.toLowerCase().trim())
-      const matchMuscle = selectedMuscle === 'all' || rec.targetMuscle === selectedMuscle
-
-      let matchProgression = true
-      if (progressionType === 'weight') {
-        matchProgression = rec.diffWeight > 0
-      } else if (progressionType === 'volume') {
-        matchProgression = rec.diffSets > 0 || (rec.diffWeight >= 0 && rec.diffReps > 0)
-      } else if (progressionType === 'maintained') {
-        matchProgression = rec.sessionHistory.length >= 2 && rec.diffWeight === 0 && rec.diffSets === 0 && rec.diffReps === 0
-      }
-
-      return matchQ && matchMuscle && matchProgression
-    })
-  }, [exerciseRecords, q, selectedMuscle, progressionType])
+  const filteredExercises = useMemo(
+    () => filterExerciseRecords(exerciseRecords, { q, selectedMuscle, progressionType }),
+    [exerciseRecords, q, selectedMuscle, progressionType]
+  )
 
   // Muscle chips
-  const muscleChips = useMemo(() => {
-    const present = new Set(exerciseRecords.map(r => r.targetMuscle).filter(Boolean))
-    return [
-      { id: 'all', label: isFa ? 'همه عضلات' : t('All') },
-      ...MUSCLES.filter(m => present.has(m)).map(m => ({ id: m, label: t(MUSCLE_NAME[m] || m) })),
-    ]
-  }, [exerciseRecords, isFa])
+  const muscleChips = useMemo(() => muscleChipsFor(exerciseRecords, isFa), [exerciseRecords, isFa])
 
   const workoutPrBadgeScopes = useMemo(
     () => evaluateWorkoutPrBadges(S),
@@ -215,48 +83,10 @@ export default function History() {
     return currentChartExId ? exerciseHistory(S, currentChartExId, { limit: 100 }) : null
   }, [S, currentChartExId])
 
-  const chartPoints = useMemo(() => {
-    if (!historyData) return []
-    if (chartMetric === 'e1rm' && historyData.e1rmPoints?.length > 0) {
-      return historyData.e1rmPoints.map(p => ({
-        t: p.t,
-        y: p.y,
-        d: p.d,
-        note: isFa ? `${toPersianDigits(fmtNum(p.y))} ${displayUnit} (۱RM)` : `${fmtNum(p.y)} ${unit} (1RM)`
-      }))
-    }
-    if (chartMetric === 'volume') {
-      return (historyData.sessions || [])
-        .map(s => {
-          let vol = Number(s.volume) || 0
-          if (vol <= 0 && Array.isArray(s.sets)) {
-            vol = s.sets.reduce((sum, set) => {
-              const w = Number(set?.w) || 0
-              const r = Number(completedRepsOf(set) || set?.r || 0)
-              return sum + (w * r)
-            }, 0)
-          }
-          return {
-            t: s.t,
-            y: Math.round(vol),
-            d: s.d,
-            note: isFa
-              ? `${toPersianDigits(fmtNum(Math.round(vol)))} ${displayUnit} (حجم)`
-              : `${fmtNum(Math.round(vol))} ${unit} (Vol)`
-          }
-        })
-        .filter(p => p.y > 0)
-        .sort((a, b) => (a.t || 0) - (b.t || 0))
-    }
-    return (historyData.points || []).map(p => ({
-      t: p.t,
-      y: p.y,
-      d: p.d,
-      note: isFa
-        ? `${toPersianDigits(fmtNum(p.y))} ${historyData.metric === 'reps' ? 'تکرار' : displayUnit}`
-        : `${fmtNum(p.y)} ${historyData.metric === 'reps' ? 'reps' : unit}`
-    }))
-  }, [historyData, chartMetric, isFa, unit, displayUnit])
+  const chartPoints = useMemo(
+    () => chartPointsFor(historyData, chartMetric, { isFa, unit, displayUnit }),
+    [historyData, chartMetric, isFa, unit, displayUnit]
+  )
 
   const num = v => (isFa ? toPersianDigits(v) : v)
   const weight = v => (isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
