@@ -17,7 +17,7 @@ import StructuralBalance from '@views/progress/StructuralBalance.jsx'
 import ProgressPhotos from '@views/progress/ProgressPhotos.jsx'
 import { SettingsRoute } from '@views/settings/Settings.jsx'
 import AdminGuard from '@views/admin/AdminGuard.jsx'
-import { CoachChat, CoachIntake, CoachSetup, CoachTraineesView } from '@views/coaching/index.js'
+import { CoachChat, CoachIntake, CoachProfileView, CoachSetup, CoachTraineesView, CoachesListView } from '@views/coaching/index.js'
 import Measurements from '@views/progress/Measurements.jsx'
 import { GymMembershipView } from '@views/membership/index.js'
 import { SleepTrackerView } from '@views/health/index.js'
@@ -83,6 +83,9 @@ export default function AppRoutes() {
       <Route path="/settings/subscription/plans" element={<SubscriptionPlansView />} />
       <Route path="/settings/marketplace" element={<AddonsMarketplaceView />} />
       <Route path="/settings/addons" element={<AddonsMarketplaceView />} />
+      <Route path="/coaches" element={<CoachesListView />} />
+      <Route path="/coaches/:id" element={<CoachProfileView />} />
+      <Route path="/settings/coaches" element={<CoachesListView />} />
       <Route path="/settings" element={<SettingsRoute />} />
       <Route path="/settings/:page" element={<SettingsRoute />} />
       {/* The Coach screens gate themselves on the instance config; the routes exist

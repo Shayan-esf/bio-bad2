@@ -2081,6 +2081,7 @@ export default {
   'Without one, the superset rests as long as its longest exercise rest.': '설정하지 않으면 슈퍼세트는 가장 긴 운동 휴식만큼 쉬어요.',
   '{0} formula: calculated from one set, not a tested max.': '{0} 공식: 한 세트로 계산한 것이며 실제로 측정한 최대치가 아니에요.',
   '{0} rest after each round': '라운드마다 {0} 휴식',
+  'Rest after all of them': '모두 마친 뒤 휴식',
   '{0} · back-to-back, {1} rest after each round': '{0} · 연달아 수행, 라운드마다 {1} 휴식',
   '{0} · do these back-to-back, rest when done': '{0} · 연달아 수행하고, 전부 끝난 뒤 휴식',
   'Add burst': '레스트-포즈 세트 추가',

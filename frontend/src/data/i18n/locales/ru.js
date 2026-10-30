@@ -2085,6 +2085,7 @@ export default {
   'Without one, the superset rests as long as its longest exercise rest.': 'Если не задано, суперсет отдыхает столько же, сколько самое долгое упражнение в нём.',
   '{0} formula: calculated from one set, not a tested max.': 'Формула {0}: считается по одному подходу, это не проверенный максимум.',
   '{0} rest after each round': 'Отдых после каждого круга: {0}',
+  'Rest after all of them': 'отдых, когда закончите все',
   '{0} · back-to-back, {1} rest after each round': '{0} · подряд, отдых после каждого круга: {1}',
   '{0} · do these back-to-back, rest when done': '{0} · делайте подряд, отдых в конце',
   'Add burst': 'Добавить подход рест-пауза',

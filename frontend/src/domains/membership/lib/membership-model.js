@@ -1,5 +1,6 @@
 import { todayISO, fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
+import { getSampleGym } from './sample-gym.js'
 
 export const DEFAULT_MEMBERSHIP = {
   gymName: 'باشگاه اکسیژن پرو',
@@ -35,6 +36,28 @@ export const DEFAULT_MEMBERSHIP = {
 }
 
 /**
+ * The demo pass mirrors the gym an admin marked as the sample (Admin → باشگاه‌های همکار);
+ * with none chosen it keeps the shipped copy so a fresh install still shows a full card.
+ */
+export function demoMembership() {
+  const gym = getSampleGym()
+  if (!gym) return DEFAULT_MEMBERSHIP
+  const fee = Number(gym.membershipFeeMonthly)
+  return {
+    ...DEFAULT_MEMBERSHIP,
+    gymId: gym.id,
+    gymName: gym.name || DEFAULT_MEMBERSHIP.gymName,
+    city: gym.city || '',
+    district: gym.district || '',
+    address: gym.address || '',
+    phone: gym.phone || '',
+    feeAmount: Number.isFinite(fee) ? fee : DEFAULT_MEMBERSHIP.feeAmount,
+    coverImage: gym.coverImage || '',
+    logoUrl: gym.logoUrl || '',
+  }
+}
+
+/**
  * Checks if user has an active, valid gym membership registered.
  */
 export function hasMembership(S) {
@@ -57,10 +80,11 @@ export function membershipOf(S, fallback = true) {
   const firstCard = S?.gymCards?.[0]
 
   if (!exists && fallback) {
+    const demo = demoMembership()
     return {
-      ...DEFAULT_MEMBERSHIP,
-      cardCode: firstCard?.value || DEFAULT_MEMBERSHIP.cardCode,
-      codeFmt: firstCard?.fmt || DEFAULT_MEMBERSHIP.codeFmt,
+      ...demo,
+      cardCode: firstCard?.value || demo.cardCode,
+      codeFmt: firstCard?.fmt || demo.codeFmt,
       isDefaultDemo: true,
       issuedBy: 'demo',
     }

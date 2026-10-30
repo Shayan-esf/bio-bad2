@@ -16,6 +16,7 @@ import {
 } from '@domains/subscription/lib/subscription.js'
 import SubscriptionGem from '@domains/subscription/components/SubscriptionGem.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
 
 // Subscription and plans management with voucher & promo coupon redemption
 export default function SubscriptionPlansView() {
@@ -169,40 +170,11 @@ export default function SubscriptionPlansView() {
       }}
     >
       {/* 1. Header Navigation */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '12px 4px 16px',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => nav(-1)}
-          className="sp-back"
-          style={{
-            background: 'none',
-            border: 'none',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            color: 'var(--label)',
-            fontSize: 14,
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          <Icon name="chevronLeft" />
-          <span>{isFa ? 'بازگشت' : 'Back'}</span>
-        </button>
-
-        <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>
-          {isFa ? 'انتخاب و ارتقای اشتراک' : 'Subscription Plans'}
-        </h2>
-
-        <div style={{ width: 48 }} />
-      </div>
+      <SubPageHeader
+        title={isFa ? 'انتخاب و ارتقای اشتراک' : 'Subscription Plans'}
+        backLabel={isFa ? 'بازگشت' : 'Back'}
+        onBack={() => nav(-1)}
+      />
 
       {/* 2. Hero Presentation with 3D Gem */}
       <div

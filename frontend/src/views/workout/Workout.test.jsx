@@ -8,7 +8,7 @@ import { nextPrescription } from '@domains/workout/lib/progression/progression.j
 import { buildCombinedEntries } from '@domains/workout/lib/session-merge.js'
 import { buildCompletedWorkout } from '@domains/workout/lib/finish-workout.js'
 import { isWarmupRow } from '@domains/workout/lib/workout-model.js'
-import { finishWorkout, finishWorkoutSheet } from '@app/sheets.jsx'
+import { exerciseDetailSheet, finishWorkout, finishWorkoutSheet } from '@app/sheets.jsx'
 
 // A menu's actions in order, whether it came as one list or in groups (menuSheet `sections`).
 const menuItemsOf = menu => (menu.sections ? menu.sections.flatMap(g => g.items || []) : menu.items || []).filter(Boolean)
@@ -108,7 +108,7 @@ vi.mock('@app/sheets.jsx', () => ({
 }))
 vi.mock('@domains/media/components/Media.jsx', () => ({ default: () => null }))
 vi.mock('@domains/media/components/WorkoutThumb.jsx', () => ({
-  default: ({ onExpand }) => React.createElement('button', { className: 'wthumb', 'aria-label': 'Expand', onClick: onExpand }),
+  default: ({ onOpen }) => React.createElement('button', { className: 'wthumb', 'data-swipe-ignore': '', 'aria-label': 'How to do it', onClick: onOpen }),
   hasWorkoutMedia: () => true,
 }))
 vi.mock('@shared/ui/DurationWheel.jsx', () => ({ durationSheet: mocks.durationSheet }))
@@ -2263,6 +2263,23 @@ describe('workout compact view', () => {
     expect(container.textContent).toContain('Last time')
   })
 
+  it('dismisses the progression line for the rest of the session, and nothing else', async () => {
+    const state = {
+      workoutView: 'list',
+      exWeights: { 'plain-bench': { w: 80 } },
+      workouts: [{ d: '2026-08-27', entries: [{ id: 'plain-bench', target: { reps: 5, weight: 60 }, sets: [{ w: 60, r: 5, done: true }] }] }],
+    }
+    await mount([withExtras([false])], 0, state)
+    expect(container.querySelector('.progline')).toBeTruthy()
+
+    await click(container.querySelector('.progline-x'))
+    expect(container.querySelector('.progline')).toBeNull()
+    expect(mocks.S.active.entries[0].hideGuide).toBe(true)
+    // The line is only put away, not deleted: the recap and the sets it sits above stay.
+    expect(container.textContent).toContain('Last time')
+    expect(container.querySelector('.setrow')).toBeTruthy()
+  })
+
   it('completing a set still starts the rest, like list and cards', async () => {
     await mount([
       exercise('plain-bench', [false], { asked: true }),
@@ -3428,12 +3445,17 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(lastMenu().sections.map(g => g.title)).toEqual([undefined, 'Add to this set', undefined])
   })
 
-  it('shows a thumbnail instead of the animation when animations are Small, and a tap brings it back', async () => {
+  it('shows a thumbnail instead of the animation when animations are Small, and a tap opens the movement details', async () => {
     await mount([exercise('plain-bench', [false])], 0, { gifSize: 'mini' })
     const thumb = container.querySelector('.wthumb')
     expect(thumb).toBeTruthy()
+    // #431 let a swipe start on any control, and a tap that drifts sideways then loses its click.
+    // The picture and the header's quick buttons are precise taps, so they stay off that gesture.
+    expect(thumb.hasAttribute('data-swipe-ignore')).toBe(true)
+    expect(container.querySelector('.exhd-actions').hasAttribute('data-swipe-ignore')).toBe(true)
     await click(thumb)
-    expect(mocks.S.gifSize).toBe('full')
+    expect(exerciseDetailSheet).toHaveBeenCalledTimes(1)
+    expect(mocks.S.gifSize).toBe('mini')
   })
 
   it('has no thumbnail with full animations, or in the compact layout', async () => {

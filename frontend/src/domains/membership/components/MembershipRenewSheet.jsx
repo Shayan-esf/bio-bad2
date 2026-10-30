@@ -57,7 +57,11 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
   const [endDate, setEndDate] = useState(
     mode === 'renew' ? defaultEndDateFrom(today) : current.endDate || defaultEndDateFrom(today)
   )
-  const [feeAmount, setFeeAmount] = useState(Number(current.feeAmount) || 2000000)
+  const [feeAmount, setFeeAmount] = useState(
+    Number.isFinite(Number(current.feeAmount)) && current.feeAmount !== '' && current.feeAmount != null
+      ? Number(current.feeAmount)
+      : 2000000
+  )
   const [feePaid, setFeePaid] = useState(true)
   const [lockerNumber, setLockerNumber] = useState(current.lockerNumber || '')
   const [cardCode, setCardCode] = useState(current.cardCode || current.memberId || 'BP-8842')

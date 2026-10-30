@@ -1,8 +1,16 @@
-import { useState, useEffect } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { api } from '@shared/api/api.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatToman } from '@shared/lib/i18n/format.js'
+import {
+  certificatesToText,
+  galleryToText,
+  normalizeCertificates,
+  normalizeGallery,
+  parseCertificatesText,
+  parseGalleryText,
+} from '@domains/coaching/lib/coach-media.js'
 
 export const PRODUCT_CATEGORIES = [
   { id: 'workout', label: 'برنامه تمرینی' },
@@ -30,6 +38,10 @@ export default function CoachProfileSettingsModal({
   const [photoUrl, setPhotoUrl] = useState(coach.photoUrl || coach.avatarUrl || '')
   const [bio, setBio] = useState(coach.bio || '')
   const [specialty, setSpecialty] = useState(coach.specialty || '')
+  const [galleryText, setGalleryText] = useState(() => galleryToText(coach.gallery))
+  const [certificatesText, setCertificatesText] = useState(() => certificatesToText(coach.certificates))
+  const galleryPreview = useMemo(() => parseGalleryText(galleryText), [galleryText])
+  const certificatesPreview = useMemo(() => parseCertificatesText(certificatesText), [certificatesText])
   const [instagram, setInstagram] = useState(coach.instagram || '')
   const [telegram, setTelegram] = useState(coach.telegram || '')
   const [whatsapp, setWhatsapp] = useState(coach.whatsapp || '')
@@ -251,6 +263,8 @@ export default function CoachProfileSettingsModal({
           photoUrl: photoUrl.trim(),
           bio: bio.trim(),
           specialty: specialty.trim(),
+          gallery: normalizeGallery(galleryPreview),
+          certificates: normalizeCertificates(certificatesPreview),
           instagram: instagram.trim(),
           telegram: telegram.trim(),
           whatsapp: whatsapp.trim(),
@@ -833,6 +847,56 @@ export default function CoachProfileSettingsModal({
                   )}
                 </div>
               </div>
+            </div>
+
+            {/* Gallery */}
+            <div>
+              <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
+                گالری تصاویر (هر خط: آدرس عکس | عنوان اختیاری):
+              </label>
+              <textarea
+                rows={4}
+                dir="ltr"
+                value={galleryText}
+                onChange={e => setGalleryText(e.target.value)}
+                placeholder={'https://images.unsplash.com/photo-... | تمرین اسکوات\nhttps://images.unsplash.com/photo-... | سالن تمرین'}
+                className="w-full p-2.5 rounded-xl bg-[var(--surface-2)] text-[11px] text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 resize-none leading-relaxed font-mono text-left"
+              />
+              {galleryPreview.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {galleryPreview.map((item, index) => (
+                    <div
+                      key={`${item.url}-${index}`}
+                      title={item.caption || item.url}
+                      className="w-12 h-12 rounded-lg overflow-hidden border border-[var(--sep)] bg-[var(--surface-3)] shrink-0"
+                    >
+                      <img src={item.url} alt={item.caption || ''} className="w-full h-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="text-[10.5px] text-[var(--label-3)] mt-1.5 leading-relaxed">
+                تا ۸ عکس؛ در پروفایل حداکثر ۶ کاشی بنتو نمایش داده می‌شود. خالی‌گذاشتن، گالری را از پروفایل مخفی می‌کند.
+              </div>
+            </div>
+
+            {/* Certificates */}
+            <div>
+              <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
+                مدارک و افتخارات (هر خط: عنوان | صادرکننده | سال):
+              </label>
+              <textarea
+                rows={3}
+                value={certificatesText}
+                onChange={e => setCertificatesText(e.target.value)}
+                placeholder={'مدرک بین‌المللی CrossFit L2 | CrossFit HQ | ۲۰۲۳\nمقام اول مسابقات کشوری | فدراسیون بدنسازی | ۱۴۰۲'}
+                className="w-full p-2.5 rounded-xl bg-[var(--surface-2)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 resize-none leading-relaxed"
+              />
+              {certificatesPreview.length > 0 && (
+                <div className="text-[10.5px] text-[var(--label-3)] mt-1.5">
+                  {toPersianDigits(certificatesPreview.length)} مدرک شناسایی شد.
+                </div>
+              )}
             </div>
 
             {/* Specialty */}

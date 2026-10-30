@@ -1,0 +1,48 @@
+// Marketing slides above the coach catalogue: every slide pairs the coach with what BioPad
+// does around them, since the two are sold as one service, not a coach plus an app.
+export const COACH_PROMOS = [
+  {
+    id: 'certified',
+    icon: 'shieldCheck',
+    tagFa: 'مربیان رسمی بیوپاد',
+    tagEn: 'BioPad certified coaches',
+    titleFa: 'مدرک رسمی فدراسیون، نظارت بیوپاد',
+    titleEn: 'Federation-certified, BioPad-monitored',
+    descFa: 'همه مربیان فهرست‌شده مدرک رسمی دارند و برنامه‌شان با داده‌های واقعی بیوپاد پایش می‌شود.',
+    descEn: 'Every listed coach is certified, and their plans are followed through real BioPad data.',
+    grad: 'from-amber-500 via-orange-500 to-amber-600',
+  },
+  {
+    id: 'combo',
+    icon: 'sparkles',
+    tagFa: 'مربی + هوش بیوپاد',
+    tagEn: 'Coach + BioPad intelligence',
+    titleFa: 'ترکیب مربی انسانی و داده هوشمند',
+    titleEn: 'A human coach and smart data, together',
+    descFa: 'مربی برنامه را می‌چیند؛ بیوپاد اجرا، خواب و ریکاوری را رصد می‌کند و هر هفته داده واقعی را به مربی می‌دهد.',
+    descEn: 'The coach writes the plan; BioPad tracks execution and recovery, then hands the real data back weekly.',
+    grad: 'from-orange-600 via-amber-600/90 to-stone-800/85',
+  },
+  {
+    id: 'nutrition',
+    icon: 'apple',
+    tagFa: 'تمرین و تغذیه، یک مسیر',
+    tagEn: 'One path for training and food',
+    titleFa: 'برنامه تمرینی و رژیم هماهنگ',
+    titleEn: 'Workout and diet in step',
+    descFa: 'مربی رژیم ماکروشمار را با برنامه تمرین هم‌تراز می‌کند تا کالری، حجم تمرین و ریکاوری روی یک هدف بچینند.',
+    descEn: 'Your coach aligns the macro plan with the training block so calories, load and recovery chase one goal.',
+    grad: 'from-amber-600 via-orange-700/90 to-stone-900/85',
+  },
+  {
+    id: 'progress',
+    icon: 'chartLine',
+    tagFa: 'پیشرفت قابل اندازه‌گیری',
+    tagEn: 'Measurable progress',
+    titleFa: 'هر هفته یک بازخورد واقعی',
+    titleEn: 'A real check-in every week',
+    descFa: 'درصد چربی، رکوردها و کیفیت خواب در پروفایل ثبت می‌شود و مبنای اصلاح هفتگی برنامه است.',
+    descEn: 'Body fat, records and sleep are logged in your profile and drive the weekly adjustment.',
+    grad: 'from-stone-800 via-amber-800/90 to-orange-900/85',
+  },
+]

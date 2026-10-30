@@ -24,7 +24,7 @@ export function applyPrefs(theme, accent) {
 
 /** Puts the chosen theme and accent on the page root, and follows the OS while on 'system'. */
 export default function ThemeProvider({ children }) {
-  const S = useStore()
+  const S = useStore(s => s.S)
   // A preset key, or the user's own colour as '#rrggbb' (lib/app/accent.js), already checked.
   const accent = accentValue(S)
   useEffect(() => { applyPrefs(S.theme, accent) }, [S.theme, accent])

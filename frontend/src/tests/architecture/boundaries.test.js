@@ -12,6 +12,7 @@
 // but a new one cannot sneak in. Every pinned entry says why it exists.
 import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { SHARED_DOMAIN_PINS, DOMAIN_VIEW_PINS, VIEW_APP_PINS } from './boundary-pins.js'
 
 const LAYERS = ['app', 'shared', 'domains', 'views', 'data', 'store']
 const here = new URL('../../', import.meta.url)
@@ -80,37 +81,7 @@ describe('layer boundaries', () => {
   // Platform glue (sound, haptics, keyboard, camera) is the one thing it may call, because that
   // glue is itself the bottom — app/lib is the phone, not the app.
   it('shared/ imports app/lib glue only, and a pinned set of domain values', () => {
-    const PINNED = new Set([
-      // i18n needs the language catalogue list to know which packs to load.
-      'src/shared/lib/i18n/i18n-core.js :: @domains/exercises/lib/catalogue-langs.js',
-      // The Persian format helpers name plan tiers and the Coach's secrets need the API base.
-      'src/shared/lib/i18n/format.js :: @domains/subscription/lib/subscription.js',
-      'src/shared/api/cf-access.js :: @domains/coaching/lib/coach/coach-secrets.js',
-      // The calorie dataset is seeded from the calorie feature's food table.
-      'src/shared/lib/nutrition/calorie-dataset.js :: @domains/nutrition/features/calories/high_protein_foods.json',
-      // The stored profile carries the companion's choices.
-      'src/shared/lib/profile/profile-sync.js :: @domains/companion/store/companion-store.js',
-      // Shared widgets that read a workout day / badge / body map value.
-      'src/shared/ui/CalendarMonthModal.jsx :: @domains/workout/lib/day-notes.js',
-      'src/shared/ui/DateStrip.jsx :: @domains/workout/lib/day-notes.js',
-      'src/shared/ui/DurationWheel.jsx :: @domains/workout/lib/progression/duration.js',
-      'src/shared/ui/ChangelogModal.jsx :: @domains/subscription/lib/subscription.js',
-      'src/shared/ui/UserExclusiveBadge.jsx :: @domains/badges/lib/exclusiveBadges.js',
-      'src/shared/ui/charts/BodyMap.jsx :: @domains/exercises/lib/body-paths.js',
-      'src/shared/ui/charts/BodyMap.jsx :: @domains/exercises/lib/muscles.js',
-      'src/shared/ui/charts/Heatmap.jsx :: @domains/workout/lib/day-notes.js',
-      'src/shared/ui/charts/Heatmap.jsx :: @domains/workout/lib/history/history.js',
-      // Tests that read the catalogue itself.
-      'src/shared/api/cf-access.test.js :: @domains/sync/lib/remote.js',
-      'src/shared/lib/i18n/i18n-core.test.js :: @domains/exercises/lib/exercises-data.js',
-      'src/shared/lib/i18n/locale-coverage.test.js :: @domains/exercises/lib/exercises.js',
-      'src/shared/lib/i18n/pt-br-instructions.test.js :: @domains/exercises/lib/exercises-data.js',
-      'src/shared/lib/i18n/zh-tw-instructions.test.js :: @domains/exercises/lib/exercises-data.js',
-      'src/shared/lib/nutrition/calorie-dataset.test.js :: @domains/nutrition/features/calories/calorie-model.js',
-      'src/shared/lib/nutrition/calorie-dataset.test.js :: @domains/nutrition/lib/diet/diet-service.js',
-      'src/shared/ui/charts/BodyMap.test.jsx :: @domains/exercises/lib/body-paths.js',
-      'src/shared/ui/charts/Heatmap.test.jsx :: @domains/workout/lib/history/history.js',
-    ])
+    const PINNED = new Set(SHARED_DOMAIN_PINS)
     const bad = offenders((e, spec) => {
       if (e.from !== 'shared') return false
       if (isAlias(spec, 'views')) return true
@@ -137,13 +108,7 @@ describe('layer boundaries', () => {
   it('domain code imports domain libs and app/lib glue, but never a view', () => {
     // Two pages are still rendered from inside a domain: the connection sheets are exported by
     // the sign-in page, and the trial card embeds the onboarding questionnaire.
-    const PINNED = new Set([
-      'src/domains/sync/components/ServerSync.jsx :: @views/auth/MobileOnboarding.jsx',
-      'src/domains/sync/components/ServerSync.leave.test.jsx :: @views/auth/MobileOnboarding.jsx',
-      'src/domains/sync/components/ServerSync.media.test.jsx :: @views/auth/MobileOnboarding.jsx',
-      'src/domains/sync/components/SyncBanner.test.jsx :: @views/auth/MobileOnboarding.jsx',
-      'src/domains/today/features/trial-program/TodayTrialProgramCard.jsx :: @views/auth/OnboardingQuestionnaireView.jsx',
-    ])
+    const PINNED = new Set(DOMAIN_VIEW_PINS)
     const bad = offenders((e, spec) => {
       if (e.from !== 'domains') return false
       if (isAlias(spec, 'views')) return !PINNED.has(`${e.file} :: ${spec}`)
@@ -186,12 +151,7 @@ describe('layer boundaries', () => {
 
   it('views/ mount the shell only through @app/sheets and app/lib glue', () => {
     // The sheet host owns the scroll-restore handshake the workout screen must wait on.
-    const PINNED = new Set([
-      'src/views/workout/Workout.jsx :: @app/components/Modals.jsx',
-      'src/views/workout/Workout.sheet-scroll.test.jsx :: @app/components/Modals.jsx',
-      'src/views/progress/Stats.recovery.test.jsx :: @app/components/Modals.jsx',
-      'src/views/workout/Workout.superset-scroll.test.jsx :: @app/components/Modals.jsx',
-    ])
+    const PINNED = new Set(VIEW_APP_PINS)
     const bad = offenders((e, spec) => {
       if (e.from !== 'views') return false
       if (!isAlias(spec, 'app')) return false

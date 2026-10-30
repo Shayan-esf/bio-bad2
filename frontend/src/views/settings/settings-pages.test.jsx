@@ -112,14 +112,16 @@ describe('the root', () => {
     for (const r of rows) expect(r.classList.contains('sp-root-row')).toBe(true)
     // index.css: the marked rows' value may wrap, and never shrinks below its longest word
     const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
-    const rule = css.match(/^\.lrow\.sp-root-row \.lrow-v\{([^}]*)\}/m)?.[1] || ''
+    const ruleOf = selector => (css.match(new RegExp(`^${selector}\\s*\\{([^}]*)\\}`, 'm'))?.[1] || '').replace(/\s+/g, '')
+    const rule = ruleOf('\\.lrow\\.sp-root-row \\.lrow-v')
     expect(rule).toMatch(/white-space:normal/)
     expect(rule).toMatch(/line-clamp:3/)
     expect(rule).toMatch(/min-width:min-content/)
-    // the sub-page title takes a second line rather than an ellipsis ("Alertas do temporizador")
-    const title = css.match(/^\.sp-title\{([^}]*)\}/m)?.[1] || ''
-    expect(title).not.toMatch(/nowrap/)
-    expect(title).toMatch(/line-clamp:2/)
+    // the sub-page title keeps to one row next to the back control and is cut with an ellipsis
+    const title = ruleOf('\\.sp-title')
+    expect(title).toMatch(/white-space:nowrap/)
+    expect(title).toMatch(/text-overflow:ellipsis/)
+    expect(title).not.toMatch(/line-clamp/)
   })
 
   it('previews a rest that was never on the old list, and no timer at all', () => {

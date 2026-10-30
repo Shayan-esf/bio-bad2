@@ -194,7 +194,6 @@ db.coaches = db.coaches || [
     maxCapacity: 25,
     commissionPct: 20,
     classesCount: 3,
-    rating: '۴.۹',
     experienceYears: 8,
     sessionPrice: 400000,
     monthlyPackagePrice: 1400000,
@@ -207,6 +206,18 @@ db.coaches = db.coaches || [
     whatsapp: '09123456789',
     bale: 'coach_amini',
     services: ['طراحی برنامه تمرینی اختصاصی', 'رژیم غذایی ماکروشمار', 'آنالیز فرم و بیومکانیک حرکات', 'پشتیبانی هفتگی در پیام‌رسان'],
+    gallery: [
+      { url: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=70', caption: 'سالن تمرین قدرتی' },
+      { url: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=900&q=70', caption: 'پلتفرم کراس‌فیت' },
+      { url: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=70', caption: 'جلسه آنالیز فرم' },
+      { url: 'https://images.unsplash.com/photo-1558611848-73f7eb4001a1?auto=format&fit=crop&w=900&q=70', caption: 'تمرین آزاد' },
+      { url: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=70', caption: 'کلاس گروهی' },
+    ],
+    certificates: [
+      { title: 'مدرک مربیگری درجه ۱ فدراسیون بدنسازی', issuer: 'فدراسیون بدنسازی ایران', year: '۱۴۰۱' },
+      { title: 'گواهی بین‌المللی CrossFit Level 2', issuer: 'CrossFit Inc.', year: '۱۴۰۲' },
+      { title: 'قهرمانی کشور کراس‌فیت', issuer: 'فدراسیون ورزش‌های همگانی', year: '۱۴۰۲' },
+    ],
     packages: [
       { id: 'single_session', title: 'جلسه تمرینی خصوصی (آنلاین/حضوری)', price: 400000, period: 'هر جلسه', desc: 'آنالیز بیومکانیک و اجرای اصلاحی حرکات زیر نظر مربی' },
       { id: 'monthly_plan', title: 'پکیج ماهانه برنامه تمرینی و تغذیه', price: 1400000, period: 'ماهانه', desc: 'برنامه اختصاصی هایپرتروفی بر مبنای تیپ بدنی + رژیم ماکروشمار' },
@@ -226,7 +237,6 @@ db.coaches = db.coaches || [
     maxCapacity: 20,
     commissionPct: 15,
     classesCount: 2,
-    rating: '۴.۸',
     experienceYears: 6,
     sessionPrice: 350000,
     monthlyPackagePrice: 1200000,
@@ -239,6 +249,18 @@ db.coaches = db.coaches || [
     whatsapp: '09359876543',
     bale: 'sara_ahmadi',
     services: ['برنامه اصلاحی ناهنجاری اسکلتی', 'پیلاتس و انعطاف‌پذیری تخصصی', 'پایش هفتگی درصد چربی', 'پشتیبانی مستقیم'],
+    gallery: [
+      { url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=70', caption: 'سالن پیلاتس و کشش' },
+      { url: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=900&q=70', caption: 'جلسه اصلاح پاسچر' },
+      { url: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=70', caption: 'تمرین با تجهیزات' },
+      { url: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=900&q=70', caption: 'جلسه گروهی بانوان' },
+      { url: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=70', caption: 'تمرین انعطاف‌پذیری' },
+    ],
+    certificates: [
+      { title: 'گواهی بین‌المللی ACE', issuer: 'American Council on Exercise', year: '۱۴۰۰' },
+      { title: 'مدرک حرکات اصلاحی', issuer: 'فدراسیون پزشکی ورزشی', year: '۱۴۰۱' },
+      { title: 'دوره تخصصی پیلاتس و اصلاح پاسچر', issuer: 'آکادمی پیلاتس ایران', year: '۱۴۰۳' },
+    ],
     packages: [
       { id: 'single_session', title: 'جلسه اختصاصی حرکات اصلاحی و پیلاتس', price: 350000, period: 'هر جلسه', desc: 'بررسی وضعیت بدنی و اجرای تمرینات رفع گودی کمر و افتادگی شانه' },
       { id: 'monthly_plan', title: 'پکیج ماهانه فانکشنال و تناسب اندام بانوان', price: 1200000, period: 'ماهانه', desc: 'تمرینات فرم‌دهی، رژیم غذایی سالم و اصلاح پاسچر' },
@@ -258,7 +280,6 @@ db.coaches = db.coaches || [
     maxCapacity: 15,
     commissionPct: 20,
     classesCount: 1,
-    rating: '۴.۷',
     experienceYears: 5,
     sessionPrice: 450000,
     monthlyPackagePrice: 1600000,
@@ -271,6 +292,18 @@ db.coaches = db.coaches || [
     whatsapp: '09194443322',
     bale: 'reza_kamali',
     services: ['دوره حجم و کات علمی', 'تنظیم تخصصی مکمل‌های مجاز', 'بررسی هفتگی تصاویر تغییرات', 'برنامه تقسیم تمرینات (Split)'],
+    gallery: [
+      { url: 'https://images.unsplash.com/photo-1593079831268-3381b0db4a77?auto=format&fit=crop&w=900&q=70', caption: 'دستگاه‌های بدنسازی' },
+      { url: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=70', caption: 'تمرین عضلات هدف' },
+      { url: 'https://images.unsplash.com/photo-1550345332-09e3ac987658?auto=format&fit=crop&w=900&q=70', caption: 'سالن تمرین گروهی' },
+      { url: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=70', caption: 'قفسه‌های وزنه' },
+      { url: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=70', caption: 'آماده‌سازی مسابقه' },
+    ],
+    certificates: [
+      { title: 'مدرک مربیگری حرفه‌ای فدراسیون', issuer: 'فدراسیون بدنسازی ایران', year: '۱۴۰۰' },
+      { title: 'گواهی آماده‌سازی استیج IFBB', issuer: 'IFBB Academy', year: '۱۴۰۲' },
+      { title: 'مقام کشوری فیزیک کلاسیک', issuer: 'فدراسیون بدنسازی ایران', year: '۱۴۰۳' },
+    ],
     packages: [
       { id: 'single_session', title: 'جلسه آنالیز تکنیک و فیگورینگ تخصصی', price: 450000, period: 'هر جلسه', desc: 'بررسی بالانس عضلانی، تکنیک حرکات کامپاند و فیگورهای مسابقه‌ای' },
       { id: 'monthly_plan', title: 'دوره ماهانه کات و هایپرتروفی مسابقه‌ای', price: 1600000, period: 'ماهانه', desc: 'طراحی اسپلیت تمرینی حرفه‌ای با جدول زمان‌بندی مکمل‌ها' },
@@ -292,7 +325,7 @@ const GYM_SEED = [
     hallCapacity: 85,
     currentAttendance: 48,
     activeClassesCount: 6,
-    coachCount: 5,
+    coachCount: 3,
     licensed: true,
     contractUntil: '۱۴۰۵/۰۹/۳۰',
     rating: 4.7,
@@ -306,12 +339,16 @@ const GYM_SEED = [
     description: 'مجموعه ورزشی اسپیناس با محیط مدرن و آرام در قلب سعادت‌آباد. دارای سالن‌های مجزا برای آقایان و بانوان، استخر اختصاصی و تجهیزات کامل تناسب اندام.',
     features: ['گیت هوشمند بیوپاد', 'استخر اختصاصی', 'سونا و بخار', 'جکوزی', 'فیزیوتراپی', 'کلاس‌های گروهی', 'کافه سالم', 'پارکینگ'],
     sessions: [
-      { title: 'آقایان (صبح)', time: '۰۷:۰۰ - ۱۳:۰۰' },
-      { title: 'بانوان (صبح)', time: '۰۸:۳۰ - ۱۳:۳۰' },
-      { title: 'آقایان (عصر)', time: '۱۶:۰۰ - ۲۲:۰۰' },
-      { title: 'بانوان (عصر)', time: '۱۴:۰۰ - ۱۹:۰۰' },
+      { id: 'g1_morning_men', gender: 'men', label: 'صبح', start: '07:00', end: '13:00', days: [0, 1, 2, 3, 4], note: '' },
+      { id: 'g1_morning_women', gender: 'women', label: 'صبح', start: '08:30', end: '13:30', days: [0, 1, 2, 3, 4], note: 'کلاس ایروبیک ساعت ۱۰:۳۰' },
+      { id: 'g1_evening_men', gender: 'men', label: 'عصر', start: '16:00', end: '22:00', days: [0, 1, 2, 3, 4], note: '' },
+      { id: 'g1_evening_women', gender: 'women', label: 'عصر', start: '14:00', end: '19:00', days: [5, 6], note: 'سانس آخر هفته مخصوص بانوان' },
     ],
-    coaches: ['استاد موسوی (بدنسازی)', 'مربی رحیمی (فیتنس)', 'مربی اکبری (ایروبیک)'],
+    closedOnWeekends: false,
+    closedOnHolidays: true,
+    hoursNote: 'در تعطیلات رسمی سالن بسته است؛ برای سانس‌های فوق‌برنامه با پذیرش تماس بگیرید.',
+    coaches: ['c_1', 'c_2', 'c_3'],
+    coachIds: ['c_1', 'c_2', 'c_3'],
   },
   {
     id: 'gym_2',
@@ -1317,6 +1354,105 @@ function forClient(S) {
 // there is the honest reading of such a file — what was dropped carried nothing to show.
 const record = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const records = v => (Array.isArray(v) ? v.filter(record) : []);
+
+/* ---------- gym record normalisation ---------- */
+// 0 is a real value for a gym (a negotiable monthly fee, an empty hall, no coaches), so a
+// missing field has to be told apart from a zero one: `Number(x) || existing` could not.
+function gymNum(value, existing, fallback, { min = 0, max = 1e9, int = false, round = 0 } = {}) {
+  if (value === undefined || value === null || value === '') return existing ?? fallback;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return existing ?? fallback;
+  const clamped = Math.min(max, Math.max(min, n));
+  const rounded = round ? Math.round(clamped * 10 ** round) / 10 ** round : clamped;
+  return int ? Math.round(rounded) : rounded;
+}
+
+const GYM_PROMO_IDS = ['program', 'adaptive', 'partners'];
+const gymText = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+const SESSION_GENDERS = new Set(['women', 'men', 'general']);
+function sessionGender(raw, title) {
+  if (SESSION_GENDERS.has(raw)) return raw;
+  if (/بانو|زن|خانم|دختر/.test(title)) return 'women';
+  if (/آقا|مرد|پسر/.test(title)) return 'men';
+  return 'general';
+}
+
+// Sessions carry their schedule metadata (gender, weekdays, note, private) and keep seed
+// timing fields when the admin only edits the title.
+function gymSessions(body, existing) {
+  if (!Array.isArray(body)) return existing || [];
+  const known = new Map((existing || []).filter(s => s && s.id).map(s => [s.id, s]));
+  return body.slice(0, 12).map(s => {
+    if (!s || typeof s !== 'object') return null;
+    const id = typeof s.id === 'string' && s.id ? s.id : '';
+    const title = gymText(s.title ?? s.label, 60);
+    const time = gymText(s.time, 60);
+    if (!title && !time) return null;
+    const prior = (id && known.get(id)) || {};
+    const days = Array.isArray(s.days)
+      ? [...new Set(s.days.map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b)
+      : (Array.isArray(prior.days) ? prior.days : []);
+    const isPrivate = s.private !== undefined || s.isPrivate !== undefined
+      ? Boolean(s.private ?? s.isPrivate)
+      : Boolean(prior.private);
+    const out = {
+      ...prior,
+      ...(id ? { id } : {}),
+      title,
+      time,
+      gender: sessionGender(s.gender, title || prior.title || prior.label || ''),
+      days,
+      note: gymText(s.note ?? prior.note ?? '', 120),
+    };
+    if (isPrivate) out.private = true;
+    else delete out.private;
+    return out;
+  }).filter(Boolean);
+}
+
+function gymCoaches(body, existing) {
+  if (!Array.isArray(body)) return existing || [];
+  const seen = new Set();
+  const out = [];
+  for (const raw of body) {
+    const name = gymText(raw, 80);
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    out.push(name);
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+
+// The gradient and icon belong to the slide position, not to the CMS: only copy is stored.
+function gymPromos(body, existing) {
+  if (!Array.isArray(body)) return existing || [];
+  const known = new Map((existing || []).filter(p => p && p.id).map(p => [p.id, p]));
+  return GYM_PROMO_IDS.map(id => {
+    const incoming = body.find(p => p && p.id === id);
+    if (!incoming) return known.get(id) || null;
+    return {
+      id,
+      tag: gymText(incoming.tag, 80),
+      title: gymText(incoming.title, 80),
+      desc: gymText(incoming.desc, 240),
+    };
+  }).filter(Boolean);
+}
+
+const publicSampleGym = g => (g ? {
+  id: g.id,
+  name: g.name,
+  city: g.city || '',
+  district: g.district || '',
+  address: g.address || '',
+  phone: g.phone || g.mobile || '',
+  membershipFeeMonthly: Math.max(0, Number(g.membershipFeeMonthly) || 0),
+  vipPackagePrice: Math.max(0, Number(g.vipPackagePrice) || 0),
+  coverImage: g.coverImage || '',
+  logoUrl: g.logoUrl || '',
+} : null);
 
 /* ---------- push notifications (Web Push / VAPID) ---------- */
 const vapidFile = path.join(DATA, 'vapid.json');
@@ -3835,6 +3971,88 @@ function seedDefaultEducationalArticles(forceReset = false) {
 
 ensureDefaultEducationalArticles();
 
+const COACH_GALLERY_MAX = 8;
+const COACH_CERTIFICATES_MAX = 6;
+
+function normalizeCoachUrl(value) {
+  const url = text(value).trim().slice(0, 600);
+  return /^(https?:\/\/|\/(?!\/))/i.test(url) ? url : '';
+}
+
+function normalizeCoachGallery(input) {
+  const list = Array.isArray(input) ? input : input ? [input] : [];
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    const raw = typeof item === 'string' ? { url: item } : item && typeof item === 'object' ? item : {};
+    const url = normalizeCoachUrl(raw.url);
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    const caption = text(raw.caption).trim().slice(0, 120);
+    out.push(caption ? { url, caption } : { url });
+    if (out.length >= COACH_GALLERY_MAX) break;
+  }
+  return out;
+}
+
+function normalizeCoachCertificates(input) {
+  const list = Array.isArray(input) ? input : input ? [input] : [];
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    const raw = typeof item === 'string' ? { title: item } : item && typeof item === 'object' ? item : {};
+    const title = text(raw.title || raw.name).trim().slice(0, 120);
+    if (!title) continue;
+    const issuer = text(raw.issuer).trim().slice(0, 80);
+    const year = text(raw.year).trim().slice(0, 20);
+    const key = `${title}|${issuer}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ title, ...(issuer ? { issuer } : {}), ...(year ? { year } : {}) });
+    if (out.length >= COACH_CERTIFICATES_MAX) break;
+  }
+  return out;
+}
+
+// What the public (list and profile pages) may see of a coach. Commercial internals such as
+// commissionPct stay behind the admin endpoints, along with the raw record.
+function publicCoach(c) {
+  return {
+    id: c.id,
+    name: c.name,
+    specialty: c.specialty || 'بدنسازی و تناسب اندام',
+    phone: c.phone || '',
+    email: c.email || '',
+    photoUrl: c.photoUrl || c.avatarUrl || '',
+    status: c.status || 'verified',
+    activeTrainees: c.activeTrainees || 0,
+    maxCapacity: c.maxCapacity || 20,
+    classesCount: c.classesCount || 1,
+    experienceYears: c.experienceYears || (c.id === 'c_1' ? 8 : c.id === 'c_2' ? 6 : 5),
+    joinDate: c.joinDate || '',
+    bio: c.bio || (c.id === 'c_1' ? 'مربی رسمی فدراسیون با سابقه قهرمانی کشور و هدایت بیش از ۲۰۰ ورزشکار حرفه‌ای' : c.id === 'c_2' ? 'متخصص حرکات اصلاحی، توانبخشی ستون فقرات و تناسب اندام بانوان' : 'مربی تخصصی کات عضلانی، آماده‌سازی استیج و تغذیه ورزشی پیشرفته'),
+    category: c.category || 'crossfit',
+    instagram: c.instagram || '',
+    telegram: c.telegram || '',
+    whatsapp: c.whatsapp || '',
+    bale: c.bale || '',
+    sessionPrice: c.sessionPrice || 350000,
+    monthlyPackagePrice: c.monthlyPackagePrice || 1200000,
+    vipPackagePrice: c.vipPackagePrice || 2400000,
+    services: c.services || ['برنامه تمرینی اختصاصی', 'رژیم غذایی هدفمند', 'آنالیز فرم حرکات', 'پشتیبانی هفتگی'],
+    // A missing key means "never set" so the client can fall back to its demo gallery. An
+    // explicitly empty array is a coach/admin clearing the gallery, and is honoured as such.
+    ...(Array.isArray(c.gallery) ? { gallery: normalizeCoachGallery(c.gallery) } : {}),
+    ...(Array.isArray(c.certificates) ? { certificates: normalizeCoachCertificates(c.certificates) } : {}),
+    packages: c.packages || [
+      { id: 'single_session', title: 'جلسه تمرینی خصوصی (آنلاین/حضوری)', price: c.sessionPrice || 350000, period: 'هر جلسه', desc: 'آنالیز فرم حرکات و اجرای مشترک تمرین زیر نظر مربی' },
+      { id: 'monthly_plan', title: 'پکیج ماهانه برنامه تمرینی و تغذیه', price: c.monthlyPackagePrice || 1200000, period: 'ماهانه', desc: 'طراحی روتین اختصاصی با پشتیبانی پیام‌رسان و اصلاح مداوم' },
+      { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: c.vipPackagePrice || 2400000, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم' },
+    ],
+    showInDedicatedSheet: c.showInDedicatedSheet !== false,
+  };
+}
+
 const routes = {
   // Version info for client update verification
   'GET /api/version': async (req, res) => {
@@ -4971,6 +5189,13 @@ const routes = {
     const id = body.id || 'c_' + crypto.randomBytes(4).toString('hex');
     const existingIdx = (db.coaches || []).findIndex(c => c.id === id);
     const existing = existingIdx >= 0 ? db.coaches[existingIdx] : {};
+    // The admin form edits the three headline prices; keep the matching package tiers in step
+    // with them instead of letting the profile page keep showing a stale price.
+    const pricedPackages = {
+      single_session: Number(body.sessionPrice) || existing.sessionPrice || 350000,
+      monthly_plan: Number(body.monthlyPackagePrice) || existing.monthlyPackagePrice || 1200000,
+      vip_coaching: Number(body.vipPackagePrice) || existing.vipPackagePrice || 2400000,
+    };
     const coachRecord = {
       ...existing,
       id,
@@ -4983,6 +5208,10 @@ const routes = {
       bio: text(body.bio || existing.bio || 'مربی رسمی و تخصصی بیوپاد'),
       category: body.category || existing.category || 'crossfit',
       status: body.status || existing.status || 'verified',
+      instagram: body.instagram !== undefined ? text(body.instagram) : (existing.instagram || ''),
+      telegram: body.telegram !== undefined ? text(body.telegram) : (existing.telegram || ''),
+      whatsapp: body.whatsapp !== undefined ? text(body.whatsapp) : (existing.whatsapp || ''),
+      bale: body.bale !== undefined ? text(body.bale) : (existing.bale || ''),
       showInDedicatedSheet: body.showInDedicatedSheet !== undefined ? Boolean(body.showInDedicatedSheet) : (existing.showInDedicatedSheet !== undefined ? existing.showInDedicatedSheet : true),
       sessionPrice: Number(body.sessionPrice) || existing.sessionPrice || 350000,
       monthlyPackagePrice: Number(body.monthlyPackagePrice) || existing.monthlyPackagePrice || 1200000,
@@ -4991,17 +5220,27 @@ const routes = {
       maxCapacity: Number(body.maxCapacity) || existing.maxCapacity || 20,
       commissionPct: Number(body.commissionPct) || existing.commissionPct || 15,
       classesCount: Number(body.classesCount) || existing.classesCount || 1,
-      rating: body.rating || existing.rating || '۴.۹',
+      ...(body.gallery !== undefined
+        ? { gallery: normalizeCoachGallery(body.gallery) }
+        : (Array.isArray(existing.gallery) ? { gallery: existing.gallery } : {})),
+      ...(body.certificates !== undefined
+        ? { certificates: normalizeCoachCertificates(body.certificates) }
+        : (Array.isArray(existing.certificates) ? { certificates: existing.certificates } : {})),
       experienceYears: Number(body.experienceYears) || existing.experienceYears || 5,
       joinDate: body.joinDate || existing.joinDate || new Date().toISOString().slice(0, 10),
       services: Array.isArray(body.services) && body.services.length ? body.services : (existing.services || ['طراحی برنامه تمرینی اختصاصی', 'رژیم غذایی هدفمند', 'آنالیز فرم حرکات', 'پشتیبانی مستقیم']),
-      packages: Array.isArray(body.packages) && body.packages.length ? body.packages : (existing.packages || [
-        { id: 'single_session', title: 'جلسه تمرینی خصوصی (حضوری/آنلاین)', price: Number(body.sessionPrice) || 350000, period: 'هر جلسه', desc: 'آنالیز فرم حرکات و اجرای مشترک تمرین زیر نظر مربی' },
-        { id: 'monthly_plan', title: 'پکیج ماهانه برنامه تمرینی و تغذیه', price: Number(body.monthlyPackagePrice) || 1200000, period: 'ماهانه', desc: 'طراحی روتین اختصاصی با پشتیبانی پیام‌رسان و اصلاح مداوم' },
-        { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: Number(body.vipPackagePrice) || 2400000, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم' },
-      ]),
+      packages: Array.isArray(body.packages) && body.packages.length ? body.packages : (
+        Array.isArray(existing.packages) && existing.packages.length
+          ? existing.packages.map(p => (pricedPackages[p.id] ? { ...p, price: pricedPackages[p.id] } : p))
+          : [
+            { id: 'single_session', title: 'جلسه تمرینی خصوصی (حضوری/آنلاین)', price: pricedPackages.single_session, period: 'هر جلسه', desc: 'آنالیز فرم حرکات و اجرای مشترک تمرین زیر نظر مربی' },
+            { id: 'monthly_plan', title: 'پکیج ماهانه برنامه تمرینی و تغذیه', price: pricedPackages.monthly_plan, period: 'ماهانه', desc: 'طراحی روتین اختصاصی با پشتیبانی پیام‌رسان و اصلاح مداوم' },
+            { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: pricedPackages.vip_coaching, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم' },
+          ]
+      ),
       updatedAt: new Date().toISOString(),
     };
+    delete coachRecord.rating;
     db.coaches = db.coaches || [];
     if (existingIdx >= 0) {
       db.coaches[existingIdx] = coachRecord;
@@ -5224,33 +5463,16 @@ const routes = {
   'GET /api/coaches': async (req, res) => {
     const list = (db.coaches || [])
       .filter(c => c.status !== 'suspended' && c.showInDedicatedSheet !== false)
-      .map(c => ({
-        id: c.id,
-        name: c.name,
-        specialty: c.specialty || 'بدنسازی و تناسب اندام',
-        phone: c.phone || '',
-        email: c.email || '',
-        photoUrl: c.photoUrl || c.avatarUrl || '',
-        status: c.status || 'verified',
-        activeTrainees: c.activeTrainees || 0,
-        maxCapacity: c.maxCapacity || 20,
-        classesCount: c.classesCount || 1,
-        rating: c.rating || '۴.۹',
-        experienceYears: c.experienceYears || (c.id === 'c_1' ? 8 : c.id === 'c_2' ? 6 : 5),
-        bio: c.bio || (c.id === 'c_1' ? 'مربی رسمی فدراسیون با سابقه قهرمانی کشور و هدایت بیش از ۲۰۰ ورزشکار حرفه‌ای' : c.id === 'c_2' ? 'متخصص حرکات اصلاحی، توانبخشی ستون فقرات و تناسب اندام بانوان' : 'مربی تخصصی کات عضلانی، آماده‌سازی استیج و تغذیه ورزشی پیشرفته'),
-        category: c.category || 'crossfit',
-        sessionPrice: c.sessionPrice || 350000,
-        monthlyPackagePrice: c.monthlyPackagePrice || 1200000,
-        vipPackagePrice: c.vipPackagePrice || 2400000,
-        services: c.services || ['برنامه تمرینی اختصاصی', 'رژیم غذایی هدفمند', 'آنالیز فرم حرکات', 'پشتیبانی هفتگی'],
-        packages: c.packages || [
-          { id: 'single_session', title: 'جلسه تمرینی خصوصی (آنلاین/حضوری)', price: c.sessionPrice || 350000, period: 'هر جلسه', desc: 'آنالیز فرم حرکات و اجرای مشترک تمرین زیر نظر مربی' },
-          { id: 'monthly_plan', title: 'پکیج ماهانه برنامه تمرینی و تغذیه', price: c.monthlyPackagePrice || 1200000, period: 'ماهانه', desc: 'طراحی روتین اختصاصی با پشتیبانی پیام‌رسان و اصلاح مداوم' },
-          { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: c.vipPackagePrice || 2400000, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم' },
-        ],
-        showInDedicatedSheet: c.showInDedicatedSheet !== false,
-      }));
+      .map(publicCoach);
     json(res, 200, { coaches: list });
+  },
+
+  'GET /api/coaches/{id}': async (req, res) => {
+    const coach = (db.coaches || []).find(c => c.id === req.coachId);
+    if (!coach || coach.status === 'suspended' || coach.showInDedicatedSheet === false) {
+      return json(res, 404, { error: 'Coach not found' });
+    }
+    json(res, 200, { coach: publicCoach(coach) });
   },
 
   'GET /api/coaches/my-request': async (req, res) => {
@@ -5444,7 +5666,7 @@ const routes = {
 
   'POST /api/coach/profile': async (req, res) => {
     const body = await readBody(req);
-    const { coachId, photoUrl, bio, specialty, instagram, telegram, whatsapp, bale, sessionPrice, monthlyPackagePrice, vipPackagePrice, showInDedicatedSheet, packages } = body;
+    const { coachId, photoUrl, bio, specialty, instagram, telegram, whatsapp, bale, sessionPrice, monthlyPackagePrice, vipPackagePrice, showInDedicatedSheet, packages, gallery, certificates } = body;
     db.coaches = db.coaches || [];
     const coach = db.coaches.find(c => c.id === coachId);
     if (!coach) return json(res, 404, { error: 'Coach not found' });
@@ -5459,6 +5681,8 @@ const routes = {
     if (monthlyPackagePrice !== undefined) coach.monthlyPackagePrice = Number(monthlyPackagePrice) || 0;
     if (vipPackagePrice !== undefined) coach.vipPackagePrice = Number(vipPackagePrice) || 0;
     if (showInDedicatedSheet !== undefined) coach.showInDedicatedSheet = Boolean(showInDedicatedSheet);
+    if (gallery !== undefined) coach.gallery = normalizeCoachGallery(gallery);
+    if (certificates !== undefined) coach.certificates = normalizeCoachCertificates(certificates);
 
     if (Array.isArray(packages)) {
       coach.packages = packages.map((p, idx) => ({
@@ -5625,6 +5849,47 @@ const routes = {
     json(res, 200, { gyms: activeGyms });
   },
 
+  // The gym a membership demo pass is built from. Public: it is copy, not account data.
+  'GET /api/gyms/sample': async (req, res) => {
+    const sample = (db.gyms || []).find(g => g.isSample && g.status === 'active');
+    json(res, 200, { sample: publicSampleGym(sample) });
+  },
+
+  /* ---------- Partner Gyms Hero Banner CMS (admin-managed) ---------- */
+  'GET /api/gyms/hero': async (req, res) => {
+    db.gymsHero = db.gymsHero || null;
+    json(res, 200, { hero: db.gymsHero });
+  },
+
+  'POST /api/admin/gyms/hero/save': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const existing = db.gymsHero && typeof db.gymsHero === 'object' ? db.gymsHero : {};
+
+    const METRIC_KEYS = ['gyms', 'cities', 'coverage', 'attendance', 'coaches', 'classes'];
+    const rawMetrics = Array.isArray(body.metrics) ? body.metrics : [];
+    const metrics = Array.isArray(body.metrics) ? rawMetrics.slice(0, 4).map(m => ({
+      key: METRIC_KEYS.includes(m.key) ? m.key : 'gyms',
+      label: text(m.label || '').trim() || 'آمار',
+      icon: text(m.icon || '').trim() || 'chart',
+      tone: ['blue', 'teal', 'indigo', 'emerald', 'sky', 'amber'].includes(m.tone) ? m.tone : 'blue',
+    })) : (existing.metrics || []);
+
+    db.gymsHero = {
+      enabled: body.enabled !== undefined ? Boolean(body.enabled) : true,
+      title: text(body.title || '').trim() || 'باشگاه‌های تحت پوشش بیوپاد',
+      badge: text(body.badge || '').trim() || 'ویژگی‌های شبکه',
+      subtitle: text(body.subtitle || '').trim() || 'مجموعه‌هایی که از برنامه هوشمند، گیت تردد، کارت دیجیتال و پرداخت آنلاین پشتیبانی می‌کنند.',
+      footerNote: text(body.footerNote || '').trim(),
+      metrics,
+      promos: gymPromos(body.promos, existing.promos),
+      updatedAt: new Date().toISOString(),
+    };
+    saveDb();
+    audit(req, 'admin.gyms_hero.save', { user: admin, msg: db.gymsHero.title });
+    json(res, 200, { ok: true, hero: db.gymsHero });
+  },
+
   'GET /api/admin/gyms': async (req, res) => {
     if (!requireAdmin(req, res)) return;
     db.gyms = db.gyms || [];
@@ -5651,29 +5916,42 @@ const routes = {
       address: text(body.address || existing.address || '').trim(),
       phone: text(body.phone || existing.phone || '').trim(),
       mobile: text(body.mobile || existing.mobile || '').trim(),
-      hallCapacity: Number(body.hallCapacity) || existing.hallCapacity || 60,
-      currentAttendance: Number(body.currentAttendance) || existing.currentAttendance || 0,
-      coachCount: Number(body.coachCount) || existing.coachCount || 1,
-      rating: Number(body.rating) || existing.rating || 5.0,
+      hallCapacity: gymNum(body.hallCapacity, existing.hallCapacity, 60, { min: 1, max: 100000, int: true }),
+      currentAttendance: gymNum(body.currentAttendance, existing.currentAttendance, 0, { min: 0, max: 100000, int: true }),
+      coachCount: gymNum(body.coachCount, existing.coachCount, 1, { min: 0, max: 1000, int: true }),
+      activeClassesCount: gymNum(body.activeClassesCount, existing.activeClassesCount, 0, { min: 0, max: 1000, int: true }),
+      rating: gymNum(body.rating, existing.rating, 5, { min: 0, max: 5, round: 1 }),
       contractUntil: text(body.contractUntil || existing.contractUntil || '۱۴۰۵/۱۲/۲۹').trim(),
       status: body.status || existing.status || 'active',
       licensed: body.licensed !== undefined ? Boolean(body.licensed) : (existing.licensed !== undefined ? existing.licensed : true),
       coverImage: text(body.coverImage || existing.coverImage || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80').trim(),
       logoUrl: text(body.logoUrl || existing.logoUrl || '').trim(),
       gallery: Array.isArray(body.gallery)
-        ? body.gallery.map(item => (typeof item === 'string' ? text(item).trim() : item)).filter(item => (typeof item === 'string' ? item : item?.url))
+        ? body.gallery.map(item => {
+          const url = gymText(typeof item === 'string' ? item : item?.url, 500);
+          if (!url) return null;
+          const caption = typeof item === 'object' ? gymText(item.caption, 80) : '';
+          return caption ? { url, caption } : url;
+        }).filter(Boolean)
         : (existing.gallery || []),
       instagram: text(body.instagram || existing.instagram || '').trim(),
       website: text(body.website || existing.website || '').trim(),
       mapUrl: text(body.mapUrl || existing.mapUrl || '').trim(),
       description: text(body.description || existing.description || 'مجموعه ورزشی متصل به شبکه بیوپاد.').trim(),
-      features: Array.isArray(body.features) && body.features.length ? body.features : (existing.features || ['گیت هوشمند بیوپاد', 'کمد هوشمند', 'بوفه سلامت']),
-      sessions: Array.isArray(body.sessions) && body.sessions.length ? body.sessions : (existing.sessions || [
+      features: Array.isArray(body.features)
+        ? body.features.map(f => gymText(f, 40)).filter(Boolean).slice(0, 20)
+        : (existing.features || ['گیت هوشمند بیوپاد', 'کمد هوشمند', 'بوفه سلامت']),
+      sessions: gymSessions(body.sessions, existing.sessions || [
         { id: 'men', title: 'سانس آقایان', time: '۱۴:۰۰ الی ۲۳:۰۰' },
         { id: 'women', title: 'سانس بانوان', time: '۰۸:۰۰ الی ۱۳:۳۰' }
       ]),
-      coaches: Array.isArray(body.coaches) ? body.coaches : (existing.coaches || []),
-      membershipFeeMonthly: Number(body.membershipFeeMonthly) || existing.membershipFeeMonthly || 1800000,
+      coaches: gymCoaches(body.coaches, existing.coaches || []),
+      closedOnWeekends: body.closedOnWeekends !== undefined ? Boolean(body.closedOnWeekends) : Boolean(existing.closedOnWeekends),
+      closedOnHolidays: body.closedOnHolidays !== undefined ? Boolean(body.closedOnHolidays) : Boolean(existing.closedOnHolidays),
+      hoursNote: gymText(body.hoursNote ?? existing.hoursNote ?? '', 200),
+      privateBooking: body.privateBooking !== undefined ? Boolean(body.privateBooking) : Boolean(existing.privateBooking),
+      membershipFeeMonthly: gymNum(body.membershipFeeMonthly, existing.membershipFeeMonthly, 1800000, { min: 0, max: 1e9 }),
+      vipPackagePrice: gymNum(body.vipPackagePrice, existing.vipPackagePrice, 0, { min: 0, max: 1e9 }),
       updatedAt: new Date().toISOString(),
     };
 
@@ -5695,6 +5973,7 @@ const routes = {
     const gym = db.gyms.find(g => g.id === body.id);
     if (!gym) return json(res, 404, { error: 'مجموعه ورزشی یافت نشد' });
     gym.status = body.status || (gym.status === 'active' ? 'suspended' : 'active');
+    if (gym.status !== 'active') gym.isSample = false;
     gym.updatedAt = new Date().toISOString();
     saveDb();
     audit(req, 'admin.gym.status', { user: admin, msg: `${gym.name} -> ${gym.status}` });
@@ -5711,6 +5990,21 @@ const routes = {
     saveDb();
     audit(req, 'admin.gym.delete', { user: admin, msg: `${gym.name} (${gym.id})` });
     json(res, 200, { ok: true });
+  },
+
+  'POST /api/admin/gyms/sample': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    db.gyms = db.gyms || [];
+    const id = body?.id || null;
+    const gym = id ? db.gyms.find(g => g.id === id) : null;
+    if (id && !gym) return json(res, 404, { error: 'مجموعه ورزشی یافت نشد' });
+    if (gym && gym.status !== 'active') return json(res, 409, { error: 'فقط باشگاه فعال می‌تواند نمونه باشد' });
+
+    db.gyms.forEach(g => { g.isSample = Boolean(gym && g.id === gym.id); });
+    saveDb();
+    audit(req, 'admin.gym.sample', { user: admin, msg: gym ? `${gym.name} (${gym.id})` : 'clear' });
+    json(res, 200, { ok: true, sample: publicSampleGym(gym) });
   },
 
   'POST /api/gyms/connect': async (req, res) => {
@@ -7735,6 +8029,9 @@ const server = http.createServer(async (req, res) => {
   if (fmm) { key = req.method + ' /api/calorie/foods/{id}'; req.foodId = fmm[1]; }
   const vmm = /^\/api\/vision\/models\/([a-zA-Z0-9_.-]+)$/.exec(url.pathname);
   if (vmm) { key = req.method + ' /api/vision/models/{file}'; req.modelFile = vmm[1]; }
+  // Coach profile page. GET-only, so the literal POST routes under /api/coaches keep their own keys.
+  const cmm = /^\/api\/coaches\/([A-Za-z0-9_.-]+)$/.exec(url.pathname);
+  if (req.method === 'GET' && cmm && cmm[1] !== 'my-request') { key = 'GET /api/coaches/{id}'; req.coachId = cmm[1]; }
   const handler = routes[key];
   if (!handler) return json(res, 404, { error: 'not found' });
   if (!csrfOk(req, key)) {

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -6,14 +6,15 @@ import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO, fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
 import {
-  DEFAULT_MEMBERSHIP,
   calculateMembershipStats,
   calculateAllTimeMembershipStats,
   calculateMembershipBadges,
+  demoMembership,
   generateWeeklyAttendance,
   formatCurrencyToman,
   membershipOf,
 } from '@domains/membership/lib/membership-model.js'
+import { getSampleGym, subscribeSampleGym, loadSampleGym } from '@domains/membership/lib/sample-gym.js'
 import {
   fetchMembership,
   saveMembership,
@@ -37,6 +38,7 @@ export default function GymMembershipView() {
   const update = useStore(s => s.update)
   const openSheet = useUI(s => s.openSheet)
   const toast = useUI(s => s.toast)
+  const sampleGym = useSyncExternalStore(subscribeSampleGym, getSampleGym)
 
   const [cardFlipped, setCardFlipped] = useState(false)
   const [showQrModal, setShowQrModal] = useState(false)
@@ -46,6 +48,7 @@ export default function GymMembershipView() {
   useEffect(() => {
     let active = true
     setLoadingServer(true)
+    loadSampleGym()
     fetchMembership()
       .then(res => {
         if (!active) return
@@ -66,7 +69,10 @@ export default function GymMembershipView() {
 
   // fallback = false to detect empty state when user hasn't registered a membership
   const stats = useMemo(() => calculateMembershipStats(S, null, todayISO(), false), [S])
-  const allTimeStats = useMemo(() => calculateAllTimeMembershipStats(S), [S])
+  const allTimeStats = useMemo(
+    () => calculateAllTimeMembershipStats(S),
+    [S, sampleGym]
+  )
   const badgesResult = useMemo(
     () => calculateMembershipBadges(S, stats, allTimeStats),
     [S, stats, allTimeStats]
@@ -88,7 +94,7 @@ export default function GymMembershipView() {
   }
 
   const handleLoadDemo = async () => {
-    const demo = { ...DEFAULT_MEMBERSHIP, issuedBy: 'self', isActive: true }
+    const demo = { ...demoMembership(), issuedBy: 'self', isActive: true, isDefaultDemo: false }
     update(s => {
       s.gymMembership = demo
     })
@@ -257,7 +263,7 @@ export default function GymMembershipView() {
               }}
             >
               <Icon name="sparkles" style={{ color: 'var(--purple)' }} />
-              <span>{isFa ? 'بارگذاری نمونه پیش‌فرض (باشگاه اکسیژن)' : 'Load Default Demo Pass'}</span>
+              <span>{isFa ? `بارگذاری نمونه پیش‌فرض${sampleGym?.name ? ` (${sampleGym.name})` : ''}` : 'Load Default Demo Pass'}</span>
             </button>
           </div>
         </div>

@@ -1,0 +1,50 @@
+[
+  {
+    "wave": "P5 wave C — companion onboarding",
+    "date": "2026-10-30",
+    "kind": "extraction (no file moves; colocated imports unchanged)",
+    "from": "src/views/companion/CharacterOnboardingView.jsx",
+    "to": "src/domains/companion/lib/onboarding-steps.js",
+    "moved": ["totalStepsFor", "isSplashStep", "characterPoseFor", "visualSizeFor", "nextStepAfter", "prevStepBefore"],
+    "note": "step order doc moved with it; OCCUPATION_REACTIONS data moved to occupation-reactions.js and re-exported by StepOccupationReaction.jsx"
+  },
+  {
+    "from": "src/views/companion/CharacterOnboardingView.jsx",
+    "to": "src/views/companion/hooks/useOnboardingBridge.js",
+    "moved": ["profile pre-seed effect", "health/workout-history sync effect", "tabbar hide effect", "handleFinishOnboarding"],
+    "note": "store-coupled, so it stays a view hook rather than a domain lib"
+  },
+  {
+    "from": "src/views/companion/CharacterOnboardingView.jsx",
+    "to": "src/views/companion/onboarding/OnboardingSteps.jsx",
+    "moved": ["step → screen switch (AnimatePresence)", "56 step component imports"],
+    "note": "props: step, companion (whole useCompanion() result), palette, onNext, onSelect*, onFinish"
+  },
+  {
+    "from": "src/views/companion/CharacterOnboardingView.jsx",
+    "to": "src/views/companion/onboarding/OnboardingControls.jsx",
+    "moved": ["bottom action bar (age/duration steppers, continue pills)"]
+  },
+  {
+    "from": "src/views/companion/StepInjury.jsx",
+    "to": "src/domains/companion/lib/injury-zones.js",
+    "moved": ["INJURY_ZONES", "toggleInjuryZone", "isInjuryZoneSelected"],
+    "note": "INJURY_ZONES stays a named export of StepInjury.jsx (re-export) for ProfileSettingsHub"
+  },
+  {
+    "from": "src/views/companion/StepInjury.jsx",
+    "to": "src/views/companion/components/InjuryBodyMap.jsx",
+    "moved": ["coach body map SVG + hotspots"]
+  },
+  {
+    "from": "src/views/companion/StepExperience.jsx",
+    "to": "src/domains/companion/lib/fitness-levels.js",
+    "moved": ["FITNESS_LEVELS", "resolveFitnessLevel", "fitnessLevelPercent", "fitnessLevelIndexFromClick"],
+    "note": "FITNESS_LEVELS stays a named export of StepExperience.jsx (re-export)"
+  },
+  {
+    "from": "src/views/companion/StepExperience.jsx",
+    "to": "src/views/companion/components/LevelSlider.jsx",
+    "moved": ["RTL experience track + step dots + labels"]
+  }
+]

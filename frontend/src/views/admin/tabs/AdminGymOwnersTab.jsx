@@ -4,6 +4,8 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatToman } from '@shared/lib/i18n/format.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
+import { loadSampleGym } from '@domains/membership/lib/sample-gym.js'
+import GymDetailsFields, { detailFromGym, detailPayload } from './GymDetailsFields.jsx'
 
 export default function AdminGymOwnersTab() {
   const toast = useUI(s => s.toast)
@@ -18,6 +20,7 @@ export default function AdminGymOwnersTab() {
       setLoading(true)
       const res = await api('/api/admin/gyms')
       if (res?.gyms) setGyms(res.gyms)
+      loadSampleGym()
     } catch (err) {
       toast(err.message || 'خطا در دریافت لیست باشگاه‌ها')
     } finally {
@@ -56,6 +59,23 @@ export default function AdminGymOwnersTab() {
       await loadGyms()
     } catch (err) {
       toast(err.message || 'خطا در حذف باشگاه')
+    }
+  }
+
+  const chooseSampleGym = async (gym) => {
+    const nextId = gym.isSample ? null : gym.id
+    try {
+      await api('/api/admin/gyms/sample', {
+        method: 'POST',
+        body: JSON.stringify({ id: nextId })
+      })
+      toast(nextId
+        ? `باشگاه «${gym.name}» به عنوان باشگاه نمونه انتخاب شد.`
+        : 'انتخاب باشگاه نمونه حذف شد.')
+      await loadGyms()
+      loadSampleGym()
+    } catch (err) {
+      toast(err.message || 'خطا در انتخاب باشگاه نمونه')
     }
   }
 
@@ -195,6 +215,11 @@ export default function AdminGymOwnersTab() {
                             ✓ دارای مجوز رسمی
                           </span>
                         )}
+                        {g.isSample && (
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                            باشگاه نمونه
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-[var(--label-2)] mt-0.5 font-medium">
                         مدیر: {g.managerName || '–'} · {g.city} {g.district ? `· ${g.district}` : ''}
@@ -203,6 +228,22 @@ export default function AdminGymOwnersTab() {
                   </div>
 
                   <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => chooseSampleGym(g)}
+                      disabled={!isActive}
+                      aria-pressed={!!g.isSample}
+                      title={!isActive
+                        ? 'فقط باشگاه فعال می‌تواند نمونه باشد'
+                        : g.isSample ? 'حذف از حالت نمونه' : 'انتخاب به‌عنوان باشگاه نمونه'}
+                      className={`p-1.5 rounded-xl border cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                        g.isSample
+                          ? 'border-blue-500/40 bg-blue-500/15 text-blue-700 dark:text-blue-300'
+                          : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
+                      }`}
+                    >
+                      <Icon name={g.isSample ? 'starFill' : 'star'} size={14} />
+                    </button>
                     <button
                       onClick={() => openEditGymModal(g)}
                       className="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label)] hover:bg-[var(--surface-3)] cursor-pointer flex items-center gap-1"
@@ -275,7 +316,7 @@ export default function AdminGymOwnersTab() {
   )
 }
 
-function AddEditGymSheet({ initialGym = null, close, onSaved }) {
+export function AddEditGymSheet({ initialGym = null, close, onSaved }) {
   const toast = useUI(s => s.toast)
   const isEditing = Boolean(initialGym?.id)
 
@@ -293,7 +334,10 @@ function AddEditGymSheet({ initialGym = null, close, onSaved }) {
   const [logoUrl, setLogoUrl] = useState(initialGym?.logoUrl || '')
   const [galleryText, setGalleryText] = useState(
     Array.isArray(initialGym?.gallery)
-      ? initialGym.gallery.map(item => (typeof item === 'string' ? item : item?.url)).filter(Boolean).join('\n')
+      ? initialGym.gallery
+        .map(item => (typeof item === 'string' ? item : [item?.url, item?.caption].filter(Boolean).join(' | ')))
+        .filter(Boolean)
+        .join('\n')
       : ''
   )
   const [description, setDescription] = useState(initialGym?.description || '')
@@ -303,6 +347,7 @@ function AddEditGymSheet({ initialGym = null, close, onSaved }) {
   const [instagram, setInstagram] = useState(initialGym?.instagram || '')
   const [website, setWebsite] = useState(initialGym?.website || '')
   const [mapUrl, setMapUrl] = useState(initialGym?.mapUrl || '')
+  const [details, setDetails] = useState(() => detailFromGym(initialGym))
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (e) => {
@@ -330,17 +375,22 @@ function AddEditGymSheet({ initialGym = null, close, onSaved }) {
           logoUrl: logoUrl.trim(),
           gallery: galleryText
             .split('\n')
-            .map(url => url.trim())
-            .filter(Boolean),
+            .map(line => {
+              const [url, ...captionParts] = line.split('|')
+              const caption = captionParts.join('|').trim()
+              return { url: url.trim(), ...(caption ? { caption } : {}) }
+            })
+            .filter(item => item.url),
           instagram: instagram.trim(),
           website: website.trim(),
           mapUrl: mapUrl.trim(),
           description: description.trim(),
           features,
-          hallCapacity: Number(hallCapacity) || 50,
+          hallCapacity: hallCapacity === '' ? undefined : Number(hallCapacity),
           contractUntil: contractUntil.trim(),
           licensed,
           status: initialGym?.status || 'active',
+          ...detailPayload(details),
         })
       })
       toast(isEditing ? 'مشخصات مجموعه با موفقیت بروزرسانی شد.' : 'مجموعه ورزشی با موفقیت ثبت شد.')
@@ -482,13 +532,13 @@ function AddEditGymSheet({ initialGym = null, close, onSaved }) {
 
         <div>
           <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-            گالری تصاویر باشگاه (هر لینک تصویر در یک خط)
+            گالری تصاویر باشگاه (هر خط: لینک | توضیح تصویر)
           </label>
           <textarea
             value={galleryText}
             onChange={e => setGalleryText(e.target.value)}
             rows={3}
-            placeholder={'https://.../salon.jpg\nhttps://.../pool.jpg'}
+            placeholder={'https://.../salon.jpg | سالن اصلی\nhttps://.../pool.jpg | استخر'}
             className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none ltr-text"
           />
         </div>
@@ -540,6 +590,8 @@ function AddEditGymSheet({ initialGym = null, close, onSaved }) {
             className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] outline-none"
           />
         </div>
+
+        <GymDetailsFields values={details} onChange={setDetails} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>

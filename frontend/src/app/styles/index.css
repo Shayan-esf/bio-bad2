@@ -1862,13 +1862,13 @@ h4.sec {
   background: var(--surface-2)
 }
 
+/* The camera is one of the header's icons, not a highlighted one: it wears the same ink as its
+   neighbours and only lifts a little under a pointer. */
 .vision-cam-btn {
-  color: #38bdf8 !important;
-  transition: transform 0.15s ease, color 0.15s ease;
+  transition: transform 0.15s ease;
 }
 
 .vision-cam-btn:hover {
-  color: #0284c7 !important;
   transform: scale(1.08);
 }
 
@@ -3984,7 +3984,96 @@ html:lang(ar) .seg-sel {
 }
 
 .exhd {
-  align-items: center
+  align-items: center;
+  gap: 8px;
+}
+
+.exhd-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.exhd-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+/* On a phone the header is a grid, not a row of competing boxes: the animation's picture spans the
+   name and the buttons beside it, so it can be big without squeezing the name to three lines.
+   display:contents on .exhd-title lifts the picture and the name out as the grid's own items. */
+@media (max-width: 640px) {
+  .exhd {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "thumb name"
+      "thumb act";
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: center;
+  }
+
+  .exhd-title {
+    display: contents
+  }
+
+  .exhd-title>div {
+    grid-area: name
+  }
+
+  .exhd .wthumb {
+    grid-area: thumb;
+    align-self: start
+  }
+
+  .exhd .wthumb,
+  .exhd .wthumb .thumb {
+    width: 88px;
+    height: 88px;
+    border-radius: 14px;
+  }
+
+  .exhd-actions {
+    grid-area: act;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* No mini picture beside them (animations set to Full, or none at all): the name and the two
+     buttons keep the single line they had, with the media strip above. */
+  .exhd:not(:has(.wthumb)) {
+    display: flex;
+    gap: 8px;
+  }
+
+  .exhd:not(:has(.wthumb)) .exhd-title {
+    display: flex
+  }
+
+  /* The note button is the one that goes: its text is already on the card under the name. Camera,
+     swap and history are reached for mid-session, so they stay beside it. */
+  .exhd-actions .ex-note-btn {
+    display: none
+  }
+
+  /* The muscle, equipment and best chips restate what the exercise's own name already says
+     ("سیم‌کش" / cable under a cable exercise), and on a phone the strip of three pushed the first
+     set row off the card. The tags that change what you do — cardio, per side, replaced, added —
+     stay. */
+  .ex-tags> :is(.ex-tg-tag, .ex-eq-tag, .ex-best-tag) {
+    display: none
+  }
+
+  /* nothing left in the strip: give the 8px back to the card */
+  .ex-tags:not(:has(> :not(.ex-tg-tag, .ex-eq-tag, .ex-best-tag))) {
+    display: none
+  }
 }
 
 .wprog {
@@ -4869,6 +4958,13 @@ html:lang(ar) .seg-sel {
 
 .setrow.warmup+.setrow.warmup::before {
   background: rgba(245, 158, 11, 0.15);
+}
+
+/* Each set is a thing you tick on its own, not a line of a table: the rows sit in their own
+   slot (its plate line and drop sub-rows ride with it), and the slots keep a gap between them
+   so a row's swipe panes never read as belonging to the set above or below. */
+.setslot+.setslot {
+  margin-top: 8px;
 }
 
 .setph {
@@ -6017,6 +6113,25 @@ html:lang(ar) .seg-sel {
   font-size: 14px;
 }
 
+/* The line with its own dismiss at the end: the line keeps the room and the × stays a bare glyph,
+   so the pair still reads as one quiet note instead of two boxes competing with the sets below. */
+.progline-row {
+  gap: 4px;
+  align-items: stretch;
+}
+
+.progline-row .progline {
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.progline-x {
+  flex: none;
+  align-self: center;
+  color: var(--label-2);
+}
+
 /* "Last time" / "Best set" under the plan line (#173): a button that switches between the two,
    looking like the plain line it replaced, with a small icon to say it can be tapped. */
 .refline {
@@ -6080,7 +6195,9 @@ html:lang(ar) .seg-sel {
 }
 
 .ex-set-actions .btn {
-  flex: 1 1 auto;
+  /* quiet xs actions: their own words' width, not a share of the card */
+  flex: none;
+  margin-inline-start: 2px;
 }
 
 /* an exercise kept out of progression for this session, with its undo */
@@ -8341,28 +8458,130 @@ body.no-tabbar.resting #toast {
   }
 }
 
+/* A set list is a section of its exercise, not a second card. Inside a superset it carried its own
+   ring, its own 24px radius and its own corner glow on top of the group's own surface — a panel
+   floating in a panel, with a green blob behind the column labels. Flat, square and glowless, with
+   a hairline above, it reads as belonging to the exercise over it. */
+.ss-card .card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border-hairline);
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  padding: 10px 0 12px;
+  margin: 0
+}
+
+/* The list view nests the same way one level up; the glow has no business behind set rows. */
+.wl-unit .card::before,
+.ss-card .card::before {
+  display: none
+}
+
+/* A superset's banner: the group's own name leads, the how-to rides in a chip, Unpair closes it.
+   It used to be one centred sentence — on a phone "سوپرست … · پشت سر هم، 1:30 استراحت بعد از هر
+   راند" wrapped into four lines of accent-coloured text and the Unpair button floated in the middle
+   of it. The name and the instruction are two different things, so they are two different rows. */
 .ss-hd {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--acc);
-  margin-bottom: 12px;
-  text-align: center;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: var(--r-tile);
+  background: linear-gradient(135deg,
+      color-mix(in srgb, var(--acc) 14%, var(--surface-2)),
+      color-mix(in srgb, var(--acc) 4%, var(--surface-2)));
+  border: 1px solid color-mix(in srgb, var(--acc) 24%, transparent);
+}
+
+.ss-hd-label {
+  gap: 6px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.35;
+  color: var(--acc-ink);
+}
+
+.ss-hd-label .icn {
+  flex: none;
+  color: var(--acc);
+}
+
+.ss-hd-trail {
+  gap: 6px;
+  flex: none;
+}
+
+/* The instruction, not a control: a quiet chip on the band, and never capitalized — it is a whole
+   sentence ("1:30 rest after each round"), which .tag would title-case word by word. */
+.ss-sub {
+  background: color-mix(in srgb, var(--acc) 10%, var(--surface));
+  color: var(--acc-ink);
+  border: 1px solid color-mix(in srgb, var(--acc) 18%, transparent);
+  font-weight: 600;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* On a phone the two lines stack: the name across the top, the chip and Unpair under it, pushed to
+   the two edges so the button keeps its full-width hit area without crowding the name. */
+@media (max-width:640px) {
+  .ss-hd {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+
+  .ss-hd-label {
+    flex: 1 1 100%;
+    font-size: 13px;
+  }
+
+  .ss-hd-trail {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .ss-sub {
+    white-space: normal;
+  }
 }
 
 .ss-ex {
   position: relative
 }
 
+/* The + between members, as a badge rather than a loose glyph floating between two cards. */
 .ss-amp {
-  text-align: center;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--acc);
-  margin: 14px 0 8px
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 12px auto 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--acc) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--acc) 26%, transparent);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--acc-ink);
+}
+
+@media (max-width:640px) {
+  .ss-amp {
+    width: 18px;
+    height: 18px;
+    margin: 9px auto 6px;
+    font-size: 12px;
+  }
 }
 
 /* --- workout list view: every unit stacked, the current one outlined --- */
@@ -10460,84 +10679,33 @@ button.wl-summary {
 }
 
 /* ------------------------------------------------------- Settings (v1.3.11) -- */
-/* A sub-page's nav bar: the back button names where it goes, the title sits in the middle.
-   The back column is at least as wide as its label ("Einstellungen" stays whole), and the two
-   side columns share what is left equally, so the title is centred whenever it can be and moves
-   over when the label needs the room. Only a label past half the screen is cut. */
+/* A sub-page's nav bar (shared/ui/SubPageHeader): the title at the reading edge, the back control
+   at the far side, and the two always on one row. A title too long for what is left is cut with an
+   ellipsis instead of dropping under the button. */
 .sp-nav {
-  display: grid;
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  column-gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
   min-height: 44px;
   margin: 4px -6px 10px
 }
 
-.sp-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--label);
-  font-size: 17px;
-  padding: 6px;
-  border-radius: 10px;
-  min-width: 0;
-  max-width: 50vw;
-  justify-self: start
+.sp-nav .sp-title {
+  flex: 1 1 auto;
+  min-width: 0
 }
 
-.sp-back:active {
-  opacity: .7
-}
-
-[dir="rtl"] .sp-nav {
-  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(max-content, 1fr)
-}
-
-[dir="rtl"] .sp-nav .sp-back {
-  grid-column: 3;
-  justify-self: end;
-  flex-direction: row-reverse
-}
-
-[dir="rtl"] .sp-nav .sp-title {
-  grid-column: 2
-}
-
-[dir="rtl"] .sp-nav .sp-back [data-icon="chevronLeft"],
-html[dir="rtl"] .sp-nav .sp-back [data-icon="chevronLeft"] {
-  transform: none !important
-}
-
-.sp-back span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis
-}
-
-.sp-back .icn {
-  font-size: 22px;
-  --icon-stroke: 2.2;
-  flex: none
-}
-
-/* A long title ("Alertas do temporizador", "Megjelenés és Kezdőlap") takes a second line rather
-   than lose its end to an ellipsis next to a whole back label. */
+/* One row, so it sits level with the back control next to it. */
 .sp-title {
-  text-align: center;
-  font-weight: 600;
-  font-size: 17px;
+  font-weight: 700;
+  font-size: 18px;
   line-height: 1.2;
+  text-align: start;
   margin: 0;
   overflow: hidden;
-  overflow-wrap: anywhere;
-  -webkit-hyphens: auto;
-  hyphens: auto;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  text-wrap: balance
+  white-space: nowrap;
+  text-overflow: ellipsis
 }
 
 .sp-root-hdr,
@@ -10553,49 +10721,6 @@ html[dir="rtl"] .sp-nav .sp-back [data-icon="chevronLeft"] {
 .sp-root-header .sp-root-title {
   margin: 0;
   line-height: 1.1
-}
-
-.sp-root-hdr .sp-back,
-.sp-root-header .sp-back {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  flex: none;
-  background: var(--surface-3);
-  color: var(--label);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  border: var(--card-border);
-  padding: 0;
-  cursor: pointer;
-  transition: background var(--fast), transform var(--fast);
-  justify-self: auto
-}
-
-.sp-root-hdr .sp-back:active,
-.sp-root-header .sp-back:active {
-  background: var(--surface-2);
-  transform: scale(.92)
-}
-
-.sp-root-hdr .sp-back .icn,
-.sp-root-header .sp-back .icn {
-  font-size: 18px;
-  --icon-stroke: 2.2
-}
-
-[dir="rtl"] .sp-root-hdr .sp-back,
-[dir="rtl"] .sp-root-header .sp-back {
-  flex-direction: row
-}
-
-[dir="rtl"] .sp-root-hdr .sp-back [data-icon="chevronLeft"],
-html[dir="rtl"] .sp-root-hdr .sp-back [data-icon="chevronLeft"],
-[dir="rtl"] .sp-root-header .sp-back [data-icon="chevronLeft"],
-html[dir="rtl"] .sp-root-header .sp-back [data-icon="chevronLeft"] {
-  transform: none !important
 }
 
 .sp-root-title {

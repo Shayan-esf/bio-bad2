@@ -322,3 +322,15 @@ export function formatWaterVolume(ml, isFa = true) {
   }
   return isFa ? `${toPersianDigits(num)} میلی‌لیتر` : `${num} ml`
 }
+
+/**
+ * Smart hydration target: bodyweight × activity ratio (rounded to 100ml block)
+ * plus creatine, hot-weather and workout-day bonuses.
+ */
+export function hydrationSmartTargets({ weight, ratio, creatineAdd, hotWeather, workoutAdd }) {
+  const currentWeightNum = Number(weight) > 30 ? Number(weight) : 75
+  const baseWeightVol = Math.round((currentWeightNum * ratio) / 100) * 100
+  const computedBaseTarget = baseWeightVol + (creatineAdd ? 400 : 0) + (hotWeather ? 350 : 0)
+  const computedWorkoutTarget = computedBaseTarget + (workoutAdd ? 500 : 0)
+  return { currentWeightNum, baseWeightVol, computedBaseTarget, computedWorkoutTarget }
+}

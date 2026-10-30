@@ -68,14 +68,13 @@ describe('GymProfileModal', () => {
     return root
   }
 
-  it('renders the full-screen presentation with hero, stats and partner badges', async () => {
+  it('renders the full-screen presentation with hero, capacity and partner badges', async () => {
     const root = await render()
 
     expect(container.textContent).toContain('باشگاه همکار بیوپاد')
-    expect(container.textContent).toContain('دارای مجوز')
     expect(container.textContent).toContain('مجموعه ورزشی آزمون')
-    expect(container.textContent).toContain('امتیاز ورزشکاران')
-    expect(container.textContent).toContain('ظرفیت همزمان')
+    expect(container.textContent).toContain('مخصوص آقایان')
+    expect(container.textContent).toContain('ظرفیت سالن همین حالا')
     expect(container.textContent).toContain('مربیان مستقر')
     expect(container.textContent).toContain('کلاس‌های فعال')
     expect(container.textContent).toContain('درباره مجموعه')
@@ -110,10 +109,52 @@ describe('GymProfileModal', () => {
     expect(container.textContent).toContain('امکانات قابل پشتیبانی')
     expect(container.textContent).toContain('۴ امکان فعال در این مجموعه')
     expect(container.textContent).toContain('استخر اختصاصی')
-    expect(container.textContent).toContain('ساعات کاری و سانس‌ها')
-    expect(container.textContent).toContain('سانس آقایان')
+    expect(container.textContent).toContain('برنامه سانس‌ها و روزهای باشگاه')
+    expect(container.textContent).toContain('۰۷:۰۰ - ۱۳:۰۰')
     expect(container.textContent).toContain('مربیان مستقر در سالن')
     expect(container.textContent).toContain('استاد موسوی (بدنسازی)')
+
+    await unmount(root)
+  })
+
+  it('covers closed days, holidays, gender tabs and private sessions', async () => {
+    const gym = {
+      ...GYM,
+      closedOnWeekends: true,
+      closedOnHolidays: true,
+      hoursNote: 'در تعطیلات رسمی سالن بسته است.',
+      vipPackagePrice: 3500000,
+      sessions: [
+        { id: 'men_am', gender: 'men', label: 'صبح', start: '07:00', end: '13:00', days: [0, 1, 2, 3, 6], note: 'کلاس کراس‌فیت' },
+        { id: 'women_pm', gender: 'women', label: 'عصر', start: '14:00', end: '19:00', days: [0, 1, 2, 3, 5, 6], note: 'کلاس ایروبیک' },
+        { id: 'vip', title: 'سانس خصوصی VIP', gender: 'men', time: '۲۰:۰۰ - ۲۲:۰۰' },
+      ],
+    }
+    const root = await render({ gym })
+
+    expect(container.querySelector('[aria-label="جمعه · تعطیل"]')).not.toBeNull()
+    expect(container.textContent).toContain('در تعطیلات رسمی سالن تعطیل است')
+    expect(container.textContent).toContain('جمعه‌ها سالن تعطیل است')
+    expect(container.textContent).toContain('کلاس کراس‌فیت')
+    expect(container.textContent).toContain('خصوصی VIP')
+    expect(container.textContent).toContain('پکیج VIP و رزرو اختصاصی')
+    expect(container.textContent).toContain('۳,۵۰۰,۰۰۰')
+
+    const tabs = Array.from(container.querySelectorAll('button[aria-pressed]'))
+    expect(tabs.length).toBe(3)
+    const womenTab = tabs.find(b => b.textContent.includes('بانوان'))
+    expect(womenTab).toBeTruthy()
+    await click(womenTab)
+    expect(container.textContent).toContain('کلاس ایروبیک')
+    expect(container.textContent).not.toContain('کلاس کراس‌فیت')
+
+    await unmount(root)
+  })
+
+  it('shows a graceful empty state when no schedule is registered', async () => {
+    const root = await render({ gym: { ...GYM, sessions: [] } })
+
+    expect(container.textContent).toContain('برنامه سانس‌ها هنوز ثبت نشده')
 
     await unmount(root)
   })

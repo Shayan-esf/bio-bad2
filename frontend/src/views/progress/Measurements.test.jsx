@@ -2,7 +2,8 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Measurements, { BODY_METRIC_TARGETS, validateHumanMetric, NUM_REGEX } from './Measurements.jsx'
+import Measurements from './Measurements.jsx'
+import { BODY_METRIC_TARGETS, validateHumanMetric } from '@domains/stats/lib/body-metrics.js'
 import { DEFAULT_MEASUREMENT_KEYS } from '@domains/workout/lib/history/measurements.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

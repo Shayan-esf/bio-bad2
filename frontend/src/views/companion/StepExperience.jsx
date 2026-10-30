@@ -1,31 +1,10 @@
-import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
 import { getCharacterMorph } from '@domains/companion/lib/character-morphs.js'
+import { FITNESS_LEVELS, resolveFitnessLevel } from '@domains/companion/lib/fitness-levels.js'
+import LevelSlider from './components/LevelSlider.jsx'
 
-export const FITNESS_LEVELS = [
-  {
-    id: 'beginner',
-    index: 0,
-    title: 'تازه‌کار',
-    desc: 'تازه می‌خوام شروع کنم یا وقفه طولانی داشتم',
-    tag: 'شروع حساب‌شده و اصولی',
-  },
-  {
-    id: 'intermediate',
-    index: 1,
-    title: 'متوسط',
-    desc: 'با حرکات آشنام و ریتم نسبتاً منظمی دارم',
-    tag: 'تعادل، قدرت و تکنیک',
-  },
-  {
-    id: 'advanced',
-    index: 2,
-    title: 'حرفه‌ای',
-    desc: 'باتجربه‌ام و می‌خوام فشار بیارم',
-    tag: 'فشار حداکثری و شکستن رکوردها',
-  },
-]
+export { FITNESS_LEVELS } from '@domains/companion/lib/fitness-levels.js'
 
 export default function StepExperience({
   fitnessLevel = 'advanced',
@@ -37,10 +16,7 @@ export default function StepExperience({
   const morph = getCharacterMorph(name)
   const isFemale = gender === 'female'
 
-  const activeLevel =
-    FITNESS_LEVELS.find((l) => l.id === fitnessLevel) || FITNESS_LEVELS[2]
-
-  const trackRef = useRef(null)
+  const activeLevel = resolveFitnessLevel(fitnessLevel)
 
   const handleSelectIndex = (index) => {
     const selected = FITNESS_LEVELS[index]
@@ -51,9 +27,6 @@ export default function StepExperience({
       } catch {}
     }
   }
-
-  // Calculate percentage: 0 -> 0% (right), 1 -> 50%, 2 -> 100% (left) in RTL
-  const percentage = (activeLevel.index / (FITNESS_LEVELS.length - 1)) * 100
 
   return (
     <motion.div
@@ -698,110 +671,7 @@ export default function StepExperience({
         </AnimatePresence>
       </div>
 
-      {/* 6. Interactive Slider / Stepper Track (RTL) */}
-      <div className="w-full max-w-sm px-4 pt-1 pb-2">
-        <div
-          ref={trackRef}
-          onClick={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect()
-            const clickX = e.clientX - rect.left
-            // In RTL, right is 0, left is width
-            const ratioFromRight = (rect.width - clickX) / rect.width
-            const targetIndex = Math.min(2, Math.max(0, Math.round(ratioFromRight * 2)))
-            handleSelectIndex(targetIndex)
-          }}
-          className="relative w-full h-8 flex items-center cursor-pointer select-none touch-none"
-        >
-          {/* Base Inactive Track */}
-          <div className="w-full h-1.5 rounded-full bg-gray-200 dark:bg-white/15" />
-
-          {/* Active Highlight Fill Bar (From Right to Current Thumb) */}
-          <div
-            className="absolute right-0 h-1.5 rounded-full transition-all duration-300"
-            style={{
-              width: `${percentage}%`,
-              backgroundColor: palette?.primary || '#2563EB',
-            }}
-          />
-
-          {/* 3 Step Snap Points */}
-          <div className="absolute inset-0 flex items-center justify-between pointer-events-none px-0.5">
-            {FITNESS_LEVELS.map((lvl) => {
-              const isPastOrActive = lvl.index <= activeLevel.index
-              return (
-                <div
-                  key={lvl.id}
-                  className={`w-3.5 h-3.5 rounded-full border-2 transition-all ${
-                    isPastOrActive
-                      ? 'bg-blue-600 border-white dark:border-[#0c0d14] shadow-xs'
-                      : 'bg-white dark:bg-[#1E293B] border-gray-300 dark:border-gray-600'
-                  }`}
-                  style={
-                    isPastOrActive
-                      ? { backgroundColor: palette?.primary || '#2563EB' }
-                      : undefined
-                  }
-                />
-              )
-            })}
-          </div>
-
-          {/* Draggable Active Thumb Handle */}
-          <motion.div
-            className="absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-blue-600 border-2 border-white dark:border-[#0c0d14] shadow-lg flex items-center justify-center cursor-grab active:cursor-grabbing pointer-events-none"
-            style={{
-              right: `calc(${percentage}% - 14px)`,
-              backgroundColor: palette?.primary || '#2563EB',
-              boxShadow: `0 4px 14px -2px ${palette?.glow || '#60A5FA'}88`,
-            }}
-            transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-          >
-            <div className="w-2 h-2 rounded-full bg-white" />
-          </motion.div>
-        </div>
-
-        {/* Labels underneath the slider */}
-        <div className="flex items-center justify-between text-[12px] sm:text-[13px] font-bold text-gray-400 dark:text-gray-500 mt-2">
-          {/* Right: تازه‌کار */}
-          <button
-            type="button"
-            onClick={() => handleSelectIndex(0)}
-            className={`transition-colors cursor-pointer ${
-              activeLevel.index === 0
-                ? 'text-blue-600 dark:text-blue-400 font-black'
-                : 'hover:text-gray-600 dark:hover:text-gray-300'
-            }`}
-          >
-            تازه‌کار
-          </button>
-
-          {/* Middle: متوسط (optional hint tap) */}
-          <button
-            type="button"
-            onClick={() => handleSelectIndex(1)}
-            className={`transition-colors cursor-pointer ${
-              activeLevel.index === 1
-                ? 'text-blue-600 dark:text-blue-400 font-black'
-                : 'hover:text-gray-600 dark:hover:text-gray-300'
-            }`}
-          >
-            متوسط
-          </button>
-
-          {/* Left: حرفه‌ای */}
-          <button
-            type="button"
-            onClick={() => handleSelectIndex(2)}
-            className={`transition-colors cursor-pointer ${
-              activeLevel.index === 2
-                ? 'text-blue-600 dark:text-blue-400 font-black'
-                : 'hover:text-gray-600 dark:hover:text-gray-300'
-            }`}
-          >
-            حرفه‌ای
-          </button>
-        </div>
-      </div>
+      <LevelSlider activeLevel={activeLevel} palette={palette} onSelectIndex={handleSelectIndex} />
     </motion.div>
   )
 }

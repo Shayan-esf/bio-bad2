@@ -14,20 +14,11 @@ import {
 } from '../../workout/lib/history/measurements.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtNum, todayISO } from '@shared/lib/i18n/format.js'
-import { toPersianDigits, isFaLang, getPersianDate, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
+import { toPersianDigits, isFaLang, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import Cute3dMascotSvg from '@shared/ui/Cute3dMascotSvg.jsx'
 import CalendarMonthModal from '@shared/ui/CalendarMonthModal.jsx'
-
-function formatSolarDateSlash(iso) {
-  if (!iso) return ''
-  try {
-    const p = getPersianDate(iso)
-    return `${toPersianDigits(p.year)}/${toPersianDigits(p.month)}/${toPersianDigits(p.day)}`
-  } catch {
-    return iso
-  }
-}
+import { formatSolarDateSlash } from '../lib/body-metrics.js'
 
 /**
  * Anatomical Hotspot Coordinates mapped directly to SVG viewBox systems

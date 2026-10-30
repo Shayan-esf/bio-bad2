@@ -82,11 +82,7 @@ function ExerciseGifPreview({ def, figure, name, index, isFa }) {
         </div>
       )}
 
-      {/* Movement GIF badge */}
-      <div className="absolute bottom-1 end-1 z-10 px-1.5 py-0.5 rounded-sm bg-black/60 backdrop-blur-xs text-[8.5px] font-black text-white/95 flex items-center gap-1 pointer-events-none border border-white/10">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        <span className="tracking-tighter">GIF</span>
-      </div>
+    
     </div>
   )
 }

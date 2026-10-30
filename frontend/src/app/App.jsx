@@ -14,6 +14,7 @@ import { installChipDrag } from './lib/hchips.js'
 import { syncPushSubscription } from './lib/push.js'
 import { MOBILE } from './lib/mobile.js'
 import { loadServerExercises } from '@domains/exercises/lib/exercises.js'
+import { loadSampleGym } from '@domains/membership/lib/sample-gym.js'
 import { exitWorkoutEdit, startFlow } from './sheets.jsx'
 import BrandLoadingScreen from '@shared/ui/BrandLoadingScreen.jsx'
 import TabBar from './components/TabBar.jsx'
@@ -53,6 +54,7 @@ function Shell() {
   const needsMobileOnboarding = useStore(s => s.needsMobileOnboarding)
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
   useEffect(() => { loadServerExercises() }, [])
+  useEffect(() => { loadSampleGym() }, [])
   useEffect(() => { setNav(navigate) }, [navigate])
   const lastEditPath = useRef(loc.pathname)
   // Any in-app route exit, browser back included, returns to the persisted draft and asks for a

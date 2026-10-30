@@ -9,11 +9,15 @@ import Icon from '@shared/ui/Icon.jsx'
 export const hasWorkoutMedia = ex => !!ex && (isCustomEx(ex) ? !!(mediaOf(ex) || cleanUrl(ex.url)) : !!ex.gif)
 
 // The small picture next to the exercise name when animations are set to Small (v1.3.11): the
-// sets get the screen, and a tap brings the full animation back (the same gifSize switch as the
-// animation's own Minimize, so it sticks like that one does).
-export default function WorkoutThumb({ ex, onExpand }) {
-  return <button type="button" className="wthumb" aria-label={t('Expand')} title={t('Expand')} onClick={onExpand}>
+// sets get the screen. A tap opens the exercise's own detail sheet — the same "How to do it" the
+// ⋯ menu offers — so the picture is a way into the movement, not a second control for the
+// animation-size setting (which the sheet and Settings both still carry).
+export default function WorkoutThumb({ ex, onOpen }) {
+  // data-swipe-ignore: a thumb is a precise target, and a tap that drifts a few pixels sideways
+  // would otherwise start a card swipe and get its click swallowed, so the picture would answer
+  // nothing at all. The card is still swipeable from every other part of it.
+  return <button type="button" className="wthumb" data-swipe-ignore aria-label={t('How to do it')} title={t('How to do it')} onClick={onOpen}>
     <Thumb ex={ex} />
-    <span className="wthumb-x" aria-hidden="true"><Icon name="expand" /></span>
+    <span className="wthumb-x" aria-hidden="true"><Icon name="info" /></span>
   </button>
 }
