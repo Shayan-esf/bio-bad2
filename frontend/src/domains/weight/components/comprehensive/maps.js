@@ -1,0 +1,38 @@
+// Mapping between BodyMap SVG slugs and questionnaire focus muscle IDs
+export const BODYMAP_SLUG_TO_FOCUS = {
+  deltoids: 'shoulders',
+  chest: 'chest',
+  biceps: 'biceps',
+  forearm: 'biceps',
+  abs: 'abs',
+  obliques: 'abs',
+  serratus: 'abs',
+  quadriceps: 'quads',
+  adductors: 'quads',
+  'hip-flexors': 'quads',
+  calves: 'calves',
+  tibialis: 'calves',
+  trapezius: 'traps',
+  'upper-back': 'traps',
+  lats: 'lats',
+  triceps: 'triceps',
+  'lower-back': 'lower_back',
+  gluteal: 'glutes',
+  hamstring: 'hamstrings',
+}
+
+export const FOCUS_TO_BODYMAP_SLUGS = {
+  shoulders: ['deltoids'],
+  chest: ['chest'],
+  biceps: ['biceps', 'forearm'],
+  abs: ['abs', 'obliques', 'serratus'],
+  quads: ['quadriceps', 'adductors', 'hip-flexors'],
+  calves: ['calves', 'tibialis'],
+  calves_back: ['calves', 'tibialis'],
+  traps: ['trapezius', 'upper-back'],
+  lats: ['lats'],
+  triceps: ['triceps'],
+  lower_back: ['lower-back'],
+  glutes: ['gluteal'],
+  hamstrings: ['hamstring'],
+}

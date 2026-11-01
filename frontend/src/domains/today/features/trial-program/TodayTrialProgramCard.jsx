@@ -11,7 +11,7 @@ import CardIcon from '@shared/ui/CardIcon.jsx'
 import { getTrialPlanSummary, applyTrialPlanToStore, savePlanToRoutineBank } from '../../../workout/lib/trial-plan.js'
 import TrialProgramPreviewModal from './TrialProgramPreviewModal.jsx'
 import RoutineBankSheet from './RoutineBankSheet.jsx'
-import OnboardingQuestionnaireView from '@views/auth/OnboardingQuestionnaireView.jsx'
+import { OnboardingQuestionnaireView } from '@domains/auth/index.js'
 
 export default function TodayTrialProgramCard({ S, nav, onDismiss }) {
   const user = useStore(s => s.user)

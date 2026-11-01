@@ -17,7 +17,7 @@ import {
   checkExcessiveLean,
 } from '../../frontend/src/lib/vision/biomechanics.js';
 import { RepCounterFSM, FSM_STATES } from '../../frontend/src/lib/vision/rep-counter-fsm.js';
-import { DEFAULT_RULES, findRuleForExercise } from '../vision/rules.js';
+import { DEFAULT_RULES, findRuleForExercise } from '../modules/vision/rules.js';
 
 // ── 1. Geometric & Trigonometric Vector Calculations ──────────────────────────
 

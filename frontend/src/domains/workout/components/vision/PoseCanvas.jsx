@@ -41,6 +41,7 @@ const GUIDE_SILHOUETTE = [
 export default function PoseCanvas({
   landmarks,
   currentAngle,
+  targetAngle = null,
   activeJoints = [23, 25, 27],
   hasFault = false,
   className = '',
@@ -198,7 +199,7 @@ export default function PoseCanvas({
       }
     }
 
-    // ── Angle badge ────────────────────────────────────────────────
+    // ── Angle badge + Target Ghost indicator ────────────────────────
     const vertex = badgePoint ||
       (trunkMode ? null : (isTracked(landmarks[activeJoints[1]]) ? landmarks[activeJoints[1]] : null));
     if (vertex && currentAngle != null) {
@@ -206,21 +207,27 @@ export default function PoseCanvas({
       const vy = badgePoint ? badgePoint.y : Y(vertex);
       const bx = vx + 16;
       const by = vy - 10;
+      const badgeW = targetAngle ? (trunkMode ? 120 : 96) : (trunkMode ? 74 : 54);
       ctx.save();
-      ctx.font = 'bold 14px monospace, sans-serif';
-      ctx.fillStyle = 'rgba(0,0,0,0.82)';
+      ctx.font = 'bold 13px monospace, sans-serif';
+      ctx.fillStyle = 'rgba(0,0,0,0.85)';
       ctx.beginPath();
-      ctx.roundRect(bx - 4, by - 14, trunkMode ? 74 : 54, 22, 6);
+      ctx.roundRect(bx - 4, by - 14, badgeW, 22, 6);
       ctx.fill();
       ctx.strokeStyle = hasFault ? '#ef4444' : '#10b981';
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.fillStyle = hasFault ? '#f87171' : '#34d399';
       ctx.fillText(`${currentAngle}°`, bx + 4, by + 2);
+      if (targetAngle) {
+        ctx.font = 'bold 10px monospace, sans-serif';
+        ctx.fillStyle = 'rgba(148,163,184,0.9)';
+        ctx.fillText(`/ ${targetAngle}°`, bx + 36, by + 1);
+      }
       if (trunkMode) {
         ctx.font = 'bold 9px sans-serif';
         ctx.fillStyle = 'rgba(226,232,240,0.85)';
-        ctx.fillText('TILT', bx + 46, by + 1);
+        ctx.fillText('TILT', bx + (targetAngle ? 84 : 46), by + 1);
       }
       ctx.restore();
     }
@@ -243,7 +250,7 @@ export default function PoseCanvas({
     ctx.fillText('AI POSE TRACKING · ON', 32, 28);
     ctx.restore();
 
-  }, [landmarks, currentAngle, activeJoints, hasFault, syncSize, focus, mirrored]);
+  }, [landmarks, currentAngle, targetAngle, activeJoints, hasFault, syncSize, focus, mirrored]);
 
   return (
     <canvas

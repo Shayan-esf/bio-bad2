@@ -46,6 +46,31 @@ a reason is not accepted. `src/tests/architecture/domain-barrels.test.js` holds 
 `components-barrels.test.js` the component barrels, `src/views/barrels.test.js` the pages each
 view barrel publishes, and `src/store/barrels.test.js` the store surface.
 
+## Structure health (cleanup 2026-11-01)
+
+Two scripts, run from `frontend/`, own the health of the tree:
+
+```
+node scripts/refactor/orphans.mjs        # files reachable from src/app/main.jsx or a test
+node scripts/refactor/pure-in-views.cjs src/views
+```
+
+- **No orphans.** Every module is reachable from the entry point or from a test. Barrels are
+  reported separately (they are imported by name, not by path). The one kept exception is
+  `domains/today/features/gym-membership/GymMembershipCard.jsx`: it is the only export of that
+  feature barrel. Removed files were copied to a quarantine folder outside the repo first, so
+  nothing unique was destroyed.
+- **Pure logic stays out of `views/`**, target ≤ 300 lines. Copy tables and helper functions
+  move to `domains/<x>/lib/` (store-free) or `data/` (static tables, a leaf). The two remaining
+  view-local helpers are store-coupled by nature: `views/admin/lib/headers.js` (Coach endpoint
+  headers) and `views/plan/lib/routine-remove.js` (remove + undo writes state). Pure reordering
+  lives in `domains/workout/lib/routine-edit.js`.
+- **Store-coupled hooks stay where they are used** (`views/<area>/hooks/`, or
+  `domains/<x>/hooks/` when the domain owns the screen). Splitting `useCoachTrainees.js` into
+  eight focused hooks would change the view's API, so it is tracked as debt, not done here.
+- Extraction maps for the waves F/G/H live in `scripts/refactor/maps/p5{f,g,h}-*.json`, next to
+  the earlier P1–P5 maps. They are records of what moved, not scripts to re-run.
+
 ## Adding a domain
 
 1. Create `src/domains/<name>/` with `index.js` publishing named exports only.

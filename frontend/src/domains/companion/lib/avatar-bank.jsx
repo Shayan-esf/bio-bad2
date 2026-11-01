@@ -736,3 +736,5 @@ export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelect
     </div>
   )
 }
+
+export default CharacterAvatar

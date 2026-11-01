@@ -2,30 +2,13 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
 import { COMPANION_PALETTES } from '@domains/companion/store/companion-store.js'
+import { GLASSES_OPTIONS, HAIR_OPTIONS, HAIR_COLORS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const GLASSES_OPTIONS = [
-  { id: 'thin_round', label: 'گرد نازک' },
-  { id: 'nerd', label: 'مربعی' },
-  { id: 'round', label: 'کلاسیک' },
-  { id: 'sunglasses', label: 'دودی' },
-  { id: 'none', label: 'بدون عینک' },
-]
 
-export const HAIR_OPTIONS = [
-  { id: 'slick', label: 'کلاسیک' },
-  { id: 'spiky', label: 'کوتاه' },
-  { id: 'curly', label: 'فر' },
-  { id: 'long', label: 'بلند' },
-  { id: 'bald', label: 'ساده' },
-]
 
-export const HAIR_COLORS = [
-  { id: 'default', color: '#3B82F6', label: 'هم‌رنگ بدن' },
-  { id: 'black', color: '#0F172A', label: 'مشکی' },
-  { id: 'brown', color: '#78350F', label: 'قهوه‌ای' },
-  { id: 'blonde', color: '#FBBF24', label: 'طلایی' },
-  { id: 'pink', color: '#EC4899', label: 'صورتی' },
-]
+
+
+
 
 export default function StepAvatarCustomization({
   name = 'فندق',

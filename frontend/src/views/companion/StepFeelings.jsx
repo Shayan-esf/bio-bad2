@@ -1,17 +1,7 @@
 import { motion } from 'framer-motion'
+import { FEELING_OPTIONS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const FEELING_OPTIONS = [
-  'اعتماد به نفس',
-  'انرژی بیشتر',
-  'خواب بهتر',
-  'حال بهتر',
-  'تمرکز',
-  'قدرت',
-  'سلامتی بلندمدت',
-  'راضی از فرم بدنم',
-  'احساس غرور',
-  'نگرانی کمتر راجع به سلامتی',
-]
+
 
 export default function StepFeelings({
   feelings = [],

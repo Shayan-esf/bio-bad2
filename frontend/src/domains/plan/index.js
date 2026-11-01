@@ -6,4 +6,5 @@ export { default as RoutinePreviewDrawer } from './components/RoutinePreviewDraw
 
 // cross-domain surface
 export { default as PlanExportModal } from './components/PlanExportModal.jsx'
+export { default as PlanExerciseManagerSheet } from './components/PlanExerciseManagerSheet.jsx'
 export { default as QueueRow } from './components/QueueRow.jsx'

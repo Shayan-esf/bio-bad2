@@ -243,6 +243,8 @@ P['trending-down'] = P.trendingDown
 P['message-square'] = P.chat
 P['check-circle'] = P.checkCircle
 P.award = P.trophy
+P.settings = P.gear
+P.building = <><rect x="4" y="3.5" width="16" height="17" rx="2" /><path d="M8 7.5h1.5M14.5 7.5h1.5M8 11.5h1.5M14.5 11.5h1.5M10.5 20.5v-4.5h3v4.5" /></>
 P['bar-chart-2'] = P.chart
 P['bar-chart'] = P.chart
 P.gauge = P.timer

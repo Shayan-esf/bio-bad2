@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { tempData } from './helpers.mjs';
 
 tempData();
-const { isDue } = await import('../coach/cadence.js');
+const { isDue } = await import('../modules/coach/cadence.js');
 
 const DAY = 86400000, MIN = 60000;
 // Sunday 20 September 2026, 18:00 UTC — the default slot (day 0, 18:00).

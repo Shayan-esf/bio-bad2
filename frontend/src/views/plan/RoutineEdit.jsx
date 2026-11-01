@@ -19,34 +19,19 @@ import SwipeRow from '@shared/ui/SwipeRow.jsx'
 import { workoutControls } from '@domains/workout/lib/workout-controls.js'
 import { copyRoutine, deleteRoutine, replaceSlotExercise } from '@domains/workout/lib/routines.js'
 import { planPrintHTML, printPlan } from '@domains/workout/lib/plan-share.js'
-import { markEntryUndone } from '@domains/sync/lib/sync-merge.js'
 import { MOBILE, printHtml } from '@app/lib/mobile.js'
 import { speedUnitOf } from '@domains/workout/lib/progression/speed.js'
 import { POLICIES_FOR, POLICY_NAME, POLICY_DESC } from '@domains/workout/lib/progression/progression.js'
 import BodyMap from '@shared/ui/charts/BodyMap.jsx'
 import { loadOfRoutine, rankOf, MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
+import { reorderRoutineUnit } from '@domains/workout/lib/routine-edit.js'
+import { removeRoutineExercise, undoRemoveRoutineExercise } from './lib/routine-remove.js'
 
 export const ROUTINE_LONG_PRESS_MS = 380
 export const ROUTINE_DRAG_SLOP = 8
+export { reorderRoutineUnit, removeRoutineExercise, undoRemoveRoutineExercise }
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
-
-// Slots are defined after removing the source unit, so a grouped run can never be split.
-export function reorderRoutineUnit(exercises, sourceIndex, targetSlot) {
-  if (!Array.isArray(exercises) || !exercises.length) return false
-  const units = supersetUnits(exercises)
-  const sourcePosition = units.findIndex(unit => unit.includes(sourceIndex))
-  if (sourcePosition < 0) return false
-  const remaining = units.filter((_, position) => position !== sourcePosition)
-  const slot = clamp(Number.isFinite(targetSlot) ? Math.trunc(targetSlot) : sourcePosition, 0, remaining.length)
-  if (slot === sourcePosition) return false
-  const source = units[sourcePosition]
-  const moved = exercises.splice(source[0], source.length)
-  const insertAt = remaining.slice(0, slot).reduce((count, unit) => count + unit.length, 0)
-  exercises.splice(insertAt, 0, ...moved)
-  cleanupSg(exercises)
-  return true
-}
 
 function unitGeometry(list, exercises) {
   const rows = new Map([...list.querySelectorAll('[data-routine-row]')]
@@ -320,47 +305,6 @@ function useRoutineReorder(routineIdentity, exercises, onDrop) {
   // Whether a long press has picked a row up: the row's swipe stays out of the way while it has.
   const lifted = () => !!gestureRef.current?.active
   return { listRef, drag, onClickCapture, lifted }
-}
-
-/**
- * Takes exercise `i` out of routine `routineId` with an Undo (v1.3.11: the row's swipe and the
- * exercise sheet's Remove). While the routine's exercises are still what the removal left, Undo
- * puts the list back as it was, superset links included (a partner left alone loses its link,
- * cleanupSg). Once something else changed them, the exercise goes back in at its old place.
- */
-export function removeRoutineExercise(routineId, i) {
-  const st = useStore.getState()
-  const routine = st.S.routines.find(x => x.id === routineId)
-  const slot = routine?.ex?.[i]
-  if (!slot) return false
-  const before = structuredClone(routine.ex)
-  const base = Number(routine._f?.ex) || 0
-  st.update(s => {
-    const ex = s.routines.find(x => x.id === routineId)?.ex
-    if (!ex) return
-    ex.splice(i, 1); cleanupSg(ex)
-  })
-  const now = useStore.getState().S.routines.find(x => x.id === routineId)
-  const after = JSON.stringify(now?.ex)
-  const del = Number(now?._f?.ex) || 0
-  useUI.getState().toast(t('“{0}” left the routine.', exerciseNameText(exOr(slot.id))),
-    { action: t('Undo'), onAction: () => undoRemoveRoutineExercise({ routineId, i, before, after, base, del }) })
-  return true
-}
-export function undoRemoveRoutineExercise({ routineId, i, before, after, base, del }) {
-  if (!useStore.getState().S.routines.some(x => x.id === routineId)) {
-    useUI.getState().toast(t('Too late, that one’s gone'))
-    return false
-  }
-  useStore.getState().update(s => {
-    const routine = s.routines.find(x => x.id === routineId)
-    // Put back exactly, so a change another device made to these exercises before it saw the
-    // removal still wins (lib/sync/sync-merge.js, "Undo").
-    if (JSON.stringify(routine.ex) === after) { routine.ex = structuredClone(before); if (del) markEntryUndone(routine, 'ex', base, del); return }
-    routine.ex.splice(Math.min(i, routine.ex.length), 0, structuredClone(before[i]))
-    cleanupSg(routine.ex)
-  })
-  return true
 }
 
 export default function RoutineEdit() {

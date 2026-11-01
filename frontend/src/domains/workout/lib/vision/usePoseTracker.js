@@ -13,6 +13,8 @@ import {
   checkElbowFlare,
   checkExcessiveLean,
   checkExcessiveSideBend,
+  extractFrameFeatures,
+  MovementPatternValidator,
 } from './biomechanics.js';
 import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
 
@@ -109,6 +111,7 @@ export function usePoseTracker({
   facingMode = 'user',
   onRepComplete,
   onFault,
+  onTypeMismatch,
   onSetFinished,
   enabled = true,
 }) {
@@ -117,6 +120,8 @@ export function usePoseTracker({
   const landmarkerRef = useRef(null);
   const fsmRef = useRef(null);
   const smootherRef = useRef(new LandmarkSmoother());
+  const validatorRef = useRef(null);
+  const prevFeaturesRef = useRef(null);
   const animFrameId = useRef(null);
 
   const [isModelLoading, setIsModelLoading] = useState(true);
@@ -132,6 +137,8 @@ export function usePoseTracker({
     state: FSM_STATES.IDLE,
     fps: 0,
     activeFaults: [],
+    patternMismatch: false,
+    patternValidation: null,
     // False when the joints this rule needs are not on screen. Without it, a plant or a
     // shadow that the model mistakes for a body quietly feeds garbage angles to the FSM
     // and the athlete sees "0 reps" with nothing explaining why.
@@ -141,14 +148,17 @@ export function usePoseTracker({
   // Latest callbacks, so the FSM is never rebuilt just because the parent re-rendered.
   // VisionCoachModal re-renders on every frame (setPoseData), which would otherwise give
   // these handlers a fresh identity 30x/second and reset repCount to 0 mid-set.
-  const callbacksRef = useRef({ onRepComplete, onFault, onSetFinished });
+  const callbacksRef = useRef({ onRepComplete, onFault, onTypeMismatch, onSetFinished });
   useEffect(() => {
-    callbacksRef.current = { onRepComplete, onFault, onSetFinished };
-  }, [onRepComplete, onFault, onSetFinished]);
+    callbacksRef.current = { onRepComplete, onFault, onTypeMismatch, onSetFinished };
+  }, [onRepComplete, onFault, onTypeMismatch, onSetFinished]);
 
-  // Initialize or re-create FSM when rule or targetReps change
+  // Initialize or re-create FSM and PatternValidator when rule or targetReps change
   useEffect(() => {
     if (!rule) return;
+    validatorRef.current = new MovementPatternValidator(rule.patternSignature);
+    prevFeaturesRef.current = null;
+
     fsmRef.current = new RepCounterFSM(rule, {
       targetReps,
       onRepComplete: (rep, count) => {
@@ -156,6 +166,9 @@ export function usePoseTracker({
       },
       onFault: (faultId, faultMeta) => {
         callbacksRef.current.onFault?.(faultId, faultMeta);
+      },
+      onTypeMismatch: validation => {
+        callbacksRef.current.onTypeMismatch?.(validation);
       },
       onSetFinished: summary => {
         callbacksRef.current.onSetFinished?.(summary);
@@ -167,10 +180,12 @@ export function usePoseTracker({
           romPct: p.romPct,
           repCount: p.repCount,
           state: p.state,
+          patternMismatch: Boolean(p.patternMismatch),
+          patternValidation: p.patternValidation || prev.patternValidation,
         }));
       },
     });
-    setPoseData(prev => ({ ...prev, repCount: 0, romPct: 0, state: FSM_STATES.IDLE }));
+    setPoseData(prev => ({ ...prev, repCount: 0, romPct: 0, state: FSM_STATES.IDLE, patternMismatch: false }));
   }, [rule, targetReps]);
 
   // Load PoseLandmarker model once
@@ -318,10 +333,19 @@ export function usePoseTracker({
               }
             }
 
-            // Update FSM. Skipped entirely when the measured joints are not on screen:
-            // a landmark that drifted onto a plant is not a rep.
-            if (poseVisible && fsmRef.current) {
-              fsmRef.current.update(angle, detectedFaults, now);
+            // Extract features and validate movement pattern against planned exercise
+            let patternValidation = { isMatch: true, score: 1.0 };
+            if (poseVisible) {
+              const features = extractFrameFeatures(smoothed, prevFeaturesRef.current, now);
+              prevFeaturesRef.current = features;
+              if (validatorRef.current) {
+                patternValidation = validatorRef.current.recordFrame(features, now);
+              }
+            }
+
+            // Update FSM with pattern validation and pose visibility
+            if (fsmRef.current) {
+              fsmRef.current.update(angle, detectedFaults, now, patternValidation, poseVisible);
             }
 
             setPoseData(prev => ({
@@ -330,6 +354,8 @@ export function usePoseTracker({
               fps: currentFps,
               activeFaults: detectedFaults,
               poseVisible,
+              patternMismatch: !patternValidation.isMatch,
+              patternValidation,
             }));
           }
         }

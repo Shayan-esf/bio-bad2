@@ -1,0 +1,336 @@
+// The first 30 rows of the supplement list - multivitamins, the vitamin A-K and B-complex
+// family, the single minerals and the antioxidants.
+// Cut by list position, not by category: the picker renders the catalogue in this order.
+
+export const SUPPLEMENT_CATALOG_MICRONUTRIENTS = [
+  // 1. مولتی ویتامین
+  {
+    id: 'multivitamin',
+    name: 'مولتی ویتامین',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱ عدد قرص',
+    defaultTiming: 'همراه با وعده صبحانه',
+    defaultMethod: 'همراه با یک لیوان آب بعد از غذا',
+    tag: 'پایه سلامت',
+    icon: 'sparkles',
+  },
+  // 2. ویتامین B
+  {
+    id: 'vitamin_b',
+    name: 'ویتامین B',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱ عدد قرص',
+    defaultTiming: 'همراه با صبحانه یا ناهار',
+    defaultMethod: 'همراه با یک لیوان آب',
+    tag: 'انرژی و متابولیسم',
+    icon: 'sun',
+  },
+  // 3. ویتامین K
+  {
+    id: 'vitamin_k',
+    name: 'ویتامین K',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱۰۰ میکروگرم',
+    defaultTiming: 'همراه با وعده غذایی چرب',
+    defaultMethod: 'همراه با غذا جهت جذب بهتر',
+    tag: 'سلامت استخوان و عروق',
+    icon: 'shield',
+  },
+  // 4. ویتامین E
+  {
+    id: 'vitamin_e',
+    name: 'ویتامین E',
+    category: 'vitamins_minerals',
+    defaultDosage: '۴۰۰ واحد بین‌المللی (IU)',
+    defaultTiming: 'همراه با ناهار',
+    defaultMethod: 'همراه با وعده غذایی چرب',
+    tag: 'آنتی‌اکسیدان قوی',
+    icon: 'shield',
+  },
+  // 5. ویتامین D
+  {
+    id: 'vitamin_d',
+    name: 'ویتامین D',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱۰۰۰ تا ۲۰۰۰ واحد',
+    defaultTiming: 'همراه با وعده ناهار',
+    defaultMethod: 'همراه با غذای چرب',
+    tag: 'ایمنی و استخوان',
+    icon: 'sun',
+  },
+  // 6. ویتامین C
+  {
+    id: 'vitamin_c',
+    name: 'ویتامین C',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱۰۰۰ میلی‌گرم',
+    defaultTiming: 'صبح ناشتا یا بعد تمرین',
+    defaultMethod: 'حل در یک لیوان آب خنک',
+    tag: 'تقویت ایمنی',
+    icon: 'sparkles',
+  },
+  // 7. ویتامین A
+  {
+    id: 'vitamin_a',
+    name: 'ویتامین A',
+    category: 'vitamins_minerals',
+    defaultDosage: '۵۰۰۰ واحد',
+    defaultTiming: 'همراه با ناهار',
+    defaultMethod: 'همراه با وعده غذایی چرب',
+    tag: 'بینایی و پوست',
+    icon: 'sun',
+  },
+  // 8. کمپلکس
+  {
+    id: 'complex_general',
+    name: 'کمپلکس',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱ عدد قرص',
+    defaultTiming: 'صبح‌ها بعد از صبحانه',
+    defaultMethod: 'همراه با آب فراوان',
+    tag: 'املاح کامل',
+    icon: 'sparkles',
+  },
+  // 9. قرص منیزیم
+  {
+    id: 'magnesium_tablet',
+    name: 'قرص منیزیم',
+    category: 'vitamins_minerals',
+    defaultDosage: '۲۵۰ تا ۴۰۰ میلی‌گرم',
+    defaultTiming: '۳۰ دقیقه قبل از خواب',
+    defaultMethod: 'همراه با یک لیوان آب ولرم',
+    tag: 'کاهش گرفتگی عضلانی',
+    icon: 'moon',
+  },
+  // 10. روی (Zinc)
+  {
+    id: 'zinc_mineral',
+    name: 'روی (Zinc)',
+    category: 'vitamins_minerals',
+    defaultDosage: '۳۰ میلی‌گرم',
+    defaultTiming: 'بعد از ناهار یا شب',
+    defaultMethod: 'با معده پر همراه با آب',
+    tag: 'تستوسترون و ایمنی',
+    icon: 'shield',
+  },
+  // 11. قرص سلنیوم
+  {
+    id: 'selenium_tablet',
+    name: 'قرص سلنیوم',
+    category: 'vitamins_minerals',
+    defaultDosage: '۲۰۰ میکروگرم',
+    defaultTiming: 'همراه با صبحانه',
+    defaultMethod: 'همراه با آب',
+    tag: 'تیروئید و آنتی‌اکسیدان',
+    icon: 'shield',
+  },
+  // 12. ویتامین D3
+  {
+    id: 'vitamin_d3',
+    name: 'ویتامین D3',
+    category: 'vitamins_minerals',
+    defaultDosage: '۵۰۰۰ واحد (یا ماهیانه ۵۰ هزار)',
+    defaultTiming: 'همراه با وعده ناهار',
+    defaultMethod: 'همراه با غذای چرب',
+    tag: 'جذب کلسیم و تستوسترون',
+    icon: 'sun',
+  },
+  // 13. ویتامین B1
+  {
+    id: 'vitamin_b1',
+    name: 'ویتامین B1',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱۰۰ تا ۳۰۰ میلی‌گرم',
+    defaultTiming: 'همراه با صبحانه',
+    defaultMethod: 'همراه با آب',
+    tag: 'تیامین / انرژی اعصاب',
+    icon: 'bolt',
+  },
+  // 14. ویتامین B2
+  {
+    id: 'vitamin_b2',
+    name: 'ویتامین B2',
+    category: 'vitamins_minerals',
+    defaultDosage: '۵۰ میلی‌گرم',
+    defaultTiming: 'همراه با ناهار',
+    defaultMethod: 'همراه با آب',
+    tag: 'ریبوفلاوین',
+    icon: 'sun',
+  },
+  // 15. ویتامین B3
+  {
+    id: 'vitamin_b3',
+    name: 'ویتامین B3',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱۰۰ میلی‌گرم',
+    defaultTiming: 'همراه با غذا',
+    defaultMethod: 'همراه با آب',
+    tag: 'نیاسین / پمپاژ خون',
+    icon: 'activity',
+  },
+  // 16. ویتامین B4
+  {
+    id: 'vitamin_b4',
+    name: 'ویتامین B4',
+    category: 'vitamins_minerals',
+    defaultDosage: '۲۵۰ میلی‌گرم',
+    defaultTiming: 'همراه با وعده غذا',
+    defaultMethod: 'همراه با آب',
+    tag: 'کولین و تمرکز',
+    icon: 'sparkles',
+  },
+  // 17. ویتامین B5
+  {
+    id: 'vitamin_b5',
+    name: 'ویتامین B5',
+    category: 'vitamins_minerals',
+    defaultDosage: '۵۰۰ میلی‌گرم',
+    defaultTiming: 'همراه با غذا',
+    defaultMethod: 'همراه با آب',
+    tag: 'پانتوتنیک اسید',
+    icon: 'sun',
+  },
+  // 18. ویتامین B6
+  {
+    id: 'vitamin_b6',
+    name: 'ویتامین B6',
+    category: 'vitamins_minerals',
+    defaultDosage: '۴۰ تا ۱۰۰ میلی‌گرم',
+    defaultTiming: 'همراه با وعده پرپروتئین',
+    defaultMethod: 'همراه با آب',
+    tag: 'سنتز پروتئین',
+    icon: 'bolt',
+  },
+  // 19. ویتامین B7
+  {
+    id: 'vitamin_b7',
+    name: 'ویتامین B7',
+    category: 'vitamins_minerals',
+    defaultDosage: '۵۰۰۰ میکروگرم',
+    defaultTiming: 'صبح ناشتا یا با صبحانه',
+    defaultMethod: 'همراه با یک لیوان آب',
+    tag: 'بیوتین / پوست و مو',
+    icon: 'sparkles',
+  },
+  // 20. ویتامین B8
+  {
+    id: 'vitamin_b8',
+    name: 'ویتامین B8',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱۰۰۰ میلی‌گرم',
+    defaultTiming: 'همراه با غذا',
+    defaultMethod: 'همراه با آب',
+    tag: 'اینوزیتول / آرامش اعصاب',
+    icon: 'moon',
+  },
+  // 21. ویتامین B9
+  {
+    id: 'vitamin_b9',
+    name: 'ویتامین B9',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱ میلی‌گرم',
+    defaultTiming: 'همراه با صبحانه',
+    defaultMethod: 'همراه با آب',
+    tag: 'اسید فولیک / خون‌سازی',
+    icon: 'activity',
+  },
+  // 22. ویتامین B10
+  {
+    id: 'vitamin_b10',
+    name: 'ویتامین B10',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱۰۰ میلی‌گرم',
+    defaultTiming: 'همراه با ناهار',
+    defaultMethod: 'همراه با آب',
+    tag: 'پابا (PABA)',
+    icon: 'sun',
+  },
+  // 23. ویتامین B11
+  {
+    id: 'vitamin_b11',
+    name: 'ویتامین B11',
+    category: 'vitamins_minerals',
+    defaultDosage: '۴۰۰ میکروگرم',
+    defaultTiming: 'همراه با صبحانه',
+    defaultMethod: 'همراه با آب',
+    tag: 'فولات سلولی',
+    icon: 'sparkles',
+  },
+  // 24. ویتامین B12
+  {
+    id: 'vitamin_b12',
+    name: 'ویتامین B12',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱۰۰۰ میکروگرم',
+    defaultTiming: 'صبح‌ها زیرزبانی یا همراه غذا',
+    defaultMethod: 'حل زیر زبان یا بلع با آب',
+    tag: 'اکسیژن‌رسانی و CNS',
+    icon: 'bolt',
+  },
+  // 25. کوآنزیم Q10
+  {
+    id: 'coenzyme_q10',
+    name: 'کوآنزیم Q10',
+    category: 'health_joints',
+    defaultDosage: '۱۰۰ میلی‌گرم',
+    defaultTiming: 'همراه با صبحانه یا ناهار',
+    defaultMethod: 'همراه با وعده غذایی چرب',
+    tag: 'میتوکندری و سلامت قلب',
+    icon: 'heart',
+  },
+  // 26. آهن
+  {
+    id: 'iron_mineral',
+    name: 'آهن',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱ عدد قرص (با نظر پزشک)',
+    defaultTiming: 'شب‌ها قبل خواب با شکم خالی',
+    defaultMethod: 'همراه با آب پرتقال یا ویتامین C',
+    tag: 'هموگلوبین و رفع خستگی',
+    icon: 'shield',
+  },
+  // 27. آلفا لیپوئیک اسید (ALA)
+  {
+    id: 'ala_antioxidant',
+    name: 'آلفا لیپوئیک اسید (ALA)',
+    category: 'health_joints',
+    defaultDosage: '۳۰۰ تا ۶۰۰ میلی‌گرم',
+    defaultTiming: '۳۰ دقیقه قبل از وعده پرکربوهیدرات',
+    defaultMethod: 'همراه با یک لیوان آب',
+    tag: 'حساسیت انسولینی',
+    icon: 'flame',
+  },
+  // 28. رزوراترول
+  {
+    id: 'resveratrol',
+    name: 'رزوراترول',
+    category: 'health_joints',
+    defaultDosage: '۲۵۰ میلی‌گرم',
+    defaultTiming: 'همراه با صبحانه',
+    defaultMethod: 'همراه با چربی سالم',
+    tag: 'طول عمر و آنتی‌اکسیدان',
+    icon: 'sparkles',
+  },
+  // 29. بتا کاروتن
+  {
+    id: 'beta_carotene',
+    name: 'بتا کاروتن',
+    category: 'vitamins_minerals',
+    defaultDosage: '۱۵ میلی‌گرم',
+    defaultTiming: 'همراه با ناهار',
+    defaultMethod: 'همراه با وعده غذایی',
+    tag: 'پیش‌ساز ویتامین A',
+    icon: 'sun',
+  },
+  // 30. بیوتین (B7)
+  {
+    id: 'biotin_b7',
+    name: 'بیوتین (B7)',
+    category: 'vitamins_minerals',
+    defaultDosage: '۵۰۰۰ میکروگرم',
+    defaultTiming: 'همراه با صبحانه',
+    defaultMethod: 'همراه با آب',
+    tag: 'تقویت ریشه مو و ناخن',
+    icon: 'sparkles',
+  },
+]

@@ -10,8 +10,8 @@ import path from 'node:path';
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-health-test-'));
 process.env.DATA_DIR = tempDir;
 
-const { healthRoutes } = await import('../health/routes.js');
-const { loadHealthStore, purgeHealthStore, localDateKey } = await import('../health/store.js');
+const { healthRoutes } = await import('../modules/health/routes.js');
+const { loadHealthStore, purgeHealthStore, localDateKey } = await import('../modules/health/store.js');
 
 function createHarness({ user = { id: 'u_test_athlete', name: 'Athlete' } } = {}) {
   let currentUser = user;

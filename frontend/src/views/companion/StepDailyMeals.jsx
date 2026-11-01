@@ -1,13 +1,9 @@
 import { motion } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
 import { getCharacterMorph } from '@domains/companion/lib/character-morphs.js'
+import { MEAL_OPTIONS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const MEAL_OPTIONS = [
-  { id: '1-2', label: '۱ تا ۲' },
-  { id: '3', label: '۳' },
-  { id: '4-5', label: '۴ تا ۵' },
-  { id: 'irregular', label: 'نامنظمه' },
-]
+
 
 export default function StepDailyMeals({
   dailyMeals = '3',

@@ -135,7 +135,18 @@ const TAGS = {
   // spec needs a line here.
   coach: { title: 'AI Coach', side: 'Plans, reviews, debriefs' },
   gyms: { title: 'Gyms', side: 'Connected facilities & their gate' },
-  admin: { title: 'Admin', side: 'Users, invites, audit log, Coach' }
+  vision: { title: 'Vision Coach', side: 'Pose tracking &amp; kinematics' },
+  admin: { title: 'Admin', side: 'Users, invites, audit log, Coach' },
+  assistant: { title: 'Assistant', side: 'The in-app AI helper' },
+  nutrition: { title: 'Nutrition', side: 'Food log & diet plans' },
+  health: { title: 'Health', side: 'Health Connect telemetry' },
+  coaching: { title: 'Coaching', side: 'Human coaches & trainees' },
+  membership: { title: 'Membership', side: 'The gym club pass' },
+  checkin: { title: 'Check-in', side: 'Weekly check-ins' },
+  challenges: { title: 'Challenges', side: 'Goals & streaks' },
+  content: { title: 'Content', side: 'Articles, changelog, banners' },
+  billing: { title: 'Billing', side: 'Coupons & subscriptions' },
+  catalogue: { title: 'Catalogue', side: 'Exercises & seeded routines' },
 }
 
 // "Admin: list all users" → "List all users": the section heading and the ADMIN

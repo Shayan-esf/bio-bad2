@@ -83,7 +83,7 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
       {/* 1. Header Row */}
       <div className="card-spec-header">
         <div className="card-spec-header-right">
-          <CardIcon name="apple" tone="green" size="md" />
+          <CardIcon name="apple" tone="mint" size="md" />
           <div style={{ minWidth: 0 }}>
             <h2 className="card-spec-title" style={{ margin: 0 }}>
               {isFa ? 'تغذیه و کالری' : t('Nutrition & macros')}

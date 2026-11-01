@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DEFAULT_RULES, findClientVisionRule } from './rules.js';
 import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
-import { calculateTrunkTilt } from './biomechanics.js';
+import { calculateTrunkTilt, matchMovementPattern, MovementPatternValidator } from './biomechanics.js';
 
 /**
  * Feed the FSM a synthetic tilt curve: `[{ t, angle }]` sampled at 100 ms. Returns the FSM
@@ -164,3 +164,176 @@ describe('trunk tilt geometry', () => {
     expect(calculateTrunkTilt(lm).confidence).toBeLessThan(0.5);
   });
 });
+
+describe('patternSignature catalog validity', () => {
+  it('ensures all 6 default rules have complete patternSignatures', () => {
+    const requiredRules = ['squat', 'bench_press', 'bicep_curl', 'deadlift', 'shoulder_press', 'side_bend'];
+    for (const ruleId of requiredRules) {
+      const rule = DEFAULT_RULES[ruleId];
+      expect(rule).toBeDefined();
+      expect(rule.patternSignature).toBeDefined();
+      expect(Array.isArray(rule.patternSignature.primaryJoints)).toBe(true);
+      expect(rule.patternSignature.primaryJoints.length).toBeGreaterThan(0);
+      expect(Array.isArray(rule.patternSignature.forbiddenDominantJoints)).toBe(true);
+    }
+  });
+});
+
+describe('program-constrained pattern matching', () => {
+  const squatSignature = DEFAULT_RULES.squat.patternSignature;
+
+  it('approves motion when primary joints dominate (e.g. knee/hip excursion)', () => {
+    const features = {
+      angularVelocities: { knee: 45, hip: 35, elbow: 5, shoulder: 8 },
+    };
+    const result = matchMovementPattern(features, squatSignature);
+    expect(result.isMatch).toBe(true);
+    expect(result.score).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('rejects motion when forbidden joints dominate (e.g. bicep curling during squat)', () => {
+    const features = {
+      angularVelocities: { knee: 5, hip: 4, elbow: 65, shoulder: 25 },
+    };
+    const result = matchMovementPattern(features, squatSignature);
+    expect(result.isMatch).toBe(false);
+    expect(result.reason).toBe('forbidden_joint_dominant');
+    expect(result.score).toBeLessThan(0.5);
+  });
+
+  it('sliding window validator flags mismatch and smooths intermittent noise', () => {
+    const validator = new MovementPatternValidator(squatSignature, { windowMs: 400 });
+    let now = 1000;
+
+    // First frame bicep curl motion
+    const badFrame = { angularVelocities: { knee: 4, hip: 3, elbow: 55, shoulder: 20 } };
+    validator.recordFrame(badFrame, now);
+    now += 150;
+    validator.recordFrame(badFrame, now);
+    now += 150;
+    const res = validator.recordFrame(badFrame, now);
+
+    expect(res.isMatch).toBe(false);
+    expect(res.score).toBeLessThan(0.5);
+  });
+});
+
+describe('RepCounterFSM TYPE_MISMATCH and PARTIAL rep handling', () => {
+  it('transitions to REJECTED and emits onTypeMismatch when pattern validation fails', () => {
+    let mismatchEmitted = false;
+    let mismatchValidation = null;
+
+    const fsm = new RepCounterFSM(DEFAULT_RULES.squat, {
+      targetReps: 5,
+      onTypeMismatch: val => {
+        mismatchEmitted = true;
+        mismatchValidation = val;
+      },
+    });
+
+    // Athlete stands ready
+    fsm.update(165, [], 1000, { isMatch: true, score: 0.95 });
+    expect(fsm.state).toBe(FSM_STATES.READY);
+
+    // Athlete starts moving arm joints while knees are static -> TYPE_MISMATCH
+    const patternMismatch = { isMatch: false, score: 0.25, reason: 'forbidden_joint_dominant' };
+    fsm.update(140, [], 1100, patternMismatch);
+
+    expect(fsm.state).toBe(FSM_STATES.REJECTED);
+    expect(mismatchEmitted).toBe(true);
+    expect(mismatchValidation.reason).toBe('forbidden_joint_dominant');
+
+    // Continues bad movement -> rep count does NOT increment
+    fsm.update(80, [], 1200, patternMismatch);
+    fsm.update(165, [], 1300, patternMismatch);
+    expect(fsm.repCount).toBe(0);
+
+    // User resets to start position with valid movement -> recovers to READY
+    fsm.update(168, [], 1400, { isMatch: true, score: 0.95 });
+    expect(fsm.state).toBe(FSM_STATES.READY);
+  });
+
+  it('marks shallow rep as PARTIAL and deducts formScore', () => {
+    const reps = [];
+    const fsm = new RepCounterFSM(DEFAULT_RULES.squat, {
+      targetReps: 5,
+      onRepComplete: rep => reps.push(rep),
+    });
+
+    let now = 1000;
+    // Ready
+    fsm.update(165, [], now, { isMatch: true, score: 0.95 });
+    now += 200;
+
+    // Shallow squat (ROM ~ 70%, goes down to only 115 degrees instead of 85)
+    fsm.update(145, [], now, { isMatch: true, score: 0.95 });
+    now += 400;
+    fsm.update(115, ['kneeValgus'], now, { isMatch: true, score: 0.95 });
+    now += 400;
+    fsm.update(165, [], now, { isMatch: true, score: 0.95 });
+
+    expect(fsm.repCount).toBe(1);
+    expect(reps).toHaveLength(1);
+    expect(reps[0].status).toBe('PARTIAL');
+    expect(reps[0].isFullRom).toBe(false);
+    expect(reps[0].formScore).toBeLessThan(90);
+  });
+
+  it('recognizes clean high-ROM reps with PERFECT status and quality flag', () => {
+    const reps = [];
+    const fsm = new RepCounterFSM(DEFAULT_RULES.squat, {
+      targetReps: 5,
+      onRepComplete: rep => reps.push(rep),
+    });
+
+    let now = 1000;
+    fsm.update(165, [], now, { isMatch: true, score: 0.98 });
+    now += 200;
+
+    // Full deep squat down to 80 degrees (ROM > 95%) with zero faults
+    fsm.update(130, [], now, { isMatch: true, score: 0.98 });
+    now += 400;
+    fsm.update(80, [], now, { isMatch: true, score: 0.98 });
+    now += 400;
+    fsm.update(165, [], now, { isMatch: true, score: 0.98 });
+
+    expect(fsm.repCount).toBe(1);
+    expect(reps).toHaveLength(1);
+    expect(reps[0].status).toBe('PERFECT');
+    expect(reps[0].isCleanHighRom).toBe(true);
+    expect(reps[0].quality).toBe('CLEAN_HIGH_ROM');
+    expect(reps[0].formScore).toBe(100);
+  });
+
+  it('pauses set completion timer when user is out of frame (poseVisible = false)', () => {
+    let setFinished = false;
+    const fsm = new RepCounterFSM(DEFAULT_RULES.squat, {
+      targetReps: 5,
+      onSetFinished: () => { setFinished = true; },
+    });
+
+    let now = 1000;
+    // Perform 1 rep
+    fsm.update(165, [], now, { isMatch: true, score: 0.95 }, true);
+    now += 300;
+    fsm.update(80, [], now, { isMatch: true, score: 0.95 }, true);
+    now += 300;
+    fsm.update(165, [], now, { isMatch: true, score: 0.95 }, true);
+    expect(fsm.repCount).toBe(1);
+
+    // User steps away from camera for 5 seconds (poseVisible = false)
+    for (let i = 0; i < 50; i++) {
+      now += 100;
+      fsm.update(165, [], now, { isMatch: true, score: 0.95 }, false);
+    }
+    // Set must NOT finish while off-camera
+    expect(setFinished).toBe(false);
+
+    // User returns in frame
+    now += 100;
+    fsm.update(165, [], now, { isMatch: true, score: 0.95 }, true);
+    expect(setFinished).toBe(false);
+  });
+});
+
+

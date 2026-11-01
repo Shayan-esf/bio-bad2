@@ -1,67 +1,9 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { getAgeInsight } from '@domains/companion/lib/onboarding-data.jsx'
 
-export function getAgeInsight(age = 24) {
-  const num = Number(age) || 24
-  const digits = toPersianDigits(num)
 
-  // 12 - 17: نوجوانی و رشد
-  if (num <= 17) {
-    return {
-      title: `${digits} سال زندگی.`,
-      subtitle: 'فصل رشد، انرژی بی‌پایان و ساختن پایه قدرت.',
-      tag: 'رشد و پتانسیل بالا',
-    }
-  }
-  // 18 - 24: شروع جوانی (مطابق تصویر رفرنس گردول ۲۴ سال)
-  if (num <= 24) {
-    return {
-      title: `${digits} سال زندگی.`,
-      subtitle: 'یک شروع تازه.',
-      tag: 'شروع تازه و پرانرژی',
-    }
-  }
-  // 25 - 32: اوج جوانی و آمادگی بدنی
-  if (num <= 32) {
-    return {
-      title: `${digits} سال زندگی.`,
-      subtitle: 'بهترین دوران برای اوج آمادگی بدنی و عضله‌سازی.',
-      tag: 'اوج آمادگی بدنی',
-    }
-  }
-  // 33 - 42: ثبات، انضباط و ریتم زندگی
-  if (num <= 42) {
-    return {
-      title: `${digits} سال زندگی.`,
-      subtitle: 'زمان اوج ثبات، تعادل و ساختن سبک زندگی پایدار.',
-      tag: 'تمرکز و ثبات بالا',
-    }
-  }
-  // 43 - 54: پختگی و حفظ جوانی متابولیسم
-  if (num <= 54) {
-    return {
-      title: `${digits} سال زندگی.`,
-      subtitle: 'فصل درخشش قدرت، استمرار و شادابی بافت‌های بدن.',
-      tag: 'استمرار و قدرت پخته',
-    }
-  }
-  // 55 - 69: سرزندگی، سلامت مفاصل و قلب
-  if (num <= 69) {
-    return {
-      title: `${digits} سال زندگی.`,
-      subtitle: 'اراده پولادین، مراقبت هوشمندانه و سرزندگی ماندگار.',
-      tag: 'سلامت هوشمند و ماندگار',
-    }
-  }
-  // 70 - 90: پیشکسوت، انگیزه خالص
-  return {
-    title: `${digits} سال زندگی.`,
-    subtitle: 'الهام‌بخش واقعی؛ سن فقط یه عدده، درود به این انگیزه.',
-    tag: 'الگوی انگیزه و سلامت',
-  }
-}
 
 export default function StepAgeInsight({
   age = 24,

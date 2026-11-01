@@ -29,6 +29,7 @@ export const LANGS = {
 // Languages with exercise instructions / names, generated from catalogue/i18n by
 // scripts/catalogue/build.mjs. A pack can be partial; what it lacks shows in English.
 import { INSTR_LANGS, EXERCISE_NAME_LANGS } from '@domains/exercises/lib/catalogue-langs.js'
+import faDict from '@data/i18n/locales/fa.js'
 export { INSTR_LANGS, EXERCISE_NAME_LANGS }
 // Languages rendered right-to-left; i18n.js setLang applies the direction from this.
 export const RTL_LANGS = new Set(['ar', 'fa'])
@@ -92,7 +93,7 @@ export function derivePack(l, pack) {
   return walk(pack)
 }
 
-let lang = 'fa'                 // set only by _setLangState, called from i18n.js setLang
+let lang = 'en'                 // set only by _setLangState, called from i18n.js setLang
 let dict = {}                   // current locale pack (empty = English fallback)
 let instr = null                // { exId: [steps] } for the current language, null = English
 let exerciseNames = null        // { exId: translated name }, null = original catalogue name
@@ -101,7 +102,7 @@ let descs = null                // { exId: description } for the current languag
 let enDescs = null              // { exId: description } in English (exercise-desc/en.js)
 let detailsLoader = null        // registered by i18n.js; fetches the two English packs above
 let detailsAsked = false
-let enParens = false              // whether translated names show the English original in parentheses
+let enParens = true               // whether translated names show the English original in parentheses
 let enOnly = false                // whether translated names are replaced entirely by the English original
 let version = 0                 // bumped on every setLang; drives the React subscription selector
 
@@ -293,10 +294,10 @@ export const exerciseNameSearchText = ex => {
 // `dict`, `instr` and `exerciseNames` may be null to reset to their English fallbacks.
 export function _setLangState(newLang, newDict, newInstr, newExerciseNames, showEn = true, enOnlyFlag = false) {
   const was = lang
-  lang = LANGS[newLang] ? newLang : 'fa'
+  lang = LANGS[newLang] ? newLang : 'en'
   // The old language's descriptions are not this one's: English until its own have loaded.
   if (lang !== was) descs = null
-  dict = lang === 'en' ? {} : (newDict || {})
+  dict = lang === 'en' ? {} : (newDict || (baseLang(lang) === 'fa' ? faDict : {}))
   instr = lang === 'en' || !INSTR_LANGS.includes(baseLang(lang)) ? null : (newInstr || null)
   exerciseNames = lang === 'en' || !EXERCISE_NAME_LANGS.includes(baseLang(lang))
     ? null

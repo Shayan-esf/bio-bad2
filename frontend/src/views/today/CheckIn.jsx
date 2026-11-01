@@ -13,19 +13,9 @@ import QrCanvas from '@shared/ui/qr/QrCanvas.jsx'
 import CameraScan from '@shared/ui/qr/CameraScan.jsx'
 import { Button, TextField } from '@shared/ui/controls.jsx'
 import { confirmSheet } from '@app/sheets.jsx'
+import { moveGymCard } from '@domains/today/lib/gym-card.js'
 
-// Move the card at `from` to sit at index `to`, returning a new array (the input is left alone).
-// Backs the on-card ◀ ▶ reorder buttons. Out-of-range or no-op moves return an unchanged copy
-// rather than throwing, so a button at either end is simply inert.
-export function moveGymCard(cards, from, to) {
-  const next = [...cards]
-  if (from < 0 || from >= next.length) return next
-  const target = Math.max(0, Math.min(to, next.length - 1))
-  if (target === from) return next
-  const [moved] = next.splice(from, 1)
-  next.splice(target, 0, moved)
-  return next
-}
+export { moveGymCard }
 
 // Gym check-in (reached from the Home "Check in" card; app and PWA alike). Shows each saved
 // membership code as a QR the turnstile can read, swiped through horizontally, with a trailing

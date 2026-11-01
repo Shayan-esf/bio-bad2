@@ -2,41 +2,9 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { beep } from '@app/lib/sound.js'
+import { TARGET_PHYSIQUES } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const TARGET_PHYSIQUES = [
-  {
-    id: 'lean',
-    title: 'لاغر و باریک',
-    fatRange: '۸ تا ۱۱ ٪',
-    fatPct: 10,
-    widthScale: 0.85,
-    muscleDef: 1,
-  },
-  {
-    id: 'athletic',
-    title: 'متناسب و فیت',
-    fatRange: '۱۰ تا ۱۳ ٪',
-    fatPct: 12,
-    widthScale: 0.95,
-    muscleDef: 2,
-  },
-  {
-    id: 'muscular',
-    title: 'عضلانی',
-    fatRange: '۱۲ تا ۱۵ ٪',
-    fatPct: 14,
-    widthScale: 1.05,
-    muscleDef: 3,
-  },
-  {
-    id: 'heavy_muscle',
-    title: 'حجیم و قدرتی',
-    fatRange: '۱۵ تا ۱۸ ٪',
-    fatPct: 17,
-    widthScale: 1.18,
-    muscleDef: 4,
-  },
-]
+
 
 export default function StepTargetPhysique({
   targetBodyType = 'muscular',

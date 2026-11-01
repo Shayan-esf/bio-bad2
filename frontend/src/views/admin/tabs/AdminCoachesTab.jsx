@@ -6,11 +6,9 @@ import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
 import { getGhostCoach, setGhostCoach, clearGhostCoach } from '@domains/coaching/lib/trainer/trainer.js'
 import { AddEditCoachSheet } from './AddEditCoachSheet.jsx'
-
-function formatToman(num) {
-  if (!num) return '۰'
-  return toPersianDigits(Number(num).toLocaleString('en-US'))
-}
+import CoachesListPanel from './CoachesListPanel.jsx'
+import CoachProfileRequestsPanel from './CoachProfileRequestsPanel.jsx'
+import CoachStudentRequestsPanel from './CoachStudentRequestsPanel.jsx'
 
 export default function AdminCoachesTab() {
   const toast = useUI(s => s.toast)
@@ -56,6 +54,14 @@ export default function AdminCoachesTab() {
   const [rejectModalReq, setRejectModalReq] = useState(null)
   const [rejectReason, setRejectReason] = useState('تکمیل ظرفیت فعلی مربی')
 
+  // Profile update requests state (Coach edit & tuition review workflow)
+  const [profileRequests, setProfileRequests] = useState([])
+  const [loadingProfileRequests, setLoadingProfileRequests] = useState(false)
+  const [profileRequestFilter, setProfileRequestFilter] = useState('pending') // 'all' | 'pending' | 'approved' | 'rejected'
+  const [processingProfileReqId, setProcessingProfileReqId] = useState(null)
+  const [rejectProfileModalReq, setRejectProfileModalReq] = useState(null)
+  const [profileRejectNote, setProfileRejectNote] = useState('نیاز به اصلاح مدارک، تصاویر یا اطلاعات ارسالی')
+
   const loadCoaches = async () => {
     try {
       setLoading(true)
@@ -80,10 +86,48 @@ export default function AdminCoachesTab() {
     }
   }
 
+  const loadProfileRequests = async () => {
+    try {
+      setLoadingProfileRequests(true)
+      const res = await api('/api/admin/coach-profile-requests')
+      if (res?.requests) setProfileRequests(res.requests)
+    } catch (err) {
+      toast(err.message || 'خطا در بارگذاری درخواست‌های ویرایش مربیان')
+    } finally {
+      setLoadingProfileRequests(false)
+    }
+  }
+
   useEffect(() => {
     loadCoaches()
     loadRequests()
+    loadProfileRequests()
   }, [])
+
+  // Handle Profile Update Request Action (Approve / Reject)
+  const handleProfileRequestAction = async (requestId, action, customNote = null) => {
+    try {
+      setProcessingProfileReqId(requestId)
+      const res = await api('/api/admin/coach-profile-requests/action', {
+        method: 'POST',
+        body: JSON.stringify({
+          requestId,
+          action,
+          note: customNote || (action === 'approve' ? 'تغییرات با موفقیت بررسی و در پروفایل عمومی منتشر شد.' : 'درخواست ویرایش تایید نشد.'),
+        }),
+      })
+      if (res?.ok) {
+        toast(action === 'approve' ? 'تغییرات پروفایل مربی تایید و منتشر شد.' : 'درخواست ویرایش مربی رد شد.')
+        setRejectProfileModalReq(null)
+        await loadProfileRequests()
+        await loadCoaches()
+      }
+    } catch (err) {
+      toast(err.message || 'خطا در بررسی درخواست ویرایش مربی')
+    } finally {
+      setProcessingProfileReqId(null)
+    }
+  }
 
   // Toggle Dedicated Sheet display
   const toggleDedicatedSheet = async (coach) => {
@@ -173,9 +217,15 @@ export default function AdminCoachesTab() {
   })
 
   const pendingRequestsCount = requests.filter(r => r.status === 'pending').length
+  const pendingProfileRequestsCount = profileRequests.filter(r => r.status === 'pending').length
 
   const filteredRequests = requests.filter(r => {
     if (requestFilter !== 'all' && r.status !== requestFilter) return false
+    return true
+  })
+
+  const filteredProfileRequests = profileRequests.filter(r => {
+    if (profileRequestFilter !== 'all' && r.status !== profileRequestFilter) return false
     return true
   })
 
@@ -190,12 +240,14 @@ export default function AdminCoachesTab() {
           padding: 6,
           display: 'flex',
           gap: 8,
+          flexWrap: 'wrap',
         }}
       >
         <button
           onClick={() => setActiveSubTab('coaches')}
           style={{
             flex: 1,
+            minWidth: 160,
             padding: '10px 14px',
             borderRadius: 10,
             border: 0,
@@ -212,14 +264,53 @@ export default function AdminCoachesTab() {
           }}
         >
           <Icon name="dumbbell" size={16} />
-          <span>مدیریت مربیان و نمایش در اپلیکیشن</span>
+          <span>لیست مربیان</span>
           <span style={{ fontSize: 11, opacity: 0.9 }}>({toPersianDigits(coaches.length)})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveSubTab('profile-updates')}
+          style={{
+            flex: 1,
+            minWidth: 180,
+            padding: '10px 14px',
+            borderRadius: 10,
+            border: 0,
+            cursor: 'pointer',
+            fontWeight: 800,
+            fontSize: 13,
+            background: activeSubTab === 'profile-updates' ? 'var(--acc)' : 'transparent',
+            color: activeSubTab === 'profile-updates' ? 'var(--on-acc)' : 'var(--label-2)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            transition: 'all 0.15s ease',
+          }}
+        >
+          <Icon name="pencil" size={16} />
+          <span>درخواست‌های ویرایش پروفایل</span>
+          {pendingProfileRequestsCount > 0 && (
+            <span
+              style={{
+                background: '#F59E0B',
+                color: '#1c1917',
+                fontSize: 10.5,
+                fontWeight: 900,
+                padding: '2px 7px',
+                borderRadius: 999,
+              }}
+            >
+              {toPersianDigits(pendingProfileRequestsCount)} جدید
+            </span>
+          )}
         </button>
 
         <button
           onClick={() => setActiveSubTab('requests')}
           style={{
             flex: 1,
+            minWidth: 160,
             padding: '10px 14px',
             borderRadius: 10,
             border: 0,
@@ -236,7 +327,7 @@ export default function AdminCoachesTab() {
           }}
         >
           <Icon name="personCircle" size={16} />
-          <span>درخواست‌های عضویت شاگردان</span>
+          <span>درخواست‌های شاگردان</span>
           {pendingRequestsCount > 0 && (
             <span
               style={{
@@ -256,672 +347,48 @@ export default function AdminCoachesTab() {
 
       {/* 2. Sub-Tab 1: Coaches List */}
       {activeSubTab === 'coaches' && (
-        <>
-          {/* Active Ghost Mode Notification Banner */}
-          {activeGhost && (
-            <div
-              style={{
-                background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.14) 0%, rgba(99, 102, 241, 0.1) 100%)',
-                border: '1.5px solid rgba(139, 92, 246, 0.35)',
-                borderRadius: 16,
-                padding: '14px 18px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: 12,
-                boxShadow: '0 4px 14px rgba(139, 92, 246, 0.08)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: 12,
-                    background: 'linear-gradient(135deg, #7C3AED, #6366F1)',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 18,
-                    boxShadow: '0 2px 8px rgba(124, 58, 237, 0.3)',
-                    flexShrink: 0,
-                  }}
-                >
-                  👁
-                </div>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 14, fontWeight: 900, color: 'var(--label)' }}>
-                      حالت گوست فعال است: استاد «{activeGhost.name}»
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 10.5,
-                        fontWeight: 900,
-                        padding: '2px 8px',
-                        borderRadius: 999,
-                        background: '#8B5CF625',
-                        color: '#7C3AED',
-                        border: '1px solid #8B5CF640',
-                      }}
-                    >
-                      Ghost Mode Active
-                    </span>
-                  </div>
-                  <div style={{ fontSize: 11.5, color: 'var(--label-2)', marginTop: 2 }}>
-                    تخصص: {activeGhost.specialty || 'مربی رسمی'} · {toPersianDigits(activeGhost.activeTrainees || 0)} شاگرد فعال · شناسه: {activeGhost.id}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => nav('/coach/trainees')}
-                  style={{
-                    padding: '7px 16px',
-                    borderRadius: 10,
-                    background: 'linear-gradient(135deg, #7C3AED, #6366F1)',
-                    color: '#fff',
-                    fontSize: 12.5,
-                    fontWeight: 800,
-                    border: 'none',
-                    cursor: 'pointer',
-                    boxShadow: '0 2px 6px rgba(124, 58, 237, 0.3)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  <Icon name="personCircle" size={14} />
-                  <span>ورود به پنل شاگردان مربی</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearGhostCoach()
-                    setActiveGhost(null)
-                    toast('حالت گوست غیرفعال شد.')
-                  }}
-                  style={{
-                    padding: '7px 14px',
-                    borderRadius: 10,
-                    background: 'var(--surface-2)',
-                    color: 'var(--label-2)',
-                    fontSize: 12.5,
-                    fontWeight: 700,
-                    border: '1px solid var(--sep)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  خروج از گوست
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Quick Stats Ribbon */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: 12,
-            }}
-          >
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--sep)', borderRadius: 14, padding: 14 }}>
-              <div style={{ fontSize: 12, color: 'var(--label-3)' }}>کل مربیان ثبت‌شده</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--label)', marginTop: 4 }}>
-                {toPersianDigits(coaches.length)} مربی
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--sep)', borderRadius: 14, padding: 14 }}>
-              <div style={{ fontSize: 12, color: 'var(--label-3)' }}>نمایش در صفحه اختصاصی اپ</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--green)', marginTop: 4 }}>
-                {toPersianDigits(coaches.filter(c => c.showInDedicatedSheet !== false).length)} فعال
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--sep)', borderRadius: 14, padding: 14 }}>
-              <div style={{ fontSize: 12, color: 'var(--label-3)' }}>شاگردان تحت پوشش</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--label)', marginTop: 4 }}>
-                {toPersianDigits(coaches.reduce((acc, c) => acc + (c.activeTrainees || 0), 0))} شاگرد
-              </div>
-            </div>
-          </div>
-
-          {/* Filter and Search Bar */}
-          <div
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--sep)',
-              borderRadius: 14,
-              padding: '12px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: 12,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 220 }}>
-              <Icon name="magnifier" size={16} style={{ color: 'var(--label-3)' }} />
-              <input
-                type="text"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="جستجوی مربی (نام، شماره، تخصص)..."
-                style={{
-                  width: '100%',
-                  background: 'transparent',
-                  border: 0,
-                  outline: 'none',
-                  fontSize: 13,
-                  color: 'var(--label)',
-                }}
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              {[
-                { id: 'all', label: 'همه مربیان' },
-                { id: 'verified', label: 'تاییدشده' },
-                { id: 'suspended', label: 'معلق' },
-              ].map(f => (
-                <button
-                  key={f.id}
-                  onClick={() => setStatusFilter(f.id)}
-                  style={{
-                    padding: '5px 12px',
-                    borderRadius: 9,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    border: 0,
-                    cursor: 'pointer',
-                    background: statusFilter === f.id ? 'var(--surface-3)' : 'transparent',
-                    color: statusFilter === f.id ? 'var(--label)' : 'var(--label-3)',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {f.label}
-                </button>
-              ))}
-
-              <button
-                onClick={() => openCoachModal(null)}
-                className="btn"
-                style={{
-                  background: 'var(--acc)',
-                  color: 'var(--on-acc)',
-                  padding: '6px 14px',
-                  borderRadius: 10,
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  cursor: 'pointer',
-                  border: 'none',
-                }}
-              >
-                <Icon name="plus" size={14} />
-                <span>ثبت مربی جدید</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Coaches List Cards */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {loading ? (
-              <div style={{ textAlign: 'center', padding: 40, color: 'var(--label-3)' }}>درحال بارگذاری مربیان...</div>
-            ) : filteredCoaches.length === 0 ? (
-              <div className="adm-empty">هیچ مربی با این مشخصات یافت نشد.</div>
-            ) : (
-              filteredCoaches.map(c => {
-                const isVerified = c.status === 'verified'
-                const isShownInSheet = c.showInDedicatedSheet !== false
-
-                return (
-                  <div
-                    key={c.id}
-                    style={{
-                      background: 'var(--surface)',
-                      border: '1px solid var(--sep)',
-                      borderRadius: 16,
-                      padding: '16px 18px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 12,
-                      boxShadow: 'var(--shadow-xs, 0 1px 2px rgba(0,0,0,0.05))',
-                    }}
-                  >
-                    {/* Top Row: Avatar, Info & Action Buttons */}
-                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 260 }}>
-                        {/* Large Avatar / Photo Thumbnail */}
-                        <div
-                          style={{
-                            width: 60,
-                            height: 60,
-                            borderRadius: 14,
-                            overflow: 'hidden',
-                            background: 'var(--surface-2)',
-                            border: '1px solid var(--sep)',
-                            flexShrink: 0,
-                          }}
-                        >
-                          {c.photoUrl ? (
-                            <img
-                              src={c.photoUrl}
-                              alt={c.name}
-                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            />
-                          ) : (
-                            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--label-3)' }}>
-                              <Icon name="personCircle" size={32} />
-                            </div>
-                          )}
-                        </div>
-
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>{c.name}</span>
-
-                            {/* Show in Sheet Badge */}
-                            <span
-                              style={{
-                                fontSize: 11,
-                                fontWeight: 700,
-                                padding: '2px 8px',
-                                borderRadius: 999,
-                                background: isShownInSheet
-                                  ? 'color-mix(in srgb, var(--green) 16%, transparent)'
-                                  : 'color-mix(in srgb, var(--label-3) 14%, transparent)',
-                                color: isShownInSheet ? 'var(--green)' : 'var(--label-3)',
-                              }}
-                            >
-                              {isShownInSheet ? '✓ نمایش در اپلیکیشن' : 'مخفی در اپلیکیشن'}
-                            </span>
-                          </div>
-
-                          <div style={{ fontSize: 12.5, color: 'var(--label-2)', marginTop: 3 }}>
-                            {c.specialty}
-                          </div>
-
-                          <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 2 }}>
-                            {c.bio?.slice(0, 90)}...
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Controls Row */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        {/* Ghost Mode Impersonate Button */}
-                        <button
-                          type="button"
-                          onClick={() => handleToggleGhostMode(c)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: 10,
-                            fontSize: 12,
-                            fontWeight: 800,
-                            cursor: 'pointer',
-                            border: '1px solid rgba(139, 92, 246, 0.4)',
-                            background: activeGhost?.id === c.id
-                              ? 'linear-gradient(135deg, #7C3AED, #6366F1)'
-                              : 'rgba(139, 92, 246, 0.12)',
-                            color: activeGhost?.id === c.id ? '#ffffff' : '#7C3AED',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 5,
-                            boxShadow: activeGhost?.id === c.id ? '0 2px 6px rgba(124, 58, 237, 0.3)' : 'none',
-                            transition: 'all 0.15s ease',
-                          }}
-                          title={`مشاهده پنل مربیگری ${c.name} در حالت گوست`}
-                        >
-                          <span>👁</span>
-                          <span>{activeGhost?.id === c.id ? 'خروج از گوست' : 'مشاهده پنل (گوست)'}</span>
-                        </button>
-
-                        {/* Dedicated Sheet Switch Button */}
-                        <button
-                          onClick={() => toggleDedicatedSheet(c)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: 10,
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            border: '1px solid var(--sep)',
-                            background: isShownInSheet ? 'color-mix(in srgb, var(--green) 12%, transparent)' : 'var(--surface-2)',
-                            color: isShownInSheet ? 'var(--green)' : 'var(--label-3)',
-                          }}
-                          title="تنظیم نمایش مربی در صفحه مربیان اختصاصی اپ"
-                        >
-                          {isShownInSheet ? 'عدم نمایش در شیت' : 'نمایش در شیت اختصاصی'}
-                        </button>
-
-                        {/* Edit Button */}
-                        <button
-                          onClick={() => openCoachModal(c)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: 10,
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            border: '1px solid var(--sep)',
-                            background: 'var(--surface-2)',
-                            color: 'var(--label)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 4,
-                          }}
-                        >
-                          <Icon name="pencil" size={13} />
-                          <span>ویرایش</span>
-                        </button>
-
-                        {/* Suspend / Verify Button */}
-                        <button
-                          onClick={() => toggleVerifyCoach(c.id)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: 10,
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            border: '1px solid var(--sep)',
-                            background: isVerified ? 'var(--surface-2)' : 'var(--acc)',
-                            color: isVerified ? 'var(--label-2)' : 'var(--on-acc)',
-                          }}
-                        >
-                          {isVerified ? 'تعلیق' : 'تایید مربی'}
-                        </button>
-
-                        {/* Delete Button */}
-                        <button
-                          onClick={() => deleteCoach(c.id, c.name)}
-                          style={{
-                            padding: '6px 10px',
-                            borderRadius: 10,
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            border: '1px solid color-mix(in srgb, var(--red) 30%, transparent)',
-                            background: 'color-mix(in srgb, var(--red) 10%, transparent)',
-                            color: 'var(--red)',
-                          }}
-                          title="حذف مربی"
-                        >
-                          <Icon name="trash" size={14} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Middle Telemetry & Pricing Row */}
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                        gap: 10,
-                        padding: '10px 14px',
-                        borderRadius: 12,
-                        background: 'var(--surface-2)',
-                        fontSize: 12,
-                      }}
-                    >
-                      <div>
-                        <span style={{ color: 'var(--label-3)' }}>نرخ هر جلسه: </span>
-                        <strong style={{ color: 'var(--label)' }}>
-                          {formatToman(c.sessionPrice || 350000)} تومان
-                        </strong>
-                      </div>
-
-                      <div>
-                        <span style={{ color: 'var(--label-3)' }}>پکیج ماهانه تمرین+تغذیه: </span>
-                        <strong style={{ color: 'var(--label)' }}>
-                          {formatToman(c.monthlyPackagePrice || 1200000)} تومان
-                        </strong>
-                      </div>
-
-                      <div>
-                        <span style={{ color: 'var(--label-3)' }}>شاگردان: </span>
-                        <strong style={{ color: 'var(--label)' }}>
-                          {toPersianDigits(c.activeTrainees || 0)} / {toPersianDigits(c.maxCapacity || 25)}
-                        </strong>
-                      </div>
-
-                      <div>
-                        <span style={{ color: 'var(--label-3)' }}>شماره تماس: </span>
-                        <span style={{ color: 'var(--label)', direction: 'ltr', display: 'inline-block' }}>
-                          {c.phone || '—'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })
-            )}
-          </div>
-        </>
+        <CoachesListPanel
+          activeGhost={activeGhost}
+          setActiveGhost={setActiveGhost}
+          coaches={coaches}
+          filteredCoaches={filteredCoaches}
+          loading={loading}
+          search={search}
+          setSearch={setSearch}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
+          handleToggleGhostMode={handleToggleGhostMode}
+          toggleDedicatedSheet={toggleDedicatedSheet}
+          toggleVerifyCoach={toggleVerifyCoach}
+          deleteCoach={deleteCoach}
+          openCoachModal={openCoachModal}
+          setActiveSubTab={setActiveSubTab}
+        />
       )}
 
+      {/* 2. Sub-Tab: Coach Profile Update Requests (Review & Approval Flow) */}
+      {activeSubTab === 'profile-updates' && (
+        <CoachProfileRequestsPanel
+          profileRequests={profileRequests}
+          filteredProfileRequests={filteredProfileRequests}
+          loadingProfileRequests={loadingProfileRequests}
+          profileRequestFilter={profileRequestFilter}
+          setProfileRequestFilter={setProfileRequestFilter}
+          processingProfileReqId={processingProfileReqId}
+          handleProfileRequestAction={handleProfileRequestAction}
+        />
+      )}
       {/* 3. Sub-Tab 2: Student Requests (Requests & Approvals) */}
       {activeSubTab === 'requests' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {/* Requests Status Filter */}
-          <div
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--sep)',
-              borderRadius: 14,
-              padding: '10px 14px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: 8,
-            }}
-          >
-            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--label)' }}>
-              فیلتر وضعیت درخواست‌ها:
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              {[
-                { id: 'pending', label: `در انتظار بررسی (${requests.filter(r => r.status === 'pending').length})` },
-                { id: 'approved', label: 'تاییدشده' },
-                { id: 'rejected', label: 'ردشده' },
-                { id: 'all', label: 'همه درخواست‌ها' },
-              ].map(f => (
-                <button
-                  key={f.id}
-                  onClick={() => setRequestFilter(f.id)}
-                  style={{
-                    padding: '5px 12px',
-                    borderRadius: 9,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    border: 0,
-                    cursor: 'pointer',
-                    background: requestFilter === f.id ? 'var(--acc)' : 'var(--surface-2)',
-                    color: requestFilter === f.id ? 'var(--on-acc)' : 'var(--label-2)',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Requests List */}
-          {loadingRequests ? (
-            <div style={{ textAlign: 'center', padding: 40, color: 'var(--label-3)' }}>در حال بارگذاری درخواست‌ها...</div>
-          ) : filteredRequests.length === 0 ? (
-            <div className="adm-empty">هیچ درخواستی در این بخش یافت نشد.</div>
-          ) : (
-            filteredRequests.map(req => {
-              const isPending = req.status === 'pending'
-              const isApproved = req.status === 'approved'
-              const isRejected = req.status === 'rejected'
-              const isProcessing = processingRequestId === req.id
-
-              return (
-                <div
-                  key={req.id}
-                  style={{
-                    background: 'var(--surface)',
-                    border: '1px solid var(--sep)',
-                    borderRadius: 16,
-                    padding: '16px 18px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 12,
-                    boxShadow: 'var(--shadow-xs, 0 1px 2px rgba(0,0,0,0.05))',
-                  }}
-                >
-                  {/* Header Row */}
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
-                          {req.userName || 'کاربر بیو پاد'}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 700,
-                            padding: '2px 8px',
-                            borderRadius: 999,
-                            background: isPending
-                              ? 'color-mix(in srgb, var(--yellow) 16%, transparent)'
-                              : isApproved
-                              ? 'color-mix(in srgb, var(--green) 16%, transparent)'
-                              : 'color-mix(in srgb, var(--red) 16%, transparent)',
-                            color: isPending ? 'var(--yellow)' : isApproved ? 'var(--green)' : 'var(--red)',
-                          }}
-                        >
-                          {isPending ? '⏳ در انتظار بررسی' : isApproved ? '✓ تایید شده و فعال' : '✕ رد شده'}
-                        </span>
-                      </div>
-
-                      <div style={{ fontSize: 12, color: 'var(--label-2)', marginTop: 4 }}>
-                        درخواست مربیگری از: <strong style={{ color: 'var(--label)' }}>{req.coachName}</strong>
-                      </div>
-                    </div>
-
-                    {/* Action buttons if pending */}
-                    {isPending ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <button
-                          disabled={isProcessing}
-                          onClick={() => handleRequestAction(req.id, 'approve')}
-                          style={{
-                            padding: '7px 16px',
-                            borderRadius: 10,
-                            fontSize: 12,
-                            fontWeight: 800,
-                            cursor: 'pointer',
-                            border: 'none',
-                            background: 'var(--green)',
-                            color: '#fff',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 5,
-                            opacity: isProcessing ? 0.5 : 1,
-                          }}
-                        >
-                          <Icon name="check" size={14} />
-                          <span>تایید و افزودن به شاگردان</span>
-                        </button>
-
-                        <button
-                          disabled={isProcessing}
-                          onClick={() => {
-                            setRejectModalReq(req)
-                            setRejectReason('تکمیل ظرفیت فعلی مربی')
-                          }}
-                          style={{
-                            padding: '7px 14px',
-                            borderRadius: 10,
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            border: '1px solid color-mix(in srgb, var(--red) 30%, transparent)',
-                            background: 'color-mix(in srgb, var(--red) 10%, transparent)',
-                            color: 'var(--red)',
-                            opacity: isProcessing ? 0.5 : 1,
-                          }}
-                        >
-                          رد درخواست
-                        </button>
-                      </div>
-                    ) : (
-                      <div style={{ fontSize: 11.5, color: 'var(--label-3)' }}>
-                        {req.reviewedAt ? `بررسی شده در: ${req.reviewedAt.slice(0, 10)}` : ''}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Details Card */}
-                  <div
-                    style={{
-                      background: 'var(--surface-2)',
-                      borderRadius: 12,
-                      padding: '10px 14px',
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                      gap: 8,
-                      fontSize: 12,
-                    }}
-                  >
-                    <div>
-                      <span style={{ color: 'var(--label-3)' }}>پکیج انتخابی: </span>
-                      <strong style={{ color: 'var(--label)' }}>{req.packageTitle || 'پکیج ماهانه'}</strong>
-                    </div>
-
-                    <div>
-                      <span style={{ color: 'var(--label-3)' }}>مبلغ دوره: </span>
-                      <strong style={{ color: 'var(--label)' }}>{formatToman(req.price)} تومان</strong>
-                    </div>
-
-                    <div>
-                      <span style={{ color: 'var(--label-3)' }}>شماره تماس: </span>
-                      <span style={{ color: 'var(--label)', direction: 'ltr', display: 'inline-block' }}>
-                        {req.userPhone || '—'}
-                      </span>
-                    </div>
-
-                    <div>
-                      <span style={{ color: 'var(--label-3)' }}>تاریخ ثبت: </span>
-                      <span style={{ color: 'var(--label)' }}>
-                        {req.createdAt ? toPersianDigits(req.createdAt.slice(0, 10)) : '—'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Goals & Notes */}
-                  {req.goal && (
-                    <div style={{ fontSize: 12, color: 'var(--label-2)' }}>
-                      <strong style={{ color: 'var(--label)' }}>هدف ورزشی کاربر: </strong>
-                      <span>{req.goal}</span>
-                    </div>
-                  )}
-
-                  {req.note && (
-                    <div style={{ fontSize: 11.5, color: 'var(--label-3)', background: 'var(--surface-2)', padding: '6px 10px', borderRadius: 8 }}>
-                      توضیحات و آسیب‌دیدگی: {req.note}
-                    </div>
-                  )}
-                </div>
-              )
-            })
-          )}
-        </div>
+        <CoachStudentRequestsPanel
+          requests={requests}
+          filteredRequests={filteredRequests}
+          loadingRequests={loadingRequests}
+          requestFilter={requestFilter}
+          setRequestFilter={setRequestFilter}
+          processingRequestId={processingRequestId}
+          handleRequestAction={handleRequestAction}
+        />
       )}
 
       {/* Rejection Reason Modal */}
@@ -1051,6 +518,151 @@ export default function AdminCoachesTab() {
               <button
                 type="button"
                 onClick={() => setRejectModalReq(null)}
+                style={{
+                  padding: '10px 16px',
+                  borderRadius: 10,
+                  border: '1px solid var(--sep)',
+                  background: 'var(--surface-2)',
+                  color: 'var(--label)',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                انصراف
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Profile Update Rejection Reason Modal */}
+      {rejectProfileModalReq && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: 'rgba(0, 0, 0, 0.65)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: 420,
+              background: 'var(--surface-card, var(--surface))',
+              borderRadius: 20,
+              border: '1px solid var(--sep)',
+              padding: 20,
+              boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
+              direction: 'rtl',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
+                ثبت علت رد ویرایش پروفایل مربی
+              </h3>
+              <button
+                type="button"
+                onClick={() => setRejectProfileModalReq(null)}
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: '50%',
+                  border: 0,
+                  background: 'var(--surface-2)',
+                  color: 'var(--label-2)',
+                  cursor: 'pointer',
+                }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ fontSize: 12, color: 'var(--label-2)', marginBottom: 12 }}>
+              مربی: <strong style={{ color: 'var(--label)' }}>{rejectProfileModalReq.coachName}</strong>
+            </div>
+
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 6 }}>
+              انتخاب علت متداول:
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+              {[
+                'نیاز به بارگذاری مدارک و احکام رسمی معتبر',
+                'کیفیت یا نسبت ابعاد تصویر پرتره مناسب نیست',
+                'عدم شفافیت در جزییات پکیج‌های شهریه',
+                'اطلاعات تماس یا شبکه‌های اجتماعی نامعتبر است',
+              ].map(reason => (
+                <button
+                  key={reason}
+                  type="button"
+                  onClick={() => setProfileRejectNote(reason)}
+                  style={{
+                    padding: '5px 10px',
+                    borderRadius: 8,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    border: '1px solid var(--sep)',
+                    cursor: 'pointer',
+                    background: profileRejectNote === reason ? 'var(--acc)' : 'var(--surface-2)',
+                    color: profileRejectNote === reason ? 'var(--on-acc)' : 'var(--label-2)',
+                  }}
+                >
+                  {reason}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 4 }}>
+                متن نهایی ارسال‌شده به مربی:
+              </label>
+              <textarea
+                rows={3}
+                value={profileRejectNote}
+                onChange={e => setProfileRejectNote(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  border: '1px solid var(--sep)',
+                  background: 'var(--surface-2)',
+                  color: 'var(--label)',
+                  fontSize: 12,
+                  resize: 'none',
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                disabled={processingProfileReqId === rejectProfileModalReq.id}
+                onClick={() => handleProfileRequestAction(rejectProfileModalReq.id, 'reject', profileRejectNote)}
+                style={{
+                  flex: 1,
+                  padding: 10,
+                  borderRadius: 10,
+                  border: 0,
+                  background: 'var(--red)',
+                  color: '#fff',
+                  fontSize: 12.5,
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  opacity: processingProfileReqId === rejectProfileModalReq.id ? 0.5 : 1,
+                }}
+              >
+                تایید رد درخواست ویرایش
+              </button>
+              <button
+                type="button"
+                onClick={() => setRejectProfileModalReq(null)}
                 style={{
                   padding: '10px 16px',
                   borderRadius: 10,

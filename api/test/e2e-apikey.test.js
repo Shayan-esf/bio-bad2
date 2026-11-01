@@ -13,10 +13,10 @@ import http from 'node:http';
 import { tempData, writeState, sampleState } from './helpers.mjs';
 
 const DIR = tempData();
-const cfg = await import('../coach/config.js');
-const jobs = await import('../coach/jobs.js');
-const { coachRoutes } = await import('../coach/routes.js');
-const { forcePrivilegeVerdict } = await import('../coach/adapters/spawn.js');
+const cfg = await import('../modules/coach/config.js');
+const jobs = await import('../modules/coach/jobs.js');
+const { coachRoutes } = await import('../modules/coach/routes.js');
+const { forcePrivilegeVerdict } = await import('../modules/coach/adapters/spawn.js');
 forcePrivilegeVerdict({ ok: true, dropped: false, why: 'pinned by the test suite' });
 
 /* ---------- a provider on localhost ---------- */

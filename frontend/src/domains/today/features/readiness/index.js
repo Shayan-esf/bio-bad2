@@ -4,3 +4,7 @@ export { default as RecoveryBattery3dSvg } from './RecoveryBattery3dSvg.jsx'
 export { default as ReadinessPillarsCard } from './ReadinessPillarsCard.jsx'
 export { default as ReadinessCheckInSection } from './ReadinessCheckInSection.jsx'
 export { default as ReadinessWeeklyTrendCard } from './ReadinessWeeklyTrendCard.jsx'
+export { default as HealthSyncStatusCard } from './HealthSyncStatusCard.jsx'
+export { default as RecoveryTimeCountdownCard } from './RecoveryTimeCountdownCard.jsx'
+export { default as MuscleRecoveryHeatmapCard } from './MuscleRecoveryHeatmapCard.jsx'
+

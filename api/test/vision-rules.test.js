@@ -7,7 +7,7 @@ import {
   LANDMARK_INDEXES,
   findRuleForExercise,
   loadVisionRules,
-} from '../vision/rules.js';
+} from '../modules/vision/rules.js';
 
 test('LANDMARK_INDEXES maps essential 33-point MediaPipe keypoints', () => {
   assert.equal(LANDMARK_INDEXES.LEFT_SHOULDER, 11);

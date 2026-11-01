@@ -5,8 +5,8 @@ import { formatToman } from '@domains/coaching/lib/format.js'
 
 // Package picking + goal/notes for a coaching request. Lives on its own so the profile page
 // and the browse panel open the exact same dialog.
-export default function CoachRequestModal({ coach, isFa = true, user = null, profile = null, onClose, onSubmitted, toast }) {
-  const [selectedPackageId, setSelectedPackageId] = useState('monthly_plan')
+export default function CoachRequestModal({ coach, isFa = true, user = null, profile = null, initialPackageId = 'monthly_plan', onClose, onSubmitted, toast }) {
+  const [selectedPackageId, setSelectedPackageId] = useState(initialPackageId || 'monthly_plan')
   const [goal, setGoal] = useState(profile?.goal || '')
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)

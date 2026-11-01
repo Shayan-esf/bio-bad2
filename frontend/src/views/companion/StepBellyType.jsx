@@ -1,45 +1,9 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
+import { BELLY_TYPES } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const BELLY_TYPES = [
-  {
-    id: 'flat_regular',
-    title: 'شکم صاف یا معمولی',
-    subtitle: 'نسبتاً تخت با کمی چربی سطحی',
-    bellyCurve: 'M 130 145 C 138 165, 138 185, 128 200',
-    bellyX: 132,
-    bellyY: 172,
-    radius: 20,
-  },
-  {
-    id: 'firm_protruding',
-    title: 'شکم سفت و جلوآمده',
-    subtitle: 'سفت و گرد، بیشتر جلو می‌آد',
-    bellyCurve: 'M 124 140 C 172 155, 172 205, 122 215',
-    bellyX: 144,
-    bellyY: 178,
-    radius: 34,
-  },
-  {
-    id: 'soft_hanging',
-    title: 'شکم نرم و افتاده',
-    subtitle: 'نرم‌تر، بیشتر متمایل به پایین',
-    bellyCurve: 'M 126 142 C 148 160, 168 215, 118 222',
-    bellyX: 138,
-    bellyY: 192,
-    radius: 32,
-  },
-  {
-    id: 'defined_lean',
-    title: 'عضلانی و تفکیک‌شده',
-    subtitle: 'خطوط عضلانی و چربی کم',
-    bellyCurve: 'M 128 144 C 132 165, 132 185, 124 200',
-    bellyX: 128,
-    bellyY: 172,
-    radius: 18,
-  },
-]
+
 
 export default function StepBellyType({
   bellyType = 'firm_protruding',

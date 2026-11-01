@@ -358,3 +358,222 @@ function visibilityOf(...points) {
 export function checkExcessiveSideBend(tilt, limit = 50) {
   return Number.isFinite(tilt) && Math.abs(tilt) > limit;
 }
+
+/**
+ * Feature Extractor: Computes full-body joint angles, velocities, and asymmetries
+ * from MediaPipe 33-point landmarks in each video frame.
+ */
+export function extractFrameFeatures(landmarks, prevFeatures = null, timestampMs = Date.now()) {
+  if (!Array.isArray(landmarks) || landmarks.length < 29) {
+    return null;
+  }
+
+  // 1. Joint angles
+  const kneeL = calculateAngle(landmarks[23], landmarks[25], landmarks[27], true);
+  const kneeR = calculateAngle(landmarks[24], landmarks[26], landmarks[28], true);
+  const hipL = calculateAngle(landmarks[11], landmarks[23], landmarks[25], true);
+  const hipR = calculateAngle(landmarks[12], landmarks[24], landmarks[26], true);
+  const elbowL = calculateAngle(landmarks[11], landmarks[13], landmarks[15], true);
+  const elbowR = calculateAngle(landmarks[12], landmarks[14], landmarks[16], true);
+  const shoulderL = calculateAngle(landmarks[23], landmarks[11], landmarks[13], true);
+  const shoulderR = calculateAngle(landmarks[24], landmarks[12], landmarks[14], true);
+
+  const trunkTiltData = calculateTrunkTilt(landmarks);
+  const trunkTilt = trunkTiltData.tilt;
+
+  const angles = {
+    knee: Math.round((kneeL + kneeR) / 2),
+    hip: Math.round((hipL + hipR) / 2),
+    elbow: Math.round((elbowL + elbowR) / 2),
+    shoulder: Math.round((shoulderL + shoulderR) / 2),
+    trunk: Math.round(trunkTilt),
+    kneeL, kneeR,
+    hipL, hipR,
+    elbowL, elbowR,
+    shoulderL, shoulderR,
+  };
+
+  // 2. Velocities & displacement from previous features
+  let angularVelocities = { knee: 0, hip: 0, elbow: 0, shoulder: 0, trunk: 0 };
+  let dtSec = 0.033; // ~30 fps fallback
+
+  if (prevFeatures?.timestampMs) {
+    dtSec = Math.max(0.005, (timestampMs - prevFeatures.timestampMs) / 1000.0);
+    angularVelocities = {
+      knee: Math.abs(angles.knee - (prevFeatures.angles?.knee ?? angles.knee)) / dtSec,
+      hip: Math.abs(angles.hip - (prevFeatures.angles?.hip ?? angles.hip)) / dtSec,
+      elbow: Math.abs(angles.elbow - (prevFeatures.angles?.elbow ?? angles.elbow)) / dtSec,
+      shoulder: Math.abs(angles.shoulder - (prevFeatures.angles?.shoulder ?? angles.shoulder)) / dtSec,
+      trunk: Math.abs(angles.trunk - (prevFeatures.angles?.trunk ?? angles.trunk)) / dtSec,
+    };
+  }
+
+  // 3. Asymmetry scores (percentage difference between left and right)
+  const kneeDiff = Math.abs(kneeL - kneeR);
+  const elbowDiff = Math.abs(elbowL - elbowR);
+  const asymmetryScore = Math.min(100, Math.round(((kneeDiff + elbowDiff) / 2) * 1.5));
+
+  return {
+    timestampMs,
+    angles,
+    angularVelocities,
+    asymmetryScore,
+    trunkConfidence: trunkTiltData.confidence,
+  };
+}
+
+/**
+ * Match current biomechanical movement features against a planned exercise patternSignature.
+ * Detects whether forbidden dominant joints are active instead of the planned primary joints.
+ *
+ * @param {object} features Computed features from extractFrameFeatures
+ * @param {object} patternSignature Rule's patternSignature
+ * @param {object} motionExcursions Running peak-to-peak angle swings in current rep/window
+ * @returns {{ isMatch: boolean, score: number, reason?: string }}
+ */
+export function matchMovementPattern(features, patternSignature, motionExcursions = null) {
+  if (!patternSignature || !features) {
+    return { isMatch: true, score: 1.0 };
+  }
+
+  const forbidden = patternSignature.forbiddenDominantJoints || [];
+  const primary = patternSignature.primaryJoints || [];
+  const excursions = motionExcursions || features.angularVelocities || {};
+
+  // Check if forbidden joints exhibit dominant movement while primary joints are inactive.
+  // Example: user performs bicep curl (elbow swinging) while squat is planned (knee/hip expected).
+  let maxForbiddenActivity = 0;
+  for (const j of forbidden) {
+    const activity = excursions[j] || 0;
+    if (activity > maxForbiddenActivity) maxForbiddenActivity = activity;
+  }
+
+  let maxPrimaryActivity = 0;
+  for (const j of primary) {
+    const activity = excursions[j] || 0;
+    if (activity > maxPrimaryActivity) maxPrimaryActivity = activity;
+  }
+
+  // If motion excursions are angle deltas (degrees):
+  // A threshold of > 22 deg movement in a forbidden joint while primary joint moved < 12 deg
+  // indicates a distinct exercise mismatch.
+  const isAngleDelta = motionExcursions && typeof motionExcursions.knee === 'number';
+  const forbiddenThreshold = isAngleDelta ? 22 : 35; // degrees swing or deg/s velocity
+  const primaryThreshold = isAngleDelta ? 14 : 20;
+
+  if (maxForbiddenActivity > forbiddenThreshold && maxPrimaryActivity < primaryThreshold) {
+    const ratio = maxPrimaryActivity / Math.max(1, maxForbiddenActivity);
+    const score = Math.max(0.1, Number(Math.min(0.45, ratio * 0.5).toFixed(2)));
+    return {
+      isMatch: false,
+      score,
+      reason: 'forbidden_joint_dominant',
+    };
+  }
+
+  // Check angle ranges if specified in patternSignature
+  if (patternSignature.angleRanges) {
+    for (const [joint, range] of Object.entries(patternSignature.angleRanges)) {
+      const currentAngle = features.angles?.[joint];
+      if (typeof currentAngle === 'number' && range.concentricMax && currentAngle > range.concentricMax + 20) {
+        // Significantly beyond allowed lockout angle
+        return { isMatch: false, score: 0.5, reason: 'angle_out_of_range' };
+      }
+    }
+  }
+
+  // If primary joint has active movement, confidence is high
+  const score = maxPrimaryActivity > 15 ? 0.95 : 0.85;
+  return { isMatch: true, score };
+}
+
+/**
+ * Sliding Window Movement Pattern Validator
+ * Accumulates frame-by-frame validations over a sliding 350-500ms window
+ * to prevent transient noisy frames from causing false Type Mismatches.
+ */
+export class MovementPatternValidator {
+  constructor(patternSignature, windowMs = 450) {
+    this.patternSignature = patternSignature;
+    this.windowMs = windowMs;
+    this.history = []; // [{ timestampMs, isMatch, score, reason }]
+    this.minAngles = {};
+    this.maxAngles = {};
+  }
+
+  reset() {
+    this.history = [];
+    this.minAngles = {};
+    this.maxAngles = {};
+  }
+
+  recordFrame(features, now = Date.now()) {
+    if (!features) return { isMatch: true, score: 1.0 };
+
+    // Update running min/max angle excursions for each tracked joint
+    if (features.angles) {
+      for (const [joint, val] of Object.entries(features.angles)) {
+        if (typeof val === 'number') {
+          this.minAngles[joint] = Math.min(this.minAngles[joint] ?? val, val);
+          this.maxAngles[joint] = Math.max(this.maxAngles[joint] ?? val, val);
+        }
+      }
+    }
+
+    const excursions = {};
+    for (const joint of Object.keys(this.maxAngles)) {
+      excursions[joint] = (this.maxAngles[joint] || 0) - (this.minAngles[joint] || 0);
+    }
+
+    const validation = matchMovementPattern(features, this.patternSignature, excursions);
+
+    this.history.push({
+      timestampMs: now,
+      isMatch: validation.isMatch,
+      score: validation.score,
+      reason: validation.reason,
+    });
+
+    // Prune entries older than sliding window
+    const cutoff = now - this.windowMs;
+    this.history = this.history.filter(h => h.timestampMs >= cutoff);
+
+    // Track detection quality
+    const maxPrimary = Math.max(
+      ...(this.patternSignature?.primaryJoints || []).map(j => excursions[j] || 0),
+      0
+    );
+
+    // Evaluate window consensus:
+    // If mismatch is sustained across >= 65% of samples in window (minimum 4 samples)
+    if (this.history.length >= 4) {
+      const mismatchCount = this.history.filter(h => !h.isMatch).length;
+      if (mismatchCount / this.history.length >= 0.65) {
+        return {
+          isMatch: false,
+          score: validation.score,
+          reason: validation.reason,
+          detectionQuality: 'MISMATCH',
+        };
+      }
+    }
+
+    // Two distinct modes:
+    // 1. Weak detection / low amplitude oscillation (needs structure guide)
+    // 2. Clean high-ROM movement (high confidence, optimal swing)
+    let detectionQuality = 'OPTIMAL';
+    if (maxPrimary < 14) {
+      detectionQuality = 'WEAK_DETECTION';
+    } else if (validation.score >= 0.9 && maxPrimary >= 25) {
+      detectionQuality = 'CLEAN_HIGH_ROM';
+    }
+
+    return {
+      isMatch: true,
+      score: validation.score,
+      detectionQuality,
+      primaryJointActivity: maxPrimary,
+    };
+  }
+}
+

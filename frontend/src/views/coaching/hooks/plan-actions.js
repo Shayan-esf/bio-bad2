@@ -1,0 +1,246 @@
+import { buildDaysFromRoutineBank, goalsSync, makeTrainee, normalizeSupplements } from '@domains/coaching/lib/coach-trainees-model.js'
+import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
+import { exercisePicker } from '@app/sheets.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { useStore } from '@store/core/useStore.js'
+
+export function usePlanCompositionHandlers(scope) {
+  const { activeDayIdx, ghostCoach, selectedTrainee, setActiveDayIdx, setIsRoutineBankModalOpen, setTraineesList, toast, user } = scope
+
+  const handleOpenAddExercise = () => {
+      exercisePicker(pickedEx => {
+        if (!pickedEx) return
+        const exId = pickedEx.id
+        const exName = exerciseNameFor(pickedEx) || pickedEx.n || pickedEx.name || 'حرکت ورزشی'
+
+        setTraineesList(prevList =>
+          prevList.map(t => {
+            if (t.id !== selectedTrainee.id) return t
+            const days = [...(t.workoutDays || [])]
+            if (!days[activeDayIdx]) return t
+            const exercises = [...(days[activeDayIdx].exercises || [])]
+            exercises.push({
+              id: exId,
+              name: exName,
+              sets: 3,
+              reps: '10-12',
+              rpe: '8',
+              restSec: 90,
+              load: '',
+              cue: '',
+              setType: 'normal',
+            })
+            days[activeDayIdx] = { ...days[activeDayIdx], exercises }
+            return { ...t, workoutDays: days }
+          })
+        )
+        toast(`حرکت «${exName}» از کاتالوگ به جلسه اضافه شد.`)
+      }, { title: 'انتخاب حرکت از کاتالوگ بیوپاد' })
+    }
+
+  const handleOpenTemplateModal = () => {
+      setIsRoutineBankModalOpen(true)
+    }
+
+  const handleSelectStarterTemplate = tpl => {
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== selectedTrainee.id) return t
+          return {
+            ...t,
+            split: tpl.title.split('(')[0].trim(),
+            workoutDays: structuredClone(tpl.days),
+          }
+        })
+      )
+      setActiveDayIdx(0)
+      toast(`الگوی «${tpl.title}» روی برنامه شاگرد اعمال شد.`)
+    }
+
+  const handleSelectRoutineBankPlan = item => {
+      const importedDays = buildDaysFromRoutineBank(item)
+
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== selectedTrainee.id) return t
+          return {
+            ...t,
+            split: item.planTitleFa,
+            currentPlanName: item.planTitleFa,
+            workoutDays: importedDays,
+          }
+        })
+      )
+      setActiveDayIdx(0)
+      toast(`برنامه «${item.planTitleFa}» از بانک روتین‌ها با موفقیت درون‌ریزی شد!`)
+    }
+
+  const handleUpdateExerciseField = (exId, field, val) => {
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== selectedTrainee.id) return t
+          const days = [...(t.workoutDays || [])]
+          if (!days[activeDayIdx]) return t
+          const exercises = days[activeDayIdx].exercises.map(e =>
+            e.id === exId ? { ...e, [field]: val } : e
+          )
+          days[activeDayIdx] = { ...days[activeDayIdx], exercises }
+          return { ...t, workoutDays: days }
+        })
+      )
+    }
+
+  const handleRemoveExercise = exId => {
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== selectedTrainee.id) return t
+          const days = [...(t.workoutDays || [])]
+          if (!days[activeDayIdx]) return t
+          const exercises = days[activeDayIdx].exercises.filter(e => e.id !== exId)
+          days[activeDayIdx] = { ...days[activeDayIdx], exercises }
+          return { ...t, workoutDays: days }
+        })
+      )
+      toast('حرکت حذف شد.')
+    }
+
+  const handleAddWorkoutDay = () => {
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== selectedTrainee.id) return t
+          const days = [...(t.workoutDays || [])]
+          const newDayIdx = days.length + 1
+          days.push({
+            dayId: `d_${Date.now()}`,
+            title: `روز ${toPersianDigits(newDayIdx)}: جلسه تکمیلی`,
+            targetMuscles: 'تمرین کل بدن / مهارتی',
+            exercises: [],
+          })
+          return { ...t, workoutDays: days }
+        })
+      )
+      setActiveDayIdx((selectedTrainee.workoutDays || []).length)
+      toast('روز تمرینی جدید افزوده شد.')
+    }
+
+  const handleRemoveWorkoutDay = dayIdx => {
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== selectedTrainee.id) return t
+          const days = (t.workoutDays || []).filter((_, idx) => idx !== dayIdx)
+          return { ...t, workoutDays: days }
+        })
+      )
+      setActiveDayIdx(0)
+      toast('جلسه تمرینی حذف شد.')
+    }
+
+  const handleApplyWorkoutPlanToTrainee = (traineeId, workoutDays, splitTitle) => {
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== traineeId) return t
+          return {
+            ...t,
+            split: splitTitle || t.split,
+            workoutDays: structuredClone(workoutDays),
+          }
+        })
+      )
+    }
+
+  const handleApplyDietPlanToTrainee = (traineeId, dietData) => {
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== traineeId) return t
+          return {
+            ...t,
+            nutrition: {
+              ...t.nutrition,
+              targetCalories: dietData.targetCalories || t.nutrition.targetCalories,
+              proteinGrams: dietData.proteinGrams || t.nutrition.proteinGrams,
+              carbsGrams: dietData.carbsGrams || t.nutrition.carbsGrams,
+              fatsGrams: dietData.fatsGrams || t.nutrition.fatsGrams,
+              planTitle: dietData.title || t.nutrition.planTitle,
+            },
+          }
+        })
+      )
+    }
+
+  const handleApplySupplementsToTrainee = (traineeId, supplements) => {
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== traineeId) return t
+          const normalizedSupplements = normalizeSupplements(supplements)
+          return {
+            ...t,
+            nutrition: {
+              ...t.nutrition,
+              supplements: normalizedSupplements,
+            },
+          }
+        })
+      )
+    }
+
+  const handleSaveComprehensiveGoals = (roadmap) => {
+      if (!selectedTrainee) return
+      const coachLabel = ghostCoach?.name || user?.name || 'مربی رسمی بیوپاد'
+      const sync = goalsSync(selectedTrainee, roadmap, coachLabel, selectedTrainee.weightKg || 78)
+
+      // 1. Update Coach Local Trainees List
+      setTraineesList(prev =>
+        prev.map(t => (t.id === selectedTrainee.id ? { ...t, ...sync.traineePatch } : t))
+      )
+
+      // 2. Direct Sync into Global App Store for Trainee Active Session
+      useStore.getState().update(draft => {
+        if (!draft.goals) draft.goals = {}
+        const currentBw = draft.profile?.weight || draft.profile?.weightKg || selectedTrainee.weightKg || 78
+        const gg = roadmap.targetWeight
+          ? goalsSync(selectedTrainee, roadmap, coachLabel, currentBw)
+          : sync
+        const prevGoals = draft.goals
+        draft.goals = {
+          ...prevGoals,
+          ...gg.goalsDelta,
+          type: roadmap.goalType || prevGoals.type || 'fat_loss',
+          habits: { ...(prevGoals.habits || {}), ...gg.goalsDelta.habits },
+          measurements: { ...(prevGoals.measurements || {}), ...gg.goalsDelta.measurements },
+          performance: { ...(prevGoals.performance || {}), ...gg.goalsDelta.performance },
+        }
+
+        if (!draft.profile) draft.profile = {}
+        draft.profile.targetWeight = roadmap.targetWeight
+        draft.profile.targetWeightKg = roadmap.targetWeight
+        draft.profile.targetBodyFat = roadmap.targetBfp
+        draft.targetW = roadmap.targetWeight
+
+        if (roadmap.nutrition?.waterTargetLiters) {
+          draft.profile.dailyWaterMl = Math.round(roadmap.nutrition.waterTargetLiters * 1000)
+        }
+
+        if (gg.caloriesGoals) {
+          if (!draft.calories) draft.calories = {}
+          draft.calories.goals = gg.caloriesGoals
+        }
+        if (gg.nutritionMerge) {
+          draft.nutrition = {
+            ...(draft.nutrition || {}),
+            ...gg.nutritionMerge,
+          }
+        }
+      })
+
+      toast(`اهداف جامع شاگرد «${selectedTrainee.name}» در تمام ابعاد (وزن، کالری، تمرین، خواب) ثبت و با پروفایل او همگام‌سازی شد!`)
+    }
+
+  const handleAddTrainee = form => {
+      if (!form.name.trim()) return
+      const newTrainee = makeTrainee(form)
+      setTraineesList(prev => [newTrainee, ...prev])
+      toast(`شاگرد «${form.name}» ثبت شد.`)
+    }
+
+  return { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField }
+}

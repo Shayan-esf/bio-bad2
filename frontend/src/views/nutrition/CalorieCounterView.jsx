@@ -10,28 +10,30 @@ import CardIcon from '@shared/ui/CardIcon.jsx'
 import { Switch } from '@shared/ui/controls.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 
-// Sub-components
-import CaloriesTableBackground from './calories/components/CaloriesTableBackground.jsx'
-import CaloriesDateStrip from './calories/components/CaloriesDateStrip.jsx'
-import CaloriesOverviewCard from './calories/components/CaloriesOverviewCard.jsx'
-import CaloriesQuickActionsCard from './calories/components/CaloriesQuickActionsCard.jsx'
-import CaloriesLogSection from './calories/components/CaloriesLogSection.jsx'
-import CaloriesStreakCard from './calories/components/CaloriesStreakCard.jsx'
-import CaloriesBalanceTrendCard from './calories/components/CaloriesBalanceTrendCard.jsx'
-import CaloriesTrendCard from './calories/components/CaloriesTrendCard.jsx'
-import CaloriesBadgesCard from './calories/components/CaloriesBadgesCard.jsx'
-import CaloriesVideoCard from './calories/components/CaloriesVideoCard.jsx'
-import ShareSummaryDialog from './calories/components/ShareSummaryDialog.jsx'
-import CaloriesPreviewDialog from './calories/components/CaloriesPreviewDialog.jsx'
-
-// Flows & Sheets
-import FoodScanFlow from './calories/flows/FoodScanFlow.jsx'
-import ManualEntryFlow from './calories/flows/ManualEntryFlow.jsx'
-import PortionSheet from './calories/flows/PortionSheet.jsx'
-import MealSuggestionSheet from './calories/flows/MealSuggestionSheet.jsx'
-import GoalsSheet from './calories/flows/GoalsSheet.jsx'
+// Sub-components & Flows from domain
+import {
+  CaloriesTableBackground,
+  CaloriesDateStrip,
+  CaloriesOverviewCard,
+  CaloriesQuickActionsCard,
+  CaloriesLogSection,
+  CaloriesStreakCard,
+  CaloriesBalanceTrendCard,
+  CaloriesTrendCard,
+  CaloriesBadgesCard,
+  CaloriesVideoCard,
+  ShareSummaryDialog,
+  CaloriesPreviewDialog,
+  FoodScanFlow,
+  ManualEntryFlow,
+  PortionSheet,
+  MealSuggestionSheet,
+  GoalsSheet,
+  getTodayRegimen,
+  syncRegimenToGoals,
+  populateDayWithRegimen,
+} from '@domains/nutrition/index.js'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
-import { getTodayRegimen, syncRegimenToGoals, populateDayWithRegimen } from '@domains/nutrition/lib/diet/diet-service.js'
 import ComingSoonView from '@shared/ui/ComingSoonView.jsx'
 
 export default function CalorieCounterView() {
@@ -220,7 +222,7 @@ export default function CalorieCounterView() {
 
   const handleOpenScan = (slot = 'lunch') => {
     setTargetSlot(slot)
-    setShowScanComingSoon(true)
+    setActiveFlow('scan')
   }
 
   const handleOpenManual = (slot = 'lunch') => {
@@ -582,6 +584,8 @@ export default function CalorieCounterView() {
         {activeFlow === 'scan' && (
           <FoodScanFlow
             initialSlot={targetSlot}
+            dayTotals={dayTotals}
+            targetKcal={goals.targetKcal || 2000}
             onClose={() => setActiveFlow(null)}
             onConfirmLog={handleConfirmScanItems}
           />

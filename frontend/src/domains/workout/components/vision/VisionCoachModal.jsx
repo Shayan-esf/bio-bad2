@@ -31,6 +31,7 @@ const PHASE_META = {
   ECCENTRIC:  { label: 'فاز پایین رفتن', chip: 'bg-sky-500/[0.12] text-sky-700 dark:bg-sky-500/15 dark:text-sky-300', dot: 'bg-sky-500' },
   INFLECTION: { label: 'نقطه اوج',        chip: 'bg-amber-500/[0.12] text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', dot: 'bg-amber-500' },
   CONCENTRIC: { label: 'فاز بالا آمدن',  chip: 'bg-orange-500/[0.12] text-orange-700 dark:bg-orange-500/15 dark:text-orange-300', dot: 'bg-orange-500' },
+  REJECTED:   { label: 'مغایرت با برنامه', chip: 'bg-rose-500/[0.15] text-rose-700 dark:bg-rose-500/20 dark:text-rose-300', dot: 'bg-rose-500' },
 };
 
 // A side bend has no "lowering" and "pressing" — it folds and unfolds at the waist.
@@ -79,6 +80,7 @@ export default function VisionCoachModal({
   const [phase, setPhase] = useState('workout'); // 'workout' | 'rest' | 'done'
   const [restRemaining, setRestRemaining] = useState(restSec);
   const [currentSet, setCurrentSet] = useState(currentSetIdx);
+  const [showGuide, setShowGuide] = useState(false);
   const restIntervalRef = useRef(null);
 
   // Summary of the set just finished (shown during rest and on the finish card)
@@ -130,11 +132,23 @@ export default function VisionCoachModal({
 
   // ── rep handlers ──────────────────────────────────────────────────
   const handleRepComplete = useCallback((repData, count) => {
-    voiceCoach.announceRep(count);
-    const full = repData.isFullRom;
-    setRepFlash(full ? 'full' : 'partial');
+    const isClean = repData.isCleanHighRom || repData.status === 'PERFECT';
+    const isPartial = repData.status === 'PARTIAL' || !repData.isFullRom;
+
+    voiceCoach.announceRep(count, isClean);
+
+    if (isClean) {
+      setRepFlash('full');
+      showCue('تکرار بی‌نقص با دامنه کامل! 🔥', 'success');
+    } else if (isPartial) {
+      setRepFlash('partial');
+      voiceCoach.announcePartialRep();
+      showCue('تکرار ناقص (دامنه ناکافی) ⚠️', 'warning');
+    } else {
+      setRepFlash('full');
+      showCue('دامنه کامل شد! ✓', 'success');
+    }
     setTimeout(() => setRepFlash(null), 600);
-    showCue(full ? 'دامنه کامل شد! ✓' : 'دامنه ناقص ⚠️', full ? 'success' : 'warning');
   }, [showCue]);
 
   const handleFault = useCallback((faultId, faultMeta) => {
@@ -142,6 +156,11 @@ export default function VisionCoachModal({
     voiceCoach.announceFault(cue);
     showCue(cue, 'error');
   }, [showCue]);
+
+  const handleTypeMismatch = useCallback((validation) => {
+    voiceCoach.announceTypeMismatch(exerciseName);
+    showCue(`مغایرت حرکت! لطفاً ${exerciseName || 'حرکت برنامه‌ریزی‌شده'} را اجرا کنید`, 'error');
+  }, [exerciseName, showCue]);
 
   const handleSetFinished = useCallback((summary) => {
     voiceCoach.announceSetFinished(summary.completedReps);
@@ -184,6 +203,7 @@ export default function VisionCoachModal({
     facingMode,
     onRepComplete: handleRepComplete,
     onFault: handleFault,
+    onTypeMismatch: handleTypeMismatch,
     onSetFinished: handleSetFinished,
     enabled: phase === 'workout',
   });
@@ -399,6 +419,15 @@ export default function VisionCoachModal({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button type="button" onClick={() => setShowGuide(g => !g)}
+              aria-label="راهنمای ساختار حرکت"
+              title="ساختار بیومکانیک و زوایای هدف"
+              className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-all hover:scale-105
+                ${showGuide
+                  ? 'bg-sky-500 text-white border-sky-600 shadow-md shadow-sky-500/25'
+                  : 'bg-black/[0.04] border-black/[0.07] text-slate-600 hover:bg-black/[0.07] dark:bg-white/[0.06] dark:border-white/[0.1] dark:text-slate-200'}`}>
+              <Icon name="info" />
+            </button>
             <button type="button" onClick={() => setVoiceEnabled(v => !v)}
               aria-label={voiceEnabled ? t('قطع صدا') : t('پخش صدا')}
               aria-pressed={voiceEnabled}
@@ -448,6 +477,7 @@ export default function VisionCoachModal({
           <PoseCanvas
             landmarks={poseData.landmarks}
             currentAngle={poseData.currentAngle}
+            targetAngle={rule?.thresholds?.fullRom || null}
             activeJoints={activeJoints}
             focus={focus}
             mirrored={facingMode === 'user'}
@@ -494,6 +524,91 @@ export default function VisionCoachModal({
               </span>
               <span className="max-w-[300px] leading-relaxed">{error}</span>
               <Button size="sm" onClick={startCamera}>{t('تلاش مجدد')}</Button>
+            </div>
+          )}
+
+          {/* Program-constrained validation: Type Mismatch alert banner */}
+          {(poseData.patternMismatch || poseData.state === 'REJECTED') && (
+            <div className="absolute top-3 left-3 right-3 z-30 rounded-2xl p-3
+              bg-rose-600/95 text-white shadow-xl shadow-rose-950/40 border border-white/20
+              flex items-center gap-3">
+              <span className="grid place-items-center w-8 h-8 rounded-xl bg-white/20 shrink-0">
+                <Icon name="warning" size={18} />
+              </span>
+              <div className="flex flex-col min-w-0">
+                <span className="text-[12px] font-black leading-tight">مغایرت حرکت با برنامه!</span>
+                <span className="text-[11px] text-white/90 leading-tight">
+                  لطفاً حرکت <strong>{exerciseName || 'برنامه‌ریزی‌شده'}</strong> را اجرا کنید. شمارش متوقف شد.
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Biomechanical Structure Guide Overlay */}
+          {showGuide && (
+            <div className="absolute inset-4 z-40 rounded-2xl p-4 overflow-y-auto
+              bg-slate-950/92 backdrop-blur-md text-white border border-white/15 shadow-2xl animate-[fadeIn_0.2s_ease-out]">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="grid place-items-center w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400">
+                    <Icon name="sparkles" size={16} />
+                  </span>
+                  <h3 className="text-[14px] font-black">ساختار بیومکانیک حرکت</h3>
+                </div>
+                <button type="button" onClick={() => setShowGuide(false)}
+                  className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center hover:bg-white/20">
+                  <Icon name="xmark" size={14} />
+                </button>
+              </div>
+
+              <div className="mt-3 space-y-2.5 text-[12px] leading-relaxed">
+                <div className="rounded-xl bg-white/[0.05] p-2.5">
+                  <span className="text-[10.5px] font-bold text-sky-400 block mb-1">مفاصل درگیر اصلی:</span>
+                  <p className="text-slate-200">
+                    {(rule?.patternSignature?.primaryJoints || [rule?.primaryJoint || 'مفصل اصلی']).join(' ، ')}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-white/[0.05] p-2.5">
+                  <span className="text-[10.5px] font-bold text-emerald-400 block mb-1">زاویه شروع و دامنه کامل:</span>
+                  <div className="flex justify-between text-[11px] text-slate-300">
+                    <span>حالت شروع: {rule?.thresholds?.readyAngle || 165}°</span>
+                    <span>عمق کامل (ROM 100%): {rule?.thresholds?.fullRom || 85}°</span>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-white/[0.05] p-2.5">
+                  <span className="text-[10.5px] font-bold text-amber-400 block mb-1">مفاصل ممنوعه (تشخیص مغایرت):</span>
+                  <p className="text-slate-300 text-[11.5px]">
+                    {(rule?.patternSignature?.forbiddenDominantJoints || []).join(' ، ') || 'ندارد'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Weak Detection / Amplitude Guidance Banner */}
+          {!isModelLoading && !error && isCameraActive && poseData.poseVisible && poseData.patternValidation?.detectionQuality === 'WEAK_DETECTION' && (
+            <div className="absolute bottom-3 left-3 right-3 z-20 rounded-2xl px-3 py-2
+              bg-sky-500/90 text-white shadow-lg backdrop-blur-sm border border-white/20
+              flex items-center justify-between text-[11.5px] font-bold">
+              <span>نوسان کم یا تشخیص ضعیف — دامنه حرکت را عمیق‌تر کنید</span>
+              <button
+                type="button"
+                onClick={() => setShowGuide(true)}
+                className="px-2 py-0.5 rounded-lg bg-white/20 text-[10.5px] hover:bg-white/30"
+              >
+                راهنما
+              </button>
+            </div>
+          )}
+
+          {/* Clean High-ROM Indicator */}
+          {!isModelLoading && !error && isCameraActive && poseData.patternValidation?.detectionQuality === 'CLEAN_HIGH_ROM' && (
+            <div className="absolute top-14 left-3 z-20 rounded-full px-2.5 py-1
+              bg-emerald-500/85 text-white text-[10px] font-black shadow-md flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+              دامنه و فرم استاندارد ✓
             </div>
           )}
 

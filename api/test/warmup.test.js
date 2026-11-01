@@ -8,9 +8,9 @@ const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-warmup-'));
 process.env.DATA_DIR = DIR;
 fs.writeFileSync(path.join(DIR, 'secret'), 'x'.repeat(64));
 
-const cfgStore = await import('../coach/config.js');
-const { warmOnce } = await import('../coach/warmup.js');
-const { buildPromptParts } = await import('../coach/core/prompt.js');
+const cfgStore = await import('../modules/coach/config.js');
+const { warmOnce } = await import('../modules/coach/warmup.js');
+const { buildPromptParts } = await import('../modules/coach/core/prompt.js');
 
 test('warmup pings the compatible endpoint once per chat kind, with the real rules prefix', async t => {
   cfgStore.reset();

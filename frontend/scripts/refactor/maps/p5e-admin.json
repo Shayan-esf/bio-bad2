@@ -1,0 +1,135 @@
+[
+  {
+    "wave": "P5 wave E — admin panel",
+    "date": "2026-10-31",
+    "kind": "extraction (no file moves; entry paths and exports unchanged)",
+    "from": "src/views/admin/AdminSubscription.jsx",
+    "to": "src/domains/subscription/lib/admin-subscription.js",
+    "moved": ["PROTECTED_TIER_IDS", "DEFAULT_ADMIN_COUPONS", "calcHalfYearPrice", "buildCustomTier", "normalizeCoupon", "toggleFeatureAt", "setFeatureTextAt", "removeFeatureAt"],
+    "note": "store-free pricing/coupon/tier helpers"
+  },
+  {
+    "from": "src/views/admin/AdminSubscription.jsx",
+    "to": "src/views/admin/tabs/CouponsPanel.jsx",
+    "moved": ["coupons panel (local add form + coupon rows)"]
+  },
+  {
+    "from": "src/views/admin/AdminSubscription.jsx",
+    "to": "src/views/admin/tabs/TierEditor.jsx",
+    "moved": ["tier editor (fields, feature list, auto half-year price)", "COLOR_PRESETS"]
+  },
+  {
+    "from": "src/views/admin/tabs/AdminAnnouncementsTab.jsx",
+    "to": "src/shared/lib/time/expires.js",
+    "moved": ["computeExpiresAt"],
+    "note": "preset/ISO → expiry timestamp, now injected for tests"
+  },
+  {
+    "from": "src/views/admin/tabs/AdminAnnouncementsTab.jsx",
+    "to": "src/views/admin/tabs/AnnouncementPreviewCard.jsx",
+    "moved": ["live preview card (dismiss, expand, audience/mode labels)"]
+  },
+  {
+    "from": "src/views/admin/tabs/AdminArticlesTab.jsx",
+    "to": "src/data/admin/articles-meta.js",
+    "moved": ["INAPP_PAGES", "CATEGORY_MAP"],
+    "note": "INAPP_PAGES and CATEGORY_MAP stay named re-exports of AdminArticlesTab.jsx"
+  },
+  {
+    "from": "src/views/admin/tabs/AdminArticlesTab.jsx",
+    "to": "src/views/admin/tabs/ArticleFormSheet.jsx",
+    "moved": ["article create/edit sheet"]
+  },
+  {
+    "from": "src/views/admin/tabs/AdminArticlesTab.jsx",
+    "to": "src/views/admin/tabs/InAppArticleCard.jsx",
+    "moved": ["in-app article row card"],
+    "note": "host handlers passed as props (toggleStatus, openFormModal, deleteArticle)"
+  },
+  {
+    "from": "src/views/admin/tabs/AdminArticlesTab.jsx",
+    "to": "src/views/admin/tabs/CmsArticleCard.jsx",
+    "moved": ["CMS article row card"],
+    "note": "host handlers passed as props"
+  },
+  {
+    "from": "src/views/admin/tabs/AdminAnalyticsTab.jsx",
+    "to": "src/views/admin/tabs/AnalyticsRenewalsTab.jsx",
+    "moved": ["renewals sub-tab (list + search)"]
+  },
+  {
+    "from": "src/views/admin/tabs/AdminExercisesTab.jsx",
+    "to": "src/views/admin/tabs/ExerciseCatalogList.jsx",
+    "moved": ["filtered/visible catalog list (cards, chips, load more)"]
+  },
+  {
+    "from": "src/views/admin/tabs/ExerciseFormModal.jsx",
+    "to": "src/views/admin/tabs/exercise-form/InstructionsTab.jsx",
+    "moved": ["instructions step form"]
+  },
+  {
+    "from": "src/views/admin/tabs/ExerciseFormModal.jsx",
+    "to": "src/views/admin/tabs/exercise-form/MediaTab.jsx",
+    "moved": ["media step form (image/video upload, YouTube link)"]
+  },
+  {
+    "from": "src/views/admin/tabs/AdminGymOwnersTab.jsx",
+    "to": "src/views/admin/tabs/AddEditGymSheet.jsx",
+    "moved": ["add/edit gym sheet"],
+    "note": "re-exported by AdminGymOwnersTab.jsx for ConnectedGymsView"
+  },
+  {
+    "from": "src/views/admin/tabs/AdminGymOwnersTab.jsx",
+    "to": "src/views/admin/tabs/ReviewGymDraftSheet.jsx",
+    "moved": ["draft review sheet"],
+    "note": "re-exported by AdminGymOwnersTab.jsx"
+  },
+  {
+    "from": "src/views/admin/tabs/GymDetailsFields.jsx",
+    "to": "src/domains/membership/lib/gym-detail.js",
+    "moved": ["DEFAULT_SESSIONS", "DEFAULT_PEAK_HOURS", "detailFromGym", "detailPayload"],
+    "note": "detailFromGym/detailPayload stay re-exports of GymDetailsFields.jsx for the gym-profile editors"
+  },
+  {
+    "from": "src/views/admin/tabs/GymDetailsFields.jsx",
+    "to": "src/views/admin/tabs/GymDetailsPrimitives.jsx",
+    "moved": ["TONES", "Block", "ToggleRow"]
+  },
+  {
+    "from": "src/views/admin/tabs/GymDetailsFields.jsx",
+    "to": "src/views/admin/tabs/gym-detail/PlansSection.jsx",
+    "moved": ["plans & tuition management block"]
+  },
+  {
+    "from": "src/views/admin/tabs/AdminCoachesTab.jsx",
+    "to": "src/views/admin/tabs/CoachesListPanel.jsx",
+    "moved": ["coaches list / filters / rows"]
+  },
+  {
+    "from": "src/views/admin/tabs/AdminCoachesTab.jsx",
+    "to": "src/views/admin/tabs/CoachProfileRequestsPanel.jsx",
+    "moved": ["profile-change request queue + review"]
+  },
+  {
+    "from": "src/views/admin/tabs/AdminCoachesTab.jsx",
+    "to": "src/views/admin/tabs/CoachStudentRequestsPanel.jsx",
+    "moved": ["student-link request queue"]
+  },
+  {
+    "from": "src/views/admin/tabs/AdminRoutinesTab.jsx",
+    "to": "src/views/admin/tabs/RoutineProgramModal.jsx",
+    "moved": ["routine program modal"],
+    "note": "CustomSelect now comes from views/admin/components/CustomSelect.jsx"
+  },
+  {
+    "from": "src/views/admin/Admin.jsx",
+    "to": "src/views/admin/components/UserDetail.jsx",
+    "moved": ["user detail pane (subscription, password, ban, ghost, badge)"]
+  },
+  {
+    "from": "src/views/admin/Admin.jsx",
+    "to": "src/views/admin/components/ResetCodeSheet.jsx",
+    "moved": ["reset-code sheet"],
+    "note": "opened from UserDetail"
+  }
+]

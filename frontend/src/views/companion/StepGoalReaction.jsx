@@ -1,24 +1,8 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { getGoalReaction } from '@domains/companion/lib/onboarding-data.jsx'
 
-export function getGoalReaction(goal = 'lose_weight') {
-  if (goal === 'gain_weight') {
-    return {
-      title: 'کمی قوی‌تر.',
-      subtitle: 'هر روز، کمی بهتر.',
-    }
-  }
-  if (goal === 'maintain') {
-    return {
-      title: 'متعادل و پایدار.',
-      subtitle: 'هر روز، کمی بهتر.',
-    }
-  }
-  return {
-    title: 'کمی سبک‌تر.',
-    subtitle: 'هر روز، کمی بهتر.',
-  }
-}
+
 
 export default function StepGoalReaction({
   goal = 'lose_weight',

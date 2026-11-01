@@ -7,7 +7,7 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import { Button } from '@shared/ui/controls.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
-import ChallengesView from '@views/challenges/ChallengesView.jsx'
+import { ChallengesView } from '@domains/challenges/index.js'
 
 export { bwSheet, weighInsSheet, bwDeltaColor, goalSheet, goalHubSheet, legacyGoalSheet } from '@domains/weight/sheets/index.js'
 export { barWeightSheet, plateInventorySheet, dumbbellInventorySheet, detailTags, exerciseDetailSheet, exerciseHistorySheet, addToRoutineSheet, customExSheet, deleteCustomEx, exercisePicker, swapActiveWorkoutExercise, equipmentProfileSheet, exConfigSheet, glyphPicker, effortPickerSheet } from '@domains/exercises/sheets/index.js'

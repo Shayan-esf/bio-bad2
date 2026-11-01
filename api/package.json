@@ -8,7 +8,9 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "routes:check": "node scripts/route-inventory.mjs --check",
+    "routes:update": "node scripts/route-inventory.mjs --update"
   },
   "dependencies": {
     "@simplewebauthn/server": "^13.1.1",

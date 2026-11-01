@@ -1,0 +1,91 @@
+[
+  {
+    "wave": "P5 wave G — assistant + coach",
+    "date": "2026-10-30",
+    "kind": "split (entry paths and exports unchanged; view pages mount domain parts)",
+    "from": "src/views/assistant/AiAssistantView.jsx",
+    "to": "src/domains/assistant/lib/",
+    "moved": [
+      "assistant-prompt-bank.js",
+      "assistant-router.js",
+      "assistant-api.js",
+      "assistant-exercise-matcher.js",
+      "message cleaning / time + shortcut helpers"
+    ],
+    "note": "pure assistant logic, store-free"
+  },
+  {
+    "from": "src/views/assistant/AiAssistantView.jsx",
+    "to": "src/domains/assistant/components/",
+    "moved": [
+      "AssistantHud.jsx",
+      "AssistantWelcome.jsx",
+      "AssistantMessageList.jsx",
+      "AssistantComposer.jsx",
+      "AssistantHistorySheet.jsx",
+      "AssistantPromptSheet.jsx",
+      "AssistantExerciseCard.jsx",
+      "AssistantUiBank.jsx",
+      "AssistantHeader.jsx",
+      "FormattedAssistantMessage.jsx"
+    ],
+    "note": "the duplicate HUD copy was deduplicated while splitting"
+  },
+  {
+    "from": "src/views/assistant/AiAssistantView.jsx",
+    "to": "src/domains/assistant/hooks/useAiAssistant.js",
+    "moved": ["useChatStream", "useChatSessions", "usePinnedAdvice", "useAdminModelPicker", "useLiveWorkoutContext", "useVirtualKeyboardOffset"],
+    "note": "store-coupled hooks kept together with the assistant domain"
+  },
+  {
+    "from": "src/views/coaching/CoachTraineesView.jsx",
+    "to": "src/domains/coaching/lib/coach-trainees-model.js",
+    "moved": [
+      "filterTrainees",
+      "punchSessionQuota",
+      "extendTraineePlan",
+      "buildWeekPlanFromDays",
+      "buildDaysFromRoutineBank",
+      "mergeServerTrainee",
+      "makeTrainee",
+      "nutritionSync",
+      "goalsSync",
+      "normalizeSupplements"
+    ],
+    "note": "store-free model extracted in the 2026-11-01 cleanup; colocated tests"
+  },
+  {
+    "from": "src/views/coaching/CoachTraineesView.jsx",
+    "to": "src/domains/coaching/lib/coach-trainees-data.js",
+    "moved": ["INITIAL_TRAINEES", "INITIAL_CLASSES", "EMPTY_LOGS", "EMPTY_SUB"],
+    "note": "static sample data"
+  },
+  {
+    "from": "src/views/coaching/CoachTraineesView.jsx",
+    "to": "src/views/coaching/hooks/useCoachTrainees.js",
+    "moved": ["useCoachTrainees"],
+    "note": "state/effects/toast/api wiring stays view-local; the hook surface is unchanged"
+  },
+  {
+    "from": "src/views/coaching/CoachTraineesView.jsx",
+    "to": "src/domains/coaching/components/",
+    "moved": [
+      "CoachBrowsePanel.jsx",
+      "CoachBioPadBanner.jsx",
+      "CoachKpiRibbon.jsx",
+      "CoachActionCenterCard.jsx",
+      "CoachRequestModal.jsx",
+      "CoachSessionQuotaBanner.jsx",
+      "SuggestedCoachCard.jsx",
+      "CoachGalleryBento.jsx",
+      "DedicatedCoachSheet.jsx"
+    ],
+    "note": "shared coach cards/sheets live in the coaching domain"
+  },
+  {
+    "from": "src/views/coaching/CoachTraineesView.jsx",
+    "to": "src/domains/coaching/lib/coach/coach-api.js",
+    "moved": ["inline fetch calls"],
+    "note": "one api module for coach requests/trainees"
+  }
+]

@@ -1,17 +1,7 @@
 import { motion } from 'framer-motion'
+import { OCCUPATION_OPTIONS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const OCCUPATION_OPTIONS = [
-  { id: 'student', label: 'دانش‌آموز یا دانشجو' },
-  { id: 'desk_job', label: 'کارمند پشت میز' },
-  { id: 'physical_job', label: 'کار ایستاده یا فیزیکی' },
-  { id: 'business_owner', label: 'صاحب کسب‌وکار' },
-  { id: 'homemaker', label: 'خانه‌دار' },
-  { id: 'shift_worker', label: 'شیفتی' },
-  { id: 'retired', label: 'بازنشسته' },
-  { id: 'job_seeker', label: 'دنبال فرصت تازه‌ام' },
-  { id: 'life_transition', label: 'مرحلهٔ تازه‌ای از زندگی' },
-  { id: 'other', label: 'یه چیز دیگه' },
-]
+
 
 export default function StepOccupation({
   occupation = 'student',

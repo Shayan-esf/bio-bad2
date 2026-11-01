@@ -1,14 +1,8 @@
 import { motion } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
+import { ALLERGY_ITEMS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const ALLERGY_ITEMS = [
-  { id: 'gluten', label: 'گلوتن' },
-  { id: 'dairy', label: 'لبنیات' },
-  { id: 'nuts', label: 'آجیل' },
-  { id: 'egg', label: 'تخم‌مرغ' },
-  { id: 'seafood', label: 'غذای دریایی' },
-  { id: 'none', label: 'هیچ‌کدوم' },
-]
+
 
 export default function StepFoodAllergies({
   allergies = [],

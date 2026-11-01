@@ -16,8 +16,19 @@ import { useMediaPicker } from '@domains/media/components/CustomMediaField.jsx'
 import { Button } from '@shared/ui/controls.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits, isFaLang } from '@shared/lib/i18n/persian-date.js'
-import ProgressPhotosShareDialog from './dialogs/ProgressPhotosShareDialog.jsx'
-import ProgressPhotosInfoDialog from './dialogs/ProgressPhotosInfoDialog.jsx'
+import {
+  ProgressPhotosShareDialog,
+  ProgressPhotosInfoDialog,
+  ProgressPhotosHeader,
+  ProgressPhotosMetricsGrid,
+  CompanionPhotoAdvisor,
+  ProgressPhotosFilterBar,
+  ProgressPhotoCard,
+  ProgressPhotoUploadModal,
+  ProgressPhotoDetailModal,
+  ProgressCompareAdvancedModal,
+  BatchCoachShareModal,
+} from '@domains/stats/index.js'
 
 // Subcomponents & Features
 import {
@@ -28,15 +39,6 @@ import {
   filterProgressPhotos,
   ensureCheckinWorkoutForToday,
 } from '@domains/stats/lib/progress-photos-meta.js'
-import ProgressPhotosHeader from './components/progress-photos/ProgressPhotosHeader.jsx'
-import ProgressPhotosMetricsGrid from './components/progress-photos/ProgressPhotosMetricsGrid.jsx'
-import CompanionPhotoAdvisor from './components/progress-photos/CompanionPhotoAdvisor.jsx'
-import ProgressPhotosFilterBar from './components/progress-photos/ProgressPhotosFilterBar.jsx'
-import ProgressPhotoCard from './components/progress-photos/ProgressPhotoCard.jsx'
-import ProgressPhotoUploadModal from '@domains/stats/components/progress-photos/ProgressPhotoUploadModal.jsx'
-import ProgressPhotoDetailModal from './components/progress-photos/ProgressPhotoDetailModal.jsx'
-import ProgressCompareAdvancedModal from './components/progress-photos/ProgressCompareAdvancedModal.jsx'
-import BatchCoachShareModal from './components/progress-photos/BatchCoachShareModal.jsx'
 
 const toast = m => useUI.getState().toast(m)
 

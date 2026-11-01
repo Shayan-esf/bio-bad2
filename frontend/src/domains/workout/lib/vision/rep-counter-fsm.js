@@ -12,6 +12,7 @@ export const FSM_STATES = {
   ECCENTRIC: 'ECCENTRIC',
   INFLECTION: 'INFLECTION',
   CONCENTRIC: 'CONCENTRIC',
+  REJECTED: 'REJECTED',
 };
 
 // A calibrated metric is only allowed to shift by this much: enough for a phone propped at
@@ -32,6 +33,7 @@ export class RepCounterFSM {
     this.onStateChange = options.onStateChange || (() => {});
     this.onSetFinished = options.onSetFinished || (() => {});
     this.onProgress = options.onProgress || (() => {});
+    this.onTypeMismatch = options.onTypeMismatch || (() => {});
 
     this.state = FSM_STATES.IDLE;
     this.repCount = 0;
@@ -48,7 +50,9 @@ export class RepCounterFSM {
     // Inactivity / auto-complete tracking
     this.readySince = 0;
     this.lastMovementTime = Date.now();
+    this.lastFrameTime = 0;
     this.isSetCompleted = false;
+    this.isPaused = false;
     // A rep may only begin from the start position. Without this, the tail of the return
     // that ended the last rep is itself past the "moved off the start" line and starts a
     // phantom rep — the athlete sees the counter jump while doing nothing.
@@ -141,15 +145,80 @@ export class RepCounterFSM {
    * @param {number} rawAngle Measured joint angle / torso tilt, as read from the camera
    * @param {Array<string>} activeFaults Any faults detected on this frame
    * @param {number} now Timestamp in ms
+   * @param {{ isMatch: boolean, score: number, reason?: string }} patternValidation
+   * @param {boolean} poseVisible Whether athlete's required joints are currently tracked in frame
    */
-  update(rawAngle, activeFaults = [], now = Date.now()) {
+  update(
+    rawAngle,
+    activeFaults = [],
+    now = Date.now(),
+    patternValidation = { isMatch: true, score: 1.0 },
+    poseVisible = true,
+  ) {
     if (this.isSetCompleted) return;
+
+    // Off-frame auto-pause handling:
+    // If athlete leaves camera frame, freeze ready timeout by shifting readySince.
+    if (!poseVisible) {
+      if (this.lastFrameTime && this.readySince > 0) {
+        const delta = Math.max(0, now - this.lastFrameTime);
+        this.readySince += delta;
+      }
+      this.lastFrameTime = now;
+      this.isPaused = true;
+      return;
+    }
+    this.isPaused = false;
+    this.lastFrameTime = now;
+
+    // Type Mismatch validation: If movement does not match planned exercise signature,
+    // transition to REJECTED and block rep counting.
+    if (patternValidation && patternValidation.isMatch === false) {
+      if (this.state !== FSM_STATES.REJECTED && this.state !== FSM_STATES.IDLE) {
+        this.currentRepFaults.clear();
+        this.returnedToStart = false;
+        this.setState(FSM_STATES.REJECTED);
+        this.onTypeMismatch(patternValidation);
+      }
+      this.onProgress({
+        state: FSM_STATES.REJECTED,
+        currentAngle: rawAngle,
+        romPct: 0,
+        repCount: this.repCount,
+        targetReps: this.targetReps,
+        patternMismatch: true,
+        patternValidation,
+      });
+      return;
+    }
 
     // `angle` is what the state machine reasons about (baseline-corrected); `rawAngle`
     // is what the athlete is shown, so the HUD never displays an invented number.
     const angle = this.calibrate(rawAngle);
     const t = this.thresholds;
     const isDecreasingMotion = this.isDecreasingMotion;
+
+    // Recover from REJECTED when pattern matches again and user returns to start
+    if (this.state === FSM_STATES.REJECTED) {
+      const isBackToStart = isDecreasingMotion
+        ? angle >= t.readyAngle - 8
+        : angle <= t.readyAngle + 8;
+      if (isBackToStart) {
+        this.readySince = now;
+        this.returnedToStart = true;
+        this.setState(FSM_STATES.READY);
+      } else {
+        this.onProgress({
+          state: FSM_STATES.REJECTED,
+          currentAngle: rawAngle,
+          romPct: 0,
+          repCount: this.repCount,
+          targetReps: this.targetReps,
+          patternMismatch: false,
+        });
+        return;
+      }
+    }
 
     // Calculate ROM progress percentage
     const romPct = calculateRomPct(angle, t.readyAngle, t.fullRom);
@@ -268,19 +337,45 @@ export class RepCounterFSM {
           const repRomPct = calculateRomPct(peakAngle, t.readyAngle, t.fullRom);
           const isFullRom = isDecreasingMotion ? peakAngle <= t.parallelRom : peakAngle >= t.parallelRom;
 
+          // Partial rep evaluation: if ROM < 85% or severe form errors detected
+          const isPartial = !isFullRom || repRomPct < 85;
+          const isCleanHighRom = isFullRom && repRomPct >= 92 && this.currentRepFaults.size === 0;
+          const status = isPartial ? 'PARTIAL' : (isCleanHighRom ? 'PERFECT' : 'VALID');
+
+          // Compute individual rep Form Score (0-100)
+          let formScore = 100;
+          if (repRomPct < 90) {
+            formScore -= Math.round((90 - repRomPct) * 0.5);
+          }
+          formScore -= this.currentRepFaults.size * 8;
+          if (isCleanHighRom) formScore = 100;
+          formScore = Math.max(20, Math.min(100, formScore));
+
           const eccentricSec = Number(Math.max(0.1, (this.inflectionTime - this.eccentricStartTime) / 1000).toFixed(1));
           const concentricSec = Number(Math.max(0.1, (now - this.inflectionTime) / 1000).toFixed(1));
 
           const repData = {
+            repIndex: this.repCount,
             repNumber: this.repCount,
+            status,
+            quality: isCleanHighRom ? 'CLEAN_HIGH_ROM' : (isPartial ? 'PARTIAL_ROM' : 'STANDARD_ROM'),
+            formScore,
             romPct: repRomPct,
-            isFullRom,
+            isFullRom: !isPartial,
+            isCleanHighRom,
             minAngle: this.currentMinAngle,
             maxAngle: this.currentMaxAngle,
             eccentricSec,
             concentricSec,
             durationSec: Number((eccentricSec + concentricSec).toFixed(1)),
+            phaseDurations: {
+              eccentric: Math.round(eccentricSec * 1000),
+              concentric: Math.round(concentricSec * 1000),
+            },
+            errors: Array.from(this.currentRepFaults),
             faults: Array.from(this.currentRepFaults),
+            patternMatchScore: patternValidation?.score ?? 1.0,
+            timestamp: new Date().toISOString(),
           };
 
           this.repsHistory.push(repData);
@@ -330,12 +425,20 @@ export class RepCounterFSM {
     const totalEccentric = this.repsHistory.reduce((a, r) => a + r.eccentricSec, 0);
     const totalConcentric = this.repsHistory.reduce((a, r) => a + r.concentricSec, 0);
     const count = Math.max(1, this.repsHistory.length);
+    const totalFormScore = this.repsHistory.reduce((a, r) => a + (r.formScore ?? 90), 0);
+    const perfectReps = this.repsHistory.filter(r => r.status === 'PERFECT' || r.isCleanHighRom).length;
+    const validReps = this.repsHistory.filter(r => r.status === 'VALID' || r.status === 'PERFECT').length;
+    const partialReps = this.repsHistory.filter(r => r.status === 'PARTIAL').length;
 
     const summary = {
       completedReps: this.repCount,
+      validReps,
+      perfectReps,
+      partialReps,
       targetReps: this.targetReps,
       reps: this.repsHistory,
       averageRomPct: Math.round(this.repsHistory.reduce((a, r) => a + r.romPct, 0) / count),
+      formScore: Math.round(totalFormScore / count),
       tempo: {
         avgEccentricSec: Number((totalEccentric / count).toFixed(1)),
         avgConcentricSec: Number((totalConcentric / count).toFixed(1)),

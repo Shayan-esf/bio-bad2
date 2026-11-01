@@ -28,8 +28,7 @@ import {
 import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
 import { evaluateNutritionBadges } from '@domains/badges/lib/badges-model.js'
 import DateStrip from '@shared/ui/DateStrip.jsx'
-import NutritionShareDialog from './nutrition/NutritionShareDialog.jsx'
-import NutritionInfoDialog from './nutrition/NutritionInfoDialog.jsx'
+import { NutritionShareDialog, NutritionInfoDialog } from '@domains/nutrition/index.js'
 import NutritionBlogCard from './nutrition/NutritionBlogCard.jsx'
 
 export default function NutritionView() {

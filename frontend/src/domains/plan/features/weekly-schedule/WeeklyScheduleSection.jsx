@@ -1,28 +1,42 @@
 import { useState, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import {
-  DAYN, weekOrder, weekStartOf, SATURDAY, trRoutineName, fmtDate, exCount
-} from '@shared/lib/i18n/format.js'
-import { t, tn, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+
+import { dayRow } from './day-row.jsx'
+
+import { renderNextUp, renderLoopRows, renderRotationButtons, renderLoopHint, renderFixedDays } from './rotation-view.jsx'
+
+
+import { weekOrder, weekStartOf, SATURDAY, trRoutineName, fmtDate } from '@shared/lib/i18n/format.js'
+
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { dayAssignSheet, menuSheet, confirmSheet, startFlow } from '@app/sheets.jsx'
+
+import { menuSheet, confirmSheet } from '@app/sheets.jsx'
+
 import Icon from '@shared/ui/Icon.jsx'
-import SwipeRow from '@shared/ui/SwipeRow.jsx'
+
+
 import { glyphOf } from '@app/lib/glyphs.js'
+
 import { workoutControls } from '../../../workout/lib/workout-controls.js'
+
 import { useListReorder, moved } from '@shared/hooks/use-list-reorder.js'
+
 import { queueOf, queueView } from '../../../sync/lib/queue.js'
+
 import { undoMarks, markUndone } from '../../../sync/lib/sync-merge.js'
+
 import { useStore } from '@store/core/useStore.js'
+
 import { useUI } from '@store/ui/useUI.js'
-import { MUSCLE_NAME, muscleGroupsOf, inMuscleOrder } from '../../../exercises/lib/muscles.js'
+
+import { muscleGroupsOf, inMuscleOrder } from '../../../exercises/lib/muscles.js'
+
 import { EXIDX } from '../../../exercises/lib/exercises.js'
-import {
-  scheduleModeOf, queueRecovery, rotationIds, saveRotation, startNewPass, startPass, stopPass,
-  chooseRotation, chooseFixedWeek,
-} from '../../../workout/lib/rotation.js'
-import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
-import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
+
+import { scheduleModeOf, queueRecovery, rotationIds, saveRotation, stopPass, chooseRotation, chooseFixedWeek } from '../../../workout/lib/rotation.js'
+
+
 
 export function takeOutOfLoop(id, setSeq, seq, label) {
   const at = seq.indexOf(id)
@@ -227,232 +241,9 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
     return 'purple'
   }
 
-  const dayRow = (d, rs) => {
-    const hasWorkout = rs && rs.length > 0
-    const primaryRoutine = hasWorkout ? rs[0] : null
-    const isCardio = checkCardio(primaryRoutine)
-    const isWarmup = checkWarmup(primaryRoutine)
-    const color = isCardio ? 'mint' : isWarmup ? 'peach' : (primaryRoutine ? squircleColor(primaryRoutine) : 'slate')
 
-    const glowStyle = hasWorkout
-      ? (isCardio
-          ? 'var(--glow-activity, #dcfce7)'
-          : isWarmup
-          ? 'var(--glow-energy, #ffedd5)'
-          : {
-              blue: 'var(--glow-stress, #e0f2fe)',
-              peach: 'var(--glow-energy, #ffedd5)',
-              mint: 'var(--glow-activity, #dcfce7)',
-              purple: 'var(--glow-sleep, #f3e8ff)',
-            }[color] || 'var(--glow-sleep, #f3e8ff)')
-      : 'var(--glow-sleep, #f3e8ff)'
-
-    const cardBorderClass = hasWorkout
-      ? (isCardio
-          ? 'border-emerald-500/35 dark:border-emerald-400/30 ring-1 ring-emerald-500/15 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.08)]'
-          : isWarmup
-          ? 'border-amber-500/35 dark:border-amber-400/30 ring-1 ring-amber-500/15 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.08)]'
-          : 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]')
-      : 'border-[var(--sep)] border-dashed opacity-85 hover:opacity-100 hover:border-blue-500/30'
-
-    // Formatted sub-text according to single vs multiple routines for tests & clarity
-    let subText = ''
-    if (hasWorkout) {
-      if (rs.length === 1) {
-        const exLen = primaryRoutine?.ex?.length || 0
-        subText = exLen > 0 ? exCount(exLen) : (isFa ? 'هنوز حرکتی اضافه نشده' : t('No exercises yet'))
-      } else {
-        subText = tn('{0} routine', '{0} routines', rs.length)
-      }
-    } else {
-      subText = t('Rest day') + ' · ' + t('Tap to plan something')
-    }
-
-    const muscles = primaryRoutine ? routineMuscles(primaryRoutine) : []
-
-    return (
-      <div
-        key={d}
-        data-day={d}
-        className={`plan-day relative overflow-hidden py-3 px-3.5 rounded-2xl sm:rounded-3xl bg-[var(--surface)] border transition-all cursor-pointer flex flex-col gap-2 ${cardBorderClass}`}
-        aria-label={DAYN[d]}
-        role="button"
-        tabIndex={0}
-        onTouchStart={e => handlePointerDown(d, toggleDay, e)}
-        onTouchMove={handlePointerMove}
-        onTouchEnd={handlePointerUp}
-        onTouchCancel={handlePointerUp}
-        onMouseDown={e => handlePointerDown(d, toggleDay, e)}
-        onMouseMove={handlePointerMove}
-        onMouseUp={handlePointerUp}
-        onMouseLeave={handlePointerUp}
-        onContextMenu={e => {
-          if (isLongPressRef.current) e.preventDefault()
-        }}
-        onClick={e => {
-          if (isLongPressRef.current) {
-            isLongPressRef.current = false
-            return
-          }
-          dayAssignSheet(d)
-        }}
-        onKeyDown={e => {
-          if (e.target !== e.currentTarget) return
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            dayAssignSheet(d)
-          }
-        }}
-      >
-        {/* Corner Ambient Glow */}
-        <div
-          className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full blur-2xl opacity-35 dark:opacity-20 transition-opacity"
-          style={{ background: glowStyle }}
-        />
-
-        {/* Atmospheric Material Gradient Texture */}
-        {hasWorkout && isCardio && (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.04] via-teal-500/[0.02] to-transparent" />
-        )}
-        {hasWorkout && isWarmup && (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] via-orange-500/[0.02] to-transparent" />
-        )}
-        {!hasWorkout && (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-500/[0.025] via-slate-500/[0.015] to-transparent" />
-        )}
-
-        <div className="relative flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <span
-              className={`card-icon-squircle mini ${hasWorkout ? color : 'slate'} flex-none`}
-              style={!hasWorkout ? { background: 'rgba(148, 163, 184, 0.12)', color: 'var(--label-2)', width: 34, height: 34, borderRadius: 11 } : { width: 34, height: 34, borderRadius: 11 }}
-            >
-              <Icon
-                name={hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'batteryCharging'}
-                style={{ fontSize: 14 }}
-              />
-            </span>
-
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 flex-nowrap overflow-hidden">
-                <span className="font-black text-[var(--label-1)] text-[12.5px] shrink-0">
-                  {t(DAYN[d])}
-                </span>
-
-                {hasWorkout && (
-                  <span className="tt text-[11px] font-black text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-lg truncate border border-blue-500/20">
-                    {rs.map(r => trRoutineName(r.name)).join(' + ')}
-                  </span>
-                )}
-
-                {!hasWorkout && (
-                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded-lg border border-slate-500/20 shrink-0">
-                    {isFa ? 'استراحت' : t('Rest day')}
-                  </span>
-                )}
-              </div>
-
-              <div className="ss text-[11px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5">
-                {isFa
-                  ? (hasWorkout
-                      ? (rs.length === 1
-                          ? ((primaryRoutine?.ex?.length || 0) > 0
-                              ? `${toPersianDigits(primaryRoutine.ex.length)} حرکت برنامه‌ریزی‌شده`
-                              : 'هنوز حرکتی اضافه نشده')
-                          : `${toPersianDigits(rs.length)} روتین ورزشی`)
-                      : 'روز استراحت · برای افزودن تمرین ضربه بزنید')
-                  : subText}
-                {hasWorkout && isCardio && (
-                  <>
-                    <span className="opacity-40">•</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[10.5px]">هوازی</span>
-                  </>
-                )}
-                {hasWorkout && isWarmup && (
-                  <>
-                    <span className="opacity-40">•</span>
-                    <span className="text-amber-600 dark:text-amber-400 font-semibold text-[10.5px]">گرم کردن</span>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center flex-none text-[var(--label-3)]">
-            <span
-              className={`w-6.5 h-6.5 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                expandedDays[d]
-                  ? 'bg-blue-500/20 text-blue-600 dark:text-blue-400 rotate-90'
-                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
-              }`}
-              onClick={e => {
-                e.stopPropagation()
-                toggleDay(d)
-              }}
-              title={isFa ? 'نمایش/بستن جزئیات حرکات' : 'Toggle exercise preview'}
-            >
-              <Icon name="chevronRight" style={{ fontSize: 12 }} />
-            </span>
-          </div>
-        </div>
-
-        {/* Bottom Muscle Tags: Only show when not empty and in desktop or when relevant */}
-        {hasWorkout && muscles.length > 0 && !isCardio && !isWarmup && (
-          <div className="hidden sm:flex items-center gap-1.5 flex-wrap pt-1 border-t border-[var(--sep)]">
-            {muscles.map(m => (
-              <span
-                key={m}
-                className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
-              >
-                {t(m)}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Expanded Exercise Details / Drawer */}
-        <AnimatePresence>
-          {expandedDays[d] && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
-              className="overflow-hidden"
-              onClick={e => e.stopPropagation()}
-            >
-              {hasWorkout ? (
-                <div className="flex flex-col gap-3 pt-2">
-                  {rs.map(r => (
-                    <div key={r.id} className="flex flex-col gap-1.5">
-                      {rs.length > 1 && (
-                        <div className="flex items-center gap-2 pt-1 text-xs font-black text-blue-600 dark:text-blue-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                          <span>{trRoutineName(r.name)}</span>
-                        </div>
-                      )}
-                      <RoutinePreviewDrawer routine={r} nav={nav} />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="p-3 mt-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center text-xs text-[var(--label-2)]">
-                  {isFa ? 'این روز به عنوان استراحت و ریکاوری ثبت شده است.' : t('Rest day. No routines planned.')}
-                  <span
-                    className="mt-2 text-xs font-bold text-blue-600 block mx-auto underline cursor-pointer"
-                    onClick={() => dayAssignSheet(d)}
-                  >
-                    {isFa ? '+ برنامه‌ریزی تمرین برای این روز' : t('+ Plan a routine')}
-                  </span>
-                </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    )
-  }
-
+  const dayRowScope = { checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }
+  const rotScope = { addToSeq, adopt, checkCardio, checkWarmup, dayRow, dayRowScope, editing, expandedRotation, external, extraRoutines, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, liveQ, loopReorder, nav, nextRoutine, plannedDays, qv, recovery, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation, update }
   return (
     <div className="flex flex-col gap-3">
       {/* Modern, Perfectly Balanced Mode Switcher (.plan-mode, .seg, .on for test contracts) */}
@@ -534,47 +325,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
       {mode === 'rotation' ? (
         <div className="rotation flex flex-col gap-3">
           {/* Next Up Spotlight Compact Card */}
-          {nextRoutine && !external && (
-            <div className="relative overflow-hidden p-4 rounded-3xl bg-[var(--surface)] border border-amber-500/40 ring-1 ring-amber-500/20 shadow-[0_4px_24px_-4px_rgba(245,158,11,0.12)] flex items-center justify-between gap-3">
-              <div
-                className="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full blur-2xl opacity-40 dark:opacity-25"
-                style={{ background: 'var(--glow-energy, #ffedd5)' }}
-              />
-
-              <div className="flex items-center gap-3 min-w-0 relative">
-                <span className="card-icon-squircle peach flex-none" style={{ width: 42, height: 42, borderRadius: 14 }}>
-                  <Icon name={glyphOf(nextRoutine.emoji)} style={{ fontSize: 17 }} />
-                </span>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping flex-none" />
-                    <span className="font-black text-sm text-[var(--label-1)] truncate">
-                      {trRoutineName(nextRoutine.name)}
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
-                      {isFa ? 'نوبت بعدی' : 'Next Up'}
-                    </span>
-                  </div>
-                  <div className="text-xs font-semibold text-[var(--label-2)] mt-0.5 truncate">
-                    {isFa
-                      ? ((nextRoutine.ex?.length || 0) > 0
-                          ? `${toPersianDigits(nextRoutine.ex.length)} حرکت برنامه‌ریزی‌شده`
-                          : 'هنوز حرکتی اضافه نشده')
-                      : ((nextRoutine.ex?.length || 0) > 0 ? exCount(nextRoutine.ex.length) : t('No exercises yet'))}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-xs cursor-pointer border-0 flex-none"
-                onClick={() => startFlow([nextRoutine.id])}
-              >
-                <Icon name="play" style={{ fontSize: 12 }} />
-                <span>{isFa ? 'شروع تمرین' : t('Start')}</span>
-              </button>
-            </div>
-          )}
+          {nextRoutine && !external && renderNextUp(rotScope)}
 
           {/* Loop Header & Actions - with .plan-sec-h and .plan-sec-acts */}
           <div className="plan-sec-h flex items-center justify-between gap-2 flex-wrap pt-0.5">
@@ -647,338 +398,16 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           )}
 
           {/* Loop Rows List with .rotation-row, .plan-order, .tt, and .ss */}
-          {seq.length > 0 ? (
-            <div className="flex flex-col gap-2.5" ref={loopReorder.listRef}>
-              {seq.map((id, i) => {
-                const r = routinesById[id]
-                const item = qv?.items[i]
-                const isNext = item?.state === 'next'
-                const isDone = item?.state === 'done'
-                const isCardio = checkCardio(r)
-                const isWarmup = checkWarmup(r)
-                const color = isCardio ? 'mint' : isWarmup ? 'peach' : squircleColor(r)
-                const muscles = r ? routineMuscles(r) : []
-
-                const glowStyle = isNext
-                  ? 'var(--glow-energy, #ffedd5)'
-                  : isDone
-                  ? 'var(--glow-activity, #dcfce7)'
-                  : isCardio
-                  ? 'var(--glow-activity, #dcfce7)'
-                  : isWarmup
-                  ? 'var(--glow-energy, #ffedd5)'
-                  : {
-                      blue: 'var(--glow-stress, #e0f2fe)',
-                      peach: 'var(--glow-energy, #ffedd5)',
-                      mint: 'var(--glow-activity, #dcfce7)',
-                      purple: 'var(--glow-sleep, #f3e8ff)',
-                    }[color] || 'var(--glow-sleep, #f3e8ff)'
-
-                const cardBorderClass = isNext
-                  ? 'border-amber-500/40 dark:border-amber-400/35 ring-1 ring-amber-500/20 shadow-[0_4px_24px_-4px_rgba(245,158,11,0.12)]'
-                  : isDone
-                  ? 'border-emerald-500/30 dark:border-emerald-400/25 ring-1 ring-emerald-500/15'
-                  : 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]'
-
-                const reorderProps = { 'data-reorder-row': '', style: loopReorder.rowStyle(i) }
-                const row = (
-                  <div
-                    {...(swipe ? {} : { key: id, ...reorderProps })}
-                    className={`rotation-row relative overflow-hidden py-3 px-3.5 rounded-3xl bg-[var(--surface)] border transition-all flex flex-col gap-2 ${cardBorderClass} ${!editing ? 'cursor-pointer' : ''}`}
-                    onTouchStart={e => !editing && handlePointerDown(id, toggleRotation, e)}
-                    onTouchMove={handlePointerMove}
-                    onTouchEnd={handlePointerUp}
-                    onTouchCancel={handlePointerUp}
-                    onMouseDown={e => !editing && handlePointerDown(id, toggleRotation, e)}
-                    onMouseMove={handlePointerMove}
-                    onMouseUp={handlePointerUp}
-                    onMouseLeave={handlePointerUp}
-                    onContextMenu={e => {
-                      if (isLongPressRef.current) e.preventDefault()
-                    }}
-                    onClick={e => {
-                      if (isLongPressRef.current) {
-                        isLongPressRef.current = false
-                        return
-                      }
-                      if (!editing) toggleRotation(id)
-                    }}
-                  >
-                    {/* Corner Ambient Glow */}
-                    <div
-                      className="pointer-events-none absolute -top-10 -right-10 w-32 h-32 rounded-full blur-xl opacity-35 dark:opacity-20 transition-opacity"
-                      style={{ background: glowStyle }}
-                    />
-
-                    {/* Gradient Accents */}
-                    {isNext && (
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] via-orange-500/[0.02] to-transparent" />
-                    )}
-                    {isDone && (
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.04] via-teal-500/[0.02] to-transparent" />
-                    )}
-                    {!isNext && !isDone && isCardio && (
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.03] via-teal-500/[0.015] to-transparent" />
-                    )}
-                    {!isNext && !isDone && isWarmup && (
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.03] via-orange-500/[0.015] to-transparent" />
-                    )}
-
-                    <div className="relative flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        {editing && (
-                          <button
-                            type="button"
-                            className="plan-minus w-6.5 h-6.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 flex items-center justify-center flex-none transition-colors border-0 cursor-pointer"
-                            aria-label={t('Remove {0}', r?.name ?? id)}
-                            onClick={() => takeOut(id)}
-                          >
-                            <Icon name="minus" style={{ fontSize: 13 }} />
-                          </button>
-                        )}
-
-                        {/* Step Number with .plan-order and .next for test contract */}
-                        <div
-                          className={`plan-order ${isNext ? 'next' : ''} w-6 h-6 rounded-full flex items-center justify-center text-[10.5px] font-black flex-none shadow-2xs ${
-                            isDone
-                              ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                              : isNext
-                              ? 'bg-amber-500 text-slate-950 ring-2 ring-amber-500/30'
-                              : 'bg-[var(--surface-3)] text-[var(--label-2)] border border-[var(--sep)]'
-                          }`}
-                        >
-                          {isDone ? <Icon name="check" style={{ fontSize: 11 }} /> : (isFa ? toPersianDigits(i + 1) : i + 1)}
-                        </div>
-
-                        <span
-                          className={`card-icon-squircle mini ${color} flex-none`}
-                          style={{ width: 34, height: 34, borderRadius: 11 }}
-                        >
-                          <Icon
-                            name={isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(r?.emoji)}
-                            style={{ fontSize: 14 }}
-                          />
-                        </span>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="tt font-black text-[var(--label-1)] text-xs truncate">
-                              {r ? trRoutineName(r.name) : id}
-                            </span>
-
-                            {isCardio && (
-                              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex-none">
-                                <Icon name="figureRun" style={{ fontSize: 9 }} />
-                                <span>{isFa ? 'هوازی' : 'Cardio'}</span>
-                              </span>
-                            )}
-
-                            {isWarmup && (
-                              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9.5px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
-                                <Icon name="flame" style={{ fontSize: 9 }} />
-                                <span>{isFa ? 'گرم کردن' : 'Warm-up'}</span>
-                              </span>
-                            )}
-                          </div>
-
-                          {/* State text with .ss for test contract */}
-                          <div className="ss text-[11px] font-semibold text-[var(--label-2)] mt-0.5 truncate">
-                            {isFa
-                              ? (item?.state === 'next'
-                                  ? 'نوبت بعدی تمرین'
-                                  : item?.state === 'done'
-                                  ? 'انجام شده در این دور'
-                                  : 'در نوبت‌های بعدی')
-                              : (item?.state === 'next'
-                                  ? 'Up next'
-                                  : item?.state === 'done'
-                                  ? 'Done'
-                                  : 'Later')}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Right side: Status Badge, Preview toggle & Drag handle */}
-                      <div className="flex items-center gap-2 flex-none">
-                        {isNext && !editing && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping flex-none" />
-                            <span>{isFa ? 'نوبت بعدی' : 'Next Up'}</span>
-                          </span>
-                        )}
-
-                        {!editing && (
-                          <span
-                            className={`w-6.5 h-6.5 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                              expandedRotation[id]
-                                ? 'bg-blue-500/20 text-blue-600 dark:text-blue-400 rotate-90'
-                                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
-                            }`}
-                            onClick={e => {
-                              e.stopPropagation()
-                              toggleRotation(id)
-                            }}
-                            title={isFa ? 'نمایش/بستن جزئیات حرکات' : 'Toggle preview'}
-                          >
-                            <Icon name="chevronRight" style={{ fontSize: 12 }} />
-                          </span>
-                        )}
-
-                        {editing && seq.length > 1 ? (
-                          <button
-                            type="button"
-                            className="p-1.5 text-[var(--label-2)] hover:text-[var(--label-1)] cursor-grab active:cursor-grabbing border-0 bg-transparent flex-none"
-                            aria-label={t('Move {0}', r?.name ?? id)}
-                            data-reorder-handle
-                            {...loopReorder.handle(i)}
-                          >
-                            <Icon name="chevronsUpDown" style={{ fontSize: 16 }} />
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    {/* Bottom row: Muscle tags and exercise count */}
-                    {r && (muscles.length > 0 || (r.ex || []).length > 0) && (
-                      <div className="relative flex items-center justify-between gap-2 pt-1 border-t border-[var(--sep)]">
-                        <div className="flex items-center gap-1 flex-wrap">
-                          {muscles.slice(0, 3).map(m => (
-                            <span
-                              key={m}
-                              className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
-                            >
-                              {t(MUSCLE_NAME[m])}
-                            </span>
-                          ))}
-                        </div>
-                        <span className="text-[10.5px] font-semibold text-[var(--label-2)] flex-none">
-                          {isFa ? `${toPersianDigits(r.ex?.length || 0)} حرکت` : exCount(r.ex?.length || 0)}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Expanded Routine Exercises Drawer */}
-                    <AnimatePresence>
-                      {expandedRotation[id] && r && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
-                          className="overflow-hidden"
-                          onClick={e => e.stopPropagation()}
-                        >
-                          <RoutinePreviewDrawer routine={r} nav={nav} />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                )
-
-                return swipe ? (
-                  <SwipeRow
-                    key={id}
-                    {...reorderProps}
-                    deleteLabel={isFa ? 'حذف از چرخه' : t('Remove')}
-                    deleteIcon="minus"
-                    onDelete={() => takeOut(id)}
-                  >
-                    {row}
-                  </SwipeRow>
-                ) : row
-              })}
-            </div>
-          ) : (
-            /* Luxury Ever Health Spotlight Card for Empty Rotation */
-            <div className="relative overflow-hidden p-6 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex flex-col items-center text-center gap-3">
-              <div
-                className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full blur-2xl opacity-40 dark:opacity-20"
-                style={{ background: 'var(--glow-stress, #e0f2fe)' }}
-              />
-
-              <div className="flex items-center gap-2 relative">
-                <span className="card-icon-squircle blue flex-none" style={{ width: 36, height: 36, borderRadius: 12 }}>
-                  <Icon name="repeat" style={{ fontSize: 17 }} />
-                </span>
-                <div className="text-xs font-bold text-[var(--label-2)]">
-                  {t('No rotation yet.')}
-                </div>
-              </div>
-
-              <div className="text-sm font-black text-[var(--label-1)] relative">
-                {isFa ? 'الگوی چرخشی (Rotation) چیست؟' : 'What is a workout rotation?'}
-              </div>
-
-              <div className="text-xs text-[var(--label-2)] max-w-sm leading-relaxed relative">
-                {isFa
-                  ? 'روشی منعطف برای اجرای پیوسته روتین‌ها بدون وابستگی به تقویم؛ نوبت تمرین بعدی با تغییر روز از بین نمی‌رود.'
-                  : t('A flexible way to train without fixed weekdays. Routines follow a continuous order: miss a day, and your next routine simply waits for your next workout.')}
-              </div>
-
-              <button
-                type="button"
-                className="mt-1 relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[var(--on-primary)] bg-[var(--primary-action)] hover:opacity-90 active:scale-95 transition-all shadow-xs cursor-pointer border-0"
-                aria-label="Add routine to the rotation"
-                onClick={addToSeq}
-              >
-                <Icon name="plus" style={{ fontSize: 13 }} />
-                <span>{isFa ? 'افزودن اولین روتین به چرخه' : 'Add to the rotation'}</span>
-              </button>
-            </div>
-          )}
+          {renderLoopRows(rotScope)}
 
           {/* Rotation Control Buttons */}
-          <div className="flex items-center gap-2 flex-wrap pt-0.5">
-            {external && (
-              <button
-                type="button"
-                className="inline-flex min-h-8 items-center gap-1.5 px-3 rounded-xl text-xs font-bold text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 transition-colors border-0 cursor-pointer"
-                onClick={adopt}
-              >
-                {t('Use this rotation')}
-              </button>
-            )}
-
-            {!!liveQ && !external && (
-              <button
-                type="button"
-                className="inline-flex min-h-8 items-center gap-1.5 px-3 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] transition-colors border border-[var(--sep)] cursor-pointer"
-                onClick={() => update(s => startNewPass(s))}
-              >
-                <Icon name="reset" style={{ fontSize: 12 }} />
-                <span>{isFa ? 'شروع مجدد چرخه از ابتدا' : t('Start the loop over')}</span>
-              </button>
-            )}
-
-            {!liveQ && !recovery && seq.length > 0 && (
-              <button
-                type="button"
-                className="inline-flex min-h-8 items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors border-0 cursor-pointer shadow-2xs"
-                onClick={() => update(s => startPass(s))}
-              >
-                <Icon name="play" style={{ fontSize: 12 }} />
-                <span>{isFa ? 'فعال‌سازی و شروع چرخه' : t('Start the loop')}</span>
-              </button>
-            )}
-          </div>
+          {renderRotationButtons(rotScope)}
 
           {/* Hint / Footer for test contract and user guidance (.sect-f) */}
-          {seq.length > 0 && (
-            <div className="sect-f text-xs text-[var(--label-2)] px-1 leading-relaxed">
-              {qv?.waiting && `${t('Next round starts {0}.', fmtDate(qv.startsOn, true))} `}
-              {t('Trained out of order? Just pick another routine on Home.')}
-            </div>
-          )}
+          {seq.length > 0 && renderLoopHint(rotScope)}
 
           {/* Additional Fixed Days if any */}
-          {plannedDays.length > 0 && (
-            <div className="flex flex-col gap-2 pt-2 border-t border-[var(--sep)]">
-              <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'همچنین در روزهای مشخص هفتگی' : 'Also on fixed days'}</h4>
-              <div className="flex flex-col gap-2">
-                {plannedDays.map(d => dayRow(d, extraRoutines(d)))}
-              </div>
-            </div>
-          )}
+          {plannedDays.length > 0 && renderFixedDays(rotScope)}
         </div>
       ) : (
         /* FIXED WEEKDAY MODE VIEW */
@@ -991,7 +420,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            {order.map(d => dayRow(d, dayRoutines(d)))}
+            {order.map(d => dayRow(d, dayRoutines(d), dayRowScope))}
           </div>
         </div>
       )}

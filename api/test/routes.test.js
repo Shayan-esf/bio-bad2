@@ -7,8 +7,8 @@ import http from 'node:http';
 import { tempData } from './helpers.mjs';
 
 tempData();
-const cfg = await import('../coach/config.js');
-const { coachRoutes } = await import('../coach/routes.js');
+const cfg = await import('../modules/coach/config.js');
+const { coachRoutes } = await import('../modules/coach/routes.js');
 
 // Every test starts from an empty coach.json: reset() only forgets the cache, and save() merges
 // over what is on disk, so a key filed by the previous test would otherwise still be there.
@@ -163,9 +163,9 @@ test('the disclosure names the provider and the same five categories the payload
 /* ---------- debrief + cohort routes ---------- */
 test('a debrief is enqueued as its own kind, and the cohort routes gate on the admin switch and the opt-in', async () => {
   fresh({ community: false });
-  const jobs = await import('../coach/jobs.js');
+  const jobs = await import('../modules/coach/jobs.js');
   const { writeState, sampleState } = await import('./helpers.mjs');
-  const { forcePrivilegeVerdict } = await import('../coach/adapters/spawn.js');
+  const { forcePrivilegeVerdict } = await import('../modules/coach/adapters/spawn.js');
   forcePrivilegeVerdict({ ok: true, dropped: false, why: 'pinned by the test suite' });
   writeState(process.env.DATA_DIR, 'admin-1', sampleState());
   const { call } = harness();

@@ -30,19 +30,12 @@ export const SHARED_DOMAIN_PINS = [
   'src/shared/ui/charts/Heatmap.test.jsx :: @domains/workout/lib/history/history.js',
 ]
 
-// A domain may render these views (connection sheets from the sign-in page, trial onboarding).
+// A domain may render these views (connection sheets from the sign-in page).
 export const DOMAIN_VIEW_PINS = [
-  'src/domains/sync/components/ServerSync.jsx :: @views/auth/MobileOnboarding.jsx',
-  'src/domains/sync/components/ServerSync.leave.test.jsx :: @views/auth/MobileOnboarding.jsx',
-  'src/domains/sync/components/ServerSync.media.test.jsx :: @views/auth/MobileOnboarding.jsx',
-  'src/domains/sync/components/SyncBanner.test.jsx :: @views/auth/MobileOnboarding.jsx',
-  'src/domains/today/features/trial-program/TodayTrialProgramCard.jsx :: @views/auth/OnboardingQuestionnaireView.jsx',
+  'src/domains/gym/components/ConnectedGymsView.jsx :: @views/admin/tabs/AdminGymOwnersTab.jsx',
 ]
 
 // views/ may import these app modules outside @app/lib glue (the scroll-restore handshake).
 export const VIEW_APP_PINS = [
   'src/views/workout/WorkoutActive.jsx :: @app/components/Modals.jsx',
-  'src/views/workout/Workout.sheet-scroll.test.jsx :: @app/components/Modals.jsx',
-  'src/views/progress/Stats.recovery.test.jsx :: @app/components/Modals.jsx',
-  'src/views/workout/Workout.superset-scroll.test.jsx :: @app/components/Modals.jsx',
 ]

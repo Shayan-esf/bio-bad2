@@ -45,7 +45,7 @@ export function detectTodayEvents({
   const hasEvening = eveningRule ? eveningRule.enabled : true
   const eveningTriggerHour = eveningRule?.triggerHour ?? 17
 
-  if (todayRoutines.length > 0 && !doneToday) {
+  if (todayRoutines.length > 0 && !doneToday && !S?.active) {
     if (hasEvening && currentHour >= eveningTriggerHour) {
       events.push({
         id: 'workout_today_evening',

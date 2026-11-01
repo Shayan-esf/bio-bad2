@@ -2,29 +2,9 @@ import { useState, useEffect, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { fetchCheckins, reviewCheckin, saveCoachDirective } from '../../../today/lib/checkin-api.js'
-
-const COACH_AVAILABLE_TASKS = [
-  { id: 't_photos', label: '📸 ثبت عکس‌های فیگور ۴ جهته ناشتا' },
-  { id: 't_metrics', label: '⚖️ ثبت وزن ناشتا و اندازه دور کمر' },
-  { id: 't_sleep', label: '💤 پایش خواب و ریکاوری سیستم عصبی' },
-  { id: 't_joints', label: '🩺 گزارش دردهای مفصلی و تاندونی' },
-  { id: 't_adherence', label: '🥗 درصد تعهد به رژیم و مکمل‌ها' },
-  { id: 't_notes', label: '💬 یادداشت و سوالات اختصاصی شاگرد' },
-]
-
-const DIRECTIVE_PRESETS = [
-  'این هفته حتماً عکس‌های فیگور ۴ جهت و وزن ناشتای اول صبح جمعه ارسال شود.',
-  'بارگیری کربوهیدرات و خواب ۷+ ساعت جهت ارزیابی افزایش حجم خشک.',
-  'در صورت هرگونه احساس تیر کشیدن در مفاصل حین حرکات فشاری، فوراً گزارش شود.',
-  'ارزیابی پایان دوره؛ در صورت رضایت از کات عضلانی، دوره بعد هایپرتروفی شروع می‌شود.',
-]
-
-const COACH_COMMENT_PRESETS = [
-  'روند کاهش چربی و افزایش تفکیک عضلانی بسیار عالی است. برنامه بدون تغییر ادامه یابد.',
-  'فرم عکس‌ها نشان‌دهنده نیاز به تغییر زاویه پرس‌ها است؛ برنامه تمرینی اصلاح شد.',
-  'با توجه به کاهش وزن و گزارش افت انرژی، کالری و کربوهیدرات رژیم افزایش یافت.',
-  'درد گزارش‌شده در زانو نیازمند تعویض اسکوات با باکس‌اسکوات است؛ برنامه را بررسی کنید.',
-]
+import { SLEEP_QUALITY_LABELS } from './constants/checkin-presets.js'
+import DirectiveEditorPanel from './components/DirectiveEditorPanel.jsx'
+import CoachFeedbackPanel from './components/CoachFeedbackPanel.jsx'
 
 export default function TraineeCheckinsSection({
   selectedTrainee,
@@ -227,12 +207,6 @@ export default function TraineeCheckinsSection({
     }
   }
 
-  const sleepQualityMap = {
-    excellent: 'عالی و عمیق',
-    good: 'خوب و کافی',
-    fair: 'متوسط و مقطعی',
-    poor: 'ضعیف و نامنظم',
-  }
 
   return (
     <div className="space-y-4 font-sans text-start select-text" dir="rtl">
@@ -281,88 +255,16 @@ export default function TraineeCheckinsSection({
 
         {/* Coach Directive Editor (Collapsible) */}
         {showDirectiveEditor && (
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-500/10 via-[var(--surface-2)] to-emerald-500/10 border border-blue-500/25 space-y-3 pt-3 mt-2">
-            <div className="flex items-center justify-between">
-              <span className="font-black text-xs text-blue-800 dark:text-blue-300 flex items-center gap-1.5">
-                <span>✍️</span>
-                <span>تدوین ابلاغیه و پیام هفتگی مربی برای «{selectedTrainee?.name}»:</span>
-              </span>
-              {directiveNotice && (
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  {directiveNotice}
-                </span>
-              )}
-            </div>
-
-            {/* Directive Presets */}
-            <div className="flex flex-wrap gap-1.5">
-              {DIRECTIVE_PRESETS.map((p, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setDirectiveMessage(p)}
-                  className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[var(--surface)] hover:bg-black/5 dark:hover:bg-white/5 border border-[var(--sep)] text-[var(--label-2)] cursor-pointer"
-                >
-                  قالب {toPersianDigits(idx + 1)}
-                </button>
-              ))}
-            </div>
-
-            <textarea
-              value={directiveMessage}
-              onChange={e => setDirectiveMessage(e.target.value)}
-              placeholder="دستورالعمل، تاکید روی ثبت وزن، رژیم یا تغییرات این هفته..."
-              rows={2}
-              className="w-full px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] outline-none resize-none"
-            />
-
-            {/* Required Tasks Checkboxes */}
-            <div>
-              <span className="font-bold text-[11px] text-[var(--label-3)] block mb-1.5">
-                تکالیف الزامی ارزیابی هفته برای شاگرد:
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {COACH_AVAILABLE_TASKS.map(task => {
-                  const isChecked = requiredTasks.includes(task.id)
-                  return (
-                    <label
-                      key={task.id}
-                      onClick={() => toggleTask(task.id)}
-                      className={`p-2 rounded-xl border text-[11px] font-bold cursor-pointer transition-all flex items-center gap-2 select-none ${
-                        isChecked
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                          : 'bg-[var(--surface)] border-[var(--sep)] text-[var(--label-2)]'
-                      }`}
-                    >
-                      <span>{isChecked ? '☑' : '☐'}</span>
-                      <span>{task.label}</span>
-                    </label>
-                  )
-                })}
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-1">
-              <button
-                type="button"
-                onClick={handleSaveDirective}
-                disabled={isSavingDirective}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
-              >
-                {isSavingDirective ? (
-                  <>
-                    <Icon name="refreshCw" size={13} className="animate-spin" />
-                    <span>در حال ذخیره...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>📤</span>
-                    <span>ثبت و ابلاغ فوری به شیت شاگرد</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
+          <DirectiveEditorPanel
+            traineeName={selectedTrainee?.name}
+            directiveMessage={directiveMessage}
+            setDirectiveMessage={setDirectiveMessage}
+            requiredTasks={requiredTasks}
+            onToggleTask={toggleTask}
+            onSave={handleSaveDirective}
+            isSavingDirective={isSavingDirective}
+            directiveNotice={directiveNotice}
+          />
         )}
 
         {/* Check-ins Timeline Tabs */}
@@ -457,7 +359,7 @@ export default function TraineeCheckinsSection({
                   {toPersianDigits(activeCheckin.avgSleepHours)} <span className="text-xs font-normal">ساعت</span>
                 </div>
                 <div className="text-[9.5px] text-blue-500 font-bold">
-                  {sleepQualityMap[activeCheckin.sleepQuality] || 'خوب'}
+                  {SLEEP_QUALITY_LABELS[activeCheckin.sleepQuality] || 'خوب'}
                 </div>
               </div>
 
@@ -675,146 +577,17 @@ export default function TraineeCheckinsSection({
           )}
 
           {/* 6. Coach Feedback & Decision Panel with Direct Bridge to Workout/Diet */}
-          <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-blue-500/10 via-[var(--surface)] to-emerald-500/10 border-2 border-blue-500/25 shadow-sm space-y-3.5 text-xs">
-            <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5">
-              <div className="flex items-center gap-2">
-                <span className="text-base">✍️</span>
-                <h3 className="text-xs sm:text-sm font-black text-[var(--label)] m-0">
-                  ثبت بازخورد، تحلیل مربی و تصمیم درباره برنامه شاگرد
-                </h3>
-              </div>
-
-              {reviewSuccessNotice && (
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  {reviewSuccessNotice}
-                </span>
-              )}
-            </div>
-
-            {/* Plan Adjustment Recommendation */}
-            <div>
-              <label className="font-bold text-[11px] text-[var(--label-2)] block mb-1.5">
-                تصمیم مربی درباره وضعیت برنامه هفته آینده:
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {[
-                  { id: 'continue_current', label: 'روند عالی است؛ برنامه فعلی بدون تغییر ادامه یابد', icon: '✅' },
-                  { id: 'adjust_workout', label: 'حرکات یا بار تمرین اصلاح شود (Workout Builder)', icon: '🏋️' },
-                  { id: 'adjust_diet', label: 'کالری یا ماکروهای رژیم غذایی نیازمند بازنگری است', icon: '🥗' },
-                  { id: 'adjust_both', label: 'هر دو برنامه تمرین و تغذیه نیازمند ارتقا هستند', icon: '⚡' },
-                ].map(opt => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setPlanAdjustment(opt.id)}
-                    className={`p-2.5 rounded-xl border text-start cursor-pointer transition-all flex items-center gap-2 ${
-                      planAdjustment === opt.id
-                        ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
-                        : 'bg-[var(--surface-2)] border-[var(--sep)] text-[var(--label-2)]'
-                    }`}
-                  >
-                    <span>{opt.icon}</span>
-                    <span className="text-[11px]">{opt.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Direct Bridge Buttons to Workout & Diet Builders */}
-            {(planAdjustment === 'adjust_workout' || planAdjustment === 'adjust_both') && (
-              <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-base">🏋️</span>
-                  <div>
-                    <span className="font-bold text-xs text-amber-900 dark:text-amber-200 block">
-                      ورود مستقیم به طراح تمرین شاگرد
-                    </span>
-                    <span className="text-[10px] text-amber-800/80 dark:text-amber-300/80 block">
-                      اصلاح وزنه‌ها، تکرارها یا جایگزینی حرکات فشاری به دلیل آسیب
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={onOpenWorkoutBuilder}
-                  className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-[11px] shrink-0 cursor-pointer shadow-xs"
-                >
-                  باز کردن تمرینات ←
-                </button>
-              </div>
-            )}
-
-            {(planAdjustment === 'adjust_diet' || planAdjustment === 'adjust_both') && (
-              <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-base">🥗</span>
-                  <div>
-                    <span className="font-bold text-xs text-emerald-900 dark:text-emerald-200 block">
-                      ورود مستقیم به تجویز رژیم غذایی شاگرد
-                    </span>
-                    <span className="text-[10px] text-emerald-800/80 dark:text-emerald-300/80 block">
-                      تنظیم کالری، گرم پروتئین و مکمل‌های دوره‌ای بر اساس نوسان وزن
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={onOpenNutritionRx}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] shrink-0 cursor-pointer shadow-xs"
-                >
-                  باز کردن رژیم ←
-                </button>
-              </div>
-            )}
-
-            {/* Coach Feedback Textarea & Presets */}
-            <div className="space-y-1.5">
-              <label className="font-bold text-[11px] text-[var(--label-2)] block">
-                توضیحات و پیام تفصیلی مربی به شاگرد:
-              </label>
-
-              <div className="flex flex-wrap gap-1.5">
-                {COACH_COMMENT_PRESETS.map((txt, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setCoachComment(txt)}
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--surface-2)] hover:bg-black/5 dark:hover:bg-white/5 border border-[var(--sep)] text-[var(--label-2)] cursor-pointer"
-                  >
-                    پیام آماده {toPersianDigits(idx + 1)}
-                  </button>
-                ))}
-              </div>
-
-              <textarea
-                value={coachComment}
-                onChange={e => setCoachComment(e.target.value)}
-                placeholder="تحلیل تغییرات عضلانی، نکات خواب، رژیم و تصمیم هفته آینده..."
-                rows={3}
-                className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] resize-none outline-none focus:border-blue-500"
-              />
-            </div>
-
-            {/* Approval Button */}
-            <button
-              type="button"
-              onClick={handleReviewSubmit}
-              disabled={isSubmittingReview}
-              className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs cursor-pointer shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {isSubmittingReview ? (
-                <>
-                  <Icon name="refreshCw" size={14} className="animate-spin" />
-                  <span>در حال ثبت تاییدیه و ارسال به شاگرد...</span>
-                </>
-              ) : (
-                <>
-                  <span>✓</span>
-                  <span>تایید رسمی ارزیابی و ارسال بازخورد به شیت شاگرد</span>
-                </>
-              )}
-            </button>
-          </div>
+          <CoachFeedbackPanel
+            planAdjustment={planAdjustment}
+            setPlanAdjustment={setPlanAdjustment}
+            coachComment={coachComment}
+            setCoachComment={setCoachComment}
+            onSubmit={handleReviewSubmit}
+            isSubmittingReview={isSubmittingReview}
+            reviewSuccessNotice={reviewSuccessNotice}
+            onOpenWorkoutBuilder={onOpenWorkoutBuilder}
+            onOpenNutritionRx={onOpenNutritionRx}
+          />
         </div>
       )}
 

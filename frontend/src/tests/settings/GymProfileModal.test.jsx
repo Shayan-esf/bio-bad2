@@ -216,4 +216,94 @@ describe('GymProfileModal', () => {
 
     await unmount(root)
   })
+
+  it('renders coach profile links and action buttons', async () => {
+    const root = await render()
+
+    expect(container.textContent).toContain('مربیان مستقر در سالن')
+    expect(container.textContent).toContain('مشاهده پروفایل کامل')
+
+    const profileLinks = Array.from(container.querySelectorAll('a[href^="/coaches/"]'))
+    expect(profileLinks.length).toBeGreaterThan(0)
+
+    await unmount(root)
+  })
+
+  it('renders BioPad gym services section with interactive audience tabs', async () => {
+    const root = await render()
+
+    expect(container.textContent).toContain('خدمات هوشمند بیوپاد در این مجموعه')
+    expect(container.textContent).toContain('برای ورزشکاران و اعضا')
+    expect(container.textContent).toContain('برای مربیان سالن')
+    expect(container.textContent).toContain('برای مدیریت باشگاه')
+    expect(container.textContent).toContain('ورود بدون توقف با گیت هوشمند')
+
+    // Click coaches tab
+    const coachTab = Array.from(container.querySelectorAll('button')).find(b =>
+      b.textContent.includes('برای مربیان سالن')
+    )
+    expect(coachTab).toBeTruthy()
+    await click(coachTab)
+    expect(container.textContent).toContain('رصد لحظه‌ای شاگردان در سالن')
+    expect(container.textContent).toContain('طراحی برنامه با هوش مصنوعی')
+
+    // Click gym management tab
+    const gymTab = Array.from(container.querySelectorAll('button')).find(b =>
+      b.textContent.includes('برای مدیریت باشگاه')
+    )
+    expect(gymTab).toBeTruthy()
+    await click(gymTab)
+    expect(container.textContent).toContain('گیت‌های هوشمند ضدجعل')
+
+    await unmount(root)
+  })
+
+  it('renders member promotions card, social channels, and multi-model tuition plans', async () => {
+    const root = await render()
+
+    expect(container.textContent).toContain('پیشنهاد اختصاصی اعضا')
+    expect(container.textContent).toContain('۱۵٪ تخفیف شهریه ماه اول')
+    expect(container.textContent).toContain('شبکه‌های اجتماعی و کانال‌های ارتباطی')
+    expect(container.textContent).toContain('اینستاگرام رسمی')
+    expect(container.textContent).toContain('کانال تلگرام')
+    expect(container.textContent).toContain('پشتیبانی واتساپ')
+    expect(container.textContent).toContain('پلن‌های شهریه و وضعیت‌های عضویت')
+    expect(container.textContent).toContain('پیش‌نمایش وضعیت عضویت')
+    expect(container.textContent).not.toContain('نظرات و ارزیابی ورزشکاران')
+
+    // Verify map link in location card
+    const mapButtons = Array.from(container.querySelectorAll('a[href*="google.com/maps/search"]'))
+    expect(mapButtons.length).toBeGreaterThanOrEqual(1)
+
+    await unmount(root)
+  })
+
+  it('renders collapsible equipment zones and peak hours heatmap toggle', async () => {
+    const root = await render()
+
+    // Peak hours heatmap toggle
+    expect(container.textContent).toContain('نمودار ساعات شلوغی')
+    const heatmapToggle = Array.from(container.querySelectorAll('button')).find(b =>
+      b.textContent.includes('نمودار ساعات شلوغی')
+    )
+    expect(heatmapToggle).toBeTruthy()
+    await click(heatmapToggle)
+    expect(container.textContent).toContain('ساعات شلوغی و خلوتی سالن')
+    expect(container.textContent).toContain('اوج شلوغی')
+
+    // Collapsible equipment accordion
+    expect(container.textContent).toContain('تفکیک دستگاه‌ها و تجهیزات تخصصی سالن')
+    expect(container.textContent).toContain('دستگاه‌های هوازی و کاردیو')
+    expect(container.textContent).toContain('تردمیل‌های هوشمند با مانیتور لمسی')
+
+    // Click on free weights zone to expand it
+    const freeWeightsBtn = Array.from(container.querySelectorAll('button')).find(b =>
+      b.textContent.includes('وزنه آزاد، دمبل و هالتر المپیک')
+    )
+    expect(freeWeightsBtn).toBeTruthy()
+    await click(freeWeightsBtn)
+    expect(container.textContent).toContain('رک دمبل جفتی سنگین')
+
+    await unmount(root)
+  })
 })

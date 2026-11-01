@@ -1,0 +1,294 @@
+/* Push: the VAPID identity, the endpoint guard that keeps a signed-in user from pointing this
+   server at a private network, the send, the rest timers and the daily reminder tick.
+   Moved out of server.js unchanged; the entry point wires it once the presence map exists. */
+import dns from 'node:dns';
+import https from 'node:https';
+import net from 'node:net';
+import webpush from 'web-push';
+import { ipv6Groups } from '../../kernel/addresses.js';
+import { dayReminderPush, nudgePush, restTimerPush } from '../../push-messages.js';
+import { effectiveRoutineId } from '../../queue.js';
+import { excusedOn, nudgeFor, nudgeWindowOpen, toneOf } from '../../nudge.js';
+
+export function createPushEngine({
+  DATA, ORIGIN, SECURE, db, fs,
+  livePresence, path, readStateCached, saveDb
+}) {
+
+  /* ---------- push notifications (Web Push / VAPID) ---------- */
+  const vapidFile = path.join(DATA, 'vapid.json');
+  let vapid;
+  try { vapid = JSON.parse(fs.readFileSync(vapidFile, 'utf8')); }
+  catch { vapid = webpush.generateVAPIDKeys(); fs.writeFileSync(vapidFile, JSON.stringify(vapid), { mode: 0o600 }); }
+  const VAPID_SUBJECT = process.env.VAPID_SUBJECT || (SECURE ? ORIGIN : 'mailto:admin@localhost');
+  webpush.setVapidDetails(VAPID_SUBJECT, vapid.publicKey, vapid.privateKey);
+
+  /* A push subscription's `endpoint` is a URL this server connects out to, chosen by whoever is
+     signed in — so without a check /api/push/* is a request-forgery lever, and the api container
+     sits on the same Docker network as the rest of the self-hoster's stack. Three limits below:
+
+     1. PUSH_AGENT rejects any connection to a private/loopback/link-local address at the moment
+        the socket is opened. Validating the URL alone would leave a DNS-rebinding window — the
+        name is resolved a second time inside web-push — so the check has to live in the lookup
+        the request itself uses, not in a prior pass. A literal IP address never goes through
+        that lookup at all — Node hands it straight to connect() — so literals are judged by
+        pushEndpointError instead: at subscribe, and again in sendPush for an endpoint that got
+        into db.json some other way.
+     2. PUSH_TIMEOUT_MS: an endpoint that accepts TCP and then stalls used to hang the request
+        handler that awaited it, indefinitely. web-push sets no timeout of its own.
+     3. PUSH_CONCURRENCY: one small request must not turn into an unbounded burst of outbound
+        connections (with MAX_SUBS_PER_USER below, that is the other half of the same problem). */
+  const PUSH_TIMEOUT_MS = 10000;
+  const PUSH_CONCURRENCY = 6;
+  const MAX_SUBS_PER_USER = 20;
+
+  function parseAllowedPrivateIps(raw) {
+    const list = new net.BlockList();
+    for (const entry of String(raw || '').split(/[\s,]+/).filter(Boolean)) {
+      const [from, to] = entry.split('-');
+      const [addr, prefix] = entry.split('/');
+      const family = net.isIPv6(addr) || net.isIPv6(from) ? 'ipv6' : 'ipv4';
+      try {
+        if (to !== undefined) list.addRange(from, to, family);
+        else if (prefix !== undefined && /^\d{1,3}$/.test(prefix)) list.addSubnet(addr, +prefix, family);
+        else if (net.isIP(entry)) list.addAddress(entry, family);
+        else throw new Error('not an address, range or CIDR block');
+      } catch {
+        console.warn(`ALLOWED_PRIVATE_IPS entry "${entry.slice(0, 60)}" is not a valid address, range or CIDR block — ignored`);
+      }
+    }
+    return list;
+  }
+  const ALLOWED_PRIVATE_IPS = parseAllowedPrivateIps(process.env.ALLOWED_PRIVATE_IPS);
+
+  function isAllowedPrivateAddr(v) {
+    const family = net.isIPv6(v) ? 'ipv6' : net.isIPv4(v) ? 'ipv4' : null;
+    return family !== null && ALLOWED_PRIVATE_IPS.check(v.replace(/%.*$/, ''), family);
+  }
+
+  function isPrivateAddr(ip) {
+    const v = String(ip).toLowerCase();
+    if (isAllowedPrivateAddr(v)) return false;
+    const m4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(v);
+    if (m4) {
+      const a = +m4[1], b = +m4[2];
+      if (a === 0 || a === 10 || a === 127) return true;            // this-network, private, loopback
+      if (a === 169 && b === 254) return true;                      // link-local (cloud metadata)
+      if (a === 172 && b >= 16 && b <= 31) return true;             // private
+      if (a === 192 && b === 168) return true;                      // private
+      if (a === 192 && b === 0) return true;                        // 192.0.0.0/24, 192.0.2.0/24
+      if (a === 100 && b >= 64 && b <= 127) return true;            // CGNAT
+      if (a >= 224) return true;                                    // multicast + reserved
+      return false;
+    }
+    // IPv6 is judged on its eight groups, never on the text: the same address arrives as
+    // `::ffff:127.0.0.1` from dns.lookup, as `::ffff:7f00:1` from new URL, and in whatever
+    // spelling a caller chose, and a rule keyed to one spelling misses the others.
+    const g = ipv6Groups(v);
+    if (!g) return false;
+    if (g.slice(0, 5).every(x => x === 0) && g[5] === 0xffff) {     // IPv4-mapped IPv6
+      return isPrivateAddr(`${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`);
+    }
+    if (g.slice(0, 7).every(x => x === 0) && g[7] <= 1) return true; // unspecified, loopback
+    if ((g[0] & 0xffc0) === 0xfe80) return true;                    // link-local fe80::/10
+    if ((g[0] & 0xfe00) === 0xfc00) return true;                    // unique local fc00::/7
+    return false;
+  }
+
+  // Same shape as dns.lookup, so https.Agent can use it directly.
+  function guardedLookup(hostname, options, cb) {
+    dns.lookup(hostname, options, (err, address, family) => {
+      if (err) return cb(err);
+      const list = Array.isArray(address) ? address : [{ address, family }];
+      if (list.some(a => isPrivateAddr(a.address))) {
+        return cb(Object.assign(new Error('refusing to connect to a private address: ' + hostname), { code: 'EPUSHBLOCKED' }));
+      }
+      cb(null, address, family);
+    });
+  }
+  const PUSH_AGENT = new https.Agent({ lookup: guardedLookup, keepAlive: false });
+
+  // Cheap pre-check so a bad endpoint is refused at subscribe time with a useful message, rather
+  // than silently never delivering. For a hostname PUSH_AGENT is what actually enforces the address
+  // rule; for a literal address this is the check, which is why sendPush runs it again.
+  function pushEndpointError(raw) {
+    let u;
+    try { u = new URL(String(raw || '')); } catch { return 'endpoint is not a valid URL'; }
+    if (u.protocol !== 'https:') return 'endpoint must be an https:// URL';
+    if (u.username || u.password) return 'endpoint must not carry credentials';
+    // A literal address is judged right here — and only here: Node hands a literal straight to
+    // connect() without consulting the Agent's lookup. Hostnames are left to PUSH_AGENT, which is
+    // the check that has to hold against rebinding.
+    const host = u.hostname.replace(/^\[|\]$/g, '');
+    if (/^[0-9.]+$/.test(host) || host.includes(':')) {
+      if (isPrivateAddr(host)) return 'endpoint must not point at a private address';
+    }
+    return null;
+  }
+
+  // `deviceId` narrows the send to the subscriptions one browser registered (the rest-timer alert
+  // belongs to the device that started the rest, #348); a subscription stored without one (an
+  // older client) still gets everything, as before. A resting device with no subscription of its
+  // own gets nothing: the phone in the bag must not ring for a rest timed on the desktop. The
+  // client re-sends its subscription with its id on every boot, so an id that changed heals there.
+  async function sendPush(userId, payload, deviceId) {
+    let subs = db.subs.filter(s => s.userId === userId);
+    if (deviceId) subs = subs.filter(s => !s.deviceId || s.deviceId === deviceId);
+    if (!subs.length) return;
+    const body = JSON.stringify(payload);
+    let dirty = false;
+    let next = 0;
+    const worker = async () => {
+      while (next < subs.length) {
+        const sub = subs[next++];
+        // Re-judged before every send: PUSH_AGENT never sees a literal address, so an endpoint
+        // that is private (however it got into db.json) is dropped here rather than connected to.
+        const bad = pushEndpointError(sub.endpoint);
+        if (bad) {
+          console.error('push endpoint refused', userId, bad);
+          db.subs = db.subs.filter(s => s.endpoint !== sub.endpoint); dirty = true;
+          continue;
+        }
+        // urgency 'high' is the one lever we have over delivery speed — iOS/Android throttle
+        // low-urgency background push more aggressively under battery-saving modes. TTL is left
+        // at the library default (long) so a briefly-offline device still gets it once reconnected,
+        // rather than risking it being dropped for the sake of shaving off latency that TTL doesn't
+        // actually control anyway.
+        try {
+          await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, body,
+            { urgency: 'high', timeout: PUSH_TIMEOUT_MS, agent: PUSH_AGENT });
+        } catch (e) {
+          console.error('push send failed', userId, e.statusCode, e.body || e.message);
+          // 404/410: the push service says the subscription is gone. 403: it refuses our VAPID
+          // signature — a subscription made against a key this instance no longer has (data/vapid.json
+          // regenerated). Neither will ever deliver again; keeping them only hides the fact from the
+          // Settings toggle, which reads the browser's side. The client re-subscribes on its next boot.
+          if (e.statusCode === 404 || e.statusCode === 410 || e.statusCode === 403) {
+            db.subs = db.subs.filter(s => s.endpoint !== sub.endpoint); dirty = true;
+          }
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(PUSH_CONCURRENCY, subs.length) }, worker));
+    // Pruning dead subscriptions is bookkeeping, not the send. Most callers do not await this
+    // function at all (the rest-timer setTimeout, the Coach proposal hook), so a ./data that cannot
+    // be written right now — disk full, read-only mount, EIO — would turn the throw into an
+    // unhandled rejection and take the process down. The row is already gone from db.subs in
+    // memory, so only the copy on disk lags: the next saveDb() that succeeds, from any route,
+    // writes it out, and a restart re-reads the old file and prunes it again on the next send.
+    if (dirty) { try { saveDb(); } catch (e) { console.error('push: could not save db.json', e.message); } }
+  }
+
+  // Rest-timer alerts: client schedules on start/extend, cancels on skip or on-screen completion —
+  // this only fires when the tab was backgrounded/suspended and never got to cancel it itself.
+  // One timer per device, not per account: a phone resting in the gym and a desktop tab at home
+  // each carry their own, so the tab's on-screen completion (which cancels) cannot silence the
+  // phone's alert. A client that sends no device id gets the old account-wide behaviour.
+  // In memory only — an API restart drops whatever is pending.
+  const restTimers = new Map(); // `${userId}:${deviceId}` -> Timeout
+  const restKey = (userId, deviceId) => `${userId}:${deviceId || ''}`;
+  function scheduleRestTimer(userId, deviceId, sec, lang) {
+    const k = restKey(userId, deviceId);
+    const t = restTimers.get(k);
+    if (t) clearTimeout(t);
+    restTimers.set(k, setTimeout(() => {
+      restTimers.delete(k);
+      sendPush(userId, restTimerPush(lang), deviceId);
+    }, sec * 1000));
+  }
+  function cancelRestTimer(userId, deviceId) {
+    // no device id: an older client — clear everything the account has pending, as it always did
+    for (const [k, t] of restTimers) {
+      if (deviceId ? k === restKey(userId, deviceId) : k.startsWith(userId + ':')) { clearTimeout(t); restTimers.delete(k); }
+    }
+  }
+  // A device id is what the browser made up for itself (lib/app/push.js): one short token per browser
+  // profile, nothing identifying. Anything else is treated as absent.
+  const deviceIdOf = v => (typeof v === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(v) ? v : undefined);
+
+  // "Workout planned today" reminder — one per user per day, at their chosen time.
+  // effectiveRoutineId (queue-aware) lives in ./queue.js — see there for the DONE RULE.
+  // Computes "now" in an arbitrary IANA zone (e.g. "Europe/Lisbon") instead of the server's own —
+  // each user's reminder fires by their own clock, wherever they and their phone actually are.
+  function userNow(tz) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: tz, hour12: false,
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      }).formatToParts(new Date());
+      const g = t => parts.find(p => p.type === t)?.value;
+      const date = `${g('year')}-${g('month')}-${g('day')}`;
+      // Weekday is derived from the zone's own date, not the server's — a Sunday-evening review
+      // has to be Sunday where the user is, which is what the reminder already assumes for time.
+      return { date, hhmm: `${g('hour')}:${g('minute')}`, weekday: new Date(date + 'T12:00:00Z').getUTCDay() };
+    } catch { return null; } // unknown/invalid tz string — skip this user rather than guess
+  }
+  // The tick used to want the exact minute: `reminder.time === now.hhmm`, checked every 10 s. Any
+  // restart, redeploy or stalled event loop across that one minute lost the whole day's reminder —
+  // "sometimes it just doesn't come". A reminder that is due is now sent for up to this many
+  // minutes after its time, once per local date (`user.lastReminder`); later than that it is
+  // skipped rather than delivered at a time nobody asked for.
+  const REMINDER_WINDOW_MIN = 15;
+  // How often the tick looks. 10 s keeps a reminder within ~9 s of its minute; the tests shorten it.
+  const REMINDER_TICK_MS = Math.max(50, +(process.env.REMINDER_TICK_MS || 10000));
+  const hhmmToMin = v => {
+    const m = /^(\d{2}):(\d{2})$/.exec(v || '');
+    return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+  };
+  // Minutes since the reminder's time on the user's clock; negative before it, NaN when either
+  // side does not parse. Same-day only — a 23:55 reminder is not owed at 00:05 the next day.
+  const minutesLate = (time, now) => hhmmToMin(now.hhmm) - hhmmToMin(time);
+  // Missed-workout nudge (nudge.js): opt-in on top of the reminder, so it needs everything the
+  // reminder does (a push subscription, the reminder on, a zone). Owed from 20:00 — or 2 h after the
+  // reminder — until 21:30 on the user's clock, the same catch-up idea as the reminder's window: a
+  // restart inside the evening still sends it. Once per local date (`user.lastNudge`), never while
+  // a workout is on screen, and nudgeFor() decides the day and the back-off.
+  function nudgeTick(user, S, now) {
+    if (!S.reminder.nudge || user.lastNudge === now.date) return;
+    if (!nudgeWindowOpen(S.reminder.time, now.hhmm)) return;
+    if (livePresence(user.id)) return; // a session is under way — today's workout in the making
+    const rid = nudgeFor(S, now.date);
+    if (!rid) return;
+    const routine = (S.routines || []).find(r => r?.id === rid);
+    console.log('nudge firing', user.id, rid);
+    user.lastNudge = now.date;
+    saveDb();
+    sendPush(user.id, nudgePush(S.lang, toneOf(S.reminder), routine, now.date));
+  }
+  setInterval(() => {
+    for (const user of db.users) {
+      if (!db.subs.some(s => s.userId === user.id)) continue;
+      // One user's state file is one user's problem: a shape this tick cannot read is logged and
+      // skipped, not allowed to take the process — and everyone else's reminders — down with it.
+      // PUT /api/data refuses the obvious shapes, but a file already on disk answers to nobody.
+      try {
+        const S = readStateCached(user.id);
+        if (!S?.reminder?.on) continue;
+        const now = userNow(S.reminder.tz || 'UTC');
+        if (!now) continue;
+        nudgeTick(user, S, now);
+        const late = minutesLate(S.reminder.time, now);
+        if (!(late >= 0 && late <= REMINDER_WINDOW_MIN)) continue;
+        if (user.lastReminder === now.date) continue;
+        if ((S.workouts || []).some(w => w?.d === now.date)) continue;
+        if (excusedOn(S, now.date)) continue; // noted as sick, away, … (nudge.js excusedOn)
+        const rid = effectiveRoutineId(S, now.date);
+        if (!rid) continue; // rest day — nothing planned
+        const routine = (S.routines || []).find(r => r?.id === rid);
+        console.log('reminder firing', user.id, rid);
+        user.lastReminder = now.date;
+        saveDb();
+        sendPush(user.id, dayReminderPush(S.lang, routine));
+      } catch (e) {
+        console.error('reminder tick', user.id, e);
+      }
+    }
+  // Checked every 10s (not 60s) — ticks aren't aligned to the top of the minute, so a 60s
+  // interval could sit on your target minute for up to 59s before noticing. 10s caps that at ~9s.
+  }, REMINDER_TICK_MS).unref();
+
+  return {
+    vapid, MAX_SUBS_PER_USER, pushEndpointError, sendPush, scheduleRestTimer,
+    cancelRestTimer, deviceIdOf, userNow
+  };
+}

@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { boundPort } from './helpers.mjs';
 
 const API = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const NL = String.fromCharCode(10);
 const SECRET = crypto.randomBytes(32).toString('hex');
 
 function mintSession(uid) {
@@ -159,14 +160,20 @@ test('the poll really is reading through the stat cache', async t => {
 // The other two sites want `lang` for a push payload, which nothing outside the push service can
 // observe — so they are pinned here, at the only place that can see them: the source.
 test('the three hot-path state reads all go through readStateCached', () => {
-  const src = fs.readFileSync(path.join(API, 'server.js'), 'utf8');
+  // Routes live in their feature modules now, so a handler can sit in any of them.
+  const src = ['server.js', ...fs.readdirSync(path.join(API, 'modules'), { recursive: true })
+    .filter(f => f.endsWith('.js')).map(f => path.join('modules', f))]
+    .map(f => fs.readFileSync(path.join(API, f), 'utf8'))
+    .join(NL);
   // Every route is one `'METHOD /path': async (req, res) => {` entry in the routes object, so a
   // handler runs from its key to the start of the next one.
   const handler = key => {
     const at = src.indexOf(`'${key}':`);
     assert.notEqual(at, -1, `route ${key} is gone — this test needs rewriting`);
-    const end = src.indexOf("\n  '", at + 1);
-    return src.slice(at, end === -1 ? undefined : end);
+    const rest = src.slice(at + key.length + 3).split(NL);
+    const isKey = l => /^[ ]*'(GET|POST|PUT|DELETE) /.test(l);
+    const next = rest.findIndex((l, k) => k > 0 && isKey(l));
+    return next < 0 ? rest.join(NL) : rest.slice(0, next).join(NL);
   };
   for (const key of ['GET /api/data/rev', 'POST /api/push/test', 'POST /api/push/rest-timer']) {
     const body = handler(key);

@@ -1,29 +1,9 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
+import { REWARD_OPTIONS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const REWARD_OPTIONS = [
-  {
-    id: 'trip',
-    title: 'سفر یا تفریح خاص',
-    type: 'trip',
-  },
-  {
-    id: 'gift',
-    title: 'هدیه‌ای که مدتیه می‌خوام بخرم',
-    type: 'gift',
-  },
-  {
-    id: 'clothes',
-    title: 'لباس جدید با سایز دلخواهم',
-    type: 'clothes',
-  },
-  {
-    id: 'party',
-    title: 'یک جشن یا شام عالی با دوستان',
-    type: 'party',
-  },
-]
+
 
 export default function StepTargetReward({
   targetReward = 'gift',

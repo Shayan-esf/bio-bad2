@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { TRAINER_KPI_STATS } from '../lib/trainer/trainer-defaults.js'
+import { TRAINER_KPI_STATS } from '@data/coaching/trainer-defaults.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 

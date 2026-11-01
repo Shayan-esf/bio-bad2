@@ -6,7 +6,7 @@ import { useStore } from '@store/core/useStore.js'
 import StartChooser from './StartChooser.jsx'
 import { ActiveWorkout } from './WorkoutActive.jsx'
 
-export { setNumberAt, deleteActiveSet, undoDeleteSet, copyActiveSet, removeActiveExercise } from './WorkoutSetOps.js'
+export { setNumberAt, deleteActiveSet, undoDeleteSet, copyActiveSet, removeActiveExercise } from '@domains/workout/lib/workout-set-ops.js'
 
 export default function Workout() {
   const active = useStore(s => s.S.active)

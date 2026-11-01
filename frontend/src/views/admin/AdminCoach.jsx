@@ -30,23 +30,9 @@ const rel = ts => {
 // Extra static headers for the endpoint, one `Name: value` per line — e.g. a gateway's
 // routing/session header (opencode Go's `x-opencode-session`). Parsed client-side so a
 // typo reads as a message on the card, not a 400 the admin has to decode. Empty clears.
-export const headersToText = h => h && typeof h === 'object'
-  ? Object.entries(h).map(([k, v]) => `${k}: ${v}`).join('\n')
-  : ''
-export function parseHeadersText(text) {
-  const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean)
-  if (!lines.length) return { headers: null }
-  const out = {}
-  for (const line of lines) {
-    const i = line.indexOf(':')
-    if (i < 1) return { error: `not a Name: value line: ${line.slice(0, 40)}` }
-    const name = line.slice(0, i).trim()
-    const value = line.slice(i + 1).trim()
-    if (!name || !value) return { error: `not a Name: value line: ${line.slice(0, 40)}` }
-    out[name] = value
-  }
-  return { headers: out }
-}
+import { headersToText, parseHeadersText } from './lib/headers.js'
+
+export { headersToText, parseHeadersText }
 
 // Which chips go under which heading. Runtime-backed providers are the ones that need the
 // bigger `coach` image; the fixture exists so the whole loop can be walked without any account.
@@ -89,7 +75,7 @@ export default function AdminCoach() {
   const test = async () => {
     setBusy(true); setTestResult({ pending: true })
     try {
-      // The server gives the provider up to 90 s for this round-trip (api/coach/jobs.js testRun),
+      // The server gives the provider up to 90 s for this round-trip (api/modules/coach/jobs.js testRun),
       // longer than api()'s default for a request; a slow local model must still get its answer.
       const r = await api('/api/admin/coach/test', { method: 'POST', body: '{}', timeout: 150000 })
       setTestResult(r)

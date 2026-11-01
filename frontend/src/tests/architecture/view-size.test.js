@@ -9,32 +9,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 
 const CAP = 800
 
-// Split in P5 (2026-10-30). These are the pre-P5 pages minus what has been extracted since;
-// each entry is a known debt, not a target size. Remove an entry only by splitting the file.
-const ALLOWED = new Set([
-  'src/views/settings/Settings.jsx',          // account/settings pages; SettingsRoot split out, rest is page matrix
-  'src/views/assistant/AiAssistantView.jsx',  // chat screen; message/card renderers split out
-  'src/views/coaching/CoachTraineesView.jsx', // trainees/classes screen; demo data split out
-  'src/views/workout/WorkoutActive.jsx',      // the live session screen itself (one coherent component)
-  'src/views/membership/GymMembershipView.jsx',
-  'src/views/admin/tabs/AdminArticlesTab.jsx',
-  'src/views/admin/tabs/ExerciseFormModal.jsx', // the admin exercise form (moved out of the tab)
-  'src/views/admin/tabs/AdminAnnouncementsTab.jsx',
-  'src/views/admin/tabs/AdminCoachesTab.jsx',
-  'src/views/settings/components/ProfileFieldEditSheet.jsx',
-  'src/views/admin/Admin.jsx',
-  'src/views/admin/tabs/AdminRoutinesTab.jsx',
-  'src/views/admin/AdminSubscription.jsx',
-  'src/views/auth/OnboardingQuestionnaireView.jsx',
-  'src/views/admin/tabs/AdminExercisesTab.jsx',
-  'src/views/subscription/SubscriptionPlansView.jsx',
-  'src/views/settings/SettingsRoot.jsx',
-  'src/views/admin/tabs/AdminInAppCardsTab.jsx',
-  'src/views/admin/tabs/AdminCouponsTab.jsx',
-  'src/views/workout/WorkoutBlock.jsx',
-  'src/views/admin/tabs/AdminAdminsTab.jsx',
-  'src/views/admin/tabs/AdminAnalyticsTab.jsx',
-])
+// P5-continuation complete (2026-10-31): every view page is under the cap. Add an entry only
+// for a page that regresses, with the date and the reason; remove it by splitting the file.
+const ALLOWED = new Set([])
 
 const files = []
 const walk = dir => {

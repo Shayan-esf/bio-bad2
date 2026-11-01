@@ -2,36 +2,9 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { beep } from '@app/lib/sound.js'
+import { PACE_PRESETS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const PACE_PRESETS = [
-  {
-    id: 'slow',
-    grams: 250,
-    label: 'آروم',
-    icon: 'feet',
-    months: 18,
-    calories: 4400,
-    desc: 'بسیار راحت و ملایم، برای کسانی که می‌خوان آهسته و بدون فشار پیش برن.',
-  },
-  {
-    id: 'recommended',
-    grams: 500,
-    label: 'پیشنهادی',
-    icon: 'walk',
-    months: 10,
-    calories: 4100,
-    desc: 'تعادل خوبی بین سرعت و راحتیه؛ برای بیشتر آدم‌ها بهترین انتخابه.',
-  },
-  {
-    id: 'fast',
-    grams: 800,
-    label: 'سریع',
-    icon: 'bolt',
-    months: 6,
-    calories: 3700,
-    desc: 'نتیجه سریع‌تر، به تعهد و دقت بالاتری در رژیم غذایی نیاز داره.',
-  },
-]
+
 
 export default function StepPaceSpeed({
   weightLossPace = 500,

@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { tempData } from './helpers.mjs';
 
 tempData();
-const { adapterFor, default: ADAPTERS } = await import('../coach/adapters/index.js');
-const { LOCKDOWN } = await import('../coach/adapters/claude.js');
-const { argvFor } = await import('../coach/adapters/codex.js');
-const cfg = await import('../coach/config.js');
+const { adapterFor, default: ADAPTERS } = await import('../modules/coach/adapters/index.js');
+const { LOCKDOWN } = await import('../modules/coach/adapters/claude.js');
+const { argvFor } = await import('../modules/coach/adapters/codex.js');
+const cfg = await import('../modules/coach/config.js');
 
 test('every provider the config offers has an adapter, and vice versa', () => {
   assert.deepEqual(Object.keys(ADAPTERS).sort(), Object.keys(cfg.PROVIDERS).sort());

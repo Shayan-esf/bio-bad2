@@ -9,3 +9,13 @@ export { default as WorkoutChips } from './WorkoutChips.jsx'
 export { default as WorkoutScrollAnchor } from './WorkoutScrollAnchor.jsx'
 export { WorkoutSettings, workoutSettingsSheet } from './WorkoutSettingsSheet.jsx'
 export { default as WorkoutSetSchemePicker, SUGGESTED_SET_SCHEMES } from './WorkoutSetSchemePicker.jsx'
+
+// Active workout components
+export { default as ActiveWorkoutHud } from './active/ActiveWorkoutHud.jsx'
+export { default as ActiveWorkoutControls } from './active/ActiveWorkoutControls.jsx'
+export { default as WorkoutCards } from './active/WorkoutCards.jsx'
+export { default as WorkoutList } from './active/WorkoutList.jsx'
+export { default as FocusView } from './active/FocusView.jsx'
+export { default as PauseOverlay } from './active/PauseOverlay.jsx'
+export { ExerciseBlock } from './active/WorkoutBlock.jsx'
+export { default as VisionCoachModal } from './vision/VisionCoachModal.jsx'

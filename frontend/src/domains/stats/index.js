@@ -1,4 +1,3 @@
-
 // Re-export features
 export { ActivityHeatmapCard } from './features/activity/index.js'
 export { WeeklyPlanVolumeCard } from './features/weekly-planning/index.js'
@@ -13,4 +12,43 @@ export { GymMembershipStatsCard } from './features/gym-membership/index.js'
 
 // cross-domain surface
 export { default as BodyMeasurementMap } from './components/BodyMeasurementMap.jsx'
-export { default as ProgressPhotoUploadModal } from './components/progress-photos/ProgressPhotoUploadModal.jsx'
+export { default as NutritionStatsCard } from './features/nutrition/NutritionStatsCard.jsx'
+
+// Dialogs & Modals
+export {
+  ProgressPhotosInfoDialog,
+  ProgressPhotosShareDialog,
+  MeasurementsInfoDialog,
+  ANATOMICAL_GUIDE_DATA,
+  MeasurementsShareDialog,
+  HistoryInfoDialog,
+  HistoryShareDialog,
+  StructuralBalanceInfoDialog,
+  StructuralBalanceShareDialog,
+} from './dialogs/index.js'
+
+export {
+  BatchCoachShareModal,
+  CoachSharingStatusBanner,
+  CompanionPhotoAdvisor,
+  ProgressCompareAdvancedModal,
+  ProgressPhotoCard,
+  ProgressPhotoThumb,
+  ProgressPhotoDetailModal,
+  ProgressPhotosFilterBar,
+  ProgressPhotosHeader,
+  ProgressPhotosMetricsGrid,
+  ProgressPhotoUploadModal,
+} from './components/progress-photos/index.js'
+
+export {
+  ManageMeasurements,
+  MeasurementLog,
+  QuickMeasureModal,
+  MeasurementsGoalCard,
+} from './components/body-measurements/index.js'
+
+export {
+  update as updateMeasurements,
+  toast as toastMeasurements,
+} from './lib/measurements-store.js'

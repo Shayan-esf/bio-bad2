@@ -44,7 +44,13 @@ vi.mock('@app/lib/demo.js', () => ({ get DEMO() { return mocks.DEMO } }))
 vi.mock('@shared/api/api.js', () => ({ webauthnOK: () => mocks.webauthn, passkeyLogin: (...a) => mocks.passkeyLogin(...a) }))
 vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: vi.fn() }))
 // What the connect sheet was opened with is the point; its own form is tested elsewhere.
-vi.mock('@views/auth/MobileOnboarding.jsx', () => ({ ConnectSheet: props => <div className="connect" data-url={props.initialUrl ?? ''} data-again={String(!!props.again)} /> }))
+vi.mock('@domains/auth/index.js', async importOriginal => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    ConnectSheet: props => <div className="connect" data-url={props.initialUrl ?? ''} data-again={String(!!props.again)} />,
+  }
+})
 
 const BASE = 'https://gym.example.com'
 const sync = (status, extra = {}) => ({ status, offline: false, pending: false, auth: false, lastError: null, lastSynced: 0, server: BASE, ...extra })

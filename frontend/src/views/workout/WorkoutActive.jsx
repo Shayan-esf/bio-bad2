@@ -1,4 +1,4 @@
-import { SWITCH_SIDES_SEC, copyActiveSet, deleteActiveSet, removeActiveExercise, rowOnScreen } from './WorkoutSetOps.js'
+import { SWITCH_SIDES_SEC, copyActiveSet, deleteActiveSet, removeActiveExercise, rowOnScreen } from '@domains/workout/lib/workout-set-ops.js'
 import Icon from '@shared/ui/Icon.jsx'
 import WorkoutChips from '@domains/workout/components/WorkoutChips.jsx'
 import WorkoutScrollAnchor from '@domains/workout/components/WorkoutScrollAnchor.jsx'
@@ -21,17 +21,18 @@ import { sessionNoProg, setSessionNoProg, setEntryNoProg } from '@domains/workou
 import { supersetMeta } from '@domains/workout/lib/superset-meta.js'
 import { t, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useRef, useState } from 'react'
-import ActiveWorkoutControls from './ActiveWorkoutControls.jsx'
-import ActiveWorkoutHud from './ActiveWorkoutHud.jsx'
-import WorkoutCards from './WorkoutCards.jsx'
-import WorkoutList from './WorkoutList.jsx'
-import { openExerciseRest, openProgressionSettings, routineUpdateFor } from './exerciseSheets.js'
-import { useAddExercise } from './hooks/useAddExercise.js'
-import { useRowRefs } from './hooks/useRowRefs.js'
-import { useSwipeHint } from './hooks/useSwipeHint.js'
-import { useWorkoutHold } from './hooks/useWorkoutHold.js'
-import { useWorkoutKeys } from './hooks/useWorkoutKeys.js'
-import { useWorkoutPresence } from './hooks/useWorkoutPresence.js'
+import ActiveWorkoutControls from '@domains/workout/components/active/ActiveWorkoutControls.jsx'
+import ActiveWorkoutHud from '@domains/workout/components/active/ActiveWorkoutHud.jsx'
+import WorkoutCards from '@domains/workout/components/active/WorkoutCards.jsx'
+import WorkoutList from '@domains/workout/components/active/WorkoutList.jsx'
+import { PauseOverlay } from '@domains/workout/index.js'
+import { openExerciseRest, openProgressionSettings, routineUpdateFor } from '@domains/workout/lib/exercise-sheets.js'
+import { useAddExercise } from '@domains/workout/hooks/useAddExercise.js'
+import { useRowRefs } from '@domains/workout/hooks/useRowRefs.js'
+import { useSwipeHint } from '@domains/workout/hooks/useSwipeHint.js'
+import { useWorkoutHold } from '@domains/workout/hooks/useWorkoutHold.js'
+import { useWorkoutKeys } from '@domains/workout/hooks/useWorkoutKeys.js'
+import { useWorkoutPresence } from '@domains/workout/hooks/useWorkoutPresence.js'
 
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
@@ -186,10 +187,10 @@ export function ActiveWorkout() {
   const total = setUnitsTotal(A.entries)
   const done = setsDoneActive(A)
 
-  const mutEntry = (idx, fn) => update(s => { fn(s.active.entries[idx]) }, true)
+  const mutEntry = (idx, fn) => update(s => { fn(s.active.entries[idx], s) }, true)
   // Clearing an optional field drops the key rather than storing null, so a set only carries
   // what was actually logged — in the session, in history and in a backup.
-  const setField = (idx, i, field, v) => mutEntry(idx, e => {
+  const setField = (idx, i, field, v) => mutEntry(idx, (e, s) => {
     if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
     if (field === 'min') {
       if (v == null) delete e.sets[i].sec
@@ -212,6 +213,11 @@ export function ActiveWorkout() {
     if (field === 'w') {
       e.sets[i].weightOrigin = WEIGHT_ORIGIN_MANUAL
       e.sets = cascadeWeight(e.sets, i, v, undefined, e.target?.backoffStep)
+      const numW = Number(v)
+      if (numW > 0 && s) {
+        if (!s.exWeights) s.exWeights = {}
+        s.exWeights[e.id] = { w: numW, d: s.active?.d || new Date().toISOString().slice(0, 10) }
+      }
     }
   })
   const modeAt = idx => modeOf({ ...(A.entries[idx].target || {}), id: A.entries[idx].id })
@@ -651,8 +657,54 @@ export function ActiveWorkout() {
 
   useWorkoutPresence(editing)
 
-  const finishNow = () => (editing ? finishWorkout() : finishWorkoutSheet({ onDiscard: discardWorkout }))
-  const exitScreen = () => (editing ? exitWorkoutEdit() : nav('/home'))
+  const syncActiveWeights = () => {
+    update(s => {
+      if (!s.active?.entries) return
+      if (!s.exWeights) s.exWeights = {}
+      const today = s.active.d || new Date().toISOString().slice(0, 10)
+      s.active.entries.forEach(e => {
+        if (!e?.id || !Array.isArray(e.sets)) return
+        const validSets = e.sets.filter(set => Number(set.w) > 0)
+        const lastW = validSets.at(-1)?.w
+        if (lastW > 0) {
+          s.exWeights[e.id] = { w: Number(lastW), d: today }
+        }
+      })
+    })
+  }
+
+  useEffect(() => {
+    return () => {
+      syncActiveWeights()
+    }
+  }, [])
+
+  const finishNow = () => {
+    syncActiveWeights()
+    editing ? finishWorkout() : finishWorkoutSheet({ onDiscard: discardWorkout })
+  }
+  const exitScreen = () => {
+    syncActiveWeights()
+    editing ? exitWorkoutEdit() : nav('/home')
+  }
+
+  const handlePause = () => {
+    update(s => {
+      if (s.active && !s.active.pausedAt) {
+        s.active.pausedAt = Date.now()
+      }
+    })
+  }
+
+  const handleResume = () => {
+    update(s => {
+      if (s.active && s.active.pausedAt) {
+        const pauseDuration = Date.now() - s.active.pausedAt
+        s.active.start = (s.active.start || Date.now()) + pauseDuration
+        delete s.active.pausedAt
+      }
+    })
+  }
 
   return <WorkoutScrollAnchor enabled={collapseOn} collapsed={[...collapsed].join(',')}>
     {/* In list mode the whole session scrolls under the header, so the header (name, clock,
@@ -681,7 +733,14 @@ export function ActiveWorkout() {
       cur={cur} done={done} total={total} wc={wc} timer={timer} work={work} navigateUnit={navigateUnit}
       addExercise={addExercise} stopRest={stopRest} startRest={startRest} addRest={addRest}
       moveCurrentUnit={moveCurrentUnit} swapExercise={swapExercise} onRemoveExercise={removeExerciseSheet}
-      onFinish={finishNow} />
+      onFinish={finishNow} onPause={handlePause} />
     <div className="workout-end-spacer" />
+    {A.pausedAt && (
+      <PauseOverlay
+        pausedAt={A.pausedAt}
+        onResume={handleResume}
+        onFinish={finishNow}
+      />
+    )}
   </WorkoutScrollAnchor>
 }

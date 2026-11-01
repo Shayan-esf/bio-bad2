@@ -12,8 +12,7 @@ import { MOBILE, shareExport } from '@app/lib/mobile.js'
 import { syncMedia } from '../../media/lib/media-sync.js'
 import { DEMO } from '@app/lib/demo.js'
 import { askAddDeviceData, menuSheet } from '@app/sheets.jsx'
-import { ConnectSheet, CfAccessSheet } from '@views/auth/MobileOnboarding.jsx'
-import { passwordOn, openPasswordSignIn } from '@domains/auth/index.js'
+import { passwordOn, openPasswordSignIn, ConnectSheet, CfAccessSheet } from '@domains/auth/index.js'
 import { Section, Row, Button } from '@shared/ui/controls.jsx'
 
 const ui = () => useUI.getState()

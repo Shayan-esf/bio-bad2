@@ -1,37 +1,9 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
+import { BODY_TYPES } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const BODY_TYPES = [
-  {
-    id: 'lean',
-    label: 'لاغر',
-    scaleWaist: 0.8,
-    scaleTorso: 0.85,
-    bellyWidth: 54,
-  },
-  {
-    id: 'average',
-    label: 'معمولی',
-    scaleWaist: 1.0,
-    scaleTorso: 1.0,
-    bellyWidth: 68,
-  },
-  {
-    id: 'heavy',
-    label: 'درشت‌اندام',
-    scaleWaist: 1.25,
-    scaleTorso: 1.15,
-    bellyWidth: 92,
-  },
-  {
-    id: 'muscular',
-    label: 'عضلانی',
-    scaleWaist: 0.95,
-    scaleTorso: 1.22,
-    bellyWidth: 62,
-  },
-]
+
 
 export default function StepBodyType({
   bodyType = 'heavy',

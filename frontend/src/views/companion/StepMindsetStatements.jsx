@@ -1,21 +1,9 @@
 import { motion } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { MINDSET_STATEMENTS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const MINDSET_STATEMENTS = [
-  {
-    id: 'exercise_selection',
-    text: 'انتخاب حرکت مناسب برای خودم برام سخته.',
-  },
-  {
-    id: 'boring_quitting',
-    text: 'تمرین‌ها رو سخت یا خسته‌کننده می‌بینم و راحت ول می‌کنم.',
-  },
-  {
-    id: 'losing_motivation',
-    text: 'وقتی نتیجه رو نمی‌بینم، انگیزه‌ام می‌پره.',
-  },
-]
+
 
 export default function StepMindsetStatements({
   mindsetStatements = [],

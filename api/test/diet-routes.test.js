@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { tempData } from './helpers.mjs';
 
 tempData();
-const { dietRoutes } = await import('../diet/routes.js');
+const { dietRoutes } = await import('../modules/diet/routes.js');
 
 function harness(user = { id: 'u1' }) {
   const routes = dietRoutes({

@@ -1,0 +1,68 @@
+[
+  {
+    "wave": "P5 wave F — membership + misc",
+    "date": "2026-10-30",
+    "kind": "split (entry paths and exports unchanged; view pages re-export or mount domain parts)",
+    "from": "src/views/membership/GymMembershipView.jsx",
+    "to": "src/domains/membership/lib/membership-theme.js",
+    "moved": ["tierConfig"],
+    "note": "tier colours/copy, store-free"
+  },
+  {
+    "from": "src/views/membership/GymMembershipView.jsx",
+    "to": "src/domains/membership/lib/membership-model.js",
+    "moved": ["weekly attendance bar helper"],
+    "note": "pure model helpers beside the existing membership model"
+  },
+  {
+    "from": "src/views/membership/GymMembershipView.jsx",
+    "to": "src/domains/membership/hooks/useGymMembership.js",
+    "moved": ["useGymMembership"],
+    "note": "store-coupled hook lives in its domain, the page stays a mount"
+  },
+  {
+    "from": "src/views/membership/GymMembershipView.jsx",
+    "to": "src/domains/membership/components/",
+    "moved": [
+      "MembershipCardHero.jsx",
+      "MembershipMetricsGrid.jsx",
+      "MembershipAllTimeSection.jsx",
+      "MembershipAttendanceSection.jsx",
+      "MembershipTuitionSection.jsx",
+      "MembershipBadgesSection.jsx",
+      "GymMembershipEmptyCard.jsx",
+      "TurnstileQrModal.jsx"
+    ],
+    "note": "page sections extracted from the monolithic view"
+  },
+  {
+    "from": "src/views/subscription/SubscriptionManagementView.jsx",
+    "to": "src/domains/subscription/components/",
+    "moved": [
+      "SubscriptionPlanCard.jsx",
+      "SubscriptionHeroSection.jsx",
+      "SubscriptionGem.jsx",
+      "SubscriptionConfirmModal.jsx",
+      "SubscriptionVoucherCouponSection.jsx"
+    ],
+    "note": "page sections extracted; view mounts the domain composition"
+  },
+  {
+    "from": "src/views/subscription/SubscriptionManagementView.jsx",
+    "to": "src/domains/subscription/lib/subscription.js",
+    "moved": ["plan/voucher helpers"],
+    "note": "pure pricing and voucher rules, store-free"
+  },
+  {
+    "from": "src/views/auth/OnboardingQuestionnaireView.jsx",
+    "to": "src/domains/auth/lib/questionnaire-steps.js",
+    "moved": ["step/question data"],
+    "note": "questionnaire copy and step tables"
+  },
+  {
+    "from": "src/views/auth/OnboardingQuestionnaireView.jsx",
+    "to": "src/domains/auth/components/OnboardingQuestionnaireView.jsx",
+    "moved": ["questionnaire screen"],
+    "note": "views/auth keeps the route page and re-exports the domain component"
+  }
+]

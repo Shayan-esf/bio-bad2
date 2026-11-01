@@ -2,14 +2,9 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
 import { getCharacterMorph } from '@domains/companion/lib/character-morphs.js'
+import { TIME_OPTIONS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const TIME_OPTIONS = [
-  { id: 'never', label: 'هیچ‌وقت', blurPx: 26, opacity: 0.5 },
-  { id: 'more_than_3_years', label: 'بیشتر از ۳ سال پیش', blurPx: 18, opacity: 0.65 },
-  { id: '1_to_3_years', label: '۱ تا ۳ سال پیش', blurPx: 10, opacity: 0.82 },
-  { id: 'less_than_1_year', label: 'کمتر از ۱ سال پیش', blurPx: 4, opacity: 0.94 },
-  { id: 'now', label: 'همین حالا', blurPx: 0, opacity: 1 },
-]
+
 
 export default function StepLastIdealBody({
   lastIdealBodyTime = '1_to_3_years',

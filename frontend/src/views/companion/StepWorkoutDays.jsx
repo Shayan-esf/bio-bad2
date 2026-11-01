@@ -1,16 +1,9 @@
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { beep } from '@app/lib/sound.js'
+import { WORKOUT_DAYS_FEEDBACK } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const WORKOUT_DAYS_FEEDBACK = {
-  1: 'یه شروع ملایم؛ برای جا افتادن عادت ورزش در هفته عالیه.',
-  2: 'شروع حساب‌شده؛ دو روز در هفته پایه قدرتت رو محکم می‌کنه.',
-  3: 'تعادل طلایی! ۳ روز در هفته بهترین ریتم برای نتیجه پایدار و انرژی بالاست.',
-  4: 'ریتم عالی و منظم؛ ۴ روز در هفته سرعت عضله‌سازی و چربی‌سوزی رو بالا می‌بره.',
-  5: 'اراده فولادی! ۵ روز در هفته برای پیشرفت سریع و فوق‌العاده.',
-  6: 'تعهد قهرمانانه! ۶ روز تمرین جدی همراه با ریکاوری دقیق و منظم.',
-  7: 'آمادگی بی‌نهایت! هر روز با ترکیبی از تمرین، کشش و استراحت فعال.',
-}
+
 
 export default function StepWorkoutDays({
   workoutDays = 3,

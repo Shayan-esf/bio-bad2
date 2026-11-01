@@ -1,6 +1,7 @@
 // BioPad Unified Profile Synchronization Engine
 // Two-way synchronization between useStore, useCompanionStore, S.goals, S.nutrition, and Onboarding
 
+export { profileOf, withProfileUpdated, calculateBMI, calculateBMR, calculateIdealWeightRange, FITNESS_GOALS } from './profile-model.js'
 import { profileOf, withProfileUpdated, calculateBMI, calculateBMR, calculateIdealWeightRange, FITNESS_GOALS } from './profile-model.js'
 import { useCompanionStore } from '@domains/companion/store/companion-store.js'
 import { useStore } from '@store/core/useStore.js'

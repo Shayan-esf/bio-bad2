@@ -58,6 +58,20 @@ export const DEFAULT_RULES = {
         cueFa: 'سینه را بالا نگه دار',
       },
     },
+    patternSignature: {
+      primaryJoints: ['knee', 'hip'],
+      secondaryJoints: ['ankle'],
+      forbiddenDominantJoints: ['elbow', 'shoulder'],
+      angleRanges: {
+        knee: { eccentricMin: 70, concentricMax: 170 },
+        hip: { eccentricMin: 60, concentricMax: 175 },
+      },
+      temporalConstraints: {
+        minEccentricMs: 350,
+        maxConcentricMs: 1500,
+      },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
   },
   bench_press: {
     id: 'bench_press',
@@ -87,6 +101,19 @@ export const DEFAULT_RULES = {
         nameEn: 'Elbow Flaring',
         cueFa: 'آرنج‌ها را کمی جمع کن',
       },
+    },
+    patternSignature: {
+      primaryJoints: ['elbow', 'shoulder'],
+      secondaryJoints: ['wrist'],
+      forbiddenDominantJoints: ['knee', 'hip'],
+      angleRanges: {
+        elbow: { eccentricMin: 70, concentricMax: 165 },
+      },
+      temporalConstraints: {
+        minEccentricMs: 350,
+        maxConcentricMs: 1500,
+      },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
     },
   },
   bicep_curl: {
@@ -118,6 +145,19 @@ export const DEFAULT_RULES = {
         cueFa: 'آرنج‌ها کنار پهلو ثابت',
       },
     },
+    patternSignature: {
+      primaryJoints: ['elbow'],
+      secondaryJoints: ['wrist'],
+      forbiddenDominantJoints: ['knee', 'hip'],
+      angleRanges: {
+        elbow: { eccentricMin: 45, concentricMax: 160 },
+      },
+      temporalConstraints: {
+        minEccentricMs: 350,
+        maxConcentricMs: 1500,
+      },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
   },
   deadlift: {
     id: 'deadlift',
@@ -148,6 +188,19 @@ export const DEFAULT_RULES = {
         cueFa: 'گودی کمر را حفظ کن',
       },
     },
+    patternSignature: {
+      primaryJoints: ['hip', 'knee'],
+      secondaryJoints: ['ankle'],
+      forbiddenDominantJoints: ['elbow', 'shoulder'],
+      angleRanges: {
+        hip: { eccentricMin: 70, concentricMax: 175 },
+      },
+      temporalConstraints: {
+        minEccentricMs: 350,
+        maxConcentricMs: 1500,
+      },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
   },
   shoulder_press: {
     id: 'shoulder_press',
@@ -177,6 +230,19 @@ export const DEFAULT_RULES = {
         nameEn: 'Incomplete Lockout',
         cueFa: 'کامل تا بالا پرس کن',
       },
+    },
+    patternSignature: {
+      primaryJoints: ['elbow', 'shoulder'],
+      secondaryJoints: ['wrist'],
+      forbiddenDominantJoints: ['knee', 'hip'],
+      angleRanges: {
+        elbow: { eccentricMin: 70, concentricMax: 170 },
+      },
+      temporalConstraints: {
+        minEccentricMs: 350,
+        maxConcentricMs: 1500,
+      },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
     },
   },
 
@@ -237,6 +303,19 @@ export const DEFAULT_RULES = {
         nameEn: 'Excessive Lateral Flexion',
         cueFa: 'تا پایین‌تر از زانو خم نشو',
       },
+    },
+    patternSignature: {
+      primaryJoints: ['trunk'],
+      secondaryJoints: ['hip'],
+      forbiddenDominantJoints: ['elbow', 'knee'],
+      angleRanges: {
+        trunk: { eccentricMin: 15, concentricMax: 45 },
+      },
+      temporalConstraints: {
+        minEccentricMs: 350,
+        maxConcentricMs: 1500,
+      },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
     },
   },
 };

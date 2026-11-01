@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calorieRoutes } from '../calories/routes.js';
+import { calorieRoutes } from '../modules/calories/routes.js';
 
 function makeHarness() {
   const routes = calorieRoutes({

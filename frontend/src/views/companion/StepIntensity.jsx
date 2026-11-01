@@ -1,24 +1,9 @@
 import { motion } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
 import { getCharacterMorph } from '@domains/companion/lib/character-morphs.js'
+import { INTENSITY_OPTIONS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const INTENSITY_OPTIONS = [
-  {
-    id: 'light',
-    label: 'ملایم، برای شروع',
-    desc: 'بدون خستگی شدید، تمرکز روی فرم و عادت',
-  },
-  {
-    id: 'moderate',
-    label: 'یه کم عرق کنم',
-    desc: 'ریتم متعادل و بالا رفتن ضربان قلب',
-  },
-  {
-    id: 'challenging',
-    label: 'یه کم چالشی',
-    desc: 'فشار هدفمند روی عضلات و چالش واقعی',
-  },
-]
+
 
 export default function StepIntensity({
   workoutIntensity = 'challenging',

@@ -1,13 +1,7 @@
 import { motion } from 'framer-motion'
+import { OBSTACLE_OPTIONS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const OBSTACLE_OPTIONS = [
-  'وقت ندارم',
-  'انگیزه‌ام زود می‌پره',
-  'نمی‌دونم از کجا شروع کنم',
-  'گوشی و حواس‌پرتی',
-  'هوس و بی‌برنامگی',
-  'تنهایی سخته',
-]
+
 
 const NONE_OPTION = 'هیچ‌کدوم، سد راهم نیست'
 

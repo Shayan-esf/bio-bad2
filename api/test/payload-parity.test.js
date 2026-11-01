@@ -12,13 +12,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempData, sampleState } from './helpers.mjs';
-import { isWarmupRow } from '../../frontend/src/lib/workout/workout-model.js';
-import { readSession as frontendReadSession } from '../../frontend/src/lib/progression/progression.js';
-import { NOTE_MAX as frontendNoteMax } from '../../frontend/src/lib/history/history.js';
+import { isWarmupRow, NOTE_MAX as frontendNoteMax } from '../../frontend/src/domains/workout/lib/workout-model.js';
+import { readSession as frontendReadSession } from '../../frontend/src/domains/workout/lib/progression/progression.js';
 
 tempData();
-const payload = await import('../coach/core/payload.js');
-const { handleFor } = await import('../coach/handle.js');
+const payload = await import('../modules/coach/core/payload.js');
+const { handleFor } = await import('../modules/coach/handle.js');
 
 /* The payload bounds a session note at the app's own cap, so a note the app let the athlete write
    is never cut on its way to the model. */

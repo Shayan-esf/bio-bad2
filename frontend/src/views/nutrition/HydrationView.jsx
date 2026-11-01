@@ -24,8 +24,7 @@ import WaterGlass3dSvg from '@domains/today/features/water-tracker/WaterGlass3dS
 import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
 import { evaluateHydrationBadges } from '@domains/badges/lib/badges-model.js'
 import DateStrip from '@shared/ui/DateStrip.jsx'
-import HydrationShareDialog from './hydration/HydrationShareDialog.jsx'
-import HydrationInfoDialog from './hydration/HydrationInfoDialog.jsx'
+import { HydrationShareDialog, HydrationInfoDialog } from '@domains/nutrition/index.js'
 import HydrationBlogCard from './hydration/HydrationBlogCard.jsx'
 import { TargetSheet } from './hydration/TargetSheet.jsx'
 

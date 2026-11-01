@@ -9,23 +9,23 @@ import {
   AssistantQueryCache,
   normalizeQuery,
   isDynamicQuery
-} from '../assistant/harness/cache.js';
+} from '../modules/assistant/harness/cache.js';
 
-import { checkSafetyAndDomain } from '../assistant/harness/shield.js';
+import { checkSafetyAndDomain } from '../modules/assistant/harness/shield.js';
 
 import {
   detectQueryTopic,
   pruneAugmentedContext
-} from '../assistant/harness/pruner.js';
+} from '../modules/assistant/harness/pruner.js';
 
 import {
   evaluateResponseQuality,
   buildReflexionPrompt
-} from '../assistant/harness/reflexion.js';
+} from '../modules/assistant/harness/reflexion.js';
 
-import { AssistantTelemetry } from '../assistant/harness/telemetry.js';
+import { AssistantTelemetry } from '../modules/assistant/harness/telemetry.js';
 
-import { ShadowRouter } from '../assistant/harness/shadow.js';
+import { ShadowRouter } from '../modules/assistant/harness/shadow.js';
 
 test('1. Exact & Semantic Query Cache with Normalization and TTL', () => {
   const cache = new AssistantQueryCache({ maxSize: 10, defaultTtlMs: 1000 });

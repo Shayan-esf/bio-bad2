@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { lazyAssets, stampSw } from './scripts/sw-stamp.mjs'
-import { handleCalorieRequest } from '../api/calories/csv-loader.js'
+import { handleCalorieRequest } from '../api/modules/calories/csv-loader.js'
 
 // The layers the source is split into (see frontend/src/app, shared, domains, views, data,
 // store). A specifier that crosses a layer names the layer instead of counting `../`:
@@ -20,7 +20,7 @@ const aliases = [
   { find: '@data', replacement: layer('data') },
   { find: '@store', replacement: layer('store') },
   // The Coach's core (payload, validator, prompts, HTTP adapters) lives beside the frontend in
-  // ../api/coach/core and is bundled into the phone build.
+  // ../api/modules/coach/core and is bundled into the phone build.
   { find: '@server', replacement: fileURLToPath(new URL('../api/', import.meta.url)) },
 ]
 
@@ -163,7 +163,7 @@ export default defineConfig({
   plugins: [tailwindcss(), react(), umami, flavor, swStamp, catalogueMedia, versionDev, calorieApiDev],
   base: './',
   server: {
-    // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/coach/core
+    // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/modules/coach/core
     // and is imported by the phone build. vite build and vitest already reach it; the dev
     // server needs to be told the workspace is wider than frontend/.
     fs: { allow: ['..'] },

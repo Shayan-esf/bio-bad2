@@ -28,6 +28,7 @@ import { ArticlesView, ArticleDetailView } from '@views/articles/index.js'
 import { HealthView } from '@views/health/index.js'
 import { ChallengesView } from '@views/challenges/index.js'
 import { CharacterOnboardingView } from '@views/companion/index.js'
+import GymPortalView from '@views/gym-portal/GymPortalView.jsx'
 
 /** Everything behind the sign-in and onboarding gates: one place for the route table. */
 export default function AppRoutes() {
@@ -99,6 +100,9 @@ export default function AppRoutes() {
       <Route path="/coach/proposal" element={<Navigate to="/coach" replace />} />
       <Route path="/coach/setup" element={<CoachSetup />} />
       <Route path="/admin" element={<AdminGuard />} />
+      <Route path="/gym-portal" element={<GymPortalView />} />
+      <Route path="/gym/dashboard" element={<Navigate to="/gym-portal" replace />} />
+      <Route path="/gym/manage" element={<Navigate to="/gym-portal" replace />} />
       <Route path="/companion/onboarding" element={<CharacterOnboardingView />} />
       <Route path="/character-onboarding" element={<CharacterOnboardingView />} />
       <Route path="*" element={<Navigate to="/home" replace />} />

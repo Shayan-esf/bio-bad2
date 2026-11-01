@@ -1,62 +1,10 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { FEELING_INSIGHTS, synthesizeFeelings } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const FEELING_INSIGHTS = {
-  'اعتماد به نفس': {
-    action: 'دوباره با تمام وجود به خودت و بدنت باور پیدا کنی',
-  },
-  'انرژی بیشتر': {
-    action: 'صبح‌ها سبک و باانرژی بیدار شی و طول روز خستگی حس نکنی',
-  },
-  'خواب بهتر': {
-    action: 'شب‌ها خوابی عمیق و رها تجربه کنی تا بدنت کاملاً ریکاوری بشه',
-  },
-  'حال بهتر': {
-    action: 'طراوت، شادابی و سبکی درونی رو تو تک‌تک لحظه‌هات حس کنی',
-  },
-  'تمرکز': {
-    action: 'ذهنت شفاف و آروم بشه و بدون حواس‌پرتی روی کارهات متمرکز بمونی',
-  },
-  'قدرت': {
-    action: 'حس توانمندی، صلابت و استقامت رو توی عضلاتت بسازی',
-  },
-  'سلامتی بلندمدت': {
-    action: 'سرمایه‌گذاری مطمئنی روی تندرستی و سلامت سال‌های آینده‌ات بکنی',
-  },
-  'راضی از فرم بدنم': {
-    action: 'وقتی جلوی آینه میری از تماشای فرم بدنت لذت ببری',
-  },
-  'احساس غرور': {
-    action: 'به اراده پولادینت و قولی که به خودت دادی افتخار کنی',
-  },
-  'نگرانی کمتر راجع به سلامتی': {
-    action: 'خیالت از چکاپ‌ها، مفاصل و سلامت عمومی بدنت کاملاً راحت باشه',
-  },
-}
 
-export function synthesizeFeelings(feelings = []) {
-  if (!feelings || feelings.length === 0) {
-    return {
-      sentence: 'می‌خوای با ساختن یه ریتم منظم، به بهترین حس و فرم بدنت برسی.',
-      followUp: 'این، دلیل توئه. یادمون می‌مونه و قدم‌به‌قدم می‌سازیمش.',
-    }
-  }
 
-  const items = feelings.slice(0, 3).map((f) => FEELING_INSIGHTS[f]?.action || f)
-  let sentence = ''
-  if (items.length === 1) {
-    sentence = `می‌فهمم؛ تمام تمرکزمون رو می‌ذاریم تا ${items[0]}.`
-  } else if (items.length === 2) {
-    sentence = `کاملاً درکت می‌کنم؛ می‌خوای هم ${items[0]} و هم ${items[1]}.`
-  } else {
-    sentence = `می‌فهمم؛ هدفمون اینه که ${items[0]}، ${items[1]} و در نهایت ${items[2]}.`
-  }
 
-  return {
-    sentence,
-    followUp: 'این، دلیل توئه. یادمون می‌مونه و قدم‌به‌قدم با هم می‌سازیمش.',
-  }
-}
 
 export default function StepFeelingsReaction({
   feelings = [],

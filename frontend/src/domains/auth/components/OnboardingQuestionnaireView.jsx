@@ -1,0 +1,326 @@
+import React, { useState, useMemo } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import Icon from '@shared/ui/Icon.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import {
+  profileOf,
+  withProfileUpdated,
+  calculateBMI,
+  calculateBMR,
+  SPECIALTY_OPTIONS,
+  SPECIALTY_SPORTS,
+} from '@shared/lib/profile/profile-model.js'
+import { AVATAR_CHARACTERS } from '@domains/companion/index.js'
+import { buildTailoredTrialPlan, applyTrialPlanToStore } from '@domains/workout/lib/trial-plan.js'
+import {
+  computeProgressPercent,
+  buildOnboardingProfileUpdates,
+} from '../lib/questionnaire-steps.js'
+import QuestionnaireStepSpecialty from './onboarding/QuestionnaireStepSpecialty.jsx'
+import QuestionnaireStepSports from './onboarding/QuestionnaireStepSports.jsx'
+import QuestionnaireStepPersonalInfo from './onboarding/QuestionnaireStepPersonalInfo.jsx'
+import QuestionnaireAvatarModal from './onboarding/QuestionnaireAvatarModal.jsx'
+
+/**
+ * Onboarding Intake Questionnaire (پرسش‌نامه اول لاگین برای شناخت کاربر)
+ * 3-step intake flow shown on first registration or guest entry,
+ * automatically populates user's profile upon completion with biometrics,
+ * character avatar identity, fitness goals, and starter routines.
+ */
+export default function OnboardingQuestionnaireView({ onComplete, onSkip, isSheet = false, close }) {
+  const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
+  const update = useStore(s => s.update)
+  const pushState = useStore(s => s.pushState)
+  const toast = useUI(s => s.toast)
+
+  const currentProfile = useMemo(() => profileOf(S, user), [S, user])
+
+  // Derive initial values from existing profile or user name
+  const initialFirstName = currentProfile.firstName || (currentProfile.fullName ? currentProfile.fullName.split(' ')[0] : (user?.name && user.name !== 'Guest' ? user.name.split(' ')[0] : ''))
+  const initialLastName = currentProfile.lastName || (currentProfile.fullName ? currentProfile.fullName.split(' ').slice(1).join(' ') : (user?.name && user.name !== 'Guest' ? user.name.split(' ').slice(1).join(' ') : ''))
+
+  const [step, setStep] = useState(0) // 0: specialty, 1: sports, 2: personal info, biometrics & character avatar
+
+  // Step 1: Specialty — several roles may be picked, but never all of them, and none is fine.
+  const [specialties, setSpecialties] = useState(() => {
+    const stored = Array.isArray(currentProfile.specialties) ? currentProfile.specialties.filter(Boolean) : []
+    if (stored.length) return stored
+    return SPECIALTY_OPTIONS.some(o => o.id === currentProfile.specialty) ? [currentProfile.specialty] : []
+  })
+  const specialty = specialties[0] || ''
+  const [specialtyOther, setSpecialtyOther] = useState(currentProfile.specialtyOther || '')
+
+  // Step 2: Specialty Sports
+  const [sports, setSports] = useState(Array.isArray(currentProfile.sports) ? currentProfile.sports : [])
+  const [sportsSearch, setSportsSearch] = useState('')
+
+  // Step 3: Character Avatar Identity
+  const [avatarId, setAvatarId] = useState(currentProfile.avatarId || 'gym_titan')
+  const [showAvatarPickerModal, setShowAvatarPickerModal] = useState(false)
+
+  // Step 3: Personal Information
+  const [firstName, setFirstName] = useState(initialFirstName)
+  const [lastName, setLastName] = useState(initialLastName)
+  const [experienceYears, setExperienceYears] = useState(
+    currentProfile.experienceYears !== null && currentProfile.experienceYears !== undefined
+      ? String(currentProfile.experienceYears)
+      : '۳'
+  )
+  const [country, setCountry] = useState(currentProfile.country || 'ایران')
+  const [city, setCity] = useState(currentProfile.city || '')
+  const [gender, setGender] = useState(currentProfile.gender || 'male')
+  const [birthDate, setBirthDate] = useState(currentProfile.birthDate || '')
+
+  // Step 3: Biometrics & Goals
+  const [heightCm, setHeightCm] = useState(currentProfile.heightCm ? String(currentProfile.heightCm) : '178')
+  const [weightKg, setWeightKg] = useState(currentProfile.weightKg ? String(currentProfile.weightKg) : '76')
+  const [bloodType, setBloodType] = useState(currentProfile.bloodType || '')
+  const [goal, setGoal] = useState(currentProfile.goal || 'hypertrophy')
+  const [workoutDaysPerWeek, setWorkoutDaysPerWeek] = useState(currentProfile.workoutDaysPerWeek || 3)
+  const [autoAssignRoutines, setAutoAssignRoutines] = useState(true)
+
+  // Computed Biometrics
+  const numHeight = Number(heightCm) || 0
+  const numWeight = Number(weightKg) || 0
+  const bmiInfo = useMemo(() => calculateBMI(numHeight, numWeight), [numHeight, numWeight])
+  const bmrValue = useMemo(() => calculateBMR(numHeight, numWeight, gender, birthDate), [numHeight, numWeight, gender, birthDate])
+
+  // Current Character Details
+  const selectedCharacter = useMemo(() => AVATAR_CHARACTERS.find(c => c.id === avatarId) || AVATAR_CHARACTERS[1], [avatarId])
+
+  // Filter sports list by search query
+  const filteredSports = useMemo(() => {
+    const q = sportsSearch.trim().toLowerCase()
+    if (!q) return SPECIALTY_SPORTS
+    return SPECIALTY_SPORTS.filter(s => s.toLowerCase().includes(q))
+  }, [sportsSearch])
+
+  // Sports toggle
+  const toggleSport = sportName => {
+    setSports(prev => {
+      if (prev.includes(sportName)) {
+        return prev.filter(s => s !== sportName)
+      }
+      return [...prev, sportName]
+    })
+  }
+
+  // Handle Skip
+  const handleSkip = async () => {
+    update(s => {
+      const next = withProfileUpdated(s, {
+        onboardingSkipped: true,
+      })
+      Object.assign(s, next)
+    })
+    toast('می‌توانید بعداً از بخش تنظیمات و پروفایل، مشخصات خود را تکمیل کنید.')
+    if (onSkip) onSkip()
+    if (close) close()
+    if (user) {
+      try { await pushState() } catch { /* ignore sync errors on skip */ }
+    }
+  }
+
+  // Handle Complete & Save
+  const handleComplete = async () => {
+    const updates = buildOnboardingProfileUpdates({
+      firstName,
+      lastName,
+      currentProfile,
+      user,
+      experienceYears,
+      specialty,
+      specialties,
+      specialtyOther,
+      sports,
+      country,
+      city,
+      gender,
+      birthDate,
+      avatarId,
+      numHeight,
+      numWeight,
+      bloodType,
+      goal,
+      workoutDaysPerWeek,
+    })
+
+    update(s => {
+      const next = withProfileUpdated(s, updates)
+      Object.assign(s, next)
+
+      // Auto-assign starter routines if requested and user has no existing routines
+      if (autoAssignRoutines && (!Array.isArray(s.routines) || s.routines.length === 0)) {
+        const trialPlan = buildTailoredTrialPlan(updates, s)
+        if (trialPlan) {
+          applyTrialPlanToStore(
+            fn => { fn(s) },
+            trialPlan,
+            { isFa: true, mode: 'merge' }
+          )
+        }
+      }
+    })
+
+    toast('اطلاعات کاربری با موفقیت ثبت شد!')
+    if (onComplete) onComplete(updates)
+    if (close) close()
+    if (user) {
+      try { await pushState() } catch { /* ignore sync errors on complete */ }
+    }
+  }
+
+  const stepNumber = step + 1
+  const progressPercent = computeProgressPercent(step)
+
+  return (
+    <div
+      dir="rtl"
+      className={`onboarding-questionnaire w-full flex flex-col justify-between ${
+        isSheet
+          ? 'h-full max-h-[88vh] px-4 pt-2 pb-6'
+          : 'min-h-screen max-w-xl mx-auto px-4 py-6 sm:py-8'
+      }`}
+    >
+      {/* Top Header */}
+      <header className="mb-4">
+        {/* Step Indicator & Skip Button */}
+        <div className="flex items-center justify-between mb-2.5">
+          <div className="flex items-center gap-2">
+            {step > 0 && (
+              <button
+                type="button"
+                onClick={() => setStep(s => Math.max(0, s - 1))}
+                className="w-8 h-8 rounded-full bg-[var(--surface-2)] hover:bg-[var(--surface-3)] flex items-center justify-center text-[var(--label-2)] transition-colors cursor-pointer"
+                title="مرحله قبل"
+              >
+                <Icon name="chevronRight" style={{ fontSize: 13 }} />
+              </button>
+            )}
+            <div>
+              <span className="text-[11px] font-black tracking-wide text-[#0284C7] bg-[#0284C7]/10 dark:bg-[#0284C7]/20 px-2.5 py-0.5 rounded-full border border-[#0284C7]/25">
+                مرحله {toPersianDigits(stepNumber)} از ۳
+              </span>
+              <span className="text-[11px] font-bold text-[var(--label-3)] mr-2" dir="ltr">
+                {stepNumber} / 3
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="text-[12px] font-extrabold text-[var(--label-3)] hover:text-[#0284C7] px-2.5 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer flex items-center gap-1"
+          >
+            <span>رد کردن</span>
+            <Icon name="chevronLeft" style={{ fontSize: 11 }} />
+          </button>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="w-full bg-black/5 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+          <motion.div
+            className="h-full rounded-full bg-gradient-to-l from-[#0284C7] via-[#38BDF8] to-[#0284C7]"
+            initial={{ width: '33%' }}
+            animate={{ width: `${progressPercent}%` }}
+            transition={{ duration: 0.35, ease: 'easeInOut' }}
+          />
+        </div>
+      </header>
+
+      {/* Main Content Area with Animated Step Transitions */}
+      <main className="flex-1 overflow-y-auto pr-0.5 pb-4">
+        <AnimatePresence mode="wait">
+          {step === 0 && (
+            <QuestionnaireStepSpecialty
+              specialties={specialties}
+              setSpecialties={setSpecialties}
+              specialtyOther={specialtyOther}
+              setSpecialtyOther={setSpecialtyOther}
+            />
+          )}
+
+          {step === 1 && (
+            <QuestionnaireStepSports
+              sports={sports}
+              setSports={setSports}
+              sportsSearch={sportsSearch}
+              setSportsSearch={setSportsSearch}
+              filteredSports={filteredSports}
+              toggleSport={toggleSport}
+            />
+          )}
+
+          {step === 2 && (
+            <QuestionnaireStepPersonalInfo
+              selectedCharacter={selectedCharacter}
+              setShowAvatarPickerModal={setShowAvatarPickerModal}
+              firstName={firstName}
+              setFirstName={setFirstName}
+              lastName={lastName}
+              setLastName={setLastName}
+              experienceYears={experienceYears}
+              setExperienceYears={setExperienceYears}
+              country={country}
+              setCountry={setCountry}
+              city={city}
+              setCity={setCity}
+              gender={gender}
+              setGender={setGender}
+              birthDate={birthDate}
+              setBirthDate={setBirthDate}
+              heightCm={heightCm}
+              setHeightCm={setHeightCm}
+              weightKg={weightKg}
+              setWeightKg={setWeightKg}
+              bmiInfo={bmiInfo}
+              bmrValue={bmrValue}
+              bloodType={bloodType}
+              setBloodType={setBloodType}
+              goal={goal}
+              setGoal={setGoal}
+              workoutDaysPerWeek={workoutDaysPerWeek}
+              setWorkoutDaysPerWeek={setWorkoutDaysPerWeek}
+              autoAssignRoutines={autoAssignRoutines}
+              setAutoAssignRoutines={setAutoAssignRoutines}
+            />
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* Bottom Action Footer */}
+      <footer className="pt-3 border-t border-black/5 dark:border-white/10 space-y-2">
+        {step < 2 ? (
+          <button
+            type="button"
+            onClick={() => setStep(s => Math.min(2, s + 1))}
+            className="w-full h-12 rounded-2xl text-[14px] font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-white hover:brightness-105 active:scale-[0.99] shadow-sky-500/20"
+          >
+            <span>مرحله بعد</span>
+            <Icon name="chevronLeft" style={{ fontSize: 13 }} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleComplete}
+            className="w-full h-12 rounded-2xl text-[14px] font-black flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-500 text-white hover:brightness-105 active:scale-[0.99] shadow-md shadow-emerald-500/20 cursor-pointer"
+          >
+            <Icon name="check" style={{ fontSize: 14 }} />
+            <span>تکمیل پروفایل و شروع در بیوپاد</span>
+          </button>
+        )}
+      </footer>
+
+      {/* Avatar Picker Sheet Modal */}
+      <QuestionnaireAvatarModal
+        show={showAvatarPickerModal}
+        onClose={() => setShowAvatarPickerModal(false)}
+        avatarId={avatarId}
+        onSelectAvatar={setAvatarId}
+      />
+    </div>
+  )
+}

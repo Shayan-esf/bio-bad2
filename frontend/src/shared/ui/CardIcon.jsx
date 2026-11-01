@@ -19,7 +19,13 @@ export default function CardIcon({
   ...rest
 }) {
   // Normalize tones
-  const resolvedTone = tone === 'emerald' ? 'mint' : tone === 'orange' ? 'peach' : tone
+  const toneMap = {
+    green: 'mint',
+    emerald: 'mint',
+    teal: 'cyan',
+    orange: 'peach',
+  }
+  const resolvedTone = toneMap[tone] || tone
 
   // Standard dimensions & tightened inner padding (larger icon font-size relative to container)
   const sizeMap = {

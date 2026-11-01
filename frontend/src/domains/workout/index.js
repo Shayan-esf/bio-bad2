@@ -1,3 +1,45 @@
-export { RestTimer, SUGGESTED_SET_SCHEMES, WorkoutChips, WorkoutScrollAnchor, WorkoutSetSchemePicker, WorkoutSettings, adjustRestSheet, applyRestLeft, workoutSettingsSheet } from './components/index.js'
+export {
+  RestTimer,
+  SUGGESTED_SET_SCHEMES,
+  WorkoutChips,
+  WorkoutScrollAnchor,
+  WorkoutSetSchemePicker,
+  WorkoutSettings,
+  adjustRestSheet,
+  applyRestLeft,
+  workoutSettingsSheet,
+  ActiveWorkoutHud,
+  ActiveWorkoutControls,
+  WorkoutCards,
+  WorkoutList,
+  FocusView,
+  PauseOverlay,
+  ExerciseBlock,
+  VisionCoachModal,
+} from './components/index.js'
+
 export { FORGOTTEN_GAP_MS, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 
+// Workout Set Operations
+export {
+  HOLD_KEY_GRACE_MS,
+  viewOf,
+  RTL_LETTER,
+  SWITCH_SIDES_SEC,
+  getHoldAt,
+  setHoldAt,
+  setUI,
+  setNumberAt,
+  deleteActiveSet,
+  undoDeleteSet,
+  copyActiveSet,
+  removeActiveExercise,
+  rowOnScreen,
+} from './lib/workout-set-ops.js'
+
+// Exercise Sheets
+export {
+  routineUpdateFor,
+  openExerciseRest,
+  openProgressionSettings,
+} from './lib/exercise-sheets.js'

@@ -1,5 +1,5 @@
 // Trainer state management & business logic
-import { DEFAULT_TRAINER_STATE } from './trainer-defaults.js'
+import { DEFAULT_TRAINER_STATE } from '@data/coaching/trainer-defaults.js'
 
 /**
  * Ensure the trainer slice exists and has all required properties.

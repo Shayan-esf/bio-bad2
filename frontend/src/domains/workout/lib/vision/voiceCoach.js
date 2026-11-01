@@ -68,10 +68,34 @@ class VoiceCoach {
   /**
    * Announce rep count with crisp chime + voice
    */
-  announceRep(repNumber) {
+  announceRep(repNumber, isPerfect = false) {
     chime();
     const word = PERSIAN_NUMBERS[repNumber] || String(repNumber);
-    this.speak(word, true);
+    const phrase = isPerfect ? `${word}، عالی` : word;
+    this.speak(phrase, true);
+  }
+
+  /**
+   * Announce Type Mismatch (urgent alert when athlete does the wrong movement)
+   */
+  announceTypeMismatch(plannedName) {
+    beep();
+    const name = plannedName || 'حرکت برنامه‌ریزی‌شده';
+    const text = `این حرکت با برنامه شما مطابقت ندارد. لطفاً ${name} را انجام دهید.`;
+    // Debounce type mismatch cues by 3.5 seconds to prevent stuttering
+    const now = Date.now();
+    if (this.lastMismatchTime && now - this.lastMismatchTime < 3500) {
+      return;
+    }
+    this.lastMismatchTime = now;
+    this.speak(text, true); // true = priority / cancels existing speech
+  }
+
+  /**
+   * Announce partial rep
+   */
+  announcePartialRep() {
+    this.speak('دامنه ناقص', false);
   }
 
   /**

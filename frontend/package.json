@@ -16,6 +16,7 @@
     "test:arch": "vitest run src/tests/architecture",
     "lint": "eslint src",
     "verify": "npm run build && npm run check && npm run lint && npm run test:arch",
+    "sync:barcodes": "node scripts/sync-iran-barcodes.mjs",
     "test:fatigue-probe": "node scripts/fatigue-monotonic-probe.mjs"
   },
   "license": "AGPL-3.0-or-later",

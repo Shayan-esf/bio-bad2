@@ -2,7 +2,6 @@ import { useMemo, useState, useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { api } from '@shared/api/api.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { formatToman } from '@shared/lib/i18n/format.js'
 import {
   certificatesToText,
   galleryToText,
@@ -11,16 +10,17 @@ import {
   parseCertificatesText,
   parseGalleryText,
 } from '@domains/coaching/lib/coach-media.js'
+import CoachProfileSettingsHeader from './components/CoachProfileSettingsHeader.jsx'
+import CoachPackagesTab from './components/CoachPackagesTab.jsx'
+import CoachHonorsTab from './components/CoachHonorsTab.jsx'
+import CoachCaseStudiesTab from './components/CoachCaseStudiesTab.jsx'
+import CoachSubscriptionsTab from './components/CoachSubscriptionsTab.jsx'
+import CoachProfileInfoTab from './components/CoachProfileInfoTab.jsx'
+import CoachSocialTab from './components/CoachSocialTab.jsx'
 
-export const PRODUCT_CATEGORIES = [
-  { id: 'workout', label: 'برنامه تمرینی' },
-  { id: 'diet', label: 'رژیم غذایی و مکمل' },
-  { id: 'combo', label: 'پکیج ترکیبی تمرین و تغذیه' },
-  { id: 'private_session', label: 'جلسه تمرینی خصوصی (آنلاین/حضوری)' },
-  { id: 'vip', label: 'کوچینگ VIP و پایش اختصاصی' },
-  { id: 'corrective', label: 'حرکات اصلاحی و توانبخشی' },
-  { id: 'consultation', label: 'مشاوره آنلاین' },
-]
+import { PRODUCT_CATEGORIES } from './constants/coach-profile-constants.js'
+
+export { PRODUCT_CATEGORIES }
 
 export default function CoachProfileSettingsModal({
   coach,
@@ -31,13 +31,20 @@ export default function CoachProfileSettingsModal({
 }) {
   if (!isOpen || !coach) return null
 
-  // Active Tab: 'profile' | 'packages' | 'history'
+  // Active Tab: 'packages' | 'honors' | 'profile' | 'history'
   const [activeTab, setActiveTab] = useState('packages')
+
+  // Pending Request Tracking
+  const [pendingRequest, setPendingRequest] = useState(null)
+  const [loadingPendingRequest, setLoadingPendingRequest] = useState(false)
 
   // Profile Fields
   const [photoUrl, setPhotoUrl] = useState(coach.photoUrl || coach.avatarUrl || '')
   const [bio, setBio] = useState(coach.bio || '')
   const [specialty, setSpecialty] = useState(coach.specialty || '')
+  const [servicesText, setServicesText] = useState(() =>
+    Array.isArray(coach.services) ? coach.services.join('\n') : ''
+  )
   const [galleryText, setGalleryText] = useState(() => galleryToText(coach.gallery))
   const [certificatesText, setCertificatesText] = useState(() => certificatesToText(coach.certificates))
   const galleryPreview = useMemo(() => parseGalleryText(galleryText), [galleryText])
@@ -47,6 +54,53 @@ export default function CoachProfileSettingsModal({
   const [whatsapp, setWhatsapp] = useState(coach.whatsapp || '')
   const [bale, setBale] = useState(coach.bale || '')
   const [showInDedicatedSheet, setShowInDedicatedSheet] = useState(coach.showInDedicatedSheet !== false)
+
+  // Honors & Achievements State
+  const [honors, setHonors] = useState(() => Array.isArray(coach.honors) ? coach.honors : [])
+  const [isHonorFormOpen, setIsHonorFormOpen] = useState(false)
+  const [editingHonorId, setEditingHonorId] = useState(null)
+  const [formHonorTitle, setFormHonorTitle] = useState('')
+  const [formHonorIssuer, setFormHonorIssuer] = useState('')
+  const [formHonorYear, setFormHonorYear] = useState('۱۴۰۳')
+  const [formHonorType, setFormHonorType] = useState('gold_medal')
+  const [formHonorRank, setFormHonorRank] = useState('مدال طلا')
+
+  // Case Studies & Transformations State
+  const [caseStudies, setCaseStudies] = useState(() => Array.isArray(coach.caseStudies) ? coach.caseStudies : [])
+  const [isCaseStudyFormOpen, setIsCaseStudyFormOpen] = useState(false)
+  const [editingCaseStudyId, setEditingCaseStudyId] = useState(null)
+  const [formCsName, setFormCsName] = useState('')
+  const [formCsRole, setFormCsRole] = useState('')
+  const [formCsCategory, setFormCsCategory] = useState('چربی‌سوزی و عضله‌سازی')
+  const [formCsDurationWeeks, setFormCsDurationWeeks] = useState('12')
+  const [formCsStartWeight, setFormCsStartWeight] = useState('')
+  const [formCsEndWeight, setFormCsEndWeight] = useState('')
+  const [formCsStartFat, setFormCsStartFat] = useState('')
+  const [formCsEndFat, setFormCsEndFat] = useState('')
+  const [formCsBeforePhoto, setFormCsBeforePhoto] = useState('')
+  const [formCsAfterPhoto, setFormCsAfterPhoto] = useState('')
+  const [formCsStory, setFormCsStory] = useState('')
+  const [formCsKeyResultsText, setFormCsKeyResultsText] = useState('')
+
+  // Check pending update request from backend
+  useEffect(() => {
+    let active = true
+    const checkPending = async () => {
+      try {
+        setLoadingPendingRequest(true)
+        const res = await api(`/api/coach/profile-request?coachId=${encodeURIComponent(coach.id)}`)
+        if (active && res?.request) {
+          setPendingRequest(res.request)
+        }
+      } catch {
+        // quiet catch
+      } finally {
+        if (active) setLoadingPendingRequest(false)
+      }
+    }
+    checkPending()
+    return () => { active = false }
+  }, [coach.id])
 
   // Packages / Products State
   const initialPackages = () => {
@@ -247,7 +301,167 @@ export default function CoachProfileSettingsModal({
     )
   }
 
-  // Final Save to Backend API
+  // Honors CRUD Handlers
+  const handleOpenAddHonor = () => {
+    setEditingHonorId(null)
+    setFormHonorTitle('')
+    setFormHonorIssuer('')
+    setFormHonorYear('۱۴۰۳')
+    setFormHonorType('gold_medal')
+    setFormHonorRank('مدال طلا')
+    setIsHonorFormOpen(true)
+  }
+
+  const handleOpenEditHonor = (h) => {
+    setEditingHonorId(h.id)
+    setFormHonorTitle(h.title || '')
+    setFormHonorIssuer(h.issuer || '')
+    setFormHonorYear(h.year || '۱۴۰۳')
+    setFormHonorType(h.type || 'gold_medal')
+    setFormHonorRank(h.rank || 'مدال طلا')
+    setIsHonorFormOpen(true)
+  }
+
+  const handleSaveHonorForm = (e) => {
+    e.preventDefault()
+    if (!formHonorTitle.trim()) {
+      toast?.('لطفاً عنوان افتخار یا مدال را وارد کنید.')
+      return
+    }
+    if (editingHonorId) {
+      setHonors(prev =>
+        prev.map(h =>
+          h.id === editingHonorId
+            ? {
+                ...h,
+                title: formHonorTitle.trim(),
+                issuer: formHonorIssuer.trim(),
+                year: formHonorYear.trim(),
+                type: formHonorType,
+                rank: formHonorRank.trim(),
+              }
+            : h
+        )
+      )
+      toast?.('دستاورد بروزرسانی شد.')
+    } else {
+      const newHonor = {
+        id: `hnr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title: formHonorTitle.trim(),
+        issuer: formHonorIssuer.trim(),
+        year: formHonorYear.trim(),
+        type: formHonorType,
+        rank: formHonorRank.trim(),
+      }
+      setHonors(prev => [...prev, newHonor])
+      toast?.('دستاورد جدید افزوده شد.')
+    }
+    setIsHonorFormOpen(false)
+  }
+
+  const handleDeleteHonor = (id, title) => {
+    if (!confirm(`آیا از حذف «${title}» اطمینان دارید؟`)) return
+    setHonors(prev => prev.filter(h => h.id !== id))
+    toast?.('دستاورد حذف شد.')
+  }
+
+  // Case Studies CRUD Handlers
+  const handleOpenAddCaseStudy = () => {
+    setEditingCaseStudyId(null)
+    setFormCsName('')
+    setFormCsRole('')
+    setFormCsCategory('چربی‌سوزی و عضله‌سازی')
+    setFormCsDurationWeeks('12')
+    setFormCsStartWeight('')
+    setFormCsEndWeight('')
+    setFormCsStartFat('')
+    setFormCsEndFat('')
+    setFormCsBeforePhoto('')
+    setFormCsAfterPhoto('')
+    setFormCsStory('')
+    setFormCsKeyResultsText('')
+    setIsCaseStudyFormOpen(true)
+  }
+
+  const handleOpenEditCaseStudy = (cs) => {
+    setEditingCaseStudyId(cs.id)
+    setFormCsName(cs.traineeName || '')
+    setFormCsRole(cs.traineeRole || '')
+    setFormCsCategory(cs.category || 'چربی‌سوزی و عضله‌سازی')
+    setFormCsDurationWeeks(String(cs.durationWeeks || '12'))
+    setFormCsStartWeight(cs.startWeight ? String(cs.startWeight) : '')
+    setFormCsEndWeight(cs.endWeight ? String(cs.endWeight) : '')
+    setFormCsStartFat(cs.startFatPct ? String(cs.startFatPct) : '')
+    setFormCsEndFat(cs.endFatPct ? String(cs.endFatPct) : '')
+    setFormCsBeforePhoto(cs.beforePhoto || '')
+    setFormCsAfterPhoto(cs.afterPhoto || '')
+    setFormCsStory(cs.story || '')
+    setFormCsKeyResultsText(Array.isArray(cs.keyResults) ? cs.keyResults.join('\n') : '')
+    setIsCaseStudyFormOpen(true)
+  }
+
+  const handleSaveCaseStudyForm = (e) => {
+    e?.preventDefault()
+    if (!formCsName.trim()) {
+      toast?.('لطفاً نام یا شناسه شاگرد را وارد کنید.')
+      return
+    }
+    if (!formCsBeforePhoto.trim() || !formCsAfterPhoto.trim()) {
+      toast?.('لطفاً لینک تصاویر قبل و بعد از دوره را وارد نمایید.')
+      return
+    }
+    if (!formCsStory.trim()) {
+      toast?.('لطفاً توضیحی درباره روند تمرین و نحوه تحول شاگرد بنویسید.')
+      return
+    }
+
+    const keyResults = formCsKeyResultsText
+      .split('\n')
+      .map(k => k.trim())
+      .filter(Boolean)
+
+    const weeks = Number(formCsDurationWeeks) || 12
+
+    const studyData = {
+      traineeName: formCsName.trim(),
+      traineeRole: formCsRole.trim(),
+      category: formCsCategory.trim(),
+      durationWeeks: weeks,
+      durationText: `${toPersianDigits(weeks)} هفته`,
+      startWeight: formCsStartWeight ? Number(formCsStartWeight) : null,
+      endWeight: formCsEndWeight ? Number(formCsEndWeight) : null,
+      startFatPct: formCsStartFat ? Number(formCsStartFat) : null,
+      endFatPct: formCsEndFat ? Number(formCsEndFat) : null,
+      beforePhoto: formCsBeforePhoto.trim(),
+      afterPhoto: formCsAfterPhoto.trim(),
+      story: formCsStory.trim(),
+      keyResults: keyResults.length ? keyResults : ['بهبود فرم بدنی و تغییرات مستند'],
+      completedDate: '۱۴۰۴',
+    }
+
+    if (editingCaseStudyId) {
+      setCaseStudies(prev =>
+        prev.map(item => (item.id === editingCaseStudyId ? { ...item, ...studyData } : item))
+      )
+      toast?.('کیس‌استادی بروزرسانی شد.')
+    } else {
+      const newStudy = {
+        id: `cs_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        ...studyData,
+      }
+      setCaseStudies(prev => [...prev, newStudy])
+      toast?.('کیس‌استادی جدید افزوده شد.')
+    }
+    setIsCaseStudyFormOpen(false)
+  }
+
+  const handleDeleteCaseStudy = (id, name) => {
+    if (!confirm(`آیا از حذف کیس‌استادی «${name}» اطمینان دارید؟`)) return
+    setCaseStudies(prev => prev.filter(c => c.id !== id))
+    toast?.('کیس‌استادی حذف شد.')
+  }
+
+  // Final Save to Backend API (Dispatches update request for admin review and approval)
   const handleSaveAll = async () => {
     setSaving(true)
     try {
@@ -256,34 +470,47 @@ export default function CoachProfileSettingsModal({
       const monthlyPkg = packages.find(p => p.id === 'monthly_plan' || p.category === 'combo')
       const vipPkg = packages.find(p => p.id === 'vip_coaching' || p.category === 'vip')
 
-      const res = await api('/api/coach/profile', {
+      const parsedServices = servicesText
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean)
+
+      const changes = {
+        photoUrl: photoUrl.trim(),
+        bio: bio.trim(),
+        specialty: specialty.trim(),
+        gallery: normalizeGallery(galleryPreview),
+        certificates: normalizeCertificates(certificatesPreview),
+        instagram: instagram.trim(),
+        telegram: telegram.trim(),
+        whatsapp: whatsapp.trim(),
+        bale: bale.trim(),
+        sessionPrice: sessionPkg ? sessionPkg.price : (Number(coach.sessionPrice) || 400000),
+        monthlyPackagePrice: monthlyPkg ? monthlyPkg.price : (Number(coach.monthlyPackagePrice) || 1400000),
+        vipPackagePrice: vipPkg ? vipPkg.price : (Number(coach.vipPackagePrice) || 2800000),
+        showInDedicatedSheet,
+        packages,
+        honors,
+        caseStudies,
+        services: parsedServices.length ? parsedServices : (coach.services || []),
+      }
+
+      const res = await api('/api/coach/profile-request', {
         method: 'POST',
         body: JSON.stringify({
           coachId: coach.id,
-          photoUrl: photoUrl.trim(),
-          bio: bio.trim(),
-          specialty: specialty.trim(),
-          gallery: normalizeGallery(galleryPreview),
-          certificates: normalizeCertificates(certificatesPreview),
-          instagram: instagram.trim(),
-          telegram: telegram.trim(),
-          whatsapp: whatsapp.trim(),
-          bale: bale.trim(),
-          sessionPrice: sessionPkg ? sessionPkg.price : (Number(coach.sessionPrice) || 400000),
-          monthlyPackagePrice: monthlyPkg ? monthlyPkg.price : (Number(coach.monthlyPackagePrice) || 1400000),
-          vipPackagePrice: vipPkg ? vipPkg.price : (Number(coach.vipPackagePrice) || 2800000),
-          showInDedicatedSheet,
-          packages,
+          changes,
         }),
       })
 
       if (res?.ok) {
-        toast?.('پروفایل، محصولات و تعرفه‌ها با موفقیت ذخیره شدند.')
-        onCoachUpdated?.(res.coach)
+        toast?.('درخواست ویرایش با موفقیت ثبت شد و در صف بررسی و تایید نهایی ادمین قرار گرفت.')
+        setPendingRequest(res.request)
+        onCoachUpdated?.({ ...coach, hasPendingUpdate: true })
         onClose()
       }
     } catch (err) {
-      toast?.(err?.message || 'خطا در ذخیره اطلاعات مربی')
+      toast?.(err?.message || 'خطا در ثبت درخواست ویرایش اطلاعات مربی')
     } finally {
       setSaving(false)
     }
@@ -306,727 +533,162 @@ export default function CoachProfileSettingsModal({
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
       <div className="w-full max-w-[620px] max-h-[92vh] overflow-y-auto no-scrollbar bg-[var(--surface-card)] rounded-3xl p-4 sm:p-6 border border-black/10 dark:border-white/10 shadow-2xl space-y-4 text-start font-sans">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--sep)]">
-          <div>
-            <h3 className="text-base font-black text-[var(--label)] m-0 flex items-center gap-2">
-              <Icon name="pencil" size={16} />
-              <span>تنظیمات پروفایل و تعرفه‌های مربی</span>
-            </h3>
-            <div className="text-xs text-[var(--label-3)] mt-0.5">
-              مدیریت حساب، شخصی‌سازی پکیج‌ها و محصولات، و تاریخچه اشتراک‌ها
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:bg-[var(--surface-3)] cursor-pointer"
-          >
-            ✕
-          </button>
-        </div>
-
-        {/* Tab Switcher */}
-        <div className="flex items-center gap-1.5 p-1 bg-[var(--surface-2)] rounded-2xl border border-[var(--sep)]">
-          <button
-            type="button"
-            onClick={() => setActiveTab('packages')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeTab === 'packages'
-                ? 'bg-amber-500 text-stone-950 shadow-xs'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="star" size={14} />
-            <span>محصولات و پکیج‌ها ({toPersianDigits(packages.length)})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('history')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeTab === 'history'
-                ? 'bg-amber-500 text-stone-950 shadow-xs'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="clock" size={14} />
-            <span>تاریخچه اشتراک‌ها</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('profile')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeTab === 'profile'
-                ? 'bg-amber-500 text-stone-950 shadow-xs'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="personCircle" size={14} />
-            <span>اطلاعات پروفایل</span>
-          </button>
-        </div>
+        <CoachProfileSettingsHeader
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          onClose={onClose}
+          pendingRequest={pendingRequest}
+          packages={packages}
+          honors={honors}
+          caseStudies={caseStudies}
+        />
 
         {/* TAB 1: PACKAGES & PRODUCTS MANAGEMENT */}
         {activeTab === 'packages' && (
-          <div className="space-y-4">
-            {/* Top Action Bar */}
-            <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)]">
-              <div>
-                <div className="text-xs font-black text-[var(--label)]">
-                  محصولات و پکیج‌های مربیگری
-                </div>
-                <div className="text-[11px] text-[var(--label-3)] mt-0.5">
-                  تعریف تعرفه‌ها، درصد یا مبلغ تخفیف و فعال‌سازی مستقیم در صفحه شاگردان
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleOpenAddProduct}
-                className="py-2 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs cursor-pointer shadow-xs flex items-center gap-1.5 transition-all shrink-0"
-              >
-                <Icon name="plus" size={14} />
-                <span>افزودن محصول</span>
-              </button>
-            </div>
-
-            {/* Product Add / Edit Modal Sheet or Inline Form */}
-            {isProductFormOpen && (
-              <form
-                onSubmit={handleSaveProductForm}
-                className="p-4 rounded-2xl bg-[var(--surface-2)] border-2 border-amber-500/50 space-y-3.5 shadow-md"
-              >
-                <div className="flex items-center justify-between pb-2 border-b border-[var(--sep)]">
-                  <div className="text-xs font-black text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                    <Icon name={editingProductId ? 'pencil' : 'plus'} size={14} />
-                    <span>{editingProductId ? 'ویرایش محصول' : 'افزودن محصول جدید'}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsProductFormOpen(false)}
-                    className="text-[var(--label-3)] hover:text-[var(--label)] text-xs cursor-pointer"
-                  >
-                    بستن
-                  </button>
-                </div>
-
-                {/* 1. نام محصول */}
-                <div>
-                  <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                    نام محصول <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={formName}
-                    onChange={e => setFormName(e.target.value)}
-                    placeholder="نام محصول را وارد کنید"
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500"
-                    required
-                  />
-                </div>
-
-                {/* 2. توضیحات محصول */}
-                <div>
-                  <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                    توضیحات محصول
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={formDescription}
-                    onChange={e => setFormDescription(e.target.value)}
-                    placeholder="توضیحات محصول را وارد کنید"
-                    className="w-full p-2.5 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 resize-none leading-relaxed"
-                  />
-                </div>
-
-                {/* 3. دسته بندی */}
-                <div>
-                  <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                    دسته‌بندی
-                  </label>
-                  <select
-                    value={formCategory}
-                    onChange={e => setFormCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500"
-                  >
-                    {PRODUCT_CATEGORIES.map(cat => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* 4 & 5. قیمت و تخفیف */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                      قیمت (تومان)
-                    </label>
-                    <input
-                      type="number"
-                      step="10000"
-                      min="0"
-                      value={formPrice}
-                      onChange={e => setFormPrice(e.target.value)}
-                      placeholder="مثال: ۱۲۰۰۰۰۰"
-                      className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] font-mono border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500"
-                    />
-                    {formPrice && (
-                      <div className="text-[10.5px] text-[var(--label-3)] mt-1">
-                        معادل: {formatToman(formPrice)} تومان
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                      تخفیف (تومان)
-                    </label>
-                    <input
-                      type="number"
-                      step="10000"
-                      min="0"
-                      value={formDiscount}
-                      onChange={e => setFormDiscount(e.target.value)}
-                      placeholder="مثال: ۲۰۰۰۰۰"
-                      className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] font-mono border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500"
-                    />
-                    {formDiscount && Number(formDiscount) > 0 && (
-                      <div className="text-[10.5px] text-emerald-600 dark:text-emerald-400 mt-1">
-                        تخفیف: {formatToman(formDiscount)} تومان
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* 6. فعال سازی تخفیف */}
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--surface-card)] border border-[var(--sep)]">
-                  <div>
-                    <div className="text-xs font-black text-[var(--label)]">فعال‌سازی تخفیف</div>
-                    <div className="text-[10px] text-[var(--label-3)]">
-                      اعمال تخفیف روی قیمت اصلی و نمایش برچسب تخفیف در اپلیکیشن
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setFormDiscountActive(!formDiscountActive)}
-                    className={`w-11 h-6 rounded-full transition-colors p-1 cursor-pointer flex items-center ${
-                      formDiscountActive ? 'bg-amber-500 justify-end' : 'bg-stone-300 dark:bg-stone-700 justify-start'
-                    }`}
-                  >
-                    <div className="w-4 h-4 rounded-full bg-white shadow-xs" />
-                  </button>
-                </div>
-
-                {/* 7. فعال سازی محصول */}
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--surface-card)] border border-[var(--sep)]">
-                  <div>
-                    <div className="text-xs font-black text-[var(--label)]">فعال‌سازی محصول</div>
-                    <div className="text-[10px] text-[var(--label-3)]">
-                      نمایش در لیست پکیج‌های قابل خرید برای شاگردان
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setFormProductActive(!formProductActive)}
-                    className={`w-11 h-6 rounded-full transition-colors p-1 cursor-pointer flex items-center ${
-                      formProductActive ? 'bg-emerald-500 justify-end' : 'bg-stone-300 dark:bg-stone-700 justify-start'
-                    }`}
-                  >
-                    <div className="w-4 h-4 rounded-full bg-white shadow-xs" />
-                  </button>
-                </div>
-
-                {/* Final Price Preview */}
-                {formPrice && (
-                  <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs">
-                    <span className="font-bold text-[var(--label-2)]">مبلغ پرداختی نهایی شاگرد:</span>
-                    <span className="font-black text-amber-600 dark:text-amber-400 font-mono text-sm">
-                      {formatToman(
-                        formDiscountActive
-                          ? Math.max(0, (Number(formPrice) || 0) - (Number(formDiscount) || 0))
-                          : Number(formPrice) || 0
-                      )}{' '}
-                      تومان
-                    </span>
-                  </div>
-                )}
-
-                {/* Form Buttons */}
-                <div className="flex items-center gap-2 pt-2">
-                  <button
-                    type="submit"
-                    className="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs cursor-pointer shadow-xs transition-all"
-                  >
-                    {editingProductId ? 'بروزرسانی محصول' : 'ثبت و افزودن به لیست'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsProductFormOpen(false)}
-                    className="py-2 px-3 rounded-xl bg-[var(--surface-card)] text-[var(--label-2)] font-bold text-xs hover:bg-[var(--surface-3)] cursor-pointer"
-                  >
-                    انصراف
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* Products List */}
-            <div className="space-y-2.5">
-              {packages.length === 0 ? (
-                <div className="text-center py-8 text-xs text-[var(--label-3)] bg-[var(--surface-2)] rounded-2xl border border-[var(--sep)]">
-                  هیچ محصولی تعریف نشده است. با استفاده از دکمه «افزودن محصول» پکیج خود را بسازید.
-                </div>
-              ) : (
-                packages.map((pkg, idx) => {
-                  const catInfo = PRODUCT_CATEGORIES.find(c => c.id === pkg.category) || { label: 'پکیج تمرینی' }
-                  const hasDiscount = Boolean(pkg.discountActive) && Number(pkg.discount) > 0
-                  const finalPrice = hasDiscount ? Math.max(0, pkg.price - pkg.discount) : pkg.price
-
-                  return (
-                    <div
-                      key={pkg.id || idx}
-                      className={`p-3.5 rounded-2xl border transition-all ${
-                        pkg.active !== false
-                          ? 'bg-[var(--surface-2)] border-[var(--sep)]'
-                          : 'bg-[var(--surface-2)]/50 border-dashed border-[var(--sep)] opacity-70'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-1 min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-black text-[var(--label)]">
-                              {pkg.name}
-                            </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                              {catInfo.label}
-                            </span>
-                            {pkg.active !== false ? (
-                              <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                                فعال
-                              </span>
-                            ) : (
-                              <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-stone-500/15 text-[var(--label-3)]">
-                                غیرفعال
-                              </span>
-                            )}
-                          </div>
-
-                          {pkg.description && (
-                            <div className="text-[11px] text-[var(--label-3)] line-clamp-2">
-                              {pkg.description}
-                            </div>
-                          )}
-
-                          {/* Pricing Display */}
-                          <div className="flex items-center gap-2 pt-1 font-mono">
-                            {hasDiscount ? (
-                              <>
-                                <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
-                                  {formatToman(finalPrice)} تومان
-                                </span>
-                                <span className="text-[10px] text-[var(--label-3)] line-through">
-                                  {formatToman(pkg.price)}
-                                </span>
-                                <span className="text-[9.5px] font-bold text-amber-500 bg-amber-500/10 px-1 rounded">
-                                  تخفیف: {formatToman(pkg.discount)}
-                                </span>
-                              </>
-                            ) : (
-                              <span className="text-xs font-black text-[var(--label)]">
-                                {formatToman(pkg.price)} تومان
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Product Action Controls */}
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          {/* Toggle Active Button */}
-                          <button
-                            type="button"
-                            onClick={() => handleToggleProductActive(pkg.id)}
-                            className={`p-1.5 rounded-lg border text-xs cursor-pointer ${
-                              pkg.active !== false
-                                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600'
-                                : 'bg-[var(--surface-3)] border-[var(--sep)] text-[var(--label-3)]'
-                            }`}
-                            title={pkg.active !== false ? 'غیرفعال کردن محصول' : 'فعال‌سازی محصول'}
-                          >
-                            <Icon name={pkg.active !== false ? 'check' : 'cross'} size={13} />
-                          </button>
-
-                          {/* Edit Button */}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditProduct(pkg)}
-                            className="p-1.5 rounded-lg bg-[var(--surface-3)] hover:bg-amber-500/20 text-[var(--label-2)] hover:text-amber-500 border border-[var(--sep)] text-xs cursor-pointer transition-colors"
-                            title="ویرایش محصول"
-                          >
-                            <Icon name="pencil" size={13} />
-                          </button>
-
-                          {/* Delete Button */}
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteProduct(pkg.id, pkg.name)}
-                            className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 text-xs cursor-pointer transition-colors"
-                            title="حذف محصول"
-                          >
-                            <Icon name="trash" size={13} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })
-              )}
-            </div>
-          </div>
+          <CoachPackagesTab
+            editingProductId={editingProductId}
+            formCategory={formCategory}
+            formDescription={formDescription}
+            formDiscount={formDiscount}
+            formDiscountActive={formDiscountActive}
+            formName={formName}
+            formPrice={formPrice}
+            formProductActive={formProductActive}
+            handleDeleteProduct={handleDeleteProduct}
+            handleOpenAddProduct={handleOpenAddProduct}
+            handleOpenEditProduct={handleOpenEditProduct}
+            handleSaveProductForm={handleSaveProductForm}
+            handleToggleProductActive={handleToggleProductActive}
+            isProductFormOpen={isProductFormOpen}
+            packages={packages}
+            setFormCategory={setFormCategory}
+            setFormDescription={setFormDescription}
+            setFormDiscount={setFormDiscount}
+            setFormDiscountActive={setFormDiscountActive}
+            setFormName={setFormName}
+            setFormPrice={setFormPrice}
+            setFormProductActive={setFormProductActive}
+            setIsProductFormOpen={setIsProductFormOpen}
+          />
         )}
 
-        {/* TAB 2: SUBSCRIPTION HISTORY */}
+        {/* TAB 2: HONORS & ACHIEVEMENTS */}
+        {activeTab === 'honors' && (
+          <CoachHonorsTab
+            editingHonorId={editingHonorId}
+            formHonorIssuer={formHonorIssuer}
+            formHonorRank={formHonorRank}
+            formHonorTitle={formHonorTitle}
+            formHonorType={formHonorType}
+            formHonorYear={formHonorYear}
+            handleDeleteHonor={handleDeleteHonor}
+            handleOpenAddHonor={handleOpenAddHonor}
+            handleOpenEditHonor={handleOpenEditHonor}
+            handleSaveHonorForm={handleSaveHonorForm}
+            honors={honors}
+            isHonorFormOpen={isHonorFormOpen}
+            setFormHonorIssuer={setFormHonorIssuer}
+            setFormHonorRank={setFormHonorRank}
+            setFormHonorTitle={setFormHonorTitle}
+            setFormHonorType={setFormHonorType}
+            setFormHonorYear={setFormHonorYear}
+            setIsHonorFormOpen={setIsHonorFormOpen}
+          />
+        )}
+
+        {/* TAB: CASE STUDIES & TRANSFORMATIONS MANAGEMENT */}
+        {activeTab === 'case-studies' && (
+          <CoachCaseStudiesTab
+            caseStudies={caseStudies}
+            editingCaseStudyId={editingCaseStudyId}
+            formCsAfterPhoto={formCsAfterPhoto}
+            formCsBeforePhoto={formCsBeforePhoto}
+            formCsCategory={formCsCategory}
+            formCsDurationWeeks={formCsDurationWeeks}
+            formCsEndFat={formCsEndFat}
+            formCsEndWeight={formCsEndWeight}
+            formCsKeyResultsText={formCsKeyResultsText}
+            formCsName={formCsName}
+            formCsRole={formCsRole}
+            formCsStartFat={formCsStartFat}
+            formCsStartWeight={formCsStartWeight}
+            formCsStory={formCsStory}
+            handleDeleteCaseStudy={handleDeleteCaseStudy}
+            handleOpenAddCaseStudy={handleOpenAddCaseStudy}
+            handleOpenEditCaseStudy={handleOpenEditCaseStudy}
+            handleSaveCaseStudyForm={handleSaveCaseStudyForm}
+            isCaseStudyFormOpen={isCaseStudyFormOpen}
+            setFormCsAfterPhoto={setFormCsAfterPhoto}
+            setFormCsBeforePhoto={setFormCsBeforePhoto}
+            setFormCsCategory={setFormCsCategory}
+            setFormCsDurationWeeks={setFormCsDurationWeeks}
+            setFormCsEndFat={setFormCsEndFat}
+            setFormCsEndWeight={setFormCsEndWeight}
+            setFormCsKeyResultsText={setFormCsKeyResultsText}
+            setFormCsName={setFormCsName}
+            setFormCsRole={setFormCsRole}
+            setFormCsStartFat={setFormCsStartFat}
+            setFormCsStartWeight={setFormCsStartWeight}
+            setFormCsStory={setFormCsStory}
+            setIsCaseStudyFormOpen={setIsCaseStudyFormOpen}
+          />
+        )}
+
+        {/* TAB 3: SUBSCRIPTION HISTORY */}
         {activeTab === 'history' && (
-          <div className="space-y-3.5">
-            {/* Filter and Search Bar */}
-            <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2.5">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="text-xs font-black text-[var(--label)]">
-                  تاریخچه اشتراک‌ها و تراکنش‌های پکیج‌ها
-                </div>
-                <button
-                  type="button"
-                  onClick={loadSubscriptions}
-                  className="text-[11px] font-bold text-amber-500 hover:text-amber-400 flex items-center gap-1 cursor-pointer"
-                >
-                  <Icon name="arrowClockwise" size={12} />
-                  <span>بروزرسانی</span>
-                </button>
-              </div>
-
-              {/* Status Filter Buttons */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {[
-                  { id: 'all', label: 'همه اشتراک‌ها' },
-                  { id: 'active', label: 'فعال' },
-                  { id: 'pending', label: 'در انتظار تایید' },
-                  { id: 'expired', label: 'منقضی شده' },
-                ].map(f => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setHistoryFilter(f.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                      historyFilter === f.id
-                        ? 'bg-amber-500 text-stone-950 shadow-xs'
-                        : 'bg-[var(--surface-card)] text-[var(--label-2)] hover:text-[var(--label)]'
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Search Box */}
-              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--surface-card)] border border-[var(--sep)]">
-                <Icon name="magnifier" size={13} className="text-[var(--label-3)]" />
-                <input
-                  type="text"
-                  value={historySearch}
-                  onChange={e => setHistorySearch(e.target.value)}
-                  placeholder="جستجوی شاگرد یا پکیج..."
-                  className="w-full bg-transparent border-none text-xs text-[var(--label)] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Subscriptions List */}
-            {loadingHistory ? (
-              <div className="text-center py-10 text-xs text-[var(--label-3)]">
-                درحال دریافت تاریخچه اشتراک‌ها...
-              </div>
-            ) : filteredSubscriptions.length === 0 ? (
-              <div className="text-center py-10 text-xs text-[var(--label-3)] bg-[var(--surface-2)] rounded-2xl border border-[var(--sep)]">
-                هیچ اشتراکی با فیلتر انتخابی یافت نشد.
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {filteredSubscriptions.map((sub, idx) => {
-                  const isActive = sub.status === 'active' || sub.status === 'approved'
-                  const isPending = sub.status === 'pending'
-
-                  return (
-                    <div
-                      key={sub.id || idx}
-                      className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2 shadow-xs"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-black text-[var(--label)]">
-                              {sub.traineeName || 'ورزشکار بیوپاد'}
-                            </span>
-                            <span
-                              className={`text-[9.5px] font-black px-2 py-0.5 rounded-full ${
-                                isActive
-                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                                  : isPending
-                                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                                  : 'bg-stone-500/15 text-[var(--label-3)]'
-                              }`}
-                            >
-                              {isActive ? '✓ اشتراک فعال' : isPending ? '⏳ در انتظار تایید' : 'منقضی شده'}
-                            </span>
-                          </div>
-
-                          <div className="text-[11px] text-[var(--label-2)] mt-0.5">
-                            پکیج: <strong className="text-[var(--label)]">{sub.packageName}</strong>
-                          </div>
-                        </div>
-
-                        {/* Final Paid Price */}
-                        <div className="text-start font-mono">
-                          <div className="text-xs font-black text-emerald-600 dark:text-emerald-400">
-                            {formatToman(sub.finalPrice || sub.originalPrice)} تومان
-                          </div>
-                          {sub.discount > 0 && (
-                            <div className="text-[10px] text-[var(--label-3)] line-through">
-                              {formatToman(sub.originalPrice)}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Details Strip */}
-                      <div className="flex items-center justify-between text-[10.5px] text-[var(--label-3)] pt-2 border-t border-[var(--sep)] flex-wrap gap-2">
-                        <div>
-                          <span>شماره تماس: </span>
-                          <span dir="ltr" className="font-mono text-[var(--label)]">
-                            {sub.traineePhone || '—'}
-                          </span>
-                        </div>
-                        <div>
-                          <span>تاریخ دوره: </span>
-                          <span className="text-[var(--label)]">
-                            {toPersianDigits(sub.startDate)} تا {toPersianDigits(sub.endDate)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
+          <CoachSubscriptionsTab
+            filteredSubscriptions={filteredSubscriptions}
+            historyFilter={historyFilter}
+            historySearch={historySearch}
+            loadSubscriptions={loadSubscriptions}
+            loadingHistory={loadingHistory}
+            setHistoryFilter={setHistoryFilter}
+            setHistorySearch={setHistorySearch}
+          />
         )}
 
         {/* TAB 3: COACH PROFILE INFO */}
         {activeTab === 'profile' && (
-          <div className="space-y-3.5">
-            {/* Photo URL & Thumbnail */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                آدرس تصویر پرتره ورزشی (URL):
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={photoUrl}
-                  onChange={e => setPhotoUrl(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
-                  className="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-2)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 font-mono"
-                />
-                <div className="w-12 h-12 rounded-xl overflow-hidden bg-[var(--surface-3)] shrink-0 border border-[var(--sep)] flex items-center justify-center">
-                  {photoUrl ? (
-                    <img src={photoUrl} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <Icon name="personCircle" size={24} />
-                  )}
-                </div>
-              </div>
-            </div>
+          <CoachProfileInfoTab
+            bale={bale}
+            bio={bio}
+            certificatesPreview={certificatesPreview}
+            certificatesText={certificatesText}
+            galleryPreview={galleryPreview}
+            galleryText={galleryText}
+            instagram={instagram}
+            photoUrl={photoUrl}
+            servicesText={servicesText}
+            setBale={setBale}
+            setBio={setBio}
+            setCertificatesText={setCertificatesText}
+            setGalleryText={setGalleryText}
+            setInstagram={setInstagram}
+            setPhotoUrl={setPhotoUrl}
+            setServicesText={setServicesText}
+            setShowInDedicatedSheet={setShowInDedicatedSheet}
+            setSpecialty={setSpecialty}
+            setTelegram={setTelegram}
+            setWhatsapp={setWhatsapp}
+            showInDedicatedSheet={showInDedicatedSheet}
+            specialty={specialty}
+            telegram={telegram}
+            whatsapp={whatsapp}
+          />
+        )}
 
-            {/* Gallery */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                گالری تصاویر (هر خط: آدرس عکس | عنوان اختیاری):
-              </label>
-              <textarea
-                rows={4}
-                dir="ltr"
-                value={galleryText}
-                onChange={e => setGalleryText(e.target.value)}
-                placeholder={'https://images.unsplash.com/photo-... | تمرین اسکوات\nhttps://images.unsplash.com/photo-... | سالن تمرین'}
-                className="w-full p-2.5 rounded-xl bg-[var(--surface-2)] text-[11px] text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 resize-none leading-relaxed font-mono text-left"
-              />
-              {galleryPreview.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {galleryPreview.map((item, index) => (
-                    <div
-                      key={`${item.url}-${index}`}
-                      title={item.caption || item.url}
-                      className="w-12 h-12 rounded-lg overflow-hidden border border-[var(--sep)] bg-[var(--surface-3)] shrink-0"
-                    >
-                      <img src={item.url} alt={item.caption || ''} className="w-full h-full object-cover" />
-                    </div>
-                  ))}
-                </div>
-              )}
-              <div className="text-[10.5px] text-[var(--label-3)] mt-1.5 leading-relaxed">
-                تا ۸ عکس؛ در پروفایل حداکثر ۶ کاشی بنتو نمایش داده می‌شود. خالی‌گذاشتن، گالری را از پروفایل مخفی می‌کند.
-              </div>
-            </div>
-
-            {/* Certificates */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                مدارک و افتخارات (هر خط: عنوان | صادرکننده | سال):
-              </label>
-              <textarea
-                rows={3}
-                value={certificatesText}
-                onChange={e => setCertificatesText(e.target.value)}
-                placeholder={'مدرک بین‌المللی CrossFit L2 | CrossFit HQ | ۲۰۲۳\nمقام اول مسابقات کشوری | فدراسیون بدنسازی | ۱۴۰۲'}
-                className="w-full p-2.5 rounded-xl bg-[var(--surface-2)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 resize-none leading-relaxed"
-              />
-              {certificatesPreview.length > 0 && (
-                <div className="text-[10.5px] text-[var(--label-3)] mt-1.5">
-                  {toPersianDigits(certificatesPreview.length)} مدرک شناسایی شد.
-                </div>
-              )}
-            </div>
-
-            {/* Specialty */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                تخصص و سبک مربیگری:
-              </label>
-              <input
-                type="text"
-                value={specialty}
-                onChange={e => setSpecialty(e.target.value)}
-                placeholder="کراس‌فیت، هایپرتروفی، اصلاح حرکتی..."
-                className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500"
-              />
-            </div>
-
-            {/* Bio */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-                بیوگرافی، مدارک و افتخارات:
-              </label>
-              <textarea
-                rows={3}
-                value={bio}
-                onChange={e => setBio(e.target.value)}
-                placeholder="سوابق مربیگری، مدارک فدراسیون بدنسازی..."
-                className="w-full p-2.5 rounded-xl bg-[var(--surface-2)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 resize-none leading-relaxed"
-              />
-            </div>
-
-            {/* Social Media & Messaging Channels */}
-            <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-3">
-              <div className="flex items-center gap-2">
-                <Icon name="chat" size={15} className="text-amber-500" />
-                <span className="text-xs font-black text-[var(--label)]">
-                  راه‌های ارتباطی و شبکه‌های اجتماعی مربی
-                </span>
-              </div>
-              <div className="text-[10.5px] text-[var(--label-3)] leading-relaxed">
-                این اطلاعات در کارت پروفایل شما برای ارتباط شاگردان و پیگیری تمرینات نمایش داده می‌شود.
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                {/* Instagram */}
-                <div>
-                  <label className="block text-[11px] font-bold text-[var(--label-2)] mb-1 flex items-center gap-1.5">
-                    <Icon name="instagram" size={13} className="text-pink-500" />
-                    <span>آیدی اینستاگرام:</span>
-                  </label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={instagram}
-                    onChange={e => setInstagram(e.target.value)}
-                    placeholder="coach_name (بدون @)"
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 font-mono"
-                  />
-                </div>
-
-                {/* Telegram */}
-                <div>
-                  <label className="block text-[11px] font-bold text-[var(--label-2)] mb-1 flex items-center gap-1.5">
-                    <Icon name="telegram" size={13} className="text-sky-500" />
-                    <span>آیدی تلگرام:</span>
-                  </label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={telegram}
-                    onChange={e => setTelegram(e.target.value)}
-                    placeholder="coach_channel (بدون @)"
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 font-mono"
-                  />
-                </div>
-
-                {/* WhatsApp */}
-                <div>
-                  <label className="block text-[11px] font-bold text-[var(--label-2)] mb-1 flex items-center gap-1.5">
-                    <Icon name="whatsapp" size={13} className="text-emerald-500" />
-                    <span>شماره یا لینک واتس‌اپ:</span>
-                  </label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={whatsapp}
-                    onChange={e => setWhatsapp(e.target.value)}
-                    placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 font-mono"
-                  />
-                </div>
-
-                {/* Bale Messenger */}
-                <div>
-                  <label className="block text-[11px] font-bold text-[var(--label-2)] mb-1 flex items-center gap-1.5">
-                    <Icon name="bale" size={13} className="text-teal-500" />
-                    <span>آیدی پیام‌رسان بله:</span>
-                  </label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={bale}
-                    onChange={e => setBale(e.target.value)}
-                    placeholder="coach_bale"
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-black/10 dark:border-white/10 focus:outline-none focus:border-amber-500 font-mono"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Dedicated Sheet Visibility Switch */}
-            <div className="p-3 rounded-2xl bg-[var(--surface-2)] flex items-center justify-between gap-3 border border-[var(--sep)]">
-              <div>
-                <div className="text-xs font-black text-[var(--label)]">
-                  پذیرش شاگرد جدید (نمایش در اپ)
-                </div>
-                <div className="text-[10.5px] text-[var(--label-3)] mt-0.5">
-                  فعال بودن کارت شما در بخش مربیان اختصاصی تنظیمات
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowInDedicatedSheet(!showInDedicatedSheet)}
-                className={`w-12 h-6 rounded-full transition-colors p-1 cursor-pointer flex items-center ${
-                  showInDedicatedSheet ? 'bg-emerald-500 justify-end' : 'bg-stone-300 dark:bg-stone-700 justify-start'
-                }`}
-              >
-                <div className="w-4 h-4 rounded-full bg-white shadow-xs" />
-              </button>
-            </div>
-          </div>
+        {/* TAB 4: SOCIAL NETWORKS & CHANNELS */}
+        {activeTab === 'socials' && (
+          <CoachSocialTab
+            bale={bale}
+            instagram={instagram}
+            setBale={setBale}
+            setInstagram={setInstagram}
+            setTelegram={setTelegram}
+            setWhatsapp={setWhatsapp}
+            telegram={telegram}
+            whatsapp={whatsapp}
+          />
         )}
 
         {/* Modal Footer Buttons */}
@@ -1035,14 +697,21 @@ export default function CoachProfileSettingsModal({
             type="button"
             disabled={saving}
             onClick={handleSaveAll}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs cursor-pointer shadow-xs transition-all disabled:opacity-50"
+            className="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs cursor-pointer shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.99]"
           >
-            {saving ? 'در حال ذخیره...' : 'ذخیره تغییرات'}
+            {saving ? (
+              <span>در حال ارسال درخواست ویرایش...</span>
+            ) : (
+              <>
+                <Icon name="check" size={14} />
+                <span>ثبت و ارسال جهت تایید نهایی ادمین</span>
+              </>
+            )}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="py-2.5 px-4 rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] font-bold text-xs hover:bg-[var(--surface-3)] cursor-pointer"
+            className="py-3 px-4 rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] font-bold text-xs hover:bg-[var(--surface-3)] cursor-pointer"
           >
             انصراف
           </button>

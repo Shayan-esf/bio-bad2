@@ -10,11 +10,11 @@ import {
   resolveToCatalogueId,
   checkInjuryContraindication,
   applyOutputGuardrails
-} from '../assistant/rag/guardrails.js';
-import { executeTool, ASSISTANT_TOOL_SCHEMAS } from '../assistant/tools.js';
-import { CircuitBreaker, CircuitState } from '../assistant/circuit-breaker.js';
-import { streamAssistantChat } from '../assistant/engine.js';
-import { libraryHas, LIB_BY_ID } from '../coach/core/library.js';
+} from '../modules/assistant/rag/guardrails.js';
+import { executeTool, ASSISTANT_TOOL_SCHEMAS } from '../modules/assistant/tools.js';
+import { CircuitBreaker, CircuitState } from '../modules/assistant/circuit-breaker.js';
+import { streamAssistantChat } from '../modules/assistant/engine.js';
+import { libraryHas, LIB_BY_ID } from '../modules/coach/core/library.js';
 
 test('1. Strict Catalogue ID Grounding & Anti-Hallucination', () => {
   // Direct 4-digit ID

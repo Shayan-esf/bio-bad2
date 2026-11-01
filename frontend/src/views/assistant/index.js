@@ -1,2 +1,2 @@
 // The AI assistant screen.
-export { default as AiAssistantView } from './AiAssistantView.jsx'
+export { AiAssistantView } from '@domains/assistant/index.js'

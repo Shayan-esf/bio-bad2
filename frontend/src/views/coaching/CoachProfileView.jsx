@@ -12,9 +12,15 @@ import { DEFAULT_COACHES } from '@domains/coaching/components/CoachBrowsePanel.j
 import CoachGalleryBento from '@domains/coaching/components/CoachGalleryBento.jsx'
 import CoachRequestModal from '@domains/coaching/components/CoachRequestModal.jsx'
 import {
+  CoachBioPadAdvantages,
+  CoachCaseStudiesCarousel,
   CoachFaq,
+  CoachHonorsShowcase,
   CoachProcessTimeline,
+  CoachSocialShowcase,
+  CoachTuitionMatrix,
   Section,
+  getCoachSocialsList,
 } from '@domains/coaching/features/profile/CoachProfileSections.jsx'
 import { formatToman } from '@domains/coaching/lib/format.js'
 import { normalizeCertificates, normalizeGallery } from '@domains/coaching/lib/coach-media.js'
@@ -97,6 +103,7 @@ export default function CoachProfileView() {
   const [loading, setLoading] = useState(true)
   const [myRequest, setMyRequest] = useState(null)
   const [showRequestModal, setShowRequestModal] = useState(false)
+  const [selectedPackageForModal, setSelectedPackageForModal] = useState('monthly_plan')
   const [photoBroken, setPhotoBroken] = useState(false)
 
   useEffect(() => {
@@ -116,6 +123,7 @@ export default function CoachProfileView() {
             // renders. An explicitly empty array means the coach/admin cleared it.
             gallery: Array.isArray(res.coach.gallery) ? res.coach.gallery : (def?.gallery || []),
             certificates: Array.isArray(res.coach.certificates) ? res.coach.certificates : (def?.certificates || []),
+            honors: Array.isArray(res.coach.honors) && res.coach.honors.length ? res.coach.honors : (def?.honors || []),
           })
         } else {
           setCoach(DEFAULT_COACHES.find(d => d.id === id) || null)
@@ -250,11 +258,21 @@ export default function CoachProfileView() {
       value: isFa ? `${toPersianDigits(coach.classesCount || 0)} کلاس` : String(coach.classesCount || 0),
     },
     {
-      icon: 'tag',
-      label: isFa ? 'پکیج‌های مربیگری' : 'Packages',
-      value: isFa ? `${toPersianDigits(packages.length)} پکیج` : String(packages.length),
+      icon: 'figureStrength',
+      label: isFa ? 'شاگردان موفق' : 'Trainees',
+      value: isFa ? '+۱۵۰ نفر' : '+150 users',
+    },
+    {
+      icon: 'star',
+      label: isFa ? 'میزان رضایت' : 'Satisfaction',
+      value: isFa ? '۹۹٪ رضایت' : '99% rating',
     },
   ]
+
+  const handleSelectPackage = packageId => {
+    setSelectedPackageForModal(packageId || 'monthly_plan')
+    setShowRequestModal(true)
+  }
 
   const handleShare = async () => {
     const url = typeof window !== 'undefined' ? window.location.href : ''
@@ -426,11 +444,11 @@ export default function CoachProfileView() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 border-t border-[var(--sep)]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-[var(--sep)]">
             {stats.map((stat, index) => (
               <div
                 key={stat.label}
-                className={`px-1.5 py-3 flex flex-col items-center text-center gap-1 min-w-0 ${index > 0 ? 'border-s border-[var(--sep)]' : ''}`}
+                className={`px-1.5 py-3 flex flex-col items-center text-center gap-1 min-w-0 ${index % 2 !== 0 ? 'border-s border-[var(--sep)]' : ''} sm:border-s sm:first:border-s-0`}
               >
                 <span className="w-7 h-7 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
                   <Icon name={stat.icon} size={14} />
@@ -482,39 +500,14 @@ export default function CoachProfileView() {
           </Section>
         )}
 
-        {/* Certificates — every credential the coach has on record */}
-        {certificates.length > 0 && (
-          <Section
-            icon="medal"
-            title={isFa ? 'مدارک و افتخارات' : 'Certificates & achievements'}
-            hint={isFa ? `${toPersianDigits(certificates.length)} مدرک ثبت‌شده` : `${certificates.length} verified records`}
-            tone="emerald"
-          >
-            <div className="space-y-2">
-              {certificates.map((certificate, index) => (
-                <div
-                  key={`${certificate.title}-${index}`}
-                  className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]"
-                >
-                  <span className="w-8 h-8 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                    <Icon name={index === 0 ? 'trophy' : 'medal'} size={15} />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[11.5px] font-black text-[var(--label)] truncate">{certificate.title}</div>
-                    {(certificate.issuer || certificate.year) && (
-                      <div className="text-[9.5px] text-[var(--label-3)] font-bold mt-0.5 truncate">
-                        {[certificate.issuer, certificate.year].filter(Boolean).join(' · ')}
-                      </div>
-                    )}
-                  </div>
-                  <Icon name="checkCircle" size={13} className="text-emerald-500 shrink-0 ms-auto" />
-                </div>
-              ))}
-            </div>
-          </Section>
-        )}
+        {/* Honors, Medals & Championships Showcase */}
+        <CoachHonorsShowcase
+          honors={coach.honors || []}
+          certificates={certificates}
+          isFa={isFa}
+        />
 
-        {/* Services */}
+        {/* Services & Specialties */}
         {services.length > 0 && (
           <Section
             icon="sparkles"
@@ -539,51 +532,22 @@ export default function CoachProfileView() {
           </Section>
         )}
 
-        {/* Packages */}
-        {packages.length > 0 && (
-          <Section
-            icon="tag"
-            title={isFa ? 'پکیج‌های مربیگری' : 'Coaching packages'}
-            hint={isFa ? `شهریه ماهانه از ${formatToman(price)} تومان` : `From ${formatToman(price)} Toman / month`}
-            tone="emerald"
-          >
-            <div className="space-y-2">
-              {packages.map((pkg, index) => {
-                const featured = packages.length > 1 && index === 1
-                return (
-                  <div
-                    key={pkg.id || pkg.title}
-                    className={`relative p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
-                      featured
-                        ? 'border-amber-500/45 bg-gradient-to-br from-amber-500/[0.14] via-[var(--surface)] to-transparent shadow-sm'
-                        : 'bg-[var(--surface-2)] border-[var(--sep)]'
-                    }`}
-                  >
-                    {featured && (
-                      <span className="absolute -top-2 start-3 text-[8.5px] font-black px-2 py-0.5 rounded-full bg-amber-500 text-stone-950">
-                        {isFa ? 'پیشنهاد مربی' : 'Coach pick'}
-                      </span>
-                    )}
-                    <div className="min-w-0">
-                      <div className="text-[12px] font-black text-[var(--label)]">{pkg.title}</div>
-                      {pkg.desc && (
-                        <div className="text-[10px] text-[var(--label-3)] mt-0.5 leading-relaxed">{pkg.desc}</div>
-                      )}
-                    </div>
-                    <div className="text-end shrink-0">
-                      <div className="text-[12.5px] font-black text-amber-600 dark:text-amber-400">
-                        {formatToman(pkg.price)}
-                      </div>
-                      <div className="text-[9px] text-[var(--label-3)]">
-                        {isFa ? `تومان · ${pkg.period || 'ماهانه'}` : `Toman · ${pkg.period || 'monthly'}`}
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </Section>
-        )}
+        {/* Tuition & Packages Comparison Matrix */}
+        <CoachTuitionMatrix
+          packages={packages}
+          currentPrice={price}
+          onSelectPackage={handleSelectPackage}
+          isFa={isFa}
+        />
+
+        {/* Case Studies & Real Trainee Transformations */}
+        <CoachCaseStudiesCarousel coach={coach} isFa={isFa} />
+
+        {/* Social Channels Showcase */}
+        <CoachSocialShowcase coach={coach} isFa={isFa} toast={toast} />
+
+        {/* BioPad Ecosystem Synergy & Advantages (2 Tabs: For Trainee vs For Coach) */}
+        <CoachBioPadAdvantages isFa={isFa} />
 
         {/* How the coaching relationship runs */}
         <CoachProcessTimeline isFa={isFa} />
@@ -591,23 +555,83 @@ export default function CoachProfileView() {
         {/* FAQ */}
         <CoachFaq isFa={isFa} />
 
-        {/* Contact — email only; the phone lives in the quick-action rail */}
-        {coach.email && (
-          <Section icon="envelope" title={isFa ? 'ارتباط با مربی' : 'Contact the coach'}>
-            <a
-              href={`mailto:${coach.email}`}
-              className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] hover:border-amber-500/40 transition-colors"
-            >
-              <span className="w-8 h-8 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
-                <Icon name="envelope" size={14} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[9.5px] text-[var(--label-3)] font-bold">{isFa ? 'ایمیل مربی' : 'Coach email'}</div>
-                <div className="text-[11.5px] font-black text-[var(--label)] truncate" style={{ unicodeBidi: 'isolate' }}>
-                  {coach.email}
-                </div>
+        {/* Direct Contact & Social Channels Hub */}
+        {(coach.email || coach.phone || getCoachSocialsList(coach, isFa).length > 0) && (
+          <Section
+            icon="envelope"
+            title={isFa ? 'ارتباط مستقیم با مربی' : 'Direct contact & channels'}
+            hint={isFa ? 'ایمیل، شماره تماس و پیام‌رسان‌های فعال جهت پاسخگویی' : 'Direct email, phone and active messaging'}
+            tone="amber"
+          >
+            <div className="space-y-3">
+              {/* Primary Email & Phone Contacts */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {coach.email && (
+                  <a
+                    href={`mailto:${coach.email}`}
+                    className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] hover:border-amber-500/40 transition-colors"
+                  >
+                    <span className="w-8 h-8 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                      <Icon name="envelope" size={14} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[9.5px] text-[var(--label-3)] font-bold">{isFa ? 'ایمیل مربی' : 'Coach email'}</div>
+                      <div className="text-[11.5px] font-black text-[var(--label)] truncate" style={{ unicodeBidi: 'isolate' }}>
+                        {coach.email}
+                      </div>
+                    </div>
+                    <Icon name="arrowUp" size={11} className="rotate-45 text-[var(--label-3)] shrink-0" />
+                  </a>
+                )}
+
+                {coach.phone && (
+                  <a
+                    href={`tel:${coach.phone}`}
+                    className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] hover:border-emerald-500/40 transition-colors"
+                  >
+                    <span className="w-8 h-8 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                      <Icon name="phone" size={14} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[9.5px] text-[var(--label-3)] font-bold">{isFa ? 'تماس مستقیم / تلفن' : 'Phone'}</div>
+                      <div className="text-[11.5px] font-black text-[var(--label)] truncate font-mono" dir="ltr">
+                        {toPersianDigits(coach.phone)}
+                      </div>
+                    </div>
+                    <Icon name="arrowUp" size={11} className="rotate-45 text-[var(--label-3)] shrink-0" />
+                  </a>
+                )}
               </div>
-            </a>
+
+              {/* Direct Messaging and Social Media Quick Access */}
+              {getCoachSocialsList(coach, isFa).length > 0 && (
+                <div className="pt-2.5 border-t border-[var(--sep)] space-y-2">
+                  <div className="text-[10.5px] font-bold text-[var(--label-2)] flex items-center gap-1.5">
+                    <Icon name="link" size={12} className="text-amber-500" />
+                    <span>{isFa ? 'شبکه‌های اجتماعی و پیام‌رسان‌های مربی:' : 'Social media & messaging channels:'}</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {getCoachSocialsList(coach, isFa).map(s => (
+                      <a
+                        key={s.key}
+                        href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 p-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] hover:border-amber-500/50 hover:bg-[var(--surface-3)] transition-all group"
+                      >
+                        <span className="w-7 h-7 rounded-lg bg-[var(--surface)] flex items-center justify-center shrink-0 border border-[var(--sep)] text-[var(--label)]">
+                          <Icon name={s.icon} size={14} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[10px] font-black text-[var(--label)] truncate">{s.platform}</div>
+                          <div className="text-[9px] text-[var(--label-3)] truncate font-mono" dir="ltr">{s.handle}</div>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </Section>
         )}
 
@@ -677,6 +701,7 @@ export default function CoachProfileView() {
           isFa={isFa}
           user={user}
           profile={profile}
+          initialPackageId={selectedPackageForModal || 'monthly_plan'}
           toast={toast}
           onClose={() => setShowRequestModal(false)}
           onSubmitted={request => {

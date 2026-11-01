@@ -15,21 +15,24 @@ import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import { Button, Segmented } from '@shared/ui/controls.jsx'
 import { confirmSheet } from '@app/sheets.jsx'
-import MeasurementsShareDialog from './dialogs/MeasurementsShareDialog.jsx'
-import MeasurementsInfoDialog from './dialogs/MeasurementsInfoDialog.jsx'
-import BodyMeasurementMap from '@domains/stats/components/BodyMeasurementMap.jsx'
+import {
+  MeasurementsShareDialog,
+  MeasurementsInfoDialog,
+  BodyMeasurementMap,
+  MeasurementsGoalCard,
+  QuickMeasureModal,
+  MeasurementLog,
+  ManageMeasurements,
+  toastMeasurements as toast,
+  updateMeasurements as update,
+} from '@domains/stats/index.js'
 import FeatureUnlockGate from '@shared/ui/FeatureUnlockGate.jsx'
-import MeasurementsGoalCard from './components/MeasurementsGoalCard.jsx'
 import { BODY_METRIC_TARGETS, getBilateralCounterpart, formatSolarDateSlash } from '@domains/stats/lib/body-metrics.js'
 import {
   fieldUnit, shownValue, measurementFieldsAvailable, targetLatest, measurementZones,
   filterMeasurementFields, measurementRangeStats, measurementFieldIcon, measurementSummaryMetrics,
   measurementSymmetry, measurementZoneStyle,
 } from '@domains/stats/lib/measurements-model.js'
-import { QuickMeasureModal } from './components/QuickMeasureModal.jsx'
-import { MeasurementLog } from './components/MeasurementLog.jsx'
-import { ManageMeasurements } from './components/ManageMeasurements.jsx'
-import { toast, update } from './measurements-store.js'
 
 export function measurementLogSheet(sourceDate = null) {
   return useUI.getState().openSheet(close => <MeasurementLog sourceDate={sourceDate} close={close} />)

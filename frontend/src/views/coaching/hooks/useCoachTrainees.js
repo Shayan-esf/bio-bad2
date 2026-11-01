@@ -1,0 +1,275 @@
+import { useState, useEffect } from 'react'
+
+import { useTraineeActionHandlers } from './trainee-actions.js'
+
+import { usePlanCompositionHandlers } from './plan-actions.js'
+
+import { useNavigate } from 'react-router-dom'
+
+import { useStore } from '@store/core/useStore.js'
+
+import { useUI } from '@store/ui/useUI.js'
+
+import { api } from '@shared/api/api.js'
+
+import { ensureTrainerState, getGhostCoach, isCoachUser } from '@domains/coaching/lib/trainer/trainer.js'
+
+import { DEFAULT_COACHES } from '@domains/coaching/components/CoachBrowsePanel.jsx'
+
+import { EMPTY_LOGS, EMPTY_SUB, INITIAL_CLASSES, INITIAL_TRAINEES } from '@domains/coaching/lib/coach-trainees-data.js'
+
+import { filterTrainees, mergeServerTrainee } from '@domains/coaching/lib/coach-trainees-model.js'
+
+export function useCoachTrainees() {
+  const toast = useUI(s => s.toast)
+  const nav = useNavigate()
+
+  const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
+  const isCoach = isCoachUser(user, S)
+
+  // Ghost Mode state & listener
+  const [ghostCoach, setGhostCoachState] = useState(() => getGhostCoach())
+  const [availableCoaches, setAvailableCoaches] = useState(DEFAULT_COACHES)
+  const [showCoachSwitchModal, setShowCoachSwitchModal] = useState(false)
+  const [showProfileModal, setShowProfileModal] = useState(false)
+  const [showChallengeModal, setShowChallengeModal] = useState(false)
+  const [pendingRequestsCount, setPendingRequestsCount] = useState(0)
+
+  useEffect(() => {
+    const handleGhost = () => setGhostCoachState(getGhostCoach())
+    window.addEventListener('ghost-coach-change', handleGhost)
+    return () => window.removeEventListener('ghost-coach-change', handleGhost)
+  }, [])
+
+  // Guard access: strictly for admin, actual coach user, or active ghost mode
+  useEffect(() => {
+    if (!user?.admin && !isCoach && !ghostCoach) {
+      nav('/home', { replace: true })
+    }
+  }, [user, isCoach, ghostCoach, nav])
+
+  // Fetch coach list for ghost switcher
+  useEffect(() => {
+    if (user?.admin || ghostCoach) {
+      api('/api/admin/coaches')
+        .then(res => {
+          if (Array.isArray(res?.coaches) && res.coaches.length > 0) {
+            setAvailableCoaches(res.coaches)
+          }
+        })
+        .catch(() => {})
+    }
+  }, [user?.admin, ghostCoach])
+
+  // Fetch pending student requests count
+  const fetchPendingCount = () => {
+    const coachId = ghostCoach?.id || user?.coachId || ''
+    api(`/api/coach/requests?coachId=${encodeURIComponent(coachId)}`)
+      .then(res => {
+        if (Array.isArray(res?.requests)) {
+          const count = res.requests.filter(r => r.status === 'pending').length
+          setPendingRequestsCount(count)
+        }
+      })
+      .catch(() => {})
+  }
+
+  useEffect(() => {
+    fetchPendingCount()
+  }, [ghostCoach, user])
+
+  // Lists state
+  const [traineesList, setTraineesList] = useState(INITIAL_TRAINEES)
+
+  // Reload approved trainees from server
+  const loadApprovedTrainees = () => {
+    const coachId = ghostCoach?.id || user?.coachId || ''
+    api(`/api/coach/my-trainees?coachId=${encodeURIComponent(coachId)}`)
+      .then(res => {
+        if (Array.isArray(res?.trainees) && res.trainees.length > 0) {
+          setTraineesList(prev => {
+            const map = new Map(prev.map(t => [t.id, t]))
+            res.trainees.forEach(serverT => {
+              map.set(serverT.id, mergeServerTrainee(map.get(serverT.id), serverT))
+            })
+            return Array.from(map.values())
+          })
+        }
+      })
+      .catch(() => {})
+  }
+
+  useEffect(() => {
+    loadApprovedTrainees()
+  }, [ghostCoach, user])
+
+  const bodyweightLogs = S?.bodyweight || EMPTY_LOGS
+  const measurementsLogs = S?.measurements || EMPTY_LOGS
+  const subscriptionState = S?.subscription || EMPTY_SUB
+
+  // Primary navigation tabs: 'dashboard' | 'trainee_dossier' | 'requests' | 'program_bank'
+  const [activeMainTab, setActiveMainTab] = useState('dashboard')
+  const [selectedTraineeId, setSelectedTraineeId] = useState(INITIAL_TRAINEES[0].id)
+  const [dossierSubTab, setDossierSubTab] = useState('workout_builder')
+
+  const [gymClasses, setGymClasses] = useState(() => {
+    const storeClasses = useStore.getState().S?.trainer?.classes
+    if (storeClasses && Array.isArray(storeClasses) && storeClasses.length > 0) {
+      return storeClasses
+    }
+    useStore.getState().update(draft => {
+      ensureTrainerState(draft)
+      if (!draft.trainer.classes || draft.trainer.classes.length === 0) {
+        draft.trainer.classes = INITIAL_CLASSES
+      }
+    })
+    return INITIAL_CLASSES
+  })
+
+  // Filters & search
+  const [searchQuery, setSearchQuery] = useState('')
+  const [tierFilter, setTierFilter] = useState('all')
+  const [churnRiskFilter, setChurnRiskFilter] = useState('all')
+  const [traineeFilter, setTraineeFilter] = useState('all')
+
+  // Builder active day
+  const [activeDayIdx, setActiveDayIdx] = useState(0)
+
+  // Photos comparator state
+  const [selectedPoseAngle, setSelectedPoseAngle] = useState('front')
+  const [compareBeforePhotoId, setCompareBeforePhotoId] = useState('ph_1')
+  const [compareAfterPhotoId, setCompareAfterPhotoId] = useState('ph_2')
+  const [compareSliderPct, setCompareSliderPct] = useState(50)
+
+  // Modals state
+  const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false)
+  const [selectedClassForAttendance, setSelectedClassForAttendance] = useState(null)
+  const [isIntakeModalOpen, setIsIntakeModalOpen] = useState(false)
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+  const [isRoutineBankModalOpen, setIsRoutineBankModalOpen] = useState(false)
+  const [isFollowUpModalOpen, setIsFollowUpModalOpen] = useState(false)
+  const [followUpTrainee, setFollowUpTrainee] = useState(null)
+  const [followUpContext, setFollowUpContext] = useState('at_risk')
+  const [intakeForm, setIntakeForm] = useState({
+    name: '',
+    age: '',
+    phone: '',
+    goal: '',
+    tier: 'private',
+    packageSessions: 12,
+  })
+
+  const selectedTrainee = traineesList.find(t => t.id === selectedTraineeId) || traineesList[0]
+
+  // Filter trainees
+  const filteredTrainees = filterTrainees(traineesList, { searchQuery, tierFilter, churnRiskFilter, traineeFilter })
+
+  // Handlers
+  const handlerScope = { activeDayIdx, ghostCoach, selectedTrainee, setActiveDayIdx, setActiveMainTab, setDossierSubTab, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setIsRoutineBankModalOpen, setSelectedTraineeId, setTraineesList, toast, user }
+
+  const { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleReEngageTrainee, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition } = useTraineeActionHandlers(handlerScope)
+  const { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField } = usePlanCompositionHandlers(handlerScope)
+
+  return {
+    S,
+    user,
+    isCoach,
+    ghostCoach,
+    setGhostCoachState,
+    availableCoaches,
+    setAvailableCoaches,
+    showCoachSwitchModal,
+    setShowCoachSwitchModal,
+    showProfileModal,
+    setShowProfileModal,
+    showChallengeModal,
+    setShowChallengeModal,
+    pendingRequestsCount,
+    loadApprovedTrainees,
+    fetchPendingCount,
+    bodyweightLogs,
+    measurementsLogs,
+    subscriptionState,
+    activeMainTab,
+    setActiveMainTab,
+    selectedTraineeId,
+    setSelectedTraineeId,
+    dossierSubTab,
+    setDossierSubTab,
+    traineesList,
+    setTraineesList,
+    gymClasses,
+    setGymClasses,
+    searchQuery,
+    setSearchQuery,
+    tierFilter,
+    setTierFilter,
+    churnRiskFilter,
+    setChurnRiskFilter,
+    traineeFilter,
+    setTraineeFilter,
+    activeDayIdx,
+    setActiveDayIdx,
+    selectedPoseAngle,
+    setSelectedPoseAngle,
+    compareBeforePhotoId,
+    setCompareBeforePhotoId,
+    compareAfterPhotoId,
+    setCompareAfterPhotoId,
+    compareSliderPct,
+    setCompareSliderPct,
+    isAttendanceModalOpen,
+    setIsAttendanceModalOpen,
+    selectedClassForAttendance,
+    setSelectedClassForAttendance,
+    isIntakeModalOpen,
+    setIsIntakeModalOpen,
+    isExportModalOpen,
+    setIsExportModalOpen,
+    isRoutineBankModalOpen,
+    setIsRoutineBankModalOpen,
+    isFollowUpModalOpen,
+    setIsFollowUpModalOpen,
+    followUpTrainee,
+    followUpContext,
+    intakeForm,
+    setIntakeForm,
+    selectedTrainee,
+    filteredTrainees,
+    handleOpenTraineeDossier,
+    handlePunchTraineeSession,
+    handleOpenFollowUp,
+    handleExtendTraineePlan,
+    handleReEngageTrainee,
+    handleAddGymClass,
+    handleUpdateGymClass,
+    handleDeleteGymClass,
+    handleClassSessionComplete,
+    handleSaveClassAttendance,
+    handleSendPlan,
+    handleUpdateNutrition,
+    handleSendDietPlan,
+    handleLogWeighIn,
+    handleLogMeasurement,
+    handleRenewSubscription,
+    handleIssueInvoice,
+    handleUpdateMedicalNotes,
+    handleAddCoachNote,
+    handleDeleteCoachNote,
+    handleOpenAddExercise,
+    handleOpenTemplateModal,
+    handleSelectStarterTemplate,
+    handleSelectRoutineBankPlan,
+    handleUpdateExerciseField,
+    handleRemoveExercise,
+    handleAddWorkoutDay,
+    handleRemoveWorkoutDay,
+    handleApplyWorkoutPlanToTrainee,
+    handleApplyDietPlanToTrainee,
+    handleApplySupplementsToTrainee,
+    handleSaveComprehensiveGoals,
+    handleAddTrainee,
+    toast,
+  }
+}

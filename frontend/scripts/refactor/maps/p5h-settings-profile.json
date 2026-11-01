@@ -1,0 +1,106 @@
+[
+  {
+    "wave": "P5 wave H — settings + profile",
+    "date": "2026-10-30",
+    "kind": "split (views keep route pages and named re-exports; settings/index.js unchanged)",
+    "from": "src/views/settings/Settings.jsx",
+    "to": "src/domains/settings/pages/",
+    "moved": [
+      "SettingsWorkoutPages.jsx",
+      "SettingsPlanPages.jsx",
+      "SettingsAboutLookPages.jsx",
+      "SettingsDataPage.jsx",
+      "SettingsAccountPage.jsx"
+    ],
+    "note": "each settings screen is a top-level page that takes its setters as props"
+  },
+  {
+    "from": "src/views/settings/Settings.jsx",
+    "to": "src/domains/settings/lib/settings-pages.js",
+    "moved": ["settings page registry"],
+    "note": "views/settings/settings-pages.js stays a one-line re-export"
+  },
+  {
+    "from": "src/views/settings/Settings.jsx",
+    "to": "src/domains/settings/components/NotificationsCard.jsx",
+    "moved": ["NotificationsCard"],
+    "note": "nudge/sound settings card, shared by the settings page and the profile hub"
+  },
+  {
+    "from": "src/views/settings/SettingsRoot.jsx",
+    "to": "src/domains/settings/components/ProfileSettingsHub.jsx",
+    "moved": ["profile hub (account + profile fields)"]
+  },
+  {
+    "from": "src/views/settings/SettingsRoot.jsx",
+    "to": "src/domains/settings/components/AccountInfoSheet.jsx",
+    "moved": ["AccountInfoSheet"]
+  },
+  {
+    "from": "src/views/settings/SettingsRoot.jsx",
+    "to": "src/domains/settings/components/SettingsPromoCards.jsx",
+    "moved": ["marketing/addons/coach/subscription cards"]
+  },
+  {
+    "from": "src/views/settings/ProfileFieldEditSheet.jsx",
+    "to": "src/domains/settings/components/ProfileFieldEditSheet.jsx",
+    "moved": ["field dispatch sheet", "field-family components"],
+    "note": "Persian option lists moved to @shared/lib/profile/profile-model.js"
+  },
+  {
+    "from": "src/views/settings/ProfileCompletionSheet.jsx",
+    "to": "src/domains/settings/components/ProfileCompletionSheet.jsx",
+    "moved": ["ProfileCompletionSheet"],
+    "note": "views/settings/ProfileCompletionSheet.jsx stays a one-line re-export"
+  },
+  {
+    "from": "src/views/settings/DedicatedCoachSheet.jsx",
+    "to": "src/domains/coaching/components/DedicatedCoachSheet.jsx",
+    "moved": ["dedicated coach sheet"]
+  },
+  {
+    "from": "src/views/settings/HealthConnectModalSheet.jsx",
+    "to": "src/domains/health/components/HealthConnectModalSheet.jsx",
+    "moved": ["health connect sheet"]
+  },
+  {
+    "from": "src/views/settings/ComprehensiveBodyAnalysisSheet.jsx",
+    "to": "src/domains/weight/components/ComprehensiveBodyAnalysisSheet.jsx",
+    "moved": ["body analysis sheet"]
+  },
+  {
+    "from": "src/views/today/components/GymMembershipExpiryAlert.jsx",
+    "to": "src/domains/membership/components/GymMembershipExpiryAlert.jsx",
+    "moved": ["membership expiry alert"]
+  },
+  {
+    "from": "src/views/today/sheets/MembershipRenewSheet.jsx",
+    "to": "src/domains/membership/components/MembershipRenewSheet.jsx",
+    "moved": ["membership renew sheet"]
+  },
+  {
+    "from": "src/views/today/sheets/MembershipAttendanceSheet.jsx",
+    "to": "src/domains/membership/components/MembershipAttendanceSheet.jsx",
+    "moved": ["membership attendance sheet"]
+  },
+  {
+    "from": "src/views/progress/lib/progress-photos-meta.js",
+    "to": "src/domains/stats/lib/progress-photos-meta.js",
+    "moved": ["progress photo metadata"]
+  },
+  {
+    "from": "src/views/progress/components/progress-photos/ProgressPhotoUploadModal.jsx",
+    "to": "src/domains/stats/components/progress-photos/ProgressPhotoUploadModal.jsx",
+    "moved": ["progress photo upload modal"]
+  },
+  {
+    "from": "src/views/progress/dialogs/WeightInfoDialog.jsx",
+    "to": "src/domains/weight/components/WeightInfoDialog.jsx",
+    "moved": ["weight info dialog"]
+  },
+  {
+    "from": "src/views/progress/dialogs/WeightShareDialog.jsx",
+    "to": "src/domains/weight/components/WeightShareDialog.jsx",
+    "moved": ["weight share dialog"]
+  }
+]

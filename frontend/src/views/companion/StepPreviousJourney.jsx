@@ -2,61 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
 import { getCharacterMorph } from '@domains/companion/lib/character-morphs.js'
+import { JOURNEY_OPTIONS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const JOURNEY_OPTIONS = [
-  {
-    id: 'never_achieved',
-    title: 'هیچ‌وقت به نتیجه نرسیدم',
-    curve: 'M 42 165 C 110 160, 210 152, 326 150',
-    colorGrad: 'gradNever',
-    dotY: 150,
-    bubblePos: { x: 44, y: 140 },
-    reaction: {
-      title: 'این بار قفلش رو می‌شکنیم.',
-      subtitle: 'وقتی تمرین با ریتم و توان خودت پیش بره، نتیجه موندگار می‌شه.',
-    },
-    face: 'grumpy',
-  },
-  {
-    id: 'reached_lost',
-    title: 'رسیدم، ولی دوباره از دست دادم',
-    curve: 'M 42 165 C 110 145, 155 42, 185 40 C 210 42, 255 130, 326 168',
-    colorGrad: 'gradLost',
-    dotY: 168,
-    bubblePos: { x: 44, y: 138 },
-    reaction: {
-      title: 'رسیدن یه چیزه، نگه‌داشتن یه چیز دیگه.',
-      subtitle: 'این بار نگه‌داشتنش رو هم برنامه‌ریزی می‌کنیم.',
-    },
-    face: 'sweat',
-  },
-  {
-    id: 'was_strong',
-    title: 'قوی بودم، ولی الان نه',
-    curve: 'M 42 68 C 110 85, 210 140, 326 168',
-    colorGrad: 'gradWasStrong',
-    dotY: 168,
-    bubblePos: { x: 44, y: 44 },
-    reaction: {
-      title: 'بدنت حافظه فوق‌العاده‌ای داره.',
-      subtitle: 'عضله‌ها و قدرتت خیلی زودتر از چیزی که فکر کنی برمی‌گردن.',
-    },
-    face: 'wink',
-  },
-  {
-    id: 'reached_want_more',
-    title: 'رسیدم و بیشتر می‌خوام',
-    curve: 'M 42 165 C 120 155, 200 110, 326 42',
-    colorGrad: 'gradMore',
-    dotY: 42,
-    bubblePos: { x: 44, y: 140 },
-    reaction: {
-      title: 'اشتهای پیشرفت یعنی روحیه قهرمانی.',
-      subtitle: 'سطح جدیدی از قدرت و زیبایی رو با هم می‌سازیم.',
-    },
-    face: 'excited',
-  },
-]
+
 
 export default function StepPreviousJourney({
   previousJourney = null,

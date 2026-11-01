@@ -44,8 +44,8 @@ describe('emit', () => {
   })
 
   it('keeps a plain-node importer relative, even towards the repo api', () => {
-    expect(emit('../api/calories/csv-loader.js', 'vite.config.js', '../api/calories/csv-loader.js'))
-      .toBe('../api/calories/csv-loader.js')
+    expect(emit('../api/modules/calories/csv-loader.js', 'vite.config.js', '../api/modules/calories/csv-loader.js'))
+      .toBe('../api/modules/calories/csv-loader.js')
   })
 
   it('drops the extension when the original had none', () => {

@@ -12,6 +12,16 @@ export { default as CoachNotesLogsSection } from './features/notes-logs/CoachNot
 // cross-domain surface
 export { default as CoachChallengeCreatorModal } from './features/challenges/CoachChallengeCreatorModal.jsx'
 export { default as DedicatedCoachSheet } from './components/DedicatedCoachSheet.jsx'
+export { DEFAULT_COACHES } from './components/CoachBrowsePanel.jsx'
+export {
+  CoachCaseStudiesCarousel,
+  CoachCaseStudiesModal,
+  CoachBioPadAdvantages,
+  CoachSocialShowcase,
+  CoachHonorsShowcase,
+  CoachTuitionMatrix,
+  getCoachSocialsList,
+} from './features/profile/CoachProfileSections.jsx'
 export { default as DietQualityRadarCard } from './features/nutrition-prescriptions/components/DietQualityRadarCard.jsx'
 export { default as FoodSubstitutesModal } from './features/nutrition-prescriptions/components/FoodSubstitutesModal.jsx'
 export { default as AutoBalanceMealModal } from './features/nutrition-prescriptions/components/AutoBalanceMealModal.jsx'

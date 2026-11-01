@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { tempData, sampleState } from './helpers.mjs';
 
 tempData();
-const payload = await import('../coach/core/payload.js');
+const payload = await import('../modules/coach/core/payload.js');
 
 const HUGE = 'x'.repeat(200_000);
 const hugeProfile = () => ({

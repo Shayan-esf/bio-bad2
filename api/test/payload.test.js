@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { tempData, sampleState } from './helpers.mjs';
 
 tempData();
-const payload = await import('../coach/core/payload.js');
-const { handleFor, HANDLE_LENGTH } = await import('../coach/handle.js');
+const payload = await import('../modules/coach/core/payload.js');
+const { handleFor, HANDLE_LENGTH } = await import('../modules/coach/handle.js');
 
 test('the server handle is stable per uid, distinct across uids, and never the uid', () => {
   assert.equal(handleFor('uid-a'), handleFor('uid-a'));

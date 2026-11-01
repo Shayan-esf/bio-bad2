@@ -1,35 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { getDurationInsight } from '@domains/companion/lib/onboarding-data.jsx'
 
-export function getDurationInsight(duration = 60) {
-  if (duration <= 30) {
-    return {
-      tag: 'وقت فشرده و متمرکز',
-      title: 'کوتاه، سریع و پربازده.',
-      subtitle: 'تمرینات پرشدت متناوب؛ بدون اتلاف وقت حتی برای یک ثانیه.',
-    }
-  }
-  if (duration <= 45) {
-    return {
-      tag: 'تعادل هوشمند',
-      title: '۴۵ دقیقه طلایی و دقیق.',
-      subtitle: 'فرصت عالی برای گرم‌کردن استاندارد و ست‌های اصلی پرفشار.',
-    }
-  }
-  if (duration <= 75) {
-    return {
-      tag: 'وقت زیاده',
-      title: 'یه ساعت کامل، جدی می‌گیریم.',
-      subtitle: 'گرم‌کردن، تمرین اصلی و ریکاوری. هر سه جا می‌شن.',
-    }
-  }
-  return {
-    tag: 'تعهد حرفه‌ای',
-    title: 'جلسه تمرینی کامل و همه‌جانبه.',
-    subtitle: 'تمرین سنگین، تکنیک‌های پیشرفته و کشش‌های عمیق پایان تمرین.',
-  }
-}
+
 
 export default function StepWorkoutDurationInsight({
   workoutDuration = 60,

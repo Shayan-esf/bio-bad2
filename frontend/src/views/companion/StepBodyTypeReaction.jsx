@@ -1,25 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
-import { BODY_TYPES } from './StepBodyType.jsx'
+import { BODY_TYPES, BODY_TYPE_REACTIONS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const BODY_TYPE_REACTIONS = {
-  heavy: {
-    title: 'درشت‌اندام؛ یعنی پایۀ قوی.',
-    subtitle: 'قدم‌به‌قدم، با ریتم خودت جلو می‌ریم.',
-  },
-  average: {
-    title: 'معمولی؛ نقطۀ شروع متعادل.',
-    subtitle: 'همه‌چیز آماده‌ست برای ساختن بدنی ورزیده‌تر.',
-  },
-  muscular: {
-    title: 'عضلانی؛ پایۀ ورزشی عالی.',
-    subtitle: 'تمرکز روی تفکیک، قدرت و استقامت بیشتر.',
-  },
-  lean: {
-    title: 'لاغر؛ سبک و چابک.',
-    subtitle: 'برنامه رو برای حجم عضلانی اصولی و سالم می‌چینیم.',
-  },
-}
+
 
 export default function StepBodyTypeReaction({
   bodyType = 'heavy',

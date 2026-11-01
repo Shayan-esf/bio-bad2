@@ -22,8 +22,7 @@ import LineChart from '@shared/ui/charts/LineChart.jsx'
 import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
 import { evaluateWorkoutPrBadges } from '@domains/badges/lib/badges-model.js'
 import StrengthTargetCard from '@domains/stats/features/performance/StrengthTargetCard.jsx'
-import HistoryShareDialog from './dialogs/HistoryShareDialog.jsx'
-import HistoryInfoDialog from './dialogs/HistoryInfoDialog.jsx'
+import { HistoryShareDialog, HistoryInfoDialog } from '@domains/stats/index.js'
 
 export { historyRows } from '@domains/stats/lib/history-records.js'
 

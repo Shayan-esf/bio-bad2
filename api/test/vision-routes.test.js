@@ -9,8 +9,8 @@ import path from 'node:path';
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-vision-test-'));
 process.env.DATA_DIR = tempDir;
 
-const { visionRoutes } = await import('../vision/routes.js');
-const { computeSetAnalytics, aggregateWorkoutVisionSummary } = await import('../vision/analytics.js');
+const { visionRoutes } = await import('../modules/vision/routes.js');
+const { computeSetAnalytics, aggregateWorkoutVisionSummary } = await import('../modules/vision/analytics.js');
 
 function createHarness({ user = { id: 'u_vision_user', name: 'Athlete', admin: false } } = {}) {
   let currentUser = user;
@@ -127,4 +127,102 @@ test('POST /api/vision/ai-feedback: generates coaching synthesis from logs', asy
   assert.equal(res.status, 200);
   assert.equal(res.body.ok, true);
   assert.ok(res.body.feedback.includes('تکنیک'));
+});
+
+test('GET /api/vision/rules/:rulesId: returns movement rule with patternSignature', async () => {
+  const harness = createHarness();
+  const res = await harness.call('GET /api/vision/rules/{rulesId}', {
+    url: 'http://localhost/api/vision/rules/squat'
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.rule.id, 'squat');
+  assert.ok(res.body.rule.patternSignature);
+  assert.deepEqual(res.body.rule.patternSignature.primaryJoints, ['knee', 'hip']);
+  assert.deepEqual(res.body.rule.patternSignature.forbiddenDominantJoints, ['elbow', 'shoulder']);
+});
+
+test('POST /api/vision/session lifecycle: start-set -> rep-result -> end-set -> analytics/set', async () => {
+  const harness = createHarness();
+
+  // 1. Start set
+  const startRes = await harness.call('POST /api/vision/session/start-set', {
+    body: {
+      workoutSessionId: 'ws_flow_1',
+      setIndex: 1,
+      plannedExercise: {
+        exerciseId: 'squat',
+        nameFa: 'اسکات پا',
+        rulesId: 'squat',
+        targetReps: 5,
+      },
+      targetReps: 5,
+      weight: 80,
+      unit: 'kg',
+    }
+  });
+  assert.equal(startRes.status, 201);
+  assert.equal(startRes.body.ok, true);
+  assert.ok(startRes.body.sessionToken);
+  const token = startRes.body.sessionToken;
+
+  // 2. Record rep 1 (VALID)
+  const rep1Res = await harness.call('POST /api/vision/session/rep-result', {
+    body: {
+      sessionToken: token,
+      repIndex: 1,
+      status: 'VALID',
+      formScore: 95,
+      romPct: 100,
+      errors: [],
+      patternMatchScore: 0.98,
+    }
+  });
+  assert.equal(rep1Res.status, 200);
+  assert.equal(rep1Res.body.ok, true);
+  assert.equal(rep1Res.body.status, 'VALID');
+
+  // 3. Record rep 2 (PARTIAL)
+  const rep2Res = await harness.call('POST /api/vision/session/rep-result', {
+    body: {
+      sessionToken: token,
+      repIndex: 2,
+      status: 'PARTIAL',
+      formScore: 68,
+      romPct: 70,
+      errors: ['kneeValgus'],
+      patternMatchScore: 0.92,
+    }
+  });
+  assert.equal(rep2Res.status, 200);
+  assert.equal(rep2Res.body.ok, true);
+  assert.equal(rep2Res.body.status, 'PARTIAL');
+
+  // 4. End set
+  const endRes = await harness.call('POST /api/vision/session/end-set', {
+    body: {
+      sessionToken: token,
+      completedReps: 2,
+      validReps: 1,
+      partialReps: 1,
+      formScore: 82,
+      averageRomPct: 85,
+    }
+  });
+  assert.equal(endRes.status, 200);
+  assert.equal(endRes.body.ok, true);
+  assert.equal(endRes.body.validReps, 1);
+  assert.equal(endRes.body.partialReps, 1);
+  assert.equal(endRes.body.qualityScore, 82);
+  const logId = endRes.body.entry.id;
+
+  // 5. Fetch set analytics by log ID
+  const analyticsRes = await harness.call('GET /api/vision/analytics/set/{sessionId}', {
+    url: `http://localhost/api/vision/analytics/set/${logId}`
+  });
+  assert.equal(analyticsRes.status, 200);
+  assert.equal(analyticsRes.body.ok, true);
+  assert.equal(analyticsRes.body.setLog.id, logId);
+  assert.equal(analyticsRes.body.setLog.validReps, 1);
+  assert.equal(analyticsRes.body.setLog.partialReps, 1);
 });

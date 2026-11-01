@@ -1,0 +1,146 @@
+import React from 'react'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtDate } from '@shared/lib/i18n/format.js'
+import UserBadges from './UserBadges.jsx'
+import { rel } from './userFilters.js'
+
+export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }) {
+  return (
+    <div
+      className="item"
+      onClick={() => openUser?.(u.id)}
+      style={{
+        padding: '14px 18px',
+        borderBottom: '1px solid var(--sep)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 16,
+        cursor: 'pointer',
+        opacity: u.disabled ? 0.6 : 1,
+        background: 'transparent',
+        transition: 'background 0.15s ease',
+      }}
+    >
+      {/* User Info Cell */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 220, flex: 1 }}>
+        <div
+          style={{
+            width: 42,
+            height: 42,
+            borderRadius: 12,
+            background: u.admin ? 'var(--acc-soft)' : 'var(--surface-3)',
+            color: u.admin ? 'var(--acc)' : 'var(--label)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: 800,
+            fontSize: 16,
+            flexShrink: 0,
+          }}
+        >
+          {u.name ? u.name[0] : 'U'}
+        </div>
+
+        <div className="grow">
+          <UserBadges user={u} />
+
+          <div className="ss" style={{ fontSize: 12, color: 'var(--label-2)', marginTop: 2 }}>
+            {u.live
+              ? `در حال تمرین زنده: ${u.live.name || 'تمرین جاری'}`
+              : `${toPersianDigits(u.workouts ?? 0)} تمرین ثبت‌شده ${u.lastWorkout ? `· آخرین در ${fmtDate(u.lastWorkout)}` : ''} · همگام‌سازی: ${rel(u.lastSync)}`}
+          </div>
+
+          {u.disabled && u.banReason && (
+            <div style={{ fontSize: 11, color: 'var(--red)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+              <Icon name="info" size={12} />
+              <span>دلیل مسدودی: {u.banReason}</span>
+            </div>
+          )}
+
+          {u.email && (
+            <div className="ss" title="sign-in e-mail" style={{ fontSize: 11.5, color: 'var(--label-3)', direction: 'ltr', textAlign: 'right' }}>
+              {u.email}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Right Metadata & Action */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
+        {u.hasPush && (
+          <div title="ناتیفیکیشن پوش فعال است" style={{ color: '#8b5cf6', display: 'flex', alignItems: 'center' }}>
+            <Icon name="bell" size={16} />
+          </div>
+        )}
+
+        <span
+          style={{
+            fontSize: 12,
+            padding: '4px 10px',
+            borderRadius: 8,
+            background: 'var(--surface-2)',
+            color: 'var(--label-2)',
+            fontWeight: 600,
+          }}
+        >
+          شناسه: {u.id.slice(0, 8)}…
+        </span>
+
+        {(u.tier === 'coach' || u.role === 'coach') && (
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              onOpenCoach?.(u)
+            }}
+            title="مشاهده مستقیم پنل شاگردان و کلاس‌های این مربی"
+            style={{
+              padding: '4px 10px',
+              fontSize: 11,
+              fontWeight: 800,
+              background: 'rgba(139, 92, 246, 0.15)',
+              color: '#7c3aed',
+              border: '1px solid rgba(139, 92, 246, 0.35)',
+              borderRadius: 8,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            <span>👁</span>
+            <span>پنل مربی</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={e => {
+            e.stopPropagation()
+            onQuickGhost?.(u)
+          }}
+          title="ورود به حساب کاربر (Ghost Mode - فقط خواندنی)"
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 8,
+            border: '1px solid color-mix(in srgb, #8b5cf6 35%, var(--sep))',
+            background: 'color-mix(in srgb, #8b5cf6 10%, var(--surface-2))',
+            color: '#8b5cf6',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            padding: 0,
+          }}
+        >
+          <Icon name="ghost" size={16} />
+        </button>
+
+        <Icon name="chevronLeft" className="chev" size={17} style={{ color: 'var(--label-3)' }} />
+      </div>
+    </div>
+  )
+}

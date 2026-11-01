@@ -15,8 +15,7 @@ import { balanceStatusView } from '@domains/workout/lib/progression/structuralBa
 import { TEMPLATES, TEMPLATE_LIST, DEFAULT_TEMPLATE_ID, EVALUATION_MODES } from '@domains/workout/lib/progression/structuralBalanceTemplates.js'
 import { convertWeight } from '@domains/workout/lib/progression/units.js'
 import { isAddonActive, activateAddon } from '@domains/addons/lib/addon-store.js'
-import StructuralBalanceShareDialog from './dialogs/StructuralBalanceShareDialog.jsx'
-import StructuralBalanceInfoDialog from './dialogs/StructuralBalanceInfoDialog.jsx'
+import { StructuralBalanceShareDialog, StructuralBalanceInfoDialog } from '@domains/stats/index.js'
 
 const STATUS_COLOR = {
   balanced: 'var(--green, #10b981)',

@@ -12,7 +12,7 @@ import { DEFAULT_SUBSCRIPTION } from '@domains/subscription/lib/subscription.js'
 import { DEFAULT_PROFILE } from '@shared/lib/profile/profile-model.js'
 import { DEFAULT_GOALS } from '@domains/goals/lib/goals-model.js'
 import { createDefaultCalorieState, purgeDummyCalorieData } from '@shared/lib/nutrition/calorie-dataset.js'
-import { DEFAULT_TRAINER_STATE } from '@domains/coaching/lib/trainer/trainer-defaults.js'
+import { DEFAULT_TRAINER_STATE } from '@data/coaching/trainer-defaults.js'
 
 export const KEY = 'gym_state_v1'
 // Where the saved copy stands with the server: the revision it descends from, and its own `_ts`

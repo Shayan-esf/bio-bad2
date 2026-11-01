@@ -1,32 +1,8 @@
 import { motion } from 'framer-motion'
 import { beep } from '@app/lib/sound.js'
+import { ACTIVITY_LEVELS } from '@domains/companion/lib/onboarding-data.jsx'
 
-export const ACTIVITY_LEVELS = [
-  {
-    id: 'mostly_sitting',
-    title: 'بیشتر نشسته‌م',
-    subtitle: 'بیشتر روز پشت میز یا روی مبلم.',
-    bars: 1,
-  },
-  {
-    id: 'light_walking',
-    title: 'یه کم راه می‌رم',
-    subtitle: 'بین کارها بلند می‌شم و راه می‌رم.',
-    bars: 2,
-  },
-  {
-    id: 'active_standing',
-    title: 'سرپا و فعالم',
-    subtitle: 'بیشتر روز سرپا و در حرکتم.',
-    bars: 3,
-  },
-  {
-    id: 'heavy_labor',
-    title: 'کار فیزیکی سنگین',
-    subtitle: 'تمام روز با بدنم کار می‌کنم.',
-    bars: 4,
-  },
-]
+
 
 export default function StepDailyActivity({
   dailyActivityLevel = 'heavy_labor',

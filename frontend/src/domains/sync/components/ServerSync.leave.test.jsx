@@ -29,7 +29,6 @@ vi.mock('../../media/lib/media-sync.js', () => ({ syncMedia: vi.fn() }))
 vi.mock('@app/lib/mobile.js', () => ({ MOBILE: false }))
 vi.mock('@shared/api/api.js', () => ({ passkeyLogin: vi.fn(), webauthnOK: () => true }))
 vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: vi.fn() }))
-vi.mock('@views/auth/MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
 
 const { leaveServer, OwedSheet } = await import('./ServerSync.jsx')
 

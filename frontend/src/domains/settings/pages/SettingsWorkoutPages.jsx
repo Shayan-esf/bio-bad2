@@ -1,0 +1,229 @@
+import React, { forwardRef } from 'react'
+import Icon from '@shared/ui/Icon.jsx'
+import { Section, Row, SelectRow, Switch, Segmented, Button } from '@shared/ui/controls.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { t } from '@shared/lib/i18n/i18n.js'
+import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '@domains/workout/lib/progression/duration.js'
+import { durationSheet } from '@shared/ui/DurationWheel.jsx'
+import { effortOf } from '@domains/workout/lib/history/history.js'
+import { workoutControls } from '@domains/workout/lib/workout-controls.js'
+import { unlock, chime, playOnSilentSupported, vibrateSupported, appleTouchDevice } from '@app/lib/sound.js'
+import { REST_SOUND_IDS, restSoundOf } from '@domains/workout/lib/rest-sounds.js'
+import { MOBILE } from '@app/lib/mobile.js'
+
+export const EFFORT_ROWS = [
+  ['0', '10', 'Nothing left, went to failure'],
+  ['1', '9', 'One more rep in the tank'],
+  ['2', '8', 'Two more reps'],
+  ['3', '7', 'Three more reps'],
+  ['4+', '≤6', 'Easy, warm-up territory'],
+]
+export const EFFORT_TYPICAL = 2
+
+export const REST_SOUND_LABEL = { chime: 'Chime (louder)', classic: 'Classic beeps', bell: 'Bell', beep: 'Beep-beep', whistle: 'Whistle', soft: 'Soft' }
+export const REST_SOUND_HINT = {
+  classic: 'The quieter three-beep sound from before 1.3.9, instead of the louder chime.',
+  bell: 'Ding-dong. Rest is over, class is in.',
+  beep: 'Your sports watch, calling you back.',
+  whistle: 'Coach wants you back on the bar.',
+  soft: 'Gentle, for headphones or a quiet room.',
+}
+
+export function pickRestSound(id) {
+  unlock(true)
+  useStore.getState().update(s => { s.restSound = id; s.classicChime = id === 'classic' })
+  chime(true, id)
+}
+
+export function RestSoundSheet({ close }) {
+  const S = useStore(s => s.S)
+  const cur = restSoundOf(S)
+  return <>
+    <h3>{t('Sound')}</h3>
+    <div className="muted small" style={{ marginBottom: 12 }}>{t('Tap one to hear it.')}</div>
+    <Section>
+      {REST_SOUND_IDS.map(id => <Row key={id} icon={id === cur ? 'speaker' : 'play'} iconTint="var(--pink)" title={t(REST_SOUND_LABEL[id])}
+        subtitle={REST_SOUND_HINT[id] ? t(REST_SOUND_HINT[id]) : null} accessory={id === cur ? 'check' : 'none'}
+        onClick={() => pickRestSound(id)} />)}
+    </Section>
+    <div style={{ height: 14 }} />
+    <Button variant="primary" onClick={close}>{t('Done')}</Button>
+  </>
+}
+
+export const restSoundSheet = () => useUI.getState().openSheet(close => <RestSoundSheet close={close} />)
+
+export function effortHelpSheet() {
+  useUI.getState().openSheet(close => <>
+    <h3>{t('Effort per set')}</h3>
+    <div className="muted small" style={{ lineHeight: 1.5 }}>
+      {t('How hard a set was, logged next to weight and reps. Two scales for the same judgement, counted from opposite ends.')}
+    </div>
+    <div className="efftbl">
+      <div className="r hd"><span className="n">{t('RIR')}</span><span className="n">{t('RPE')}</span><span className="f">{t('How it felt')}</span></div>
+      {EFFORT_ROWS.map(([rir, rpe, feel], i) => (
+        <div key={rir} className={'r' + (i === EFFORT_TYPICAL ? ' on' : '')}>
+          <span className="n">{rir}</span><span className="n">{rpe}</span><span className="f">{t(feel)}</span>
+        </div>
+      ))}
+    </div>
+    <div className="dim small" style={{ lineHeight: 1.5, display: 'grid', gap: 8 }}>
+      <div>{t('RIR counts the reps you left in the tank; RPE reads the same effort off a 10-point scale, so RPE ≈ 10 − RIR. Pick whichever you already think in.')}</div>
+      <div>{t('The highlighted row is where most working sets land. Sets you have already logged keep their own scale, and nothing else reads the value, so progression and estimated 1RM are unaffected.')}</div>
+    </div>
+    <div style={{ height: 8 }} />
+  </>)
+}
+
+export function SettingsWorkoutPage({ S, update, open, wakeOK }) {
+  const layout = ['list', 'compact', 'focus'].includes(S.workoutView) ? S.workoutView : 'cards'
+
+  const restRow = <Row icon="timer" iconTint="var(--orange)" title={t('Rest timer')} value={fmtRest(S.restSec)} accessory="chevron"
+    onClick={() => durationSheet({
+      title: t('Rest timer'), value: S.restSec, max: REST_MAX, off: t('Off'),
+      footer: t('Scroll to 0:00 to turn the rest timer off.'),
+      onDone: v => update(s => { s.restSec = v }),
+    })} />
+
+  const restPauseRow = <Row icon="bolt" iconTint="var(--orange)" title={t('Rest-pause rest')} value={fmtDuration(S.restPauseSec || 15)} accessory="chevron"
+    onClick={() => durationSheet({
+      title: t('Rest-pause rest'), value: S.restPauseSec || 15, min: REST_PAUSE_MIN, max: REST_PAUSE_MAX,
+      footer: t('The short break between the bursts of a rest-pause set.'),
+      onDone: v => update(s => { s.restPauseSec = v }),
+    })} />
+
+  return <>
+    <Section title={t('Rest')} footer={t('Each exercise can have its own rest too. Set it in the exercise settings of a routine.')}>
+      {restRow}
+      {restPauseRow}
+      <Row icon="drop" iconTint="var(--blue)" title={t('Intra-workout hydration pacer')}
+        subtitle={t('Remind to sip 150–200ml water or electrolytes during rest periods.')}>
+        <Switch checked={S.intraHydrationPacer !== false} onChange={v => update(s => { s.intraHydrationPacer = v })} />
+      </Row>
+    </Section>
+    <Section title={t('Logging')}>
+      <Row icon="gauge" iconTint="var(--purple)" title={t('Effort per set')}>
+        <button className="helpbtn" aria-label={t('What are RIR and RPE?')} onClick={effortHelpSheet}><Icon name="info" /></button>
+        <Segmented className="seg-inline"
+          options={[{ value: 'none', label: t('Off') }, { value: 'rir', label: t('RIR') }, { value: 'rpe', label: t('RPE') }]}
+          value={effortOf(S)} onChange={v => update(s => { s.effort = v; delete s.showRir })} />
+      </Row>
+      <SelectRow icon="history" iconTint="var(--blue)" title={t('Shown under each exercise')}
+        value={S.logRef === 'best' ? 'best' : 'last'} onChange={v => update(s => { s.logRef = v })}
+        options={[
+          { value: 'last', label: t('Last time'), subtitle: t('What you did the last time, in that routine.') },
+          { value: 'best', label: t('Best set'), subtitle: t('Your heaviest set of the exercise, from any workout.') },
+        ]} />
+      <Row icon="layout" iconTint="var(--blue)" title={t('Layout')}>
+        <Segmented className="seg-inline"
+          options={[{ value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }, { value: 'focus', label: t('Focus') }]}
+          value={layout} onChange={v => update(s => { s.workoutView = v })} />
+      </Row>
+      <Row icon="minimize" iconTint="var(--teal)" title={t('Collapse completed exercises')}
+        subtitle={t('In List and Compact, a finished exercise folds into one line.')}>
+        <Switch aria-label={t('Collapse completed exercises')} checked={!!S.collapseCompleted}
+          onChange={v => update(s => { s.collapseCompleted = v; if (s.active) delete s.active.collapseCompleted })} />
+      </Row>
+    </Section>
+    <Section title={t('Before and during')}>
+      <Row icon="scale" iconTint="var(--green)" title={t('Weigh in before workouts')}
+        subtitle={t('Asks for your body weight when a workout starts. Off starts the session straight away.')}>
+        <Switch checked={S.weighIn !== false} onChange={v => update(s => { s.weighIn = v })} />
+      </Row>
+      {(wakeOK || !MOBILE) && (
+        <Row icon="phoneScreen" iconTint="var(--yellow)" title={t('Keep screen awake')}
+          subtitle={wakeOK ? t('The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.') : t('Not supported in this browser.')}>
+          <Switch checked={wakeOK && S.keepAwake !== false} disabled={!wakeOK}
+            onChange={v => update(s => { s.keepAwake = v })} />
+        </Row>
+      )}
+      <Row icon="image" iconTint="var(--teal)" title={t('Exercise animations')}>
+        <Segmented className="seg-inline"
+          options={[{ value: 'full', label: t('Full') }, { value: 'mini', label: t('Small') }, { value: 'off', label: t('Hidden') }]}
+          value={S.gifSize === 'mini' || S.gifSize === 'off' ? S.gifSize : 'full'}
+          onChange={v => update(s => { s.gifSize = v })} />
+      </Row>
+    </Section>
+    <Section>
+      <Row icon="wrench" iconTint="var(--grey)" title={t('Fine-tuning')} subtitle={t('Buttons, timed sets')} accessory="chevron" onClick={() => open('advanced')} />
+    </Section>
+  </>
+}
+
+export function SettingsAdvancedPage({ S, update }) {
+  const wc = workoutControls(S)
+  const setWc = (k, v) => update(s => { s.wc = { ...workoutControls(s), [k]: v } })
+
+  return <>
+    <Section title={t('Sessions and timed sets')}>
+      <SelectRow icon="clipboard" iconTint="var(--green)" title={t('Planned sessions start from')}
+        value={S.startFrom === 'last' ? 'last' : 'plan'} onChange={v => update(s => { s.startFrom = v })}
+        options={[
+          { value: 'plan', label: t('Your plan'), subtitle: t('The routine’s sets and reps. Your history decides the weight.') },
+          { value: 'last', label: t('Your last session'), subtitle: t('The reps you logged last time in that routine, carried over.') },
+        ]} />
+      <Row icon="stopwatch" iconTint="var(--orange)" title={t('Keep timing after target')}
+        subtitle={t('Timed sets continue up to 15 extra minutes. Tap Done to log the actual duration.')}>
+        <Switch aria-label={t('Keep timing after target')} checked={!!S.timedSetOvertime}
+          onChange={v => update(s => { s.timedSetOvertime = v })} />
+      </Row>
+    </Section>
+    <Section title={t('Buttons on the workout screen')} footer={t('Everything hidden here stays one tap away: the ⋯ button of an exercise and the number of a set.')}>
+      <Row icon="plusCircle" iconTint="var(--green)" title={t('Weight and reps buttons')} subtitle={t('Off: tap the number and type it')}>
+        <Switch checked={wc.steppers} onChange={v => setWc('steppers', v)} />
+      </Row>
+      <Row icon="bolt" iconTint="var(--orange)" title={t('Drop and burst shortcuts on every set')}>
+        <Switch checked={wc.setShortcuts} onChange={v => setWc('setShortcuts', v)} />
+      </Row>
+      <Row icon="swap" iconTint="var(--indigo)" title={t('Swipe actions')} subtitle={t('Sets, routines and the loop: left removes, right copies')}>
+        <Switch aria-label={t('Swipe actions')} checked={wc.swipeSets} onChange={v => setWc('swipeSets', v)} />
+      </Row>
+      <Row icon="more" iconTint="var(--mint)" title={t('Exercise chips at the top')} subtitle={t('A numbered dot per exercise, filled as you go. Tap one to jump there.')}>
+        <Switch aria-label={t('Exercise chips at the top')} checked={wc.exerciseChips} onChange={v => setWc('exerciseChips', v)} />
+      </Row>
+      <Row icon="link" iconTint="var(--blue)" title={t('Superset buttons in the exercise header')}>
+        <Switch checked={wc.pairButtons} onChange={v => setWc('pairButtons', v)} />
+      </Row>
+      <Row icon="swap" iconTint="var(--teal)" title={t('Move, swap and remove buttons below the exercise')}>
+        <Switch checked={wc.exerciseButtons} onChange={v => setWc('exerciseButtons', v)} />
+      </Row>
+    </Section>
+  </>
+}
+
+export function SettingsAlertsPage({ S, update, android }) {
+  const canVibrate = vibrateSupported()
+  const iPhone = appleTouchDevice()
+
+  return <>
+    <Section title={t('When a rest ends')}>
+      <Row icon="speaker" iconTint="var(--pink)" title={t('Play a sound')}>
+        <Switch checked={!!S.sound} onChange={v => { if (v) unlock(true); update(s => { s.sound = v }) }} />
+      </Row>
+      {S.sound && <Row icon="speaker" iconTint="var(--pink)" title={t('Sound')} value={t(REST_SOUND_LABEL[restSoundOf(S)])}
+        accessory="chevron" onClick={restSoundSheet} />}
+      {S.sound && playOnSilentSupported() && (
+        <Row icon="speaker" iconTint="var(--orange)" title={t('Play even on silent')}
+          subtitle={<>{t('Music playing on this phone stops during a workout and does not resume by itself.')}<br />{t('iPhone only')}</>}>
+          <Switch checked={!!S.soundOnSilent} onChange={v => update(s => { s.soundOnSilent = v })} />
+        </Row>
+      )}
+    </Section>
+    <Section footer={!canVibrate && iPhone ? t('iPhone doesn’t let openGym vibrate. A sound or a flash does the job.') : null}>
+      <Row icon="vibrate" iconTint="var(--indigo)" title={t('Vibrate')} className={canVibrate ? '' : 'dis'}
+        subtitle={canVibrate ? null : iPhone ? t('Not on iPhone') : t('Not supported in this browser.')}>
+        <Switch checked={canVibrate && S.vibrate !== false} disabled={!canVibrate} onChange={v => update(s => { s.vibrate = v })} />
+      </Row>
+      {MOBILE && android && canVibrate && S.vibrate !== false && (
+        <Row icon="vibrate" iconTint="var(--indigo)" title={t('Vibrate on silent too')}
+          subtitle={t('The end of a rest or a hold buzzes like an alarm, even in silent mode.')}>
+          <Switch checked={!!S.vibrateOnSilent} onChange={v => update(s => { s.vibrateOnSilent = v })} />
+        </Row>
+      )}
+      <Row icon="sun" iconTint="var(--yellow)" title={t('Flash the screen')}>
+        <Switch checked={!!S.timerFlash} onChange={v => update(s => { s.timerFlash = v })} />
+      </Row>
+    </Section>
+  </>
+}

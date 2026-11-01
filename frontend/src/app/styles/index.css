@@ -1322,7 +1322,8 @@ h4.sec {
   display: block;
 }
 
-.card-icon-squircle.mint {
+.card-icon-squircle.mint,
+.card-icon-squircle.green {
   background: #e6fcf0;
   color: #059669
 }
@@ -1382,7 +1383,8 @@ h4.sec {
   color: #94a3b8;
 }
 
-:root[data-theme="dark"] .card-icon-squircle.mint {
+:root[data-theme="dark"] .card-icon-squircle.mint,
+:root[data-theme="dark"] .card-icon-squircle.green {
   background: rgba(16, 185, 129, .18);
   color: #34d399
 }
