@@ -59,7 +59,9 @@ export default function BiometricTimelineChart({
   className = '',
   children = null,
   scrollable = null,         // true | false | null (auto-enabled when dense/timeline series)
-  minWidth = 560             // Minimum width for scrollable canvas
+  minWidth = 560,            // Minimum width for scrollable canvas
+  initialScroll = 'end',     // 'end' | 'start' | 'none'
+  scrollRatio = null         // 0..1 to smoothly position scroll viewport
 }) {
   const scrollWrapperRef = useRef(null)
   const containerRef = useRef(null)
@@ -87,6 +89,35 @@ export default function BiometricTimelineChart({
   // Auto-enable horizontal scroll for 24h timelines or dense datasets
   const isScrollable = scrollable === true || (scrollable !== false && (data.length >= 16 || xTicks.length >= 5))
   const width = isScrollable ? Math.max(wrapperWidth, minWidth || 560) : wrapperWidth
+
+  // Auto-scroll to end (last 6 hours) on initial mount
+  const hasInitialScrolled = useRef(false)
+  useIsomorphicLayoutEffect(() => {
+    if (!scrollWrapperRef.current || !isScrollable || initialScroll === 'none') return
+    if (hasInitialScrolled.current) return
+    const el = scrollWrapperRef.current
+    const frame = requestAnimationFrame(() => {
+      if (el && el.scrollWidth > el.clientWidth) {
+        if (initialScroll === 'end') {
+          el.scrollLeft = el.scrollWidth - el.clientWidth
+        }
+        hasInitialScrolled.current = true
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [isScrollable, width, initialScroll])
+
+  // Programmatic scroll alignment when scrollRatio changes
+  useEffect(() => {
+    if (!scrollWrapperRef.current || !isScrollable || scrollRatio == null) return
+    const el = scrollWrapperRef.current
+    if (el.scrollWidth > el.clientWidth) {
+      el.scrollTo({
+        left: (el.scrollWidth - el.clientWidth) * Math.max(0, Math.min(1, scrollRatio)),
+        behavior: 'smooth'
+      })
+    }
+  }, [scrollRatio, isScrollable])
   const H = height || 145
   const hasYLabels = guidelines.length > 0 || (baseline && baseline.label)
   const plotLeft = hasYLabels ? 38 : 14

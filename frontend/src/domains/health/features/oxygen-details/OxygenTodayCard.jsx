@@ -26,9 +26,20 @@ export default function OxygenTodayCard({
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [selectedPeriod, setSelectedPeriod] = useState('روزانه') // 'روزانه' | 'شبانه'
-  const [selectedInterval, setSelectedInterval] = useState('all') // 6-hour interval block
+  const [selectedInterval, setSelectedInterval] = useState('18-24') // default to last 6 hours (۱۸:۰۰ - ۲۴:۰۰)
   const [selectedPoint, setSelectedPoint] = useState(null)
   const [selectedEventId, setSelectedEventId] = useState(null)
+
+  // Map 6-hour interval to scroll ratio
+  const targetScrollRatio = useMemo(() => {
+    switch (selectedInterval) {
+      case '00-06': return 0.0
+      case '06-12': return 0.33
+      case '12-18': return 0.67
+      case '18-24': return 1.0
+      default: return 1.0
+    }
+  }, [selectedInterval])
 
   // Filter series based on day vs night
   const activeSeries = useMemo(() => {
@@ -222,6 +233,8 @@ export default function OxygenTodayCard({
             unit="٪"
             scrollable={true}
             minWidth={580}
+            initialScroll="end"
+            scrollRatio={targetScrollRatio}
           >
             {({ valToX, plotTop, plotBottom }) => (
               <>
