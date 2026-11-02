@@ -98,4 +98,97 @@ describe('Backup & Profile Import Auto-Hydration', () => {
     expect(state.trialPlanAdopted).toBe(true)
     expect(state.trialPlanDismissed).toBe(true)
   })
+
+  it('importBackup with merge mode combines workouts history, routines, and profile without wiping existing sessions', () => {
+    useStore.setState({
+      S: {
+        ...JSON.parse(JSON.stringify(DEF)),
+        workouts: [{ id: 'w_existing', d: '2026-10-10', start: 1000, end: 2000, name: 'تمرین پا', entries: [] }],
+        routines: [{ id: 'r_existing', name: 'برنامه فعلی' }],
+        profile: {
+          ...DEF.profile,
+          fullName: 'شایان رضایی',
+          heightCm: 185,
+          injuries: ['knee'],
+        },
+      },
+      user: { id: 'usr_guest', name: 'Guest' },
+      ready: true,
+    })
+
+    const backupPayload = {
+      workouts: [{ id: 'w_imported', d: '2026-10-25', start: 3000, end: 4000, name: 'تمرین سرشانه', entries: [] }],
+      routines: [{ id: 'r_imported', name: 'برنامه درون‌ریزی‌شده' }],
+      profile: {
+        weightKg: 83,
+        sports: ['شنا'],
+        goal: 'hypertrophy',
+      },
+      companion: {
+        name: 'فندق',
+        personality: 'energetic',
+      },
+    }
+
+    useStore.getState().importBackup(backupPayload, { mergeWith: { mode: 'merge', local: true } })
+
+    const state = useStore.getState().S
+    const workoutIds = state.workouts.map(w => w.id)
+    const routineIds = state.routines.map(r => r.id)
+
+    // Both previous and imported workouts history must be present
+    expect(workoutIds).toContain('w_existing')
+    expect(workoutIds).toContain('w_imported')
+    expect(state.workouts.length).toBe(2)
+
+    // Both routines must be present
+    expect(routineIds).toContain('r_existing')
+    expect(routineIds).toContain('r_imported')
+    expect(state.routines.length).toBe(2)
+
+    // Profile fields should be merged
+    expect(state.profile.fullName).toBe('شایان رضایی')
+    expect(state.profile.heightCm).toBe(185)
+    expect(state.profile.weightKg).toBe(83)
+    expect(state.profile.injuries).toEqual(['knee'])
+    expect(state.profile.sports).toEqual(['شنا'])
+    expect(state.profile.onboardingDone).toBe(true)
+
+    // Companion state should be synchronized
+    const rawComp = localStorage.getItem('biopod_companion_v1')
+    expect(rawComp).toBeTruthy()
+    expect(JSON.parse(rawComp).name).toBe('فندق')
+  })
+
+  it('importBackup with replace mode completely replaces previous workouts history with backup workouts', () => {
+    useStore.setState({
+      S: {
+        ...JSON.parse(JSON.stringify(DEF)),
+        workouts: [{ id: 'w_old', d: '2026-10-01', start: 1000, end: 2000, name: 'تمرین سینه قدیمی', entries: [] }],
+        routines: [{ id: 'r_old', name: 'برنامه قدیمی' }],
+      },
+      user: { id: 'usr_guest', name: 'Guest' },
+      ready: true,
+    })
+
+    const backupPayload = {
+      workouts: [{ id: 'w_new', d: '2026-10-28', start: 5000, end: 6000, name: 'تمرین جدید', entries: [] }],
+      routines: [{ id: 'r_new', name: 'برنامه جدید' }],
+      profile: {
+        fullName: 'نوید راد',
+        heightCm: 175,
+        weightKg: 77,
+      },
+    }
+
+    useStore.getState().importBackup(backupPayload, { mergeWith: null })
+
+    const state = useStore.getState().S
+    const workoutIds = state.workouts.map(w => w.id)
+
+    expect(workoutIds).toEqual(['w_new'])
+    expect(state.workouts.length).toBe(1)
+    expect(state.profile.fullName).toBe('نوید راد')
+    expect(state.profile.onboardingDone).toBe(true)
+  })
 })

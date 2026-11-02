@@ -2,9 +2,8 @@
  * Factory taking server.js's helpers (json, readBody, readSession).
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { getAssistantConfig, processAssistantChat, streamAssistantChat } from './engine.js';
+import { getAssistantConfig } from './provider-client.js';
+import { processAssistantChat, streamAssistantChat } from './engine.js';
 import { buildRagPrompt } from './rag/orchestrator.js';
 import { assistantCircuitBreaker } from './circuit-breaker.js';
 import { ASSISTANT_TOOL_SCHEMAS, executeTool } from './tools.js';
@@ -12,36 +11,38 @@ import { assistantCache } from './harness/cache.js';
 import { assistantTelemetry } from './harness/telemetry.js';
 import { assistantShadowRouter } from './harness/shadow.js';
 import { runEvalSuite, GOLDEN_BENCHMARK_CASES } from './eval/eval-suite.js';
+import { dataDir } from '../../kernel/config.js';
+import { createDocumentStore } from '../../store/document.js';
+import { log } from '../../kernel/log.js';
 
-const DATA = process.env.DATA_DIR || '/data';
+const DATA = dataDir();
 
-function historyFileFor(uid) {
-  const safeUid = String(uid).replace(/[^a-zA-Z0-9_-]/g, '');
-  return path.join(DATA, `assistant-history-${safeUid}.json`);
-}
+/* The conversation history is a per-uid JSON array, which is exactly what store/document.js was
+   extracted for: the write is durable, and the last-30-turns cap lives in the shape. */
+const historyStore = createDocumentStore({
+  dataDir: DATA,
+  prefix: 'assistant-history',
+  tag: 'assistant',
+  shape: value => (Array.isArray(value) ? value.slice(-30) : [])
+});
 
 function loadHistory(uid) {
-  if (!uid) return [];
-  try {
-    const file = historyFileFor(uid);
-    if (fs.existsSync(file)) {
-      return JSON.parse(fs.readFileSync(file, 'utf8'));
-    }
-  } catch {}
-  return [];
+  return uid ? historyStore.load(uid) : [];
 }
 
 function saveHistory(uid, history) {
   if (!uid) return;
-  try {
-    const file = historyFileFor(uid);
-    fs.writeFileSync(file, JSON.stringify(history.slice(-30), null, 2), 'utf8');
-  } catch (err) {
-    console.error('[assistant] Failed to persist history:', err.message);
-  }
+  historyStore.save(uid, history);
 }
 
-export function assistantRoutes({ json, readBody, readSession }) {
+export function assistantRoutes({ json, readBody, readSession, readHealthStore, isAdmin, localAdmin }) {
+  /* Admin used to be decided here from `body.isAdmin`, `context.isAdmin` and a Host header match, so
+     any client could ask for the developer-flavoured answers. Now it is the same decision the rest of
+     the API makes: a signed-in admin, or the loopback dev user when ADMIN_LOCAL_AUTH is on. */
+  function callerIsAdmin(req) {
+    const user = (readSession ? readSession(req) : null) || (localAdmin ? localAdmin(req) : null);
+    return Boolean(user && isAdmin && isAdmin(user));
+  }
   return {
     'POST /api/assistant/chat': async (req, res) => {
       try {
@@ -54,15 +55,6 @@ export function assistantRoutes({ json, readBody, readSession }) {
         const history = Array.isArray(body.history) ? body.history : [];
         const context = body.context && typeof body.context === 'object' ? body.context : {};
         const user = readSession ? readSession(req) : null;
-        const host = req.headers?.host || '';
-        const isAdmin = Boolean(
-          user?.isAdmin ||
-          user?.role === 'admin' ||
-          body.isAdmin ||
-          context.isAdmin ||
-          host.includes('localhost') ||
-          host.includes('127.0.0.1')
-        );
 
         const result = await processAssistantChat({
           uid: user?.id,
@@ -71,7 +63,8 @@ export function assistantRoutes({ json, readBody, readSession }) {
           context,
           modelId: body.modelId,
           provider: body.provider,
-          isAdmin
+          isAdmin: callerIsAdmin(req),
+          readHealthStore
         });
 
         // Optionally persist to user session history if signed in
@@ -91,7 +84,7 @@ export function assistantRoutes({ json, readBody, readSession }) {
 
         json(res, 200, { ok: true, ...result });
       } catch (err) {
-        console.error('[assistant] Chat error:', err);
+        log.error('[assistant] Chat error:', err);
         json(res, 500, { ok: false, error: err.message || 'خطای داخلی در دستیار هوشمند' });
       }
     },
@@ -107,15 +100,6 @@ export function assistantRoutes({ json, readBody, readSession }) {
         const history = Array.isArray(body.history) ? body.history : [];
         const context = body.context && typeof body.context === 'object' ? body.context : {};
         const user = readSession ? readSession(req) : null;
-        const host = req.headers?.host || '';
-        const isAdmin = Boolean(
-          user?.isAdmin ||
-          user?.role === 'admin' ||
-          body.isAdmin ||
-          context.isAdmin ||
-          host.includes('localhost') ||
-          host.includes('127.0.0.1')
-        );
 
         // Setup Server-Sent Events headers
         res.writeHead(200, {
@@ -138,8 +122,8 @@ export function assistantRoutes({ json, readBody, readSession }) {
           context,
           modelId: body.modelId,
           provider: body.provider,
-          isAdmin,
-          signal: abortController.signal
+          isAdmin: callerIsAdmin(req),
+          signal: abortController.signal, readHealthStore
         })) {
           if (res.writableEnded) break;
           res.write(`data: ${JSON.stringify(packet)}\n\n`);
@@ -169,7 +153,7 @@ export function assistantRoutes({ json, readBody, readSession }) {
           res.end();
         }
       } catch (err) {
-        console.error('[assistant] Stream error:', err);
+        log.error('[assistant] Stream error:', err);
         if (!res.headersSent) {
           json(res, 500, { ok: false, error: err.message || 'خطای سرور در پخش زنده' });
         } else if (!res.writableEnded) {
@@ -235,7 +219,7 @@ export function assistantRoutes({ json, readBody, readSession }) {
         const report = await runEvalSuite({ modelId, provider, verbose: false });
         json(res, 200, { ok: true, report });
       } catch (err) {
-        console.error('[assistant] Eval run error:', err);
+        log.error('[assistant] Eval run error:', err);
         json(res, 500, { ok: false, error: err.message || 'خطا در اجرای بنچ‌مارک ارزیابی' });
       }
     },
@@ -258,12 +242,13 @@ export function assistantRoutes({ json, readBody, readSession }) {
         const user = readSession ? readSession(req) : null;
         const result = await executeTool(name, body.args || {}, {
           uid: user?.id,
-          clientContext: body.context || {}
+          clientContext: body.context || {},
+          readHealthStore
         });
 
         json(res, 200, { ok: true, name, result });
       } catch (err) {
-        console.error('[assistant] Tool execute error:', err);
+        log.error('[assistant] Tool execute error:', err);
         json(res, 500, { ok: false, error: err.message || 'خطا در اجرای ابزار' });
       }
     },
@@ -281,7 +266,7 @@ export function assistantRoutes({ json, readBody, readSession }) {
 
     'GET /api/assistant/rag-summary': async (req, res) => {
       const user = readSession ? readSession(req) : null;
-      const rag = buildRagPrompt({ uid: user?.id, message: '' });
+      const rag = buildRagPrompt({ uid: user?.id, message: '', readHealthStore });
       json(res, 200, { ok: true, rag });
     },
 
@@ -309,10 +294,7 @@ export function assistantRoutes({ json, readBody, readSession }) {
     'DELETE /api/assistant/history': async (req, res) => {
       const user = readSession ? readSession(req) : null;
       if (user && user.id) {
-        try {
-          const file = historyFileFor(user.id);
-          if (fs.existsSync(file)) fs.unlinkSync(file);
-        } catch {}
+        historyStore.remove(user.id);
       }
       json(res, 200, { ok: true, cleared: true });
     }

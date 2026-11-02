@@ -1,6 +1,6 @@
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { SleepScore3dOrb } from '../../../today/index.js'
+import { SleepScore3dOrb } from '@domains/today/index.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
@@ -12,15 +12,25 @@ export default function SleepTelemetryCard({
   lightMinutes = 240,
   awakeMinutes = 20,
   hasData = durationMinutes != null,
-  onClick
+  isConnected = false,
+  syncing = false,
+  isChecking = false,
+  provider = 'health_connect',
+  onConnect,
+  onSync,
+  onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const isAvailable = hasData && durationMinutes != null
   const hours = isAvailable ? Math.floor(durationMinutes / 60) : 0
   const mins = isAvailable ? durationMinutes % 60 : 0
+  const isApple = provider === 'healthkit'
+  const providerName = isApple ? 'Apple Health' : 'Health Connect'
 
   const insightText = !isAvailable
-    ? (isFa ? 'داده‌های پایش خواب پس از بیدار شدن و همگام‌سازی سنسور ساعت ثبت می‌شوند' : 'Sleep stages will appear once wearable syncs morning session')
+    ? (isConnected
+        ? (isFa ? 'سرویس متصل است؛ داده‌های خواب پس از بیدار شدن ثبت و تحلیل می‌شوند' : 'Connected to wearable; sleep stages will appear after waking up')
+        : (isFa ? `جهت دریافت خودکار فازهای خواب، به ${providerName} متصل شوید` : `Connect to ${providerName} for automatic sleep polysomnography`))
     : score != null && score >= 85
     ? (isFa ? 'کیفیت خواب عالی؛ ترشح هورمون رشد و ترمیم فیبرهای عضلانی' : 'Optimal sleep quality; peak muscle tissue repair')
     : score != null && score >= 70
@@ -34,7 +44,6 @@ export default function SleepTelemetryCard({
       onClick={onClick}
       style={{
         padding: '16px',
-        marginBottom: 16,
         position: 'relative',
         overflow: 'hidden',
         cursor: 'pointer',
@@ -47,7 +56,7 @@ export default function SleepTelemetryCard({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 10,
-          marginBottom: 14,
+          marginBottom: 12,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -65,29 +74,85 @@ export default function SleepTelemetryCard({
               {isFa ? 'پایش خواب و استیج‌ها' : 'Sleep Telemetry & Stages'}
             </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable
-                ? (isFa ? 'تفکیک دقیق فازهای عمیق، REM و سبک با سنسور ساعت' : 'Wearable polysomnography & stage telemetry')
-                : (isFa ? 'هنوز خوابی ثبت نشده است' : 'No sleep recorded today')}
+              {isChecking
+                ? (isFa ? `در حال اسکن سنسورهای ${providerName}...` : `Scanning ${providerName} sensors...`)
+                : isAvailable
+                ? (isFa ? `تفکیک دقیق فازهای خواب با سنسور ساعت (${providerName})` : `Wearable sleep stages via ${providerName}`)
+                : !isConnected
+                ? (isFa ? 'هنوز خوابی ثبت نشده است' : 'No sleep recorded yet')
+                : (isFa ? `متصل به ${providerName} · آماده دریافت خواب شبانه` : `Connected to ${providerName} · Awaiting sleep`)}
             </div>
           </div>
         </div>
 
-        {/* Standard Icon Details Button */}
-        <button
-          type="button"
-          onClick={e => {
-            e.stopPropagation()
-            if (onClick) onClick()
-          }}
-          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          title={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
-          aria-label={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
-        >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
-        </button>
+        {/* Action Controls: Quick Sync & Details */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {isConnected && onSync && (
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation()
+                onSync()
+              }}
+              disabled={syncing || isChecking}
+              className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[#0284C7] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40"
+              title={isFa ? `همگام‌سازی خواب با ${providerName}` : `Sync sleep with ${providerName}`}
+              aria-label={isFa ? `همگام‌سازی خواب با ${providerName}` : `Sync sleep with ${providerName}`}
+            >
+              <Icon name="refresh" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 13 }} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              if (onClick) onClick()
+            }}
+            className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            title={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
+            aria-label={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
+          >
+            <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          </button>
+        </div>
       </div>
 
-      {/* 2. Primary Metric & Health Insight Row */}
+      
+
+      {/* 2.1 Connection Status Chip (when connected) */}
+      {isConnected && (
+        <div className="flex items-center justify-between gap-2 mb-2 px-1 text-[11px] text-[var(--label-2)]">
+          <div className="flex items-center gap-1.5">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                syncing ? 'bg-sky-500 animate-ping' : 'bg-emerald-500 animate-pulse'
+              }`}
+            />
+            <span className="font-bold text-[var(--label)]">
+              {syncing
+                ? (isFa ? 'در حال دریافت اطلاعات خواب از ساعت...' : 'Syncing sleep telemetry...')
+                : (isFa ? `جریان خواب متصل به ${providerName}` : `Sleep stream connected to ${providerName}`)}
+            </span>
+          </div>
+          {onSync && (
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation()
+                onSync()
+              }}
+              disabled={syncing}
+              className="text-[11px] font-extrabold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
+            >
+              <Icon name="refresh" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 11 }} />
+              <span>{isFa ? 'همگام‌سازی خواب' : 'Sync sleep'}</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* 3. Primary Metric & Health Insight Row */}
       <div
         style={{
           display: 'flex',
@@ -133,7 +198,7 @@ export default function SleepTelemetryCard({
         <SleepScore3dOrb score={isAvailable ? score : null} size={86} />
       </div>
 
-      {/* 3. Multi-color Stage Progress Bar */}
+      {/* 4. Multi-color Stage Progress Bar */}
       <div
         style={{
           width: '100%',

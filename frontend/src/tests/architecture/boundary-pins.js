@@ -30,10 +30,9 @@ export const SHARED_DOMAIN_PINS = [
   'src/shared/ui/charts/Heatmap.test.jsx :: @domains/workout/lib/history/history.js',
 ]
 
-// A domain may render these views (connection sheets from the sign-in page).
-export const DOMAIN_VIEW_PINS = [
-  'src/domains/gym/components/ConnectedGymsView.jsx :: @views/admin/tabs/AdminGymOwnersTab.jsx',
-]
+// A domain may render these views. None since the gym add/edit form moved into src/domains/gym:
+// the connected-gyms screen owns its sheet now, so no domain reaches into views/.
+export const DOMAIN_VIEW_PINS = []
 
 // views/ may import these app modules outside @app/lib glue (the scroll-restore handshake).
 export const VIEW_APP_PINS = [

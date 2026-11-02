@@ -14,6 +14,7 @@ import { usesBar, defaultBarWeight } from './bar.js'
 import { isBw } from './history/history.js'
 import { weightIncrement } from './progression/progression.js'
 import { ownedWeightsFor, ownedFloor } from '../../exercises/lib/dumbbells.js'
+import { isSideSet, dropsOf } from './workout-model.js'
 
 /** The plate sizes the inventory editor lists, heaviest first, per unit. */
 export const PLATE_SIZES = {
@@ -260,4 +261,27 @@ export function dropGrid(S, cfg) {
     }
   }
   return weightIncrement(cfg, S?.unit === 'lb' ? 'lb' : 'kg')
+}
+
+/**
+ * The rows and their drop-set sub-rows form one sequence in the order the bar sees them, keyed
+ * `i` for a set and `i:dN` for its N-th drop; a rest-pause burst keeps the set's weight, so it
+ * is not in the sequence. A unilateral row has one weight for the pair, and once the two sides
+ * differ there is no single load to name, so that row is left out.
+ */
+export function loadSequence({ S, kind: loadKind, base, sets, perSide }) {
+  if (loadKind === 'none') return []
+  const inv = inventoryFor(S)
+  const out = []
+  sets.forEach((s, i) => {
+    let w = s.w
+    if (perSide && isSideSet(s)) {
+      const L = s.sides.L?.w || 0, R = s.sides.R?.w || 0
+      if (L && R && L !== R) return
+      w = L || R
+    }
+    out.push({ key: String(i), load: rowLoad(loadKind, w, base, inv) })
+    dropsOf(s).forEach((d, di) => out.push({ key: i + ':d' + di, load: rowLoad(loadKind, d.w, base, inv) }))
+  })
+  return out
 }

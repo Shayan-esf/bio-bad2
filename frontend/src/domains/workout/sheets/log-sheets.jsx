@@ -16,13 +16,14 @@ import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import { buildSessionEntries } from '@domains/workout/lib/session-start.js'
 import { joinSessionNoProg } from '@domains/workout/lib/session-noprog.js'
 import { buildCombinedEntries, deriveSessionName } from '@domains/workout/lib/session-merge.js'
-import { workoutsOn, backfillStart, historyAsOf, sessionHistory } from '@domains/workout/lib/history/backfill.js'
+import { workoutsOn, backfillStart, historyAsOf, sessionHistory, markAllSetsDone } from '@domains/workout/lib/history/backfill.js'
 import { MAX_DURATION_MIN, endsInFuture } from '@domains/workout/lib/workout-date.js'
 import { pinState } from '@domains/sync/lib/queue.js'
 import { DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, dayNoteLine } from '@domains/workout/lib/day-notes.js'
 import { bwSheet } from '@domains/weight/sheets/index.js'
 import { dayNoteSheet, dayOverrideSheet } from '@domains/workout/sheets/index.js'
 import { workoutDetailSheet } from '@domains/workout/sheets/index.js'
+import { doFinishWorkout } from './finish-sheets.jsx'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -173,6 +174,7 @@ export const PLANNED_DAY = '__planned-day'
 
 export function LogPastWorkout({ initial, close }) {
   const st = useStore(s => s.S)
+  const isFa = baseLang(getLang()) === 'fa'
   const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1)
   const planned = [].concat(initial?.routineIds || []).map(id => st.routines.find(r => r.id === id)).filter(Boolean)
   const [date, setDate] = useState(initial?.iso || isoOf(yesterday))
@@ -185,21 +187,26 @@ export function LogPastWorkout({ initial, close }) {
     ...(planned.length > 1 ? [{ value: PLANNED_DAY, label: deriveSessionName(planned.map(r => r.name)) }] : []),
     ...st.routines.map(r => ({ value: r.id, label: r.name })),
   ]
+  const hasRoutine = Boolean(routineId)
 
-  const go = replaceId => {
+  const go = (replaceId, mode = 'direct') => {
     close()
     const routineIds = routineId === PLANNED_DAY ? planned.map(r => r.id) : routineId ? [routineId] : []
-    beginBackfill({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId })
+    if (mode === 'direct' && routineIds.length > 0) {
+      completePastWorkoutDirectly({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId })
+    } else {
+      beginBackfill({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId })
+    }
   }
-  const submit = () => {
+  const submit = (mode = 'direct') => {
     if (!date || date > today) { toast(t('Pick a day up to today')); return }
     if (!(dur >= 1)) { toast(t('Enter how long it took (at least 1 minute).')); return }
     if (dur > MAX_DURATION_MIN) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return }
     if (endsInFuture(date, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return }
     const existing = workoutsOn(st, date)
-    if (!existing.length) { go(null); return }
+    if (!existing.length) { go(null, mode); return }
     ui().openSheet(c => <SameDayChoice iso={date} existing={existing} close={c}
-      onReplace={id => { c(); go(id) }} onAdd={() => { c(); go(null) }} />, { kind: 'center' })
+      onReplace={id => { c(); go(id, mode) }} onAdd={() => { c(); go(null, mode) }} />, { kind: 'center' })
   }
 
   return <>
@@ -215,7 +222,28 @@ export function LogPastWorkout({ initial, close }) {
     <div style={{ height: 8 }} />
     <SelectRow icon="dumbbell" title={t('Routine')} value={routineId} options={options} onChange={setRoutineId} />
     <div style={{ height: 18 }} />
-    <Button variant="primary" onClick={submit}>{t('Continue')}</Button>
+    {hasRoutine ? (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <Button
+          variant="primary"
+          icon="check"
+          style={{ width: '100%', justifyContent: 'center', fontWeight: 700 }}
+          onClick={() => submit('direct')}
+        >
+          {isFa ? 'ثبت مستقیم (کامل رفتم)' : t('Log as completed (all sets done)')}
+        </Button>
+        <Button
+          variant="secondary"
+          icon="edit"
+          style={{ width: '100%', justifyContent: 'center' }}
+          onClick={() => submit('edit')}
+        >
+          {isFa ? 'ویرایش جزئیات در صفحه تمرین' : t('Continue')}
+        </Button>
+      </div>
+    ) : (
+      <Button variant="primary" onClick={() => submit('edit')}>{t('Continue')}</Button>
+    )}
   </>
 }
 
@@ -261,6 +289,29 @@ export function beginBackfill({ iso, time, durationMin, routineIds, replaceId })
   })
   useUI.getState().stopRest()
   navToWorkout()
+}
+
+export function completePastWorkoutDirectly({ iso, time, durationMin, routineIds, replaceId }) {
+  const st = S()
+  const start = backfillStart(iso, time)
+  const past = historyAsOf(st, { d: iso, start, replaceId })
+  const { entries, routineIds: rids, routines } = buildCombinedEntries(past, routineIds || [])
+  if (!entries.length) {
+    toast(t('Nothing to log. No exercises in this routine.')); return
+  }
+  const doneEntries = markAllSetsDone(entries)
+  update(s => {
+    s.active = {
+      id: uid(), d: iso, start,
+      routineIds: rids,
+      name: routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle'),
+      bw: null, cur: 0, entries: doneEntries,
+      backfill: { durationMin, replaceId: replaceId || null },
+      workoutView: st.workoutView || 'cards',
+    }
+  })
+  useUI.getState().stopRest()
+  doFinishWorkout()
 }
 
 export function AddRoutineToSession({ close }) {

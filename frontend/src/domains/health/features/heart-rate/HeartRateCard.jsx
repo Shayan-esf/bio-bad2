@@ -1,8 +1,13 @@
+import { useMemo } from 'react'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import HeartPulse3dSvg from '../../components/HeartPulse3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import {
+  getHeartZone,
+  getHrvStatus,
+} from '../../lib/heart/heart-helper.js'
 
 export default function HeartRateCard({
   currentBpm = 72,
@@ -10,31 +15,41 @@ export default function HeartRateCard({
   minBpm = 52,
   maxBpm = 148,
   status = 'resting',
+  hrvMs = 64,
+  baselineMs = 58,
+  readinessScore = 84,
+  hrvStatus = null,
   hasData = (restingBpm != null || currentBpm != null),
-  onClick
+  telemetrySamples = null,
+  onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const isAvailable = hasData && (restingBpm != null || currentBpm != null)
+  const isAvailable = Boolean(hasData && (restingBpm != null || currentBpm != null))
 
-  const zoneConfig = {
-    resting: { label: isFa ? 'استراحت بهینه' : 'Optimal Resting', tone: '#10B981' },
-    warmup: { label: isFa ? 'گرم‌کردن' : 'Warm-up', tone: '#06B6D4' },
-    fatBurn: { label: isFa ? 'چربی‌سوزی' : 'Fat Burn', tone: '#F59E0B' },
-    cardio: { label: isFa ? 'هوازی و استقامت' : 'Cardio', tone: '#F97316' },
-    peak: { label: isFa ? 'اوج توان و بیشینه' : 'Peak Zone', tone: '#EF4444' },
-  }[status] || { label: isFa ? 'نرمال' : 'Normal', tone: '#10B981' }
+  const displayBpm = isAvailable ? (currentBpm || restingBpm || 70) : null
+  const zoneConfig = getHeartZone(displayBpm || 70)
+  const displayZoneLabel = status === 'resting' && isFa ? 'استراحت بهینه' : zoneConfig.labelFa
 
-  const insightText = !isAvailable
-    ? (isFa ? 'داده‌های ضربان قلب و نبض پس از همگام‌سازی سنسور ساعت ثبت می‌شوند' : 'Heart telemetry will appear once wearable syncs')
-    : restingBpm != null && restingBpm <= 60
-    ? (isFa ? 'ضربان استراحت بهینه؛ کارایی قلبی-عروقی عالی' : 'Optimal resting rate; high cardio efficiency')
-    : restingBpm != null && restingBpm <= 75
-    ? (isFa ? 'ضربان استراحت پایدار در محدوده نرمال فیزیولوژیک' : 'Steady resting rate within normal baseline')
-    : (isFa ? 'ضربان استراحت کمی بالاتر از خط پایه' : 'Slightly elevated resting pulse')
-
-  const displayMainBpm = isAvailable
-    ? (restingBpm != null ? restingBpm : currentBpm)
-    : null
+  const insightText = useMemo(() => {
+    if (!isAvailable) {
+      return isFa
+        ? 'پایش ۲۴ ساعته ضربان قلب از طریق سنسورهای بیومتریک'
+        : '24-hour heart rate monitoring via biometric sensors'
+    }
+    if (restingBpm != null && restingBpm <= 60) {
+      return isFa
+        ? 'ضربان استراحت بهینه؛ کارایی قلبی-عروقی و ریکاوری مطلوب'
+        : 'Optimal resting heart rate; great cardiovascular efficiency'
+    }
+    if (restingBpm != null && restingBpm <= 75) {
+      return isFa
+        ? 'ضربان قلب در محدوده نرمال و پایدار فیزیولوژیک'
+        : 'Heart rate in steady, normal physiological range'
+    }
+    return isFa
+      ? 'ضربان بالاتر از حد نرمال؛ هیدراتاسیون و تنفس آرام پیشنهاد می‌شود'
+      : 'Elevated heart rate; hydration and calm breathing recommended'
+  }, [isAvailable, restingBpm, isFa])
 
   return (
     <div
@@ -43,7 +58,6 @@ export default function HeartRateCard({
       onClick={onClick}
       style={{
         padding: '16px',
-        marginBottom: 16,
         position: 'relative',
         overflow: 'hidden',
         cursor: 'pointer',
@@ -74,17 +88,19 @@ export default function HeartRateCard({
               {isFa ? 'ضربان قلب و سلامت عروق' : 'Heart Rate & Cardio Vitals'}
             </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable && currentBpm != null
-                ? (isFa ? `نبض لحظه‌ای: ${toPersianDigits(currentBpm)} BPM · پایش ۲۴ ساعته` : `Live pulse: ${currentBpm} BPM · 24h Telemetry`)
+              {isAvailable
+                ? (isFa
+                    ? `نبض لحظه‌ای: ${toPersianDigits(displayBpm)} BPM · پایش ۲۴ ساعته`
+                    : `Live pulse: ${displayBpm} BPM · 24h telemetry`)
                 : (isFa ? 'هنوز ضربانی ثبت نشده است' : 'No heart rate recorded today')}
             </div>
           </div>
         </div>
 
-        {/* Standard Icon Details Button */}
+        {/* View Details Chevron Button */}
         <button
           type="button"
-          onClick={e => {
+          onClick={(e) => {
             e.stopPropagation()
             if (onClick) onClick()
           }}
@@ -96,7 +112,7 @@ export default function HeartRateCard({
         </button>
       </div>
 
-      {/* 2. Primary Metric & Health Insight Row */}
+      {/* 2. Primary Metric & 3D Pulse Visual Row */}
       <div
         style={{
           display: 'flex',
@@ -117,11 +133,23 @@ export default function HeartRateCard({
                 lineHeight: 1.1,
               }}
             >
-              {isAvailable && displayMainBpm != null ? toPersianDigits(displayMainBpm) : '--'}
+              {isAvailable && displayBpm != null ? toPersianDigits(displayBpm) : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
-              BPM {isFa ? 'نبض استراحت' : 'Resting'}
+              BPM {isFa ? 'نبض لحظه‌ای' : 'Live'}
             </span>
+            {isAvailable && (
+              <span
+                className="text-[11px] font-bold px-2 py-0.5 rounded-lg border ms-1"
+                style={{
+                  color: zoneConfig.tone,
+                  backgroundColor: `${zoneConfig.tone}15`,
+                  borderColor: `${zoneConfig.tone}30`,
+                }}
+              >
+                {displayZoneLabel}
+              </span>
+            )}
           </div>
 
           <div
@@ -139,10 +167,14 @@ export default function HeartRateCard({
           </div>
         </div>
 
-        <HeartPulse3dSvg bpm={isAvailable ? (currentBpm || restingBpm || 0) : 0} label={isFa ? 'زنده' : 'Live'} size={86} />
+        <HeartPulse3dSvg
+          bpm={isAvailable ? displayBpm : null}
+          size={86}
+          label={isFa ? 'زنده' : 'Live'}
+        />
       </div>
 
-      {/* 3. Sub-metrics Row */}
+      {/* 3. Standard 3-Column Sub-metrics Row */}
       <div
         style={{
           display: 'grid',
@@ -155,26 +187,40 @@ export default function HeartRateCard({
       >
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'ضربان فعلی' : 'Current'}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable && currentBpm != null ? '#F43F5E' : 'var(--label-2)' }}>
-            {isAvailable && currentBpm != null ? `${toPersianDigits(currentBpm)} BPM` : '--'}
-          </span>
-        </div>
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'دامنه امروز' : 'Range'}
+            {isFa ? 'ضربان استراحت' : 'Resting'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {isAvailable && minBpm != null && maxBpm != null ? `${toPersianDigits(minBpm)} - ${toPersianDigits(maxBpm)}` : '--'}
+            {isAvailable && restingBpm != null ? `${toPersianDigits(restingBpm)} bpm` : '--'}
           </span>
         </div>
+
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'زون فیزیولوژیک' : 'Zone'}
+            {isFa ? 'دامنه امروز' : 'Today Range'}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: isAvailable ? 'var(--label)' : 'var(--label-2)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
-            {isAvailable ? zoneConfig.label : '--'}
+          <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
+            {isAvailable && minBpm != null && maxBpm != null
+              ? `${toPersianDigits(minBpm)} - ${toPersianDigits(maxBpm)}`
+              : '--'}
+          </span>
+        </div>
+
+        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
+          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
+            {isFa ? 'شاخص HRV' : 'HRV (RMSSD)'}
+          </span>
+          <span
+            style={{
+              fontSize: 12,
+              fontWeight: 800,
+              color: '#8B5CF6',
+              textOverflow: 'ellipsis',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              display: 'block',
+            }}
+          >
+            {isAvailable && hrvMs != null ? `${toPersianDigits(hrvMs)} ms` : '--'}
           </span>
         </div>
       </div>

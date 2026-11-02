@@ -123,13 +123,14 @@ describe('the two halves agree', () => {
   })
 
   it('every sheet stands on the keyboard and the picker takes the larger lift', () => {
-    expect(css).toMatch(/:root\[data-native-kb\] \.sheet\{\s*bottom:max\(var\(--picker-keyboard-bottom,0px\),var\(--native-kb,0px\)\);/)
-    expect(css).toMatch(/\.sheet:has\(\.picker-search\)\{\s*bottom:max\(var\(--picker-keyboard-bottom,0px\),var\(--native-kb,0px\)\);/)
-    expect(css).toMatch(/max-height:min\(90vh,calc\(100dvh - var\(--sat\) - 8px - var\(--native-kb,0px\)\)\)/)
+    // index.css is pretty-printed, so every one of these tolerates the whitespace the formatter adds
+    expect(css).toMatch(/^:root\[data-native-kb\] \.sheet\s*\{\s*bottom:\s*max\(\s*var\(--picker-keyboard-bottom,\s*0px\),\s*var\(--native-kb,\s*0px\)\)\s*;/m)
+    expect(css).toMatch(/^\.sheet:has\(\.picker-search\)\s*\{\s*bottom:\s*max\(\s*var\(--picker-keyboard-bottom,\s*0px\),\s*var\(--native-kb,\s*0px\)\)\s*;/m)
+    expect(css).toMatch(/max-height:\s*min\(\s*90vh,\s*calc\(\s*100dvh - var\(--sat\) - 8px - var\(--native-kb,\s*0px\)\s*\)\s*\)/)
   })
 
   it('the tab bar is left under the keyboard', () => {
-    const tabbar = css.match(/#tabbar\{[^}]*\}/)[0]
+    const tabbar = css.match(/^#tabbar\s*\{[^}]*\}/m)[0]
     expect(tabbar).not.toMatch(/native-kb/)
     expect(css).not.toMatch(/data-native-kb\][^{]*#tabbar/)
   })

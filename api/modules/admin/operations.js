@@ -1,5 +1,7 @@
 /* Admin -> operations: the activity log, backup export, storage and sweeps, instance settings, and the AI config/test tools.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
+import { applyAiProviderEnv } from '../../kernel/config.js';
+import { fetchWithDeadline } from '../../kernel/http.js';
 
 export function adminOperationsRoutes({
   DATA, INVITE_ONLY, MEDIA, audit, auditKeep,
@@ -178,21 +180,7 @@ export function adminOperationsRoutes({
   
       // Reflect into runtime environment variables so all engines use the new active key
       const active = db.aiConfig.providers[db.aiConfig.activeProvider];
-      if (active) {
-        if (active.key) {
-          if (db.aiConfig.activeProvider === 'gemini') process.env.GEMINI_API_KEY = active.key;
-          if (db.aiConfig.activeProvider === 'openai') process.env.OPENAI_API_KEY = active.key;
-          if (db.aiConfig.activeProvider === 'anthropic') process.env.ANTHROPIC_API_KEY = active.key;
-          if (db.aiConfig.activeProvider === 'deepseek') process.env.DEEPSEEK_API_KEY = active.key;
-          if (db.aiConfig.activeProvider === 'thk') process.env.THK_API_KEY = active.key;
-        }
-        if (active.baseUrl) {
-          if (db.aiConfig.activeProvider === 'gemini') process.env.GEMINI_BASE_URL = active.baseUrl;
-        }
-        if (active.model) {
-          process.env.AI_MODEL = active.model;
-        }
-      }
+      applyAiProviderEnv(db.aiConfig.activeProvider, active);
   
       saveDb();
       audit(req, 'admin.ai.config.update', { user: admin, msg: `active=${db.aiConfig.activeProvider}, model=${active?.model}` });
@@ -211,7 +199,7 @@ export function adminOperationsRoutes({
       try {
         if (provider === 'anthropic') {
           const url = (baseUrl || 'https://api.anthropic.com') + '/v1/messages';
-          const response = await fetch(url, {
+          const response = await fetchWithDeadline(url, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -239,7 +227,7 @@ export function adminOperationsRoutes({
         const headers = { 'Content-Type': 'application/json' };
         if (key) headers['Authorization'] = `Bearer ${key}`;
   
-        const response = await fetch(targetUrl, {
+        const response = await fetchWithDeadline(targetUrl, {
           method: 'POST',
           headers,
           body: JSON.stringify({

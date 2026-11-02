@@ -4,13 +4,15 @@ import { bestWeightForEntry, metricModeForEntry, metricRowsForEntry } from '../.
 
 // The Stats page composes domain cards; the contracts its behaviour depends on live in the
 // card that renders the data, so the source checks below read owner files, not the page.
-const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
-const page = read('./Stats.jsx')
-const muscleCard = read('../../domains/stats/features/muscle-balance/MuscleBalanceCard.jsx')
-const progressCard = read('../../domains/stats/features/exercise-progress/ExerciseProgressCard.jsx')
-const exerciseHistory = read('../../domains/exercises/lib/exercise-history.js')
-const uiSource = read('../../shared/ui/controls.jsx')
-const cssSource = read('../../app/styles/index.css')
+// Anchored at src/ rather than at this file: the suite moved under src/tests, and paths written
+// for the old colocated spot resolved one `../` short — the file stopped collecting over a typo.
+const read = path => readFileSync(new URL('../../../' + path, import.meta.url), 'utf8')
+const page = read('views/progress/Stats.jsx')
+const muscleCard = read('domains/stats/features/muscle-balance/MuscleBalanceCard.jsx')
+const progressCard = read('domains/stats/features/exercise-progress/ExerciseProgressCard.jsx')
+const exerciseHistory = read('domains/exercises/lib/exercise-history.js')
+const uiSource = read('shared/ui/controls.jsx')
+const cssSource = read('app/styles/index.css')
 
 describe('Stats mixed-entry metric contract', () => {
   it('selects authoritative reps rows before timed rows without stale topW', () => {

@@ -14,7 +14,7 @@ import {
 import { executeTool, ASSISTANT_TOOL_SCHEMAS } from '../modules/assistant/tools.js';
 import { CircuitBreaker, CircuitState } from '../modules/assistant/circuit-breaker.js';
 import { streamAssistantChat } from '../modules/assistant/engine.js';
-import { libraryHas, LIB_BY_ID } from '../modules/coach/core/library.js';
+import { libraryHas, LIB_BY_ID } from '../modules/exercises/library.js';
 
 test('1. Strict Catalogue ID Grounding & Anti-Hallucination', () => {
   // Direct 4-digit ID

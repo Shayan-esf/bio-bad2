@@ -53,7 +53,6 @@ export default function BloodOxygenCard({
       onClick={onClick}
       style={{
         padding: '16px',
-        marginBottom: 16,
         position: 'relative',
         overflow: 'hidden',
         cursor: 'pointer',

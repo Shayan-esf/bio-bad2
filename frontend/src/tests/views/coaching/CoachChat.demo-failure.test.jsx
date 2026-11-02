@@ -52,6 +52,9 @@ let dom, root, container
 function installDom() {
   const parsed = parseHTML('<!doctype html><html><body><div id="root"></div></body></html>')
   dom = parsed.window
+  // linkedom's window has no location, and coachAvailable reads window.location.hostname as soon
+  // as it sees a window — without this the whole screen crashes on the first render.
+  dom.location = { hostname: 'localhost', href: 'http://localhost/' }
   globalThis.window = dom
   globalThis.document = dom.document
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: dom.navigator })

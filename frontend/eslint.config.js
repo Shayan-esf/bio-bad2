@@ -153,4 +153,13 @@ export default [
     files: ['scripts/**/*.{js,mjs,cjs}', '*.config.{js,mjs,cjs}', 'vite.config.js'],
     rules: { 'boundary/imports': 'off' },
   },
+  {
+    files: ['src/tests/**/*.{js,jsx}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    rules: { 'no-unused-vars': ['error', { args: 'none', varsIgnorePattern: '^(React|describe|it|test|expect|vi|beforeEach|afterEach|beforeAll|afterAll)$' }] },
+  },
 ]

@@ -8,7 +8,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Plan from '../../../views/plan/Plan.jsx'
-import { dayAssignSheet, menuSheet } from '../../../app/sheets.jsx'
+import { dayAssignSheet, menuSheet, workoutDetailSheet } from '../../../app/sheets.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -34,7 +34,7 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.nav }))
 vi.mock('../../../app/lib/mobile.js', () => ({ MOBILE: false, isAndroid: () => Promise.resolve(false), shareExport: vi.fn(), syncReminder: vi.fn() }))
 vi.mock('../../../domains/coaching/lib/coach/coach.js', () => ({ coachAvailable: () => mocks.coach }))
 vi.mock('../../../app/sheets.jsx', () => ({
-  starterPlanSheet: vi.fn(), dayAssignSheet: vi.fn(), menuSheet: vi.fn(), confirmSheet: vi.fn(),
+  starterPlanSheet: vi.fn(), dayAssignSheet: vi.fn(), menuSheet: vi.fn(), confirmSheet: vi.fn(), workoutDetailSheet: vi.fn(),
   planHasRoutines: s => (s.routines || []).some(r => r.ex.length), exportPlanFile: vi.fn(), printWholePlan: vi.fn(), importPlanFile: vi.fn(),
 }))
 
@@ -45,7 +45,9 @@ beforeEach(() => {
   mocks.coach = false
   mocks.nav = vi.fn()
   mocks.S = {
-    unit: 'kg', workouts: [], exWeights: {}, week: { 1: ['r1'] }, dayPlan: {},
+    // bodyweight is in the default state (store/core/state.js); the nutrition card on this page
+    // reads it through lastBW, so a fixture without it crashes the whole render.
+    unit: 'kg', workouts: [], exWeights: {}, bodyweight: [], week: { 1: ['r1'] }, dayPlan: {},
     routines: [{ id: 'r1', name: 'Push', emoji: null, ex: [] }, { id: 'r2', name: 'Pull', emoji: null, ex: [] }],
   }
   host = document.createElement('div')
@@ -83,6 +85,30 @@ describe('Plan — the weekday rows', () => {
     mount()
     act(() => { day('Friday').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })
     expect(dayAssignSheet).toHaveBeenCalledWith(5)
+  })
+
+  it('shows completion confirmation and report button when a workout is completed and details are toggled', () => {
+    mocks.S.workouts = [
+      { id: 'w1', d: '2026-11-02', routineId: 'r1', routineIds: ['r1'], entries: [{ id: 'e1', sets: [{ done: true, w: 50, r: 10 }] }] }
+    ]
+    mount()
+    const monday = day('Monday')
+    // Header should indicate completion
+    expect(monday.textContent).toMatch(/Completed|تکمیل شد/)
+
+    // Toggle day details via the chevron
+    const chevron = monday.querySelector('span[title*="preview"], span[title*="جزئیات"]')
+    expect(chevron).toBeTruthy()
+    act(() => chevron.click())
+
+    // Expanded details show confirmation checkmark and report buttons
+    expect(monday.textContent).toMatch(/Workout completed!|تمرین این روز با موفقیت تکمیل شد/)
+    expect(monday.textContent).toMatch(/Export Report|گزارش و خروجی/)
+
+    const reportBtn = Array.from(monday.querySelectorAll('button')).find(b => b.textContent.includes('Report') || b.textContent.includes('گزارش'))
+    expect(reportBtn).toBeTruthy()
+    act(() => reportBtn.click())
+    expect(workoutDetailSheet).toHaveBeenCalledWith(expect.objectContaining({ id: 'w1' }))
   })
 })
 

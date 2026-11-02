@@ -8,6 +8,7 @@ import {
   reviewCheckin,
   saveDirective
 } from './store.js';
+import { log } from '../../kernel/log.js';
 
 export function checkinRoutes({ json, readBody, readSession }) {
   return {
@@ -29,7 +30,7 @@ export function checkinRoutes({ json, readBody, readSession }) {
           updatedAt: doc.updatedAt
         });
       } catch (err) {
-        console.error('[checkin-routes] GET error:', err);
+        log.error('[checkin-routes] GET error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching checkins' });
       }
     },
@@ -53,7 +54,7 @@ export function checkinRoutes({ json, readBody, readSession }) {
         });
         return json(res, 200, result);
       } catch (err) {
-        console.error('[checkin-routes] POST error:', err);
+        log.error('[checkin-routes] POST error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error saving checkin' });
       }
     },
@@ -77,7 +78,7 @@ export function checkinRoutes({ json, readBody, readSession }) {
         });
         return json(res, 200, result);
       } catch (err) {
-        console.error('[checkin-routes] POST review error:', err);
+        log.error('[checkin-routes] POST review error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error reviewing checkin' });
       }
     },
@@ -101,7 +102,7 @@ export function checkinRoutes({ json, readBody, readSession }) {
         });
         return json(res, 200, result);
       } catch (err) {
-        console.error('[checkin-routes] POST directive error:', err);
+        log.error('[checkin-routes] POST directive error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error saving directive' });
       }
     }

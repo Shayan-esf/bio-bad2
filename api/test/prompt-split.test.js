@@ -4,7 +4,7 @@ import { buildPrompt, buildPromptParts, taskOf } from '../modules/coach/core/pro
 import { SCHEMAS } from '../modules/coach/core/schemas.js';
 import { build, FULL_DETAIL_SESSIONS } from '../modules/coach/core/payload.js';
 import { chatCompletionsSpec } from '../modules/coach/core/adapters/openai.js';
-import { validatePlan } from '../modules/coach/core/validate.js';
+import { validatePlan } from '../modules/coach/core/plan-validator.js';
 
 const S = (workouts = []) => ({
   lang: 'en', unit: 'kg', routines: [{ id: 'r1', name: 'A', ex: [{ id: '0001', sets: 3, reps: 8 }] }],

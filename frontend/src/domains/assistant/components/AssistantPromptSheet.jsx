@@ -35,7 +35,7 @@ export default function AssistantPromptSheet({
         <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div>
             <h3 id="prompt-bank-sheet-title" className="text-[15px] font-black text-[var(--label)] flex items-center gap-1.5">
-              <Icon name="sparkles" style={{ fontSize: 14 }} className="text-purple-600" />
+              <Icon name="sparkles" style={{ fontSize: 14 }} className="text-blue-600" />
               <span>{isFa ? 'بانک پرامپت‌های تخصصی مربی' : 'Specialist Prompt Bank'}</span>
             </h3>
             <p className="text-[11px] text-[var(--label-3)] mt-0.5">
@@ -63,7 +63,7 @@ export default function AssistantPromptSheet({
               value={librarySearch}
               onChange={e => setLibrarySearch(e.target.value)}
               placeholder={isFa ? 'جستجو در پرامپت‌ها و دسته‌بندی‌ها...' : 'Search prompts...'}
-              className="w-full ps-9 pe-8 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.08] text-[12.5px] font-bold text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none focus:border-purple-500/50"
+              className="w-full ps-9 pe-8 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.08] text-[12.5px] font-bold text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none focus:border-blue-500/50"
             />
             {librarySearch && (
               <button
@@ -87,11 +87,11 @@ export default function AssistantPromptSheet({
             filteredSpecialists.map(cat => (
               <div key={cat.id} className="space-y-1.5">
                 <div className="flex items-center gap-1.5 px-1">
-                  <div className="w-5 h-5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center text-[10px]">
+                  <div className="w-5 h-5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-[10px]">
                     <Icon name={cat.icon} style={{ fontSize: 11 }} />
                   </div>
                   <h4 className="text-[12.5px] font-black text-[var(--label)]">
-                    {cat.nameFa}
+                    {cat.nameFa || cat.title}
                   </h4>
                 </div>
 
@@ -101,16 +101,16 @@ export default function AssistantPromptSheet({
                       key={pIdx}
                       type="button"
                       onClick={() => {
-                        handleSend(p.promptFa)
+                        handleSend(p.promptFa || p.question)
                         onClose()
                       }}
-                      className="p-2.5 rounded-xl bg-black/[0.02] hover:bg-purple-500/10 dark:bg-white/[0.03] dark:hover:bg-purple-500/15 border border-black/[0.04] dark:border-white/[0.06] hover:border-purple-500/30 text-start transition-all cursor-pointer group active:scale-[0.99]"
+                      className="p-2.5 rounded-xl bg-black/[0.02] hover:bg-blue-500/10 dark:bg-white/[0.03] dark:hover:bg-blue-500/15 border border-black/[0.04] dark:border-white/[0.06] hover:border-blue-500/30 text-start transition-all cursor-pointer group active:scale-[0.99]"
                     >
-                      <div className="text-[12px] font-extrabold text-[var(--label)] group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                        {p.titleFa}
+                      <div className="text-[12px] font-extrabold text-[var(--label)] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                        {p.titleFa || p.title}
                       </div>
                       <div className="text-[11px] text-[var(--label-3)] font-normal line-clamp-1 mt-0.5">
-                        {p.promptFa}
+                        {p.promptFa || p.question}
                       </div>
                     </button>
                   ))}

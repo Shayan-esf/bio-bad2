@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { triggerAutoReload, fetchRemoteVersion, checkAndApplyWebUpdate } from './auto-update.js'
 

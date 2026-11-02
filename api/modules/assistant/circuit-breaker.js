@@ -2,6 +2,7 @@
  * Prevents cascading timeouts and provides instant, zero-latency failover
  * across Gemini, TokenHarbor, and Local Biometric engines.
  */
+import { log } from '../../kernel/log.js';
 
 export const CircuitState = {
   CLOSED: 'CLOSED',       // Normal operation: requests allowed
@@ -46,7 +47,7 @@ export class CircuitBreaker {
       // Check if cooldown has elapsed to enter HALF_OPEN probe state
       if (entry.lastFailureTime && now - entry.lastFailureTime >= this.resetTimeoutMs) {
         entry.state = CircuitState.HALF_OPEN;
-        console.info(`[circuit-breaker] Provider ${key} transitioned to HALF_OPEN (probing recovery)`);
+        log.info(`[circuit-breaker] Provider ${key} transitioned to HALF_OPEN (probing recovery)`);
         return true;
       }
       return false;
@@ -70,7 +71,7 @@ export class CircuitBreaker {
     entry.lastSuccessTime = Date.now();
 
     if (entry.state !== CircuitState.CLOSED) {
-      console.info(`[circuit-breaker] Provider ${key} recovered -> CLOSED`);
+      log.info(`[circuit-breaker] Provider ${key} recovered -> CLOSED`);
       entry.state = CircuitState.CLOSED;
       entry.failureCount = 0;
     }
@@ -83,7 +84,7 @@ export class CircuitBreaker {
     const errMsg = String(error?.message || error || '');
     // Model not found (404) or client naming issue is a configuration error, not a network/provider outage
     if (errMsg.includes('404') || errMsg.includes('not a valid model name') || errMsg.includes('model_not_found')) {
-      console.warn(`[circuit-breaker] Ignoring non-fatal model error for ${key}: ${errMsg}`);
+      log.warn(`[circuit-breaker] Ignoring non-fatal model error for ${key}: ${errMsg}`);
       return;
     }
 
@@ -96,10 +97,10 @@ export class CircuitBreaker {
     if (entry.state === CircuitState.HALF_OPEN) {
       // Probe failed -> trip back to OPEN immediately
       entry.state = CircuitState.OPEN;
-      console.warn(`[circuit-breaker] Probe failed for ${key} -> returning to OPEN`);
+      log.warn(`[circuit-breaker] Probe failed for ${key} -> returning to OPEN`);
     } else if (entry.consecutiveFailures >= this.failureThreshold) {
       entry.state = CircuitState.OPEN;
-      console.warn(`[circuit-breaker] Provider ${key} tripped -> OPEN (${entry.consecutiveFailures} consecutive failures)`);
+      log.warn(`[circuit-breaker] Provider ${key} tripped -> OPEN (${entry.consecutiveFailures} consecutive failures)`);
     }
   }
 

@@ -25,6 +25,10 @@ import {
 import HealthSyncBanner from '@domains/health/components/HealthSyncBanner.jsx'
 import HealthMetricTile from '@domains/health/components/HealthMetricTile.jsx'
 import { resolveHealthTelemetry } from '@domains/health/model/health-telemetry-adapter.js'
+import {
+  HealthDevModeBar,
+  resolveDevHealthTelemetry,
+} from '@domains/health/index.js'
 import { HealthSyncCard } from '@domains/health/features/sync-status/index.js'
 import { StepsActivityCard } from '@domains/health/features/steps-activity/index.js'
 import { HeartRateCard } from '@domains/health/features/heart-rate/index.js'
@@ -44,6 +48,42 @@ export default function HealthView() {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const isFa = baseLang(getLang()) === 'fa'
+
+  // Developer / Admin simulation mode
+  const isDevAdmin = isLocalhost() || Boolean(user?.admin) || Boolean(user?.isLocalAdmin) || (typeof window !== 'undefined' && window.location.search.includes('dev=1'))
+  const [devMode, setDevMode] = useState(() => {
+    try {
+      return sessionStorage.getItem('biopod_health_dev_mode') || 'live'
+    } catch {
+      return 'live'
+    }
+  })
+  const [showAllDevCards, setShowAllDevCards] = useState(() => {
+    try {
+      return sessionStorage.getItem('biopod_health_show_all') === 'true'
+    } catch {
+      return false
+    }
+  })
+
+  const handleDevModeChange = (newMode) => {
+    setDevMode(newMode)
+    try {
+      sessionStorage.setItem('biopod_health_dev_mode', newMode)
+    } catch {}
+  }
+
+  const handleToggleShowAllCards = () => {
+    setShowAllDevCards(v => {
+      const next = !v
+      try {
+        sessionStorage.setItem('biopod_health_show_all', String(next))
+      } catch {}
+      return next
+    })
+  }
+
+  const shouldShowCard = (addonKey) => (isDevAdmin && showAllDevCards) || isAddonActive(S, addonKey)
 
   // Health Connect status & state
   const [loading, setLoading] = useState(true)
@@ -126,7 +166,7 @@ export default function HealthView() {
     (statusInfo?.status === 'available' && healthConfig?.on) ||
     Boolean(backendData?.hasData)
   )
-  const telemetry = resolveHealthTelemetry({
+  const liveTelemetry = resolveHealthTelemetry({
     vitals,
     aggregates: vitals?.aggs,
     backendData,
@@ -136,6 +176,11 @@ export default function HealthView() {
     statusInfo,
     healthConfig,
   })
+
+  // Simulated telemetry in Dev Mode (Localhost / Admin)
+  const telemetry = isDevAdmin && devMode !== 'live'
+    ? resolveDevHealthTelemetry(devMode, liveTelemetry)
+    : liveTelemetry
 
   const handleCardClick = (cardConfig) => {
     if (loading) return
@@ -148,7 +193,7 @@ export default function HealthView() {
 
   return (
     <>
-      <div className="page view-enter p-3 sm:p-4 max-w-2xl mx-auto pb-24 text-start transition-all duration-300">
+      <div className="narrow pb-24 text-start transition-all duration-300">
         {/* 1. Page Header */}
         <PageHeader
           showBack={false}
@@ -212,23 +257,33 @@ export default function HealthView() {
           </button>
         </div>
 
-
+        {/* 3. Dev Mode Controller (Localhost / Admin only) */}
+        {isDevAdmin && (
+          <HealthDevModeBar
+            mode={devMode}
+            onModeChange={handleDevModeChange}
+            showAllCards={showAllDevCards}
+            onToggleShowAllCards={handleToggleShowAllCards}
+          />
+        )}
 
       {/* 4. Modular Health Cards Grid / Stack */}
       <div className="space-y-4">
         {/* Sync Device Hub */}
         <HealthSyncCard
-          loading={loading}
+          loading={devMode === 'checking' ? true : loading}
           statusInfo={telemetry.syncStatus.statusInfo}
           healthConfig={telemetry.syncStatus.healthConfig}
           onManualSync={handleManualSync}
           onOpenSettings={() => setShowSettingsSheet(true)}
-          syncing={syncing}
+          syncing={telemetry.syncStatus.syncing || syncing}
+          hasData={telemetry.syncStatus.hasData}
+          cardState={isDevAdmin && devMode !== 'live' ? devMode : null}
           onClick={() => setShowSettingsSheet(true)}
         />
 
-        {/* Steps & Activity Card (Gated by Addon) */}
-        {isAddonActive(S, 'health_steps_activity') && (
+        {/* 1. Steps & Activity Card (تحرک) */}
+        {shouldShowCard('health_steps_activity') && (
           <StepsActivityCard
             steps={telemetry.steps.steps}
             goal={telemetry.steps.goal}
@@ -237,7 +292,7 @@ export default function HealthView() {
             hasData={telemetry.steps.hasData}
             onClick={() =>
               handleCardClick({
-                route: null,
+                route: '/steps',
                 label: isFa ? 'گام‌شمار و تحرک روزانه' : 'Daily Steps & Mobility',
                 icon: 'steps',
                 tone: 'amber',
@@ -256,85 +311,147 @@ export default function HealthView() {
           />
         )}
 
-        {/* Heart Rate & Resting Card (Gated by Addon) */}
-        {isAddonActive(S, 'health_vitals_heart') && (
+        {/* 2. Sleep Telemetry & Stages (خواب) */}
+        <SleepTelemetryCard
+          durationMinutes={telemetry.sleep.durationMinutes}
+          score={telemetry.sleep.score}
+          deepMinutes={telemetry.sleep.deepMinutes}
+          remMinutes={telemetry.sleep.remMinutes}
+          lightMinutes={telemetry.sleep.lightMinutes}
+          awakeMinutes={telemetry.sleep.awakeMinutes}
+          hasData={telemetry.sleep.hasData}
+          isConnected={isConnected}
+          syncing={syncing}
+          isChecking={loading || statusInfo?.status === 'checking'}
+          provider={statusInfo?.provider || 'health_connect'}
+          onConnect={() => setShowSettingsSheet(true)}
+          onSync={handleManualSync}
+          onClick={() =>
+            handleCardClick({
+              route: '/sleep',
+              label: isFa ? 'پایش خواب' : 'Sleep Telemetry',
+              icon: 'moon',
+              tone: 'blue',
+              metricValue: telemetry.sleep.hasData && telemetry.sleep.durationMinutes != null
+                ? `${toPersianDigits(Math.floor(telemetry.sleep.durationMinutes / 60))}:${toPersianDigits(String(telemetry.sleep.durationMinutes % 60).padStart(2, '0'))}`
+                : null,
+              metricSub: telemetry.sleep.hasData && telemetry.sleep.score != null
+                ? (isFa ? `امتیاز ${toPersianDigits(telemetry.sleep.score)}٪` : `Score ${telemetry.sleep.score}%`)
+                : null,
+            })
+          }
+        />
+
+        {/* 3. Unified Heart Rate & HRV Cardio-Vitals Card (قلب) */}
+        {(shouldShowCard('health_vitals_heart') || shouldShowCard('health_hrv_recovery')) && (
           <HeartRateCard
             currentBpm={telemetry.heartRate.currentBpm}
             restingBpm={telemetry.heartRate.restingBpm}
             minBpm={telemetry.heartRate.minBpm}
             maxBpm={telemetry.heartRate.maxBpm}
             status={telemetry.heartRate.status}
-            hasData={telemetry.heartRate.hasData}
+            hrvMs={telemetry.hrv.hrvMs}
+            baselineMs={telemetry.hrv.baselineMs}
+            readinessScore={telemetry.hrv.readinessScore}
+            hasData={telemetry.heartRate.hasData || telemetry.hrv.hasData}
+            telemetrySamples={telemetry.heartRate.samples}
             onClick={() =>
               handleCardClick({
-                route: null,
+                route: '/heart',
                 label: isFa ? 'ضربان قلب و سلامت عروق' : 'Heart Rate & Cardio Vitals',
                 icon: 'heart',
                 tone: 'pink',
                 metricValue: telemetry.heartRate.hasData && telemetry.heartRate.currentBpm != null
                   ? `${toPersianDigits(telemetry.heartRate.currentBpm)} BPM`
                   : null,
-                metricSub: telemetry.heartRate.hasData && telemetry.heartRate.restingBpm != null
+                metricSub: telemetry.hrv.hasData && telemetry.hrv.hrvMs != null
                   ? (isFa
-                      ? `استراحت: ${toPersianDigits(telemetry.heartRate.restingBpm)} BPM`
-                      : `Resting: ${telemetry.heartRate.restingBpm} BPM`)
+                      ? `HRV: ${toPersianDigits(telemetry.hrv.hrvMs)} ms · استراحت: ${toPersianDigits(telemetry.heartRate.restingBpm || 58)} BPM`
+                      : `HRV: ${telemetry.hrv.hrvMs} ms · Resting: ${telemetry.heartRate.restingBpm || 58} BPM`)
                   : null,
               })
             }
           />
         )}
 
-        {/* HRV & Autonomous Nervous System Recovery (Gated by Addon) */}
-        {isAddonActive(S, 'health_hrv_recovery') && (
-          <HrvRecoveryCard
-            hrvMs={telemetry.hrv.hrvMs}
-            baselineMs={telemetry.hrv.baselineMs}
-            status={telemetry.hrv.status}
-            hasData={telemetry.hrv.hasData}
+        {/* 4. Blood Oxygen Saturation (اکسیژن) */}
+        {shouldShowCard('health_blood_oxygen') && (
+          <BloodOxygenCard
+            spo2={telemetry.bloodOxygen.spo2}
+            minNightSpo2={telemetry.bloodOxygen.minNightSpo2}
+            status={telemetry.bloodOxygen.status}
+            hasData={telemetry.bloodOxygen.hasData}
             onClick={() =>
               handleCardClick({
-                route: null,
-                label: isFa ? 'ریکاوری و آمادگی' : 'Recovery & Readiness',
-                icon: 'heart',
-                tone: 'purple',
-                metricValue: telemetry.hrv.hasData && telemetry.hrv.hrvMs != null
-                  ? `${toPersianDigits(telemetry.hrv.hrvMs)} ms`
+                route: '/blood-oxygen',
+                label: isFa ? 'سطح اکسیژن خون (SpO2)' : 'Blood Oxygen (SpO2)',
+                icon: 'drop',
+                tone: 'cyan',
+                metricValue: telemetry.bloodOxygen.hasData && telemetry.bloodOxygen.spo2 != null
+                  ? `${toPersianDigits(telemetry.bloodOxygen.spo2)}٪`
                   : null,
-                metricSub: isFa ? 'شاخص RMSSD' : 'RMSSD index',
+                metricSub: telemetry.bloodOxygen.hasData && telemetry.bloodOxygen.minNightSpo2 != null
+                  ? (isFa
+                      ? `کمینه شبانه: ${toPersianDigits(telemetry.bloodOxygen.minNightSpo2)}٪`
+                      : `Night min: ${telemetry.bloodOxygen.minNightSpo2}%`)
+                  : null,
               })
             }
           />
         )}
 
-        {/* Sleep Telemetry & Stages (Gated by Addon) */}
-        {isAddonActive(S, 'health_sleep_telemetry') && (
-          <SleepTelemetryCard
-            durationMinutes={telemetry.sleep.durationMinutes}
-            score={telemetry.sleep.score}
-            deepMinutes={telemetry.sleep.deepMinutes}
-            remMinutes={telemetry.sleep.remMinutes}
-            lightMinutes={telemetry.sleep.lightMinutes}
-            awakeMinutes={telemetry.sleep.awakeMinutes}
-            hasData={telemetry.sleep.hasData}
+        {/* 5. Nightly Skin Temperature (دمای پوست) */}
+        {shouldShowCard('health_skin_temperature') && (
+          <SkinTemperatureCard
+            deltaCelsius={telemetry.skinTemperature.deltaCelsius}
+            baselineCelsius={telemetry.skinTemperature.baselineCelsius}
+            status={telemetry.skinTemperature.status}
+            hasData={telemetry.skinTemperature.hasData}
             onClick={() =>
               handleCardClick({
-                route: '/sleep',
-                label: isFa ? 'پایش خواب' : 'Sleep Telemetry',
-                icon: 'moon',
-                tone: 'blue',
-                metricValue: telemetry.sleep.hasData && telemetry.sleep.durationMinutes != null
-                  ? `${toPersianDigits(Math.floor(telemetry.sleep.durationMinutes / 60))}:${toPersianDigits(String(telemetry.sleep.durationMinutes % 60).padStart(2, '0'))}`
+                route: '/skin-temperature',
+                label: isFa ? 'دمای شبانه پوست' : 'Nightly Skin Temperature',
+                icon: 'thermometer',
+                tone: 'peach',
+                metricValue: telemetry.skinTemperature.hasData && telemetry.skinTemperature.deltaCelsius != null
+                  ? `${telemetry.skinTemperature.deltaCelsius > 0 ? '+' : ''}${toPersianDigits(telemetry.skinTemperature.deltaCelsius.toFixed(1))} °C`
                   : null,
-                metricSub: telemetry.sleep.hasData && telemetry.sleep.score != null
-                  ? (isFa ? `امتیاز ${toPersianDigits(telemetry.sleep.score)}٪` : `Score ${telemetry.sleep.score}%`)
+                metricSub: telemetry.skinTemperature.hasData && telemetry.skinTemperature.baselineCelsius != null
+                  ? (isFa
+                      ? `پایه خواب: ${toPersianDigits(telemetry.skinTemperature.baselineCelsius)}°C`
+                      : `Baseline: ${telemetry.skinTemperature.baselineCelsius}°C`)
                   : null,
+              })
+            }
+          />
+        )}
+
+        {/* 6. Women's Health & Menstrual Cycle (بانوان) */}
+        {shouldShowCard('health_menstrual_cycle') && (
+          <MenstrualCycleCard
+            currentDay={telemetry.menstrualCycle.currentDay}
+            cycleLength={telemetry.menstrualCycle.cycleLength}
+            phase={telemetry.menstrualCycle.phase}
+            hasData={telemetry.menstrualCycle.hasData}
+            onClick={() =>
+              handleCardClick({
+                route: '/womens',
+                label: isFa ? 'سلامت زنان و چرخه فیزیولوژیک' : "Women's Health & Cycle",
+                icon: 'flower',
+                tone: 'pink',
+                metricValue: telemetry.menstrualCycle.hasData && telemetry.menstrualCycle.currentDay != null
+                  ? (isFa
+                      ? `روز ${toPersianDigits(telemetry.menstrualCycle.currentDay)} از ${toPersianDigits(telemetry.menstrualCycle.cycleLength)}`
+                      : `Day ${telemetry.menstrualCycle.currentDay} of ${telemetry.menstrualCycle.cycleLength}`)
+                  : null,
+                metricSub: isFa ? 'چرخه هورمونی' : 'Cycle Phase',
               })
             }
           />
         )}
 
         {/* Energy Burn & Active Calories (Gated by Addon) */}
-        {isAddonActive(S, 'health_calories_burn') && (
+        {shouldShowCard('health_calories_burn') && (
           <CaloriesBurnCard
             activeCalories={telemetry.calories.activeCalories}
             basalCalories={telemetry.calories.basalCalories}
@@ -355,34 +472,8 @@ export default function HealthView() {
           />
         )}
 
-        {/* Blood Oxygen Saturation (Gated by Addon) */}
-        {isAddonActive(S, 'health_blood_oxygen') && (
-          <BloodOxygenCard
-            spo2={telemetry.bloodOxygen.spo2}
-            minNightSpo2={telemetry.bloodOxygen.minNightSpo2}
-            status={telemetry.bloodOxygen.status}
-            hasData={telemetry.bloodOxygen.hasData}
-            onClick={() =>
-              handleCardClick({
-                route: null,
-                label: isFa ? 'سطح اکسیژن خون (SpO2)' : 'Blood Oxygen (SpO2)',
-                icon: 'drop',
-                tone: 'cyan',
-                metricValue: telemetry.bloodOxygen.hasData && telemetry.bloodOxygen.spo2 != null
-                  ? `${toPersianDigits(telemetry.bloodOxygen.spo2)}٪`
-                  : null,
-                metricSub: telemetry.bloodOxygen.hasData && telemetry.bloodOxygen.minNightSpo2 != null
-                  ? (isFa
-                      ? `کمینه شبانه: ${toPersianDigits(telemetry.bloodOxygen.minNightSpo2)}٪`
-                      : `Night min: ${telemetry.bloodOxygen.minNightSpo2}%`)
-                  : null,
-              })
-            }
-          />
-        )}
-
         {/* Blood Pressure & Vascular Telemetry (Gated by Addon) */}
-        {isAddonActive(S, 'health_blood_pressure') && (
+        {shouldShowCard('health_blood_pressure') && (
           <BloodPressureCard
             systolic={telemetry.bloodPressure.systolic}
             diastolic={telemetry.bloodPressure.diastolic}
@@ -409,7 +500,7 @@ export default function HealthView() {
         )}
 
         {/* Body Composition & Smart Scale (Gated by Addon) */}
-        {isAddonActive(S, 'health_body_composition') && (
+        {shouldShowCard('health_body_composition') && (
           <BodyCompositionCard
             weightKg={telemetry.bodyComposition.weightKg}
             bodyFatPercent={telemetry.bodyComposition.bodyFatPercent}
@@ -426,56 +517,6 @@ export default function HealthView() {
                   ? `${toPersianDigits(telemetry.bodyComposition.weightKg)} ${telemetry.bodyComposition.unit === 'lb' ? (isFa ? 'پوند' : 'lb') : (isFa ? 'کیلوگرم' : 'kg')}`
                   : null,
                 metricSub: isFa ? 'ترازوی بیوامپدانس' : 'Bioimpedance Scale',
-              })
-            }
-          />
-        )}
-
-        {/* Nightly Skin Temperature (Gated by Addon) */}
-        {isAddonActive(S, 'health_skin_temperature') && (
-          <SkinTemperatureCard
-            deltaCelsius={telemetry.skinTemperature.deltaCelsius}
-            baselineCelsius={telemetry.skinTemperature.baselineCelsius}
-            status={telemetry.skinTemperature.status}
-            hasData={telemetry.skinTemperature.hasData}
-            onClick={() =>
-              handleCardClick({
-                route: null,
-                label: isFa ? 'دمای شبانه پوست' : 'Nightly Skin Temperature',
-                icon: 'thermometer',
-                tone: 'peach',
-                metricValue: telemetry.skinTemperature.hasData && telemetry.skinTemperature.deltaCelsius != null
-                  ? `${telemetry.skinTemperature.deltaCelsius > 0 ? '+' : ''}${toPersianDigits(telemetry.skinTemperature.deltaCelsius.toFixed(1))} °C`
-                  : null,
-                metricSub: telemetry.skinTemperature.hasData && telemetry.skinTemperature.baselineCelsius != null
-                  ? (isFa
-                      ? `پایه خواب: ${toPersianDigits(telemetry.skinTemperature.baselineCelsius)}°C`
-                      : `Baseline: ${telemetry.skinTemperature.baselineCelsius}°C`)
-                  : null,
-              })
-            }
-          />
-        )}
-
-        {/* Women's Health & Menstrual Cycle (Gated by Addon) */}
-        {isAddonActive(S, 'health_menstrual_cycle') && (
-          <MenstrualCycleCard
-            currentDay={telemetry.menstrualCycle.currentDay}
-            cycleLength={telemetry.menstrualCycle.cycleLength}
-            phase={telemetry.menstrualCycle.phase}
-            hasData={telemetry.menstrualCycle.hasData}
-            onClick={() =>
-              handleCardClick({
-                route: null,
-                label: isFa ? 'سلامت زنان و چرخه فیزیولوژیک' : "Women's Health & Cycle",
-                icon: 'flower',
-                tone: 'pink',
-                metricValue: telemetry.menstrualCycle.hasData && telemetry.menstrualCycle.currentDay != null
-                  ? (isFa
-                      ? `روز ${toPersianDigits(telemetry.menstrualCycle.currentDay)} از ${toPersianDigits(telemetry.menstrualCycle.cycleLength)}`
-                      : `Day ${telemetry.menstrualCycle.currentDay} of ${telemetry.menstrualCycle.cycleLength}`)
-                  : null,
-                metricSub: isFa ? 'چرخه هورمونی' : 'Cycle Phase',
               })
             }
           />

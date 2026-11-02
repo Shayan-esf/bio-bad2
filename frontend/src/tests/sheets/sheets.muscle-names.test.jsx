@@ -15,7 +15,6 @@ import { exercisePicker, exConfigSheet } from '../../app/sheets.jsx'
 import MuscleExplorer from '../../domains/exercises/components/MuscleExplorer.jsx'
 
 const mounted = []
-const S = () => useStore.getState().S
 
 // Renders whatever sheet is on top and returns its host element.
 function renderTop() {

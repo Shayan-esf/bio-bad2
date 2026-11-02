@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   calcNutrients,
@@ -73,13 +74,15 @@ describe('food-scanner advanced on-device engine', () => {
     const code = '789123456789'
     const firstCall = await fetchProductByBarcode(code)
     expect(firstCall.source).toBe('openfoodfacts')
-    expect(global.fetch).toHaveBeenCalledTimes(1)
+    // Two requests, not one: the backend proxy is tried first and this payload is not its shape
+    // ({"ok":true,"product":{…}}), so the lookup falls through to Open Food Facts.
+    expect(global.fetch).toHaveBeenCalledTimes(2)
 
     // Second call should come from cache without fetch
     const secondCall = await fetchProductByBarcode(code)
     expect(secondCall.source).toBe('cache')
     expect(secondCall.nameFa).toContain('کاله')
-    expect(global.fetch).toHaveBeenCalledTimes(1)
+    expect(global.fetch).toHaveBeenCalledTimes(2)
   })
 
   it('getMacroQualityBadge classifies protein-rich vs carb-rich foods', () => {
@@ -101,16 +104,19 @@ describe('food-scanner advanced on-device engine', () => {
   })
 
   it('analyzePlateOnDevice returns balanced Iranian plate items with totals', () => {
+    const fakeData = { data: new Uint8ClampedArray(80 * 80 * 4) }
+    const fakeCtx = { drawImage: vi.fn(), getImageData: vi.fn(() => fakeData) }
     const fakeCanvas = {
       width: 100,
       height: 100,
-      getContext: vi.fn(() => ({
-        drawImage: vi.fn(),
-        getImageData: vi.fn(() => ({
-          data: new Uint8ClampedArray(80 * 80 * 4),
-        })),
-      })),
+      getContext: vi.fn(() => fakeCtx),
     }
+
+    // The analyzer resamples through its own canvas, and happy-dom's 2d context is always null,
+    // so the offscreen it creates has to come from the same stub.
+    const create = document.createElement.bind(document)
+    vi.spyOn(document, 'createElement').mockImplementation(tag =>
+      tag === 'canvas' ? { width: 0, height: 0, getContext: () => fakeCtx } : create(tag))
 
     const result = analyzePlateOnDevice(fakeCanvas)
     expect(result).not.toBeNull()

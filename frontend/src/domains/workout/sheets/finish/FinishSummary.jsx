@@ -69,6 +69,17 @@ export function FinishSummary({ w, prs, e1prs = [], close }) {
 
   return (
     <div className="workout-finish-modal" role="dialog" aria-modal="true" aria-label={t('Workout complete!')}>
+      {close && (
+        <button
+          type="button"
+          className="finish-modal-close-btn"
+          onClick={() => closeThenNav(close, '/home')}
+          aria-label={t('Close')}
+        >
+          <Icon name="xmark" />
+        </button>
+      )}
+
       {/* BioPad Celebration Hero Header with Confetti */}
       <div className="finish-hero-section">
         <ConfettiCanvas />
@@ -128,7 +139,7 @@ export function FinishSummary({ w, prs, e1prs = [], close }) {
               <Icon name={hasCardioOnly ? 'figureRun' : hasBodyweightOnly ? 'person' : isMobility ? 'sparkles' : 'dumbbell'} />
             </span>
             <span className="finish-metric-label">
-              {w.vol > 0 ? t('Volume') : hasCardioOnly ? t('Cardio') : hasBodyweightOnly ? (isFa ? 'وزن بدن' : t('Bodyweight')) : isMobility ? (isFa ? 'موبیلیتی' : t('Mobility')) : t('Volume')}
+              {w.vol > 0 ? t('Volume') : hasCardioOnly ? t('Cardio') : hasBodyweightOnly ? (isFa ? 'نوع تمرین' : t('Type')) : isMobility ? (isFa ? 'نوع تمرین' : t('Type')) : t('Volume')}
             </span>
           </div>
           <div className="finish-metric-value">
@@ -381,11 +392,11 @@ export function FinishSummary({ w, prs, e1prs = [], close }) {
         <div className="finish-actions-row">
           <Button
             variant="primary"
+            icon="check"
             onClick={() => closeThenNav(close, '/home')}
             className="finish-hero-done-btn"
           >
-            <Icon name="check" />
-            <span>{t('Nice!')}</span>
+            {t('Nice!')}
           </Button>
           <button
             type="button"

@@ -7,7 +7,7 @@ import {
 } from '@domains/workout/lib/history/history.js'
 import { fmtDur, todayISO, isoOf, weekStartOf, SATURDAY, weekDayOffset, trRoutineName } from '@shared/lib/i18n/format.js'
 import { t, dateLocale, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import { dayOverrideSheet, startFlow } from '@app/sheets.jsx'
+import { dayOverrideSheet, startFlow, beginWorkout } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { queueOf, queueView, weekTally } from '@domains/sync/lib/queue.js'
 import { scheduleModeOf } from '@domains/workout/lib/rotation.js'
@@ -159,8 +159,8 @@ export default function TodayView() {
 
   const onToday = () => {
     if (S?.active) nav('/workout')
-    else if (doneToday) nav('/history?focus=' + doneToday.id)
-    else if (todayRoutines.length) startFlow(effectiveRoutineIds(S, todayISO()))
+    else if (doneToday) nav('/workout/detail/' + (doneToday.id || doneToday.start || doneToday.d), { state: { workout: doneToday } })
+    else if (todayRoutines.length) beginWorkout(effectiveRoutineIds(S, todayISO()))
     else dayOverrideSheet(todayISO())
   }
 

@@ -4,6 +4,10 @@
  * or built-in intelligent mock engine for Iranian cuisine when API keys are not supplied.
  */
 
+import { envValue } from '../../kernel/config.js';
+import { fetchWithDeadline } from '../../kernel/http.js';
+import { log } from '../../kernel/log.js';
+
 // Pre-configured Iranian meal combinations for mock AI scanner recognition
 const MOCK_SCAN_PRESETS = [
   {
@@ -51,11 +55,11 @@ const MOCK_SCAN_PRESETS = [
 ];
 
 export function getCalorieAiConfig() {
-  const provider = process.env.OPENAI_API_KEY
+  const provider = envValue('OPENAI_API_KEY')
     ? 'openai'
-    : process.env.GEMINI_API_KEY
+    : envValue('GEMINI_API_KEY')
     ? 'gemini'
-    : process.env.ANTHROPIC_API_KEY
+    : envValue('ANTHROPIC_API_KEY')
     ? 'anthropic'
     : 'mock_engine';
 
@@ -74,11 +78,11 @@ export async function analyzeFoodImage({ imageBase64, mealSlot = 'lunch', hint =
   const config = getCalorieAiConfig();
 
   // If live external API keys are configured, hook them up here:
-  if (config.provider === 'openai' && process.env.OPENAI_API_KEY) {
+  if (config.provider === 'openai' && envValue('OPENAI_API_KEY')) {
     try {
       return await analyzeWithOpenAi({ imageBase64, mealSlot, hint });
     } catch (err) {
-      console.warn('[calorie-ai] OpenAI vision failed, falling back to mock:', err.message);
+      log.warn('[calorie-ai] OpenAI vision failed, falling back to mock:', err.message);
     }
   }
 
@@ -179,7 +183,7 @@ export async function suggestMeal({ targetKcal = 600, remainingKcal = 500, mealS
  * Optional OpenAI Vision hook when OPENAI_API_KEY is available
  */
 async function analyzeWithOpenAi({ imageBase64, mealSlot, hint }) {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = envValue('OPENAI_API_KEY');
   const promptText = `
 You are an expert Iranian nutritionist and computer vision AI.
 Analyze this food image. Identify all components on the plate (stews, rice, kababs, breads, salads, dairy, etc).
@@ -203,7 +207,7 @@ Respond in pure JSON with:
 }
 `;
 
-  const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+  const resp = await fetchWithDeadline('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

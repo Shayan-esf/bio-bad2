@@ -5,10 +5,30 @@
  * carrying a copy of the JSON writer with it.
  */
 
+import { envNumber } from './config.js'
+
 export function json(res, code, obj, extraHeaders) {
   const body = JSON.stringify(obj)
   res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...(extraHeaders || {}) })
   res.end(body)
+}
+
+/* A provider that never answers is a spinner the user cannot escape: fetch() has no deadline of its
+   own, so the handler waits for the operating system's TCP timeout, which is minutes. The default is
+   the 45 seconds the assistant's provider client already used, so nothing that answers today fails
+   tomorrow; AI_FETCH_TIMEOUT_MS overrides it for an instance behind a slower proxy.
+   A caller that already carries a signal — the assistant's stream, which aborts when the browser
+   closes the response — keeps its own. */
+export async function fetchWithDeadline(url, options = {}, timeoutMs = envNumber('AI_FETCH_TIMEOUT_MS', 45000)) {
+  // A value that is not a positive number would reach setTimeout as NaN and abort on the next tick.
+  const ms = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 45000
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(new Error(`provider did not answer in ${ms}ms`)), ms)
+  try {
+    return await fetch(url, { ...options, signal: options.signal || controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 // A request the caller got wrong. The catch-all at the bottom answers it with this status and

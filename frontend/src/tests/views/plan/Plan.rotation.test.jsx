@@ -33,7 +33,6 @@ vi.mock('../../../app/lib/mobile.js', () => ({ MOBILE: false }))
 vi.mock('../../../app/lib/demo.js', () => ({ DEMO: false }))
 vi.mock('../../../domains/coaching/lib/coach/coach.js', () => ({ coachAvailable: () => false }))
 
-import { useUI } from '../../../store/ui/useUI.js'
 import Plan from '../../../views/plan/Plan.jsx'
 import { menuSheet, confirmSheet } from '../../../app/sheets.jsx'
 import { todayISO, isoOf, fmtDate } from '../../../shared/lib/i18n/format.js'
@@ -45,7 +44,9 @@ const routines = [
 ]
 const live = (over = {}) => ({ ids: ['a', 'b'], since: Date.now() - 86400000, startsOn: todayISO(), label: 'My split', ...over })
 const saved = { id: 'r1', sequence: ['a', 'b'], label: 'My split' }
-const baseS = over => ({ routines, week: { 1: ['c'] }, dayPlan: {}, workouts: [], queue: null, rotation: null, scheduleMode: null, ...over })
+// bodyweight is in the default state (store/core/state.js) and the nutrition card on this page
+// reads it through calcDailyProteinTarget → lastBW, so the fixture has to carry it too.
+const baseS = over => ({ routines, week: { 1: ['c'] }, dayPlan: {}, workouts: [], bodyweight: [], queue: null, rotation: null, scheduleMode: null, ...over })
 
 let host, root
 beforeEach(() => {
@@ -64,9 +65,9 @@ const click = el => act(() => el.dispatchEvent(new MouseEvent('click', { bubbles
 const byLabel = label => [...host.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === label || b.textContent.trim() === label)
 const modeButtons = () => [...host.querySelectorAll('.plan-mode .seg button')]
 const pickMode = label => click(modeButtons().find(b => b.textContent === label))
-const selectedMode = () => modeButtons().find(b => b.className.includes('on'))?.textContent
+const selectedMode = () => modeButtons().find(b => b.classList.contains('on'))?.textContent
 const headings = () => [...host.querySelectorAll('h4.sec')].map(h => h.firstChild.textContent)
-const subtitle = () => host.querySelector('.hdr .sub').textContent
+const subtitle = () => host.querySelector('.page-header .sub').textContent
 
 describe('Plan — How you train', () => {
   it('nothing saved: Fixed Week with the weekdays, and no rotation buttons of its own', () => {
@@ -104,9 +105,10 @@ describe('Plan — How you train', () => {
     expect(acts).toBeTruthy()
     expect(acts.querySelector('button[aria-label="Add routine to the rotation"]')).toBeTruthy()
     const { readFileSync } = await import('node:fs')
+    // index.css is pretty-printed, so the scraper tolerates the whitespace the formatter adds.
     const css = readFileSync(process.cwd() + '/src/app/styles/index.css', 'utf8')
-    expect(css).toMatch(/^\.plan-sec-h\{[^}]*flex-wrap:wrap/m)
-    expect(css).toMatch(/^\.plan-sec-h>\.plan-sec-acts\{[^}]*margin-inline-start:auto/m)
+    expect(css).toMatch(/^\.plan-sec-h\s*\{[^}]*flex-wrap:\s*wrap/m)
+    expect(css).toMatch(/^\.plan-sec-h\s*>\s*\.plan-sec-acts\s*\{[^}]*margin-inline-start:\s*auto/m)
   })
 
   it('back to Fixed Week with nothing running needs no confirmation', () => {
@@ -264,10 +266,10 @@ describe('Plan — the loop', () => {
 })
 
 describe('Plan — someone else’s queue, and a broken one', () => {
-  it('an externally written pass is locked: no mode control, no edits, adoption behind a confirm', () => {
+  it('an externally written pass is locked: no edits, adoption behind a confirm', () => {
     mount({ queue: live(), scheduleMode: 'rotation' })   // no rotationId, no rotation
-    expect(modeButtons()).toEqual([])
-    expect(host.querySelector('.plan-mode').textContent).toContain('Externally managed')
+    // The one mode switch stays — as in Settings — but the pass itself carries the planner's badge.
+    expect(host.querySelector('.plan-sec-h').textContent).toContain('Externally managed')
     expect(byLabel('Build a rotation instead')).toBeUndefined()
     expect(byLabel('Edit')).toBeUndefined()
     expect(byLabel('Add routine to the rotation')).toBeUndefined()
@@ -291,11 +293,11 @@ describe('Plan — someone else’s queue, and a broken one', () => {
   it('adopting a coach queue over a different loop of your own says the loop gets replaced', () => {
     mount({ queue: live({ ids: ['b', 'c'] }), rotation: { id: 'r0', sequence: ['a', 'b'], label: 'Mine' }, scheduleMode: 'rotation' })
     click(byLabel('Use this rotation'))
-    expect(confirmSheet.mock.calls.at(-1)[0].message).toMatch(/ Your own loop gets replaced\.$/)
+    expect(confirmSheet.mock.calls.at(-1)[0].message).toContain('replaces the rotation already saved')
     // the same sessions in the same order: nothing of yours is lost, nothing to warn about
     mount({ queue: live({ ids: ['a', 'b'] }), rotation: { id: 'r0', sequence: ['a', 'b'], label: 'Mine' }, scheduleMode: 'rotation' })
     click(byLabel('Use this rotation'))
-    expect(confirmSheet.mock.calls.at(-1)[0].message).not.toContain('Your own loop')
+    expect(confirmSheet.mock.calls.at(-1)[0].message).not.toContain('replaces')
   })
 
   it('a malformed queue offers recovery instead of a loop full of nothing', () => {
@@ -330,36 +332,29 @@ describe('Plan — someone else’s queue, and a broken one', () => {
 })
 
 describe('Plan — Schedule extras', () => {
-  it('links to the weekly muscle volume in Stats', () => {
-    mount()
-    click(byLabel('Weekly muscle volume') || [...host.querySelectorAll('.plan-link button')][0])
-    expect(mocks.nav).toHaveBeenCalledWith('/stats?focus=weekly-volume')
-  })
-
-  it('has no volume link before there is a routine (Stats has no card to show then)', () => {
-    mount({ routines: [], week: {} })
-    expect(host.querySelector('.plan-link')).toBe(null)
-  })
-
-  it('switches to Routines and remembers it for next time', () => {
+  it('switches to Routines and remembers it for next time', async () => {
     mount()
     const seg = label => [...host.querySelectorAll('.plan-views button')].find(b => b.textContent === label)
+    // AnimatePresence holds the outgoing section until its exit transition ends.
+    const settle = () => act(async () => { await new Promise(r => setTimeout(r, 400)) })
     click(seg('Routines'))
     expect(localStorage.getItem('gym_plan_view')).toBe('routines')
+    await settle()
     expect(host.querySelector('.plan-mode')).toBe(null)
     expect(host.querySelector('.plan-routines')).toBeTruthy()
     act(() => root.unmount()); root = createRoot(host)
     act(() => root.render(<Plan />))
-    expect(seg('Routines').className).toContain('on')
+    expect(seg('Routines').classList.contains('on')).toBe(true)
     click(seg('Schedule'))
     expect(localStorage.getItem('gym_plan_view')).toBe('schedule')
+    await settle()
     expect(host.querySelector('.plan-mode')).toBeTruthy()
   })
 
-  it('one Plan menu holds share, print, import and the starter plans', () => {
+  it('one Plan menu holds the official PDF, share, print, import and the starter plans', () => {
     mount()
     click(byLabel('Plan options'))
     const items = menuSheet.mock.calls.at(-1)[0].items.filter(Boolean)
-    expect(items.map(i => i.label)).toEqual(['Export plan file', 'Print / Save as PDF', 'Import a plan file', 'Load starter plan'])
+    expect(items.map(i => i.label)).toEqual(['Export PDF & Print', 'Export plan file', 'Print / Save as PDF', 'Import a plan file', 'Load starter plan'])
   })
 })

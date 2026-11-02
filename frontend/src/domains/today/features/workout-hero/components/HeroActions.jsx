@@ -1,22 +1,29 @@
 import { t } from '@shared/lib/i18n/i18n.js'
+import { workoutDetailSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
-export default function HeroActions({ isFa, isActive, isDone, hasPlanned, onToday, nav }) {
+export default function HeroActions({ isFa, isActive, isDone, hasPlanned, isSubstituted, substitution, onToday, nav }) {
   return (
     <>
       {/* Primary CTA Button - Strictly follows the theme color tokens */}
       <div className="relative">
         <button
           type="button"
-          onClick={onToday}
+          onClick={() => {
+            if (isSubstituted && substitution?.workout) {
+              workoutDetailSheet(substitution.workout)
+            } else {
+              onToday()
+            }
+          }}
           className={`w-full h-12 px-4 rounded-xl font-black text-sm active:scale-[0.98] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-xs ${
-            isDone
+            isDone || isSubstituted
               ? 'bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 text-[var(--label)]'
               : 'bg-[var(--primary-action)] text-[var(--on-primary)] hover:opacity-90 shadow-sm border-0'
           }`}
         >
           <Icon
-            name={isActive ? 'bolt' : isDone ? 'trophy' : hasPlanned ? 'play' : 'dumbbell'}
+            name={isActive ? 'bolt' : isDone ? 'trophy' : isSubstituted ? 'documentText' : hasPlanned ? 'play' : 'dumbbell'}
             style={{ fontSize: 16 }}
           />
           <span>
@@ -24,9 +31,11 @@ export default function HeroActions({ isFa, isActive, isDone, hasPlanned, onToda
               ? (isFa ? 'ادامه تمرین' : t('Resume workout'))
               : isDone
                 ? (isFa ? 'مشاهده خلاصه تمرین' : t('View workout summary'))
-                : hasPlanned
-                  ? (isFa ? 'شروع تمرین' : t('Start workout'))
-                  : (isFa ? 'انتخاب روتین و شروع تمرین' : t('Pick routine & start'))}
+                : isSubstituted
+                  ? (isFa ? 'مشاهده تمرین انجام‌شده' : t('View completed workout'))
+                  : hasPlanned
+                    ? (isFa ? 'شروع تمرین' : t('Start workout'))
+                    : (isFa ? 'انتخاب روتین و شروع تمرین' : t('Pick routine & start'))}
           </span>
         </button>
       </div>

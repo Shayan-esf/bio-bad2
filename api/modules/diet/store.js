@@ -2,70 +2,39 @@
  * Manages per-user diet regimen plans stored in DATA_DIR/diet-<uid>.json.
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { atomicWrite } from '../../durable.js';
+import { createDocumentStore } from '../../store/document.js';
+import { dataDir } from '../../kernel/config.js';
 
-const DATA = process.env.DATA_DIR || '/data';
+const DATA = dataDir();
 
-export function dietFileFor(uid) {
-  if (!uid) return null;
-  const safeUid = String(uid).replace(/[^a-zA-Z0-9_-]/g, '');
-  return path.join(DATA, `diet-${safeUid}.json`);
-}
-
-const DEFAULT_DIET_DOC = uid => ({
-  version: 1,
-  uid: String(uid || ''),
-  activePlanId: null,
-  plans: [],
-  updatedAt: null
+const store = createDocumentStore({
+  dataDir: DATA,
+  prefix: 'diet',
+  tag: 'diet-store',
+  shape: (value, uid, updatedAt) => ({
+    version: 1,
+    uid: String(uid || ''),
+    activePlanId: value?.activePlanId || null,
+    plans: Array.isArray(value?.plans) ? value.plans : [],
+    updatedAt: updatedAt || value?.updatedAt || null
+  })
 });
+
+export const dietFileFor = store.fileFor;
 
 /**
  * Loads user's diet plan document from disk.
+ * A caller with no uid gets the empty document, as before — this store never answered `null`.
  */
 export function loadDietStore(uid) {
-  if (!uid) return null;
-  const filePath = dietFileFor(uid);
-  if (!filePath || !fs.existsSync(filePath)) {
-    return DEFAULT_DIET_DOC(uid);
-  }
-
-  try {
-    const raw = fs.readFileSync(filePath, 'utf8');
-    const parsed = JSON.parse(raw);
-    return {
-      version: 1,
-      uid: String(uid),
-      activePlanId: parsed.activePlanId || null,
-      plans: Array.isArray(parsed.plans) ? parsed.plans : [],
-      updatedAt: parsed.updatedAt || null
-    };
-  } catch (err) {
-    console.error(`[diet-store] Error reading diet file for ${uid}:`, err.message);
-    return DEFAULT_DIET_DOC(uid);
-  }
+  return store.load(uid) ?? store.empty(uid);
 }
 
 /**
  * Persists the entire diet document for a user.
  */
 export function saveDietStore(uid, doc) {
-  if (!uid) throw new Error('uid required');
-  const filePath = dietFileFor(uid);
-  if (!filePath) throw new Error('invalid storage path');
-
-  const payload = {
-    version: 1,
-    uid: String(uid),
-    activePlanId: doc.activePlanId || null,
-    plans: Array.isArray(doc.plans) ? doc.plans : [],
-    updatedAt: new Date().toISOString()
-  };
-
-  atomicWrite(filePath, JSON.stringify(payload, null, 2));
-  return payload;
+  return store.save(uid, doc);
 }
 
 /**

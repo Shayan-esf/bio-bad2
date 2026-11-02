@@ -13,8 +13,9 @@ const activity = read('../../../android/app/src/main/java/ch/duartesantos/opengy
 
 describe('the system bars on Android', () => {
   it('the stylesheet takes the larger of env() and what the app passes', () => {
-    expect(css).toMatch(/--sat:max\(env\(safe-area-inset-top,0px\),var\(--native-sat,0px\)\);/)
-    expect(css).toMatch(/--sab:max\(env\(safe-area-inset-bottom,0px\),var\(--native-sab,0px\)\);/)
+    // index.css is pretty-printed, so the two declarations are matched with the formatter's spaces
+    expect(css).toMatch(/--sat:\s*max\(\s*env\(safe-area-inset-top,\s*0px\),\s*var\(--native-sat,\s*0px\)\)\s*;/)
+    expect(css).toMatch(/--sab:\s*max\(\s*env\(safe-area-inset-bottom,\s*0px\),\s*var\(--native-sab,\s*0px\)\)\s*;/)
   })
 
   it('nothing reads env(safe-area-inset-*) around the two variables', () => {

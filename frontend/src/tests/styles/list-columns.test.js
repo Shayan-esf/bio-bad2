@@ -10,9 +10,10 @@ import { resolve } from 'node:path'
 
 const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 
-// The inside of one @media block, by brace depth.
+// The inside of one @media block, by brace depth. index.css puts a space before the opening
+// brace, so the block is found by pattern rather than by literal text.
 function mediaBody(query) {
-  const at = css.indexOf(`@media ${query}{`)
+  const at = css.search(new RegExp(`@media\\s*${query.replace(/[()]/g, c => '\\' + c)}\\s*\\{`))
   expect(at, query).toBeGreaterThanOrEqual(0)
   let depth = 0
   const open = css.indexOf('{', at)
@@ -62,7 +63,7 @@ const beats = (a, b) => a.spec[0] - b.spec[0] || a.spec[1] - b.spec[1] || a.orde
 function displayOf(classes, ancestors) {
   let best = null
   for (const rule of rules) {
-    const display = rule.decls.match(/(?:^|;)\s*display:([\w-]+)/)?.[1]
+    const display = rule.decls.match(/(?:^|;)\s*display:\s*([\w-]+)/)?.[1]
     if (!display) continue
     for (const selector of rule.selectors) {
       if (!matches(selector, { classes }, ancestors)) continue

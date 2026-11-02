@@ -11,7 +11,7 @@
 // intended direction it is pinned by file and specifier, so it can be paid off one at a time
 // but a new one cannot sneak in. Every pinned entry says why it exists.
 import { describe, expect, it } from 'vitest'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { SHARED_DOMAIN_PINS, DOMAIN_VIEW_PINS, VIEW_APP_PINS } from './boundary-pins.js'
 
 const LAYERS = ['app', 'shared', 'domains', 'views', 'data', 'store']
@@ -38,7 +38,6 @@ function importsOf(url) {
 }
 
 const layerOf = file => file.split('/')[1]
-const aliasLayer = spec => (spec.startsWith('@') ? spec.slice(1).split('/')[0] : null)
 
 // A relative specifier that leaves its own layer, in its normalised form.
 function relativeTarget(file, spec) {
@@ -106,8 +105,7 @@ describe('layer boundaries', () => {
   })
 
   it('domain code imports domain libs and app/lib glue, but never a view', () => {
-    // Two pages are still rendered from inside a domain: the connection sheets are exported by
-    // the sign-in page, and the trial card embeds the onboarding questionnaire.
+    // Nothing is pinned: the last one was the gym add/edit form, which now lives in src/domains/gym.
     const PINNED = new Set(DOMAIN_VIEW_PINS)
     const bad = offenders((e, spec) => {
       if (e.from !== 'domains') return false

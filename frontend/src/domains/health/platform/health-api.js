@@ -41,7 +41,7 @@ export async function fetchHealthSummary({ fromDate, toDate, limit = 30 } = {}) 
 /**
  * Retrieves specific timeseries records (e.g. sleep sessions, heartRate).
  */
-export async function fetchHealthRecords({ type = 'daily', fromTime, toTime, limit = 100 } = {}) {
+export async function fetchHealthRecords({ type = 'daily', fromTime, toTime, limit = 100, timeout = 3000 } = {}) {
   try {
     const params = new URLSearchParams()
     if (type) params.set('type', type)
@@ -49,11 +49,37 @@ export async function fetchHealthRecords({ type = 'daily', fromTime, toTime, lim
     if (toTime) params.set('toTime', String(toTime))
     if (limit) params.set('limit', String(limit))
 
-    return await api(`/api/health-metrics/records?${params.toString()}`, { method: 'GET' })
+    return await api(`/api/health-metrics/records?${params.toString()}`, { method: 'GET', timeout })
   } catch (err) {
     console.warn('[health-api] fetch records failed:', err.message)
-    return { ok: false, error: err.message, records: [] }
+    return { ok: false, error: err.message, records: [], stats: null }
   }
+}
+
+/**
+ * Retrieves fat burn metabolic analysis and substrate oxidation partition.
+ */
+export async function fetchFatBurnSummary({ date, fromTime, toTime } = {}) {
+  try {
+    const params = new URLSearchParams()
+    if (date) params.set('date', date)
+    if (fromTime) params.set('fromTime', String(fromTime))
+    if (toTime) params.set('toTime', String(toTime))
+
+    return await api(`/api/health-metrics/fat-burn?${params.toString()}`, { method: 'GET' })
+  } catch (err) {
+    console.warn('[health-api] fetch fat-burn failed:', err.message)
+    return { ok: false, error: err.message, analysis: null }
+  }
+}
+
+/**
+ * Retrieves card detail timeseries and clinical analytics for any metric
+ * (steps, heart_rate, resting_heart_rate, hrv, sleep, calories, blood_oxygen,
+ * blood_pressure, body_composition, skin_temperature, menstrual_cycle, vo2_max, blood_glucose).
+ */
+export async function fetchMetricDetail(metricType, { fromTime, toTime, limit = 100 } = {}) {
+  return await fetchHealthRecords({ type: metricType, fromTime, toTime, limit })
 }
 
 /**
@@ -70,9 +96,9 @@ export async function fetchHealthStatus() {
 /**
  * Retrieves the latest consolidated health telemetry snapshot for dashboard cards.
  */
-export async function fetchHealthLatest() {
+export async function fetchHealthLatest({ timeout = 3000 } = {}) {
   try {
-    return await api('/api/health-metrics/latest', { method: 'GET' })
+    return await api('/api/health-metrics/latest', { method: 'GET', timeout })
   } catch (err) {
     console.warn('[health-api] fetch latest failed:', err.message)
     return { ok: false, error: err.message, hasData: false, latestVitals: null }

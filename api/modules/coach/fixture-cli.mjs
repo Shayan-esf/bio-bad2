@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { envValue } from '../../kernel/config.js';
 /* The fake provider: a CLI that speaks the Coach contract without an AI account.
  *
  * Two jobs. In CI it is the whole test surface — every job outcome (a valid plan, a valid
@@ -11,7 +12,7 @@
  * echoes real ids back out of it, and never tries to be a coach. Tests assert on structure.
  */
 
-const MODE = process.env.FIXTURE_MODE || '';
+const MODE = envValue('FIXTURE_MODE');
 
 const read = () => new Promise(resolve => {
   let buf = '';

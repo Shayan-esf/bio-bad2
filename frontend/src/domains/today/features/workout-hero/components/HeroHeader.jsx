@@ -13,6 +13,7 @@ export default function HeroHeader({
   isActive,
   isDone,
   hasPlanned,
+  isSubstituted,
   todayName,
 }) {
   return (
@@ -26,11 +27,12 @@ export default function HeroHeader({
             isActive={isActive}
             isDone={isDone}
             hasPlanned={hasPlanned}
+            isSubstituted={isSubstituted}
             stateTheme={stateTheme}
           />
 
           <h2 className="text-lg sm:text-[19px] font-black text-[var(--label)] m-0 tracking-tight leading-snug line-clamp-2">
-            {todayName || (isDone ? (isFa ? 'تمرین تکمیل‌شده امروز' : t("Today's Workout")) : (isFa ? 'استراحت و بازیابی عضلات' : t('Rest & Recovery')))}
+            {todayName || (isDone ? (isFa ? 'تمرین تکمیل‌شده امروز' : t("Today's Workout")) : isSubstituted ? (isFa ? 'جلسه جایگزین‌شده' : t('Substituted Session')) : (isFa ? 'استراحت و بازیابی عضلات' : t('Rest & Recovery')))}
           </h2>
         </div>
       </div>

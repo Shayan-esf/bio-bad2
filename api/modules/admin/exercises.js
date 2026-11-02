@@ -1,8 +1,10 @@
 /* Admin -> exercises: the exercise library, its media uploads, and bulk import.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
+import { atomicWrite } from '../../durable.js';
+
 export function adminExercisesRoutes({
-  EXERCISE_MEDIA_DIR, audit, crypto, db, fs,
+  EXERCISE_MEDIA_DIR, audit, crypto, db,
   json, path, readBody, requireAdmin, saveDb,
   text
 }) {
@@ -130,7 +132,10 @@ export function adminExercisesRoutes({
       const safeName = (body.name ? text(body.name).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30) : 'media');
       const filename = `${safeName}_${hash}.${ext}`;
       const targetPath = path.join(EXERCISE_MEDIA_DIR, filename);
-      fs.writeFileSync(targetPath, buffer);
+      /* The name carries the sha256 of these bytes, so nothing ever rewrites it: a file that
+         reaches the disk truncated stays broken under that hash, served to every client that
+         was already told the hash is the file. */
+      atomicWrite(targetPath, buffer);
       audit(req, 'admin.media.upload', { user: admin, msg: filename });
       json(res, 200, {
         ok: true,

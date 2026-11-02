@@ -3,7 +3,7 @@
  * and intercepts contraindications against user joint injury profiles.
  */
 
-import { LIBRARY, LIB_BY_ID, libraryHas, libraryName } from '../../coach/core/library.js';
+import { LIBRARY, LIB_BY_ID, libraryHas, libraryName } from '../../exercises/library.js';
 
 // Common Persian & English movement keywords mapped to official 4-digit IDs
 export const EXERCISE_KEYWORD_MAP = [

@@ -14,7 +14,9 @@ import assert from 'node:assert/strict';
 import { tempData } from './helpers.mjs';
 
 tempData();
-const { validatePlan, validateReview, CHANGE_TYPES } = await import('../modules/coach/core/validate.js');
+const { CHANGE_TYPES } = await import('../modules/coach/core/validate.js');
+const { validatePlan } = await import('../modules/coach/core/plan-validator.js');
+const { validateReview } = await import('../modules/coach/core/review-validator.js');
 
 const PLAN = {
   routines: [{
@@ -445,7 +447,7 @@ test('a load step has an upper bound', () => {
 });
 
 /* ---------- debriefs ---------- */
-const { validateDebrief } = await import('../modules/coach/core/validate.js');
+const { validateDebrief } = await import('../modules/coach/core/debrief-validator.js');
 
 test('a debrief keeps summary, a clamped whole-number score and the three short lists', () => {
   const r = validateDebrief({

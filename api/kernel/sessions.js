@@ -3,99 +3,19 @@
  * The token is `<uid>:<expiry>:<version>` plus an HMAC. Everything here reads the user table on
  * each call — a disabled account or a bumped version must stop working immediately, not at the
  * next restart — so the database is reached through accessors rather than captured.
+ *
+ * The signing lives in ./session-token.js and the cookie names in ./session-cookies.js. What is
+ * left here is the request-facing half: which profile a request belongs to, and whether it may
+ * reach the admin.
  */
-import crypto from 'node:crypto'
+import { createSessionTokens } from './session-token.js'
+import { createSessionCookies } from './session-cookies.js'
 
 export function createSessions({ config, secret, getDb, saveDb, json, audit, isAdmin, hasAdminPermission }) {
-  const { SECURE, SESSION_DAYS } = config
-
-  function sign(payload) {
-    const mac = crypto.createHmac('sha256', secret).update(payload).digest('base64url')
-    return payload + '.' + mac
-  }
-  function verifySig(token) {
-    const i = token.lastIndexOf('.')
-    if (i < 0) return null
-    const payload = token.slice(0, i), mac = token.slice(i + 1)
-    const expect = crypto.createHmac('sha256', secret).update(payload).digest('base64url')
-    try {
-      if (!crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expect))) return null
-    } catch { return null }
-    return payload
-  }
-
-  // Session payload is `<uid>:<expiry>:<version>`, where the version is the user's `sv` counter.
-  // Bumping `sv` (POST /api/logout/all) makes every cookie ever handed out for that account stop
-  // verifying, which is the only revocation there was before short of deleting ./data/secret and
-  // signing out the whole instance. Cookies minted before `sv` existed have no third field and are
-  // read as version 0, matching a user who has never bumped — they stay valid until they expire.
-  const sessionVersion = user => user.sv || 0
-  function makeSession(user) {
-    const exp = Date.now() + SESSION_DAYS * 86400000
-    return sign(user.id + ':' + exp + ':' + sessionVersion(user))
-  }
-
-  // With the __Host- prefix the *browser* guarantees the cookie is host-only (no Domain attribute
-  // is even allowed) — which is what stops a sibling subdomain, e.g. anything-else.example.com
-  // against gym.example.com, from planting a second session cookie for the shared parent domain
-  // and having it shadow the real one. The prefix also requires Secure, so it only works on an
-  // https ORIGIN; over plain http://localhost the old name stays, and localhost has no sibling
-  // subdomains to worry about. Both names are accepted on the way in, so upgrading an instance
-  // does not sign anybody out — they move onto the prefixed cookie at their next sign-in.
-  const COOKIE = SECURE ? '__Host-gymsid' : 'gymsid'
-  const LEGACY_COOKIE = 'gymsid'
-  // Every value for a given name, in the order the browser sent them. Not an object: reducing
-  // duplicates to one entry silently picks a winner, and picking the *last* one handed a shadowing
-  // cookie the session outright.
-  function cookieValues(req, name) {
-    const out = []
-    for (const c of (req.headers.cookie || '').split(';')) {
-      const i = c.indexOf('=')
-      if (i < 0) continue
-      if (c.slice(0, i).trim() === name) out.push(c.slice(i + 1).trim())
-    }
-    return out
-  }
-  function cookieToken(req) {
-    for (const name of (COOKIE === LEGACY_COOKIE ? [COOKIE] : [COOKIE, LEGACY_COOKIE])) {
-      const vals = cookieValues(req, name)
-      if (!vals.length) continue
-      // Two different values under one name is not something a browser does on its own — it means
-      // somebody else got to set one. There is no safe way to guess which is the real session, so
-      // refuse both: a signed-out user signs back in, a shadowing attempt gets nothing.
-      if (vals.some(v => v !== vals[0])) return null
-      return vals[0]
-    }
-    return null
-  }
-  const GHOST_COOKIE = SECURE ? '__Host-gymghost' : 'gymghost'
-  const LEGACY_GHOST_COOKIE = 'gymghost'
-
-  function ghostCookieToken(req) {
-    for (const name of (GHOST_COOKIE === LEGACY_GHOST_COOKIE ? [GHOST_COOKIE] : [GHOST_COOKIE, LEGACY_GHOST_COOKIE])) {
-      const vals = cookieValues(req, name)
-      if (!vals.length) continue
-      if (vals.some(v => v !== vals[0])) return null
-      return vals[0]
-    }
-    return null
-  }
-
-  function makeGhostToken(targetUser, adminUser, reason = '') {
-    const exp = Date.now() + 2 * 3600 * 1000 // 2 hours validity
-    const b64 = Buffer.from(String(reason || '').slice(0, 100), 'utf8').toString('base64url')
-    return sign(`ghost:${targetUser.id}:${adminUser.id}:${exp}:${sessionVersion(adminUser)}:${b64}`)
-  }
-
-  function ghostCookie(targetUser, adminUser, reason = '') {
-    const tok = makeGhostToken(targetUser, adminUser, reason)
-    return `${GHOST_COOKIE}=${tok}; Path=/; Max-Age=7200; HttpOnly;${SECURE} SameSite=Lax`
-  }
-
-  function clearGhostCookie() {
-    const fresh = `${GHOST_COOKIE}=; Path=/; Max-Age=0; HttpOnly;${SECURE} SameSite=Lax`
-    return GHOST_COOKIE === LEGACY_GHOST_COOKIE ? [fresh] : [fresh, `${LEGACY_GHOST_COOKIE}=; Path=/; Max-Age=0; HttpOnly;${SECURE} SameSite=Lax`]
-  }
+  const { SECURE, SESSION_DAYS, ADMIN_LOCAL_AUTH } = config
+  const { verifySig, sessionVersion, makeSession, makeGhostToken } = createSessionTokens({ secret, SESSION_DAYS })
+  const { cookieToken, ghostCookieToken, ghostCookie, clearGhostCookie, sessionCookie, clearCookie } =
+    createSessionCookies({ SECURE, SESSION_DAYS, makeSession, makeGhostToken })
 
   // The session behind a request: { user, exp, bearer } — `bearer` when it came in an Authorization
   // header (a paired phone) rather than the cookie — or null for no valid session at all.
@@ -167,27 +87,38 @@ export function createSessions({ config, secret, getDb, saveDb, json, audit, isA
   function readSession(req) {
     return sessionOf(req)?.user || null
   }
+  /* The instance's own machine, allowed to open the admin dashboard before anyone has signed in —
+     config.ADMIN_LOCAL_AUTH says when that exists at all. Only the socket a request arrived on
+     answers where it came from: `Host` is written by whoever sent the request, and a web container
+     on the same host forwards everything from a loopback address, so neither the header nor a
+     same-host guess about the operator is evidence of one. The user is the first admin the store
+     has, or its first profile, or a record made here so an instance with no profiles has a way in —
+     and that last one is saved, because a dashboard that opens a door the store cannot name has the
+     door close on the next restart. */
+  function localAdmin(req) {
+    if (!ADMIN_LOCAL_AUTH) return null
+    const addr = req.socket?.remoteAddress || ''
+    if (addr !== '127.0.0.1' && addr !== '::1' && addr !== '::ffff:127.0.0.1') return null
+    const db = getDb()
+    const user = db.users.find(isAdmin) || db.users[0] || { id: 'usr_admin', name: 'شایان', admin: true, adminRole: 'super_admin' }
+    if (!db.users.some(u => u.id === user.id)) {
+      if (!user.created) user.created = new Date().toISOString()
+      db.users.push(user)
+      saveDb()
+    }
+    user.lastSeen = Date.now()
+    return user
+  }
+
   // Guard for /api/admin/* — resolves the caller and 401/403s if they aren't an admin.
   function requireAdmin(req, res, requiredSection = null, action = 'view') {
-    const db = getDb()
     const sess = sessionOf(req)
     if (sess?.isGhost) {
       json(res, 403, { error: 'دسترسی به بخش مدیریت در حالت Ghost Mode مسدود است. لطفاً ابتدا خارج شوید.' })
       return null
     }
     let user = readSession(req)
-    // Development localhost auto-auth fallback so admin panel never throws "not signed in" on localhost:
-    const remoteAddr = req.socket?.remoteAddress || ''
-    const isLoopback = remoteAddr === '127.0.0.1' || remoteAddr === '::1' || remoteAddr === '::ffff:127.0.0.1' || req.headers.host?.startsWith('localhost') || req.headers.host?.startsWith('127.0.0.1')
-    if (!user && isLoopback) {
-      user = db.users.find(isAdmin) || db.users[0] || { id: 'usr_admin', name: 'شایان', admin: true, adminRole: 'super_admin' }
-      if (!user.created) user.created = new Date().toISOString()
-      user.lastSeen = Date.now()
-      if (!db.users.some(u => u.id === user.id)) {
-        db.users.push(user)
-        saveDb()
-      }
-    }
+    if (!user) user = localAdmin(req)
     if (user && (!user.lastSeen || Date.now() - user.lastSeen > 60000)) {
       user.lastSeen = Date.now()
     }
@@ -203,19 +134,8 @@ export function createSessions({ config, secret, getDb, saveDb, json, audit, isA
     return user
   }
 
-  const expireCookie = name => `${name}=; Path=/; Max-Age=0; HttpOnly;${SECURE} SameSite=Lax`
-  function sessionCookie(user) {
-    const fresh = `${COOKIE}=${makeSession(user)}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly;${SECURE} SameSite=Lax`
-    // Signing in also retires any pre-upgrade cookie, so nobody is left carrying an unprefixed one
-    // (or a shadowing copy of it) alongside the new session.
-    return COOKIE === LEGACY_COOKIE ? [fresh] : [fresh, expireCookie(LEGACY_COOKIE)]
-  }
-  const clearCookie = COOKIE === LEGACY_COOKIE
-    ? [expireCookie(LEGACY_COOKIE)]
-    : [expireCookie(COOKIE), expireCookie(LEGACY_COOKIE)]
-
   return {
-    makeSession, sessionVersion, sessionOf, userFromToken, readSession, requireAdmin,
+    makeSession, sessionVersion, sessionOf, userFromToken, readSession, localAdmin, requireAdmin,
     sessionCookie, clearCookie, ghostCookie, makeGhostToken, clearGhostCookie,
   }
 }

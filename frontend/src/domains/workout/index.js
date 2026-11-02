@@ -16,6 +16,8 @@ export {
   PauseOverlay,
   ExerciseBlock,
   VisionCoachModal,
+  WorkoutReportView,
+  WorkoutHeartZonesCard,
 } from './components/index.js'
 
 export { FORGOTTEN_GAP_MS, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'

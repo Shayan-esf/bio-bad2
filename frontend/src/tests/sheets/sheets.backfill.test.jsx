@@ -155,4 +155,31 @@ describe('log a past workout', () => {
       expect(useStore.getState().S.active.d).toBe('2026-08-20')
     }
   })
+
+  it('allows direct completion when a routine is selected', () => {
+    const routine = { id: 'r1', name: 'Upper Body', ex: [{ id: 'bench_press', sets: [{ w: 60, r: 10, done: false }] }] }
+    useStore.setState(s => ({
+      S: {
+        ...s.S,
+        routines: [routine],
+        workouts: [],
+      },
+    }))
+    logPastWorkoutSheet({ routineIds: ['r1'] })
+    const host = mountTopSheet()
+    const directBtn = button(host, 'Log as completed (all sets done)')
+    expect(directBtn).toBeTruthy()
+    const editBtn = button(host, 'Continue')
+    expect(editBtn).toBeTruthy()
+
+    act(() => { type(host.querySelector('input[type=date]'), '2026-08-20') })
+    act(() => { directBtn.click() })
+
+    // Workout completed directly and filed in history
+    const workouts = useStore.getState().S.workouts
+    expect(workouts).toHaveLength(1)
+    expect(workouts[0].d).toBe('2026-08-20')
+    expect(workouts[0].entries[0].sets.every(s => s.done)).toBe(true)
+    expect(useStore.getState().S.active).toBeNull()
+  })
 })

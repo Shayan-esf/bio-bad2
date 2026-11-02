@@ -6,7 +6,7 @@ import { EXIDX } from '@domains/exercises/lib/exercises.js'
 import { fmtDate, fmtNum, fmtVol, durPart } from '@shared/lib/i18n/format.js'
 import { workoutVolume, setsDone, sessionSections, setLabel, NOTE_MAX } from '@domains/workout/lib/history/history.js'
 import { t, exerciseNameFor, exerciseNameClass, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
-import { nav, closeThenNav } from '@app/lib/nav.js'
+import { nav, hasNav, closeThenNav } from '@app/lib/nav.js'
 import { Thumb, WorkoutMediaSection } from '@domains/media/index.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { Button, Segmented } from '@shared/ui/controls.jsx'
@@ -29,6 +29,7 @@ import { workoutDateSheet, workoutDurationSheet } from '@domains/workout/sheets/
 import { confirmSheet, repeatWorkout } from '@app/sheets.jsx'
 import { WorkoutProgressionView, WorkoutMusclesView } from './detail/progression-views.jsx'
 import { ShareWorkoutImage, saveFitFile, mediaGoesToo } from './detail/share-image.jsx'
+import WorkoutHeartZonesCard from '../components/WorkoutHeartZonesCard.jsx'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -356,6 +357,9 @@ export function WorkoutDetail({ w, close }) {
       {/* STATE 1: Overview / Summary */}
       {activeTab === 'summary' && (
         <>
+          {/* Health Connect Heart Rate & Fat Burn Zones Component */}
+          <WorkoutHeartZonesCard workout={w} />
+
           {/* Quick Highlight Cards */}
           <div className="wd-quick-cards-grid">
             <div className="wd-quick-highlight-card" onClick={() => setActiveTab('progression')} role="button" tabIndex={0}>
@@ -628,4 +632,14 @@ export function WorkoutDetail({ w, close }) {
 }
 
 
-export const workoutDetailSheet = w => ui().openSheet(close => <WorkoutDetail w={w} close={close} />)
+export const workoutDetailSheet = (w, opts = {}) => {
+  if (opts.sheet) {
+    return ui().openSheet(close => <WorkoutDetail w={w} close={close} />)
+  }
+  const wid = w?.id || w?._wid || w?.start || w?.d
+  if (wid && hasNav()) {
+    nav('/workout/detail/' + wid, { state: { workout: w } })
+    return
+  }
+  return ui().openSheet(close => <WorkoutDetail w={w} close={close} />)
+}

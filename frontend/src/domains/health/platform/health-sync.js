@@ -20,8 +20,8 @@ import {
 } from './health-connect.js'
 import { syncHealthTelemetry } from './health-api.js'
 import { exerciseNameFor } from '@shared/lib/i18n/i18n-core.js'
-import { EXIDX } from '../../exercises/lib/exercises.js'
-import { speedUnitOf } from '../../workout/lib/progression/speed.js'
+import { EXIDX } from '@domains/exercises/lib/exercises.js'
+import { speedUnitOf } from '@domains/workout/lib/progression/speed.js'
 
 export const HEALTH_FILE = 'opengym-health.json'
 const OFF = { on: false, written: {}, at: 0, error: null }
@@ -215,12 +215,22 @@ export function initHealthSync(getState) {
  */
 export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, endTime = Date.now() } = {}) {
   const p = await plugin()
-  if (!p) return { sleep: [], heartRate: [], restingHeartRate: [], hrv: [] }
+  if (!p) return {
+    sleep: [], heartRate: [], restingHeartRate: [], hrv: [],
+    oxygenSaturation: [], bloodPressure: [], skinTemperature: [],
+    weight: [], bodyFat: [], boneMass: [], leanBodyMass: [],
+    vo2Max: [], respiratoryRate: [], bloodGlucose: [], menstruation: []
+  }
   try {
     return await p.HC.readRecords({ start: startTime, end: endTime })
   } catch (err) {
     console.warn('[health-sync] read records failed:', err.message)
-    return { sleep: [], heartRate: [], restingHeartRate: [], hrv: [] }
+    return {
+      sleep: [], heartRate: [], restingHeartRate: [], hrv: [],
+      oxygenSaturation: [], bloodPressure: [], skinTemperature: [],
+      weight: [], bodyFat: [], boneMass: [], leanBodyMass: [],
+      vo2Max: [], respiratoryRate: [], bloodGlucose: [], menstruation: []
+    }
   }
 }
 
@@ -319,20 +329,57 @@ export async function syncHealthVitalsToBackend(opts = {}) {
         oxygenSaturation: latestSpo2 != null ? Number(latestSpo2) : undefined,
         bloodPressureSystolic: latestBp?.systolic != null ? Number(latestBp.systolic) : undefined,
         bloodPressureDiastolic: latestBp?.diastolic != null ? Number(latestBp.diastolic) : undefined,
-        skinTemperature: latestTemp != null ? Number(latestTemp) : undefined
+        skinTemperature: latestTemp != null ? Number(latestTemp) : undefined,
+        vo2Max: vitals.vo2Max?.[0]?.vo2 != null ? Number(vitals.vo2Max[0].vo2) : undefined,
+        respiratoryRate: vitals.respiratoryRate?.[0]?.rate != null ? Number(vitals.respiratoryRate[0].rate) : undefined,
+        bloodGlucose: vitals.bloodGlucose?.[0]?.mgDl != null ? Number(vitals.bloodGlucose[0].mgDl) : undefined
       }
     ]
 
-    const rawSleep = (vitals.sleep || []).map(s => ({
-      id: s.id || `sleep_${s.start}`,
-      start: Number(s.start),
-      end: Number(s.end),
-      startZoneOffsetSeconds: s.startZoneOffsetSeconds,
-      endZoneOffsetSeconds: s.endZoneOffsetSeconds,
-      title: s.title || 'Sleep Session',
-      stages: s.stages || []
-    }))
+    const rawSleep = (vitals.sleep || []).map(s => {
+      let deepMinutes = 0
+      let remMinutes = 0
+      let lightMinutes = 0
+      let awakeMinutes = 0
+      if (Array.isArray(s.stages)) {
+        for (const st of s.stages) {
+          const sStart = Number(st.start || st.startTime || 0)
+          const sEnd = Number(st.end || st.endTime || 0)
+          const dur = st.durationMinutes != null
+            ? Math.max(0, Math.round(Number(st.durationMinutes)))
+            : (sEnd > sStart ? Math.max(0, Math.round((sEnd - sStart) / 60000)) : 0)
+          const stageType = String(st.stage || st.type || '').toLowerCase()
+          if (stageType.includes('deep')) deepMinutes += dur
+          else if (stageType.includes('rem')) remMinutes += dur
+          else if (stageType.includes('awake') || stageType.includes('out_of_bed')) awakeMinutes += dur
+          else if (stageType.includes('light') || stageType.includes('sleeping') || stageType.includes('core')) lightMinutes += dur
+        }
+      }
+      return {
+        id: s.id || `sleep_${s.start}`,
+        start: Number(s.start),
+        end: Number(s.end),
+        startZoneOffsetSeconds: s.startZoneOffsetSeconds,
+        endZoneOffsetSeconds: s.endZoneOffsetSeconds,
+        title: s.title || 'Sleep Session',
+        deepMinutes: deepMinutes || undefined,
+        remMinutes: remMinutes || undefined,
+        lightMinutes: lightMinutes || undefined,
+        awakeMinutes: awakeMinutes || undefined,
+        stages: s.stages || []
+      }
+    })
     const sleepSessions = mergeOverlappingSleep(rawSleep)
+
+    if (sleepSessions.length > 0) {
+      const latestSession = sleepSessions[0]
+      const dur = Math.max(0, Math.round((Number(latestSession.end) - Number(latestSession.start)) / 60000))
+      dailySummaries[0].sleepMinutes = aggregates.sleepMinutes || dur
+      if (latestSession.deepMinutes) dailySummaries[0].deepSleepMinutes = latestSession.deepMinutes
+      if (latestSession.remMinutes) dailySummaries[0].remSleepMinutes = latestSession.remMinutes
+      if (latestSession.lightMinutes) dailySummaries[0].lightSleepMinutes = latestSession.lightMinutes
+      if (latestSession.awakeMinutes) dailySummaries[0].awakeMinutes = latestSession.awakeMinutes
+    }
     const heartRateSamples = downsampleHeartRate(vitals.heartRate || [], 1)
 
     const records = {}
@@ -347,6 +394,15 @@ export async function syncHealthVitalsToBackend(opts = {}) {
     }
     if (vitals.skinTemperature) {
       records.skin_temperature = [typeof vitals.skinTemperature === 'object' ? vitals.skinTemperature : { time: now, delta: vitals.skinTemperature }]
+    }
+    if (Array.isArray(vitals.vo2Max) && vitals.vo2Max.length > 0) {
+      records.vo2_max = vitals.vo2Max
+    }
+    if (Array.isArray(vitals.bloodGlucose) && vitals.bloodGlucose.length > 0) {
+      records.blood_glucose = vitals.bloodGlucose
+    }
+    if (Array.isArray(vitals.respiratoryRate) && vitals.respiratoryRate.length > 0) {
+      records.respiratory_rate = vitals.respiratoryRate
     }
 
     const batch = {

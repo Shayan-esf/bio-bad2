@@ -67,7 +67,7 @@ export function AssistantExerciseCard({ item, isFa }) {
           role="button"
           tabIndex={0}
           onClick={() => exerciseDetailSheet(ex)}
-          className="relative w-12 h-12 rounded-xl bg-purple-500/10 dark:bg-purple-500/20 flex items-center justify-center shrink-0 cursor-pointer overflow-hidden border border-black/5 dark:border-white/5"
+          className="relative w-12 h-12 rounded-xl bg-blue-500/10 dark:bg-blue-500/20 flex items-center justify-center shrink-0 cursor-pointer overflow-hidden border border-black/5 dark:border-white/5"
         >
           <Thumb ex={ex} size={48} className="w-full h-full object-cover" />
         </div>
@@ -79,7 +79,7 @@ export function AssistantExerciseCard({ item, isFa }) {
               role="button"
               tabIndex={0}
               onClick={() => exerciseDetailSheet(ex)}
-              className={`text-[13.5px] font-black text-[var(--label)] hover:text-purple-600 dark:hover:text-purple-400 cursor-pointer transition-colors truncate ${exerciseNameClass(name)}`}
+              className={`text-[13.5px] font-black text-[var(--label)] hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer transition-colors truncate ${exerciseNameClass(name)}`}
             >
               {name}
             </span>
@@ -103,8 +103,8 @@ export function AssistantExerciseCard({ item, isFa }) {
             onClick={handleToggleSwaps}
             className={`px-2.5 py-1.5 rounded-xl text-[11.5px] font-black flex items-center gap-1 transition-all cursor-pointer ${
               showSwaps
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-black/[0.04] dark:bg-white/[0.06] hover:bg-purple-500/15 text-[var(--label-2)] hover:text-purple-600 dark:hover:text-purple-400'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'bg-black/[0.04] dark:bg-white/[0.06] hover:bg-blue-500/15 text-[var(--label-2)] hover:text-blue-600 dark:hover:text-blue-400'
             }`}
             title={isFa ? 'حرکات جایگزین هم‌گروه عضلانی' : 'Smart alternatives'}
           >
@@ -119,7 +119,7 @@ export function AssistantExerciseCard({ item, isFa }) {
             className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
               added
                 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 cursor-default'
-                : 'bg-purple-600 hover:bg-purple-700 text-white shadow-xs active:scale-90'
+                : 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs active:scale-90'
             }`}
             title={isFa ? 'افزودن به برنامه تمرینی' : 'Add to routine'}
           >
@@ -143,8 +143,8 @@ export function AssistantExerciseCard({ item, isFa }) {
 
       {/* Collapsible Smart Swaps Drawer */}
       {showSwaps && (
-        <div className="mt-2.5 pt-2 border-t border-purple-500/20 dark:border-purple-500/30 space-y-1.5 animate-slide-up">
-          <div className="text-[11px] font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1">
+        <div className="mt-2.5 pt-2 border-t border-blue-500/20 dark:border-blue-500/30 space-y-1.5 animate-slide-up">
+          <div className="text-[11px] font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1">
             <Icon name="sparkles" style={{ fontSize: 11 }} />
             <span>{isFa ? 'پیشنهادات جایگزین با الگوی حرکتی و فشار مشابه:' : 'Targeting same muscle with similar biomechanics:'}</span>
           </div>
@@ -158,7 +158,7 @@ export function AssistantExerciseCard({ item, isFa }) {
                   role="button"
                   tabIndex={0}
                   onClick={() => exerciseDetailSheet(sw)}
-                  className="p-2 rounded-xl bg-purple-500/[0.04] hover:bg-purple-500/[0.1] border border-purple-500/10 flex items-center justify-between gap-2 text-start cursor-pointer transition-colors"
+                  className="p-2 rounded-xl bg-blue-500/[0.04] hover:bg-blue-500/[0.1] border border-blue-500/10 flex items-center justify-between gap-2 text-start cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <Thumb ex={sw} size={28} className="w-7 h-7 rounded-lg object-cover shrink-0" />
@@ -166,7 +166,7 @@ export function AssistantExerciseCard({ item, isFa }) {
                       {swName}
                     </span>
                   </div>
-                  <span className="text-[10px] text-purple-600 dark:text-purple-300 font-extrabold shrink-0">
+                  <span className="text-[10px] text-blue-600 dark:text-blue-300 font-extrabold shrink-0">
                     {isFa ? 'مشاهده' : 'Inspect'}
                   </span>
                 </div>

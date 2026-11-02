@@ -11,6 +11,7 @@ import { adapterFor } from './adapters/index.js';
 import { canDropPrivileges } from './adapters/spawn.js';
 import { DATA_CATEGORIES } from './core/payload.js';
 import { validateBaseUrl, validateHeaders, baseUrlFor } from './core/providers.js';
+import { envValue } from '../../kernel/config.js';
 
 // Job failures the user sees, in the app's own voice. The raw provider detail never reaches
 // them — it goes to the admin card, which is where someone can act on it (FR-47).
@@ -147,7 +148,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       // For the runtime-backed providers this asks "is the runtime there"; for an HTTPS one it
       // lists the models with the stored key, which is the round trip the card wants anyway.
       const cred = adapter?.spawns === false ? cfgStore.credentialFor(cfgStore.boundUidFor(cfg)) : undefined;
-      const check = adapter ? await adapter.check(cfg, cfgStore.jobEnv(process.env.TMPDIR || '/tmp', cred?.ok ? cred : undefined)) : { ok: false, error: 'unknown provider' };
+      const check = adapter ? await adapter.check(cfg, cfgStore.jobEnv(envValue('TMPDIR', '/tmp'), cred?.ok ? cred : undefined)) : { ok: false, error: 'unknown provider' };
       const log = cfg.log || [];
       const today = new Date().toISOString().slice(0, 10);
       json(res, 200, {
@@ -278,7 +279,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       const adapter = adapterFor(cfg.provider);
       if (!adapter || typeof adapter.models !== 'function') return json(res, 200, { ok: false, error: 'this provider does not list models', models: [] });
       const cred = cfgStore.credentialFor(cfgStore.boundUidFor(cfg));
-      const env = cfgStore.jobEnv(process.env.TMPDIR || '/tmp', cred.ok ? cred : undefined);
+      const env = cfgStore.jobEnv(envValue('TMPDIR', '/tmp'), cred.ok ? cred : undefined);
       json(res, 200, await adapter.models(cfg, env));
     },
 

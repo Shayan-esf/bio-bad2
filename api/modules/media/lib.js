@@ -4,6 +4,8 @@
 import { pipeline } from 'node:stream/promises';
 import { MediaError, createMediaStore, mediaLimits } from '../../media.js';
 import { createWindow } from '../../rate-limit.js';
+import { runtimeEnv } from '../../kernel/config.js';
+import { log } from '../../kernel/log.js';
 
 export function createMediaEngine({
   DATA, audit, db, fs, path,
@@ -14,11 +16,11 @@ export function createMediaEngine({
   // The state only ever carries a small ref; the bytes arrive and leave through the routes below.
   // MEDIA_UPLOADS=0 takes the routes and the /api/config block away, but the store is created
   // either way: an admin deleting a profile must still remove files uploaded while it was on.
-  const MEDIA_LIMITS = mediaLimits(process.env);
+  const MEDIA_LIMITS = mediaLimits(runtimeEnv());
   const MEDIA_ON = MEDIA_LIMITS.enabled;
   const MEDIA = createMediaStore({ dir: path.join(DATA, 'uploads'), limits: MEDIA_LIMITS, readState });
   // Leftovers of uploads the previous process was receiving when it stopped.
-  try { MEDIA.cleanTmp(); } catch (e) { console.error('media: boot cleanup failed', e.message); }
+  try { MEDIA.cleanTmp(); } catch (e) { log.error('media: boot cleanup failed', e.message); }
   // Per profile, not per address: every upload is signed in, and behind a proxy one address can be
   // a whole household. The hourly budget is generous (an import of a backup re-uploads everything
   // at once); the two-in-flight cap in media.js is what keeps one phone from holding many sockets.
@@ -48,8 +50,8 @@ export function createMediaEngine({
   function mediaSweepAll() {
     try {
       const r = MEDIA.sweepAll({ uids: db.users.map(u => u.id) });
-      if (r.removed || r.tmp) console.log(`media: swept ${r.removed} unreferenced file(s), ${(r.freedBytes / 1048576).toFixed(1)} MB, ${r.tmp} stale upload(s)`);
-    } catch (e) { console.error('media: sweep failed', e); }
+      if (r.removed || r.tmp) log.log(`media: swept ${r.removed} unreferenced file(s), ${(r.freedBytes / 1048576).toFixed(1)} MB, ${r.tmp} stale upload(s)`);
+    } catch (e) { log.error('media: sweep failed', e); }
   }
   if (MEDIA_ON) {
     setInterval(mediaSweepAll, 3600000).unref();

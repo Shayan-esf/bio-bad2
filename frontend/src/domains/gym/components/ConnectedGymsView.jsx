@@ -5,7 +5,7 @@ import { api } from '@shared/api/api.js'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
-import { AddEditGymSheet } from '@views/admin/tabs/AdminGymOwnersTab.jsx'
+import { AddEditGymSheet } from './sheets/AddEditGymSheet.jsx'
 import GymProfileModal from './GymProfileModal.jsx'
 import {
   FALLBACK_COVER, SORTS, mergeHero, mergePromos,

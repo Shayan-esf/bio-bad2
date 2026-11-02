@@ -5,6 +5,9 @@
  * disabled accounts) and the error mapping for feature-module errors arrive as hooks, so this
  * module can be read — and tested — without a database behind it.
  */
+import { envNumber } from './config.js'
+import { log } from './log.js'
+
 const APP_ORIGINS = new Set(['https://localhost', 'capacitor://localhost', 'http://localhost'])
 
 export function createPipeline({ router, json, HttpError, onStart, beforeRoute, handleError }) {
@@ -48,13 +51,13 @@ export function createPipeline({ router, json, HttpError, onStart, beforeRoute, 
 
     try { await handler(req, res) }
     catch (e) {
-      if (e?.clientGone) { console.warn(key, 'client went away mid-body:', e.message); return }
+      if (e?.clientGone) { log.warn(key, 'client went away mid-body:', e.message); return }
       if (e instanceof HttpError) {
         if (!res.headersSent) json(res, e.status, { error: e.message })
         return
       }
       if (handleError?.(e, req, res, key)) return
-      console.error(key, e)
+      log.error(key, e)
       if (!res.headersSent) json(res, 500, { error: 'server error' })
     }
   }
@@ -67,7 +70,7 @@ export function createPipeline({ router, json, HttpError, onStart, beforeRoute, 
 // times as long. The upload route lifts it (req.allowSlowBody) only once the session and the
 // hourly budget have let the upload in; from there media.js's own idle timer takes over. The
 // tests shorten it, as they do REMINDER_TICK_MS.
-export const BODY_TIMEOUT_MS = Math.max(50, +(process.env.BODY_TIMEOUT_MS || 300000) || 300000);
+export const BODY_TIMEOUT_MS = Math.max(50, envNumber('BODY_TIMEOUT_MS', 300000) || 300000);
 
 export function bodyDeadline(req) {
   if (req.complete) return;

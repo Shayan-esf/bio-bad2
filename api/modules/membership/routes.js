@@ -7,6 +7,7 @@ import {
   saveMembershipStore,
   deleteMembershipStore
 } from './store.js';
+import { log } from '../../kernel/log.js';
 
 export function membershipRoutes({ json, readBody, readSession, sendPush }) {
   return {
@@ -23,7 +24,7 @@ export function membershipRoutes({ json, readBody, readSession, sendPush }) {
           updatedAt: doc.updatedAt
         });
       } catch (err) {
-        console.error('[membership-routes] GET error:', err);
+        log.error('[membership-routes] GET error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching membership' });
       }
     },
@@ -58,7 +59,7 @@ export function membershipRoutes({ json, readBody, readSession, sendPush }) {
           updatedAt: result.updatedAt
         });
       } catch (err) {
-        console.error('[membership-routes] POST error:', err);
+        log.error('[membership-routes] POST error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error saving membership' });
       }
     },
@@ -75,7 +76,7 @@ export function membershipRoutes({ json, readBody, readSession, sendPush }) {
           membership: null
         });
       } catch (err) {
-        console.error('[membership-routes] DELETE error:', err);
+        log.error('[membership-routes] DELETE error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error deleting membership' });
       }
     },
@@ -115,7 +116,7 @@ export function membershipRoutes({ json, readBody, readSession, sendPush }) {
           message: msg
         });
       } catch (err) {
-        console.error('[membership-routes] notify-expiry error:', err);
+        log.error('[membership-routes] notify-expiry error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error sending expiry notification' });
       }
     }

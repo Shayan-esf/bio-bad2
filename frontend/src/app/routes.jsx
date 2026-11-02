@@ -1,34 +1,64 @@
+import { Suspense, lazy } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
-import OnboardingQuestionnaireView from '@views/auth/OnboardingQuestionnaireView.jsx'
-import { Home, DailyNotesView } from '@views/today/index.js'
-import CheckIn from '@views/today/CheckIn.jsx'
-import { Plan } from '@views/plan/index.js'
-import RoutineEdit from '@views/plan/RoutineEdit.jsx'
+// Concrete files, not the view barrels: a barrel re-exports its sibling pages too, which would
+// pull every route in it back into the entry chunk.
+import Home from '@views/today/Home.jsx'
+import Plan from '@views/plan/Plan.jsx'
 import Workout from '@views/workout/Workout.jsx'
-import { Stats, WeightTrend } from '@views/progress/index.js'
-import {
-  NutritionAnalyticsView, NutritionView, DietPlanView, CalorieCounterView, HydrationView, CaffeineView,
-} from '@views/nutrition/index.js'
-import History from '@views/progress/History.jsx'
-import { Library } from '@views/exercises/index.js'
-import Muscles from '@views/exercises/Muscles.jsx'
-import StructuralBalance from '@views/progress/StructuralBalance.jsx'
-import ProgressPhotos from '@views/progress/ProgressPhotos.jsx'
-import { SettingsRoute } from '@views/settings/Settings.jsx'
-import AdminGuard from '@views/admin/AdminGuard.jsx'
-import { CoachChat, CoachIntake, CoachProfileView, CoachSetup, CoachTraineesView, CoachesListView } from '@views/coaching/index.js'
-import Measurements from '@views/progress/Measurements.jsx'
-import { GymMembershipView } from '@views/membership/index.js'
-import { SleepTrackerView } from '@views/health/index.js'
-import { AiAssistantView } from '@views/assistant/index.js'
-import { AddonsMarketplaceView, AddonDetailView } from '@views/addons/index.js'
-import { SubscriptionPlansView } from '@views/subscription/index.js' // subscription plans & upgrades
-import { ArticlesView, ArticleDetailView } from '@views/articles/index.js'
-import { HealthView } from '@views/health/index.js'
-import { ChallengesView } from '@views/challenges/index.js'
-import { CharacterOnboardingView } from '@views/companion/index.js'
-import GymPortalView from '@views/gym-portal/GymPortalView.jsx'
+import Stats from '@views/progress/Stats.jsx'
+import Library from '@views/exercises/Library.jsx'
+import HealthView from '@views/health/HealthView.jsx'
+
+// The screens a bottom tab lands on stay in the entry chunk; every other route is its own chunk,
+// fetched on the first navigation to it.
+const lazyDefault = p => lazy(() => p())
+const lazyNamed = (name, p) => lazy(() => p().then(m => ({ default: m[name] })))
+
+const OnboardingQuestionnaireView = lazyDefault(() => import('@views/auth/OnboardingQuestionnaireView.jsx'))
+const DailyNotesView = lazyDefault(() => import('@views/today/DailyNotesView.jsx'))
+const CheckIn = lazyDefault(() => import('@views/today/CheckIn.jsx'))
+const RoutineEdit = lazyDefault(() => import('@views/plan/RoutineEdit.jsx'))
+const WeightTrend = lazyDefault(() => import('@views/progress/WeightTrend.jsx'))
+const History = lazyDefault(() => import('@views/progress/History.jsx'))
+const Measurements = lazyDefault(() => import('@views/progress/Measurements.jsx'))
+const StructuralBalance = lazyDefault(() => import('@views/progress/StructuralBalance.jsx'))
+const ProgressPhotos = lazyDefault(() => import('@views/progress/ProgressPhotos.jsx'))
+const Muscles = lazyDefault(() => import('@views/exercises/Muscles.jsx'))
+const SettingsRoute = lazyNamed('SettingsRoute', () => import('@views/settings/Settings.jsx'))
+const AdminGuard = lazyDefault(() => import('@views/admin/AdminGuard.jsx'))
+const GymPortalView = lazyDefault(() => import('@views/gym-portal/GymPortalView.jsx'))
+const CoachChat = lazyDefault(() => import('@views/coaching/CoachChat.jsx'))
+const CoachIntake = lazyDefault(() => import('@views/coaching/CoachIntake.jsx'))
+const CoachProfileView = lazyDefault(() => import('@views/coaching/CoachProfileView.jsx'))
+const CoachSetup = lazyDefault(() => import('@views/coaching/CoachSetup.jsx'))
+const CoachTraineesView = lazyDefault(() => import('@views/coaching/CoachTraineesView.jsx'))
+const CoachesListView = lazyDefault(() => import('@views/coaching/CoachesListView.jsx'))
+const GymMembershipView = lazyDefault(() => import('@views/membership/GymMembershipView.jsx'))
+const SleepTrackerView = lazyDefault(() => import('@views/health/SleepTrackerView.jsx'))
+const HealthConnectSleepView = lazyDefault(() => import('@views/health/HealthConnectSleepView.jsx'))
+const SleepMetricDetailView = lazyDefault(() => import('@views/health/SleepMetricDetailView.jsx'))
+const StepsDetailsView = lazyDefault(() => import('@views/health/StepsDetailsView.jsx'))
+const HeartRateDetailsView = lazyDefault(() => import('@views/health/HeartRateDetailsView.jsx'))
+const BloodOxygenDetailView = lazyDefault(() => import('@views/health/BloodOxygenDetailView.jsx'))
+const SkinTemperatureDetailsView = lazyDefault(() => import('@views/health/SkinTemperatureDetailsView.jsx'))
+const FatBurnAnalyticsView = lazyDefault(() => import('@views/health/FatBurnAnalyticsView.jsx'))
+const WomensHealthDetailView = lazyDefault(() => import('@views/health/WomensHealthDetailView.jsx'))
+const WorkoutReportView = lazyDefault(() => import('@views/workout/WorkoutReportView.jsx'))
+const AiAssistantView = lazyDefault(() => import('@domains/assistant/components/AiAssistantView.jsx'))
+const AddonsMarketplaceView = lazyDefault(() => import('@domains/addons/components/AddonsMarketplaceView.jsx'))
+const AddonDetailView = lazyDefault(() => import('@domains/addons/components/AddonDetailView.jsx'))
+const SubscriptionPlansView = lazyDefault(() => import('@domains/subscription/components/SubscriptionPlansView.jsx'))
+const ArticlesView = lazyDefault(() => import('@domains/articles/components/ArticlesView.jsx'))
+const ArticleDetailView = lazyDefault(() => import('@domains/articles/components/ArticleDetailView.jsx'))
+const ChallengesView = lazyDefault(() => import('@views/challenges/ChallengesView.jsx'))
+const CharacterOnboardingView = lazyDefault(() => import('@views/companion/CharacterOnboardingView.jsx'))
+const NutritionView = lazyDefault(() => import('@views/nutrition/NutritionView.jsx'))
+const NutritionAnalyticsView = lazyDefault(() => import('@views/nutrition/NutritionAnalyticsView.jsx'))
+const DietPlanView = lazyDefault(() => import('@views/nutrition/DietPlanView.jsx'))
+const CalorieCounterView = lazyDefault(() => import('@views/nutrition/CalorieCounterView.jsx'))
+const HydrationView = lazyDefault(() => import('@views/nutrition/HydrationView.jsx'))
+const CaffeineView = lazyDefault(() => import('@views/nutrition/CaffeineView.jsx'))
 
 /** Everything behind the sign-in and onboarding gates: one place for the route table. */
 export default function AppRoutes() {
@@ -36,76 +66,104 @@ export default function AppRoutes() {
   const goHome = () => navigate('/home')
   const checkIn = useStore(s => s.checkIn)
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to="/home" replace />} />
-      <Route path="/onboarding" element={<OnboardingQuestionnaireView onComplete={goHome} onSkip={goHome} />} />
-      <Route path="/home" element={<Home />} />
-      {/* Gym check-in — switched off in Settings, the route falls through to the
-          catch-all redirect below. */}
-      {checkIn !== false && <Route path="/checkin" element={<CheckIn />} />}
-      <Route path="/membership" element={<GymMembershipView />} />
-      <Route path="/plan" element={<Plan />} />
-      <Route path="/plan/r/:id" element={<RoutineEdit />} />
-      <Route path="/workout" element={<Workout />} />
-      <Route path="/stats" element={<Stats />} />
-      <Route path="/history" element={<History />} />
-      <Route path="/library" element={<Library />} />
-      <Route path="/muscles" element={<Muscles />} />
-      <Route path="/structural-balance" element={<StructuralBalance />} />
-      <Route path="/progress-photos" element={<ProgressPhotos />} />
-      <Route path="/measurements" element={<Measurements />} />
-      <Route path="/weight-trend" element={<WeightTrend />} />
-      <Route path="/daily-note" element={<DailyNotesView />} />
-      <Route path="/nutrition" element={<NutritionView />} />
-      <Route path="/diet-plan" element={<DietPlanView />} />
-      <Route path="/diet" element={<Navigate to="/diet-plan" replace />} />
-      <Route path="/health" element={<HealthView />} />
-      <Route path="/calories" element={<CalorieCounterView />} />
-      <Route path="/nutrition-analytics" element={<NutritionAnalyticsView />} />
-      <Route path="/hydration" element={<HydrationView />} />
-      <Route path="/caffeine" element={<CaffeineView />} />
-      <Route path="/sleep" element={<SleepTrackerView />} />
-      {/* Recovery & Readiness Flow (Temporarily commented out) */}
-      {/* <Route path="/readiness" element={<ReadinessDetailView />} /> */}
-      <Route path="/readiness" element={<Navigate to="/" replace />} />
-      <Route path="/recovery" element={<Navigate to="/" replace />} />
-      <Route path="/challenges" element={<ChallengesView />} />
-      <Route path="/assistant" element={<AiAssistantView />} />
-      <Route path="/ai" element={<Navigate to="/assistant" replace />} />
-      <Route path="/marketplace" element={<AddonsMarketplaceView />} />
-      <Route path="/addons" element={<AddonsMarketplaceView />} />
-      <Route path="/addons/:addonId" element={<AddonDetailView />} />
-      <Route path="/articles" element={<ArticlesView />} />
-      <Route path="/articles/:id" element={<ArticleDetailView />} />
-      <Route path="/blog" element={<Navigate to="/articles" replace />} />
-      <Route path="/knowledge" element={<Navigate to="/articles" replace />} />
-      <Route path="/subscription" element={<Navigate to="/settings/subscription" replace />} />
-      <Route path="/subscription/plans" element={<SubscriptionPlansView />} />
-      <Route path="/settings/subscription/plans" element={<SubscriptionPlansView />} />
-      <Route path="/settings/marketplace" element={<AddonsMarketplaceView />} />
-      <Route path="/settings/addons" element={<AddonsMarketplaceView />} />
-      <Route path="/coaches" element={<CoachesListView />} />
-      <Route path="/coaches/:id" element={<CoachProfileView />} />
-      <Route path="/settings/coaches" element={<CoachesListView />} />
-      <Route path="/settings" element={<SettingsRoute />} />
-      <Route path="/settings/:page" element={<SettingsRoute />} />
-      {/* The Coach screens gate themselves on the instance config; the routes exist
-          unconditionally so a deep link from a notification lands somewhere sane
-          rather than on the catch-all. */}
-      <Route path="/coach/trainees" element={<CoachTraineesView />} />
-      <Route path="/trainer" element={<Navigate to="/coach/trainees" replace />} />
-      <Route path="/settings/trainees" element={<Navigate to="/coach/trainees" replace />} />
-      <Route path="/coach" element={<CoachChat />} />
-      <Route path="/coach/intake" element={<CoachIntake />} />
-      <Route path="/coach/proposal" element={<Navigate to="/coach" replace />} />
-      <Route path="/coach/setup" element={<CoachSetup />} />
-      <Route path="/admin" element={<AdminGuard />} />
-      <Route path="/gym-portal" element={<GymPortalView />} />
-      <Route path="/gym/dashboard" element={<Navigate to="/gym-portal" replace />} />
-      <Route path="/gym/manage" element={<Navigate to="/gym-portal" replace />} />
-      <Route path="/companion/onboarding" element={<CharacterOnboardingView />} />
-      <Route path="/character-onboarding" element={<CharacterOnboardingView />} />
-      <Route path="*" element={<Navigate to="/home" replace />} />
-    </Routes>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route path="/" element={<Navigate to="/home" replace />} />
+        <Route path="/onboarding" element={<OnboardingQuestionnaireView onComplete={goHome} onSkip={goHome} />} />
+        <Route path="/home" element={<Home />} />
+        {/* Gym check-in — switched off in Settings, the route falls through to the
+            catch-all redirect below. */}
+        {checkIn !== false && <Route path="/checkin" element={<CheckIn />} />}
+        <Route path="/membership" element={<GymMembershipView />} />
+        <Route path="/plan" element={<Plan />} />
+        <Route path="/plan/r/:id" element={<RoutineEdit />} />
+        <Route path="/workout" element={<Workout />} />
+        <Route path="/workout/detail/:id" element={<WorkoutReportView />} />
+        <Route path="/workout/report/:id" element={<WorkoutReportView />} />
+        <Route path="/stats" element={<Stats />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/history/:id" element={<WorkoutReportView />} />
+        <Route path="/library" element={<Library />} />
+        <Route path="/muscles" element={<Muscles />} />
+        <Route path="/structural-balance" element={<StructuralBalance />} />
+        <Route path="/progress-photos" element={<ProgressPhotos />} />
+        <Route path="/measurements" element={<Measurements />} />
+        <Route path="/weight-trend" element={<WeightTrend />} />
+        <Route path="/daily-note" element={<DailyNotesView />} />
+        <Route path="/nutrition" element={<NutritionView />} />
+        <Route path="/diet-plan" element={<DietPlanView />} />
+        <Route path="/diet" element={<Navigate to="/diet-plan" replace />} />
+        <Route path="/health" element={<HealthView />} />
+        <Route path="/calories" element={<CalorieCounterView />} />
+        <Route path="/nutrition-analytics" element={<NutritionAnalyticsView />} />
+        <Route path="/hydration" element={<HydrationView />} />
+        <Route path="/caffeine" element={<CaffeineView />} />
+        <Route path="/sleep" element={<HealthConnectSleepView />} />
+        <Route path="/sleep/manual" element={<SleepTrackerView />} />
+        <Route path="/sleep/tracker" element={<SleepTrackerView />} />
+        <Route path="/sleep/metric/:metricId" element={<SleepMetricDetailView />} />
+        <Route path="/sleep/duration" element={<SleepMetricDetailView />} />
+        <Route path="/sleep/continuity" element={<SleepMetricDetailView />} />
+        <Route path="/sleep/timing" element={<SleepMetricDetailView />} />
+        <Route path="/sleep/need" element={<SleepMetricDetailView />} />
+        <Route path="/sleep/stress" element={<SleepMetricDetailView />} />
+        <Route path="/sleep/recovery" element={<SleepMetricDetailView />} />
+        <Route path="/steps" element={<StepsDetailsView />} />
+        <Route path="/activity" element={<Navigate to="/steps" replace />} />
+        <Route path="/heart" element={<HeartRateDetailsView />} />
+        <Route path="/hrv" element={<Navigate to="/heart" replace />} />
+        <Route path="/blood-oxygen" element={<BloodOxygenDetailView />} />
+        <Route path="/oxygen" element={<Navigate to="/blood-oxygen" replace />} />
+        <Route path="/spo2" element={<Navigate to="/blood-oxygen" replace />} />
+        <Route path="/skin-temperature" element={<SkinTemperatureDetailsView />} />
+        <Route path="/temperature" element={<Navigate to="/skin-temperature" replace />} />
+        <Route path="/fat-burn" element={<FatBurnAnalyticsView />} />
+        <Route path="/fatburn" element={<Navigate to="/fat-burn" replace />} />
+        <Route path="/womens" element={<WomensHealthDetailView />} />
+        <Route path="/womens-health" element={<Navigate to="/womens" replace />} />
+        <Route path="/cycle" element={<Navigate to="/womens" replace />} />
+        {/* Recovery & Readiness Flow (Temporarily commented out) */}
+        {/* <Route path="/readiness" element={<ReadinessDetailView />} /> */}
+        <Route path="/readiness" element={<Navigate to="/" replace />} />
+        <Route path="/recovery" element={<Navigate to="/" replace />} />
+        <Route path="/challenges" element={<ChallengesView />} />
+        <Route path="/assistant" element={<AiAssistantView />} />
+        <Route path="/ai" element={<Navigate to="/assistant" replace />} />
+        <Route path="/marketplace" element={<AddonsMarketplaceView />} />
+        <Route path="/addons" element={<AddonsMarketplaceView />} />
+        <Route path="/addons/:addonId" element={<AddonDetailView />} />
+        <Route path="/articles" element={<ArticlesView />} />
+        <Route path="/articles/:id" element={<ArticleDetailView />} />
+        <Route path="/blog" element={<Navigate to="/articles" replace />} />
+        <Route path="/knowledge" element={<Navigate to="/articles" replace />} />
+        <Route path="/subscription" element={<Navigate to="/settings/subscription" replace />} />
+        <Route path="/subscription/plans" element={<SubscriptionPlansView />} />
+        <Route path="/settings/subscription/plans" element={<SubscriptionPlansView />} />
+        <Route path="/settings/marketplace" element={<AddonsMarketplaceView />} />
+        <Route path="/settings/addons" element={<AddonsMarketplaceView />} />
+        <Route path="/coaches" element={<CoachesListView />} />
+        <Route path="/coaches/:id" element={<CoachProfileView />} />
+        <Route path="/settings/coaches" element={<CoachesListView />} />
+        <Route path="/settings" element={<SettingsRoute />} />
+        <Route path="/settings/:page" element={<SettingsRoute />} />
+        {/* The Coach screens gate themselves on the instance config; the routes exist
+            unconditionally so a deep link from a notification lands somewhere sane
+            rather than on the catch-all. */}
+        <Route path="/coach/trainees" element={<CoachTraineesView />} />
+        <Route path="/trainer" element={<Navigate to="/coach/trainees" replace />} />
+        <Route path="/settings/trainees" element={<Navigate to="/coach/trainees" replace />} />
+        <Route path="/coach" element={<CoachChat />} />
+        <Route path="/coach/intake" element={<CoachIntake />} />
+        <Route path="/coach/proposal" element={<Navigate to="/coach" replace />} />
+        <Route path="/coach/setup" element={<CoachSetup />} />
+        <Route path="/admin" element={<AdminGuard />} />
+        <Route path="/gym-portal" element={<GymPortalView />} />
+        <Route path="/gym/dashboard" element={<Navigate to="/gym-portal" replace />} />
+        <Route path="/gym/manage" element={<Navigate to="/gym-portal" replace />} />
+        <Route path="/companion/onboarding" element={<CharacterOnboardingView />} />
+        <Route path="/character-onboarding" element={<CharacterOnboardingView />} />
+        <Route path="*" element={<Navigate to="/home" replace />} />
+      </Routes>
+    </Suspense>
   )
 }

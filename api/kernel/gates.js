@@ -4,6 +4,7 @@
    each handler. */
 import { MediaError } from '../media.js';
 import { BusyError } from '../password.js';
+import { log } from './log.js';
 
 export function createGates({
   ADDR_FAILS, AUTH_BURST, ORIGIN, THROTTLED,
@@ -18,7 +19,7 @@ export function createGates({
       // Logged, not audited: this is reachable without a session, and an audit entry per attempt
       // would let anyone fill the log. An operator who has genuinely mis-set ORIGIN needs to see
       // the mismatch, and the container log is where they will look.
-      console.warn('refused cross-origin', key, 'origin=' + req.headers.origin, 'expected=' + ORIGIN);
+      log.warn('refused cross-origin', key, 'origin=' + req.headers.origin, 'expected=' + ORIGIN);
       json(res, 403, { error: 'cross-origin request refused' });
       return true;
     }

@@ -14,7 +14,7 @@ export default function StepsActivityCard({
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const isAvailable = hasData && steps != null
-  const pct = isAvailable ? Math.min(100, Math.round((steps / goal) * 100)) : 0
+  const pct = isAvailable ? Math.min(100, Math.round((steps / goal) * 100)) : null
   const distanceKm = isAvailable && distanceMeters != null ? (distanceMeters / 1000).toFixed(1) : null
   const activeMin = isAvailable && activeMinutes != null ? activeMinutes : null
 
@@ -33,7 +33,6 @@ export default function StepsActivityCard({
       onClick={onClick}
       style={{
         padding: '16px',
-        marginBottom: 16,
         position: 'relative',
         overflow: 'hidden',
         cursor: 'pointer',

@@ -1197,11 +1197,21 @@ export const useStore = create((set, get) => {
         } catch {}
       }
 
+      // Sync companion storage with imported companion or profile data
+      try {
+        const rawComp = backup.companion || next.companion
+        if (rawComp) {
+          localStorage.setItem('biopod_companion_v1', typeof rawComp === 'string' ? rawComp : JSON.stringify(rawComp))
+        }
+      } catch {}
+
       // A workout running here lives on this device only: no backup and no server copy holds it,
       // so the import keeps it (in the backup's unit). Only with none running does a backup taken
       // mid-workout bring its own session back. Both the replace and "Merge them in" dropped it.
       const running = carryActive(cur, next) || next.active || null
-      if (!mergeWith?.state || !uid) {
+      const isMerge = Boolean(mergeWith && (mergeWith.mode === 'merge' || mergeWith.state || mergeWith.local))
+
+      if (!isMerge) {
         stampRestore(next, [cur, server], now)
         // …and like a reset of what it replaces: an unsent change of another device from before it
         // no longer brings the replaced workouts back (lib/sync/sync-merge.js stampReplace).
@@ -1212,16 +1222,20 @@ export const useStore = create((set, get) => {
         get().replaceState(next, !!uid, { baseRev: at?.rev ?? null, baseWid: at?.wid })
         return
       }
-      const others = mergeWith.local ? mergeStates(cur, mergeWith.state) : mergeWith.state
+      const others = mergeWith?.state ? (mergeWith.local ? mergeStates(cur, mergeWith.state) : mergeWith.state) : cur
       // The merge keeps the backup's reset stamp (prefer); a later one this copy or the server's
       // holds stays, as it does on a replace.
       const merged = keepReset(others, keepReset(cur, Object.assign(clone(DEF), mergeStates(next, others, { prefer: 'a' }))))
       ensureHydratedProfileOnImport(merged, get().user)
-      stampRestore(merged, [cur, mergeWith.state, next], now)
+      stampRestore(merged, [cur, mergeWith?.state, next].filter(Boolean), now)
       merged._ts = now
       merged.active = carryActive({ unit: next.unit, active: running }, merged)
-      persist(merged, true)
-      if (mergeWith.rev != null) writeSync(mergeWith.rev, 0, mergeWith.state?._wid)
+      if (uid) {
+        persist(merged, true)
+        if (mergeWith?.rev != null) writeSync(mergeWith.rev, 0, mergeWith.state?._wid)
+      } else {
+        persist(merged, false)
+      }
     },
     // A replace that is meant to reach the server (backup import, reset) is a deliberate
     // overwrite, not a change to merge: the push it arms goes without a baseRev — or, given one

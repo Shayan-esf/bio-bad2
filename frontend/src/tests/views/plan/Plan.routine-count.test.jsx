@@ -35,7 +35,9 @@ vi.mock('../../../app/sheets.jsx', () => ({
 let host, root
 beforeEach(() => {
   mocks.S = {
-    unit: 'kg', workouts: [], exWeights: {}, week: {}, dayPlan: {},
+    // bodyweight is in the default state (store/core/state.js); the nutrition card on this page
+    // reads it through lastBW, so a fixture without it crashes the whole render.
+    unit: 'kg', workouts: [], exWeights: {}, bodyweight: [], week: {}, dayPlan: {},
     routines: [{ id: 'r1', name: 'Push', emoji: null, ex: [] }, { id: 'r2', name: 'Pull', emoji: null, ex: [] }],
   }
   host = document.createElement('div')
@@ -55,7 +57,9 @@ describe('Plan — the day header counts its routines', () => {
   it('names the exercises of a single routine, and counts the routines of a combined day', () => {
     mocks.S.week = { 1: ['r1'], 2: ['r1', 'r2'] }
     mount()
-    expect(countOn('Monday')).toBe('0 exercises')
+    // An empty routine does not count itself: day-row.jsx shows the empty-state copy instead of
+    // "0 exercises", in fa and en alike.
+    expect(countOn('Monday')).toBe('No exercises yet')
     expect(countOn('Tuesday')).toBe('2 routines')
   })
 })

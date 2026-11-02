@@ -1162,6 +1162,13 @@ h4.sec {
 }
 
 /* Atmospheric corner glow color tone mappings matching the card/routine icon */
+.card.rose, .card[data-tone="rose"],
+.card.pink, .card[data-tone="pink"] {
+  --card-glow-1: rgba(244, 63, 94, .24);
+  --card-glow-2: rgba(244, 63, 94, .07);
+  --card-glow-1-dark: rgba(251, 113, 133, .18);
+  --card-glow-2-dark: rgba(251, 113, 133, .05);
+}
 .card.purple, .card[data-tone="purple"] {
   --card-glow-1: rgba(147, 51, 234, .24);
   --card-glow-2: rgba(147, 51, 234, .07);
@@ -1363,6 +1370,11 @@ h4.sec {
   color: #db2777
 }
 
+.card-icon-squircle.rose {
+  background: #ffe4e6;
+  color: #e11d48;
+}
+
 .card-icon-squircle.coffee {
   background: #FAF3EC;
   color: #A77450;
@@ -1422,6 +1434,11 @@ h4.sec {
 :root[data-theme="dark"] .card-icon-squircle.pink {
   background: rgba(236, 72, 153, .18);
   color: #f472b6
+}
+
+:root[data-theme="dark"] .card-icon-squircle.rose {
+  background: rgba(244, 63, 94, .18);
+  color: #fb7185;
 }
 
 :root[data-theme="dark"] .card-icon-squircle.coffee {
@@ -16744,6 +16761,39 @@ button.wl-summary {
   gap: 14px;
 }
 
+.finish-modal-close-btn {
+  position: absolute;
+  top: calc(var(--sat, 0px) + 12px);
+  inset-inline-end: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-2);
+  font-size: 15px;
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  z-index: 30;
+  transition: background var(--fast), transform var(--fast), color var(--fast);
+}
+
+.finish-modal-close-btn:hover {
+  background: var(--surface-3);
+  color: var(--label);
+}
+
+.finish-modal-close-btn:active {
+  transform: scale(0.92);
+}
+
+.finish-modal-close-btn:focus-visible {
+  outline: 2px solid var(--brand-blue, #155dfc);
+  outline-offset: 2px;
+}
+
 /* Celebration Hero */
 .finish-hero-section {
   display: flex;
@@ -16991,8 +17041,13 @@ button.wl-summary {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s cubic-bezier(0.2, 0, 0, 1);
-  text-align: right;
+  text-align: start;
   box-sizing: border-box;
+}
+
+.finish-feel-btn:focus-visible {
+  outline: 2px solid var(--brand-blue, #155dfc);
+  outline-offset: 2px;
 }
 
 .finish-feel-btn:hover {
@@ -17247,14 +17302,16 @@ button.wl-summary {
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  padding-top: 10px;
-  padding-bottom: 4px;
+  padding-top: 14px;
+  padding-bottom: max(8px, var(--sab, 0px));
   z-index: 20;
-  background: linear-gradient(to top, var(--bg) 80%, rgba(0, 0, 0, 0) 100%);
+  background: linear-gradient(to top, var(--bg) 85%, transparent 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 :root[data-theme="light"] .finish-bottom-action {
-  background: linear-gradient(to top, var(--bg) 80%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(to top, var(--bg) 85%, rgba(255, 255, 255, 0) 100%);
 }
 
 .finish-actions-row {
@@ -17280,6 +17337,12 @@ button.wl-summary {
   border: none !important;
   cursor: pointer;
   transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.finish-hero-done-btn:focus-visible,
+.finish-share-btn:focus-visible {
+  outline: 2px solid var(--brand-blue, #155dfc);
+  outline-offset: 2px;
 }
 
 .finish-hero-done-btn:active {

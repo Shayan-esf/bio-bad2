@@ -1,6 +1,6 @@
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { CalorieFlameRing3d } from '../../../today/index.js'
+import { CalorieFlameRing3d } from '@domains/today/index.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
@@ -31,7 +31,6 @@ export default function CaloriesBurnCard({
       onClick={onClick}
       style={{
         padding: '16px',
-        marginBottom: 16,
         position: 'relative',
         overflow: 'hidden',
         cursor: 'pointer',

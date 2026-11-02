@@ -1,5 +1,6 @@
 /* Instance surface: version, health, public config, and the activity heartbeat.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
+import { envValue } from '../../kernel/config.js';
 
 export function systemRoutes({
   ALLOW_GUEST, DEFAULT_LANG, INVITE_ONLY, MEDIA_LIMITS, MEDIA_ON,
@@ -9,10 +10,10 @@ export function systemRoutes({
   return {
     // Version info for client update verification
     'GET /api/version': async (req, res) => {
-      const version = process.env.APP_VERSION || '1.4.0';
+      const version = envValue('APP_VERSION', '1.4.0');
       json(res, 200, {
         version,
-        build: process.env.APP_BUILD || null,
+        build: envValue('APP_BUILD', null),
         uptime: Math.floor(process.uptime()),
         time: Date.now()
       });

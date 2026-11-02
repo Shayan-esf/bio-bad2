@@ -13,7 +13,7 @@ import {
   muscleChipsFor, chartPointsFor,
 } from '@domains/stats/lib/history-records.js'
 import { WorkoutRow, DayNoteRow, workoutDetailSheet, logPastWorkoutSheet, exerciseHistorySheet } from '@app/sheets.jsx'
-import { Thumb } from '@domains/media/components/Media.jsx'
+import { Thumb } from '@domains/media/index.js'
 import { Segmented } from '@shared/ui/controls.jsx'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -628,7 +628,11 @@ export default function History() {
             <div className="list">
               {rows.map(r =>
                 r.w ? (
-                  <WorkoutRow key={r.w.id} w={r.w} onClick={() => workoutDetailSheet(r.w)} />
+                  <WorkoutRow
+                    key={r.w.id}
+                    w={r.w}
+                    onClick={() => nav('/workout/detail/' + (r.w.id || r.w.start || r.w.d), { state: { workout: r.w } })}
+                  />
                 ) : (
                   <DayNoteRow key={r.d} d={r.d} note={r.note} />
                 )

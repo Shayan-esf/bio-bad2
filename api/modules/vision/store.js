@@ -1,10 +1,11 @@
 /* Persistent storage for vision telemetry, set logs, and motion tracking sessions. */
 
 import fs from 'node:fs';
-import path from 'node:path';
-import { atomicWrite } from '../../durable.js';
+import { createDocumentStore } from '../../store/document.js';
+import { dataDir } from '../../kernel/config.js';
+import { log } from '../../kernel/log.js';
 
-const DATA = process.env.DATA_DIR || '/data';
+const DATA = dataDir();
 
 // Active in-memory tracking sessions keyed by sessionToken
 const activeVisionSessions = new Map();
@@ -19,10 +20,17 @@ function cleanupStaleSessions() {
   }
 }
 
-function telemetryFileFor(uid) {
-  const safeUid = String(uid).replace(/[^a-zA-Z0-9_-]/g, '');
-  return path.join(DATA, `vision-telemetry-${safeUid}.json`);
-}
+/* The history file *is* an array — the one store of the nine that keeps no envelope, so its shape
+   normalises the list itself and the caller keeps its own 150-entry cap. */
+const telemetry = createDocumentStore({
+  dataDir: DATA,
+  prefix: 'vision-telemetry',
+  tag: 'vision/store',
+  log: 'warn',
+  shape: value => Array.isArray(value) ? value : []
+});
+
+const telemetryFileFor = telemetry.fileFor;
 
 /**
  * Start a real-time vision set session and return sessionToken
@@ -119,16 +127,7 @@ export function getVisionLogById(uid, logId) {
  */
 export function loadUserVisionHistory(uid) {
   if (!uid) return [];
-  try {
-    const file = telemetryFileFor(uid);
-    if (fs.existsSync(file)) {
-      const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-      return Array.isArray(data) ? data : [];
-    }
-  } catch (err) {
-    console.warn(`[vision/store] Failed to read vision history for ${uid}:`, err.message);
-  }
-  return [];
+  return telemetry.load(uid);
 }
 
 /**
@@ -167,11 +166,10 @@ export function saveVisionSessionLog(uid, sessionEntry) {
   const boundedHistory = history.slice(0, 150);
 
   try {
-    const file = telemetryFileFor(uid);
-    atomicWrite(file, JSON.stringify(boundedHistory, null, 2));
+    telemetry.save(uid, boundedHistory);
     return entry;
   } catch (err) {
-    console.error(`[vision/store] Failed to save vision log for ${uid}:`, err.message);
+    log.error(`[vision/store] Failed to save vision log for ${uid}:`, err.message);
     return null;
   }
 }

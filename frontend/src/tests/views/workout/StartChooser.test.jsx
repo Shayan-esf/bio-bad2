@@ -77,7 +77,6 @@ describe('StartChooser component', () => {
     expect(container.textContent).toContain('زیربغل و پا')
 
     // Click primary start CTA
-    const startBtn = container.querySelector('button[type="button"]')
     const mainStartBtn = Array.from(container.querySelectorAll('button')).find(b =>
       b.textContent?.includes('شروع تمرین امروز')
     )

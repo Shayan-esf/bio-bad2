@@ -7,7 +7,7 @@ import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-describe('HeartRateCard', () => {
+describe('HeartRateCard (Unified Cardio & HRV)', () => {
   let host, root
 
   beforeEach(() => {
@@ -31,6 +31,7 @@ describe('HeartRateCard', () => {
           minBpm={50}
           maxBpm={145}
           status="resting"
+          hrvMs={64}
         />
       )
     })
@@ -40,7 +41,25 @@ describe('HeartRateCard', () => {
     expect(text).toContain('۷۴') // current BPM
     expect(text).toContain('۵۰') // min BPM
     expect(text).toContain('۱۴۵') // max BPM
+    expect(text).toContain('۶۴') // HRV ms
     expect(text).toContain('استراحت بهینه')
+  })
+
+  it('renders unified 24h heart rate curve SVG when available', () => {
+    act(() => {
+      root.render(
+        <HeartRateCard
+          currentBpm={72}
+          restingBpm={58}
+          hasData={true}
+        />
+      )
+    })
+
+    const svg = host.querySelector('svg')
+    expect(svg).not.toBeNull()
+    const text = host.textContent
+    expect(text).toContain('روند تغییرات ضربان قلب در طول روز')
   })
 
   it('handles card and detail button click events', () => {

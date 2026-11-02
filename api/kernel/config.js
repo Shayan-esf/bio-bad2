@@ -6,31 +6,45 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { log } from './log.js'
 
-/** Load .env from the working directory or its parent, without overriding real env vars. */
-export function loadEnvFile(env = process.env, cwd = process.cwd()) {
+/** One .env body into the environment. `override` lets the file win over what the process already
+ *  carries; without it a real environment keeps priority, which is what boot wants. */
+function applyEnvText(env, content, override) {
+  for (const line of content.split('\n')) {
+    const trimmed = line.trim()
+    if (!trimmed || trimmed.startsWith('#')) continue
+    const eq = trimmed.indexOf('=')
+    if (eq > 0) {
+      const k = trimmed.slice(0, eq).trim()
+      const v = trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '')
+      if (override || !env[k]) env[k] = v
+    }
+  }
+}
+
+/** The first file that exists out of `candidates` is the one that is read — and only that one. */
+function readEnvFrom(env, candidates, override) {
   try {
-    const envCandidates = [
-      path.resolve(cwd, '.env'),
-      path.resolve(cwd, '..', '.env'),
-    ]
-    for (const envFile of envCandidates) {
+    for (const envFile of candidates) {
       if (fs.existsSync(envFile)) {
-        const content = fs.readFileSync(envFile, 'utf8')
-        for (const line of content.split('\n')) {
-          const trimmed = line.trim()
-          if (!trimmed || trimmed.startsWith('#')) continue
-          const eq = trimmed.indexOf('=')
-          if (eq > 0) {
-            const k = trimmed.slice(0, eq).trim()
-            const v = trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '')
-            if (!env[k]) env[k] = v
-          }
-        }
-        break
+        applyEnvText(env, fs.readFileSync(envFile, 'utf8'), override)
+        return true
       }
     }
   } catch {}
+  return false
+}
+
+/** Load .env from the working directory or its parent, without overriding real env vars. */
+export function loadEnvFile(env = process.env, cwd = process.cwd()) {
+  return readEnvFrom(env, [path.resolve(cwd, '.env'), path.resolve(cwd, '..', '.env')], false)
+}
+
+/** The assistant's seam: the same file read again while the process is already running, this time
+ *  letting the file win, so an admin who edits .env mid-session is heard without a restart. */
+export function reloadEnvFile(candidates) {
+  return readEnvFrom(process.env, candidates, true)
 }
 
 export function loadConfig(env = process.env) {
@@ -69,13 +83,25 @@ export function loadConfig(env = process.env) {
     const v = String(env.DEFAULT_LANG || 'fa').trim()
     if (!v) return ''
     if (/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})?$/.test(v)) return v
-    console.warn(`DEFAULT_LANG "${v.slice(0, 40)}" is not a language tag such as pt-BR or de — ignored`)
+    log.warn(`DEFAULT_LANG "${v.slice(0, 40)}" is not a language tag such as pt-BR or de — ignored`)
     return ''
   })()
   // Whether the address a request came from may be read from the headers a proxy sets. Only the
   // sign-in throttle asks (limitAddress below); the bundled compose file sets it, because the API
   // is reachable there only through the web container, which overwrites those headers.
   const TRUST_PROXY = /^(1|true|yes|on)$/i.test(env.TRUST_PROXY || '')
+  // Signing in from the machine the API itself runs on, without a session — the convenience that
+  // lets someone open the admin dashboard on their own laptop while they set the instance up. It is
+  // a decision about the socket a request arrived on, so the socket is the only thing asked about:
+  // a `Host: localhost` header is written by the client and says nothing about where the request
+  // came from. Off under NODE_ENV=production, because a compose or k8s stack reaches the API
+  // through a web container on the same host — every forwarded request then looks loopback, and the
+  // convenience would hand super_admin to whoever can open the URL. ADMIN_LOCAL_AUTH=1 puts it back
+  // on for an operator who is the only one who can curl that socket; =0 forces it off in dev.
+  const ADMIN_LOCAL_AUTH_EXPLICIT = /^(1|true|yes|on)$/i.test(env.ADMIN_LOCAL_AUTH || '')
+  const ADMIN_LOCAL_AUTH = ADMIN_LOCAL_AUTH_EXPLICIT
+    ? true
+    : !(/^(0|false|no|off)$/i.test(env.ADMIN_LOCAL_AUTH || '') || /^(production|prod)$/i.test(env.NODE_ENV || ''))
   // 90 days keeps someone who trains a few times a week permanently signed in without a stolen
   // cookie staying good for a year. Overridable because a family instance and one on the open
   // internet don't want the same number. Only affects cookies minted from now on — the expiry is
@@ -87,7 +113,7 @@ export function loadConfig(env = process.env) {
 
   return Object.freeze({
     PORT, DATA, RP_ID, ORIGIN, RP_NAME, ADMIN_UIDS, INVITE_ONLY, FIRST_USER_ADMIN,
-    ALLOW_GUEST, PASSWORD_LOGIN, DEFAULT_LANG, TRUST_PROXY, SESSION_DAYS, MAX_BODY, SECURE,
+    ALLOW_GUEST, PASSWORD_LOGIN, DEFAULT_LANG, TRUST_PROXY, ADMIN_LOCAL_AUTH, SESSION_DAYS, MAX_BODY, SECURE,
   })
 }
 
@@ -97,4 +123,62 @@ export function ensureDirs(config) {
   const exerciseMediaDir = path.join(config.DATA, 'exercise-media')
   fs.mkdirSync(exerciseMediaDir, { recursive: true })
   return exerciseMediaDir
+}
+
+/* ---------- the only window onto the environment ----------
+ *
+ * `loadConfig` is what the boot reads once and hands to the wiring. These are for the code that
+ * cannot be wired — a store that names its folder at import, a CLI that reads its mode when it
+ * runs — and until now each of them reached for `process.env` itself, so the same variable name was
+ * written down in twenty-six files with twenty-six spellings of the same default.
+ *
+ * Every one of them reads the variable when it is called, which is when the caller read it before:
+ * nothing here caches, so a test that sets `FIXTURE_MODE` and a route that answers `/api/version`
+ * twice still see the value of the moment. */
+
+/** The environment object itself, for the two callers that take a whole bag (config load, media limits). */
+export const runtimeEnv = () => process.env
+
+/** `process.env[name]`, or `fallback` when it is unset or empty — the `||` every store spelled itself. */
+export function envValue(name, fallback = '') {
+  const v = process.env[name]
+  return v === undefined || v === '' ? fallback : v
+}
+
+/** The raw value, undefined left undefined: for a caller that passes it on rather than defaulting it. */
+export const envRaw = name => process.env[name]
+
+/** Switched on, in the one spelling the instance uses everywhere: 1, true, yes, on. */
+export const envFlag = name => /^(1|true|yes|on)$/i.test(envValue(name))
+
+/** `+(process.env[name] || fallback)` — the number the caller then clamps. NaN on garbage, as before. */
+export const envNumber = (name, fallback) => +(process.env[name] || fallback)
+
+/** DATA_DIR, the one name a dozen stores each defaulted to '/data' in their own words. */
+export const dataDir = () => envValue('DATA_DIR', '/data')
+
+/** The sanctioned exception: the admin's "use this provider now" has to reach the code that reads
+ *  its key from the environment. Nothing else in api/ writes there. */
+export function setEnvValue(name, value) {
+  process.env[name] = value
+  return value
+}
+
+/* Which variable each provider's key is kept in — the name the assistant and the calorie engine
+   read when they decide how to call out. */
+const PROVIDER_KEY_ENV = {
+  gemini: 'GEMINI_API_KEY',
+  openai: 'OPENAI_API_KEY',
+  anthropic: 'ANTHROPIC_API_KEY',
+  deepseek: 'DEEPSEEK_API_KEY',
+  thk: 'THK_API_KEY',
+}
+
+/** Reflect the admin's active AI provider into the environment the engines read. A field that is
+ *  not set leaves its variable alone — saving a config with no key does not clear the running one. */
+export function applyAiProviderEnv(provider, active) {
+  if (!active) return
+  if (active.key && PROVIDER_KEY_ENV[provider]) setEnvValue(PROVIDER_KEY_ENV[provider], active.key)
+  if (active.baseUrl && provider === 'gemini') setEnvValue('GEMINI_BASE_URL', active.baseUrl)
+  if (active.model) setEnvValue('AI_MODEL', active.model)
 }

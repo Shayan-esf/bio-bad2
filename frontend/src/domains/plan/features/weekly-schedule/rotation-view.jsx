@@ -6,10 +6,11 @@ import SwipeRow from '@shared/ui/SwipeRow.jsx'
 import { dayRow } from './day-row.jsx'
 import { exCount, fmtDate, trRoutineName } from '@shared/lib/i18n/format.js'
 import { glyphOf } from '@app/lib/glyphs.js'
-import { startFlow } from '@app/sheets.jsx'
+import { startFlow, workoutDetailSheet } from '@app/sheets.jsx'
 import { startNewPass, startPass } from '../../../workout/lib/rotation.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { setsDone } from '@domains/workout/lib/history/history.js'
 
 export function renderNextUp({ isFa, nextRoutine }) {
   return (
@@ -55,7 +56,7 @@ export function renderNextUp({ isFa, nextRoutine }) {
   )
 }
 
-export function renderLoopRows({ addToSeq, checkCardio, checkWarmup, editing, expandedRotation, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, loopReorder, nav, qv, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation }) {
+export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing, expandedRotation, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, loopReorder, nav, qv, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation }) {
   return (
     seq.length > 0 ? (
                 <div className="flex flex-col gap-2.5" ref={loopReorder.listRef}>
@@ -64,6 +65,9 @@ export function renderLoopRows({ addToSeq, checkCardio, checkWarmup, editing, ex
                     const item = qv?.items[i]
                     const isNext = item?.state === 'next'
                     const isDone = item?.state === 'done'
+                    const completedWorkout = isDone
+                      ? (S?.workouts || []).slice().reverse().find(w => (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).includes(id))
+                      : null
                     const isCardio = checkCardio(r)
                     const isWarmup = checkWarmup(r)
                     const color = isCardio ? 'mint' : isWarmup ? 'peach' : squircleColor(r)
@@ -278,6 +282,73 @@ export function renderLoopRows({ addToSeq, checkCardio, checkWarmup, editing, ex
                               className="overflow-hidden"
                               onClick={e => e.stopPropagation()}
                             >
+                              {isDone && completedWorkout && (
+                                <div className="p-3.5 mt-1.5 mb-2 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/5 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                                      <Icon name="checkCircle" style={{ fontSize: 18 }} />
+                                    </div>
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">
+                                          {isFa ? 'روتین با موفقیت تکمیل شد' : t('Workout completed!')}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9.5px] font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                                          <Icon name="check" style={{ fontSize: 9 }} />
+                                          <span>{isFa ? 'تأیید شد' : t('Done')}</span>
+                                        </span>
+                                      </div>
+                                      <div className="text-[10.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5 flex-wrap">
+                                        {completedWorkout.d && (
+                                          <span>
+                                            {isFa ? `ثبت‌شده در ${fmtDate(completedWorkout.d, true)}` : fmtDate(completedWorkout.d, true)}
+                                          </span>
+                                        )}
+                                        {setsDone(completedWorkout) > 0 && (
+                                          <>
+                                            <span className="opacity-40">•</span>
+                                            <span>{isFa ? `${toPersianDigits(setsDone(completedWorkout))} ست انجام‌شده` : `${setsDone(completedWorkout)} sets`}</span>
+                                          </>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                                    <button
+                                      type="button"
+                                      onClick={e => {
+                                        e.stopPropagation()
+                                        if (typeof workoutDetailSheet === 'function') {
+                                          workoutDetailSheet(completedWorkout)
+                                        }
+                                      }}
+                                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border border-emerald-500/25 shadow-2xs"
+                                      title={isFa ? 'مشاهده و خروجی گزارش جلسه تمرین' : t('View and export session report')}
+                                    >
+                                      <Icon name="documentText" style={{ fontSize: 12 }} />
+                                      <span>{isFa ? 'گزارش و خروجی' : t('Export Report')}</span>
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={e => {
+                                        e.stopPropagation()
+                                        if (typeof nav === 'function') {
+                                          nav('/history')
+                                        } else {
+                                          window.location.hash = '#/history'
+                                        }
+                                      }}
+                                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border-0 shadow-2xs"
+                                      title={isFa ? 'رفتن به صفحه تاریخچه و گزارش‌ها' : t('Go to history page')}
+                                    >
+                                      <Icon name="arrowUpRight" style={{ fontSize: 12 }} />
+                                      <span>{isFa ? 'صفحه تاریخچه' : t('History')}</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
                               <RoutinePreviewDrawer routine={r} nav={nav} />
                             </motion.div>
                           )}

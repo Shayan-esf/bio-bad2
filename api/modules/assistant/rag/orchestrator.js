@@ -10,11 +10,11 @@ import {
   getSportsScienceKnowledgeChunk
 } from './knowledge-retriever.js';
 
-export function buildRagPrompt({ uid, message, clientContext = null }) {
+export function buildRagPrompt({ uid, message, clientContext = null, readHealthStore = null }) {
   const q = (message || '').trim();
 
   // 1. Extract Live User Data (workouts, sleep, caffeine, nutrition)
-  const userRag = extractFullUserRagProfile(uid, clientContext);
+  const userRag = extractFullUserRagProfile(uid, clientContext, { readHealthStore });
 
   // 2. Retrieve Relevant Catalogue Exercises
   const matchedExercises = searchExercises(q, { limit: 5 });

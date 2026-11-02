@@ -15,12 +15,23 @@ export default function ActivityRing3dSvg({
   size = 86,
   className = '',
 }) {
-  const clampedPct = Math.max(0, Math.min(100, Math.round(pct)))
+  const isAvailable = pct != null && !isNaN(pct)
+  const clampedPct = isAvailable ? Math.max(0, Math.min(100, Math.round(pct))) : 0
   const rawId = useId()
   const uid = useMemo(() => rawId.replace(/[^a-zA-Z0-9]/g, ''), [rawId])
 
   // Multi-tier theme
   const theme = useMemo(() => {
+    if (!isAvailable) {
+      return {
+        gradStart: '#94A3B8',
+        gradEnd: '#64748B',
+        glow: 'transparent',
+        glowSoft: 'transparent',
+        ringTrack: 'rgba(148, 163, 184, 0.15)',
+        main: '#94A3B8',
+      }
+    }
     if (clampedPct >= 100) {
       return {
         gradStart: '#34D399',
@@ -49,7 +60,7 @@ export default function ActivityRing3dSvg({
       ringTrack: 'rgba(2, 132, 199, 0.15)',
       main: '#0284C7',
     }
-  }, [clampedPct])
+  }, [isAvailable, clampedPct])
 
   // Geometry
   const radius = 33
@@ -116,7 +127,7 @@ export default function ActivityRing3dSvg({
         />
 
         {/* Glowing Comet Head Tip */}
-        {clampedPct > 2 && (
+        {isAvailable && clampedPct > 2 && (
           <g filter={`url(#ringGlow-${uid})`}>
             <circle cx={tipX} cy={tipY} r={strokeWidth / 2} fill={theme.gradStart} />
             <circle cx={tipX} cy={tipY} r={(strokeWidth / 2) - 1.5} fill="#FFFFFF" />

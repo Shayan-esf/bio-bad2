@@ -11,6 +11,7 @@
  */
 import * as jobs from './jobs.js';
 import * as cfgStore from './config.js';
+import { log } from '../../kernel/log.js';
 
 const TICK_MS = 60000;
 
@@ -125,10 +126,10 @@ export function startCadence(deps) {
         const now = tz ? deps.userNow(tz) : null;
         if (!isDue(coach, S, now, reviewedAt, tz)) continue;
         jobs.enqueue(user.id, { kind: 'review', trigger: 'scheduled' });
-        console.log('coach: scheduled review queued for', user.id);
+        log.log('coach: scheduled review queued for', user.id);
       } catch (e) {
         // Caps, an in-flight job, a provider that just went down: all ordinary, all silent.
-        if (!(e instanceof jobs.CoachError)) console.error('coach cadence', user.id, e);
+        if (!(e instanceof jobs.CoachError)) log.error('coach cadence', user.id, e);
       }
     }
   }, TICK_MS);

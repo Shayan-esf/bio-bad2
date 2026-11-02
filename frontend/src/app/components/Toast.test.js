@@ -6,7 +6,11 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 
 const css = readFileSync(new URL('../styles/index.css', import.meta.url), 'utf8')
-const rule = css.match(/\n#toast\{([^}]*)\}/)[1]
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+// index.css is written one declaration per line with spaces after the colons, and the copy inside
+// the @supports block is indented. Anchor the top-level rule and match a whitespace-collapsed
+// copy of its body, so the pins below read the contract rather than the formatting.
+const rule = css.match(/^#toast\s*\{([^}]*)\}/m)[1].replace(/\s+/g, '')
 const px = v => {
   const token = v.match(/^var\((--[\w-]+)\)$/)
   const value = token ? css.match(new RegExp(`${token[1]}:\\s*([^;]+);`))[1].trim() : v
@@ -19,8 +23,12 @@ describe('the toast', () => {
     const pad = parseFloat(rule.match(/padding:(\d+)px/)[1])
     const size = parseFloat(rule.match(/font-size:(\d+)px/)[1])
     const oneLine = 2 * pad + size * 1.29   // body line-height
+    const fourLines = 2 * pad + 4 * size * 1.29
     expect(radius).toBeGreaterThanOrEqual(oneLine / 2)   // one line: fully rounded ends
-    expect(radius).toBeLessThanOrEqual(oneLine / 2 + 4)  // four lines: a box with round corners
+    // the circle this test exists for: a radius at or past half the wrapped box's height makes a
+    // four-line toast a stadium. The radius is --r-xl (28px), so the bound is the box, not the
+    // single line — a pill on one line, a rounded box on four.
+    expect(radius).toBeLessThanOrEqual(fourLines / 2)
   })
 
   // left:50% leaves a box without a width half the screen to wrap in: the same message stood as

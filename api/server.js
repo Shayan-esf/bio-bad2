@@ -12,6 +12,7 @@ import { healthRoutes } from './modules/health/routes.js';
 import { dietRoutes } from './modules/diet/routes.js';
 import { checkinRoutes } from './modules/checkin/routes.js';
 import { loadCheckinStore } from './modules/checkin/store.js';
+import { loadHealthStore } from './modules/health/store.js';
 import { membershipRoutes } from './modules/membership/routes.js';
 import { visionRoutes } from './modules/vision/routes.js';
 import { testPush } from './push-messages.js';
@@ -26,6 +27,7 @@ import { createArticleSeeds } from './store/article-seeds.js';
 import { loadEnvFile, loadConfig, ensureDirs } from './kernel/config.js';
 import { json, readBody as readBodyRaw, HttpError } from './kernel/http.js';
 import { createRouter } from './kernel/router.js';
+import { checkRouteDeps } from './kernel/wiring.js';
 import { createPipeline, bodyDeadline } from './kernel/pipeline.js';
 import { createSessions } from './kernel/sessions.js';
 import { createCsrf } from './kernel/csrf.js';
@@ -93,14 +95,14 @@ const sessions = createSessions({
   config, secret: SECRET, getDb: () => db, saveDb, json, audit: (req, ev, f) => audit(req, ev, f), isAdmin, hasAdminPermission,
 });
 const {
-  makeGhostToken, makeSession, sessionVersion, sessionOf, userFromToken, readSession, requireAdmin,
+  makeGhostToken, makeSession, sessionVersion, sessionOf, userFromToken, readSession, localAdmin, requireAdmin,
   sessionCookie, clearCookie, ghostCookie, clearGhostCookie
 } = sessions;
 
 const {
   gymNum, GYM_PROMO_IDS, gymText, SESSION_GENDERS, sessionGender, gymSessions, gymCoaches,
   gymPromos, publicSampleGym, resolveGymForManager
-} = createGymHelpers({ db, isAdmin, json, readSession, record });
+} = createGymHelpers({ db, isAdmin, json, readSession, localAdmin, record });
 /* ---------- CSRF ---------- */
 const csrfOk = createCsrf({ origin: ORIGIN });
 const { challenges, putChallenge, takeChallenge, pairings, makePairCode } = createCeremonyStores({ crypto });
@@ -177,7 +179,7 @@ const routeDeps = {
   EMAIL_ERRORS, emailTaken, ensureDefaultEducationalArticles,
   EXERCISE_MEDIA_DIR, forClient, fs, ghostCookie, gymCoaches, gymNum,
   gymPromos, gymSessions, gymText, HASH_RE, hashPassword, hasPassword,
-  invalidateStateCache, INVITE_ONLY, isAdmin, json, lastSyncOf, LIMIT,
+  invalidateStateCache, INVITE_ONLY, isAdmin, json, lastSyncOf, LIMIT, localAdmin,
   livePresence, loadCheckinStore, loginTarget, makeGhostToken, makePairCode,
   makeSession, MAX_SUBS_PER_USER, MEDIA, MEDIA_BURST, MEDIA_LIMITS, MEDIA_ON,
   MEDIA_SWEEPS, mediaConfig, MediaError, mediaThrottle, moreOptions,
@@ -186,7 +188,7 @@ const routeDeps = {
   PASSWORD_LOGIN, passwordAttempt, passwordLength, passwordWayIn, path,
   phoneTaken, policyError, presence, proveOwner, publicCoach,
   publicSampleGym, publicUser, pushEndpointError, putChallenge, readBody,
-  readSession, readState, readStateCached, readStateStrict, record, records,
+  readHealthStore: loadHealthStore, readSession, readState, readStateCached, readStateStrict, record, records,
   requireAdmin, resolveGymForManager, RP_ID, RP_NAME, saveDb,
   scheduleRestTimer, seedDefaultEducationalArticles, sendMediaFile, sendPush,
   SESSION_DAYS, sessionCookie, sessionOf, sessions, sessionVersion,
@@ -195,24 +197,23 @@ const routeDeps = {
 };
 
 /* ---------- routes ---------- */
-// The order the tables merge in is the order they always did: a later table wins a shared key.
-const routes = Object.assign(
-  {},
-  ...[visionModelRoutes, workoutRoutes, exerciseRoutes, systemRoutes, billingRoutes,
-      contentRoutes, syncRoutes, challengeRoutes, pushRoutes, coachManagementRoutes,
-      coachingRoutes, gymRoutes, adminRoutes, accountRoutes, authRoutes].map(build => build(routeDeps)),
+/* One list, so the boot check and the merge see the same factories, in the order the tables always
+   merged: a later key wins, and the two guarded families stay absent — not refusing — when off. */
+const routeFactories = [
+  visionModelRoutes, workoutRoutes, exerciseRoutes, systemRoutes, billingRoutes,
+  contentRoutes, syncRoutes, challengeRoutes, pushRoutes, coachManagementRoutes,
+  coachingRoutes, gymRoutes, adminRoutes, accountRoutes, authRoutes,
+  ...(PASSWORD_LOGIN ? [passwordRoutes] : []),
+  coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes,
+  checkinRoutes, membershipRoutes, visionRoutes,
+  ...(MEDIA_ON ? [mediaApiRoutes] : [])
+];
 
-  // Absent entirely while PASSWORD_LOGIN is off, so each of them is a plain 404.
-  ...(PASSWORD_LOGIN ? [passwordRoutes(routeDeps)] : []),
+// A name a factory destructures that the bag does not carry used to answer as a TypeError on the
+// first request to that route. It now answers here, before the port is open.
+checkRouteDeps(routeFactories, routeDeps);
 
-  // The Coach and the four analysis features, all of them inert while unconfigured.
-  ...[coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes,
-      checkinRoutes, membershipRoutes, visionRoutes].map(build => build(routeDeps)),
-
-  // Absent, not refusing, when MEDIA_UPLOADS=0: a 404 is what a server from before the feature
-  // answers, and the client already treats that as "this server does not store them".
-  ...(MEDIA_ON ? [mediaApiRoutes(routeDeps)] : [])
-);
+const routes = Object.assign({}, ...routeFactories.map(build => build(routeDeps)));
 
 const router = createRouter(routes);
 

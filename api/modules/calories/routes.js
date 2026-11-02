@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getCalorieAiConfig, analyzeFoodImage, suggestMeal } from './engine.js';
 import { searchFoods, getFoodById, CATEGORIES } from './csv-loader.js';
+import { atomicWrite } from '../../durable.js';
+import { log } from '../../kernel/log.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,7 +25,7 @@ function loadFoods() {
       return cachedFoods;
     }
   } catch (err) {
-    console.error('[calorie-routes] Error reading foods.json:', err);
+    log.error('[calorie-routes] Error reading foods.json:', err);
   }
   return [];
 }
@@ -37,7 +39,7 @@ function loadCrowdsourceBarcodes() {
       return cachedCrowdsource;
     }
   } catch (err) {
-    console.error('[calorie-routes] Error reading crowdsource_barcodes.json:', err);
+    log.error('[calorie-routes] Error reading crowdsource_barcodes.json:', err);
   }
   cachedCrowdsource = {};
   return cachedCrowdsource;
@@ -55,10 +57,10 @@ function saveCrowdsourceBarcode(barcode, product) {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(CROWDSOURCE_BARCODES_FILE, JSON.stringify(data, null, 2), 'utf8');
+    atomicWrite(CROWDSOURCE_BARCODES_FILE, JSON.stringify(data, null, 2));
     return true;
   } catch (err) {
-    console.error('[calorie-routes] Error writing crowdsource_barcodes.json:', err);
+    log.error('[calorie-routes] Error writing crowdsource_barcodes.json:', err);
     return false;
   }
 }
@@ -106,7 +108,7 @@ export function calorieRoutes({ json, readBody, readSession }) {
           foods: result.foods
         });
       } catch (err) {
-        console.error('[calorie-routes] GET /api/calorie/foods error:', err);
+        log.error('[calorie-routes] GET /api/calorie/foods error:', err);
         return json(res, 500, { ok: false, error: err.message || 'خطا در بارگذاری پایگاه داده غذا' });
       }
     },
@@ -143,7 +145,7 @@ export function calorieRoutes({ json, readBody, readSession }) {
         const result = await analyzeFoodImage({ imageBase64, mealSlot, hint });
         return json(res, 200, result);
       } catch (err) {
-        console.error('[calorie-routes] scan error:', err);
+        log.error('[calorie-routes] scan error:', err);
         return json(res, 500, { ok: false, error: err.message || 'خطا در اسکن تصویر غذا' });
       }
     },
@@ -159,7 +161,7 @@ export function calorieRoutes({ json, readBody, readSession }) {
         const result = await suggestMeal({ targetKcal, remainingKcal, mealSlot, preferences });
         return json(res, 200, result);
       } catch (err) {
-        console.error('[calorie-routes] suggest error:', err);
+        log.error('[calorie-routes] suggest error:', err);
         return json(res, 500, { ok: false, error: err.message || 'خطا در دریافت پیشنهاد غذا' });
       }
     },

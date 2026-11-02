@@ -3,7 +3,7 @@
  * catalogue movement lookups, smart biomechanical substitutions, and 1RM overload math.
  */
 
-import { LIBRARY, LIB_BY_ID, libraryHas, libraryName } from '../coach/core/library.js';
+import { LIBRARY, LIB_BY_ID, libraryHas, libraryName } from '../exercises/library.js';
 import { searchExercises, getSmartSubstitutions } from './rag/knowledge-retriever.js';
 import { resolveToCatalogueId, checkInjuryContraindication } from './rag/guardrails.js';
 import { extractFullUserRagProfile } from './rag/user-data-reader.js';
@@ -68,7 +68,7 @@ export const ASSISTANT_TOOL_SCHEMAS = [
  * Deterministically executes a tool call and returns structured JSON result.
  */
 export async function executeTool(name, args = {}, context = {}) {
-  const { uid, clientContext } = context;
+  const { uid, clientContext, readHealthStore } = context;
 
   switch (name) {
     case 'lookup_catalogue_exercise': {
@@ -171,7 +171,7 @@ export async function executeTool(name, args = {}, context = {}) {
     }
 
     case 'get_biometric_recovery_status': {
-      const profile = extractFullUserRagProfile(uid, clientContext);
+      const profile = extractFullUserRagProfile(uid, clientContext, { readHealthStore });
       const raw = profile.raw || {};
 
       return {

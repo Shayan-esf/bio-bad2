@@ -2,7 +2,7 @@
    gym lookup. Moved out of server.js unchanged; the entry point hands the result to both. */
 
 export function createGymHelpers({
-  db, isAdmin, json, readSession, record
+  db, isAdmin, json, readSession, localAdmin, record
 }) {
   /* ---------- gym record normalisation ---------- */
   // 0 is a real value for a gym (a negotiable monthly fee, an empty hall, no coaches), so a
@@ -104,19 +104,17 @@ export function createGymHelpers({
   } : null);
 
   function resolveGymForManager(req, res, gymIdOverride = null) {
-    let user = readSession(req);
-    const remoteAddr = req.socket?.remoteAddress || '';
-    const isLoopback = remoteAddr === '127.0.0.1' || remoteAddr === '::1' || remoteAddr === '::ffff:127.0.0.1' || req.headers.host?.startsWith('localhost') || req.headers.host?.startsWith('127.0.0.1');
-    if (!user && isLoopback) {
-      user = db.users.find(isAdmin) || db.users[0] || { id: 'usr_admin', name: 'شایان (مدیر سیستم)', admin: true, adminRole: 'super_admin' };
-    }
+    // The session first, then the machine the API itself runs on — both answered by
+    // kernel/sessions.js, because a `Host: localhost` header is written by the caller and says
+    // nothing about where the request came from.
+    const user = readSession(req) || localAdmin(req);
     if (!user) {
       json(res, 401, { error: 'لطفاً ابتدا وارد حساب کاربری خود شوید' });
       return null;
     }
     db.gyms = db.gyms || [];
-    // If admin or loopback passes gymId query/body parameter, let them manage that specific gym:
-    if ((isAdmin(user) || isLoopback) && gymIdOverride) {
+    // An admin may name the gym they are acting for, in the query or the body:
+    if (isAdmin(user) && gymIdOverride) {
       const target = db.gyms.find(g => g.id === gymIdOverride);
       if (target) return { gym: target, user, isAdminActing: true };
     }
@@ -126,15 +124,15 @@ export function createGymHelpers({
       (user.phone && g.managerPhone && user.phone === g.managerPhone) ||
       (user.email && g.managerEmail && user.email.toLowerCase() === g.managerEmail.toLowerCase())
     );
-    // Fallback for admin or local testing if no specific gym linked: first active gym or first gym
-    if (!gym && (isAdmin(user) || isLoopback)) {
+    // An admin with no gym linked to their profile manages the first one in the list.
+    if (!gym && isAdmin(user)) {
       gym = db.gyms[0] || null;
     }
     if (!gym) {
       json(res, 403, { error: 'شما به عنوان مدیر هیچ مجموعه‌ای ثبت نشده‌اید' });
       return null;
     }
-    return { gym, user, isAdminActing: isAdmin(user) || isLoopback };
+    return { gym, user, isAdminActing: isAdmin(user) };
   }
 
   return {

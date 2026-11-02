@@ -31,6 +31,15 @@ export default function TabBar({ onStart }) {
   const trouble = useConnectionTrouble()
   const openSheet = useUI(s => s.openSheet)
   if (!user && !isGuest) return null
+
+  const isPanel = loc.pathname.startsWith('/admin') ||
+    loc.pathname.startsWith('/coach') ||
+    loc.pathname === '/trainer' ||
+    loc.pathname === '/settings/trainees' ||
+    loc.pathname.startsWith('/gym-portal') ||
+    loc.pathname.startsWith('/gym')
+  if (isPanel) return null
+
   const cur = loc.pathname.split('/')[1] || 'home'
   const on = k =>
     cur === k ||

@@ -9,6 +9,7 @@ import {
 } from '@domains/health/lib/readiness/readiness-model.js'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import DateStrip from '@shared/ui/DateStrip.jsx'
 import {
   HealthSyncStatusCard,
   MuscleRecoveryHeatmapCard,
@@ -84,6 +85,17 @@ export default function ReadinessDetailView() {
           </button>
         }
       />
+
+      {/* Date Navigator */}
+      <div className="mb-4">
+        <DateStrip
+          selectedIso={currentIso}
+          onSelectIso={setCurrentIso}
+          S={S}
+          tone="mint"
+          icon="calendar"
+        />
+      </div>
 
       {/* 2. Hero Biological Battery Energy Card */}
       <section className="card card-activity p-5 mb-4 relative overflow-hidden bg-gradient-to-br from-emerald-500/[0.08] via-sky-500/[0.04] to-[var(--surface)] border border-emerald-500/20 dark:border-emerald-400/20 shadow-xs">

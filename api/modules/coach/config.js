@@ -26,11 +26,27 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { atomicWrite } from '../../durable.js';
+import { createDocumentStore } from '../../store/document.js';
 import { HTTP_PROVIDERS, baseUrlFor } from './core/providers.js';
 import { MAX_OUTPUT_TOKENS } from './core/adapters/http.js';
+import { dataDir, envValue, envFlag } from '../../kernel/config.js';
 
-const DATA = process.env.DATA_DIR || '/data';
-const FILE = path.join(DATA, 'coach.json');
+const DATA = dataDir();
+
+/* One instance-wide file, DATA/coach.json, at 0600: the settings the admin dashboard edits. The
+   factory only owns the path, the read-fallback and the durable write; everything below — the
+   one-way lift of a single legacy credential onto the per-provider maps — is this file's business
+   and stays exactly where it was. An absent or unparseable file is "the Coach is off", said by
+   DEFAULTS, which is why the read stays silent. */
+const settings = createDocumentStore({
+  dataDir: DATA,
+  prefix: 'coach',
+  singleton: true,
+  mode: 0o600,
+  log: null,
+  shape: value => value || {}
+});
 
 /* Where a provider runtime that manages its own credential cache is allowed to keep it.
  *
@@ -41,8 +57,8 @@ const FILE = path.join(DATA, 'coach.json');
  *
  * So the runtime gets its own mount, and the backup instructions stay true rather than being
  * quietly wrong about what they capture. */
-export const CREDENTIAL_HOME = process.env.COACH_CREDENTIAL_DIR || '/coach-auth';
-export const COACH_DISABLED = /^(1|true|yes|on)$/i.test(process.env.COACH_DISABLED || '');
+export const CREDENTIAL_HOME = envValue('COACH_CREDENTIAL_DIR', '/coach-auth');
+export const COACH_DISABLED = envFlag('COACH_DISABLED');
 
 // Providers this build can drive. `runtime` is what the adapter runs. Adding one is an adapter
 // file plus a row here — nothing else in the codebase branches on provider identity. The real
@@ -136,15 +152,9 @@ export function decrypt(blob) {
 /* ---------- load / save ---------- */
 
 let cache = null;
-function atomicWrite(file, content, mode) {
-  const tmp = file + '.tmp';
-  fs.writeFileSync(tmp, content, mode ? { mode } : undefined);
-  fs.renameSync(tmp, file);
-}
 export function load() {
   if (cache) return cache;
-  let stored = {};
-  try { stored = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { /* absent = feature off */ }
+  const stored = settings.load(null);
   cache = { ...DEFAULTS, ...stored, caps: { ...DEFAULTS.caps, ...(stored.caps || {}) } };
 
   // Until v1.2.11 this file held ONE credential, ONE model and ONE binding — for whichever
@@ -174,7 +184,7 @@ export function load() {
 export function save(patch) {
   const next = { ...load(), ...patch };
   cache = next;
-  atomicWrite(FILE, JSON.stringify(next, null, 2), 0o600);
+  settings.save(null, next);
   return next;
 }
 // Test seam: forget the in-memory copy so the next load() re-reads from disk.
@@ -332,7 +342,7 @@ export function publicConfig() {
 
 /**
  * The environment a job's provider process gets. Deliberately built from nothing rather than
- * filtered from process.env: the child must not inherit RP_ID, ADMIN_UIDS, VAPID material or
+ * filtered from the inherited environment: the child must not inherit RP_ID, ADMIN_UIDS, VAPID material or
  * anything else this server happens to hold. The credential is passed in already resolved, so
  * this function never decides whose account is being spent.
  */

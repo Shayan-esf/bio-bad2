@@ -1,6 +1,9 @@
 # openGym HTTP API: hand-written OpenAPI 3.1 spec.
-# Source of truth: api/server.js (a single framework-free Node file). Every route the
-# server registers is documented here; if you add a route there, add it here too.
+# Source of truth: the route tables under api/modules (server.js and kernel/router.js only mount
+# them). Every route the server registers is documented here; a new route gets an entry here too.
+# test/fixtures/openapi-untracked.json is the Phase 6 backlog and it is empty: it may not gain a
+# line. Scripts that check this: scripts/route-inventory.mjs --check, scripts/openapi-surface.mjs.
+# After editing this file, regenerate the page with node scripts/build-api-docs.mjs (repo root).
 # Browsable version: https://opengym.ch/api.html
 openapi: 3.1.0
 
@@ -1659,6 +1662,7 @@ paths:
   /api/data/rev:
     get:
       tags: [data]
+      operationId: getDataRevision
       summary: Current revision of the caller's profile state
       description: |
         The `rev` that `GET /api/data` would return, without the document. Signed-in clients poll
@@ -1677,12 +1681,6 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /api/media/{hash}:
-    parameters:
-      - name: hash
-        in: path
-        required: true
-        description: The SHA-256 of the file's bytes, 64 lowercase hex characters.
-        schema: { type: string, pattern: '^[0-9a-f]{64}$' }
     get:
       tags: [media]
       operationId: getMedia
@@ -1700,6 +1698,12 @@ paths:
         No `Range` and no `ETag`: the app downloads a file once, checks it against its hash and
         keeps it. A paired phone fetches with its bearer token; `<img src>` cannot carry one.
         Not throttled.
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          description: The SHA-256 of the file's bytes, 64 lowercase hex characters.
+          schema: { type: string, pattern: '^[0-9a-f]{64}$' }
       responses:
         '200':
           description: The file.
@@ -1761,6 +1765,12 @@ paths:
           video/mp4: { schema: { type: string, format: binary } }
           video/quicktime: { schema: { type: string, format: binary } }
           video/webm: { schema: { type: string, format: binary } }
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          description: The SHA-256 of the file's bytes, 64 lowercase hex characters.
+          schema: { type: string, pattern: '^[0-9a-f]{64}$' }
       responses:
         '201':
           description: Stored.
@@ -1931,22 +1941,6 @@ paths:
               example: { error: "too many uploads, try again later", code: "locked", retryAfter: 1200 }
 
   /api/exercise-media/{file}:
-    parameters:
-      - name: file
-        in: path
-        required: true
-        description: >-
-          The bare filename inside `DATA_DIR/exercise-media`, matched against the raw path: letters,
-          digits, underscore, dot and hyphen only. A percent sign, a space or a slash never reaches
-          this route at all — the router does not match it and the request is answered by the
-          catch-all 404, `{ error: not found }`, which is not this route's answer.
-        schema: { type: string, pattern: '^[A-Za-z0-9_.-]+$' }
-      - name: Range
-        in: header
-        required: false
-        description: >-
-          A single byte range, honoured in the partial and idiosyncratic way described below.
-        schema: { type: string }
     get:
       tags: [catalogue, media]
       operationId: getExerciseMediaFile
@@ -2009,6 +2003,22 @@ paths:
         the same path. On an instance running with `MEDIA_UPLOADS=0` this route is not mounted at
         all, and every name answers the catch-all 404.
       security: []
+      parameters:
+        - name: file
+          in: path
+          required: true
+          description: >-
+            The bare filename inside `DATA_DIR/exercise-media`, matched against the raw path: letters,
+            digits, underscore, dot and hyphen only. A percent sign, a space or a slash never reaches
+            this route at all — the router does not match it and the request is answered by the
+            catch-all 404, `{ error: not found }`, which is not this route's answer.
+          schema: { type: string, pattern: '^[A-Za-z0-9_.-]+$' }
+        - name: Range
+          in: header
+          required: false
+          description: >-
+            A single byte range, honoured in the partial and idiosyncratic way described below.
+          schema: { type: string }
       responses:
         '200':
           description: >-
@@ -3200,6 +3210,7 @@ paths:
   /api/coach/profile-request:
     get:
       tags: [coach]
+      operationId: getCoachProfileRequest
       summary: Retrieve coach profile update requests
       responses:
         '200':
@@ -3209,6 +3220,7 @@ paths:
               schema: { type: object }
     post:
       tags: [coach]
+      operationId: submitCoachProfileRequest
       summary: Submit a coach profile and pricing update request
       requestBody:
         required: true
@@ -3839,6 +3851,7 @@ paths:
   /api/admin/coach-profile-requests:
     get:
       tags: [admin, coach]
+      operationId: adminCoachProfileRequestsList
       summary: List all coach profile update requests for admin review
       responses:
         '200':
@@ -3851,6 +3864,7 @@ paths:
   /api/admin/coach-profile-requests/action:
     post:
       tags: [admin, coach]
+      operationId: adminCoachProfileRequestsAction
       summary: Admin action (approve/reject) on a coach profile update request
       requestBody:
         required: true
@@ -5260,7 +5274,7 @@ paths:
                   description: Omit to create — then it is `sys_plan_` plus 8 hex characters.
                 name: { type: string, description: Trimmed; empty after trimming is the 400. }
                 nameEn: { type: string }
-                about: { type: string, description: `description` is accepted as its other name. }
+                about: { type: string, description: '`description` is accepted as its other name.' }
                 level: { type: string, default: intermediate, description: Lowercased as stored. }
                 goal: { type: string, default: hypertrophy, description: Lowercased as stored. }
                 days:
@@ -5419,7 +5433,7 @@ paths:
                 nameFa: { type: string }
                 nameEn: { type: string }
                 slug: { type: string }
-                desc: { type: string, description: `description` is accepted as its other name. }
+                desc: { type: string, description: '`description` is accepted as its other name.' }
                 color: { type: string, default: '#8b5cf6', description: Sent as-is, not trimmed — keep it a quoted hex value. }
                 icon: { type: string, default: dumbbell, description: Icon name, sent as-is. }
                 routineCount: { type: integer, default: 0 }
@@ -5518,7 +5532,7 @@ paths:
               required: [traineeId, routineName]
               properties:
                 traineeId: { type: string, description: Trimmed; empty after trimming is the first 400. }
-                routineName: { type: string, description: `name` is accepted as its other name. }
+                routineName: { type: string, description: '`name` is accepted as its other name.' }
                 traineeName: { type: string, description: Only used when the trainee row has to be made. Default `ورزشکار`. }
                 traineePhone: { type: string }
                 goal: { type: string, description: Only when the trainee has none. Default `هایپرتروفی و تناسب اندام`. }
@@ -5988,7 +6002,7 @@ paths:
           application/json:
             schema:
               type: object
-                      properties:
+              properties:
                 id: { type: string }
                 code: { type: string }
       responses:
@@ -6107,7 +6121,7 @@ paths:
                   items: { type: string }
                   description: Lower-cased as stored; anything not an array stores as none.
                 active: { type: boolean, default: true, description: Only an explicit false turns a new coupon off. }
-                desc: { type: string, description: `description` is accepted as its other name. }
+                desc: { type: string, description: '`description` is accepted as its other name.' }
                 redeemedBy: { type: array, items: { type: object }, description: Read back from the stored row when that row has one. }
       responses:
         '200':
@@ -9290,17 +9304,6 @@ paths:
               schema: { $ref: '#/components/schemas/CalorieFailure' }
 
   /api/calorie/foods/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: >-
-          A food id. Anything matching `[A-Za-z0-9_.-]+` reaches the handler; a name with a space, a Persian
-          character, or a slash never matches the route at all and answers with the API's generic 404 rather than
-          this route's message. Both spellings resolve for CSV rows, because the lookup map is keyed twice —
-          `f_2159` and `2159` are the same chicken. Curated and athletic rows are keyed only by their own id, and
-          their ids are not numeric, so the bare form is meaningless for them.
-        schema: { type: string, pattern: '^[A-Za-z0-9_.-]+$' }
     get:
       tags: [nutrition]
       operationId: calorieFoodById
@@ -9319,6 +9322,17 @@ paths:
 
         A barcode cached by `POST /api/calorie/barcode` is **not** in this database and cannot be fetched by this
         route; the two surfaces do not connect.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: >-
+            A food id. Anything matching `[A-Za-z0-9_.-]+` reaches the handler; a name with a space, a Persian
+            character, or a slash never matches the route at all and answers with the API's generic 404 rather than
+            this route's message. Both spellings resolve for CSV rows, because the lookup map is keyed twice —
+            `f_2159` and `2159` are the same chicken. Curated and athletic rows are keyed only by their own id, and
+            their ids are not numeric, so the bare form is meaningless for them.
+          schema: { type: string, pattern: '^[A-Za-z0-9_.-]+$' }
       responses:
         '200':
           description: '`{ ok: true, food }`.'
@@ -9512,16 +9526,6 @@ paths:
               schema: { $ref: '#/components/schemas/CalorieFailure' }
 
   /api/calorie/barcode/{code}:
-    parameters:
-      - name: code
-        in: path
-        required: true
-        description: >-
-          The barcode as scanned. The router admits `[A-Za-z0-9_.-]+`, and the handler then strips every character
-          that is not a digit — so `4901234567890`, `4901-2345-6789` and `4901234567890.` all look up the same
-          product, while one that is digits **and** letters (`abc123`) loses its letters and looks up `123`. A code
-          left with nothing after stripping answers `400`, not the `404` of an unknown product.
-        schema: { type: string, pattern: '^[A-Za-z0-9_.-]+$' }
     get:
       tags: [nutrition]
       operationId: calorieBarcodeLookup
@@ -9561,6 +9565,16 @@ paths:
         failure, a malformed JSON body — all are swallowed without a log line and fall through to
         «محصول با این بارکد یافت نشد». A client cannot tell "no such product" from "the internet was down for four
         seconds", and the app shows the same empty result either way.
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: >-
+            The barcode as scanned. The router admits `[A-Za-z0-9_.-]+`, and the handler then strips every character
+            that is not a digit — so `4901234567890`, `4901-2345-6789` and `4901234567890.` all look up the same
+            product, while one that is digits **and** letters (`abc123`) loses its letters and looks up `123`. A code
+            left with nothing after stripping answers `400`, not the `404` of an unknown product.
+          schema: { type: string, pattern: '^[A-Za-z0-9_.-]+$' }
       responses:
         '200':
           description: >-
@@ -9924,6 +9938,41 @@ paths:
               schema: { $ref: '#/components/schemas/HealthFailure' }
         '500':
           description: 'The read threw.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthFailure' }
+
+  /api/health-metrics/fat-burn:
+    get:
+      tags: [health]
+      operationId: healthMetricsFatBurn
+      summary: 'Metabolic zone partition, fat oxidation grams, and quality score'
+      description: >-
+        Analyzes discrete heart rate telemetry records against Karvonen Heart Rate Reserve (HRR)
+        to determine active minutes spent in Zone 2 (optimal fat oxidation) vs other metabolic zones.
+      parameters:
+        - { name: date, in: query, schema: { type: string }, description: 'Local ISO date (YYYY-MM-DD).' }
+        - { name: fromTime, in: query, schema: { type: integer }, description: 'Epoch ms start window.' }
+        - { name: toTime, in: query, schema: { type: integer }, description: 'Epoch ms end window.' }
+      responses:
+        '200':
+          description: 'Fat burn metabolic analysis JSON.'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, date, analysis]
+                properties:
+                  ok: { type: boolean, const: true }
+                  date: { type: string }
+                  analysis: { type: object }
+        '401':
+          description: 'No session.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthFailure' }
+        '500':
+          description: 'Server computation failure.'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/HealthFailure' }
@@ -14216,7 +14265,7 @@ components:
         `admin/articles/save` writes the fields it is sent; a brand-new article gets `views`
         and `likes` at zero and `publishedAt` with the rest of the timestamps.
       properties:
-        id: { type: string, description: Server-made: `art_` plus 8 hex characters. }
+        id: { type: string, description: 'Server-made: `art_` plus 8 hex characters.' }
         title: { type: string }
         slug:
           type: string
@@ -14266,7 +14315,7 @@ components:
         coach pages render. Not the AI Coach — that is `AdminCoach`. Prices are in toman, and
         `coaches/save` keeps the three headline figures and the `packages` tiers in step.
       properties:
-        id: { type: string, description: Server-made on a new coach: `c_` plus 8 hex characters. }
+        id: { type: string, description: 'Server-made on a new coach: `c_` plus 8 hex characters.' }
         name: { type: string }
         specialty: { type: string, description: 'e.g. "بدنسازی و تناسب اندام".' }
         phone: { type: string }
@@ -14546,7 +14595,7 @@ components:
         `usedCount` and appends to `redeemedBy`.
       required: [id, code, tier, active]
       properties:
-        id: { type: string, description: Server-made: `sc_` plus 8 hex characters. }
+        id: { type: string, description: 'Server-made: `sc_` plus 8 hex characters.' }
         code:
           type: string
           description: >-
@@ -16306,6 +16355,12 @@ components:
         sleepScore:
           type: number
           description: 'The only clamped field: `min(100, max(0, …))`. A batch sending 250 stores 100 rather than rejecting it.'
+        deepSleepMinutes: { type: number, description: 'Duration in deep sleep, floored at zero.' }
+        remSleepMinutes: { type: number, description: 'Duration in REM sleep, floored at zero.' }
+        lightSleepMinutes: { type: number, description: 'Duration in light or core sleep, floored at zero.' }
+        awakeMinutes: { type: number, description: 'Duration awake during sleep period, floored at zero.' }
+        sleepEfficiency: { type: number, description: 'Sleep efficiency percentage (0-100).' }
+        inBedMinutes: { type: number, description: 'Total time in bed, floored at zero.' }
         restingHeartRate: { type: number, description: '`Number(x) || 0` — a 0 here is indistinguishable from a synced `abc`, and both are excluded from the summary average.' }
         hrvRmssd: { type: number }
         vo2Max: { type: number, description: 'Daily value; a `records.vo2_max` bucket is also read as a fallback by `latest`.' }
@@ -16458,6 +16513,12 @@ components:
           type: [number, 'null']
           description: 'The newest day''s figure, else the latest session''s `durationMinutes` — which may be a night belonging to a different wake date.'
         sleepScore: { type: [number, 'null'] }
+        deepSleepMinutes: { type: [number, 'null'], description: 'Deep sleep minutes, day else latest session.' }
+        remSleepMinutes: { type: [number, 'null'], description: 'REM sleep minutes, day else latest session.' }
+        lightSleepMinutes: { type: [number, 'null'], description: 'Light sleep minutes, day else latest session.' }
+        awakeMinutes: { type: [number, 'null'], description: 'Awake minutes during sleep, day else latest session.' }
+        sleepEfficiency: { type: [number, 'null'], description: 'Sleep efficiency percentage, day else latest session.' }
+        inBedMinutes: { type: [number, 'null'], description: 'Time in bed, day else latest session.' }
         weightKg:
           type: [number, 'null']
           description: 'Day, else a `records.weight` row''s `kg`, else its `weightKg`.'

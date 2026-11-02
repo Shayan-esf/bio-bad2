@@ -214,7 +214,67 @@ export function resolveHealthTelemetry({
   if (sleepDurationMinutes == null && bLatest.sleepMinutes != null) {
     hasSleep = true
     sleepDurationMinutes = Math.round(Number(bLatest.sleepMinutes))
+  } else if (sleepDurationMinutes == null && backendData?.latestSleep?.durationMinutes != null) {
+    hasSleep = true
+    sleepDurationMinutes = Math.round(Number(backendData.latestSleep.durationMinutes))
   }
+  if (deepMinutes == null) {
+    if (bLatest.deepSleepMinutes != null) {
+      deepMinutes = Math.round(Number(bLatest.deepSleepMinutes))
+    } else if (backendData?.latestSleep?.deepMinutes != null) {
+      deepMinutes = Math.round(Number(backendData.latestSleep.deepMinutes))
+    }
+  }
+  if (remMinutes == null) {
+    if (bLatest.remSleepMinutes != null) {
+      remMinutes = Math.round(Number(bLatest.remSleepMinutes))
+    } else if (backendData?.latestSleep?.remMinutes != null) {
+      remMinutes = Math.round(Number(backendData.latestSleep.remMinutes))
+    }
+  }
+  if (lightMinutes == null) {
+    if (bLatest.lightSleepMinutes != null) {
+      lightMinutes = Math.round(Number(bLatest.lightSleepMinutes))
+    } else if (backendData?.latestSleep?.lightMinutes != null) {
+      lightMinutes = Math.round(Number(backendData.latestSleep.lightMinutes))
+    }
+  }
+  if (awakeMinutes == null) {
+    if (bLatest.awakeMinutes != null) {
+      awakeMinutes = Math.round(Number(bLatest.awakeMinutes))
+    } else if (backendData?.latestSleep?.awakeMinutes != null) {
+      awakeMinutes = Math.round(Number(backendData.latestSleep.awakeMinutes))
+    }
+  }
+
+  // Fallback: calculate from backendData.latestSleep.stages if present
+  if ((deepMinutes == null || remMinutes == null) && Array.isArray(backendData?.latestSleep?.stages) && backendData.latestSleep.stages.length > 0) {
+    deepMinutes = 0
+    remMinutes = 0
+    lightMinutes = 0
+    awakeMinutes = 0
+    for (const st of backendData.latestSleep.stages) {
+      const sStart = Number(st.start || st.startTime || 0)
+      const sEnd = Number(st.end || st.endTime || 0)
+      const mins = st.durationMinutes != null
+        ? Math.max(0, Math.round(Number(st.durationMinutes)))
+        : (sEnd > sStart ? Math.max(0, Math.round((sEnd - sStart) / 60000)) : 0)
+      const stageType = String(st.stage || st.type || '').toLowerCase()
+      if (stageType.includes('deep')) deepMinutes += mins
+      else if (stageType.includes('rem')) remMinutes += mins
+      else if (stageType.includes('awake') || stageType.includes('out_of_bed')) awakeMinutes += mins
+      else lightMinutes += mins
+    }
+  }
+
+  const sleepEfficiency = bLatest.sleepEfficiency != null
+    ? Math.round(Number(bLatest.sleepEfficiency))
+    : (backendData?.latestSleep?.sleepEfficiency != null
+      ? Math.round(Number(backendData.latestSleep.sleepEfficiency))
+      : (sleepDurationMinutes && ((deepMinutes || 0) + (remMinutes || 0) + (lightMinutes || 0) > 0)
+        ? Math.min(100, Math.round((((deepMinutes || 0) + (remMinutes || 0) + (lightMinutes || 0)) / Math.max(1, sleepDurationMinutes)) * 100))
+        : null))
+
   const sleepScore = sleepDurationMinutes != null
     ? (bLatest.sleepScore != null ? Number(bLatest.sleepScore) : calculateSleepScore(sleepDurationMinutes, deepMinutes || 0, remMinutes || 0))
     : null
@@ -337,6 +397,9 @@ export function resolveHealthTelemetry({
       maxBpm,
       status: heartStatus,
       hasData: hasHeartRate,
+      samples: (Array.isArray(vit.heartRate) && vit.heartRate.length > 0)
+        ? vit.heartRate
+        : (Array.isArray(backendData?.samples?.heartRate) ? backendData.samples.heartRate : null),
     },
     hrv: {
       hrvMs,
@@ -352,6 +415,7 @@ export function resolveHealthTelemetry({
       remMinutes,
       lightMinutes,
       awakeMinutes,
+      efficiency: sleepEfficiency,
       hasData: hasSleep,
     },
     calories: {

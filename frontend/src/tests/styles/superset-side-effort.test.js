@@ -14,8 +14,9 @@ import { resolve } from 'node:path'
 const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
 
 // The inside of one @media block, by brace depth (same helper shape as list-columns.test.js).
+// index.css puts a space before the opening brace, so the block is found by pattern.
 function mediaBody(query) {
-  const at = css.indexOf(`@media ${query}{`)
+  const at = css.search(new RegExp(`@media\\s*${query.replace(/[()]/g, c => '\\' + c)}\\s*\\{`))
   expect(at, query).toBeGreaterThanOrEqual(0)
   let depth = 0
   const open = css.indexOf('{', at)

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -113,6 +113,26 @@ export default function SleepTrackerView() {
           </button>
         }
       />
+
+      {/* Mode Switcher: Health Connect vs Manual Self-Report */}
+      <div className="flex items-center p-1 rounded-2xl bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.06] mb-4">
+        <button
+          type="button"
+          onClick={() => nav('/sleep')}
+          className="flex-1 py-2 px-3 rounded-xl text-[12px] font-bold text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+        >
+          <span className="w-2 h-2 rounded-full bg-sky-500" />
+          <span>{isFa ? 'تله‌متری سنسور ساعت (Health Connect)' : 'Health Connect Stream'}</span>
+        </button>
+
+        <button
+          type="button"
+          className="flex-1 py-2 px-3 rounded-xl text-[12px] font-black bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-xs flex items-center justify-center gap-1.5 transition-all"
+        >
+          <Icon name="pencil" style={{ fontSize: 12 }} />
+          <span>{isFa ? 'ثبت خوداظهاری سنتی' : 'Self-Report Tracker'}</span>
+        </button>
+      </div>
 
       {/* Feature Unlock Gate if sleep target was skipped in questionnaire */}
       {!hasSleepProfile && (

@@ -35,7 +35,7 @@ export default function AssistantHistorySheet({
               {isFa ? 'تاریخچه گفتگوهای ورزشی' : 'Chat History'}
             </h3>
             {chatSessions.length > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 font-mono text-[11px] font-black">
+              <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-mono text-[11px] font-black">
                 {formatDigits(chatSessions.length)}
               </span>
             )}
@@ -51,8 +51,8 @@ export default function AssistantHistorySheet({
                 }}
                 className={`text-[12px] font-black px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                   isSelectionMode
-                    ? 'bg-purple-600 text-white'
-                    : 'text-purple-600 dark:text-purple-400 hover:bg-purple-500/10'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-blue-600 dark:text-blue-400 hover:bg-blue-500/10'
                 }`}
               >
                 {isSelectionMode ? (isFa ? 'لغو انتخاب' : 'Cancel') : (isFa ? 'انتخاب و حذف' : 'Select')}
@@ -71,11 +71,11 @@ export default function AssistantHistorySheet({
 
         {/* Multi-Selection Control Bar */}
         {isSelectionMode && chatSessions.length > 0 && (
-          <div className="py-2.5 px-3 my-2 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-between gap-2 animate-fade-in">
+          <div className="py-2.5 px-3 my-2 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between gap-2 animate-fade-in">
             <button
               type="button"
               onClick={handleSelectAll}
-              className="text-[12px] font-black text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+              className="text-[12px] font-black text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
               {selectedSessionIds.length === chatSessions.length
                 ? (isFa ? 'لغو انتخاب همه' : 'Deselect all')
@@ -124,9 +124,9 @@ export default function AssistantHistorySheet({
                   }}
                   className={`w-full p-3 rounded-2xl flex items-center justify-between text-start transition-all cursor-pointer border ${
                     isCurrent && !isSelectionMode
-                      ? 'bg-purple-500/15 border-purple-500/30'
+                      ? 'bg-blue-500/15 border-blue-500/30'
                       : isSelected
-                      ? 'bg-purple-500/10 border-purple-500/40'
+                      ? 'bg-blue-500/10 border-blue-500/40'
                       : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04] border-transparent'
                   }`}
                 >
@@ -134,7 +134,7 @@ export default function AssistantHistorySheet({
                     {isSelectionMode && (
                       <div className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
-                          ? 'bg-purple-600 border-purple-600 text-white'
+                          ? 'bg-blue-600 border-blue-600 text-white'
                           : 'border-black/20 dark:border-white/20'
                       }`}>
                         {isSelected && <Icon name="check" style={{ fontSize: 11 }} />}

@@ -1,20 +1,49 @@
-import { DAYN, exCount, trRoutineName } from '@shared/lib/i18n/format.js'
+import { DAYN, exCount, trRoutineName, startOfWeek, weekDayOffset, isoOf, todayISO, SATURDAY, weekStartOf, fmtDate } from '@shared/lib/i18n/format.js'
 import { t, tn } from '@shared/lib/i18n/i18n.js'
-import { dayAssignSheet } from '@app/sheets.jsx'
+import { dayAssignSheet, workoutDetailSheet } from '@app/sheets.jsx'
 import { glyphOf } from '@app/lib/glyphs.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { AnimatePresence, motion } from 'framer-motion'
 import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
+import { useStore } from '@store/core/useStore.js'
+import { setsDone } from '@domains/workout/lib/history/history.js'
 
-export const dayRow = (d, rs, { checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }) => {
+export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }) => {
     const hasWorkout = rs && rs.length > 0
     const primaryRoutine = hasWorkout ? rs[0] : null
     const isCardio = checkCardio(primaryRoutine)
     const isWarmup = checkWarmup(primaryRoutine)
+
+    const st = S || useStore.getState?.()?.S
+    const ws = isFa && st?.weekStart !== 0 ? SATURDAY : weekStartOf(st)
+    const currentWeekStart = startOfWeek(todayISO(), ws)
+    const offsetDays = weekDayOffset(d, ws)
+    const dayDate = new Date(currentWeekStart)
+    dayDate.setDate(currentWeekStart.getDate() + offsetDays)
+    const dayIso = isoOf(dayDate)
+
+    const allWorkouts = st?.workouts || []
+    const workoutsOnDay = allWorkouts.filter(w => w?.d === dayIso)
+    let completedWorkout = workoutsOnDay.length > 0 ? workoutsOnDay[workoutsOnDay.length - 1] : null
+
+    if (!completedWorkout && hasWorkout) {
+      const routineIds = new Set(rs.map(r => r.id))
+      completedWorkout = allWorkouts.slice().reverse().find(w => {
+        if (!w?.d) return false
+        const wDay = new Date(w.d + 'T12:00:00').getDay()
+        if (wDay !== d) return false
+        const wRoutines = Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]
+        return wRoutines.some(id => routineIds.has(id))
+      }) || null
+    }
+
+    const isCompleted = !!completedWorkout
     const color = isCardio ? 'mint' : isWarmup ? 'peach' : (primaryRoutine ? squircleColor(primaryRoutine) : 'slate')
 
-    const glowStyle = hasWorkout
+    const glowStyle = isCompleted
+      ? 'var(--glow-activity, #dcfce7)'
+      : hasWorkout
       ? (isCardio
           ? 'var(--glow-activity, #dcfce7)'
           : isWarmup
@@ -27,7 +56,9 @@ export const dayRow = (d, rs, { checkCardio, checkWarmup, expandedDays, handlePo
             }[color] || 'var(--glow-sleep, #f3e8ff)')
       : 'var(--glow-sleep, #f3e8ff)'
 
-    const cardBorderClass = hasWorkout
+    const cardBorderClass = isCompleted
+      ? 'border-emerald-500/40 dark:border-emerald-400/35 ring-1 ring-emerald-500/20 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.12)]'
+      : hasWorkout
       ? (isCardio
           ? 'border-emerald-500/35 dark:border-emerald-400/30 ring-1 ring-emerald-500/15 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.08)]'
           : isWarmup
@@ -91,15 +122,15 @@ export const dayRow = (d, rs, { checkCardio, checkWarmup, expandedDays, handlePo
         />
 
         {/* Atmospheric Material Gradient Texture */}
-        {hasWorkout && isCardio && (
+        {isCompleted ? (
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.06] via-teal-500/[0.03] to-transparent" />
+        ) : hasWorkout && isCardio ? (
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.04] via-teal-500/[0.02] to-transparent" />
-        )}
-        {hasWorkout && isWarmup && (
+        ) : hasWorkout && isWarmup ? (
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] via-orange-500/[0.02] to-transparent" />
-        )}
-        {!hasWorkout && (
+        ) : !hasWorkout ? (
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-500/[0.025] via-slate-500/[0.015] to-transparent" />
-        )}
+        ) : null}
 
         <div className="relative flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -125,7 +156,14 @@ export const dayRow = (d, rs, { checkCardio, checkWarmup, expandedDays, handlePo
                   </span>
                 )}
 
-                {!hasWorkout && (
+                {isCompleted && (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-lg border border-emerald-500/25 shrink-0">
+                    <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
+                    <span>{isFa ? 'تکمیل شد' : t('Completed')}</span>
+                  </span>
+                )}
+
+                {!hasWorkout && !isCompleted && (
                   <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded-lg border border-slate-500/20 shrink-0">
                     {isFa ? 'استراحت' : t('Rest day')}
                   </span>
@@ -201,6 +239,75 @@ export const dayRow = (d, rs, { checkCardio, checkWarmup, expandedDays, handlePo
               className="overflow-hidden"
               onClick={e => e.stopPropagation()}
             >
+              {/* Completed Workout Confirmation Banner & Report Links */}
+              {isCompleted && completedWorkout && (
+                <div className="p-3.5 mt-1.5 mb-2 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/5 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                      <Icon name="checkCircle" style={{ fontSize: 18 }} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">
+                          {isFa ? 'تمرین این روز با موفقیت تکمیل شد' : t('Workout completed!')}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9.5px] font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                          <Icon name="check" style={{ fontSize: 9 }} />
+                          <span>{isFa ? 'تأیید شد' : t('Done')}</span>
+                        </span>
+                      </div>
+                      <div className="text-[10.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5 flex-wrap">
+                        {completedWorkout.d && (
+                          <span>
+                            {isFa ? `ثبت‌شده در ${fmtDate(completedWorkout.d, true)}` : fmtDate(completedWorkout.d, true)}
+                          </span>
+                        )}
+                        {setsDone(completedWorkout) > 0 && (
+                          <>
+                            <span className="opacity-40">•</span>
+                            <span>{isFa ? `${toPersianDigits(setsDone(completedWorkout))} ست انجام‌شده` : `${setsDone(completedWorkout)} sets`}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                    <button
+                      type="button"
+                      onClick={e => {
+                        e.stopPropagation()
+                        if (typeof workoutDetailSheet === 'function') {
+                          workoutDetailSheet(completedWorkout)
+                        }
+                      }}
+                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border border-emerald-500/25 shadow-2xs"
+                      title={isFa ? 'مشاهده و خروجی گزارش جلسه تمرین' : t('View and export session report')}
+                    >
+                      <Icon name="documentText" style={{ fontSize: 12 }} />
+                      <span>{isFa ? 'گزارش و خروجی' : t('Export Report')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={e => {
+                        e.stopPropagation()
+                        if (typeof nav === 'function') {
+                          nav('/history')
+                        } else {
+                          window.location.hash = '#/history'
+                        }
+                      }}
+                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border-0 shadow-2xs"
+                      title={isFa ? 'رفتن به صفحه تاریخچه و گزارش‌ها' : t('Go to history page')}
+                    >
+                      <Icon name="arrowUpRight" style={{ fontSize: 12 }} />
+                      <span>{isFa ? 'صفحه تاریخچه' : t('History')}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {hasWorkout ? (
                 <div className="flex flex-col gap-3 pt-2">
                   {rs.map(r => (

@@ -3,6 +3,8 @@
    markdown, so their indentation is part of the data. seedStore runs once, right after the
    store is loaded, and reports whether the gym seed changed the store. */
 
+import { envValue } from '../kernel/config.js';
+
 const COACH_SEED = [
   {
     id: 'c_1',
@@ -756,27 +758,27 @@ const AI_CONFIG_SEED = {
   activeProvider: 'gemini',
   providers: {
     gemini: {
-      key: process.env.GEMINI_API_KEY || 'sk-96937840db2cb11f-lr26wh-c1077fbd',
-      baseUrl: process.env.GEMINI_BASE_URL || 'http://127.0.0.1:30128/v1',
+      key: envValue('GEMINI_API_KEY', 'sk-96937840db2cb11f-lr26wh-c1077fbd'),
+      baseUrl: envValue('GEMINI_BASE_URL', 'http://127.0.0.1:30128/v1'),
       model: 'gemini-3.8-flash-low',
     },
     openai: {
-      key: process.env.OPENAI_API_KEY || '',
+      key: envValue('OPENAI_API_KEY', ''),
       baseUrl: 'https://api.openai.com/v1',
       model: 'gpt-4o-mini',
     },
     anthropic: {
-      key: process.env.ANTHROPIC_API_KEY || '',
+      key: envValue('ANTHROPIC_API_KEY', ''),
       baseUrl: 'https://api.anthropic.com/v1',
       model: 'claude-3-5-sonnet-20241022',
     },
     deepseek: {
-      key: process.env.DEEPSEEK_API_KEY || '',
+      key: envValue('DEEPSEEK_API_KEY', ''),
       baseUrl: 'https://api.deepseek.com/v1',
       model: 'deepseek-chat',
     },
     thk: {
-      key: process.env.THK_API_KEY || 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY',
+      key: envValue('THK_API_KEY', 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY'),
       baseUrl: 'https://tokenharbor.ai/v1',
       model: 'deepseek-chat',
     },

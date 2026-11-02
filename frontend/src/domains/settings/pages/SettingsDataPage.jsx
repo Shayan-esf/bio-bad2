@@ -50,7 +50,17 @@ export function SettingsDataPage({
   const doExport = async () => {
     setIsExportingBackup(true)
     try {
-      const json = JSON.stringify(useStore.getState().S, null, 2)
+      const st = useStore.getState()
+      let companionData = null
+      try {
+        const rawComp = localStorage.getItem('biopod_companion_v1')
+        if (rawComp) companionData = JSON.parse(rawComp)
+      } catch {}
+      const exportState = {
+        ...st.S,
+        ...(companionData ? { companion: companionData } : {}),
+      }
+      const json = JSON.stringify(exportState, null, 2)
       const name = 'biopod-backup-' + todayISO() + '.json'
       if (MOBILE) {
         try { await shareExport(json, name); toast(lang === 'fa' ? 'فایل پشتیبان بیوپاد صادر شد' : t('Backup exported')) } catch (e) { /* share sheet dismissed */ }
@@ -71,8 +81,17 @@ export function SettingsDataPage({
       const { exportBackupZip } = await import('@domains/sync/lib/backup-media.js')
       const st = useStore.getState()
       const signedIn = !!(st.user && st.config?.media)
+      let companionData = null
+      try {
+        const rawComp = localStorage.getItem('biopod_companion_v1')
+        if (rawComp) companionData = JSON.parse(rawComp)
+      } catch {}
+      const exportState = {
+        ...st.S,
+        ...(companionData ? { companion: companionData } : {}),
+      }
       let out
-      try { out = await exportBackupZip(st.S, { fetchOne: signedIn ? fetchToStore : null }) }
+      try { out = await exportBackupZip(exportState, { fetchOne: signedIn ? fetchToStore : null }) }
       catch { toast(t('Something went wrong')); return }
       const name = 'biopod-backup-' + todayISO() + '.zip'
       if (out.missing) toast(tn('{0} file could not be included', '{0} files could not be included', out.missing))
@@ -111,6 +130,19 @@ export function SettingsDataPage({
         }
         importBackup(read.state, { mergeWith })
         if (read.files.length) syncMedia({ force: true })
+
+        // Synchronize companion store & onboarding data
+        try {
+          const rawComp = read.state?.companion
+          if (rawComp) {
+            localStorage.setItem('biopod_companion_v1', typeof rawComp === 'string' ? rawComp : JSON.stringify(rawComp))
+          }
+          const { syncProfileFields } = await import('@shared/lib/profile/profile-sync.js')
+          if (read.state?.profile) {
+            syncProfileFields(read.state.profile)
+          }
+        } catch {}
+
         toast(lang === 'fa' ? 'پشتیبان بیوپاد با موفقیت درون‌ریزی شد' : t('Backup imported'))
       } finally {
         setIsImportingBackup(false)
@@ -137,16 +169,48 @@ export function SettingsDataPage({
     const nWorkouts = read.state?.workouts?.length || 0
     const nRoutines = read.state?.routines?.length || 0
     const nMedia = read.files?.length || 0
-    const hasProfile = Boolean(read.state?.profile && (read.state.profile.fullName || read.state.profile.onboardingDone || read.state.profile.heightCm || read.state.profile.weightKg))
-    const confirmMessage = lang === 'fa'
-      ? (nWorkouts > 0 || nRoutines > 0
-          ? `این فایل پشتیبان شامل ${toPersianDigits(nWorkouts)} تمرین و ${toPersianDigits(nRoutines)} برنامه است.${nMedia > 0 ? ` (${toPersianDigits(nMedia)} فایل رسانه)` : ''}\nاین کار تمام داده‌های فعلی را با فایل پشتیبان بیوپاد جایگزین می‌کند.`
-          : hasProfile
-            ? `این فایل شامل پرونده و مشخصات پروفایل بیوپاد است.${nMedia > 0 ? ` (${toPersianDigits(nMedia)} فایل رسانه)` : ''}\nبا درون‌ریزی، تمام مشخصات پروفایل و تنظیمات با موفقیت فعال و پرونده تکمیل خواهد شد.`
-            : 'این کار تمام داده‌های فعلی را با فایل پشتیبان بیوپاد جایگزین می‌کند.')
-      : (nWorkouts || nRoutines
-          ? `${t('This replaces all current data with the backup file.')} (${nWorkouts} workouts, ${nRoutines} routines)`
-          : t('This replaces all current data with the backup file.'))
+    const hasProfile = Boolean(read.state?.profile && (
+      read.state.profile.fullName ||
+      read.state.profile.onboardingDone ||
+      read.state.profile.heightCm ||
+      read.state.profile.weightKg ||
+      read.state.profile.specialty ||
+      read.state.profile.goal
+    ))
+
+    if (lang === 'fa') {
+      const fileSummary = `این فایل پشتیبان شامل ${toPersianDigits(nWorkouts)} جلسه سابقه تمرین، ${toPersianDigits(nRoutines)} برنامه ورزشی${hasProfile ? ' و اطلاعات کامل پرونده و آنبوردینگ' : ''}${nMedia > 0 ? ` (${toPersianDigits(nMedia)} فایل رسانه)` : ''} است.`
+      menuSheet({
+        title: 'درون‌ریزی فایل پشتیبان',
+        subtitle: fileSummary,
+        items: [
+          {
+            icon: 'merge',
+            label: 'ادغام با داده‌های فعلی',
+            sub: 'ترکیب سوابق تمرین و برنامه‌ها بدون حذف اطلاعات موجود و تکمیل مشخصات پروفایل',
+            accent: true,
+            onClick: () => apply({ mode: 'merge', local: true }),
+          },
+          {
+            icon: 'trash',
+            label: 'جایگزینی کامل همه داده‌ها',
+            sub: 'حذف کامل داده‌های فعلی و جایگزینی دقیق با فایل پشتیبان',
+            danger: true,
+            onClick: () => apply(null),
+          },
+          {
+            icon: 'xmark',
+            label: 'انصراف',
+            onClick: () => {},
+          },
+        ],
+      })
+      return
+    }
+
+    const confirmMessage = (nWorkouts || nRoutines
+      ? `${t('This replaces all current data with the backup file.')} (${nWorkouts} workouts, ${nRoutines} routines)`
+      : t('This replaces all current data with the backup file.'))
 
     confirmSheet({
       title: t('Import backup?'),
@@ -184,7 +248,7 @@ export function SettingsDataPage({
         icon="share"
         iconTint="var(--blue)"
         title={t('Export backup (JSON)')}
-        subtitle={isExportingBackup ? (lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان...' : 'Preparing export...') : (hasMedia ? t('Without photos and videos') : undefined)}
+        subtitle={isExportingBackup ? (lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان...' : 'Preparing export...') : (hasMedia ? t('Without photos and videos') : (lang === 'fa' ? 'شامل سوابق تمرین، برنامه‌ها، پرونده و آنبوردینگ' : undefined))}
         accessory="chevron"
         onClick={isExportingBackup ? undefined : doExport}
       />
@@ -193,7 +257,7 @@ export function SettingsDataPage({
           icon="share"
           iconTint="var(--blue)"
           title={t('Export with photos & videos (.zip)')}
-          subtitle={isExportingBackup ? (lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان کامل...' : 'Preparing full export...') : undefined}
+          subtitle={isExportingBackup ? (lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان کامل...' : 'Preparing full export...') : (lang === 'fa' ? 'پشتیبان کامل شامل ویدیوها، تصاویر و سوابق تمرین' : undefined)}
           accessory="chevron"
           onClick={isExportingBackup ? undefined : doExportZip}
         />

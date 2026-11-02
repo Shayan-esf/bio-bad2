@@ -11,6 +11,7 @@ import {
   isoOf,
   DAYS,
   MONTHS_LONG,
+  SATURDAY,
   effectiveWeekStart,
   weekDayOffset,
   getWeekdayLabels,
@@ -51,7 +52,7 @@ export default function CalendarMonthModal({
 
   // Persian vs Gregorian month calculations
   const monthData = useMemo(() => {
-    const ws = effectiveWeekStart(S, getLang())
+    const ws = isFa && S?.weekStart !== 0 ? SATURDAY : effectiveWeekStart(S, getLang())
 
     if (isFa) {
       const p = getPersianDate(viewDate)
@@ -209,6 +210,8 @@ export default function CalendarMonthModal({
     ? 'bg-orange-600'
     : tone === 'cyan'
     ? 'bg-cyan-600'
+    : tone === 'rose' || tone === 'pink'
+    ? 'bg-rose-600'
     : 'bg-purple-600'
 
   const toneTextClass = tone === 'blue'
@@ -221,6 +224,8 @@ export default function CalendarMonthModal({
     ? 'text-orange-600 dark:text-orange-400'
     : tone === 'cyan'
     ? 'text-cyan-600 dark:text-cyan-400'
+    : tone === 'rose' || tone === 'pink'
+    ? 'text-rose-600 dark:text-rose-400'
     : 'text-purple-600 dark:text-purple-400'
 
   return (
@@ -261,7 +266,7 @@ export default function CalendarMonthModal({
             className="h-8 px-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center gap-1.5 cursor-pointer text-xs font-bold transition-all active:scale-95"
             title={isFa ? 'ماه قبل' : 'Previous Month'}
           >
-            <Icon name="chevronLeft" style={{ fontSize: 12 }} />
+            <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
             <span className="text-[11px] font-bold">{isFa ? 'ماه قبل' : 'Prev'}</span>
           </button>
 
@@ -285,7 +290,7 @@ export default function CalendarMonthModal({
             title={isFa ? 'ماه بعد' : 'Next Month'}
           >
             <span className="text-[11px] font-bold">{isFa ? 'ماه بعد' : 'Next'}</span>
-            <Icon name="chevronRight" style={{ fontSize: 12 }} />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
           </button>
         </div>
 

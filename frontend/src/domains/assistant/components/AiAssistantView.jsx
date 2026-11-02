@@ -1,5 +1,5 @@
 import React from 'react'
-import ComingSoonView from '@shared/ui/ComingSoonView.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 import { useAiAssistant } from '../hooks/useAiAssistant.js'
 import AssistantHeader from './AssistantHeader.jsx'
 import AssistantHud from './AssistantHud.jsx'
@@ -83,7 +83,7 @@ export default function AiAssistantView() {
       {/* 1. Atmospheric Ambient Glows */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gradient-to-br from-sky-400/30 via-blue-500/20 to-transparent blur-3xl dark:from-blue-600/20 dark:via-cyan-600/15 dark:to-transparent" />
-        <div className="absolute top-1/3 -left-28 w-96 h-96 rounded-full bg-gradient-to-tr from-purple-400/25 via-indigo-500/20 to-transparent blur-3xl dark:from-purple-900/25 dark:via-indigo-950/20 dark:to-transparent" />
+        <div className="absolute top-1/3 -left-28 w-96 h-96 rounded-full bg-gradient-to-tr from-blue-400/20 via-indigo-500/20 to-transparent blur-3xl dark:from-blue-900/20 dark:via-indigo-950/20 dark:to-transparent" />
         <div className="absolute -bottom-20 left-1/2 -translate-x-1/2 w-[32rem] h-64 rounded-full bg-gradient-to-t from-emerald-400/15 via-sky-300/10 to-transparent blur-3xl dark:from-blue-950/30 dark:to-transparent" />
       </div>
 
@@ -227,25 +227,125 @@ export default function AiAssistantView() {
         handleSend={handleSend}
       />
 
-      {/* 7. Coming Soon Service Announcement Modal */}
+      {/* 7. Modern Interactive Voice Assistant Coming Soon Modal */}
       {showComingSoonModal && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-sm bg-white dark:bg-[#141522] rounded-3xl p-5 shadow-2xl border border-black/[0.08] dark:border-white/[0.12] text-center">
-            <ComingSoonView
-              badge={isFa ? 'به‌زودی' : 'Coming Soon'}
-              title={isFa ? 'ورودی صوتی و دستیار تعاملی' : 'Voice Input & Interactive Coach'}
-              desc={isFa ? 'امکان صحبت صوتی مستقیم با هوش مصنوعی و دریافت فیدبک صوتی حین اجرای ست‌ها در فاز بعدی فعال می‌شود.' : 'Direct audio interaction and live voice cues during workout sets will launch in the upcoming release.'}
-              features={[
-                { icon: 'mic', label: isFa ? 'تشخیص صوت فارسی و نام حرکات' : 'Persian Voice & Exercise Cues' },
-                { icon: 'sound', label: isFa ? 'فیدبک صوتی آنی حین استراحت' : 'Instant Audio Cues in Rest Periods' },
-              ]}
-            />
+        <div
+          onClick={() => setShowComingSoonModal(false)}
+          className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md animate-fade-in"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={e => e.stopPropagation()}
+            className="relative w-full max-w-sm rounded-[28px] p-5 sm:p-6 bg-white/95 dark:bg-[#12131d]/95 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12] shadow-2xl shadow-blue-900/10 dark:shadow-black/60 text-center overflow-hidden"
+            dir={isFa ? 'rtl' : 'ltr'}
+          >
+            {/* Ambient Radial Accent */}
+            <div className="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-gradient-to-br from-blue-500/25 via-sky-400/20 to-transparent blur-2xl pointer-events-none" aria-hidden="true" />
+            <div className="absolute -bottom-16 -left-16 w-40 h-40 rounded-full bg-gradient-to-tr from-indigo-500/20 via-blue-500/15 to-transparent blur-2xl pointer-events-none" aria-hidden="true" />
+
+            {/* Top Close Button */}
             <button
               type="button"
               onClick={() => setShowComingSoonModal(false)}
-              className="w-full mt-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-[12.5px] cursor-pointer transition-all active:scale-95"
+              className="absolute top-3.5 end-3.5 w-8 h-8 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center transition-all cursor-pointer active:scale-90 z-20"
+              aria-label={isFa ? 'بستن' : 'Close'}
             >
-              {isFa ? 'متوجه شدم' : 'Got it'}
+              <Icon name="xmark" style={{ fontSize: 13 }} />
+            </button>
+
+            {/* Glowing Hero Vector / Soundwave Capsule */}
+            <div className="relative mx-auto mb-3.5 w-16 h-16 flex items-center justify-center z-10">
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-blue-600 to-sky-400 opacity-25 blur-md animate-pulse" />
+              <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-500/20 via-sky-500/15 to-indigo-500/20 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-inner">
+                <Icon name="mic" style={{ fontSize: 26 }} />
+              </div>
+            </div>
+
+            {/* Release Badge */}
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[10.5px] font-black mb-2 z-10 relative">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping inline-block" />
+              <span>{isFa ? 'فاز بعدی توسعه • دستیار صوتی تعاملی' : 'Upcoming Release • Interactive Voice'}</span>
+            </div>
+
+            {/* Title & Description */}
+            <h3 className="text-[16px] sm:text-[17px] font-black text-[var(--label)] mb-1.5 tracking-tight z-10 relative">
+              {isFa ? 'مربی صوتی هوشمند بیوپاد' : 'BioPad AI Voice Coach'}
+            </h3>
+            <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed mb-4 font-normal z-10 relative">
+              {isFa
+                ? 'امکان مکالمه بدون دست حین اجرای ست‌ها، ثبت خودکار وزنه‌ها و دریافت نکات اصلاح فرم با صدای زنده مربی در دست آماده‌سازی نهایی است.'
+                : 'Hands-free voice recognition for set logging, form cues, and real-time exercise swaps without touching your phone.'}
+            </p>
+
+            {/* Feature Highlights */}
+            <div className="space-y-2 mb-4 text-start z-10 relative">
+              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06]">
+                <div className="w-7 h-7 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <Icon name="mic" style={{ fontSize: 14 }} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[12px] font-bold text-[var(--label)]">
+                    {isFa ? 'تشخیص گفتار و اصطلاحات بدنسازی' : 'Gym Slang Recognition'}
+                  </div>
+                  <div className="text-[10px] text-[var(--label-3)] truncate">
+                    {isFa ? 'فهم دقیق نام حرکات و مکالمه روان فارسی' : 'Understands workout terms and exercise names'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06]">
+                <div className="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                  <Icon name="speaker" style={{ fontSize: 14 }} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[12px] font-bold text-[var(--label)]">
+                    {isFa ? 'شمارش صوتی زمان استراحت' : 'Rest Timer Audio Cues'}
+                  </div>
+                  <div className="text-[10px] text-[var(--label-3)] truncate">
+                    {isFa ? 'اعلام پایان تایمر و ریتم تنفس حین تمرین' : 'Audio countdown and breathing rhythm'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06]">
+                <div className="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <Icon name="sparkles" style={{ fontSize: 14 }} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[12px] font-bold text-[var(--label)]">
+                    {isFa ? 'فرمان صوتی جایگزینی حرکات' : 'Voice-Activated Exercise Swaps'}
+                  </div>
+                  <div className="text-[10px] text-[var(--label-3)] truncate">
+                    {isFa ? 'درخواست آنی حرکت معادل برای دستگاه اشغال' : 'Instant alternatives when gym machines are busy'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Development Progress Indicator */}
+            <div className="mb-4 p-2.5 rounded-xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/15 flex items-center justify-between text-[11px] z-10 relative">
+              <div className="flex items-center gap-1.5 text-blue-700 dark:text-blue-300 font-bold">
+                <Icon name="clock" style={{ fontSize: 12 }} />
+                <span>{isFa ? 'پیشرفت توسعه موتور صوتی:' : 'Voice Engine Progress:'}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-16 h-1.5 rounded-full bg-blue-500/20 overflow-hidden">
+                  <div className="w-[85%] h-full bg-gradient-to-r from-blue-600 to-sky-400 rounded-full" />
+                </div>
+                <span className="font-mono font-black text-blue-600 dark:text-blue-400 text-[10.5px]">
+                  {formatDigits(85)}٪
+                </span>
+              </div>
+            </div>
+
+            {/* Action Button */}
+            <button
+              type="button"
+              onClick={() => setShowComingSoonModal(false)}
+              className="w-full py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-blue-600 via-sky-600 to-blue-700 hover:from-blue-500 hover:to-sky-500 text-white font-extrabold text-[13px] cursor-pointer shadow-lg shadow-blue-600/25 active:scale-[0.98] transition-all z-10 relative"
+            >
+              {isFa ? 'متوجه شدم، منتظرم' : 'Got it, can’t wait!'}
             </button>
           </div>
         </div>

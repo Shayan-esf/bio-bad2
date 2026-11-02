@@ -58,9 +58,6 @@ export default function ThermalCapsule3dSvg({
             <stop offset="0%" stopColor={theme.start} />
             <stop offset="100%" stopColor={theme.end} />
           </linearGradient>
-          <filter id={`capsuleShadow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={theme.end} floodOpacity="0.4" />
-          </filter>
         </defs>
 
         {/* Floating circadian orbital ring */}
@@ -83,7 +80,6 @@ export default function ThermalCapsule3dSvg({
           height="66"
           rx="13"
           fill={`url(#capsuleGrad-${uid})`}
-          filter={`url(#capsuleShadow-${uid})`}
         />
 
         {/* Specular glass reflection */}

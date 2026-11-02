@@ -18,6 +18,7 @@ import anthropic from '../core/adapters/anthropic.js';
 import openai from '../core/adapters/openai.js';
 import gemini from '../core/adapters/gemini.js';
 import compatible from '../core/adapters/compatible.js';
+import { envValue } from '../../../kernel/config.js';
 
 /**
  * The in-repo fake provider. Ships with the image on purpose: it is what CI drives, and it
@@ -34,7 +35,7 @@ const fixture = {
     const r = await run(process.execPath, [FIXTURE], {
       stdin: prompt, cwd: jobDir, timeoutMs,
       // The fixture needs its mode knob, which the sanitised job env deliberately drops.
-      env: { ...env, FIXTURE_MODE: process.env.FIXTURE_MODE || '' },
+      env: { ...env, FIXTURE_MODE: envValue('FIXTURE_MODE') },
       asCoach: false   // a temp dir owned by root in tests; the fixture reads only stdin anyway
     });
     return { ...r, text: (r.stdout || '').trim() };

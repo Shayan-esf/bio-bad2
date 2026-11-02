@@ -14,12 +14,24 @@ export default function SleepScore3dOrb({
   className = '',
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const clampedScore = Math.max(0, Math.min(100, Math.round(score)))
+  const isAvailable = score != null && !isNaN(score)
+  const clampedScore = isAvailable ? Math.max(0, Math.min(100, Math.round(score))) : null
   const rawId = useId()
   const uid = useMemo(() => rawId.replace(/[^a-zA-Z0-9]/g, ''), [rawId])
 
   // Tier Colors matching Recovery/Circadian palette
   const theme = useMemo(() => {
+    if (!isAvailable) {
+      return {
+        coreGradStart: '#475569',
+        coreGradMid: '#334155',
+        coreGradEnd: '#1E293B',
+        glow: '#475569',
+        ring: '#64748B',
+        highlight: '#94A3B8',
+        glowOpacity: 0.25,
+      }
+    }
     if (clampedScore >= 85) {
       return {
         coreGradStart: '#38BDF8',
@@ -62,7 +74,7 @@ export default function SleepScore3dOrb({
       highlight: '#FEE2E2',
       glowOpacity: 0.5,
     }
-  }, [clampedScore])
+  }, [isAvailable, clampedScore])
 
   return (
     <div

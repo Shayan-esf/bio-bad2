@@ -8,14 +8,14 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../../store/core/useStore.js'
-import { startFlow } from '../../../app/sheets.jsx'
+import { startFlow, beginWorkout } from '../../../app/sheets.jsx'
 import Home from '../../../views/today/Home.jsx'
 
 const nav = vi.fn()
 vi.mock('react-router-dom', () => ({ useNavigate: () => nav }))
 vi.mock('../../../app/sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
-  calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '', weighInsSheet: vi.fn(),
+  calendarSheet: vi.fn(), startFlow: vi.fn(), beginWorkout: vi.fn(), bwDeltaColor: () => '', weighInsSheet: vi.fn(),
 }))
 
 const routines = [{ id: 'r1', name: 'Push', emoji: null, ex: [{ id: '0025' }] }]
@@ -23,7 +23,7 @@ const routines = [{ id: 'r1', name: 'Push', emoji: null, ex: [{ id: '0025' }] }]
 let host, root
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
-  nav.mockClear(); startFlow.mockClear()
+  nav.mockClear(); startFlow.mockClear(); beginWorkout.mockClear()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -82,5 +82,15 @@ describe('Home — the way to the Start screen when a plan already owns today', 
     const row = host.querySelector('.today-row')
     expect(row.querySelector('.ttl').textContent).toBe('Push (in progress)')
     expect(row.querySelector('.tag').textContent).toBe('Resume')
+  })
+
+  it('starts today routine directly via beginWorkout when clicking primary CTA on a planned day', () => {
+    setS()
+    mount()
+    const startBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('Start workout') || b.textContent.includes('شروع تمرین'))
+    expect(startBtn).toBeTruthy()
+    act(() => { startBtn.click() })
+    expect(beginWorkout).toHaveBeenCalledWith(['r1'])
+    expect(startFlow).not.toHaveBeenCalled()
   })
 })

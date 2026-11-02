@@ -5,7 +5,6 @@ import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import { beginWorkout, logPastWorkoutSheet } from '../../app/sheets.jsx'
-import { todayISO } from '../../shared/lib/i18n/format.js'
 
 // beginWorkout / beginBackfill snapshot S.workoutView onto s.active so the header ⋮ can
 // re-lay-out the running session without touching the saved default.

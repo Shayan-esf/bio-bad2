@@ -4,3 +4,5 @@ export {
   copyActiveSet, removeActiveExercise,
 } from './Workout.jsx'
 export { default as FocusView } from './FocusView.jsx'
+export { default as WorkoutReportView } from './WorkoutReportView.jsx'
+

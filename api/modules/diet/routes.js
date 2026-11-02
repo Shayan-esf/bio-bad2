@@ -8,6 +8,8 @@ import {
   saveDietPlan,
   deleteDietPlan
 } from './store.js';
+import { log } from '../../kernel/log.js';
+
 import { DEFAULT_COACH_DIET_TEMPLATE } from './template.js';
 import {
   loadDietTemplates,
@@ -32,7 +34,7 @@ export function dietRoutes({ json, readBody, readSession }) {
           plan: activePlan
         });
       } catch (err) {
-        console.error('[diet-routes] GET error:', err);
+        log.error('[diet-routes] GET error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching diet plan' });
       }
     },
@@ -75,7 +77,7 @@ export function dietRoutes({ json, readBody, readSession }) {
         const result = saveDietPlan(targetUid, planToSave);
         return json(res, 200, result);
       } catch (err) {
-        console.error('[diet-routes] POST error:', err);
+        log.error('[diet-routes] POST error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error saving diet plan' });
       }
     },
@@ -92,7 +94,7 @@ export function dietRoutes({ json, readBody, readSession }) {
         const result = deleteDietPlan(user.id, planId);
         return json(res, 200, result);
       } catch (err) {
-        console.error('[diet-routes] DELETE error:', err);
+        log.error('[diet-routes] DELETE error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error deleting diet plan' });
       }
     },
@@ -118,7 +120,7 @@ export function dietRoutes({ json, readBody, readSession }) {
           totalCount: templates.length
         });
       } catch (err) {
-        console.error('[diet-routes] GET templates error:', err);
+        log.error('[diet-routes] GET templates error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching diet templates' });
       }
     },
@@ -137,7 +139,7 @@ export function dietRoutes({ json, readBody, readSession }) {
           totalCount: templates.length
         });
       } catch (err) {
-        console.error('[diet-routes] GET admin templates error:', err);
+        log.error('[diet-routes] GET admin templates error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching admin templates' });
       }
     },
@@ -158,7 +160,7 @@ export function dietRoutes({ json, readBody, readSession }) {
         const result = saveDietTemplate(template);
         return json(res, 200, result);
       } catch (err) {
-        console.error('[diet-routes] POST admin template error:', err);
+        log.error('[diet-routes] POST admin template error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error saving diet template' });
       }
     },
@@ -177,7 +179,7 @@ export function dietRoutes({ json, readBody, readSession }) {
         const result = deleteDietTemplate(id);
         return json(res, 200, result);
       } catch (err) {
-        console.error('[diet-routes] DELETE admin template error:', err);
+        log.error('[diet-routes] DELETE admin template error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error deleting diet template' });
       }
     }

@@ -5,8 +5,9 @@
  * and biomechanical safety.
  */
 
-import { parseReplyAndSuggestions } from '../engine.js';
+import { parseReplyAndSuggestions } from '../turn-parse.js';
 import { applyOutputGuardrails } from '../rag/guardrails.js';
+import { log } from '../../../kernel/log.js';
 
 export class ShadowRouter {
   constructor(options = {}) {
@@ -79,10 +80,10 @@ export class ShadowRouter {
         this.history.shift();
       }
 
-      console.info(`[shadow-eval] Completed background A/B comparison: Primary (${primaryModel}) vs Shadow (${shadowConfig.model}) in ${latencyMs}ms`);
+      log.info(`[shadow-eval] Completed background A/B comparison: Primary (${primaryModel}) vs Shadow (${shadowConfig.model}) in ${latencyMs}ms`);
       return entry;
     } catch (err) {
-      console.warn(`[shadow-eval] Background shadow execution failed for ${shadowConfig?.model}:`, err.message);
+      log.warn(`[shadow-eval] Background shadow execution failed for ${shadowConfig?.model}:`, err.message);
       return null;
     }
   }

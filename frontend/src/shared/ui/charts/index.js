@@ -1,9 +1,10 @@
-// Data drawing: the weight/effort curve, the activity heatmap and the muscle body map. The
-// geometry and the maths live in lib/; these only draw them.
-//
-// Files inside components/ never import this barrel; only code outside components/ does:
-//
-//   import { LineChart, BodyMap } from '../components/charts'
+// Data drawing: the weight/effort curve, the activity heatmap, the muscle body map,
+// and the biometric chart kit (timeline curve, discrete bar, legends, and tooltips).
 export { default as LineChart } from './LineChart.jsx'
 export { default as Heatmap } from './Heatmap.jsx'
 export { default as BodyMap, BodyMapLegend } from './BodyMap.jsx'
+export { default as BiometricTimelineChart } from './BiometricTimelineChart.jsx'
+export { default as BiometricBarChart } from './BiometricBarChart.jsx'
+export { default as BiometricDonutChart } from './BiometricDonutChart.jsx'
+export { default as ChartLegend } from './ChartLegend.jsx'
+export { default as ChartTooltip } from './ChartTooltip.jsx'

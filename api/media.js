@@ -27,6 +27,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { syncDir, syncFile } from './durable.js';
+import { runtimeEnv } from './kernel/config.js';
 
 export const HASH_RE = /^[0-9a-f]{64}$/;
 const MB = 1024 * 1024;          // every *_MB setting means MiB; the client uses the same unit
@@ -58,7 +59,7 @@ const OFF = /^(0|false|no|off)$/i;
 /** The instance's media settings, read from the environment (docs/SELF_HOSTING.md). Every MB
  *  value is MiB and may be fractional. A value that does not parse falls back to its default
  *  rather than to 0: a typo must not turn the quota off or refuse every upload. */
-export function mediaLimits(env = process.env) {
+export function mediaLimits(env = runtimeEnv()) {
   const num = (key, def, min) => {
     const raw = env[key];
     if (raw == null || String(raw).trim() === '') return def;

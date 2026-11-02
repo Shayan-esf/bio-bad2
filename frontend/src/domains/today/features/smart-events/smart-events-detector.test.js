@@ -1,6 +1,11 @@
-import test from 'node:test'
+import { test } from 'vitest'
 import assert from 'node:assert/strict'
-import { detectTodayEvents } from './smart-events-detector.js'
+import { detectTodayEvents as detect } from './smart-events-detector.js'
+
+// The detector reads the whole store shape: lastBW() wants S.bodyweight and streakWeeks() wants
+// S.workouts, and the store always has both. Each fixture below describes one rule, so the arrays
+// come from here instead of being repeated in every fixture.
+const detectTodayEvents = args => detect({ ...args, S: { workouts: [], bodyweight: [], ...(args.S || {}) } })
 
 test('detectTodayEvents returns empty array when state S is empty', () => {
   const events = detectTodayEvents({ S: {} })

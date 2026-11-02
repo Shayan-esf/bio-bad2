@@ -1,12 +1,15 @@
 import { useState, useMemo } from 'react'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import { figureOf } from '@domains/exercises/lib/exercises.js'
 import { buildRoutineExercises, estimateWorkoutMinutes, countPlannedSets, collectFocusMuscles } from './lib/hero-plan.js'
 import { COLOR_THEMES, heroVisual } from './lib/hero-theme.js'
+import { findRoutineSubstitution } from '../week-strip/lib/routine-substitution.js'
 import HeroHeader from './components/HeroHeader.jsx'
 import DoneWorkoutSummary from './components/DoneWorkoutSummary.jsx'
 import ActiveWorkoutBanner from './components/ActiveWorkoutBanner.jsx'
 import PlannedWorkoutOverview from './components/PlannedWorkoutOverview.jsx'
+import SubstitutedWorkoutPanel from './components/SubstitutedWorkoutPanel.jsx'
 import RestDayPanel from './components/RestDayPanel.jsx'
 import HeroActions from './components/HeroActions.jsx'
 import LegacyTodayRow from './components/LegacyTodayRow.jsx'
@@ -30,7 +33,20 @@ export default function TodayWorkoutHeroCard({
 
   const isActive = Boolean(S?.active)
   const isDone = Boolean(doneToday)
-  const hasPlanned = Boolean(todayRoutines.length > 0 || routine) && !isDone && !isActive
+  const todayIso = todayISO()
+
+  const targetRoutines = useMemo(
+    () => (todayRoutines.length > 0 ? todayRoutines : (routine ? [routine] : [])),
+    [todayRoutines, routine]
+  )
+
+  const substitution = useMemo(() => {
+    if (isDone || isActive) return null
+    return findRoutineSubstitution({ S, iso: todayIso, routines: targetRoutines })
+  }, [S, isDone, isActive, todayIso, targetRoutines])
+
+  const isSubstituted = Boolean(substitution)
+  const hasPlanned = Boolean(targetRoutines.length > 0) && !isDone && !isActive && !isSubstituted
 
   const figure = useMemo(() => figureOf(S), [S?.exFigure, S?.body])
 
@@ -55,8 +71,8 @@ export default function TodayWorkoutHeroCard({
   const currentRoutine = routine || todayRoutines[0] || null
 
   const { iconName, colorKey } = useMemo(
-    () => heroVisual({ isActive, isDone, hasPlanned, currentRoutine }),
-    [isActive, isDone, hasPlanned, currentRoutine]
+    () => heroVisual({ isActive, isDone, hasPlanned, isSubstituted, currentRoutine }),
+    [isActive, isDone, hasPlanned, isSubstituted, currentRoutine]
   )
 
   const stateTheme = COLOR_THEMES[colorKey] || COLOR_THEMES.slate
@@ -74,6 +90,7 @@ export default function TodayWorkoutHeroCard({
         isActive={isActive}
         isDone={isDone}
         hasPlanned={hasPlanned}
+        isSubstituted={isSubstituted}
         todayName={todayName}
       />
 
@@ -87,6 +104,13 @@ export default function TodayWorkoutHeroCard({
         />
       ) : isActive ? (
         <ActiveWorkoutBanner isFa={isFa} nav={nav} />
+      ) : isSubstituted ? (
+        <SubstitutedWorkoutPanel
+          isFa={isFa}
+          substitution={substitution}
+          todayName={todayName}
+          todayIso={todayIso}
+        />
       ) : hasPlanned ? (
         <PlannedWorkoutOverview
           isFa={isFa}
@@ -113,6 +137,8 @@ export default function TodayWorkoutHeroCard({
         isActive={isActive}
         isDone={isDone}
         hasPlanned={hasPlanned}
+        isSubstituted={isSubstituted}
+        substitution={substitution}
         onToday={onToday}
         nav={nav}
       />

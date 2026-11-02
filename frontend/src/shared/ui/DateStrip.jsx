@@ -27,6 +27,34 @@ import CardIcon from './CardIcon.jsx'
 import CalendarMonthModal from './CalendarMonthModal.jsx'
 
 export const DATE_STRIP_TONES = {
+  pink: {
+    tone: 'pink',
+    cardBorder: 'border-rose-500/20 dark:border-rose-500/30',
+    activeBg: 'bg-rose-600',
+    activeBorder: 'border-rose-600',
+    activeShadow: 'shadow-rose-600/30',
+    activeText: 'text-white',
+    todayBg: 'bg-rose-500/10',
+    todayText: 'text-rose-600 dark:text-rose-400',
+    todayBorder: 'border-rose-500/40 ring-1 ring-rose-500/20',
+    btnBg: 'bg-rose-600',
+    btnGhost: 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500/20',
+    dot: 'bg-rose-500',
+  },
+  rose: {
+    tone: 'rose',
+    cardBorder: 'border-rose-500/20 dark:border-rose-500/30',
+    activeBg: 'bg-rose-600',
+    activeBorder: 'border-rose-600',
+    activeShadow: 'shadow-rose-600/30',
+    activeText: 'text-white',
+    todayBg: 'bg-rose-500/10',
+    todayText: 'text-rose-600 dark:text-rose-400',
+    todayBorder: 'border-rose-500/40 ring-1 ring-rose-500/20',
+    btnBg: 'bg-rose-600',
+    btnGhost: 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500/20',
+    dot: 'bg-rose-500',
+  },
   purple: {
     tone: 'purple',
     activeBg: 'bg-purple-600',
@@ -121,8 +149,10 @@ export const DATE_STRIP_TONES = {
 }
 
 export default function DateStrip({
-  selectedIso,
-  onSelectIso,
+  selectedIso: propSelectedIso,
+  selectedDate,
+  onSelectIso: propOnSelectIso,
+  onDateSelect,
   S,
   title,
   tone = 'purple',
@@ -130,6 +160,8 @@ export default function DateStrip({
   className = '',
   renderDayIndicator,
 }) {
+  const selectedIso = propSelectedIso || selectedDate
+  const onSelectIso = propOnSelectIso || onDateSelect || (() => {})
   const isFa = baseLang(getLang()) === 'fa'
   const today = todayISO()
   const effectiveIso = selectedIso || today
@@ -153,7 +185,7 @@ export default function DateStrip({
 
   // Week calculation respecting settings weekStart & language
   const weekData = useMemo(() => {
-    const ws = effectiveWeekStart(S, getLang())
+    const ws = isFa && S?.weekStart !== 0 ? SATURDAY : effectiveWeekStart(S, getLang())
     const offset = weekDayOffset(anchorDate.getDay(), ws)
     const weekStart = new Date(anchorDate)
     weekStart.setDate(anchorDate.getDate() - offset)
@@ -228,7 +260,7 @@ export default function DateStrip({
 
   return (
     <>
-      <section className={`card ${theme.tone} p-4 rounded-2xl ${className}`}>
+      <section className={`card ${theme.tone} ${theme.cardBorder || ''} p-4 rounded-2xl ${className}`} data-tone={theme.tone}>
         {/* Top Header Row */}
         <div className="flex items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2.5 min-w-0">

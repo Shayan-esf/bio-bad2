@@ -2,6 +2,8 @@
    still takes writes. Moved out of server.js unchanged; the filesystem comes through the bag
    because the data directory is the thing being tested. */
 
+import { log } from './log.js'
+
 export function createHealthProbe({
   DATA, fs, path
 }) {
@@ -27,7 +29,7 @@ export function createHealthProbe({
       fs.writeFileSync(probe, '');
       ok = true;
     } catch (e) {
-      console.error('health: cannot write to', DATA + ':', e.message);
+      log.error('health: cannot write to', DATA + ':', e.message);
       ok = false;
     } finally {
       try { fs.unlinkSync(probe); } catch { /* never got created */ }

@@ -85,6 +85,7 @@ const P = {
   link: <><path d="M10.2 13.8a3.6 3.6 0 0 0 5.4.4l2.6-2.6a3.6 3.6 0 0 0-5.1-5.1l-1.5 1.5" /><path d="M13.8 10.2a3.6 3.6 0 0 0-5.4-.4l-2.6 2.6a3.6 3.6 0 0 0 5.1 5.1l1.5-1.5" /></>,
   play: <path d="M8.4 5.6 18 12l-9.6 6.4Z" />,
   pause: <path d="M9.4 5.8v12.4M14.6 5.8v12.4" />,
+  stop: <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />,
   skipForward: <><path d="M6.4 5.8 15.2 12l-8.8 6.2Z" /><path d="M18.2 5.8v12.4" /></>,
   skipBack: <><path d="M17.6 5.8 8.8 12l8.8 6.2Z" /><path d="M5.8 5.8v12.4" /></>,
   reset: <><path d="M4.4 12a7.6 7.6 0 1 0 2.3-5.4" /><path d="M4 4.4v4.4h4.4" /></>,
@@ -98,6 +99,7 @@ const P = {
   chevronDown: <path d="m5.6 9.4 6.4 6.2 6.4-6.2" />,
   chevronUp: <path d="m5.6 14.6 6.4-6.2 6.4 6.2" />,
   arrowUp: <path d="M12 19.6V4.4M6.2 10.6 12 4.4l5.8 6.2" />,
+  arrowUpRight: <path d="M7 17L17 7M7 7h10v10" />,
   arrowDown: <path d="M12 4.4v15.2M6.2 13.4 12 19.6l5.8-6.2" />,
   arrowRight: <path d="M4.4 12h15.2M13.4 6.2l6.2 5.8-6.2 5.8" />,
   arrowLeft: <path d="M19.6 12H4.4M10.6 6.2l-6.2 5.8 6.2 5.8" />,
@@ -117,6 +119,7 @@ const P = {
   folder: <path d="M3.6 7.4a2 2 0 0 1 2-2h3.1l2 2.4h6.7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2Z" />,
   globe: <><circle cx="12" cy="12" r="8.2" /><path d="M3.8 12h16.4M12 3.8c2.1 2.2 3.2 5.1 3.2 8.2s-1.1 6-3.2 8.2c-2.1-2.2-3.2-5.1-3.2-8.2s1.1-6 3.2-8.2Z" /></>,
   moon: <path d="M19.4 14.2A7.8 7.8 0 0 1 9.8 4.6a8.2 8.2 0 1 0 9.6 9.6Z" />,
+  bed: <><path d="M3.6 7.4v12M20.4 10.4v9M3.6 15.6h16.8" /><rect x="6.2" y="9.2" width="4.4" height="3.6" rx="1.1" /><rect x="13.4" y="9.2" width="4.4" height="3.6" rx="1.1" /></>,
   sun: <><circle cx="12" cy="12" r="4.4" /><path d="M12 3.6v2M12 18.4v2M20.4 12h-2M5.6 12h-2M17.94 6.06l-1.42 1.42M7.48 16.52l-1.42 1.42M17.94 17.94l-1.42-1.42M7.48 7.48 6.06 6.06" /></>,
   // a streak freeze: the ❄ the streak copy talks about, drawn as six arms rather than
   // the platform emoji (which every device renders differently)
@@ -158,6 +161,7 @@ const P = {
   /* ---- v1.3.11: one icon per concept (the Settings redesign names them) ---- */
   // sound, not "notification": a speaker with two waves
   speaker: <><path d="M4.6 9.4h3.2l4.6-3.8v12.8l-4.6-3.8H4.6Z" /><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" /></>,
+  mic: <><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7" /></>,
   volume2: <><path d="M4.6 9.4h3.2l4.6-3.8v12.8l-4.6-3.8H4.6Z" /><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.4 7.4 0 0 1 0 10.4" /></>,
   volume: <><path d="M4.6 9.4h3.2l4.6-3.8v12.8l-4.6-3.8H4.6Z" /><path d="M15.6 9.2a4 4 0 0 1 0 5.6" /></>,
   volumeX: <><path d="M4.6 9.4h3.2l4.6-3.8v12.8l-4.6-3.8H4.6Z" /><path d="m15.5 9.5 5 5M20.5 9.5l-5 5" /></>,
@@ -215,9 +219,19 @@ const P = {
   tag: <><path d="M12.5 3.5H6a2 2 0 0 0-2 2V12l9.5 9.5a2.1 2.1 0 0 0 3 0l5-5a2.1 2.1 0 0 0 0-3L14 3.5Z" /><circle cx="8" cy="7.5" r="1.2" fill="currentColor" stroke="none" /></>,
   arrowPath: <><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 21h5v-5" /></>,
   cross: <path d="M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9Z" />,
+
+  /* ---- mobility, route & activity ---- */
+  distance: <><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18h3.5a4 4 0 0 0 4-4V8.5" /></>,
+  briefcase: <><rect x="3.5" y="7.5" width="17" height="13" rx="2.5" /><path d="M9 7.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2.5M3.5 12.5h17M10.5 12.5v2h3v-2" /></>,
+  shoppingBag: <><path d="M5.5 8.5h13l-1.2 11.5a2 2 0 0 1-2 1.8H8.7a2 2 0 0 1-2-1.8L5.5 8.5Z" /><path d="M9 11V6a3 3 0 0 1 6 0v5" /></>,
+  tree: <><path d="M12 21v-5M12 3a6 6 0 0 0-5.3 8.8 4.5 4.5 0 0 0 1.8 7.2h7a4.5 4.5 0 0 0 1.8-7.2A6 6 0 0 0 12 3Z" /></>,
+  circleDot: <><circle cx="12" cy="12" r="8.2" /><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" /></>,
+  walk: <><circle cx="13" cy="4" r="2" /><path d="m13 6-2 5 3 3-1 6M9 13l2-2 2-2M11 11 8 16" /></>,
 }
 
 // Aliases for common synonyms
+P.sound = P.speaker
+P.clockRotate = P.history
 P.x = P.xmark
 P.close = P.xmark
 P.search = P.magnifier
@@ -308,9 +322,15 @@ P.bale = <><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.18 1.9 5.82L2.5 21.5l3.8
   P['speaker-wave'] = P.volume2
   P.speakerMute = P.volumeX
   P['speaker-mute'] = P.volumeX
-
-
-
+  P.meal = P.plate
+  P['shopping-bag'] = P.shoppingBag
+  P.work = P.briefcase
+  P.commute = P.briefcase
+  P.park = P.tree
+  P.route = P.distance
+  P.location = P.mapPin
+  P.alert = P.warning
+  P.footprints = P.walk
 
 export const ICON_NAMES = Object.keys(P)
 

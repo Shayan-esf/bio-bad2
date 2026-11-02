@@ -7,6 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { atomicWrite as durableWrite } from '../durable.js'
+import { log } from '../kernel/log.js'
 
 // Flushed before and after the rename (durable.js): a host reset must not bring back the file
 // the client was told had been replaced.
@@ -30,13 +31,13 @@ export function createDbStore({ dataDir }) {
     try { return parse(raw) } catch (err) {
       const aside = `${file}.unreadable-${Date.now()}`
       try { fs.copyFileSync(file, aside) } catch { /* the original stays where it is anyway */ }
-      console.error(`db.json cannot be read (${err.message}); kept a copy as ${path.basename(aside)}`)
+      log.error(`db.json cannot be read (${err.message}); kept a copy as ${path.basename(aside)}`)
       try {
         const bak = parse(fs.readFileSync(file + '.bak', 'utf8'))
-        console.error('db.json: using db.json.bak, the copy of the last save')
+        log.error('db.json: using db.json.bak, the copy of the last save')
         return bak
       } catch {
-        console.error('db.json: no readable db.json.bak either. Refusing to start: restore db.json from a backup.')
+        log.error('db.json: no readable db.json.bak either. Refusing to start: restore db.json from a backup.')
         process.exit(1)
       }
     }
@@ -52,7 +53,7 @@ export function createDbStore({ dataDir }) {
     const text = JSON.stringify(db, null, 2)
     atomicWrite(file, text, 0o600)
     try { atomicWrite(file + '.bak', text, 0o600) }
-    catch (e) { console.error('db.json.bak could not be written', e.message) }
+    catch (e) { log.error('db.json.bak could not be written', e.message) }
   }
 
   return { file, load, save }

@@ -863,6 +863,8 @@ export default {
   'Hevy is rate-limiting requests. Wait a minute and try again': 'سرور Hevy درخواست‌ها را محدود کرده است. یک دقیقه صبر کنید و دوباره امتحان کنید',
   'Log a past workout': 'ثبت تمرین گذشته',
   'Logged on the usual workout screen, without timers.': 'در همان صفحه تمرین همیشگی اما بدون تایمر ثبت می‌شود.',
+  'Log as completed (all sets done)': 'ثبت مستقیم (کامل رفتم)',
+  'Edit details in workout screen': 'ویرایش جزئیات در صفحه تمرین',
   'Date': 'تاریخ',
   'Start time': 'زمان شروع',
   'Continue': 'ادامه',

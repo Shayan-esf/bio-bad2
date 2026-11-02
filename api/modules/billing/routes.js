@@ -1,6 +1,8 @@
 /* Money: coupons a member redeems or checks, and the active subscription with its redemption.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
+import { log } from '../../kernel/log.js';
+
 export function billingRoutes({
   UNREADABLE, atomicWrite, audit, crypto, db,
   json, readBody, readSession, readStateStrict, saveDb,
@@ -68,7 +70,7 @@ export function billingRoutes({
             atomicWrite(stateFile(user.id), JSON.stringify(uState));
           }
         } catch (err) {
-          console.error('Failed to update state file for subscription redeem:', err.message);
+          log.error('Failed to update state file for subscription redeem:', err.message);
         }
       }
 

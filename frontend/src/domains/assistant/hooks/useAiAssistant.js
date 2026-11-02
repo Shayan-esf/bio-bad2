@@ -378,7 +378,9 @@ export function useAiAssistant() {
     if (!librarySearch) return cat
     const q = librarySearch.toLowerCase()
     const matchingPrompts = cat.prompts.filter(
-      p => p.titleFa.toLowerCase().includes(q) || p.promptFa.toLowerCase().includes(q)
+      p =>
+        (p.titleFa || p.title || '').toLowerCase().includes(q) ||
+        (p.promptFa || p.question || '').toLowerCase().includes(q)
     )
     return { ...cat, prompts: matchingPrompts }
   }).filter(cat => cat.prompts.length > 0)
@@ -394,31 +396,44 @@ export function useAiAssistant() {
   const liveWorkoutShortcuts = [
     {
       id: 'swaps_now',
-      icon: 'shuffle',
+      icon: 'swap',
+      badge: 'تعویض فوری',
       titleFa: 'حرکت جایگزین فوری',
+      descFa: 'دمبل و دستگاه آزاد هم‌عضله',
       promptFa: currentExName ? `دستگاه ${currentExName} در باشگاه اشغال است، جایگزین سریع با دمبل یا هالتر پیشنهاد بده.` : 'دستگاه فعلی اشغال است، حرکت جایگزین پیشنهاد بده.'
     },
     {
       id: 'form_cue',
       icon: 'bolt',
-      titleFa: 'نکات تنفس و فرم اجرای حرکت',
+      badge: 'نکات فرم',
+      titleFa: 'نکات تنفس و فرم اجرا',
+      descFa: 'ریتم تنفس و زاویه مفاصل',
       promptFa: currentExName ? `بهترین ریتم تنفس و نکات طلایی فرم برای اجرای ${currentExName} چیست؟` : 'نکات ریتم تنفس و فرم اجرای حرکت فعلی را بگو.'
     },
     {
       id: 'joint_pain',
-      icon: 'sparkles',
+      icon: 'shield',
+      badge: 'ضد آسیب',
       titleFa: 'احساس درد یا ناراحتی در مفصل',
+      descFa: 'اصلاح زاویه حرکت و ایمنی',
       promptFa: currentExName ? `حین زدن ${currentExName} در مفاصل احساس درد دارم، علت و تعدیل زاویه را توضیح بده.` : 'حین زدن حرکت در مفصل احساس درد دارم، علت چیست؟'
     },
     {
       id: 'drop_set',
       icon: 'flame',
+      badge: 'ست آخر',
       titleFa: 'راهنمای ست دراپ یا کاهش وزن',
+      descFa: 'تخلیه فیبر عضلانی و پمپاژ',
       promptFa: 'چطور ست آخر حرکت را به روش دراپ‌ست با حداکثر پمپاژ عضلانی اجرا کنم؟'
     }
   ]
 
-  const primaryShortcuts = AI_SHORTCUTS.slice(0, 4)
+  const primaryShortcuts = AI_SHORTCUTS.slice(0, 4).map(sc => ({
+    ...sc,
+    titleFa: sc.label,
+    descFa: sc.desc,
+    promptFa: sc.prompt,
+  }))
 
   return {
     nav,

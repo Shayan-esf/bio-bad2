@@ -1,6 +1,8 @@
 /* The user's own state document: read, revision, and write.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
+import { log } from '../../kernel/log.js';
+
 export function syncRoutes({
   MEDIA, MEDIA_ON, UNREADABLE, WID_KEEP, atomicWrite,
   crypto, forClient, invalidateStateCache, json, notePull,
@@ -18,7 +20,7 @@ export function syncRoutes({
       const user = readSession(req);
       if (!user) return json(res, 401, { error: 'not signed in' });
       const state = readStateStrict(user.id);
-      if (state === UNREADABLE) { console.error('state file unreadable for', user.id); return json(res, 503, { error: 'state unreadable' }); }
+      if (state === UNREADABLE) { log.error('state file unreadable for', user.id); return json(res, 503, { error: 'state unreadable' }); }
       notePull(user);
       json(res, 200, { state: forClient(state), rev: state?._rev || 0 });
     },
@@ -72,7 +74,7 @@ export function syncRoutes({
       // readState and atomicWrite are synchronous with nothing awaited between them, so the
       // compare-and-write is atomic for this process.
       const cur = readStateStrict(user.id);
-      if (cur === UNREADABLE) { console.error('state file unreadable for', user.id); return json(res, 503, { error: 'state unreadable' }); }
+      if (cur === UNREADABLE) { log.error('state file unreadable for', user.id); return json(res, 503, { error: 'state unreadable' }); }
       const curRev = cur?._rev || 0;
       // `_rev` is a counter, so after the data directory went back in time (a restored backup, a
       // write lost to a power cut) the same number names a different document. Every write also gets
@@ -129,7 +131,7 @@ export function syncRoutes({
       // referencing. Bookkeeping only: the state is already saved, so nothing here may turn a
       // successful write into an error.
       if (MEDIA_ON) {
-        try { MEDIA.noteState(user.id, body.state); } catch (e) { console.error('media noteState', e); }
+        try { MEDIA.noteState(user.id, body.state); } catch (e) { log.error('media noteState', e); }
       }
       json(res, 200, { ok: true, ts: body.state._ts || null, rev: curRev + 1, wid: body.state._wid });
     },

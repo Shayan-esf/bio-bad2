@@ -11,6 +11,9 @@ import {
   getHealthSyncHistory,
   getHealthLatest
 } from './store.js';
+import { computeFatBurnAnalysis } from './fat-burn.js';
+import { log } from '../../kernel/log.js';
+
 
 export function healthRoutes({ json, readBody, readSession }) {
   return {
@@ -28,7 +31,7 @@ export function healthRoutes({ json, readBody, readSession }) {
         const result = saveHealthBatch(user.id, body);
         return json(res, 200, result);
       } catch (err) {
-        console.error('[health-routes] sync error:', err);
+        log.error('[health-routes] sync error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error syncing health metrics' });
       }
     },
@@ -47,7 +50,7 @@ export function healthRoutes({ json, readBody, readSession }) {
         const result = getHealthSummary(user.id, { fromDate, toDate, limit });
         return json(res, 200, result);
       } catch (err) {
-        console.error('[health-routes] summary error:', err);
+        log.error('[health-routes] summary error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching health summary' });
       }
     },
@@ -67,8 +70,56 @@ export function healthRoutes({ json, readBody, readSession }) {
         const result = getHealthRecords(user.id, { type, fromTime, toTime, limit });
         return json(res, 200, result);
       } catch (err) {
-        console.error('[health-routes] records error:', err);
+        log.error('[health-routes] records error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching health records' });
+      }
+    },
+
+    // GET /api/health-metrics/fat-burn: Calculates metabolic zone partition and fat oxidation quality
+    'GET /api/health-metrics/fat-burn': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const params = new URL(req.url, 'http://x').searchParams;
+        const date = params.get('date') || new Date().toISOString().slice(0, 10);
+        const fromTime = params.get('fromTime');
+        const toTime = params.get('toTime');
+
+        const store = loadHealthStore(user.id);
+        const daily = store?.dailySummaries?.[date] || {};
+
+        let hrSamples = store?.samples?.heartRate || [];
+        if (fromTime || toTime) {
+          const from = fromTime ? Number(fromTime) : 0;
+          const to = toTime ? Number(toTime) : Infinity;
+          hrSamples = hrSamples.filter(s => {
+            const t = Number(s.time || s.start || 0);
+            return t >= from && t <= to;
+          });
+        } else if (date) {
+          const dayStart = new Date(`${date}T00:00:00`).getTime();
+          const dayEnd = new Date(`${date}T23:59:59.999`).getTime();
+          hrSamples = hrSamples.filter(s => {
+            const t = Number(s.time || s.start || 0);
+            return t >= dayStart && t <= dayEnd;
+          });
+        }
+
+        const analysis = computeFatBurnAnalysis({
+          samples: hrSamples,
+          dailySummary: { ...daily, date },
+          user
+        });
+
+        return json(res, 200, {
+          ok: true,
+          date,
+          analysis
+        });
+      } catch (err) {
+        log.error('[health-routes] fat-burn error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error calculating fat burn analysis' });
       }
     },
 
@@ -84,7 +135,7 @@ export function healthRoutes({ json, readBody, readSession }) {
         const result = getHealthSyncHistory(user.id, { limit });
         return json(res, 200, result);
       } catch (err) {
-        console.error('[health-routes] history error:', err);
+        log.error('[health-routes] history error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching sync history' });
       }
     },
@@ -98,7 +149,7 @@ export function healthRoutes({ json, readBody, readSession }) {
         const result = getHealthLatest(user.id);
         return json(res, 200, result);
       } catch (err) {
-        console.error('[health-routes] latest error:', err);
+        log.error('[health-routes] latest error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error fetching latest health data' });
       }
     },
@@ -125,7 +176,7 @@ export function healthRoutes({ json, readBody, readSession }) {
           }
         });
       } catch (err) {
-        console.error('[health-routes] status error:', err);
+        log.error('[health-routes] status error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error checking status' });
       }
     },
@@ -141,7 +192,7 @@ export function healthRoutes({ json, readBody, readSession }) {
         const result = purgeHealthStore(user.id, category);
         return json(res, 200, result);
       } catch (err) {
-        console.error('[health-routes] delete error:', err);
+        log.error('[health-routes] delete error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error purging health metrics' });
       }
     }

@@ -14,7 +14,9 @@ import { CONTRACT } from './payload.js';
 import { buildPrompt, buildPromptParts } from './prompt.js';
 import { SCHEMAS } from './schemas.js';
 import { extractJSON, contractOK } from './parse.js';
-import { validatePlan, validateReview, validateDebrief } from './validate.js';
+import { validatePlan } from './plan-validator.js';
+import { validateReview } from './review-validator.js';
+import { validateDebrief } from './debrief-validator.js';
 import { isChangeList, changesOntoPlan } from './refine-changes.js';
 
 /**

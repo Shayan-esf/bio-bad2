@@ -6,7 +6,6 @@ import { formatToman } from '@shared/lib/i18n/format.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
 import { loadSampleGym } from '@domains/membership/lib/sample-gym.js'
-import GymDetailsFields, { detailFromGym, detailPayload } from './GymDetailsFields.jsx'
 import { AddEditGymSheet } from './AddEditGymSheet.jsx'
 import { ReviewGymDraftSheet } from './ReviewGymDraftSheet.jsx'
 

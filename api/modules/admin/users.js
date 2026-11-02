@@ -1,6 +1,8 @@
 /* Admin -> Users: the account list and drill-down, creation, disable/delete, badges and a password set by an admin.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
+import { log } from '../../kernel/log.js';
+
 export function adminUsersRoutes({
   ADMIN_ROLE_TEMPLATES, INVITE_ONLY, MEDIA, PASSWORD_LOGIN, atomicWrite,
   audit, coachConfig, crypto, dataWritable, db,
@@ -137,7 +139,7 @@ export function adminUsersRoutes({
       try { fs.unlinkSync(stateFile(u.id)); } catch { /* already gone */ }
       try { coachConfig.clearProfileAuth(u.id); } catch { /* nothing stored */ }
       // Their photos and videos — the one place a profile's folder under uploads/ is removed.
-      try { MEDIA.removeUser(u.id); } catch (e) { console.error('media: could not remove uploads of', u.id, e.message); }
+      try { MEDIA.removeUser(u.id); } catch (e) { log.error('media: could not remove uploads of', u.id, e.message); }
       saveDb();
       // Logged with the name, because the id is about to mean nothing to anyone reading this back.
       audit(req, 'admin.user.delete', { user: admin, msg: name });
@@ -210,7 +212,7 @@ export function adminUsersRoutes({
       try {
         atomicWrite(stateFile(user.id), JSON.stringify(uState));
       } catch (e) {
-        console.error('Failed to init user state file:', e.message);
+        log.error('Failed to init user state file:', e.message);
       }
   
       saveDb();

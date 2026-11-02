@@ -9,6 +9,9 @@ import { ipv6Groups } from '../../kernel/addresses.js';
 import { dayReminderPush, nudgePush, restTimerPush } from '../../push-messages.js';
 import { effectiveRoutineId } from '../../queue.js';
 import { excusedOn, nudgeFor, nudgeWindowOpen, toneOf } from '../../nudge.js';
+import { envValue, envNumber } from '../../kernel/config.js';
+import { log } from '../../kernel/log.js';
+import { atomicWrite } from '../../durable.js';
 
 export function createPushEngine({
   DATA, ORIGIN, SECURE, db, fs,
@@ -18,9 +21,12 @@ export function createPushEngine({
   /* ---------- push notifications (Web Push / VAPID) ---------- */
   const vapidFile = path.join(DATA, 'vapid.json');
   let vapid;
+  /* The catch re-keys, so a vapid.json that never made it to disk is not a failed boot but a
+     silent one: the old public key is gone and every subscription on every device stops
+     answering. The write is durable so the pair the devices registered is the pair that survives. */
   try { vapid = JSON.parse(fs.readFileSync(vapidFile, 'utf8')); }
-  catch { vapid = webpush.generateVAPIDKeys(); fs.writeFileSync(vapidFile, JSON.stringify(vapid), { mode: 0o600 }); }
-  const VAPID_SUBJECT = process.env.VAPID_SUBJECT || (SECURE ? ORIGIN : 'mailto:admin@localhost');
+  catch { vapid = webpush.generateVAPIDKeys(); atomicWrite(vapidFile, JSON.stringify(vapid), 0o600); }
+  const VAPID_SUBJECT = envValue('VAPID_SUBJECT', SECURE ? ORIGIN : 'mailto:admin@localhost');
   webpush.setVapidDetails(VAPID_SUBJECT, vapid.publicKey, vapid.privateKey);
 
   /* A push subscription's `endpoint` is a URL this server connects out to, chosen by whoever is
@@ -37,10 +43,29 @@ export function createPushEngine({
      2. PUSH_TIMEOUT_MS: an endpoint that accepts TCP and then stalls used to hang the request
         handler that awaited it, indefinitely. web-push sets no timeout of its own.
      3. PUSH_CONCURRENCY: one small request must not turn into an unbounded burst of outbound
-        connections (with MAX_SUBS_PER_USER below, that is the other half of the same problem). */
+        connections (with MAX_SUBS_PER_USER below, that is the other half of the same problem).
+        PUSH_SEND_SLOTS is the same limit across the whole instance, because the timers below open
+        one of these bursts per user at the same moment. */
   const PUSH_TIMEOUT_MS = 10000;
   const PUSH_CONCURRENCY = 6;
   const MAX_SUBS_PER_USER = 20;
+  // PUSH_CONCURRENCY is a ceiling per send, and the reminder tick and the admin broadcasts start a
+  // send per user: at a few hundred profiles that is thousands of simultaneous outbound
+  // connections to the push services, which is how a self-hosted box gets its own egress saturated
+  // and its push messages dropped by the services for hammering them. This is the ceiling for the
+  // whole instance; sends past it wait for a slot instead of racing.
+  const PUSH_SEND_SLOTS = Math.max(1, envNumber('PUSH_SEND_SLOTS', 16) || 16);
+  let sendSlotsInUse = 0;
+  const sendWaiters = [];
+  function acquireSendSlot() {
+    if (sendSlotsInUse < PUSH_SEND_SLOTS) { sendSlotsInUse++; return Promise.resolve(); }
+    return new Promise(resolve => sendWaiters.push(resolve));
+  }
+  function releaseSendSlot() {
+    const next = sendWaiters.shift();
+    if (next) next();            // the slot goes straight to the waiter, so the count never dips
+    else sendSlotsInUse--;
+  }
 
   function parseAllowedPrivateIps(raw) {
     const list = new net.BlockList();
@@ -54,12 +79,12 @@ export function createPushEngine({
         else if (net.isIP(entry)) list.addAddress(entry, family);
         else throw new Error('not an address, range or CIDR block');
       } catch {
-        console.warn(`ALLOWED_PRIVATE_IPS entry "${entry.slice(0, 60)}" is not a valid address, range or CIDR block — ignored`);
+        log.warn(`ALLOWED_PRIVATE_IPS entry "${entry.slice(0, 60)}" is not a valid address, range or CIDR block — ignored`);
       }
     }
     return list;
   }
-  const ALLOWED_PRIVATE_IPS = parseAllowedPrivateIps(process.env.ALLOWED_PRIVATE_IPS);
+  const ALLOWED_PRIVATE_IPS = parseAllowedPrivateIps(envValue('ALLOWED_PRIVATE_IPS'));
 
   function isAllowedPrivateAddr(v) {
     const family = net.isIPv6(v) ? 'ipv6' : net.isIPv4(v) ? 'ipv4' : null;
@@ -131,7 +156,15 @@ export function createPushEngine({
   // older client) still gets everything, as before. A resting device with no subscription of its
   // own gets nothing: the phone in the bag must not ring for a rest timed on the desktop. The
   // client re-sends its subscription with its id on every boot, so an id that changed heals there.
+  // The wrapper is only the burst accounting below sendPushNow; a throw there must not strand the
+  // count, or the pruning it is supposed to flush would never be written.
   async function sendPush(userId, payload, deviceId) {
+    sendsInFlight++;
+    try { await sendPushNow(userId, payload, deviceId); }
+    finally { sendsInFlight--; schedulePruneSave(); }
+  }
+
+  async function sendPushNow(userId, payload, deviceId) {
     let subs = db.subs.filter(s => s.userId === userId);
     if (deviceId) subs = subs.filter(s => !s.deviceId || s.deviceId === deviceId);
     if (!subs.length) return;
@@ -145,7 +178,7 @@ export function createPushEngine({
         // that is private (however it got into db.json) is dropped here rather than connected to.
         const bad = pushEndpointError(sub.endpoint);
         if (bad) {
-          console.error('push endpoint refused', userId, bad);
+          log.error('push endpoint refused', userId, bad);
           db.subs = db.subs.filter(s => s.endpoint !== sub.endpoint); dirty = true;
           continue;
         }
@@ -155,10 +188,13 @@ export function createPushEngine({
         // rather than risking it being dropped for the sake of shaving off latency that TTL doesn't
         // actually control anyway.
         try {
-          await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, body,
-            { urgency: 'high', timeout: PUSH_TIMEOUT_MS, agent: PUSH_AGENT });
+          await acquireSendSlot();
+          try {
+            await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, body,
+              { urgency: 'high', timeout: PUSH_TIMEOUT_MS, agent: PUSH_AGENT });
+          } finally { releaseSendSlot(); }
         } catch (e) {
-          console.error('push send failed', userId, e.statusCode, e.body || e.message);
+          log.error('push send failed', userId, e.statusCode, e.body || e.message);
           // 404/410: the push service says the subscription is gone. 403: it refuses our VAPID
           // signature — a subscription made against a key this instance no longer has (data/vapid.json
           // regenerated). Neither will ever deliver again; keeping them only hides the fact from the
@@ -170,13 +206,27 @@ export function createPushEngine({
       }
     };
     await Promise.all(Array.from({ length: Math.min(PUSH_CONCURRENCY, subs.length) }, worker));
-    // Pruning dead subscriptions is bookkeeping, not the send. Most callers do not await this
-    // function at all (the rest-timer setTimeout, the Coach proposal hook), so a ./data that cannot
-    // be written right now — disk full, read-only mount, EIO — would turn the throw into an
-    // unhandled rejection and take the process down. The row is already gone from db.subs in
-    // memory, so only the copy on disk lags: the next saveDb() that succeeds, from any route,
-    // writes it out, and a restart re-reads the old file and prunes it again on the next send.
-    if (dirty) { try { saveDb(); } catch (e) { console.error('push: could not save db.json', e.message); } }
+    if (dirty) prunePending = true;
+  }
+
+  /* Pruning dead subscriptions is bookkeeping, not the send. Most callers do not await sendPush at
+     all (the rest-timer setTimeout, the Coach proposal hook), so a ./data that cannot be written
+     right now — disk full, read-only mount, EIO — would turn the throw into an unhandled rejection
+     and take the process down. The row is already gone from db.subs in memory, so only the copy on
+     disk lags: the next saveDb() that succeeds, from any route, writes it out, and a restart
+     re-reads the old file and prunes it again on the next send.
+     One save for a whole burst rather than one per send: saveDb is a synchronous rewrite of the
+     full db — 20 ms at 500 profiles — and an instance that has just lost its VAPID key pair gets a
+     403 on every subscription of every user, so the old shape was hundreds of writes and seconds of
+     blocked event loop out of a single reminder tick. Whoever finishes last takes the prune with
+     it; an awaited send with nothing else in flight still writes before its response, as before. */
+  let sendsInFlight = 0;
+  let prunePending = false;
+  function schedulePruneSave() {
+    if (prunePending && sendsInFlight === 0) {
+      prunePending = false;
+      try { saveDb(); } catch (e) { log.error('push: could not save db.json', e.message); }
+    }
   }
 
   // Rest-timer alerts: client schedules on start/extend, cancels on skip or on-screen completion —
@@ -230,7 +280,7 @@ export function createPushEngine({
   // skipped rather than delivered at a time nobody asked for.
   const REMINDER_WINDOW_MIN = 15;
   // How often the tick looks. 10 s keeps a reminder within ~9 s of its minute; the tests shorten it.
-  const REMINDER_TICK_MS = Math.max(50, +(process.env.REMINDER_TICK_MS || 10000));
+  const REMINDER_TICK_MS = Math.max(50, envNumber('REMINDER_TICK_MS', 10000));
   const hhmmToMin = v => {
     const m = /^(\d{2}):(\d{2})$/.exec(v || '');
     return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
@@ -243,21 +293,29 @@ export function createPushEngine({
   // reminder — until 21:30 on the user's clock, the same catch-up idea as the reminder's window: a
   // restart inside the evening still sends it. Once per local date (`user.lastNudge`), never while
   // a workout is on screen, and nudgeFor() decides the day and the back-off.
+  // Returns whether it marked the user: the sweep writes db.json once for everyone it marked, not
+  // once per mark (see the tick below).
   function nudgeTick(user, S, now) {
-    if (!S.reminder.nudge || user.lastNudge === now.date) return;
-    if (!nudgeWindowOpen(S.reminder.time, now.hhmm)) return;
-    if (livePresence(user.id)) return; // a session is under way — today's workout in the making
+    if (!S.reminder.nudge || user.lastNudge === now.date) return false;
+    if (!nudgeWindowOpen(S.reminder.time, now.hhmm)) return false;
+    if (livePresence(user.id)) return false; // a session is under way — today's workout in the making
     const rid = nudgeFor(S, now.date);
-    if (!rid) return;
+    if (!rid) return false;
     const routine = (S.routines || []).find(r => r?.id === rid);
-    console.log('nudge firing', user.id, rid);
+    log.log('nudge firing', user.id, rid);
     user.lastNudge = now.date;
-    saveDb();
     sendPush(user.id, nudgePush(S.lang, toneOf(S.reminder), routine, now.date));
+    return true;
   }
   setInterval(() => {
+    /* One pass over the subscriptions for the whole sweep: `db.subs.some(...)` per user is a scan
+       of every subscription of every other profile, which at 500 profiles × 500 subscriptions
+       measured 5.3 ms of the 10 s tick doing nothing but re-answering the same question. */
+    const subscribed = new Set();
+    for (const s of db.subs) subscribed.add(s.userId);
+    let marked = false;
     for (const user of db.users) {
-      if (!db.subs.some(s => s.userId === user.id)) continue;
+      if (!subscribed.has(user.id)) continue;
       // One user's state file is one user's problem: a shape this tick cannot read is logged and
       // skipped, not allowed to take the process — and everyone else's reminders — down with it.
       // PUT /api/data refuses the obvious shapes, but a file already on disk answers to nobody.
@@ -266,7 +324,7 @@ export function createPushEngine({
         if (!S?.reminder?.on) continue;
         const now = userNow(S.reminder.tz || 'UTC');
         if (!now) continue;
-        nudgeTick(user, S, now);
+        if (nudgeTick(user, S, now)) marked = true;
         const late = minutesLate(S.reminder.time, now);
         if (!(late >= 0 && late <= REMINDER_WINDOW_MIN)) continue;
         if (user.lastReminder === now.date) continue;
@@ -275,14 +333,21 @@ export function createPushEngine({
         const rid = effectiveRoutineId(S, now.date);
         if (!rid) continue; // rest day — nothing planned
         const routine = (S.routines || []).find(r => r?.id === rid);
-        console.log('reminder firing', user.id, rid);
+        log.log('reminder firing', user.id, rid);
         user.lastReminder = now.date;
-        saveDb();
+        marked = true;
         sendPush(user.id, dayReminderPush(S.lang, routine));
       } catch (e) {
-        console.error('reminder tick', user.id, e);
+        log.error('reminder tick', user.id, e);
       }
     }
+    /* One save for the whole sweep. saveDb is a synchronous rewrite of the full db — 20 ms at 500
+       profiles — and inside the loop an 08:00 minute that marked 200 users blocked the event loop
+       for four seconds, holding every request that arrived in that window behind it. The mark only
+       has to survive a restart, and one write after the loop is the same durability for all of
+       them; a crash mid-sweep now loses the whole sweep's marks, which means a duplicate reminder
+       rather than a missed one. */
+    if (marked) { try { saveDb(); } catch (e) { log.error('reminder tick: could not save db.json', e.message); } }
   // Checked every 10s (not 60s) — ticks aren't aligned to the top of the minute, so a 60s
   // interval could sit on your target minute for up to 59s before noticing. 10s caps that at ~9s.
   }, REMINDER_TICK_MS).unref();

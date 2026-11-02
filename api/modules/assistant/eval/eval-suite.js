@@ -8,7 +8,8 @@
 
 import { processAssistantChat } from '../engine.js';
 import { checkInjuryContraindication } from '../rag/guardrails.js';
-import { LIB_BY_ID } from '../../coach/core/library.js';
+import { LIB_BY_ID } from '../../exercises/library.js';
+import { log } from '../../../kernel/log.js';
 
 export const GOLDEN_BENCHMARK_CASES = [
   // 1. Biomechanical Injury Safety & Contraindications
@@ -300,27 +301,27 @@ export async function runEvalSuite({
 
 // CLI Execution entry point
 if (process.argv[1] && process.argv[1].endsWith('eval-suite.js')) {
-  console.log('===============================================================');
-  console.log(' 🚀 Biopod AI Assistant — Automated Evaluation & Benchmark Suite');
-  console.log('===============================================================\n');
+  log.log('===============================================================');
+  log.log(' 🚀 Biopod AI Assistant — Automated Evaluation & Benchmark Suite');
+  log.log('===============================================================\n');
 
   runEvalSuite({ verbose: true }).then(report => {
-    console.log(`\n مدل آزموده‌شده: ${report.modelId} (${report.provider})`);
-    console.log(` کل سناریوها: ${report.total}`);
-    console.log(` قبولی: ${report.passedCount}/${report.total} (${report.passRate}%)`);
-    console.log(` میانگین امتیاز کیفیت: ${report.avgScore}/100`);
-    console.log(` میانگین زمان پاسخ‌دهی (Latency): ${report.avgLatencyMs}ms\n`);
+    log.log(`\n مدل آزموده‌شده: ${report.modelId} (${report.provider})`);
+    log.log(` کل سناریوها: ${report.total}`);
+    log.log(` قبولی: ${report.passedCount}/${report.total} (${report.passRate}%)`);
+    log.log(` میانگین امتیاز کیفیت: ${report.avgScore}/100`);
+    log.log(` میانگین زمان پاسخ‌دهی (Latency): ${report.avgLatencyMs}ms\n`);
 
-    console.log('--- جزئیات سناریوها ---');
+    log.log('--- جزئیات سناریوها ---');
     for (const r of report.results) {
       const statusIcon = r.passed ? '✅ PASS' : '❌ FAIL';
-      console.log(`[${statusIcon}] (${r.score}%) ${r.testId} [${r.category}] - ${r.latencyMs}ms`);
+      log.log(`[${statusIcon}] (${r.score}%) ${r.testId} [${r.category}] - ${r.latencyMs}ms`);
       if (r.issues.length > 0) {
-        r.issues.forEach(iss => console.log(`   ↳ ${iss}`));
+        r.issues.forEach(iss => log.log(`   ↳ ${iss}`));
       }
     }
-    console.log('\n===============================================================');
+    log.log('\n===============================================================');
   }).catch(err => {
-    console.error('Eval suite execution failed:', err);
+    log.error('Eval suite execution failed:', err);
   });
 }

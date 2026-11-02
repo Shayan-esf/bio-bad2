@@ -7,6 +7,7 @@ export { ProgressPhotosCard } from './features/progress-photos/index.js'
 export { BodyMeasurementsCard } from './features/body-measurements/index.js'
 export { EffortCard } from './features/effort/index.js'
 export { WeightTrendCard } from './features/weight-trend/index.js'
+export { FatBurnStatsCard } from './features/fat-burn/index.js'
 export { ExerciseProgressCard } from './features/exercise-progress/index.js'
 export { GymMembershipStatsCard } from './features/gym-membership/index.js'
 

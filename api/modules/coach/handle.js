@@ -4,8 +4,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { dataDir } from '../../kernel/config.js';
 
-const DATA = process.env.DATA_DIR || '/data';
+const DATA = dataDir();
 
 export const HANDLE_LENGTH = 16;
 

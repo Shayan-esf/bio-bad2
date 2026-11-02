@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react'
 import { HashRouter, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { setWeightDecimals } from '@shared/lib/i18n/format.js'
@@ -24,7 +24,6 @@ import Toast from './components/Toast.jsx'
 import SyncBanner from '@domains/sync/components/SyncBanner.jsx'
 import GhostModeBanner from '@shared/ui/GhostModeBanner.jsx'
 import ChangelogModal from '@shared/ui/ChangelogModal.jsx'
-import WelcomeSubscriptionModal from '@domains/subscription/components/WelcomeSubscriptionModal.jsx'
 import RestTimer from '@domains/workout/components/RestTimer.jsx'
 import TimerFlash from './components/TimerFlash.jsx'
 import { openDeviceLinkRedeem } from '@domains/auth/components/Passkeys.jsx'
@@ -33,6 +32,11 @@ import Login from '@views/auth/Login.jsx'
 import MobileOnboarding from '@views/auth/MobileOnboarding.jsx'
 import ThemeProvider from './providers/theme.jsx'
 import AppRoutes from './routes.jsx'
+
+// Lazy, not static: this offer waits for 20s of browsing and several screens before it may show, while
+// its file pulls the weight barrel, the body-analysis sheet and the stats barrel into the shell's
+// chunk — 69 modules the first paint never needs.
+const WelcomeSubscriptionModal = lazy(() => import('@domains/subscription/components/WelcomeSubscriptionModal.jsx'))
 
 // last known scrollY per route, so back-navigation can put the page where it was
 const scrollPositions = new Map()
@@ -140,16 +144,19 @@ function Shell() {
   // brings it back.
   const inWorkout = loc.pathname === '/workout' && !!S.active
   const isAdmin = loc.pathname.startsWith('/admin')
+  const isCoach = loc.pathname.startsWith('/coach') || loc.pathname === '/trainer' || loc.pathname === '/settings/trainees'
+  const isGym = loc.pathname.startsWith('/gym-portal') || loc.pathname.startsWith('/gym')
+  const isPanel = isAdmin || isCoach || isGym
   const isCompanionOnboarding = loc.pathname === '/companion/onboarding' || loc.pathname === '/character-onboarding'
 
   useEffect(() => {
-    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding)
-    document.body.classList.toggle('hide-tabbar', isCompanionOnboarding)
+    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel)
+    document.body.classList.toggle('hide-tabbar', isCompanionOnboarding || isPanel)
     return () => {
       document.body.classList.remove('no-tabbar')
       document.body.classList.remove('hide-tabbar')
     }
-  }, [inWorkout, isCompanionOnboarding])
+  }, [inWorkout, isCompanionOnboarding, isPanel])
 
   useEffect(() => {
     document.body.classList.toggle('is-admin-route', isAdmin)
@@ -157,7 +164,7 @@ function Shell() {
   }, [isAdmin])
 
   const authed = user || isGuest
-  const noTabs = inWorkout || loc.pathname === '/coach' || isAdmin || needsMobileOnboarding || isCompanionOnboarding
+  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding
 
   if (banInfo?.isBanned) {
     return (
@@ -187,7 +194,7 @@ function Shell() {
       <GhostModeBanner />
       <SyncBanner />
       <ChangelogModal autoCheck />
-      <WelcomeSubscriptionModal />
+      <Suspense fallback={null}><WelcomeSubscriptionModal /></Suspense>
       {!noTabs && <TabBar onStart={startFlow} />}
       <RestTimer />
       <Modals />

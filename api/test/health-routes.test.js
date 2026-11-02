@@ -103,7 +103,53 @@ test('POST /api/health-metrics/sync: saves daily summaries, sleep sessions, and 
   assert.equal(store.dailySummaries['2026-10-17'].restingHeartRate, 54);
   assert.equal(store.sessions.sleep.length, 1);
   assert.equal(store.sessions.sleep[0].id, 'sleep_session_1');
+  assert.equal(store.sessions.sleep[0].deepMinutes, 120);
+  assert.equal(store.sessions.sleep[0].remMinutes, 110);
   assert.equal(store.samples.heartRate.length, 2);
+});
+
+test('POST /api/health-metrics/sync: accepts Apple Health sleep session with startTime/endTime and computes stage breakdown', async () => {
+  const harness = createHarness();
+  const startTime = 1774044000000; // 00:00
+  const endTime = 1774072800000; // 08:00 (480 mins)
+  const payload = {
+    sleepSessions: [
+      {
+        id: 'apple_sleep_session_1',
+        startTime: new Date(startTime).toISOString(),
+        endTime: new Date(endTime).toISOString(),
+        title: 'Sleep',
+        stages: [
+          { stage: 'deep', startTime: new Date(startTime).toISOString(), endTime: new Date(startTime + 100 * 60000).toISOString() },
+          { stage: 'rem', startTime: new Date(startTime + 100 * 60000).toISOString(), endTime: new Date(startTime + 200 * 60000).toISOString() },
+          { stage: 'light', startTime: new Date(startTime + 200 * 60000).toISOString(), endTime: new Date(startTime + 450 * 60000).toISOString() },
+          { stage: 'awake', startTime: new Date(startTime + 450 * 60000).toISOString(), endTime: new Date(endTime).toISOString() }
+        ]
+      }
+    ]
+  };
+
+  const res = await harness.call('POST /api/health-metrics/sync', { body: payload });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+
+  const store = loadHealthStore('u_test_athlete');
+  const session = store.sessions.sleep.find(s => s.id === 'apple_sleep_session_1');
+  assert.ok(session);
+  assert.equal(session.durationMinutes, 480);
+  assert.equal(session.deepMinutes, 100);
+  assert.equal(session.remMinutes, 100);
+  assert.equal(session.lightMinutes, 250);
+  assert.equal(session.awakeMinutes, 30);
+  assert.ok(session.sleepEfficiency >= 90);
+
+  // Check /api/health-metrics/latest includes stage breakdown in latestVitals
+  const latestRes = await harness.call('GET /api/health-metrics/latest');
+  assert.equal(latestRes.status, 200);
+  assert.equal(latestRes.body.latestVitals.deepSleepMinutes, 100);
+  assert.equal(latestRes.body.latestVitals.remSleepMinutes, 100);
+  assert.equal(latestRes.body.latestVitals.lightSleepMinutes, 250);
+  assert.equal(latestRes.body.latestVitals.awakeMinutes, 30);
 });
 
 test('GET /api/health-metrics/summary: calculates aggregate metrics and trends', async () => {
@@ -240,6 +286,53 @@ test('GET /api/health-metrics/latest: returns latest consolidated telemetry snap
   assert.equal(res.body.dailySummary.date, '2026-10-19');
   assert.ok(res.body.latestVitals);
   assert.equal(res.body.latestVitals.sleepMinutes, 480);
+});
+
+test('GET /api/health-metrics/records: returns structured card detail telemetry and clinical analytics', async () => {
+  const harness = createHarness();
+
+  // 1. Steps Detail Query
+  const stepsRes = await harness.call('GET /api/health-metrics/records', {
+    url: 'http://localhost/api/health-metrics/records?type=steps'
+  });
+  assert.equal(stepsRes.status, 200);
+  assert.equal(stepsRes.body.ok, true);
+  assert.equal(stepsRes.body.type, 'steps');
+  assert.ok(stepsRes.body.records.length >= 2);
+  assert.ok(stepsRes.body.stats.avgDailySteps > 0);
+  assert.ok(stepsRes.body.stats.totalSteps > 0);
+  assert.equal(stepsRes.body.unit, 'steps');
+
+  // 2. Blood Pressure Detail Query
+  const bpRes = await harness.call('GET /api/health-metrics/records', {
+    url: 'http://localhost/api/health-metrics/records?type=blood_pressure'
+  });
+  assert.equal(bpRes.status, 200);
+  assert.equal(bpRes.body.ok, true);
+  assert.ok(bpRes.body.records.length >= 1);
+  assert.ok(bpRes.body.records[0].systolic > 0);
+  assert.ok(bpRes.body.records[0].diastolic > 0);
+  assert.ok(bpRes.body.records[0].map > 0);
+  assert.ok(bpRes.body.stats.avgSystolic > 0);
+  assert.equal(bpRes.body.unit, 'mmHg');
+
+  // 3. HRV Recovery Detail Query
+  const hrvRes = await harness.call('GET /api/health-metrics/records', {
+    url: 'http://localhost/api/health-metrics/records?type=hrv'
+  });
+  assert.equal(hrvRes.status, 200);
+  assert.equal(hrvRes.body.ok, true);
+  assert.ok(hrvRes.body.records.length >= 2);
+  assert.ok(hrvRes.body.stats.avgHrvRmssd > 0);
+  assert.ok(hrvRes.body.stats.baselineHrvRmssd > 0);
+  assert.ok(['optimal', 'recovering', 'fatigued'].includes(hrvRes.body.stats.status));
+
+  // 4. Summary includes comprehensive multi-domain stats
+  const summaryRes = await harness.call('GET /api/health-metrics/summary');
+  assert.equal(summaryRes.status, 200);
+  assert.ok(summaryRes.body.stats.avgDailySteps > 0);
+  assert.ok(summaryRes.body.stats.avgBloodPressureSystolic > 0);
+  assert.ok(summaryRes.body.stats.avgOxygenSaturation > 0);
 });
 
 test('GET /api/health-metrics/status: reports telemetry status and counts', async () => {

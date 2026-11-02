@@ -5,10 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CoachBioPadBanner from './CoachBioPadBanner.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import { readHealthVitals } from '../../health/platform/health-sync.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 vi.mock('../../health/platform/health-sync.js', () => ({
+  initHealthSync: vi.fn(),
+  loadHealth: vi.fn().mockResolvedValue({ on: false, written: {}, at: 0 }),
   healthStatus: vi.fn().mockResolvedValue({ status: 'available', granted: true }),
   readHealthAggregates: vi.fn().mockResolvedValue({ steps: 8500, activeCalories: 450 }),
   readHealthVitals: vi.fn().mockResolvedValue({
@@ -62,7 +66,10 @@ describe('CoachBioPadBanner', () => {
         bodyweight: [{ w: 80, fat: 14 }],
         nutrition: {
           logs: {
-            '2026-10-18': {
+            // Keyed by the live day, not a literal date: useBiopadMetrics reads
+            // S.nutrition.logs[todayISO()], so a hardcoded key stopped matching the day the
+            // suite runs on and the 'مصرف امروز' chip silently disappeared from the render.
+            [todayISO()]: {
               medicalSupplements: ['magnesium'],
             },
           },
@@ -200,6 +207,12 @@ describe('CoachBioPadBanner', () => {
       },
     }
 
+    // useBiopadMetrics reads HRV first, then the readiness engine, and only then biopadSync.recoveryBattery,
+    // so the fixture above is reached only when the mock answers a fatigued HRV: 30 ms against the 58 ms
+    // baseline is score 41, under the 65 that raises the urgent-deload alarm.
+    vi.mocked(readHealthVitals).mockResolvedValueOnce({
+      sleep: [], heartRate: [{ bpm: 78 }], restingHeartRate: [{ bpm: 68 }], hrv: [{ rmssd: 30 }],
+    })
     await act(async () => {
       root.render(<CoachBioPadBanner selectedTrainee={mockTrainee} onTriggerDeload={handleDeload} />)
     })

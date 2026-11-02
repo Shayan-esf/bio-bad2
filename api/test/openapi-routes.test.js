@@ -1,15 +1,14 @@
-/* openapi.yaml says of itself: "Every route the server registers is documented here; if you add
-   a route there, add it here too." Sixteen of them were not — the whole AI Coach surface, user
+/* openapi.yaml says of itself: "Every route the server registers is documented here; a new route
+   gets an entry here too." Sixteen of them were not — the whole AI Coach surface, user
    and admin. Nothing was checking, so this does. The served side comes from the route inventory
    (scripts/route-inventory.mjs), not from a hard-coded file list: a handler moved into a new
    module stays covered. The spec side is one `get:`/`post:` under one path key; both can be read
    without a YAML parser (there is none in this package, by design).
 
-   Part of the served surface is still undocumented (AI, calorie, check-in, diet, membership,
-   gym, and the admin screens added after the spec was last touched). Phase 6 closes that gap.
-   Until then the backlog is test/fixtures/openapi-untracked.json, and this test is a ratchet:
-   the list may shrink, never grow. Documenting a route means deleting its line; adding a route
-   means documenting it.
+   The Phase 6 backlog, test/fixtures/openapi-untracked.json, is empty: every route the server
+   registers now has a spec entry. The ratchet stays — a new route is documented, not added to
+   the fixture, and the test above catches the other direction, an entry for a route the server
+   stopped serving.
 
    Plus the trap this test was written after: the doc generator renders the tags it knows and
    drops the rest in silence, so ten documented routes rendered nowhere at all. */
@@ -19,6 +18,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openapiSurface, readBaseline, readSpec, specOperations } from '../scripts/openapi-surface.mjs'
+import { readInventory, routeFiles } from '../scripts/route-inventory.mjs'
 
 const API = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = path.join(API, '..')
@@ -69,14 +69,32 @@ test('every tag the spec uses is one the docs generator renders', () => {
 /* The e-mail routes answer with codes a client switches on. /api/register/password answered
    `400 email-invalid` for a while with the spec listing only the password policy under 400. */
 test('every error code the e-mail and password signup routes return is in their spec entry', () => {
-  const server = read(path.join(API, 'server.js'))
+  // A handler is where the inventory says it is, and it moves: these two left server.js when the
+  // auth and account modules were cut out of it. Pinning the file here would be the same mistake.
+  const inventory = readInventory().routes
   const handler = key => {
-    const start = server.indexOf(`  '${key}': async`)
-    assert.ok(start >= 0, key)
-    const next = server.slice(start + 1).search(/\n {2}'(GET|POST|PUT|DELETE) \//)
-    return server.slice(start, next < 0 ? undefined : start + 1 + next)
+    const where = inventory.filter(r => r.key === key)
+    assert.equal(where.length, 1, `${key} is not in the route inventory exactly once`)
+    const src = read(path.join(API, where[0].file))
+    // Server.js kept every route in one object literal at two spaces; a module factory indents its
+    // keys by four. Take the key's own indentation rather than assuming it, or the slice runs to
+    // the end of the file and a code belonging to the route below gets demanded of this one.
+    const metacharacters = /[.*+?^${}()|[\]\\]/
+    assert.ok(!metacharacters.test(key), `${key} would need escaping in this search`)
+    const found = new RegExp(`^([ \t]*)'${key}': async`, 'm').exec(src)
+    assert.ok(found, `${key} not found as a route handler in ${where[0].file}`)
+    const start = found.index
+    const until = new RegExp(`\n${found[1]}'(?:GET|POST|PUT|DELETE) /`)
+    const next = src.slice(start + 1).search(until)
+    return src.slice(start, next < 0 ? undefined : start + 1 + next)
   }
-  const emailCodes = Object.fromEntries([...server.matchAll(/^\s{2}(\w+): \{ error: '[^']*', code: '([^']+)' \}/gm)].map(m => [m[1], m[2]]))
+  // The two shared e-mail refusals are one map, defined beside the e-mail helpers and imported
+  // wherever they are used. Read it from its own definition rather than from any one consumer.
+  const emailFile = routeFiles().map(f => [f, read(path.join(API, f))]).find(([, s]) => s.includes('const EMAIL_ERRORS = {'))
+  assert.ok(emailFile, 'EMAIL_ERRORS is defined in no source file the inventory scans')
+  const defAt = emailFile[1].indexOf('const EMAIL_ERRORS = {')
+  const defBlock = emailFile[1].slice(defAt, emailFile[1].indexOf('\n  };', defAt))
+  const emailCodes = Object.fromEntries([...defBlock.matchAll(/^ {4}(\w+): \{ error: '[^']*', code: '([^']+)' \}/gm)].map(m => [m[1], m[2]]))
   const operation = (p, method) => {
     const from = spec.indexOf(`\n  ${p}:\n`)
     assert.ok(from >= 0, p)

@@ -8,6 +8,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import BodyMap, { BodyMapLegend } from '@shared/ui/charts/BodyMap.jsx'
 import { loadOfWeeklyPlan, loadOfWorkouts, muscleBalanceWindow, rankOf, MUSCLES, MUSCLE_NAME, musclesOf } from '../../../exercises/lib/muscles.js'
 import { fatigueOf, strengthOf, STRENGTH_FLOOR } from '../../../workout/lib/progression/recovery.js'
+import { isHardSet } from '../../../workout/lib/progression/effort.js'
 import { bodyweightKgOf } from '../../../workout/lib/progression/structuralBalance.js'
 import { strengthExerciseRowsForMuscle } from '../../../exercises/lib/strength-exercises.js'
 import { fatigueStateOf } from '../../../workout/lib/progression/recovery-view.js'
@@ -97,7 +98,7 @@ export default function MuscleBalanceCard({ S }) {
     [S.workouts, weekly, win, selectedWeek],
   )
   const rated = useMemo(() => inWin.some(w => (w.entries || []).some(e => (e.sets || []).some(s => s.rir != null))), [inWin])
-  const on = hard && rated
+  const on = hard && rated ? isHardSet : null
   const load = useMemo(() => loadOfWorkouts(inWin, on), [inWin, on])
   const plannedLoad = useMemo(() => loadOfWeeklyPlan(S), [S])
   const rank = rankOf(load)

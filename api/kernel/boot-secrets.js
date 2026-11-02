@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { atomicWrite } from '../durable.js';
 
 /* The secrets are locked down file by file rather than by sealing the whole directory.
  *
@@ -20,6 +21,9 @@ export function loadSecret(DATA) {
   ['secret', 'db.json', 'coach.json'].forEach(lock);
 
   const secretFile = path.join(DATA, 'secret');
-  if (!fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
+  /* Durable, and not only because a half-written secret is unreadable: the next boot would
+     quietly generate a different one and sign every session cookie with it, logging everyone
+     out with no error anywhere. */
+  if (!fs.existsSync(secretFile)) atomicWrite(secretFile, crypto.randomBytes(32).toString('hex'), 0o600);
   return fs.readFileSync(secretFile, 'utf8').trim();
 }

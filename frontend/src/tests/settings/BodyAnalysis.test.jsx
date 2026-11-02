@@ -8,11 +8,8 @@ import {
   calculateBodyComposition,
   calculateEnergyMetabolism,
   calculateMacros,
-  calculateWaterRequirement,
-  estimateWeeksToGoal,
-  buildComprehensiveAnalysis,
 } from '../../domains/stats/lib/body-analysis.js'
-import BioTitanMascot, { resolveTitanState, TITAN_STATES } from '../../domains/weight/features/body-analysis/BioTitanMascot.jsx'
+import BioTitanMascot, { resolveTitanState } from '../../domains/weight/features/body-analysis/BioTitanMascot.jsx'
 import BodyGaugesAndTablesWidget from '../../domains/weight/features/body-analysis/BodyGaugesAndTablesWidget.jsx'
 import BodyMetabolismChartsWidget from '../../domains/weight/features/body-analysis/BodyMetabolismChartsWidget.jsx'
 import BodyAnalysisReportCard from '../../domains/weight/features/body-analysis/BodyAnalysisReportCard.jsx'

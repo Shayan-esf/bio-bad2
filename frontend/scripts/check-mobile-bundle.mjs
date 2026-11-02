@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /* Run after `npm run build:mobile`'s `cap sync`: is what went into the native shells the phone
  * build, whole?
  *
@@ -10,7 +9,11 @@
  *   - every script and stylesheet index.html loads, present beside it,
  *   - a stamped service worker (no `__BUILD__` left in sw.js).
  *
- * Usage: node scripts/check-mobile-bundle.mjs [frontend dir]   — exit code 1 on any problem. */
+ * Usage: node scripts/check-mobile-bundle.mjs [frontend dir]   — exit code 1 on any problem.
+ *
+ * No `#!` line: check-mobile-bundle.test.mjs imports this as a module, and Vite's SSR transform
+ * only strips a shebang from a LF file — with CRLF the `#!` reaches V8 and the import dies as
+ * "Invalid or unexpected token". npm runs it as `node scripts/...`, so nothing needs the shebang. */
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -3,7 +3,7 @@
  * and biomechanical substitution mapping.
  */
 
-import { LIBRARY, LIB_BY_ID } from '../../coach/core/library.js';
+import { LIBRARY, LIB_BY_ID } from '../../exercises/library.js';
 
 // Persian to English muscle mapping
 const MUSCLE_MAP = {

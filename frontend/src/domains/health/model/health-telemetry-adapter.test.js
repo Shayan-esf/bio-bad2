@@ -186,6 +186,11 @@ describe('health-telemetry-adapter', () => {
             hrvRmssd: 65,
             sleepMinutes: 450,
             sleepScore: 88,
+            deepSleepMinutes: 110,
+            remSleepMinutes: 95,
+            lightSleepMinutes: 220,
+            awakeMinutes: 25,
+            sleepEfficiency: 94,
             weightKg: 81.2,
             bodyFatPercent: 14.1,
             bloodPressureSystolic: 120,
@@ -212,6 +217,11 @@ describe('health-telemetry-adapter', () => {
       expect(telemetry.hrv.hasData).toBe(true)
       expect(telemetry.sleep.durationMinutes).toBe(450)
       expect(telemetry.sleep.score).toBe(88)
+      expect(telemetry.sleep.deepMinutes).toBe(110)
+      expect(telemetry.sleep.remMinutes).toBe(95)
+      expect(telemetry.sleep.lightMinutes).toBe(220)
+      expect(telemetry.sleep.awakeMinutes).toBe(25)
+      expect(telemetry.sleep.efficiency).toBe(94)
       expect(telemetry.sleep.hasData).toBe(true)
       expect(telemetry.calories.activeCalories).toBe(620)
       expect(telemetry.bloodOxygen.spo2).toBe(97)

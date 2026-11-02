@@ -24,6 +24,7 @@ export default function CardIcon({
     emerald: 'mint',
     teal: 'cyan',
     orange: 'peach',
+    red: 'rose',
   }
   const resolvedTone = toneMap[tone] || tone
 

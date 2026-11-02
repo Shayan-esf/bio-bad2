@@ -1,6 +1,8 @@
 /* Sync: what the document-merging routes share -- how many write ids a document keeps, when a
    profile last pulled, and the safe reading of a stored list. Moved out of server.js unchanged. */
 
+import { log } from '../../kernel/log.js';
+
 export function createSyncHelpers({
   saveDb
 }) {
@@ -16,7 +18,7 @@ export function createSyncHelpers({
   function notePull(user, now = Date.now()) {
     if (user.lastPull && now - user.lastPull < PULL_NOTE_MS) return;
     user.lastPull = now;
-    try { saveDb(); } catch (e) { console.error('db save failed', e.message); }
+    try { saveDb(); } catch (e) { log.error('db save failed', e.message); }
   }
   // The later of the last push and the last pull.
   const lastSyncOf = (u, S) => Math.max(S?._ts || 0, u?.lastPull || 0) || null;

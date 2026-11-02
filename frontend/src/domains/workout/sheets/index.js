@@ -1,6 +1,6 @@
 export { importFromApp, importSportsWatchFile, importFromHevy } from './import-sheets.jsx'
 export { dayOverrideSheet, dayNoteSheet, dayAssignSheet, workoutDateSheet, workoutDurationSheet } from './day-sheets.jsx'
 export { workoutDetailSheet } from './detail-sheets.jsx'
-export { calendarSheet, WorkoutRow, DayNoteRow, startFlow, beginWorkout, repeatWorkout, logPastWorkoutSheet, addRoutineToSessionSheet } from './log-sheets.jsx'
+export { calendarSheet, WorkoutRow, DayNoteRow, startFlow, beginWorkout, repeatWorkout, logPastWorkoutSheet, addRoutineToSessionSheet, completePastWorkoutDirectly } from './log-sheets.jsx'
 export { exerciseNoteSheet, setNoteSheet, sessionNoteSheet, sessionMediaSheet, renameWorkoutSheet, supersetSheet, workoutCompleteSheet, saveWorkoutEdits, exitWorkoutEdit } from './edit-sheets.jsx'
 export { setsLine, finishWorkout, finishWorkoutSheet } from './finish-sheets.jsx'

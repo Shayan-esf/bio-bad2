@@ -2,64 +2,34 @@
  * Manages per-user weekly check-ins stored in DATA_DIR/checkins-<uid>.json.
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { atomicWrite } from '../../durable.js';
+import { createDocumentStore } from '../../store/document.js';
+import { dataDir } from '../../kernel/config.js';
 
-const DATA = process.env.DATA_DIR || '/data';
+const DATA = dataDir();
 
-export function checkinFileFor(uid) {
-  if (!uid) return null;
-  const safeUid = String(uid).replace(/[^a-zA-Z0-9_-]/g, '');
-  return path.join(DATA, `checkins-${safeUid}.json`);
-}
-
-const DEFAULT_CHECKIN_DOC = uid => ({
-  version: 1,
-  uid: String(uid || ''),
-  checkins: [],
-  directive: null,
-  updatedAt: null
+/* The caller reads the document, edits it in place and hands the whole thing back, so `shape`
+   is the same on both sides; `updatedAt` comes from the save and, on a load, from the file. */
+const store = createDocumentStore({
+  dataDir: DATA,
+  prefix: 'checkins',
+  tag: 'checkin-store',
+  shape: (value, uid, updatedAt) => ({
+    version: 1,
+    uid: String(uid || ''),
+    checkins: Array.isArray(value?.checkins) ? value.checkins : [],
+    directive: value?.directive || null,
+    updatedAt: updatedAt || value?.updatedAt || null
+  })
 });
 
-export function loadCheckinStore(uid) {
-  if (!uid) return null;
-  const filePath = checkinFileFor(uid);
-  if (!filePath || !fs.existsSync(filePath)) {
-    return DEFAULT_CHECKIN_DOC(uid);
-  }
+export const checkinFileFor = store.fileFor;
 
-  try {
-    const raw = fs.readFileSync(filePath, 'utf8');
-    const parsed = JSON.parse(raw);
-    return {
-      version: 1,
-      uid: String(uid),
-      checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
-      directive: parsed.directive || null,
-      updatedAt: parsed.updatedAt || null
-    };
-  } catch (err) {
-    console.error(`[checkin-store] Error reading checkin file for ${uid}:`, err.message);
-    return DEFAULT_CHECKIN_DOC(uid);
-  }
+export function loadCheckinStore(uid) {
+  return store.load(uid);
 }
 
 export function saveCheckinStore(uid, doc) {
-  if (!uid) throw new Error('uid required');
-  const filePath = checkinFileFor(uid);
-  if (!filePath) throw new Error('invalid storage path');
-
-  const payload = {
-    version: 1,
-    uid: String(uid),
-    checkins: Array.isArray(doc.checkins) ? doc.checkins : [],
-    directive: doc.directive || null,
-    updatedAt: new Date().toISOString()
-  };
-
-  atomicWrite(filePath, JSON.stringify(payload, null, 2));
-  return payload;
+  return store.save(uid, doc);
 }
 
 export function saveDirective(uid, directiveData) {

@@ -38,7 +38,6 @@ afterEach(() => {
 })
 
 const heads = () => [...container.querySelectorAll('.sethead span')].map(s => s.textContent.trim()).filter(Boolean)
-const stored = () => useStore.getState().S.active.entries[0].sets[0]
 
 describe('machine exercise units: minutes and level', () => {
   it('displays Minutes and Level headers for machine timed exercises in Persian', () => {

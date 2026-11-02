@@ -5,7 +5,7 @@ import { dayRow } from './day-row.jsx'
 import { renderNextUp, renderLoopRows, renderRotationButtons, renderLoopHint, renderFixedDays } from './rotation-view.jsx'
 
 
-import { weekOrder, weekStartOf, SATURDAY, trRoutineName, fmtDate } from '@shared/lib/i18n/format.js'
+import { weekOrder, weekStartOf, SATURDAY, trRoutineName, fmtDate, todayISO } from '@shared/lib/i18n/format.js'
 
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
@@ -146,11 +146,11 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
 
   const swipe = workoutControls(S).swipeSets
   const routinesById = Object.fromEntries((S.routines || []).map(r => [r.id, r]))
-  const qv = queueView(S)
+  const qv = queueView(S, todayISO())
   const liveQ = queueOf(S)
   const recovery = queueRecovery(S)
-  const external = !!qv && (!liveQ || qv.rotationId !== liveQ.rotationId)
-  const seq = external ? qv.items.map(it => it.routineId) : rotationIds(S)
+  const external = !!liveQ && (!S.rotation || liveQ.rotationId !== S.rotation.id)
+  const seq = external ? qv.items.map(it => it.id) : rotationIds(S)
   const seqLabel = S.rotation?.label || ''
   const editing = editLoop && !external
 
@@ -179,12 +179,26 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
   const replacesOwn = ownSeq.length > 0 && (ownSeq.length !== seq.length || ownSeq.some((id, i) => id !== seq[i]))
   const adopt = () => confirmSheet({
     title: t('Use this rotation?'),
-    msg: replacesOwn
+    message: replacesOwn
       ? t('This replaces the rotation already saved on this device with this one.')
       : t('This saves this rotation on this device so it repeats automatically.'),
-    confirmLabel: t('Use this rotation'),
-    onConfirm: () => update(s => saveRotation(s, seq, qv?.label || ''))
+    confirmText: t('Use this rotation'),
+    // No name of its own: the planner's label would be repeated on every pass this app writes (QA 2026-10-06).
+    onConfirm: () => update(s => saveRotation(s, seq, ''))
   })
+
+  // The same guarded switch Settings has: a running loop stops only once the user says so.
+  const setScheduleMode = v => {
+    if (v === mode) return
+    if (v !== 'week') { update(chooseRotation); return }
+    if (!liveQ) { update(chooseFixedWeek); return }
+    confirmSheet({
+      title: t('Back to a fixed week?'),
+      message: t('The loop stops. Your weekdays stay as they are, and the loop is saved for later.'),
+      confirmText: t('Use Fixed Week'),
+      onConfirm: () => update(chooseFixedWeek),
+    })
+  }
 
   const dayRoutines = d => [].concat(S.week?.[d] || []).map(id => routinesById[id]).filter(Boolean)
   const extraRoutines = d => dayRoutines(d).filter(r => !seq.includes(r.id))
@@ -242,8 +256,8 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
   }
 
 
-  const dayRowScope = { checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }
-  const rotScope = { addToSeq, adopt, checkCardio, checkWarmup, dayRow, dayRowScope, editing, expandedRotation, external, extraRoutines, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, liveQ, loopReorder, nav, nextRoutine, plannedDays, qv, recovery, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation, update }
+  const dayRowScope = { S, checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }
+  const rotScope = { S, addToSeq, adopt, checkCardio, checkWarmup, dayRow, dayRowScope, editing, expandedRotation, external, extraRoutines, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, liveQ, loopReorder, nav, nextRoutine, plannedDays, qv, recovery, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation, update }
   return (
     <div className="flex flex-col gap-3">
       {/* Modern, Perfectly Balanced Mode Switcher (.plan-mode, .seg, .on for test contracts) */}
@@ -272,7 +286,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                 ? 'on bg-[var(--surface)] text-[var(--label-1)] shadow-sm font-black'
                 : 'text-[var(--label-2)] hover:text-[var(--label-1)] bg-transparent'
             }`}
-            onClick={() => update(chooseFixedWeek)}
+            onClick={() => setScheduleMode('week')}
           >
             <Icon name="calendar" style={{ fontSize: 12 }} />
             <span>{isFa ? 'روزهای ثابت هفته' : 'Fixed Week'}</span>
@@ -284,7 +298,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                 ? 'on bg-[var(--surface)] text-[var(--label-1)] shadow-sm font-black'
                 : 'text-[var(--label-2)] hover:text-[var(--label-1)] bg-transparent'
             }`}
-            onClick={() => update(chooseRotation)}
+            onClick={() => setScheduleMode('rotation')}
           >
             <Icon name="repeat" style={{ fontSize: 12 }} />
             <span>{isFa ? 'الگوی چرخشی مستمر' : 'Rotation'}</span>

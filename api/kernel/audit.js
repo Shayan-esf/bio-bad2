@@ -13,13 +13,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createWindow } from '../rate-limit.js'
+import { envValue, envNumber } from './config.js'
+import { log } from './log.js'
 
 export function createAudit({ dataDir, atomicWrite, limitAddress }) {
-  const AUDIT_ON = !/^(0|false|no|off)$/i.test(process.env.AUDIT_LOG || '')
-  const AUDIT_MAX = Math.max(0, +(process.env.AUDIT_MAX || 5000) || 0)     // 0 = no count cap
-  const AUDIT_DAYS = Math.max(0, +(process.env.AUDIT_DAYS || 90) || 0)     // 0 = no age cap
-  const AUDIT_IP = /^full$/i.test(process.env.AUDIT_IP || '') ? 'full'
-    : /^(1|true|yes|on|net)$/i.test(process.env.AUDIT_IP || '') ? 'net' : 'off'
+  const AUDIT_ON = !/^(0|false|no|off)$/i.test(envValue('AUDIT_LOG'))
+  const AUDIT_MAX = Math.max(0, envNumber('AUDIT_MAX', 5000) || 0)     // 0 = no count cap
+  const AUDIT_DAYS = Math.max(0, envNumber('AUDIT_DAYS', 90) || 0)     // 0 = no age cap
+  const AUDIT_IP = /^full$/i.test(envValue('AUDIT_IP')) ? 'full'
+    : /^(1|true|yes|on|net)$/i.test(envValue('AUDIT_IP')) ? 'net' : 'off'
   const auditFile = path.join(dataDir, 'audit.log')
   let auditSeq = 0      // never reset, not even by a clear — a wiped log leaves a visible id gap
   let auditCount = 0
@@ -71,7 +73,7 @@ export function createAudit({ dataDir, atomicWrite, limitAddress }) {
     auditCount = keep.length
     if (keep.length === rows.length) return
     try { atomicWrite(auditFile, keep.map(r => JSON.stringify(r)).join('\n') + (keep.length ? '\n' : '')) }
-    catch (e) { console.error('audit compact failed', e.message) }
+    catch (e) { log.error('audit compact failed', e.message) }
   }
 
   // Never throws: a log that can't be written must not break signing in.
@@ -90,7 +92,7 @@ export function createAudit({ dataDir, atomicWrite, limitAddress }) {
     const ip = clientIp(req)
     if (ip) rec.ip = ip
     try { fs.appendFileSync(auditFile, JSON.stringify(rec) + '\n') }
-    catch (e) { return console.error('audit write failed', e.message) }
+    catch (e) { log.error('audit write failed', e.message); return }
     // Amortized: a 5000-event cap rewrites the file once per ~1250 events.
     if (AUDIT_MAX && ++auditCount > AUDIT_MAX * 1.25) compactAudit()
   }

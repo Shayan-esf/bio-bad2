@@ -39,7 +39,7 @@ export default function AssistantMessageList({
             <div
               className={`relative p-3.5 sm:p-4 rounded-[22px] text-start shadow-xs transition-all ${
                 isUser
-                  ? 'bg-purple-600 text-white rounded-ee-sm shadow-purple-600/20'
+                  ? 'bg-blue-600 text-white rounded-ee-sm shadow-blue-600/20'
                   : 'bg-white/95 dark:bg-[#151621]/95 text-[var(--label)] border border-black/[0.06] dark:border-white/[0.08] rounded-es-sm backdrop-blur-md shadow-sm'
               }`}
             >
@@ -59,7 +59,7 @@ export default function AssistantMessageList({
                   {/* Structured Matched Exercises interactive cards carousel */}
                   {Array.isArray(msg.structured?.exercises) && msg.structured.exercises.length > 0 && (
                     <div className="pt-2 border-t border-black/[0.04] dark:border-white/[0.06] space-y-1.5">
-                      <div className="text-[11px] font-black text-purple-600 dark:text-purple-400 flex items-center gap-1">
+                      <div className="text-[11px] font-black text-blue-600 dark:text-blue-400 flex items-center gap-1">
                         <Icon name="dumbbell" style={{ fontSize: 11 }} />
                         <span>{isFa ? 'حرکات تشخیص‌داده‌شده در پاسخ:' : 'Detected Exercises:'}</span>
                       </div>
@@ -80,7 +80,7 @@ export default function AssistantMessageList({
                         className={`px-3 py-1.5 rounded-xl text-[11.5px] font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-xs ${
                           savedRoutineIndices.includes(index)
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                            : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 text-white active:scale-95'
+                            : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 text-white active:scale-95'
                         }`}
                       >
                         <Icon name={savedRoutineIndices.includes(index) ? 'check' : 'plus'} style={{ fontSize: 12 }} />

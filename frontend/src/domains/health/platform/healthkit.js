@@ -10,7 +10,7 @@ import {
   downsampleHeartRate,
   mergeOverlappingSleep
 } from './health-connect.js'
-import { workoutText } from '../../workout/lib/workout-text.js'
+import { workoutText } from '@domains/workout/lib/workout-text.js'
 import { syncHealthTelemetry } from './health-api.js'
 
 export const HEALTHKIT_FILE = 'opengym-healthkit.json'
@@ -256,15 +256,33 @@ export function mapHealthKitVitalsToDomain(raw = {}) {
     distanceMeters: raw.distanceMeters != null ? Math.round(Number(raw.distanceMeters)) : undefined,
     restingHeartRate: raw.restingHeartRate != null ? Math.round(Number(raw.restingHeartRate)) : undefined,
     hrvRmssd: raw.hrvRmssd != null ? Number(Number(raw.hrvRmssd).toFixed(2)) : undefined,
+    sleepMinutes: raw.sleepMinutes != null ? Math.round(Number(raw.sleepMinutes)) : undefined,
+    sleepScore: raw.sleepScore != null ? Math.round(Number(raw.sleepScore)) : undefined,
+    deepSleepMinutes: raw.deepSleepMinutes != null ? Math.round(Number(raw.deepSleepMinutes)) : undefined,
+    remSleepMinutes: raw.remSleepMinutes != null ? Math.round(Number(raw.remSleepMinutes)) : undefined,
+    lightSleepMinutes: raw.lightSleepMinutes != null ? Math.round(Number(raw.lightSleepMinutes)) : undefined,
+    awakeMinutes: raw.awakeMinutes != null ? Math.round(Number(raw.awakeMinutes)) : undefined,
     weightKg: raw.weightKg != null ? Number(Number(raw.weightKg).toFixed(2)) : undefined,
     bodyFatPercent: raw.bodyFatPercent != null ? Number(Number(raw.bodyFatPercent).toFixed(2)) : undefined,
-    oxygenSaturation: raw.oxygenSaturation != null ? Number(Number(raw.oxygenSaturation).toFixed(2)) : undefined
+    oxygenSaturation: raw.oxygenSaturation != null ? Number(Number(raw.oxygenSaturation).toFixed(2)) : undefined,
+    bloodPressureSystolic: raw.bloodPressureSystolic != null ? Math.round(Number(raw.bloodPressureSystolic)) : undefined,
+    bloodPressureDiastolic: raw.bloodPressureDiastolic != null ? Math.round(Number(raw.bloodPressureDiastolic)) : undefined,
+    skinTemperature: raw.skinTemperature != null ? Number(Number(raw.skinTemperature).toFixed(2)) : undefined,
+    vo2Max: raw.vo2Max != null ? Number(Number(raw.vo2Max).toFixed(1)) : undefined,
+    respiratoryRate: raw.respiratoryRate != null ? Number(Number(raw.respiratoryRate).toFixed(1)) : undefined,
+    bloodGlucose: raw.bloodGlucose != null ? Math.round(Number(raw.bloodGlucose)) : undefined
   }
 
-  return {
+  const payload = {
     dailySummaries: [summary],
     source: 'Apple Health (iOS)'
   }
+
+  if (raw.records && typeof raw.records === 'object') {
+    payload.records = raw.records
+  }
+
+  return payload
 }
 
 /**
@@ -304,7 +322,11 @@ export async function readHealthKitVitals({ startTime, endTime } = {}) {
       bodyFatPercent: raw.bodyFatPercent,
       bloodPressure: (raw.systolic != null || raw.diastolic != null)
         ? [{ systolic: raw.systolic, diastolic: raw.diastolic }]
-        : undefined
+        : undefined,
+      skinTemperature: raw.skinTemperature != null ? raw.skinTemperature : undefined,
+      vo2Max: raw.vo2Max != null ? raw.vo2Max : undefined,
+      respiratoryRate: raw.respiratoryRate != null ? raw.respiratoryRate : undefined,
+      bloodGlucose: raw.bloodGlucose != null ? raw.bloodGlucose : undefined
     }
   } catch (err) {
     console.warn('[healthkit] readVitals failed:', err)
@@ -398,16 +420,50 @@ export async function syncHealthKitVitalsToBackend(opts = {}) {
       readHealthKitSleep({ startTime: twentyFourHoursAgo, endTime: now })
     ])
 
+    const bp = Array.isArray(vitals.bloodPressure) && vitals.bloodPressure.length > 0 ? vitals.bloodPressure[0] : null
+    const latestSpo2 = Array.isArray(vitals.oxygenSaturation) && vitals.oxygenSaturation.length > 0
+      ? (vitals.oxygenSaturation[0]?.percentage || vitals.oxygenSaturation[0])
+      : undefined
+    const rhr = Array.isArray(vitals.restingHeartRate) && vitals.restingHeartRate.length > 0
+      ? (vitals.restingHeartRate[0]?.bpm || vitals.restingHeartRate[0])
+      : undefined
+
     const mergedData = {
       steps: aggregates.steps || 0,
       activeCalories: aggregates.activeCalories || 0,
       totalCalories: aggregates.totalCalories || aggregates.activeCalories || 0,
       distanceMeters: aggregates.distanceMeters,
-      restingHeartRate: vitals.restingHeartRate,
+      restingHeartRate: rhr,
       hrvRmssd: vitals.hrvRmssd,
-      oxygenSaturation: vitals.oxygenSaturation,
+      oxygenSaturation: latestSpo2,
+      bloodPressureSystolic: bp?.systolic,
+      bloodPressureDiastolic: bp?.diastolic,
+      skinTemperature: vitals.skinTemperature,
+      vo2Max: vitals.vo2Max,
+      respiratoryRate: vitals.respiratoryRate,
+      bloodGlucose: vitals.bloodGlucose,
       weightKg: vitals.weightKg != null ? vitals.weightKg : opts.weightKg,
-      bodyFatPercent: vitals.bodyFatPercent != null ? vitals.bodyFatPercent : opts.bodyFatPercent
+      bodyFatPercent: vitals.bodyFatPercent != null ? vitals.bodyFatPercent : opts.bodyFatPercent,
+      records: {}
+    }
+
+    if (bp?.systolic && bp?.diastolic) {
+      mergedData.records.blood_pressure = [{ time: now, systolic: bp.systolic, diastolic: bp.diastolic }]
+    }
+    if (latestSpo2 != null) {
+      mergedData.records.oxygen_saturation = [{ time: now, percentage: latestSpo2 }]
+    }
+    if (mergedData.weightKg != null) {
+      mergedData.records.weight = [{ time: now, kg: mergedData.weightKg, fat: mergedData.bodyFatPercent }]
+    }
+    if (vitals.skinTemperature != null) {
+      mergedData.records.skin_temperature = [{ time: now, delta: vitals.skinTemperature }]
+    }
+    if (vitals.vo2Max != null) {
+      mergedData.records.vo2_max = [{ time: now, vo2Max: vitals.vo2Max }]
+    }
+    if (vitals.bloodGlucose != null) {
+      mergedData.records.blood_glucose = [{ time: now, glucose: vitals.bloodGlucose }]
     }
 
     const payload = mapHealthKitVitalsToDomain(mergedData)
@@ -415,15 +471,31 @@ export async function syncHealthKitVitalsToBackend(opts = {}) {
     if (sleepSamples.length > 0) {
       const sleepDomain = mapHealthKitSleepToDomain(sleepSamples)
       if (sleepDomain) {
+        const entry = sleepDomain.entry || {}
         payload.sleepSessions = [
           {
+            id: `apple_sleep_${entry.start || Date.now()}`,
             date: sleepDomain.iso,
-            startTime: sleepDomain.entry.start,
-            endTime: sleepDomain.entry.end,
-            durationMinutes: sleepDomain.entry.time,
-            stages: sleepDomain.entry.stages
+            start: entry.start,
+            end: entry.end,
+            startTime: entry.start ? new Date(entry.start).toISOString() : undefined,
+            endTime: entry.end ? new Date(entry.end).toISOString() : undefined,
+            durationMinutes: entry.time,
+            deepMinutes: entry.deepMinutes,
+            remMinutes: entry.remMinutes,
+            lightMinutes: entry.lightMinutes,
+            awakeMinutes: entry.awakeMinutes,
+            stages: entry.stages || []
           }
         ]
+
+        if (Array.isArray(payload.dailySummaries) && payload.dailySummaries.length > 0) {
+          payload.dailySummaries[0].sleepMinutes = entry.time
+          payload.dailySummaries[0].deepSleepMinutes = entry.deepMinutes
+          payload.dailySummaries[0].remSleepMinutes = entry.remMinutes
+          payload.dailySummaries[0].lightSleepMinutes = entry.lightMinutes
+          payload.dailySummaries[0].awakeMinutes = entry.awakeMinutes
+        }
       }
     }
 

@@ -11,6 +11,8 @@ import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord;
 import androidx.health.connect.client.records.RestingHeartRateRecord;
 import androidx.health.connect.client.records.SleepSessionRecord;
 import androidx.health.connect.client.records.StepsRecord;
+import androidx.health.connect.client.records.OxygenSaturationRecord;
+import androidx.health.connect.client.records.BloodPressureRecord;
 import androidx.health.connect.client.request.ReadRecordsRequest;
 import androidx.health.connect.client.time.TimeRangeFilter;
 import androidx.work.Constraints;
@@ -113,6 +115,32 @@ public class HealthSyncWorker extends Worker {
                     (scope, cont) -> client.readRecords(hrvReq, cont)).getRecords();
                 if (!hrvList.isEmpty()) {
                     payload.put("hrvRmssd", Math.round(hrvList.get(hrvList.size() - 1).getHeartRateVariabilityMillis()));
+                }
+            } catch (Exception ignored) {}
+
+            // Read Oxygen Saturation (SpO2)
+            try {
+                ReadRecordsRequest<OxygenSaturationRecord> spo2Req = new ReadRecordsRequest<>(
+                    JvmClassMappingKt.getKotlinClass(OxygenSaturationRecord.class),
+                    filter, Collections.emptySet(), true, 10, null);
+                List<OxygenSaturationRecord> spo2List = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                    (scope, cont) -> client.readRecords(spo2Req, cont)).getRecords();
+                if (!spo2List.isEmpty()) {
+                    payload.put("oxygenSaturation", spo2List.get(spo2List.size() - 1).getPercentage().getValue());
+                }
+            } catch (Exception ignored) {}
+
+            // Read Blood Pressure
+            try {
+                ReadRecordsRequest<BloodPressureRecord> bpReq = new ReadRecordsRequest<>(
+                    JvmClassMappingKt.getKotlinClass(BloodPressureRecord.class),
+                    filter, Collections.emptySet(), true, 10, null);
+                List<BloodPressureRecord> bpList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                    (scope, cont) -> client.readRecords(bpReq, cont)).getRecords();
+                if (!bpList.isEmpty()) {
+                    BloodPressureRecord latestBp = bpList.get(bpList.size() - 1);
+                    payload.put("bloodPressureSystolic", Math.round(latestBp.getSystolic().getMillimetersOfMercury()));
+                    payload.put("bloodPressureDiastolic", Math.round(latestBp.getDiastolic().getMillimetersOfMercury()));
                 }
             } catch (Exception ignored) {}
 
