@@ -1,6 +1,6 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { CoachGalleryBento } from '@domains/coaching/components/CoachGalleryBento.jsx'
+import CoachGalleryBento from '@domains/coaching/components/CoachGalleryBento.jsx'
 import { CoachHonorsShowcase, Section } from '@domains/coaching/features/profile/CoachProfileSections.jsx'
 
 export function CoachProfileStats({ isFa, activeTrainees, capacity, capacityFull, freeSeats, usedPct, stats, gallery, coach, certificates, category, services }) {
