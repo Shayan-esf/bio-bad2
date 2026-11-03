@@ -1,10 +1,17 @@
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { PHASE_ADVICE, calculateCyclePhase, CYCLE_PHASES } from '../../lib/womens/womens-model.js'
+import {
+  calculateCyclePhase,
+  CYCLE_PHASES,
+  PHASE_ADVICE
+} from '../../lib/womens/womens-model.js'
 
 /**
- * CycleAdviceCard
- * Daily Dos & Don'ts advice tailored for the active physiological phase.
+ * CycleAdviceCard («بایدها و نبایدها»)
+ * 1:1 port of Flutter `CycleAdviceCard` from `cycle_cards.dart`.
+ * Two distinct tinted blocks:
+ * 1. «این‌ها کمک می‌کنند» (#10B981) with white chip badges for each action
+ * 2. «این‌ها را کم کن» (#FF4D6D) with white chip badges for items to minimize
  */
 export default function CycleAdviceCard({
   day = 14,
@@ -12,63 +19,81 @@ export default function CycleAdviceCard({
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const phaseKey = calculateCyclePhase(day, cycleLength)
-  const phase = CYCLE_PHASES[phaseKey] || CYCLE_PHASES.ovulation
+  const phaseConfig = CYCLE_PHASES[phaseKey] || CYCLE_PHASES.ovulation
   const advice = PHASE_ADVICE[phaseKey] || PHASE_ADVICE.ovulation
 
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div>
-          <h4 className="text-[13.5px] font-extrabold text-[#0A090A] dark:text-white m-0">
-            {isFa ? 'بایدها و نبایدهای فاز' : 'Phase Dos & Don’ts'}
-          </h4>
-          <span className="text-[10px] text-[#777677] dark:text-slate-400">
-            {isFa ? `راهنمای مراقبتی در ${phase.titleFa}` : `Advice for ${phase.titleEn}`}
+      {/* 1. Header */}
+      <div className="flex items-center justify-between gap-2.5 mb-3.5">
+        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
+          {isFa ? 'بایدها و نبایدها' : 'Dos & Don’ts'}
+        </h4>
+
+        <div
+          className="px-2.5 py-1 rounded-full text-[10px] font-extrabold"
+          style={{
+            backgroundColor: `${phaseConfig.color}1F`,
+            color: phaseConfig.color
+          }}
+        >
+          {isFa ? `فاز ${phaseConfig.name}` : phaseConfig.name}
+        </div>
+      </div>
+
+      {/* 2. Dos Block (Emerald) */}
+      <div
+        className="p-3 rounded-[18px] mb-2.5 text-start transition-all"
+        style={{ backgroundColor: 'rgba(16, 185, 129, 0.08)' }}
+      >
+        <div className="flex items-center gap-1.5 mb-2.5 text-[#10B981]">
+          <Icon name="checkCircle" size={15} />
+          <span className="text-[11.5px] font-extrabold">
+            {isFa ? 'این‌ها کمک می‌کنند' : 'Helpful Actions'}
           </span>
         </div>
 
-        <span
-          className="text-[10.5px] font-extrabold px-2.5 py-1 rounded-full"
-          style={{ backgroundColor: phase.bg, color: phase.color }}
-        >
-          {isFa ? phase.titleFa : phase.titleEn}
-        </span>
-      </div>
-
-      {/* Dos block */}
-      <div className="mb-3">
-        <div className="flex items-center gap-1.5 mb-1.5 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
-          <Icon name="checkCircle" size={14} />
-          <span>{isFa ? 'این‌ها کمک می‌کنند:' : 'Helpful actions:'}</span>
-        </div>
-        <div className="space-y-1.5">
+        <div className="flex flex-wrap gap-2">
           {advice.dos.map((item, idx) => (
             <div
               key={idx}
-              className="p-2 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-200"
+              className="px-2.5 py-2 rounded-[12px] bg-white dark:bg-slate-800 shadow-2xs border border-slate-100 dark:border-white/5 flex items-center gap-1.5"
             >
-              <Icon name={item.icon || 'check'} size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>{item.text}</span>
+              <div style={{ color: '#10B981' }}>
+                <Icon name={item.icon || 'check'} size={14} />
+              </div>
+              <span className="text-[10.5px] font-bold text-[#0A090A] dark:text-slate-100">
+                {item.text}
+              </span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Donts block */}
-      <div>
-        <div className="flex items-center gap-1.5 mb-1.5 text-rose-600 dark:text-rose-400 text-[11px] font-bold">
-          <Icon name="xCircle" size={14} />
-          <span>{isFa ? 'این‌ها را کاهش بده:' : 'Things to avoid:'}</span>
+      {/* 3. Don'ts Block (Red/Period) */}
+      <div
+        className="p-3 rounded-[18px] text-start transition-all"
+        style={{ backgroundColor: 'rgba(255, 77, 109, 0.08)' }}
+      >
+        <div className="flex items-center gap-1.5 mb-2.5 text-[#FF4D6D]">
+          <Icon name="xCircle" size={15} />
+          <span className="text-[11.5px] font-extrabold">
+            {isFa ? 'این‌ها را کم کن' : 'Things to Minimize'}
+          </span>
         </div>
-        <div className="space-y-1.5">
+
+        <div className="flex flex-wrap gap-2">
           {advice.donts.map((item, idx) => (
             <div
               key={idx}
-              className="p-2 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-200"
+              className="px-2.5 py-2 rounded-[12px] bg-white dark:bg-slate-800 shadow-2xs border border-slate-100 dark:border-white/5 flex items-center gap-1.5"
             >
-              <Icon name="x" size={13} className="text-rose-600 dark:text-rose-400 shrink-0" />
-              <span>{item.text}</span>
+              <div style={{ color: '#FF4D6D' }}>
+                <Icon name={item.icon || 'x'} size={14} />
+              </div>
+              <span className="text-[10.5px] font-bold text-[#0A090A] dark:text-slate-100">
+                {item.text}
+              </span>
             </div>
           ))}
         </div>

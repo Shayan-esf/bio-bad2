@@ -31,36 +31,94 @@ export default function AdminTopBar({
   isRefreshing = false,
   usersErr = null,
   onExitAdmin,
+  onToggleSidebar,
+  isSidebarOpen = false,
 }) {
   return (
     <header className="adm-viewport-header">
-      {/* Title & Breadcrumbs */}
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--label-3)', fontWeight: 600 }}>
-          <span>کنسول مدیریت</span>
-          <span>/</span>
-          <span style={{ color: 'var(--label-2)' }}>{renderHeaderTitle(activeTabTitle)}</span>
+      {/* Top Row: Hamburger + Title + Main Actions */}
+      <div className="adm-topbar-main">
+        <div className="adm-topbar-title-group">
+          {/* Hamburger Menu Toggle Button (Mobile/Tablet only) */}
+          <button
+            type="button"
+            className="adm-hamburger-btn"
+            onClick={onToggleSidebar}
+            aria-label={isSidebarOpen ? 'بستن منوی مدیریت' : 'باز کردن منوی مدیریت'}
+            aria-expanded={isSidebarOpen}
+            aria-controls="admin-sidebar"
+          >
+            <Icon name={isSidebarOpen ? 'xmark' : 'menu'} size={21} />
+          </button>
+
+          {/* Title & Breadcrumbs */}
+          <div style={{ minWidth: 0 }}>
+            <div className="adm-breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--label-3)', fontWeight: 600 }}>
+              <span>کنسول مدیریت</span>
+              <span>/</span>
+              <span style={{ color: 'var(--label-2)' }}>{renderHeaderTitle(activeTabTitle)}</span>
+            </div>
+            <h1 style={{ margin: '2px 0 0', fontSize: '1.25rem', fontWeight: 800, color: 'var(--label)', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 6 }}>
+              {renderHeaderTitle(activeTabTitle)}
+            </h1>
+          </div>
         </div>
-        <h1 style={{ margin: '3px 0 0', fontSize: '1.25rem', fontWeight: 800, color: 'var(--label)', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 6 }}>
-          {renderHeaderTitle(activeTabTitle)}
-        </h1>
+
+        {/* Right Action Controls: Refresh & Exit */}
+        <div className="adm-topbar-actions">
+          {/* Refresh Button */}
+          <button
+            type="button"
+            onClick={onRefresh}
+            aria-label="refresh"
+            disabled={isRefreshing}
+            className={`adm-refresh-btn ${isRefreshing ? 'is-spinning' : ''}`}
+            title="بروزرسانی بلادرنگ اطلاعات"
+          >
+            <Icon
+              name="reset"
+              size={15}
+              style={{
+                transition: 'transform 0.4s ease',
+                animation: isRefreshing ? 'spin 1s linear infinite' : 'none',
+              }}
+            />
+            <span className="adm-btn-text">{isRefreshing ? 'درحال بارگذاری...' : 'بروزرسانی'}</span>
+          </button>
+
+          {/* Quick Exit to Main App */}
+          {onExitAdmin && (
+            <button
+              type="button"
+              onClick={onExitAdmin}
+              className="adm-exit-btn"
+              title="خروج از پنل مدیریت و بازگشت به نرم‌افزار"
+              aria-label="خروج به اپ"
+            >
+              <Icon name="signOut" size={15} />
+              <span className="adm-btn-text">خروج به اپ</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Right Stats & Controls */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      {/* Bottom Sub-Row: Status Pills (Live Users & Database Health) */}
+      <div className="adm-topbar-sub">
         {/* Live Active Pill */}
         <div
           style={{
-            display: 'flex',
+            display: 'inline-flex',
             alignItems: 'center',
             gap: 7,
-            padding: '6px 12px',
+            padding: '5px 12px',
             borderRadius: 12,
             background: 'var(--surface)',
             border: '1px solid var(--sep)',
             fontSize: 12,
             fontWeight: 700,
             color: 'var(--label)',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
           <span className="adm-pulse-dot" />
@@ -81,79 +139,20 @@ export default function AdminTopBar({
             gap: 6,
             fontSize: 11.5,
             fontWeight: 700,
-            padding: '6px 11px',
+            padding: '5px 11px',
             borderRadius: 12,
             background: usersErr
               ? 'color-mix(in srgb, var(--red) 12%, transparent)'
               : 'color-mix(in srgb, var(--green) 12%, transparent)',
             color: usersErr ? 'var(--red)' : 'var(--green)',
             border: `1px solid ${usersErr ? 'color-mix(in srgb, var(--red) 25%, transparent)' : 'color-mix(in srgb, var(--green) 25%, transparent)'}`,
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
           <Icon name={usersErr ? 'warning' : 'cloud'} size={14} />
           <span>{usersErr ? 'عدم دسترسی به سرور' : 'پایگاه‌داده متصل'}</span>
         </div>
-
-        {/* Refresh Button */}
-        <button
-          type="button"
-          onClick={onRefresh}
-          aria-label="refresh"
-          disabled={isRefreshing}
-          style={{
-            width: 'auto',
-            padding: '7px 14px',
-            borderRadius: 12,
-            background: 'var(--surface)',
-            border: '1px solid var(--sep)',
-            color: 'var(--label)',
-            fontSize: 12.5,
-            fontWeight: 700,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            cursor: isRefreshing ? 'wait' : 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-          title="بروزرسانی بلادرنگ اطلاعات"
-        >
-          <Icon
-            name="reset"
-            size={14}
-            style={{
-              transition: 'transform 0.4s ease',
-              transform: isRefreshing ? 'rotate(180deg)' : 'none',
-            }}
-          />
-          <span>{isRefreshing ? 'درحال بارگذاری...' : 'بروزرسانی'}</span>
-        </button>
-
-        {/* Quick Exit to Main App */}
-        {onExitAdmin && (
-          <button
-            type="button"
-            onClick={onExitAdmin}
-            style={{
-              width: 'auto',
-              padding: '7px 12px',
-              borderRadius: 12,
-              background: 'var(--surface)',
-              border: '1px solid var(--sep)',
-              color: 'var(--label-2)',
-              fontSize: 12.5,
-              fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
-            title="خروج از پنل مدیریت و بازگشت به نرم‌افزار"
-          >
-            <Icon name="signOut" size={14} />
-            <span>خروج به اپ</span>
-          </button>
-        )}
       </div>
     </header>
   )

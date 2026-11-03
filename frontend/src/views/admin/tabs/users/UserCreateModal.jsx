@@ -41,7 +41,9 @@ export default function UserCreateModal({
         style={{
           width: '100%',
           maxWidth: 480,
-          padding: '24px',
+          maxHeight: '92dvh',
+          overflowY: 'auto',
+          padding: '20px 16px',
           borderRadius: 20,
           boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
           margin: 0,

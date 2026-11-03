@@ -15,19 +15,17 @@ export default function AdminTraineesFilters({
 }) {
   return (
     <div
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
       style={{
         padding: '14px 18px',
         borderRadius: 14,
         background: 'var(--surface)',
         border: '1px solid var(--sep)',
-        display: 'grid',
-        gridTemplateColumns: '2fr 1fr 1fr 1fr',
-        gap: 12,
         alignItems: 'center',
       }}
     >
       {/* Search */}
-      <div style={{ position: 'relative' }}>
+      <div className="sm:col-span-2" style={{ position: 'relative' }}>
         <input
           type="text"
           value={search}

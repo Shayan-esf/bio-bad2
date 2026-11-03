@@ -53,11 +53,18 @@ export default function SubscriptionPlansView() {
       setValidatingCoupon(true)
       const res = await api('/api/coupons/validate', {
         method: 'POST',
-        body: JSON.stringify({ code, amount: pricing.total }),
+        body: JSON.stringify({
+          code,
+          amount: pricing.total,
+          tier: selectedTier,
+          cycle: selectedCycle,
+        }),
       })
       if (res?.valid) {
         setAppliedCoupon(res)
-        toast(isFa ? `کد تخفیف ${res.coupon?.code} با موفقیت اعمال شد!` : 'Coupon applied!')
+        const bonusDays = res.durationDays || res.bonusDays || 0
+        const bonusMsg = bonusDays > 0 ? ` (${toPersianDigits(bonusDays)} روز اشتراک هدیه)` : ''
+        toast(isFa ? `کد تخفیف ${res.coupon?.code} با موفقیت اعمال شد!${bonusMsg}` : 'Coupon applied!')
       }
     } catch (err) {
       toast(err.message || (isFa ? 'کد تخفیف نامعتبر یا منقضی شده است' : 'Invalid coupon code'))
@@ -132,15 +139,18 @@ export default function SubscriptionPlansView() {
         draft.subscription.autoRenew = true
         draft.subscription.isTrial = false
 
-        // In 6-month cycle: 180 days; in monthly: 30 days
-        const addedDays = selectedCycle === 'halfYear' ? 180 : 30
+        // In 6-month cycle: 180 days; in monthly: 30 days + bonus days from coupon
+        const bonusDays = appliedCoupon?.durationDays || appliedCoupon?.bonusDays || 0
+        const baseDays = selectedCycle === 'halfYear' ? 180 : 30
+        const addedDays = baseDays + bonusDays
         draft.subscription.daysLeft = addedDays
         draft.subscription.periodDays = addedDays
 
         // Create new invoice record
+        const bonusInvoiceText = bonusDays > 0 ? ` + ${toPersianDigits(bonusDays)} روز هدیه` : ''
         const newInvoice = {
           id: `inv_${Date.now().toString().slice(-4)}`,
-          title: `اشتراک ${activePlanObj.titleFa} ${selectedCycle === 'halfYear' ? '۶ ماهه' : 'ماهانه'}${appliedCoupon ? ` (کد تخفیف ${appliedCoupon.coupon.code})` : ''}`,
+          title: `اشتراک ${activePlanObj.titleFa} ${selectedCycle === 'halfYear' ? '۶ ماهه' : 'ماهانه'}${appliedCoupon ? ` (کد تخفیف ${appliedCoupon.coupon.code}${bonusInvoiceText})` : ''}`,
           date: isFa ? 'هم‌اکنون' : 'Just now',
           amount: effectiveTotal,
           status: 'paid',
@@ -167,7 +177,7 @@ export default function SubscriptionPlansView() {
     <div
       className="subscription-plans-view narrow"
       style={{
-        paddingBottom: 110,
+        paddingBottom: 150,
         direction: isFa ? 'rtl' : 'ltr',
       }}
     >
@@ -239,54 +249,90 @@ export default function SubscriptionPlansView() {
             width: '100%',
             maxWidth: 480,
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
+            flexDirection: 'column',
+            gap: 10,
           }}
         >
-          <div>
-            <div className="muted small" style={{ fontSize: 11 }}>
-              {isFa ? 'مبلغ قابل پرداخت:' : 'Total Payable:'}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-              <div style={{ fontSize: 16, fontWeight: 900, color: appliedCoupon ? '#10b981' : 'var(--label)' }}>
-                {formatToman(effectiveTotal, isFa)}
-              </div>
-              {appliedCoupon && (
-                <div style={{ fontSize: 12, color: 'var(--label-3)', textDecoration: 'line-through' }}>
-                  {formatToman(pricing.total, isFa)}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={isCurrentPlanSelected || isProcessing}
-            onClick={() => setShowConfirmModal(true)}
+          {/* Notification: Payment temporarily coupon-only */}
+          <div
             style={{
-              padding: '12px 24px',
-              borderRadius: 14,
-              border: 'none',
-              background: isCurrentPlanSelected ? 'var(--surface-3)' : activePlanObj.color,
-              color: isCurrentPlanSelected ? 'var(--label-3)' : '#ffffff',
-              fontSize: 14,
-              fontWeight: 800,
-              cursor: isCurrentPlanSelected ? 'default' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              boxShadow: isCurrentPlanSelected ? 'none' : `0 4px 14px ${activePlanObj.color}44`,
-              transition: 'all 0.15s ease',
+              padding: '8px 12px',
+              borderRadius: 10,
+              background: 'rgba(245, 158, 11, 0.12)',
+              border: '1px solid rgba(245, 158, 11, 0.28)',
+              color: '#d97706',
+              fontSize: 12,
+              fontWeight: 600,
+              lineHeight: 1.4,
             }}
           >
-            <Icon name="check" style={{ fontSize: 15 }} />
+            <Icon name="info" size={15} style={{ flexShrink: 0, color: '#f59e0b' }} />
             <span>
-              {isCurrentPlanSelected
-                ? (isFa ? 'همین پلن فعال است' : 'Current Plan')
-                : (isFa ? `فعال‌سازی پلن ${activePlanObj.titleFa}` : `Activate ${activePlanObj.titleEn}`)}
+              {isFa
+                ? 'پرداخت در حال حاضر فقط با کد تخفیف موقت امکان‌پذیر است.'
+                : 'Payment is currently only available with temporary discount coupon.'}
             </span>
-          </button>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <div>
+              <div className="muted small" style={{ fontSize: 11 }}>
+                {isFa ? 'مبلغ قابل پرداخت:' : 'Total Payable:'}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                <div style={{ fontSize: 16, fontWeight: 900, color: appliedCoupon ? '#10b981' : 'var(--label)' }}>
+                  {formatToman(effectiveTotal, isFa)}
+                </div>
+                {appliedCoupon && (
+                  <div style={{ fontSize: 12, color: 'var(--label-3)', textDecoration: 'line-through' }}>
+                    {formatToman(pricing.total, isFa)}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={!appliedCoupon || isCurrentPlanSelected || isProcessing}
+              onClick={() => {
+                if (!appliedCoupon) return
+                setShowConfirmModal(true)
+              }}
+              style={{
+                padding: '12px 24px',
+                borderRadius: 14,
+                border: 'none',
+                background: (!appliedCoupon || isCurrentPlanSelected) ? 'var(--surface-3)' : activePlanObj.color,
+                color: (!appliedCoupon || isCurrentPlanSelected) ? 'var(--label-3)' : '#ffffff',
+                fontSize: 14,
+                fontWeight: 800,
+                cursor: (!appliedCoupon || isCurrentPlanSelected) ? 'not-allowed' : 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                boxShadow: (!appliedCoupon || isCurrentPlanSelected) ? 'none' : `0 4px 14px ${activePlanObj.color}44`,
+                transition: 'all 0.15s ease',
+                opacity: (!appliedCoupon && !isCurrentPlanSelected) ? 0.75 : 1,
+              }}
+            >
+              <Icon name={!appliedCoupon && !isCurrentPlanSelected ? 'lock' : 'check'} style={{ fontSize: 15 }} />
+              <span>
+                {isCurrentPlanSelected
+                  ? (isFa ? 'همین پلن فعال است' : 'Current Plan')
+                  : (isFa ? `فعال‌سازی پلن ${activePlanObj.titleFa}` : `Activate ${activePlanObj.titleEn}`)}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 

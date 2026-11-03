@@ -24,7 +24,7 @@ export default function UsersToolbar({
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flex: '1 1 auto', justifyContent: 'flex-end' }}>
           {/* Create New User Button */}
           <button
             type="button"
@@ -46,7 +46,7 @@ export default function UsersToolbar({
           </button>
 
           {/* Search Input */}
-          <div style={{ position: 'relative', minWidth: 240 }}>
+          <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0, maxWidth: '100%' }}>
             <input
               type="text"
               value={search}

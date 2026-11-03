@@ -39,9 +39,9 @@ export const ADDON_ACCESS = {
   },
   pro: {
     id: 'pro',
-    label: 'حرفه‌ای',
-    labelEn: 'Pro',
-    action: 'فعال‌سازی با پرو',
+    label: 'پریمیوم',
+    labelEn: 'Premium',
+    action: 'فعال‌سازی با پریمیوم',
     color: '#8B5CF6', // purple
     bg: 'rgba(139, 92, 246, 0.1)',
     border: 'rgba(139, 92, 246, 0.25)',
@@ -49,6 +49,7 @@ export const ADDON_ACCESS = {
     isPaid: true,
   },
 }
+ADDON_ACCESS.premium = ADDON_ACCESS.pro
 
 export const ADDON_NEEDS = {
   phone: {

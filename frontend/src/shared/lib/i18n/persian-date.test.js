@@ -3,6 +3,7 @@ import {
   getPersianDate,
   formatPersianDateLong,
   formatPersianDateShort,
+  toJalaliDate,
   toPersianDigits,
   PERSIAN_MONTHS,
   PERSIAN_WEEKDAYS,
@@ -38,6 +39,9 @@ describe('persian-date utilities', () => {
 
     const short = formatPersianDateShort('2026-03-21')
     expect(short).toBe('۱ فروردین')
+
+    const jalali = toJalaliDate('2026-03-21')
+    expect(jalali).toBe('۱ فروردین ۱۴۰۵')
   })
 
   it('contains all 12 Persian months', () => {

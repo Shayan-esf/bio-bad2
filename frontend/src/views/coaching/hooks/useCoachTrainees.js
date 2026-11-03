@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 
 import { useTraineeActionHandlers } from './trainee-actions.js'
 
@@ -49,18 +49,42 @@ export function useCoachTrainees() {
     }
   }, [user, isCoach, ghostCoach, nav])
 
-  // Fetch coach list for ghost switcher
+  // Fetch coach list for ghost switcher and active coach resolution
   useEffect(() => {
-    if (user?.admin || ghostCoach) {
-      api('/api/admin/coaches')
-        .then(res => {
-          if (Array.isArray(res?.coaches) && res.coaches.length > 0) {
-            setAvailableCoaches(res.coaches)
-          }
-        })
-        .catch(() => {})
-    }
+    const fetchUrl = user?.admin ? '/api/admin/coaches' : '/api/coaches'
+    api(fetchUrl)
+      .then(res => {
+        if (Array.isArray(res?.coaches) && res.coaches.length > 0) {
+          setAvailableCoaches(res.coaches)
+        }
+      })
+      .catch(() => {})
   }, [user?.admin, ghostCoach])
+
+  // Resolve current active coach profile
+  const activeCoach = useMemo(() => {
+    if (ghostCoach) return ghostCoach
+    const found = availableCoaches.find(c =>
+      (user?.coachId && c.id === user.coachId) ||
+      (user?.id && c.userId === user.id) ||
+      (user?.phone && c.phone === user.phone)
+    )
+    if (found) return found
+    if (user?.id) {
+      return {
+        id: user.coachId || `c_${user.id}`,
+        userId: user.id,
+        name: user.name || 'مربی',
+        phone: user.phone || '',
+        email: user.email || '',
+        specialty: 'مربی بدنسازی و فیتنس',
+        status: 'pending',
+        showInDedicatedSheet: false,
+        isNewDraft: true,
+      }
+    }
+    return availableCoaches[0] || null
+  }, [ghostCoach, availableCoaches, user])
 
   // Fetch pending student requests count
   const fetchPendingCount = () => {
@@ -175,6 +199,7 @@ export function useCoachTrainees() {
     S,
     user,
     isCoach,
+    activeCoach,
     ghostCoach,
     setGhostCoachState,
     availableCoaches,

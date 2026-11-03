@@ -23,6 +23,7 @@ import PlanExerciseManagerSheet from '@domains/plan/components/PlanExerciseManag
 import RoutineManagementSection from '@domains/plan/features/routine-management/RoutineManagementSection.jsx'
 import WeeklyScheduleSection from '@domains/plan/features/weekly-schedule/WeeklyScheduleSection.jsx'
 import PlanAssistantBanner from '@domains/plan/components/PlanAssistantBanner.jsx'
+import PlanRoutineUpdateNudgeCard from '@domains/plan/components/PlanRoutineUpdateNudgeCard.jsx'
 import { isDevOrAdmin } from '@domains/assistant/lib/ai-models-manager.js'
 import PlanStatsBar from '@domains/plan/components/PlanStatsBar.jsx'
 import { NutritionTodayCard } from '@domains/today/index.js'
@@ -111,12 +112,12 @@ export default function PlanView() {
             </button>
             <button
               type="button"
-              className="iconbtn"
+              className="iconbtn text-purple-600 dark:text-purple-400 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 transition-all shadow-2xs"
               onClick={() => setImportModalOpen(true)}
-              aria-label={t('Import a plan file')}
-              title="درون‌ریزی برنامه (JSON / هوش مصنوعی)"
+              aria-label={isFa ? 'درون‌ریزی و ساخت هوشمند برنامه تمرینی' : 'Smart Plan Import & AI Routine'}
+              title={isFa ? 'درون‌ریزی و ساخت برنامه با متن (هوش مصنوعی)' : 'درون‌ریزی برنامه / Import & Build Routine'}
             >
-              <Icon name="download" />
+              <Icon name="sparkles" />
             </button>
             <button
               type="button"
@@ -135,6 +136,13 @@ export default function PlanView() {
 
       {/* Plan Stats Overview */}
       <PlanStatsBar S={S} />
+
+      {/* Routine Update Prompt (empty state CTA, 2-week nudge, and always visible for admin/localhost) */}
+      <PlanRoutineUpdateNudgeCard
+        S={S}
+        user={user}
+        onOpenImport={() => setImportModalOpen(true)}
+      />
 
       {/* Plan Health Assistant Banner — admin-only (feature not yet active) */}
       {isDevOrAdmin(user) && <PlanAssistantBanner S={S} />}

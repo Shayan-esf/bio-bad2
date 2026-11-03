@@ -170,11 +170,12 @@ export default function AdminSubscription() {
 
   // Save changes to store, localStorage & server backend
   const handleSave = async () => {
-    saveAdminSubscriptionConfig(update, { tiers, coupons })
+    const currentModuleTiers = S?.subscriptionPlansConfig?.moduleTiers || null
+    saveAdminSubscriptionConfig(update, { tiers, coupons, moduleTiers: currentModuleTiers })
     try {
       await api('/api/admin/subscriptions/save', {
         method: 'POST',
-        body: JSON.stringify({ config: { tiers, coupons } })
+        body: JSON.stringify({ config: { tiers, coupons, moduleTiers: currentModuleTiers } })
       })
       setDirty(false)
       toast('تنظیمات اشتراک‌ها و قیمت‌ها در سرور و دیتابیس سراسری ذخیره شد ✅')

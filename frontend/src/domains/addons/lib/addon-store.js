@@ -1,5 +1,6 @@
 import { BIOPOD_ADDONS, addonById } from './addons-data.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { getActiveModuleTiers } from '@domains/subscription/lib/subscription.js'
 
 /**
  * Addon Lifecycle Statuses:
@@ -34,6 +35,123 @@ export function addonStatusOf(S, addonId) {
  */
 export function isAddonActive(S, addonId) {
   return addonStatusOf(S, addonId) === ADDON_STATUS.active
+}
+
+/**
+ * Determine allowed subscription tiers for an addon, incorporating admin overrides.
+ */
+export function getAddonAllowedTiers(addonOrId, S = null) {
+  const addonId = typeof addonOrId === 'string' ? addonOrId : addonOrId?.id
+  const customMap = getActiveModuleTiers(S)
+  if (addonId && customMap && customMap[addonId]) {
+    const val = customMap[addonId]
+    if (Array.isArray(val)) return val
+    if (val === 'free' || val === 'basic') return ['basic', 'plus', 'premium']
+    if (val === 'plus') return ['plus', 'premium']
+    if (val === 'pro' || val === 'premium') return ['premium']
+  }
+  const meta = typeof addonOrId === 'object' ? addonOrId : addonById(addonId)
+  const access = meta?.access || 'free'
+  if (access === 'free') return ['basic', 'plus', 'premium']
+  if (access === 'plus') return ['plus', 'premium']
+  if (access === 'pro' || access === 'premium') return ['premium']
+  return ['basic', 'plus', 'premium']
+}
+
+/**
+ * Check whether a user's subscription tier has access to an addon.
+ */
+export function canAccessAddon(subscriptionOrTier, addonOrAccess, S = null) {
+  const rawTier = typeof subscriptionOrTier === 'string'
+    ? subscriptionOrTier
+    : (subscriptionOrTier?.tier || 'basic')
+  const tier = (rawTier === 'pro' || rawTier === 'premium')
+    ? 'premium'
+    : (rawTier === 'free' || rawTier === 'basic')
+      ? 'basic'
+      : rawTier
+
+  // 1. If addon object or valid addon ID is given, check dynamic allowed tiers
+  const addonId = typeof addonOrAccess === 'object'
+    ? addonOrAccess?.id
+    : (typeof addonOrAccess === 'string' && BIOPOD_ADDONS.some(a => a.id === addonOrAccess) ? addonOrAccess : null)
+
+  if (addonId) {
+    const allowed = getAddonAllowedTiers(addonId, S)
+    return allowed.includes(tier)
+  }
+
+  // 2. Fallback to direct access tag string ('free', 'plus', 'pro', 'premium')
+  const access = typeof addonOrAccess === 'string'
+    ? addonOrAccess
+    : (addonOrAccess?.access || 'free')
+
+  if (access === 'free' || access === 'basic') return true
+  if (access === 'plus') return tier === 'plus' || tier === 'premium'
+  if (access === 'pro' || access === 'premium') return tier === 'premium'
+  return true
+}
+
+/**
+ * Get the metadata of the required tier for an addon.
+ */
+export function getRequiredTierForAddon(addonOrAccess, S = null) {
+  const addonId = typeof addonOrAccess === 'object'
+    ? addonOrAccess?.id
+    : (typeof addonOrAccess === 'string' && BIOPOD_ADDONS.some(a => a.id === addonOrAccess) ? addonOrAccess : null)
+
+  if (addonId) {
+    const allowed = getAddonAllowedTiers(addonId, S)
+    if (allowed.includes('basic')) {
+      return {
+        tier: 'basic',
+        titleFa: 'پایه (رایگان)',
+        titleEn: 'Basic',
+        color: '#10B981',
+      }
+    }
+    if (allowed.includes('plus')) {
+      return {
+        tier: 'plus',
+        titleFa: 'پلاس',
+        titleEn: 'Plus',
+        color: '#0284C7',
+      }
+    }
+    return {
+      tier: 'premium',
+      titleFa: 'پریمیوم',
+      titleEn: 'Premium',
+      color: '#8B5CF6',
+    }
+  }
+
+  const access = typeof addonOrAccess === 'string'
+    ? addonOrAccess
+    : (addonOrAccess?.access || 'free')
+
+  if (access === 'pro' || access === 'premium') {
+    return {
+      tier: 'premium',
+      titleFa: 'پریمیوم',
+      titleEn: 'Premium',
+      color: '#8B5CF6',
+    }
+  }
+  if (access === 'plus') {
+    return {
+      tier: 'plus',
+      titleFa: 'پلاس',
+      titleEn: 'Plus',
+      color: '#0284C7',
+    }
+  }
+  return {
+    tier: 'basic',
+    titleFa: 'پایه (رایگان)',
+    titleEn: 'Basic',
+    color: '#10B981',
+  }
 }
 
 /**

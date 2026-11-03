@@ -5,7 +5,7 @@ export const PLAN_TIERS = {
     id: 'basic',
     titleFa: 'پایه',
     titleEn: 'Basic',
-    taglineFa: 'پایش روزانه و ثبت تمرین‌ها — برای همیشه رایگان',
+    taglineFa: 'ثبت تمرین و رکوردهای ورزشی — برای همیشه رایگان',
     taglineEn: 'Daily tracking and workout logging — free forever',
     descriptionFa: 'امکانات پایه برای شروع مسیر تندرستی بدون هزینه',
     descriptionEn: 'Core essentials to start your fitness journey',
@@ -15,23 +15,23 @@ export const PLAN_TIERS = {
     badgeFa: 'رایگان',
     badgeEn: 'Free',
     features: [
-      { textFa: 'ثبت بدون محدودیت تمرین‌ها و رکوردها', textEn: 'Unlimited workouts & exercise logs', included: true },
-      { textFa: 'پایش کافئین، آب، وزن و اندازه‌گیری‌ها', textEn: 'Caffeine, water, weight & body measurements', included: true },
+      { textFa: 'ثبت نامحدود تمرین‌ها، ست‌ها، وزنه‌ها و RPE', textEn: 'Unlimited workouts & exercise logs', included: true },
+      { textFa: 'دسترسی کامل به کاتالوگ و ویدیوی حرکات', textEn: 'Full exercise catalog & video guides', included: true },
+      { textFa: 'پایش پایه وزن، آب، یادداشت‌ها و گام‌شمار', textEn: 'Water, weight, daily notes & steps tracking', included: true },
+      { textFa: 'لاگ دستی کالری و رژیم غذایی روزانه', textEn: 'Manual calorie & daily meals logging', included: true },
       { textFa: 'همگام‌سازی چند دستگاهی و ذخیره ابری', textEn: 'Multi-device cloud sync & backup', included: true },
-      { textFa: 'دستیار هوشمند و تحلیل رژیم غذایی', textEn: 'AI Coach & smart nutrition scanning', included: false },
-      { textFa: 'گزارش‌های پیشرفته تندرستی و خروجی PDF', textEn: 'Advanced health analytics & PDF export', included: false },
-      { textFa: 'هشدارهای تخصصی آمادگی و بازیابی خواب', textEn: 'Readiness & sleep architecture alerts', included: false },
-      { textFa: 'پشتیبانی VIP و اولویت اختصاصی', textEn: 'VIP priority support', included: false },
+      { textFa: 'دسترسی به صفحه سلامت و اتصال دستبند هوشمند', textEn: 'Health dashboard & smartwatch sync', included: false },
+      { textFa: 'برنامه اختصاصی و مشاوره با مربی واقعی', textEn: 'Dedicated human coach & custom plan', included: false },
     ],
   },
   plus: {
     id: 'plus',
     titleFa: 'پلاس',
     titleEn: 'Plus',
-    taglineFa: 'محبوب‌ترین پلن برای ورزشکاران جدی',
-    taglineEn: 'Most popular plan for serious fitness enthusiasts',
-    descriptionFa: 'دستیار هوش مصنوعی، تحلیل هوشمند عضلات و پیش‌بینی خستگی',
-    descriptionEn: 'AI Coach, muscle balance intelligence & recovery tracking',
+    taglineFa: 'اتصال به گجت‌های پوشیدنی و پایش جامع سلامت فردی',
+    taglineEn: 'Wearables sync & comprehensive health monitoring',
+    descriptionFa: 'دسترسی به صفحه سلامت، اتصال ساعت هوشمند، اسکن بارکد و دستیار هوش مصنوعی',
+    descriptionEn: 'Health dashboard, smartwatch sync, barcode scan & AI Coach',
     monthlyPrice: 99000,
     halfYearPrice: 475200, // 79,200 * 6 (20% discount on 99,000 * 6 = 594,000)
     color: '#0284c7',
@@ -40,22 +40,23 @@ export const PLAN_TIERS = {
     isPopular: true,
     features: [
       { textFa: 'تمام امکانات پلن پایه', textEn: 'All Basic plan features', included: true },
-      { textFa: 'تحلیل هوشمند توازن عضلانی و پیشنهاد حرکات', textEn: 'Smart structural balance & exercise recommendations', included: true },
-      { textFa: 'اسکن بارکد و دستیار هوشمند تغذیه', textEn: 'Barcode scan & smart nutrition logging', included: true },
+      { textFa: 'دسترسی کامل به صفحه سلامت و اتصال به ساعت/دستبند', textEn: 'Full Health dashboard & smartwatch sync', included: true },
+      { textFa: 'پایش ضربان قلب زنده، نبض استراحت و بدهی خواب', textEn: 'Heart rate, resting BPM & sleep debt analytics', included: true },
+      { textFa: 'اسکن بارکد مواد غذایی و آنالیز متابولیسم TDEE', textEn: 'Barcode scan & adaptive TDEE nutrition analytics', included: true },
+      { textFa: 'پایش پنجره خواب و کات‌آف کافئین اختصاصی', textEn: 'Caffeine cutoff window & sleep impact tracker', included: true },
+      { textFa: 'دستیار هوش مصنوعی با سهمیه ماهانه (۵۰ پیام)', textEn: 'AI Coach with monthly quota (50 msgs)', included: true },
       { textFa: 'خروجی گزارش جامع PDF پزشک و مربی', textEn: 'Full health & progress PDF report export', included: true },
-      { textFa: 'پایش پنجره خواب و کات‌آف کافئین اختصاصی', textEn: 'Custom caffeine half-life & sleep window tracking', included: true },
-      { textFa: 'تحلیل پیشرفته ضربان و بازیابی ورزشی', textEn: 'Advanced cardio & HRV recovery analysis', included: false },
-      { textFa: 'پشتیبانی اولویت‌دار و پاسخگویی ۲۴ ساعته', textEn: 'Priority 24/7 dedicated support', included: false },
+      { textFa: 'برنامه اختصاصی مربی و چالش‌های ۳۰ روزه VIP', textEn: 'Personal human coach & VIP 30-day challenges', included: false },
     ],
   },
   premium: {
     id: 'premium',
     titleFa: 'پریمیوم',
     titleEn: 'Premium',
-    taglineFa: 'بالاترین سطح تندرستی و همراهی هوشمند',
-    taglineEn: 'Ultimate health intelligence & elite coaching',
-    descriptionFa: 'همه امکانات بیوپاد، هم‌قدم‌های سلامت و پشتیبانی VIP اختصاصی',
-    descriptionEn: 'Every BioPad feature, health companions & direct VIP assistance',
+    taglineFa: 'نهایت تحول با برنامه مربی واقعی، هوش مصنوعی زنده و چالش‌های VIP',
+    taglineEn: 'Elite coaching with human trainer, live AI & VIP challenges',
+    descriptionFa: 'برنامه و مشاوره مربی اختصاصی، چالش‌های ۳۰ روزه، هوش مصنوعی نامحدود و تله‌متری بالینی',
+    descriptionEn: 'Dedicated human coach, 30-day challenges, unlimited AI & clinical telemetry',
     monthlyPrice: 189000,
     halfYearPrice: 907200, // 151,200 * 6 (20% discount on 189,000 * 6 = 1,134,000)
     color: '#8b5cf6',
@@ -63,11 +64,13 @@ export const PLAN_TIERS = {
     badgeEn: 'Complete',
     features: [
       { textFa: 'تمام امکانات پلن پلاس', textEn: 'All Plus plan features', included: true },
-      { textFa: 'تا ۵ هم‌قدم سلامت (اشتراک با خانواده و دوستان)', textEn: 'Up to 5 health companions (Family/Friends sharing)', included: true },
-      { textFa: 'هشدارهای زودهنگام افت آمادگی جسمانی و بیش‌تمرینی', textEn: 'Early overtraining & CNS fatigue alerts', included: true },
-      { textFa: 'برنامه‌ریزی فوق‌پیشرفته بر پایه الگوریتم‌های RPE/RIR', textEn: 'Elite autoregulated programming with RPE/RIR', included: true },
-      { textFa: 'خروجی بی‌نهایت داده‌ها و بک‌آپ رمزنگاری‌شده', textEn: 'Unlimited data export & encrypted cloud backup', included: true },
-      { textFa: 'ارتباط مستقیم با کارشناسان تندرستی و پشتیبانی VIP', textEn: 'Direct health coach access & VIP hotline', included: true },
+      { textFa: 'برنامه تمرین و رژیم اختصاصی + مشاوره ماهانه با مربی واقعی', textEn: 'Custom workout & diet plan + human coach consultation', included: true },
+      { textFa: 'دسترسی کامل به چالش‌های ۳۰ روزه اختصاصی (VIP Challenges)', textEn: 'Exclusive VIP 30-day challenges & prestige badges', included: true },
+      { textFa: 'دستیار هوش مصنوعی نامحدود + مربی بینایی ماشین (Vision Coach)', textEn: 'Unlimited AI Coach + Computer Vision form analysis', included: true },
+      { textFa: 'تحلیل پیشرفته HRV، اکسیژن خون (SpO2) و استیج‌های خواب', textEn: 'Advanced HRV, SpO2 & deep/REM sleep stages', included: true },
+      { textFa: 'باتری آمادگی عصبی (CNS) و هشدارهای پیشگیری از بیش‌تمرینی', textEn: 'CNS readiness battery & overtraining alert engine', included: true },
+      { textFa: 'هم‌قدم سلامت (اشتراک وضعیت با ۵ عضو خانواده یا دوستان)', textEn: 'Up to 5 health companions (Family/Friends sharing)', included: true },
+      { textFa: 'موتور تداخل مکمل‌ها، خروجی داده‌ها و پشتیبانی VIP', textEn: 'Supplement interaction alerts & VIP priority support', included: true },
     ],
   },
 }
@@ -142,13 +145,35 @@ export function getActiveCoupons(S) {
 }
 
 /**
+ * Get active module tier assignments (merged from admin configuration or store)
+ */
+export function getActiveModuleTiers(S) {
+  if (S?.subscriptionPlansConfig?.moduleTiers && Object.keys(S.subscriptionPlansConfig.moduleTiers).length > 0) {
+    return S.subscriptionPlansConfig.moduleTiers
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      const stored = localStorage.getItem('biopod_admin_module_tiers')
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+          return parsed
+        }
+      }
+    } catch {}
+  }
+  return null
+}
+
+/**
  * Save admin subscription configuration to store and localStorage
  */
-export function saveAdminSubscriptionConfig(update, { tiers, coupons }) {
+export function saveAdminSubscriptionConfig(update, { tiers, coupons, moduleTiers }) {
   if (typeof window !== 'undefined') {
     try {
       if (tiers) localStorage.setItem('biopod_admin_plan_tiers', JSON.stringify(tiers))
       if (coupons) localStorage.setItem('biopod_admin_coupons', JSON.stringify(coupons))
+      if (moduleTiers) localStorage.setItem('biopod_admin_module_tiers', JSON.stringify(moduleTiers))
     } catch {}
   }
   if (update) {
@@ -156,6 +181,7 @@ export function saveAdminSubscriptionConfig(update, { tiers, coupons }) {
       if (!draft.subscriptionPlansConfig) draft.subscriptionPlansConfig = {}
       if (tiers) draft.subscriptionPlansConfig.tiers = tiers
       if (coupons) draft.subscriptionPlansConfig.coupons = coupons
+      if (moduleTiers) draft.subscriptionPlansConfig.moduleTiers = moduleTiers
     })
   }
 }
@@ -168,6 +194,7 @@ export function resetAdminSubscriptionConfig(update) {
     try {
       localStorage.removeItem('biopod_admin_plan_tiers')
       localStorage.removeItem('biopod_admin_coupons')
+      localStorage.removeItem('biopod_admin_module_tiers')
     } catch {}
   }
   if (update) {

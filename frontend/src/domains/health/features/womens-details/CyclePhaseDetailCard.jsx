@@ -9,9 +9,10 @@ import {
 } from '../../lib/womens/womens-model.js'
 
 /**
- * CyclePhaseDetailCard
- * Deep dive into the physiological state of the selected day,
- * actionable tips, and athletic adaptation strategy.
+ * CyclePhaseDetailCard («این روز چه خبر است»)
+ * 1:1 port of Flutter `CyclePhaseCard` from `cycle_cards.dart`.
+ * Matches Flutter styling: 28-segment progress bar, clinical description,
+ * tips block with circular markers, and full-width assistant action button.
  */
 export default function CyclePhaseDetailCard({
   day = 14,
@@ -25,6 +26,7 @@ export default function CyclePhaseDetailCard({
   const phase = CYCLE_PHASES[phaseKey] || CYCLE_PHASES.ovulation
   const tips = getCycleTips(day, cycleLength)
   const pct = Math.min(100, Math.round((day / cycleLength) * 100))
+  const color = phase.color || '#00B4D8'
 
   const handleAskAssistant = () => {
     nav('/assistant', {
@@ -42,101 +44,86 @@ export default function CyclePhaseDetailCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Top Header Row */}
-      <div className="flex items-center justify-between gap-2 mb-3">
+      <div className="flex items-center justify-between gap-2.5 mb-3">
         <div className="flex items-center gap-2.5">
           <div
-            className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border"
+            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
             style={{
-              backgroundColor: phase.bg,
-              borderColor: phase.border,
-              color: phase.color
+              backgroundColor: `${color}1F`,
+              color
             }}
           >
             <Icon name={phase.icon || 'sun'} size={18} />
           </div>
           <div>
-            <h4 className="text-[13.5px] font-extrabold text-[#0A090A] dark:text-white m-0 leading-tight">
-              {isFa ? `روز ${toPersianDigits(day)} — ${phase.titleFa}` : `Day ${day} — ${phase.titleEn}`}
+            <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0 leading-tight">
+              {isFa ? `روز ${toPersianDigits(day)} — فاز ${phase.titleFa}` : `Day ${day} — ${phase.titleEn}`}
             </h4>
-            <span className="text-[10px] text-[#777677] dark:text-slate-400 block mt-0.5">
-              {isToday ? (isFa ? 'امروز' : 'Today') : (isFa ? 'روز انتخاب‌شده در دایال' : 'Selected on Dial')}
+            <span className="text-[9.5px] text-[#777677] dark:text-slate-400 block mt-0.5 font-medium">
+              {isToday ? (isFa ? 'امروز' : 'Today') : (isFa ? 'روز انتخاب‌شده' : 'Selected Day')}
             </span>
           </div>
         </div>
 
         <span
-          className="text-[11px] font-extrabold px-2.5 py-1 rounded-xl"
-          style={{ backgroundColor: phase.bg, color: phase.color }}
+          className="text-[10px] font-extrabold px-2.5 py-1 rounded-full border"
+          style={{
+            backgroundColor: `${color}1F`,
+            borderColor: `${color}33`,
+            color
+          }}
         >
-          {toPersianDigits(pct)}٪ {isFa ? 'از چرخه' : 'of Cycle'}
+          {toPersianDigits(pct)}٪ {isFa ? 'چرخه' : 'of Cycle'}
         </span>
       </div>
 
-      {/* 2. Segmented Cycle Progress Bar */}
-      <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden my-3">
-        <div
-          className="h-full rounded-full transition-all duration-500"
-          style={{
-            width: `${pct}%`,
-            backgroundColor: phase.color
-          }}
-        />
+      {/* 2. Segmented Cycle Progress Bar (Matching Flutter SegmentedProgressBar) */}
+      <div className="flex items-center gap-[3px] w-full my-3" style={{ height: 8 }}>
+        {Array.from({ length: cycleLength }, (_, idx) => {
+          const isFilled = idx < day
+          return (
+            <div
+              key={idx}
+              className="flex-1 h-full rounded-[2px] transition-all duration-300"
+              style={{
+                backgroundColor: isFilled ? color : 'var(--surface-2, #ECECEE)'
+              }}
+            />
+          )
+        })}
       </div>
 
       {/* 3. Physiological description */}
-      <p className="text-[11px] text-[#777677] dark:text-slate-300 leading-[1.65] m-0 mb-3.5">
+      <p className="text-[12px] text-[#0A090A] dark:text-slate-200 leading-[1.9] m-0 mb-3 font-normal">
         {isFa ? phase.descriptionFa : phase.descriptionEn}
       </p>
 
-      {/* 4. Athletic Periodization Strategy Pill */}
-      <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/50 dark:border-white/5 p-3 mb-3">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="text-[10.5px] font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <Icon name="activity" size={13} className="text-emerald-500" />
-            <span>{isFa ? 'راهبرد بار تمرینی پیشنهادی:' : 'Training Strategy:'}</span>
-          </span>
-          <span
-            className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg"
-            style={{ backgroundColor: phase.bg, color: phase.color }}
-          >
-            {isFa ? phase.trainingStrategyFa : phase.trainingStrategyEn}
-          </span>
+      {/* 4. Tips & Assistant Box (Matching Flutter surface container) */}
+      <div className="rounded-[16px] bg-[#F7F7F7] dark:bg-slate-800/60 p-3 space-y-3">
+        <div className="space-y-2">
+          {tips.map((tip, idx) => (
+            <div key={idx} className="flex items-start gap-2">
+              <span
+                className="w-1.5 h-1.5 rounded-full mt-2 shrink-0"
+                style={{ backgroundColor: color }}
+              />
+              <span className="text-[11px] text-[#0A090A] dark:text-slate-200 leading-[1.8] font-normal">
+                {tip}
+              </span>
+            </div>
+          ))}
         </div>
-        <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-          <div
-            className="h-full rounded-full"
-            style={{
-              width: `${phase.trainingIntensityPct}%`,
-              backgroundColor: phase.color
-            }}
-          />
-        </div>
-      </div>
 
-      {/* 5. Phase Tips */}
-      <div className="space-y-2 mb-3">
-        {tips.map((tip, idx) => (
-          <div
-            key={idx}
-            className="rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-white/5 p-2.5 flex items-start gap-2 shadow-2xs"
-          >
-            <span className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style={{ backgroundColor: phase.color }} />
-            <span className="text-[10.5px] text-[#0A090A] dark:text-slate-200 leading-relaxed font-medium">
-              {tip}
-            </span>
-          </div>
-        ))}
+        {/* 5. Assistant Action Button matching Flutter FilledButton */}
+        <button
+          type="button"
+          onClick={handleAskAssistant}
+          className="w-full h-[42px] rounded-[14px] bg-[#0A090A] hover:bg-black text-white dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 text-[12px] font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shadow-xs"
+        >
+          <Icon name="sparkles" size={15} />
+          <span>{isFa ? 'پرسش از دستیار درباره‌ی این فاز' : 'Ask Assistant About This Phase'}</span>
+        </button>
       </div>
-
-      {/* 6. Ask Coach CTA */}
-      <button
-        type="button"
-        onClick={handleAskAssistant}
-        className="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-[11px] font-bold text-[#0A090A] dark:text-white border border-slate-200/60 dark:border-white/10 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-      >
-        <Icon name="messageSquare" size={13} className="opacity-70" />
-        <span>{isFa ? 'پرسش از هوش مصنوعی درباره این فاز' : 'Ask AI Coach about this phase'}</span>
-      </button>
     </div>
   )
 }

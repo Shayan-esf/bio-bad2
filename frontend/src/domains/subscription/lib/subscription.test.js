@@ -4,6 +4,7 @@ import {
   DEFAULT_PLAN_TIERS,
   getActivePlanTiers,
   getActiveCoupons,
+  getActiveModuleTiers,
   saveAdminSubscriptionConfig,
   resetAdminSubscriptionConfig,
   BILLING_CYCLES,
@@ -102,6 +103,9 @@ describe('Subscription Domain Logic', () => {
         coupons: {
           SPRING50: { code: 'SPRING50', discountPct: 50, description: 'Spring 50%' },
         },
+        moduleTiers: {
+          caffeine_window: ['plus', 'premium'],
+        },
       },
     }
 
@@ -110,6 +114,9 @@ describe('Subscription Domain Logic', () => {
 
     const activeCoupons = getActiveCoupons(customS)
     expect(activeCoupons.SPRING50.discountPct).toBe(50)
+
+    const activeModuleTiers = getActiveModuleTiers(customS)
+    expect(activeModuleTiers.caffeine_window).toEqual(['plus', 'premium'])
   })
 
   it('grants 10-day welcome trial for new users', () => {

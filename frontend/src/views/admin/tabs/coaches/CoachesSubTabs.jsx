@@ -2,7 +2,14 @@ import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-export default function CoachesSubTabs({ activeSubTab, onSelect, coachCount, pendingProfileRequestsCount, pendingRequestsCount }) {
+export default function CoachesSubTabs({
+  activeSubTab,
+  onSelect,
+  coachCount,
+  pendingCoachesCount = 0,
+  pendingProfileRequestsCount = 0,
+  pendingRequestsCount = 0,
+}) {
   return (
     <div
       style={{
@@ -19,7 +26,7 @@ export default function CoachesSubTabs({ activeSubTab, onSelect, coachCount, pen
         onClick={() => onSelect('coaches')}
         style={{
           flex: 1,
-          minWidth: 160,
+          minWidth: 150,
           padding: '10px 14px',
           borderRadius: 10,
           border: 0,
@@ -38,6 +45,44 @@ export default function CoachesSubTabs({ activeSubTab, onSelect, coachCount, pen
         <Icon name="dumbbell" size={16} />
         <span>لیست مربیان</span>
         <span style={{ fontSize: 11, opacity: 0.9 }}>({toPersianDigits(coachCount)})</span>
+      </button>
+
+      <button
+        onClick={() => onSelect('pending')}
+        style={{
+          flex: 1,
+          minWidth: 170,
+          padding: '10px 14px',
+          borderRadius: 10,
+          border: 0,
+          cursor: 'pointer',
+          fontWeight: 800,
+          fontSize: 13,
+          background: activeSubTab === 'pending' ? 'var(--acc)' : 'transparent',
+          color: activeSubTab === 'pending' ? 'var(--on-acc)' : 'var(--label-2)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          transition: 'all 0.15s ease',
+        }}
+      >
+        <Icon name="personCircle" size={16} />
+        <span>صف انتظار و نقش‌های مربی</span>
+        {pendingCoachesCount > 0 && (
+          <span
+            style={{
+              background: '#8B5CF6',
+              color: '#ffffff',
+              fontSize: 10.5,
+              fontWeight: 900,
+              padding: '2px 7px',
+              borderRadius: 999,
+            }}
+          >
+            {toPersianDigits(pendingCoachesCount)} در صف
+          </span>
+        )}
       </button>
 
       <button

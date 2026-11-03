@@ -18,6 +18,7 @@ export default function AdminCouponsTab() {
   const [loading, setLoading] = useState(true)
   const [filterQuery, setFilterQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all') // 'all', 'active', 'inactive'
+  const [tierFilter, setTierFilter] = useState('all') // 'all', 'plus', 'premium'
   const [modalOpen, setModalOpen] = useState(false)
   const [editingCoupon, setEditingCoupon] = useState(null)
 
@@ -86,7 +87,8 @@ export default function AdminCouponsTab() {
     const total = coupons.length
     const active = coupons.filter(c => c.active !== false).length
     const totalUses = coupons.reduce((sum, c) => sum + (c.usedCount || 0), 0)
-    return { total, active, totalUses }
+    const withBonusDays = coupons.filter(c => (c.durationDays || c.bonusDays || 0) > 0).length
+    return { total, active, totalUses, withBonusDays }
   }, [coupons])
 
   // Filtered List
@@ -98,9 +100,15 @@ export default function AdminCouponsTab() {
       }
       if (statusFilter === 'active' && c.active === false) return false
       if (statusFilter === 'inactive' && c.active !== false) return false
+      if (tierFilter !== 'all') {
+        const tiers = c.applicableTiers || []
+        if (tiers.length > 0 && !tiers.includes('all') && !tiers.includes(tierFilter)) {
+          return false
+        }
+      }
       return true
     })
-  }, [coupons, filterQuery, statusFilter])
+  }, [coupons, filterQuery, statusFilter, tierFilter])
 
   return (
     <div className="adm-tab-pane" style={{ direction: 'rtl' }}>
@@ -160,7 +168,7 @@ export default function AdminCouponsTab() {
       {/* 2. KPI Metrics Cards */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))',
         gap: 12,
         marginBottom: 20,
       }}>
@@ -199,6 +207,18 @@ export default function AdminCouponsTab() {
             {toPersianDigits(stats.totalUses)} بار
           </div>
         </div>
+
+        <div style={{
+          padding: '14px 16px',
+          borderRadius: 14,
+          background: 'var(--surface-2)',
+          border: '1px solid var(--sep)',
+        }}>
+          <div style={{ fontSize: 11, color: 'var(--label-3)', fontWeight: 700 }}>دارای اشتراک هدیه</div>
+          <div style={{ fontSize: 22, fontWeight: 900, color: '#d97706', marginTop: 4 }}>
+            {toPersianDigits(stats.withBonusDays)} کد
+          </div>
+        </div>
       </div>
 
       {/* 3. Search & Filter Bar */}
@@ -226,6 +246,18 @@ export default function AdminCouponsTab() {
               outline: 'none',
               boxSizing: 'border-box',
             }}
+          />
+        </div>
+
+        <div style={{ width: 160 }}>
+          <CustomSelect
+            value={tierFilter}
+            onChange={e => setTierFilter(e.target.value)}
+            options={[
+              { value: 'all', label: 'همه پلن‌ها' },
+              { value: 'plus', label: 'مشمول پلن پلاس' },
+              { value: 'premium', label: 'مشمول پلن پریمیوم' },
+            ]}
           />
         </div>
 
@@ -263,14 +295,24 @@ export default function AdminCouponsTab() {
           </div>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 12 }}>
           {filteredCoupons.map(c => {
-            const isPercent = c.type === 'percent'
-            const discountLabel = isPercent ? `${toPersianDigits(c.value)}٪ تخفیف` : formatToman(c.value)
+            const isPercent = (c.discountType || c.type) === 'percent'
+            const val = c.discountValue ?? c.value ?? 0
+            const discountLabel = isPercent ? `${toPersianDigits(val)}٪ تخفیف` : formatToman(val)
+            const minOrder = c.minOrderAmount ?? c.minAmount ?? 0
+            const bonusDays = Number(c.durationDays ?? c.bonusDays) || 0
+            const tiers = c.applicableTiers || []
+            const cycles = c.applicableCycles || []
             const used = c.usedCount || 0
             const max = c.maxUses
             const isExpired = c.expiresAt && new Date(c.expiresAt) < new Date()
             const isLimitReached = max && used >= max
+
+            const isPlusOnly = tiers.length === 1 && tiers[0] === 'plus'
+            const isPremiumOnly = tiers.length === 1 && tiers[0] === 'premium'
+            const isMonthlyOnly = cycles.length === 1 && cycles[0] === 'monthly'
+            const isHalfYearOnly = cycles.length === 1 && cycles[0] === 'halfYear'
 
             return (
               <div
@@ -289,7 +331,7 @@ export default function AdminCouponsTab() {
               >
                 {/* Top Row: Code & Badge */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <span
                       onClick={e => handleCopyCode(c.code, e)}
                       title="برای کپی کلیک کنید"
@@ -338,14 +380,99 @@ export default function AdminCouponsTab() {
                   </div>
                 </div>
 
+                {/* Condition Badges: Tiers, Cycles, Bonus Days */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  {/* Tier Badge */}
+                  {isPlusOnly ? (
+                    <span style={{
+                      padding: '2px 8px',
+                      borderRadius: 6,
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      background: 'rgba(2, 132, 199, 0.12)',
+                      color: '#0284c7',
+                    }}>
+                      فقط پلن پلاس
+                    </span>
+                  ) : isPremiumOnly ? (
+                    <span style={{
+                      padding: '2px 8px',
+                      borderRadius: 6,
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      background: 'rgba(139, 92, 246, 0.12)',
+                      color: '#8b5cf6',
+                    }}>
+                      فقط پلن پریمیوم
+                    </span>
+                  ) : (
+                    <span style={{
+                      padding: '2px 8px',
+                      borderRadius: 6,
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      background: 'var(--surface-3)',
+                      color: 'var(--label-2)',
+                    }}>
+                      همه پلن‌ها
+                    </span>
+                  )}
+
+                  {/* Bonus Duration Days */}
+                  {bonusDays > 0 && (
+                    <span style={{
+                      padding: '2px 8px',
+                      borderRadius: 6,
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      background: 'rgba(245, 158, 11, 0.14)',
+                      color: '#d97706',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}>
+                      <Icon name="sparkles" size={11} />
+                      <span>+{toPersianDigits(bonusDays)} روز هدیه</span>
+                    </span>
+                  )}
+
+                  {/* Cycle Restriction */}
+                  {isMonthlyOnly && (
+                    <span style={{
+                      padding: '2px 7px',
+                      borderRadius: 6,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      background: 'var(--surface)',
+                      color: 'var(--label-3)',
+                      border: '1px solid var(--sep)',
+                    }}>
+                      فقط دوره ماهانه
+                    </span>
+                  )}
+                  {isHalfYearOnly && (
+                    <span style={{
+                      padding: '2px 7px',
+                      borderRadius: 6,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      background: 'var(--surface)',
+                      color: 'var(--label-3)',
+                      border: '1px solid var(--sep)',
+                    }}>
+                      فقط دوره ۶ ماهه
+                    </span>
+                  )}
+                </div>
+
                 {/* Middle: Title & Meta */}
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--label)' }}>
                     {c.title || 'تخفیف عمومی'}
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 4, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                    {c.minAmount > 0 && (
-                      <span>حداقل خرید: {formatToman(c.minAmount)}</span>
+                    {minOrder > 0 && (
+                      <span>حداقل خرید: {formatToman(minOrder)}</span>
                     )}
                     {c.expiresAt ? (
                       <span>انقضا: {toPersianDigits(new Date(c.expiresAt).toLocaleDateString('fa-IR'))}</span>

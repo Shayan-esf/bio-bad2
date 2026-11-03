@@ -1,10 +1,11 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { clearGhostCoach } from '@domains/coaching/lib/trainer/trainer.js'
+import CoachMainTabs from './CoachMainTabs.jsx'
 
 export default function CoachHeaderNav({
   ghostCoach,
+  activeCoach,
   user,
   setShowCoachSwitchModal,
   setShowChallengeModal,
@@ -15,8 +16,61 @@ export default function CoachHeaderNav({
   nav,
   toast,
 }) {
+  const handleShareProfile = async () => {
+    const coachId = activeCoach?.id || user?.coachId
+    if (!coachId) return
+    const url = `${window.location.origin}/coach/${coachId}`
+    const text = `${activeCoach?.name || user?.name || 'مربی بیوپاد'} · ${activeCoach?.specialty || 'مربی رسمی'}`
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({ title: activeCoach?.name, text, url })
+        return
+      }
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url)
+        toast('لینک اختصاصی پروفایل مربی کپی شد.')
+        return
+      }
+      toast('اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود.')
+    } catch {
+      /* user dismissed share dialog */
+    }
+  }
+
   return (
     <>
+      {/* Pending / Unlisted Coach Profile Banner */}
+      {!ghostCoach && (activeCoach?.status === 'pending' || activeCoach?.showInDedicatedSheet === false || activeCoach?.isNewDraft) && (
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/5 border border-amber-500/30 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg font-black shrink-0 border border-amber-500/30">
+              ⏳
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+                  {activeCoach?.status === 'pending' ? 'در انتظار تایید ادمین' : 'پروفایل نیازمند تکمیل و انتشار'}
+                </span>
+                <span className="text-xs sm:text-sm font-black text-[var(--label)]">
+                  پروفایل مربیگری شما در صف بررسی جهت نمایش عمومی است
+                </span>
+              </div>
+              <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5">
+                برای دیده‌شدن در صفحه «لیست مربیان» و جذب شاگرد، اطلاعات، بیوگرافی و پکیج‌های خود را تکمیل و ثبت نمایید.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowProfileModal(true)}
+            className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black text-xs border-0 cursor-pointer shadow-sm flex items-center gap-1.5 transition-all shrink-0"
+          >
+            <Icon name="pencil" size={13} />
+            <span>تکمیل و ارسال درخواست انتشار</span>
+          </button>
+        </div>
+      )}
+
       {/* Ghost Impersonation Banner (Visible when admin is viewing as a coach) */}
       {ghostCoach && (
         <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-purple-900/95 via-indigo-950/95 to-slate-900/95 text-white border border-purple-500/40 shadow-xl flex items-center justify-between gap-3 flex-wrap animate-[fadeIn_0.15s_ease-out]">
@@ -108,6 +162,18 @@ export default function CoachHeaderNav({
         </div>
 
         <div className="flex items-center gap-2">
+          {activeCoach?.status === 'verified' && activeCoach?.showInDedicatedSheet !== false && (
+            <button
+              type="button"
+              onClick={handleShareProfile}
+              className="p-1.5 sm:p-2 px-2.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 border border-amber-500/30 cursor-pointer transition-colors flex items-center gap-1.5 text-xs font-bold"
+              title="اشتراک‌گذاری لینک پروفایل عمومی مربی"
+            >
+              <Icon name="share" size={14} />
+              <span className="hidden sm:inline">اشتراک پروفایل</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setShowChallengeModal(true)}
@@ -140,82 +206,7 @@ export default function CoachHeaderNav({
       </div>
 
       {/* Main Mode Navigation Tabs */}
-      <div className="p-1 sm:p-2 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-sm">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveMainTab('dashboard')}
-            className={`py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
-              activeMainTab === 'dashboard'
-                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md font-black'
-                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
-            }`}
-          >
-            <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center shrink-0 ${activeMainTab === 'dashboard' ? 'bg-white/20 text-white' : 'text-amber-500 bg-amber-500/10'}`}>
-              <Icon name="dumbbell" size={13} />
-            </div>
-            <span className="text-xs sm:text-sm whitespace-nowrap">
-              داشبورد و کلاس‌ها
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveMainTab('requests')}
-            className={`py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
-              activeMainTab === 'requests'
-                ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md font-black'
-                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
-            }`}
-          >
-            <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center shrink-0 ${activeMainTab === 'requests' ? 'bg-white/20 text-white' : 'text-emerald-500 bg-emerald-500/10'}`}>
-              <Icon name="bell" size={13} />
-            </div>
-            <span className="text-xs sm:text-sm whitespace-nowrap">
-              درخواست‌ها
-            </span>
-            {pendingRequestsCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black animate-pulse">
-                {toPersianDigits(pendingRequestsCount)}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveMainTab('trainee_dossier')}
-            className={`py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
-              activeMainTab === 'trainee_dossier'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md font-black'
-                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
-            }`}
-          >
-            <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center shrink-0 ${activeMainTab === 'trainee_dossier' ? 'bg-white/20 text-white' : 'text-purple-500 bg-purple-500/10'}`}>
-              <Icon name="fileText" size={13} />
-            </div>
-            <span className="text-xs sm:text-sm whitespace-nowrap">
-              پرونده شاگرد
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveMainTab('program_bank')}
-            className={`py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 ${
-              activeMainTab === 'program_bank'
-                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md font-black'
-                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 font-bold border border-transparent'
-            }`}
-          >
-            <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center shrink-0 ${activeMainTab === 'program_bank' ? 'bg-white/20 text-white' : 'text-indigo-500 bg-indigo-500/10'}`}>
-              <Icon name="bookmark" size={13} />
-            </div>
-            <span className="text-xs sm:text-sm whitespace-nowrap">
-              بانک برنامه‌ها
-            </span>
-          </button>
-        </div>
-      </div>
+      <CoachMainTabs activeMainTab={activeMainTab} setActiveMainTab={setActiveMainTab} pendingRequestsCount={pendingRequestsCount} />
     </>
   )
 }

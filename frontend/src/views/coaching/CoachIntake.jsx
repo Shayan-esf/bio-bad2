@@ -8,50 +8,23 @@
 //
 // `?edit=1` reuses every screen as the profile editor: consent is skipped, answers are
 // prefilled, and the last button saves instead of building.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { DAYN } from '@shared/lib/i18n/format.js'
-import { EXDB } from '@domains/exercises/lib/exercises.js'
-import { emptyCoach, coachAvailable, hasConsent, CONSENT_VERSION, CATEGORY_TEXT, appendChat } from '@domains/coaching/lib/coach/coach.js'
-import { requestPlan, disclosure, JOB_ERRORS } from '@domains/coaching/lib/coach/coach-api.js'
+import { emptyCoach, coachAvailable, hasConsent, CONSENT_VERSION, appendChat } from '@domains/coaching/lib/coach/coach.js'
+import { requestPlan, JOB_ERRORS } from '@domains/coaching/lib/coach/coach-api.js'
 import { DEMO } from '@app/lib/demo.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import { activeProfile } from '@domains/exercises/lib/equipment.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { Button, TextArea } from '@shared/ui/controls.jsx'
+import { GOALS, EXPERIENCE, EQUIPMENT, QUICK_MIN } from './intake/questions.js'
+import Choice from './intake/Choice.jsx'
+import Consent from './intake/IntakeConsent.jsx'
 import '@app/styles/coach.css'
-
-// Each choice's text returns [title, detail] in the current language, through literal t() calls
-// so check-source-strings sees every key, as CATEGORY_TEXT in lib/coach/coach.js does. When the screen
-// passed these to t() as variables the checker could not see them, and the eight details had no
-// translation in any pack.
-const GOALS = [
-  ['strength', () => [t('Get stronger'), t('Heavier lifts, lower reps.')], 'barbell'],
-  ['muscle', () => [t('Build muscle'), t('Volume and progression.')], 'arm'],
-  ['general', () => [t('General fitness'), t('Balanced, sustainable training.')], 'heart'],
-  ['fatloss', () => [t('Lose fat'), t('Keep strength while leaning out.')], 'flame'],
-  ['endurance', () => [t('Endurance'), t('Higher reps, less rest, cardio.')], 'figureRun']
-]
-const EXPERIENCE = [
-  ['new', () => [t('New to lifting'), t('First months in the gym.')], 'sparkles'],
-  ['returning', () => [t('Coming back after a break'), t('You know the movements; the numbers need rebuilding.')], 'reset'],
-  ['regular', () => [t('Training regularly'), t('Consistent for a while now.')], 'trophy']
-]
-
-// Equipment options come from the library's own taxonomy, most common first, so every choice
-// on screen has exercises behind it.
-const EQUIPMENT = (() => {
-  const count = {}
-  EXDB.forEach(e => { if (e.eq) count[e.eq] = (count[e.eq] || 0) + 1 })
-  return Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 14)
-})()
-
-const QUICK_MIN = [30, 45, 60, 90]
-const toHHMM = min => String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0')
-const fromHHMM = v => { const [h, m] = String(v || '').split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null }
 
 export default function CoachIntake() {
   const nav = useNavigate()
@@ -235,44 +208,4 @@ export default function CoachIntake() {
     </div>}
     {(key === 'goal' || key === 'experience') && !canNext && <div className="ob-hint">{t('Pick one to continue.')}</div>}
   </div>
-}
-
-function Choice({ on, icon, title, sub, onClick }) {
-  return <button className={'ob-choice' + (on ? ' on' : '')} onClick={onClick}>
-    <Icon name={icon} />
-    <span className="ob-choice-t">{title}{sub && <span className="ob-choice-s">{sub}</span>}</span>
-    <Icon name="check" className="ob-k" />
-  </button>
-}
-
-/* The disclosure: what leaves, where to, who pays. Rendered from the same category list the
-   payload is built from, so the promise on screen cannot drift from what actually goes. */
-function Consent({ onAgree, onDecline }) {
-  const config = useStore(s => s.config)
-  const [info, setInfo] = useState(null)
-  useEffect(() => { disclosure().then(setInfo).catch(() => {}) }, [])
-  const who = info?.payer === 'you'
-    ? t('Sent straight to {0} with your own API key. You pay for every request.', info.host || info.providerLabel)
-    : t('Sent to {0}, running on this server under the instance owner’s account.', info?.providerLabel || config?.coach?.providerLabel || t('the configured AI provider'))
-  return <>
-    <div className="ob-eyebrow">{t('Before we start')}</div>
-    <h1 className="ob-h">{t('Meet the Coach')}</h1>
-    <p className="ob-p">{t('It designs your plan from a few answers and adjusts it from what you actually log. It never changes anything without your say-so, and you can undo every change.')}</p>
-    <div className="ob-sub" style={{ marginTop: 0 }}>{t('What it reads')}</div>
-    <div className="ob-consent">
-      {(info?.categories || Object.keys(CATEGORY_TEXT)).map(k => {
-        const [title, sub] = CATEGORY_TEXT[k]?.() || [k, '']
-        return <div key={k} className="ob-consent-row"><Icon name="check" /><div><b>{title}</b><span>{sub}</span></div></div>
-      })}
-    </div>
-    <div className="ob-fine">
-      <div>{who}</div>
-      <div>{t('Your name, your sign-in details and everything else about your account stay here. Other people’s data is never included.')}</div>
-      <div style={{ color: 'var(--yellow)' }}>{t('The Coach is not a doctor or a physiotherapist. If something hurts, ask a professional.')}</div>
-    </div>
-    <div className="ob-foot" style={{ flexDirection: 'column' }}>
-      <Button variant="primary" onClick={onAgree}>{t('I understand, let’s go')}</Button>
-      <Button onClick={onDecline}>{t('Not now')}</Button>
-    </div>
-  </>
 }

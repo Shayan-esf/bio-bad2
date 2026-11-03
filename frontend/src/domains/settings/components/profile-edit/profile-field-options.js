@@ -1,4 +1,6 @@
-import { FITNESS_GOALS } from '@shared/lib/profile/profile-model.js'
+import { FITNESS_GOALS, FOCUS_MUSCLE_OPTIONS } from '@shared/lib/profile/profile-model.js'
+
+export { FOCUS_MUSCLE_OPTIONS }
 
 export const PACE_OPTIONS = [
   { value: 250, title: '۲۵۰ گرم در هفته', subtitle: 'پیوسته و آسان، کمترین فشار' },
@@ -44,23 +46,6 @@ export const DAILY_MEAL_OPTIONS = [
   { id: '3', label: '۳ وعده' },
   { id: '4-5', label: '۴ تا ۵ وعده' },
   { id: 'irregular', label: 'نامنظمه' },
-]
-
-export const FOCUS_MUSCLE_OPTIONS = [
-  { id: 'all', label: 'کل بدن (Full Body)' },
-  { id: 'chest', label: 'سینه' },
-  { id: 'shoulders_back', label: 'سرشانه و پشت' },
-  { id: 'shoulders', label: 'سرشانه' },
-  { id: 'back', label: 'زیربغل و پشت' },
-  { id: 'arms', label: 'بازو' },
-  { id: 'biceps', label: 'جلو بازو' },
-  { id: 'triceps', label: 'پشت بازو' },
-  { id: 'abs', label: 'شکم و پهلو' },
-  { id: 'legs', label: 'پا' },
-  { id: 'quads', label: 'چهار سر ران' },
-  { id: 'hamstrings', label: 'پشت ران' },
-  { id: 'glutes', label: 'باسن (گلوت)' },
-  { id: 'calves', label: 'ساق پا' },
 ]
 
 export const ALL_GOAL_OPTIONS = [

@@ -119,10 +119,25 @@ export default function CoachProfileRequestsPanel({
                           )}
                         </div>
                         <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                             <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
                               {req.coachName}
                             </span>
+                            {req.isApplication && (
+                              <span
+                                style={{
+                                  fontSize: 10.5,
+                                  fontWeight: 800,
+                                  padding: '2px 8px',
+                                  borderRadius: 999,
+                                  background: 'rgba(139, 92, 246, 0.15)',
+                                  color: '#8B5CF6',
+                                  border: '1px solid rgba(139, 92, 246, 0.3)',
+                                }}
+                              >
+                                🥋 درخواست همکاری مربیگری
+                              </span>
+                            )}
                             <span
                               style={{
                                 fontSize: 11,
@@ -216,6 +231,24 @@ export default function CoachProfileRequestsPanel({
                         fontSize: 12,
                       }}
                     >
+                      {/* Contact & Experience */}
+                      {(ch.phone || ch.experienceYears) && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                          {ch.phone && (
+                            <div>
+                              <strong style={{ color: 'var(--label)' }}>شماره تماس: </strong>
+                              <span style={{ color: 'var(--label-2)', direction: 'ltr' }}>{ch.phone}</span>
+                            </div>
+                          )}
+                          {ch.experienceYears && (
+                            <div>
+                              <strong style={{ color: 'var(--label)' }}>سابقه مربیگری: </strong>
+                              <span style={{ color: 'var(--label-2)' }}>{toPersianDigits(ch.experienceYears)} سال</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {/* Bio */}
                       {ch.bio && (
                         <div>

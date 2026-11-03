@@ -26,7 +26,7 @@ import {
   INJURY_BODY_CARDS,
   calculateProfileCompletion,
 } from '@shared/lib/profile/profile-model.js'
-import { INJURY_ZONES, CharacterAvatar } from '@domains/companion/index.js'
+import { INJURY_ZONES, CharacterAvatar, useCompanionStore } from '@domains/companion/index.js'
 import { starterPlanSheet, confirmSheet } from '@app/sheets.jsx'
 import NotificationsCard from './NotificationsCard.jsx'
 
@@ -40,11 +40,12 @@ export default function ProfileSettingsHub({
 }) {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const cStore = useCompanionStore()
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
 
-  const profile = useMemo(() => getMergedProfile(S, user), [S, user])
+  const profile = useMemo(() => getMergedProfile(S, user), [S, user, cStore])
   const completionPercent = useMemo(() => calculateProfileCompletion(profile), [profile])
 
   // Helper to format injuries list cleanly e.g. "شانه، آرنج و ۲ مورد دیگر"
@@ -110,7 +111,23 @@ export default function ProfileSettingsHub({
 
   const openEdit = (fieldKey, title, subtitle, initialVal, stepIndex = null) => {
     // Sheet field keys that differ from syncProfileFields payload keys
-    const SYNC_KEY_ALIASES = { waist: 'waistCm', wrist: 'wristCm' }
+    const SYNC_KEY_ALIASES = {
+      height: 'heightCm',
+      weight: 'weightKg',
+      targetWeight: 'targetWeightKg',
+      pace: 'weightLossPace',
+      calories: 'dailyCalories',
+      water: 'dailyWaterMl',
+      steps: 'dailySteps',
+      dailyActivity: 'dailyActivityLevel',
+      workoutDays: 'workoutDaysPerWeek',
+      duration: 'sessionDurationMinutes',
+      intensity: 'workoutIntensity',
+      cooking: 'cookingPreference',
+      variety: 'mealVariety',
+      waist: 'waistCm',
+      wrist: 'wristCm',
+    }
     openSheet(close => (
       <ProfileFieldEditSheet
         fieldKey={fieldKey}

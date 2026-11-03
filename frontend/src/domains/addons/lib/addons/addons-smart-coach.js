@@ -56,7 +56,7 @@ export const SMART_COACH_ADDONS = [
     englishName: 'Challenges & Consistency Streaks',
     tagline: 'چالش‌های دوره‌ای، رگه‌های روزانه (Streak)، پاداش‌های انگیزشی و ماموریت‌ها',
     group: 'smartCoach',
-    access: 'free',
+    access: 'pro',
     needs: 'phone',
     icon: 'trophy',
     colors: ['#F59E0B', '#FBBF24'],

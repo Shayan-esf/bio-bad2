@@ -7,6 +7,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
+import { effectiveSubscription } from '@domains/subscription/index.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import HealthConnectModalSheet from '@domains/health/components/HealthConnectModalSheet.jsx'
 import HealthSyncHistoryModalSheet from '@domains/health/components/HealthSyncHistoryModalSheet.jsx'
@@ -49,6 +50,9 @@ export default function HealthView() {
   const toast = useUI(s => s.toast)
   const isFa = baseLang(getLang()) === 'fa'
 
+  const currentSub = effectiveSubscription(S?.subscription)
+  const isPaid = currentSub.tier === 'plus' || currentSub.tier === 'premium'
+
   // Developer / Admin simulation mode
   const isDevAdmin = isLocalhost() || Boolean(user?.admin) || Boolean(user?.isLocalAdmin) || (typeof window !== 'undefined' && window.location.search.includes('dev=1'))
   const [devMode, setDevMode] = useState(() => {
@@ -84,6 +88,12 @@ export default function HealthView() {
   }
 
   const shouldShowCard = (addonKey) => (isDevAdmin && showAllDevCards) || isAddonActive(S, addonKey)
+
+  // Profile gender check for sex-specific health cards (e.g. Women's Health & Menstrual Cycle)
+  const userGender = String(S?.profile?.gender || user?.gender || S?.gender || '').toLowerCase().trim()
+  const isFemale = userGender === 'female' || userGender === 'woman' || userGender === 'زن' || userGender === 'خانم' || userGender === 'خانوم' || userGender === 'بانو'
+  const isMale = userGender === 'male' || userGender === 'man' || userGender === 'مرد' || userGender === 'اقا' || userGender === 'آقا'
+  const shouldShowWomensCard = (isDevAdmin && showAllDevCards) || (!isMale && isFemale && isAddonActive(S, 'health_menstrual_cycle'))
 
   // Health Connect status & state
   const [loading, setLoading] = useState(true)
@@ -229,6 +239,37 @@ export default function HealthView() {
             </div>
           }
         />
+
+        {/* Upgrade Banner for Basic (Free) Tier */}
+        {!isPaid && !isDevAdmin && (
+          <div
+            onClick={() => nav('/settings/subscription')}
+            className="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/15 to-purple-500/15 border border-sky-500/30 hover:border-sky-500/50 flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] shadow-sm"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <Icon name="crown" size={16} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[12.5px] font-black text-[var(--label)] truncate">
+                  {isFa ? 'ویژه مشترکین پلن پلاس و پریمیوم' : 'Exclusive to Plus & Premium'}
+                </div>
+                <div className="text-[11px] text-[var(--label-2)] truncate mt-0.5">
+                  {isFa
+                    ? 'برای اتصال ساعت هوشمند و مشاهده تله‌متری زنده ضربان، خواب و HRV اشتراک خود را ارتقا دهید.'
+                    : 'Upgrade to sync smartwatch & view live heart rate, sleep and HRV telemetry.'}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-extrabold shrink-0 transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+            >
+              <span>{isFa ? 'ارتقا' : 'Upgrade'}</span>
+              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
+            </button>
+          </div>
+        )}
 
         {/* 2. Quick Connection Guide Banner */}
         <div
@@ -427,7 +468,7 @@ export default function HealthView() {
         )}
 
         {/* 6. Women's Health & Menstrual Cycle (بانوان) */}
-        {shouldShowCard('health_menstrual_cycle') && (
+        {shouldShowWomensCard && (
           <MenstrualCycleCard
             currentDay={telemetry.menstrualCycle.currentDay}
             cycleLength={telemetry.menstrualCycle.cycleLength}

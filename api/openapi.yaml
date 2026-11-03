@@ -10213,6 +10213,159 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/HealthFailure' }
 
+  /api/health-metrics/womens:
+    get:
+      tags: [health]
+      operationId: healthMetricsWomensGet
+      summary: "Get the user's complete women's health and cycle telemetry profile"
+      responses:
+        '200':
+          description: "Full cycle profile loaded from womens-<uid>.json."
+          content:
+            application/json:
+              schema: { type: object }
+        '401':
+          description: 'No session.'
+        '500':
+          description: 'Store read failed.'
+    post:
+      tags: [health]
+      operationId: healthMetricsWomensPatch
+      summary: "Update cycle configuration, pregnancy status, modules, or today's quick log"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: "Updated profile."
+          content:
+            application/json:
+              schema: { type: object }
+        '401':
+          description: 'No session.'
+        '500':
+          description: 'Store write failed.'
+
+  /api/health-metrics/womens/log:
+    post:
+      tags: [health]
+      operationId: healthMetricsWomensLogAdd
+      summary: "Create or replace a self-report log entry"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: "Profile with updated logs list."
+          content:
+            application/json:
+              schema: { type: object }
+        '400':
+          description: 'Payload required.'
+        '401':
+          description: 'No session.'
+        '500':
+          description: 'Store write failed.'
+    delete:
+      tags: [health]
+      operationId: healthMetricsWomensLogDelete
+      summary: "Delete a self-report log entry by id or cycle day"
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: "Profile with entry removed."
+          content:
+            application/json:
+              schema: { type: object }
+        '400':
+          description: 'Log id required.'
+        '401':
+          description: 'No session.'
+        '500':
+          description: 'Store write failed.'
+
+  /api/health-metrics/womens/start-period:
+    post:
+      tags: [health]
+      operationId: healthMetricsWomensStartPeriod
+      summary: "Reset cycle day to 1 and update lastPeriodDate to today"
+      responses:
+        '200':
+          description: "Updated cycle profile."
+          content:
+            application/json:
+              schema: { type: object }
+        '401':
+          description: 'No session.'
+        '500':
+          description: 'Store write failed.'
+
+  /api/health-metrics/womens/companions:
+    post:
+      tags: [health]
+      operationId: healthMetricsWomensCompanions
+      summary: "Add, remove, or modify companion scopes"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: "Updated companions list."
+          content:
+            application/json:
+              schema: { type: object }
+        '401':
+          description: 'No session.'
+        '500':
+          description: 'Store write failed.'
+
+  /api/health-metrics/womens/nudge:
+    post:
+      tags: [health]
+      operationId: healthMetricsWomensNudge
+      summary: "Record support nudge sent to friend or companion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: "Recorded nudge in profile."
+          content:
+            application/json:
+              schema: { type: object }
+        '401':
+          description: 'No session.'
+        '500':
+          description: 'Store write failed.'
+
+  /api/health-metrics/womens/reset:
+    post:
+      tags: [health]
+      operationId: healthMetricsWomensReset
+      summary: "Reset women's health document to system defaults"
+      responses:
+        '200':
+          description: "Fresh default document."
+          content:
+            application/json:
+              schema: { type: object }
+        '401':
+          description: 'No session.'
+        '500':
+          description: 'Store write failed.'
+
   # ================================================================ Finding a human coach: the public roster and the request queue
   # Seven routes over the two arrays in the app-state blob — `db.coaches` (the roster the admin maintains) and
   # `db.coachRequests` (the queue this file creates). Nothing here has its own file: every write is a `saveDb()` of

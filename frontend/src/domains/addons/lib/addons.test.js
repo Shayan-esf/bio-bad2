@@ -16,6 +16,8 @@ import {
   activateAddon,
   toggleAddon,
   removeAddon,
+  canAccessAddon,
+  getRequiredTierForAddon,
   ADDON_STATUS,
 } from './addon-store.js'
 
@@ -131,5 +133,51 @@ describe('Addon Store State Machine (addon-store)', () => {
     }
     const count = activeAddonsCount(S)
     expect(count).toBe(3)
+  })
+
+  describe('canAccessAddon & getRequiredTierForAddon', () => {
+    it('grants free addons to all tiers', () => {
+      const freeAddon = { access: 'free' }
+      expect(canAccessAddon('basic', freeAddon)).toBe(true)
+      expect(canAccessAddon('plus', freeAddon)).toBe(true)
+      expect(canAccessAddon('premium', freeAddon)).toBe(true)
+    })
+
+    it('restricts plus addons to plus and premium tiers', () => {
+      const plusAddon = { access: 'plus' }
+      expect(canAccessAddon('basic', plusAddon)).toBe(false)
+      expect(canAccessAddon('plus', plusAddon)).toBe(true)
+      expect(canAccessAddon('premium', plusAddon)).toBe(true)
+    })
+
+    it('restricts pro/premium addons only to premium tier', () => {
+      const proAddon = { access: 'pro' }
+      expect(canAccessAddon('basic', proAddon)).toBe(false)
+      expect(canAccessAddon('plus', proAddon)).toBe(false)
+      expect(canAccessAddon('premium', proAddon)).toBe(true)
+    })
+
+    it('returns appropriate tier metadata', () => {
+      expect(getRequiredTierForAddon({ access: 'free' }).tier).toBe('basic')
+      expect(getRequiredTierForAddon({ access: 'plus' }).tier).toBe('plus')
+      expect(getRequiredTierForAddon({ access: 'pro' }).tier).toBe('premium')
+      expect(getRequiredTierForAddon({ access: 'premium' }).tier).toBe('premium')
+    })
+
+    it('respects admin custom moduleTiers overrides', () => {
+      const mockState = {
+        subscriptionPlansConfig: {
+          moduleTiers: {
+            water_hydration: ['premium'], // normally free, restricted to premium
+            ai_trainer_live: ['basic', 'plus', 'premium'], // normally premium, granted to basic
+          },
+        },
+      }
+      expect(canAccessAddon('basic', 'water_hydration', mockState)).toBe(false)
+      expect(canAccessAddon('premium', 'water_hydration', mockState)).toBe(true)
+      expect(canAccessAddon('basic', 'ai_trainer_live', mockState)).toBe(true)
+      expect(getRequiredTierForAddon('water_hydration', mockState).tier).toBe('premium')
+      expect(getRequiredTierForAddon('ai_trainer_live', mockState).tier).toBe('basic')
+    })
   })
 })

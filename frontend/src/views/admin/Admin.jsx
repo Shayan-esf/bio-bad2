@@ -49,6 +49,21 @@ export default function Admin() {
   const [tick, setTick] = useState(0)
   const [activeTab, setActiveTab] = useState('overview')
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+
+  const handleSelectTab = tabId => {
+    setActiveTab(tabId)
+    setIsSidebarOpen(false)
+  }
+
+  useEffect(() => {
+    if (!isSidebarOpen) return
+    const handleKeyDown = e => {
+      if (e.key === 'Escape') setIsSidebarOpen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isSidebarOpen])
 
   const loadUsers = () => {
     return api('/api/admin/users')
@@ -147,15 +162,17 @@ export default function Admin() {
 
   return (
     <div className="adm-console-shell">
-      {/* 1. Left/Right Persistent Sidebar */}
+      {/* 1. Left/Right Persistent Sidebar (Drawer on mobile) */}
       <AdminSidebar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         usersCount={users ? users.length : 0}
         invitesCount={(invites || []).filter(i => !i.usedBy).length}
         auditCount={0}
         adminUser={user}
         onExitAdmin={() => nav('/home')}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       {/* 2. Main Viewport */}
@@ -170,6 +187,8 @@ export default function Admin() {
           isRefreshing={isRefreshing}
           usersErr={usersErr}
           onExitAdmin={() => nav('/home')}
+          onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
+          isSidebarOpen={isSidebarOpen}
         />
 
         {/* Viewport Content Body */}

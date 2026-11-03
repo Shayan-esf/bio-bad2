@@ -130,6 +130,8 @@ export default function AdminInvitesTab({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 10,
                     padding: '12px 16px',
                     borderRadius: 12,
                     background: isUsed ? 'var(--surface-2)' : 'var(--surface)',
@@ -137,7 +139,7 @@ export default function AdminInvitesTab({
                     opacity: isUsed ? 0.75 : 1,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', minWidth: 0 }}>
                     <button
                       type="button"
                       className="adm-code"

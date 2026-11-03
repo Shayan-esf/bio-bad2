@@ -9,7 +9,27 @@ export function adminCoachesRoutes({
   return {
     'GET /api/admin/coaches': async (req, res) => {
       if (!requireAdmin(req, res)) return;
-      json(res, 200, { coaches: db.coaches || [] });
+      const coaches = db.coaches || [];
+      const coachUsers = (db.users || [])
+        .filter(u => u.tier === 'coach' || u.role === 'coach' || u.isCoach || u.subscription?.tier === 'coach')
+        .map(u => {
+          const linkedCoach = coaches.find(c => c.userId === u.id || c.id === u.coachId || (u.phone && c.phone === u.phone));
+          return {
+            id: u.id,
+            name: u.name,
+            phone: u.phone || '',
+            email: u.email || '',
+            tier: u.tier || 'coach',
+            role: u.role || 'coach',
+            coachId: linkedCoach?.id || u.coachId || null,
+            hasCoachProfile: Boolean(linkedCoach),
+            status: linkedCoach ? linkedCoach.status : 'unregistered',
+            showInDedicatedSheet: linkedCoach ? linkedCoach.showInDedicatedSheet !== false : false,
+            specialty: linkedCoach?.specialty || 'مربی تخصصی بیوپاد',
+            photoUrl: linkedCoach?.photoUrl || '',
+          };
+        });
+      json(res, 200, { coaches, coachUsers });
     },
 
     'POST /api/admin/coaches/save': async (req, res) => {
@@ -29,6 +49,7 @@ export function adminCoachesRoutes({
       const coachRecord = {
         ...existing,
         id,
+        userId: body.userId || existing.userId || undefined,
         name: text(body.name),
         specialty: text(body.specialty || 'بدنسازی و تناسب اندام'),
         phone: text(body.phone || ''),
@@ -77,6 +98,14 @@ export function adminCoachesRoutes({
         db.coaches[existingIdx] = coachRecord;
       } else {
         db.coaches.push(coachRecord);
+      }
+      if (coachRecord.userId && db.users) {
+        const targetUser = db.users.find(u => u.id === coachRecord.userId);
+        if (targetUser) {
+          targetUser.coachId = id;
+          targetUser.isCoach = true;
+          if (targetUser.tier !== 'coach') targetUser.tier = 'coach';
+        }
       }
       saveDb();
       audit(req, 'admin.coach.save', { user: admin, msg: coachRecord.name });
@@ -321,6 +350,8 @@ export function adminCoachesRoutes({
   
         if (coach && request.changes) {
           const ch = request.changes;
+          if (ch.name !== undefined) coach.name = ch.name;
+          if (ch.experienceYears !== undefined) coach.experienceYears = ch.experienceYears;
           if (ch.photoUrl !== undefined) coach.photoUrl = ch.photoUrl;
           if (ch.bio !== undefined) coach.bio = ch.bio;
           if (ch.specialty !== undefined) coach.specialty = ch.specialty;
@@ -338,8 +369,11 @@ export function adminCoachesRoutes({
           if (Array.isArray(ch.honors)) coach.honors = ch.honors;
           if (Array.isArray(ch.caseStudies)) coach.caseStudies = ch.caseStudies;
           if (Array.isArray(ch.certificates)) coach.certificates = ch.certificates;
+          if (coach.status === 'pending') coach.status = 'verified';
+          coach.showInDedicatedSheet = true;
           coach.hasPendingUpdate = false;
           coach.updatedAt = new Date().toISOString();
+          if (coach.userId && db.users) { const tu = db.users.find(u => u.id === coach.userId); if (tu) { tu.coachId = coach.id; tu.isCoach = true; if (tu.tier !== 'coach') tu.tier = 'coach'; } }
         }
         audit(req, 'admin.coachProfile.approve', { user: admin, msg: `Approved profile updates for ${request.coachName}` });
       } else if (action === 'reject') {

@@ -1,0 +1,98 @@
+import React from 'react'
+import CoachTraineeDossierView from '../components/CoachTraineeDossierView.jsx'
+
+export default function CoachTraineesDossierSection({ ct }) {
+  const {
+    selectedTrainee,
+    selectedTraineeId,
+    setSelectedTraineeId,
+    traineesList,
+    dossierSubTab,
+    setDossierSubTab,
+    setIsExportModalOpen,
+    handlePunchTraineeSession,
+    toast,
+    activeDayIdx,
+    setActiveDayIdx,
+    handleOpenTemplateModal,
+    handleSendPlan,
+    handleAddWorkoutDay,
+    handleRemoveWorkoutDay,
+    handleOpenAddExercise,
+    handleUpdateExerciseField,
+    handleRemoveExercise,
+    handleLogMeasurement,
+    handleLogWeighIn,
+    handleSaveComprehensiveGoals,
+    handleSendDietPlan,
+    handleUpdateNutrition,
+    handleAddCoachNote,
+    handleDeleteCoachNote,
+    gymClasses,
+    setSelectedClassForAttendance,
+    setIsAttendanceModalOpen,
+    setGymClasses,
+    selectedPoseAngle,
+    setSelectedPoseAngle,
+    compareBeforePhotoId,
+    setCompareBeforePhotoId,
+    compareAfterPhotoId,
+    setCompareAfterPhotoId,
+    compareSliderPct,
+    setCompareSliderPct,
+    bodyweightLogs,
+    measurementsLogs,
+    subscriptionState,
+    handleRenewSubscription,
+    handleIssueInvoice,
+    handleUpdateMedicalNotes,
+  } = ct
+
+  return (
+    <CoachTraineeDossierView
+      selectedTrainee={selectedTrainee}
+      selectedTraineeId={selectedTraineeId}
+      setSelectedTraineeId={setSelectedTraineeId}
+      traineesList={traineesList}
+      dossierSubTab={dossierSubTab}
+      setDossierSubTab={setDossierSubTab}
+      setIsExportModalOpen={setIsExportModalOpen}
+      handlePunchTraineeSession={handlePunchTraineeSession}
+      toast={toast}
+      activeDayIdx={activeDayIdx}
+      setActiveDayIdx={setActiveDayIdx}
+      handleOpenTemplateModal={handleOpenTemplateModal}
+      handleSendPlan={handleSendPlan}
+      handleAddWorkoutDay={handleAddWorkoutDay}
+      handleRemoveWorkoutDay={handleRemoveWorkoutDay}
+      handleOpenAddExercise={handleOpenAddExercise}
+      handleUpdateExerciseField={handleUpdateExerciseField}
+      handleRemoveExercise={handleRemoveExercise}
+      handleLogMeasurement={handleLogMeasurement}
+      handleLogWeighIn={handleLogWeighIn}
+      handleSaveComprehensiveGoals={handleSaveComprehensiveGoals}
+      handleSendDietPlan={handleSendDietPlan}
+      handleUpdateNutrition={handleUpdateNutrition}
+      handleAddCoachNote={handleAddCoachNote}
+      handleDeleteCoachNote={handleDeleteCoachNote}
+      gymClasses={gymClasses}
+      setSelectedClassForAttendance={setSelectedClassForAttendance}
+      setIsAttendanceModalOpen={setIsAttendanceModalOpen}
+      setGymClasses={setGymClasses}
+      selectedPoseAngle={selectedPoseAngle}
+      setSelectedPoseAngle={setSelectedPoseAngle}
+      compareBeforePhotoId={compareBeforePhotoId}
+      setCompareBeforePhotoId={setCompareBeforePhotoId}
+      compareAfterPhotoId={compareAfterPhotoId}
+      setCompareAfterPhotoId={setCompareAfterPhotoId}
+      compareSliderPct={compareSliderPct}
+      setCompareSliderPct={setCompareSliderPct}
+      bodyweightLogs={bodyweightLogs}
+      measurementsLogs={measurementsLogs}
+      subscriptionState={subscriptionState}
+      handleRenewSubscription={handleRenewSubscription}
+      handleIssueInvoice={handleIssueInvoice}
+      handleUpdateMedicalNotes={handleUpdateMedicalNotes}
+    />
+  )
+}

@@ -111,7 +111,7 @@ export default function AdminSystemTab() {
       </div>
 
       {/* Diagnostics Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: 16 }}>
         {/* Card 1: Storage & Database */}
         <div className="card" style={{ margin: 0, padding: 20 }}>
           <h3 style={{ margin: '0 0 12px', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8 }}>

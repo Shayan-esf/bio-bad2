@@ -17,8 +17,13 @@ import {
   activateAddon,
   toggleAddon,
   removeAddon,
+  canAccessAddon,
+  getRequiredTierForAddon,
   ADDON_STATUS,
 } from '@domains/addons/lib/addon-store.js'
+import { effectiveSubscription } from '@domains/subscription/index.js'
+import AddonSubscriptionModal from './AddonSubscriptionModal.jsx'
+import { isLocalhost } from '@app/lib/dev-auth.js'
 import AddonPreview from './AddonPreview.jsx'
 
 export default function AddonDetailView() {
@@ -26,8 +31,13 @@ export default function AddonDetailView() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
+
+  const isAdmin = Boolean(user?.admin || isLocalhost())
+  const currentSub = useMemo(() => effectiveSubscription(S?.subscription), [S?.subscription])
+  const [showSubModal, setShowSubModal] = useState(false)
 
   if (addonId === 'readiness_recovery') {
     nav('/marketplace', { replace: true })
@@ -39,6 +49,9 @@ export default function AddonDetailView() {
   const isActive = status === ADDON_STATUS.active
   const isDisabled = status === ADDON_STATUS.disabled
   const isRemoved = status === ADDON_STATUS.removed
+
+  const hasAccess = isAdmin || canAccessAddon(currentSub.tier, addon)
+  const required = getRequiredTierForAddon(addon)
 
   const [selectedPlanIdx, setSelectedPlanIdx] = useState(
     addon?.plans?.length > 1 ? 1 : 0
@@ -67,6 +80,10 @@ export default function AddonDetailView() {
 
   // Activation handler with smooth feedback
   const handleActivate = () => {
+    if (!hasAccess) {
+      setShowSubModal(true)
+      return
+    }
     setIsActivating(true)
     setTimeout(() => {
       activateAddon(update, addon.id, toast, isFa)
@@ -76,6 +93,10 @@ export default function AddonDetailView() {
 
   // Toggle active / disabled
   const handleToggle = () => {
+    if (!hasAccess && !isActive) {
+      setShowSubModal(true)
+      return
+    }
     toggleAddon(update, addon.id, !isActive, toast, isFa)
   }
 
@@ -345,12 +366,25 @@ export default function AddonDetailView() {
             type="button"
             disabled={isActivating}
             onClick={handleActivate}
-            className="w-full h-12 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-[14px] flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+            className={`w-full h-12 rounded-2xl text-white font-extrabold text-[14px] flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer ${
+              !hasAccess
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-purple-500/25'
+                : 'bg-[#0284C7] hover:bg-[#0369A1]'
+            }`}
           >
             {isActivating ? (
               <>
                 <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 <span>{isFa ? 'در حال فعال‌سازی…' : 'Activating…'}</span>
+              </>
+            ) : !hasAccess ? (
+              <>
+                <Icon name="lock" style={{ fontSize: 16 }} />
+                <span>
+                  {isFa
+                    ? `ارتقا به ${required.titleFa} برای فعال‌سازی`
+                    : `Upgrade to ${required.titleEn} to Activate`}
+                </span>
               </>
             ) : (
               <>
@@ -419,6 +453,14 @@ export default function AddonDetailView() {
           </>
         )}
       </div>
+
+      {/* Addon Subscription & Profile Bonus Modal */}
+      <AddonSubscriptionModal
+        addon={addon}
+        isOpen={showSubModal}
+        onClose={() => setShowSubModal(false)}
+        isFa={isFa}
+      />
     </div>
   )
 }

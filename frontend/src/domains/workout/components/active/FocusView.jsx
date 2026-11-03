@@ -1,113 +1,30 @@
-import { useState, useMemo } from 'react'
 import { useStore } from '@store/core/useStore.js'
-import { exOr, isMachineExercise } from '@domains/exercises/lib/exercises.js'
-import { clampIncline, hasIncline, inclineFits, INCLINE_MAX, INCLINE_STEP } from '@domains/workout/lib/incline.js'
+import { exOr } from '@domains/exercises/lib/exercises.js'
 import { exerciseNameFor, t } from '@shared/lib/i18n/i18n.js'
-import { fmtDate, fmtNum, fmtPlate } from '@shared/lib/i18n/format.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 import { EFFORT, effortOf, modeOf } from '@domains/workout/lib/history/history.js'
-import { lastEntryFor, pinnedNoteFor, setsRepsOf } from '@domains/workout/lib/history/history.js'
+import { lastEntryFor, pinnedNoteFor } from '@domains/workout/lib/history/history.js'
 import { effortColor, rirOf } from '@domains/workout/lib/progression/effort.js'
 import { progressionGuidance } from '@domains/workout/lib/progression/progression-copy.js'
-import {
-  addCluster, addDrop, addSideCluster, addSideDrop, clustersOf, dropsOf,
-  isFailureSet, isSideSet, isWarmupRow, nextBurstReps, toggleFailure, nextDropWeight, setClusterAt,
-  setDropAt, setSideClusterAt, setSideDropAt, setSideField,
-} from '@domains/workout/lib/workout-model.js'
+import { clustersOf, dropsOf, isSideSet } from '@domains/workout/lib/workout-model.js'
 import { weightIncrement, stepWeight } from '@domains/workout/lib/progression/progression.js'
-import { speedUnitOf, toSpeed, fromSpeed } from '@domains/workout/lib/progression/speed.js'
-import { effortPickerSheet, exerciseDetailSheet, exerciseHistorySheet, exerciseNoteSheet, menuSheet, barWeightSheet } from '@app/sheets.jsx'
-import { baseWeightFor, inventoryFor, loadKindFor, rowLoad } from '@domains/workout/lib/plates.js'
+import { speedUnitOf } from '@domains/workout/lib/progression/speed.js'
+import { effortPickerSheet } from '@app/sheets.jsx'
 import { ownedWeightsFor, stepOwned } from '@domains/exercises/lib/dumbbells.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { Button, Stepper } from '@shared/ui/controls.jsx'
+import { Button } from '@shared/ui/controls.jsx'
 import VisionCoachModal from '../vision/VisionCoachModal.jsx'
-import { findClientVisionRule } from '@domains/workout/lib/vision/rules.js'
-import { api } from '@shared/api/api.js'
 import './FocusView.css'
-
-const firstIncomplete = entry => {
-  const index = entry.sets.findIndex(set => !set.done)
-  return index < 0 ? Math.max(0, entry.sets.length - 1) : index
-}
-
-const clampSet = (entry, index) => Math.min(Math.max(index, 0), Math.max(0, entry.sets.length - 1))
-
-const supersetSequence = (entries, unit) => {
-  const rounds = Math.max(0, ...unit.map(index => entries[index]?.sets?.length || 0))
-  return Array.from({ length: rounds }, (_, setIdx) =>
-    unit.filter(entryIdx => entries[entryIdx]?.sets?.[setIdx]).map(entryIdx => ({ entryIdx, setIdx })),
-  ).flat()
-}
-
-const toggleWarmup = row => {
-  const next = { ...row }
-  if (isWarmupRow(next)) {
-    delete next.phase
-    delete next.warmup
-  } else {
-    next.phase = 'warmup'
-    // A warm-up is never taken to failure (isFailureSet ignores it anyway); dropping the mark
-    // keeps it from coming back if the row is made a work set again.
-    delete next.failure
-  }
-  return next
-}
-
-const addDropTo = (row, target) => {
-  if (isSideSet(row)) return addSideDrop(row, target?.intensifier?.pct)
-  const drops = dropsOf(row).length ? dropsOf(row) : row.drops || []
-  const base = drops.at(-1)?.w ?? row.w ?? 0
-  return addDrop(row, { w: nextDropWeight(base, target?.intensifier?.pct), r: row.r || 0 })
-}
-
-const addBurstTo = (row, restSec) => {
-  if (isSideSet(row)) return addSideCluster(row, restSec)
-  const clusters = clustersOf(row).length ? clustersOf(row) : row.clusters || []
-  const reps = nextBurstReps(clusters.at(-1)?.r ?? row.r ?? 0)
-  return { ...addCluster(row, { r: reps, restSec }), r: (row.r || 0) + reps }
-}
-
-function Prescription({ entry, setIdx, unit, fallbackRest, children }) {
-  const target = entry.target || {}
-  const reps = target.repsMin > 0 ? `${target.repsMin}–${target.reps}` : target.reps > 0 ? String(target.reps) : ''
-  const load = target.weight > 0
-    ? `@ ${fmtNum(target.weight)}${target.weightMax > target.weight ? `–${fmtNum(target.weightMax)}` : ''} ${unit}`
-    : ''
-  const rpe = target.rpeMin > 0
-    ? `RPE ${fmtNum(target.rpeMin)}${target.rpeMax > target.rpeMin ? `–${fmtNum(target.rpeMax)}` : ''}`
-    : ''
-  const rest = target.restSec > 0 ? `Rest ${target.restSec}s` : fallbackRest > 0 ? `Rest ${fallbackRest}s` : ''
-  const badges = [reps && `${reps} Reps`, load, rpe, rest, target.tempo].filter(Boolean)
-
-  return <div className="focus-prescription">
-    <span className="focus-badge focus-progress">{setIdx + 1}/{entry.sets.length}</span>
-    {badges.map(label => <span className="focus-badge" key={label}>{label}</span>)}
-    {children}
-  </div>
-}
-
-function PlanBadge({ entry, mode }) {
-  const planned = entry.planned && mode !== 'cardio' ? entry.planned : null
-  if (!planned) return null
-  const today = entry.target || {}
-  const todaySets = today.sets || planned.sets || 1
-  const inPlan = mode === 'time'
-    ? today.sec == null || today.sec === planned.sec
-    : today.reps == null || (planned.repsMin > 0 ? today.reps >= planned.repsMin && today.reps <= planned.reps : today.reps === planned.reps)
-  if (todaySets === (planned.sets || 1) && inPlan)
-    return entry.carried ? <span className="focus-badge plan">{t('reps from your last session')}</span> : null
-  return <span className="focus-badge plan">{t('Plan: {0}', setsRepsOf({ ...planned, mode }))}</span>
-}
-
-function PlateBadge({ S, entry, set }) {
-  if (modeOf({ ...(entry.target || {}), id: entry.id }) !== 'reps') return null
-  const load = rowLoad(loadKindFor(S, { ...(entry.target || {}), id: entry.id }), set.w, baseWeightFor(S, entry.id), inventoryFor(S))
-  if (!load) return null
-  const stack = load.plates.map(fmtPlate).join(' + ')
-  const text = load.barOnly ? t('Bar only')
-    : load.kind === 'pairs' ? t('{0} per side', stack || '–') : t('Load {0}', stack || '–')
-  return <span className="focus-badge plate"><Icon name="plate" />{text}{load.missing > 0 && <> · <span className="short">{t('{0} short', fmtPlate(load.missing) + ' ' + S.unit)}</span></>}</span>
-}
+import { FocusCardHeader, FocusContext } from './focus-view/FocusCardHead.jsx'
+import { FocusSupersetBar } from './focus-view/FocusSupersetBar.jsx'
+import { PlateBadge, PlanBadge, Prescription } from './focus-view/FocusBadges.jsx'
+import { FocusSideSet } from './focus-view/FocusSideSet.jsx'
+import { FocusSetControls } from './focus-view/FocusSetControls.jsx'
+import { FocusSetExtras } from './focus-view/FocusSetExtras.jsx'
+import { FocusPager } from './focus-view/FocusPager.jsx'
+import { useFocusPointers } from './focus-view/useFocusPointers.js'
+import { useFocusVision } from './focus-view/useFocusVision.js'
+import { createFocusMenus } from './focus-view/focus-menus.js'
 
 export default function FocusView({
   entryIdx, unit, onToggle, onToggleSide, onField, onMutateSet, onStartTimed,
@@ -121,14 +38,9 @@ export default function FocusView({
   const last = lastEntryFor(S, entry.id)
   const pinnedNote = pinnedNoteFor(S, entry.id)
   const guidance = progressionGuidance(entry.plan)
-  // Exercise operations use indexes, so their local-only epoch discards stale pointers instead
-  // of letting a moved, removed, or newly inserted entry inherit one.
-  const [pointerState, setPointerState] = useState(() => ({ epoch: pointerEpoch, pointers: new Map() }))
-  const pointers = pointerState.epoch === pointerEpoch ? pointerState.pointers : new Map()
-  const stored = pointers.get(entryIdx)
-  const setIdx = clampSet(entry, Number.isInteger(stored) ? stored : firstIncomplete(entry))
+  const { setIdx, firstOpenSet, selectSet, selectSequence, clearPointer, sequence, sequenceIdx } =
+    useFocusPointers({ entry, entryIdx, unit, entries: S.active.entries, pointerEpoch, onSelectEntry })
   const set = entry.sets[setIdx]
-  const firstOpenSet = firstIncomplete(entry)
   const locked = !set.done && setIdx > firstOpenSet
   const readOnly = set.done || locked
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
@@ -140,67 +52,8 @@ export default function FocusView({
   // Bell to bell over the dumbbells you own, when the profile lists them (issue #376).
   const owned = mode === 'reps' ? ownedWeightsFor(S, { ...(entry.target || {}), id: entry.id }) : null
   const stepLoad = owned ? (v, _step, dir) => stepOwned(owned, v, dir) : stepWeight
-  const selectSet = index => setPointerState(current => {
-    const next = new Map(current.epoch === pointerEpoch ? current.pointers : [])
-    next.set(entryIdx, clampSet(entry, index))
-    return { epoch: pointerEpoch, pointers: next }
-  })
-  const sequence = unit.length > 1 ? supersetSequence(S.active.entries, unit) : []
-  const sequenceIdx = sequence.findIndex(item => item.entryIdx === entryIdx && item.setIdx === setIdx)
-  const clearPointer = index => setPointerState(current => {
-    if (current.epoch !== pointerEpoch) return { epoch: pointerEpoch, pointers: new Map() }
-    if (!current.pointers.has(index)) return current
-    const next = new Map(current.pointers)
-    next.delete(index)
-    return { epoch: pointerEpoch, pointers: next }
-  })
-  const selectSequence = index => {
-    const item = sequence[index]
-    if (!item) return
-    setPointerState(current => {
-      const next = new Map(current.epoch === pointerEpoch ? current.pointers : [])
-      next.set(item.entryIdx, item.setIdx)
-      return { epoch: pointerEpoch, pointers: next }
-    })
-    onSelectEntry(item.entryIdx)
-  }
   const drops = dropsOf(set).length ? dropsOf(set) : Array.isArray(set.drops) ? set.drops : []
   const bursts = clustersOf(set).length ? clustersOf(set) : Array.isArray(set.clusters) ? set.clusters : []
-
-  const sideFields = side => {
-    const sideSet = set.sides[side]
-    const change = (field, value) => onMutateSet(setIdx, row => setSideField(row, side, field, value))
-    const sideDrops = dropsOf(sideSet).length ? dropsOf(sideSet) : Array.isArray(sideSet.drops) ? sideSet.drops : []
-    const sideBursts = clustersOf(sideSet).length ? clustersOf(sideSet) : Array.isArray(sideSet.clusters) ? sideSet.clusters : []
-    return <section className="focus-side" data-focus-side={side}>
-      <div className="focus-side-header">
-        <strong>{side === 'L' ? t('Left') : t('Right')}</strong>
-        <button aria-label={side === 'L' ? t('Complete left side') : t('Complete right side')}
-          className={'focus-side-check' + (sideSet.done ? ' done' : '')}
-          onClick={() => onToggleSide(setIdx, side,
-            !sideSet.done && (set.sides.L.done || set.sides.R.done) ? onProgress : undefined)}><Icon name="check" /></button>
-      </div>
-      <Stepper label={t('Load ({0})', S.unit)} ariaLabel="load" value={sideSet.w || 0} step={loadStep} onStep={stepLoad} disabled={readOnly || sideSet.done}
-        onChange={value => change('w', value)} />
-      <Stepper label={t('Reps')} ariaLabel="reps" value={sideSet.r || 0} step={1} decimal={false} disabled={readOnly || sideSet.done}
-        onChange={value => change('r', value)} />
-      <div className="focus-extras">
-        {sideDrops.map((drop, index) => <div className="focus-extra" key={`drop-${index}`}>
-          <span>{t('Drop {0}', index + 1)}</span>
-          <Stepper label={t('Load')} ariaLabel="load" value={drop.w || 0} step={loadStep} onStep={stepLoad} disabled={readOnly || sideSet.done}
-            onChange={value => onMutateSet(setIdx, row => setSideDropAt(row, side, index, { w: value }))} />
-          <Stepper label={t('Reps')} ariaLabel="reps" value={drop.r || 0} step={1} decimal={false} disabled={readOnly || sideSet.done}
-            onChange={value => onMutateSet(setIdx, row => setSideDropAt(row, side, index, { r: value }))} />
-        </div>)}
-        {sideBursts.map((burst, index) => <div className="focus-extra" key={`burst-${index}`}>
-          <span>{t('Burst {0}', index + 1)}</span>
-          <Stepper label={t('Reps')} ariaLabel="reps" value={burst.r || 0} step={1} decimal={false} disabled={readOnly || sideSet.done}
-            onChange={value => onMutateSet(setIdx, row => setSideClusterAt(row, side, index, value))} />
-          <span className="dim small">{burst.restSec}s</span>
-        </div>)}
-      </div>
-    </section>
-  }
 
   const onProgress = ({ unitDone }) => {
     const active = useStore.getState().S.active
@@ -220,132 +73,22 @@ export default function FocusView({
     sides.forEach((side, index) => onToggleSide(setIdx, side, index === sides.length - 1 ? onProgress : undefined))
   }
 
-  const [visionModalOpen, setVisionModalOpen] = useState(false)
-  const visionRule = useMemo(() => {
-    return findClientVisionRule(entry.id, ex?.n || '', ex)
-  }, [entry.id, ex])
-
-  const handleVisionSetComplete = async (summary, completedSetIdx) => {
-    const targetSetIdx = typeof completedSetIdx === 'number' ? completedSetIdx : setIdx
-    setVisionModalOpen(false)
-    if (summary.completedReps > 0) {
-      onField(targetSetIdx, 'r', summary.completedReps)
-    }
-    onField(targetSetIdx, 'vision', {
-      completedReps: summary.completedReps,
-      validReps: summary.validReps ?? summary.completedReps,
-      partialReps: summary.partialReps ?? 0,
-      averageRomPct: summary.averageRomPct,
-      tempo: summary.tempo,
-      formScore: summary.formScore || Math.round(summary.averageRomPct || 90),
-      repsCount: (summary.reps || []).length,
-    })
-    // Only call complete() on the last set (modal closes on done screen)
-    const isLastSet = completedSetIdx >= entry.sets.length - 1
-    if (isLastSet) complete()
-    try {
-      await api('/api/vision/session-log', {
-        method: 'POST',
-        body: JSON.stringify({
-          workoutId: S.active?.id || 'workout',
-          exerciseId: entry.id,
-          exerciseName: exerciseNameFor(ex),
-          rulesId: visionRule?.id,
-          setIndex: targetSetIdx,
-          targetReps: entry.sets[targetSetIdx]?.r || entry.target?.r || 10,
-          weight: set.w || 0,
-          unit: S.unit,
-          completedReps: summary.completedReps,
-          validReps: summary.validReps ?? summary.completedReps,
-          partialReps: summary.partialReps ?? 0,
-          formScore: summary.formScore || Math.round(summary.averageRomPct || 90),
-          averageRomPct: summary.averageRomPct,
-          tempo: summary.tempo,
-          reps: summary.reps || [],
-          plannedExercise: {
-            exerciseId: entry.id,
-            nameFa: exerciseNameFor(ex),
-            rulesId: visionRule?.id,
-            targetReps: entry.sets[targetSetIdx]?.r || entry.target?.r || 10,
-          },
-        }),
-      })
-    } catch (err) {
-      console.warn('[FocusView] Telemetry log failed:', err)
-    }
-  }
+  const { visionModalOpen, visionRule, handleVisionSetComplete, openVision, closeVision } =
+    useFocusVision({ entry, ex, set, setIdx, S, onField, complete })
 
   const openEffort = () => effortPickerSheet(effort, effortValue, value => onField(setIdx, effortField, value))
-
-  const openExerciseMenu = () => menuSheet({
-    title: exerciseNameFor(exOr(entry.id)),
-    items: [
-      { icon: 'camera', label: t('مربی هوشمند با دوربین (AI Vision)'), onClick: () => setVisionModalOpen(true) },
-      { icon: 'pencil', label: entry.note ? t('Edit note') : t('Add note'), onClick: () => exerciseNoteSheet(entryIdx) },
-      { icon: 'info', label: t('Details'), onClick: () => exerciseDetailSheet(exOr(entry.id)) },
-      { icon: 'history', label: t('History'), onClick: () => exerciseHistorySheet(entry.id) },
-      { icon: 'chartLine', label: t('Progression settings'), onClick: onProgressionSettings },
-      onNoProg && { icon: 'pause', label: t('Don’t count for progression'), sub: t('This exercise, this session only'), on: entry.noProg === true, onClick: () => onNoProg(entry.noProg !== true) },
-      mode === 'reps' && { icon: 'plate', label: t('Plate loading'), onClick: () => barWeightSheet(entry.id, { ...(entry.target || {}), id: entry.id }) },
-      onPairPrev && { icon: 'link', label: t('Make superset with previous'), onClick: onPairPrev },
-      onPairNext && { icon: 'link', label: t('Make superset with next'), onClick: onPairNext },
-      { icon: 'shuffle', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
-      { icon: 'trash', label: t('Remove exercise'), onClick: onRemoveExercise, danger: true, disabled: busy },
-    ],
-  })
-
-  const openSetMenu = () => menuSheet({
-    title: t('Set {0}', setIdx + 1),
-    items: [
-      { icon: 'flame', label: isWarmupRow(set) ? t('Mark as work set') : t('Mark as warm-up'), onClick: () => onMutateSet(setIdx, toggleWarmup) },
-      { icon: 'arrowDown', label: t('Add drop set'), onClick: () => onMutateSet(setIdx, row => addDropTo(row, entry.target)) },
-      { icon: 'bolt', label: t('Add burst'), onClick: () => onMutateSet(setIdx, row => addBurstTo(row, entry.target?.intensifier?.type === 'restpause' ? entry.target.intensifier.restSec : (S.restPauseSec || 15))) },
-      !isWarmupRow(set) && mode !== 'cardio' && { icon: 'gauge', label: t('Taken to failure'), sub: t('Nothing left in the tank'), on: isFailureSet(set), onClick: () => onMutateSet(setIdx, toggleFailure) },
-      { icon: 'trash', label: t('Delete set'), danger: true, disabled: entry.sets.length <= 1, onClick: () => onRemoveSetAt(setIdx) },
-    ],
+  const { openExerciseMenu, openSetMenu } = createFocusMenus({
+    entry, entryIdx, ex, set, mode, S, busy, setIdx,
+    onMutateSet, onRemoveSetAt, onProgressionSettings, onNoProg, onPairPrev, onPairNext, onSwap, onRemoveExercise,
+    openVision,
   })
 
   return <div className="focus-view" data-testid="focus-view">
     <div className="focus-card">
-      {unit.length > 1 && <div className="focus-superset-inline">
-        <Icon name="reset" />
-        <strong>{t('Superset:')} {unit.map(index => exerciseNameFor(exOr(S.active.entries[index].id))).join(' + ')}</strong>
-        <span>{t('Round {0}', setIdx + 1)} · {t('Exercise {0} of {1}', unit.indexOf(entryIdx) + 1, unit.length)}</span>
-        <Button size="xs" variant="ghost" icon="link" aria-label={t('Unpair')} onClick={onUnpair}>{t('Unpair')}</Button>
-        <div className="focus-superset-nav">
-          <button aria-label={t('Previous superset set')} disabled={sequenceIdx <= 0} onClick={() => selectSequence(sequenceIdx - 1)}><Icon name="chevronLeft" /></button>
-          <button aria-label={t('Next superset set')} disabled={sequenceIdx < 0 || sequenceIdx >= sequence.length - 1} onClick={() => selectSequence(sequenceIdx + 1)}><Icon name="chevronRight" /></button>
-        </div>
-      </div>}
-      <header className="focus-card-header">
-        <h2>{exerciseNameFor(ex)}</h2>
-        <button
-          className="iconbtn vision-cam-btn"
-          aria-label={t('مربی هوشمند با دوربین')}
-          title={t('شمارش و بررسی هوشمند تکنیک با دوربین')}
-          onClick={() => setVisionModalOpen(true)}
-        >
-          <Icon name="camera" />
-        </button>
-        <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
-        {isWarmupRow(set) && <span className="focus-warmup" aria-label={t('Warm-up')}>🔥</span>}
-        {isFailureSet(set) && <span className="focus-failure" role="img" aria-label={t('Taken to failure')}>{t('F')}</span>}
-        <button className="iconbtn" aria-label={t('More')} onClick={openExerciseMenu}><Icon name="more" /></button>
-      </header>
+      {unit.length > 1 && <FocusSupersetBar S={S} unit={unit} entryIdx={entryIdx} setIdx={setIdx} sequence={sequence} sequenceIdx={sequenceIdx} selectSequence={selectSequence} onUnpair={onUnpair} />}
+      <FocusCardHeader ex={ex} set={set} openExerciseMenu={openExerciseMenu} openVision={openVision} />
 
-      <div className="focus-context">
-        <div className="focus-tags">
-          {mode === 'cardio' && <span className="tag acc">{t('Cardio')}</span>}
-          {isSideSet(set) && <span className="tag acc">{t('Per side')}</span>}
-          {(ex.tg || ex.bp) && <span className="tag">{t(ex.tg || ex.bp)}</span>}
-          {ex.eq && <span className="tag">{t(ex.eq)}</span>}
-        </div>
-        {entry.target?.note && <div className="focus-note">{entry.target.note}</div>}
-        {pinnedNote && <div className="focus-note pinned"><Icon name="flag" />{t('From {0}:', fmtDate(pinnedNote.d, true))} {pinnedNote.note}</div>}
-        {entry.note && <div className="focus-note">{entry.note}</div>}
-        {last && <div className="focus-last">{t('Last time')} · {fmtDate(last.d)}</div>}
-        {guidance && <button className="focus-guidance" onClick={onProgressionSettings}><Icon name="lightbulb" />{t(guidance.policyLabel)}</button>}
-      </div>
+      <FocusContext mode={mode} ex={ex} set={set} entry={entry} last={last} pinnedNote={pinnedNote} guidance={guidance} onProgressionSettings={onProgressionSettings} />
       <Prescription entry={entry} setIdx={setIdx} unit={S.unit} fallbackRest={S.restSec}>
         <PlanBadge entry={entry} mode={mode} />
         <PlateBadge S={S} entry={entry} set={set} />
@@ -354,59 +97,10 @@ export default function FocusView({
       {locked && <p className="focus-lock-note" role="status">{t('Complete set {0} to edit this one.', firstOpenSet + 1)}</p>}
 
       <div data-testid="focus-set" className={(set.done ? 'complete ' : '') + (locked ? 'locked' : '')}>
-        {isSideSet(set) ? <div className="focus-sides">{sideFields('L')}{sideFields('R')}</div> : <>
-          {mode === 'cardio' ? <>
-            <Stepper label={t('Duration (min)')} ariaLabel="duration" value={set.min || 0} step={1} decimal={false} disabled={readOnly}
-              onChange={value => onField(setIdx, 'min', value)} />
-            {isMachineExercise(ex, entry.target) && !/treadmill|\brun\b|running|\bjog|sprint/i.test(ex?.n || '') ? (
-              <Stepper label={t('Level')} ariaLabel="level" value={set.level ?? set.w ?? 1} step={1} decimal={false} disabled={readOnly}
-                onChange={value => { onField(setIdx, 'level', value); onField(setIdx, 'w', value) }} />
-            ) : (
-              <Stepper label={speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)')} ariaLabel="speed" value={toSpeed(set.speed || 0, speedUnit)} step={0.5} disabled={readOnly}
-                onChange={value => onField(setIdx, 'speed', fromSpeed(value, speedUnit))} />
-            )}
-            {/* The treadmill's grade, where the exercise has one (lib/workout/incline.js). */}
-            {(inclineFits(ex) || entry.sets.some(hasIncline)) && <Stepper label={t('Incline (%)')} ariaLabel="incline" value={set.incline || 0} step={INCLINE_STEP} max={INCLINE_MAX} disabled={readOnly}
-              onChange={value => onField(setIdx, 'incline', clampIncline(value))} />}
-          </> : mode === 'time' && (isMachineExercise(ex, entry.target) || set.level != null || set.min != null) ? <>
-            <Stepper label={t('Duration (min)')} ariaLabel="duration" value={set.min ?? (set.sec ? Math.round(set.sec / 60) : 1)} step={1} decimal={false} disabled={readOnly}
-              onChange={value => { onField(setIdx, 'min', value); onField(setIdx, 'sec', value * 60) }} />
-            <Stepper label={t('Level')} ariaLabel="level" value={set.level ?? set.w ?? 1} step={1} decimal={false} disabled={readOnly}
-              onChange={value => { onField(setIdx, 'level', value); onField(setIdx, 'w', value) }} />
-            <div className="focus-timed">
-              <strong>{t('{0} min hold', set.min ?? (set.sec ? Math.round(set.sec / 60) : 1))}</strong>
-              <Button icon="play" aria-label={t('Start set')} disabled={readOnly || busy}
-                onClick={() => onStartTimed(setIdx, onProgress)}>{t('Start')}</Button>
-            </div>
-          </> : <>
-            <Stepper label={t('Load ({0})', S.unit)} ariaLabel="load" value={set.w || 0} step={loadStep} onStep={stepLoad} disabled={readOnly}
-              onChange={value => onField(setIdx, 'w', value)} />
-            {mode === 'time' ? <div className="focus-timed">
-              <strong>{t('{0}s hold', set.sec || entry.target?.sec || 45)}</strong>
-              <Button icon="play" aria-label={t('Start set')} disabled={readOnly || busy}
-                onClick={() => onStartTimed(setIdx, onProgress)}>{t('Start')}</Button>
-            </div> : <Stepper label={t('Reps')} ariaLabel="reps" value={set.r || 0} step={1} decimal={false} disabled={readOnly}
-              onChange={value => onField(setIdx, 'r', value)} />}
-          </>}
+        {isSideSet(set) ? <div className="focus-sides"><FocusSideSet side="L" set={set} setIdx={setIdx} S={S} loadStep={loadStep} stepLoad={stepLoad} readOnly={readOnly} onMutateSet={onMutateSet} onToggleSide={onToggleSide} onProgress={onProgress} /><FocusSideSet side="R" set={set} setIdx={setIdx} S={S} loadStep={loadStep} stepLoad={stepLoad} readOnly={readOnly} onMutateSet={onMutateSet} onToggleSide={onToggleSide} onProgress={onProgress} /></div> : <>
+          <FocusSetControls mode={mode} set={set} entry={entry} setIdx={setIdx} ex={ex} S={S} readOnly={readOnly} busy={busy} loadStep={loadStep} stepLoad={stepLoad} speedUnit={speedUnit} onField={onField} onStartTimed={onStartTimed} onProgress={onProgress} />
         </>}
-        <div className="focus-extras">
-          {drops.map((drop, index) => <div className="focus-extra" key={`drop-${index}`}>
-            <span>{t('Drop {0}', index + 1)}</span>
-            <Stepper label={t('Load')} ariaLabel="load" value={drop.w || 0} step={loadStep} onStep={stepLoad} disabled={readOnly}
-              onChange={value => onMutateSet(setIdx, row => setDropAt(row, index, { w: value }))} />
-            <Stepper label={t('Reps')} ariaLabel="reps" value={drop.r || 0} step={1} decimal={false} disabled={readOnly}
-              onChange={value => onMutateSet(setIdx, row => setDropAt(row, index, { r: value }))} />
-          </div>)}
-          {bursts.map((burst, index) => <div className="focus-extra" key={`burst-${index}`}>
-            <span>{t('Burst {0}', index + 1)}</span>
-            <Stepper label={t('Reps')} ariaLabel="reps" value={burst.r || 0} step={1} decimal={false} disabled={readOnly}
-              onChange={value => onMutateSet(setIdx, row => {
-                const delta = (Number(value) || 0) - (clustersOf(row)[index]?.r ?? row.clusters?.[index]?.r ?? 0)
-                return { ...setClusterAt(row, index, { r: value }), r: Math.max(0, (row.r || 0) + delta) }
-              })} />
-            <span className="dim small">{burst.restSec}s</span>
-          </div>)}
-        </div>
+        <FocusSetExtras drops={drops} bursts={bursts} setIdx={setIdx} loadStep={loadStep} stepLoad={stepLoad} readOnly={readOnly} onMutateSet={onMutateSet} />
         {mode === 'reps' && effortField && <button className={'effcell focus-effort' + (effortValue == null ? ' is-empty' : '')}
           style={effortTint ? { color: effortTint, borderColor: effortTint, background: `color-mix(in srgb, ${effortTint} 20%, var(--surface-2))` } : undefined}
           aria-label={t(EFFORT[effort].hd)} disabled={readOnly} onClick={openEffort}>{effortValue == null ? t(EFFORT[effort].hd) : fmtNum(effortValue)}</button>}
@@ -420,15 +114,7 @@ export default function FocusView({
       </div>
     </div>
 
-    <footer className="focus-pager">
-      <button aria-label={t('Previous set')} disabled={setIdx === 0} onClick={() => selectSet(setIdx - 1)}><Icon name="chevronLeft" /></button>
-      <div className="focus-dots">
-        {entry.sets.map((row, index) => <button key={index} aria-label={t('Set {0}', index + 1)}
-          className={(index === setIdx ? 'active ' : '') + (row.done ? 'done' : '')}
-          onClick={() => selectSet(index)} />)}
-      </div>
-      <button aria-label={t('Next set')} disabled={setIdx === entry.sets.length - 1} onClick={() => selectSet(setIdx + 1)}><Icon name="chevronRight" /></button>
-    </footer>
+    <FocusPager entry={entry} setIdx={setIdx} selectSet={selectSet} />
 
     {visionModalOpen && (
       <VisionCoachModal
@@ -439,7 +125,7 @@ export default function FocusView({
         totalSets={entry.sets.length}
         restSec={entry.target?.restSec || S.restSec || 90}
         onCompleteSet={handleVisionSetComplete}
-        onClose={() => setVisionModalOpen(false)}
+        onClose={closeVision}
       />
     )}
   </div>

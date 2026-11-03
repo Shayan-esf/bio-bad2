@@ -7,6 +7,10 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
 import CoachBrowsePanel from '@domains/coaching/components/CoachBrowsePanel.jsx'
+import {
+  CoachApplicationModal,
+  CoachJoinBannerCta,
+} from '@domains/coaching/index.js'
 import { COACH_PROMOS } from '@domains/coaching/lib/coach-promos.js'
 
 // The dedicated-coach list as its own page, next to the partner-gyms page: a back header, a
@@ -20,6 +24,7 @@ export default function CoachesListView() {
   const toast = useUI(s => s.toast)
   const isFa = effectiveLang(S, config) === 'fa'
 
+  const [showApplyModal, setShowApplyModal] = useState(false)
   const [promoIdx, setPromoIdx] = useState(0)
   const [promoPaused, setPromoPaused] = useState(false)
   const promoTouchX = useRef(null)
@@ -112,6 +117,19 @@ export default function CoachesListView() {
       </div>
 
       <CoachBrowsePanel S={S} update={update} toast={toast} user={user} isFa={isFa} />
+
+      <div className="mt-5 mb-2">
+        <CoachJoinBannerCta onOpenApply={() => setShowApplyModal(true)} isFa={isFa} />
+      </div>
+
+      {showApplyModal && (
+        <CoachApplicationModal
+          isOpen={showApplyModal}
+          onClose={() => setShowApplyModal(false)}
+          user={user}
+          toast={toast}
+        />
+      )}
     </div>
   )
 }

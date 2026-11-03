@@ -8,7 +8,7 @@ import { rel } from './userFilters.js'
 export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }) {
   return (
     <div
-      className="item"
+      className="item adm-user-row"
       onClick={() => openUser?.(u.id)}
       style={{
         padding: '14px 18px',
@@ -24,7 +24,7 @@ export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }
       }}
     >
       {/* User Info Cell */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 220, flex: 1 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
         <div
           style={{
             width: 42,
@@ -68,7 +68,7 @@ export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }
       </div>
 
       {/* Right Metadata & Action */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
+      <div className="adm-user-row-meta" style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
         {u.hasPush && (
           <div title="ناتیفیکیشن پوش فعال است" style={{ color: '#8b5cf6', display: 'flex', alignItems: 'center' }}>
             <Icon name="bell" size={16} />
@@ -110,7 +110,7 @@ export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }
               gap: 4,
             }}
           >
-            <span>👁</span>
+            <Icon name="eye" size={13} />
             <span>پنل مربی</span>
           </button>
         )}

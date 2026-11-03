@@ -16,8 +16,9 @@ export default function TactileWeightScaleDial({
   gender = 'male',
   min = 35,
   max = 210,
+  initialTab = 'current',
 }) {
-  const [activeTab, setActiveTab] = useState('current') // 'current' | 'target'
+  const [activeTab, setActiveTab] = useState(initialTab) // 'current' | 'target'
   const isTarget = activeTab === 'target'
 
   const currentW = Math.max(min, Math.min(max, Number(weight) || 75))

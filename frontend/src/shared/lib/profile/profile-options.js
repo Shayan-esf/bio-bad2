@@ -182,6 +182,23 @@ export const MUSCLE_ZONES_BACK = [
   { id: 'calves_back', labelFa: 'پشت ساق', x: 42, y: 84 },
 ]
 
+export const FOCUS_MUSCLE_OPTIONS = [
+  { id: 'all', label: 'کل بدن (Full Body)' },
+  { id: 'chest', label: 'سینه' },
+  { id: 'shoulders_back', label: 'سرشانه و پشت' },
+  { id: 'shoulders', label: 'سرشانه' },
+  { id: 'back', label: 'زیربغل و پشت' },
+  { id: 'arms', label: 'بازو' },
+  { id: 'biceps', label: 'جلو بازو' },
+  { id: 'triceps', label: 'پشت بازو' },
+  { id: 'abs', label: 'شکم و پهلو' },
+  { id: 'legs', label: 'پا' },
+  { id: 'quads', label: 'چهار سر ران' },
+  { id: 'hamstrings', label: 'پشت ران' },
+  { id: 'glutes', label: 'باسن (گلوت)' },
+  { id: 'calves', label: 'ساق پا' },
+]
+
 export const INJURY_BODY_CARDS = [
   { id: 'neck', labelFa: 'گردن', icon: 'figureStrength' },
   { id: 'ankle', labelFa: 'مچ پا', icon: 'figureRun' },

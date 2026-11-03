@@ -4,7 +4,7 @@ import { EDITOR_TABS } from './lib/plan-editor-model.js'
 
 export default function PlanEditorTabs({ editorTab, onChange }) {
   return (
-    <div style={{ display: 'flex', gap: 10, padding: '8px 20px', background: 'var(--surface-2)' }}>
+    <div style={{ display: 'flex', gap: 8, padding: '8px 14px', background: 'var(--surface-2)', overflowX: 'auto', scrollbarWidth: 'none' }}>
       {EDITOR_TABS.map(t => (
         <button
           key={t.id}
@@ -20,6 +20,8 @@ export default function PlanEditorTabs({ editorTab, onChange }) {
             display: 'flex',
             alignItems: 'center',
             gap: 6,
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
             background: editorTab === t.id ? 'var(--acc)' : 'transparent',
             color: editorTab === t.id ? 'var(--on-acc, #fff)' : 'var(--label-2)',
           }}

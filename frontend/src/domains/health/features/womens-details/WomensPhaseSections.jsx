@@ -83,8 +83,7 @@ export default function WomensPhaseSections({
             {isOvulation && (
               <OvulationConfirmationCard
                 day={day}
-                confidence={92}
-                isConfirmed={true}
+                mode={mode}
               />
             )}
           </>

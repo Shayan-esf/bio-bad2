@@ -10,7 +10,10 @@ import CycleSharingCard from './CycleSharingCard.jsx'
 export default function WomensCareSections({
   modulesConfig = {},
   day = 14,
+  cycleLength = 28,
   logs = [],
+  companions,
+  friends,
   activeLoad = 'normal',
   onSelectLoad = () => {},
   onOpenLogFlow = () => {},
@@ -24,6 +27,8 @@ export default function WomensCareSections({
       {/* 1. Care Companion & Relief Actions */}
       {modulesConfig.womens_care && (
         <CycleCareCompanionCard
+          day={day}
+          cycleLength={cycleLength}
           activeLoad={activeLoad}
           onSelectLoad={onSelectLoad}
           onNudgeCompanion={(msg) => onNudge('همراه', msg)}
@@ -49,6 +54,8 @@ export default function WomensCareSections({
       {/* 4. Privacy-Scoped Cycle Sharing */}
       {modulesConfig.womens_sharing && (
         <CycleSharingCard
+          companions={companions}
+          friends={friends}
           onInvite={onInvite}
           onNudgeFriend={onNudge}
         />

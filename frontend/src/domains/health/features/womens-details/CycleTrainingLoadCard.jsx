@@ -3,124 +3,167 @@ import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   calculateCyclePhase,
-  CYCLE_PHASES
+  CYCLE_PHASES,
+  PHASE_TRAINING
 } from '../../lib/womens/womens-model.js'
 
 /**
- * CycleTrainingLoadCard
- * Hormone-driven training load ceilings and periodization advice for athletes
+ * CycleTrainingLoadCard («سقف فشار امروز»)
+ * 1:1 port of Flutter `CycleTrainingLoadCard` from `cycle_program_cards.dart`.
+ * Calculates daily training strain ceiling (0-20 scale), target load interval,
+ * whole-cycle comparative ceiling row, and phase-specific athletic guidance.
  */
 export default function CycleTrainingLoadCard({
   day = 14,
-  cycleLength = 28
+  cycleLength = 28,
+  hrv = 66
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const phaseKey = calculateCyclePhase(day, cycleLength)
-  const phase = CYCLE_PHASES[phaseKey] || CYCLE_PHASES.ovulation
+  const phaseConfig = CYCLE_PHASES[phaseKey] || CYCLE_PHASES.ovulation
+  const plan = PHASE_TRAINING[phaseKey] || PHASE_TRAINING.ovulation
+  const [targetLow, targetHigh] = plan.target
 
-  const loadTiers = [
-    { id: 'period', name: 'پریود', ceiling: 45, color: '#FF4D6D', desc: 'موبیلیتی، حرکات کششی، ریکاوری فعال' },
-    { id: 'follicular', name: 'فولیکولار', ceiling: 85, color: '#10B981', desc: 'هایپرتروفی، افزایش بار تمرینی، ست‌های پرحجم' },
-    { id: 'ovulation', name: 'تخمک‌گذاری', ceiling: 100, color: '#00B4D8', desc: 'اوج رکورد، توان انفجاری (احتیاط رباط‌ها)' },
-    { id: 'luteal', name: 'لوتئال', ceiling: 70, color: '#8B5CF6', desc: 'تکرارهای کنترل‌شده، ثبات ریتم و تمپو' },
-    { id: 'pms', name: 'PMS', ceiling: 55, color: '#FFB703', desc: 'کاهش فشار عصبی، ورزش ملایم، یوگا' }
-  ]
+  const phaseKeys = ['period', 'follicular', 'ovulation', 'luteal', 'pms']
 
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-500 flex items-center justify-center shrink-0">
-            <Icon name="activity" size={16} />
-          </div>
-          <div>
-            <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-              {isFa ? 'سقف بار تمرینی و پریودایزیشن' : 'Training Load Periodization'}
-            </h4>
-            <span className="text-[10px] text-[#777677] dark:text-slate-400 block">
-              {isFa ? 'هماهنگی با متابولیسم و فاز هورمونی' : 'Metabolic Phase Synchronization'}
-            </span>
-          </div>
+      <div className="flex items-center justify-between gap-2.5 mb-3">
+        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
+          {isFa ? 'سقف فشار امروز' : 'Daily Training Load Ceiling'}
+        </h4>
+
+        <div
+          className="px-2.5 py-1 rounded-full text-[9px] font-extrabold"
+          style={{
+            backgroundColor: `${phaseConfig.color}1F`,
+            color: phaseConfig.color
+          }}
+        >
+          {isFa ? `خودکار با فاز ${phaseConfig.name}` : `Auto: ${phaseConfig.name}`}
+        </div>
+      </div>
+
+      {/* 2. Target Range & Ceilings */}
+      <div className="flex items-baseline justify-between gap-2 mb-2">
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-[24px] font-black leading-tight text-[#0A090A] dark:text-white">
+            {toPersianDigits(targetLow)}–{toPersianDigits(targetHigh)}
+          </span>
+          <span className="text-[9.5px] text-[#777677] dark:text-slate-400">
+            {isFa ? 'بازه‌ی هدف، از ۲۰' : 'Target range, of 20'}
+          </span>
         </div>
 
-        <span
-          className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg"
-          style={{ backgroundColor: phase.bg, color: phase.color }}
-        >
-          {toPersianDigits(phase.trainingIntensityPct)}٪ {isFa ? 'توان مجاز' : 'Target Load'}
+        <span className="text-[9.5px] text-[#777677] dark:text-slate-400">
+          {isFa
+            ? `سقف ${toPersianDigits(plan.ceiling)} • HRV ${toPersianDigits(hrv)}`
+            : `Ceiling ${plan.ceiling} • HRV ${hrv}`}
         </span>
       </div>
 
-      {/* 2. Load Ceiling Comparison Bars */}
-      <div className="space-y-2 mb-3.5">
-        {loadTiers.map((tier) => {
-          const isCurrentPhase = tier.id === phaseKey
-          return (
-            <div key={tier.id} className="text-[10px]">
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className={`font-bold ${isCurrentPhase ? 'text-[#0A090A] dark:text-white font-extrabold' : 'text-[#777677] dark:text-slate-400'}`}>
-                  {tier.name}
-                  {isCurrentPhase && (
-                    <span className="ms-1.5 text-[9px] px-1.5 py-0.2 rounded-md bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300">
-                      {isFa ? 'فاز فعلی' : 'Current'}
-                    </span>
-                  )}
-                </span>
-                <span className="font-extrabold text-slate-700 dark:text-slate-300">
-                  {toPersianDigits(tier.ceiling)}٪
-                </span>
-              </div>
+      {/* 3. 0-20 Visual Load Bar */}
+      <div className="relative w-full h-[26px] mb-3">
+        {/* Full Track */}
+        <div className="absolute top-[8px] inset-x-0 h-[10px] rounded-[5px] bg-[#ECECEE] dark:bg-slate-800" />
 
-              <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${tier.ceiling}%`,
-                    backgroundColor: isCurrentPhase ? tier.color : '#CBD5E1',
-                    opacity: isCurrentPhase ? 1 : 0.4
-                  }}
-                />
-              </div>
+        {/* Struck-out / past ceiling indicator (left in RTL) */}
+        <div
+          className="absolute top-[8px] start-0 h-[10px] rounded-s-[5px] bg-[#FF4D6D]/12"
+          style={{ width: `${((20 - plan.ceiling) / 20) * 100}%` }}
+        />
+
+        {/* Active Target Range Fill */}
+        <div
+          className="absolute top-[6px] h-[14px] rounded-[7px] transition-all duration-300"
+          style={{
+            backgroundColor: phaseConfig.color,
+            end: `${(targetLow / 20) * 100}%`,
+            width: `${((targetHigh - targetLow) / 20) * 100}%`
+          }}
+        />
+
+        {/* Ceiling Boundary Marker Line */}
+        <div
+          className="absolute top-[2px] w-[2px] h-[22px] bg-[#FF4D6D] z-10 transition-all duration-300"
+          style={{
+            end: `calc(${(plan.ceiling / 20) * 100}% - 1px)`
+          }}
+        />
+      </div>
+
+      {/* 4. Ceilings across the whole cycle */}
+      <span className="text-[10px] font-bold text-[#777677] dark:text-slate-400 block mb-1.5">
+        {isFa ? 'سقف در طول چرخه' : 'Ceiling across entire cycle'}
+      </span>
+
+      <div className="grid grid-cols-5 gap-1.5 mb-3">
+        {phaseKeys.map((pKey) => {
+          const cfg = CYCLE_PHASES[pKey]
+          const pPlan = PHASE_TRAINING[pKey]
+          const isActive = pKey === phaseKey
+
+          return (
+            <div
+              key={pKey}
+              className="py-1.5 px-1 rounded-[12px] flex flex-col items-center justify-center transition-all border"
+              style={{
+                backgroundColor: isActive ? `${cfg.color}1F` : 'var(--surface-2, #F7F7F7)',
+                borderColor: isActive ? cfg.color : 'transparent'
+              }}
+            >
+              {/* Proportional indicator mark */}
+              <div
+                className="h-[3px] rounded-[2px] mb-1.5"
+                style={{
+                  width: `${(18 * pPlan.ceiling) / 20}px`,
+                  backgroundColor: cfg.color
+                }}
+              />
+
+              <span
+                className={`text-[11px] font-black ${
+                  isActive ? '' : 'text-[#0A090A] dark:text-slate-200'
+                }`}
+                style={{ color: isActive ? cfg.color : undefined }}
+              >
+                {toPersianDigits(pPlan.ceiling)}
+              </span>
+
+              <span className="text-[8px] text-[#777677] dark:text-slate-400 truncate max-w-full">
+                {cfg.name}
+              </span>
             </div>
           )
         })}
       </div>
 
-      {/* 3. Physiological training insight */}
-      <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/50 dark:border-white/5 p-3 flex items-start gap-2.5">
-        <Icon name="shield" size={15} className="text-emerald-500 shrink-0 mt-0.5" />
-        <div className="text-[10.5px] leading-relaxed text-[#777677] dark:text-slate-300">
-          <span className="font-bold text-slate-800 dark:text-slate-200 block mb-0.5">
-            {isFa ? phase.trainingStrategyFa : phase.trainingStrategyEn}
-          </span>
-          <span>
-            {phaseKey === 'ovulation' && (
-              isFa
-                ? 'استروژن بالا ممکن است سفتی رباط‌های زانو را اندکی کاهش دهد؛ گرم‌کردن دقیق و پوشیدن کفش با ثبات را رعایت کن.'
-                : 'High estrogen can increase ligament laxity; ensure thorough joint warm-up.'
-            )}
-            {phaseKey === 'follicular' && (
-              isFa
-                ? 'سطح گلیکوژن به سرعت بازیابی می‌شود و حساسیت به انسولین در بالاترین حد است؛ بهترین زمان افزایش وزنه و ست‌های پرفشار.'
-                : 'Rapid glycogen replenishment and insulin sensitivity; ideal for progressive overload.'
-            )}
-            {phaseKey === 'luteal' && (
-              isFa
-                ? 'به دلیل افزایش دمای پایه و متابولیسم، اتلاف آب بیشتر است؛ نوشیدن مایعات الکترولیتی حین تمرین توصیه می‌شود.'
-                : 'Slightly higher core temperature; prioritize hydration and electrolytes.'
-            )}
-            {phaseKey === 'period' && (
-              isFa
-                ? 'هدف حفظ تحرک بدون وارد کردن بار فرساینده به سیستم عصبی مرکزی است؛ کشش سبک عضلات همسترینگ و فیله کمر بسیار مؤثر است.'
-                : 'Maintain mobility without draining CNS resources; light yoga and walking.'
-            )}
-            {phaseKey === 'pms' && (
-              isFa
-                ? 'تنظیم تنفس و استراحت کافی میان ست‌ها از ترشح بیش از حد کورتیزول جلوگیری می‌کند.'
-                : 'Avoid chronic CNS fatigue; allow generous rest between sets.'
-            )}
-          </span>
+      {/* 5. Phase Strategy Guidance Box */}
+      <div
+        className="p-3 rounded-[16px] text-start transition-all"
+        style={{ backgroundColor: `${phaseConfig.color}12` }}
+      >
+        <div className="flex items-center gap-1.5 mb-1.5">
+          <div style={{ color: phaseConfig.color }}>
+            <Icon name="flag" size={14} />
+          </div>
+
+          <h5
+            className="text-[11px] font-extrabold m-0"
+            style={{ color: phaseConfig.color }}
+          >
+            {plan.headline}
+          </h5>
+        </div>
+
+        <p className="text-[10px] leading-relaxed text-[#0A090A] dark:text-slate-200 m-0 mb-2">
+          {plan.detail}
+        </p>
+
+        <div className="flex items-center gap-1.5 text-[9.5px] font-bold text-[#777677] dark:text-slate-400">
+          <Icon name="activity" size={13} />
+          <span>{plan.session}</span>
         </div>
       </div>
     </div>

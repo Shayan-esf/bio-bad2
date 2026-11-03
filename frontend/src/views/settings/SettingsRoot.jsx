@@ -139,8 +139,8 @@ export function SettingsRoot({
         )
       ) : (
         <>
-          {/* Theme Quick Switcher */}
-          <div className="card card-sleep" style={{ padding: '16px 18px', marginBottom: 16 }}>
+          {/* Theme Quick Switcher (commented out temporarily) */}
+          {/* <div className="card card-sleep" style={{ padding: '16px 18px', marginBottom: 16 }}>
             <div className="row between" style={{ gap: 12, alignItems: 'center' }}>
               <div className="row" style={{ gap: 14, alignItems: 'center' }}>
                 <span className="card-icon-squircle blue">
@@ -159,7 +159,7 @@ export function SettingsRoot({
                 onChange={v => update(s => { s.theme = v })}
               />
             </div>
-          </div>
+          </div> */}
 
           {/* User Account & Questionnaire Card */}
           <SettingsAccountCard

@@ -261,6 +261,7 @@ export function isCoachUser(user, S) {
     user?.role === 'coach' ||
     user?.role === 'trainer' ||
     user?.isCoach ||
+    user?.coachId ||
     user?.tier === 'coach' ||
     user?.subscriptionTier === 'coach' ||
     S?.userRole === 'coach' ||

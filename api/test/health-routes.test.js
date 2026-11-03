@@ -372,3 +372,79 @@ test('DELETE /api/health-metrics: purges user health data', async () => {
   const statusRes = await harness.call('GET /api/health-metrics/status');
   assert.equal(statusRes.body.recordCounts.dailySummaries, 0);
 });
+
+test("GET & POST /api/health-metrics/womens: manages women's health state and persistence", async () => {
+  const harness = createHarness({ user: { id: 'u_test_woman' } });
+
+  // 1. Initial GET loads default state
+  const getRes = await harness.call('GET /api/health-metrics/womens');
+  assert.equal(getRes.status, 200);
+  assert.equal(getRes.body.ok, true);
+  assert.ok(getRes.body.data.cycle);
+  assert.equal(getRes.body.data.cycle.cycleLength, 28);
+  assert.equal(getRes.body.data.cycle.periodLength, 5);
+
+  // 2. Patch cycle, pregnancy, and todayLog
+  const patchRes = await harness.call('POST /api/health-metrics/womens', {
+    body: {
+      cycle: { day: 15, cycleLength: 30 },
+      pregnancy: { week: 16, dueDate: '۱۰ آذر ۱۴۰۵' },
+      todayLog: { flow: 'light', symptoms: ['headache'] }
+    }
+  });
+  assert.equal(patchRes.status, 200);
+  assert.equal(patchRes.body.ok, true);
+  assert.equal(patchRes.body.data.cycle.day, 15);
+  assert.equal(patchRes.body.data.cycle.cycleLength, 30);
+  assert.equal(patchRes.body.data.pregnancy.week, 16);
+  assert.equal(patchRes.body.data.todayLog.flow, 'light');
+
+  // 3. Add symptom log
+  const logRes = await harness.call('POST /api/health-metrics/womens/log', {
+    body: {
+      id: 'log_test_1',
+      day: 15,
+      answers: { physical: ['fatigue'] },
+      notes: 'test note'
+    }
+  });
+  assert.equal(logRes.status, 200);
+  assert.equal(logRes.body.ok, true);
+  const foundLog = logRes.body.data.logs.find(l => l.id === 'log_test_1');
+  assert.ok(foundLog);
+  assert.equal(foundLog.day, 15);
+
+  // 4. Delete log
+  const delLogRes = await harness.call('DELETE /api/health-metrics/womens/log', {
+    url: 'http://localhost/api/health-metrics/womens/log?id=log_test_1'
+  });
+  assert.equal(delLogRes.status, 200);
+  assert.equal(delLogRes.body.ok, true);
+  assert.ok(!delLogRes.body.data.logs.some(l => l.id === 'log_test_1'));
+
+  // 5. Start period today
+  const periodRes = await harness.call('POST /api/health-metrics/womens/start-period');
+  assert.equal(periodRes.status, 200);
+  assert.equal(periodRes.body.data.cycle.day, 1);
+
+  // 6. Update companions & send nudge
+  const compRes = await harness.call('POST /api/health-metrics/womens/companions', {
+    body: {
+      newCompanion: { id: 'c_test', name: 'همراه تست', relation: 'همراه' }
+    }
+  });
+  assert.equal(compRes.status, 200);
+  assert.ok(compRes.body.data.companions.some(c => c.id === 'c_test'));
+
+  const nudgeRes = await harness.call('POST /api/health-metrics/womens/nudge', {
+    body: { to: 'c_test', message: 'خداقوت' }
+  });
+  assert.equal(nudgeRes.status, 200);
+  assert.ok(nudgeRes.body.data.nudges.some(n => n.to === 'c_test'));
+
+  // 7. Reset store
+  const resetRes = await harness.call('POST /api/health-metrics/womens/reset');
+  assert.equal(resetRes.status, 200);
+  assert.equal(resetRes.body.data.cycle.day, 2);
+});
+

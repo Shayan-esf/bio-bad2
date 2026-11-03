@@ -45,3 +45,11 @@ export {
   openExerciseRest,
   openProgressionSettings,
 } from './lib/exercise-sheets.js'
+
+// Text Routine Parser
+export {
+  parseTextToRoutine,
+  extractSetsRepsWeight,
+  toEnglishDigits,
+  getExerciseDisplayName,
+} from './lib/parsers/text-routine-parser.js'

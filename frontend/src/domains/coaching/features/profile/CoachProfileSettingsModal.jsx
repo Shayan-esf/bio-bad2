@@ -499,14 +499,16 @@ export default function CoachProfileSettingsModal({
         method: 'POST',
         body: JSON.stringify({
           coachId: coach.id,
+          userId: coach.userId,
+          name: coach.name,
           changes,
         }),
       })
 
       if (res?.ok) {
-        toast?.('درخواست ویرایش با موفقیت ثبت شد و در صف بررسی و تایید نهایی ادمین قرار گرفت.')
+        toast?.('درخواست و مشخصات مربیگری با موفقیت ثبت شد و در صف بررسی و تایید نهایی ادمین قرار گرفت.')
         setPendingRequest(res.request)
-        onCoachUpdated?.({ ...coach, hasPendingUpdate: true })
+        onCoachUpdated?.({ ...(res.coach || coach), hasPendingUpdate: true })
         onClose()
       }
     } catch (err) {

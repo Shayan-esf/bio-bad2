@@ -8,14 +8,14 @@ export function coachingRoutes({
   return {
     'GET /api/coaches': async (req, res) => {
       const list = (db.coaches || [])
-        .filter(c => c.status !== 'suspended' && c.showInDedicatedSheet !== false)
+        .filter(c => c.status !== 'suspended' && c.status !== 'pending' && c.showInDedicatedSheet !== false)
         .map(publicCoach);
       json(res, 200, { coaches: list });
     },
 
     'GET /api/coaches/{id}': async (req, res) => {
       const coach = (db.coaches || []).find(c => c.id === req.coachId);
-      if (!coach || coach.status === 'suspended' || coach.showInDedicatedSheet === false) {
+      if (!coach || coach.status === 'suspended' || coach.status === 'pending' || coach.showInDedicatedSheet === false) {
         return json(res, 404, { error: 'Coach not found' });
       }
       json(res, 200, { coach: publicCoach(coach) });

@@ -14,6 +14,7 @@ import { EXIDX } from '../../../exercises/lib/exercises.js'
 import { weekOrder, weekStartOf, SATURDAY, DAYS } from '@shared/lib/i18n/format.js'
 import { starterPlanSheet, menuSheet } from '@app/sheets.jsx'
 import { RoutineBankSheet } from '../../../today/index.js'
+import TextToRoutineSheet from '../../components/text-parser/TextToRoutineSheet.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import SwipeRow from '@shared/ui/SwipeRow.jsx'
 import RoutineCard from './RoutineCard.jsx'
@@ -193,6 +194,12 @@ export default function RoutineManagementSection({ S, update, nav }) {
       title: isFa ? 'افزودن روتین تمرینی' : t('Add Routine'),
       items: [
         {
+          icon: 'sparkles',
+          label: isFa ? 'ساخت هوشمند با متن (هوش مصنوعی)' : 'Smart Text-to-Routine (AI)',
+          sub: isFa ? 'تایپ یا کپی متن تمرین و استخراج خودکار حرکات' : 'Write workout in plain text and parse automatically',
+          onClick: () => useUI.getState().openSheet(close => <TextToRoutineSheet close={close} />),
+        },
+        {
           icon: 'plus',
           label: isFa ? 'روتین جدید (خالی)' : t('New blank routine'),
           sub: isFa ? 'تعریف حرکات، ست‌ها و هدف‌ها از صفر' : 'Create an empty routine from scratch',
@@ -339,6 +346,14 @@ export default function RoutineManagementSection({ S, update, nav }) {
               : t('Make one, or grab the starter plan to get going.')}
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-center mt-2">
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black text-white bg-purple-600 hover:bg-purple-700 active:scale-95 transition-all cursor-pointer border-0 shadow-sm"
+              onClick={() => useUI.getState().openSheet(close => <TextToRoutineSheet close={close} />)}
+            >
+              <Icon name="sparkles" />
+              <span>{isFa ? 'ساخت هوشمند با متن (AI)' : 'Build with Text (AI)'}</span>
+            </button>
             <button
               type="button"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[var(--primary-action)] hover:opacity-90 active:scale-95 transition-all cursor-pointer border-0 shadow-sm"

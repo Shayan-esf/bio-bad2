@@ -108,13 +108,20 @@ export function billingRoutes({
       }
 
       const tier = text(body.tier || '').trim().toLowerCase();
-      if (coupon.applicableTiers && coupon.applicableTiers.length > 0) {
+      if (coupon.applicableTiers && coupon.applicableTiers.length > 0 && !coupon.applicableTiers.includes('all')) {
         if (tier && !coupon.applicableTiers.includes(tier)) {
           return json(res, 400, { error: 'این کد تخفیف برای پلن انتخابی شما معتبر نیست' });
         }
       }
 
-      const originalAmount = Number(body.originalAmount) || 0;
+      const cycle = text(body.cycle || '').trim();
+      if (coupon.applicableCycles && coupon.applicableCycles.length > 0 && !coupon.applicableCycles.includes('all')) {
+        if (cycle && !coupon.applicableCycles.includes(cycle)) {
+          return json(res, 400, { error: 'این کد تخفیف برای دوره انتخابی (ماهانه/شش‌ماهه) معتبر نیست' });
+        }
+      }
+
+      const originalAmount = Number(body.originalAmount ?? body.amount) || 0;
       if (coupon.minOrderAmount > 0 && originalAmount < coupon.minOrderAmount) {
         return json(res, 400, { error: `حداقل مبلغ سفارش برای استفاده از این کد ${coupon.minOrderAmount.toLocaleString('fa-IR')} تومان است` });
       }
@@ -126,16 +133,28 @@ export function billingRoutes({
         discountAmount = Math.min(originalAmount, coupon.discountValue);
       }
       const finalAmount = Math.max(0, originalAmount - discountAmount);
+      const bonusDays = Math.max(0, Number(coupon.durationDays ?? coupon.bonusDays) || 0);
 
       json(res, 200, {
         ok: true,
         valid: true,
         code: coupon.code,
         title: coupon.title,
-        discountType: coupon.discountType,
-        discountValue: coupon.discountValue,
+        discountType: coupon.discountType || 'percent',
+        discountValue: coupon.discountValue || 0,
         discountAmount,
         finalAmount,
+        durationDays: bonusDays,
+        bonusDays,
+        applicableTiers: coupon.applicableTiers || [],
+        applicableCycles: coupon.applicableCycles || [],
+        coupon: {
+          code: coupon.code,
+          title: coupon.title,
+          durationDays: bonusDays,
+          discountType: coupon.discountType || 'percent',
+          discountValue: coupon.discountValue || 0,
+        },
       });
     },
 
@@ -155,8 +174,10 @@ export function billingRoutes({
         userId: user?.id || 'guest',
         userName: user?.name || 'مهمان',
         tier: body.tier || 'unknown',
+        cycle: body.cycle || 'unknown',
         orderAmount: Number(body.orderAmount) || 0,
         discountAmount: Number(body.discountAmount) || 0,
+        durationDays: Math.max(0, Number(coupon.durationDays ?? coupon.bonusDays) || 0),
         date: new Date().toISOString(),
       });
       saveDb();

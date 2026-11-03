@@ -526,11 +526,268 @@ export const UPCOMING_MILESTONES = [
 ]
 
 export const DAY_LOADS = [
-  { id: 'easy', label: 'سبک', color: '#10B981' },
-  { id: 'normal', label: 'معمولی', color: '#00B4D8' },
-  { id: 'hard', label: 'سخت', color: '#FFB703' },
-  { id: 'rough', label: 'بحرانی', color: '#FF4D6D' }
+  { id: 'easy', label: 'خوبم', color: '#10B981', icon: 'smile' },
+  { id: 'normal', label: 'قابل تحمل', color: '#00B4D8', icon: 'sun' },
+  { id: 'hard', label: 'سخت', color: '#FFB703', icon: 'frown' },
+  { id: 'rough', label: 'خیلی سخت', color: '#FF4D6D', icon: 'frown' }
 ]
+
+export const RELIEF_CATALOGUE = {
+  heat: {
+    id: 'heat',
+    icon: 'flame',
+    title: 'گرمای موضعی روی شکم',
+    detail: 'کیسه‌ی آب گرم یا پد گرم، حدود ۴۰ درجه. در مطالعات، اثرش با ایبوپروفن قابل مقایسه بوده.',
+    minutes: 20,
+    strength: 'شواهد قوی'
+  },
+  walk: {
+    id: 'walk',
+    icon: 'walk',
+    title: 'پیاده‌روی سبک',
+    detail: 'بیست دقیقه راه رفتن، گردش خون لگن را بهتر می‌کند و درد را محسوس کم می‌کند.',
+    minutes: 20,
+    strength: 'شواهد قوی'
+  },
+  breath: {
+    id: 'breath',
+    icon: 'moon',
+    title: 'تنفس ۴-۷-۸',
+    detail: 'چهار شماره دم، هفت نگه‌داشتن، هشت بازدم. چهار دور کافی است تا ضربان پایین بیاید.',
+    minutes: 3,
+    strength: 'آرام‌سازی سریع'
+  },
+  stretch: {
+    id: 'stretch',
+    icon: 'stretch',
+    title: 'کشش کمر و لگن',
+    detail: 'حالت کودک و پیچش نشسته؛ روی گرفتگی کمر همان روز اثر می‌گذارد.',
+    minutes: 8,
+    strength: 'کمک‌کننده'
+  },
+  hydrate: {
+    id: 'hydrate',
+    icon: 'drop',
+    title: 'آب و نمک کافی',
+    detail: 'کم‌آبی سردرد و گرفتگی را بدتر می‌کند؛ دو لیوان آب همین حالا.',
+    minutes: 2,
+    strength: 'کمک‌کننده'
+  },
+  sleep: {
+    id: 'sleep',
+    icon: 'bed',
+    title: 'نیم‌ساعت زودتر خوابیدن',
+    detail: 'در روزهای سخت، خواب مؤثرترین کاری است که برای فردا می‌شود کرد.',
+    minutes: 30,
+    strength: 'شواهد قوی'
+  },
+  rest: {
+    id: 'rest',
+    icon: 'rest',
+    title: 'یک کار را از امروز بردار',
+    detail: 'ظرفیت امروز کمتر است. جابه‌جا کردن یک کار، عقب افتادن نیست.',
+    minutes: 1,
+    strength: 'مراقبت از خود'
+  }
+}
+
+export function getReliefFor(phaseKey, loadId = 'normal') {
+  switch (loadId) {
+    case 'easy':
+    case 'fine':
+      return [RELIEF_CATALOGUE.walk, RELIEF_CATALOGUE.hydrate]
+    case 'normal':
+    case 'manageable':
+      if (phaseKey === 'period') return [RELIEF_CATALOGUE.heat, RELIEF_CATALOGUE.walk, RELIEF_CATALOGUE.hydrate]
+      if (phaseKey === 'pms') return [RELIEF_CATALOGUE.walk, RELIEF_CATALOGUE.breath, RELIEF_CATALOGUE.sleep]
+      return [RELIEF_CATALOGUE.walk, RELIEF_CATALOGUE.breath]
+    case 'hard':
+      if (phaseKey === 'period') return [RELIEF_CATALOGUE.heat, RELIEF_CATALOGUE.stretch, RELIEF_CATALOGUE.breath, RELIEF_CATALOGUE.sleep]
+      if (phaseKey === 'pms') return [RELIEF_CATALOGUE.breath, RELIEF_CATALOGUE.walk, RELIEF_CATALOGUE.sleep, RELIEF_CATALOGUE.rest]
+      return [RELIEF_CATALOGUE.breath, RELIEF_CATALOGUE.stretch, RELIEF_CATALOGUE.sleep]
+    case 'rough':
+      return [RELIEF_CATALOGUE.heat, RELIEF_CATALOGUE.rest, RELIEF_CATALOGUE.breath, RELIEF_CATALOGUE.sleep]
+    default:
+      return [RELIEF_CATALOGUE.walk, RELIEF_CATALOGUE.hydrate]
+  }
+}
+
+export const SUPPLEMENTS_DATA = {
+  iron: {
+    id: 'iron',
+    name: 'آهن',
+    dose: '۱۸ میلی‌گرم',
+    when: 'صبح، ناشتا یا با صبحانه',
+    why: 'خونریزی هر ماه ذخیره‌ی آهن را کم می‌کند؛ خستگی نیمه‌ی اول چرخه اغلب از همین‌جاست.',
+    caution: 'با ویتامین ث بخور. چای، قهوه و لبنیات تا دو ساعت جذبش را به‌شدت کم می‌کنند.',
+    icon: 'drop',
+    color: '#FF4D6D',
+    core: true
+  },
+  magnesium: {
+    id: 'magnesium',
+    name: 'منیزیم گلایسینات',
+    dose: '۳۰۰ میلی‌گرم',
+    when: 'شب، یک ساعت پیش از خواب',
+    why: 'روی گرفتگی عضلانی، سردرد و کیفیت خواب اثر مستقیم دارد.',
+    caution: 'شکل گلایسینات را انتخاب کن؛ اکسید منیزیم بیشتر ملین است تا مکمل.',
+    icon: 'moon',
+    color: '#8B5CF6',
+    core: true
+  },
+  omega3: {
+    id: 'omega3',
+    name: 'امگا-۳',
+    dose: '۱۰۰۰ میلی‌گرم',
+    when: 'همراه وعده غذایی چرب',
+    why: 'پروستاگلاندین‌ها را کم می‌کند — همان چیزی که درد قاعدگی را می‌سازد.',
+    icon: 'drop',
+    color: '#00B4D8',
+    core: true
+  },
+  ginger: {
+    id: 'ginger',
+    name: 'عصاره زنجبیل',
+    dose: '۲۵۰ میلی‌گرم، ۴ بار',
+    when: 'همراه غذا',
+    why: 'در مطالعات، برای درد قاعدگی به اندازه‌ی مسکن‌های رایج مؤثر بوده.',
+    icon: 'coffee',
+    color: '#FFB703',
+    core: false
+  },
+  vitamin_d: {
+    id: 'vitamin_d',
+    name: 'ویتامین D3',
+    dose: '۱۰۰۰ تا ۲۰۰۰ واحد',
+    when: 'همراه وعده ناهار یا شام',
+    why: 'کمبودش در ایران بسیار شایع است و روی خلق، خواب و شدت PMS اثر می‌گذارد.',
+    caution: 'همراه یک وعده‌ی چرب بخور؛ محلول در چربی است.',
+    icon: 'sun',
+    color: '#FFB703',
+    core: true
+  },
+  zinc: {
+    id: 'zinc',
+    name: 'روی (زینک)',
+    dose: '۱۵ میلی‌گرم',
+    when: 'همراه غذا',
+    why: 'روی پوست و آکنه‌ی هورمونی این روزها اثر دارد.',
+    icon: 'sparkles',
+    color: '#00B4D8',
+    core: false
+  },
+  calcium: {
+    id: 'calcium',
+    name: 'کلسیم',
+    dose: '۶۰۰ میلی‌گرم',
+    when: 'عصر یا شب',
+    why: 'قوی‌ترین شواهد بین مکمل‌های PMS را دارد — نفخ، خلق و درد را کم می‌کند.',
+    caution: 'با آهن هم‌زمان نخور؛ سر جذب با هم رقابت می‌کنند.',
+    icon: 'shield',
+    color: '#10B981',
+    core: true
+  },
+  b6: {
+    id: 'b6',
+    name: 'ویتامین B6',
+    dose: '۵۰ میلی‌گرم',
+    when: 'همراه غذا',
+    why: 'یکی از معدود مکمل‌هایی است که برای علائم خلقی PMS شواهد خوبی دارد.',
+    caution: 'بیش از ۱۰۰ میلی‌گرم در روز طولانی‌مدت نخور.',
+    icon: 'bolt',
+    color: '#8B5CF6',
+    core: true
+  },
+  primrose: {
+    id: 'primrose',
+    name: 'روغن گل مغربی',
+    dose: '۱۰۰۰ میلی‌گرم',
+    when: 'همراه غذا',
+    why: 'برای حساسیت و درد سینه در روزهای پیش از پریود.',
+    icon: 'flower',
+    color: '#FF7F8F',
+    core: false
+  },
+  folate: {
+    id: 'folate',
+    name: 'فولیک اسید',
+    dose: '۴۰۰ میکروگرم',
+    when: 'صبح روزانه',
+    why: 'باید دست‌کم سه ماه پیش از بارداری شروع شود — اثرش در هفته‌های اولی است که هنوز خبر نداری.',
+    icon: 'heart',
+    color: '#00B4D8',
+    core: true
+  },
+  iron_prenatal: {
+    id: 'iron_prenatal',
+    name: 'آهن بارداری',
+    dose: '۲۷ میلی‌گرم',
+    when: 'صبح با آب پرتقال',
+    why: 'حجم خون در بارداری تا نیمی بیشتر می‌شود و نیاز آهن با آن بالا می‌رود.',
+    caution: 'با ویتامین ث بخور، جدا از کلسیم و لبنیات.',
+    icon: 'drop',
+    color: '#FF4D6D',
+    core: true
+  },
+  dha: {
+    id: 'dha',
+    name: 'DHA جنین',
+    dose: '۲۰۰ میلی‌گرم',
+    when: 'همراه ناهار',
+    why: 'برای رشد مغز و شبکیه‌ی جنین، مخصوصاً در سه‌ماهه‌ی دوم و سوم.',
+    icon: 'sparkles',
+    color: '#00B4D8',
+    core: true
+  },
+  iodine: {
+    id: 'iodine',
+    name: 'ید',
+    dose: '۱۵۰ میکروگرم',
+    when: 'همراه وعده غذایی',
+    why: 'برای تیروئید مادر و رشد عصبی جنین لازم است.',
+    icon: 'shield',
+    color: '#10B981',
+    core: false
+  }
+}
+
+export function getSupplementsFor(phaseKey, mode = 'track') {
+  if (mode === 'pregnant') {
+    return [
+      SUPPLEMENTS_DATA.folate,
+      SUPPLEMENTS_DATA.iron_prenatal,
+      SUPPLEMENTS_DATA.dha,
+      SUPPLEMENTS_DATA.vitamin_d,
+      SUPPLEMENTS_DATA.iodine
+    ]
+  }
+
+  let base = []
+  switch (phaseKey) {
+    case 'period':
+      base = [SUPPLEMENTS_DATA.iron, SUPPLEMENTS_DATA.magnesium, SUPPLEMENTS_DATA.omega3, SUPPLEMENTS_DATA.ginger]
+      break
+    case 'follicular':
+      base = [SUPPLEMENTS_DATA.vitamin_d, SUPPLEMENTS_DATA.iron, SUPPLEMENTS_DATA.omega3]
+      break
+    case 'ovulation':
+      base = [SUPPLEMENTS_DATA.vitamin_d, SUPPLEMENTS_DATA.zinc, SUPPLEMENTS_DATA.omega3]
+      break
+    case 'luteal':
+      base = [SUPPLEMENTS_DATA.magnesium, SUPPLEMENTS_DATA.calcium, SUPPLEMENTS_DATA.b6, SUPPLEMENTS_DATA.vitamin_d]
+      break
+    case 'pms':
+      base = [SUPPLEMENTS_DATA.calcium, SUPPLEMENTS_DATA.b6, SUPPLEMENTS_DATA.magnesium, SUPPLEMENTS_DATA.primrose]
+      break
+    default:
+      base = [SUPPLEMENTS_DATA.vitamin_d, SUPPLEMENTS_DATA.omega3]
+  }
+
+  if (mode === 'conceive') {
+    return [SUPPLEMENTS_DATA.folate, ...base]
+  }
+  return base
+}
 
 export const RELIEF_ACTIONS = [
   { id: 'heat_pack', label: 'کمپرس یا کیسه آب گرم', icon: 'zap' },
@@ -561,16 +818,120 @@ export const MOCK_FRIENDS = [
 export const PREGNANCY_WEEKS_BRIEF = {
   12: {
     headline: 'پایان سه ماهه اول؛ تشکیل کامل اندام‌های حیاتی',
-    body: 'جنین اکنون حدود ۵ تا ۶ سانتی‌متر است. تپش قلب جنین در سونوگرافی داپلر قابل شنیدن است و تهوع صبحگاهی رو به کاهش می‌گذارد.'
+    body: 'جنین اکنون حدود ۵ تا ۶ سانتی‌متر است. تپش قلب جنین در سونوگرافی داپلر قابل شنیدن است و تهوع صبحگاهی رو به کاهش می‌گذارد.',
+    tracking: 'ضربان استراحت و دمای پوست'
   },
   20: {
-    headline: 'نیمه راه بارداری؛ احساس حرکات ظریف جنین',
-    body: 'جنین حدود ۲۵ سانتی‌متر و ۳۰۰ گرم وزن دارد. سیستم شنوایی جنین فعال شده و صداهای محیط را احساس می‌کند.'
+    headline: 'نیمه‌ی راه؛ خواب پشت‌به‌پهلو از این هفته راحت‌تر است.',
+    body: 'در هفته‌ی بیستم، رحم به اندازه‌ای بزرگ شده که خوابیدن به پشت می‌تواند جریان خون را کم کند. بیشتر افراد از همین هفته با خوابیدن به پهلوی چپ، بیداری‌های شبانه‌ی کمتری ثبت می‌کنند.',
+    tracking: 'تعداد بیداری‌های شبانه و مدت خواب عمیق'
+  },
+  22: {
+    headline: 'اختلال خواب این هفته می‌تواند HRV را پایین بیاورد و خستگی را بیشتر کند.',
+    body: 'برای بعضی افراد، به‌هم‌خوردن خواب در همین هفته‌ها باعث افت تدریجی HRV و احساس خستگی بیشتر می‌شود. این افت، نشانه‌ی بدتر شدن وضعیت نیست؛ پاسخ طبیعی بدن به کم‌خوابی است. هر وقت برنامه‌ات اجازه داد، استراحت اضافه در طول روز کاملاً بجاست.',
+    tracking: 'HRV شبانه و ساعت خواب'
+  },
+  24: {
+    headline: 'ضربان استراحت معمولاً تا اوج خودش در سه‌ماهه‌ی سوم بالا می‌رود.',
+    body: 'حجم خون تا این هفته حدود چهل درصد بیشتر از پیش از بارداری است و قلب برای جابه‌جا کردنش تندتر می‌زند. بالا رفتن تدریجی ضربان استراحت انتظار می‌رود؛ آنچه ارزش پیگیری دارد، جهش ناگهانی است نه روند آرام.',
+    tracking: 'ضربان استراحت و دمای پوست'
   },
   28: {
-    headline: 'ورود به سه ماهه سوم؛ باز شدن پلک‌های جنین',
-    body: 'جنین حدود ۱ کیلوگرم است و الگوی خواب و بیداری منظمی پیدا کرده است. نیاز به آهن و کلسیم در اوج قرار دارد.'
+    headline: 'سه‌ماهه‌ی سوم شروع شده؛ کوتاه‌تر شدن خواب شایع است.',
+    body: 'از این هفته، وزن و فشار روی دیافراگم خواب را تکه‌تکه‌تر می‌کند. چرت کوتاه بعدازظهر بیشتر از خواب زودتر شبانه کمک می‌کند، چون کیفیت خواب اول شب معمولاً حفظ می‌شود.',
+    tracking: 'تعداد بیداری‌ها و مجموع خواب شبانه‌روز'
   }
+}
+
+export const PREGNANCY_TRIMESTER_BRIEFS = {
+  1: {
+    headline: 'دمای پوستت از همین هفته‌ها بالا می‌ماند و پایین نمی‌آید.',
+    body: 'برخلاف چرخه‌ی معمول که دما پیش از پریود پایین می‌آید، در بارداری بالا می‌ماند. این پایدارترین نشانه‌ای است که پایشگر می‌بیند.',
+    tracking: 'دمای پوست و ضربان استراحت'
+  },
+  2: {
+    headline: 'معمولاً پرانرژی‌ترین سه‌ماهه؛ علائم حیاتی آرام‌آرام جابه‌جا می‌شوند.',
+    body: 'تهوع معمولاً فروکش کرده و انرژی برمی‌گردد، در حالی که ضربان استراحت و HRV همچنان از خط پایه‌ی پیش از بارداری فاصله می‌گیرند. هر دو انتظار می‌روند.',
+    tracking: 'HRV و کیفیت خواب'
+  },
+  3: {
+    headline: 'خواب تکه‌تکه‌تر می‌شود و ضربان استراحت به اوجش می‌رسد.',
+    body: 'بدن برای زایمان آماده می‌شود: حجم خون در بیشترین مقدار است، خواب کوتاه‌تر و پرتر از بیداری. استراحت روزانه از این‌جا به بعد بخشی از برنامه است، نه تنبلی.',
+    tracking: 'ضربان استراحت و مجموع استراحت شبانه‌روز'
+  }
+}
+
+export function pregnancyBriefFor(week, trimester = 2) {
+  return (
+    PREGNANCY_WEEKS_BRIEF[week] ||
+    PREGNANCY_TRIMESTER_BRIEFS[trimester] ||
+    PREGNANCY_TRIMESTER_BRIEFS[2]
+  )
+}
+
+export const PREGNANCY_TEMPERATURE = [
+  { week: 1, average: null, low: -0.1, high: 0.18 },
+  { week: 2, average: null, low: -0.06, high: 0.22 },
+  { week: 3, average: 0.04, low: -0.02, high: 0.26 },
+  { week: 4, average: 0.12, low: 0.02, high: 0.3 },
+  { week: 5, average: 0.21, low: 0.06, high: 0.34 },
+  { week: 6, average: 0.28, low: 0.1, high: 0.38 },
+  { week: 7, average: 0.34, low: 0.12, high: 0.42 },
+  { week: 8, average: 0.38, low: 0.14, high: 0.44 },
+  { week: 9, average: 0.41, low: 0.15, high: 0.46 },
+  { week: 10, average: 0.43, low: 0.16, high: 0.47 },
+  { week: 11, average: 0.42, low: 0.16, high: 0.48 },
+  { week: 12, average: 0.4, low: 0.16, high: 0.48 },
+  { week: 13, average: null, low: 0.15, high: 0.48 },
+  { week: 14, average: null, low: 0.15, high: 0.47 },
+  { week: 15, average: 0.36, low: 0.14, high: 0.46 },
+  { week: 16, average: 0.35, low: 0.14, high: 0.46 },
+  { week: 17, average: 0.34, low: 0.13, high: 0.45 },
+  { week: 18, average: 0.33, low: 0.12, high: 0.44 },
+  { week: 19, average: 0.33, low: 0.12, high: 0.44 },
+  { week: 20, average: 0.32, low: 0.11, high: 0.43 },
+  { week: 21, average: 0.3, low: 0.11, high: 0.43 },
+  { week: 22, average: 0.31, low: 0.1, high: 0.42 },
+  { week: 23, average: null, low: 0.1, high: 0.42 },
+  { week: 24, average: null, low: 0.09, high: 0.41 },
+  { week: 25, average: null, low: 0.09, high: 0.41 },
+  { week: 26, average: null, low: 0.08, high: 0.4 },
+  { week: 27, average: null, low: 0.08, high: 0.4 },
+  { week: 28, average: null, low: 0.07, high: 0.39 },
+  { week: 29, average: null, low: 0.07, high: 0.38 },
+  { week: 30, average: null, low: 0.06, high: 0.37 },
+  { week: 31, average: null, low: 0.06, high: 0.36 },
+  { week: 32, average: null, low: 0.05, high: 0.35 },
+  { week: 33, average: null, low: 0.05, high: 0.34 },
+  { week: 34, average: null, low: 0.04, high: 0.33 },
+  { week: 35, average: null, low: 0.04, high: 0.32 },
+  { week: 36, average: null, low: 0.03, high: 0.31 },
+  { week: 37, average: null, low: 0.02, high: 0.3 },
+  { week: 38, average: null, low: 0.01, high: 0.28 },
+  { week: 39, average: null, low: 0.0, high: 0.26 },
+  { week: 40, average: null, low: -0.02, high: 0.24 }
+]
+
+export function dueDateFor(week, day = 0) {
+  const months = [
+    'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+    'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+  ]
+  const lengths = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29]
+  const anchorDaysOut = (40 - 22) * 7 - 4
+  const daysOut = (40 - week) * 7 - day
+
+  let index = 4 // مرداد
+  let dayOfMonth = 22 + daysOut - anchorDaysOut
+  while (dayOfMonth > lengths[index]) {
+    dayOfMonth -= lengths[index]
+    index = (index + 1) % 12
+  }
+  while (dayOfMonth < 1) {
+    index = (index + 11) % 12
+    dayOfMonth += lengths[index]
+  }
+  return `${toPersianDigits(dayOfMonth)} ${months[index]} ${toPersianDigits(1405)}`
 }
 
 export const CYCLE_RED_FLAGS = [
@@ -723,4 +1084,207 @@ export function saveWomensLocalState(data) {
     return false
   }
 }
+
+export const bbtBaseline = 36.45
+
+export const CYCLE_SIGNALS_DATA = [
+  { day: 1, tempDelta: -0.08, restingHr: 62, hrv: 58, sleepHours: 6.4 },
+  { day: 2, tempDelta: -0.12, restingHr: 61, hrv: 60, sleepHours: 6.8 },
+  { day: 3, tempDelta: -0.15, restingHr: 60, hrv: 62, sleepHours: 7.1 },
+  { day: 4, tempDelta: -0.18, restingHr: 59, hrv: 64, sleepHours: 7.3 },
+  { day: 5, tempDelta: -0.20, restingHr: 58, hrv: 66, sleepHours: 7.4 },
+  { day: 6, tempDelta: -0.22, restingHr: 58, hrv: 68, sleepHours: 7.6 },
+  { day: 7, tempDelta: -0.20, restingHr: 57, hrv: 70, sleepHours: 7.5 },
+  { day: 8, tempDelta: -0.18, restingHr: 57, hrv: 71, sleepHours: 7.6 },
+  { day: 9, tempDelta: -0.16, restingHr: 57, hrv: 72, sleepHours: 7.4 },
+  { day: 10, tempDelta: -0.14, restingHr: 58, hrv: 71, sleepHours: 7.3 },
+  { day: 11, tempDelta: -0.16, restingHr: 58, hrv: 70, sleepHours: 7.2 },
+  { day: 12, tempDelta: -0.20, restingHr: 58, hrv: 69, sleepHours: 7.1 },
+  { day: 13, tempDelta: -0.24, restingHr: 59, hrv: 68, sleepHours: 7.0 },
+  { day: 14, tempDelta: -0.10, restingHr: 60, hrv: 66, sleepHours: 6.9 },
+  // Post-ovulation shift: sustained step up
+  { day: 15, tempDelta: 0.18, restingHr: 61, hrv: 63, sleepHours: 6.9 },
+  { day: 16, tempDelta: 0.26, restingHr: 61, hrv: 62, sleepHours: 7.0 },
+  { day: 17, tempDelta: 0.30, restingHr: 62, hrv: 60, sleepHours: 6.8 },
+  { day: 18, tempDelta: 0.32, restingHr: 62, hrv: 59, sleepHours: 6.7 },
+  { day: 19, tempDelta: 0.34, restingHr: 63, hrv: 57, sleepHours: 6.6 },
+  { day: 20, tempDelta: 0.33, restingHr: 63, hrv: 56, sleepHours: 6.6 },
+  { day: 21, tempDelta: 0.35, restingHr: 64, hrv: 55, sleepHours: 6.5 },
+  { day: 22, tempDelta: 0.36, restingHr: 64, hrv: 54, sleepHours: 6.4 },
+  { day: 23, tempDelta: 0.38, restingHr: 65, hrv: 52, sleepHours: 6.3 },
+  { day: 24, tempDelta: 0.40, restingHr: 66, hrv: 50, sleepHours: 6.1 },
+  { day: 25, tempDelta: 0.38, restingHr: 66, hrv: 49, sleepHours: 6.0 },
+  { day: 26, tempDelta: 0.34, restingHr: 65, hrv: 50, sleepHours: 6.1 },
+  { day: 27, tempDelta: 0.24, restingHr: 64, hrv: 52, sleepHours: 6.2 },
+  { day: 28, tempDelta: 0.10, restingHr: 63, hrv: 55, sleepHours: 6.3 }
+]
+
+export function signalsForDay(day) {
+  return CYCLE_SIGNALS_DATA.find((e) => e.day === day) || CYCLE_SIGNALS_DATA[0]
+}
+
+export function ovulationReadingFor(today) {
+  const upTo = CYCLE_SIGNALS_DATA.filter((e) => e.day <= today)
+  if (upTo.length < 7) {
+    return {
+      state: 'waiting',
+      shiftDay: 0,
+      sustainedDays: 0,
+      coverline: 0,
+      rise: 0,
+      confidence: 24
+    }
+  }
+
+  for (let index = 6; index < upTo.length; index++) {
+    const previousSix = upTo.slice(index - 6, index).map((e) => e.tempDelta)
+    const coverline = Math.max(...previousSix)
+    if (upTo[index].tempDelta - coverline < 0.1) continue
+
+    let held = 0
+    for (let ahead = index; ahead < upTo.length; ahead++) {
+      if (upTo[ahead].tempDelta - coverline >= 0.1) {
+        held++
+      } else {
+        held = 0
+        break
+      }
+    }
+    if (held === 0) continue
+
+    const sub = upTo.slice(index).map((e) => e.tempDelta)
+    const rise = sub.reduce((a, b) => a + b, 0) / sub.length
+    const state = held >= 3 ? 'confirmed' : 'rising'
+    const confidence = state === 'confirmed' ? Math.min(96, 78 + held * 4) : 52
+    return {
+      state,
+      shiftDay: upTo[index].day,
+      sustainedDays: held,
+      coverline,
+      rise: rise - coverline,
+      confidence
+    }
+  }
+
+  const allDeltas = upTo.map((e) => e.tempDelta)
+  return {
+    state: 'waiting',
+    shiftDay: 0,
+    sustainedDays: 0,
+    coverline: Math.max(...allDeltas),
+    rise: 0,
+    confidence: 24
+  }
+}
+
+export const FERTILITY_BANDS = {
+  low: { id: 'low', label: 'کم‌خطر', color: '#10B981' },
+  opening: { id: 'opening', label: 'در حال باز شدن', color: '#FFB703' },
+  peak: { id: 'peak', label: 'اوج باروری', color: '#00B4D8' },
+  closed: { id: 'closed', label: 'پنجره بسته', color: '#10B981' }
+}
+
+export function fertilityBandFor(day, reading) {
+  if (reading && reading.state === 'confirmed' && day >= reading.shiftDay + 3) {
+    return FERTILITY_BANDS.closed
+  }
+  if (day >= 12 && day <= 16) return FERTILITY_BANDS.peak
+  if (day >= 9 && day < 12) return FERTILITY_BANDS.opening
+  return FERTILITY_BANDS.low
+}
+
+export const PHASE_TRAINING = {
+  period: {
+    ceiling: 10,
+    target: [4, 8],
+    headline: 'سقف پایین، حرکت سبک',
+    detail: 'افت آهن و انرژی در روزهای خونریزی واقعی است. حرکت کمک می‌کند، فشار زیاد نه.',
+    session: 'پیاده‌روی، یوگای آرام، تحرک سبک'
+  },
+  follicular: {
+    ceiling: 18,
+    target: [12, 16],
+    headline: 'بالاترین تحمل چرخه',
+    detail: 'استروژن رو به بالا یعنی ریکاوری سریع‌تر و تحمل بیشتر فشار. سنگین‌ترین جلسات هفته را همین‌جا بگذار.',
+    session: 'قدرتی سنگین، اینتروال، رکوردزنی'
+  },
+  ovulation: {
+    ceiling: 17,
+    target: [11, 15],
+    headline: 'اوج توان، مراقب مفاصل',
+    detail: 'توان انفجاری در بالاترین حد است، اما شلی رباط‌ها هم بیشتر — گرم کردن را کوتاه نکن.',
+    session: 'سرعتی، پلایومتریک با گرم‌کردن کامل'
+  },
+  luteal: {
+    ceiling: 13,
+    target: [7, 11],
+    headline: 'سقف پایین‌تر، ریکاوری بیشتر',
+    detail: 'پروژسترون ضربان استراحت را بالا و HRV را پایین می‌برد. همان تمرین، این هفته گران‌تر تمام می‌شود.',
+    session: 'استقامتی متوسط، قدرتی با حجم کمتر'
+  },
+  pms: {
+    ceiling: 11,
+    target: [5, 9],
+    headline: 'کمترین ظرفیت، بیشترین نیاز به خواب',
+    detail: 'چند روز آخر چرخه، ظرفیت ریکاوری کف چرخه است. کم کردن حجم در این روزها عقب‌ماندگی نیست، برنامه است.',
+    session: 'هوازی سبک، کششی، تنفس'
+  }
+}
+
+export const PAST_CYCLES = [
+  { label: 'مرداد', length: 28, periodDays: 5 },
+  { label: 'تیر', length: 29, periodDays: 5 },
+  { label: 'خرداد', length: 27, periodDays: 4 },
+  { label: 'اردیبهشت', length: 30, periodDays: 6 },
+  { label: 'فروردین', length: 28, periodDays: 5 }
+]
+
+export function calculateRegularity(past = PAST_CYCLES) {
+  if (!past || past.length < 2) return { regularity: 0, label: 'نامنظم', average: 28, shortest: 28, longest: 28 }
+  const lengths = past.map((c) => c.length)
+  const shortest = Math.min(...lengths)
+  const longest = Math.max(...lengths)
+  const avgPrecise = lengths.reduce((a, b) => a + b, 0) / lengths.length
+  const average = Math.round(avgPrecise)
+  const spread =
+    lengths.map((len) => Math.abs(len - avgPrecise)).reduce((a, b) => a + b, 0) / lengths.length
+  const regularity = Math.max(0, Math.min(1, 1 - spread / 4))
+  const label = regularity >= 0.8 ? 'منظم' : regularity >= 0.55 ? 'نسبتاً منظم' : 'نامنظم'
+  return { regularity, label, average, shortest, longest }
+}
+
+export function calculateReadiness(day) {
+  const signal = signalsForDay(day)
+  const hrv = signal.hrv
+  const values = CYCLE_SIGNALS_DATA.map((e) => e.hrv)
+  const lowest = Math.min(...values)
+  const highest = Math.max(...values)
+  const ratio = highest === lowest ? 0.5 : Math.max(0, Math.min(1, (hrv - lowest) / (highest - lowest)))
+  let title = 'ریکاوری'
+  let advice = 'پیاده‌روی، یوگا یا کشش — بدن امروز ظرفیت کمتری دارد.'
+  if (ratio >= 0.7) {
+    title = 'آماده‌ی فشار'
+    advice = 'تمرین قدرتی یا اینتروال امروز جواب می‌دهد.'
+  } else if (ratio >= 0.4) {
+    title = 'متعادل'
+    advice = 'تمرین معمولی خوب است؛ از رکوردزنی صرف‌نظر کن.'
+  }
+  return { ratio, title, advice, hrv }
+}
+
+export function upcomingMilestonesFor(day) {
+  return UPCOMING_MILESTONES.filter((m) => m.day > day).map((m) => ({
+    ...m,
+    daysLeft: m.day - day
+  }))
+}
+
+export const SUPPORT_MESSAGES = [
+  { id: 'cheer', text: 'خداقوت', icon: 'zap' },
+  { id: 'care', text: 'مراقب خودت باش', icon: 'heart' },
+  { id: 'tea', text: 'دمنوش برات دم کنم؟', icon: 'coffee' },
+  { id: 'flower', text: 'یک شاخه گل 🌸', icon: 'flower' }
+]
+
+
 

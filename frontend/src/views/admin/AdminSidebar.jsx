@@ -14,6 +14,8 @@ export default function AdminSidebar({
   traineesCount = 0,
   adminUser = null,
   onExitAdmin,
+  isOpen = false,
+  onClose,
 }) {
   const isSuper = !adminUser?.adminRole || adminUser.adminRole === 'super_admin'
   const userPerms = Array.isArray(adminUser?.adminPermissions) ? adminUser.adminPermissions : ['*']
@@ -29,36 +31,58 @@ export default function AdminSidebar({
   }
   const roleTitle = ROLE_NAMES[adminUser?.adminRole] || (adminUser?.admin ? 'مدیر کل سیستم' : 'مدیر')
   return (
-    <aside className="adm-sidebar" aria-label="منوی مدیریت سیستم">
-      {/* Brand Header */}
-      <div className="adm-sidebar-brand">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              background: 'linear-gradient(135deg, var(--acc), #0284c7)',
-              color: 'var(--on-acc)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 4px 14px color-mix(in srgb, var(--acc) 30%, transparent)',
-            }}
-          >
-            <Icon name="crown" size={19} />
-          </div>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: 15, letterSpacing: '-0.02em', color: 'var(--label)' }}>
-              کنسول مدیریت سیستم
-            </div>
-            <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 1, display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span>BioPad Core</span>
-            </div>
-          </div>
-        </div>
+    <>
+      {/* Mobile Drawer Backdrop */}
+      <div
+        className={`adm-sidebar-backdrop ${isOpen ? 'open' : ''}`}
+        onClick={onClose}
+        aria-hidden="true"
+      />
 
-      </div>
+      <aside
+        id="admin-sidebar"
+        className={`adm-sidebar ${isOpen ? 'mobile-open' : ''}`}
+        aria-label="منوی مدیریت سیستم"
+        role="navigation"
+      >
+        {/* Brand Header */}
+        <div className="adm-sidebar-brand">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 12,
+                background: 'linear-gradient(135deg, var(--acc), #0284c7)',
+                color: 'var(--on-acc)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 14px color-mix(in srgb, var(--acc) 30%, transparent)',
+              }}
+            >
+              <Icon name="crown" size={19} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 15, letterSpacing: '-0.02em', color: 'var(--label)' }}>
+                کنسول مدیریت سیستم
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 1, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <span>BioPad Core</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Close button for mobile drawer */}
+          <button
+            type="button"
+            className="adm-sidebar-close-btn"
+            onClick={onClose}
+            aria-label="بستن منو"
+          >
+            <Icon name="xmark" size={19} />
+          </button>
+        </div>
 
       {/* Navigation List */}
       <nav className="adm-sidebar-nav" role="tablist">
@@ -83,7 +107,10 @@ export default function AdminSidebar({
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => onSelectTab(item.id)}
+                    onClick={() => {
+                      onSelectTab(item.id)
+                      onClose?.()
+                    }}
                     className={`adm-sidebar-link ${isActive ? 'active' : ''}`}
                   >
                     <div className="adm-sidebar-link-inner">
@@ -153,7 +180,10 @@ export default function AdminSidebar({
 
         <button
           type="button"
-          onClick={onExitAdmin}
+          onClick={() => {
+            onExitAdmin?.()
+            onClose?.()
+          }}
           className="btn"
           style={{
             width: '100%',
@@ -176,5 +206,6 @@ export default function AdminSidebar({
         </button>
       </div>
     </aside>
+    </>
   )
 }

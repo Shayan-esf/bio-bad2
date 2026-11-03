@@ -41,18 +41,24 @@ export function adminSubscriptionsRoutes({
       const body = await readBody(req);
       const u = db.users.find(x => x.id === body.id);
       if (!u) return json(res, 404, { error: 'کاربر یافت نشد' });
-      const tier = body.tier || 'free';
+      const rawTier = (body.tier || 'basic').toLowerCase();
+      const normalizedTier = (rawTier === 'pro' || rawTier === 'premium')
+        ? 'premium'
+        : (rawTier === 'free' || rawTier === 'basic')
+          ? 'basic'
+          : rawTier;
+      const isFree = normalizedTier === 'basic';
       const days = Number(body.durationDays) || 30;
-  
+
       try {
         const uState = readState(u.id) || { unit: 'kg' };
         uState.subscription = {
           ...(uState.subscription || {}),
-          tier,
-          daysLeft: tier === 'free' ? 0 : days,
-          periodDays: tier === 'free' ? 0 : days,
-          status: tier === 'free' ? 'free' : 'active',
-          cycle: body.cycle || 'monthly',
+          tier: normalizedTier,
+          daysLeft: isFree ? 0 : days,
+          periodDays: isFree ? 0 : days,
+          status: isFree ? 'free' : 'active',
+          cycle: body.cycle || (days >= 180 ? 'halfYear' : 'monthly'),
           updatedByAdmin: admin.name,
           updatedAt: new Date().toISOString(),
         };
@@ -61,9 +67,15 @@ export function adminSubscriptionsRoutes({
       } catch (err) {
         return json(res, 500, { error: 'خطا در بروزرسانی فایل کاربر' });
       }
-  
-      audit(req, 'admin.user.subscription', { user: admin, target: u, msg: `tier=${tier}, days=${days}` });
-      json(res, 200, { ok: true, id: u.id, tier, daysLeft: tier === 'free' ? 0 : days });
+
+      if (body.role !== undefined) {
+        u.role = String(body.role).trim();
+        u.isCoach = u.role === 'coach';
+        saveDb();
+      }
+
+      audit(req, 'admin.user.subscription', { user: admin, target: u, msg: `tier=${normalizedTier}, days=${days}, role=${u.role || 'athlete'}` });
+      json(res, 200, { ok: true, id: u.id, tier: normalizedTier, role: u.role || 'athlete', daysLeft: isFree ? 0 : days });
     },
 
     'GET /api/admin/subscriptions': async (req, res) => {

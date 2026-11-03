@@ -37,15 +37,74 @@ describe('Plan View Import Modal Integration', () => {
     expect(shareBtn).toBeTruthy()
   })
 
-  it('opens PlanImportModal when clicking import button', () => {
+  it('opens PlanImportModal when clicking import button with text tab default and allows switching to JSON', () => {
     act(() => root.render(<Plan />))
     const importBtn = host.querySelector('button[title*="درون‌ریزی"]')
     act(() => importBtn.click())
 
     // Modal should now be open
     expect(host.textContent).toContain('درون‌ریزی برنامه تمرینی')
+    expect(host.textContent).toContain('متن هوشمند / عامیانه')
+    expect(host.textContent).toContain('تبدیل هوشمند متن عامیانه به روتین استاندارد')
+
+    // Switch to JSON tab
+    const jsonTabBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('فایل پیشرفته JSON'))
+    expect(jsonTabBtn).toBeTruthy()
+    act(() => jsonTabBtn.click())
+
     expect(host.textContent).toContain('ورزش پیش‌فرض: بدنسازی')
     expect(host.textContent).toContain('دانلود بانک شناسه‌ها')
     expect(host.textContent).toContain('پیش از شروع: تنظیم تجهیزات')
+  })
+
+  it('populates sample text, parses routine, and previews exercises', () => {
+    act(() => root.render(<Plan />))
+    const importBtn = host.querySelector('button[title*="درون‌ریزی"]')
+    act(() => importBtn.click())
+
+    // Click "درج نمونه آماده"
+    const sampleBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('درج نمونه آماده'))
+    expect(sampleBtn).toBeTruthy()
+    act(() => sampleBtn.click())
+
+    const textarea = host.querySelector('textarea')
+    expect(textarea.value).toContain('پرس سینه با هالتر')
+
+    // Click "تحلیل و استخراج حرکات"
+    const parseBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تحلیل و استخراج حرکات'))
+    expect(parseBtn).toBeTruthy()
+    act(() => parseBtn.click())
+
+    // Should transition to preview
+    expect(host.textContent).toContain('پیش‌نمایش روتین استخراج‌شده')
+    expect(host.textContent).toContain('تایید و ذخیره در برنامه')
+  })
+
+  it('renders empty-state CTA nudge card when user has no routines and opens modal on click', () => {
+    // S without routines
+    useStore.setState({ S: { ...JSON.parse(JSON.stringify(DEF)), routines: [] }, user: null })
+    act(() => root.render(<Plan />))
+
+    expect(host.textContent).toContain('هنوز برنامه تمرینی ثبت نکرده‌اید؟')
+    const ctaBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('ساخت برنامه از روی متن'))
+    expect(ctaBtn).toBeTruthy()
+    act(() => ctaBtn.click())
+
+    expect(host.textContent).toContain('درون‌ریزی برنامه تمرینی')
+  })
+
+  it('renders 2-week update prompt for dev/admin user even when user has routines', () => {
+    // User with routines + dev/admin
+    useStore.setState({
+      S: {
+        ...JSON.parse(JSON.stringify(DEF)),
+        routines: [{ id: 'r1', name: 'سینه', ex: [] }]
+      },
+      user: { isAdmin: true }
+    })
+    act(() => root.render(<Plan />))
+
+    expect(host.textContent).toContain('پیشنهاد تغییر دوره تمرینی')
+    expect(host.textContent).toContain('لوکال‌هاست / ادمین')
   })
 })

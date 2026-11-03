@@ -1,3 +1,4 @@
+export { default as ActivityStatsDetailModal } from './ActivityStatsDetailModal.jsx'
 export { default as ProgressPhotosInfoDialog } from './ProgressPhotosInfoDialog.jsx'
 export { default as ProgressPhotosShareDialog } from './ProgressPhotosShareDialog.jsx'
 export { default as MeasurementsInfoDialog, ANATOMICAL_GUIDE_DATA } from './MeasurementsInfoDialog.jsx'

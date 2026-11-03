@@ -3,6 +3,7 @@ import CycleModulesConfigModal from './CycleModulesConfigModal.jsx'
 import SymptomLogFlowModal from './SymptomLogFlowModal.jsx'
 import CycleAskHelpModal from './CycleAskHelpModal.jsx'
 import CycleTestPanelModal from './CycleTestPanelModal.jsx'
+import CyclePreviewDialog from './CyclePreviewDialog.jsx'
 
 /**
  * WomensModals
@@ -31,6 +32,8 @@ export default function WomensModals({ state }) {
     setShowAskHelpModal,
     showTestModal,
     setShowTestModal,
+    showPreviewNotice,
+    setShowPreviewNotice,
     editingLog,
     setEditingLog,
     handleSaveModules,
@@ -88,6 +91,11 @@ export default function WomensModals({ state }) {
         onSelectDay={setSelectedDay}
         onSelectMode={setMode}
         onClose={() => setShowTestModal(false)}
+      />
+
+      <CyclePreviewDialog
+        isOpen={showPreviewNotice}
+        onClose={() => setShowPreviewNotice(false)}
       />
     </>
   )

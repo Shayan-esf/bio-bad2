@@ -14,6 +14,7 @@ import {
   generateAiPrompt,
   parseAndNormalizePlan
 } from '../../workout/lib/plan-importer.js'
+import TextToRoutineTab from './text-parser/TextToRoutineTab.jsx'
 
 export default function PlanImportModal({ isOpen, onClose }) {
   const S = useStore(s => s.S)
@@ -50,6 +51,7 @@ export default function PlanImportModal({ isOpen, onClose }) {
   const [errorMessage, setErrorMessage] = useState('')
   const [replaceSchedule, setReplaceSchedule] = useState(true)
   const [strictCatalog, setStrictCatalog] = useState(true)
+  const [importTab, setImportTab] = useState('text') // 'text' | 'json'
 
   const fileInputRef = useRef(null)
 
@@ -235,9 +237,39 @@ export default function PlanImportModal({ isOpen, onClose }) {
           </button>
         </div>
 
+        {/* Tab Switcher: Text Parser vs Advanced JSON */}
+        <div className="flex items-center gap-1.5 p-1 mx-4 sm:mx-6 my-2 rounded-xl bg-[var(--surface-3)] border border-black/5 dark:border-white/5">
+          <button
+            type="button"
+            onClick={() => setImportTab('text')}
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all border-0 cursor-pointer ${
+              importTab === 'text'
+                ? 'bg-white dark:bg-slate-800 text-[var(--label)] shadow-2xs'
+                : 'text-[var(--label-2)] hover:text-[var(--label)] bg-transparent'
+            }`}
+          >
+            متن هوشمند / عامیانه
+          </button>
+          <button
+            type="button"
+            onClick={() => setImportTab('json')}
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all border-0 cursor-pointer ${
+              importTab === 'json'
+                ? 'bg-white dark:bg-slate-800 text-[var(--label)] shadow-2xs'
+                : 'text-[var(--label-2)] hover:text-[var(--label)] bg-transparent'
+            }`}
+          >
+            فایل پیشرفته JSON
+          </button>
+        </div>
+
         <div className="modal-scroll-body">
-          {/* INTRO: Guidance on equipment & sport selection to optimize tokens */}
-          <div className="setup-guidance-card">
+          {importTab === 'text' ? (
+            <TextToRoutineTab onClose={onClose} />
+          ) : (
+            <>
+              {/* INTRO: Guidance on equipment & sport selection to optimize tokens */}
+              <div className="setup-guidance-card">
             <div className="guidance-hdr">
               <Icon name="info" size={17} />
               <span>پیش از شروع: تنظیم تجهیزات جهت کاهش مصرف توکن</span>
@@ -567,22 +599,26 @@ export default function PlanImportModal({ isOpen, onClose }) {
               </label>
             </div>
           )}
+            </>
+          )}
         </div>
 
-        <div className="modal-actions-footer">
-          <button type="button" className="modal-btn ghost" onClick={onClose}>
-            {t('Cancel')}
-          </button>
-          <button
-            type="button"
-            className="modal-btn primary"
-            disabled={!parsedResult}
-            onClick={handleApplyImport}
-          >
-            <Icon name="download" size={16} />
-            <span>ایمپورت و ذخیره در برنامه</span>
-          </button>
-        </div>
+        {importTab === 'json' && (
+          <div className="modal-actions-footer">
+            <button type="button" className="modal-btn ghost" onClick={onClose}>
+              {t('Cancel')}
+            </button>
+            <button
+              type="button"
+              className="modal-btn primary"
+              disabled={!parsedResult}
+              onClick={handleApplyImport}
+            >
+              <Icon name="download" size={16} />
+              <span>ایمپورت و ذخیره در برنامه</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

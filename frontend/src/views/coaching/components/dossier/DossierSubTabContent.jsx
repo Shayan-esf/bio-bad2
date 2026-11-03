@@ -1,0 +1,190 @@
+import React from 'react'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+
+import WorkoutBuilderSection from '@domains/coaching/features/workout-builder/WorkoutBuilderSection.jsx'
+import TraineePhysiologySection from '@domains/coaching/features/body-analysis/TraineePhysiologySection.jsx'
+import TraineeMilestoneRoadmapSection from '@domains/coaching/features/milestone-roadmap/TraineeMilestoneRoadmapSection.jsx'
+import TraineeMuscleAnalyticsSection from '@domains/coaching/features/muscle-analytics/TraineeMuscleAnalyticsSection.jsx'
+import TraineeVisionAnalyticsSection from '@domains/coaching/features/vision-analytics/TraineeVisionAnalyticsSection.jsx'
+import NutritionPrescriptionSection from '@domains/coaching/features/nutrition-prescriptions/NutritionPrescriptionSection.jsx'
+import CoachFeedbackChatSection from '@domains/coaching/features/feedback-chat/CoachFeedbackChatSection.jsx'
+import CoachGymMembershipSection from '@domains/coaching/features/gym-membership/CoachGymMembershipSection.jsx'
+import ProgressPhotosReviewSection from '@domains/coaching/features/progress-photos-review/ProgressPhotosReviewSection.jsx'
+import TraineeCheckinsSection from '@domains/coaching/features/checkins/TraineeCheckinsSection.jsx'
+import TuitionBillingSection from '@domains/coaching/features/tuition-billing/TuitionBillingSection.jsx'
+import CoachNotesLogsSection from '@domains/coaching/features/notes-logs/CoachNotesLogsSection.jsx'
+
+export default function DossierSubTabContent({
+  selectedTrainee,
+  dossierSubTab,
+  setDossierSubTab,
+  activeDayIdx,
+  setActiveDayIdx,
+  handleOpenTemplateModal,
+  toast,
+  handleSendPlan,
+  handleAddWorkoutDay,
+  handleRemoveWorkoutDay,
+  handleOpenAddExercise,
+  handleUpdateExerciseField,
+  handleRemoveExercise,
+  handleLogMeasurement,
+  handleLogWeighIn,
+  handleSaveComprehensiveGoals,
+  handleSendDietPlan,
+  handleUpdateNutrition,
+  handleAddCoachNote,
+  handleDeleteCoachNote,
+  gymClasses,
+  setSelectedClassForAttendance,
+  setIsAttendanceModalOpen,
+  setGymClasses,
+  selectedPoseAngle,
+  setSelectedPoseAngle,
+  compareBeforePhotoId,
+  setCompareBeforePhotoId,
+  compareAfterPhotoId,
+  setCompareAfterPhotoId,
+  compareSliderPct,
+  setCompareSliderPct,
+  bodyweightLogs,
+  measurementsLogs,
+  subscriptionState,
+  handleRenewSubscription,
+  handleIssueInvoice,
+  handleUpdateMedicalNotes,
+}) {
+  return (
+    <>
+      {dossierSubTab === 'workout_builder' && (
+        <WorkoutBuilderSection
+          selectedTrainee={selectedTrainee}
+          activeDayIdx={activeDayIdx}
+          setActiveDayIdx={setActiveDayIdx}
+          onOpenTemplateModal={handleOpenTemplateModal}
+          onSaveTemplate={() => toast('برنامه جاری به عنوان الگوی آماده مربی ذخیره شد.')}
+          onSendPlan={handleSendPlan}
+          onAddWorkoutDay={handleAddWorkoutDay}
+          onRemoveWorkoutDay={handleRemoveWorkoutDay}
+          onOpenAddExerciseModal={handleOpenAddExercise}
+          onUpdateExerciseField={handleUpdateExerciseField}
+          onRemoveExercise={handleRemoveExercise}
+        />
+      )}
+
+      {dossierSubTab === 'body_analysis' && (
+        <TraineePhysiologySection
+          selectedTrainee={selectedTrainee}
+          onLogMeasurement={handleLogMeasurement}
+          onLogWeighIn={handleLogWeighIn}
+        />
+      )}
+
+      {dossierSubTab === 'milestone_roadmap' && (
+        <TraineeMilestoneRoadmapSection
+          selectedTrainee={selectedTrainee}
+          onSaveRoadmap={handleSaveComprehensiveGoals}
+        />
+      )}
+
+      {dossierSubTab === 'muscle_analytics' && (
+        <TraineeMuscleAnalyticsSection
+          selectedTrainee={selectedTrainee}
+          activeDayIdx={activeDayIdx}
+        />
+      )}
+
+      {dossierSubTab === 'vision_analytics' && (
+        <TraineeVisionAnalyticsSection
+          selectedTrainee={selectedTrainee}
+        />
+      )}
+
+      {dossierSubTab === 'nutrition_rx' && (
+        <NutritionPrescriptionSection
+          selectedTrainee={selectedTrainee}
+          onSendPlan={handleSendDietPlan}
+          onUpdateNutrition={handleUpdateNutrition}
+          onAddSupplementClick={() => toast('افزودن مکمل به پروتکل تجویز شاگرد.')}
+        />
+      )}
+
+      {dossierSubTab === 'feedback_chat' && (
+        <CoachFeedbackChatSection
+          selectedTrainee={selectedTrainee}
+          onAddCoachNote={handleAddCoachNote}
+          onDeleteCoachNote={handleDeleteCoachNote}
+        />
+      )}
+
+      {dossierSubTab === 'gym_membership' && (
+        <CoachGymMembershipSection
+          selectedTrainee={selectedTrainee}
+          gymClasses={gymClasses}
+          onOpenClassAttendance={cls => {
+            setSelectedClassForAttendance(cls)
+            setIsAttendanceModalOpen(true)
+          }}
+          onClassSessionComplete={clsId => {
+            setGymClasses(prev =>
+              prev.map(c => {
+                if (c.id !== clsId) return c
+                const nextDone = (c.completedSessions || 0) + 1
+                toast(`جلسه کلاس «${c.title}» برگزار شد (${toPersianDigits(nextDone)} از ${toPersianDigits(c.totalPlannedSessions)}).`)
+                return { ...c, completedSessions: nextDone }
+              })
+            )
+          }}
+        />
+      )}
+
+      {dossierSubTab === 'body_progress' && (
+        <ProgressPhotosReviewSection
+          selectedTrainee={selectedTrainee}
+          selectedPoseAngle={selectedPoseAngle}
+          setSelectedPoseAngle={setSelectedPoseAngle}
+          compareBeforePhotoId={compareBeforePhotoId}
+          setCompareBeforePhotoId={setCompareBeforePhotoId}
+          compareAfterPhotoId={compareAfterPhotoId}
+          setCompareAfterPhotoId={setCompareAfterPhotoId}
+          compareSliderPct={compareSliderPct}
+          setCompareSliderPct={setCompareSliderPct}
+          onRequestNewPhotos={() => toast(`درخواست آپلود عکس فیگور برای ${selectedTrainee.name} ارسال شد.`)}
+          onOpenPhotoDetail={item => toast(`بررسی مرحله ${item.jalaliDate} با وزن ${item.weightKg}kg`)}
+          bodyweightLogs={bodyweightLogs}
+          measurementsLogs={measurementsLogs}
+          onLogWeighIn={handleLogWeighIn}
+          onLogMeasurement={handleLogMeasurement}
+        />
+      )}
+
+      {dossierSubTab === 'weekly_checkins' && (
+        <TraineeCheckinsSection
+          selectedTrainee={selectedTrainee}
+          onOpenWorkoutBuilder={() => setDossierSubTab('workout_builder')}
+          onOpenNutritionRx={() => setDossierSubTab('nutrition_rx')}
+        />
+      )}
+
+      {dossierSubTab === 'billing_hub' && (
+        <TuitionBillingSection
+          selectedTrainee={selectedTrainee}
+          subscription={subscriptionState}
+          onOpenReminderModal={() => toast(`یادآور تمدید شهریه برای ${selectedTrainee.phone} ارسال شد.`)}
+          onOpenReceipt={rcp => toast(`مشاهده رسید ${rcp.receiptId} به مبلغ ${rcp.amountToman.toLocaleString('fa-IR')} تومان`)}
+          onRenewSubscription={handleRenewSubscription}
+          onIssueInvoice={handleIssueInvoice}
+        />
+      )}
+
+      {dossierSubTab === 'notes_logs' && (
+        <CoachNotesLogsSection
+          selectedTrainee={selectedTrainee}
+          onAddCoachNote={handleAddCoachNote}
+          onExportPdf={() => setIsExportModalOpen(true)}
+          onUpdateMedicalNotes={handleUpdateMedicalNotes}
+        />
+      )}
+    </>
+  )
+}

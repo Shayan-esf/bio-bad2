@@ -2,11 +2,17 @@ import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { PHASE_PROTOCOLS, calculateCyclePhase } from '../../lib/womens/womens-model.js'
+import {
+  calculateCyclePhase,
+  CYCLE_PHASES,
+  PHASE_PROTOCOLS
+} from '../../lib/womens/womens-model.js'
 
 /**
- * CycleProtocolCard
- * Phase-specific prescriptive protocol: nutrition targets, caffeine limits, and exercise directive.
+ * CycleProtocolCard («دستور امروز»)
+ * 1:1 port of Flutter `CycleProtocolCard` from `cycle_program_cards.dart`.
+ * Phase-specific lifestyle prescription: nutrition, caffeine ceiling, and training directives
+ * with expandable reasoning accordion and one-tap checklist buttons.
  */
 export default function CycleProtocolCard({
   day = 14,
@@ -14,73 +20,124 @@ export default function CycleProtocolCard({
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const phaseKey = calculateCyclePhase(day, cycleLength)
+  const phaseConfig = CYCLE_PHASES[phaseKey] || CYCLE_PHASES.ovulation
   const items = PHASE_PROTOCOLS[phaseKey] || PHASE_PROTOCOLS.ovulation
 
-  const [completed, setCompleted] = useState({})
+  const [openIndex, setOpenIndex] = useState(0)
+  const [doneItems, setDoneItems] = useState({})
 
-  const toggleItem = (id) => {
-    setCompleted((prev) => ({
+  const toggleCheck = (idx, e) => {
+    e.stopPropagation()
+    setDoneItems((prev) => ({
       ...prev,
-      [id]: !prev[id]
+      [idx]: !prev[idx]
     }))
   }
 
-  const doneCount = Object.values(completed).filter(Boolean).length
+  const toggleOpen = (idx) => {
+    setOpenIndex((prev) => (prev === idx ? null : idx))
+  }
+
+  const doneCount = Object.keys(doneItems).filter((k) => doneItems[k]).length
 
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div>
-          <h4 className="text-[13.5px] font-extrabold text-[#0A090A] dark:text-white m-0">
-            {isFa ? 'دستور و پروتکل روز' : 'Daily Physiological Protocol'}
-          </h4>
-          <span className="text-[10px] text-[#777677] dark:text-slate-400">
-            {isFa ? 'تطبیق تغذیه، کافئین و ورزش با وضعیت هورمونی' : 'Diet, caffeine & training rules'}
-          </span>
-        </div>
+      {/* 1. Header */}
+      <div className="flex items-center justify-between gap-2.5 mb-3">
+        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
+          {isFa ? 'دستور امروز' : 'Today’s Protocol'}
+        </h4>
 
-        <span className="text-[10.5px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-          {toPersianDigits(doneCount)} {isFa ? `از ${toPersianDigits(items.length)} انجام شد` : `of ${items.length} done`}
+        <span className="text-[9.5px] font-bold text-[#777677] dark:text-slate-400">
+          {isFa
+            ? `${toPersianDigits(doneCount)} از ${toPersianDigits(items.length)} انجام شد`
+            : `${doneCount} of ${items.length} done`}
         </span>
       </div>
 
-      {/* Protocol Items */}
+      {/* 2. Protocol Rows List */}
       <div className="space-y-2">
-        {items.map((item) => {
-          const isDone = !!completed[item.id]
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => toggleItem(item.id)}
-              className={`w-full p-3 rounded-2xl border text-start transition-all cursor-pointer flex items-start gap-2.5 ${
-                isDone
-                  ? 'bg-slate-50/60 dark:bg-slate-800/20 border-slate-200/40 dark:border-white/5 opacity-70'
-                  : 'bg-white dark:bg-slate-800 border-slate-200/60 dark:border-white/10 shadow-2xs'
-              }`}
-            >
-              <div
-                className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 text-[11px] ${
-                  isDone
-                    ? 'bg-emerald-500 border-emerald-500 text-white font-bold'
-                    : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700'
-                }`}
-              >
-                {isDone && '✓'}
-              </div>
+        {items.map((item, idx) => {
+          const isOpen = openIndex === idx
+          const isDone = !!doneItems[idx]
 
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-1 mb-0.5">
-                  <span className="text-[11.5px] font-extrabold text-[#0A090A] dark:text-white">
-                    {item.title}: {item.value}
+          const iconName = (() => {
+            if (item.id === 'diet' || item.title?.includes('تغذیه')) return 'utensils'
+            if (item.id === 'caffeine' || item.title?.includes('کافئین')) return 'coffee'
+            return 'bolt'
+          })()
+
+          return (
+            <div
+              key={item.id || idx}
+              onClick={() => toggleOpen(idx)}
+              className="p-3 rounded-[16px] border text-start transition-all cursor-pointer select-none"
+              style={{
+                backgroundColor: isDone
+                  ? `${phaseConfig.color}14`
+                  : 'var(--surface-2, #F7F7F7)',
+                borderColor: isOpen
+                  ? `${phaseConfig.color}59`
+                  : 'transparent',
+                borderWidth: '1px'
+              }}
+            >
+              {/* Top row */}
+              <div className="flex items-center gap-2.5">
+                {/* Icon square */}
+                <div
+                  className="w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: `${phaseConfig.color}24`,
+                    color: phaseConfig.color
+                  }}
+                >
+                  <Icon name={iconName} size={15} />
+                </div>
+
+                {/* Title & Value */}
+                <div className="flex-1 min-w-0">
+                  <span className="text-[9.5px] text-[#777677] dark:text-slate-400 block mb-0.5">
+                    {item.title}
+                  </span>
+
+                  <span
+                    className={`text-[11.5px] font-extrabold truncate block ${
+                      isDone ? 'line-through opacity-75' : 'text-[#0A090A] dark:text-white'
+                    }`}
+                    style={{
+                      color: isDone ? phaseConfig.color : undefined,
+                      textDecorationColor: phaseConfig.color
+                    }}
+                  >
+                    {item.value}
                   </span>
                 </div>
-                <p className="text-[10.5px] text-[#777677] dark:text-slate-300 leading-relaxed m-0">
-                  {item.detail}
-                </p>
+
+                {/* Circular Check Button */}
+                <button
+                  type="button"
+                  onClick={(e) => toggleCheck(idx, e)}
+                  className="w-[26px] h-[26px] rounded-full flex items-center justify-center shrink-0 border transition-all cursor-pointer focus:outline-none"
+                  style={{
+                    backgroundColor: isDone ? phaseConfig.color : '#FFFFFF',
+                    borderColor: isDone ? phaseConfig.color : '#ECECEE',
+                    color: isDone ? '#FFFFFF' : '#ECECEE'
+                  }}
+                >
+                  <Icon name="check" size={13} />
+                </button>
               </div>
-            </button>
+
+              {/* Expandable Reasoning Detail */}
+              {isOpen && (
+                <div className="pt-2 mt-2 border-t border-black/5 dark:border-white/5 transition-all">
+                  <p className="text-[10px] leading-relaxed text-[#777677] dark:text-slate-300 m-0">
+                    {item.detail}
+                  </p>
+                </div>
+              )}
+            </div>
           )
         })}
       </div>

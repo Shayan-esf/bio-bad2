@@ -25,6 +25,9 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
                 <h3 className="text-sm sm:text-base font-black text-[var(--label)] leading-none m-0">
                   چالش‌های ۳۰ روزه
                 </h3>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/20">
+                  VIP پریمیوم
+                </span>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/20">
                   {toPersianDigits(THIRTY_DAY_CHALLENGES.length)} برنامه
                 </span>
@@ -74,9 +77,9 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
                 <div className="relative z-10 p-3.5 h-full flex flex-col justify-between text-start">
                   {/* Top Badges Row */}
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-black bg-blue-600/80 backdrop-blur-md text-white border border-white/20 shadow-2xs">
-                      <Icon name="flame" style={{ fontSize: 11 }} />
-                      <span>چالش ۳۰ روزه</span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-black bg-purple-600/85 backdrop-blur-md text-white border border-white/20 shadow-2xs">
+                      <Icon name="sparkles" style={{ fontSize: 11 }} />
+                      <span>چالش VIP پریمیوم</span>
                     </span>
 
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/20 backdrop-blur-md text-white border border-white/10">

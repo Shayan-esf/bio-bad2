@@ -165,20 +165,53 @@ export function coachManagementRoutes({
       const body = await readBody(req);
       const { coachId, changes } = body;
       db.coaches = db.coaches || [];
-      const coach = db.coaches.find(c => c.id === coachId);
-      if (!coach) return json(res, 404, { error: 'Coach not found' });
+      let coach = db.coaches.find(c => c.id === coachId || (body.userId && c.userId === body.userId));
+      if (!coach) {
+        if (!body.userId && !coachId) return json(res, 400, { error: 'شناسه مربی یا کاربر الزامی است' });
+        const id = coachId || 'c_' + (body.userId || crypto.randomBytes(4).toString('hex'));
+        coach = {
+          id,
+          userId: body.userId,
+          name: text(body.name || (changes && changes.name) || 'مربی جدید'),
+          specialty: text((changes && changes.specialty) || 'بدنسازی و فیتنس'),
+          status: 'pending',
+          showInDedicatedSheet: false,
+          hasPendingUpdate: true,
+          photoUrl: text((changes && changes.photoUrl) || ''),
+          bio: text((changes && changes.bio) || ''),
+          phone: text((changes && changes.phone) || ''),
+          email: text((changes && changes.email) || ''),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        db.coaches.push(coach);
+        if (body.userId && db.users) {
+          const u = db.users.find(x => x.id === body.userId);
+          if (u) {
+            u.coachId = id;
+            u.isCoach = true;
+            if (u.tier !== 'coach') u.tier = 'coach';
+          }
+        }
+      }
 
       db.coachProfileRequests = db.coachProfileRequests || [];
       const requestId = 'cpr_' + crypto.randomBytes(4).toString('hex');
+      const isApp = Boolean(body.isApplication || (changes && changes.isApplication));
+      if (isApp) coach.isApplication = true;
       const requestRecord = {
         id: requestId,
-        coachId,
-        coachName: coach.name,
-        coachSpecialty: coach.specialty,
+        coachId: coach.id,
+        userId: body.userId || coach.userId || undefined,
+        isApplication: isApp,
+        coachName: text((changes && changes.name) || coach.name),
+        coachSpecialty: text((changes && changes.specialty) || coach.specialty),
         coachPhotoUrl: coach.photoUrl || coach.avatarUrl || '',
         submittedAt: new Date().toISOString(),
         status: 'pending',
         changes: {
+          name: changes.name !== undefined ? text(changes.name) : coach.name,
+          experienceYears: changes.experienceYears !== undefined ? Number(changes.experienceYears) || 0 : coach.experienceYears,
           photoUrl: changes.photoUrl !== undefined ? text(changes.photoUrl) : (coach.photoUrl || ''),
           bio: changes.bio !== undefined ? text(changes.bio) : (coach.bio || ''),
           specialty: changes.specialty !== undefined ? text(changes.specialty) : (coach.specialty || ''),
@@ -202,14 +235,17 @@ export function coachManagementRoutes({
       db.coachProfileRequests.push(requestRecord);
       coach.hasPendingUpdate = true;
       saveDb();
-      json(res, 200, { ok: true, request: requestRecord });
+      json(res, 200, { ok: true, request: requestRecord, coach });
     },
 
     'GET /api/coach/profile-request': async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const coachId = url.searchParams.get('coachId') || '';
+      const userId = url.searchParams.get('userId') || '';
       db.coachProfileRequests = db.coachProfileRequests || [];
-      const list = coachId ? db.coachProfileRequests.filter(r => r.coachId === coachId) : db.coachProfileRequests;
+      const list = coachId || userId
+        ? db.coachProfileRequests.filter(r => (coachId && r.coachId === coachId) || (userId && r.userId === userId))
+        : db.coachProfileRequests;
       const latest = list.slice(-1)[0] || null;
       json(res, 200, { request: latest, requests: list });
     },

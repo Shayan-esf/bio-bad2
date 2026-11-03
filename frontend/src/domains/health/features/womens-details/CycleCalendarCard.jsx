@@ -3,8 +3,10 @@ import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { calculateCyclePhase, CYCLE_PHASES } from '../../lib/womens/womens-model.js'
 
 /**
- * CycleCalendarCard
- * Full monthly/cycle grid calendar view displaying all days with phase colored indicators and logs
+ * CycleCalendarCard («تقویم چرخه»)
+ * 1:1 port of Flutter `CycleCalendarCard` from `cycle_mode_cards.dart`.
+ * Full 7-column grid view of the cycle with phase tinting, today ring,
+ * and logged-day indicator dots.
  */
 export default function CycleCalendarCard({
   day = 14,
@@ -14,84 +16,106 @@ export default function CycleCalendarCard({
   onSelectDay = () => {}
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const daysArray = Array.from({ length: cycleLength }, (_, i) => i + 1)
+  const rows = Math.ceil(cycleLength / 7)
+  const loggedSet = new Set(loggedDays)
+
+  const phaseList = ['period', 'follicular', 'ovulation', 'luteal', 'pms']
 
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div>
-          <h4 className="text-[13.5px] font-extrabold text-[#0A090A] dark:text-white m-0">
-            {isFa ? 'تقویم چرخه' : 'Cycle Calendar'}
-          </h4>
-          <span className="text-[10px] text-[#777677] dark:text-slate-400 mt-0.5 block">
-            {isFa ? 'نمای کلی دوره ۲۸ روزه همراه با وضعیت ثبت هر روز' : 'Full cycle view with daily status'}
-          </span>
-        </div>
-        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg">
-          {toPersianDigits(cycleLength)} {isFa ? 'روزه' : 'days'}
+      {/* 1. Header */}
+      <div className="flex items-center justify-between gap-2.5 mb-1">
+        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
+          {isFa ? 'تقویم چرخه' : 'Cycle Calendar'}
+        </h4>
+
+        <span className="text-[9.5px] font-bold text-[#777677] dark:text-slate-400">
+          {isFa ? `${toPersianDigits(cycleLength)} روز` : `${cycleLength} days`}
         </span>
       </div>
 
-      {/* Grid */}
-      <div className="grid grid-cols-7 gap-1.5 my-3">
-        {daysArray.map((d) => {
-          const phaseKey = calculateCyclePhase(d, cycleLength)
-          const phase = CYCLE_PHASES[phaseKey] || CYCLE_PHASES.ovulation
-          const isSelected = d === selectedDay
-          const isToday = d === day
-          const hasLog = loggedDays.includes(d)
+      <p className="text-[9.5px] leading-relaxed text-[#777677] dark:text-slate-400 m-0 mb-3">
+        {isFa
+          ? 'کل چرخه در یک نگاه. نقطه‌ی زیر هر روز یعنی برایش چیزی ثبت شده.'
+          : 'Full cycle at a glance. Dot beneath each day marks a logged self-report.'}
+      </p>
 
-          return (
-            <button
-              key={d}
-              type="button"
-              onClick={() => onSelectDay(d)}
-              className={`h-11 rounded-xl flex flex-col items-center justify-center relative transition-all active:scale-95 cursor-pointer border ${
-                isSelected
-                  ? 'border-slate-900 dark:border-white shadow-xs font-black'
-                  : 'border-slate-100 dark:border-white/5'
-              }`}
-              style={{
-                backgroundColor: isSelected ? phase.bg : 'transparent'
-              }}
-            >
-              {isToday && (
-                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-              )}
-              <span
-                className={`text-[11.5px] leading-tight ${
-                  isSelected
-                    ? 'font-extrabold text-[#0A090A] dark:text-white'
-                    : 'font-semibold text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                {toPersianDigits(d)}
-              </span>
+      {/* 2. 7-Column Days Grid */}
+      <div className="space-y-1 mb-3">
+        {Array.from({ length: rows }).map((_, rIdx) => (
+          <div key={rIdx} className="grid grid-cols-7 gap-1">
+            {Array.from({ length: 7 }).map((_, cIdx) => {
+              const val = rIdx * 7 + cIdx + 1
+              if (val > cycleLength) {
+                return <div key={cIdx} className="h-[38px]" />
+              }
 
-              {/* Phase colored accent line */}
-              <span
-                className="w-4 h-1 rounded-full mt-0.5"
-                style={{ backgroundColor: phase.color }}
-              />
+              const pKey = calculateCyclePhase(val, cycleLength)
+              const phase = CYCLE_PHASES[pKey] || CYCLE_PHASES.ovulation
+              const isToday = val === day
+              const isSelected = val === selectedDay
+              const isLogged = loggedSet.has(val)
 
-              {/* Log dot indicator */}
-              {hasLog && (
-                <span className="absolute bottom-1 w-1 h-1 rounded-full bg-slate-400 dark:bg-slate-500" />
-              )}
-            </button>
-          )
-        })}
-      </div>
+              return (
+                <div
+                  key={val}
+                  onClick={() => onSelectDay(val)}
+                  className="h-[38px] flex flex-col items-center justify-center cursor-pointer select-none"
+                >
+                  <div
+                    className="w-full h-[26px] rounded-[9px] flex items-center justify-center transition-all duration-200"
+                    style={{
+                      backgroundColor: isSelected || isToday
+                        ? `${phase.color}E6`
+                        : `${phase.color}21`,
+                      border: isToday
+                        ? '1.4px solid rgba(10, 9, 10, 0.45)'
+                        : isSelected
+                        ? `1.4px solid ${phase.color}`
+                        : 'none'
+                    }}
+                  >
+                    <span
+                      className={`text-[9.5px] ${
+                        isSelected || isToday
+                          ? 'font-black text-white'
+                          : 'font-semibold text-[#0A090A] dark:text-white'
+                      }`}
+                    >
+                      {toPersianDigits(val)}
+                    </span>
+                  </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 dark:border-white/5 text-[10px] text-[#777677] dark:text-slate-400">
-        {Object.values(CYCLE_PHASES).map((ph) => (
-          <div key={ph.id} className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: ph.color }} />
-            <span>{isFa ? ph.titleFa : ph.titleEn}</span>
+                  {/* Logged day dot */}
+                  <div
+                    className="w-1 h-1 rounded-full mt-[3px] transition-all"
+                    style={{
+                      backgroundColor: isLogged ? phase.color : 'transparent'
+                    }}
+                  />
+                </div>
+              )
+            })}
           </div>
         ))}
+      </div>
+
+      {/* 3. Legend */}
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-1">
+        {phaseList.map((pKey) => {
+          const cfg = CYCLE_PHASES[pKey]
+          return (
+            <div key={pKey} className="flex items-center gap-1.5">
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: cfg.color }}
+              />
+              <span className="text-[9px] text-[#777677] dark:text-slate-400">
+                {cfg.name}
+              </span>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

@@ -14,10 +14,11 @@ export default function AdminTraineeRow({ trainee: t, onEdit, onCompare, onOpenD
       style={{
         borderBottom: '1px solid var(--sep)',
         transition: 'background 0.15s ease',
+        whiteSpace: 'nowrap',
       }}
     >
       {/* Trainee Info */}
-      <td style={{ padding: '12px 16px' }}>
+      <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div
             style={{

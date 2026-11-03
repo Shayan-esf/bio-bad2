@@ -92,6 +92,7 @@ export default function ProfileBiometricFields({
           <TactileWeightScaleDial
             weight={Number(val) || 75}
             targetWeight={Number(profile?.targetWeightKg) || 75}
+            initialTab="current"
             onWeightChange={w => setVal(w)}
             heightCm={Number(profile?.heightCm) || 175}
             gender={profile?.gender || 'male'}
@@ -174,7 +175,9 @@ export default function ProfileBiometricFields({
           <TactileWeightScaleDial
             weight={Number(profile?.weightKg) || 75}
             targetWeight={Number(val) || 70}
+            initialTab="target"
             onTargetWeightChange={tw => setVal(tw)}
+            onWeightChange={tw => setVal(tw)}
             heightCm={Number(profile?.heightCm) || 175}
             gender={profile?.gender || 'male'}
           />

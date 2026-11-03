@@ -39,6 +39,7 @@ import UserExclusiveBadge from '@shared/ui/UserExclusiveBadge.jsx'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { useCompanion, CompanionBadge } from '@domains/companion/index.js'
+import { MenstrualCycleCard, calculateCyclePhase } from '@domains/health/index.js'
 
 export default function TodayView() {
   const nav = useNavigate()
@@ -107,20 +108,6 @@ export default function TodayView() {
   const coveredToday = id => !queueIds.includes(id) && loggedToday.some(w => (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).includes(id))
   const doneToday = (todayRoutines.length > 0 && todayRoutines.every(r => coveredToday(r.id)) && loggedToday.at(-1)) || null
 
-  const thisWeekStats = useMemo(() => {
-    const list = (S?.workouts || []).filter(w => {
-      if (!w?.d) return false
-      const d = new Date(w.d + 'T12:00:00')
-      return d >= wkStart && d <= wkEnd
-    })
-    const volume = list.reduce((acc, w) => {
-      const vol = Number.isFinite(w.vol) ? w.vol : workoutVolume(w)
-      return acc + (Number.isFinite(vol) ? vol : 0)
-    }, 0)
-    const sets = list.reduce((acc, w) => acc + (setsDone(w) || 0), 0)
-    return { volume, sets }
-  }, [S?.workouts, wkStart, wkEnd])
-
   const queue = queueView(S, todayISO())
   const rotating = scheduleModeOf(S) === 'rotation'
   const liveQ = queueOf(S)
@@ -186,6 +173,29 @@ export default function TodayView() {
     if (S?.active) nav('/workout')
     else startFlow([id])
   }
+
+  // Profile gender check for sex-specific health cards (e.g. Women's Health & Menstrual Cycle)
+  const userGender = String(S?.profile?.gender || user?.gender || S?.gender || '').toLowerCase().trim()
+  const isFemale = userGender === 'female' || userGender === 'woman' || userGender === 'زن' || userGender === 'خانم' || userGender === 'خانوم' || userGender === 'بانو'
+  const isMale = userGender === 'male' || userGender === 'man' || userGender === 'مرد' || userGender === 'اقا' || userGender === 'آقا'
+  const shouldShowWomensCard = !isMale && isFemale && isAddonActive(S, 'health_menstrual_cycle')
+
+  const cycleData = useMemo(() => {
+    try {
+      const raw = localStorage.getItem('womens_health_state')
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        const day = Number(parsed.day) || 14
+        const cycleLength = Number(parsed.cycleLength) || 28
+        return {
+          day,
+          cycleLength,
+          phase: calculateCyclePhase(day, cycleLength).key || 'ovulation'
+        }
+      }
+    } catch {}
+    return { day: 14, cycleLength: 28, phase: 'ovulation' }
+  }, [S])
 
   return (
     <div className="narrow">
@@ -292,14 +302,10 @@ export default function TodayView() {
       {/* 5. Daily Goals & Adherence Ring */}
       <TodayGoalRingCard />
 
-      {/* 6. Daily & Weekly Stats Features */}
+      {/* 6. Daily Weight & Biometrics Card */}
       <DailyStatsCards
         S={S}
         nav={nav}
-        thisWeekStats={thisWeekStats}
-        bwPoints={bwPoints}
-        bw={bw}
-        delta={delta}
       />
 
       {/* 6. Week Strip Calendar */}
@@ -348,7 +354,18 @@ export default function TodayView() {
         />
       )}
 
-      {/* 9. Daily Caffeine & Sleep Window Card (Gated by Addon) */}
+      {/* 9. Women's Health & Menstrual Cycle Card (Gated by Female Profile & Addon) */}
+      {shouldShowWomensCard && (
+        <MenstrualCycleCard
+          currentDay={cycleData.day}
+          cycleLength={cycleData.cycleLength}
+          phase={cycleData.phase}
+          hasData={true}
+          onClick={() => nav('/womens')}
+        />
+      )}
+
+      {/* 10. Daily Caffeine & Sleep Window Card (Gated by Addon) */}
       {isAddonActive(S, 'caffeine_window') && (
         <CaffeineTodayCard
           S={S}

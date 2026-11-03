@@ -1,9 +1,14 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import { isAddonActive, toggleAddon } from '../../addons/lib/addon-store.js'
+import { isAddonActive, toggleAddon, canAccessAddon } from '@domains/addons/lib/addon-store.js'
+import { addonById } from '@domains/addons/lib/addons-data.js'
+import { effectiveSubscription } from '@domains/subscription/index.js'
+import { AddonSubscriptionModal } from '@domains/addons/index.js'
+import { isLocalhost } from '@app/lib/dev-auth.js'
+import { useStore } from '@store/core/useStore.js'
 import {
   getProviderType,
   getProviderStatus,
@@ -163,6 +168,11 @@ const BIOMETRIC_CARDS = [
  */
 export default function HealthConnectModalSheet({ S, update, toast, close, isFa: isFaProp }) {
   const isFa = isFaProp !== undefined ? isFaProp : baseLang(getLang()) === 'fa'
+  const user = useStore(s => s.user)
+  const isAdmin = Boolean(user?.admin || isLocalhost())
+  const currentSub = useMemo(() => effectiveSubscription(S?.subscription), [S?.subscription])
+  const [blockedAddon, setBlockedAddon] = useState(null)
+
   const [providerType, setProviderType] = useState(HEALTH_PROVIDERS.NONE)
   const [statusInfo, setStatusInfo] = useState({ status: 'checking', granted: false })
   const [healthConfig, setHealthConfig] = useState({ on: false, written: {}, at: 0 })
@@ -196,6 +206,17 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
         toast(isFa ? 'خطا در توقف سرویس' : 'Failed to stop service')
       }
     } else {
+      if (!isAdmin && currentSub.tier === 'basic') {
+        setBlockedAddon({
+          name: 'ارتباط خودکار با ساعت و سنسورها',
+          englishName: 'Auto-Sync Wearable Biometrics',
+          access: 'plus',
+          surface: 'سنسورهای سلامت',
+          icon: 'sensors',
+          colors: ['#0284C7', '#38BDF8'],
+        })
+        return
+      }
       try {
         const res = await enableHealthProvider(S)
         if (res.ok) {
@@ -494,7 +515,16 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
 
                   <Switch
                     checked={active}
-                    onChange={nextChecked => toggleAddon(update, card.id, nextChecked, toast, isFa)}
+                    onChange={nextChecked => {
+                      if (nextChecked && !isAdmin) {
+                        const addonMeta = addonById(card.id)
+                        if (addonMeta && !canAccessAddon(currentSub.tier, addonMeta)) {
+                          setBlockedAddon(addonMeta)
+                          return
+                        }
+                      }
+                      toggleAddon(update, card.id, nextChecked, toast, isFa)
+                    }}
                     isFa={isFa}
                     tone={card.tone}
                   />
@@ -574,6 +604,14 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
           </div>
         )}
       </div>
+
+      {/* Addon Subscription & Profile Bonus Modal */}
+      <AddonSubscriptionModal
+        addon={blockedAddon}
+        isOpen={Boolean(blockedAddon)}
+        onClose={() => setBlockedAddon(null)}
+        isFa={isFa}
+      />
     </div>
   )
 }

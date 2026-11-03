@@ -14,12 +14,12 @@ export default function PlanMetaFields({
   return (
     <div
       style={{
-        padding: '14px 20px',
+        padding: '12px 14px',
         borderBottom: '1px solid var(--sep)',
         background: 'var(--surface)',
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-        gap: 12,
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))',
+        gap: 10,
       }}
     >
       <div>

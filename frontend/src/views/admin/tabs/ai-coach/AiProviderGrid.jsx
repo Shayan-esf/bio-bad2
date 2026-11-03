@@ -3,7 +3,7 @@ import { PROVIDER_METAS } from './ai-provider-metas.js'
 
 export default function AiProviderGrid({ config, selectedProvider, onSelect }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(140px, 100%), 1fr))', gap: 10 }}>
       {Object.entries(PROVIDER_METAS).map(([key, meta]) => {
         const isSelected = selectedProvider === key
         const isActive = config?.activeProvider === key

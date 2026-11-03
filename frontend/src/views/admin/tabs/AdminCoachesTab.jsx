@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useUI } from '@store/ui/useUI.js'
 import { AddEditCoachSheet } from './AddEditCoachSheet.jsx'
 import CoachesListPanel from './CoachesListPanel.jsx'
+import CoachPendingQueuePanel from './coaches/CoachPendingQueuePanel.jsx'
 import CoachProfileRequestsPanel from './CoachProfileRequestsPanel.jsx'
 import CoachStudentRequestsPanel from './CoachStudentRequestsPanel.jsx'
 import CoachesSubTabs from './coaches/CoachesSubTabs.jsx'
@@ -24,9 +25,13 @@ export default function AdminCoachesTab() {
   const [activeSubTab, setActiveSubTab] = useState('coaches')
 
   const {
-    coaches, loading, search, setSearch, statusFilter, setStatusFilter,
+    coaches, coachUsers, loading, search, setSearch, statusFilter, setStatusFilter,
     loadCoaches, filteredCoaches, toggleDedicatedSheet, toggleVerifyCoach, deleteCoach,
   } = useCoachesDirectory({ toast })
+
+  const pendingCoachesCount = coaches.filter(
+    c => c.status === 'pending' || c.hasPendingUpdate || c.showInDedicatedSheet === false
+  ).length
 
   const {
     requests, loadingRequests, requestFilter, setRequestFilter, processingRequestId,
@@ -58,6 +63,7 @@ export default function AdminCoachesTab() {
         activeSubTab={activeSubTab}
         onSelect={setActiveSubTab}
         coachCount={coaches.length}
+        pendingCoachesCount={pendingCoachesCount}
         pendingProfileRequestsCount={pendingProfileRequestsCount}
         pendingRequestsCount={pendingRequestsCount}
       />
@@ -80,6 +86,19 @@ export default function AdminCoachesTab() {
           deleteCoach={deleteCoach}
           openCoachModal={openCoachModal}
           setActiveSubTab={setActiveSubTab}
+        />
+      )}
+
+      {/* Sub-Tab 2: Pending Queue & Coach Roles */}
+      {activeSubTab === 'pending' && (
+        <CoachPendingQueuePanel
+          coaches={coaches}
+          coachUsers={coachUsers}
+          loadCoaches={loadCoaches}
+          openCoachModal={openCoachModal}
+          toggleDedicatedSheet={toggleDedicatedSheet}
+          handleToggleGhostMode={handleToggleGhostMode}
+          toast={toast}
         />
       )}
 

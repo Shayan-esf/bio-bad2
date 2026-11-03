@@ -3,8 +3,11 @@ import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 /**
- * CycleFertileWindowCard
- * Fertility window, ovulation probability, and conception/protection guidance
+ * CycleFertileWindowCard («پنجره‌ی باروری»)
+ * 1:1 port of Flutter `FertileWindowCard` from `cycle_phase_cards.dart`.
+ * Computes fertile window (ovulation-5 to ovulation+1), renders tactile daily strip
+ * with peak illumination & ovulation star, adaptive advice per situation mode,
+ * and bodily symptom indicators.
  */
 export default function CycleFertileWindowCard({
   day = 14,
@@ -12,101 +15,136 @@ export default function CycleFertileWindowCard({
   mode = 'track'
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const ovulationDay = Math.round(cycleLength / 2)
-  const isPeak = Math.abs(day - ovulationDay) <= 1
-  const isFertile = day >= ovulationDay - 4 && day <= ovulationDay + 1
+  const ovulationDay = cycleLength - 14
+  const from = ovulationDay - 5
+  const to = ovulationDay + 1
+
+  const open = day >= from && day <= to
+  const peak = day >= ovulationDay - 2 && day <= ovulationDay
+  const daysToOpen = Math.max(0, from - day)
+
+  const accent = peak ? '#00B4D8' : '#10B981'
+
+  const adviceText = (() => {
+    if (mode === 'conceive') {
+      if (peak) return isFa ? 'بهترین روزهای اقدام. یک روز در میان، مؤثرترین الگو است.' : 'Optimal conception window. Intercourse every other day is most effective.'
+      if (open) return isFa ? 'پنجره باز است — از امروز تا پایان آن بیشترین شانس را داری.' : 'Window is open — highest probability from today through window close.'
+      return isFa ? `تا ${toPersianDigits(daysToOpen)} روز دیگر پنجره باز می‌شود؛ از حالا فولیک اسید را منظم بخور.` : `Window opens in ${daysToOpen} days; maintain daily folic acid.`
+    }
+    if (mode === 'prevent') {
+      if (peak) return isFa ? 'پرخطرترین روزهای چرخه. امروز حتماً از روش دوم استفاده کن.' : 'Highest risk days. Secondary barrier method strongly advised today.'
+      if (open) return isFa ? 'پنجره باز است؛ در این روزها فقط به دما تکیه نکن.' : 'Fertile window is open; do not rely solely on temperature.'
+      return isFa ? 'هنوز در روزهای کم‌خطر هستی، اما پنجره نزدیک است.' : 'Currently lower risk, but window approaching.'
+    }
+    if (peak) return isFa ? 'اوج استروژن: بیشترین انرژی و توان چرخه، همین روزهاست.' : 'Estrogen peak: maximum energy and neuromuscular power window.'
+    if (open) return isFa ? 'استروژن رو به بالاست — تمرین و تمرکز این روزها بهتر جواب می‌دهد.' : 'Estrogen rising — high training and focus response.'
+    return isFa ? `تا ${toPersianDigits(daysToOpen)} روز دیگر وارد پرانرژی‌ترین روزهای چرخه می‌شوی.` : `Entering highest energy phase in ${daysToOpen} days.`
+  })()
+
+  const signs = [
+    { icon: 'drop', text: isFa ? 'ترشح شفاف و کش‌دار' : 'Clear stretchy discharge' },
+    { icon: 'thermometer', text: isFa ? 'دمای پایه هنوز پایین' : 'Baseline BBT still low' },
+    { icon: 'bolt', text: isFa ? 'انرژی و میل بیشتر' : 'High energy & drive' },
+    { icon: 'heart', text: isFa ? 'حساسیت خفیف سینه' : 'Mild breast tenderness' },
+  ]
 
   return (
-    <div className="rounded-[24px] bg-gradient-to-br from-white via-white to-cyan-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-cyan-950/20 border border-cyan-200/60 dark:border-cyan-900/30 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-cyan-100 dark:bg-cyan-950/60 text-cyan-500 flex items-center justify-center shrink-0">
-            <Icon name="sun" size={16} />
-          </div>
-          <div>
-            <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-              {isFa ? 'پنجره باروری و تخمک‌گذاری' : 'Fertile Window & Ovulation'}
-            </h4>
-            <span className="text-[10px] text-[#777677] dark:text-slate-400 block">
-              {isFa
-                ? `اوج تخمک‌گذاری: روز ${toPersianDigits(ovulationDay)} چرخه`
-                : `Peak ovulation: Day ${ovulationDay}`}
-            </span>
-          </div>
-        </div>
+    <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
+      {/* 1. Header */}
+      <div className="flex items-center justify-between gap-2.5 mb-1.5">
+        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
+          {isFa ? 'پنجره‌ی باروری' : 'Fertile Window'}
+        </h4>
 
-        <span
-          className={`text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-lg border ${
-            isPeak
-              ? 'bg-cyan-500 text-white border-cyan-600'
-              : isFertile
-              ? 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-300 border-cyan-200/40'
-              : 'bg-slate-100 text-slate-500 border-slate-200'
-          }`}
+        <div
+          className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold"
+          style={{ backgroundColor: `${accent}1F`, color: accent }}
         >
-          {isPeak
-            ? (isFa ? 'اوج باروری' : 'Peak Fertility')
-            : isFertile
-            ? (isFa ? 'احتمال باروری بالا' : 'High Fertility')
-            : (isFa ? 'باروری متوسط / پایین' : 'Low / Moderate')}
-        </span>
+          {peak
+            ? (isFa ? 'اوج' : 'Peak')
+            : open
+            ? (isFa ? 'باز' : 'Open')
+            : (isFa ? `تا ${toPersianDigits(daysToOpen)} روز دیگر` : `Opens in ${daysToOpen} days`)}
+        </div>
       </div>
 
-      {/* Days of window pill row */}
-      <div className="grid grid-cols-6 gap-1.5 my-3">
-        {[-3, -2, -1, 0, 1, 2].map((offset) => {
-          const targetDay = ovulationDay + offset
-          const isCurrent = targetDay === day
-          const isTargetPeak = offset === 0
+      <p className="text-[9.5px] leading-relaxed text-[#777677] dark:text-slate-400 m-0 mb-3">
+        {isFa
+          ? `روز ${toPersianDigits(from)} تا ${toPersianDigits(to)} چرخه — تخمک‌گذاری حدود روز ${toPersianDigits(ovulationDay)}.`
+          : `Day ${from} to ${to} of cycle — ovulation approximately Day ${ovulationDay}.`}
+      </p>
+
+      {/* 2. Days Strip */}
+      <div className="flex items-end justify-between gap-1 mb-3.5">
+        {Array.from({ length: to - from + 1 }).map((_, i) => {
+          const indexDay = from + i
+          const isToday = indexDay === day
+          const isIndexPeak = indexDay >= ovulationDay - 2 && indexDay <= ovulationDay
+          const isOvulation = indexDay === ovulationDay
+          const colour = isIndexPeak ? '#00B4D8' : '#10B981'
 
           return (
-            <div
-              key={offset}
-              className={`p-1.5 rounded-xl text-center border flex flex-col items-center justify-center ${
-                isCurrent
-                  ? 'bg-cyan-500 text-white border-cyan-600 shadow-xs'
-                  : isTargetPeak
-                  ? 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-300 border-cyan-300/60'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/60 dark:border-white/5'
-              }`}
-            >
-              <span className="text-[8.5px] opacity-75 block">
-                {isTargetPeak ? (isFa ? 'اوج' : 'Peak') : `روز ${toPersianDigits(targetDay)}`}
-              </span>
-              <span className="text-[12px] font-black leading-tight mt-0.5">
-                {toPersianDigits(targetDay)}
+            <div key={indexDay} className="flex-1 flex flex-col items-center gap-1">
+              <div
+                className="w-full rounded-[10px] flex items-center justify-center transition-all duration-250"
+                style={{
+                  height: isToday ? '34px' : '26px',
+                  backgroundColor: isIndexPeak ? `${colour}E6` : `${colour}59`,
+                  border: isToday ? '1.5px solid rgba(10, 9, 10, 0.55)' : 'none'
+                }}
+              >
+                {isOvulation && (
+                  <Icon name="starFill" size={13} className="text-white" />
+                )}
+              </div>
+
+              <span
+                className={`text-[8.5px] ${
+                  isToday
+                    ? 'font-extrabold text-[#0A090A] dark:text-white'
+                    : 'font-medium text-[#777677] dark:text-slate-400'
+                }`}
+              >
+                {toPersianDigits(indexDay)}
               </span>
             </div>
           )
         })}
       </div>
 
-      {/* Mode-specific guidance */}
-      <div className="rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-white/5 p-2.5 flex items-start gap-2">
-        <Icon name="heart" size={14} className="text-cyan-500 shrink-0 mt-0.5" />
-        <div className="text-[10px] leading-relaxed text-[#777677] dark:text-slate-300">
-          {mode === 'conceive' && (
-            <span>
-              {isFa
-                ? 'در حالت اقدام به بارداری: این بازه ۴۸ ساعته بالاترین بخت موفقیت لقاح را دارد.'
-                : 'Conception mode: this 48-hour window has maximum probability.'}
-            </span>
-          )}
-          {mode === 'prevent' && (
-            <span>
-              {isFa
-                ? 'در حالت پیشگیری: در طول این پنجره باروری، رعایت کامل پروتکل‌های محافظتی ضروری است.'
-                : 'Prevention mode: strict barrier protection advised during this window.'}
-            </span>
-          )}
-          {mode !== 'conceive' && mode !== 'prevent' && (
-            <span>
-              {isFa
-                ? 'استروژن در بالاترین غلظت ماهانه است؛ انرژی عضلانی، انگیزه و قدرت انفجاری در اوج قرار دارد.'
-                : 'Estrogen peak maximizes muscular power and neuromuscular readiness.'}
-            </span>
-          )}
+      {/* 3. Adaptive Advice Banner */}
+      <div
+        className="p-3 rounded-[16px] flex items-start gap-2 mb-2.5"
+        style={{ backgroundColor: `${accent}14` }}
+      >
+        <div style={{ color: accent }} className="shrink-0 mt-0.5">
+          <Icon name={mode === 'prevent' ? 'shield' : 'sparkles'} size={15} />
         </div>
+
+        <p className="text-[10px] leading-relaxed font-bold text-[#0A090A] dark:text-slate-100 m-0">
+          {adviceText}
+        </p>
+      </div>
+
+      {/* 4. Natural Bodily Signs */}
+      <span className="text-[10px] font-bold text-[#777677] dark:text-slate-400 block mb-1.5">
+        {isFa ? 'نشانه‌های همین روزها' : 'Signs of these days'}
+      </span>
+
+      <div className="flex flex-wrap gap-1.5">
+        {signs.map((sign, idx) => (
+          <div
+            key={idx}
+            className="px-2.5 py-1.5 rounded-[11px] bg-[var(--surface-2,#F7F7F7)] dark:bg-slate-800/60 flex items-center gap-1.5"
+          >
+            <div style={{ color: accent }} className="shrink-0">
+              <Icon name={sign.icon} size={12} />
+            </div>
+            <span className="text-[9px] text-[#777677] dark:text-slate-300">
+              {sign.text}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   )

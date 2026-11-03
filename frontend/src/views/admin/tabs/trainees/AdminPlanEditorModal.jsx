@@ -148,7 +148,7 @@ export default function AdminPlanEditorModal({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 16,
+        padding: '12px 8px',
         direction: 'rtl',
       }}
     >
@@ -156,7 +156,7 @@ export default function AdminPlanEditorModal({
         style={{
           width: '100%',
           maxWidth: 960,
-          maxHeight: '92vh',
+          maxHeight: '94dvh',
           background: 'var(--surface)',
           borderRadius: 20,
           border: '1px solid var(--sep)',

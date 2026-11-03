@@ -8,10 +8,17 @@ export function CouponFormModal({ coupon, onClose, onSaved }) {
   const toast = useUI(s => s.toast)
   const [code, setCode] = useState(coupon?.code || '')
   const [title, setTitle] = useState(coupon?.title || '')
-  const [type, setType] = useState(coupon?.type || 'percent') // 'percent' or 'fixed'
-  const [value, setValue] = useState(coupon?.value || 20)
+  const [type, setType] = useState(coupon?.discountType || coupon?.type || 'percent') // 'percent' or 'fixed'
+  const [value, setValue] = useState(coupon?.discountValue ?? coupon?.value ?? 20)
+  const [applicableTier, setApplicableTier] = useState(
+    (coupon?.applicableTiers?.length === 1) ? coupon.applicableTiers[0] : 'all'
+  )
+  const [applicableCycle, setApplicableCycle] = useState(
+    (coupon?.applicableCycles?.length === 1) ? coupon.applicableCycles[0] : 'all'
+  )
+  const [durationDays, setDurationDays] = useState(coupon?.durationDays ?? coupon?.bonusDays ?? 0)
   const [maxUses, setMaxUses] = useState(coupon?.maxUses || 50)
-  const [minAmount, setMinAmount] = useState(coupon?.minAmount || 0)
+  const [minAmount, setMinAmount] = useState(coupon?.minOrderAmount ?? coupon?.minAmount ?? 0)
   const [expiresAt, setExpiresAt] = useState(coupon?.expiresAt ? new Date(coupon.expiresAt).toISOString().split('T')[0] : '')
   const [active, setActive] = useState(coupon?.active !== false)
   const [saving, setSaving] = useState(false)
@@ -34,14 +41,25 @@ export function CouponFormModal({ coupon, onClose, onSaved }) {
 
     try {
       setSaving(true)
+      const numDuration = Math.max(0, Number(durationDays) || 0)
+      const tiersList = applicableTier === 'all' ? ['plus', 'premium'] : [applicableTier]
+      const cyclesList = applicableCycle === 'all' ? ['monthly', 'halfYear'] : [applicableCycle]
+
       const payload = {
         id: coupon?.id || undefined,
         code: cleanCode,
         title: title.trim() || undefined,
         type,
         value: Number(value),
+        discountType: type,
+        discountValue: Number(value),
+        durationDays: numDuration,
+        bonusDays: numDuration,
+        applicableTiers: tiersList,
+        applicableCycles: cyclesList,
         maxUses: maxUses ? Number(maxUses) : null,
         minAmount: minAmount ? Number(minAmount) : 0,
+        minOrderAmount: minAmount ? Number(minAmount) : 0,
         expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
         active,
       }
@@ -223,6 +241,95 @@ export function CouponFormModal({ coupon, onClose, onSaved }) {
                 }}
                 required
               />
+            </div>
+          </div>
+
+          {/* Conditional Plan & Cycle Selectors */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div>
+              <label className="adm-field-label">پلن‌های مشمول تخفیف</label>
+              <CustomSelect
+                value={applicableTier}
+                onChange={e => setApplicableTier(e.target.value)}
+                options={[
+                  { value: 'all', label: 'همه پلن‌ها (پلاس و پریمیوم)' },
+                  { value: 'plus', label: 'فقط پلن پلاس (Plus)' },
+                  { value: 'premium', label: 'فقط پلن پریمیوم (Premium)' },
+                ]}
+              />
+            </div>
+
+            <div>
+              <label className="adm-field-label">دوره‌های صورت‌حساب مجاز</label>
+              <CustomSelect
+                value={applicableCycle}
+                onChange={e => setApplicableCycle(e.target.value)}
+                options={[
+                  { value: 'all', label: 'همه دوره‌ها (ماهانه و ۶ ماهه)' },
+                  { value: 'monthly', label: 'فقط دوره ۱ ماهه' },
+                  { value: 'halfYear', label: 'فقط دوره ۶ ماهه' },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Subscription Bonus / Duration Days */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
+              <label className="adm-field-label" style={{ margin: 0 }}>
+                اشتراک هدیه / مدت اعتبار کوپن (تعداد روز)
+              </label>
+              <span style={{ fontSize: 11, color: 'var(--label-3)' }}>
+                {Number(durationDays) > 0 ? `${durationDays} روز اشتراک رایگان به خریدار اضافه می‌شود` : 'بدون روز هدیه (فقط تخفیف قیمت)'}
+              </span>
+            </div>
+            <input
+              type="number"
+              dir="ltr"
+              placeholder="0 (مثلاً ۳۰ برای یک ماه اشتراک یا ۷ برای بونوس)"
+              value={durationDays ?? ''}
+              onChange={e => setDurationDays(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '10px 14px',
+                borderRadius: 10,
+                background: 'var(--surface-2)',
+                border: '1.5px solid var(--sep)',
+                fontSize: 13,
+                fontWeight: 700,
+                color: 'var(--label)',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+            />
+            {/* Quick Presets */}
+            <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+              {[
+                { label: 'بدون هدیه', days: 0 },
+                { label: '۷ روزه', days: 7 },
+                { label: '۱۴ روزه', days: 14 },
+                { label: '۳۰ روزه (۱ ماه)', days: 30 },
+                { label: '۹۰ روزه (۳ ماه)', days: 90 },
+                { label: '۱۸۰ روزه (۶ ماه)', days: 180 },
+              ].map(p => (
+                <button
+                  key={p.days}
+                  type="button"
+                  onClick={() => setDurationDays(p.days)}
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: 6,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    border: '1px solid var(--sep)',
+                    background: Number(durationDays) === p.days ? 'color-mix(in srgb, var(--acc) 15%, transparent)' : 'var(--surface)',
+                    color: Number(durationDays) === p.days ? 'var(--acc)' : 'var(--label-2)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {p.label}
+                </button>
+              ))}
             </div>
           </div>
 

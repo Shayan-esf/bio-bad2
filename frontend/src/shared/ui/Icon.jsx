@@ -105,6 +105,7 @@ const P = {
   arrowLeft: <path d="M19.6 12H4.4M10.6 6.2l-6.2 5.8 6.2 5.8" />,
   trendingUp: <path d="m21.5 7.5-8 8-5-5-6 6M16.5 7.5h5v5" />,
   trendingDown: <path d="m21.5 16.5-8-8-5 5-6-6M16.5 16.5h5v-5" />,
+  trendingFlat: <path d="M4.4 12h14.8M13.6 6.8l5.6 5.2-5.6 5.2" />,
   expand: <path d="M14.4 4.4h5.2v5.2M9.6 19.6H4.4v-5.2M19.6 4.4 13.8 10.2M4.4 19.6l5.8-5.8" />,
   minimize: <path d="M19.6 9.6h-5.2V4.4M4.4 14.4h5.2v5.2M14.4 9.6l5.2-5.2M9.6 14.4l-5.2 5.2" />,
   thumbUp: <><path d="M7 10v10M7 14h8.8a2 2 0 0 0 1.9-2.5l-1.1-5.5a2 2 0 0 0-2-1.6H11V3.2a1.2 1.2 0 0 0-2.4 0v3.6L6.5 10" /><rect x="3" y="10" width="4" height="10" rx="1.2" /></>,
@@ -194,6 +195,7 @@ const P = {
   // exercise settings: two sliders
   slider: <><path d="M4.4 7.4h9.2M17.8 7.4h1.8M4.4 16.6h1.8M10.4 16.6h9.2" /><circle cx="15.7" cy="7.4" r="2.1" /><circle cx="8.3" cy="16.6" r="2.1" /></>,
   filter: <><path d="M3.5 5.5h17M6.5 12h11M9.5 18.5h5" /></>,
+  menu: <path d="M4.5 7h15M4.5 12h15M4.5 17h15" />,
 
   /* ---- v1.3.11 icon sweep: the meanings shuffle, pause and friends used to share ---- */
   // the Compact layout: four tight rows, where `list` has three with bullets
@@ -227,6 +229,17 @@ const P = {
   tree: <><path d="M12 21v-5M12 3a6 6 0 0 0-5.3 8.8 4.5 4.5 0 0 0 1.8 7.2h7a4.5 4.5 0 0 0 1.8-7.2A6 6 0 0 0 12 3Z" /></>,
   circleDot: <><circle cx="12" cy="12" r="8.2" /><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" /></>,
   walk: <><circle cx="13" cy="4" r="2" /><path d="m13 6-2 5 3 3-1 6M9 13l2-2 2-2M11 11 8 16" /></>,
+
+  /* ---- womens health & wellness extras ---- */
+  rotateCcw: <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></>,
+  xCircle: <><circle cx="12" cy="12" r="8.2" /><path d="m9 9 6 6M15 9l-6 6" /></>,
+  checkSquare: <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="m8.5 12 2.5 2.5 5-5" /></>,
+  package: <><path d="m16.5 9.4-4.5 2.6-4.5-2.6m9 0-4.5-2.6-4.5 2.6m9 0v5.2l-4.5 2.6m-4.5-7.8v5.2l4.5 2.6" /><path d="m3.3 7 8.7-5 8.7 5v10l-8.7 5-8.7-5Z" /></>,
+  smile: <><circle cx="12" cy="12" r="8.2" /><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5" /><circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none" /><circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none" /></>,
+  frown: <><circle cx="12" cy="12" r="8.2" /><path d="M16 16s-1.5-2-4-2-4 2-4 2" /><circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none" /><circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none" /></>,
+  navigation: <path d="m3 11 19-9-9 19-2-8-8-2Z" />,
+  pill: <><path d="m10.5 20.5 7-7a4.95 4.95 0 1 0-7-7l-7 7a4.95 4.95 0 1 0 7 7Z" /><path d="m8.5 8.5 7 7" /></>,
+  book: <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />,
 }
 
 // Aliases for common synonyms
@@ -239,6 +252,7 @@ P.sliderVertical = P.slider
 P.resume = P.play
 P.droplets = P.drop
 P.droplet = P.drop
+P.hamburger = P.menu
 P.sliders = P.slider
 P.edit = P.pencil
 P.editNote = P.pencil
@@ -261,7 +275,9 @@ P.settings = P.gear
 P.building = <><rect x="4" y="3.5" width="16" height="17" rx="2" /><path d="M8 7.5h1.5M14.5 7.5h1.5M8 11.5h1.5M14.5 11.5h1.5M10.5 20.5v-4.5h3v4.5" /></>
 P['bar-chart-2'] = P.chart
 P['bar-chart'] = P.chart
-P.gauge = P.timer
+P.speed = <><path d="M4.2 16.6a8 8 0 1 1 15.6 0" /><path d="m12 14.4 3.6-4.6" /><circle cx="12" cy="14.6" r="1.2" /></>
+P.speedometer = P.speed
+P.gauge = P.speed
 P.activity = P.chartLine
 P.water = P.drop
 P.zap = P.bolt
@@ -331,6 +347,53 @@ P.bale = <><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.18 1.9 5.82L2.5 21.5l3.8
   P.location = P.mapPin
   P.alert = P.warning
   P.footprints = P.walk
+  P.barChart2 = P.chart
+  P.barChart = P.chart
+  P['bar-chart-2'] = P.chart
+  P['bar-chart'] = P.chart
+  P['rotate-ccw'] = P.rotateCcw
+  P['x-circle'] = P.xCircle
+  P['check-square'] = P.checkSquare
+  P.tune = P.slider
+  P.edit_note = P.pencil
+  P.editNote = P.pencil
+  P['edit-note'] = P.pencil
+  P.menu_book = P.book
+  P.menuBook = P.book
+  P['menu-book'] = P.book
+  P.track_changes = P.target
+  P.trackChanges = P.target
+  P['track-changes'] = P.target
+  P['trending-flat'] = P.trendingFlat
+  P.trending_flat = P.trendingFlat
+  P.verified = P.badgeCheck
+  P.hourglassBottom = P.hourglass
+  P['hourglass-bottom'] = P.hourglass
+  P.leaf = <><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></>
+  P.wine = <><path d="M8 22h8M12 15v7M7 2h10v6a5 5 0 0 1-10 0V2Z" /></>
+  P.linkOff = <><path d="m9 15-6 6M15 9l6-6M9 6a5 5 0 0 1 5-5M15 18a5 5 0 0 1-5 5" /><path d="m2 2 20 20" /></>
+  P['link-off'] = P.linkOff
+  P.personAdd = <><circle cx="9" cy="8" r="3.8" /><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0M19 8v6M16 11h6" /></>
+  P['person-add'] = P.personAdd
+  P.timerOff = <><path d="M10 2h4M12 14v-4M4 4l16 16" /><circle cx="12" cy="14" r="8" /></>
+  P['timer-off'] = P.timerOff
+  P.wind = <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2" />
+  P.heartHandshake = <><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></>
+  P.volunteerActivism = P.heartHandshake
+  P['volunteer-activism'] = P.heartHandshake
+  P.bellOff = P.bellSlash
+  P['bell-off'] = P.bellSlash
+  P.notifications_off = P.bellSlash
+  P['notifications-off'] = P.bellSlash
+  P.autorenew = P.arrowPath
+  P.refreshCw = P.arrowPath
+  P['refresh-cw'] = P.arrowPath
+  P.visibility = P.eye
+  P.bedtime = P.moon
+  P.monitor_heart = P.activity
+  P.monitorHeart = P.activity
+  P['monitor-heart'] = P.activity
+
 
 export const ICON_NAMES = Object.keys(P)
 

@@ -5,6 +5,7 @@ export {
   DEFAULT_PLAN_TIERS,
   getActivePlanTiers,
   getActiveCoupons,
+  getActiveModuleTiers,
   saveAdminSubscriptionConfig,
   resetAdminSubscriptionConfig,
   formatToman,

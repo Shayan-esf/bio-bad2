@@ -79,3 +79,13 @@ export function formatPersianDateShort(input) {
   const p = getPersianDate(input)
   return `${toPersianDigits(p.day)} ${p.monthName}`
 }
+
+/**
+ * Format date to standard Jalali string: e.g. "۱۸ مهر ۱۴۰۵"
+ */
+export function toJalaliDate(input) {
+  if (!input) return ''
+  const p = getPersianDate(input)
+  return `${toPersianDigits(p.day)} ${p.monthName} ${toPersianDigits(p.year)}`
+}
+

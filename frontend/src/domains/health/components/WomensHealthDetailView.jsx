@@ -35,12 +35,12 @@ export default function WomensHealthDetailView() {
   const {
     isFa, today, selectedDay, setSelectedDay, cycleLength, periodLength,
     mode, setMode, pregnancyWeek, dueDate, pregnancyTags, currentFlow, setCurrentFlow,
-    selectedSymptoms, takenSupplements, logs, conceptionAttempts, protectionMethod, setProtectionMethod,
+    selectedSymptoms, takenSupplements, logs, companions, friends, conceptionAttempts, protectionMethod, setProtectionMethod,
     lutealPrepState, pmsIntensity, setPmsIntensity, activeLoad, setActiveLoad,
     modulesConfig, selectedPhase, setShowShareModal, setShowModulesModal, setShowSymptomModal,
     setShowTestModal, setShowAskHelpModal, handleStartPeriodToday, handleToggleSymptom,
     handleToggleSupplement, handleTogglePregnancyTag, handleUpdateDueDate, handleToggleAttempt,
-    handleToggleLutealPrep, handleDeleteLog, handleOpenEditLog, toast
+    handleToggleLutealPrep, handleDeleteLog, handleOpenEditLog, handleNudgeFriend, handleInviteCompanion, toast
   } = state
 
   const pageSubtitle = mode === 'pregnant'
@@ -48,7 +48,7 @@ export default function WomensHealthDetailView() {
     : isFa ? `روز ${toPersianDigits(selectedDay)} از ${toPersianDigits(cycleLength)} چرخه فیزیولوژیک` : `Day ${selectedDay} of ${cycleLength}`
 
   return (
-    <div className="narrow pb-28 select-none text-start relative min-h-screen">
+    <div className="max-w-[420px] mx-auto px-4 pb-28 select-none text-start relative min-h-screen">
       <div className="pointer-events-none absolute -top-8 -inset-x-4 h-64 opacity-40 dark:opacity-20 blur-2xl -z-10">
         <CycleBlossomBackground />
       </div>
@@ -84,20 +84,7 @@ export default function WomensHealthDetailView() {
         }
       />
 
-      <div className="flex items-center justify-between mb-3 px-1">
-        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-          {isFa ? 'نمای اختصاصی چرخه' : 'Personalized View'}
-        </span>
-        <button
-          type="button"
-          onClick={() => setShowModulesModal(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-white/10 text-[11px] font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
-        >
-          <Icon name="sliders" size={13} className="text-rose-500" />
-          <span>{isFa ? 'شخصی‌سازی ماژول‌ها' : 'Customize Modules'}</span>
-        </button>
-      </div>
-
+      {/* 1. Assistant Hero Card (1:1 with Flutter SleepDetailAssistantCard) */}
       {modulesConfig.womens_hero && (
         <WomensAssistantHeroCard
           day={selectedDay}
@@ -110,6 +97,44 @@ export default function WomensHealthDetailView() {
         />
       )}
 
+      {/* 2. Dial Ring Card (if not pregnant) */}
+      {mode !== 'pregnant' && modulesConfig.womens_ring && (
+        <CycleDialRingCard
+          today={today}
+          selectedDay={selectedDay}
+          cycleLength={cycleLength}
+          periodLength={periodLength}
+          loggedDays={logs.map((l) => l.day)}
+          onSelectDay={setSelectedDay}
+          onStartPeriod={handleStartPeriodToday}
+        />
+      )}
+
+      {/* 3. Symptom Quick Log Card (placed directly under the dial, matching Flutter) */}
+      {modulesConfig.womens_quick_log && (
+        <CycleSymptomQuickLogCard
+          phase={selectedPhase}
+          selectedSymptoms={selectedSymptoms}
+          onToggleSymptom={handleToggleSymptom}
+          onOpenFullLog={() => setShowSymptomModal(true)}
+        />
+      )}
+
+      {/* 4. Phase Detail Card (if not pregnant) */}
+      {mode !== 'pregnant' && modulesConfig.womens_phase && (
+        <CyclePhaseDetailCard
+          day={selectedDay}
+          cycleLength={cycleLength}
+          isToday={selectedDay === today}
+        />
+      )}
+
+      {/* 5. Mode Selector Card */}
+      {modulesConfig.womens_mode_selector && (
+        <CycleModeSelectorCard mode={mode} onModeChange={setMode} />
+      )}
+
+      {/* 6. Mode & Phase Specific Sections */}
       {mode === 'pregnant' ? (
         <>
           <PregnancyTrackerCard week={pregnancyWeek} />
@@ -126,20 +151,7 @@ export default function WomensHealthDetailView() {
         </>
       ) : (
         <>
-          {modulesConfig.womens_ring && (
-            <CycleDialRingCard
-              today={today}
-              selectedDay={selectedDay}
-              cycleLength={cycleLength}
-              periodLength={periodLength}
-              onSelectDay={setSelectedDay}
-              onStartPeriod={handleStartPeriodToday}
-            />
-          )}
-          {modulesConfig.womens_phase && (
-            <CyclePhaseDetailCard day={selectedDay} cycleLength={cycleLength} isToday={selectedDay === today} />
-          )}
-          {modulesConfig.womens_calendar && (
+          {mode === 'track' && modulesConfig.womens_calendar && (
             <CycleCalendarCard
               day={today}
               selectedDay={selectedDay}
@@ -148,55 +160,40 @@ export default function WomensHealthDetailView() {
               onSelectDay={setSelectedDay}
             />
           )}
+
+          <WomensPhaseSections
+            mode={mode}
+            day={selectedDay}
+            cycleLength={cycleLength}
+            periodLength={periodLength}
+            phase={selectedPhase}
+            modulesConfig={modulesConfig}
+            currentFlow={currentFlow}
+            onSelectFlow={setCurrentFlow}
+            conceptionAttempts={conceptionAttempts}
+            onToggleAttempt={handleToggleAttempt}
+            protectionMethod={protectionMethod}
+            onSelectProtectionMethod={setProtectionMethod}
+            lutealPrepState={lutealPrepState}
+            onToggleLutealPrep={handleToggleLutealPrep}
+            pmsIntensity={pmsIntensity}
+            onSelectPmsIntensity={setPmsIntensity}
+          />
+
+          {modulesConfig.womens_body_signals && (
+            <CycleBodySignalsCard day={selectedDay} cycleLength={cycleLength} />
+          )}
+
+          <WomensAthleticSections
+            mode={mode}
+            day={selectedDay}
+            cycleLength={cycleLength}
+            modulesConfig={modulesConfig}
+          />
         </>
       )}
 
-      {modulesConfig.womens_mode_selector && (
-        <CycleModeSelectorCard mode={mode} onModeChange={setMode} />
-      )}
-
-      <WomensPhaseSections
-        mode={mode}
-        day={selectedDay}
-        cycleLength={cycleLength}
-        periodLength={periodLength}
-        phase={selectedPhase}
-        modulesConfig={modulesConfig}
-        currentFlow={currentFlow}
-        onSelectFlow={setCurrentFlow}
-        conceptionAttempts={conceptionAttempts}
-        onToggleAttempt={handleToggleAttempt}
-        protectionMethod={protectionMethod}
-        onSelectProtectionMethod={setProtectionMethod}
-        lutealPrepState={lutealPrepState}
-        onToggleLutealPrep={handleToggleLutealPrep}
-        pmsIntensity={pmsIntensity}
-        onSelectPmsIntensity={setPmsIntensity}
-      />
-
-      {mode !== 'pregnant' && modulesConfig.womens_body_signals && (
-        <CycleBodySignalsCard day={selectedDay} cycleLength={cycleLength} />
-      )}
-
-      <WomensAthleticSections
-        mode={mode}
-        day={selectedDay}
-        cycleLength={cycleLength}
-        modulesConfig={modulesConfig}
-      />
-
-      {modulesConfig.womens_video && (
-        <CycleEducationalVideoCard />
-      )}
-
-      {modulesConfig.womens_quick_log && (
-        <CycleSymptomQuickLogCard
-          selectedSymptoms={selectedSymptoms}
-          onToggleSymptom={handleToggleSymptom}
-          onOpenFullLog={() => setShowSymptomModal(true)}
-        />
-      )}
-
+      {/* 7. Daily Supplements Card */}
       {modulesConfig.womens_supplements && (
         <CycleSupplementsCard
           day={selectedDay}
@@ -207,22 +204,47 @@ export default function WomensHealthDetailView() {
         />
       )}
 
+      {/* 8. Care Companion, Red Flags, Log History & Sharing */}
       <WomensCareSections
         modulesConfig={modulesConfig}
         day={selectedDay}
+        cycleLength={cycleLength}
         logs={logs}
+        companions={companions}
+        friends={friends}
         activeLoad={activeLoad}
         onSelectLoad={setActiveLoad}
         onOpenLogFlow={handleOpenEditLog}
         onDeleteLog={handleDeleteLog}
-        onInvite={() => toast(isFa ? 'لینک دعوت اختصاصی کپی شد.' : 'Invite copied.')}
-        onNudge={(to, msg) => toast(isFa ? `پیام به ${to} ارسال شد: ${msg}` : 'Nudge sent.')}
+        onInvite={handleInviteCompanion}
+        onNudge={handleNudgeFriend}
         onOpenAskHelp={() => setShowAskHelpModal(true)}
       />
 
+      {/* 9. Regularity Statistics (if not pregnant) */}
       {mode !== 'pregnant' && modulesConfig.womens_regularity && (
         <CycleRegularityCard />
       )}
+
+      {/* 10. Educational Video Card */}
+      {modulesConfig.womens_video && (
+        <CycleEducationalVideoCard />
+      )}
+
+      {/* 11. Floating Cycle Simulation Button (matching Flutter CycleTestButton) */}
+      <button
+        type="button"
+        onClick={() => setShowTestModal(true)}
+        className="fixed end-4 bottom-20 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/90 dark:bg-slate-800/95 hover:bg-slate-900 text-white shadow-xl backdrop-blur-md border border-white/10 active:scale-95 transition-all text-[11px] font-extrabold cursor-pointer"
+        aria-label={isFa ? 'شبیه‌ساز و پرش چرخه' : 'Cycle Simulator'}
+      >
+        <Icon name="tune" size={14} className="text-white" />
+        <span>{`روز ${toPersianDigits(selectedDay)}`}</span>
+        <span
+          className="w-2 h-2 rounded-full shrink-0"
+          style={{ backgroundColor: selectedPhase?.color || '#FF4D6D' }}
+        />
+      </button>
 
       <WomensModals state={state} />
     </div>

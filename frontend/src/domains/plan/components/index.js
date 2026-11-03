@@ -6,3 +6,6 @@
 //   import { PlanImportModal, QueueRow } from '../components/plan'
 export { default as PlanImportModal } from './PlanImportModal.jsx'
 export { default as QueueRow } from './QueueRow.jsx'
+export { default as TextToRoutineTab } from './text-parser/TextToRoutineTab.jsx'
+export { default as TextToRoutineSheet } from './text-parser/TextToRoutineSheet.jsx'
+export { default as PlanRoutineUpdateNudgeCard } from './PlanRoutineUpdateNudgeCard.jsx'

@@ -206,7 +206,7 @@ export default function AdminOverviewTab({
               </div>
             ) : (
               <div className="adm-empty" style={{ textAlign: 'center', padding: '30px 10px' }}>
-                <div style={{ fontSize: 28, marginBottom: 8, opacity: 0.5 }}>🏋️‍♂️</div>
+                <Icon name="activity" size={32} style={{ color: 'var(--label-3)', opacity: 0.5, marginBottom: 8 }} />
                 <div style={{ fontWeight: 700, color: 'var(--label-2)' }}>هم‌اکنون کاربری در حال تمرین فعال نیست.</div>
                 <div style={{ fontSize: 12, color: 'var(--label-3)', marginTop: 4 }}>
                   با شروع جلسه تمرینی توسط هر کاربر، وضعیت و تمرین جاری در این بخش به نمایش درمی‌آید.
@@ -218,7 +218,7 @@ export default function AdminOverviewTab({
           {/* Quick System Diagnostics */}
           <div className="card" style={{ margin: 0, padding: 20 }}>
             <h2 style={{ margin: '0 0 14px', fontSize: 16 }}>توزیع پلتفرم و وضعیت پایگاه داده</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 12 }}>
               <div style={{ padding: 14, borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--sep)' }}>
                 <div style={{ fontSize: 11.5, color: 'var(--label-3)', fontWeight: 700 }}>تعداد کل تمرینات ثبت‌شده</div>
                 <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--label)', marginTop: 4 }}>

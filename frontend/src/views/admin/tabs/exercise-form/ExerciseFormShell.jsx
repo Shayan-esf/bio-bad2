@@ -14,7 +14,7 @@ export default function ExerciseFormShell({ existing, activeTab, onSelectTab, on
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 16,
+        padding: '12px 8px',
         direction: 'rtl',
       }}
       onClick={onClose}
@@ -23,7 +23,7 @@ export default function ExerciseFormShell({ existing, activeTab, onSelectTab, on
         style={{
           width: '100%',
           maxWidth: 780,
-          maxHeight: '92vh',
+          maxHeight: '94dvh',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -103,10 +103,12 @@ export default function ExerciseFormShell({ existing, activeTab, onSelectTab, on
             display: 'flex',
             background: 'var(--surface-2)',
             padding: '6px 8px',
-            margin: '14px 20px 0',
+            margin: '12px 14px 0',
             borderRadius: 12,
             border: '1px solid var(--sep)',
             gap: 6,
+            overflowX: 'auto',
+            scrollbarWidth: 'none',
           }}
         >
           {[

@@ -184,8 +184,26 @@ export function getMergedProfile(S, user = null) {
 /**
  * Universal Synchronizer: pushes updates to useStore, useCompanionStore, goals, and nutrition
  */
-export function syncProfileFields(updates = {}, updateFn = null) {
-  if (!updates || typeof updates !== 'object') return
+export function syncProfileFields(rawUpdates = {}, updateFn = null) {
+  if (!rawUpdates || typeof rawUpdates !== 'object') return
+
+  // Normalize aliases so field keys from sheets/components always map to canonical keys
+  const updates = { ...rawUpdates }
+  if (updates.height !== undefined && updates.heightCm === undefined) updates.heightCm = updates.height
+  if (updates.weight !== undefined && updates.weightKg === undefined) updates.weightKg = updates.weight
+  if (updates.targetWeight !== undefined && updates.targetWeightKg === undefined) updates.targetWeightKg = updates.targetWeight
+  if (updates.pace !== undefined && updates.weightLossPace === undefined) updates.weightLossPace = updates.pace
+  if (updates.calories !== undefined && updates.dailyCalories === undefined) updates.dailyCalories = updates.calories
+  if (updates.water !== undefined && updates.dailyWaterMl === undefined) updates.dailyWaterMl = updates.water
+  if (updates.steps !== undefined && updates.dailySteps === undefined) updates.dailySteps = updates.steps
+  if (updates.dailyActivity !== undefined && updates.dailyActivityLevel === undefined) updates.dailyActivityLevel = updates.dailyActivity
+  if (updates.workoutDays !== undefined && updates.workoutDaysPerWeek === undefined) updates.workoutDaysPerWeek = updates.workoutDays
+  if (updates.duration !== undefined && updates.sessionDurationMinutes === undefined) updates.sessionDurationMinutes = updates.duration
+  if (updates.intensity !== undefined && updates.workoutIntensity === undefined) updates.workoutIntensity = updates.intensity
+  if (updates.cooking !== undefined && updates.cookingPreference === undefined) updates.cookingPreference = updates.cooking
+  if (updates.variety !== undefined && updates.mealVariety === undefined) updates.mealVariety = updates.variety
+  if (updates.waist !== undefined && updates.waistCm === undefined) updates.waistCm = updates.waist
+  if (updates.wrist !== undefined && updates.wristCm === undefined) updates.wristCm = updates.wrist
 
   const store = useStore.getState()
   const update = updateFn || store.update
@@ -229,6 +247,9 @@ export function syncProfileFields(updates = {}, updateFn = null) {
 
       // Prepare profile payload
       const profileUpdates = {
+        ...(updates.fullName ? { fullName: updates.fullName } : {}),
+        ...(updates.phone !== undefined ? { phone: updates.phone } : {}),
+        ...(updates.email !== undefined ? { email: updates.email } : {}),
         ...(updates.gender ? { gender: updates.gender } : {}),
         ...(updates.age ? { age: Number(updates.age) } : {}),
         ...(updates.birthDate ? { birthDate: updates.birthDate } : {}),
@@ -243,6 +264,8 @@ export function syncProfileFields(updates = {}, updateFn = null) {
         ...(updates.fitnessLevel ? { trainingLevel: updates.fitnessLevel } : {}),
         ...(updates.sessionDurationMinutes ? { sessionDurationMinutes: Number(updates.sessionDurationMinutes), sessionDuration: Number(updates.sessionDurationMinutes) } : {}),
         ...(updates.focusMuscles ? { focusMuscles: updates.focusMuscles } : {}),
+        ...(updates.previousJourney ? { previousJourney: updates.previousJourney } : {}),
+        ...(updates.workoutIntensity ? { workoutIntensity: updates.workoutIntensity } : {}),
         ...(updates.injuries ? { injuryZones: updates.injuries, hasInjuries: updates.injuries.length > 0 } : {}),
         ...(updates.dietaryStyle ? { dietaryStyle: updates.dietaryStyle } : {}),
         ...(updates.allergies ? { allergies: updates.allergies } : {}),
@@ -254,6 +277,8 @@ export function syncProfileFields(updates = {}, updateFn = null) {
         ...(updates.householdSize ? { householdSize: Number(updates.householdSize) } : {}),
         ...(updates.inWorkoutCues ? { inWorkoutCues: updates.inWorkoutCues } : {}),
         ...(updates.healthSyncEnabled !== undefined ? { healthSyncEnabled: Boolean(updates.healthSyncEnabled) } : {}),
+        ...(updates.avatarId ? { avatarId: updates.avatarId } : {}),
+        ...(updates.photoUrl !== undefined ? { photoUrl: updates.photoUrl } : {}),
         ...(updates.mascotName ? { mascotName: updates.mascotName } : {}),
         ...(updates.mascotColor ? { mascotColor: updates.mascotColor } : {}),
         ...(updates.waistCm !== undefined || updates.wristCm !== undefined ? {
@@ -267,6 +292,20 @@ export function syncProfileFields(updates = {}, updateFn = null) {
 
       const nextS = withProfileUpdated(s, profileUpdates)
       Object.assign(s, nextS)
+
+      // Also record latest weigh-in into bodyweight history
+      if (updates.weightKg && Array.isArray(s.bodyweight)) {
+        const iso = new Date().toISOString().slice(0, 10)
+        const wVal = Number(updates.weightKg)
+        const ex = s.bodyweight.find(b => b.d === iso)
+        if (ex) {
+          ex.w = wVal
+          ex.t = Date.now()
+        } else {
+          s.bodyweight.push({ d: iso, w: wVal, t: Date.now() })
+        }
+        s.bodyweight.sort((a, b) => (a.d < b.d ? -1 : 1))
+      }
 
       // Sync S.goals
       s.goals = {

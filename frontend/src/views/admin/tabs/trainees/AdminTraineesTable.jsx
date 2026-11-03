@@ -17,7 +17,7 @@ export default function AdminTraineesTable({ trainees = [], onEdit, onCompare, o
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right', fontSize: 12 }}>
           <thead>
-            <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--sep)', color: 'var(--label-2)', fontWeight: 700 }}>
+            <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--sep)', color: 'var(--label-2)', fontWeight: 700, whiteSpace: 'nowrap' }}>
               <th style={{ padding: '12px 16px' }}>ورزشکار / شاگرد</th>
               <th style={{ padding: '12px 14px' }}>مربی مسئول</th>
               <th style={{ padding: '12px 14px' }}>برنامه فعال و پیشرفت دوره</th>

@@ -48,7 +48,7 @@ export default function ExerciseCatalogList({
         </div>
       ) : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 14 }}>
             {visibleList.map(ex => {
               const isAdminEx = adminIds.has(ex.id) || isCustomEx(ex)
               const faName = ex.nameFa || ex.fa || exerciseNameFor(ex, false)

@@ -29,6 +29,9 @@ import CycleSharingCard from './CycleSharingCard.jsx'
 import CycleLogCard from './CycleLogCard.jsx'
 import CycleModulesConfigModal from './CycleModulesConfigModal.jsx'
 import PregnancyDetailedCards from './PregnancyDetailedCards.jsx'
+import PregnancyDetailsCard from './PregnancyDetailsCard.jsx'
+import PregnancyTrackerCard from './PregnancyTrackerCard.jsx'
+import CyclePreviewDialog from './CyclePreviewDialog.jsx'
 import { CYCLE_PHASES, DEFAULT_WOMENS_MODULES } from '../../lib/womens/womens-model.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -70,10 +73,9 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('روز ۲ پریود')
-    expect(text).toContain('۳ روز تقریبی تا پایان')
+    expect(text).toContain('روزهای پریود')
     expect(text).toContain('متوسط')
-    expect(text).toContain('شدید')
+    expect(text).toContain('زیاد')
   })
 
   it('renders CycleFertileWindowCard with peak ovulation window', () => {
@@ -83,9 +85,7 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('پنجره باروری')
-    expect(text).toContain('اوج تخمک‌گذاری: روز ۱۴')
-    expect(text).toContain('اقدام به بارداری')
+    expect(text).toContain('پنجره‌ی باروری')
   })
 
   it('renders CycleTrainingLoadCard with load ceilings', () => {
@@ -95,9 +95,7 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('سقف بار تمرینی')
-    expect(text).toContain('فاز فعلی')
-    expect(text).toContain('۸۵٪')
+    expect(text).toContain('سقف فشار امروز')
   })
 
   it('renders CycleModeSelectorCard and handles selection', () => {
@@ -119,15 +117,15 @@ describe('WomensDetails modular cards', () => {
     act(() => {
       root.render(
         <CycleSymptomQuickLogCard
-          selectedSymptoms={['cramps', 'bloating']}
+          selectedSymptoms={['cramps']}
           onToggleSymptom={onToggle}
         />
       )
     })
     const text = host.textContent
-    expect(text).toContain('۲ نشانه برای امروز ثبت شده')
-    expect(text).toContain('گرفتگی شکمی')
-    expect(text).toContain('احساس نفخ')
+    expect(text).toContain('امروزت چطور بود؟')
+    expect(text).toContain('گرفتگی')
+    expect(text).toContain('ثبت کامل')
   })
 
   it('renders CycleDialCenterReadout with day and phase', () => {
@@ -143,11 +141,8 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('امروز')
     expect(text).toContain('۱۴')
-    expect(text).toContain('/۲۸')
     expect(text).toContain('پنجره تخمک‌گذاری')
-    expect(text).toContain('۱۴ روز تا پریود بعدی')
   })
 
   it('renders CycleDialHeader with step controls', () => {
@@ -187,9 +182,9 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('چرخه فیزیولوژیک من')
+    expect(text).toContain('چرخه‌ی من')
     expect(text).toContain('بازگشت به امروز')
-    expect(text).toContain('ثبت شروع پریود')
+    expect(text).toContain('امروز پریود شدم')
   })
 
   it('renders CycleCalendarCard with 28-day grid', () => {
@@ -206,7 +201,7 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('تقویم چرخه فیزیولوژیک')
+    expect(text).toContain('تقویم چرخه')
     expect(text).toContain('۲۸ روز')
   })
 
@@ -252,8 +247,8 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('آمادگی ورود به دوران قاعدگی')
-    expect(text).toContain('سنجش شدت علائم PMS')
+    expect(text).toContain('آماده‌شدن برای پریود')
+    expect(text).toContain('شدت علائم امروز')
   })
 
   it('renders OvulationConfirmationCard, CycleProtocolCard, and CycleReadinessCard', () => {
@@ -268,8 +263,8 @@ describe('WomensDetails modular cards', () => {
     })
     const text = host.textContent
     expect(text).toContain('تأییدیه تخمک‌گذاری')
-    expect(text).toContain('پروتکل فیزیولوژیک روز')
-    expect(text).toContain('شاخص آمادگی چرخه')
+    expect(text).toContain('دستور امروز')
+    expect(text).toContain('آمادگی امروز برای تمرین')
   })
 
   it('renders CyclePredictionsCard, CycleAdviceCard, and CycleCareCompanionCard', () => {
@@ -283,9 +278,9 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('نقشه راه رویدادهای پیش‌رو')
-    expect(text).toContain('بایدها و نبایدهای فاز')
-    expect(text).toContain('همراه این روزهای شما')
+    expect(text).toContain('روزهای پیش رو')
+    expect(text).toContain('بایدها و نبایدها')
+    expect(text).toContain('همراه این روزها')
   })
 
   it('renders CycleSharingCard and CycleLogCard', () => {
@@ -298,8 +293,8 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('اشتراک‌گذاری چرخه')
-    expect(text).toContain('تاریخچه لاگ‌ها و خوداظهاری')
+    expect(text).toContain('همراهی')
+    expect(text).toContain('تاریخچه خوداظهاری‌ها')
   })
 
   it('renders CycleModulesConfigModal when open', () => {
@@ -327,7 +322,43 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('رشد جنین در هفته ۱۴')
-    expect(text).toContain('پایداری دمای پایه در بارداری')
+    expect(text).toContain('خوب است بدانی — هفته‌ی ۱۴')
+    expect(text).toContain('دمای پوست در بارداری')
+  })
+
+  it('renders PregnancyTrackerCard and PregnancyDetailsCard', () => {
+    act(() => {
+      root.render(
+        <>
+          <PregnancyTrackerCard week={22} day={4} />
+          <PregnancyDetailsCard week={22} dueDate="۲۲ مرداد ۱۴۰۵" selectedTags={['بیماری یا سرماخوردگی']} />
+        </>
+      )
+    })
+    const text = host.textContent
+    expect(text).toContain('دوران بارداری')
+    expect(text).toContain('هفته‌ی ۲۲')
+    expect(text).toContain('و ۴ روز')
+    expect(text).toContain('جزئیات بارداری')
+    expect(text).toContain('۲۲ مرداد ۱۴۰۵')
+    expect(text).toContain('بیماری یا سرماخوردگی')
+  })
+
+  it('renders CyclePreviewDialog arrival notice when open', () => {
+    const onClose = vi.fn()
+    act(() => {
+      root.render(
+        <CyclePreviewDialog isOpen={true} onClose={onClose} />
+      )
+    })
+    const text = host.textContent
+    expect(text).toContain('سلامت و چرخه فیزیولوژیک بانوان')
+    expect(text).toContain('نسخه پیش‌نمایش')
+    expect(text).toContain('مشاهده نسخه آزمایشی بانوان')
+    const btn = host.querySelector('button')
+    act(() => {
+      btn.click()
+    })
+    expect(onClose).toHaveBeenCalled()
   })
 })

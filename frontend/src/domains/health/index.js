@@ -246,6 +246,16 @@ export {
   requestHealthKitPermissions,
   syncHealthKitVitalsToBackend
 } from './platform/healthkit.js'
+export {
+  fetchWomensData,
+  updateWomensData,
+  saveWomensLog,
+  deleteWomensLog,
+  startPeriodTodayApi,
+  updateWomensCompanions,
+  sendWomensNudge,
+  resetWomensData
+} from './platform/womens-api.js'
 
 
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { workoutDetailSheet, calendarSheet, dayOverrideSheet, bwDeltaColor, weighInsSheet } from '@app/sheets.jsx'
 import { lastBW, streakWeeks, workoutDay, workoutAt } from '../../../workout/lib/history/history.js'
@@ -8,10 +8,12 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import Icon from '@shared/ui/Icon.jsx'
 import Heatmap from '@shared/ui/charts/Heatmap.jsx'
+import ActivityStatsDetailModal from '../../dialogs/ActivityStatsDetailModal.jsx'
 
 export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta30 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const streak = streakWeeks(S)
+  const [detailStatKey, setDetailStatKey] = useState(null)
 
   // Split Adherence & Consistency Score (Last 28 Days)
   const adherence = useMemo(() => {
@@ -38,10 +40,19 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
       {/* 4 Summary Stat Tiles */}
       <div className="home-metrics-grid" style={{ marginBottom: 16 }}>
         <div
-          className="metric-stat-card"
-          {...tappable(() => nav('/history'))}
+          className="metric-stat-card cursor-pointer select-none active:scale-[0.98] transition-transform"
+          onClick={() => setDetailStatKey('total')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setDetailStatKey('total')
+            }
+          }}
+          role="button"
+          tabIndex={0}
           style={{ cursor: 'pointer' }}
-          title={isFa ? 'مشاهده تاریخچه کامل' : t('History')}
+          title={isFa ? 'مشاهده تحلیل و راهنمای کل جلسات' : t('Workouts')}
+          aria-label={isFa ? 'مشاهده تحلیل و راهنمای کل جلسات' : 'View total workouts analysis'}
         >
           <div className="metric-stat-top">
             <div className="metric-stat-icon-wrap blue">
@@ -59,10 +70,19 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
         </div>
 
         <div
-          className="metric-stat-card"
-          {...tappable(() => nav('/history'))}
+          className="metric-stat-card cursor-pointer select-none active:scale-[0.98] transition-transform"
+          onClick={() => setDetailStatKey('month')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setDetailStatKey('month')
+            }
+          }}
+          role="button"
+          tabIndex={0}
           style={{ cursor: 'pointer' }}
-          title={isFa ? 'جلسات ماه جاری' : t('This month')}
+          title={isFa ? 'مشاهده تحلیل جلسات ماه جاری' : t('This month')}
+          aria-label={isFa ? 'مشاهده تحلیل جلسات ماه جاری' : 'View this month workouts analysis'}
         >
           <div className="metric-stat-top">
             <div className="metric-stat-icon-wrap green">
@@ -79,7 +99,21 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
           </div>
         </div>
 
-        <div className="metric-stat-card">
+        <div
+          className="metric-stat-card cursor-pointer select-none active:scale-[0.98] transition-transform"
+          onClick={() => setDetailStatKey('adherence')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setDetailStatKey('adherence')
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          style={{ cursor: 'pointer' }}
+          title={isFa ? 'مشاهده تحلیل پیوستگی و وفاداری' : 'View adherence analysis'}
+          aria-label={isFa ? 'مشاهده تحلیل پیوستگی و وفاداری' : 'View adherence analysis'}
+        >
           <div className="metric-stat-top">
             <div className="metric-stat-icon-wrap orange">
               <Icon name="flame" />
@@ -96,10 +130,19 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
         </div>
 
         <div
-          className="metric-stat-card"
-          {...tappable(() => weighInsSheet())}
+          className="metric-stat-card cursor-pointer select-none active:scale-[0.98] transition-transform"
+          onClick={() => setDetailStatKey('weight')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setDetailStatKey('weight')
+            }
+          }}
+          role="button"
+          tabIndex={0}
           style={{ cursor: 'pointer' }}
-          title={isFa ? 'مشاهده تاریخچه وزن' : t('All weigh-ins')}
+          title={isFa ? 'مشاهده تحلیل تغییرات وزن' : t('All weigh-ins')}
+          aria-label={isFa ? 'مشاهده تحلیل تغییرات وزن' : 'View weight analysis'}
         >
           <div className="metric-stat-top">
             <div className="metric-stat-icon-wrap purple">
@@ -124,6 +167,21 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
           </div>
         </div>
       </div>
+
+      {/* 3D Multi-State Character & Activity Stats Insights Modal */}
+      <ActivityStatsDetailModal
+        isOpen={Boolean(detailStatKey)}
+        initialStatKey={detailStatKey || 'total'}
+        workouts={workouts}
+        monthW={monthW}
+        adherence={adherence}
+        streak={streak}
+        bwDelta30={bwDelta30}
+        unit={S.unit || 'kg'}
+        onClose={() => setDetailStatKey(null)}
+        onNavigateHistory={() => nav('/history')}
+        onOpenWeighIns={() => weighInsSheet()}
+      />
 
       {/* 52-week Activity Heatmap Card */}
       <div className="card card-activity card-spec">

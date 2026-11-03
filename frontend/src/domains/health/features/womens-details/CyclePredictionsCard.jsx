@@ -1,77 +1,71 @@
+import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { UPCOMING_MILESTONES } from '../../lib/womens/womens-model.js'
+import { upcomingMilestonesFor } from '../../lib/womens/womens-model.js'
 
 /**
- * CyclePredictionsCard
- * Upcoming milestones in the cycle: ovulation, PMS start, next period countdown.
+ * CyclePredictionsCard («روزهای پیش رو»)
+ * 1:1 port of Flutter `CyclePredictionsCard` from `cycle_cards.dart`.
+ * Displays upcoming milestones ahead in the active cycle, days remaining,
+ * milestone icons and day markers.
  */
 export default function CyclePredictionsCard({
   day = 14
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const upcoming = UPCOMING_MILESTONES.filter((m) => m.day >= day)
+  const upcoming = useMemo(() => upcomingMilestonesFor(day), [day])
 
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div>
-          <h4 className="text-[13.5px] font-extrabold text-[#0A090A] dark:text-white m-0">
-            {isFa ? 'پیش‌بینی روزهای آینده' : 'Upcoming Milestones'}
-          </h4>
-          <span className="text-[10px] text-[#777677] dark:text-slate-400">
-            {isFa ? 'رویدادهای پیش‌رو در چرخه جاری' : 'Forecast of key physiological events'}
-          </span>
-        </div>
-        <Icon name="calendar" size={16} className="text-slate-400" />
-      </div>
+      {/* 1. Header */}
+      <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0 mb-3">
+        {isFa ? 'روزهای پیش رو' : 'Upcoming Milestones'}
+      </h4>
 
-      {/* Milestones List */}
-      <div className="space-y-2">
-        {upcoming.length === 0 ? (
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 m-0 py-2 text-center">
-            {isFa ? 'چرخه جاری به پایان رسیده است؛ با ثبت پریود چرخه جدید آغاز می‌شود.' : 'Cycle completed.'}
-          </p>
-        ) : (
-          upcoming.slice(0, 4).map((m) => {
-            const diff = m.day - day
-            return (
+      {/* 2. Empty state or List */}
+      {upcoming.length === 0 ? (
+        <p className="text-[11.5px] leading-[1.8] text-[#777677] dark:text-slate-400 m-0 py-2">
+          {isFa
+            ? 'چرخه به انتهای خود رسیده؛ با شروع پریود، چرخه‌ی تازه ثبت می‌شود.'
+            : 'Cycle reached its end; new cycle will start with the next period.'}
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {upcoming.map((m) => (
+            <div key={m.id} className="flex items-center gap-2.5">
+              {/* Rounded icon box */}
               <div
-                key={m.id}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-white/5 flex items-center justify-between"
+                className="w-[38px] h-[38px] rounded-[13px] flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: `${m.color}1F`,
+                  color: m.color
+                }}
               >
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: `${m.color}15`, color: m.color }}
-                  >
-                    <Icon name={m.icon || 'circle'} size={14} />
-                  </div>
-                  <div>
-                    <span className="text-[11.5px] font-extrabold text-[#0A090A] dark:text-white block">
-                      {m.title}
-                    </span>
-                    <span className="text-[9.5px] text-[#777677] dark:text-slate-400">
-                      {isFa ? `روز ${toPersianDigits(m.day)} چرخه` : `Day ${m.day}`}
-                    </span>
-                  </div>
-                </div>
+                <Icon name={m.icon || 'circle'} size={18} />
+              </div>
 
-                <span
-                  className="text-[11px] font-extrabold px-2.5 py-1 rounded-lg"
-                  style={{ backgroundColor: `${m.color}15`, color: m.color }}
-                >
-                  {diff === 0
-                    ? isFa ? 'امروز' : 'Today'
-                    : isFa ? `${toPersianDigits(diff)} روز دیگر` : `in ${diff} days`}
+              {/* Title & Cycle Day */}
+              <div className="flex-1 min-w-0">
+                <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white truncate block">
+                  {m.title}
+                </span>
+
+                <span className="text-[9.5px] text-[#777677] dark:text-slate-400 block mt-0.5">
+                  {isFa ? `روز ${toPersianDigits(m.day)} چرخه` : `Day ${m.day} of cycle`}
                 </span>
               </div>
-            )
-          })
-        )}
-      </div>
+
+              {/* Days left pill badge */}
+              <div className="px-2.5 py-1.5 rounded-[10px] bg-[var(--surface-2,#F7F7F7)] dark:bg-slate-800/60 text-[#0A090A] dark:text-white shrink-0">
+                <span className="text-[10px] font-extrabold">
+                  {isFa ? `${toPersianDigits(m.daysLeft)} روز دیگر` : `${m.daysLeft} days away`}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

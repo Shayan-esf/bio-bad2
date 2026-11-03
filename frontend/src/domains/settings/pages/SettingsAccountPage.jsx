@@ -12,6 +12,7 @@ import { ServerSyncSection, KeptChangesRows, passkeySignIn, showsConnection, sho
 import { PasswordRow, openPasswordSignIn, openPasswordRegister, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem } from '@domains/auth/index.js'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
 import { profileOf, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
+import { syncProfileFields } from '@shared/lib/profile/profile-sync.js'
 import ProfileSettingsHub from '../components/ProfileSettingsHub.jsx'
 import AccountInfoSheet from '../components/AccountInfoSheet.jsx'
 import { HealthConnectModalSheet } from '@domains/health/index.js'
@@ -133,11 +134,11 @@ export function SettingsAccountPage({
         currentPhoto={p.photoUrl}
         isFa={lang === 'fa'}
         onSelect={avatarId => {
-          update(s => withProfileUpdated(s, { avatarId, photoUrl: '' }))
+          syncProfileFields({ avatarId, photoUrl: '' }, update)
           toast(lang === 'fa' ? 'آواتار ورزشی انتخاب شد' : 'Character avatar selected')
         }}
         onSelectPhoto={photoUrl => {
-          update(s => withProfileUpdated(s, { photoUrl }))
+          syncProfileFields({ photoUrl }, update)
           toast(lang === 'fa' ? 'تصویر شخصی ذخیره شد' : 'Custom photo saved')
         }}
         close={close}

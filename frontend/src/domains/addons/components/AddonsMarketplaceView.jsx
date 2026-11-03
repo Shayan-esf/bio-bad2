@@ -17,8 +17,11 @@ import {
   isAddonActive,
   activateAddon,
   activeAddonsCount,
+  canAccessAddon,
   ADDON_STATUS,
 } from '@domains/addons/lib/addon-store.js'
+import { effectiveSubscription } from '@domains/subscription/index.js'
+import AddonSubscriptionModal from './AddonSubscriptionModal.jsx'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 
 export default function AddonsMarketplaceView() {
@@ -30,6 +33,8 @@ export default function AddonsMarketplaceView() {
 
   const user = useStore(s => s.user)
   const isAdmin = Boolean(user?.admin || isLocalhost())
+  const currentSub = useMemo(() => effectiveSubscription(S?.subscription), [S?.subscription])
+  const [blockedAddon, setBlockedAddon] = useState(null)
 
   const allAddons = useMemo(() => {
     return BIOPOD_ADDONS.filter(a => isAdmin || a.id !== 'readiness_recovery')
@@ -49,8 +54,12 @@ export default function AddonsMarketplaceView() {
     return recommendedAddons().filter(a => isAdmin || a.id !== 'readiness_recovery')
   }, [isAdmin])
 
-  // Click on Addon card: opens full introduction & presenter page
+  // Click on Addon card: opens full introduction & presenter page, or sub modal if locked
   const handleSelectAddon = addon => {
+    if (!isAdmin && !canAccessAddon(currentSub.tier, addon)) {
+      setBlockedAddon(addon)
+      return
+    }
     nav(`/addons/${addon.id}`)
   }
 
@@ -62,8 +71,8 @@ export default function AddonsMarketplaceView() {
       nav(`/addons/${addon.id}`)
       return
     }
-    if (addon.access !== 'free') {
-      nav(`/addons/${addon.id}`)
+    if (!isAdmin && !canAccessAddon(currentSub.tier, addon)) {
+      setBlockedAddon(addon)
       return
     }
     activateAddon(update, addon.id, toast, isFa)
@@ -237,6 +246,7 @@ export default function AddonsMarketplaceView() {
                   addon={addon}
                   S={S}
                   isFa={isFa}
+                  hasAccess={isAdmin || canAccessAddon(currentSub.tier, addon)}
                   onSelect={() => handleSelectAddon(addon)}
                   onQuickActivate={e => handleQuickActivate(e, addon)}
                 />
@@ -386,6 +396,7 @@ export default function AddonsMarketplaceView() {
                         addon={addon}
                         S={S}
                         isFa={isFa}
+                        hasAccess={isAdmin || canAccessAddon(currentSub.tier, addon)}
                         onSelect={() => handleSelectAddon(addon)}
                         onQuickActivate={e => handleQuickActivate(e, addon)}
                       />
@@ -407,6 +418,14 @@ export default function AddonsMarketplaceView() {
           </div>
         </>
       )}
+
+      {/* 9. Addon Subscription & Profile Bonus Modal */}
+      <AddonSubscriptionModal
+        addon={blockedAddon}
+        isOpen={Boolean(blockedAddon)}
+        onClose={() => setBlockedAddon(null)}
+        isFa={isFa}
+      />
     </div>
   )
 }
@@ -414,7 +433,7 @@ export default function AddonsMarketplaceView() {
 /**
  * Individual Add-on Card in the Shelf
  */
-function AddonMarketCard({ addon, S, isFa, onSelect, onQuickActivate }) {
+function AddonMarketCard({ addon, S, isFa, hasAccess = true, onSelect, onQuickActivate }) {
   const status = addonStatusOf(S, addon.id)
   const isActive = status === ADDON_STATUS.active
   const isDisabled = status === ADDON_STATUS.disabled
@@ -472,6 +491,8 @@ function AddonMarketCard({ addon, S, isFa, onSelect, onQuickActivate }) {
               ? 'bg-[#10B981]/15 text-[#059669] border border-[#10B981]/30 hover:bg-[#10B981]/25'
               : isDisabled
               ? 'bg-[var(--surface-3)] text-[var(--label-2)] border border-[var(--sep)]'
+              : !hasAccess
+              ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm hover:from-purple-500 hover:to-indigo-500'
               : 'bg-[#0284C7] text-white hover:bg-[#0369A1] shadow-sm'
           }`}
         >
@@ -482,6 +503,11 @@ function AddonMarketCard({ addon, S, isFa, onSelect, onQuickActivate }) {
             </>
           ) : isDisabled ? (
             <span>{isFa ? 'غیرفعال' : 'Disabled'}</span>
+          ) : !hasAccess ? (
+            <>
+              <Icon name="lock" style={{ fontSize: 10 }} />
+              <span>{isFa ? accessMeta.action : accessMeta.action}</span>
+            </>
           ) : (
             <span>{isFa ? accessMeta.action : accessMeta.action}</span>
           )}

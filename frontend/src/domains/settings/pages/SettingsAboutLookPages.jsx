@@ -257,7 +257,7 @@ export function HealthConnectCard({ S, toast, update }) {
 export function SettingsLookPage({ S, update, user }) {
   return <>
     <Section footer={DEMO || MOBILE || !user ? undefined : t('synced with your profile')}>
-      <Row icon="moon" iconTint="var(--indigo)" title={t('Theme')}>
+      {/* <Row icon="moon" iconTint="var(--indigo)" title={t('Theme')}>
         <Segmented
           className="seg-inline seg-theme"
           options={[
@@ -268,7 +268,7 @@ export function SettingsLookPage({ S, update, user }) {
           value={S.theme || 'light'}
           onChange={v => update(s => { s.theme = v })}
         />
-      </Row>
+      </Row> */}
       <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
         <span className="lrow-i" style={{ '--tint': 'var(--purple)' }}><Icon name="palette" /></span>
         <span className="lrow-m"><span className="lrow-t">{t('Accent color')}</span></span>

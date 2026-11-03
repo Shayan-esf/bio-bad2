@@ -5,6 +5,7 @@ import { filterCoaches } from './coach-admin-filters.js'
 export function useCoachesDirectory({ toast }) {
   // Coaches state
   const [coaches, setCoaches] = useState([])
+  const [coachUsers, setCoachUsers] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -14,6 +15,7 @@ export function useCoachesDirectory({ toast }) {
       setLoading(true)
       const res = await api('/api/admin/coaches')
       if (res?.coaches) setCoaches(res.coaches)
+      if (res?.coachUsers) setCoachUsers(res.coachUsers)
     } catch (err) {
       toast(err.message || 'خطا در بارگذاری لیست مربیان')
     } finally {
@@ -71,7 +73,7 @@ export function useCoachesDirectory({ toast }) {
   const filteredCoaches = filterCoaches(coaches, search, statusFilter)
 
   return {
-    coaches, loading, search, setSearch, statusFilter, setStatusFilter,
+    coaches, coachUsers, loading, search, setSearch, statusFilter, setStatusFilter,
     loadCoaches, filteredCoaches, toggleDedicatedSheet, toggleVerifyCoach, deleteCoach,
   }
 }

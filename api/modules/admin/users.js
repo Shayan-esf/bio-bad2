@@ -78,6 +78,8 @@ export function adminUsersRoutes({
           bannedBy: u.bannedBy || null,
           admin: isAdmin(u), invitedBy: u.invitedBy || null,
           badge: u.badge || null,
+          role: u.role || (u.isCoach ? 'coach' : 'athlete'),
+          isCoach: !!u.isCoach || u.role === 'coach',
           // Only on an instance with password sign-in: whether they have one, and until when an
           // unused reset code is good.
           ...(PASSWORD_LOGIN ? { password: hasPassword(u), email: u.email || null, resetUntil: u.pwReset?.exp > Date.now() ? u.pwReset.exp : null } : {})
