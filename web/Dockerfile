@@ -9,21 +9,28 @@
 # module-resolution errors.
 FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 # The frontend sits at /app/frontend, not /app: the Coach's runtime-neutral core lives in
-# api/coach/core and is imported from frontend/src as ../../../api/coach/core/*, so the two
-# have to keep the same relative position they have in the repository. Copying frontend/ alone
-# is exactly what made the v1.2.15 web image fail to build.
+# api/modules/coach/core and is imported from frontend/src through the @server alias (../api/),
+# so the two have to keep the same relative position they have in the repository. Copying
+# frontend/ alone is exactly what made the v1.2.15 web image fail to build.
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json* ./
 # --ignore-scripts: the web image only needs `vite build`; the one heavy postinstall in this tree
 # (@capacitor/assets -> sharp, a libvips download from GitHub) is for drawing app icons and has
 # timed out on the shared runners — a lockfile-ignoring `npm install` fallback is no answer to that.
 RUN npm ci --ignore-scripts
-COPY api/coach/core/ /app/api/coach/core/
-# vite.config.js registers the calories dev middleware from api/calories/csv-loader.js, and
+# The backend cleanup moved these under api/modules/; the frontend's @server alias points at
+# ../api/, so the repository's api/modules/… position must be reproduced under /app/api.
+COPY api/modules/coach/core/ /app/api/modules/coach/core/
+# coach/core imports the exercise library (../../exercises/library.js), which is bundled into
+# the phone build through the same @server alias.
+COPY api/modules/exercises/library.js api/modules/exercises/library-data.js /app/api/modules/exercises/
+# vite.config.js registers the calories dev middleware from api/modules/calories/csv-loader.js, and
 # Vite resolves that import while loading the config — even for `vite build`, where the
-# middleware never runs. The file reads its CSVs lazily, so this one module is all the build
-# stage needs to resolve; without it the web image dies with UNRESOLVED_IMPORT.
-COPY api/calories/csv-loader.js /app/api/calories/csv-loader.js
+# middleware never runs. The chain csv-loader → food-index → csv-parse → kernel/log has to
+# resolve too; the CSVs themselves are read lazily, so api/modules/calories/data stays out of
+# the build stage. Without these the web image dies with UNRESOLVED_IMPORT.
+COPY api/modules/calories/csv-loader.js api/modules/calories/food-index.js api/modules/calories/csv-parse.js /app/api/modules/calories/
+COPY api/kernel/log.js /app/api/kernel/log.js
 COPY frontend/ ./
 # Which build this is, shown in the app as "1.3.8+<build>" next to the version. Without it every
 # image built between two releases calls itself the same thing, and "which build are you running?"
