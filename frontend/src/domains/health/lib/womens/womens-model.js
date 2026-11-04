@@ -4,6 +4,8 @@
  * Combines Health Connect telemetry with local logging & physiological models.
  */
 
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+
 export const CYCLE_PALETTE = {
   ink: '#0A090A',
   muted: '#777677',

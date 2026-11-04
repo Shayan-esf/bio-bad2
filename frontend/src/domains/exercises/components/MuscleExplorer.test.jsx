@@ -71,6 +71,23 @@ describe('MuscleExplorer equipment chips filter directly without redundant body-
   })
 })
 
+describe('MuscleExplorer muscle priority', () => {
+  // The chest map counts a triceps dip because the chest assists it. Listing it among the
+  // presses read as "chest is not the priority of these exercises" — so assists go last.
+  it('lists every lift built for the muscle before the ones where it only assists', () => {
+    const host = render()
+    act(() => { muscleChip(host, 'Chest').click() })
+    const machine = chipByText(host, 'leverage machine')
+    expect(machine, 'machine chip should be offered').toBeTruthy()
+    act(() => { machine.click() })
+    const labels = [...host.querySelectorAll('.list .item .ss')]
+      .map(el => el.textContent.split('·')[0].trim())
+    expect(labels).toContain('Primary target')
+    expect(labels).toContain('Also trains')
+    expect(labels.lastIndexOf('Primary target')).toBeLessThan(labels.indexOf('Also trains'))
+  })
+})
+
 describe('MuscleExplorer search: the × and live count the Library has (#338)', () => {
   function type(el, value) {
     Object.getOwnPropertyDescriptor(el.constructor.prototype, 'value').set.call(el, value)

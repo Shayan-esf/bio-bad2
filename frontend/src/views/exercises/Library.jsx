@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { EXDB, BODYPARTS, allExercises, equipmentOf, searchExercises, similarExercises, loadServerExercises, subscribeServerExercises } from '@domains/exercises/lib/exercises.js'
 import { activeProfile, exAvailable } from '@domains/exercises/lib/equipment.js'
+import { musclesForBodyParts, partitionByPrimaryMuscle } from '@domains/exercises/lib/muscles.js'
 import { tn, t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useRevealActiveChip } from '@shared/hooks/use-sheet-keyboard.js'
@@ -138,7 +139,10 @@ export default function ExercisesView() {
   const eqFiltered = (onlyAvailable && !isFilteringProfile) ? base.filter(e => exAvailable(S, e)) : base
   const finalFiltered = effectiveEqs.length ? eqFiltered.filter(e => e.eq && effectiveEqs.includes(e.eq)) : eqFiltered
   const favFiltered = onlyFavs ? finalFiltered.filter(e => isFav(S, e.id)) : finalFiltered
-  const f = sortFavouritesFirst(favFiltered, S)
+  // A muscle filter asks "does this lift work that muscle": the lifts built for it lead and the
+  // ones where it only assists go to the end. Favourites still come first inside each group.
+  const [movers, helpers] = partitionByPrimaryMuscle(favFiltered, musclesForBodyParts(effectiveBps))
+  const f = [...sortFavouritesFirst(movers, S), ...sortFavouritesFirst(helpers, S)]
 
   useRevealActiveChip(bpStrip, bp)
   useRevealActiveChip(eqStrip, eq)

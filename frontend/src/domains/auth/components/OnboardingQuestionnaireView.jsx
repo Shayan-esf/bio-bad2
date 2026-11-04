@@ -17,7 +17,9 @@ import { buildTailoredTrialPlan, applyTrialPlanToStore } from '@domains/workout/
 import {
   computeProgressPercent,
   buildOnboardingProfileUpdates,
+  personalFieldErrors,
 } from '../lib/questionnaire-steps.js'
+import { toNumber } from '@shared/lib/validation/fields.js'
 import QuestionnaireStepSpecialty from './onboarding/QuestionnaireStepSpecialty.jsx'
 import QuestionnaireStepSports from './onboarding/QuestionnaireStepSports.jsx'
 import QuestionnaireStepPersonalInfo from './onboarding/QuestionnaireStepPersonalInfo.jsx'
@@ -83,10 +85,24 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
   const [autoAssignRoutines, setAutoAssignRoutines] = useState(true)
 
   // Computed Biometrics
-  const numHeight = Number(heightCm) || 0
-  const numWeight = Number(weightKg) || 0
+  const numHeight = toNumber(heightCm)
+  const numWeight = toNumber(weightKg)
   const bmiInfo = useMemo(() => calculateBMI(numHeight, numWeight), [numHeight, numWeight])
   const bmrValue = useMemo(() => calculateBMR(numHeight, numWeight, gender, birthDate), [numHeight, numWeight, gender, birthDate])
+
+  // Every box of the intake that can hold something that is not what it means, worded as it is
+  // typed. An empty optional is a choice, not a mistake, so it says nothing.
+  const fieldErrors = useMemo(() => personalFieldErrors({
+    firstName,
+    lastName,
+    city,
+    country,
+    specialtyOther: specialties.includes('other') ? specialtyOther : '',
+    experienceYears,
+    birthDate,
+    heightCm,
+    weightKg,
+  }), [firstName, lastName, city, country, specialties, specialtyOther, experienceYears, birthDate, heightCm, weightKg])
 
   // Current Character Details
   const selectedCharacter = useMemo(() => AVATAR_CHARACTERS.find(c => c.id === avatarId) || AVATAR_CHARACTERS[1], [avatarId])
@@ -126,6 +142,11 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
 
   // Handle Complete & Save
   const handleComplete = async () => {
+    // A height of 3000 or a birthday in month 13 is stored, read back into the plan and never
+    // noticed; the boxes say what is wrong with them, so nothing is saved until they are quiet.
+    const firstError = Object.values(fieldErrors)[0]
+    if (firstError) { toast(firstError); return }
+
     const updates = buildOnboardingProfileUpdates({
       firstName,
       lastName,
@@ -156,10 +177,13 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       if (autoAssignRoutines && (!Array.isArray(s.routines) || s.routines.length === 0)) {
         const trialPlan = buildTailoredTrialPlan(updates, s)
         if (trialPlan) {
+          // The third slot is the toast, not an options object — the save below already says its
+          // own line, so this one stays quiet.
           applyTrialPlanToStore(
             fn => { fn(s) },
             trialPlan,
-            { isFa: true, mode: 'merge' }
+            null,
+            true
           )
         }
       }
@@ -240,6 +264,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
               setSpecialties={setSpecialties}
               specialtyOther={specialtyOther}
               setSpecialtyOther={setSpecialtyOther}
+              error={fieldErrors.specialtyOther}
             />
           )}
 
@@ -258,6 +283,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
             <QuestionnaireStepPersonalInfo
               selectedCharacter={selectedCharacter}
               setShowAvatarPickerModal={setShowAvatarPickerModal}
+              errors={fieldErrors}
               firstName={firstName}
               setFirstName={setFirstName}
               lastName={lastName}

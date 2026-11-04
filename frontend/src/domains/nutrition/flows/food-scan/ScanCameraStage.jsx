@@ -24,19 +24,24 @@ export function ScanCameraStage({
 }) {
   return (
     <div className="flex flex-col items-center">
-      <ScanViewfinder
-        videoRef={camera.videoRef}
-        isCameraActive={camera.isCameraActive}
-        cameraError={camera.cameraError}
-        hasTorch={camera.hasTorch}
-        torchOn={camera.torchOn}
-        onToggleTorch={camera.handleToggleTorch}
-        hasZoom={camera.hasZoom}
-        zoomLevel={camera.zoomLevel}
-        onToggleZoom={camera.handleToggleZoom}
-        onFlipCamera={camera.handleFlipCamera}
-        scanMode={scanMode}
-      />
+      {/* Mode first: it decides what the camera is for, so it sits above the preview */}
+      <ScanModeSwitch scanMode={scanMode} onSelectMode={onSelectMode} />
+
+      <div className="mt-3 w-full flex justify-center">
+        <ScanViewfinder
+          videoRef={camera.videoRef}
+          isCameraActive={camera.isCameraActive}
+          cameraError={camera.cameraError}
+          hasTorch={camera.hasTorch}
+          torchOn={camera.torchOn}
+          onToggleTorch={camera.handleToggleTorch}
+          hasZoom={camera.hasZoom}
+          zoomLevel={camera.zoomLevel}
+          onToggleZoom={camera.handleToggleZoom}
+          onFlipCamera={camera.handleFlipCamera}
+          scanMode={scanMode}
+        />
+      </div>
 
       {/* Error message */}
       {errorMsg && (
@@ -45,13 +50,7 @@ export function ScanCameraStage({
         </div>
       )}
 
-      {/* Mode switch */}
-      <ScanModeSwitch
-        scanMode={scanMode}
-        onSelectMode={onSelectMode}
-      />
-
-      {/* Feature 4: Multi-Scan Live Basket Tray (when scanning barcodes) */}
+      {/* Multi-scan tray (barcode mode only) */}
       {scanMode === 'barcode' && cart.length > 0 && (
         <MultiScanBasket
           cart={cart}
@@ -63,7 +62,7 @@ export function ScanCameraStage({
         />
       )}
 
-      {/* Feature 2: Recent Scans Quick-Add Bar */}
+      {/* Recent scans quick-add (barcode mode only; the plate result has its own add panel) */}
       {recentScans.length > 0 && (
         <RecentScansBar recents={recentScans} onAdd={onAddFromRecents} />
       )}
@@ -84,21 +83,9 @@ export function ScanHeader({ scanMode, onClose }) {
     <div className="p-4 border-b border-black/5 dark:border-white/5 flex items-center justify-between">
       <div className="flex items-center gap-3">
         <CardIcon name="camera" tone="emerald" size="md" />
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-[15px] font-black text-[var(--label)] m-0 leading-tight">
-              اسکن هوشمند با دوربین
-            </h2>
-            <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              لوکال و بدون هزینه
-            </span>
-          </div>
-          <p className="text-[11px] text-[var(--label-2)] font-medium mt-0.5">
-            {scanMode === 'barcode'
-              ? 'اسکن چندتایی بارکد، بانک آفلاین و ثبت مشارکتی'
-              : 'تفکیک اجزای بشقاب و تخمین کالری روی گوشی'}
-          </p>
-        </div>
+        <h2 className="text-[15px] font-black text-[var(--label)] m-0 leading-tight">
+          {scanMode === 'barcode' ? 'اسکن بارکد' : 'اسکن بشقاب'}
+        </h2>
       </div>
 
       <button

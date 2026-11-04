@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { FOOD_UNITS } from '@domains/nutrition/features/calories/calorie-data.js'
 import { computeFoodNutrients } from '@domains/nutrition/features/calories/calorie-model.js'
 import { FOOD_CATEGORY_THEMES } from './portion-sheet-themes.js'
@@ -19,9 +19,32 @@ export function usePortionSheet({
     initialAmount || foodItem?.defaultAmount || 100
   )
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
   const nutrients = useMemo(() => {
     if (!foodItem) return { grams: 0, kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0, cholesterol: 0 }
-    return computeFoodNutrients(foodItem, amount, selectedUnit)
+    const computed = computeFoodNutrients(foodItem, amount, selectedUnit)
+    // A field the food data doesn't carry stays unknown; only report what exists.
+    const unknownWhenMissing = [
+      ['kcal', 'kcalPer100g'],
+      ['protein', 'proteinPer100g'],
+      ['carbs', 'carbsPer100g'],
+      ['fat', 'fatPer100g'],
+      ['fiber', 'fiberPer100g'],
+      ['sugar', 'sugarPer100g'],
+      ['sodium', 'sodiumPer100g'],
+      ['cholesterol', 'cholesterolPer100g'],
+    ]
+    for (const [key, sourceKey] of unknownWhenMissing) {
+      if (foodItem[sourceKey] == null) computed[key] = null
+    }
+    return computed
   }, [foodItem, amount, selectedUnit])
 
   const availableUnits = useMemo(() => {
@@ -72,25 +95,27 @@ export function usePortionSheet({
 
   const categoryTheme = FOOD_CATEGORY_THEMES[foodItem?.category] || FOOD_CATEGORY_THEMES.default
 
-  const scaledMicros = nutrients.micronutrients || foodItem?.micronutrients || {}
-  const giValue = scaledMicros.gi ?? foodItem?.micronutrients?.gi ?? 43
-  const glValue = scaledMicros.gl ?? foodItem?.micronutrients?.gl ?? 3.5
+  const microSources = nutrients.micronutrients || foodItem?.micronutrients || {}
 
-  const giText = giValue <= 35 ? 'خیلی کم' : giValue <= 55 ? 'کم' : giValue <= 69 ? 'متوسط' : giValue <= 84 ? 'بالا' : 'خیلی بالا'
-  const giPercent = Math.min(95, Math.max(5, giValue))
+  const giValue = microSources.gi ?? null
+  const glValue = microSources.gl ?? null
 
-  const glText = glValue <= 5 ? 'خیلی کم' : glValue <= 10 ? 'کم' : glValue <= 15 ? 'متوسط' : glValue <= 20 ? 'زیاد' : 'خیلی زیاد'
-  const glPercent = Math.min(95, Math.max(5, (glValue / 25) * 100))
+  const giText = giValue == null ? null : giValue <= 35 ? 'خیلی کم' : giValue <= 55 ? 'کم' : giValue <= 69 ? 'متوسط' : giValue <= 84 ? 'بالا' : 'خیلی بالا'
+  const giPercent = giValue == null ? null : Math.min(95, Math.max(5, giValue))
+
+  const glText = glValue == null ? null : glValue <= 5 ? 'خیلی کم' : glValue <= 10 ? 'کم' : glValue <= 15 ? 'متوسط' : glValue <= 20 ? 'زیاد' : 'خیلی زیاد'
+  const glPercent = glValue == null ? null : Math.min(95, Math.max(5, (glValue / 25) * 100))
 
   const microChips = [
-    { labelEn: 'Iron', value: scaledMicros.iron ?? 1.0 },
-    { labelEn: 'Zinc', value: scaledMicros.zinc ?? 0.8 },
-    { labelEn: 'Calcium', value: scaledMicros.calcium ?? 35.0 },
-    { labelEn: 'Vitamin A', value: scaledMicros.vitamin_a ?? 175.0 },
-    { labelEn: 'Vitamin C', value: scaledMicros.vitamin_c ?? 10.0 },
-    { labelEn: 'Vitamin K', value: scaledMicros.vitamin_k ?? 25.0 },
-    { labelEn: 'Magnesium', value: scaledMicros.magnesium ?? 20.0 },
-    { labelEn: 'Potassium', value: scaledMicros.potassium ?? 180.0 },
+    { key: 'iron', labelFa: 'آهن', value: microSources.iron, unit: 'میلی‌گرم' },
+    { key: 'zinc', labelFa: 'روی', value: microSources.zinc, unit: 'میلی‌گرم' },
+    { key: 'calcium', labelFa: 'کلسیم', value: microSources.calcium, unit: 'میلی‌گرم' },
+    { key: 'magnesium', labelFa: 'منیزیم', value: microSources.magnesium, unit: 'میلی‌گرم' },
+    { key: 'potassium', labelFa: 'پتاسیم', value: microSources.potassium, unit: 'میلی‌گرم' },
+    { key: 'vitamin_a', labelFa: 'ویتامین A', value: microSources.vitamin_a, unit: 'میکروگرم' },
+    { key: 'vitamin_c', labelFa: 'ویتامین C', value: microSources.vitamin_c, unit: 'میلی‌گرم' },
+    { key: 'vitamin_k', labelFa: 'ویتامین K', value: microSources.vitamin_k, unit: 'میکروگرم' },
+    { key: 'vitamin_b6', labelFa: 'ویتامین B6', value: microSources.vitamin_b6, unit: 'میلی‌گرم' },
   ].filter(m => m.value != null)
 
   return {
@@ -109,5 +134,6 @@ export function usePortionSheet({
     glText,
     glValue,
     glPercent,
+    hasGlycemicData: giValue != null || glValue != null,
   }
 }

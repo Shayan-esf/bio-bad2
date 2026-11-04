@@ -59,6 +59,14 @@ function fill(p, defaults) {
   };
 }
 
+/* The note the person left on the line: the words that are neither the lift's name nor its
+   prescription. The matcher knows which words the matched name explains — including the bank's own
+   spelling of a shorthand ("لانگز" for "لانژ") — so the note repeats nothing the exercise is already
+   called, and keeps what was qualified: "هر پا", "نیمکت", "تا ناتمام". */
+function noteOf(p, found) {
+  return [...(p.notes || []), ...(found.unexplained || [])].join(' ').trim();
+}
+
 /* The note, parsed.
  *
  * `customs` are the person's own exercises — the client sends what it holds, so this stays a read of
@@ -134,6 +142,10 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
         line: cut(raw, NOTE_MAX),
         index,
         reason: found.tier === 'C' ? 'body-part-only' : 'not-found',
+        /* What the line prescribed, even though its name was not in the bank. A person who chooses
+           the lift by hand should not have to retype «۴ ست ۱۲ با ۵۰ کیلو»: the numbers were read
+           correctly the first time and only the name was missing. */
+        prescription: { ...fill(p, defaults), mode: p.mode },
         alternatives: found.alternatives.map(a => ({ id: cut(a.id, ID_MAX), nameFa: cut(a.nameFa, NAME_MAX), score: a.score })),
       });
       stats.none++;
@@ -154,14 +166,14 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
       }
       current = open({ sequence: null, weekday: null, title: '' });
     }
-    const note = [...(p.notes || []), ...(p.leftover ? [p.leftover] : [])].join(' ').trim();
+    const note = cut(noteOf(p, found), NOTE_MAX);
     current.ex.push({
       id: cut(row.id, ID_MAX),
       nameFa: cut(row.fa || row.n, NAME_MAX),
       nameEn: cut(row.n || row.fa, NAME_MAX),
       ...fill(p, defaults),
       mode: p.mode,
-      note: cut(note, NOTE_MAX),
+      note,
       confidence: found.confidence,
       sourceLine: index,
       alternatives: found.alternatives

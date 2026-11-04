@@ -9,6 +9,7 @@ import { loadConfig } from './config.js'
 import { createStore } from './supabase.js'
 import { createTelegram } from './telegram.js'
 import { createAuth } from './auth.js'
+import { createAdmin } from './admin.js'
 import { createHandler } from './handler.js'
 
 /**
@@ -25,8 +26,9 @@ export function createRuntime({ createClientImpl = createClient, fetchImpl = glo
   })
   const telegram = createTelegram({ token: config.telegramToken, fetch: fetchImpl })
   const auth = createAuth({ store })
-  const handler = createHandler({ store, auth })
-  return { config, store, telegram, auth, handler }
+  const admin = createAdmin({ store })
+  const handler = createHandler({ store, auth, admin })
+  return { config, store, telegram, auth, admin, handler }
 }
 
 /** The JSON reply every Vercel function returns; never cached. */

@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHandler } from '../lib/handler.js'
 import { createAuth } from '../lib/auth.js'
+import { createAdmin } from '../lib/admin.js'
 import { fakeStore, recorder } from './fakes.js'
 
 const LINKED = {
@@ -28,9 +29,18 @@ const SNAPSHOT = {
 function setup(seed = {}) {
   const store = fakeStore({ athletes: [LINKED], snapshots: [SNAPSHOT], ...seed })
   const auth = createAuth({ store })
-  const handler = createHandler({ store, auth })
+  const admin = createAdmin({ store })
+  const handler = createHandler({ store, auth, admin })
   const rec = recorder()
-  return { store, auth, handler, ...rec }
+  return { store, auth, admin, handler, ...rec }
+}
+
+/** A handler with no admin surface at all, as a deployment without it would be wired. */
+function setupNoAdmin(seed = {}) {
+  const store = fakeStore({ athletes: [LINKED], snapshots: [SNAPSHOT], ...seed })
+  const auth = createAuth({ store })
+  const handler = createHandler({ store, auth })
+  return { store, auth, handler, ...recorder() }
 }
 
 const message = (text, chatId = 100) => ({ update_id: 1, message: { message_id: 1, chat: { id: chatId }, from: { id: chatId }, text } })
@@ -121,10 +131,12 @@ test("classes from another gym are not shown", async () => {
 })
 
 test('a toggle flips the flag and redraws the screen', async () => {
-  const { handler, store, send, answer, texts } = setup()
+  const { handler, store, send, answer, out } = setup()
   await handler.handle(callback('v1:tw'), { send, answer })
   assert.equal((await store.athleteByPhone('09121234567')).reminder_workout, false)
-  assert.match(texts()[0], /⬜️/)
+  // The state is shown on the keyboard, not in the body text: the closed box is the off flag.
+  const prefs = out.find(m => m.keyboard?.inline_keyboard?.[0]?.[0]?.callback_data === 'v1:tw')
+  assert.match(prefs.keyboard.inline_keyboard[0][0].text, /⬜️/)
 })
 
 test('every callback is answered so no button spins forever', async () => {
@@ -169,4 +181,54 @@ test('an athlete with no snapshot still gets a plain answer', async () => {
   assert.match(texts()[0], /در حال آماده‌سازی/)
   await handler.handle(callback('v1:sub'), { send, answer })
   assert.match(texts()[1], /اشتراکی برای حساب شما ثبت نشده/)
+})
+
+/* ------------------------------------------------------------ admin surface --------- */
+
+const OWNER = { ...LINKED, is_admin: true, admin_role: 'owner', phone: '09333007274' }
+
+test('/admin opens the panel for an admin', async () => {
+  const { handler, send, answer, texts } = setup({ athletes: [OWNER] })
+  await handler.handle(message('/admin'), { send, answer })
+  assert.match(texts()[0], /پنل مدیریت/)
+})
+
+test('/admin refuses a plain athlete, who still gets their own menu', async () => {
+  const { handler, send, answer, texts } = setup()
+  await handler.handle(message('/admin'), { send, answer })
+  assert.doesNotMatch(texts()[0], /پنل مدیریت/)
+})
+
+test('an admin callback is routed to the admin surface, not the athlete menu', async () => {
+  const { handler, send, answer, texts } = setup({ athletes: [OWNER] })
+  await handler.handle(callback('a1:analytics'), { send, answer })
+  assert.match(texts()[0], /کل کاربران/)
+})
+
+test('an admin callback from a non-admin shows no report', async () => {
+  const { handler, send, answer, texts } = setup()
+  await handler.handle(callback('a1:analytics'), { send, answer })
+  assert.doesNotMatch(texts()[0], /کل کاربران/)
+})
+
+test('the athlete buttons still work for an admin', async () => {
+  const { handler, send, answer, texts } = setup({ athletes: [OWNER] })
+  await handler.handle(callback('v1:today'), { send, answer })
+  assert.match(texts()[0], /پوش/)
+})
+
+test('/grant is reachable from the handler, owner only', async () => {
+  const { handler, store, send, answer, texts } = setup({
+    athletes: [OWNER, { ...LINKED, uid: 'u2', phone: '09129999999', telegram_chat_id: 200 }]
+  })
+  await handler.handle(message('/grant 09129999999'), { send, answer })
+  assert.match(texts()[0], /اضافه شد/)
+  assert.equal(store.state.athletes.find(a => a.phone === '09129999999').is_admin, true)
+})
+
+test('a deployment with no admin surface treats /admin as any other message', async () => {
+  const { handler, send, answer, texts } = setupNoAdmin()
+  await handler.handle(message('/admin'), { send, answer })
+  assert.doesNotMatch(texts()[0], /پنل مدیریت/)
+  assert.equal(texts().length, 1)
 })

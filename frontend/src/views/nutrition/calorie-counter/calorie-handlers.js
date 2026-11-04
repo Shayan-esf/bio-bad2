@@ -11,6 +11,7 @@ export function createCalorieHandlers({
   setSelectedFoodForPortion,
   setEditingItemInfo,
   setActiveFlow,
+  setShowScanComingSoon,
 }) {
   // --- Handlers ---
   const handleToggleSyncRegimen = () => {
@@ -61,7 +62,9 @@ export function createCalorieHandlers({
 
   const handleOpenScan = (slot = 'lunch') => {
     setTargetSlot(slot)
-    setActiveFlow('scan')
+    // The camera flow is wired but not finished, so every scan entry (the quick-action
+    // card and the per-slot scan buttons) opens the release notice instead of 'scan'.
+    setShowScanComingSoon(true)
   }
 
   const handleOpenManual = (slot = 'lunch') => {

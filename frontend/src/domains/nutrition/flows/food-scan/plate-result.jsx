@@ -16,74 +16,60 @@ export function PlateResult({
   onAddFood,
   onUpdateGrams,
   onDeleteItem,
+  onPickAlternative,
   onRescan,
   onConfirm,
   selectedSlot,
 }) {
+  const alternatives = scanResult.alternatives || []
+
   return (
     <div>
-      {/* Dish Title Banner */}
-      <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 mb-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-              پردازش لوکال روی گوشی
-            </span>
-            <h3 className="text-base font-black text-[var(--label)] mt-0.5">
+      {/* What the camera thinks this plate is */}
+      <div className="p-4 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 mb-4">
+        <div className="flex items-center gap-3">
+          <span className="text-2xl leading-none">{scanResult.icon || '🍲'}</span>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-[15px] font-black text-[var(--label)] truncate">
               {scanResult.dishNameFa}
             </h3>
+            <p className="text-[10.5px] text-[var(--label-2)] font-medium mt-0.5">
+              تخمین روی گوشی، با اسلایدر قابل تغییر است
+            </p>
           </div>
-
-          <div className="text-left font-mono">
-            <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-              دقت {toFaNum(Math.round(scanResult.confidence * 100))}٪
-            </span>
+          <div className="text-left shrink-0">
+            <div className="text-xl font-black font-mono text-[var(--label)] leading-none">
+              {toFaNum(totals.kcal)}
+            </div>
+            <div className="text-[10px] text-[var(--label-2)] font-bold mt-1">کالری</div>
           </div>
         </div>
 
-        <div className="mt-2.5 pt-2 border-t border-emerald-500/20 flex items-center justify-between">
-          <span className="text-[10.5px] font-black text-emerald-700 dark:text-emerald-300">
-            تطبیق با بانک غذای ایرانی
+        <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <span className="text-[10.5px] font-bold text-[var(--label-2)]">
+            اطمینان رنگی {toFaNum(Math.round(scanResult.confidence * 100))}٪
           </span>
-          <span className="text-[10px] text-[var(--label-2)] font-medium">
-            بدون هزینه سرور
-          </span>
+          {alternatives.length > 0 && (
+            <span className="text-[10.5px] text-[var(--label-3)] font-bold">· شاید این باشد:</span>
+          )}
+          {alternatives.map(alt => (
+            <button
+              key={alt.id}
+              type="button"
+              onClick={() => onPickAlternative(alt)}
+              className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-[var(--surface)] border border-black/5 dark:border-white/5 text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer"
+            >
+              {alt.nameFa}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Total Metrics Banner */}
-      <div className="grid grid-cols-4 gap-2 p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 text-center mb-4">
-        <div>
-          <div className="text-sm font-black text-[var(--label)] font-mono">
-            {toFaNum(totals.kcal)}
-          </div>
-          <div className="text-[10px] text-[var(--label-2)] font-bold">کالری کل</div>
-        </div>
-        <div>
-          <div className="text-sm font-black text-sky-600 dark:text-sky-400 font-mono">
-            {toFaNum(Number(totals.protein.toFixed(1)))}g
-          </div>
-          <div className="text-[10px] text-[var(--label-2)] font-bold">پروتئین</div>
-        </div>
-        <div>
-          <div className="text-sm font-black text-amber-600 dark:text-amber-400 font-mono">
-            {toFaNum(Number(totals.carbs.toFixed(1)))}g
-          </div>
-          <div className="text-[10px] text-[var(--label-2)] font-bold">کربوهیدرات</div>
-        </div>
-        <div>
-          <div className="text-sm font-black text-purple-600 dark:text-purple-400 font-mono">
-            {toFaNum(Number(totals.fat.toFixed(1)))}g
-          </div>
-          <div className="text-[10px] text-[var(--label-2)] font-bold">چربی</div>
-        </div>
-      </div>
-
-      {/* Detected Items Breakdown with Portion Adjusters */}
+      {/* Detected items, each with its own portion slider */}
       <div className="space-y-2 mb-4">
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-black text-[var(--label)]">
-            اجزای تفکیک‌شده ({toFaNum(plateItems.length)} قلم)
+            {toFaNum(plateItems.length)} قلم در بشقاب
           </h4>
           <button
             type="button"
@@ -91,11 +77,10 @@ export function PlateResult({
             className="text-xs font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1 cursor-pointer hover:underline"
           >
             <Icon name="plus" size={12} />
-            <span>افزودن جز جدید</span>
+            <span>افزودن جز</span>
           </button>
         </div>
 
-        {/* Inline Quick Add Component Panel */}
         <AnimatePresence>
           {showAddMenu && (
             <motion.div
@@ -136,71 +121,52 @@ export function PlateResult({
         {plateItems.map(item => (
           <div
             key={item.id}
-            className="p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 shadow-2xs"
+            className="p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5"
           >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <span className="text-base">{item.icon}</span>
-                <div>
-                  <div className="text-xs font-black text-[var(--label)]">
-                    {item.nameFa}
-                  </div>
-                  <div className="text-[10.5px] text-[var(--label-2)] font-medium">
-                    {toFaNum(item.kcal)} کالری ({toFaNum(item.protein)}g پروتئین)
-                  </div>
-                </div>
+                <span className="text-xs font-black text-[var(--label)] truncate">{item.nameFa}</span>
               </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => onUpdateGrams(item.id, item.grams - 20)}
-                  className="w-6 h-6 rounded-lg bg-[var(--surface)] text-[var(--label)] font-black text-xs flex items-center justify-center cursor-pointer border border-black/5 dark:border-white/5"
-                >
-                  -
-                </button>
-                <span className="text-xs font-mono font-black text-[var(--label)] min-w-[50px] text-center">
-                  {toFaNum(item.grams)} گرم
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[11px] font-mono font-black text-[var(--label)]">
+                  {toFaNum(item.grams)} گرم · {toFaNum(item.kcal)} کالری
                 </span>
                 <button
                   type="button"
-                  onClick={() => onUpdateGrams(item.id, item.grams + 20)}
-                  className="w-6 h-6 rounded-lg bg-[var(--surface)] text-[var(--label)] font-black text-xs flex items-center justify-center cursor-pointer border border-black/5 dark:border-white/5"
-                >
-                  +
-                </button>
-                <button
-                  type="button"
                   onClick={() => onDeleteItem(item.id)}
-                  className="text-neutral-400 hover:text-rose-500 p-1 cursor-pointer mr-1"
+                  className="text-[var(--label-3)] hover:text-[var(--label)] p-1 cursor-pointer"
                   title="حذف آیتم"
                 >
-                  <Icon name="xmark" size={14} />
+                  <Icon name="xmark" size={13} />
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <input
-                type="range"
-                min={20}
-                max={500}
-                step={10}
-                value={item.grams}
-                onChange={e => onUpdateGrams(item.id, Number(e.target.value))}
-                className="flex-1 accent-emerald-600 cursor-pointer"
-              />
-            </div>
+            <input
+              type="range"
+              min={20}
+              max={500}
+              step={10}
+              value={item.grams}
+              onChange={e => onUpdateGrams(item.id, Number(e.target.value))}
+              className="w-full mt-2 accent-emerald-600 cursor-pointer"
+            />
           </div>
         ))}
       </div>
 
-      {/* Confirmation Buttons */}
+      {/* Macros, one quiet line */}
+      <p className="text-[11px] text-[var(--label-2)] font-bold text-center mb-4">
+        {toFaNum(totals.protein)}g پروتئین · {toFaNum(totals.carbs)}g کربوهیدرات ·{' '}
+        {toFaNum(totals.fat)}g چربی
+      </p>
+
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onRescan}
-          className="px-4 py-3 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/5 dark:border-white/5 text-[var(--label)] font-black text-xs transition-colors cursor-pointer"
+          className="px-3 py-3 rounded-2xl text-[var(--label-2)] hover:text-[var(--label)] font-bold text-xs cursor-pointer"
         >
           اسکن مجدد
         </button>
@@ -209,10 +175,12 @@ export function PlateResult({
           type="button"
           disabled={plateItems.length === 0}
           onClick={onConfirm}
-          className="flex-1 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all cursor-pointer active:scale-98 disabled:opacity-50"
+          className="flex-1 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 disabled:opacity-50"
         >
           <Icon name="check" size={18} />
-          <span>ثبت {toFaNum(plateItems.length)} قلم در {MEAL_SLOTS[selectedSlot]?.labelFa}</span>
+          <span>
+            ثبت در {MEAL_SLOTS[selectedSlot]?.labelFa}
+          </span>
         </button>
       </div>
     </div>

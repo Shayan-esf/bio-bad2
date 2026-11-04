@@ -16,10 +16,11 @@ import { api, webauthnOK, passkeyAssertion, passwordLogin, passwordRegister, pas
 import { askAddDeviceData } from '@app/sheets.jsx'
 import { Row, Button } from '@shared/ui/controls.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
+import { checkName, checkPassword, fieldError, isPhone, normalizePhone, PASSWORD_MIN } from '@shared/lib/validation/fields.js'
 
 // The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
 // answered without a round trip. The server still decides.
-export const MIN_PASSWORD = 10
+export const MIN_PASSWORD = PASSWORD_MIN
 export const passwordOn = config => !!config?.password_login
 // An address the way the server stores and compares it (nameKey in api/password.js): NFKC,
 // trimmed, lower-cased.
@@ -200,19 +201,16 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     const n = name.trim()
     const p = phone.trim()
     const mail = email.trim()
+    const cleanPhone = p ? normalizePhone(p) : null
+    const nameBad = checkName(n)
+    const pwBad = checkPassword(pw)
 
-    let cleanPhone = null
-    if (p) {
-      const stripped = p.replace(/[\s\-()]/g, '')
-      cleanPhone = stripped.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-    }
-
-    const bad = !n ? t('Enter a name')
+    const bad = nameBad ? fieldError(nameBad)
       : (isFa && !p) ? 'وارد کردن شماره موبایل الزامی است'
-      : (cleanPhone && !/^(09\d{9}|\+?989\d{9}|00989\d{9}|\+?\d{10,15})$/.test(cleanPhone)) ? (isFa ? 'شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)' : t('That is not a valid phone number.'))
+      : (cleanPhone && !isPhone(cleanPhone)) ? (isFa ? 'شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)' : t('That is not a valid phone number.'))
       : mail && !looksLikeEmail(mail) ? t('That is not an e-mail address.')
       : inviteOnly && !code.trim() ? t('An invite code is required')
-      : length(pw) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
+      : pwBad ? fieldError(pwBad)
       : pw !== again ? (isFa ? 'رمز عبور و تکرار آن یکسان نیستند' : t('The two passwords are not the same.'))
       : null
     if (bad) { setErr(bad); return }

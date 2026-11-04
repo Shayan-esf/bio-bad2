@@ -27,6 +27,9 @@ import { uid, todayISO } from '@shared/lib/i18n/format.js'
 import { withDayNote, dayNoteOf } from '@domains/workout/lib/day-notes.js'
 
 const PINNED_ADVICE_KEY = 'biopod_pinned_ai_advice_v1'
+// The streaming engine below is wired but not finished, so a send (from the dock, a quick
+// prompt, the prompt bank or a ?q= link) opens the release notice instead. Flip it to ship.
+const AI_ENGINE_LIVE = false
 
 export function useAiAssistant() {
   const nav = useNavigate()
@@ -54,6 +57,7 @@ export function useAiAssistant() {
   const [showHistorySheet, setShowHistorySheet] = useState(false)
   const [showLibrarySheet, setShowLibrarySheet] = useState(false)
   const [showComingSoonModal, setShowComingSoonModal] = useState(false)
+  const [showEngineNotice, setShowEngineNotice] = useState(false)
   const [librarySearch, setLibrarySearch] = useState('')
 
   // Archive & History State
@@ -209,6 +213,12 @@ export function useAiAssistant() {
     if (!text || isLoading) return
 
     setInputText('')
+
+    if (!AI_ENGINE_LIVE) {
+      setShowEngineNotice(true)
+      return
+    }
+
     const userMsg = { id: uid(), role: 'user', content: text, timestamp: Date.now() }
     const updatedMessages = [...messages, userMsg]
     setMessages(updatedMessages)
@@ -435,6 +445,30 @@ export function useAiAssistant() {
     promptFa: sc.prompt,
   }))
 
+  // The release notice shown in place of a reply while the engine isn't finished.
+  const engineFeatures = [
+    {
+      icon: 'sparkles',
+      title: 'تحلیل برنامه تمرینی و روند پیشرفت',
+      desc: 'مقایسهٔ حجم ست‌ها، وزنهٔ هر حرکت و روند پیشرفت شما در هفته‌های اخیر.',
+    },
+    {
+      icon: 'utensils',
+      title: 'راهنمای تغذیه هم‌راستا با کالری روز',
+      desc: 'بررسی وعده‌های ثبت‌شده، پروتئین روزانه و پیشنهاد جانشین برای باقی روز.',
+    },
+    {
+      icon: 'shield',
+      title: 'نکات فرم و پیشگیری از آسیب',
+      desc: 'ریتم تنفس، زاویهٔ مفاصل و حرکت جایگزین وقتی دستگاه باشگاه اشغال است.',
+    },
+    {
+      icon: 'clock',
+      title: 'همگام با تایمر استراحت و یادداشت روز',
+      desc: 'پاسخ کوتاه وسط ست، ذخیرهٔ نکته در یادداشت روز و پین آن بالای صفحه.',
+    },
+  ]
+
   return {
     nav,
     isFa,
@@ -455,6 +489,9 @@ export function useAiAssistant() {
     setShowLibrarySheet,
     showComingSoonModal,
     setShowComingSoonModal,
+    showEngineNotice,
+    setShowEngineNotice,
+    engineFeatures,
     librarySearch,
     setLibrarySearch,
     chatSessions,

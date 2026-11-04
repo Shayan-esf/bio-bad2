@@ -8,6 +8,7 @@ export function fakeStore(seed = {}) {
     snapshots: seed.snapshots || [],
     classes: seed.classes || [],
     announcements: seed.announcements || [],
+    remarketing: seed.remarketing || [],
     sent: new Set(),
     updates: new Set()
   }
@@ -21,6 +22,90 @@ export function fakeStore(seed = {}) {
 
     async athleteByChat(chatId) {
       return state.athletes.find(a => Number(a.telegram_chat_id) === Number(chatId) && !a.unlinked_at) || null
+    },
+
+    async adminByChat(chatId) {
+      const row = await store.athleteByChat(chatId)
+      return row?.is_admin ? row : null
+    },
+
+    async setAdmin(phone, on = true, role = 'manager') {
+      const row = state.athletes.find(a => a.phone === phone)
+      if (!row) return null
+      row.is_admin = on
+      row.admin_role = on ? role : null
+      return { uid: row.uid, name: row.name, phone: row.phone, is_admin: row.is_admin, admin_role: row.admin_role }
+    },
+
+    async admins() {
+      return state.athletes.filter(a => a.is_admin && a.telegram_chat_id)
+        .map(a => ({
+          uid: a.uid, name: a.name, phone: a.phone, telegram_chat_id: a.telegram_chat_id,
+          admin_role: a.admin_role || 'manager', tz: a.tz
+        }))
+    },
+
+    async analytics({ activeDays = 7 } = {}) {
+      const cutoff = new Date(Date.now() - activeDays * 86400000).toISOString()
+      const byUid = new Map(state.snapshots.map(s => [s.uid, s]))
+      const tiers = {}
+      const gyms = {}
+      let linked = 0
+      let admins = 0
+      let withMembership = 0
+      let expired = 0
+      let expiringSoon = 0
+      let unlimited = 0
+      let active = 0
+
+      for (const a of state.athletes) {
+        if (a.telegram_chat_id) linked++
+        if (a.is_admin) admins++
+        if (a.gym_name) gyms[a.gym_name] = (gyms[a.gym_name] || 0) + 1
+        const s = byUid.get(a.uid)
+        if (s?.membership) {
+          withMembership++
+          if (s.membership.isUnlimited) unlimited++
+          if (s.membership.isExpired) expired++
+          else if (s.membership.isExpiringSoon) expiringSoon++
+          const t = s.membership.tier || 'standard'
+          tiers[t] = (tiers[t] || 0) + 1
+        }
+        if (s?.updated_at && String(s.updated_at) >= cutoff) active++
+      }
+      const total = state.athletes.length
+      return {
+        total, linked, unlinked: total - linked, admins,
+        withMembership, withoutMembership: total - withMembership,
+        expired, expiringSoon, unlimited,
+        activeInWindow: active, inactiveInWindow: total - active, activeDays,
+        tiers, gyms, coaches: {}, coachCount: state.athletes.filter(a => a.coach_name).length
+      }
+    },
+
+    async allAthletes() { return state.athletes },
+    async allSnapshots() { return state.snapshots },
+
+    async remarketingRules() {
+      return state.remarketing.filter(r => r.enabled !== false && r.bot_enabled !== false)
+    },
+
+    async allRemarketingRules() { return state.remarketing },
+
+    async upsertRemarketingRules(rows) {
+      for (const row of rows) {
+        const at = state.remarketing.findIndex(r => r.rule_id === row.rule_id)
+        // `bot_enabled` is the owner's switch: a poll must never move it.
+        if (at >= 0) state.remarketing[at] = { ...state.remarketing[at], ...row }
+        else state.remarketing.push({ bot_enabled: true, ...row })
+      }
+    },
+
+    async setRemarketingEnabled(ruleId, enabled) {
+      const row = state.remarketing.find(r => r.rule_id === ruleId)
+      if (!row) return null
+      row.bot_enabled = enabled
+      return { ...row }
     },
 
     async linkChat(uid, chatId) {

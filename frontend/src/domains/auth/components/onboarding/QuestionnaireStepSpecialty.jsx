@@ -13,6 +13,7 @@ export default function QuestionnaireStepSpecialty({
   setSpecialties,
   specialtyOther,
   setSpecialtyOther,
+  error,
 }) {
   return (
     <motion.div
@@ -117,9 +118,11 @@ export default function QuestionnaireStepSpecialty({
             value={specialtyOther}
             onChange={e => setSpecialtyOther(e.target.value)}
             placeholder="مثال: روانشناس ورزشی، ماساژور، آنالیزور..."
+            maxLength={40}
             className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-2)] text-[13px] font-bold text-[var(--label)] border border-black/5 dark:border-white/5 focus:outline-none focus:border-[#0284C7]"
             autoFocus
           />
+          {error && <p className="text-[10px] font-bold text-rose-500 mt-1.5">{error}</p>}
         </motion.div>
       )}
     </motion.div>

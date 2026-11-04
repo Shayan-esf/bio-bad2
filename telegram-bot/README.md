@@ -97,6 +97,7 @@ loop needs five minutes. Three options, in order of preference:
    ```
    https://<project>.vercel.app/api/cron/reminders?key=$CRON_SECRET     every 5 minutes
    https://<project>.vercel.app/api/cron/announcements?key=$CRON_SECRET  every 10 minutes
+   https://<project>.vercel.app/api/cron/remarketing?key=$CRON_SECRET    every 15 minutes
    ```
 
    Every cron endpoint checks `CRON_SECRET` itself and is idempotent through `sent_messages`, so
@@ -114,6 +115,7 @@ loop needs five minutes. Three options, in order of preference:
 | `/api/cron/reminders` | every 5 min | Each athlete's morning workout reminder at their own `reminder_time`, and "your class starts in ~an hour" inside a 45–90 minute window. |
 | `/api/cron/expiry` | daily | Membership warning at 3 days, final notice on the last day, and a low-sessions warning at ≤2 left. |
 | `/api/cron/announcements` | every 10 min | Polls the app's public announcements, mirrors them, broadcasts each new one once. |
+| `/api/cron/remarketing` | every 15 min | Mirrors the app's retargeting rules and fires the due ones (see the panel section). |
 | `/api/cron/refresh` | daily | Prunes the 90-day ledger and asks the app to re-push stale snapshots. |
 
 All times are `Asia/Tehran`, read through `Intl` rather than a fixed offset, so a future DST
@@ -149,10 +151,76 @@ contact received
 Main menu: `برنامه امروز` · `وضعیت اشتراک` · `کلاسهای امروز` · `اطلاعیهها` · `تنظیمات اطلاعرسانی` ·
 `ورود به سایت`.
 
-Commands: `/start`, `/menu`, `/help`, `/unlink`.
+Commands: `/start`, `/menu`, `/admin`, `/help`, `/unlink`, `/grant`, `/revoke`.
 
 The phone is only ever read from Telegram's contact button — a typed number is never accepted as
 proof of ownership, because it is not.
+
+---
+
+## The owner's panel
+
+`/admin` opens a second surface, available only to admins. Identity is a column on `athletes`
+(`is_admin`, `admin_role`), never a chat id in this project's environment — adding a second club
+manager must not need a redeploy.
+
+**The default owner** is the phone `+989333007274` (stored canonically as `09333007274`). It is
+granted by a database trigger in `0002_admin_remarketing.sql`, so it applies the moment the athlete
+row first exists — from a publisher push or the athlete's own first link. The trigger never demotes,
+so an operator who deliberately revokes it does not have it handed back by the next data sync.
+
+| Button | What it does |
+|---|---|
+| 📊 گزارش تحلیلی کامل | The report below, read live from Supabase. |
+| 🎯 ریتارگتینگ و ریمارکتینگ | Every rule with an on/off switch (see below). |
+| 👤 مدیران باشگاه | Who has admin, and whether they have linked Telegram. |
+| 🌐 پنل مدیریت سایت | The web dashboard. |
+
+`/grant <phone>` and `/revoke <phone>` are **owner-only** — a manager may read the report but not
+hand out the ability to read it.
+
+### The analytics report
+
+| Line | Meaning |
+|---|---|
+| کل کاربران | Every athlete row known to the bot. |
+| متصل به تلگرام / متصلنشده | Has a `telegram_chat_id`, or not. |
+| دارای اشتراک | Has a membership pass in their snapshot. |
+| اشتراک منقضی / در آستانه انقضا | `isExpired` / `isExpiringSoon` from the app's own summary. |
+| اشتراک نامحدود | `totalSessions <= 0`, the app's unlimited convention. |
+| فعال در ۷ روز اخیر | Snapshot refreshed inside the window — i.e. the athlete used the app. |
+| مربیان فعال | Athletes with a `coach_name`. |
+| مدیران | `is_admin` count. |
+| ترکیب اشتراکها | Count per tier (`basic`/`plus`/`premium`/…). |
+| کاربران به تفکیک باشگاه | Count per gym, top six. |
+
+Both "expiring" and "expired" are shown separately on purpose: a pass with no sessions left is
+expired whatever its end date says, and collapsing the two hides the athletes who need a renewal
+call today.
+
+### Retargeting and remarketing
+
+The rules are written in the app's dashboard (`db.remarketingRules`, seeded from
+`api/store/seeds.js#REMARKETING_SEED`) and published at its public `GET /api/remarketing/rules`.
+The bot mirrors them and decides *when* each is due:
+
+| Trigger | Fires when |
+|---|---|
+| `triggerHour` | The athlete's local clock is within 45 minutes past that hour, and the rule's condition holds. |
+| `thresholdDays` + inactivity | No snapshot update for that many days (or no snapshot at all). |
+| `thresholdDays` + subscription | Exactly that many days left, and the pass is not already expired. |
+| `thresholdWorkouts` | The athlete has a plan today and a finite pass — a pitch that lands. |
+
+Health-threshold rules (weigh-in overdue) are **skipped, not sent blind**: the snapshot carries no
+last-weigh-in date yet, and a reminder that is not actually true is worse than none.
+
+**Two switches, not one.** `enabled` is the app's flag, rewritten by the mirror on every poll;
+`bot_enabled` is the owner's switch in Telegram, which the poll never touches. A rule sends only
+when both say yes — so switching one off in the panel is not undone ten minutes later, and switching
+one off in the dashboard still takes effect here. The panel's ✅/⬜️ shows the combined state.
+
+Every send is claimed from the ledger as `remarketing:<ruleId>:<localDate>`, so a rule fires at most
+once per athlete per day however often the cron runs.
 
 ---
 
@@ -189,11 +257,13 @@ api/cron/*.js           thin wrappers: config, secret, then lib/cron/*
 lib/phone.js            normalizePhone, a copy of the app's (tested against it)
 lib/persian.js          Jalali dates, Persian digits — pure
 lib/schedule.js         Asia/Tehran clock, the two weekday conventions, class windows
-lib/messages.js         every user-visible string
+lib/messages.js         every athlete-visible string
 lib/keyboards.js        inline keyboards, versioned callback_data
+lib/admin-messages.js   the owner's report and switches
+lib/admin.js            the admin surface: panel, report, grants
 lib/handler.js          the conversation, over injected stores
 lib/auth.js             phone → athlete → chat linking
-lib/cron/*.js           the reminder/expiry/announcement/refresh decisions
+lib/cron/*.js           the reminder/expiry/announcement/remarketing/refresh decisions
 lib/supabase.js         the store, one named method per query
 lib/telegram.js         Bot API client
 lib/config.js           env, and the two constant-time secret checks
@@ -208,7 +278,14 @@ supabase/migrations/    the schema, RLS included
   is no other way, and the bot never pretends otherwise.
 - **Staleness:** a snapshot is only as fresh as the last push. The bot appends "آخرین بهروزرسانی"
   once one is more than six hours old, rather than presenting old data as current.
+- **The report counts the mirrored roster, not the raw user table.** An `athletes` row exists once
+  the athlete has a phone and the app has pushed for them (a state write, a membership change, or a
+  chat link). An account created and never used may be absent, so "کل کاربران" can read slightly low
+  on a fresh deployment until the daily refresh has run once.
 - **Announcement audience:** `premium` and `free` need the athlete's subscription tier, which the
   snapshot does not carry. Those two broadcast to everyone linked; the app's in-app copy remains the
   authority on who actually sees them.
+- **Admin identity lives in the database,** not in this project's environment. `is_admin` on
+  `athletes` is the only thing the bot checks; a leaked `SUPABASE_SERVICE_ROLE_KEY` grants it, and
+  nothing else does. Grant/revoke is owner-only and audited through the athlete row's own state.
 - **Vercel Hobby crons** — see above.

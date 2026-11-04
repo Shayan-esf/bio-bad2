@@ -6841,8 +6841,9 @@ paths:
               text: |
                 روز اول: سینه و جلو بازو
                 پرس سینه با هالتر ۴ ست ۱۰ تایی با ۵۰ کیلو
-                لانگز با دمبل ۳ ست ۱۲ تایی
+                لانگز با دمبل ۳ ست ۱۲ تایی هر پا
                 پلانک ۳ ست ۶۰ ثانیه
+                حرکت ناشناخته‌ی فلانی
       responses:
         '200':
           description: >-
@@ -6869,10 +6870,10 @@ paths:
                       properties:
                         key: { type: string, example: r1 }
                         name: { type: string, maxLength: 80 }
-                        sequence: { type: integer, nullable: true }
+                        sequence: { type: [integer, 'null'] }
                         weekday:
-                          type: integer
-                          nullable: true
+                          type: [integer, 'null']
+                          #
                           minimum: 1
                           maximum: 7
                         ex:
@@ -6883,25 +6884,28 @@ paths:
                               id:
                                 type: string
                                 maxLength: 24
-                                nullable: true
                                 description: >-
                                   A `db.exercises` id, a bundled catalogue id, or one of the
-                                  caller's own. Null when the line was never answered — see
-                                  `confidence`.
+                                  caller's own. Every item in `ex` carries one: a line the bank could
+                                  not answer is not in `ex` at all, it is in `unmatchedLines`.
                               nameFa: { type: string, maxLength: 80 }
                               nameEn: { type: string, maxLength: 80 }
-                              sets: { type: integer, nullable: true }
-                              reps: { type: integer, nullable: true }
-                              repsMax: { type: integer, nullable: true }
-                              weight: { type: number, nullable: true }
-                              unit: { type: string, nullable: true, enum: [kg, lb] }
-                              restSec: { type: integer, nullable: true }
+                              sets: { type: [integer, 'null'] }
+                              reps: { type: [integer, 'null'] }
+                              repsMax: { type: [integer, 'null'] }
+                              weight: { type: [number, 'null'] }
+                              unit: { type: [string, 'null'], enum: [kg, lb] }
+                              restSec: { type: [integer, 'null'] }
                               sec:
-                                type: integer
-                                nullable: true
+                                type: [integer, 'null']
                                 description: The hold, when `mode` is `time` — the field the app's own plan shape uses.
                               mode: { type: string, enum: [reps, time] }
-                              note: { type: string, maxLength: 240 }
+                              note:
+                                type: string
+                                maxLength: 240
+                                description: >-
+                                  The words of the line that named neither the lift nor its
+                                  prescription — "هر پا", "نیمکت". Never a repeat of the name.
                               confidence: { type: string, enum: [high, low] }
                               sourceLine: { type: integer, description: Which line of the text this came from. }
                               alternatives:
@@ -6920,6 +6924,23 @@ paths:
                         line: { type: string, maxLength: 240 }
                         index: { type: integer }
                         reason: { type: string, enum: [no-name, not-found, body-part-only] }
+                        prescription:
+                          type: object
+                          description: >-
+                            What the line said about sets, reps, weight, rest and hold — read the
+                            same way as a line the bank answered, with the request's defaults for
+                            what it left out. Sent because the name was the only thing missing: a
+                            person choosing the lift by hand should not have to retype the numbers.
+                            Absent for a `no-name` line, which said nothing to read.
+                          properties:
+                            sets: { type: [integer, 'null'] }
+                            reps: { type: [integer, 'null'] }
+                            repsMax: { type: [integer, 'null'] }
+                            weight: { type: [number, 'null'] }
+                            unit: { type: [string, 'null'], enum: [kg, lb] }
+                            restSec: { type: [integer, 'null'] }
+                            sec: { type: [integer, 'null'] }
+                            mode: { type: string, enum: [reps, time] }
                         alternatives:
                           type: array
                           items:
@@ -6951,7 +6972,7 @@ paths:
                     ex:
                       - id: '0025'
                         nameFa: پرس سینه هالتر
-                        nameEn: Barbell Bench Press
+                        nameEn: barbell bench press
                         sets: 4
                         reps: 10
                         repsMax: null
@@ -6960,13 +6981,40 @@ paths:
                         restSec: 60
                         sec: null
                         mode: reps
-                        note: با ۵۰ کیلو
+                        note: ''
                         confidence: high
                         sourceLine: 1
-                        alternatives: []
+                        alternatives:
+                          - id: '0045'
+                            nameFa: پرس سینه هالتر
+                            score: 114
+                          - id: '0122'
+                            nameFa: پرس سینه هالتر
+                            score: 114
+                      - id: '0336'
+                        nameFa: لانژ دمبل
+                        nameEn: dumbbell lunge
+                        sets: 3
+                        reps: 12
+                        repsMax: null
+                        weight: null
+                        unit: null
+                        restSec: 60
+                        sec: null
+                        mode: reps
+                        note: هر پا
+                        confidence: low
+                        sourceLine: 2
+                        alternatives:
+                          - id: '0381'
+                            nameFa: لانژ دمبل
+                            score: 90
+                          - id: '3635'
+                            nameFa: لانژ دمبل
+                            score: 90
                       - id: '0464'
                         nameFa: پلانک
-                        nameEn: Front Plank with Twist
+                        nameEn: front plank with twist
                         sets: 3
                         reps: null
                         repsMax: null
@@ -6978,9 +7026,25 @@ paths:
                         note: ''
                         confidence: high
                         sourceLine: 3
-                        alternatives: []
-                unmatchedLines: []
-                stats: { lines: 4, high: 2, low: 0, none: 0, matched: 2, routines: 1 }
+                        alternatives:
+                          - id: '3663'
+                            nameFa: پلانک
+                            score: 75
+                          - id: '5159'
+                            nameFa: پلانک
+                            score: 69
+                unmatchedLines:
+                  - line: حرکت ناشناخته‌ی فلانی
+                    index: 4
+                    reason: not-found
+                    alternatives: []
+                stats:
+                  lines: 5
+                  high: 2
+                  low: 1
+                  none: 1
+                  routines: 1
+                  matched: 3
                 warnings: []
         '400':
           description: >-

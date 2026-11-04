@@ -3,6 +3,7 @@ import { useUI } from '@store/ui/useUI.js'
 import { webauthnOK, passkeyLogin, passkeyRegister, passkeyError, bio } from '@shared/api/api.js'
 import { hasData } from '@store/core/useStore.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { checkName, fieldError, isPhone, normalizePhone } from '@shared/lib/validation/fields.js'
 import { DEMO, REPO } from '@app/lib/demo.js'
 import { guestAllowed } from '@app/lib/guest.js'
 import { useState, useRef, useEffect } from 'react'
@@ -35,11 +36,11 @@ function RegisterSheet({ close, autoPasskey = false }) {
   useEffect(() => { loadConfig() }, [loadConfig])
   const go = async () => {
     const n = name.trim()
-    const p = phone.trim()
-    if (!n) { useUI.getState().toast(isFa ? 'نام کاربری را وارد کنید' : t('Enter a name')); return }
-    if (!p) { useUI.getState().toast(isFa ? 'وارد کردن شماره موبایل الزامی است' : t('Phone number is required')); return }
-    const cleanPhone = p.replace(/[\s\-()]/g, '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-    if (!/^(09\d{9}|\+?989\d{9}|00989\d{9}|\+?\d{10,15})$/.test(cleanPhone)) {
+    const bad = checkName(n)
+    if (bad) { useUI.getState().toast(fieldError(bad)); return }
+    const cleanPhone = normalizePhone(phone)
+    if (!cleanPhone) { useUI.getState().toast(isFa ? 'وارد کردن شماره موبایل الزامی است' : t('Phone number is required')); return }
+    if (!isPhone(cleanPhone)) {
       useUI.getState().toast(isFa ? 'شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)' : t('That is not a valid phone number.'))
       return
     }

@@ -196,7 +196,12 @@ function runOf(nameWords, ctx) {
   const spread = present ? Math.max(...hits) - Math.min(...hits) + 1 - new Set(hits).size : 0;
   const covered = ctx.words.reduce((n, w) => n + (explained(w, nameWords, ctx) ? 1 : 0), 0);
   const throughDictionary = ctx.words.reduce((n, w) => n + (!nameWords.includes(w) && explained(w, nameWords, ctx) ? 1 : 0), 0);
-  return { present, spread, covered, throughDictionary, missing: nameWords.length - present };
+  // The words of the line this name leaves over. They are what the person said that is neither the
+  // lift's name nor its prescription — "هر پا", "نیمکت" — and the caller keeps them as the note, so
+  // they have to be measured here, where the bank's spellings and the dictionary's expansions are
+  // known and nowhere else.
+  const unexplained = ctx.words.filter(w => !explained(w, nameWords, ctx));
+  return { present, spread, covered, throughDictionary, unexplained, missing: nameWords.length - present };
 }
 
 const W = {
@@ -271,7 +276,7 @@ export function scoreRow(row, ctx) {
   if (whole && ctx.words.every(w => explained(w, nameWords, ctx))) score += W.wholeLine;
 
   const tier = whole && pick.spread <= 1 ? 'A' : whole || (precision >= 0.5 && recall >= 0.5) ? 'B' : 'C';
-  return { score, tier, hits: pick.present, spread: pick.spread, precision, recall };
+  return { score, tier, hits: pick.present, spread: pick.spread, precision, recall, unexplained: pick.unexplained };
 }
 
 /* The exercise a line means, or the best few it could mean.
@@ -337,6 +342,7 @@ export function matchLine(line, customs = [], kit = NO_KIT) {
     row: top.row,
     tier: top.hit.tier,
     score: top.hit.score,
+    unexplained: top.hit.unexplained,
     confidence: certain && (!rival || rival.hit.score < top.hit.score - W.rival) ? 'high' : 'low',
     alternatives,
   };

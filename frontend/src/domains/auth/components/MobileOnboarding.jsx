@@ -10,6 +10,7 @@ import { Button } from '@shared/ui/controls.jsx'
 import { askAddDeviceData } from '@app/sheets.jsx'
 import { normalizeServerUrl } from '@domains/sync/lib/remote.js'
 import { loadCfAccess, saveCfAccess } from '@shared/api/cf-access.js'
+import { fieldError, isServerAddress, PAIR_RE } from '@shared/lib/validation/fields.js'
 
 // A plain http:// server works (#428), but whatever the app sends, the pairing code and then its
 // token, crosses the network readable. Said once under the field, not in the way: on a home
@@ -89,10 +90,15 @@ export function ConnectSheet({ close, initialUrl = '', again = false }) {
   const codeRef = useRef(null)
   useEffect(() => { setTimeout(() => (initialUrl ? codeRef : ref).current?.focus(), 250) }, [])
   const go = async () => {
-    if (!url.trim() || !code.trim()) { useUI.getState().toast(t('Enter your server address and the code')); return }
+    const addr = url.trim(), pair = code.trim().toUpperCase()
+    if (!addr || !pair) { useUI.getState().toast(t('Enter your server address and the code')); return }
+    // A mistyped host costs a connect that answers nothing useful, and a mistyped code costs the
+    // five minutes it lives for — both are worth saying before the request goes out.
+    if (!isServerAddress(addr)) { setError(fieldError('url-bad')); return }
+    if (!PAIR_RE.test(pair)) { setError(fieldError('pair-bad')); return }
     setBusy(true)
     setError('')
-    try { await connectToServer(url.trim(), code.trim(), askAddDeviceData); close(); useUI.getState().toast(t('Connected')) }
+    try { await connectToServer(addr, pair, askAddDeviceData); close(); useUI.getState().toast(t('Connected')) }
     catch (e) { setError(e.message || t('Could not connect')) }
     finally { setBusy(false) }
   }

@@ -21,6 +21,7 @@ const { normalizeFa, foldText, nameTokens, editDistance, typosFor } = await impo
 const { prescription, headingOf, matchWords, splitLines } = await import('../modules/exercises/parse/line.js');
 const { matchLine } = await import('../modules/exercises/parse/match.js');
 const { catalog } = await import('../modules/exercises/parse/catalog.js');
+const { eqFamily } = await import('../modules/exercises/parse/lexicon.js');
 
 const line = text => ({ words: matchWords(text), signal: normalizeFa(text) });
 const picked = text => matchLine(line(text));
@@ -130,7 +131,9 @@ test('a heading is a heading and an exercise is an exercise', () => {
 test('equipment and position are refusals, not low scores', () => {
   assert.equal(picked('پرس سینه با هالتر ۳*۱۲').row.eq, 'barbell');
   assert.equal(picked('پرس سینه دمبل ۳*۱۲').row.eq, 'dumbbell');
-  assert.equal(picked('پرس پا دستگاه ۳*۱۲').row.eq, 'leverage machine');
+  const legPress = picked('پرس پا دستگاه ۳*۱۲');
+  assert.equal(legPress.row.fa, 'پرس پا');
+  assert.equal(eqFamily(legPress.row.eq), 'machine', 'a line that says دستگاه is a machine lift');
 
   assert.ok(picked('پشت بازو هالتر خوابیده ۳*۱۰').row.fa.includes('خوابیده'), 'the lying extension, not the plain one');
   assert.ok(!picked('پشت بازو نشسته هالتر ۳*۱۰').row.fa.includes('خوابیده'), 'a seated line never lands on a lying name');
@@ -149,12 +152,21 @@ test('nothing is invented, and nothing is dropped', () => {
   assert.equal(result.routines.length, 0);
   assert.deepEqual(result.unmatchedLines.map(u => u.reason), ['not-found']);
   assert.ok(result.stats.none === 1 && result.stats.matched === 0);
+  // The name was missing, the numbers were not: whoever chooses the lift by hand keeps what the
+  // line said instead of retyping it.
+  assert.deepEqual(result.unmatchedLines[0].prescription, {
+    sets: 3, reps: 12, repsMax: null, weight: null, unit: null, restSec: 60, sec: null, mode: 'reps',
+  });
+  assert.equal(parseRoutineText('حرکت ناشناخته‌ی فلانی ۴ ست ۸ تایی با ۶۰ کیلو').unmatchedLines[0].prescription.weight, 60);
 });
 
 test('a limit answers with a warning, not a lost line', () => {
-  const names = [...new Set(catalog().rows.map(r => r.fa))].slice(0, MAX_PER_ROUTINE + 6);
-  const capped = parseRoutineText(names.join('\n'));
+  // Every name carries a prescription, so none of them is read as a day heading and the routine the
+  // cap lands in is the one that was being filled.
+  const overload = catalog().rows.slice(0, MAX_PER_ROUTINE * 3).map(r => `${r.fa} ۳*۱۲`);
+  const capped = parseRoutineText(overload.join('\n'));
   assert.ok(capped.warnings.some(w => w.includes(String(MAX_PER_ROUTINE))), capped.warnings.join(' | '));
+  assert.equal(capped.routines[0].ex.length, MAX_PER_ROUTINE, 'the routine stops at the cap instead of overflowing');
 
   assert.ok(parseRoutineText('پرس سینه ۳*۱۲\n'.repeat(MAX_LINES + 5)).warnings.some(w => w.includes(String(MAX_LINES))));
   assert.ok(parseRoutineText('پ'.repeat(MAX_TEXT + 10)).warnings.some(w => w.includes(String(MAX_TEXT))));
@@ -169,7 +181,7 @@ test('Persian folds to one spelling, both ways round', () => {
   const pairs = [
     ['سیم‌کش', 'سیم کش'],
     ['حلقه‌ها', 'حلقه ها'],
-    ['دَددلیفت', 'ددلیفت'],
+    ['دَدلیفت', 'ددلیفت'],
     ['كشل', 'کشل'],
     ['زنـدگی', 'زندگی'],
     ['مرد', 'مرد'],
@@ -199,3 +211,15 @@ test('the index agrees with the bank it was built from', () => {
   assert.ok(c.rows.every(r => !!r.id && r.faWords.length + r.enWords.length > 0), 'a nameless row is dead weight in the index');
   assert.equal(c.rows.filter(r => r.core).length, 1324, 'the core prior is the catalogue the app shipped with');
 });
+
+test('the corpus answers exactly what the recorded baseline says it answers', async () => {
+  // The per-line expectations above say what a note must resolve to; this says the whole corpus has
+  // not moved since the number was recorded. A scorer change that answers *better* fails here too,
+  // which is the point: what a note resolves to is only allowed to change knowingly.
+  const { measure, compare } = await import('../scripts/measure-text-parse.mjs');
+  const recorded = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'text-parse-baseline.json'), 'utf8'));
+  const { worse, changed } = compare(measure(), recorded);
+  assert.deepEqual([...worse, ...changed], [],
+    'node scripts/measure-text-parse.mjs --update records the new answer');
+});
+

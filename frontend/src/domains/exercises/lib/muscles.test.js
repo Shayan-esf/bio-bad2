@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { EXIDX, EXDB, smOf } from './exercises.js'
+import { CATALOGUE, EXIDX, EXDB, smOf } from './exercises.js'
 import { LANGS, DERIVED_LOCALES } from '@shared/lib/i18n/i18n-core.js'
 import {
-  MUSCLE_NAME, exerciseMuscleSnapshot, hasExplicitMuscleMetadata, levelsOf, loadOf,
+  MUSCLE_NAME, canonicalMuscle, exerciseMuscleSnapshot, hasExplicitMuscleMetadata, levelsOf, loadOf,
   loadOfWorkouts, loadOfWeeklyPlan, matchesMuscleGroups, muscleBalanceWindow, muscleGroupsOf,
-  musclesOf, muscleWeightsOf, rankOf
+  musclesForBodyParts, musclesOf, muscleWeightsOf, partitionByPrimaryMuscle, rankOf, trainsAsPrimary
 } from './muscles.js'
 
 describe('multi-muscle exercise metadata', () => {
@@ -275,6 +275,54 @@ describe('muscle balance windows and ranking', () => {
     const deleted = { id: 'deleted', muscleSnapshot: { muscleWeights: { chest: 1 } }, sets: [{ done: true }] }
     expect(loadOfWorkouts([{ entries: [known] }])).toEqual({ chest: 1, triceps: 0.4, deltoids: 0.4 })
     expect(loadOfWorkouts([{ entries: [deleted] }])).toEqual({ chest: 1 })
+  })
+})
+
+describe('primary versus assisting muscle ranking', () => {
+  it('expands a body part filter to the muscles it draws', () => {
+    expect(musclesForBodyParts(['chest'])).toEqual(['chest'])
+    expect(musclesForBodyParts(['upper legs', 'chest'])).toEqual(['quadriceps', 'hamstring', 'gluteal', 'chest'])
+    expect(musclesForBodyParts(['cardio'])).toEqual([])
+  })
+
+  it('keeps a lift whose target is the filtered muscle ahead of one where it only assists', () => {
+    const muscles = musclesForBodyParts(['chest'])
+    expect(trainsAsPrimary({ tg: 'pectorals', sm: ['triceps', 'shoulders'] }, muscles)).toBe(true)
+    expect(trainsAsPrimary({ tg: 'triceps', sm: ['chest'] }, muscles)).toBe(false)
+  })
+
+  it('treats a body-part-only exercise as primary for its own part', () => {
+    expect(trainsAsPrimary({ bp: 'upper legs' }, musclesForBodyParts(['upper legs']))).toBe(true)
+  })
+
+  it('asks nothing of a filter that names no drawable muscle, so order is untouched', () => {
+    expect(trainsAsPrimary({ tg: 'lats' }, musclesForBodyParts(['cardio']))).toBe(true)
+    const list = [{ tg: 'lats' }, { tg: 'triceps' }]
+    expect(partitionByPrimaryMuscle(list, musclesForBodyParts(['cardio']))).toEqual([list, []])
+  })
+
+  it('splits a list into the lifts built for the muscle and the ones where it assists', () => {
+    const [movers, helpers] = partitionByPrimaryMuscle(
+      [{ id: 'press', tg: 'pectorals', sm: ['triceps'] }, { id: 'dip', tg: 'triceps', sm: ['chest'] }],
+      ['chest'])
+    expect(movers.map(e => e.id)).toEqual(['press'])
+    expect(helpers.map(e => e.id)).toEqual(['dip'])
+  })
+
+  it('ranks the real chest catalogue so pectoral work leads and the rest trails', () => {
+    const muscles = musclesForBodyParts(['chest'])
+    const [movers, helpers] = partitionByPrimaryMuscle(CATALOGUE.filter(e => e.bp === 'chest'), muscles)
+    expect(movers.length).toBeGreaterThan(0)
+    expect(helpers.length).toBeGreaterThan(0)
+    expect(movers.every(e => canonicalMuscle(e.tg) === 'chest')).toBe(true)
+  })
+
+  it('keeps a triceps dip below the chest work in the muscle explorer', () => {
+    const chest = CATALOGUE.filter(e => musclesOf(e).chest && e.eq === 'leverage machine')
+    const [movers, helpers] = partitionByPrimaryMuscle(chest, ['chest'])
+    expect(helpers[0].n).toBe('assisted triceps dip (kneeling)')
+    expect(movers.some(e => e.n === 'assisted chest dip (kneeling)')).toBe(true)
+    expect(movers.length + helpers.length).toBe(chest.length)
   })
 })
 

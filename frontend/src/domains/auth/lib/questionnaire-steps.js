@@ -1,4 +1,8 @@
 // Pure data and helpers for onboarding questionnaire flow
+import {
+  checkBirthDate, checkInt, checkName, checkNumber,
+  EXPERIENCE_RANGE, fieldError, HEIGHT_RANGE, toNumber, WEIGHT_RANGE,
+} from '@shared/lib/validation/fields.js'
 
 export const ONBOARDING_STEPS = [
   { id: 'specialty', title: 'تخصص شما چیست؟', hint: 'نقش و حوزه‌های فعالیت خود را انتخاب کنید؛ چند مورد با هم هم مجاز است، اما نه همه.' },
@@ -8,6 +12,37 @@ export const ONBOARDING_STEPS = [
 
 export function computeProgressPercent(step, total = 3) {
   return Math.round(((step + 1) / total) * 100)
+}
+
+// The identity and biometric boxes of step 3, as they are typed. Nothing here is required: the
+// questionnaire lets a person leave a city or a birthday out, so a field only gets a line when
+// something was put in it that it cannot mean. Saving waits for the list to come back empty.
+const PERSON_NAME = { min: 2, max: 30 }
+const PLACE = { min: 2, max: 40 }
+
+export function personalFieldErrors({
+  firstName,
+  lastName,
+  city,
+  country,
+  specialtyOther,
+  experienceYears,
+  birthDate,
+  heightCm,
+  weightKg,
+} = {}) {
+  const errors = {}
+  const ask = (field, failure) => { if (failure) errors[field] = fieldError(failure) }
+  ask('firstName', checkName(firstName, { ...PERSON_NAME, required: false }))
+  ask('lastName', checkName(lastName, { ...PERSON_NAME, required: false }))
+  ask('city', checkName(city, { ...PLACE, required: false }))
+  ask('country', checkName(country, { ...PLACE, required: false }))
+  ask('specialtyOther', checkName(specialtyOther, { ...PLACE, required: false }))
+  ask('experienceYears', checkInt(experienceYears, { ...EXPERIENCE_RANGE, required: false }))
+  ask('birthDate', checkBirthDate(birthDate))
+  ask('heightCm', checkNumber(heightCm, { ...HEIGHT_RANGE, required: false }))
+  ask('weightKg', checkNumber(weightKg, { ...WEIGHT_RANGE, required: false }))
+  return errors
 }
 
 export function buildOnboardingProfileUpdates({
@@ -34,7 +69,7 @@ export function buildOnboardingProfileUpdates({
   const fName = (firstName || '').trim()
   const lName = (lastName || '').trim()
   const combinedFullName = [fName, lName].filter(Boolean).join(' ') || currentProfile?.fullName || (user?.name && user.name !== 'Guest' ? user.name : '')
-  const expNum = parseInt(experienceYears, 10)
+  const expNum = toNumber(experienceYears)
 
   return {
     onboardingDone: true,

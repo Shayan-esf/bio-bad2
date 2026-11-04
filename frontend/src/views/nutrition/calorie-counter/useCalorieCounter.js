@@ -170,6 +170,7 @@ export function useCalorieCounter({}) {
     setSelectedFoodForPortion,
     setEditingItemInfo,
     setActiveFlow,
+    setShowScanComingSoon,
   })
 
   const scanFeatures = [

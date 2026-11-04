@@ -16,11 +16,14 @@
 import { LIBRARY } from '../library.js';
 import { BP_FA, CORE_IDS, EQ_FA, FA_NAMES, TG_FA } from '../library-fa.js';
 import { isPersian, isNumeric, joinedOf, normalizeFa, splitWords } from './normalize.js';
-import { PARTICLES, eqFamily } from './lexicon.js';
+import { PARTICLES, SEARCH_STOP, eqFamily } from './lexicon.js';
 
-// The words of an already-folded string that carry meaning: no numbers, no one-letter connectors,
-// no particles. What is left is what a line of text can be asked to contain.
-const words = folded => splitWords(folded).filter(w => !isNumeric(w) && w.length > 1 && !PARTICLES.has(w));
+// The words of an already-folded string that carry meaning: no numbers, no one-letter connectors, no
+// particles — and none of the words a line is not searched with either, which is what keeps the two
+// sides symmetric. A name holding "حرکت" (Persian for "movement", a word 61 bank rows carry) would
+// otherwise be charged a missing word against every line that left it out: that is how a person's own
+// exercise lost to the bank lift one keystroke from a word of its name.
+const words = folded => splitWords(folded).filter(w => !isNumeric(w) && w.length > 1 && !PARTICLES.has(w) && !SEARCH_STOP.has(w));
 const wordListOf = text => words(normalizeFa(text));
 
 /* The taxonomy vocabulary, memoised per distinct value.

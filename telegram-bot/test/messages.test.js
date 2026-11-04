@@ -140,9 +140,9 @@ test('classes render time, title, coach and room', () => {
 })
 
 test('a class reminder names the minutes left', () => {
-  const m = M.classReminder({ title: 'پیلاتس', startTime: '19:30', coachName: 'سارا' }, 60)
+  const m = M.classReminder({ title: 'پیلاتس', startTime: '19:30', coachName: 'سارا' }, 45)
   assert.match(m.text, /پیلاتس/)
-  assert.match(m.text, /۶۰ دقیقه/)
+  assert.match(m.text, /۴۵ دقیقه/)
 })
 
 /* ------------------------------------------------------------ announcements ------- */
@@ -152,9 +152,9 @@ test('no announcements is not an error', () => {
 })
 
 test('a long announcement body is truncated', () => {
-  const long = 'ا'.repeat(500)
+  const long = 'ا'.repeat(2000)
   const m = M.announcementBroadcast({ title: 'خبر', body: long })
-  assert.ok(m.text.length < 800)
+  assert.ok(m.text.length < 800, `text was ${m.text.length} chars`)
   assert.match(m.text, /…/)
 })
 

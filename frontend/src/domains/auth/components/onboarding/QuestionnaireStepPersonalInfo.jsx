@@ -4,10 +4,16 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { CharacterAvatar } from '@domains/companion/index.js'
 import { FITNESS_GOALS, BLOOD_TYPES } from '@shared/lib/profile/profile-model.js'
+import { toNumber } from '@shared/lib/validation/fields.js'
+
+// What is wrong with the box above it, said while the person is still in it rather than after
+// the save they were about to make.
+const FieldError = ({ msg }) => (msg ? <p className="text-[10px] font-bold text-rose-500 mt-1">{msg}</p> : null)
 
 export default function QuestionnaireStepPersonalInfo({
   selectedCharacter,
   setShowAvatarPickerModal,
+  errors = {},
   firstName,
   setFirstName,
   lastName,
@@ -120,8 +126,10 @@ export default function QuestionnaireStepPersonalInfo({
               value={firstName}
               onChange={e => setFirstName(e.target.value)}
               placeholder="نام خود را وارد کنید"
+              maxLength={30}
               className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] text-[12.5px] font-bold text-[var(--label)] border border-transparent focus:border-[#0284C7] focus:outline-none"
             />
+            <FieldError msg={errors.firstName} />
           </div>
           <div>
             <label className="block text-[11px] font-extrabold text-[var(--label-3)] mb-1">
@@ -132,8 +140,10 @@ export default function QuestionnaireStepPersonalInfo({
               value={lastName}
               onChange={e => setLastName(e.target.value)}
               placeholder="نام خانوادگی"
+              maxLength={30}
               className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] text-[12.5px] font-bold text-[var(--label)] border border-transparent focus:border-[#0284C7] focus:outline-none"
             />
+            <FieldError msg={errors.lastName} />
           </div>
         </div>
 
@@ -150,7 +160,7 @@ export default function QuestionnaireStepPersonalInfo({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setExperienceYears(y => String(Math.max(0, (parseInt(y, 10) || 0) - 1)))}
+              onClick={() => setExperienceYears(y => String(Math.max(0, toNumber(y) - 1)))}
               className="w-8 h-8 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center font-bold text-sm cursor-pointer"
             >
               -
@@ -164,10 +174,11 @@ export default function QuestionnaireStepPersonalInfo({
                 onChange={e => setExperienceYears(e.target.value)}
                 className="w-full text-center text-[13px] font-mono font-black text-[#0284C7] bg-[var(--surface-2)] py-1.5 rounded-lg border-0 focus:outline-none"
               />
+              <FieldError msg={errors.experienceYears} />
             </div>
             <button
               type="button"
-              onClick={() => setExperienceYears(y => String((parseInt(y, 10) || 0) + 1))}
+              onClick={() => setExperienceYears(y => String(Math.min(60, toNumber(y) + 1)))}
               className="w-8 h-8 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center font-bold text-sm cursor-pointer"
             >
               +
@@ -187,8 +198,10 @@ export default function QuestionnaireStepPersonalInfo({
               value={country}
               onChange={e => setCountry(e.target.value)}
               placeholder="ایران"
+              maxLength={40}
               className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] text-[12.5px] font-bold text-[var(--label)] border border-transparent focus:border-[#0284C7] focus:outline-none"
             />
+            <FieldError msg={errors.country} />
           </div>
           <div>
             <label className="block text-[11px] font-extrabold text-[var(--label-3)] mb-1">
@@ -200,8 +213,10 @@ export default function QuestionnaireStepPersonalInfo({
               value={city}
               onChange={e => setCity(e.target.value)}
               placeholder="مثال: تهران، مشهد، شیراز..."
+              maxLength={40}
               className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] text-[12.5px] font-bold text-[var(--label)] border border-transparent focus:border-[#0284C7] focus:outline-none"
             />
+            <FieldError msg={errors.city} />
           </div>
         </div>
 
@@ -257,8 +272,11 @@ export default function QuestionnaireStepPersonalInfo({
               value={birthDate}
               onChange={e => setBirthDate(e.target.value)}
               placeholder="1375/01/01"
+              maxLength={10}
+              dir="ltr"
               className="w-full text-center text-[12.5px] font-mono font-bold text-[var(--label)] bg-[var(--surface-2)] py-1.5 px-2 rounded-xl border border-transparent focus:border-[#0284C7] focus:outline-none"
             />
+            <FieldError msg={errors.birthDate} />
           </div>
         </div>
       </div>
@@ -287,6 +305,7 @@ export default function QuestionnaireStepPersonalInfo({
               />
               <span className="text-[11px] text-[var(--label-3)] font-bold">cm</span>
             </div>
+            <FieldError msg={errors.heightCm} />
           </div>
 
           <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
@@ -298,6 +317,7 @@ export default function QuestionnaireStepPersonalInfo({
                 type="number"
                 min="30"
                 max="250"
+                step="0.1"
                 value={weightKg}
                 onChange={e => setWeightKg(e.target.value)}
                 placeholder="76"
@@ -305,6 +325,7 @@ export default function QuestionnaireStepPersonalInfo({
               />
               <span className="text-[11px] text-[var(--label-3)] font-bold">kg</span>
             </div>
+            <FieldError msg={errors.weightKg} />
           </div>
         </div>
 

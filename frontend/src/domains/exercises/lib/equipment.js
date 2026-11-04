@@ -83,7 +83,7 @@ export function activeProfile(S) {
   if (profiles.length > 0) {
     return profiles.find(p => p.id === S?.activeEquipId) || profiles[0]
   }
-  return { id: 'default', name: t('General equipment'), equipment: [], accV: ACC_V }
+  return { id: 'default', name: GENERAL_EQUIPMENT, equipment: ALL_EQUIPMENT, accV: ACC_V }
 }
 
 // Whether an exercise is usable under the active profile. With filtering off, or no profile
@@ -99,8 +99,16 @@ export function exAvailable(S, ex) {
 // to tick them; read as unticked, every bench press and pull-up would vanish from it overnight.
 // It counts as having both until it is saved again, and the sheet shows them ticked.
 export const ACC_V = 1
+
+// The profile the Settings switch creates when equipment filtering is turned on with none saved.
+// It names the gym, not a shortage of kit — see profileEquipment.
+export const GENERAL_EQUIPMENT = 'General equipment'
 export function profileEquipment(p) {
   const have = p?.equipment || []
+  // Saved from the sheet, its own list — empty or not — is the answer. Stored empty and never
+  // saved, it meant "nobody picked anything yet", and the Library kept one chip: body weight.
+  if (!have.length && p && p.configured !== true &&
+    (p.name === GENERAL_EQUIPMENT || p.name === t(GENERAL_EQUIPMENT) || p.id === 'default')) return ALL_EQUIPMENT
   return p && p.accV !== ACC_V ? [...new Set([...have, ...ACCESSORIES])] : have
 }
 

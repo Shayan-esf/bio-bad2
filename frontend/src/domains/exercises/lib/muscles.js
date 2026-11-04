@@ -228,6 +228,34 @@ export function musclesOf(ex) {
   return Object.fromEntries(Object.entries(muscleWeightsOf(ex)).filter(([, weight]) => weight > 0))
 }
 
+/** The muscles a body-part filter stands for; empty for a pseudo-part like cardio. */
+export const musclesForBodyParts = bodyParts =>
+  [...new Set(arrayOf(bodyParts).flatMap(bp => Object.keys(BY_BODYPART[bp] || {})))]
+
+/**
+ * True when a filtered muscle is one of the exercise's hardest-worked, not only a helper.
+ * Beside no recognised weights it answers true, so an unlabelled list keeps its own order.
+ */
+export function trainsAsPrimary(ex, muscles) {
+  if (!muscles?.length) return true
+  const weights = muscleWeightsOf(ex)
+  const top = Math.max(0, ...Object.values(weights))
+  if (!top) return true
+  return muscles.some(muscle => (weights[muscle] || 0) >= top)
+}
+
+/**
+ * Exercises built for these muscles, then the ones where they only assist — each half keeps the
+ * order it came in. With nothing asked for, everything is in the first half and the list is
+ * untouched, so a caller can hand back both halves without a special case.
+ */
+export function partitionByPrimaryMuscle(list, muscles) {
+  const movers = []
+  const helpers = []
+  for (const ex of list || []) (trainsAsPrimary(ex, muscles) ? movers : helpers).push(ex)
+  return [movers, helpers]
+}
+
 /** Snapshot display and weighted muscle metadata into a completed history entry. */
 export function exerciseMuscleSnapshot(ex) {
   if (!ex || typeof ex !== 'object') return {}

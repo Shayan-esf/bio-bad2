@@ -167,9 +167,11 @@ export function headingOf(raw) {
   if (!titled && ordinal == null && leadNumber == null && weekday <= 0) return null;
   // Nothing that prescribes is a heading, however it begins: losing a real exercise line to a day
   // split is the worse of the two mistakes, and a person who writes "روز ۱: پرس سینه ۴*۱۰" on one
-  // line gets the exercise and loses only the label.
-  const prescribes = /(ست|تایی|تکرار|کیلو|kg|reps?\b|sets?\b|\d\s*[x*×]\s*\d)/i.test(folded);
-  if (prescribes) return null;
+  // line gets the exercise and loses only the label. The test is a read prescription, not a substring:
+  // "دست" (arm) carries "ست" (set) inside it, and the word list threw away every heading that named
+  // the arms — "یکشنبه — سرشانه و دست" among them.
+  const claimed = prescription(raw);
+  if (['sets', 'reps', 'repsMax', 'weight', 'restSec', 'sec'].some(k => claimed[k] != null)) return null;
   const head = words[0];
   const title = (titled
     ? signal.replace(new RegExp(`^\\s*(?:${[...TITLE_WORDS].map(escapeRe).join('|')})(?:\\s+\\S+)?[.)\\-–:]?\\s*`), '')

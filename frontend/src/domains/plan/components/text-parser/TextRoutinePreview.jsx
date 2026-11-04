@@ -5,10 +5,11 @@ import TextRoutineExerciseRow from './TextRoutineExerciseRow.jsx'
 
 export default function TextRoutinePreview({
   routine,
-  unmatchedLines = [],
+  unmatched = [],
   onUpdateRoutine,
   onApply,
-  onBack
+  onBack,
+  onPickForLine
 }) {
   const [applyMode, setApplyMode] = useState('add') // 'add' | 'replace'
   const exercises = routine?.ex || []
@@ -91,18 +92,30 @@ export default function TextRoutinePreview({
         )}
       </div>
 
-      {/* Unmatched Lines Warning (if any) */}
-      {unmatchedLines.length > 0 && (
-        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex flex-col gap-1">
+      {/* Lines the catalogue could not name. They are not warnings to read and dismiss: each one is
+          a lift the person wrote down and still means to do, so each keeps its own row and a way to
+          name it. Once chosen, the line leaves this box and joins the routine above. */}
+      {unmatched.length > 0 && (
+        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex flex-col gap-2">
           <div className="font-bold flex items-center gap-1.5">
             <Icon name="info" style={{ fontSize: 13 }} />
-            <span>خطوطی که در کاتالوگ تشخیص داده نشدند ({toPersianDigits(unmatchedLines.length)} خط):</span>
+            <span>خطوطی که در کاتالوگ تشخیص داده نشدند ({toPersianDigits(unmatched.length)} خط):</span>
           </div>
-          <ul className="list-disc list-inside opacity-90 ps-1 text-[10px] space-y-0.5">
-            {unmatchedLines.slice(0, 3).map((l, i) => (
-              <li key={i} className="truncate">{l}</li>
-            ))}
-          </ul>
+          {unmatched.map((u, i) => (
+            <div key={i} className="flex items-center justify-between gap-2">
+              <span className="text-[10px] opacity-90 min-w-0 flex-1 truncate">{u.line}</span>
+              {onPickForLine && (
+                <button
+                  type="button"
+                  onClick={() => onPickForLine(u)}
+                  className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] border border-amber-500/30 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+                >
+                  <Icon name="swap" style={{ fontSize: 11 }} />
+                  <span>انتخاب حرکت</span>
+                </button>
+              )}
+            </div>
+          ))}
         </div>
       )}
 

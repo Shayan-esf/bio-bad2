@@ -4,7 +4,7 @@ import { allExercises, equipmentOf, searchExercises } from '../lib/exercises.js'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
 import { bestWeightFor } from '../../workout/lib/history/history.js'
 import { fmtNum, exCount } from '@shared/lib/i18n/format.js'
-import { MUSCLES, MUSCLE_NAME, musclesOf } from '../lib/muscles.js'
+import { MUSCLES, MUSCLE_NAME, musclesOf, partitionByPrimaryMuscle, trainsAsPrimary } from '../lib/muscles.js'
 import { t, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
 import BodyMap from '@shared/ui/charts/BodyMap.jsx'
 import { Thumb } from '../../media/index.js'
@@ -42,8 +42,13 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan }) {
   const priority = ['leverage machine', 'dumbbell', 'cable']
   const eqOpts = [...priority.filter(p => rawEq.includes(p)), ...rawEq.filter(p => !priority.includes(p))]
   const eqOn = eqOpts.includes(eq) ? eq : ''
-  // Favourites float to the top of whatever the filters left (issue #6), the rest keeps its order.
-  const exercises = sortFavouritesFirst(eqOn ? base.filter(e => e.eq === eqOn) : base, S)
+  const filtered = eqOn ? base.filter(e => e.eq === eqOn) : base
+  // Same ranking as the Library's muscle filter: the lifts built for this muscle lead, the ones
+  // where it only assists go below them, each still labelled. Favourites lead inside each group.
+  const wanted = selected ? [selected] : []
+  const isPrimary = e => trainsAsPrimary(e, wanted)
+  const [movers, helpers] = partitionByPrimaryMuscle(filtered, wanted)
+  const exercises = [...sortFavouritesFirst(movers, S), ...sortFavouritesFirst(helpers, S)]
   const choose = ex => onPick ? onPick(ex) : onDetail(ex)
   // The live count and the × of the Library's search (#338): the count while a search or a
   // filter narrows the muscle's list, the × while there is text.
@@ -87,7 +92,7 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan }) {
       <div className={'list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')}>
         {exercises.slice(0, shown).map(e => {
           const best = bestWeightFor(S, e.id)
-          const primary = musclesOf(e)[selected] === 1
+          const primary = isPrimary(e)
           return <div key={e.id} className="item" {...tappable(() => choose(e))}>
             <Thumb ex={e} />
             <div className="grow"><div className={`tt ${exerciseNameClass(e)}`}>{isFav(S, e.id) && <Icon name="bookmarkFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss">{t(primary ? 'Primary target' : 'Also trains')} · <span className="capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</span></div></div>

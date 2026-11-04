@@ -1,5 +1,3 @@
-import { motion } from 'framer-motion'
-
 import Icon from '@shared/ui/Icon.jsx'
 
 export function ScanViewfinder({
@@ -32,9 +30,6 @@ export function ScanViewfinder({
           <p className="text-xs text-neutral-300 font-bold">
             {cameraError || 'در حال راه‌اندازی دوربین...'}
           </p>
-          <span className="text-[10px] text-neutral-400 mt-1">
-            می‌توانید عکس هم از گالری انتخاب کنید
-          </span>
         </div>
       )}
 
@@ -47,7 +42,7 @@ export function ScanViewfinder({
       {/* Viewfinder Controls Overlay */}
       {isCameraActive && (
         <div className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-auto">
-          {hasTorch ? (
+          {hasTorch && scanMode !== 'barcode' ? (
             <button
               type="button"
               onClick={onToggleTorch}
@@ -87,13 +82,6 @@ export function ScanViewfinder({
         </div>
       )}
 
-      {/* Laser scan line animation */}
-      <motion.div
-        className="absolute inset-x-4 h-0.5 bg-emerald-400 shadow-[0_0_12px_#34d399] pointer-events-none"
-        animate={{ y: [0, 210, 0] }}
-        transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-      />
-
       {scanMode === 'barcode' && (
         <div className="absolute bottom-3 inset-x-3 bg-black/60 backdrop-blur-md rounded-xl p-1.5 text-center text-[10.5px] text-emerald-300 font-bold">
           بارکدها را یکی‌یکی بگیرید؛ پشت‌سرهم ثبت می‌شوند
@@ -105,7 +93,7 @@ export function ScanViewfinder({
 
 export function ScanModeSwitch({ scanMode, onSelectMode }) {
   return (
-    <div className="flex items-center gap-1.5 mt-3 p-1 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
+    <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
       <button
         type="button"
         onClick={() => onSelectMode('plate')}
@@ -152,7 +140,7 @@ export function CaptureActions({ fileInputRef, onFileUpload, onCapture, scanMode
       >
         <Icon name="camera" size={18} />
         <span>
-          {scanMode === 'barcode' ? 'اسکن بارکد در تصویر' : 'عکس‌برداری و تفکیک اجزا'}
+          {scanMode === 'barcode' ? 'اسکن بارکد در تصویر' : 'عکس بگیر و تخمین بزن'}
         </span>
       </button>
 

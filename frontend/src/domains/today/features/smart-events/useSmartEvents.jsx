@@ -8,6 +8,28 @@ import { useUI } from '@store/ui/useUI.js'
 import { bwSheet } from '@app/sheets.jsx'
 import WorkoutRoutinePreviewSheet from './WorkoutRoutinePreviewSheet.jsx'
 
+// A copy this browser has only just become someone's — a first sign-up, a sign-in on a new phone, a
+// return after a sign-out — keeps the reminders quiet for a day so the fresh screen stays calm. The
+// grace is spent once per sign-in: a reload of a session already owned here leaves the window alone.
+const QUIET_OWNER_KEY = 'biopod_reminders_quiet_owner'
+const QUIET_UNTIL_KEY = 'biopod_reminders_quiet_until'
+const QUIET_MS = 24 * 60 * 60 * 1000
+
+function remindersQuietMs() {
+  try {
+    const owner = localStorage.getItem('gym_owner')
+    if (!owner) return 0
+    if (localStorage.getItem(QUIET_OWNER_KEY) !== owner) {
+      localStorage.setItem(QUIET_OWNER_KEY, owner)
+      localStorage.setItem(QUIET_UNTIL_KEY, String(Date.now() + QUIET_MS))
+    }
+    const until = parseInt(localStorage.getItem(QUIET_UNTIL_KEY) || '0', 10)
+    return Number.isNaN(until) ? 0 : Math.max(0, until - Date.now())
+  } catch {
+    return 0
+  }
+}
+
 export function useSmartEvents({
   S,
   todayRoutines = [],
@@ -57,10 +79,13 @@ export function useSmartEvents({
     })
   }, [S, today, todayRoutines, doneToday, todayName, rules])
 
-  // Filter out dismissed items
+  // Filter out dismissed items, and everything at all during a fresh sign-in's quiet day
+  const [quietMs] = useState(remindersQuietMs)
+
   const activeEvents = useMemo(() => {
+    if (quietMs > 0) return []
     return rawEvents.filter(e => !dismissed.includes(e.id))
-  }, [rawEvents, dismissed])
+  }, [rawEvents, dismissed, quietMs])
 
   const [currentIndex, setCurrentIndex] = useState(0)
 

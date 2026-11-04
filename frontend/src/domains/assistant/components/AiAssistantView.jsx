@@ -1,5 +1,6 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import ComingSoonView from '@shared/ui/ComingSoonView.jsx'
 import { useAiAssistant } from '../hooks/useAiAssistant.js'
 import AssistantHeader from './AssistantHeader.jsx'
 import AssistantHud from './AssistantHud.jsx'
@@ -30,6 +31,9 @@ export default function AiAssistantView() {
     setShowLibrarySheet,
     showComingSoonModal,
     setShowComingSoonModal,
+    showEngineNotice,
+    setShowEngineNotice,
+    engineFeatures,
     librarySearch,
     setLibrarySearch,
     chatSessions,
@@ -349,6 +353,18 @@ export default function AiAssistantView() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* 8. AI Engine Release Notice: shown in place of a reply while the engine isn't finished */}
+      {showEngineNotice && (
+        <ComingSoonView
+          isOverlay
+          title="دستیار هوشمند بیوپاد"
+          subtitle="پاسخ‌دهندهٔ هوشمند در حال آموزش روی داده‌های تمرین، تغذیه و خواب است و به‌زودی در چت فعال می‌شود."
+          badgeText="به زودی تکمیل می‌شود • شمارش معکوس انتشار"
+          features={engineFeatures}
+          onClose={() => setShowEngineNotice(false)}
+        />
       )}
     </div>
   )

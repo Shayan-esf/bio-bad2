@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { parseTextToRoutine } from '@domains/workout/index.js'
+import { activeProfile, profileEquipment } from '@domains/exercises/lib/equipment.js'
+import { parseTextWithBackend, pickedExercise, storedRoutine } from '../../lib/remote-plan-parse.js'
+import { exercisePicker } from '@app/sheets.jsx'
+import { SATURDAY, weekOrder } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import TextRoutinePreview from './TextRoutinePreview.jsx'
@@ -63,12 +67,48 @@ export const SAMPLES = [
 
 export const SAMPLE_TEXT = SAMPLES[0].text
 
+// The week as the plan draws it, starting where a Persian week starts.
+const DAYS = weekOrder(SATURDAY)
+
+/* Which day of the week a session of the note belongs to.
+
+   A heading can name the day («شنبه») or only count it («روز سوم»). The catalogue answers the
+   second one with 1=شنبه…7=جمعه while the plan keys its days by getDay(), where Saturday is 6.
+   A session the note never placed takes the next round of the week it was written in, so a note
+   of three bare headings lands on three separate days instead of stacking on one. */
+function dayOf(routine, index) {
+  const weekday = Number(routine.weekday)
+  if (weekday >= 1 && weekday <= 7) return (weekday + 5) % 7
+  const sequence = Number(routine.sequence)
+  const at = Number.isFinite(sequence) && sequence >= 1 ? sequence - 1 : index
+  return DAYS[at % DAYS.length]
+}
+
+// Why the catalogue did not read the note. The routine on screen came from the table on this
+// device either way, and a person reviewing it should know which of the two answers they are
+// looking at — and that a name it guessed is not the same kind of answer as a catalogue id.
+const NO_BACKEND = {
+  'not-paired': 'این گوشی به سروری وصل نیست',
+  timeout: 'سرور در زمان لازم پاسخ نداد',
+  'bad-response': 'سرور پاسخ قابل‌فهمی نداد',
+  server: 'سرور خطا داد',
+  locked: 'سهم تحلیل سرور تمام شده بود',
+  'signed-out': 'نشست شما باز نبود',
+  forbidden: 'سرور این کار را برای شما مجاز ندید',
+  'too-large': 'متن برای سرور خیلی بلند بود',
+  offline: 'اتصال به سرور برقرار نشد',
+  empty: 'سرور حرکتی از این متن پیدا نکرد',
+}
+
 export default function TextToRoutineTab({ onClose }) {
+  const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
   const [text, setText] = useState('')
   const [parsedData, setParsedData] = useState(null)
+  const [active, setActive] = useState(0)
+  const [parsing, setParsing] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
   const lineCount = text.trim() ? text.trim().split('\n').filter(Boolean).length : 0
@@ -94,51 +134,147 @@ export default function TextToRoutineTab({ onClose }) {
     }
   }
 
-  const handleParse = () => {
+  const handleParse = async () => {
     setErrorMsg('')
     if (!text.trim()) {
       setErrorMsg('لطفاً ابتدا متن تمرین خود را وارد کنید.')
       return
     }
 
+    setParsing(true)
+    // The person's own exercises travel with the note, so the server can answer «فلان حرکت من»
+    // instead of missing it, and the kit they ticked only ever tilts the choice of a lift.
+    const remote = await parseTextWithBackend(text, {
+      customs: S.customEx || [],
+      equipment: profileEquipment(activeProfile(S)),
+    }).finally(() => setParsing(false))
+
+    if (remote.ok) {
+      setActive(0)
+      setParsedData(remote)
+      return
+    }
+
+    /* The catalogue on the server could not read this note, so the table on this device tries.
+       It knows a few hundred names rather than 5,632, and of the lines it used to answer it got
+       most wrong, so every row it produces is marked for a look: a name here is a suggestion, not
+       a catalogue id. */
+    let local
     try {
-      const result = parseTextToRoutine(text)
-      if (!result.routine?.ex?.length) {
-        setErrorMsg('هیچ حرکتی از متن شما شناسایی نشد. لطفاً نام حرکات را دقیق‌تر وارد کنید (مثال: پرس سینه، اسکوات، زیربغل).')
-        return
-      }
-      setParsedData(result)
+      local = parseTextToRoutine(text)
     } catch (err) {
       setErrorMsg(err.message || 'خطا در تحلیل متن')
+      return
     }
+    if (!local.routine?.ex?.length) {
+      setErrorMsg('هیچ حرکتی از متن شما شناسایی نشد. لطفاً نام حرکات را دقیق‌تر وارد کنید (مثال: پرس سینه، اسکوات، زیربغل).')
+      return
+    }
+    setActive(0)
+    setParsedData({
+      source: 'local',
+      status: remote.status,
+      routines: [{
+        ...local.routine,
+        ex: local.routine.ex.map(e => ({ ...e, confidence: 'low', alternatives: [] })),
+      }],
+      unmatchedLines: local.unmatchedLines,
+      unmatched: local.unmatchedLines.map(line => ({ line, reason: 'not-found', alternatives: [] })),
+      stats: local.stats,
+      warnings: [],
+    })
   }
 
-  const handleApply = ({ routine, mode }) => {
+  const handleUpdateRoutine = next => setParsedData(prev => {
+    const routines = prev.routines.slice()
+    routines[active] = next
+    return { ...prev, routines }
+  })
+
+  /* A line the catalogue could not name is a lift the person wrote down anyway. The picker the rest
+     of the app already uses opens seeded on the closest name the server found, and what is chosen
+     keeps the numbers that were read off the line — then the line is gone from the box below,
+     because the plan now holds the lift it was asking for. */
+  const handlePickForLine = read => {
+    const picker = exercisePicker(pick => {
+      setParsedData(prev => {
+        const routines = prev.routines.slice()
+        routines[active] = { ...routines[active], ex: [...(routines[active].ex || []), pickedExercise(pick, read)] }
+        const left = prev.unmatched.filter(u => u !== read)
+        return { ...prev, routines, unmatched: left, unmatchedLines: left.map(u => u.line) }
+      })
+      picker.close()
+    }, { title: 'انتخاب حرکت برای این خط', like: read.alternatives?.[0]?.id })
+  }
+
+  const handleApply = ({ mode }) => {
+    const all = parsedData.routines.map(storedRoutine)
     update(s => {
       if (mode === 'replace') {
-        s.routines = [routine]
-        if (s.schedule) {
-          s.schedule = { '6': [routine.id], '1': [routine.id], '3': [routine.id] }
-        }
+        s.routines = all
+        // A fresh plan means the week is this note's week: the days it did not name are rest days.
+        s.week = {}
+        // The day comes from the heading, which `storedRoutine` just removed, so it is read off the
+        // preview copy and written to the plan copy by position.
+        parsedData.routines.forEach((read, i) => {
+          const day = dayOf(read, i)
+          s.week[day] = [...(s.week[day] || []), all[i].id]
+        })
       } else {
         if (!s.routines) s.routines = []
-        s.routines.push(routine)
+        s.routines.push(...all)
       }
     })
 
-    toast(mode === 'replace' ? 'برنامه تمرینی با موفقیت جایگزین شد!' : `روتین «${routine.name}» به برنامه اضافه شد!`)
+    const added = all.length > 1
+      ? `${toPersianDigits(all.length)} روتین به برنامه اضافه شد!`
+      : `روتین «${all[0].name}» به برنامه اضافه شد!`
+    toast(mode === 'replace' ? 'برنامه تمرینی با موفقیت جایگزین شد!' : added)
     if (onClose) onClose()
   }
 
   if (parsedData) {
+    const notes = [
+      parsedData.source === 'local' && `«${NO_BACKEND[parsedData.status] || 'سرور پاسخ نداد'}»؛ این حرکات را جدول نام‌های داخل برنامه ساخته و هر کدام باید تأیید شوند.`,
+      ...parsedData.warnings,
+    ].filter(Boolean)
     return (
-      <TextRoutinePreview
-        routine={parsedData.routine}
-        unmatchedLines={parsedData.unmatchedLines}
-        onUpdateRoutine={newRoutine => setParsedData(prev => ({ ...prev, routine: newRoutine }))}
-        onApply={handleApply}
-        onBack={() => setParsedData(null)}
-      />
+      <div className="flex flex-col gap-3">
+        {parsedData.routines.length > 1 && (
+          <div className="chips">
+            {parsedData.routines.map((r, i) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => setActive(i)}
+                className={'chip nocap' + (i === active ? ' on' : '')}
+              >
+                {r.name || `جلسه ${toPersianDigits(i + 1)}`}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {notes.length > 0 && (
+          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex flex-col gap-1">
+            {notes.map((n, i) => (
+              <div key={i} className="font-bold flex items-start gap-1.5">
+                <Icon name="info" style={{ fontSize: 13 }} className="shrink-0 mt-0.5" />
+                <span>{n}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <TextRoutinePreview
+          routine={parsedData.routines[active]}
+          unmatched={parsedData.unmatched}
+          onUpdateRoutine={handleUpdateRoutine}
+          onPickForLine={handlePickForLine}
+          onApply={handleApply}
+          onBack={() => setParsedData(null)}
+        />
+      </div>
     )
   }
 
@@ -315,15 +451,15 @@ export default function TextToRoutineTab({ onClose }) {
         <button
           type="button"
           onClick={handleParse}
-          disabled={!text.trim()}
+          disabled={!text.trim() || parsing}
           className={`flex-1 h-11 rounded-xl text-xs font-black transition-all shadow-sm border-0 flex items-center justify-center gap-2 ${
-            text.trim()
+            text.trim() && !parsing
               ? 'bg-[var(--primary-action)] hover:opacity-90 active:scale-[0.98] text-white cursor-pointer'
               : 'bg-black/5 dark:bg-white/5 text-[var(--label-3)] cursor-not-allowed'
           }`}
         >
           <Icon name="sparkles" style={{ fontSize: 14 }} />
-          <span>تحلیل و استخراج حرکات</span>
+          <span>{parsing ? 'در حال تحلیل…' : 'تحلیل و استخراج حرکات'}</span>
         </button>
       </div>
     </div>

@@ -41,7 +41,6 @@ export default function FoodScanFlow({
   const [selectedSlot, setSelectedSlot] = useState(initialSlot)
   const [scanMode, setScanMode] = useState('plate') // 'plate' | 'barcode'
   const [stage, setStage] = useState('camera') // 'camera' | 'analyzing' | 'result'
-  const [analysisStep, setAnalysisStep] = useState(0)
   const [capturedImage, setCapturedImage] = useState(null)
   const [scanResult, setScanResult] = useState(null)
   const [barcodeProduct, setBarcodeProduct] = useState(null)
@@ -86,7 +85,6 @@ export default function FoodScanFlow({
     setCapturedImage,
     setErrorMsg,
     setStage,
-    setAnalysisStep,
     setScanResult,
     setPlateItems,
     onBarcodeFound: code => barcodeFoundRef.current?.(code),
@@ -134,6 +132,20 @@ export default function FoodScanFlow({
     setMultiScanCart(prev => [customBarcodeCartItem(product, unregisteredBarcode, product.servingGrams), ...prev])
     setUnregisteredBarcode(null)
     setStage('camera')
+  }
+
+  // The colour match offers runners-up; picking one swaps the detected dish for that food row.
+  const handlePickAlternative = (alt) => {
+    setPlateItems(prev =>
+      prev.map((it, idx) =>
+        idx === 0
+          ? { ...alt, id: it.id, foodId: alt.id, amount: 1, unit: 'بشقاب', ...calcNutrients(alt, it.grams) }
+          : it
+      )
+    )
+    setScanResult(prev =>
+      prev ? { ...prev, dishId: alt.id, dishNameFa: alt.nameFa, icon: alt.icon } : prev
+    )
   }
 
   // Adjust item grams with slider or step buttons
@@ -212,6 +224,10 @@ export default function FoodScanFlow({
   const remainingKcalBefore = Math.max(0, targetKcal - (dayTotals.kcal || 0))
   const remainingKcalAfter = remainingKcalBefore - currentSessionKcal
 
+  // Slot + goal are what the scan is FOR, so they only show once something can be logged: a plate
+  // result, or a barcode basket the camera stage is still filling.
+  const showLogControls = stage !== 'camera' || (scanMode === 'barcode' && multiScanCart.length > 0)
+
   return (
     <div
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex flex-col justify-end md:justify-center items-center p-0 md:p-4 select-none"
@@ -225,15 +241,16 @@ export default function FoodScanFlow({
       >
         <ScanHeader scanMode={scanMode} onClose={onClose} />
 
-        {/* Feature 3: Live Daily Goal Sync Strip */}
-        <GoalSyncStrip
-          dayTotals={dayTotals}
-          targetKcal={targetKcal}
-          remainingKcalAfter={remainingKcalAfter}
-        />
-
-        {/* Slot Selector Strip */}
-        <SlotSelectorStrip selectedSlot={selectedSlot} onSelectSlot={setSelectedSlot} />
+        {/* Slot + goal are what the scan is FOR, so they only show once something can be logged. */}
+        {showLogControls && (
+          <div className="px-4 py-2 bg-[var(--surface-3)] border-b border-black/5 dark:border-white/5 flex items-center justify-between gap-3">
+            <SlotSelectorStrip selectedSlot={selectedSlot} onSelectSlot={setSelectedSlot} />
+            <GoalSyncStrip
+              targetKcal={targetKcal}
+              remainingKcalAfter={remainingKcalAfter}
+            />
+          </div>
+        )}
 
         {/* Body content based on stage */}
         <div className="p-5 overflow-y-auto flex-1">
@@ -246,7 +263,7 @@ export default function FoodScanFlow({
                 setErrorMsg('')
               }}
               errorMsg={errorMsg}
-              cart={multiScanCart}
+              cart={scanMode === 'barcode' ? multiScanCart : []}
               cartTotals={multiScanTotals}
               selectedSlot={selectedSlot}
               onUpdateCartGrams={handleUpdateCartGrams}
@@ -255,7 +272,7 @@ export default function FoodScanFlow({
                 onConfirmLog(selectedSlot, multiScanCart)
                 onClose()
               }}
-              recentScans={recentScans}
+              recentScans={scanMode === 'barcode' ? recentScans : []}
               onAddFromRecents={handleAddFromRecents}
               fileInputRef={fileInputRef}
               onFileUpload={handleFileUpload}
@@ -277,7 +294,7 @@ export default function FoodScanFlow({
             />
           )}
 
-          {stage === 'analyzing' && <AnalyzingStage analysisStep={analysisStep} />}
+          {stage === 'analyzing' && <AnalyzingStage />}
 
           {stage === 'result' && scanMode === 'plate' && scanResult && (
             <PlateResult
@@ -292,6 +309,7 @@ export default function FoodScanFlow({
               onAddFood={handleAddFoodToPlate}
               onUpdateGrams={handleUpdateItemGrams}
               onDeleteItem={handleDeleteItem}
+              onPickAlternative={handlePickAlternative}
               onRescan={() => setStage('camera')}
               onConfirm={() => {
                 onConfirmLog(selectedSlot, plateItems)

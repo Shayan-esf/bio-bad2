@@ -9,11 +9,12 @@ import { parseCallback } from './keyboards.js'
 import * as M from './messages.js'
 import { toLatinDigits } from './persian.js'
 import { localParts } from './schedule.js'
+import { parseAdminCallback } from './admin-messages.js'
 
 /**
- * @param {{ store: object, auth: object }} deps
+ * @param {{ store: object, auth: object, admin?: object }} deps
  */
-export function createHandler({ store, auth }) {
+export function createHandler({ store, auth, admin }) {
   /**
    * @param {object} update — a Telegram Update
    * @returns {Promise<void>}
@@ -47,6 +48,17 @@ export function createHandler({ store, auth }) {
         return send(chatId, M.helpText())
       case '/unlink':
         return send(chatId, (await auth.unlink(chatId)).message)
+      case '/admin': {
+        // The panel is a separate surface: an athlete who is not an admin gets one refusal line and
+        // their own menu back, never a hint of what the panel contains.
+        if (!admin) return send(chatId, await fallback(chatId))
+        const athlete = await auth.athleteFor(chatId)
+        return send(chatId, await admin.openPanel({ chatId, athlete }))
+      }
+      case '/grant':
+      case '/revoke':
+        if (!admin) return send(chatId, await fallback(chatId))
+        return send(chatId, await admin.handleGrant({ chatId, text }))
       default:
         return send(chatId, await fallback(chatId))
     }
@@ -72,11 +84,24 @@ export function createHandler({ store, auth }) {
     const messageId = query?.message?.message_id
     const fromId = query?.from?.id
     const parsed = parseCallback(query?.data)
+    const adminParsed = parseAdminCallback(query?.data)
 
     // Answer immediately: an unanswered callback leaves a spinner on the button.
     await answer(query?.id)
 
-    if (!chatId || !parsed) return
+    if (!chatId) return
+
+    // The admin buttons are a different surface with a different identity check, so they are routed
+    // before the athlete menu — an admin tapping a stale admin button must not fall through to
+    // "here is your workout".
+    if (adminParsed) {
+      if (!admin) return
+      const message = await admin.handleCallback({ chatId, data: query?.data })
+      if (message) return send(chatId, message)
+      return
+    }
+
+    if (!parsed) return
     const athlete = await auth.athleteFor(chatId)
     if (!athlete) return send(chatId, M.askForPhone())
 

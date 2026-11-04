@@ -18518,3 +18518,14 @@ button.wl-summary {
     transform: translateX(180%) rotate(-25deg);
   }
 }
+
+/* Portion sheet: centered dialog whose lower edge clears the tab-bar dock on phones */
+.portion-sheet-wrap {
+  padding-bottom: calc(84px + var(--sab));
+}
+
+@media (min-width: 768px) {
+  .portion-sheet-wrap {
+    padding-bottom: 16px;
+  }
+}

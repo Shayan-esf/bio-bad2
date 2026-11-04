@@ -13,7 +13,7 @@ import { HealthConnectModalSheet } from '@domains/health/index.js'
 import { ACCENTS, ACCENT_NAMES, fmtPlate } from '@shared/lib/i18n/format.js'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '@app/lib/accent.js'
 import { setRestAccent } from '@domains/workout/lib/rest-alert.js'
-import { newProfile } from '@domains/exercises/lib/equipment.js'
+import { ALL_EQUIPMENT, newProfile } from '@domains/exercises/lib/equipment.js'
 import { dumbbellsOf } from '@domains/exercises/lib/dumbbells.js'
 import { inventoryFor, ownsPlates } from '@domains/workout/lib/plates.js'
 import { figureOf } from '@domains/exercises/lib/exercises.js'
@@ -144,6 +144,7 @@ export function EquipmentCard({ S, update }) {
         s.equipFilterOn = v
         if (v && (!s.equipProfiles || s.equipProfiles.length === 0)) {
           const def = newProfile(t('General equipment'))
+          def.equipment = [...ALL_EQUIPMENT]
           s.equipProfiles = [def]
           s.activeEquipId = def.id
         }
@@ -157,6 +158,7 @@ export function EquipmentCard({ S, update }) {
         subtitle={t('Tap to configure your general equipment')} accessory="chevron"
         onClick={() => {
           const def = newProfile(t('General equipment'))
+          def.equipment = [...ALL_EQUIPMENT]
           update(s => {
             s.equipProfiles = [def]
             s.activeEquipId = def.id

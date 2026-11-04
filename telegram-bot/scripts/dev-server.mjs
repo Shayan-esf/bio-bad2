@@ -25,6 +25,7 @@ const ROUTES = {
   '/api/cron/reminders': '../api/cron/reminders.js',
   '/api/cron/expiry': '../api/cron/expiry.js',
   '/api/cron/announcements': '../api/cron/announcements.js',
+  '/api/cron/remarketing': '../api/cron/remarketing.js',
   '/api/cron/refresh': '../api/cron/refresh.js'
 }
 

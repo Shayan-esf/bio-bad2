@@ -10,7 +10,6 @@ export function useScanCapture({
   setCapturedImage,
   setErrorMsg,
   setStage,
-  setAnalysisStep,
   setScanResult,
   setPlateItems,
   onBarcodeFound,
@@ -21,21 +20,18 @@ export function useScanCapture({
     stopCamera()
     setStage('analyzing')
     setErrorMsg('')
-    setAnalysisStep(0)
-    setTimeout(() => setAnalysisStep(1), 300)
-    setTimeout(() => setAnalysisStep(2), 600)
-    setTimeout(() => setAnalysisStep(3), 900)
 
     setTimeout(() => {
       try {
         const result = analyzePlateOnDevice(canvas)
-        if (result && result.items && result.items.length > 0) {
+        if (result && !result.rejected && result.items?.length > 0) {
           playScanFeedback()
           setScanResult(result)
           setPlateItems(result.items)
           setStage('result')
         } else {
-          setErrorMsg('تفکیک اجزا ممکن نشد. لطفاً در نور مناسب مجدد امتحان کنید.')
+          // The analyzer says why it refused, so the retry hint is about the photo, not a generic error.
+          setErrorMsg(result?.reasonFa || 'تحلیل تصویر روی گوشی ممکن نشد.')
           setStage('camera')
         }
       } catch (err) {

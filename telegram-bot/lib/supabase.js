@@ -12,7 +12,8 @@ const TABLES = Object.freeze({
   classes: 'classes',
   announcements: 'announcements',
   sent: 'sent_messages',
-  updates: 'processed_updates'
+  updates: 'processed_updates',
+  remarketing: 'remarketing_rules'
 })
 
 export { TABLES }
@@ -48,6 +49,156 @@ export function createStore({ url, serviceKey, createClient }) {
         .select('*').eq('telegram_chat_id', chatId).is('unlinked_at', null).maybeSingle()
       fail('athleteByChat', error)
       return data || null
+    },
+
+    /** A linked athlete who is also an admin. The bot's only source of admin identity. */
+    async adminByChat(chatId) {
+      const row = await this.athleteByChat(chatId)
+      return row?.is_admin ? row : null
+    },
+
+    /** Promote or demote. Only the owner calls this, and only for an athlete that exists. */
+    async setAdmin(phone, on = true, role = 'manager') {
+      const { data, error } = await db.from(TABLES.athletes)
+        .update({ is_admin: on, admin_role: on ? role : null })
+        .eq('phone', phone)
+        .select('uid, name, phone, is_admin, admin_role')
+      fail('setAdmin', error)
+      return Array.isArray(data) && data.length ? data[0] : null
+    },
+
+    /** Every admin, so a report can be sent to all of them. */
+    async admins() {
+      const { data, error } = await db.from(TABLES.athletes)
+        .select('uid, name, phone, telegram_chat_id, admin_role, tz')
+        .eq('is_admin', true)
+        .not('telegram_chat_id', 'is', null)
+      fail('admins', error)
+      return data || []
+    },
+
+    /* ------------------------------------------------------------ analytics --------- */
+
+    /** Headline numbers for the owner's report: totals, tiers, activity, coaches, gyms. */
+    async analytics({ activeDays = 7 } = {}) {
+      const athletes = await this.allAthletes()
+      const snapshots = await this.allSnapshots()
+      const byUid = new Map(snapshots.map(s => [s.uid, s]))
+      const cutoff = new Date(Date.now() - activeDays * 86400000).toISOString()
+
+      const total = athletes.length
+      let linked = 0
+      let admins = 0
+      let withMembership = 0
+      let expired = 0
+      let expiringSoon = 0
+      let unlimited = 0
+      const tiers = {}
+      const gyms = {}
+      const coaches = {}
+      let active = 0
+
+      for (const a of athletes) {
+        if (a.telegram_chat_id) linked++
+        if (a.is_admin) admins++
+        if (a.gym_name) gyms[a.gym_name] = (gyms[a.gym_name] || 0) + 1
+        if (a.coach_name) coaches[a.coach_name] = (coaches[a.coach_name] || 0) + 1
+
+        const m = byUid.get(a.uid)?.membership
+        if (m) {
+          withMembership++
+          if (m.isUnlimited) unlimited++
+          if (m.isExpired) expired++
+          else if (m.isExpiringSoon) expiringSoon++
+          const tier = m.tier || 'standard'
+          tiers[tier] = (tiers[tier] || 0) + 1
+        }
+        const updated = byUid.get(a.uid)?.updated_at
+        if (updated && String(updated) >= cutoff) active++
+      }
+
+      return {
+        total,
+        linked,
+        unlinked: total - linked,
+        admins,
+        withMembership,
+        withoutMembership: total - withMembership,
+        expired,
+        expiringSoon,
+        unlimited,
+        activeInWindow: active,
+        inactiveInWindow: total - active,
+        activeDays,
+        tiers,
+        gyms,
+        coaches,
+        coachCount: (await this.linkedAthletes()).filter(a => a.coach_name).length
+      }
+    },
+
+    async allAthletes() {
+      const { data, error } = await db.from(TABLES.athletes)
+        .select('uid, phone, name, gym_id, gym_name, coach_name, telegram_chat_id, is_admin, admin_role, created_at')
+      fail('allAthletes', error)
+      return data || []
+    },
+
+    async allSnapshots() {
+      const { data, error } = await db.from(TABLES.snapshot).select('uid, membership, updated_at, today_routine_name')
+      fail('allSnapshots', error)
+      return data || []
+    },
+
+    /* ------------------------------------------------------------ remarketing -------- */
+
+    /** The rules that should actually send: on in the app AND not switched off in the bot. */
+    async remarketingRules() {
+      const { data, error } = await db.from(TABLES.remarketing).select('*').order('rule_id')
+      fail('remarketingRules', error)
+      return (data || []).filter(r => r.enabled !== false && r.bot_enabled !== false)
+    },
+
+    async allRemarketingRules() {
+      const { data, error } = await db.from(TABLES.remarketing).select('*').order('rule_id')
+      fail('allRemarketingRules', error)
+      return data || []
+    },
+
+    async upsertRemarketingRules(rows) {
+      if (!Array.isArray(rows) || !rows.length) return
+      // `enabled` only. `bot_enabled` is the owner's switch and a poll from the app must not move it.
+      const clean = rows.map(r => ({
+        rule_id: r.rule_id,
+        enabled: r.enabled !== false,
+        category: r.category,
+        tone: r.tone,
+        trigger_hour: r.trigger_hour,
+        threshold_days: r.threshold_days,
+        title_fa: r.title_fa,
+        desc_fa: r.desc_fa,
+        action_label: r.action_label,
+        action_type: r.action_type,
+        route: r.route,
+        discount_code: r.discount_code,
+        updated_at: new Date().toISOString()
+      }))
+      const { error } = await db.from(TABLES.remarketing).upsert(clean, {
+        onConflict: 'rule_id',
+        // Leave the column alone on a row that already exists.
+        ignoreDuplicates: false
+      })
+      fail('upsertRemarketingRules', error)
+    },
+
+    /** The owner's switch. Writes `bot_enabled`, which the poll never touches. */
+    async setRemarketingEnabled(ruleId, enabled) {
+      const { data, error } = await db.from(TABLES.remarketing)
+        .update({ bot_enabled: enabled, updated_at: new Date().toISOString() })
+        .eq('rule_id', ruleId)
+        .select('*')
+      fail('setRemarketingEnabled', error)
+      return Array.isArray(data) && data.length ? data[0] : null
     },
 
     /** Link a chat to an athlete, but only while no other chat holds it. Returns false if taken. */

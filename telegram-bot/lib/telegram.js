@@ -87,6 +87,7 @@ export function createTelegram({ token, fetch: fetchImpl = globalThis.fetch, tim
 export const BOT_COMMANDS = [
   { command: 'start', description: 'شروع و اتصال حساب' },
   { command: 'menu', description: 'منوی اصلی' },
+  { command: 'admin', description: 'پنل مدیریت (مدیران باشگاه)' },
   { command: 'unlink', description: 'قطع اتصال حساب' },
   { command: 'help', description: 'راهنما' }
 ]

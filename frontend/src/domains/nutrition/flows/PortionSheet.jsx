@@ -44,19 +44,24 @@ export default function PortionSheet({
   } = vm
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex flex-col justify-end md:justify-center items-center p-0 md:p-4 select-none" style={{ direction: 'rtl' }}>
+    <div
+      className="portion-sheet-wrap fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex flex-col justify-center items-center p-4 select-none"
+      style={{ direction: 'rtl' }}
+      onClick={onClose}
+    >
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 50 }}
-        className="card select-none w-full max-w-lg rounded-t-3xl md:rounded-3xl p-0 overflow-hidden shadow-2xl bg-[var(--surface)] border border-black/5 dark:border-white/10 flex flex-col max-h-[92vh]"
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 24, scale: 0.97 }}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={foodItem?.nameFa || 'جزئیات وعده'}
+        className="card select-none w-full max-w-lg rounded-3xl p-0 overflow-hidden shadow-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-white/50 dark:border-white/10 flex flex-col max-h-[min(88vh,calc(100dvh-108px))]"
       >
-        {/* 3D Visual Header with Category Context */}
         <PortionSheetHeader categoryTheme={categoryTheme} foodItem={foodItem} onClose={onClose} />
 
-        {/* Scrollable Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
-          {/* Food Title & Amount/Unit Controls Row */}
+        <div className="p-3.5 sm:p-4 overflow-y-auto space-y-3">
           <PortionSheetTitleRow
             categoryTheme={categoryTheme}
             foodItem={foodItem}

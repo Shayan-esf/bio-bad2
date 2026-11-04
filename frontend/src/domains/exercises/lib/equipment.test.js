@@ -112,4 +112,25 @@ describe('activeProfile resilience', () => {
     expect(p.name).toBeDefined()
     expect(Array.isArray(p.equipment)).toBe(true)
   })
+
+  // QA: the filter switch created "General equipment" with an empty tick list, and an empty list
+  // read as "you own nothing" left the Library with the body-weight chip and 2,000 hidden lifts.
+  it('reads an unsaved general profile as the whole catalogue', () => {
+    const general = { id: 'eq1', name: 'General equipment', equipment: [], accV: ACC_V }
+    expect(profileEquipment(general)).toEqual(ALL_EQUIPMENT)
+    expect(exAvailable({ equipFilterOn: true, activeEquipId: 'eq1', equipProfiles: [general] }, { eq: 'barbell' })).toBe(true)
+    expect(activeProfile({ equipFilterOn: true, equipProfiles: [] }).equipment).toEqual(ALL_EQUIPMENT)
+  })
+
+  it('honours a saved profile that really has nothing ticked', () => {
+    const empty = { id: 'eq2', name: 'General equipment', equipment: [], accV: ACC_V, configured: true }
+    expect(profileEquipment(empty)).toEqual([])
+    expect(exAvailable({ equipFilterOn: true, activeEquipId: 'eq2', equipProfiles: [empty] }, { eq: 'barbell' })).toBe(false)
+    expect(exAvailable({ equipFilterOn: true, activeEquipId: 'eq2', equipProfiles: [empty] }, { eq: 'body weight' })).toBe(true)
+  })
+
+  it('leaves every other empty profile alone', () => {
+    const home = { id: 'eq3', name: 'Home', equipment: [], accV: ACC_V }
+    expect(profileEquipment(home)).toEqual([])
+  })
 })
