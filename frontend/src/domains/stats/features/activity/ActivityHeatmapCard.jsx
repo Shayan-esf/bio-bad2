@@ -35,137 +35,87 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
     }
   }, [workouts, S])
 
+  const statCards = useMemo(() => {
+    const num = (n) => (isFa ? toPersianDigits(n) : n)
+    const bwDeltaValue = bwDelta30 === null ? null : `${bwDelta30 > 0 ? '+' : ''}${num(fmtNum(bwDelta30))}`
+    const bwStyle = bwDelta30 !== null
+      ? { color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }
+      : undefined
+    return [
+      {
+        key: 'total',
+        color: 'blue',
+        icon: 'dumbbell',
+        label: isFa ? 'کل جلسات' : t('Total'),
+        value: num(workouts.length),
+        unit: isFa ? 'جلسه' : t('Workouts'),
+        action: isFa ? 'مشاهده تحلیل و راهنمای کل جلسات' : 'View total workouts analysis',
+      },
+      {
+        key: 'month',
+        color: 'green',
+        icon: 'calendar',
+        label: isFa ? 'این ماه' : t('This month'),
+        value: num(monthW),
+        unit: isFa ? 'جلسه' : t('Workouts'),
+        action: isFa ? 'مشاهده تحلیل جلسات ماه جاری' : 'View this month workouts analysis',
+      },
+      {
+        key: 'adherence',
+        color: 'orange',
+        icon: 'flame',
+        label: isFa ? 'پیوستگی' : t('Streak'),
+        value: num(streak),
+        unit: isFa ? 'هفته' : t('Weeks'),
+        sub: isFa ? `${num(adherence.score)}٪` : `${adherence.score}%`,
+        action: isFa ? 'مشاهده تحلیل پیوستگی و وفاداری' : 'View adherence analysis',
+      },
+      {
+        key: 'weight',
+        color: 'purple',
+        icon: 'scale',
+        label: isFa ? 'وزن · ۳۰ روز' : t('Weight 30d'),
+        value: bwDeltaValue ?? '—',
+        unit: bwDeltaValue === null ? null : (S.unit || 'kg'),
+        valueStyle: bwStyle,
+        action: isFa ? 'مشاهده تحلیل تغییرات وزن' : 'View weight analysis',
+      },
+    ]
+  }, [isFa, workouts, monthW, streak, adherence.score, bwDelta30, S])
+
   return (
     <>
       {/* 4 Summary Stat Tiles */}
       <div className="home-metrics-grid" style={{ marginBottom: 16 }}>
-        <div
-          className="metric-stat-card cursor-pointer select-none active:scale-[0.98] transition-transform"
-          onClick={() => setDetailStatKey('total')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              setDetailStatKey('total')
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          style={{ cursor: 'pointer' }}
-          title={isFa ? 'مشاهده تحلیل و راهنمای کل جلسات' : t('Workouts')}
-          aria-label={isFa ? 'مشاهده تحلیل و راهنمای کل جلسات' : 'View total workouts analysis'}
-        >
-          <div className="metric-stat-top">
-            <div className="metric-stat-icon-wrap blue">
-              <Icon name="dumbbell" />
+        {statCards.map((card) => (
+          <div
+            key={card.key}
+            className={`metric-stat-card plan-stat-card ${card.color} cursor-pointer select-none transition-transform`}
+            onClick={() => setDetailStatKey(card.key)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                setDetailStatKey(card.key)
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            title={card.action}
+            aria-label={card.action}
+          >
+            <div className="plan-stat-head">
+              <div className={`metric-stat-icon-wrap ${card.color}`}>
+                <Icon name={card.icon} />
+              </div>
+              <span className="plan-stat-title">{card.label}</span>
             </div>
-            <span className="metric-stat-badge">{isFa ? 'کل جلسات' : t('Total')}</span>
-          </div>
-          <div className="metric-stat-body">
             <div className="metric-stat-val-row">
-              <span className="metric-stat-num">{isFa ? toPersianDigits(workouts.length) : workouts.length}</span>
-              <span className="metric-stat-unit">{isFa ? 'جلسه' : t('Workouts')}</span>
+              <span className="metric-stat-num" style={card.valueStyle}>{card.value}</span>
+              {card.unit && <span className="metric-stat-unit">{card.unit}</span>}
+              {card.sub && <span className="metric-stat-sub">{card.sub}</span>}
             </div>
-            <span className="metric-stat-lbl">{isFa ? 'تمرین‌های کامل‌شده' : t('Workouts')}</span>
           </div>
-        </div>
-
-        <div
-          className="metric-stat-card cursor-pointer select-none active:scale-[0.98] transition-transform"
-          onClick={() => setDetailStatKey('month')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              setDetailStatKey('month')
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          style={{ cursor: 'pointer' }}
-          title={isFa ? 'مشاهده تحلیل جلسات ماه جاری' : t('This month')}
-          aria-label={isFa ? 'مشاهده تحلیل جلسات ماه جاری' : 'View this month workouts analysis'}
-        >
-          <div className="metric-stat-top">
-            <div className="metric-stat-icon-wrap green">
-              <Icon name="calendar" />
-            </div>
-            <span className="metric-stat-badge">{isFa ? 'این ماه' : t('This month')}</span>
-          </div>
-          <div className="metric-stat-body">
-            <div className="metric-stat-val-row">
-              <span className="metric-stat-num">{isFa ? toPersianDigits(monthW) : monthW}</span>
-              <span className="metric-stat-unit">{isFa ? 'جلسه' : t('Workouts')}</span>
-            </div>
-            <span className="metric-stat-lbl">{isFa ? 'جلسات ماه جاری' : t('This month')}</span>
-          </div>
-        </div>
-
-        <div
-          className="metric-stat-card cursor-pointer select-none active:scale-[0.98] transition-transform"
-          onClick={() => setDetailStatKey('adherence')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              setDetailStatKey('adherence')
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          style={{ cursor: 'pointer' }}
-          title={isFa ? 'مشاهده تحلیل پیوستگی و وفاداری' : 'View adherence analysis'}
-          aria-label={isFa ? 'مشاهده تحلیل پیوستگی و وفاداری' : 'View adherence analysis'}
-        >
-          <div className="metric-stat-top">
-            <div className="metric-stat-icon-wrap orange">
-              <Icon name="flame" />
-            </div>
-            <span className="metric-stat-badge">{isFa ? `${toPersianDigits(adherence.score)}٪ وفاداری` : `${adherence.score}% Split`}</span>
-          </div>
-          <div className="metric-stat-body">
-            <div className="metric-stat-val-row">
-              <span className="metric-stat-num">{isFa ? toPersianDigits(streak) : streak}</span>
-              <span className="metric-stat-unit">{isFa ? 'هفته' : t('Weeks')}</span>
-            </div>
-            <span className="metric-stat-lbl">{isFa ? `پیوستگی · ${toPersianDigits(adherence.score)}٪ پایبندی اسپلیت` : `Streak · ${adherence.score}% Adherence`}</span>
-          </div>
-        </div>
-
-        <div
-          className="metric-stat-card cursor-pointer select-none active:scale-[0.98] transition-transform"
-          onClick={() => setDetailStatKey('weight')}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              setDetailStatKey('weight')
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          style={{ cursor: 'pointer' }}
-          title={isFa ? 'مشاهده تحلیل تغییرات وزن' : t('All weigh-ins')}
-          aria-label={isFa ? 'مشاهده تحلیل تغییرات وزن' : 'View weight analysis'}
-        >
-          <div className="metric-stat-top">
-            <div className="metric-stat-icon-wrap purple">
-              <Icon name="scale" />
-            </div>
-            {bwDelta30 !== null ? (
-              <span className="metric-stat-badge" style={{ color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>
-                {bwDelta30 > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(bwDelta30)) : fmtNum(bwDelta30)}
-              </span>
-            ) : (
-              <span className="metric-stat-badge">{isFa ? '۳۰ روز' : '30d'}</span>
-            )}
-          </div>
-          <div className="metric-stat-body">
-            <div className="metric-stat-val-row">
-              <span className="metric-stat-num" style={bwDelta30 !== null ? { color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) } : undefined}>
-                {bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + (isFa ? toPersianDigits(fmtNum(bwDelta30)) : fmtNum(bwDelta30))}
-              </span>
-              <span className="metric-stat-unit">{S.unit || 'kg'}</span>
-            </div>
-            <span className="metric-stat-lbl">{isFa ? 'تغییرات وزن ۳۰ روز گذشته' : t('Weight 30d')}</span>
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* 3D Multi-State Character & Activity Stats Insights Modal */}

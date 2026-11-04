@@ -88,17 +88,27 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                           purple: 'var(--glow-sleep, #f3e8ff)',
                         }[color] || 'var(--glow-sleep, #f3e8ff)'
 
+                    const iconGradientClass = isDone
+                      ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/20'
+                      : isNext
+                      ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-amber-500/20'
+                      : isCardio
+                      ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/20'
+                      : isWarmup
+                      ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-amber-500/20'
+                      : 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/20'
+
                     const cardBorderClass = isNext
                       ? 'border-amber-500/40 dark:border-amber-400/35 ring-1 ring-amber-500/20 shadow-[0_4px_24px_-4px_rgba(245,158,11,0.12)]'
                       : isDone
                       ? 'border-emerald-500/30 dark:border-emerald-400/25 ring-1 ring-emerald-500/15'
-                      : 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]'
+                      : 'border-black/[0.07] dark:border-white/[0.08] shadow-2xs hover:shadow-md hover:border-blue-500/30'
 
                     const reorderProps = { 'data-reorder-row': '', style: loopReorder.rowStyle(i) }
                     const row = (
                       <div
                         {...(swipe ? {} : { key: id, ...reorderProps })}
-                        className={`rotation-row relative overflow-hidden py-3 px-3.5 rounded-3xl bg-[var(--surface)] border transition-all flex flex-col gap-2 ${cardBorderClass} ${!editing ? 'cursor-pointer' : ''}`}
+                        className={`rotation-row relative overflow-hidden py-3 px-3.5 rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border transition-all flex flex-col gap-2.5 ${cardBorderClass} hover:shadow-md active:scale-[0.99] ${!editing ? 'cursor-pointer' : ''}`}
                         onTouchStart={e => !editing && handlePointerDown(id, toggleRotation, e)}
                         onTouchMove={handlePointerMove}
                         onTouchEnd={handlePointerUp}
@@ -165,8 +175,7 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                             </div>
 
                             <span
-                              className={`card-icon-squircle mini ${color} flex-none`}
-                              style={{ width: 34, height: 34, borderRadius: 11 }}
+                              className={`card-icon-squircle mini flex-none w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-black/[0.03] dark:ring-white/[0.05] ${iconGradientClass}`}
                             >
                               <Icon
                                 name={isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(r?.emoji)}

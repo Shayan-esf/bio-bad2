@@ -112,18 +112,26 @@ export default function StepsStreakCard({
 
         {/* Week-on-week Comparison */}
         <div className="flex items-center gap-1.5 text-[11px] font-bold mt-2">
-          <Icon
-            name={deltaSteps >= 0 ? 'trendingUp' : 'trendingDown'}
-            size={13}
-            className={deltaSteps >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}
-          />
-          <span className={deltaSteps >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}>
-            {isFa
-              ? deltaSteps >= 0
-                ? `${stepsFormatNumber(Math.abs(deltaPercent))}٪ بیشتر از هفته قبل (+${stepsFormatNumber(deltaSteps)} قدم)`
-                : `${stepsFormatNumber(Math.abs(deltaPercent))}٪ کمتر از هفته قبل (${stepsFormatNumber(deltaSteps)} قدم)`
-              : `${deltaPercent >= 0 ? '+' : ''}${deltaPercent}% vs last week`}
-          </span>
+          {weekTotal === 0 ? (
+            <span className="text-[var(--label-2)] font-medium">
+              {isFa ? 'داده‌ای برای مقایسه با هفته قبل ثبت نشده است' : 'No data recorded for week-on-week comparison'}
+            </span>
+          ) : (
+            <>
+              <Icon
+                name={deltaSteps >= 0 ? 'trendingUp' : 'trendingDown'}
+                size={13}
+                className={deltaSteps >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}
+              />
+              <span className={deltaSteps >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}>
+                {isFa
+                  ? deltaSteps >= 0
+                    ? `${stepsFormatNumber(Math.abs(deltaPercent))}٪ بیشتر از هفته قبل (+${stepsFormatNumber(deltaSteps)} قدم)`
+                    : `${stepsFormatNumber(Math.abs(deltaPercent))}٪ کمتر از هفته قبل (${stepsFormatNumber(deltaSteps)} قدم)`
+                  : `${deltaPercent >= 0 ? '+' : ''}${deltaPercent}% vs last week`}
+              </span>
+            </>
+          )}
         </div>
       </div>
 

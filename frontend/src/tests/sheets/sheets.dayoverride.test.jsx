@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { dayOverrideSheet } from '../../app/sheets.jsx'
+import { dayOverrideSheet, dayAssignSheet } from '../../app/sheets.jsx'
 import { todayISO, isoOf, fmtDate, exCount } from '../../shared/lib/i18n/format.js'
 
 const routines = [
@@ -147,5 +147,61 @@ describe('Day sheet list in a coach week', () => {
     const host = renderTop()
     expect(heading(host)).toBeUndefined()
     expect(lists(host)).toEqual([['US W1 D1', 'US W1 D2', 'Core', 'Rest / skip this day']])
+  })
+
+  it('renders safely without throwing when dayPlan is missing or routines lack ex property', () => {
+    setS({
+      dayPlan: undefined,
+      routines: [
+        { id: 'r_no_ex', name: 'No Ex Routine' },
+      ],
+      queue: null,
+    })
+    expect(() => {
+      dayOverrideSheet(todayISO())
+      renderTop()
+    }).not.toThrow()
+  })
+
+  it('moving a routine in dayOverrideSheet automatically cancels its old weekday in s.week', () => {
+    // Wednesday (3) originally had 'd1', Thursday (4) was rest
+    const wedIso = '2026-11-04'
+    const thuIso = '2026-11-05'
+    setS({
+      week: { 3: ['d1'] },
+      queue: null,
+    })
+
+    // Open DayOverride on Thursday and pick 'd1'
+    dayOverrideSheet(thuIso)
+    const host = renderTop()
+    act(() => rowOf(host, 'US W1 D1').click())
+
+    const S = useStore.getState().S
+    // Thursday has d1 in s.week
+    expect(S.week[4]).toEqual(['d1'])
+    // Wednesday is automatically canceled (removed from s.week)
+    expect(S.week[3]).toBeUndefined()
+    // dayPlan for Thursday is set to d1
+    expect(S.dayPlan[thuIso]).toBe('d1')
+  })
+
+  it('moving a routine in dayAssignSheet removes it from other weekdays in s.week', () => {
+    // Wednesday (3) originally had 'd1'
+    setS({
+      week: { 3: ['d1'] },
+      queue: null,
+    })
+
+    // Open DayAssign on Thursday (4) and toggle 'd1'
+    dayAssignSheet(4)
+    const host = renderTop()
+    act(() => rowOf(host, 'US W1 D1').click())
+
+    const S = useStore.getState().S
+    // Thursday has d1 in s.week
+    expect(S.week[4]).toEqual(['d1'])
+    // Wednesday is automatically cleared from s.week
+    expect(S.week[3]).toBeUndefined()
   })
 })

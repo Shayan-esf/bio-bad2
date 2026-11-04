@@ -3,6 +3,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import SyncBeacon3dSvg from '../../components/SyncBeacon3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { MOBILE } from '@app/lib/mobile.js'
 
 export default function HealthSyncCard({
   statusInfo = { status: 'available', granted: true },
@@ -147,6 +148,8 @@ export default function HealthSyncCard({
                 ? (isFa ? 'در حال بررسی اتصال' : 'Checking Connection')
                 : isPermissionRequired
                 ? (isFa ? 'نیازمند مجوز دسترسی' : 'Permission Required')
+                : !MOBILE && cardState !== 'sample'
+                ? (isFa ? 'ویژه نسخه اپلیکیشن' : 'App Exclusive')
                 : !isConnected
                 ? (isFa ? 'سرویس وصل نیست' : 'Not Connected')
                 : !hasRecordedData
@@ -160,6 +163,8 @@ export default function HealthSyncCard({
               ? (isFa ? 'در حال ارتباط با سنسورهای سلامت و دریافت آخرین وضعیت...' : 'Scanning sensors and verifying health service connection...')
               : isPermissionRequired
               ? (isFa ? 'مجوز خواندن داده‌های سلامت از ساعت یا سیستم‌عامل صادر نشده است' : 'Sensor reading permissions are not granted')
+              : !MOBILE && cardState !== 'sample'
+              ? (isFa ? 'همگام‌سازی سنسورها و ساعت هوشمند فقط در نسخه اپلیکیشن فعال است و در نسخه وب‌اپ فعال نمی‌باشد' : 'Sensor sync and smartwatches are only available in the mobile app and inactive on the web app')
               : !isConnected
               ? (isFa ? 'سرویس وصل نیست و به زودی وصل می‌شود' : 'Service is not connected; connecting soon')
               : !hasRecordedData
@@ -187,6 +192,8 @@ export default function HealthSyncCard({
               ? (isFa ? 'در حال اسکن سنسورها...' : 'Scanning sensors...')
               : isPermissionRequired
               ? (isFa ? 'دسترسی سلامت مسدود است' : 'Permissions needed')
+              : !MOBILE && cardState !== 'sample'
+              ? (isFa ? 'غیرفعال در نسخه وب‌اپ · برای جزئیات ضربه بزنید' : 'Inactive on web app · Tap for details')
               : !isConnected
               ? (isFa ? 'به زودی وصل می‌شود' : 'Connecting soon')
               : !hasRecordedData

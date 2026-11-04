@@ -6,6 +6,7 @@ import { effectiveRoutineIds, NOTE_MAX } from '@domains/workout/lib/history/hist
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { closeThenNav } from '@app/lib/nav.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import { Button, Row, Stepper } from '@shared/ui/controls.jsx'
 import { glyphOf } from '@app/lib/glyphs.js'
 import { useSheetKeyboard, tappable } from '@shared/hooks/use-sheet-keyboard.js'
@@ -16,6 +17,7 @@ import { queueRemaining, pinState } from '@domains/sync/lib/queue.js'
 import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, canNoteDay, withDayNote } from '@domains/workout/lib/day-notes.js'
 import { logPastWorkoutSheet } from '@app/sheets.jsx'
 import { useUI } from '@store/ui/useUI.js'
+import { chooseFixedWeek } from '@domains/workout/lib/rotation.js'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -24,14 +26,16 @@ const toast = m => ui().toast(m)
 
 export function DayOverride({ iso, close }) {
   const st = useStore(s => s.S)
-  const hasOvr = st.dayPlan[iso] !== undefined
+  const dayPlan = st?.dayPlan || {}
+  const routines = Array.isArray(st?.routines) ? st.routines : []
+  const hasOvr = dayPlan[iso] !== undefined
   // A fulfilled pin (a coach session pinned here and since done) reads as no override, as it does
   // everywhere else — the row to clear the leftover entry stays.
-  const changed = hasOvr && pinState(st, st.dayPlan[iso]) !== 'done'
+  const changed = hasOvr && pinState(st, dayPlan[iso]) !== 'done'
   // The plan the day would have without its override — the weekday's routines, and in a coach
   // week the queue's session for the day in front of them, same as the Home row shows.
-  const { [iso]: _ovr, ...noOvr } = st.dayPlan
-  const weeklyNames = effectiveRoutineIds({ ...st, dayPlan: noOvr }, iso).map(id => st.routines.find(r => r.id === id)?.name).filter(Boolean)
+  const { [iso]: _ovr, ...noOvr } = dayPlan
+  const weeklyNames = effectiveRoutineIds({ ...st, dayPlan: noOvr }, iso).map(id => routines.find(r => r.id === id)?.name).filter(Boolean)
   // A weekday can hold several routines; the per-date override stays single-pick, so picking
   // one here collapses a combined day to it (docs/dev/COMBINE_ROUTINES.md §8). The check marks
   // show everything currently planned for the day.
@@ -54,26 +58,108 @@ export function DayOverride({ iso, close }) {
   const remaining = queueRemaining(st)
   // Your own rotation's pass (its rotationId matches the saved rotation) is your loop, not a coach's week.
   const ownLoop = !!st.queue && !!st.rotation && st.queue.rotationId === st.rotation.id
-  const coach = remaining.map(id => st.routines.find(r => r.id === id)).filter(Boolean)
+  const coach = remaining.map(id => routines.find(r => r.id === id)).filter(Boolean)
   // Active pins straight from the plan (earliest day per session, today or later) — not the
   // row's 'pinned' items, which leave out the session pinned to today itself.
-  const pinnedOn = Object.entries(st.dayPlan).filter(([d, id]) => d >= todayISO() && remaining.includes(id)).sort()
+  const pinnedOn = Object.entries(dayPlan).filter(([d, id]) => d >= todayISO() && remaining.includes(id)).sort()
     .reduce((m, [d, id]) => (m[id] ? m : { ...m, [id]: d }), {})
   const set = v => {
-    update(s => { if (!v) delete s.dayPlan[iso]; else s.dayPlan[iso] = v })
+    update(s => {
+      s.dayPlan = s.dayPlan || {}
+      if (!v) {
+        delete s.dayPlan[iso]
+      } else if (v === 'rest') {
+        s.dayPlan[iso] = 'rest'
+      } else {
+        s.dayPlan[iso] = v
+        const targetWd = new Date(iso + 'T12:00:00').getDay()
+        s.week = s.week || {}
+        // Remove v from other weekdays in s.week so moving routine to another day cancels old day
+        Object.keys(s.week).forEach(d => {
+          if (Number(d) !== Number(targetWd)) {
+            const remaining = [].concat(s.week[d] || []).filter(x => x !== v)
+            if (remaining.length) s.week[d] = remaining
+            else delete s.week[d]
+          }
+        })
+        // Ensure target weekday in s.week has v
+        const curWd = [].concat(s.week[targetWd] || [])
+        if (!curWd.includes(v)) {
+          s.week[targetWd] = [v]
+        }
+        // Clean up dayPlan overrides for other days that had v
+        Object.entries(s.dayPlan).forEach(([dIso, val]) => {
+          if (dIso !== iso && val === v) {
+            delete s.dayPlan[dIso]
+          }
+        })
+      }
+    })
     close()
-    toast(v === '' ? t('Back to weekly plan') : v === 'rest' ? t('{0} set to rest', fmtDate(iso)) : t('{0} planned for {1}', (st.routines.find(r => r.id === v) || {}).name, fmtDate(iso)))
+    toast(v === '' ? t('Back to weekly plan') : v === 'rest' ? t('{0} set to rest', fmtDate(iso)) : t('{0} planned for {1}', (routines.find(r => r.id === v) || {}).name, fmtDate(iso)))
   }
-  const row = r => <div key={r.id} className="item" {...tappable(() => set(r.id))}>
-    <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
-    <div className="grow"><div className="tt">{r.name}</div><div className="ss">{pinnedOn[r.id] && pinnedOn[r.id] !== iso ? fmtDate(pinnedOn[r.id], true) : exCount(r.ex.length)}</div></div>
-    {effIds.includes(r.id) && <Icon name="check" className="accent" />}</div>
+  const row = r => {
+    const exCountNum = (r?.ex || r?.exercises || []).length
+    const isSelected = effIds.includes(r.id)
+    const isPinnedOther = pinnedOn[r.id] && pinnedOn[r.id] !== iso
+    return (
+      <div
+        key={r.id}
+        className={`item cursor-pointer transition-all duration-150 active:scale-[0.985] ${
+          isSelected
+            ? 'bg-emerald-500/[0.08] dark:bg-emerald-400/[0.1] border-emerald-500/50 dark:border-emerald-400/40 shadow-xs ring-1 ring-emerald-500/20'
+            : 'hover:bg-[var(--surface-2)] hover:border-slate-300 dark:hover:border-white/10'
+        }`}
+        {...tappable(() => set(r.id))}
+      >
+        <CardIcon
+          className="lrow-i"
+          name={glyphOf(r.emoji) || 'dumbbell'}
+          tone={isSelected ? 'mint' : 'blue'}
+          size="md"
+        />
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div className="tt font-semibold text-[15px] text-[var(--label)] leading-tight truncate">
+            {r.name}
+          </div>
+          <div className="ss text-xs text-[var(--label-2)] mt-1">
+            {isPinnedOther ? fmtDate(pinnedOn[r.id], true) : exCount(exCountNum)}
+          </div>
+        </div>
+        {isSelected ? (
+          <div className="w-6 h-6 rounded-full bg-emerald-500 text-white dark:bg-emerald-400 dark:text-slate-950 flex items-center justify-center flex-none shadow-xs">
+            <Icon name="check" className="accent text-xs font-bold" />
+          </div>
+        ) : (
+          <div className="w-6 h-6 flex items-center justify-center flex-none">
+            <div className="w-5 h-5 rounded-full border border-slate-300 dark:border-white/20 transition-colors" />
+          </div>
+        )}
+      </div>
+    )
+  }
   return <>
-    <h3>{fmtDate(iso, true)}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{t('Weekly plan:')} {weeklyNames.length ? deriveSessionName(weeklyNames) : t('Rest')}{changed && <span style={{ color: 'var(--orange)' }}> · {t('changed for this day')}</span>}<br />{t('Sick, missed a day or want a different session? Pick what to train instead.')}</div>
+    <div className="mb-4 p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-xs">
+      <div className="flex items-center gap-3">
+        <CardIcon name="calendar" tone="blue" size="md" />
+        <div className="min-w-0 grow">
+          <h3 className="text-lg font-bold tracking-tight text-[var(--label)] m-0 leading-tight">
+            {fmtDate(iso, true)}
+          </h3>
+          <div className="muted small text-xs text-[var(--label-2)] mt-1 flex items-center flex-wrap gap-1 leading-normal">
+            <span>{t('Weekly plan:')} <strong className="font-semibold text-[var(--label)]">{weeklyNames.length ? deriveSessionName(weeklyNames) : t('Rest')}</strong></span>
+            {changed && (
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                · {t('changed for this day')}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
     {missed && (
-      <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
-        <Button variant="primary" icon="plusCircle" onClick={logIt} style={{ flex: 1, minWidth: 140 }}>
+      <div className="flex gap-2 mb-3.5 flex-wrap">
+        <Button variant="primary" icon="plusCircle" onClick={logIt} className="flex-1 min-w-[140px] shadow-xs">
           {isFa ? 'ثبت دستی جلسه این روز' : t('Log this workout')}
         </Button>
         {effIds[0] && (
@@ -81,7 +167,7 @@ export function DayOverride({ iso, close }) {
             variant="secondary"
             icon="pencil"
             onClick={() => closeThenNav(close, `/plan/r/${effIds[0]}`)}
-            style={{ flex: 1, minWidth: 140 }}
+            className="flex-1 min-w-[140px]"
           >
             {isFa ? 'ویرایش حرکات روتین در برنامه' : t('Edit routine exercises')}
           </Button>
@@ -89,34 +175,115 @@ export function DayOverride({ iso, close }) {
       </div>
     )}
     {!missed && pastUnlogged && (
-      <div style={{ marginBottom: 14 }}>
+      <div className="mb-3.5">
         <Button
           variant="secondary"
           icon="plusCircle"
           onClick={() => { close(); logPastWorkoutSheet({ iso, routineIds: [] }) }}
-          style={{ width: '100%' }}
+          className="w-full"
         >
           {isFa ? 'ثبت دستی تمرین در این روز (آزاد)' : t('Log a workout on this day')}
         </Button>
       </div>
     )}
-    {canNote && <div className="day-note" style={{ marginBottom: 14 }}>
-      <div className="item day-note-row" {...tappable(() => dayNoteSheet(iso))}>
-        <span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name={note?.tag ? DAY_NOTE_ICON[note.tag] : 'note'} /></span>
-        <div className="grow">{note
-          ? <><div className="tt">{note.tag ? t(DAY_NOTE_LABEL[note.tag]) : t('Day note')}</div>{note.text && <div className="ss" style={{ whiteSpace: 'pre-wrap' }}>{note.text}</div>}</>
-          : <div className="tt">{t('Add a note for this day')}</div>}</div>
-        <Icon name={note ? 'pencil' : 'plus'} className="chev" />
+    {canNote && <div className="day-note mb-3">
+      <div
+        className={`item day-note-row cursor-pointer transition-all duration-150 active:scale-[0.985] ${
+          note
+            ? 'bg-indigo-500/[0.06] dark:bg-indigo-400/[0.08] border-indigo-500/30 dark:border-indigo-400/30 shadow-xs'
+            : 'hover:bg-[var(--surface-2)] border-dashed border-slate-300 dark:border-white/15'
+        }`}
+        {...tappable(() => dayNoteSheet(iso))}
+      >
+        <CardIcon className="lrow-i" name={note?.tag ? DAY_NOTE_ICON[note.tag] : 'note'} tone={note ? 'indigo' : 'neutral'} size="sm" />
+        <div className="grow" style={{ minWidth: 0 }}>
+          {note ? (
+            <>
+              <div className="tt font-semibold text-sm text-[var(--label)] leading-snug">
+                {note.tag ? t(DAY_NOTE_LABEL[note.tag]) : t('Day note')}
+              </div>
+              {note.text && (
+                <div className="ss text-xs text-[var(--label-2)] mt-0.5" style={{ whiteSpace: 'pre-wrap' }}>
+                  {note.text}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="tt text-sm font-medium text-[var(--label-2)]">
+              {t('Add a note for this day')}
+            </div>
+          )}
+        </div>
+        <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/[0.06] flex items-center justify-center flex-none text-[var(--label-3)]">
+          <Icon name={note ? 'pencil' : 'plus'} className="chev text-xs" />
+        </div>
       </div>
     </div>}
     {coach.length > 0 && <>
-      <h4 className="sec" style={{ marginTop: 0 }}>{ownLoop ? t('Your loop') : t('Coach week')}</h4>
-      <div className="list" style={{ marginBottom: 8 }}>{coach.map(row)}</div>
+      <h4 className="sec text-[11px] font-bold uppercase tracking-wider text-[var(--label-3)] mt-3 mb-2 px-1">{ownLoop ? t('Your loop') : t('Coach week')}</h4>
+      <div className="list" style={{ marginBottom: 10 }}>{coach.map(row)}</div>
     </>}
     <div className="list">
-      {st.routines.filter(r => !remaining.includes(r.id)).map(row)}
-      <div className="item" {...tappable(() => set('rest'))}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="batteryCharging" /></span><div className="grow"><div className="tt">{t('Rest / skip this day')}</div></div>{effIds.length === 0 && <Icon name="check" className="accent" />}</div>
-      {hasOvr && <div className="item" {...tappable(() => set(''))}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="reset" /></span><div className="grow"><div className="tt">{t('Back to weekly plan')}</div></div></div>}
+      {routines.filter(r => !remaining.includes(r.id)).map(row)}
+      <div
+        className={`item cursor-pointer transition-all duration-150 active:scale-[0.985] ${
+          effIds.length === 0
+            ? 'bg-amber-500/[0.08] dark:bg-amber-400/[0.1] border-amber-500/50 dark:border-amber-400/40 shadow-xs ring-1 ring-amber-500/20'
+            : 'hover:bg-[var(--surface-2)] hover:border-slate-300 dark:hover:border-white/10'
+        }`}
+        {...tappable(() => set('rest'))}
+      >
+        <CardIcon
+          className="lrow-i rest"
+          name="batteryCharging"
+          tone={effIds.length === 0 ? 'amber' : 'neutral'}
+          size="md"
+        />
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div className="tt font-semibold text-[15px] text-[var(--label)] leading-tight">
+            {t('Rest / skip this day')}
+          </div>
+        </div>
+        {effIds.length === 0 ? (
+          <div className="w-6 h-6 rounded-full bg-amber-500 text-white dark:bg-amber-400 dark:text-slate-950 flex items-center justify-center flex-none shadow-xs">
+            <Icon name="check" className="accent text-xs font-bold" />
+          </div>
+        ) : (
+          <div className="w-6 h-6 flex items-center justify-center flex-none">
+            <div className="w-5 h-5 rounded-full border border-slate-300 dark:border-white/20 transition-colors" />
+          </div>
+        )}
+      </div>
+      {hasOvr && (
+        <div
+          className="item cursor-pointer transition-all duration-150 hover:bg-[var(--surface-2)] active:scale-[0.985] border-dashed border-slate-300 dark:border-white/20"
+          {...tappable(() => set(''))}
+        >
+          <CardIcon className="lrow-i" name="reset" tone="neutral" size="md" />
+          <div className="grow" style={{ minWidth: 0 }}>
+            <div className="tt font-semibold text-[15px] text-[var(--label-2)] leading-tight">
+              {t('Back to weekly plan')}
+            </div>
+          </div>
+          <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/[0.06] flex items-center justify-center flex-none text-[var(--label-3)]">
+            <Icon name="chevronLeft" className="text-xs rtl:rotate-0 ltr:rotate-180" />
+          </div>
+        </div>
+      )}
+    </div>
+    <div className="mt-3.5 pt-1">
+      <Button
+        variant="ghost"
+        icon="calendar"
+        onClick={() => {
+          try { localStorage.setItem('gym_plan_view', 'schedule') } catch {}
+          update(chooseFixedWeek)
+          closeThenNav(close, '/plan?view=schedule&mode=week')
+        }}
+        className="w-full text-xs font-semibold py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06] transition-colors"
+      >
+        {isFa ? 'تنظیم و ویرایش برنامه هفتگی' : t('Edit weekly plan')}
+      </Button>
     </div>
   </>
 }
@@ -161,23 +328,55 @@ export const dayNoteSheet = iso => ui().openSheet(close => <DayNote iso={iso} cl
 
 export function DayAssign({ day, close }) {
   const st = useStore(s => s.S)
-  const cur = [].concat(st.week[day] || [])
+  const week = st?.week || {}
+  const routines = Array.isArray(st?.routines) ? st.routines : []
+  const cur = [].concat(week[day] || [])
   const toggle = id => update(s => {
+    s.week = s.week || {}
     const ids = [].concat(s.week[day] || [])
-    const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
-    if (next.length) s.week[day] = next; else delete s.week[day]
+    const willAdd = !ids.includes(id)
+    if (willAdd) {
+      // Remove id from any other weekday in s.week so routine moves exclusively
+      Object.keys(s.week).forEach(d => {
+        if (Number(d) !== Number(day)) {
+          const remaining = [].concat(s.week[d] || []).filter(x => x !== id)
+          if (remaining.length) s.week[d] = remaining
+          else delete s.week[d]
+        }
+      })
+      s.week[day] = [...ids, id]
+    } else {
+      const next = ids.filter(x => x !== id)
+      if (next.length) s.week[day] = next
+      else delete s.week[day]
+    }
+    // Clean up stale dayPlan overrides that assigned this routine
+    if (s.dayPlan) {
+      Object.entries(s.dayPlan).forEach(([dIso, val]) => {
+        if (val === id) {
+          delete s.dayPlan[dIso]
+        }
+      })
+    }
   })
-  const rest = () => { update(s => { delete s.week[day] }); close() }
+  const rest = () => {
+    update(s => {
+      s.week = s.week || {}
+      delete s.week[day]
+    })
+    close()
+  }
   return <>
     <h3 style={{ marginBottom: 2 }}>{t(DAYN[day])}</h3>
     <div className="muted small" style={{ marginBottom: 10 }}>{t('Pick one routine, or more to train them together.')}</div>
     <div className="list menu-list">
       <div className="item menu-item" {...tappable(rest)}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="batteryCharging" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div><span className={'menu-on' + (!cur.length ? ' is-on' : '')}><Icon name="check" /></span></div>
-      {st.routines.map(r => {
+      {routines.map(r => {
         const on = cur.includes(r.id)
+        const count = (r?.ex || r?.exercises || []).length
         return <div key={r.id} className="item menu-item" aria-pressed={on} {...tappable(() => toggle(r.id))}>
           <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
-          <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
+          <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(count)}</div></div>
           <span className={'menu-on' + (on ? ' is-on' : '')}><Icon name="check" /></span>
         </div>
       })}

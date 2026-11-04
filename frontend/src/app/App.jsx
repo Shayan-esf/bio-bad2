@@ -11,6 +11,7 @@ import { initBackButton } from './lib/back.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { installViewportGuard } from './lib/viewport-guard.js'
 import { installChipDrag } from './lib/hchips.js'
+import { installTabSwipe } from './lib/tab-swipe.js'
 import { syncPushSubscription } from './lib/push.js'
 import { MOBILE } from './lib/mobile.js'
 import { loadServerExercises } from '@domains/exercises/lib/exercises.js'
@@ -90,6 +91,8 @@ function Shell() {
   // Click-drag a horizontal chip strip to scroll it sideways (lib/app/hchips.js) — on a desktop
   // browser there's otherwise no way to reach the filters past the edge.
   useEffect(() => installChipDrag(), [])
+  // Swipe horizontally to switch between main navigation tabs
+  useEffect(() => installTabSwipe({ getPath: () => pathRef.current || loc.pathname }), [])
   // Once per signed-in boot, hand the server this browser's push subscription again (see
   // lib/app/push.js): a subscription the instance lost is back before the next reminder is due,
   // with nobody having to visit Settings. Web only — the APK has no service worker.

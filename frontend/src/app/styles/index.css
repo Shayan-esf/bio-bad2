@@ -5358,7 +5358,7 @@ html:lang(ar) .seg-sel {
 .swfront {
   position: relative;
   z-index: 1;
-  background: var(--surface)
+
 }
 
 /* Its own layer only while it moves: on every row it was a layer per set (#431). */
@@ -6794,7 +6794,7 @@ body.no-tabbar.resting.resting-pacer #app {
 }
 
 :root[data-theme="light"] .sheet {
-  background: var(--bg)
+  background: var(--bg);
 }
 
 .sheet:has(.comprehensive-analysis-sheet) {
@@ -7221,45 +7221,61 @@ body.no-tabbar.resting.resting-pacer #app {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  margin: 14px 0 6px
+  gap: 20px;
+  margin: 16px 0 8px;
+  direction: ltr;
 }
 
 .bw-pm {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: var(--surface);
+  border: 1px solid var(--border-glass);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
   flex: none;
   color: var(--label);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
-  transition: background var(--fast), transform var(--fast);
+  font-size: 20px;
+  transition: background var(--fast), transform var(--fast), box-shadow var(--fast);
   --icon-stroke: 2.2;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.bw-pm:hover {
+  background: var(--surface-2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .1);
 }
 
 .bw-pm:active {
-  background: var(--surface-2);
-  transform: scale(.92)
+  background: var(--surface-3);
+  transform: scale(.92);
 }
 
 .bw-read {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
   font-size: 52px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -.035em;
-  min-width: 158px;
+  min-width: 190px;
   text-align: center;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  direction: ltr;
 }
 
 .bw-read .u {
-  font-size: 19px;
+  font-size: 20px;
   color: var(--label-2);
-  font-weight: 400;
-  letter-spacing: -.01em
+  font-weight: 500;
+  letter-spacing: -.01em;
 }
 
 .bw-read .num {
@@ -7268,16 +7284,200 @@ body.no-tabbar.resting.resting-pacer #app {
   background: none;
   border: none;
   outline: none;
-  padding: 0;
+  padding: 0 6px;
   margin: 0;
   color: inherit;
   font: inherit;
-  letter-spacing: inherit;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   text-align: center;
   cursor: text;
+  box-sizing: border-box;
   -moz-appearance: textfield;
   appearance: textfield;
+  min-width: 5.6ch;
+  overflow: visible;
+}
+
+/* --- Weight Wheel (2-column drum picker) --- */
+.weight-wheel {
+  --dw-item: 40px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: calc(var(--dw-item) * 5);
+  margin: 10px auto 14px;
+  max-width: 280px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  direction: ltr;
+}
+
+.weight-wheel .dw-col:first-of-type {
+  flex: 1.15;
+}
+
+.weight-wheel .dw-col:last-of-type {
+  flex: 0.95;
+}
+
+.weight-wheel .dw-col:first-of-type .dw-it {
+  justify-content: flex-end;
+  padding-inline-end: 22px;
+  padding-inline-start: 0;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--label-3);
+}
+
+.weight-wheel .dw-col:first-of-type .dw-it.on {
+  color: var(--label);
+  font-weight: 800;
+}
+
+.weight-wheel .dw-col:last-of-type .dw-it {
+  justify-content: flex-start;
+  padding-inline-start: 22px;
+  padding-inline-end: 0;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--label-3);
+}
+
+.weight-wheel .dw-col:last-of-type .dw-it.on {
+  color: var(--label);
+  font-weight: 800;
+}
+
+.weight-wheel-sep {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--dw-item) * 2);
+  height: var(--dw-item);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--label);
+  pointer-events: none;
+  z-index: 2;
+  line-height: 1;
+}
+
+.weight-wheel .dw-col:last-of-type .dw-unit {
+  position: absolute;
+  top: calc(var(--dw-item) * 2);
+  height: var(--dw-item);
+  display: flex;
+  align-items: center;
+  inset-inline-start: 52px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--label-2);
+  pointer-events: none;
+}
+
+/* --- bodyweight slider & range --- */
+.bw-slider-wrap {
+  margin: 10px 0 14px;
+}
+
+.bw-slider {
+  margin: 4px 0;
+}
+
+.bw-slider .sld-track {
+  height: 6px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-glass);
+}
+
+.bw-slider .sld-fill {
+  background: color-mix(in srgb, var(--acc) 40%, transparent);
+}
+
+.bw-slider .sld-knob {
+  width: 26px;
+  height: 26px;
+  background: var(--surface);
+  border: 2px solid var(--acc);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .2);
+}
+
+.bw-range-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--label-2);
+  direction: ltr;
+}
+
+.bw-range-bound {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.6;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-range-anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-glass);
+  font-size: 12px;
+  color: var(--label-2);
+  cursor: pointer;
+  transition: all var(--fast);
+}
+
+.bw-range-anchor:hover {
+  background: var(--surface-3);
+  color: var(--label);
+}
+
+.bw-range-anchor:active {
+  transform: scale(0.96);
+}
+
+.bw-range-anchor b {
+  color: var(--label);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-delta-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bw-delta-tag.up {
+  background: rgba(245, 158, 11, .15);
+  color: #d97706;
+}
+
+:root[data-theme="dark"] .bw-delta-tag.up {
+  color: #fbbf24;
+}
+
+.bw-delta-tag.down {
+  background: rgba(16, 185, 129, .15);
+  color: #059669;
+}
+
+:root[data-theme="dark"] .bw-delta-tag.down {
+  color: #34d399;
 }
 
 /* --------------------------------------------------------------- charts -- */
@@ -13920,6 +14120,57 @@ button.wl-summary {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Plan summary: icon + single label on top, one hero number below */
+.metric-stat-card.plan-stat-card {
+  padding: 12px;
+  gap: 10px;
+}
+
+.plan-stat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.plan-stat-head .metric-stat-icon-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.plan-stat-head .metric-stat-icon-wrap .icn {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.plan-stat-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--label-2);
+}
+
+.metric-stat-card.plan-stat-card .metric-stat-num {
+  font-size: 22px;
+}
+
+.metric-stat-card.plan-stat-card .metric-stat-val-row {
+  margin-top: auto;
+}
+
+.metric-stat-card.plan-stat-card .metric-stat-sub {
+  margin-inline-start: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--label-3);
 }
 
 /* 5. Quick Hub Rail */

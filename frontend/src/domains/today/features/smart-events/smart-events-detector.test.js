@@ -24,7 +24,42 @@ test('detectTodayEvents detects weight overdue (> 5 days)', () => {
   assert.ok(weightEvent)
   assert.equal(weightEvent.category, 'weight')
   assert.equal(weightEvent.tone, 'blue')
+  assert.equal(weightEvent.actionType, 'weight')
+  assert.equal(weightEvent.route, '/weight-trend')
   assert.match(weightEvent.titleFa, /وزن/i)
+})
+
+test('detectTodayEvents detects initial weight logging for workout users with no weight', () => {
+  const S = {
+    bodyweight: [],
+    workouts: [{ d: '2026-10-10' }, { d: '2026-10-12' }],
+  }
+  const events = detectTodayEvents({
+    S,
+    today: '2026-10-18',
+  })
+  const weightEvent = events.find(e => e.id === 'weight_initial')
+  assert.ok(weightEvent)
+  assert.equal(weightEvent.category, 'weight')
+  assert.equal(weightEvent.actionType, 'weight')
+  assert.equal(weightEvent.route, '/weight-trend')
+  assert.equal(weightEvent.actionLabelFa, 'ثبت وزن')
+})
+
+test('detectTodayEvents detects low hydration and routes to /hydration', () => {
+  const S = {
+    nutrition: { hydration: { '2026-10-18': { entries: [] } } },
+  }
+  const events = detectTodayEvents({
+    S,
+    today: '2026-10-18',
+    currentHour: 18,
+  })
+  const waterEvent = events.find(e => e.id === 'water_low')
+  assert.ok(waterEvent)
+  assert.equal(waterEvent.category, 'water')
+  assert.equal(waterEvent.route, '/hydration')
+  assert.equal(waterEvent.actionType, 'route')
 })
 
 test('detectTodayEvents detects calorie surplus when exceeding target', () => {

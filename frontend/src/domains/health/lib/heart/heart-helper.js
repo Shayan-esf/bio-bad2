@@ -112,68 +112,68 @@ export const DELBAND_HEART_HUB_DEMO = {
   values: [60.0, 68.0, 84.0, 72.0, 58.0, 68.0, 58.0, 78.0, 67.0, 108.0, 102.0],
   xPositions: [0.0, 0.08, 0.18, 0.29, 0.40, 0.50, 0.61, 0.72, 0.82, 0.91, 1.0],
   weeklyValues: [64.0, 68.0, 63.0, 71.0, 66.0, 69.0, 65.0],
-  axisLabels: ['۰۰:۰۰', '۰۴:۰۰', '۰۸:۰۰', '۱۲:۰۰', '۱۶:۰۰', '۲۰:۰۰', '۲۴:۰۰'],
+  axisLabels: ['۰۰:۰۰', '۰۱:۰۰', '۰۲:۰۰', '۰۳:۰۰', '۰۴:۰۰', '۰۵:۰۰', '۰۶:۰۰'],
 }
 
 export const DELBAND_TIMELINE_DEMO = {
   currentBpm: 99,
   baselineBpm: 80,
-  timeRangeLabel: '۱۱:۰۰ - ۱۲:۲۳',
+  timeRangeLabel: '۰۳:۳۰ - ۰۴:۱۵',
   samples: [
-    { hour: 0.4, minBpm: 83, maxBpm: 101, averageBpm: 92 },
-    { hour: 1.5, minBpm: 86, maxBpm: 105, averageBpm: 95 },
-    { hour: 2.6, minBpm: 91, maxBpm: 114, averageBpm: 106 },
-    { hour: 3.8, minBpm: 100, maxBpm: 136, averageBpm: 118 },
-    { hour: 5.0, minBpm: 89, maxBpm: 119, averageBpm: 100 },
-    { hour: 6.2, minBpm: 89, maxBpm: 117, averageBpm: 96 },
-    { hour: 7.4, minBpm: 82, maxBpm: 104, averageBpm: 87 },
-    { hour: 8.6, minBpm: 84, maxBpm: 105, averageBpm: 92 },
-    { hour: 9.8, minBpm: 92, maxBpm: 112, averageBpm: 103 },
-    { hour: 11.0, minBpm: 79, maxBpm: 98, averageBpm: 85 },
-    { hour: 12.2, minBpm: 83, maxBpm: 106, averageBpm: 90 },
-    { hour: 13.4, minBpm: 87, maxBpm: 116, averageBpm: 96 },
-    { hour: 14.7, minBpm: 95, maxBpm: 128, averageBpm: 106 },
-    { hour: 16.0, minBpm: 102, maxBpm: 145, averageBpm: 126 },
-    { hour: 17.2, minBpm: 108, maxBpm: 133, averageBpm: 111 },
-    { hour: 18.5, minBpm: 100, maxBpm: 115, averageBpm: 103 },
-    { hour: 19.8, minBpm: 85, maxBpm: 109, averageBpm: 96 },
-    { hour: 21.0, minBpm: 84, maxBpm: 101, averageBpm: 90 },
-    { hour: 22.2, minBpm: 89, maxBpm: 112, averageBpm: 93 },
-    { hour: 23.5, minBpm: 90, maxBpm: 116, averageBpm: 100 },
+    { hour: 0.1, minBpm: 83, maxBpm: 101, averageBpm: 92 },
+    { hour: 0.4, minBpm: 86, maxBpm: 105, averageBpm: 95 },
+    { hour: 0.7, minBpm: 91, maxBpm: 114, averageBpm: 106 },
+    { hour: 1.0, minBpm: 100, maxBpm: 136, averageBpm: 118 },
+    { hour: 1.3, minBpm: 89, maxBpm: 119, averageBpm: 100 },
+    { hour: 1.6, minBpm: 89, maxBpm: 117, averageBpm: 96 },
+    { hour: 1.9, minBpm: 82, maxBpm: 104, averageBpm: 87 },
+    { hour: 2.2, minBpm: 84, maxBpm: 105, averageBpm: 92 },
+    { hour: 2.5, minBpm: 92, maxBpm: 112, averageBpm: 103 },
+    { hour: 2.8, minBpm: 79, maxBpm: 98, averageBpm: 85 },
+    { hour: 3.1, minBpm: 83, maxBpm: 106, averageBpm: 90 },
+    { hour: 3.4, minBpm: 87, maxBpm: 116, averageBpm: 96 },
+    { hour: 3.7, minBpm: 95, maxBpm: 128, averageBpm: 106 },
+    { hour: 4.0, minBpm: 102, maxBpm: 145, averageBpm: 126 },
+    { hour: 4.3, minBpm: 108, maxBpm: 133, averageBpm: 111 },
+    { hour: 4.6, minBpm: 100, maxBpm: 115, averageBpm: 103 },
+    { hour: 5.0, minBpm: 85, maxBpm: 109, averageBpm: 96 },
+    { hour: 5.3, minBpm: 84, maxBpm: 101, averageBpm: 90 },
+    { hour: 5.6, minBpm: 89, maxBpm: 112, averageBpm: 93 },
+    { hour: 5.9, minBpm: 90, maxBpm: 116, averageBpm: 100 },
   ],
   events: [
     {
       kind: 'sleep',
       title: 'خواب',
-      timeRangeLabel: '۰۰:۰۰ - ۱۰:۳۰',
+      timeRangeLabel: '۰۰:۰۰ - ۰۲:۱۵',
       startHour: 0,
-      endHour: 10.5,
-      markerHour: 10.5,
+      endHour: 2.25,
+      markerHour: 2.25,
       color: '#6B2DEC',
       guideColor: '#EDE7FF',
     },
     {
       kind: 'exercise',
       title: 'فعالیت',
-      timeRangeLabel: '۱۲:۰۰ - ۲۱:۰۰',
-      startHour: 12,
-      endHour: 21,
-      markerHour: 21,
+      timeRangeLabel: '۰۲:۴۵ - ۰۴:۲۰',
+      startHour: 2.75,
+      endHour: 4.33,
+      markerHour: 4.33,
       color: '#4DCE7C',
       guideColor: '#DDF4E5',
     },
     {
       kind: 'stress',
       title: 'استرس',
-      timeRangeLabel: '۱۷:۳۰ - ۱۸:۰۰',
-      startHour: 17.5,
-      endHour: 18,
-      markerHour: 18,
+      timeRangeLabel: '۰۴:۵۰ - ۰۵:۳۰',
+      startHour: 4.83,
+      endHour: 5.5,
+      markerHour: 5.5,
       color: '#75A9F8',
       guideColor: '#E2EDFE',
     },
   ],
-  insightText: 'اواخر روز ضربان قلبت همزمان با افزایش استرس بالاتر رفت، اما این تغییر کوتاه بود و بعد به محدوده همیشگی برگشت.',
+  insightText: 'در طول بازه ۶ ساعته، نوسان ضربان قلبت متناسب با فازهای استراحت، تمرین و ریکاوری در محدوده سالم بوده است.',
 }
 
 /**
@@ -285,11 +285,11 @@ export function delbandBpmToPlotY(bpm) {
 }
 
 /**
- * Maps 0..24 hour to Delband X plot coordinate
+ * Maps 0..6 hour to Delband X plot coordinate
  */
-export function delbandHourToPlotX(hour, dataLeft = 28, dataRight = 272) {
-  const bounded = Math.max(0, Math.min(24, Number(hour) || 0))
-  return dataLeft + ((dataRight - dataLeft) * bounded) / 24
+export function delbandHourToPlotX(hour, dataLeft = 28, dataRight = 272, maxHours = 6) {
+  const bounded = Math.max(0, Math.min(maxHours, Number(hour) || 0))
+  return dataLeft + ((dataRight - dataLeft) * bounded) / maxHours
 }
 
 /**

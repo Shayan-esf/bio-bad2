@@ -9,7 +9,7 @@ import {
 } from './store.js';
 import { log } from '../../kernel/log.js';
 
-export function membershipRoutes({ json, readBody, readSession, sendPush }) {
+export function membershipRoutes({ json, readBody, readSession, sendPush, telegramSync }) {
   return {
     // GET /api/membership: Get current active gym membership pass (or null)
     'GET /api/membership': async (req, res) => {
@@ -53,6 +53,9 @@ export function membershipRoutes({ json, readBody, readSession, sendPush }) {
         };
 
         const result = saveMembershipStore(user.id, payload);
+        // A membership change is rare and the bot's card is all about it, so this one is sent
+        // immediately rather than through the debounce the workout path uses.
+        try { telegramSync?.push(user.id, { immediate: true }); } catch (e) { log.error('telegram sync', e); }
         return json(res, 200, {
           ok: true,
           membership: result.membership,
@@ -71,6 +74,7 @@ export function membershipRoutes({ json, readBody, readSession, sendPush }) {
 
       try {
         const result = deleteMembershipStore(user.id);
+        try { telegramSync?.push(user.id, { immediate: true }); } catch (e) { log.error('telegram sync', e); }
         return json(res, 200, {
           ok: true,
           membership: null

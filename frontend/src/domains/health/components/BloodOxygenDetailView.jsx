@@ -20,6 +20,7 @@ import {
 import { resolveOxygenData, MOCK_OXYGEN_DROPS } from '../lib/oxygen/oxygen-helper.js'
 import { fetchHealthLatest, fetchHealthRecords, fetchHealthSummary } from '../platform/health-api.js'
 import { HEALTH_SAMPLE_OXYGEN_DETAIL } from '../lib/health-dev-samples.js'
+import { getSampleClockWindow } from '../lib/sample-clock-window.js'
 
 export default function BloodOxygenDetailView() {
   const nav = useNavigate()
@@ -112,7 +113,8 @@ export default function BloodOxygenDetailView() {
             minNightSpo2: HEALTH_SAMPLE_OXYGEN_DETAIL.minNightSpo2
           }
         },
-        currentIso
+        currentIso,
+        clockWindow: getSampleClockWindow()
       })
       return {
         ...sample,
@@ -307,6 +309,7 @@ export default function BloodOxygenDetailView() {
           <OxygenTodayCard
             dailySeries={oxygenData.dailySeries}
             currentSpo2={oxygenData.spo2}
+            clockWindow={oxygenData.clockWindow}
             hasData={oxygenData.hasData}
           />
 

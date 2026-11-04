@@ -124,62 +124,70 @@ export default function StepsTrendCard({
 
       {/* Trend Bar Chart */}
       <div className="h-44 w-full pt-1">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={bars}
-            onClick={(e) => {
-              if (e?.activeTooltipIndex != null) {
-                setSelectedIndex(e.activeTooltipIndex)
-              }
-            }}
-          >
-            <XAxis
-              dataKey="label"
-              stroke="var(--label-3)"
-              fontSize={11}
-              tickLine={false}
-              axisLine={false}
-            />
-            <YAxis hide domain={[0, Math.max(stats.peak, dailyGoal) * 1.15]} />
-            <ReferenceLine
-              y={dailyGoal}
-              stroke={STEPS_PALETTE.greenDeep}
-              strokeDasharray="4 4"
-              strokeWidth={1.5}
-            />
-            <Tooltip
-              content={({ active, payload }) => {
-                if (active && payload && payload.length) {
-                  const d = payload[0].payload
-                  return (
-                    <div className="p-2 rounded-xl bg-slate-900/90 text-white text-[11px] shadow-lg backdrop-blur-xs border border-white/10">
-                      <div className="font-bold">{d.label}</div>
-                      <div className="text-emerald-400 font-extrabold mt-0.5">
-                        {stepsFormatNumber(d.steps)} {isFa ? 'قدم' : 'steps'}
-                      </div>
-                    </div>
-                  )
+        {!bars.length ? (
+          <div className="h-full w-full flex flex-col items-center justify-center p-4 text-center rounded-2xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/40">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+              {isFa ? 'داده‌ای برای این بازه ثبت نشده است' : 'No steps data for this period'}
+            </span>
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={bars}
+              onClick={(e) => {
+                if (e?.activeTooltipIndex != null) {
+                  setSelectedIndex(e.activeTooltipIndex)
                 }
-                return null
               }}
-            />
-            <Bar dataKey="steps" radius={[5, 5, 0, 0]} className="cursor-pointer">
-              {bars.map((entry, index) => {
-                const met = entry.steps >= dailyGoal
-                const isSelected = index === activeIndex
-                return (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={met ? STEPS_PALETTE.greenDeep : STEPS_PALETTE.amber}
-                    opacity={isSelected ? 1 : 0.75}
-                    stroke={isSelected ? '#ffffff' : 'transparent'}
-                    strokeWidth={isSelected ? 2 : 0}
-                  />
-                )
-              })}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+            >
+              <XAxis
+                dataKey="label"
+                stroke="var(--label-3)"
+                fontSize={11}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis hide domain={[0, Math.max(stats.peak, dailyGoal) * 1.15]} />
+              <ReferenceLine
+                y={dailyGoal}
+                stroke={STEPS_PALETTE.greenDeep}
+                strokeDasharray="4 4"
+                strokeWidth={1.5}
+              />
+              <Tooltip
+                content={({ active, payload }) => {
+                  if (active && payload && payload.length) {
+                    const d = payload[0].payload
+                    return (
+                      <div className="p-2 rounded-xl bg-slate-900/90 text-white text-[11px] shadow-lg backdrop-blur-xs border border-white/10">
+                        <div className="font-bold">{d.label}</div>
+                        <div className="text-emerald-400 font-extrabold mt-0.5">
+                          {stepsFormatNumber(d.steps)} {isFa ? 'قدم' : 'steps'}
+                        </div>
+                      </div>
+                    )
+                  }
+                  return null
+                }}
+              />
+              <Bar dataKey="steps" radius={[5, 5, 0, 0]} className="cursor-pointer">
+                {bars.map((entry, index) => {
+                  const met = entry.steps >= dailyGoal
+                  const isSelected = index === activeIndex
+                  return (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={met ? STEPS_PALETTE.greenDeep : STEPS_PALETTE.amber}
+                      opacity={isSelected ? 1 : 0.75}
+                      stroke={isSelected ? '#ffffff' : 'transparent'}
+                      strokeWidth={isSelected ? 2 : 0}
+                    />
+                  )
+                })}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        )}
       </div>
 
       {/* Selected Day Info Strip */}

@@ -110,6 +110,45 @@ describe('Plan — the weekday rows', () => {
     act(() => reportBtn.click())
     expect(workoutDetailSheet).toHaveBeenCalledWith(expect.objectContaining({ id: 'w1' }))
   })
+
+  it('displays routine substitution clearly between Monday (performer) and Tuesday (target)', () => {
+    // Session 3 was originally scheduled for Tuesday (2)
+    mocks.S.week = { 2: ['r3'] }
+    mocks.S.routines = [
+      { id: 'r3', name: 'جلسه سوم: سرشانه و کول', emoji: null, ex: [] }
+    ]
+    // User completed Session 3 on Monday (2026-11-02)
+    mocks.S.workouts = [
+      {
+        id: 'w-sub',
+        d: '2026-11-02',
+        routineId: 'r3',
+        routineIds: ['r3'],
+        name: 'جلسه سوم: سرشانه و کول',
+        entries: [],
+      }
+    ]
+
+    mount()
+    const monday = day('Monday')
+    const tuesday = day('Tuesday')
+
+    // Monday (where workout was performed):
+    // 1. Shows Session 3 routine name
+    expect(monday.textContent).toContain('جلسه سوم: سرشانه و کول')
+    // 2. Shows it was substituted for Tuesday
+    expect(monday.textContent).toMatch(/جایگزین سه‌شنبه|Replaced Tuesday/)
+    // 3. Shows completion status
+    expect(monday.textContent).toMatch(/تکمیل شد|Completed/)
+
+    // Tuesday (original planned day):
+    // 1. Shows Session 3 routine name
+    expect(tuesday.textContent).toContain('جلسه سوم: سرشانه و کول')
+    // 2. Shows it was completed on Monday
+    expect(tuesday.textContent).toMatch(/انجام‌شده در دوشنبه|Done on Monday/)
+    // 3. Shows substitution badge
+    expect(tuesday.textContent).toMatch(/جلسه جایگزین|Substituted/)
+  })
 })
 
 describe('Plan — the menu', () => {

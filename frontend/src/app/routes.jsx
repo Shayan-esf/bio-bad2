@@ -52,6 +52,7 @@ const SubscriptionPlansView = lazyDefault(() => import('@domains/subscription/co
 const ArticlesView = lazyDefault(() => import('@domains/articles/components/ArticlesView.jsx'))
 const ArticleDetailView = lazyDefault(() => import('@domains/articles/components/ArticleDetailView.jsx'))
 const ChallengesView = lazyDefault(() => import('@views/challenges/ChallengesView.jsx'))
+const ThirtyDayChallengesView = lazyDefault(() => import('@views/today/ThirtyDayChallengesView.jsx'))
 const CharacterOnboardingView = lazyDefault(() => import('@views/companion/CharacterOnboardingView.jsx'))
 const NutritionView = lazyDefault(() => import('@views/nutrition/NutritionView.jsx'))
 const NutritionAnalyticsView = lazyDefault(() => import('@views/nutrition/NutritionAnalyticsView.jsx'))
@@ -89,6 +90,7 @@ export default function AppRoutes() {
         <Route path="/progress-photos" element={<ProgressPhotos />} />
         <Route path="/measurements" element={<Measurements />} />
         <Route path="/weight-trend" element={<WeightTrend />} />
+        <Route path="/weight" element={<Navigate to="/weight-trend" replace />} />
         <Route path="/daily-note" element={<DailyNotesView />} />
         <Route path="/nutrition" element={<NutritionView />} />
         <Route path="/diet-plan" element={<DietPlanView />} />
@@ -97,6 +99,7 @@ export default function AppRoutes() {
         <Route path="/calories" element={<CalorieCounterView />} />
         <Route path="/nutrition-analytics" element={<NutritionAnalyticsView />} />
         <Route path="/hydration" element={<HydrationView />} />
+        <Route path="/water" element={<Navigate to="/hydration" replace />} />
         <Route path="/caffeine" element={<CaffeineView />} />
         <Route path="/sleep" element={<HealthConnectSleepView />} />
         <Route path="/sleep/manual" element={<SleepTrackerView />} />
@@ -127,6 +130,7 @@ export default function AppRoutes() {
         <Route path="/readiness" element={<Navigate to="/" replace />} />
         <Route path="/recovery" element={<Navigate to="/" replace />} />
         <Route path="/challenges" element={<ChallengesView />} />
+        <Route path="/thirty-day-challenges" element={<ThirtyDayChallengesView />} />
         <Route path="/assistant" element={<AiAssistantView />} />
         <Route path="/ai" element={<Navigate to="/assistant" replace />} />
         <Route path="/marketplace" element={<AddonsMarketplaceView />} />

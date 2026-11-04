@@ -5,7 +5,7 @@
  * boot only proves the case the current switches make — PASSWORD_LOGIN and MEDIA_UPLOADS both off
  * would hide two factories here. So this test reads the source, resolves every factory regardless of
  * the flags, and asks the same question: does the bag answer every name, and is any name carried for
- * nobody? `adminRoutes(ctx)` takes the bag whole, so its eleven tables are read from their own files.
+ * nobody? `adminRoutes(ctx)` takes the bag whole, so its twelve tables are read from their own files.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -46,7 +46,7 @@ function wiredFactories() {
   return names.map(name => [name, modules.get(name)])
 }
 
-/* The eleven admin tables read the bag through adminRoutes(ctx), which names no keys of its own. */
+/* The twelve admin tables read the bag through adminRoutes(ctx), which names no keys of its own. */
 async function adminTableNames() {
   const index = fs.readFileSync(path.join(API, 'modules', 'admin', 'index.js'), 'utf8')
   const files = [...index.matchAll(/from\s+['"]\.\/([^'"]+)['"]/g)].map(m => m[1])
@@ -90,7 +90,7 @@ test('no bag key is carried for a factory that never asks for it', async () => {
   }
   assert.deepEqual(wholeBag, ['adminRoutes'], 'a second factory takes the bag whole — the dead-key sweep below cannot see through it')
   const admin = await adminTableNames()
-  assert.equal(admin.files, 11, 'modules/admin/index.js no longer merges eleven tables')
+  assert.equal(admin.files, 12, 'modules/admin/index.js no longer merges twelve tables')
   for (const name of admin.names) used.add(name)
   assert.deepEqual([...bagKeys()].filter(k => !used.has(k)).sort(), [], 'routeDeps carries a name nobody destructures')
 })

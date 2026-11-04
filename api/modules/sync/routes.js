@@ -7,7 +7,7 @@ export function syncRoutes({
   MEDIA, MEDIA_ON, UNREADABLE, WID_KEEP, atomicWrite,
   crypto, forClient, invalidateStateCache, json, notePull,
   readBody, readSession, readStateCached, readStateStrict, records,
-  stampPut, stateFile, text
+  stampPut, stateFile, text, telegramSync
 }) {
   return {
     // `rev` is the server's own count of writes to this profile (also stored inside the document as
@@ -133,6 +133,10 @@ export function syncRoutes({
       if (MEDIA_ON) {
         try { MEDIA.noteState(user.id, body.state); } catch (e) { log.error('media noteState', e); }
       }
+      // The Telegram mirror. Debounced inside the pusher: this route runs on every set, every
+      // weigh-in and every settings toggle, and the bot needs none of that at that resolution.
+      // Fire-and-forget, and a mirror that is down must not turn a saved workout into an error.
+      try { telegramSync?.push(user.id); } catch (e) { log.error('telegram sync', e); }
       json(res, 200, { ok: true, ts: body.state._ts || null, rev: curRev + 1, wid: body.state._wid });
     },
 

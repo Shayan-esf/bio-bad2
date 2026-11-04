@@ -207,16 +207,13 @@ export default function WeightTrendView() {
         goalProgressPct={goalProgressPct}
       />
 
-      {/* 3. Fourfold Key Metric Grid */}
+      {/* 3. Key Metric Grid with 30-Day Trend */}
       <WeightMetricGrid
+        list={list}
         latest={latest}
         isLoggedToday={isLoggedToday}
         latestWeekAvg={latestWeekAvg}
         weekDelta={weekDelta}
-        targetW={targetW}
-        goalDelta={goalDelta}
-        totalDelta={totalDelta}
-        listLength={list.length}
         displayUnit={displayUnit}
         isFa={isFa}
       />
@@ -266,7 +263,7 @@ export default function WeightTrendView() {
         </div>
       )}
 
-      {/* 5. Interactive Curve Chart */}
+      {/* 5. Interactive Long-Term Curve Chart (90d, 6m, 1y) */}
       <WeightChartSection
         chartPoints={chartPoints}
         targetW={targetW}

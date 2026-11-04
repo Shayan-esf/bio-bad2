@@ -1,27 +1,20 @@
 import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function GoalSheetHeader({ currentWeight, close }) {
   return (
-    <div className="p-4 sm:p-5 border-b border-black/5 dark:border-white/5 flex items-center justify-between gap-3 bg-[var(--surface-sunken)]/60 backdrop-blur-md">
-      <div className="flex items-center gap-3">
-        <CardIcon name="trophy" tone="amber" size="md" />
+    <div className="px-5 pt-3 pb-3 border-b border-black/5 dark:border-white/5 flex items-center justify-between gap-3 bg-[var(--surface)]">
+      <div className="flex items-center gap-2.5 min-w-0">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-black text-[var(--label)] leading-tight">
-              تنظیم اهداف استراتژیک بیوپاد
-            </h2>
-            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-              SMART Framework
-            </span>
-          </div>
-          <p className="text-[11px] text-[var(--label-2)] mt-0.5 font-medium flex items-center gap-1.5">
-            <span>وزن مبنای فعلی:</span>
-            <strong className="text-[var(--label)] font-black tabular-nums">
+          <h2 className="text-base font-black text-[var(--label)] leading-tight tracking-tight">
+            تنظیم اهداف
+          </h2>
+          <p className="text-[11px] text-[var(--label-3)] font-medium mt-0.5">
+            وزن مبنای فعلی:{' '}
+            <span className="text-[var(--label-2)] font-bold tabular-nums">
               {toPersianDigits(currentWeight)} کیلوگرم
-            </strong>
+            </span>
           </p>
         </div>
       </div>
@@ -30,9 +23,9 @@ export default function GoalSheetHeader({ currentWeight, close }) {
         type="button"
         onClick={close}
         aria-label="بستن"
-        className="w-9 h-9 rounded-2xl flex items-center justify-center text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--label)] transition-colors active:scale-95 cursor-pointer"
+        className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--label-3)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors active:scale-95 cursor-pointer shrink-0"
       >
-        <Icon name="xmark" size={18} />
+        <Icon name="xmark" size={16} />
       </button>
     </div>
   )

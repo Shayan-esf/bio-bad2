@@ -22,6 +22,7 @@ import {
   FatBurnInfoModal
 } from '../features/fat-burn-details/index.js'
 import { resolveFatBurnData } from '../lib/fat-burn/fat-burn-helper.js'
+import { getSampleClockWindow } from '../lib/sample-clock-window.js'
 import { fetchFatBurnSummary, fetchHealthLatest } from '../platform/health-api.js'
 
 export default function FatBurnAnalyticsView() {
@@ -35,9 +36,11 @@ export default function FatBurnAnalyticsView() {
   const isDevAdmin = isLocalhost() || Boolean(user?.admin) || Boolean(user?.isLocalAdmin) || (typeof window !== 'undefined' && window.location.search.includes('dev=1'))
   const [devMode, setDevMode] = useState(() => {
     try {
-      return sessionStorage.getItem('biopod_fatburn_dev_mode') || 'live'
+      const stored = sessionStorage.getItem('biopod_fatburn_dev_mode')
+      if (stored) return stored
+      return isLocalhost() ? 'sample' : 'live'
     } catch {
-      return 'live'
+      return isLocalhost() ? 'sample' : 'live'
     }
   })
 
@@ -101,9 +104,15 @@ export default function FatBurnAnalyticsView() {
     return resolveFatBurnData({
       liveAnalysis: serverAnalysis,
       mode: effectiveMode,
-      date: currentIso
+      date: currentIso,
+      isLocalhost: isLocalhost()
     })
   }, [serverAnalysis, effectiveMode, currentIso])
+
+  const clockWindow = useMemo(
+    () => (effectiveMode === 'sample' ? getSampleClockWindow() : null),
+    [effectiveMode]
+  )
 
   return (
     <div className="narrow pb-24 select-none text-start relative min-h-screen">
@@ -120,7 +129,7 @@ export default function FatBurnAnalyticsView() {
           title={isFa ? 'تحلیل زون ۲ و استقامت هوازی' : 'Zone 2 & Aerobic Base Analytics'}
           subtitle={
             isFa
-              ? 'پایش زون ۲ (FatMax) و تفکیک زون‌های ضربان قلب Health Connect'
+              ? 'پایش زون ۲ (FatMax) و تفکیک زون‌های ضربان قلب با هلث کانکت'
               : 'Zone 2 aerobic endurance & Karvonen metabolic heart rate zones'
           }
           icon="flame"
@@ -185,7 +194,7 @@ export default function FatBurnAnalyticsView() {
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-3 leading-relaxed">
               {isFa
-                ? 'برای تفکیک زون‌های تمرینی (زون ۲) و پایش استقامت هوازی، ساعت هوشمند یا مچ‌بند خود را به Google Health Connect متصل کنید.'
+                ? 'برای تفکیک زون‌های تمرینی (زون ۲) و پایش استقامت هوازی، ساعت هوشمند یا مچ‌بند خود را به هلث کانکت متصل کنید.'
                 : 'Connect your smartwatch to Google Health Connect to stream continuous heart rate and track Zone 2 endurance.'}
             </p>
             <button
@@ -194,7 +203,7 @@ export default function FatBurnAnalyticsView() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold active:scale-95 transition-all cursor-pointer shadow-xs"
             >
               <Icon name="sparkles" size={13} />
-              <span>{isFa ? 'اتصال ساعت به Health Connect' : 'Connect Health Connect'}</span>
+              <span>{isFa ? 'اتصال ساعت به هلث کانکت' : 'Connect Health Connect'}</span>
             </button>
           </div>
         )}
@@ -204,8 +213,8 @@ export default function FatBurnAnalyticsView() {
           <FatBurnHeroCard data={fatBurnData} />
           <FatBurnMiniMetricsRow data={fatBurnData} />
           <FatBurnAssistantCard data={fatBurnData} />
-          <FatBurnZonesChartCard zones={fatBurnData.zones} />
-          <FatBurnTimelineCard timeline={fatBurnData.timeline} hasData={fatBurnData.hasData} />
+          <FatBurnZonesChartCard zones={fatBurnData.zones} hasData={fatBurnData.hasData} />
+          <FatBurnTimelineCard timeline={fatBurnData.timeline} clockWindow={clockWindow} hasData={fatBurnData.hasData} />
           <FatBurnWeeklyChartCard weekly={fatBurnData.weekly} hasData={fatBurnData.hasData} />
           <FatBurnEducationalCard />
         </div>
@@ -223,10 +232,13 @@ export default function FatBurnAnalyticsView() {
         onClose={() => setShowInfoModal(false)}
       />
 
-      <HealthConnectModalSheet
-        isOpen={showConnectModal}
-        onClose={() => setShowConnectModal(false)}
-      />
+      {showConnectModal && (
+        <HealthConnectModalSheet
+          isOpen={showConnectModal}
+          onClose={() => setShowConnectModal(false)}
+          close={() => setShowConnectModal(false)}
+        />
+      )}
     </div>
   )
 }

@@ -200,6 +200,12 @@ tags:
     description: >-
       The exercise and routine catalogue a client reads: seeded routines, exercise media and
       the per-user custom entries the catalogue screen merges.
+  - name: telegram
+    description: >-
+      The Telegram athlete bot's mirror (telegram-bot/). This instance pushes a summary snapshot
+      out on every write that matters; these routes let the bot ask for a refresh and check that
+      the pushes are landing. Authenticated by a shared secret in `X-Sync-Secret`, never by a
+      session: the caller is a service, not a person.
 
 security:
   - cookieAuth: []
@@ -4238,6 +4244,86 @@ paths:
                   sessionToken: { type: string }
                   startedAt: { type: integer }
 
+  /api/telegram-sync/bulk:
+    post:
+      tags: [telegram]
+      operationId: telegramSyncBulk
+      summary: 'Re-send snapshots for named profiles to the Telegram bot'
+      description: |
+        The athlete bot normally receives a snapshot whenever this instance writes one, so this is
+        only for the cases where it has to ask: an athlete who linked their chat after their last
+        write, and the bot's daily refresh.
+
+        There is deliberately no route that enumerates athletes. The caller may name uids it already
+        holds; it may not ask who exists here, which would put the whole roster behind one shared
+        secret.
+
+        Each uid is queued immediately, and the answer reports what was queued — not what the mirror
+        accepted, so a slow mirror cannot hold the caller open. Uids this instance does not know are
+        dropped silently; `skipped` counts them.
+      security:
+        - syncSecret: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uids:
+                  type: array
+                  maxItems: 200
+                  items: { type: string }
+      responses:
+        '200':
+          description: What was queued.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+                  pushed: { type: integer }
+                  skipped: { type: integer }
+        '400':
+          description: The body was not an object.
+        '401':
+          description: '`X-Sync-Secret` missing or wrong, or no secret configured.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: The mirror is switched off on this instance.
+
+  /api/telegram-sync/health:
+    get:
+      tags: [telegram]
+      operationId: telegramSyncHealth
+      summary: How the Telegram pushes are going
+      description: |
+        A count of the profiles this instance could publish, plus what the pusher has done since it
+        booted — the difference between a mirror that is broken and one that is merely quiet.
+
+        The count, never the list: the caller already knows which uids it holds.
+      security:
+        - syncSecret: []
+      responses:
+        '200':
+          description: Push counters.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+                  publishable: { type: integer, description: Profiles with a phone number. }
+                  pushed: { type: integer }
+                  failed: { type: integer }
+                  pending: { type: integer, description: Pushes waiting out their debounce. }
+                  lastPushAt: { type: [string, 'null'], format: date-time }
+        '401':
+          description: '`X-Sync-Secret` missing or wrong.'
+
   /api/vision/session/rep-result:
     post:
       tags: [vision]
@@ -4701,6 +4787,191 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- Admin: 30-day challenges
+  # The catalog behind the Today screen's «چالش‌های ۳۰ روزه» carousel. It is a content list, not
+  # the joinable `/api/challenges` board: no participants, no progress, nothing to log into.
+  # One collection, `db.thirtyDayChallenges`, written only here and read by the public route and
+  # by the console tab of the same name.
+
+  /api/admin/thirty-day-challenges:
+    get:
+      tags: [admin, content]
+      operationId: adminThirtyDayChallenges
+      summary: 'Admin: list the 30-day challenge catalog'
+      description: >-
+        Every row, hidden ones included, in stored order (a save puts the newest first).
+        Needs the `thirty_day_challenges` `view` permission, which `content_manager` carries.
+      responses:
+        '200':
+          description: The whole catalog.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  challenges: { type: array, items: { $ref: '#/components/schemas/ThirtyDayChallenge' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/thirty-day-challenges/save:
+    post:
+      tags: [admin, content]
+      operationId: adminThirtyDayChallengeSave
+      summary: 'Admin: create or update a 30-day challenge'
+      description: >-
+        A whole-record write on one field set: `title`, `subtitle`, `badge`, `badgeTone`,
+        `category`, `categoryLabel`, `level`, `durationDays`, `daysPerWeek`,
+        `sessionMinutes`, `equipment`, `image`, `accentColor`, `gradient`, `tags`,
+        `highlights`. Each text is coerced and truncated to the limit the schema shows, so a
+        missing field becomes its default rather than an error — an omitted `image` stores empty
+        and the app card renders a blank cover.
+        With an `id` that is not in the collection the write is a 404; without one it creates,
+        unshifting `ch30_` plus 8 hex characters. `participantsCount` is a display number set
+        once at creation (default 0) and never touched by a save, so the console cannot inflate it
+        per edit. `active` on an update is read only when it is a real boolean; the toggle route
+        is the normal way to move it.
+        The three numbers keep a positive finite value or fall back (30 days, 4 days a week,
+        35 minutes) — a `"abc"` or a negative is silently the default, never a 400. Only an empty
+        `title` is refused.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                id: { type: string, description: Omit to create. }
+                title: { type: string, maxLength: 150, description: Trimmed; empty after trimming is the 400 (Persian message). }
+                subtitle: { type: string, maxLength: 300 }
+                badge: { type: string, maxLength: 40, description: The small pill on the card, e.g. «محبوب‌ترین چالش». }
+                badgeTone: { type: string, maxLength: 20, default: amber }
+                category: { type: string, maxLength: 30, default: general, description: Free text — the console offers six, nothing validates them. }
+                categoryLabel: { type: string, maxLength: 60, description: The Persian label the card prints. }
+                level: { type: string, maxLength: 60 }
+                durationDays: { type: integer, default: 30 }
+                daysPerWeek: { type: integer, default: 4 }
+                sessionMinutes: { type: integer, default: 35 }
+                equipment: { type: string, maxLength: 120 }
+                image: { type: string, maxLength: 500, description: An URL, stored as typed; no fetch and no shape check. }
+                accentColor: { type: string, maxLength: 20, default: '#f59e0b' }
+                gradient: { type: string, maxLength: 120, description: Tailwind class string for the card glow. }
+                tags: { type: array, items: { type: string }, maxItems: 12, description: Empty entries dropped, past 12 dropped. }
+                highlights: { type: array, items: { type: string }, maxItems: 12 }
+                participantsCount: { type: integer, minimum: 0, default: 0, description: Creation only. }
+                active: { type: boolean, default: true, description: On create any non-`false` value means active. }
+      responses:
+        '200':
+          description: The challenge as stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  challenge: { $ref: '#/components/schemas/ThirtyDayChallenge' }
+        '400':
+          description: No title (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: 'عنوان چالش الزامی است' }
+        '404':
+          description: An `id` that is not in the catalog (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: 'چالش یافت نشد' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/thirty-day-challenges/status:
+    post:
+      tags: [admin, content]
+      operationId: adminThirtyDayChallengeStatus
+      summary: 'Admin: show or hide a 30-day challenge'
+      description: >-
+        `active` from the truthiness of what is sent, so omitting it hides the challenge rather
+        than leaving it alone. Hidden rows stay in the store with their id and keep their place;
+        only the public read filters them out. Needs `thirty_day_challenges`/`edit`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                active: { type: boolean }
+      responses:
+        '200':
+          description: The challenge after the flag moved.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  challenge: { $ref: '#/components/schemas/ThirtyDayChallenge' }
+        '404':
+          description: No challenge with that id (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: 'چالش یافت نشد' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/thirty-day-challenges/delete:
+    post:
+      tags: [admin, content]
+      operationId: adminThirtyDayChallengeDelete
+      summary: 'Admin: delete a 30-day challenge'
+      description: >-
+        Needs `thirty_day_challenges`/`delete`. The collection is rebuilt without the id, and
+        that is final: the boot seed only fills an empty catalog, so a deleted one of the five
+        shipped challenges does not come back on the next restart — the reset below is the way to
+        get it back.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [id], properties: { id: { type: string } } }
+      responses:
+        '200':
+          description: Deleted, or never there — either way ok.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/thirty-day-challenges/seed-defaults:
+    post:
+      tags: [admin, content]
+      operationId: adminThirtyDayChallengeSeedDefaults
+      summary: 'Admin: restore the shipped 30-day challenge set'
+      description: >-
+        The console's «بازسازی کاتالوگ استاندارد». It drops the five ids the build ships with and
+        re-appends them from the source copy, so any edit an admin made to those five is lost —
+        challenges the admin created themselves are not in that list and survive untouched.
+        `reseeded` is always the shipped count. Needs `thirty_day_challenges`/`edit`.
+      responses:
+        '200':
+          description: How many were restored, and the catalog after it.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  reseeded: { type: integer }
+                  challenges: { type: array, items: { $ref: '#/components/schemas/ThirtyDayChallenge' } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -6477,6 +6748,261 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Exercise' }
               example: { exercises: [] }
+        '403':
+          description: The caller's account is disabled — the shared gate, not this route.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: "حساب کاربری شما مسدود شده است", code: "account_disabled" }
+
+  # A note written in Persian, turned into routines: what the plan sheet's "تحلیل و استخراج حرکات"
+  # button calls. The text goes up with the caller's own custom movements, and the answer is the
+  # exercises the bank recognises, each with its prescription, plus the lines it did not recognise.
+  /api/exercises/parse-text:
+    post:
+      tags: [catalogue]
+      operationId: parseRoutineText
+      summary: Read a written workout note into catalogue exercises
+      description: |
+        Signed in, and only signed in. The origin check refuses a cross-site POST, but on an
+        instance that never set `ORIGIN` it answers `true` — and this route costs the server real
+        work per line, so it is not something to leave open to whoever finds it.
+
+        Matching is against the exercise bank and nothing else: the 5,632 names in
+        `modules/exercises/library-data.js` and their Persian spellings in `library-fa.js`, both
+        generated from the catalogue. There is no model call, and no cost beyond a few milliseconds
+        a line once the index has been built. Three passes answer a line — a bank name found whole
+        inside it, the words of a name and the words of the line covering each other, and last a
+        body part or a piece of equipment shared with it — and the third is never used to pick an
+        exercise silently.
+
+        So the contract is honest where a keyword table was not. An item comes back either with an
+        `id` and a `confidence` of `high` (the name was found whole, and no *different* lift scored
+        nearly as well) or `low` (it was inferred, or something else was that close), or with no id
+        at all and up to three `alternatives` to choose from. Nothing is dropped and nothing is
+        invented: a line the bank cannot answer stays in `unmatchedLines`, with its closest names
+        attached, for the person to pick.
+
+        Equipment and position are refusals rather than scores. A line that says دمبل never lands on
+        a barbell lift, and a line that says نشسته never lands on one that says خوابیده — each of
+        those words heads 300-450 names in the bank, so the wrong answer is always within reach and
+        would arrive looking plausible.
+
+        Day headings split the text into routines: "روز اول", "۲.", "جلسه سوم" and a weekday name
+        each open one, and a short line that names a muscle rather than a lift ("سینه" above six
+        exercises) is read as a heading too. `sequence` is which session the text called it,
+        `weekday` which day of the week it names (1 = Saturday, the order the app's own week is
+        drawn in); neither is invented when the note did not say it.
+
+        The limits are per request, and each one answers with a warning rather than a lost line:
+        40,000 characters of text, 200 lines, 40 exercises a routine, 7 routines.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                  maxLength: 40000
+                  description: The note, one exercise or heading per line.
+                customs:
+                  type: array
+                  maxItems: 200
+                  description: >-
+                    The caller's own movements, matched before the bank so a plan that already holds
+                    "تمرین خاص من" answers to that one rather than to the nearest bank lift. Read
+                    from the request and never from stored state, which is what keeps this route a
+                    pure read of text.
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string, maxLength: 24 }
+                      n: { type: string, maxLength: 80 }
+                      bp: { type: string, maxLength: 40 }
+                equipment:
+                  type: array
+                  maxItems: 40
+                  description: >-
+                    What the person said they have: a preference worth a few points, never a
+                    filter — a lift they wrote down is a lift they meant.
+                  items: { type: string }
+                defaults:
+                  type: object
+                  description: Used only where a line said nothing itself.
+                  properties:
+                    sets: { type: integer, minimum: 1 }
+                    reps: { type: integer, minimum: 1 }
+                    restSec: { type: integer, minimum: 0 }
+                    sec: { type: integer, minimum: 0 }
+            example:
+              text: |
+                روز اول: سینه و جلو بازو
+                پرس سینه با هالتر ۴ ست ۱۰ تایی با ۵۰ کیلو
+                لانگز با دمبل ۳ ست ۱۲ تایی
+                پلانک ۳ ست ۶۰ ثانیه
+      responses:
+        '200':
+          description: >-
+            The routines, in the order they were written, and the lines that came back unanswered.
+            `no-store`: the answer depends on the bank and on what the caller sent, not on anything
+            a cache could reuse for the next person.
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              description: '`no-store`'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  engine:
+                    type: string
+                    description: Which matcher answered, so a client can tell a v1 answer from a later one.
+                  routines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key: { type: string, example: r1 }
+                        name: { type: string, maxLength: 80 }
+                        sequence: { type: integer, nullable: true }
+                        weekday:
+                          type: integer
+                          nullable: true
+                          minimum: 1
+                          maximum: 7
+                        ex:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                maxLength: 24
+                                nullable: true
+                                description: >-
+                                  A `db.exercises` id, a bundled catalogue id, or one of the
+                                  caller's own. Null when the line was never answered — see
+                                  `confidence`.
+                              nameFa: { type: string, maxLength: 80 }
+                              nameEn: { type: string, maxLength: 80 }
+                              sets: { type: integer, nullable: true }
+                              reps: { type: integer, nullable: true }
+                              repsMax: { type: integer, nullable: true }
+                              weight: { type: number, nullable: true }
+                              unit: { type: string, nullable: true, enum: [kg, lb] }
+                              restSec: { type: integer, nullable: true }
+                              sec:
+                                type: integer
+                                nullable: true
+                                description: The hold, when `mode` is `time` — the field the app's own plan shape uses.
+                              mode: { type: string, enum: [reps, time] }
+                              note: { type: string, maxLength: 240 }
+                              confidence: { type: string, enum: [high, low] }
+                              sourceLine: { type: integer, description: Which line of the text this came from. }
+                              alternatives:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    id: { type: string, maxLength: 24 }
+                                    nameFa: { type: string, maxLength: 80 }
+                                    score: { type: number }
+                  unmatchedLines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        line: { type: string, maxLength: 240 }
+                        index: { type: integer }
+                        reason: { type: string, enum: [no-name, not-found, body-part-only] }
+                        alternatives:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id: { type: string, maxLength: 24 }
+                              nameFa: { type: string, maxLength: 80 }
+                              score: { type: number }
+                  stats:
+                    type: object
+                    properties:
+                      lines: { type: integer }
+                      high: { type: integer }
+                      low: { type: integer }
+                      none: { type: integer }
+                      matched: { type: integer }
+                      routines: { type: integer }
+                  warnings:
+                    type: array
+                    items: { type: string }
+              example:
+                ok: true
+                engine: catalog-v1
+                routines:
+                  - key: r1
+                    name: سینه و جلو بازو
+                    sequence: 1
+                    weekday: null
+                    ex:
+                      - id: '0025'
+                        nameFa: پرس سینه هالتر
+                        nameEn: Barbell Bench Press
+                        sets: 4
+                        reps: 10
+                        repsMax: null
+                        weight: 50
+                        unit: kg
+                        restSec: 60
+                        sec: null
+                        mode: reps
+                        note: با ۵۰ کیلو
+                        confidence: high
+                        sourceLine: 1
+                        alternatives: []
+                      - id: '0464'
+                        nameFa: پلانک
+                        nameEn: Front Plank with Twist
+                        sets: 3
+                        reps: null
+                        repsMax: null
+                        weight: null
+                        unit: null
+                        restSec: null
+                        sec: 60
+                        mode: time
+                        note: ''
+                        confidence: high
+                        sourceLine: 3
+                        alternatives: []
+                unmatchedLines: []
+                stats: { lines: 4, high: 2, low: 0, none: 0, matched: 2, routines: 1 }
+                warnings: []
+        '400':
+          description: >-
+            No text (`empty_text`), or a body that is not an object — the shared `invalid json`
+            refusal from reading it.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: 'متن تمرین خالی است.', code: 'empty_text' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413':
+          description: The body is over 64 KB — refused while reading it, before a line is parsed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: >-
+            Thirty notes a minute per signed-in profile, answered with `Retry-After`. Per user and
+            not per address, because one household of phones shares an address behind a proxy.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '403':
           description: The caller's account is disabled — the shared gate, not this route.
           content:
@@ -11819,6 +12345,32 @@ paths:
   # which counts `status === 'pending_review'` and takes `checkins[0]` as the latest — array position, not
   # `submittedAt`, which the submitter may set to any date.
 
+  /api/thirty-day-challenges:
+    get:
+      tags: [challenges, content]
+      operationId: thirtyDayChallengeCatalog
+      summary: 'The 30-day challenge catalog the Today carousel renders'
+      description: >-
+        Not this module's joinable board: that is `GET /api/challenges`, with participants and
+        progress. These are read-only program cards — no identity is read and no sign-in is asked,
+        so an anonymous caller and a super admin get the same array.
+        Rows with `active: false` are filtered out; everything else about a row is served exactly
+        as stored, including `participantsCount`, which is a decoration the admin sets and no
+        real head count. Order is the stored one, newest created first.
+        A catalog that is empty — hidden to the last card, or deleted — answers `{ challenges: [] }`,
+        and the app then falls back to the list it ships with in
+        `src/domains/challenges/lib/thirty-day-challenges-data.js`, so a hidden challenge can show
+        up again on a screen that could not reach this route.
+      responses:
+        '200':
+          description: The active challenges.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challenges: { type: array, items: { $ref: '#/components/schemas/ThirtyDayChallenge' } }
+
   /api/checkins:
     get:
       tags: [checkin]
@@ -13362,6 +13914,15 @@ components:
         The same signed session token, carried as `Authorization: Bearer <token>` by
         the paired mobile app (obtained from `POST /api/pair/redeem`). Bearer requests
         skip the CSRF origin check; a browser never attaches this header on its own.
+    syncSecret:
+      type: apiKey
+      in: header
+      name: X-Sync-Secret
+      description: >-
+        The shared secret in `TELEGRAM_SYNC_SECRET`. Compared by SHA-256 digest, so the
+        comparison is constant-time and reveals nothing about the secret's length. Set on
+        the bot side as `APP_SYNC_SECRET`; the same string on both ends. With the variable
+        unset the Telegram routes answer 401 to everyone — the mirror is simply off.
 
   responses:
     Unauthorized:
@@ -14410,6 +14971,36 @@ components:
               outcome: { type: string }
               errorClass: { oneOf: [{ type: string }, { type: 'null' }] }
               ms: { type: integer }
+
+    ThirtyDayChallenge:
+      type: object
+      description: >-
+        One card of the 30-day transformation catalog. Written only by the admin console, read by
+        the public catalog route. `id` is `ch30_` plus 8 hex characters, or one of the five
+        fixed ids the build ships with (`ch30_shred_burn`, `ch30_sixpack_core`,
+        `ch30_muscle_hypertrophy`, `ch30_glute_legs`, `ch30_calisthenics_power`).
+      properties:
+        id: { type: string }
+        title: { type: string, maxLength: 150 }
+        subtitle: { type: string, maxLength: 300 }
+        badge: { type: string, maxLength: 40, description: 'The pill across the cover, e.g. «محبوب‌ترین چالش».' }
+        badgeTone: { type: string, maxLength: 20, default: amber }
+        category: { type: string, maxLength: 30, default: general }
+        categoryLabel: { type: string, maxLength: 60 }
+        level: { type: string, maxLength: 60 }
+        durationDays: { type: integer, default: 30 }
+        daysPerWeek: { type: integer, default: 4 }
+        sessionMinutes: { type: integer, default: 35 }
+        equipment: { type: string, maxLength: 120 }
+        image: { type: string, maxLength: 500 }
+        accentColor: { type: string, maxLength: 20 }
+        gradient: { type: string, maxLength: 120 }
+        tags: { type: array, items: { type: string }, maxItems: 12 }
+        highlights: { type: array, items: { type: string }, maxItems: 12 }
+        participantsCount: { type: integer, minimum: 0, description: Display only — set at creation, never written again. }
+        active: { type: boolean, description: False hides the card from the app while the console still lists it. }
+        createdAt: { type: string, format: date-time, description: Creation only; a save that makes no row adds none. }
+        updatedAt: { type: string, format: date-time, description: Absent until the first update. }
 
     Article:
       type: object

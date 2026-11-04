@@ -94,6 +94,38 @@ describe('streak-calc (Session Continuity & Weekly Target)', () => {
     expect(res.sessionStreak).toBe(2)
   })
 
+  it('does not freeze a planned day if its session was performed on a different day (substitution)', () => {
+    // Session 3 was planned for Tuesday (2026-11-03), but user did it on Monday (2026-11-02).
+    // Today is Wednesday (2026-11-04).
+    const res = calculateTargetStreak({
+      S: {
+        workouts: [
+          { d: '2026-10-31', routineIds: ['r1'], name: 'جلسه اول' },
+          { d: '2026-11-01', routineIds: ['r2'], name: 'جلسه دوم' },
+          { d: '2026-11-02', routineIds: ['r3'], name: 'جلسه سوم' },
+        ],
+        week: {
+          6: ['r1'],
+          0: ['r2'],
+          2: ['r3'],
+        },
+        routines: [
+          { id: 'r1', name: 'جلسه اول' },
+          { id: 'r2', name: 'جلسه دوم' },
+          { id: 'r3', name: 'جلسه سوم' },
+        ],
+        dayPlan: {},
+      },
+      today: new Date('2026-11-04T12:00:00Z'),
+      plannedPerWeek: 3,
+    })
+
+    expect(res.frozenDays).toEqual([])
+    expect(res.freezesUsedThisMonth).toBe(0)
+    expect(res.freezesRemainingThisMonth).toBe(2)
+    expect(res.sessionStreak).toBe(3)
+  })
+
   it('covers the newest missed days first and stops at the two monthly freezes', () => {
     const res = calculateTargetStreak({
       S: {

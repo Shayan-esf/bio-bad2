@@ -23,7 +23,7 @@ export default function StepsPaceCard({
   cadenceData = STEPS_CADENCE_DEMO,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const [windowSlice, setWindowSlice] = useState(24) // 24 | 12 | 6
+  const [windowSlice, setWindowSlice] = useState(6) // 6 | 12 | 24
   const [selectedHour, setSelectedHour] = useState(18)
 
   const briskThreshold = 100
@@ -73,9 +73,9 @@ export default function StepsPaceCard({
         {/* Window Selector */}
         <div className="flex items-center p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] shrink-0">
           {[
-            { hours: 24, label: isFa ? '۲۴س' : '24h' },
-            { hours: 12, label: isFa ? '۱۲س' : '12h' },
             { hours: 6, label: isFa ? '۶س' : '6h' },
+            { hours: 12, label: isFa ? '۱۲س' : '12h' },
+            { hours: 24, label: isFa ? '۲۴س' : '24h' },
           ].map((w) => (
             <button
               key={w.hours}
@@ -148,68 +148,79 @@ export default function StepsPaceCard({
 
       {/* Cadence Spline Chart */}
       <div className="h-40 w-full pt-1">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={displayData}
-            onClick={(e) => {
-              if (e?.activePayload?.[0]?.payload?.hour != null) {
-                setSelectedHour(e.activePayload[0].payload.hour)
-              }
-            }}
-          >
-            <defs>
-              <linearGradient id="cadenceGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={STEPS_PALETTE.greenDeep} stopOpacity={0.4} />
-                <stop offset="95%" stopColor={STEPS_PALETTE.green} stopOpacity={0.0} />
-              </linearGradient>
-            </defs>
-            <XAxis
-              dataKey="hour"
-              tickFormatter={(val) => toPersianDigits(val)}
-              stroke="var(--label-3)"
-              fontSize={10}
-              tickLine={false}
-              axisLine={false}
-            />
-            <YAxis hide domain={[0, 140]} />
-            <ReferenceLine
-              y={briskThreshold}
-              stroke={STEPS_PALETTE.greenDeep}
-              strokeDasharray="3 3"
-              strokeWidth={1.5}
-              label={{
-                value: isFa ? 'مرز تندرو (۱۰۰)' : 'Brisk (100)',
-                position: 'insideTopRight',
-                fill: STEPS_PALETTE.greenDeep,
-                fontSize: 10,
-              }}
-            />
-            <Tooltip
-              content={({ active, payload }) => {
-                if (active && payload && payload.length) {
-                  const d = payload[0].payload
-                  return (
-                    <div className="p-2 rounded-xl bg-slate-900/90 text-white text-[11px] shadow-lg backdrop-blur-xs border border-white/10">
-                      <div className="font-bold">{d.label}</div>
-                      <div className="text-emerald-400 font-extrabold mt-0.5">
-                        {toPersianDigits(d.spm)} {isFa ? 'گام/دقیقه' : 'SPM'}
-                      </div>
-                    </div>
-                  )
+        {!cadenceData.length || cadenceData.every((c) => !c) ? (
+          <div className="h-full w-full flex flex-col items-center justify-center p-4 text-center rounded-2xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/40">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+              {isFa ? 'داده آهنگ قدم (کادنس) برای این روز ثبت نشده است' : 'No cadence telemetry recorded for this day'}
+            </span>
+            <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+              {isFa ? 'با ثبت پیاده‌روی فعال، نوسان گام بر دقیقه در طول روز ترسیم می‌شود' : 'Log active walking to stream steps per minute'}
+            </span>
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={displayData}
+              onClick={(e) => {
+                if (e?.activePayload?.[0]?.payload?.hour != null) {
+                  setSelectedHour(e.activePayload[0].payload.hour)
                 }
-                return null
               }}
-            />
-            <Area
-              type="monotone"
-              dataKey="spm"
-              stroke={STEPS_PALETTE.greenDeep}
-              strokeWidth={2.5}
-              fillOpacity={1}
-              fill="url(#cadenceGrad)"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+            >
+              <defs>
+                <linearGradient id="cadenceGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={STEPS_PALETTE.greenDeep} stopOpacity={0.4} />
+                  <stop offset="95%" stopColor={STEPS_PALETTE.green} stopOpacity={0.0} />
+                </linearGradient>
+              </defs>
+              <XAxis
+                dataKey="hour"
+                tickFormatter={(val) => toPersianDigits(val)}
+                stroke="var(--label-3)"
+                fontSize={10}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis hide domain={[0, 140]} />
+              <ReferenceLine
+                y={briskThreshold}
+                stroke={STEPS_PALETTE.greenDeep}
+                strokeDasharray="3 3"
+                strokeWidth={1.5}
+                label={{
+                  value: isFa ? 'مرز تندرو (۱۰۰)' : 'Brisk (100)',
+                  position: 'insideTopRight',
+                  fill: STEPS_PALETTE.greenDeep,
+                  fontSize: 10,
+                }}
+              />
+              <Tooltip
+                content={({ active, payload }) => {
+                  if (active && payload && payload.length) {
+                    const d = payload[0].payload
+                    return (
+                      <div className="p-2 rounded-xl bg-slate-900/90 text-white text-[11px] shadow-lg backdrop-blur-xs border border-white/10">
+                        <div className="font-bold">{d.label}</div>
+                        <div className="text-emerald-400 font-extrabold mt-0.5">
+                          {toPersianDigits(d.spm)} {isFa ? 'گام/دقیقه' : 'SPM'}
+                        </div>
+                      </div>
+                    )
+                  }
+                  return null
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey="spm"
+                stroke={STEPS_PALETTE.greenDeep}
+                strokeWidth={2.5}
+                fillOpacity={1}
+                fill="url(#cadenceGrad)"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        )}
       </div>
     </div>
   )

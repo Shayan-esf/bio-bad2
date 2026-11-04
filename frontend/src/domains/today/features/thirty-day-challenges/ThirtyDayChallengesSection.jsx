@@ -1,13 +1,20 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { THIRTY_DAY_CHALLENGES } from '../../../challenges/lib/thirty-day-challenges-data.js'
 import ThirtyDayChallengeDetailView from './ThirtyDayChallengeDetailView.jsx'
+import { useThirtyDayChallenges } from './useThirtyDayChallenges.js'
 
 export default function ThirtyDayChallengesSection({ className = '' }) {
+  const nav = useNavigate()
   const [selectedChallenge, setSelectedChallenge] = useState(null)
+  const challenges = useThirtyDayChallenges()
+
+  // Every challenge hidden in the admin console takes the section out of Today rather than
+  // leaving an empty carousel behind.
+  if (challenges.length === 0) return null
 
   return (
     <>
@@ -17,30 +24,32 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
         aria-label="چالش‌های ۳۰ روزه"
       >
         {/* Section Header */}
-        <div className="flex items-center justify-between gap-2.5 mb-2.5 px-0.5">
+        <div className="flex items-center justify-between gap-3 mb-3 px-0.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <CardIcon name="trophy" tone="blue" size="sm" />
+            <CardIcon name="trophy" tone="amber" size="md" className="shadow-2xs" />
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-black text-[var(--label)] leading-none m-0">
-                  چالش‌های ۳۰ روزه
-                </h3>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/20">
-                  VIP پریمیوم
-                </span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/20">
-                  {toPersianDigits(THIRTY_DAY_CHALLENGES.length)} برنامه
-                </span>
-              </div>
-              <p className="text-[11px] font-medium text-[var(--label-2)] mt-1 mb-0 truncate">
+              <h3 className="text-sm sm:text-[15px] font-black text-[var(--label)] tracking-tight leading-snug m-0">
+                چالش‌های ۳۰ روزه
+              </h3>
+              <p className="text-[11.5px] font-medium text-[var(--label-2)] dark:text-[var(--label-3)] mt-0.5 mb-0 truncate">
                 برنامه‌های آماده چالشی برای تحول ۱ ماهه بدنی
               </p>
             </div>
           </div>
 
-          <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 shrink-0">
-            ورق بزنید ‹
-          </span>
+          <button
+            type="button"
+            onClick={() => nav('/thirty-day-challenges')}
+            className="group inline-flex items-center gap-0.5 text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] transition-colors cursor-pointer shrink-0 py-1"
+            aria-label="مشاهده چالش‌های ۳۰ روزه"
+          >
+            <span>مشاهده</span>
+            <Icon
+              name="chevronRight"
+              style={{ fontSize: 11 }}
+              className="transition-transform group-hover:translate-x-0.5 opacity-70 group-hover:opacity-100"
+            />
+          </button>
         </div>
 
         {/* Horizontal Scrollable Carousel with Snap */}
@@ -49,7 +58,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
             className="flex items-stretch gap-3 overflow-x-auto pb-2 pt-0.5 snap-x snap-mandatory scrollbar-none"
             style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
           >
-            {THIRTY_DAY_CHALLENGES.map((ch, idx) => (
+            {challenges.map((ch, idx) => (
               <motion.div
                 key={ch.id}
                 whileTap={{ scale: 0.98 }}
@@ -117,7 +126,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
 
                       <span className="inline-flex items-center gap-1 text-sky-300 font-extrabold text-[10px]">
                         <span>مشاهده</span>
-                        <span>‹</span>
+                        <Icon name="chevronRight" style={{ fontSize: 10 }} />
                       </span>
                     </div>
                   </div>

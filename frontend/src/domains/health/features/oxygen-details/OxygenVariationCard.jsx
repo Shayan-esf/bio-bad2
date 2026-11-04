@@ -33,6 +33,7 @@ export default function OxygenVariationCard({
 
   // Derive series: prioritize real backend summaries if enough exist, else realistic biometric variation
   const chartData = useMemo(() => {
+    if (!hasData) return []
     if (Array.isArray(backendSummaries) && backendSummaries.length >= 7) {
       if (intervalKey === 'weekly') {
         const last7 = backendSummaries.slice(-7)
@@ -210,7 +211,11 @@ export default function OxygenVariationCard({
       <div className="mt-3 p-3 rounded-2xl bg-[#F7F7F7] dark:bg-slate-800/60 border border-slate-200/40 dark:border-white/5 flex items-start gap-2.5 text-right">
         <Icon name="sparkles" size={14} className="text-cyan-500 shrink-0 mt-0.5" />
         <p className="text-[10px] text-[#0A090A] dark:text-slate-300 leading-[1.6] m-0 text-right">
-          {periodInsight}
+          {!hasData || chartData.length === 0
+            ? (isFa
+                ? 'برای تحلیل هوشمند تغییرات اکسیژن، نیاز به ثبت داده‌های مداوم است.'
+                : 'Continuous monitoring is required for variation insights.')
+            : periodInsight}
         </p>
       </div>
     </div>

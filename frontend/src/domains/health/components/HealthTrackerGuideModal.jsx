@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
+import { MOBILE } from '@app/lib/mobile.js'
 import { openHealthConnect } from '../platform/health-sync.js'
 
 export const BRAND_GUIDES = [
@@ -206,6 +207,22 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
 
           {/* Body Content */}
           <div className="p-4 space-y-4 overflow-y-auto no-scrollbar flex-1 text-start">
+            {!MOBILE && (
+              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5">
+                <Icon name="device" size={17} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="text-[12px] leading-relaxed text-amber-800 dark:text-amber-200">
+                  <span className="font-bold block mb-0.5">
+                    {isFa ? 'توجه: فعال منحصراً در نسخه اپلیکیشن' : 'Notice: Mobile App Exclusive'}
+                  </span>
+                  <span>
+                    {isFa
+                      ? 'همگام‌سازی حسگرهای سلامت و ساعت‌های هوشمند فقط در نسخه اپلیکیشن موبایل (اندروید و iOS) فعال است و در نسخه وب‌اپ پشتیبانی نمی‌شود.'
+                      : 'Wearable sensor sync is only active in the mobile app and is not supported in the web app version.'}
+                  </span>
+                </div>
+              </div>
+            )}
+
             {/* TAB 1: BRANDS */}
             {activeTab === 'brands' && (
               <div className="space-y-3.5">
@@ -458,6 +475,12 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
             {activeTab === 'troubleshoot' && (
               <div className="space-y-3">
                 {[
+                  {
+                    q: isFa ? 'آیا پایش سلامت در نسخه وب‌اپ کار می‌کند؟' : 'Does health tracking work on the web app?',
+                    a: isFa
+                      ? 'خیر؛ پروتکل‌های اتصال به ساعت هوشمند و حسگرها (Health Connect در اندروید و Apple HealthKit در iOS) نیازمند دسترسی به سخت‌افزار سیستم‌عامل هستند. بنابراین نسخه سلامت تنها در نسخه اپلیکیشن موبایل فعال است و در نسخه وب‌اپ فعال نمی‌باشد.'
+                      : 'No; wearable and sensor protocols (Google Health Connect & Apple HealthKit) require native mobile OS hardware access. Health features are exclusively available in the mobile app and inactive in the web app.'
+                  },
                   {
                     q: isFa ? 'آیا گوشی من Health Connect را پشتیبانی می‌کند؟' : 'Is Health Connect supported on my phone?',
                     a: isFa

@@ -102,36 +102,32 @@ export const FAT_BURN_EDUCATIONAL_POINTS = [
 ]
 
 /**
- * Generate 24-hour diurnal heart rate and Zone 2 activity curve (48 half-hour slots)
+ * Generate 6-hour heart rate and Zone 2 activity curve (25 fine 15-minute slots)
  */
 export function generateDailyFatBurnTimeline() {
   const points = []
-  for (let i = 0; i < 48; i++) {
-    const hour = Math.floor(i / 2)
-    const min = (i % 2) * 30
+  for (let i = 0; i <= 24; i++) {
+    const totalMinutes = i * 15
+    const hour = Math.floor(totalMinutes / 60)
+    const min = totalMinutes % 60
     const timeStr = `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`
 
     let bpm = 68
     let zoneId = 'z1'
 
-    // Sleep hours (00:00 to 07:00)
-    if (hour >= 0 && hour < 7) {
-      bpm = 60 + Math.round(Math.sin(i * 0.3) * 4)
+    // Resting/sleep phase (00:00 to 02:30)
+    if (hour < 2 || (hour === 2 && min <= 30)) {
+      bpm = 60 + Math.round(Math.sin(i * 0.4) * 4)
       zoneId = 'z1'
     }
-    // Morning activity / walk (08:30 to 09:30)
-    else if (hour === 8 || (hour === 9 && min === 0)) {
-      bpm = 118 + Math.round(Math.random() * 8)
+    // Zone 2 Aerobic activity (03:00 to 04:30)
+    else if ((hour === 3 && min >= 0) || (hour === 4 && min <= 30)) {
+      bpm = 122 + Math.round(Math.sin(i * 0.8) * 8)
       zoneId = 'z2'
     }
-    // Evening Workout session (18:00 to 19:30)
-    else if (hour === 18 || (hour === 19 && min <= 30)) {
-      bpm = 126 + Math.round(Math.random() * 8)
-      zoneId = 'z2'
-    }
-    // General day
+    // Recovery & post-exercise baseline (04:45 to 06:00)
     else {
-      bpm = 74 + Math.round(Math.sin(i * 0.2) * 6)
+      bpm = 74 + Math.round(Math.sin(i * 0.3) * 6)
       zoneId = 'z1'
     }
 
@@ -169,9 +165,44 @@ export function generateWeeklyFatBurnSeries() {
 }
 
 /**
+ * Generates sample mock dataset for Fat Burn and Zone 2 development previews
+ */
+export function getSampleFatBurnData(date) {
+  const mockZones = [
+    { ...FAT_BURN_ZONES_DEF[0], percent: 18, minutes: 16, fatCalories: 65, carbCalories: 12 },
+    { ...FAT_BURN_ZONES_DEF[1], percent: 46, minutes: 42, fatCalories: 210, carbCalories: 90 },
+    { ...FAT_BURN_ZONES_DEF[2], percent: 24, minutes: 22, fatCalories: 90, carbCalories: 90 },
+    { ...FAT_BURN_ZONES_DEF[3], percent: 9, minutes: 8, fatCalories: 20, carbCalories: 80 },
+    { ...FAT_BURN_ZONES_DEF[4], percent: 3, minutes: 3, fatCalories: 5, carbCalories: 75 }
+  ]
+
+  return {
+    hasData: true,
+    date: date || new Date().toISOString().slice(0, 10),
+    activeMinutes: 91,
+    fatBurnMinutes: 42,
+    activeCalories: 647,
+    totalFatCalories: 390,
+    totalCarbCalories: 347,
+    fatGrams: 42.8,
+    carbGrams: 84.6,
+    overallFatPercentage: 60,
+    qualityScore: 88,
+    qualityGrade: 'optimal',
+    qualityLabelFa: 'اکسیداسیون حداکثری و ایده‌آل (MFO)',
+    avgBpm: 126,
+    peakBpm: 168,
+    minBpm: 64,
+    zones: mockZones,
+    timeline: generateDailyFatBurnTimeline(),
+    weekly: generateWeeklyFatBurnSeries()
+  }
+}
+
+/**
  * Resolves Fat Burn data across Live, Sample, and Empty states
  */
-export function resolveFatBurnData({ telemetry, liveAnalysis, mode = 'live', date } = {}) {
+export function resolveFatBurnData({ telemetry, liveAnalysis, mode = 'live', date, isLocalhost = false } = {}) {
   if (mode === 'empty') {
     return {
       hasData: false,
@@ -197,44 +228,36 @@ export function resolveFatBurnData({ telemetry, liveAnalysis, mode = 'live', dat
   }
 
   if (mode === 'sample') {
-    const mockZones = [
-      { ...FAT_BURN_ZONES_DEF[0], percent: 18, minutes: 16, fatCalories: 65, carbCalories: 12 },
-      { ...FAT_BURN_ZONES_DEF[1], percent: 46, minutes: 42, fatCalories: 210, carbCalories: 90 },
-      { ...FAT_BURN_ZONES_DEF[2], percent: 24, minutes: 22, fatCalories: 90, carbCalories: 90 },
-      { ...FAT_BURN_ZONES_DEF[3], percent: 9, minutes: 8, fatCalories: 20, carbCalories: 80 },
-      { ...FAT_BURN_ZONES_DEF[4], percent: 3, minutes: 3, fatCalories: 5, carbCalories: 75 }
-    ]
-
-    return {
-      hasData: true,
-      date: date || new Date().toISOString().slice(0, 10),
-      activeMinutes: 91,
-      fatBurnMinutes: 42,
-      activeCalories: 647,
-      totalFatCalories: 390,
-      totalCarbCalories: 347,
-      fatGrams: 42.8,
-      carbGrams: 84.6,
-      overallFatPercentage: 60,
-      qualityScore: 88,
-      qualityGrade: 'optimal',
-      qualityLabelFa: 'اکسیداسیون حداکثری و ایده‌آل (MFO)',
-      avgBpm: 126,
-      peakBpm: 168,
-      minBpm: 64,
-      zones: mockZones,
-      timeline: generateDailyFatBurnTimeline(),
-      weekly: generateWeeklyFatBurnSeries()
-    }
+    return getSampleFatBurnData(date)
   }
 
-  // Live Server or Telemetry Hookup
-  if (liveAnalysis && liveAnalysis.zones?.length) {
+  // Live Server or Telemetry Hookup from Health Connect
+  const hasLive = liveAnalysis && (
+    (Array.isArray(liveAnalysis.zones) && liveAnalysis.zones.some(z => (z.minutes || 0) > 0 || (z.percent || 0) > 0)) ||
+    (liveAnalysis.activeMinutes || 0) > 0 ||
+    (liveAnalysis.fatBurnMinutes || 0) > 0 ||
+    (liveAnalysis.activeCalories || 0) > 0
+  )
+
+  if (hasLive) {
     return {
       hasData: true,
       ...liveAnalysis,
-      timeline: generateDailyFatBurnTimeline(),
-      weekly: generateWeeklyFatBurnSeries()
+      timeline: Array.isArray(liveAnalysis.timeline) && liveAnalysis.timeline.length > 0
+        ? liveAnalysis.timeline
+        : generateDailyFatBurnTimeline(),
+      weekly: Array.isArray(liveAnalysis.weekly) && liveAnalysis.weekly.length > 0
+        ? liveAnalysis.weekly
+        : generateWeeklyFatBurnSeries()
+    }
+  }
+
+  // Localhost development fallback: when on localhost and no watch telemetry is synced yet,
+  // fall back to rich sample data so charts and Zone 2 metrics can be visualized and verified.
+  if (isLocalhost) {
+    return {
+      ...getSampleFatBurnData(date),
+      isSampleFallback: true
     }
   }
 

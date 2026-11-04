@@ -48,35 +48,51 @@ export default function PlanRoutineUpdateNudgeCard({ S, user, onOpenImport }) {
   // CASE 1: User has NO routines -> High-impact empty state CTA
   if (!hasRoutines) {
     return (
-      <div className="relative overflow-hidden p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-blue-600/10 via-indigo-600/5 to-purple-600/10 border border-blue-500/20 shadow-xs">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-blue-500 text-white flex items-center justify-center text-xl shrink-0 shadow-sm shadow-blue-500/20">
-              <Icon name="sparkles" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-black text-[var(--label)]">
+      <div className="relative overflow-hidden p-3.5 sm:p-4.5 rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md bg-gradient-to-br from-blue-500/[0.08] via-indigo-500/[0.03] to-transparent border border-blue-500/20 dark:border-blue-400/20 shadow-xs hover:shadow-sm transition-all select-none">
+        {/* Ambient Brand Glow */}
+        <div className="pointer-events-none absolute -top-10 -start-10 w-28 h-28 bg-blue-500/10 dark:bg-blue-400/10 rounded-full blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-10 -end-10 w-28 h-28 bg-indigo-500/[0.05] rounded-full blur-2xl" />
+
+        <div className="relative z-10 flex flex-col">
+          {/* Header Row */}
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-base sm:text-lg shrink-0 shadow-md shadow-blue-500/20 ring-4 ring-blue-500/10">
+                <Icon name="sparkles" />
+              </div>
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <h3 className="text-[13px] sm:text-sm font-black text-[var(--label)] leading-snug">
                   هنوز برنامه تمرینی ثبت نکرده‌اید؟
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-blue-500/10 dark:bg-blue-400/15 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
                   شروع سریع
                 </span>
               </div>
-              <p className="text-xs text-[var(--label-2)] mt-1 leading-relaxed max-w-xl">
-                کافیست متن یا لیست حرکات دلخواهتان را عامیانه بنویسید (مثلاً: پرس سینه ۴*۱۰، بالاسینه دمبل ۳ تا ۱۲) تا هوش مصنوعی فوراً برنامه‌تان را بسازد.
-              </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenImport}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-sm border-0 cursor-pointer shrink-0 w-full sm:w-auto justify-center"
-          >
-            <Icon name="sparkles" style={{ fontSize: 14 }} />
-            <span>ساخت برنامه از روی متن</span>
-          </button>
+          {/* Description */}
+          <p className="text-xs sm:text-[13px] text-[var(--label-2)] leading-relaxed mt-2.5 mb-3.5">
+            کافیست متن یا لیست حرکات دلخواهتان را عامیانه بنویسید (مثلاً: پرس سینه ۴×۱۰، بالاسینه دمبل ۳ تا ۱۲) تا هوش مصنوعی فوراً برنامه‌تان را بسازد.
+          </p>
+
+          {/* Actions Bar */}
+          <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-black/[0.05] dark:border-white/[0.06]">
+            <div className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+              <Icon name="bolt" style={{ fontSize: 12 }} />
+              <span>ساخت آنی با هوش مصنوعی بدون نیاز به فرم‌های طولانی</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenImport}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-sm shadow-blue-600/25 border-0 cursor-pointer whitespace-nowrap w-full sm:w-auto"
+            >
+              <Icon name="sparkles" style={{ fontSize: 13 }} />
+              <span>ساخت برنامه از روی متن</span>
+            </button>
+          </div>
         </div>
       </div>
     )
@@ -88,48 +104,72 @@ export default function PlanRoutineUpdateNudgeCard({ S, user, onOpenImport }) {
   }
 
   return (
-    <div className="relative overflow-hidden p-4 rounded-3xl bg-gradient-to-br from-purple-500/10 via-indigo-500/5 to-blue-500/5 border border-purple-500/20 shadow-xs transition-all">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-purple-500 text-white flex items-center justify-center text-lg shrink-0 shadow-sm shadow-purple-500/20">
-            <Icon name="sparkles" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-xs font-black text-[var(--label)]">
+    <div className="relative overflow-hidden p-3.5 sm:p-4.5 rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md bg-gradient-to-br from-blue-500/[0.08] via-indigo-500/[0.03] to-transparent border border-blue-500/20 dark:border-blue-400/20 shadow-xs hover:shadow-sm transition-all select-none">
+      {/* Ambient Brand Glow */}
+      <div className="pointer-events-none absolute -top-10 -start-10 w-28 h-28 bg-blue-500/10 dark:bg-blue-400/10 rounded-full blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-10 -end-10 w-28 h-28 bg-indigo-500/[0.05] rounded-full blur-2xl" />
+
+      <div className="relative z-10 flex flex-col">
+        {/* Header Row */}
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-base sm:text-lg shrink-0 shadow-md shadow-blue-500/20 ring-4 ring-blue-500/10">
+              <Icon name="sparkles" />
+            </div>
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <h3 className="text-[13px] sm:text-sm font-black text-[var(--label)] leading-snug">
                 پیشنهاد تغییر دوره تمرینی
               </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500/15 text-purple-600 dark:text-purple-400">
-                {toPersianDigits(daysPassed)} روز از آخرین تغییر گذشته
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-blue-500/10 dark:bg-blue-400/15 text-blue-600 dark:text-blue-400 border border-blue-500/15 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                {daysPassed >= 14
+                  ? `${toPersianDigits(daysPassed)} روز گذشته`
+                  : 'دوره ۲ هفته‌ای'}
               </span>
-              {isDev && (
-                <span className="px-1.5 py-0.5 rounded-md text-[9px] font-mono bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                  لوکال‌هاست / ادمین
-                </span>
-              )}
             </div>
-            <p className="text-[11px] text-[var(--label-2)] mt-1 leading-relaxed">
-              بیش از ۲ هفته است که برنامه‌تان را تغییر نداده‌اید. برای جلوگیری از سازگاری و استپ عضلانی، پیشنهاد می‌کنیم برنامه این دوره را با حرکات یا سیستم جدید به‌روزرسانی کنید.
-            </p>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 w-full sm:w-auto">
+          {/* Dismiss button */}
           <button
             type="button"
             onClick={handleSnooze}
-            className="px-3 py-2 rounded-xl text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 transition-all border-0 bg-transparent cursor-pointer"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--label-3)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all shrink-0 cursor-pointer border-0 bg-transparent"
+            title="تمدید و بستن"
+            aria-label="تمدید و بستن"
           >
-            تمدید دوره فعلی
+            <Icon name="xmark" style={{ fontSize: 13 }} />
           </button>
-          <button
-            type="button"
-            onClick={onOpenImport}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black text-white bg-purple-600 hover:bg-purple-700 active:scale-95 transition-all shadow-sm border-0 cursor-pointer"
-          >
-            <Icon name="sparkles" style={{ fontSize: 13 }} />
-            <span>به‌روزرسانی سریع با متن</span>
-          </button>
+        </div>
+
+        {/* Description */}
+        <p className="text-xs sm:text-[13px] text-[var(--label-2)] leading-relaxed mt-2.5 mb-3.5">
+          برای جلوگیری از سازگاری و استپ عضلانی، پیشنهاد می‌کنیم برنامه این دوره را با حرکات یا سیستم جدید به‌روزرسانی کنید.
+        </p>
+
+        {/* Actions Bar */}
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-black/[0.05] dark:border-white/[0.06]">
+          <div className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+            <Icon name="bolt" style={{ fontSize: 12 }} />
+            <span>پیشنهاد هوشمند تغییر روتین با هوش مصنوعی</span>
+          </div>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <button
+              type="button"
+              onClick={handleSnooze}
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 transition-all border-0 bg-transparent cursor-pointer whitespace-nowrap"
+            >
+              تمدید دوره فعلی
+            </button>
+            <button
+              type="button"
+              onClick={onOpenImport}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-sm shadow-blue-600/25 border-0 cursor-pointer whitespace-nowrap grow sm:grow-0"
+            >
+              <Icon name="sparkles" style={{ fontSize: 13 }} />
+              <span>به‌روزرسانی سریع با متن</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

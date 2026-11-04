@@ -137,6 +137,16 @@ export default function StepsHourlyCard({
 
       {/* Chart Canvas */}
       <div className="h-44 w-full pt-2">
+        {hoursData.length === 0 || cumulativeTotal === 0 ? (
+          <div className="h-full w-full flex flex-col items-center justify-center p-4 text-center rounded-2xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/40">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+              {isFa ? 'داده گام‌شمار برای این روز ثبت نشده است' : 'No steps recorded for this day'}
+            </span>
+            <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+              {isFa ? 'با اتصال ساعت یا گوشی، گام‌های روزانه اینجا نمایش داده می‌شود' : 'Connect tracker or phone to stream daily steps'}
+            </span>
+          </div>
+        ) : (
         <ResponsiveContainer width="100%" height="100%">
           {chartMode === 'hourly' ? (
             <BarChart
@@ -230,6 +240,7 @@ export default function StepsHourlyCard({
             </AreaChart>
           )}
         </ResponsiveContainer>
+        )}
       </div>
 
       {/* 4 Day-Parts Selector Chips */}

@@ -20,3 +20,4 @@ export {
 } from './lib/sports-science.js'
 
 export { default as GoalSettingSheet } from './sheets/GoalSettingSheet.jsx'
+export { default as WeeklyPaceSelector } from './features/macro/WeeklyPaceSelector.jsx'

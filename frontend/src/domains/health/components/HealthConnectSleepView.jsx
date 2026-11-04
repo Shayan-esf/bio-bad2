@@ -433,6 +433,7 @@ export default function HealthConnectSleepView() {
         S={S}
         currentIso={currentIso}
         onSelectDay={setCurrentIso}
+        hasData={hasData}
       />
 
       {/* 13. Achievement Badges Card */}

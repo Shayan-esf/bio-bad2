@@ -24,8 +24,9 @@ export default function TemperatureWeeklyChartCard({
   const [selectedPoint, setSelectedPoint] = useState(null)
 
   const chartData = useMemo(() => {
+    if (!hasData) return []
     return generatePeriodTemperatureData(activeInterval, isNightOnly)
-  }, [activeInterval, isNightOnly])
+  }, [hasData, activeInterval, isNightOnly])
 
   const average = useMemo(() => {
     if (!chartData.length) return 0
@@ -218,9 +219,13 @@ export default function TemperatureWeeklyChartCard({
           <Icon name="chat" size={14} />
         </div>
         <p className="flex-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed m-0">
-          {isFa
-            ? 'نوسانات انحراف دما حول خط مرجع پایداری ترمودینامیک بدن را ارزیابی می‌کند؛ نقاط خارج از بازه ۱.۰± نشانه فشار فیزیکی یا تغییر ریتم شبانه‌روزی است.'
-            : 'Wrist temperature deviation around baseline reflects thermal circadian stability; points exceeding ±1.0°C indicate physiological strain.'}
+          {!hasData || timelineData.length === 0
+            ? (isFa
+                ? 'برای تحلیل هوشمند انحراف دمای دوره‌ای، نیاز به ثبت داده‌های مداوم است.'
+                : 'Periodic temperature tracking is required for insights.')
+            : (isFa
+                ? 'نوسانات انحراف دما حول خط مرجع پایداری ترمودینامیک بدن را ارزیابی می‌کند؛ نقاط خارج از بازه ۱.۰± نشانه فشار فیزیکی یا تغییر ریتم شبانه‌روزی است.'
+                : 'Wrist temperature deviation around baseline reflects thermal circadian stability; points exceeding ±1.0°C indicate physiological strain.')}
         </p>
         <div className="text-amber-500 shrink-0 mt-0.5">
           <Icon name="sparkles" size={15} />

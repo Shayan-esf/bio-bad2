@@ -4,78 +4,118 @@ import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import { OXYGEN_DAY_EVENTS } from '../../lib/oxygen/oxygen-helper.js'
+import {
+  buildWindowTicks,
+  formatClockHour,
+  formatClockNow,
+  rebaseWindowEvents,
+  windowPct
+} from '../../lib/sample-clock-window.js'
 
 const INTERVAL_BLOCKS = [
-  { id: 'all', labelFa: 'همه', labelEn: 'All', startH: 0, endH: 24 },
-  { id: '00-06', labelFa: '۰۰ - ۰۶', labelEn: '00 - 06', startH: 0, endH: 6 },
-  { id: '06-12', labelFa: '۰۶ - ۱۲', labelEn: '06 - 12', startH: 6, endH: 12 },
-  { id: '12-18', labelFa: '۱۲ - ۱۸', labelEn: '12 - 18', startH: 12, endH: 18 },
-  { id: '18-24', labelFa: '۱۸ - ۲۴', labelEn: '18 - 24', startH: 18, endH: 24 },
+  { id: 'all', labelFa: 'کل بازه (۶س)', labelEn: 'All (6h)', startH: 0, endH: 6 },
+  { id: '00-02', labelFa: '۰۰ - ۰۲', labelEn: '00 - 02', startH: 0, endH: 2 },
+  { id: '02-04', labelFa: '۰۲ - ۰۴', labelEn: '02 - 04', startH: 2, endH: 4 },
+  { id: '04-06', labelFa: '۰۴ - ۰۶', labelEn: '04 - 06', startH: 4, endH: 6 },
 ]
 
 /**
  * Replicates Figma node 133-4983 and harmonized with Skin Temperature (TemperatureTrendChartCard)
- * Continuous 24h curve with Day/Night pills, 6-hour interval segments, 95% threshold alert split,
+ * Continuous 6h curve with Day/Night pills, 2-hour interval segments, 95% threshold alert split,
  * integrated SVG upper activity markers, highlight bands, and matching 2+1 event cards with left-aligned icons.
  */
 export default function OxygenTodayCard({
   dailySeries = [],
   currentSpo2 = 98,
-  lastCalculatedTime = '۱۲:۴۵',
+  lastCalculatedTime = null,
+  clockWindow = null,
   hasData = true
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [selectedPeriod, setSelectedPeriod] = useState('روزانه') // 'روزانه' | 'شبانه'
-  const [selectedInterval, setSelectedInterval] = useState('18-24') // default to last 6 hours (۱۸:۰۰ - ۲۴:۰۰)
+  const [selectedInterval, setSelectedInterval] = useState('04-06') // default to last 2 hours (۰۴:۰۰ - ۰۶:۰۰)
   const [selectedPoint, setSelectedPoint] = useState(null)
   const [selectedEventId, setSelectedEventId] = useState(null)
 
-  // Map 6-hour interval to scroll ratio
+  // Phone-clock sample windows replace the fixed 00–06 blocks with window-relative segments
+  const intervalBlocks = useMemo(() => {
+    if (!clockWindow) return INTERVAL_BLOCKS
+    const label = (from, to, persian) =>
+      `${formatClockHour(clockWindow.startHour + from, { persian })} - ${formatClockHour(clockWindow.startHour + to, { persian })}`
+    return [
+      { id: 'all', labelFa: `کل بازه (${toPersianDigits(clockWindow.spanHours)}س)`, labelEn: `All (${clockWindow.spanHours}h)`, startH: 0, endH: clockWindow.spanHours },
+      { id: 'seg-0', labelFa: label(0, 2, true), labelEn: label(0, 2, false), startH: 0, endH: 2 },
+      { id: 'seg-1', labelFa: label(2, 4, true), labelEn: label(2, 4, false), startH: 2, endH: 4 },
+      { id: 'seg-2', labelFa: label(4, 5, true), labelEn: label(4, 5, false), startH: 4, endH: 5 },
+    ]
+  }, [clockWindow])
+
+  const activeInterval = intervalBlocks.some(b => b.id === selectedInterval)
+    ? selectedInterval
+    : (clockWindow ? 'seg-2' : '04-06')
+
+  const dayEvents = useMemo(
+    () => rebaseWindowEvents(OXYGEN_DAY_EVENTS, clockWindow),
+    [clockWindow]
+  )
+
+  const lastCalcLabel = lastCalculatedTime || formatClockNow()
+
+  // Map interval to scroll ratio
   const targetScrollRatio = useMemo(() => {
-    switch (selectedInterval) {
-      case '00-06': return 0.0
-      case '06-12': return 0.33
-      case '12-18': return 0.67
-      case '18-24': return 1.0
+    switch (activeInterval) {
+      case 'seg-0':
+      case '00-02': return 0.0
+      case 'seg-1':
+      case '02-04': return 0.5
+      case 'all':
+      case 'seg-2':
+      case '04-06':
       default: return 1.0
     }
-  }, [selectedInterval])
+  }, [activeInterval])
 
-  // Filter series based on day vs night
+  // Filter series based on day vs night and 6-hour timeline
   const activeSeries = useMemo(() => {
     if (!hasData) return []
+    let filtered = dailySeries
     if (selectedPeriod === 'شبانه') {
-      return dailySeries.filter(p => p.isSleep)
+      filtered = dailySeries.filter(p => p.isSleep)
     }
-    return dailySeries
+    // Limit to 6-hour duration
+    if (filtered.length > 25 && filtered.some(p => p.hour > 6)) {
+      return filtered.filter(p => p.hour <= 6)
+    }
+    return filtered
   }, [dailySeries, selectedPeriod, hasData])
 
   const selectedEvent = useMemo(() => {
-    return OXYGEN_DAY_EVENTS.find(e => e.id === selectedEventId)
-  }, [selectedEventId])
+    return dayEvents.find(e => e.id === selectedEventId)
+  }, [dayEvents, selectedEventId])
 
-  // Highlight bands from selected event or 6-hour block
+  // Highlight bands from selected event or 2-hour block across the visible timeline
   const highlightBands = useMemo(() => {
+    if (!hasData) return []
     const bands = []
     if (selectedEvent) {
       bands.push({
-        startPct: (selectedEvent.startHour / 24) * 100,
-        endPct: (selectedEvent.endHour / 24) * 100,
+        startPct: windowPct(selectedEvent.startHour, clockWindow),
+        endPct: windowPct(selectedEvent.endHour, clockWindow),
         color: selectedEvent.highlightColor || 'rgba(6, 182, 212, 0.18)'
       })
     }
-    if (selectedPeriod === 'روزانه' && selectedInterval !== 'all') {
-      const block = INTERVAL_BLOCKS.find(b => b.id === selectedInterval)
+    if (selectedPeriod === 'روزانه' && activeInterval !== 'all') {
+      const block = intervalBlocks.find(b => b.id === activeInterval)
       if (block) {
         bands.push({
-          startPct: (block.startH / 24) * 100,
-          endPct: (block.endH / 24) * 100,
+          startPct: windowPct(block.startH, clockWindow),
+          endPct: windowPct(block.endH, clockWindow),
           color: 'rgba(65, 176, 241, 0.14)'
         })
       }
     }
     return bands
-  }, [selectedEvent, selectedInterval, selectedPeriod])
+  }, [selectedEvent, activeInterval, intervalBlocks, selectedPeriod, hasData, clockWindow])
 
   const activeVal = !hasData
     ? null
@@ -86,27 +126,29 @@ export default function OxygenTodayCard({
   const activeTimeLabel = useMemo(() => {
     if (!hasData) return isFa ? 'داده‌ای ثبت نشده است' : 'No recorded telemetry'
     if (selectedPoint) {
+      if (clockWindow) {
+        return isFa
+          ? `ساعت ${selectedPoint.persianTime || toPersianDigits(selectedPoint.time)}`
+          : `at ${selectedPoint.time}`
+      }
       const hour = selectedPoint.hour != null ? selectedPoint.hour : (
         selectedPoint.time ? parseInt(selectedPoint.time.split(':')[0], 10) : 0
       )
-      const slot = INTERVAL_BLOCKS.slice(1).find(b => hour >= b.startH && hour < b.endH) || INTERVAL_BLOCKS[1]
+      const slot = intervalBlocks.slice(1).find(b => hour >= b.startH && hour < b.endH) || intervalBlocks[1]
       return isFa
-        ? `بازه ۶ ساعته ${slot.labelFa} (ساعت ${selectedPoint.persianTime || toPersianDigits(selectedPoint.time)})`
-        : `6-Hour Interval ${slot.labelEn} (${selectedPoint.time})`
+        ? `بازه ۲ ساعته ${slot.labelFa} (ساعت ${selectedPoint.persianTime || toPersianDigits(selectedPoint.time)})`
+        : `2-Hour Interval ${slot.labelEn} (${selectedPoint.time})`
     }
-    if (selectedInterval !== 'all') {
-      const block = INTERVAL_BLOCKS.find(b => b.id === selectedInterval)
-      return isFa ? `بازه زمانی ۶ ساعته: ${block?.labelFa}` : `6-Hour Window: ${block?.labelEn}`
+    if (activeInterval !== 'all') {
+      const block = intervalBlocks.find(b => b.id === activeInterval)
+      return isFa ? `بازه زمانی: ${block?.labelFa}` : `Window: ${block?.labelEn}`
     }
     return isFa ? 'آخرین ثبت در بازه استاندارد' : 'Latest reading in optimal band'
-  }, [hasData, selectedPoint, selectedInterval, isFa])
+  }, [hasData, selectedPoint, activeInterval, intervalBlocks, clockWindow, isFa])
 
   const xTicks = useMemo(() => {
-    if (selectedPeriod === 'شبانه') {
-      return ['۲۳:۳۰', '۰۱:۳۰', '۰۳:۳۰', '۰۵:۳۰', '۰۷:۱۵']
-    }
-    return ['۰۰:۰۰', '۰۶:۰۰', '۱۲:۰۰', '۱۸:۰۰', '۲۴:۰۰']
-  }, [selectedPeriod])
+    return buildWindowTicks(clockWindow) || ['۰۰:۰۰', '۰۱:۰۰', '۰۲:۰۰', '۰۳:۰۰', '۰۴:۰۰', '۰۵:۰۰', '۰۶:۰۰']
+  }, [clockWindow])
 
   return (
     <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-white/10 shadow-xs relative text-start">
@@ -118,7 +160,7 @@ export default function OxygenTodayCard({
             {isFa ? 'اکسیژن خون' : 'Blood Oxygen'}
           </h4>
           <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-            {isFa ? `آخرین محاسبه در ${lastCalculatedTime}` : `Last measured at ${lastCalculatedTime}`}
+            {isFa ? `آخرین محاسبه در ${lastCalcLabel}` : `Last measured at ${lastCalcLabel}`}
           </span>
         </div>
 
@@ -172,8 +214,8 @@ export default function OxygenTodayCard({
         {/* 6-Hour Interval Chips */}
         {selectedPeriod === 'روزانه' && (
           <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto no-scrollbar py-0.5">
-            {INTERVAL_BLOCKS.map(block => {
-              const isActive = selectedInterval === block.id
+            {intervalBlocks.map(block => {
+              const isActive = activeInterval === block.id
               return (
                 <button
                   key={block.id}
@@ -235,13 +277,18 @@ export default function OxygenTodayCard({
             minWidth={580}
             initialScroll="end"
             scrollRatio={targetScrollRatio}
+            xDomain={clockWindow ? { start: 0, end: clockWindow.spanHours } : null}
+            focusRange={selectedEvent ? {
+              startPct: windowPct(selectedEvent.startHour, clockWindow),
+              endPct: windowPct(selectedEvent.endHour, clockWindow)
+            } : null}
           >
             {({ valToX, plotTop, plotBottom }) => (
               <>
                 {selectedPeriod === 'روزانه' &&
-                  OXYGEN_DAY_EVENTS.map(ev => {
-                    const startPct = (ev.startHour / 24) * 100
-                    const endPct = (ev.endHour / 24) * 100
+                  dayEvents.map(ev => {
+                    const startPct = windowPct(ev.startHour, clockWindow)
+                    const endPct = windowPct(ev.endHour, clockWindow)
                     const startX = valToX(startPct)
                     const endX = valToX(endPct)
                     const isSelected = selectedEventId === ev.id
@@ -446,9 +493,13 @@ export default function OxygenTodayCard({
       <div className="mt-3.5 p-3 rounded-2xl bg-[#F7F7F7] dark:bg-slate-800/60 border border-slate-200/40 dark:border-white/5 flex items-start gap-2.5 text-right">
         <Icon name="sparkles" size={14} className="text-cyan-500 shrink-0 mt-0.5" />
         <p className="text-[10px] text-[#0A090A] dark:text-slate-300 leading-[1.6] m-0 text-right">
-          {isFa
-            ? 'اکسیژن خونت بیشتر روز نزدیک به محدوده همیشگی‌ات بوده. حوالی صبح یک کاهش کوتاه ثبت شده و بعد دوباره به سطح قبلی برگشته.'
-            : 'Blood oxygen remained within usual baseline across most hours. Brief morning drop stabilized shortly after.'}
+          {!hasData || activeSeries.length === 0
+            ? (isFa
+                ? 'برای تحلیل هوشمند وضعیت اکسیژن خون، نیاز به ثبت داده‌های ۲۴ ساعته از ساعت هوشمند است.'
+                : 'Record smartwatch vitals to generate oxygen saturation insights.')
+            : (isFa
+                ? 'اکسیژن خونت بیشتر روز نزدیک به محدوده همیشگی‌ات بوده. حوالی صبح یک کاهش کوتاه ثبت شده و بعد دوباره به سطح قبلی برگشته.'
+                : 'Blood oxygen remained within usual baseline across most hours. Brief morning drop stabilized shortly after.')}
         </p>
       </div>
     </div>

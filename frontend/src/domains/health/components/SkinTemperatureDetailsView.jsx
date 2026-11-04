@@ -22,6 +22,7 @@ import {
 import { resolveTemperatureData } from '../lib/temperature/temperature-helper.js'
 import { fetchHealthLatest, fetchHealthRecords } from '../platform/health-api.js'
 import { HEALTH_SAMPLE_TEMPERATURE_DETAIL } from '../lib/health-dev-samples.js'
+import { getSampleClockWindow } from '../lib/sample-clock-window.js'
 
 export default function SkinTemperatureDetailsView() {
   const nav = useNavigate()
@@ -107,7 +108,8 @@ export default function SkinTemperatureDetailsView() {
             baselineCelsius: HEALTH_SAMPLE_TEMPERATURE_DETAIL.baselineCelsius
           }
         },
-        currentIso
+        currentIso,
+        clockWindow: getSampleClockWindow()
       })
       return {
         ...sample,
@@ -290,8 +292,9 @@ export default function SkinTemperatureDetailsView() {
         <div className="space-y-4">
           {/* Assistant Card */}
           <TemperatureAssistantCard
-            deltaCelsius={temperatureData.deltaCelsius != null ? temperatureData.deltaCelsius : 0.2}
-            nightAvg={temperatureData.nightAvg != null ? temperatureData.nightAvg : 0.28}
+            deltaCelsius={temperatureData.deltaCelsius}
+            nightAvg={temperatureData.nightAvg}
+            hasData={temperatureData.hasData}
           />
 
           {/* Live Calibration Card */}
@@ -311,6 +314,7 @@ export default function SkinTemperatureDetailsView() {
           <TemperatureTrendChartCard
             dailySeries={temperatureData.dailySeries}
             currentDelta={temperatureData.deltaCelsius != null ? temperatureData.deltaCelsius : 0.2}
+            clockWindow={temperatureData.clockWindow}
             hasData={temperatureData.hasData}
           />
 

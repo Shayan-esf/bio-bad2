@@ -6,6 +6,7 @@ import { effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
 import { dayNoteOf } from '@domains/workout/lib/day-notes.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { stripDotClass } from '../lib/strip-day-state.js'
+import { isDayPlanOverridden } from '../lib/routine-substitution.js'
 
 // The 7-day calendar row. Each day is a button: its own selection is what drives the inspector below.
 export default function WeekDaysGrid({
@@ -29,12 +30,12 @@ export default function WeekDaysGrid({
       d.setDate(wkStart.getDate() + i)
       const iso = isoOf(d)
       const eff = effectiveRoutineIds(S, iso).length > 0
-      const ovr = S?.dayPlan?.[iso] !== undefined
+      const ovr = isDayPlanOverridden(S, iso)
       const done = doneDays?.has?.(iso)
       const isDayToday = iso === today
       const isDaySelected = iso === selectedIso
-      const isFrozenDay = frozenDaySet.has(iso)
       const isSubstituted = Boolean(substitutedDayMap?.[iso])
+      const isFrozenDay = frozenDaySet.has(iso) && !isSubstituted
       const note = dayNoteOf(S, iso)
       const isPast = iso < today
 

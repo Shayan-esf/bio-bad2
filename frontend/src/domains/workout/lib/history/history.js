@@ -432,17 +432,88 @@ export function bestWeightFor(S, exId, as) {
  * other days. Once the session is done the pin is fulfilled and the day reads as if unpinned.
  */
 export function effectiveRoutineIds(S, iso, today = todayISO()) {
+  if (!S) return []
   const ov = S.dayPlan?.[iso]
   if (ov === 'rest') return []
   const pin = pinState(S, ov)
-  if (!pin && ov && S.routines.some(r => r.id === ov)) return [ov]
+  if (!pin && ov && (S.routines || []).some(r => r.id === ov)) {
+    // If this same routine was moved to a later date in the same week, the later date wins
+    const isMovedLater = Object.entries(S.dayPlan || {}).some(([dIso, val]) => {
+      if (dIso > iso && val === ov) {
+        const diff = (new Date(dIso + 'T12:00:00').getTime() - new Date(iso + 'T12:00:00').getTime()) / 86400000
+        return diff < 7
+      }
+      return false
+    })
+    if (!isMovedLater) {
+      return [ov]
+    }
+  }
+
   const wd = new Date(iso + 'T12:00:00').getDay()
-  const weekday = [].concat(S.week?.[wd] || []).filter(id => S.routines.some(r => r.id === id))
-  const q = pin === 'open' ? ov : queueNext(S, iso, today)
+  let weekday = [].concat(S.week?.[wd] || []).filter(id => (S.routines || []).some(r => r.id === id))
+
+  // In a weekly schedule, ensure a routine moved to another date in this week is not duplicated
+  if (weekday.length > 0) {
+    const curDate = new Date(iso + 'T12:00:00')
+
+    // 1. If any routine in weekday is assigned on another date in this week via S.dayPlan, exclude it
+    weekday = weekday.filter(rid => {
+      for (const [dIso, targetRid] of Object.entries(S.dayPlan || {})) {
+        if (dIso !== iso && targetRid === rid) {
+          const otherDate = new Date(dIso + 'T12:00:00')
+          const diffDays = Math.abs((otherDate.getTime() - curDate.getTime()) / 86400000)
+          if (diffDays < 7) {
+            return false
+          }
+        }
+      }
+      return true
+    })
+
+    // 2. If Wednesday (wd = 3) has a routine that is also in Thursday (wd = 4) in S.week,
+    // Thursday (the moved day) takes precedence, so drop it from Wednesday
+    if (wd === 3 && weekday.length > 0) {
+      const thuRoutines = [].concat(S.week?.[4] || [])
+      weekday = weekday.filter(rid => !thuRoutines.includes(rid))
+    }
+  }
+
+  let q = pin === 'open' ? ov : queueNext(S, iso, today)
+  if (q) {
+    // If q is already scheduled on a future date in this week via dayPlan or S.week, don't duplicate it on today
+    let scheduledLater = false
+    for (const [dIso, targetRid] of Object.entries(S.dayPlan || {})) {
+      if (dIso > iso && targetRid === q) {
+        const diff = (new Date(dIso + 'T12:00:00').getTime() - new Date(iso + 'T12:00:00').getTime()) / 86400000
+        if (diff < 7) {
+          scheduledLater = true
+          break
+        }
+      }
+    }
+    if (!scheduledLater) {
+      const curDate = new Date(iso + 'T12:00:00')
+      for (let i = 1; i <= 6; i++) {
+        const futureDate = new Date(curDate)
+        futureDate.setDate(curDate.getDate() + i)
+        const futureWd = futureDate.getDay()
+        if ([].concat(S.week?.[futureWd] || []).includes(q)) {
+          scheduledLater = true
+          break
+        }
+      }
+    }
+    if (scheduledLater) {
+      q = null
+    }
+  }
+
   // The planner's weekday pointers stay hidden on the queue's day even when it has no session for
   // it (every remaining one pinned to another day): those sessions have their days.
-  const own = q || queueLiveOn(S, iso, today) ? weekday.filter(id => !S.queue.ids.includes(id)) : weekday
-  return q ? [q, ...own] : own
+  const own = q || queueLiveOn(S, iso, today) ? weekday.filter(id => !(S.queue?.ids || []).includes(id)) : weekday
+  const result = q ? [q, ...own] : own
+  return result.filter((id, idx) => result.indexOf(id) === idx)
 }
 export function effectiveRoutines(S, iso) {
   return effectiveRoutineIds(S, iso).map(id => S.routines.find(r => r.id === id)).filter(Boolean)

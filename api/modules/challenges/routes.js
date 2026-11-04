@@ -6,6 +6,11 @@ export function challengeRoutes({
   text
 }) {
   return {
+    'GET /api/thirty-day-challenges': async (req, res) => {
+      const list = (db.thirtyDayChallenges || []).filter(c => c.active !== false);
+      json(res, 200, { challenges: list });
+    },
+
     'GET /api/challenges': async (req, res) => {
       const user = sessionOf(req)?.user;
       const url = new URL(req.url, 'http://localhost');

@@ -16,8 +16,10 @@ export default function HeroHeader({
   isSubstituted,
   todayName,
 }) {
+  const isRest = !isActive && !isDone && !hasPlanned && !isSubstituted
+
   return (
-    <div className="flex items-start justify-between gap-3 mb-3.5">
+    <div className={`flex items-start justify-between gap-3 ${isRest ? 'mb-2' : 'mb-3.5'}`}>
       <div className="flex items-start gap-3 min-w-0">
         <CardIcon name={iconName} tone={colorKey} size="md" />
 
@@ -32,7 +34,7 @@ export default function HeroHeader({
           />
 
           <h2 className="text-lg sm:text-[19px] font-black text-[var(--label)] m-0 tracking-tight leading-snug line-clamp-2">
-            {todayName || (isDone ? (isFa ? 'تمرین تکمیل‌شده امروز' : t("Today's Workout")) : isSubstituted ? (isFa ? 'جلسه جایگزین‌شده' : t('Substituted Session')) : (isFa ? 'استراحت و بازیابی عضلات' : t('Rest & Recovery')))}
+            {todayName || (isDone ? (isFa ? 'تمرین تکمیل‌شده امروز' : t("Today's Workout")) : isSubstituted ? (isFa ? 'جلسه جایگزین‌شده' : t('Substituted Session')) : (isFa ? 'روز استراحت و ریکاوری' : t('Rest day')))}
           </h2>
         </div>
       </div>

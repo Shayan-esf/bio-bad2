@@ -4,10 +4,18 @@ import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import { TEMPERATURE_DAY_EVENTS } from '../../lib/temperature/temperature-helper.js'
+import {
+  buildWindowTicks,
+  formatClockHour,
+  formatClockNow,
+  rebaseWindowEvents,
+  windowPct
+} from '../../lib/sample-clock-window.js'
 
 export default function TemperatureTrendChartCard({
   dailySeries = [],
   currentDelta = 0.2,
+  clockWindow = null,
   hasData = true
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -26,25 +34,31 @@ export default function TemperatureTrendChartCard({
   const chartData = useMemo(() => {
     return rawSeries.map(p => ({
       value: p.delta,
+      hour: p.hour,
       time: p.time,
       persianTime: toPersianDigits(p.time),
       absTemp: p.absTemp
     }))
   }, [rawSeries])
 
+  const dayEvents = useMemo(
+    () => rebaseWindowEvents(TEMPERATURE_DAY_EVENTS, clockWindow),
+    [clockWindow]
+  )
+
   const selectedEvent = useMemo(() => {
-    return TEMPERATURE_DAY_EVENTS.find(e => e.id === selectedEventId)
-  }, [selectedEventId])
+    return dayEvents.find(e => e.id === selectedEventId)
+  }, [dayEvents, selectedEventId])
 
   const highlightBands = useMemo(() => {
-    if (!selectedEvent) return []
-    // Highlight event band across 24h
+    if (!hasData || !selectedEvent) return []
+    // Highlight event band across the visible timeline
     return [{
-      startPct: (selectedEvent.startHour / 24) * 100,
-      endPct: (selectedEvent.endHour / 24) * 100,
+      startPct: windowPct(selectedEvent.startHour, clockWindow),
+      endPct: windowPct(selectedEvent.endHour, clockWindow),
       color: selectedEvent.color ? `${selectedEvent.color}25` : 'rgba(255, 169, 21, 0.15)'
     }]
-  }, [selectedEvent])
+  }, [selectedEvent, clockWindow, hasData])
 
   const activeVal = !hasData ? null : (selectedPoint ? selectedPoint.value : currentDelta)
   const displayValue = activeVal != null
@@ -52,11 +66,8 @@ export default function TemperatureTrendChartCard({
     : '--'
 
   const xTicks = useMemo(() => {
-    if (activeTab === 'nightly') {
-      return ['۰۳:۰۰', '۰۵:۰۰', '۰۷:۰۰', '۰۹:۰۰', '۱۰:۱۲']
-    }
-    return ['۰۰:۰۰', '۰۶:۰۰', '۱۲:۰۰', '۱۸:۰۰', '۲۴:۰۰']
-  }, [activeTab])
+    return buildWindowTicks(clockWindow) || ['۰۰:۰۰', '۰۱:۰۰', '۰۲:۰۰', '۰۳:۰۰', '۰۴:۰۰', '۰۵:۰۰', '۰۶:۰۰']
+  }, [clockWindow])
 
   return (
     <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-white/10 shadow-xs relative text-start">
@@ -68,7 +79,7 @@ export default function TemperatureTrendChartCard({
             {isFa ? 'تغییرات دما' : 'Temperature Changes'}
           </h4>
           <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-            {isFa ? 'آخرین محاسبه در ۱۲:۴۵' : 'Last calculated at 12:45'}
+            {isFa ? `آخرین محاسبه در ${formatClockNow()}` : `Last calculated at ${formatClockNow(new Date(), { persian: false })}`}
           </span>
         </div>
 
@@ -120,6 +131,8 @@ export default function TemperatureTrendChartCard({
             ? (isFa ? 'داده‌ای ثبت نشده است' : 'No recorded telemetry')
             : selectedPoint
             ? (isFa ? `ساعت ثبت: ${selectedPoint.persianTime}` : `Reading at ${selectedPoint.time}`)
+            : clockWindow
+            ? `${formatClockHour(clockWindow.startHour)} - ${formatClockHour(clockWindow.anchorHour)}`
             : (activeTab === 'nightly'
                 ? (isFa ? '۰۳:۰۰ - ۱۰:۱۲' : '03:00 - 10:12')
                 : (isFa ? '۱۱:۰۰ - ۱۲:۲۳' : '11:00 - 12:23'))}
@@ -165,13 +178,18 @@ export default function TemperatureTrendChartCard({
             unit=" °C"
             scrollable={true}
             minWidth={580}
+            xDomain={clockWindow ? { start: 0, end: clockWindow.spanHours } : null}
+            focusRange={selectedEvent ? {
+              startPct: windowPct(selectedEvent.startHour, clockWindow),
+              endPct: windowPct(selectedEvent.endHour, clockWindow)
+            } : null}
           >
             {({ valToX, plotTop, plotBottom }) => (
               <>
                 {activeTab === 'daily' &&
-                  TEMPERATURE_DAY_EVENTS.map(ev => {
-                    const startPct = (ev.startHour / 24) * 100
-                    const endPct = (ev.endHour / 24) * 100
+                  dayEvents.map(ev => {
+                    const startPct = windowPct(ev.startHour, clockWindow)
+                    const endPct = windowPct(ev.endHour, clockWindow)
                     const startX = valToX(startPct)
                     const endX = valToX(endPct)
                     const isSelected = selectedEventId === ev.id
@@ -374,9 +392,13 @@ export default function TemperatureTrendChartCard({
           <Icon name="chat" size={14} />
         </div>
         <p className="flex-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed m-0">
-          {isFa
-            ? 'دمای پوستت دیشب کمی بالاتر از محدوده همیشگی‌ات بوده. این تغییر کوچک بوده و همراه با خواب کوتاه‌تر ثبت شده.'
-            : 'Overnight skin temperature was slightly above normal baseline, correlating with shorter sleep duration.'}
+          {!hasData || chartData.length === 0
+            ? (isFa
+                ? 'برای تحلیل هوشمند روند دما، نیاز به ثبت داده‌های شبانه از ساعت هوشمند است.'
+                : 'Connect smartwatch to stream temperature insights.')
+            : (isFa
+                ? 'دمای پوستت دیشب کمی بالاتر از محدوده همیشگی‌ات بوده. این تغییر کوچک بوده و همراه با خواب کوتاه‌تر ثبت شده.'
+                : 'Overnight skin temperature was slightly above normal baseline, correlating with shorter sleep duration.')}
         </p>
         <div className="text-amber-500 shrink-0 mt-0.5">
           <Icon name="sparkles" size={15} />

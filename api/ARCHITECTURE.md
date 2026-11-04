@@ -68,7 +68,7 @@ shape — `<prefix>-<uid>.json` holding `{ version: 1, uid, <slot>, updatedAt }`
 ## Naming
 
 - A route factory is exported as `<feature>Routes({ name, name, … })` — it destructures the names it
-  uses out of the bag rather than taking the bag. `modules/admin/` is the one folder with eleven
+  uses out of the bag rather than taking the bag. `modules/admin/` is the one folder with twelve
   tables: `index.js` exports `adminRoutes(ctx)` and merges them.
 - A route is a key in one object literal: `'GET /api/x': async (req, res) => { … }`. The inventory
   scanner (`scripts/route-inventory.mjs`) recognises only that shape, and skips `data/`, `test/`,

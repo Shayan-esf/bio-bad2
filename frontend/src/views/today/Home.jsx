@@ -10,7 +10,8 @@ import { t, dateLocale, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { dayOverrideSheet, startFlow, beginWorkout } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { queueOf, queueView, weekTally } from '@domains/sync/lib/queue.js'
-import { scheduleModeOf } from '@domains/workout/lib/rotation.js'
+import { scheduleModeOf, rotationIds } from '@domains/workout/lib/rotation.js'
+import { findRoutineSubstitution, computePlannedSessionsPerWeek } from '@domains/today/features/week-strip/lib/routine-substitution.js'
 import { useConnectionTrouble } from '@domains/sync/components/SyncBanner.jsx'
 
 // Modular Feature Components
@@ -121,22 +122,7 @@ export default function TodayView() {
   }, [S?.workouts, startIso, endIso])
 
   const plannedPerWeek = useMemo(() => {
-    let daysWithPlan = 0
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(wkStart)
-      d.setDate(wkStart.getDate() + i)
-      const iso = isoOf(d)
-      if (effectiveRoutineIds(S, iso).length > 0) {
-        daysWithPlan++
-      }
-    }
-    if (daysWithPlan > 0) return daysWithPlan
-
-    const ownDays = Object.values(S?.week || {}).filter(ids => [].concat(ids || []).filter(id => (S?.routines || []).some(r => r.id === id)).length).length
-    if (ownDays > 0) return ownDays
-    const qCount = queueOf(S)?.ids?.length
-    if (qCount > 0) return qCount
-    return S?.targetWeeklySessions || (S?.routines?.length ? Math.min(S.routines.length, 5) : 3)
+    return computePlannedSessionsPerWeek(S, wkStart)
   }, [S, wkStart])
   const bwPoints = (S?.bodyweight || []).slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
 
@@ -301,14 +287,7 @@ export default function TodayView() {
 
       {/* 5. Daily Goals & Adherence Ring */}
       <TodayGoalRingCard />
-
-      {/* 6. Daily Weight & Biometrics Card */}
-      <DailyStatsCards
-        S={S}
-        nav={nav}
-      />
-
-      {/* 6. Week Strip Calendar */}
+    {/* 6. Week Strip Calendar */}
       <TodayWeekStrip
         S={S}
         nav={nav}
@@ -321,10 +300,17 @@ export default function TodayView() {
         doneThisWeek={doneThisWeek}
         weekGoalPct={weekGoalPct}
       />
-
-      {/* 30-Day Challenges Feature (Ready-made Challenge Workout Programs) */}
+      {/* 6. Daily Weight & Biometrics Card */}
+      <DailyStatsCards
+        S={S}
+        nav={nav}
+      />
+     {/* 30-Day Challenges Feature (Ready-made Challenge Workout Programs) */}
       <ThirtyDayChallengesSection />
 
+  
+
+ 
       {/* 7. Weekly Diet & Meal Regimen Card (Gated by Addon) */}
       {isAddonActive(S, 'diet_regimen') && (
         <DietRegimenTodayCard

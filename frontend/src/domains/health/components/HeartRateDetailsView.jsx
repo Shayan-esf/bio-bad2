@@ -21,6 +21,7 @@ import {
 } from '../features/heart-details/index.js'
 import { fetchHealthLatest, fetchHealthRecords } from '../platform/health-api.js'
 import { HEALTH_SAMPLE_HEART_DETAIL } from '../lib/health-dev-samples.js'
+import { getSampleClockWindow } from '../lib/sample-clock-window.js'
 
 export default function HeartRateDetailsView() {
   const nav = useNavigate()
@@ -117,6 +118,7 @@ export default function HeartRateDetailsView() {
         telemetrySamples: HEALTH_SAMPLE_HEART_DETAIL.telemetrySamples,
         rhrRecords: HEALTH_SAMPLE_HEART_DETAIL.rhrRecords,
         hrvRecords: HEALTH_SAMPLE_HEART_DETAIL.hrvRecords,
+        clockWindow: getSampleClockWindow(),
       }
     }
 
@@ -306,8 +308,9 @@ export default function HeartRateDetailsView() {
       <div className="space-y-4">
         {/* A. AI Heart & Autonomic Coach Banner */}
         <HeartBreathingAssistantCard
-          avgBpm={avgBpm || 76}
-          restingBpm={restingBpm || 58}
+          avgBpm={avgBpm}
+          restingBpm={restingBpm}
+          hasData={hasData}
           onAssistantClick={() => nav('/assistant')}
         />
 
@@ -322,9 +325,8 @@ export default function HeartRateDetailsView() {
         <HeartRateTimelineCard
           currentBpm={currentBpm}
           restingBpm={restingBpm}
-          minBpm={minBpm}
-          maxBpm={maxBpm}
           telemetrySamples={telemetrySamples}
+          clockWindow={biometrics.clockWindow}
           hasData={hasData}
           onInsightTap={() => nav('/assistant')}
         />

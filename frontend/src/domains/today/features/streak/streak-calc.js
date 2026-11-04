@@ -2,6 +2,7 @@ import { weekStartOf, weekKey, isoOf, SATURDAY } from '@shared/lib/i18n/format.j
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { getPersianDate } from '@shared/lib/i18n/persian-date.js'
 import { effectiveRoutineIds, workoutDay } from '../../../workout/lib/history/history.js'
+import { findRoutineSubstitution } from '../week-strip/lib/routine-substitution.js'
 
 /**
  * Returns a calendar month key for grouping.
@@ -218,6 +219,7 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
         if (iso < chainStartIso || getMonthKey(iso, isFa) !== currentMonthKey) break
         if (loggedDays.has(iso) || covered.has(iso)) continue
         if (!effectiveRoutineIds(S, iso).length) continue
+        if (findRoutineSubstitution({ S, iso })) continue
         frozenDays.push(iso)
         covered.add(iso)
         tokensLeft--

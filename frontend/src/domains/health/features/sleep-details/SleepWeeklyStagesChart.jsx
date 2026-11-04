@@ -52,6 +52,7 @@ export default function SleepWeeklyStagesChart({
   S = null,
   currentIso = todayISO(),
   onSelectDay,
+  hasData = true,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [period, setPeriod] = useState('week') // 'week' | 'month' | 'sixMonths'
@@ -160,7 +161,11 @@ export default function SleepWeeklyStagesChart({
               {isFa ? 'روند فازهای خواب' : 'Sleep Stage Trends'}
             </h3>
             <span className="text-[11px] text-[var(--label-2)] font-medium">
-              {isFa ? `میانگین دوره: ${toPersianDigits(Math.floor(avgMins / 60))}:${toPersianDigits(String(avgMins % 60).padStart(2, '0'))} ساعت` : `Avg: ${Math.floor(avgMins / 60)}h ${avgMins % 60}m`}
+              {!hasData
+                ? (isFa ? 'داده‌ای ثبت نشده است' : 'No data recorded')
+                : (isFa
+                    ? `میانگین دوره: ${toPersianDigits(Math.floor(avgMins / 60))}:${toPersianDigits(String(avgMins % 60).padStart(2, '0'))} ساعت`
+                    : `Avg: ${Math.floor(avgMins / 60)}h ${avgMins % 60}m`)}
             </span>
           </div>
         </div>
@@ -203,8 +208,20 @@ export default function SleepWeeklyStagesChart({
         </div>
       </div>
 
-      {/* 2. Delband Stacked Column Stages Canvas (LTR time flow) */}
-      <div className="h-[148px] w-full pt-2 pb-2 px-1 flex items-end justify-between border-b border-black/[0.05] dark:border-white/[0.06]" dir="ltr">
+      {!hasData ? (
+        <div className="h-44 w-full rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
+          <Icon name="moon" style={{ fontSize: 24 }} className="text-purple-500 opacity-40 mb-1.5" />
+          <span className="text-[12px] font-bold text-slate-800 dark:text-slate-200">
+            {isFa ? 'داده‌ای برای روند فازهای خواب ثبت نشده است' : 'No sleep stage trends recorded'}
+          </span>
+          <span className="text-[10.5px] text-[var(--label-2)] mt-0.5">
+            {isFa ? 'با اتصال ساعت هوشمند، روند فازهای خواب در طول هفته اینجا نمایش داده می‌شود' : 'Connect smartwatch to track sleep stage trends over time'}
+          </span>
+        </div>
+      ) : (
+        <>
+          {/* 2. Delband Stacked Column Stages Canvas (LTR time flow) */}
+          <div className="h-[148px] w-full pt-2 pb-2 px-1 flex items-end justify-between border-b border-black/[0.05] dark:border-white/[0.06]" dir="ltr">
         {chartColumns.map((col, index) => {
           const isSelected = selectedIndex === index
           const isDimmed = selectedIndex != null && selectedIndex !== index
@@ -332,6 +349,8 @@ export default function SleepWeeklyStagesChart({
           <span>{isFa ? 'بیداری' : 'Awake'}</span>
         </div>
       </div>
+        </>
+      )}
     </div>
   )
 }

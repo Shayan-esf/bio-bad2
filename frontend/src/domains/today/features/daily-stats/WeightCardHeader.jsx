@@ -103,28 +103,7 @@ export default function WeightCardHeader({
             )}
           </div>
 
-          {/* Goal Context Subtitle */}
-          <div className="flex items-center gap-1.5 mt-1 text-[11px] sm:text-xs text-[var(--label-2)] truncate">
-            {targetW ? (
-              <span className="truncate">
-                {isFa ? `هدف: ${toPersianDigits(fmtNum(targetW))} ${unit}` : `${t('Goal')}: ${fmtNum(targetW)} ${unit}`}
-                {goalDelta != null && (
-                  <span className="ms-1 font-semibold text-[var(--label-3)]">
-                    ({goalDelta > 0 ? `${toPersianDigits(fmtNum(goalDelta))} ${unit} اضافه` : `${toPersianDigits(fmtNum(Math.abs(goalDelta)))} ${unit} تا هدف`})
-                  </span>
-                )}
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="text-[var(--label-3)] hover:text-amber-500 transition-colors p-0 border-0 bg-transparent cursor-pointer inline-flex items-center gap-1 text-[11px]"
-                onClick={() => goalSheet()}
-              >
-                <span>{isFa ? 'هدف مشخص نشده (تنظیم هدف)' : 'No target set (Set goal)'}</span>
-                <Icon name="chevronRight" size={10} className="rtl:rotate-180" />
-              </button>
-            )}
-          </div>
+       
         </div>
 
         {/* Status Pill Badge */}

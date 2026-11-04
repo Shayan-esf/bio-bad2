@@ -58,9 +58,9 @@ export default function PlannedWorkoutOverview({
         </div>
       </div>
 
-      {/* 2. Target Muscles Strip (Contextual chips) */}
+      {/* 2. Target Muscles Strip (hidden on mobile to keep the card calm) */}
       {focusMuscles.length > 0 && (
-        <div className="flex items-center gap-1.5 flex-wrap mb-2.5 px-0.5">
+        <div className="hidden sm:flex items-center gap-1.5 flex-wrap mb-2.5 px-0.5">
           <span className="text-[10.5px] font-bold text-[var(--label-3)] shrink-0">
             {isFa ? 'عضلات هدف:' : t('Target muscles:')}
           </span>

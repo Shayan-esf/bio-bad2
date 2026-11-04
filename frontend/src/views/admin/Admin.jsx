@@ -27,6 +27,7 @@ import AdminBackupTab from './tabs/AdminBackupTab.jsx'
 import AdminArticlesTab from './tabs/AdminArticlesTab.jsx'
 import AdminExercisesTab from './tabs/AdminExercisesTab.jsx'
 import AdminRoutinesTab from './tabs/AdminRoutinesTab.jsx'
+import AdminThirtyDayChallengesTab from './tabs/AdminThirtyDayChallengesTab.jsx'
 import AdminCouponsTab from './tabs/AdminCouponsTab.jsx'
 import AdminInAppCardsTab from './tabs/AdminInAppCardsTab.jsx'
 import AdminAuthMethodsTab from './tabs/AdminAuthMethodsTab.jsx'
@@ -280,6 +281,11 @@ export default function Admin() {
           {/* TAB: Official System Routines & Workout Programs */}
           <div style={{ display: activeTab === 'routines' ? 'block' : 'none' }}>
             <AdminRoutinesTab />
+          </div>
+
+          {/* TAB: 30-Day Challenge Catalog */}
+          <div style={{ display: activeTab === 'thirty_day_challenges' ? 'block' : 'none' }}>
+            <AdminThirtyDayChallengesTab />
           </div>
 
           {/* TAB: Knowledge Base & Blog CMS */}

@@ -381,6 +381,8 @@ P.bale = <><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.18 1.9 5.82L2.5 21.5l3.8
   P.heartHandshake = <><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></>
   P.volunteerActivism = P.heartHandshake
   P['volunteer-activism'] = P.heartHandshake
+  // heart rate telemetry (heart is the organ, this is the beat trace across it)
+  P.heartPulse = <><path d="M12 20c-.4 0-.8-.1-1-.4l-6.2-6a4.6 4.6 0 0 1 0-6.6 4.4 4.4 0 0 1 6.2 0l1 1 1-1a4.4 4.4 0 0 1 6.2 0 4.6 4.6 0 0 1 0 6.6l-6.2 6c-.2.3-.6.4-1 .4Z" /><path d="M7 12h2.4l1.2-2.2 1.8 4.4 1-2.2h2.4" /></>
   P.bellOff = P.bellSlash
   P['bell-off'] = P.bellSlash
   P.notifications_off = P.bellSlash

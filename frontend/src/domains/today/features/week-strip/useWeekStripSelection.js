@@ -4,7 +4,7 @@ import { todayISO, isoOf, DAYS } from '@shared/lib/i18n/format.js'
 import { effectiveRoutines, workoutDay } from '@domains/workout/lib/history/history.js'
 import { calculateTargetStreak } from '../streak/streak-calc.js'
 import { computeWeekDeficit, deficitKeyOf } from './lib/week-deficit.js'
-import { findRoutineSubstitution } from './lib/routine-substitution.js'
+import { findRoutineSubstitution, isDayPlanOverridden } from './lib/routine-substitution.js'
 
 export function useWeekStripSelection({
   S,
@@ -58,8 +58,7 @@ export function useWeekStripSelection({
 
   const isSelectedToday = selectedIso === today
   const isSelectedDone = doneDays?.has?.(selectedIso)
-  const isSelectedFrozen = frozenDaySet.has(selectedIso)
-  const isSelectedOverride = S?.dayPlan?.[selectedIso] !== undefined
+  const isSelectedOverride = isDayPlanOverridden(S, selectedIso)
   const hasSelectedRoutine = selectedRoutines.length > 0
 
   // Map of substituted routines across the 7 days of the week
@@ -80,6 +79,7 @@ export function useWeekStripSelection({
 
   // Substituted status of the currently selected day
   const selectedSubstituted = substitutedDayMap[selectedIso] || findRoutineSubstitution({ S, iso: selectedIso, routines: selectedRoutines })
+  const isSelectedFrozen = frozenDaySet.has(selectedIso) && !selectedSubstituted
 
   // Workouts logged on the selected date
   const selectedWorkouts = useMemo(() => {

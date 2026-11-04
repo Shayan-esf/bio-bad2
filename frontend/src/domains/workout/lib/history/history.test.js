@@ -1385,6 +1385,36 @@ describe('effectiveRoutineIds / effectiveRoutines', () => {
     expect(effectiveRoutineId(S({}), ISO)).toBe(null)
     expect(effectiveRoutine(S({}), ISO)).toBe(null)
   })
+  it('deduplicates routine when moved from Wednesday to Thursday in the same week', () => {
+    const wedIso = '2026-11-04' // Wednesday (wd 3)
+    const thuIso = '2026-11-05' // Thursday (wd 4)
+    const routinesList = [
+      { id: 'r1', name: 'جلسه اول' },
+      { id: 'r2', name: 'جلسه دوم' },
+      { id: 'r3', name: 'جلسه سوم' },
+      { id: 'r4', name: 'جلسه چهارم' },
+    ]
+
+    // Scenario A: r4 in week[3], but moved to Thursday in dayPlan
+    const stateA = {
+      routines: routinesList,
+      week: { 3: ['r4'] },
+      dayPlan: { [thuIso]: 'r4' },
+    }
+    // Wednesday must NOT have r4 (drops routine so it won't duplicate)
+    expect(effectiveRoutineIds(stateA, wedIso, wedIso)).toEqual([])
+    // Thursday has r4
+    expect(effectiveRoutineIds(stateA, thuIso, wedIso)).toEqual(['r4'])
+
+    // Scenario B: r4 moved in week schedule to Thursday (week[4] = ['r4']) while week[3] still had r4
+    const stateB = {
+      routines: routinesList,
+      week: { 3: ['r4'], 4: ['r4'] },
+      dayPlan: {},
+    }
+    expect(effectiveRoutineIds(stateB, wedIso, wedIso)).toEqual([])
+    expect(effectiveRoutineIds(stateB, thuIso, wedIso)).toEqual(['r4'])
+  })
 })
 
 // ---- coach queue: the week's sessions in order, the first undone one is today's (lib/sync/queue.js) ----

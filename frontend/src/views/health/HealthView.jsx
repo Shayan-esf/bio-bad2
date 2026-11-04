@@ -93,7 +93,7 @@ export default function HealthView() {
   const userGender = String(S?.profile?.gender || user?.gender || S?.gender || '').toLowerCase().trim()
   const isFemale = userGender === 'female' || userGender === 'woman' || userGender === 'زن' || userGender === 'خانم' || userGender === 'خانوم' || userGender === 'بانو'
   const isMale = userGender === 'male' || userGender === 'man' || userGender === 'مرد' || userGender === 'اقا' || userGender === 'آقا'
-  const shouldShowWomensCard = (isDevAdmin && showAllDevCards) || (!isMale && isFemale && isAddonActive(S, 'health_menstrual_cycle'))
+  const shouldShowWomensCard = isLocalhost() || (isDevAdmin && showAllDevCards) || (!isMale && isFemale && isAddonActive(S, 'health_menstrual_cycle'))
 
   // Health Connect status & state
   const [loading, setLoading] = useState(true)
@@ -298,8 +298,8 @@ export default function HealthView() {
           </button>
         </div>
 
-        {/* 3. Dev Mode Controller (Localhost / Admin only) */}
-        {isDevAdmin && (
+        {/* 3. Dev Mode Controller (Localhost only) */}
+        {isLocalhost() && (
           <HealthDevModeBar
             mode={devMode}
             onModeChange={handleDevModeChange}

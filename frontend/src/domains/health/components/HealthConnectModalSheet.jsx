@@ -8,7 +8,9 @@ import { addonById } from '@domains/addons/lib/addons-data.js'
 import { effectiveSubscription } from '@domains/subscription/index.js'
 import { AddonSubscriptionModal } from '@domains/addons/index.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+import { MOBILE } from '@app/lib/mobile.js'
 import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
 import {
   getProviderType,
   getProviderStatus,
@@ -166,9 +168,27 @@ const BIOMETRIC_CARDS = [
  * HealthConnectModalSheet
  * High-craft light & dark adaptive sheet for Google Health Connect & wearable telemetry.
  */
-export default function HealthConnectModalSheet({ S, update, toast, close, isFa: isFaProp }) {
+export default function HealthConnectModalSheet({
+  isOpen,
+  onClose,
+  close: propClose,
+  S: propS,
+  update: propUpdate,
+  toast: propToast,
+  isFa: isFaProp,
+  onConfigChanged,
+}) {
   const isFa = isFaProp !== undefined ? isFaProp : baseLang(getLang()) === 'fa'
+  const storeToast = useUI(s => s.toast)
+  const toast = propToast || storeToast || (() => {})
+  const handleClose = onClose || propClose || (() => {})
+
   const user = useStore(s => s.user)
+  const storeS = useStore(s => s.S)
+  const storeUpdate = useStore(s => s.update)
+  const S = propS || storeS
+  const update = propUpdate || storeUpdate
+
   const isAdmin = Boolean(user?.admin || isLocalhost())
   const currentSub = useMemo(() => effectiveSubscription(S?.subscription), [S?.subscription])
   const [blockedAddon, setBlockedAddon] = useState(null)
@@ -181,10 +201,11 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
 
   const isAppleHealth = providerType === HEALTH_PROVIDERS.HEALTHKIT
   const providerLabel = isAppleHealth
-    ? (isFa ? 'Apple Health' : 'Apple Health')
-    : (isFa ? 'Health Connect' : 'Google Health Connect')
+    ? (isFa ? 'اپل هلث' : 'Apple Health')
+    : (isFa ? 'هلث کانکت' : 'Google Health Connect')
 
   useEffect(() => {
+    if (isOpen === false) return
     let mounted = true
     Promise.all([getProviderType(), getProviderStatus(), loadHealthConfig()]).then(([pType, st, cfg]) => {
       if (!mounted) return
@@ -194,9 +215,28 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
     }).catch(() => {})
 
     return () => { mounted = false }
-  }, [])
+  }, [isOpen])
+
+  useEffect(() => {
+    if (isOpen === false) return
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handleClose()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, handleClose])
+
+  if (isOpen !== undefined && !isOpen) return null
 
   const handleToggleMaster = async () => {
+    if (!MOBILE) {
+      toast(isFa
+        ? 'نسخه سلامت فقط در نسخه اپلیکیشن فعال است و در نسخه وب‌اپ فعال نمی‌باشد'
+        : 'Health features are only active in the mobile app and not available on web app')
+      return
+    }
     if (healthConfig.on) {
       try {
         const next = await disableHealthProvider({ removeWritten: false })
@@ -232,6 +272,12 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
   }
 
   const handleManualSync = async () => {
+    if (!MOBILE) {
+      toast(isFa
+        ? 'همگام‌سازی شاخص‌های سلامت فقط در نسخه اپلیکیشن امکان‌پذیر است'
+        : 'Health telemetry sync is only available in the mobile app')
+      return
+    }
     setSyncing(true)
     try {
       const res = await syncHealth(S, { delta: false })
@@ -257,6 +303,12 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
   }
 
   const handleOpenSystemSettings = async () => {
+    if (!MOBILE) {
+      toast(isFa
+        ? `تنظیمات ${providerLabel} فقط در نسخه اپلیکیشن موبایل فعال است`
+        : 'Health system settings are only available in the mobile app')
+      return
+    }
     try {
       await openHealthSettings()
       toast(isFa ? `تنظیمات ${providerLabel} باز شد` : `Opened ${providerLabel} settings`)
@@ -285,7 +337,7 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
         alignItems: 'flex-end',
         justifyContent: 'center',
       }}
-      onClick={close}
+      onClick={handleClose}
     >
       <div
         style={{
@@ -331,21 +383,27 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
                   borderRadius: 999,
                   fontSize: '11px',
                   fontWeight: 800,
-                  backgroundColor: isConnected
+                  backgroundColor: !MOBILE
+                    ? 'rgba(245, 158, 11, 0.12)'
+                    : isConnected
                     ? 'rgba(16, 185, 129, 0.12)'
                     : isUnsupported
                     ? 'rgba(245, 158, 11, 0.12)'
                     : 'var(--surface-2)',
-                  color: isConnected ? '#10B981' : isUnsupported ? '#F59E0B' : 'var(--label-2)',
-                  border: `1px solid ${isConnected ? 'rgba(16, 185, 129, 0.25)' : 'var(--border)'}`,
+                  color: !MOBILE
+                    ? '#F59E0B'
+                    : isConnected ? '#10B981' : isUnsupported ? '#F59E0B' : 'var(--label-2)',
+                  border: `1px solid ${!MOBILE ? 'rgba(245, 158, 11, 0.25)' : isConnected ? 'rgba(16, 185, 129, 0.25)' : 'var(--border)'}`,
                 }}>
                   <span style={{
                     width: 6,
                     height: 6,
                     borderRadius: '50%',
-                    backgroundColor: isConnected ? '#10B981' : isUnsupported ? '#F59E0B' : 'var(--label-3)'
+                    backgroundColor: !MOBILE ? '#F59E0B' : isConnected ? '#10B981' : isUnsupported ? '#F59E0B' : 'var(--label-3)'
                   }} />
-                  {isConnected
+                  {!MOBILE
+                    ? (isFa ? 'فقط در نسخه اپلیکیشن' : 'App Only')
+                    : isConnected
                     ? (isFa ? 'متصل و همگام' : 'Connected')
                     : isUnsupported
                     ? (isFa ? 'شبیه‌ساز تله‌متری وب' : 'Web Simulator')
@@ -357,7 +415,7 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
 
           <button
             type="button"
-            onClick={close}
+            onClick={handleClose}
             style={{
               width: 34,
               height: 34,
@@ -373,9 +431,57 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
             }}
             title={isFa ? 'بستن' : 'Close'}
           >
-            <Icon name="xmark" style={{ fontSize: 14 }} />
+            <Icon name="xmark" size={16} />
           </button>
         </div>
+
+        {/* Web App Unsupported Notice */}
+        {!MOBILE && (
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: 20,
+              backgroundColor: 'rgba(245, 158, 11, 0.08)',
+              border: '1px solid rgba(245, 158, 11, 0.25)',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 12,
+              marginBottom: 16,
+            }}
+          >
+            <div
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 12,
+                backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                color: '#D97706',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                marginTop: 2,
+              }}
+            >
+              <Icon name="device" size={20} />
+            </div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ fontWeight: 900, fontSize: '13.5px', color: 'var(--label)' }}>
+                {isFa ? 'نسخه سلامت فقط در نسخه اپ فعال است' : 'Health Features are Mobile App Only'}
+              </div>
+              <div style={{ fontSize: '12px', color: 'var(--label-2)', marginTop: 4, lineHeight: 1.6 }}>
+                {isFa
+                  ? 'قابلیت پایش علائم حیاتی، اتصال به ساعت‌های هوشمند (Apple Watch، سامسونگ، شیائومی، گارمین) و سرویس‌های هلث کانکت و اپل هلث فقط در نسخه اپلیکیشن موبایل فعال بوده و در نسخه وب‌اپ فعال نمی‌باشد.'
+                  : 'Vital biometrics tracking, smartwatch integration (Apple Watch, Samsung, Xiaomi, Garmin), and Health Connect / Apple Health are only active in the mobile app and are not available in the web app version.'}
+              </div>
+              <div style={{ fontSize: '11px', color: 'var(--label-3)', marginTop: 6, lineHeight: 1.5 }}>
+                {isFa
+                  ? 'به دلیل عدم پشتیبانی مرورگرهای وب از سنسورهای محلی، برای دریافت تله‌متری زنده و پایش مداوم، لطفاً از نسخه اپلیکیشن موبایل بیوپد استفاده کنید.'
+                  : 'Due to browser security policies regarding local hardware sensors, please use the BioPad native mobile app for live telemetry.'}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Master Connection Switch Card */}
         <div
@@ -390,6 +496,7 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
             gap: 12,
             marginBottom: 20,
             transition: 'all 0.25s ease',
+            opacity: !MOBILE ? 0.75 : 1,
           }}
         >
           <div>
@@ -397,15 +504,18 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
               {isFa ? 'ارتباط خودکار با ساعت و سنسورها' : 'Auto-Sync Wearable Biometrics'}
             </div>
             <div className="muted small" style={{ fontSize: '11.5px', color: 'var(--label-2)', marginTop: 3 }}>
-              {healthConfig.on
+              {!MOBILE
+                ? (isFa ? 'غیرفعال در نسخه وب‌اپ (فقط در نسخه اپلیکیشن فعال است)' : 'Disabled on web app (available in mobile app only)')
+                : healthConfig.on
                 ? (isFa ? 'همگام‌سازی دوطرفه سشن‌های ورزشی، خواب و علائم زیستی فعال است' : 'Bi-directional sync of workouts, sleep & vitals active')
                 : (isFa ? 'برای تبادل خودکار داده‌های سلامتی، سوییچ را فعال کنید' : 'Toggle to enable bi-directional telemetry sync')}
             </div>
           </div>
 
           <Switch
-            checked={healthConfig.on}
+            checked={!MOBILE ? false : healthConfig.on}
             onChange={handleToggleMaster}
+            disabled={!MOBILE}
             isFa={isFa}
             tone="emerald"
           />
@@ -583,7 +693,7 @@ export default function HealthConnectModalSheet({ S, update, toast, close, isFa:
               gap: 6,
               transition: 'background-color 0.15s ease',
             }}
-            title={isFa ? 'باز کردن برنامه Health Connect' : 'Open System Settings'}
+            title={isFa ? `باز کردن برنامه ${providerLabel}` : 'Open System Settings'}
           >
             <Icon name="gear" style={{ fontSize: 15 }} />
             <span>{isFa ? 'تنظیمات سیستم' : 'Manage App'}</span>

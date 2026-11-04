@@ -23,7 +23,7 @@ const routines = [{ id: 'r1', name: 'Push', emoji: null, ex: [{ id: '0025' }] }]
 let host, root
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
-  nav.mockClear(); startFlow.mockClear(); beginWorkout.mockClear()
+  nav.mockClear(); startFlow.mockClear(); beginWorkout.mockClear(); dayOverrideSheet.mockClear()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -48,16 +48,20 @@ describe('Home — the way to the Start screen when a plan already owns today', 
     expect(door()).toBeTruthy()
   })
 
-  it('opens the Start screen without starting anything', () => {
+  it('opens the workout list modal without starting anything', () => {
     setS(); mount()
     act(() => { door().dispatchEvent(new MouseEvent('click', { bubbles: true })) })
-    expect(nav).toHaveBeenCalledWith('/workout')
+    expect(dayOverrideSheet).toHaveBeenCalled()
     expect(startFlow).not.toHaveBeenCalled()
   })
 
-  it('is still there on a rest day, where freestyle is the only thing left to start', () => {
+  it('is not there on a rest day, where only routine selection is offered', () => {
     setS({ week: {} }); mount()
-    expect(door()).toBeTruthy()
+    expect(door()).toBeFalsy()
+    const pickBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('Choose routine & start workout') || b.textContent.includes('انتخاب روتین و شروع تمرین'))
+    expect(pickBtn).toBeTruthy()
+    act(() => { pickBtn.click() })
+    expect(dayOverrideSheet).toHaveBeenCalled()
   })
 
   it('goes away once a session is running — that screen resumes it, it does not choose', () => {

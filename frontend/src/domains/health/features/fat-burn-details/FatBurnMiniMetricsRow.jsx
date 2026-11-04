@@ -15,7 +15,9 @@ export default function FatBurnMiniMetricsRow({ data }) {
       value: hasData ? toPersianDigits(z2Mins) : '--',
       unit: isFa ? 'دقیقه' : 'min',
       icon: 'stopwatch',
-      toneColor: 'text-emerald-500 bg-emerald-500/10'
+      badge: 'from-emerald-500 to-teal-400 shadow-emerald-500/25',
+      glow: 'from-emerald-500 to-teal-400',
+      accent: 'text-emerald-600 dark:text-emerald-400'
     },
     {
       id: 'targetBpm',
@@ -23,7 +25,9 @@ export default function FatBurnMiniMetricsRow({ data }) {
       value: isFa ? `${toPersianDigits(110)}-${toPersianDigits(135)}` : '110-135',
       unit: 'BPM',
       icon: 'heartPulse',
-      toneColor: 'text-teal-500 bg-teal-500/10'
+      badge: 'from-teal-500 to-cyan-400 shadow-teal-500/25',
+      glow: 'from-teal-500 to-cyan-400',
+      accent: 'text-teal-600 dark:text-teal-400'
     },
     {
       id: 'aerobicCal',
@@ -31,33 +35,41 @@ export default function FatBurnMiniMetricsRow({ data }) {
       value: hasData ? toPersianDigits(aerobicCalories) : '--',
       unit: 'kcal',
       icon: 'flame',
-      toneColor: 'text-orange-500 bg-orange-500/10'
+      badge: 'from-orange-500 to-amber-400 shadow-orange-500/25',
+      glow: 'from-orange-500 to-amber-400',
+      accent: 'text-orange-600 dark:text-orange-400'
     }
   ]
 
   return (
-    <div className="grid grid-cols-3 gap-2.5 sm:gap-3 w-full">
+    <div className="grid grid-cols-3 gap-2 w-full">
       {metrics.map(m => (
         <div
           key={m.id}
-          className="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200/70 dark:border-white/10 shadow-xs flex flex-col justify-between"
+          className="relative overflow-hidden rounded-2xl p-2.5 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-white/10 shadow-xs text-start select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className={`w-7 h-7 rounded-xl flex items-center justify-center ${m.toneColor}`}>
-              <Icon name={m.icon} size={14} />
-            </div>
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
-              {m.unit}
+          {/* Accent glow behind the icon */}
+          <div
+            className={`pointer-events-none absolute -top-7 -end-7 w-16 h-16 rounded-full blur-2xl opacity-25 dark:opacity-20 bg-gradient-to-br ${m.glow}`}
+            aria-hidden="true"
+          />
+
+          <div className="flex items-center gap-1.5 relative z-10">
+            <span className={`w-6 h-6 rounded-lg shrink-0 flex items-center justify-center text-white bg-gradient-to-tr ${m.badge} shadow-xs`}>
+              <Icon name={m.icon} size={13} />
+            </span>
+            <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+              {m.title}
             </span>
           </div>
 
-          <div>
-            <div className="text-[10.5px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate mb-0.5">
-              {m.title}
-            </div>
-            <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+          <div className="flex items-baseline gap-1 mt-1.5 relative z-10">
+            <span className={`text-base sm:text-lg font-black leading-none tracking-tight ${m.accent}`}>
               {m.value}
-            </div>
+            </span>
+            <span className="text-[9.5px] font-bold text-slate-400 dark:text-slate-500 uppercase">
+              {m.unit}
+            </span>
           </div>
         </div>
       ))}

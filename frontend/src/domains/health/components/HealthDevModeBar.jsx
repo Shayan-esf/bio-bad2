@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { isLocalhost } from '@app/lib/dev-auth.js'
 
 export default function HealthDevModeBar({
   mode = 'live',
@@ -8,6 +9,8 @@ export default function HealthDevModeBar({
   showAllCards = false,
   onToggleShowAllCards,
 }) {
+  if (!isLocalhost()) return null
+
   const isFa = baseLang(getLang()) === 'fa'
   const [collapsed, setCollapsed] = useState(false)
 

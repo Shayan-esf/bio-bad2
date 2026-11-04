@@ -10,6 +10,7 @@ import { adminGymsRoutes } from './gyms.js';
 import { adminSubscriptionsRoutes } from './subscriptions.js';
 import { adminPromoCodesRoutes } from './promo-codes.js';
 import { adminContentRoutes } from './content.js';
+import { adminThirtyDayChallengesRoutes } from './thirty-day-challenges.js';
 import { adminExercisesRoutes } from './exercises.js';
 import { adminWorkoutsRoutes } from './workouts.js';
 
@@ -24,6 +25,7 @@ export function adminRoutes(ctx) {
     ...adminSubscriptionsRoutes(ctx),
     ...adminPromoCodesRoutes(ctx),
     ...adminContentRoutes(ctx),
+    ...adminThirtyDayChallengesRoutes(ctx),
     ...adminExercisesRoutes(ctx),
     ...adminWorkoutsRoutes(ctx),
   };

@@ -10,6 +10,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'gyms_hero', label: 'هدر باشگاه‌های همکار', icon: 'chartLine', group: 'content' },
   { id: 'exercises', label: 'بانک و کاتالوگ حرکات', icon: 'barbell', group: 'content' },
   { id: 'routines', label: 'بانک برنامه‌های تمرینی', icon: 'clipboard', group: 'content' },
+  { id: 'thirty_day_challenges', label: 'چالش‌های ۳۰ روزه', icon: 'trophy', group: 'content' },
   { id: 'articles', label: 'مقالات و وبلاگ عمومی', icon: 'note', group: 'content' },
   { id: 'changelog', label: 'مدیریت چنج‌لاگ و نسخه‌ها', icon: 'sparkles', group: 'content' },
   { id: 'announcements', label: 'اعلانات و وب‌پوش سراسری', icon: 'bell', group: 'content' },

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { findRoutineSubstitution, formatSubstitutedDate } from './routine-substitution.js'
+import { findRoutineSubstitution, formatSubstitutedDate, computePlannedSessionsPerWeek, isDayPlanOverridden } from './routine-substitution.js'
 
 describe('routine-substitution', () => {
   const S = {
@@ -58,9 +58,204 @@ describe('routine-substitution', () => {
     expect(result).toBeNull()
   })
 
+  it('detects session done on Monday instead of planned Tuesday', () => {
+    const tuesdayIso = '2026-11-03'
+    const mondayWorkoutState = {
+      routines: [
+        { id: 'r3', name: 'جلسه سوم: سرشانه و کول' },
+      ],
+      week: {
+        2: ['r3'], // Tuesday
+      },
+      workouts: [
+        {
+          id: 'w3',
+          d: '2026-11-02', // Monday
+          routineIds: ['r3'],
+          name: 'جلسه سوم: سرشانه و کول',
+        },
+      ],
+    }
+
+    const result = findRoutineSubstitution({ S: mondayWorkoutState, iso: tuesdayIso })
+    expect(result).not.toBeNull()
+    expect(result.isSubstituted).toBe(true)
+    expect(result.routine.id).toBe('r3')
+    expect(result.substitutedIso).toBe('2026-11-02')
+  })
+
+  it('detects substitution with Persian digit/ordinal normalization', () => {
+    const tuesdayIso = '2026-11-03'
+    const ordinalState = {
+      routines: [
+        { id: 'r3', name: 'جلسه سوم' },
+      ],
+      week: {
+        2: ['r3'],
+      },
+      workouts: [
+        {
+          id: 'w3',
+          d: '2026-11-02',
+          name: 'جلسه ۳',
+        },
+      ],
+    }
+
+    const result = findRoutineSubstitution({ S: ordinalState, iso: tuesdayIso })
+    expect(result).not.toBeNull()
+    expect(result.isSubstituted).toBe(true)
+  })
+
   it('formats substituted date properly', () => {
     const formatted = formatSubstitutedDate('2026-11-03')
     expect(formatted).toBeTruthy()
     expect(typeof formatted).toBe('string')
+  })
+
+  it('prevents double-counting a substituted session in weekly planned target', () => {
+    // 4 planned sessions: Sat (6), Sun (0), Tue (2), Thu (4)
+    // Routine 3 planned for Tuesday was completed on Monday instead
+    const S4 = {
+      week: {
+        6: ['r1'],
+        0: ['r2'],
+        2: ['r3'],
+        4: ['r4'],
+      },
+      routines: [
+        { id: 'r1', name: 'جلسه اول' },
+        { id: 'r2', name: 'جلسه دوم' },
+        { id: 'r3', name: 'جلسه سوم' },
+        { id: 'r4', name: 'جلسه چهارم' },
+      ],
+      workouts: [
+        { d: '2026-10-31', routineIds: ['r1'], name: 'جلسه اول' },
+        { d: '2026-11-01', routineIds: ['r2'], name: 'جلسه دوم' },
+        { d: '2026-11-02', routineIds: ['r3'], name: 'جلسه سوم' }, // Done on Monday
+      ],
+    }
+
+    // Tuesday (2026-11-03) is recognized as substituted
+    const sub = findRoutineSubstitution({ S: S4, iso: '2026-11-03' })
+    expect(sub).not.toBeNull()
+    expect(sub.isSubstituted).toBe(true)
+
+    // ownDays reflects the user's fixed 4-session plan
+    const ownDays = Object.values(S4.week || {}).filter(ids => [].concat(ids || []).filter(id => (S4.routines || []).some(r => r.id === id)).length).length
+    expect(ownDays).toBe(4)
+
+    // computePlannedSessionsPerWeek strictly preserves the 4-session target
+    const planned = computePlannedSessionsPerWeek(S4, new Date('2026-10-31T12:00:00'))
+    expect(planned).toBe(4)
+  })
+
+  it('computes 4 planned sessions from S.routines even if S.week is empty or in rotation mode', () => {
+    const S_no_week = {
+      week: {},
+      routines: [
+        { id: 'r1', name: 'جلسه ۱', ex: [{ id: '0025' }] },
+        { id: 'r2', name: 'جلسه ۲', ex: [{ id: '0025' }] },
+        { id: 'r3', name: 'جلسه ۳', ex: [{ id: '0025' }] },
+        { id: 'r4', name: 'جلسه ۴', ex: [{ id: '0025' }] },
+      ],
+      workouts: [],
+    }
+    const planned = computePlannedSessionsPerWeek(S_no_week)
+    expect(planned).toBe(4)
+  })
+
+  it('computes 4 planned sessions when rotation sequence has 4 sessions', () => {
+    const S_rotation = {
+      week: {},
+      routines: [],
+      rotation: {
+        sequence: ['r1', 'r2', 'r3', 'r4'],
+      },
+      workouts: [],
+    }
+    const planned = computePlannedSessionsPerWeek(S_rotation)
+    expect(planned).toBe(4)
+  })
+
+  it('calculates 75% progress (3 of 4 sessions) when 3 sessions done with 1 substituted', () => {
+    const S4 = {
+      week: {
+        6: ['r1'], // Sat
+        0: ['r2'], // Sun
+        2: ['r3'], // Tue
+        4: ['r4'], // Thu
+      },
+      routines: [
+        { id: 'r1', name: 'جلسه اول', ex: [{ id: '0025' }] },
+        { id: 'r2', name: 'جلسه دوم', ex: [{ id: '0025' }] },
+        { id: 'r3', name: 'جلسه سوم', ex: [{ id: '0025' }] },
+        { id: 'r4', name: 'جلسه چهارم', ex: [{ id: '0025' }] },
+      ],
+      workouts: [
+        { d: '2026-10-31', routineIds: ['r1'] },
+        { d: '2026-11-01', routineIds: ['r2'] },
+        { d: '2026-11-02', routineIds: ['r3'] }, // Done Monday instead of Tue
+      ],
+    }
+
+    const plannedPerWeek = computePlannedSessionsPerWeek(S4, new Date('2026-10-31T12:00:00'))
+    const doneThisWeek = S4.workouts.length
+    const weekGoalPct = Math.round((doneThisWeek / plannedPerWeek) * 100)
+
+    expect(plannedPerWeek).toBe(4)
+    expect(doneThisWeek).toBe(3)
+    expect(weekGoalPct).toBe(75)
+  })
+
+  describe('isDayPlanOverridden', () => {
+    const basePlanState = {
+      week: {
+        3: ['r4'], // Wednesday is default for Session 4
+        4: [],     // Thursday is default rest
+      },
+      routines: [
+        { id: 'r4', name: 'جلسه چهارم' },
+      ],
+      dayPlan: {},
+    }
+
+    it('returns false when no dayPlan override exists for Wednesday', () => {
+      const wedIso = '2026-11-04' // Wednesday
+      expect(isDayPlanOverridden(basePlanState, wedIso)).toBe(false)
+    })
+
+    it('returns false when dayPlan assigns the routine that is ALREADY default for Wednesday', () => {
+      const wedIso = '2026-11-04'
+      const stateWithMatchingDayPlan = {
+        ...basePlanState,
+        dayPlan: {
+          [wedIso]: 'r4', // same as S.week[3]
+        },
+      }
+      expect(isDayPlanOverridden(stateWithMatchingDayPlan, wedIso)).toBe(false)
+    })
+
+    it('returns true when dayPlan changes Wednesday from scheduled to rest', () => {
+      const wedIso = '2026-11-04'
+      const stateWithRestOverride = {
+        ...basePlanState,
+        dayPlan: {
+          [wedIso]: 'rest',
+        },
+      }
+      expect(isDayPlanOverridden(stateWithRestOverride, wedIso)).toBe(true)
+    })
+
+    it('returns true when dayPlan assigns a routine to Thursday (which was default rest)', () => {
+      const thuIso = '2026-11-05' // Thursday
+      const stateWithThuOverride = {
+        ...basePlanState,
+        dayPlan: {
+          [thuIso]: 'r4',
+        },
+      }
+      expect(isDayPlanOverridden(stateWithThuOverride, thuIso)).toBe(true)
+    })
   })
 })

@@ -22,6 +22,7 @@ export default function HrvTrendCard({
 
   // Fallback demo data from helper or real backend telemetry records
   const points = useMemo(() => {
+    if (!hasData) return []
     if (Array.isArray(telemetryRecords) && telemetryRecords.length >= 3 && range === 'week') {
       return telemetryRecords.slice(-7).map((r, idx) => {
         const val = Math.round(r.rmssd || r.value || 58)
@@ -69,9 +70,7 @@ export default function HrvTrendCard({
             <h3 className="text-xs sm:text-sm font-black text-[var(--label)] m-0 truncate">
               {isFa ? 'تغییرپذیری ضربان قلب (HRV)' : 'Heart Rate Variability'}
             </h3>
-            <span className="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 shrink-0">
-              RMSSD
-            </span>
+         
           </div>
 
           {/* Mode Switcher: Nightly vs Daily - no icons to maximize space */}
@@ -101,12 +100,8 @@ export default function HrvTrendCard({
           </div>
         </div>
 
-        {/* Subtitle row with Range Tabs (max 3 tabs: هفته, ماه, ۶ ماه) */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="text-[10px] sm:text-[11px] text-[var(--label-2)] truncate min-w-0">
-            {isFa ? 'سنجش تعادل سیستم عصبی خودمختار و ریکاوری' : 'Autonomic CNS balance & readiness'}
-          </div>
-
+        {/* Range Tabs (max 3 tabs: هفته, ماه, ۶ ماه) */}
+        <div className="flex items-center justify-end gap-2">
           <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] shrink-0">
             {[
               { id: 'week', labelFa: 'هفته', labelEn: 'Week' },
@@ -190,9 +185,6 @@ export default function HrvTrendCard({
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: hasData ? activeStatus.tone : '#94A3B8' }} />
               <span>{hasData ? (isFa ? activeStatus.labelFa : activeStatus.labelEn) : (isFa ? 'بدون داده' : 'No Data')}</span>
             </div>
-            <span className="text-[9px] sm:text-[10px] text-[var(--label-2)] font-medium whitespace-nowrap">
-              {isFa ? `بیس‌لاین: ${toPersianDigits(baselineMs)} ms` : `Base: ${baselineMs} ms`}
-            </span>
           </div>
         </div>
       </div>
@@ -237,9 +229,13 @@ export default function HrvTrendCard({
             <Icon name="sparkles" size={13} />
           </span>
           <p className="text-[11px] text-[var(--label)] truncate m-0 font-medium">
-            {isFa
-              ? 'تنوع ضربان قلب شبانه نشان‌دهنده فعالیت بهینه عصب واگ و ریکاوری باکیفیت است.'
-              : 'Nighttime RMSSD indicates optimal parasympathetic tone and high recovery capacity.'}
+            {!hasData || chartData.length === 0
+              ? (isFa
+                  ? 'برای تحلیل هوشمند تنوع ضربان (HRV)، نیاز به ثبت داده‌های پیوسته است.'
+                  : 'Continuous monitoring is required for HRV analysis.')
+              : (isFa
+                  ? 'تنوع ضربان قلب شبانه نشان‌دهنده فعالیت بهینه عصب واگ و ریکاوری باکیفیت است.'
+                  : 'Nighttime RMSSD indicates optimal parasympathetic tone and high recovery capacity.')}
           </p>
         </div>
         <Icon name="chevronLeft" size={14} className="text-[var(--label-2)] shrink-0" />

@@ -3,6 +3,8 @@
  * Derived from Health Connect & Wearable wrist temperature sensors.
  */
 
+import { wrapHour, formatClockHour } from '../sample-clock-window.js'
+
 export const TEMPERATURE_STATUSES = {
   stable: {
     id: 'stable',
@@ -63,34 +65,34 @@ export const TEMPERATURE_DAY_EVENTS = [
     id: 'sleep',
     titleFa: 'خواب شبانه (اتساع عروقی)',
     titleEn: 'Sleep (Vasodilation)',
-    timeRangeFa: '۰۳:۰۰ - ۱۰:۱۲',
-    timeRangeEn: '03:00 - 10:12',
+    timeRangeFa: '۰۰:۰۰ - ۰۲:۱۵',
+    timeRangeEn: '00:00 - 02:15',
     deltaLabel: '+۰٫۲۸ °C',
     color: '#6B2DEC',
-    startHour: 3,
-    endHour: 10.2
+    startHour: 0,
+    endHour: 2.25
   },
   {
     id: 'exercise',
     titleFa: 'تمرین ورزشی (جریان خون پوستی)',
     titleEn: 'Workout (Skin Perfusion)',
-    timeRangeFa: '۱۲:۰۰ - ۱۵:۰۰',
-    timeRangeEn: '12:00 - 15:00',
+    timeRangeFa: '۰۲:۴۵ - ۰۴:۱۵',
+    timeRangeEn: '02:45 - 04:15',
     deltaLabel: '+۰٫۸۵ °C',
     color: '#4DCE7C',
-    startHour: 12,
-    endHour: 15
+    startHour: 2.75,
+    endHour: 4.25
   },
   {
     id: 'stress',
     titleFa: 'فشار کاری و استرس روزمره',
     titleEn: 'Mental Stress & Vasoconstriction',
-    timeRangeFa: '۱۷:۳۰ - ۱۸:۰۰',
-    timeRangeEn: '17:30 - 18:00',
+    timeRangeFa: '۰۴:۴۵ - ۰۵:۳۰',
+    timeRangeEn: '04:45 - 05:30',
     deltaLabel: '-۰٫۳۵ °C',
     color: '#639CF8',
-    startHour: 17.5,
-    endHour: 18
+    startHour: 4.75,
+    endHour: 5.5
   }
 ]
 
@@ -116,37 +118,36 @@ export const TEMPERATURE_EDUCATIONAL_POINTS = [
 ]
 
 /**
- * Generates a consistent 24-hour timeline of temperature deviations
+ * Generates a consistent 6-hour timeline of temperature deviations (48 fine steps)
  */
-export function generateDailyTemperatureSeries(seed = 42, targetDelta = 0.2) {
-  const points = []
-  // 48 steps for 24 hours (every 30 min)
+export function generateDailyTemperatureSeries(seed = 42, targetDelta = 0.2) {  const points = []
+  // 48 steps for 6 hours (every 7.5 min: 00:00 to 06:00)
   for (let step = 0; step < 48; step++) {
-    const hour = step * 0.5
+    const hour = (step / 47) * 6
     const hourInt = Math.floor(hour)
-    const minInt = (hour % 1) * 60
+    const minInt = Math.floor((hour % 1) * 60)
     const timeStr = `${String(hourInt).padStart(2, '0')}:${String(minInt).padStart(2, '0')}`
 
-    const isSleep = hour >= 2.5 && hour <= 9.5
-    const isExercise = hour >= 12.0 && hour <= 14.5
-    const isStress = hour >= 17.5 && hour <= 18.0
+    const isSleep = hour >= 0.5 && hour <= 2.25
+    const isExercise = hour >= 2.75 && hour <= 4.25
+    const isStress = hour >= 4.75 && hour <= 5.5
 
     // Circadian model
     let delta = 0
     if (isSleep) {
       // Warmest at night (heat dump)
-      const progress = (hour - 2.5) / 7.0
+      const progress = (hour - 0.5) / 1.75
       delta = targetDelta + 0.28 * Math.sin(Math.PI * progress) + ((step % 3) * 0.04 - 0.06)
     } else if (isExercise) {
       // High exertion rise
-      const progress = (hour - 12.0) / 2.5
+      const progress = (hour - 2.75) / 1.5
       delta = 0.65 + 0.45 * Math.sin(Math.PI * progress)
     } else if (isStress) {
       // Mild drop due to peripheral vasoconstriction
       delta = -0.32
     } else {
       // Daytime natural baseline
-      const wakingProgress = (hour - 9.5) / 14.5
+      const wakingProgress = hour / 6
       delta = -0.15 + 0.25 * Math.sin(Math.PI * wakingProgress) + ((step % 4) * 0.03 - 0.04)
     }
 
@@ -165,6 +166,50 @@ export function generateDailyTemperatureSeries(seed = 42, targetDelta = 0.2) {
       isAlert: Math.abs(clampedDelta) >= 1.0
     })
   }
+  return points
+}
+
+function sampleTemperatureAt(source, domainHour) {
+  const pos = Math.max(0, Math.min(source.length - 1, (domainHour / 6) * (source.length - 1)))
+  const lo = Math.floor(pos)
+  const hi = Math.min(source.length - 1, lo + 1)
+  const t = pos - lo
+  const a = source[lo]
+  const b = source[hi]
+  const delta = Number((a.delta + (b.delta - a.delta) * t).toFixed(2))
+  const absTemp = Number((a.absTemp + (b.absTemp - a.absTemp) * t).toFixed(2))
+  return {
+    ...a,
+    delta,
+    absTemp,
+    isAlert: Math.abs(delta) >= 1
+  }
+}
+
+/**
+ * 5-minute slice of the 6h circadian curve that ends at the phone clock.
+ * The curve is compressed into the window's data span (last 3 hours) and
+ * reported with a window-relative `hour`.
+ */
+export function generateWindowedTemperatureSeries({ seed = 42, targetDelta = 0.2, window } = {}) {
+  if (!window) return []
+  const source = generateDailyTemperatureSeries(seed, targetDelta)
+  const slotsPerHour = 12
+  const slots = Math.round(window.dataHours * slotsPerHour)
+  const points = []
+
+  for (let i = 0; i <= slots; i++) {
+    const hour = i / slotsPerHour
+    const src = sampleTemperatureAt(source, (hour / window.dataHours) * 6)
+    const time = formatClockHour(window.startHour + hour, { persian: false })
+    points.push({
+      ...src,
+      hour,
+      clockHour: wrapHour(window.startHour + hour),
+      time
+    })
+  }
+
   return points
 }
 
@@ -229,14 +274,16 @@ export function generatePeriodTemperatureData(period = 'weekly', isNightOnly = f
 /**
  * Resolves comprehensive temperature data combining live/backend telemetry with fallbacks
  */
-export function resolveTemperatureData({ telemetry, currentIso } = {}) {
+export function resolveTemperatureData({ telemetry, currentIso, clockWindow } = {}) {
   const baselineCelsius = 36.6
   const hasTelemetry = telemetry?.skinTemperature?.hasData && telemetry?.skinTemperature?.deltaCelsius != null
   const deltaCelsius = hasTelemetry ? telemetry.skinTemperature.deltaCelsius : 0.2
   const status = getTemperatureStatus(deltaCelsius)
   const currentTemp = Number((baselineCelsius + deltaCelsius).toFixed(1))
 
-  const dailySeries = generateDailyTemperatureSeries(42, deltaCelsius)
+  const dailySeries = clockWindow
+    ? generateWindowedTemperatureSeries({ targetDelta: deltaCelsius, window: clockWindow })
+    : generateDailyTemperatureSeries(42, deltaCelsius)
   const nightReadings = dailySeries.filter(p => p.isSleep)
   const dayReadings = dailySeries.filter(p => !p.isSleep)
 
@@ -261,6 +308,7 @@ export function resolveTemperatureData({ telemetry, currentIso } = {}) {
     baselineDiff,
     dailySeries,
     events: TEMPERATURE_DAY_EVENTS,
-    educationalPoints: TEMPERATURE_EDUCATIONAL_POINTS
+    educationalPoints: TEMPERATURE_EDUCATIONAL_POINTS,
+    clockWindow: clockWindow || null
   }
 }

@@ -7,13 +7,18 @@ import {
   DELBAND_TIMELINE_DEMO,
   getHeartZone,
 } from '../../lib/heart/heart-helper.js'
+import {
+  buildWindowTicks,
+  formatClockHour,
+  rebaseWindowEvents,
+  windowPct
+} from '../../lib/sample-clock-window.js'
 
 export default function HeartRateTimelineCard({
   currentBpm = 74,
   restingBpm = 58,
-  minBpm = 52,
-  maxBpm = 148,
   telemetrySamples = null,
+  clockWindow = null,
   hasData = true,
   onInsightTap,
 }) {
@@ -32,7 +37,7 @@ export default function HeartRateTimelineCard({
       if (Array.isArray(telemetrySamples) && telemetrySamples.length >= 4) {
         // Group telemetry samples into hour segments
         return telemetrySamples.map((s, idx) => ({
-          hour: s.hour != null ? s.hour : (idx / (telemetrySamples.length - 1)) * 24,
+          hour: s.hour != null ? s.hour : (idx / (telemetrySamples.length - 1)) * 6,
           minBpm: s.minBpm || Math.max(45, s.bpm - 10),
           maxBpm: s.maxBpm || Math.min(180, s.bpm + 14),
           averageBpm: s.bpm || s.averageBpm || 72,
@@ -79,7 +84,17 @@ export default function HeartRateTimelineCard({
     })
   }, [range, telemetrySamples, demoData.samples])
 
-  const events = demoData.events
+  // Phone-clock sample windows squeeze the 6h sample clock into the 3h data span
+  const chartSamples = useMemo(() => {
+    if (!clockWindow || range !== 'day') return activeSamples
+    const scale = clockWindow.dataHours / 6
+    return activeSamples.map(s => ({ ...s, hour: s.hour * scale }))
+  }, [activeSamples, clockWindow, range])
+
+  const events = useMemo(() => {
+    const list = (hasData && chartSamples.length > 0) ? demoData.events : []
+    return rebaseWindowEvents(list, clockWindow)
+  }, [hasData, chartSamples.length, demoData.events, clockWindow])
 
   // Currently selected event
   const activeEvent = useMemo(() => {
@@ -87,13 +102,13 @@ export default function HeartRateTimelineCard({
   }, [events, selectedEventId])
 
   const highlightBands = useMemo(() => {
-    if (!activeEvent || range !== 'day') return []
+    if (!hasData || !activeEvent || range !== 'day') return []
     return [{
-      startPct: (activeEvent.startHour / 24) * 100,
-      endPct: (activeEvent.endHour / 24) * 100,
+      startPct: windowPct(activeEvent.startHour, clockWindow),
+      endPct: windowPct(activeEvent.endHour, clockWindow),
       color: activeEvent.color ? `${activeEvent.color}25` : 'rgba(255, 54, 54, 0.15)'
     }]
-  }, [activeEvent, range])
+  }, [hasData, activeEvent, range, clockWindow])
 
   // Display metrics
   const displayBpm = !hasData
@@ -105,18 +120,26 @@ export default function HeartRateTimelineCard({
   const displayTimeRange = !hasData
     ? (isFa ? 'داده‌ای ثبت نشده است' : 'No recorded telemetry')
     : selectedSample
-    ? `${toPersianDigits(Math.floor(selectedSample.hour))}:۰۰ - ${toPersianDigits(Math.floor(selectedSample.hour) + 1)}:۰۰`
+    ? (clockWindow
+        ? formatClockHour(clockWindow.startHour + selectedSample.hour)
+        : `${toPersianDigits(Math.floor(selectedSample.hour))}:۰۰ - ${toPersianDigits(Math.floor(selectedSample.hour) + 1)}:۰۰`)
     : (activeEvent ? activeEvent.timeRangeLabel : demoData.timeRangeLabel)
 
   const chartData = useMemo(() => {
-    return activeSamples.map(sample => ({
+    return chartSamples.map(sample => ({
       value: sample.averageBpm,
       minBpm: sample.minBpm,
       maxBpm: sample.maxBpm,
       hour: sample.hour,
       label: sample.label,
+      ...(clockWindow
+        ? {
+            time: formatClockHour(clockWindow.startHour + sample.hour, { persian: false }),
+            persianTime: formatClockHour(clockWindow.startHour + sample.hour)
+          }
+        : {})
     }))
-  }, [activeSamples])
+  }, [chartSamples, clockWindow])
 
   return (
     <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-xs text-start">
@@ -152,9 +175,6 @@ export default function HeartRateTimelineCard({
               </button>
             ))}
           </div>
-        </div>
-        <div className="text-[10px] sm:text-[11px] text-[var(--label-2)] truncate">
-          {isFa ? 'آخرین ثبت در ۱۲:۴۵ · پایش ۲۴ ساعته' : 'Last recorded at 12:45 · 24h telemetry'}
         </div>
       </div>
 
@@ -231,19 +251,7 @@ export default function HeartRateTimelineCard({
                   {activeEvent.timeRangeLabel}
                 </span>
               </>
-            ) : (
-              <>
-                <div className="px-2 py-0.5 rounded-lg sm:rounded-xl bg-[var(--surface-1)] dark:bg-slate-800/80 border border-[var(--border)] text-[10px] sm:text-[11px] font-bold text-[var(--label)] shadow-xs whitespace-nowrap">
-                  {minBpm != null && maxBpm != null
-                    ? (isFa ? `${toPersianDigits(minBpm)} تا ${toPersianDigits(maxBpm)}` : `${minBpm} - ${maxBpm}`)
-                    : (isFa ? 'پایش فعال' : 'Active')}
-                  <span className="text-[9px] text-[var(--label-2)] ms-1">bpm</span>
-                </div>
-                <span className="text-[9px] sm:text-[10px] text-[var(--label-2)] font-medium whitespace-nowrap">
-                  {restingBpm != null ? (isFa ? `استراحت: ${toPersianDigits(restingBpm)} bpm` : `Rest: ${restingBpm} bpm`) : ''}
-                </span>
-              </>
-            )}
+            ) : null}
           </div>
         </div>
       </div>
@@ -270,14 +278,16 @@ export default function HeartRateTimelineCard({
         highlightBands={highlightBands}
         xTicks={
           range === 'day'
-            ? ['۰۰:۰۰', '۰۶:۰۰', '۱۲:۰۰', '۱۸:۰۰', '۲۴:۰۰']
-            : activeSamples.map(s => s.label)
+            ? (buildWindowTicks(clockWindow) || ['۰۰:۰۰', '۰۱:۰۰', '۰۲:۰۰', '۰۳:۰۰', '۰۴:۰۰', '۰۵:۰۰', '۰۶:۰۰'])
+            : chartSamples.map(s => s.label)
         }
         height={160}
         unit=" bpm"
         scrollable={range === 'day'}
         minWidth={580}
-        onPointSelect={(data, idx) => setSelectedSample(activeSamples[idx])}
+        xDomain={clockWindow && range === 'day' ? { start: 0, end: clockWindow.spanHours } : null}
+        focusRange={highlightBands[0] ?? null}
+        onPointSelect={(data, idx) => setSelectedSample(chartSamples[idx])}
         selectedPoint={selectedSample ? { value: selectedSample.averageBpm } : null}
         emptyText={isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No biometric samples recorded'}
       >
@@ -286,8 +296,8 @@ export default function HeartRateTimelineCard({
             {/* Event guides & top event badge icons */}
             {range === 'day' &&
               events.map(ev => {
-                const startPct = (ev.startHour / 24) * 100
-                const endPct = (ev.endHour / 24) * 100
+                const startPct = windowPct(ev.startHour, clockWindow)
+                const endPct = windowPct(ev.endHour, clockWindow)
                 const startX = valToX(startPct)
                 const endX = valToX(endPct)
                 const isSelected = selectedEventId === ev.kind
@@ -337,10 +347,12 @@ export default function HeartRateTimelineCard({
 
                       {/* Centered Vector Icon */}
                       {ev.kind === 'sleep' && (
-                        <path
-                          d="M2.5 -3.5 A4.2 4.2 0 0 1 -2 2.8 A4.5 4.5 0 1 1 2.5 -3.5 Z"
-                          fill={isSelected ? '#FFFFFF' : ev.color}
-                        />
+                        <g transform="translate(-6, -6) scale(0.5)">
+                          <path
+                            d="M19.4 14.2A7.8 7.8 0 0 1 9.8 4.6a8.2 8.2 0 1 0 9.6 9.6Z"
+                            fill={isSelected ? '#FFFFFF' : ev.color}
+                          />
+                        </g>
                       )}
                       {ev.kind === 'exercise' && (
                         <g transform="translate(-6, -6) scale(0.5)">
@@ -399,7 +411,7 @@ export default function HeartRateTimelineCard({
 
             {/* Range Pillars for min/max BPM per sample */}
             {coords.map((c, idx) => {
-              const sample = activeSamples[idx]
+              const sample = chartSamples[idx]
               if (!sample) return null
               const topY = valToY(sample.maxBpm)
               const bottomY = valToY(sample.minBpm)
@@ -538,9 +550,13 @@ export default function HeartRateTimelineCard({
           <Icon name="chat" size={14} />
         </div>
         <p className="flex-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed m-0">
-          {demoData.insightText || (isFa
-            ? 'تغییرات ضربان در ۲۴ ساعت گذشته با الگوی خواب و تمرین انطباق کامل داشته و هیچ نشانه غیرطبیعی از شوک یا آریتمی مشاهده نشد.'
-            : 'Heart rate trends align with circadian rhythm, displaying healthy nocturnal drop and adaptive exercise peaks.')}
+          {!hasData || activeSamples.length === 0
+            ? (isFa
+                ? 'برای تحلیل هوشمند و بررسی همبستگی ضربان با خواب و استرس، نیاز به ثبت داده‌های تله‌متری است.'
+                : 'Record telemetry to generate AI insights on heart rate, sleep and stress correlations.')
+            : demoData.insightText || (isFa
+                ? 'تغییرات ضربان در ۲۴ ساعت گذشته با الگوی خواب و تمرین انطباق کامل داشته و هیچ نشانه غیرطبیعی از شوک یا آریتمی مشاهده نشد.'
+                : 'Heart rate trends align with circadian rhythm, displaying healthy nocturnal drop and adaptive exercise peaks.')}
         </p>
         <div className="text-rose-500 shrink-0 mt-0.5">
           <Icon name="sparkles" size={15} />

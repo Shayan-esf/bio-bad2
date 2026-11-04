@@ -1,8 +1,11 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import { workoutDetailSheet } from '@app/sheets.jsx'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import { workoutDetailSheet, dayOverrideSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function HeroActions({ isFa, isActive, isDone, hasPlanned, isSubstituted, substitution, onToday, nav }) {
+  const isRest = !isActive && !isDone && !hasPlanned && !isSubstituted
+
   return (
     <>
       {/* Primary CTA Button - Strictly follows the theme color tokens */}
@@ -35,17 +38,17 @@ export default function HeroActions({ isFa, isActive, isDone, hasPlanned, isSubs
                   ? (isFa ? 'مشاهده تمرین انجام‌شده' : t('View completed workout'))
                   : hasPlanned
                     ? (isFa ? 'شروع تمرین' : t('Start workout'))
-                    : (isFa ? 'انتخاب روتین و شروع تمرین' : t('Pick routine & start'))}
+                    : (isFa ? 'انتخاب روتین و شروع تمرین' : t('Choose routine & start workout'))}
           </span>
         </button>
       </div>
 
-      {/* Door to choose different workout when session is not running */}
-      {!isActive && (
+      {/* Door to choose different workout when session is not running and not a rest day */}
+      {!isActive && !isRest && (
         <div className="mt-2.5 text-center">
           <button
             type="button"
-            onClick={() => nav('/workout')}
+            onClick={() => dayOverrideSheet(todayISO())}
             className="text-xs font-semibold text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer py-1 px-2.5 rounded-lg hover:bg-[var(--surface-2)]"
           >
             {t('Choose a different workout')}

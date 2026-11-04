@@ -48,7 +48,8 @@ export default function BiometricTimelineChart({
   areaBaseline = null,       // Value (e.g. 0) where area fill baseline cuts off
   highlightBands = [],       // [{ startPct, endPct, color, opacity }]
   pulseLastPoint = false,
-  xTicks = ['۰۰:۰۰', '۰۶:۰۰', '۱۲:۰۰', '۱۸:۰۰', '۲۴:۰۰'],
+  xTicks = ['۰۰:۰۰', '۰۱:۰۰', '۰۲:۰۰', '۰۳:۰۰', '۰۴:۰۰', '۰۵:۰۰', '۰۶:۰۰'],
+  xDomain = null,             // { start, end }: place points by their `hour` instead of spreading data edge-to-edge
   selectedPoint = null,
   onPointSelect = null,
   height = 145,
@@ -61,7 +62,8 @@ export default function BiometricTimelineChart({
   scrollable = null,         // true | false | null (auto-enabled when dense/timeline series)
   minWidth = 560,            // Minimum width for scrollable canvas
   initialScroll = 'end',     // 'end' | 'start' | 'none'
-  scrollRatio = null         // 0..1 to smoothly position scroll viewport
+  scrollRatio = null,        // 0..1 to smoothly position scroll viewport
+  focusRange = null          // { startPct, endPct } interval to bring into view
 }) {
   const scrollWrapperRef = useRef(null)
   const containerRef = useRef(null)
@@ -118,6 +120,22 @@ export default function BiometricTimelineChart({
       })
     }
   }, [scrollRatio, isScrollable])
+
+  // Scroll the viewport so a selected interval (event card tap) is centered
+  const focusStartPct = focusRange?.startPct
+  const focusEndPct = focusRange?.endPct
+  useEffect(() => {
+    if (focusStartPct == null || !scrollWrapperRef.current || !isScrollable) return
+    const el = scrollWrapperRef.current
+    if (el.scrollWidth <= el.clientWidth) return
+    const viewFrac = el.clientWidth / el.scrollWidth
+    const midPct = (focusStartPct + (focusEndPct ?? focusStartPct)) / 2
+    const ratio = Math.max(0, Math.min(1, (midPct / 100 - viewFrac / 2) / (1 - viewFrac)))
+    el.scrollTo({
+      left: (el.scrollWidth - el.clientWidth) * ratio,
+      behavior: 'smooth'
+    })
+  }, [focusStartPct, focusEndPct, isScrollable, width])
   const H = height || 145
   const hasYLabels = guidelines.length > 0 || (baseline && baseline.label)
   const plotLeft = hasYLabels ? 38 : 14
@@ -132,21 +150,30 @@ export default function BiometricTimelineChart({
   const valToX = (pct) => plotLeft + (plotWidth * pct) / 100
 
   // Map data to plot coordinates
+  const hasXDomain = Boolean(
+    xDomain && Number.isFinite(xDomain.start) && Number.isFinite(xDomain.end) && xDomain.end > xDomain.start
+  )
   const coords = useMemo(() => {
     if (!data || !data.length) return []
     return data.map((d, i) => {
-      const x = data.length <= 1
-        ? (plotLeft + plotRight) / 2
-        : plotLeft + (plotWidth * i) / (data.length - 1)
+      const dataObj = typeof d === 'object' ? d : { value: d }
+      let x
+      if (hasXDomain && Number.isFinite(dataObj.hour)) {
+        const normX = (dataObj.hour - xDomain.start) / (xDomain.end - xDomain.start)
+        x = plotLeft + plotWidth * Math.max(0, Math.min(1, normX))
+      } else {
+        x = data.length <= 1
+          ? (plotLeft + plotRight) / 2
+          : plotLeft + (plotWidth * i) / (data.length - 1)
+      }
       const val = typeof d === 'number'
         ? d
         : (d.value ?? d.delta ?? d.bpm ?? d.averageBpm ?? d.hrvMs ?? d.spo2 ?? 0)
       const normY = Math.max(0, Math.min(1, (val - minVal) / scaleRange))
       const y = plotBottom - normY * plotHeight
-      const dataObj = typeof d === 'object' ? d : { value: d }
       return { x, y, data: dataObj, index: i, val }
     })
-  }, [data, minVal, scaleRange, plotLeft, plotRight, plotWidth, plotBottom, plotHeight])
+  }, [data, minVal, scaleRange, plotLeft, plotRight, plotWidth, plotBottom, plotHeight, hasXDomain, xDomain])
 
   const pathD = useMemo(() => toSmoothPath(coords), [coords])
 
@@ -437,7 +464,7 @@ export default function BiometricTimelineChart({
         )}
 
         {/* Highlight Bands (Sleep, Workout, Stress) */}
-        {highlightBands.map((band, idx) => {
+        {coords.length > 0 && highlightBands.map((band, idx) => {
           const bandX = plotLeft + (plotWidth * (band.startPct || 0)) / 100
           const bandW = Math.max(2, (plotWidth * ((band.endPct || 100) - (band.startPct || 0))) / 100)
           return (
@@ -454,23 +481,40 @@ export default function BiometricTimelineChart({
           )
         })}
 
-        {/* Subtle Vertical 6-Hour Dividers */}
+        {/* Subtle Vertical 1-Hour Dividers & 30-Min Minor Ticks */}
         {xTicks.map((tick, i) => {
           const x = xTicks.length <= 1
             ? (plotLeft + plotRight) / 2
             : plotLeft + (plotWidth * i) / (xTicks.length - 1)
+          const nextX = i < xTicks.length - 1
+            ? plotLeft + (plotWidth * (i + 1)) / (xTicks.length - 1)
+            : null
+          const midX = nextX != null ? (x + nextX) / 2 : null
+
           return (
-            <line
-              key={`x-v-div-${i}`}
-              x1={x}
-              y1={plotTop}
-              x2={x}
-              y2={plotBottom}
-              stroke="currentColor"
-              strokeOpacity="0.07"
-              strokeDasharray="2 3"
-              strokeWidth="0.8"
-            />
+            <g key={`x-v-div-${i}`}>
+              <line
+                x1={x}
+                y1={plotTop}
+                x2={x}
+                y2={plotBottom}
+                stroke="currentColor"
+                strokeOpacity="0.08"
+                strokeDasharray="2 3"
+                strokeWidth="0.8"
+              />
+              {midX != null && (
+                <line
+                  x1={midX}
+                  y1={plotBottom - 4}
+                  x2={midX}
+                  y2={plotBottom}
+                  stroke="currentColor"
+                  strokeOpacity="0.18"
+                  strokeWidth="0.75"
+                />
+              )}
+            </g>
           )
         })}
 
@@ -521,7 +565,7 @@ export default function BiometricTimelineChart({
         )}
 
         {/* Custom Child Elements (Event markers, bands, pillars) */}
-        {typeof children === 'function'
+        {coords.length > 0 && (typeof children === 'function'
           ? children({
               coords,
               plotLeft,
@@ -535,7 +579,7 @@ export default function BiometricTimelineChart({
               activePoint,
               isAlertVal
             })
-          : children}
+          : children)}
 
         {/* Active Crosshair Line (Only during hover/scrubbing) */}
         {hoverTarget && (

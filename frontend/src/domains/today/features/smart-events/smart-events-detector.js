@@ -230,8 +230,8 @@ export function detectTodayEvents({
           descEn: `No weight logged for ${daysSinceWeight} days. Regular weighing improves progress tracking accuracy.`,
           actionLabelFa: weightRule?.actionLabelFa || 'ثبت وزن جدید',
           actionLabelEn: 'Log Weight',
-          route: weightRule?.route || '/weight',
-          actionType: 'route',
+          route: weightRule?.route || '/weight-trend',
+          actionType: 'weight',
         })
       }
     } else if ((S?.workouts || []).length >= 2) {
@@ -247,8 +247,8 @@ export function detectTodayEvents({
         descEn: 'Log your baseline bodyweight for precise calorie expenditure and analytics.',
         actionLabelFa: 'ثبت وزن',
         actionLabelEn: 'Log Weight',
-        route: '/weight',
-        actionType: 'route',
+        route: '/weight-trend',
+        actionType: 'weight',
       })
     }
   }
@@ -359,7 +359,7 @@ export function detectTodayEvents({
           descEn: `Only ${hyd.totalMl} ml of water logged today. Hydration prevents muscle cramping and fatigue.`,
           actionLabelFa: waterRule?.actionLabelFa || 'ثبت سریع آب',
           actionLabelEn: 'Log Water',
-          route: waterRule?.route || '/water',
+          route: waterRule?.route || '/hydration',
           actionType: 'route',
         })
       }

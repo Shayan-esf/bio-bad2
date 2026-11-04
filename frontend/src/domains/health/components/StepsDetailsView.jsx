@@ -170,12 +170,21 @@ export default function StepsDetailsView() {
     )
 
     // Build week bars from last 7 records or fallback
+    const emptyWeekBars = [
+      { label: 'ش', steps: 0 },
+      { label: 'ی', steps: 0 },
+      { label: 'د', steps: 0 },
+      { label: 'س', steps: 0 },
+      { label: 'چ', steps: 0 },
+      { label: 'پ', steps: 0 },
+      { label: 'ج', steps: 0 },
+    ]
     const weekBars = records.length >= 7
       ? records.slice(-7).map((r) => ({
           label: r.date.slice(8),
           steps: r.steps,
         }))
-      : HEALTH_SAMPLE_STEPS_DETAIL.weekBars
+      : (hasData ? HEALTH_SAMPLE_STEPS_DETAIL.weekBars : emptyWeekBars)
 
     return {
       hasData,
@@ -187,9 +196,9 @@ export default function StepsDetailsView() {
       cadence,
       weekBars,
       trendSeries: {
-        week: weekBars,
-        month: HEALTH_SAMPLE_STEPS_DETAIL.monthBars,
-        sixMonths: HEALTH_SAMPLE_STEPS_DETAIL.sixMonthsBars,
+        week: hasData ? weekBars : [],
+        month: hasData ? HEALTH_SAMPLE_STEPS_DETAIL.monthBars : [],
+        sixMonths: hasData ? HEALTH_SAMPLE_STEPS_DETAIL.sixMonthsBars : [],
       },
     }
   }, [effectiveMode, latestData, stepsRecords, currentIso])

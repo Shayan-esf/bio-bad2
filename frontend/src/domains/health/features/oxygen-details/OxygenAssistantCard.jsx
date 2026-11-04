@@ -11,13 +11,21 @@ import Icon from '@shared/ui/Icon.jsx'
 export default function OxygenAssistantCard({
   avgSpo2 = 93,
   minSpo2 = 86,
-  insight = null
+  insight = null,
+  hasData = true,
 }) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
 
-  const messageTitle = isFa ? 'اکسیژن خونت در محدوده خوبه' : 'Blood oxygen in healthy range'
-  const messageBody = insight || (isFa
+  const messageTitle = !hasData
+    ? (isFa ? 'نیاز به ثبت داده اکسیژن' : 'Oxygen Data Required')
+    : (isFa ? 'اکسیژن خونت در محدوده خوبه' : 'Blood oxygen in healthy range')
+
+  const messageBody = !hasData
+    ? (isFa
+        ? 'برای تحلیل هوشمند اشباع اکسیژن و پایش تهویه تنفسی، نیاز به ثبت داده‌های مداوم پایشگر است.'
+        : 'Continuous monitoring is required to generate blood oxygen and respiration insights.')
+    : insight || (isFa
     ? 'اکسیژن خونت بیشتر روز در محدوده مناسب بوده؛ افت کوتاه صبح دوباره به سطح قبلی برگشته.'
     : 'Oxygen saturation tracked optimal baselines; brief morning dip recovered promptly.')
 
@@ -78,13 +86,13 @@ export default function OxygenAssistantCard({
           <div className="px-2.5 py-1 rounded-xl bg-[#EDF8FF] dark:bg-sky-950/40 text-[#1976B5] dark:text-sky-300 text-[10.5px] font-bold flex items-center gap-1.5 border border-sky-200/40 dark:border-sky-800/30">
             <span className="w-1.5 h-1.5 rounded-full bg-[#41B0F1] shrink-0" />
             <span>{isFa ? 'میانگین:' : 'Average:'}</span>
-            <span className="font-mono">{toPersianDigits(avgSpo2)}٪</span>
+            <span className="font-mono">{!hasData || avgSpo2 == null ? '--' : `${toPersianDigits(avgSpo2)}٪`}</span>
           </div>
 
           <div className="px-2.5 py-1 rounded-xl bg-[#EDF8FF] dark:bg-sky-950/40 text-[#1976B5] dark:text-sky-300 text-[10.5px] font-bold flex items-center gap-1.5 border border-sky-200/40 dark:border-sky-800/30">
             <span className="w-1.5 h-1.5 rounded-full bg-[#41B0F1] shrink-0" />
             <span>{isFa ? 'کمینه:' : 'Minimum:'}</span>
-            <span className="font-mono">{toPersianDigits(minSpo2)}٪</span>
+            <span className="font-mono">{!hasData || minSpo2 == null ? '--' : `${toPersianDigits(minSpo2)}٪`}</span>
           </div>
         </div>
       </div>

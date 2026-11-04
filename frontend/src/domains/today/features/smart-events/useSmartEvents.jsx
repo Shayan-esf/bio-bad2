@@ -5,6 +5,7 @@ import { todayISO } from '@shared/lib/i18n/format.js'
 import { detectTodayEvents } from './smart-events-detector.js'
 import { api } from '@shared/api/api.js'
 import { useUI } from '@store/ui/useUI.js'
+import { bwSheet } from '@app/sheets.jsx'
 import WorkoutRoutinePreviewSheet from './WorkoutRoutinePreviewSheet.jsx'
 
 export function useSmartEvents({
@@ -98,6 +99,14 @@ export function useSmartEvents({
           }}
         />
       ))
+    } else if (
+      currentEvent.actionType === 'weight' ||
+      currentEvent.category === 'weight' ||
+      currentEvent.id === 'weight_overdue' ||
+      currentEvent.id === 'weight_initial' ||
+      currentEvent.route === '/weight'
+    ) {
+      bwSheet()
     } else if (currentEvent.route) {
       nav(currentEvent.route)
     }

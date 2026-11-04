@@ -147,6 +147,7 @@ const TAGS = {
   content: { title: 'Content', side: 'Articles, changelog, banners' },
   billing: { title: 'Billing', side: 'Coupons & subscriptions' },
   catalogue: { title: 'Catalogue', side: 'Exercises & seeded routines' },
+  telegram: { title: 'Telegram', side: 'The athlete bot&rsquo;s mirror' },
 }
 
 // "Admin: list all users" → "List all users": the section heading and the ADMIN

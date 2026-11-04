@@ -8,13 +8,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { setsDone } from '@domains/workout/lib/history/history.js'
+import { findRoutineSubstitution, workoutMatchesRoutine } from '@domains/today/features/week-strip/lib/routine-substitution.js'
 
 export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }) => {
-    const hasWorkout = rs && rs.length > 0
-    const primaryRoutine = hasWorkout ? rs[0] : null
-    const isCardio = checkCardio(primaryRoutine)
-    const isWarmup = checkWarmup(primaryRoutine)
-
     const st = S || useStore.getState?.()?.S
     const ws = isFa && st?.weekStart !== 0 ? SATURDAY : weekStartOf(st)
     const currentWeekStart = startOfWeek(todayISO(), ws)
@@ -27,7 +23,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
     const workoutsOnDay = allWorkouts.filter(w => w?.d === dayIso)
     let completedWorkout = workoutsOnDay.length > 0 ? workoutsOnDay[workoutsOnDay.length - 1] : null
 
-    if (!completedWorkout && hasWorkout) {
+    if (!completedWorkout && rs && rs.length > 0) {
       const routineIds = new Set(rs.map(r => r.id))
       completedWorkout = allWorkouts.slice().reverse().find(w => {
         if (!w?.d) return false
@@ -38,11 +34,76 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
       }) || null
     }
 
+    // --- Routine Substitution Detection ---
+    // Direction A: This day was scheduled for a routine, but that routine was completed on another day this week
+    const substitutionAsTarget = (!completedWorkout && rs && rs.length > 0)
+      ? findRoutineSubstitution({ S: st, iso: dayIso, routines: rs, wkStart: currentWeekStart })
+      : null
+
+    const substitutedDate = substitutionAsTarget?.substitutedIso
+      ? new Date(substitutionAsTarget.substitutedIso + 'T12:00:00')
+      : null
+    const substitutedDayName = substitutedDate ? t(DAYN[substitutedDate.getDay()]) : ''
+
+    // Direction B: A workout was completed on THIS day that substituted a routine originally planned for another day
+    let substitutionAsPerformer = null
+    if (completedWorkout) {
+      // 1. Check if any other weekday in this week has this workout as its substitution
+      for (let i = 0; i < 7; i++) {
+        const otherDate = new Date(currentWeekStart)
+        otherDate.setDate(currentWeekStart.getDate() + i)
+        const otherIso = isoOf(otherDate)
+        if (otherIso === dayIso) continue
+        const sub = findRoutineSubstitution({ S: st, iso: otherIso, wkStart: currentWeekStart })
+        if (sub && sub.substitutedIso === dayIso) {
+          const tWd = otherDate.getDay()
+          substitutionAsPerformer = {
+            ...sub,
+            targetWd: tWd,
+            targetDayName: t(DAYN[tWd]),
+          }
+          break
+        }
+      }
+
+      // 2. Fallback check: If completedWorkout matches a routine planned on another weekday in st.week
+      if (!substitutionAsPerformer) {
+        const matchedRoutine = (st?.routines || []).find(r => workoutMatchesRoutine(completedWorkout, r))
+        if (matchedRoutine && (!rs || !rs.some(r => r.id === matchedRoutine.id))) {
+          const originDayKey = Object.keys(st?.week || {}).find(wDay => {
+            const ids = [].concat(st.week[wDay] || [])
+            return ids.includes(matchedRoutine.id)
+          })
+          if (originDayKey !== undefined && Number(originDayKey) !== d) {
+            const tWd = Number(originDayKey)
+            substitutionAsPerformer = {
+              routine: matchedRoutine,
+              routineName: matchedRoutine.name,
+              targetWd: tWd,
+              targetDayName: t(DAYN[tWd]),
+              workout: completedWorkout,
+            }
+          }
+        }
+      }
+    }
+
+    // Effective routines to display for this day
+    const effectiveRs = (rs && rs.length > 0)
+      ? rs
+      : (substitutionAsPerformer?.routine ? [substitutionAsPerformer.routine] : [])
+
+    const hasWorkout = effectiveRs && effectiveRs.length > 0
+    const primaryRoutine = hasWorkout ? effectiveRs[0] : null
+    const isCardio = checkCardio(primaryRoutine)
+    const isWarmup = checkWarmup(primaryRoutine)
+
     const isCompleted = !!completedWorkout
+    const isCovered = isCompleted || !!substitutionAsTarget
     const color = isCardio ? 'mint' : isWarmup ? 'peach' : (primaryRoutine ? squircleColor(primaryRoutine) : 'slate')
 
-    const glowStyle = isCompleted
-      ? 'var(--glow-activity, #dcfce7)'
+    const glowStyle = isCovered
+      ? (substitutionAsTarget ? 'var(--glow-sleep, #f3e8ff)' : 'var(--glow-activity, #dcfce7)')
       : hasWorkout
       ? (isCardio
           ? 'var(--glow-activity, #dcfce7)'
@@ -56,8 +117,10 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
             }[color] || 'var(--glow-sleep, #f3e8ff)')
       : 'var(--glow-sleep, #f3e8ff)'
 
-    const cardBorderClass = isCompleted
-      ? 'border-emerald-500/40 dark:border-emerald-400/35 ring-1 ring-emerald-500/20 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.12)]'
+    const cardBorderClass = isCovered
+      ? (substitutionAsTarget
+          ? 'border-purple-500/40 dark:border-purple-400/35 ring-1 ring-purple-500/20 shadow-[0_4px_20px_-4px_rgba(168,85,247,0.12)]'
+          : 'border-emerald-500/40 dark:border-emerald-400/35 ring-1 ring-emerald-500/20 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.12)]')
       : hasWorkout
       ? (isCardio
           ? 'border-emerald-500/35 dark:border-emerald-400/30 ring-1 ring-emerald-500/15 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.08)]'
@@ -66,14 +129,23 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
           : 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]')
       : 'border-[var(--sep)] border-dashed opacity-85 hover:opacity-100 hover:border-blue-500/30'
 
-    // Formatted sub-text according to single vs multiple routines for tests & clarity
+    // Formatted sub-text according to substitution, single vs multiple routines
     let subText = ''
-    if (hasWorkout) {
-      if (rs.length === 1) {
+    if (substitutionAsTarget) {
+      subText = isFa
+        ? `${trRoutineName(primaryRoutine?.name || substitutionAsTarget.routineName)} در ${substitutedDayName} انجام شد`
+        : t('{0} was completed on {1}', trRoutineName(primaryRoutine?.name || substitutionAsTarget.routineName), substitutedDayName)
+    } else if (substitutionAsPerformer) {
+      const exLen = primaryRoutine?.ex?.length || 0
+      subText = isFa
+        ? `انجام‌شده به‌جای برنامه ${substitutionAsPerformer.targetDayName}${exLen > 0 ? ` · ${toPersianDigits(exLen)} حرکت` : ''}`
+        : t('Completed instead of {0}', substitutionAsPerformer.targetDayName)
+    } else if (hasWorkout) {
+      if (effectiveRs.length === 1) {
         const exLen = primaryRoutine?.ex?.length || 0
         subText = exLen > 0 ? exCount(exLen) : (isFa ? 'هنوز حرکتی اضافه نشده' : t('No exercises yet'))
       } else {
-        subText = tn('{0} routine', '{0} routines', rs.length)
+        subText = tn('{0} routine', '{0} routines', effectiveRs.length)
       }
     } else {
       subText = t('Rest day') + ' · ' + t('Tap to plan something')
@@ -81,11 +153,25 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
 
     const muscles = primaryRoutine ? routineMuscles(primaryRoutine) : []
 
+    const iconGradientClass = isCompleted
+      ? (substitutionAsPerformer
+          ? 'bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-purple-500/20'
+          : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/20')
+      : substitutionAsTarget
+      ? 'bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-purple-500/20'
+      : hasWorkout
+      ? (isCardio
+          ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/20'
+          : isWarmup
+          ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-amber-500/20'
+          : 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/20')
+      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-white/10'
+
     return (
       <div
         key={d}
         data-day={d}
-        className={`plan-day relative overflow-hidden py-3 px-3.5 rounded-2xl sm:rounded-3xl bg-[var(--surface)] border transition-all cursor-pointer flex flex-col gap-2 ${cardBorderClass}`}
+        className={`plan-day relative overflow-hidden py-3 px-3.5 rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border transition-all cursor-pointer flex flex-col gap-2.5 ${cardBorderClass} hover:shadow-md active:scale-[0.99]`}
         aria-label={DAYN[d]}
         role="button"
         tabIndex={0}
@@ -135,51 +221,63 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
         <div className="relative flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <span
-              className={`card-icon-squircle mini ${hasWorkout ? color : 'slate'} flex-none`}
-              style={!hasWorkout ? { background: 'rgba(148, 163, 184, 0.12)', color: 'var(--label-2)', width: 34, height: 34, borderRadius: 11 } : { width: 34, height: 34, borderRadius: 11 }}
+              className={`card-icon-squircle mini flex-none w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-black/[0.03] dark:ring-white/[0.05] ${iconGradientClass}`}
             >
               <Icon
                 name={hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'batteryCharging'}
-                style={{ fontSize: 14 }}
+                style={{ fontSize: 15 }}
               />
             </span>
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-nowrap overflow-hidden">
-                <span className="font-black text-[var(--label-1)] text-[12.5px] shrink-0">
+                <span className="font-black text-[var(--label-1)] text-[13px] sm:text-[14px] shrink-0">
                   {t(DAYN[d])}
                 </span>
 
                 {hasWorkout && (
-                  <span className="tt text-[11px] font-black text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-lg truncate border border-blue-500/20">
-                    {rs.map(r => trRoutineName(r.name)).join(' + ')}
+                  <span className="tt min-w-0 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 dark:bg-blue-400/15 px-2 sm:px-2.5 py-0.5 rounded-lg truncate border border-blue-500/20 shadow-2xs">
+                    {effectiveRs.map(r => trRoutineName(r.name)).join(' + ')}
                   </span>
                 )}
+
+                {substitutionAsPerformer && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-purple-500/25 shrink-0">
+                    <Icon name="sparkles" style={{ fontSize: 9.5 }} />
+                    <span className="hidden sm:inline">{isFa ? `جایگزین ${substitutionAsPerformer.targetDayName}` : t('Replaced {0}', substitutionAsPerformer.targetDayName)}</span>
+                  </span>
+                )}
+
+                {/* {substitutionAsTarget && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-lg border border-purple-500/25 shrink-0">
+                    <Icon name="sparkles" style={{ fontSize: 9.5 }} />
+                    <span>{isFa ? `انجام‌شده در ${substitutedDayName}` : t('Done on {0}', substitutedDayName)}</span>
+                  </span>
+                )} */}
 
                 {isCompleted && (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-lg border border-emerald-500/25 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-emerald-500/25 shrink-0">
                     <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
-                    <span>{isFa ? 'تکمیل شد' : t('Completed')}</span>
+                    <span className="hidden sm:inline">{isFa ? 'تکمیل شد' : t('Completed')}</span>
                   </span>
                 )}
 
-                {!hasWorkout && !isCompleted && (
-                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded-lg border border-slate-500/20 shrink-0">
+                {!isCompleted && substitutionAsTarget && (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-purple-500/25 shrink-0">
+                    <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
+                    <span className="hidden sm:inline">{isFa ? 'جلسه جایگزین' : t('Substituted')}</span>
+                  </span>
+                )}
+
+                {!hasWorkout && !isCovered && (
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded-lg border border-slate-500/20 shrink-0">
                     {isFa ? 'استراحت' : t('Rest day')}
                   </span>
                 )}
               </div>
 
-              <div className="ss text-[11px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5">
-                {isFa
-                  ? (hasWorkout
-                      ? (rs.length === 1
-                          ? ((primaryRoutine?.ex?.length || 0) > 0
-                              ? `${toPersianDigits(primaryRoutine.ex.length)} حرکت برنامه‌ریزی‌شده`
-                              : 'هنوز حرکتی اضافه نشده')
-                          : `${toPersianDigits(rs.length)} روتین ورزشی`)
-                      : 'روز استراحت · برای افزودن تمرین ضربه بزنید')
-                  : subText}
+              <div className="ss text-[11.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5">
+                {subText}
                 {hasWorkout && isCardio && (
                   <>
                     <span className="opacity-40">•</span>
@@ -198,10 +296,10 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
 
           <div className="flex items-center flex-none text-[var(--label-3)]">
             <span
-              className={`w-6.5 h-6.5 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+              className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                 expandedDays[d]
                   ? 'bg-blue-500/20 text-blue-600 dark:text-blue-400 rotate-90'
-                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
+                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)] hover:text-[var(--label-1)]'
               }`}
               onClick={e => {
                 e.stopPropagation()
@@ -308,11 +406,63 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                 </div>
               )}
 
+              {/* Substituted on Another Day Banner */}
+              {!isCompleted && substitutionAsTarget && (
+                <div className="p-3.5 mt-1.5 mb-2 rounded-2xl bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-purple-500/5 border border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                      <Icon name="sparkles" style={{ fontSize: 18 }} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-black text-purple-700 dark:text-purple-300">
+                          {isFa ? `این جلسه در ${substitutedDayName} انجام شده است` : t('This session was completed on {0}', substitutedDayName)}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9.5px] font-black bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                          <Icon name="check" style={{ fontSize: 9 }} />
+                          <span>{isFa ? 'جلسه جایگزین' : t('Substituted')}</span>
+                        </span>
+                      </div>
+                      <div className="text-[10.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5 flex-wrap">
+                        {substitutionAsTarget.workout?.d && (
+                          <span>
+                            {isFa ? `ثبت‌شده در ${fmtDate(substitutionAsTarget.workout.d, true)}` : fmtDate(substitutionAsTarget.workout.d, true)}
+                          </span>
+                        )}
+                        {substitutionAsTarget.workout && setsDone(substitutionAsTarget.workout) > 0 && (
+                          <>
+                            <span className="opacity-40">•</span>
+                            <span>{isFa ? `${toPersianDigits(setsDone(substitutionAsTarget.workout))} ست انجام‌شده` : `${setsDone(substitutionAsTarget.workout)} sets`}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                    <button
+                      type="button"
+                      onClick={e => {
+                        e.stopPropagation()
+                        if (typeof workoutDetailSheet === 'function' && substitutionAsTarget.workout) {
+                          workoutDetailSheet(substitutionAsTarget.workout)
+                        }
+                      }}
+                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 hover:bg-purple-500/25 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border border-purple-500/25 shadow-2xs"
+                      title={isFa ? 'مشاهده تمرین جایگزین' : t('View substituted workout')}
+                    >
+                      <Icon name="documentText" style={{ fontSize: 12 }} />
+                      <span>{isFa ? 'مشاهده تمرین' : t('View workout')}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {hasWorkout ? (
                 <div className="flex flex-col gap-3 pt-2">
-                  {rs.map(r => (
+                  {effectiveRs.map(r => (
                     <div key={r.id} className="flex flex-col gap-1.5">
-                      {rs.length > 1 && (
+                      {effectiveRs.length > 1 && (
                         <div className="flex items-center gap-2 pt-1 text-xs font-black text-blue-600 dark:text-blue-400">
                           <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                           <span>{trRoutineName(r.name)}</span>

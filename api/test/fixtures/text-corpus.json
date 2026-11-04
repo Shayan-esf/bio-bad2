@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "comment": [
+    "What a written note has to turn into. Every `ids` list is the set of bank rows that answer the",
+    "line: the Persian names are duplicated across 1,092 pairs of exercises (a machine on one side of",
+    "the catalogue and its variant on the other), so a twin is a correct answer and the test should",
+    "not pretend otherwise. The name is checked because the id alone says nothing to a reader.",
+    "",
+    "`confidence` is the band the line deserves: high means the bank found the name whole and nothing",
+    "else came close; low is an inference and is the honest answer for a fragment like 'سرشانه دمبل'.",
+    "",
+    "Written weights, seconds and rest are the prescription the app stores, so they are asserted the",
+    "same way: '4 ست 12 تایی' and '4*12' are one answer, and only one of them was ever tested before."
+  ],
+  "notes": [
+    {
+      "id": "chest-arms",
+      "text": "روز اول: سینه و جلو بازو\nپرس سینه با هالتر ۴ ست ۱۰ تایی با ۵۰ کیلو\nپرس بالاسینه دمبل ۳*۱۲ با ۲۰ کیلو\nقفسه سینه با دمبل ۳ تا ۱۵\nجلو بازو هالتر ۴ ست ۱۰ تایی\nجلو بازو دمبل چکشی ۳*۱۲ با ۱۰ کیلو",
+      "expect": [
+        {
+          "line": "پرس سینه با هالتر ۴ ست ۱۰ تایی با ۵۰ کیلو",
+          "nameFa": "پرس سینه هالتر",
+          "ids": [
+            "0025",
+            "0045"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 10,
+          "weight": 50,
+          "unit": "kg",
+          "restSec": 60
+        },
+        {
+          "line": "پرس بالاسینه دمبل ۳*۱۲ با ۲۰ کیلو",
+          "nameFa": "پرس بالا سینه دمبل",
+          "ids": [
+            "0314"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "reps": 12,
+          "weight": 20
+        },
+        {
+          "line": "قفسه سینه با دمبل ۳ تا ۱۵",
+          "nameFa": "قفسه سینه دمبل",
+          "ids": [
+            "0308"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 15,
+          "repsMax": null
+        },
+        {
+          "line": "جلو بازو هالتر ۴ ست ۱۰ تایی",
+          "nameFa": "جلو بازو هالتر",
+          "ids": [
+            "0031"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 10,
+          "weight": null
+        },
+        {
+          "line": "جلو بازو دمبل چکشی ۳*۱۲ با ۱۰ کیلو",
+          "nameFa": "جلو بازو چکشی دمبل",
+          "ids": [
+            "0313"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "reps": 12,
+          "weight": 10
+        }
+      ],
+      "unmatched": [],
+      "routines": 1,
+      "sequence": [
+        1
+      ]
+    },
+    {
+      "id": "legs",
+      "text": "جلسه دوم\nاسکوات هالتر ۴*۸ با ۱۰۰ کیلو\nپرس پا دستگاه ۳*۱۲ با ۱۵۰ کیلو\nلانگز با دمبل ۳ ست ۱۲ تایی هر پا\nپشت پا دستگاه ۳ تا ۱۵ با ۳۵ کیلو\nساق پا ایستاده با دمبل ۴ ست ۱۵ تایی",
+      "expect": [
+        {
+          "line": "اسکوات هالتر ۴*۸ با ۱۰۰ کیلو",
+          "nameFa": "اسکوات هالتر",
+          "ids": [
+            "0026"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 8,
+          "weight": 100
+        },
+        {
+          "line": "پرس پا دستگاه ۳*۱۲ با ۱۵۰ کیلو",
+          "nameFa": "پرس پا",
+          "ids": [
+            "0739",
+            "1391",
+            "0600"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 12,
+          "weight": 150
+        },
+        {
+          "line": "لانگز با دمبل ۳ ست ۱۲ تایی هر پا",
+          "nameFa": "لانژ دمبل",
+          "ids": [
+            "0336",
+            "0381",
+            "0612"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 12
+        },
+        {
+          "line": "پشت پا دستگاه ۳ تا ۱۵ با ۳۵ کیلو",
+          "nameFa": "پشت پا دستگاه",
+          "ids": [
+            "0697"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "reps": 15,
+          "weight": 35
+        },
+        {
+          "line": "ساق پا ایستاده با دمبل ۴ ست ۱۵ تایی",
+          "nameFa": "ساق پا ایستاده",
+          "ids": [
+            "1373",
+            "0605"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 15
+        }
+      ],
+      "unmatched": [],
+      "routines": 1,
+      "sequence": [
+        2
+      ]
+    },
+    {
+      "id": "back",
+      "text": "شنبه — زیربغل و پشت\nبارفیکس ۴ ست ۸ تایی\nزیربغل هالتر خم ۴*۱۰ با ۴۰ کیلو\nزیربغل سیمکش دست باز ۳*۱۲\nقایقی سیم‌کش ۳ تا ۱۲ با ۴۵ کیلو\nفیله کمر ۳ ست ۱۵ تایی",
+      "expect": [
+        {
+          "line": "بارفیکس ۴ ست ۸ تایی",
+          "nameFa": "بارفیکس",
+          "ids": [
+            "3418",
+            "0203"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 8
+        },
+        {
+          "line": "زیربغل هالتر خم ۴*۱۰ با ۴۰ کیلو",
+          "nameFa": "زیربغل خم هالتر",
+          "ids": [
+            "0027"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 10,
+          "weight": 40
+        },
+        {
+          "line": "زیربغل سیمکش دست باز ۳*۱۲",
+          "nameFa": "زیربغل سیم‌کش (لت) دست باز",
+          "ids": [
+            "2291"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 12
+        },
+        {
+          "line": "قایقی سیم‌کش ۳ تا ۱۲ با ۴۵ کیلو",
+          "nameFa": "زیربغل قایقی سیم‌کش",
+          "ids": [
+            "0202",
+            "1324",
+            "1318",
+            "0861"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 12,
+          "weight": 45
+        },
+        {
+          "line": "فیله کمر ۳ ست ۱۵ تایی",
+          "nameFa": "فیله کمر",
+          "ids": [
+            "0489"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "reps": 15
+        }
+      ],
+      "unmatched": [],
+      "routines": 1,
+      "weekday": [
+        1
+      ]
+    },
+    {
+      "id": "shoulders",
+      "text": "یکشنبه — سرشانه و دست\nپرس سرشانه دمبل ۴ ست ۱۰ تایی با ۲۰ کیلو\nنشر جانب دمبل ۳*۱۵\nفیس پول ۳*۲۰\nکول هالتر ۴*۱۲ با ۶۰ کیلو\nپشت بازو سیمکش ۳*۱۲\nجلو بازو دمبل ۳*۱۰",
+      "expect": [
+        {
+          "line": "پرس سرشانه دمبل ۴ ست ۱۰ تایی با ۲۰ کیلو",
+          "nameFa": "پرس سرشانه دمبل",
+          "ids": [
+            "4753",
+            "0438"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 10,
+          "weight": 20
+        },
+        {
+          "line": "نشر جانب دمبل ۳*۱۵",
+          "nameFa": "نشر جانب دمبل",
+          "ids": [
+            "0334",
+            "0380"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "reps": 15
+        },
+        {
+          "line": "فیس پول ۳*۲۰",
+          "nameFa": "فیس‌پول",
+          "ids": [
+            "6252",
+            "1113"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "reps": 20
+        },
+        {
+          "line": "کول هالتر ۴*۱۲ با ۶۰ کیلو",
+          "nameFa": "کول هالتر",
+          "ids": [
+            "0120",
+            "5632"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 12,
+          "weight": 60
+        },
+        {
+          "line": "پشت بازو سیمکش ۳*۱۲",
+          "nameFa": "پشت بازو سیم‌کش",
+          "ids": [
+            "4960",
+            "4688"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 12
+        },
+        {
+          "line": "جلو بازو دمبل ۳*۱۰",
+          "nameFa": "جلو بازو دمبل",
+          "ids": [
+            "0294"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "reps": 10
+        }
+      ],
+      "unmatched": [],
+      "routines": 1,
+      "weekday": [
+        2
+      ]
+    },
+    {
+      "id": "home",
+      "text": "فول بادی در منزل\nشنا سوئدی ۴ ست ۱۵ تایی\nاسکوات با وزن بدن ۴ تا ۲۰\nپلانک ۳ ست ۶۰ ثانیه\nدیپ روی صندلی ۳*۱۲\nکرانچ شکم ۳ تا ۲۵",
+      "expect": [
+        {
+          "line": "شنا سوئدی ۴ ست ۱۵ تایی",
+          "nameFa": "شنا سوئدی",
+          "ids": [
+            "0662"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 15
+        },
+        {
+          "line": "اسکوات با وزن بدن ۴ تا ۲۰",
+          "nameFa": "اسکوات",
+          "ids": [
+            "3769",
+            "0022"
+          ],
+          "confidence": "low",
+          "sets": 4,
+          "reps": 20
+        },
+        {
+          "line": "پلانک ۳ ست ۶۰ ثانیه",
+          "nameFa": "پلانک",
+          "ids": [
+            "0464"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "mode": "time",
+          "sec": 60,
+          "reps": null,
+          "restSec": null
+        },
+        {
+          "line": "دیپ روی صندلی ۳*۱۲",
+          "nameFa": "دیپ",
+          "ids": [
+            "0251"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 12
+        },
+        {
+          "line": "کرانچ شکم ۳ تا ۲۵",
+          "nameFa": "کرانچ",
+          "ids": [
+            "0832",
+            "3640"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 25
+        }
+      ],
+      "unmatched": [],
+      "routines": 1
+    },
+    {
+      "id": "no-headings",
+      "text": "ددلیفت رومانیایی ۳*۸ با ۷۰ کیلو\nهیپ تراست ۴*۱۰\nشراگ دمبل ۳*۱۵\nزیربغل قایقی ۳*۱۲\nتمرین خاص من ۳ ست ۱۰ تایی",
+      "customs": [
+        {
+          "id": "cx-1",
+          "n": "تمرین خاص من"
+        }
+      ],
+      "expect": [
+        {
+          "line": "ددلیفت رومانیایی ۳*۸ با ۷۰ کیلو",
+          "nameFa": "ددلیفت رومانیایی",
+          "ids": [
+            "4113",
+            "6041"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "reps": 8,
+          "weight": 70
+        },
+        {
+          "line": "هیپ تراست ۴*۱۰",
+          "nameFa": "هیپ تراست",
+          "ids": [
+            "2072",
+            "2757"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 10
+        },
+        {
+          "line": "شراگ دمبل ۳*۱۵",
+          "nameFa": "شراگ دمبل",
+          "ids": [
+            "0406",
+            "0580",
+            "0604",
+            "0607"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 15
+        },
+        {
+          "line": "زیربغل قایقی ۳*۱۲",
+          "nameFa": "زیربغل قایقی",
+          "ids": [
+            "0808"
+          ],
+          "confidence": "high",
+          "sets": 3,
+          "reps": 12
+        },
+        {
+          "line": "تمرین خاص من ۳ ست ۱۰ تایی",
+          "nameFa": "تمرین خاص من",
+          "ids": [
+            "cx-1"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 10
+        }
+      ],
+      "unmatched": [],
+      "routines": 1
+    },
+    {
+      "id": "chest-word-as-heading",
+      "text": "سینه\nپرس سینه با هالتر ۴*۱۰\nقفسه دمبل ۳*۱۲\nپرس سینه بالا سینه ۳*۱۲\nددلیفت ۵*۵",
+      "expect": [
+        {
+          "line": "پرس سینه با هالتر ۴*۱۰",
+          "nameFa": "پرس سینه هالتر",
+          "ids": [
+            "0025"
+          ],
+          "confidence": "high",
+          "sets": 4,
+          "reps": 10,
+          "inRoutine": 0
+        },
+        {
+          "line": "ددلیفت ۵*۵",
+          "nameFa": "ددلیفت",
+          "ids": [
+            "0578"
+          ],
+          "confidence": "high",
+          "sets": 5,
+          "reps": 5,
+          "inRoutine": 0
+        },
+        {
+          "line": "قفسه دمبل ۳*۱۲",
+          "nameFa": "قفسه سینه دمبل",
+          "ids": [
+            "0308"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 12
+        },
+        {
+          "line": "پرس سینه بالا سینه ۳*۱۲",
+          "ids": [
+            "0314",
+            "0316",
+            "0318"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 12
+        }
+      ],
+      "unmatched": [],
+      "routines": 1
+    },
+    {
+      "id": "honest-unknown",
+      "text": "حرکت ناشناخته‌ی فلانی ۳*۱۲\nددلیفت سومو ۲*۵\nاسپلیت اسکوات ۳*۱۰",
+      "expect": [
+        {
+          "line": "ددلیفت سومو ۲*۵",
+          "nameFa": "ددلیفت سومو",
+          "ids": [
+            "4403"
+          ],
+          "confidence": "high",
+          "sets": 2,
+          "reps": 5
+        },
+        {
+          "line": "اسپلیت اسکوات ۳*۱۰",
+          "nameFa": "اسپلیت اسکوات",
+          "ids": [
+            "2368"
+          ],
+          "confidence": "low",
+          "sets": 3,
+          "reps": 10
+        }
+      ],
+      "unmatched": [
+        {
+          "line": "حرکت ناشناخته‌ی فلانی ۳*۱۲",
+          "reason": "not-found"
+        }
+      ]
+    }
+  ]
+}

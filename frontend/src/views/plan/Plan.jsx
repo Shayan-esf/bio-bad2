@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useRef, useState, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
@@ -15,14 +15,13 @@ import { Segmented } from '@shared/ui/controls.jsx'
 import { DEMO } from '@app/lib/demo.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import { coachAvailable } from '@domains/coaching/lib/coach/coach.js'
-import { scheduleModeOf } from '@domains/workout/lib/rotation.js'
+import { scheduleModeOf, chooseFixedWeek } from '@domains/workout/lib/rotation.js'
 import { useUI } from '@store/ui/useUI.js'
 import PlanExerciseManagerSheet from '@domains/plan/components/PlanExerciseManagerSheet.jsx'
 
 // Sub-features & Components
 import RoutineManagementSection from '@domains/plan/features/routine-management/RoutineManagementSection.jsx'
 import WeeklyScheduleSection from '@domains/plan/features/weekly-schedule/WeeklyScheduleSection.jsx'
-import PlanAssistantBanner from '@domains/plan/components/PlanAssistantBanner.jsx'
 import PlanRoutineUpdateNudgeCard from '@domains/plan/components/PlanRoutineUpdateNudgeCard.jsx'
 import { isDevOrAdmin } from '@domains/assistant/lib/ai-models-manager.js'
 import PlanStatsBar from '@domains/plan/components/PlanStatsBar.jsx'
@@ -32,11 +31,20 @@ import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 
 export const PLAN_VIEW_KEY = 'gym_plan_view'
 const readView = () => {
-  try { return localStorage.getItem(PLAN_VIEW_KEY) === 'routines' ? 'routines' : 'schedule' } catch { return 'schedule' }
+  try {
+    const search = window.location.search || (window.location.hash.includes('?') ? window.location.hash.slice(window.location.hash.indexOf('?')) : '')
+    const params = new URLSearchParams(search)
+    const v = params.get('view')
+    if (v === 'schedule' || v === 'routines') return v
+    return localStorage.getItem(PLAN_VIEW_KEY) === 'routines' ? 'routines' : 'schedule'
+  } catch {
+    return 'schedule'
+  }
 }
 
 export default function PlanView() {
   const nav = useNavigate()
+  const [searchParams] = useSearchParams()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const config = useStore(s => s.config)
@@ -50,6 +58,22 @@ export default function PlanView() {
     setViewState(v)
     try { localStorage.setItem(PLAN_VIEW_KEY, v) } catch { }
   }
+
+  const queryView = searchParams.get('view')
+  const queryMode = searchParams.get('mode')
+
+  useEffect(() => {
+    if (queryView && (queryView === 'schedule' || queryView === 'routines')) {
+      setView(queryView)
+    }
+    if (queryMode === 'week') {
+      update(chooseFixedWeek)
+      setTimeout(() => {
+        const el = document.querySelector('.plan-mode') || document.querySelector('.plan-views')
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 150)
+    }
+  }, [queryView, queryMode, update])
 
   const openExerciseManager = () => {
     useUI.getState().openSheet(close => (
@@ -144,9 +168,7 @@ export default function PlanView() {
         onOpenImport={() => setImportModalOpen(true)}
       />
 
-      {/* Plan Health Assistant Banner — admin-only (feature not yet active) */}
-      {isDevOrAdmin(user) && <PlanAssistantBanner S={S} />}
-
+  
       {/* Daily Nutrition & Protein Card — moved from Today (gated by addon) */}
       {isAddonActive(S, 'protein_nutrition') && (
         <NutritionTodayCard S={S} todayISO={todayISO()} />

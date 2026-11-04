@@ -2,3 +2,4 @@
 export { default as Home } from './Home.jsx'
 export { default as CheckIn, moveGymCard, openAddCard, openEditCard } from './CheckIn.jsx'
 export { default as DailyNotesView } from './DailyNotesView.jsx'
+export { default as ThirtyDayChallengesView } from './ThirtyDayChallengesView.jsx'

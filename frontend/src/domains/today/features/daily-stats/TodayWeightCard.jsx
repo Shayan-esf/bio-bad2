@@ -5,6 +5,7 @@ import { weeklyWeights } from '../../../workout/lib/history/bodyweight.js'
 import WeightCardHeader from './WeightCardHeader.jsx'
 import WeightSparklineChart from './WeightSparklineChart.jsx'
 import WeightBiometricsGrid from './WeightBiometricsGrid.jsx'
+import WeightEmptyState from './WeightEmptyState.jsx'
 
 function coordsToSmoothPath(coords) {
   if (!coords || coords.length === 0) return ''
@@ -42,6 +43,17 @@ export default function TodayWeightCard({ S, nav }) {
   const targetW = S?.targetW ? Number(S.targetW) : null
   const today = todayISO()
 
+  if (!hasData) {
+    return (
+      <WeightEmptyState
+        isFa={isFa}
+        targetW={targetW}
+        unit={unit}
+        nav={nav}
+      />
+    )
+  }
+
   // Latest and Previous entries
   const latest = hasData ? list[list.length - 1] : null
   const prev = list.length > 1 ? list[list.length - 2] : null
@@ -69,8 +81,8 @@ export default function TodayWeightCard({ S, nav }) {
     if (!list.length) return null
 
     const width = 360
-    const height = 120
-    const pad = { top: 26, bottom: 24, left: 28, right: 28 }
+    const height = 128
+    const pad = { top: 26, bottom: 24, left: 34, right: 28 }
     const plotW = width - pad.left - pad.right
     const plotH = height - pad.top - pad.bottom
 
@@ -97,19 +109,22 @@ export default function TodayWeightCard({ S, nav }) {
       targetY = Math.round((pad.top + (1 - (targetW - padMin) / range) * plotH) * 10) / 10
     }
 
+    const windowDelta = pts.length > 1 ? Math.round((pts[pts.length - 1].w - pts[0].w) * 10) / 10 : null
+
     if (pts.length === 1) {
       const p = pts[0]
       const y = Math.round((pad.top + plotH * 0.5) * 10) / 10
       const x = Math.round((pad.left + plotW * 0.5) * 10) / 10
       return {
         isSingle: true,
-        coords: [{ x, y, w: p.w, d: p.d, idx: 0 }],
+        coords: [{ x, y, w: p.w, d: p.d, diffPrev: null, idx: 0 }],
         width,
         height,
         minW,
         maxW,
         pad,
         targetY,
+        windowDelta: null,
         pts,
       }
     }
@@ -117,11 +132,13 @@ export default function TodayWeightCard({ S, nav }) {
     const coords = pts.map((p, i) => {
       const x = pad.left + (i / (pts.length - 1)) * plotW
       const y = pad.top + (1 - (p.w - padMin) / range) * plotH
+      const diffPrev = i > 0 ? Math.round((p.w - pts[i - 1].w) * 10) / 10 : null
       return {
         x: Math.round(x * 10) / 10,
         y: Math.round(y * 10) / 10,
         w: p.w,
         d: p.d,
+        diffPrev,
         idx: i,
       }
     })
@@ -145,6 +162,7 @@ export default function TodayWeightCard({ S, nav }) {
       yBottom,
       pad,
       targetY,
+      windowDelta,
       pts,
     }
   }, [list, targetW])

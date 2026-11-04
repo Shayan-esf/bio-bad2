@@ -466,8 +466,8 @@ const REMARKETING_SEED = [
     titleFa: 'یادآوری ثبت وزن ناشتا',
     descFa: '{days} روز از آخرین ثبت وزن گذشته؛ ثبت وزن برای دقت نمودار پیشرفت.',
     actionLabelFa: 'ثبت وزن جدید',
-    route: '/weight',
-    actionType: 'route',
+    route: '/weight-trend',
+    actionType: 'weight',
   },
   {
     id: 'caffeine_cutoff',
@@ -492,7 +492,7 @@ const REMARKETING_SEED = [
     titleFa: 'یادآور مصرف آب',
     descFa: 'آبرسانی کافی به عضلات مانع گرفتگی و افت توان تمرینی می‌شود.',
     actionLabelFa: 'ثبت سریع آب',
-    route: '/water',
+    route: '/hydration',
     actionType: 'route',
   }
 ];

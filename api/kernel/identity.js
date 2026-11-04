@@ -27,7 +27,7 @@ export function createIdentity({
       badge: 'Content Manager',
       color: '#0284c7',
       description: 'مدیریت بانک و کاتالوگ حرکات، برنامه‌های تمرینی، مقالات علمی و بنرهای اطلاع‌رسانی',
-      permissions: ['overview', 'exercises', 'routines', 'articles', 'announcements', 'changelog'],
+      permissions: ['overview', 'exercises', 'routines', 'articles', 'thirty_day_challenges', 'announcements', 'changelog'],
       canEdit: true,
       canDelete: false,
       canManageAdmins: false,

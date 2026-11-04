@@ -20,16 +20,56 @@ export function accessoriesOf(ex) {
   return need
 }
 
-// Every equipment value present in the catalogue, most common first, then the accessories —
-// this becomes the checklist Settings shows when you build a profile.
+// The order the profile checklist shows kit in: body weight first, then the free weights people
+// reach for, then machines, then the smaller implements, then cardio, then whatever is left over.
+// Anything a future catalogue adds is not listed here and falls back to frequency order.
+const EQUIPMENT_ORDER = [
+  'body weight',
+  'dumbbell',
+  'cable',
+  'barbell',
+  'ez barbell',
+  'olympic barbell',
+  'trap bar',
+  'kettlebell',
+  'landmine',
+  'leverage machine',
+  'smith machine',
+  'sled machine',
+  'assisted',
+  'band',
+  'resistance band',
+  'suspension trainer',
+  'weighted',
+  'weight plate',
+  'medicine ball',
+  'stability ball',
+  'bosu ball',
+  'sandbag',
+  'rope',
+  'roller',
+  'wheel roller',
+  'clubbell',
+  'macebell',
+  'elliptical machine',
+  'stationary bike',
+  'skierg machine',
+  'stepmill machine',
+  'upper body ergometer',
+  'tire',
+  'hammer',
+]
+
+// Every equipment value present in the catalogue, curated order first then most common,
+// then the accessories — this becomes the checklist Settings shows when you build a profile.
 export const ALL_EQUIPMENT = (() => {
   const c = {}
   EXDB.forEach(e => { if (e.eq) c[e.eq] = (c[e.eq] || 0) + 1 })
-  const ranked = Object.keys(c).sort((a, b) => c[b] - c[a] || (a < b ? -1 : 1))
-  // Clubbell and macebell have no catalogue entries yet (issue #393). They still belong on the
-  // profile checklist and the custom-exercise chips, after everything the catalogue already uses.
-  for (const extra of ['clubbell', 'macebell']) if (!ranked.includes(extra)) ranked.push(extra)
-  return ranked.concat(ACCESSORIES)
+  // Clubbell has no catalogue entry yet (issue #393) but still belongs on the profile checklist
+  // and the custom-exercise chips, beside the other free weights.
+  const listed = EQUIPMENT_ORDER.filter(k => c[k] || k === 'clubbell')
+  const rest = Object.keys(c).filter(k => !EQUIPMENT_ORDER.includes(k)).sort((a, b) => c[b] - c[a] || (a < b ? -1 : 1))
+  return listed.concat(rest, ACCESSORIES)
 })()
 
 // Body weight is never gated by a profile — no gym or home setup can take it away from you,

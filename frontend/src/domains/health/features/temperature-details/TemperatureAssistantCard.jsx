@@ -6,16 +6,23 @@ import Icon from '@shared/ui/Icon.jsx'
 export default function TemperatureAssistantCard({
   deltaCelsius = 0.2,
   nightAvg = 0.28,
-  insight = null
+  insight = null,
+  hasData = true,
 }) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
 
-  const messageTitle = deltaCelsius > 0.4
+  const messageTitle = !hasData
+    ? (isFa ? 'نیاز به ثبت داده دمای پوست' : 'Temperature Telemetry Required')
+    : deltaCelsius > 0.4
     ? (isFa ? 'دمای پوستت کمی بالاتر از معمول است' : 'Skin temperature slightly elevated')
     : (isFa ? 'دمای پوستت در بازه بهینه پایش شد' : 'Skin temperature optimal')
 
-  const messageBody = insight || (deltaCelsius > 0.4
+  const messageBody = !hasData
+    ? (isFa
+        ? 'برای تحلیل هوشمند تعادل حرارتی، دفع گرما در خواب عمیق و ریکاوری، نیاز به ثبت داده‌های شبانه دمای پوست است.'
+        : 'Record nightly skin temperature to generate AI thermal balance and recovery insights.')
+    : insight || (deltaCelsius > 0.4
     ? (isFa
         ? 'دمای پوستت دیشب کمی بالاتر از محدوده همیشگی‌ات بوده. این تغییر کوچک بوده و همراه با فعالیت بدنی یا خستگی عضلانی ثبت شده است.'
         : 'Wrist skin temperature was slightly above baseline last night, correlating with training fatigue.')
@@ -57,7 +64,7 @@ export default function TemperatureAssistantCard({
 
         {/* Tag for Delta */}
         <div className="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/50">
-          {deltaCelsius > 0 ? '+' : ''}{toPersianDigits(deltaCelsius.toFixed(1))} °C
+          {!hasData || deltaCelsius == null ? '-- °C' : `${deltaCelsius > 0 ? '+' : ''}${toPersianDigits(deltaCelsius.toFixed(1))} °C`}
         </div>
       </div>
 

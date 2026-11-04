@@ -1,4 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { wrapHour, formatClockHour } from '../sample-clock-window.js'
 
 export const OXYGEN_STATUSES = {
   optimal: {
@@ -144,10 +145,10 @@ export const OXYGEN_DAY_EVENTS = [
     id: 'sleep',
     title: 'خواب شبانه',
     label: 'خواب',
-    timeRange: '۰۰:۰۰ - ۰۷:۱۵',
-    timeSpan: '۰۰:۰۰ - ۰۷:۱۵',
+    timeRange: '۰۰:۰۰ - ۰۲:۱۵',
+    timeSpan: '۰۰:۰۰ - ۰۲:۱۵',
     startHour: 0.0,
-    endHour: 7.25,
+    endHour: 2.25,
     color: '#6B2DEC',
     highlightColor: 'rgba(107, 45, 236, 0.18)',
     toneBg: 'bg-purple-500/15',
@@ -159,10 +160,10 @@ export const OXYGEN_DAY_EVENTS = [
     id: 'exercise',
     title: 'تمرین قدرتی و هوازی',
     label: 'فعالیت',
-    timeRange: '۱۷:۰۰ - ۱۸:۳۰',
-    timeSpan: '۱۷:۰۰ - ۱۸:۳۰',
-    startHour: 17.0,
-    endHour: 18.5,
+    timeRange: '۰۲:۴۵ - ۰۴:۱۵',
+    timeSpan: '۰۲:۴۵ - ۰۴:۱۵',
+    startHour: 2.75,
+    endHour: 4.25,
     color: '#4DCE7C',
     highlightColor: 'rgba(77, 206, 124, 0.18)',
     toneBg: 'bg-emerald-500/15',
@@ -174,10 +175,10 @@ export const OXYGEN_DAY_EVENTS = [
     id: 'stress',
     title: 'فشار کاری و استرس',
     label: 'استرس',
-    timeRange: '۱۴:۱۵ - ۱۵:۰۰',
-    timeSpan: '۱۴:۱۵ - ۱۵:۰۰',
-    startHour: 14.25,
-    endHour: 15.0,
+    timeRange: '۰۴:۴۵ - ۰۵:۳۰',
+    timeSpan: '۰۴:۴۵ - ۰۵:۳۰',
+    startHour: 4.75,
+    endHour: 5.5,
     color: '#639CF8',
     highlightColor: 'rgba(99, 156, 248, 0.18)',
     toneBg: 'bg-blue-500/15',
@@ -252,6 +253,40 @@ export function generateDailyOxygenSeries({
 }
 
 /**
+ * Quarter-hourly slice of the 24h curve that ends at the phone clock.
+ * Points are reported with a window-relative `hour` (0 = window start) so the
+ * chart can stop at "now" and leave the remaining hours empty.
+ */
+export function generateWindowedOxygenSeries({
+  baseSpo2 = 98,
+  minNightSpo2 = 94,
+  seed = 42,
+  window
+} = {}) {
+  if (!window) return []
+  const source = generateDailyOxygenSeries({ baseSpo2, minNightSpo2, seed })
+  const points = []
+  const slots = Math.round(window.dataHours * 4)
+
+  for (let i = 0; i <= slots; i++) {
+    const hour = i / 4
+    const clockHour = wrapHour(window.startHour + hour)
+    const src = source[Math.round(clockHour * 4) % source.length]
+    const time = formatClockHour(window.startHour + hour, { persian: false })
+    points.push({
+      ...src,
+      step: i,
+      hour,
+      clockHour,
+      time,
+      persianTime: toPersianDigits(time)
+    })
+  }
+
+  return points
+}
+
+/**
  * Period aggregate data for Weekly, Monthly, 6-Month charts.
  */
 export function generatePeriodOxygenData(kind = 'weekly', nightMode = false) {
@@ -308,7 +343,7 @@ export function generatePeriodOxygenData(kind = 'weekly', nightMode = false) {
  * Resolves current health state with intelligent fallback handling
  * sparse Health Connect measurements.
  */
-export function resolveOxygenData({ telemetry, currentIso } = {}) {
+export function resolveOxygenData({ telemetry, currentIso, clockWindow } = {}) {
   const bloodOxygen = telemetry?.bloodOxygen || {}
   const rawSpo2 = bloodOxygen.spo2
   const minNightSpo2 = bloodOxygen.minNightSpo2 ?? 94
@@ -316,12 +351,11 @@ export function resolveOxygenData({ telemetry, currentIso } = {}) {
 
   const spo2 = hasData ? Number(rawSpo2) : 98
   const status = getOxygenStatus(spo2)
+  const seed = currentIso ? currentIso.split('-').reduce((acc, c) => acc + Number(c) || 0, 0) : 42
 
-  const dailySeries = generateDailyOxygenSeries({
-    baseSpo2: spo2,
-    minNightSpo2,
-    seed: currentIso ? currentIso.split('-').reduce((acc, c) => acc + Number(c) || 0, 0) : 42
-  })
+  const dailySeries = clockWindow
+    ? generateWindowedOxygenSeries({ baseSpo2: spo2, minNightSpo2, seed, window: clockWindow })
+    : generateDailyOxygenSeries({ baseSpo2: spo2, minNightSpo2, seed })
 
   // Derive aggregates
   const minToday = Math.min(...dailySeries.map(p => p.value))
@@ -343,6 +377,7 @@ export function resolveOxygenData({ telemetry, currentIso } = {}) {
     dropsCount,
     dailySeries,
     dropsEvents: MOCK_OXYGEN_DROPS,
-    events: OXYGEN_DAY_EVENTS
+    events: OXYGEN_DAY_EVENTS,
+    clockWindow: clockWindow || null
   }
 }

@@ -16,6 +16,7 @@ export default function RestingHeartRateCard({
   const [selectedPointId, setSelectedPointId] = useState(null)
 
   const items = useMemo(() => {
+    if (!hasData) return []
     if (Array.isArray(telemetryRecords) && telemetryRecords.length >= 3 && range === 'week') {
       return telemetryRecords.slice(-7).map((r, idx) => {
         const val = Math.round(r.bpm || 58)
@@ -189,9 +190,13 @@ export default function RestingHeartRateCard({
             <Icon name="sparkles" size={13} />
           </span>
           <p className="text-[11px] text-[var(--label)] truncate m-0 font-medium">
-            {isFa
-              ? 'ضربان قلب استراحت در طول این دوره در بازه پایدار ثبت شده و نشان‌دهنده ریکاوری قلبی مطلوب است.'
-              : 'Resting pulse maintained an optimal baseline across this training period.'}
+            {!hasData || chartData.length === 0
+              ? (isFa
+                  ? 'برای تحلیل هوشمند ضربان قلب استراحت، نیاز به ثبت داده‌های پیوسته است.'
+                  : 'Continuous monitoring is required for resting pulse analysis.')
+              : (isFa
+                  ? 'ضربان قلب استراحت در طول این دوره در بازه پایدار ثبت شده و نشان‌دهنده ریکاوری قلبی مطلوب است.'
+                  : 'Resting pulse maintained an optimal baseline across this training period.')}
           </p>
         </div>
         <Icon name="chevronLeft" size={14} className="text-[var(--label-2)] shrink-0" />

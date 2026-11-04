@@ -52,7 +52,7 @@ export default function WeightChartSection({
       className="p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs mb-5 text-start overflow-hidden relative"
     >
       {/* Chart Header Controls */}
-      <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-base font-black m-0 text-[var(--label)]">
@@ -66,20 +66,18 @@ export default function WeightChartSection({
           </div>
           <p className="text-xs text-[var(--label-2)] m-0 mt-0.5">
             {isFa
-              ? 'پایش پیوسته وزن روزانه با اسکرابر لمسی و خط میانگین متحرک ۷ روزه'
+              ? 'پایش پیوسته با اسکرابر لمسی و خط میانگین متحرک ۷ روزه'
               : 'Daily weigh-ins tracking with touch scrubber & 7-day rolling trend'}
           </p>
         </div>
 
-        {/* Timeframe Range Segmented Control */}
-        <div className="flex items-center gap-1.5">
+        {/* Timeframe Range Segmented Control - Single Row, No 2-Floor Wrap */}
+        <div className="flex items-center gap-1.5 flex-nowrap shrink-0 overflow-x-auto whitespace-nowrap self-start sm:self-auto">
           <Segmented
             options={[
-              { value: 30, label: isFa ? '۳۰ روز' : '30d' },
               { value: 90, label: isFa ? '۹۰ روز' : '90d' },
               { value: 180, label: isFa ? '۶ ماه' : '6m' },
               { value: 365, label: isFa ? '۱ سال' : '1y' },
-              { value: 9999, label: isFa ? 'همه' : 'All' },
             ]}
             value={range}
             onChange={handleRangeChange}

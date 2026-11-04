@@ -8,7 +8,8 @@ import OxygenVariationCard from './OxygenVariationCard.jsx'
 export default function OxygenTrendChartCard({
   dailySeries = [],
   currentSpo2 = 96,
-  lastCalculatedTime = '۱۲:۴۵'
+  lastCalculatedTime = '۱۲:۴۵',
+  hasData = true,
 }) {
   return (
     <div className="space-y-4">
@@ -16,9 +17,11 @@ export default function OxygenTrendChartCard({
         dailySeries={dailySeries}
         currentSpo2={currentSpo2}
         lastCalculatedTime={lastCalculatedTime}
+        hasData={hasData}
       />
       <OxygenVariationCard
         lastCalculatedTime={lastCalculatedTime}
+        hasData={hasData}
       />
     </div>
   )

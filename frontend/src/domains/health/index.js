@@ -83,6 +83,7 @@ export {
   FAT_BURN_EDUCATIONAL_POINTS,
   generateDailyFatBurnTimeline,
   generateWeeklyFatBurnSeries,
+  getSampleFatBurnData,
   resolveFatBurnData,
 } from './lib/fat-burn/fat-burn-helper.js'
 export {

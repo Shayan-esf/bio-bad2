@@ -1,9 +1,13 @@
 import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { WEEKLY_PACE_OPTIONS } from '../../lib/goals-model.js'
 import { calculateCaloricPace, calculateGoalETA } from '../../lib/sports-science.js'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+
+const PACE_ITEMS = [
+  { value: 0.25, title: 'آرام', rate: '۰.۲۵' },
+  { value: 0.5, title: 'استاندارد', rate: '۰.۵', badge: 'پیشنهادی' },
+  { value: 0.75, title: 'سریع', rate: '۰.۷۵' },
+]
 
 export default function WeeklyPaceSelector({
   weeklyPace,
@@ -16,83 +20,61 @@ export default function WeeklyPaceSelector({
   const caloric = calculateCaloricPace(weeklyPace, isLoss)
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-2.5">
       <div className="flex items-center justify-between">
         <label className="text-xs font-black text-[var(--label)] block">
-          شیب پیشرفت هفتگی و نرخ سوخت‌وساز
+          سرعت پیشرفت هفتگی
         </label>
-        <span className="text-[10px] text-[var(--label-3)] font-medium">
-          تعیین‌کننده کسری یا مازاد کالری روزانه
+        <span className="text-[10px] text-[var(--label-3)]">
+          کیلوگرم در هفته
         </span>
       </div>
 
-      {/* Pace Options */}
-      <div className="space-y-2">
-        {WEEKLY_PACE_OPTIONS.map(p => {
+      {/* 3-Pace Segmented Cards */}
+      <div className="grid grid-cols-3 gap-2">
+        {PACE_ITEMS.map(p => {
           const sel = weeklyPace === p.value
-          const paceCal = calculateCaloricPace(p.value, isLoss)
-
           return (
             <button
               key={p.value}
               type="button"
               onClick={() => onSelectPace(p.value)}
-              className={`w-full text-right p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+              className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer relative ${
                 sel
-                  ? 'bg-amber-500/10 border-amber-500/40 text-[var(--label)] shadow-xs ring-1 ring-amber-500/20'
-                  : 'bg-[var(--surface)] border-black/5 dark:border-white/5 hover:border-black/10 dark:hover:border-white/10 text-[var(--label-2)]'
+                  ? 'bg-amber-500/10 border-amber-500/50 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30'
+                  : 'bg-[var(--surface-sunken)] border-transparent text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5'
               }`}
             >
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-black text-[var(--label)]">
-                    {p.labelFa}
-                  </span>
-                  <span
-                    className={`text-[9.5px] font-bold px-2 py-0.5 rounded-full border ${
-                      paceCal.safetyTone === 'emerald'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                        : paceCal.safetyTone === 'blue'
-                        ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
-                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-                    }`}
-                  >
-                    {paceCal.safetyLabel}
-                  </span>
-                </div>
-                <div className="text-[11px] text-[var(--label-3)] mt-1 flex items-center gap-2">
-                  <span>{p.descFa}</span>
-                  <span className="font-bold text-[var(--label-2)]">
-                    (حدود {toPersianDigits(paceCal.dailyKcal)} kcal/روز)
-                  </span>
-                </div>
-              </div>
-
-              {sel && (
-                <div className="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <Icon name="check" size={13} />
-                </div>
+              {p.badge && (
+                <span className="absolute -top-1.5 inset-x-0 mx-auto w-fit text-[9px] font-black px-1.5 py-0.2 rounded-full bg-amber-500 text-white shadow-xs">
+                  {p.badge}
+                </span>
               )}
+              <div className="text-xs font-black">{p.title}</div>
+              <div className="text-[11px] font-bold opacity-80 mt-0.5 tabular-nums">
+                {p.rate} kg/w
+              </div>
             </button>
           )
         })}
       </div>
 
-      {/* Dynamic Forecast Banner */}
-      <div className="p-4 rounded-3xl bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-purple-500/10 border border-blue-500/20 flex items-start gap-3.5">
-        <CardIcon name="sparkles" tone="blue" size="md" />
-        <div className="space-y-1">
-          <div className="text-xs font-black text-[var(--label)]">
-            پیش‌بینی هوشمند زمان‌بندی فیزیولوژیک
+      {/* Clean Dynamic Forecast Strip */}
+      {eta.weeks > 0 && (
+        <div className="p-3 rounded-2xl bg-[var(--surface-sunken)] border border-black/5 dark:border-white/5 flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-[var(--label-2)]">
+            <Icon name="sparkles" size={13} className="text-amber-500 shrink-0" />
+            <span>{caloric.label}</span>
           </div>
-          <div className="text-[11.5px] text-[var(--label-2)] leading-relaxed">
-            فاصله تا مقصد: <strong className="font-black text-blue-600 dark:text-blue-400 tabular-nums">{toPersianDigits(eta.deltaKg)} کیلوگرم</strong>.
-            با سرعت انتخابی، زمان تخمینی حدود{' '}
-            <strong className="font-black text-blue-600 dark:text-blue-400 tabular-nums">{toPersianDigits(eta.weeks)} هفته</strong> (~{toPersianDigits(eta.days)} روز)
-            خواهد بود. تاریخ تقریبی دستیابی: <strong className="font-black text-[var(--label)]">{toPersianDigits(eta.targetDateFa)}</strong>.
+
+          <div className="text-[11px] text-[var(--label-3)] font-medium shrink-0">
+            حدود <strong className="text-[var(--label)] font-black tabular-nums">{toPersianDigits(eta.weeks)} هفته</strong>
+            {eta.targetDateFa && eta.targetDateFa !== 'مشخص نشده' && (
+              <span> ({toPersianDigits(eta.targetDateFa)})</span>
+            )}
           </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

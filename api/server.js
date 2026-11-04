@@ -14,6 +14,7 @@ import { checkinRoutes } from './modules/checkin/routes.js';
 import { loadCheckinStore } from './modules/checkin/store.js';
 import { loadHealthStore } from './modules/health/store.js';
 import { membershipRoutes } from './modules/membership/routes.js';
+import { loadMembershipStore } from './modules/membership/store.js';
 import { visionRoutes } from './modules/vision/routes.js';
 import { testPush } from './push-messages.js';
 import { hashPassword, passwordLength, warmUp } from './password.js';
@@ -24,6 +25,7 @@ import { createDbStore, atomicWrite } from './store/db.js';
 import { createStateStore, UNREADABLE, forClient } from './store/state.js';
 import { seedStore } from './store/seeds.js';
 import { createArticleSeeds } from './store/article-seeds.js';
+import { createThirtyDayChallengeSeeds } from './store/thirty-day-challenge-seeds.js';
 import { loadEnvFile, loadConfig, ensureDirs } from './kernel/config.js';
 import { json, readBody as readBodyRaw, HttpError } from './kernel/http.js';
 import { createRouter } from './kernel/router.js';
@@ -64,6 +66,7 @@ import { workoutRoutes } from './modules/workouts/routes.js';
 import { visionModelRoutes } from './modules/vision/models.js';
 import { adminRoutes } from './modules/admin/index.js';
 import { passwordRoutes } from './modules/auth/password.js';
+import { telegramSyncRoutes, telegramSync } from './modules/telegram-sync/index.js';
 
 // Load .env if present, then read the instance's configuration.
 loadEnvFile();
@@ -156,17 +159,13 @@ const {
 const {
   MEDIA, MEDIA_BURST, MEDIA_LIMITS, MEDIA_ON, MEDIA_SWEEPS, mediaSweepAll, mediaThrottle, sendMediaFile
 } = createMediaEngine({ DATA, audit, db, fs, path, readState });
-
 const { dataWritable } = createHealthProbe({ DATA, fs, path });
-
 const { ensureDefaultEducationalArticles, seedDefaultEducationalArticles } = createArticleSeeds({ db, saveDb });
-
 ensureDefaultEducationalArticles();
-
+const { seedDefaultThirtyDayChallenges } = createThirtyDayChallengeSeeds({ db, saveDb });
 const {
   COACH_CERTIFICATES_MAX, COACH_GALLERY_MAX, normalizeCoachCertificates, normalizeCoachGallery, publicCoach
 } = createCoachPublic({ text });
-
 /* One bag for every feature module: each is handed the whole of it and returns its route table,
    so adding a route family means one name in the list below, not another hand-written argument
    list. What each module reads out of it is its own business. */
@@ -176,7 +175,7 @@ const routeDeps = {
   auditLines, auditLog, b64uToBuf, cancelRestTimer, claimFirstAdmin,
   clearCookie, clearGhostCookie, coachConfig, config, crypto, DATA,
   dataWritable, db, dbStore, DEFAULT_LANG, deviceIdOf, dropDeviceLinks,
-  EMAIL_ERRORS, emailTaken, ensureDefaultEducationalArticles,
+  EMAIL_ERRORS, emailTaken, ensureDefaultEducationalArticles, seedDefaultThirtyDayChallenges,
   EXERCISE_MEDIA_DIR, forClient, fs, ghostCookie, gymCoaches, gymNum,
   gymPromos, gymSessions, gymText, HASH_RE, hashPassword, hasPassword,
   invalidateStateCache, INVITE_ONLY, isAdmin, json, lastSyncOf, LIMIT, localAdmin,
@@ -188,12 +187,13 @@ const routeDeps = {
   PASSWORD_LOGIN, passwordAttempt, passwordLength, passwordWayIn, path,
   phoneTaken, policyError, presence, proveOwner, publicCoach,
   publicSampleGym, publicUser, pushEndpointError, putChallenge, readBody,
-  readHealthStore: loadHealthStore, readSession, readState, readStateCached, readStateStrict, record, records,
+  readHealthStore: loadHealthStore, readMembership: loadMembershipStore,
+  readSession, readState, readStateCached, readStateStrict, record, records,
   requireAdmin, resolveGymForManager, RP_ID, RP_NAME, saveDb,
   scheduleRestTimer, seedDefaultEducationalArticles, sendMediaFile, sendPush,
   SESSION_DAYS, sessionCookie, sessionOf, sessions, sessionVersion,
   setPassword, stampPut, stateFile, strikeAddress, takeChallenge, testPush,
-  text, tooMany, UNREADABLE, vapid, WID_KEEP, WRONG
+  text, tooMany, UNREADABLE, vapid, WID_KEEP, WRONG, telegramSync
 };
 
 /* ---------- routes ---------- */
@@ -205,7 +205,7 @@ const routeFactories = [
   coachingRoutes, gymRoutes, adminRoutes, accountRoutes, authRoutes,
   ...(PASSWORD_LOGIN ? [passwordRoutes] : []),
   coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes,
-  checkinRoutes, membershipRoutes, visionRoutes,
+  checkinRoutes, membershipRoutes, visionRoutes, telegramSyncRoutes,
   ...(MEDIA_ON ? [mediaApiRoutes] : [])
 ];
 

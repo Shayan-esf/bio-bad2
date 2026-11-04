@@ -4,7 +4,7 @@
 export function gymRoutes({
   audit, config, db, gymCoaches, gymNum,
   gymSessions, gymText, json, publicSampleGym, readBody,
-  readSession, resolveGymForManager, saveDb, text
+  readSession, resolveGymForManager, saveDb, text, telegramSync
 }) {
   return {
     'GET /api/gyms': async (req, res) => {
@@ -345,6 +345,8 @@ export function gymRoutes({
       }
 
       saveDb();
+      // The class schedule changed for everyone in this gym, so each of their snapshots is refreshed.
+      try { telegramSync?.pushGym(gym.id); } catch { /* never fail a save over the mirror */ }
       json(res, 200, { ok: true, classes: gym.classes, message: 'کلاس با موفقیت ذخیره شد' });
     },
 
@@ -358,6 +360,9 @@ export function gymRoutes({
 
       gym.classes = (gym.classes || []).filter(c => c.id !== classId);
       saveDb();
+      // A deleted class must leave the athletes' mirrors too, or a reminder fires for a class that
+      // no longer exists.
+      try { telegramSync?.pushGym(gym.id); } catch { /* never fail a delete over the mirror */ }
       json(res, 200, { ok: true, classes: gym.classes, message: 'کلاس حذف شد' });
     },
 

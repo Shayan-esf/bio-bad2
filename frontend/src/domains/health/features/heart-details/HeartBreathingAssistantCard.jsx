@@ -6,6 +6,7 @@ import Icon from '@shared/ui/Icon.jsx'
 export default function HeartBreathingAssistantCard({
   avgBpm = 76,
   restingBpm = 64,
+  hasData = true,
   onAssistantClick
 }) {
   const nav = useNavigate()
@@ -47,18 +48,26 @@ export default function HeartBreathingAssistantCard({
       </div>
 
       <div className="text-[12px] leading-relaxed text-[var(--label)] mb-3">
-        {isFa
-          ? 'ضربان قلبت در بیشتر طول روز نزدیک به محدوده بهینه بوده و نوسان‌های رخ‌داده با تمرین و استرس مقطعی سازگار است. تنفس ریتمیک به بازگشت سریع‌تر به بیس‌لاین کمک می‌کند.'
-          : 'Your heart rate remained stable throughout the day. Short elevations correlate with physical training and temporary sympathetic arousal.'}
+        {!hasData
+          ? (isFa
+              ? 'برای تحلیل هوشمند بار قلبی، ریتم استراحت و ریکاوری، نیاز به ثبت داده‌های ضربان قلب است.'
+              : 'Record heart rate telemetry to generate AI cardio coaching & recovery insights.')
+          : (isFa
+              ? 'ضربان قلبت در بیشتر طول روز نزدیک به محدوده بهینه بوده و نوسان‌های رخ‌داده با تمرین و استرس مقطعی سازگار است. تنفس ریتمیک به بازگشت سریع‌تر به بیس‌لاین کمک می‌کند.'
+              : 'Your heart rate remained stable throughout the day. Short elevations correlate with physical training and temporary sympathetic arousal.')}
       </div>
 
       {/* Metric chips */}
       <div className="flex items-center gap-2 flex-wrap">
         <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-          {isFa ? `میانگین روز: ${toPersianDigits(avgBpm)} BPM` : `Avg: ${avgBpm} BPM`}
+          {!hasData || avgBpm == null
+            ? (isFa ? 'میانگین روز: --' : 'Avg: --')
+            : (isFa ? `میانگین روز: ${toPersianDigits(avgBpm)} BPM` : `Avg: ${avgBpm} BPM`)}
         </span>
         <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-          {isFa ? `استراحت پایه: ${toPersianDigits(restingBpm)} BPM` : `Resting: ${restingBpm} BPM`}
+          {!hasData || restingBpm == null
+            ? (isFa ? 'استراحت پایه: --' : 'Resting: --')
+            : (isFa ? `استراحت پایه: ${toPersianDigits(restingBpm)} BPM` : `Resting: ${restingBpm} BPM`)}
         </span>
       </div>
     </div>

@@ -50,10 +50,13 @@ export function HeartZonesUnsyncedCard({ isFa, showConnectModal, setShowConnectM
         </button>
       </div>
 
-      <HealthConnectModalSheet
-        isOpen={showConnectModal}
-        onClose={() => setShowConnectModal(false)}
-      />
+      {showConnectModal && (
+        <HealthConnectModalSheet
+          isOpen={showConnectModal}
+          onClose={() => setShowConnectModal(false)}
+          close={() => setShowConnectModal(false)}
+        />
+      )}
     </div>
   )
 }
