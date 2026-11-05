@@ -21,7 +21,7 @@ vi.mock('../../../shared/api/api.js', () => ({
 vi.mock('../../../app/sheets.jsx', () => ({
   dayAssignSheet: vi.fn(), starterPlanSheet: vi.fn(), menuSheet: vi.fn(), confirmSheet: vi.fn(),
   planHasRoutines: () => true, exportPlanFile: vi.fn(), printWholePlan: vi.fn(), importPlanFile: vi.fn(),
-  exercisePicker,
+  exercisePicker, exerciseDetailSheet: vi.fn(),
 }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

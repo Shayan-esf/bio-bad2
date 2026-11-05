@@ -1,6 +1,13 @@
 import { useState } from 'react'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { formatJalaliNumeric, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+
+const NOT_LOGGED = 'ثبت نشده'
+
+function money(toman) {
+  const n = Number(toman)
+  return Number.isFinite(n) && n > 0 ? n.toLocaleString('fa-IR') : '—'
+}
 
 export default function TuitionBillingSection({
   selectedTrainee,
@@ -11,50 +18,34 @@ export default function TuitionBillingSection({
   onIssueInvoice,
 }) {
   const [isIssuingInvoice, setIsIssuingInvoice] = useState(false)
-  const [invoiceAmount, setInvoiceAmount] = useState('1800000')
+  const [invoiceAmount, setInvoiceAmount] = useState('')
   const [invoiceBank, setInvoiceBank] = useState('ملت')
   const [invoiceTracking, setInvoiceTracking] = useState('')
 
   const billing = selectedTrainee?.billing || {
-    subscriptionStatus: 'active',
-    monthlyTuitionToman: 1800000,
-    cycleEndDate: '۱۴۰۵/۰۲/۱۵',
-    daysRemaining: 24,
-    receipts: [
-      {
-        receiptId: 'RCP-8842',
-        date: '۱۴۰۵/۰۱/۱۵',
-        amountToman: 1800000,
-        method: 'کارت به کارت',
-        bank: 'ملت',
-        trackingCode: 'TR-7821940',
-        status: 'verified',
-      },
-      {
-        receiptId: 'RCP-7910',
-        date: '۱۴۰۴/۱۲/۱۵',
-        amountToman: 1800000,
-        method: 'درگاه آنلاین',
-        bank: 'سامان',
-        trackingCode: 'TR-6291034',
-        status: 'verified',
-      },
-    ],
+    subscriptionStatus: 'none',
+    monthlyTuitionToman: null,
+    cycleEndDate: '',
+    daysRemaining: null,
+    receipts: [],
   }
 
   const handleCreateInvoice = () => {
-    if (!invoiceAmount) return
+    const amount = Number(invoiceAmount)
+    if (!amount || amount <= 0) return
+    const tracking = invoiceTracking.trim()
     onIssueInvoice?.({
       receiptId: `RCP-${Math.floor(1000 + Math.random() * 9000)}`,
-      date: '۱۴۰۵/۰۱/۲۵',
-      amountToman: Number(invoiceAmount) || 1800000,
+      date: formatJalaliNumeric(new Date()),
+      amountToman: amount,
       method: 'واریز مستقیم',
       bank: invoiceBank,
-      trackingCode: invoiceTracking || `TR-${Math.floor(1000000 + Math.random() * 9000000)}`,
-      status: 'verified',
+      trackingCode: tracking || '',
+      status: tracking ? 'verified' : 'pending_review',
     })
     setIsIssuingInvoice(false)
     setInvoiceTracking('')
+    setInvoiceAmount('')
   }
 
   return (
@@ -103,13 +94,19 @@ export default function TuitionBillingSection({
             <div className="text-[11px] text-[var(--label-3)]">وضعیت اشتراک در سیستم</div>
             <div className="mt-1.5">
               <span
-                className={`px-2 py-0.5 rounded-full text-[10.5px] font-extrabold ${
+                className={`px-2 py-0.5 rounded-full text-[10.5px] font-extrabold border ${
                   billing.subscriptionStatus === 'active'
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
-                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25'
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                    : !billing.subscriptionStatus || billing.subscriptionStatus === 'none'
+                    ? 'bg-[var(--surface-3)] text-[var(--label-3)] border-[var(--sep)]'
+                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
                 }`}
               >
-                {billing.subscriptionStatus === 'active' ? 'معتبر و فعال' : 'نیازمند تمدید'}
+                {billing.subscriptionStatus === 'active'
+                  ? 'معتبر و فعال'
+                  : !billing.subscriptionStatus || billing.subscriptionStatus === 'none'
+                  ? NOT_LOGGED
+                  : 'نیازمند تمدید'}
               </span>
             </div>
           </div>
@@ -117,7 +114,7 @@ export default function TuitionBillingSection({
           <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
             <div className="text-[11px] text-[var(--label-3)]">شهریه مصوب دوره</div>
             <div className="text-base sm:text-lg font-black font-mono text-[var(--label)] mt-1">
-              {(billing.monthlyTuitionToman || 0).toLocaleString('fa-IR')}{' '}
+              {money(billing.monthlyTuitionToman)}{' '}
               <span className="text-[10px] text-[var(--label-3)] font-normal">تومان</span>
             </div>
           </div>
@@ -125,14 +122,14 @@ export default function TuitionBillingSection({
           <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
             <div className="text-[11px] text-[var(--label-3)]">تاریخ پایان دوره جاری</div>
             <div className="text-sm sm:text-base font-bold font-mono text-[var(--label)] mt-1.5">
-              {billing.cycleEndDate}
+              {billing.cycleEndDate || '—'}
             </div>
           </div>
 
           <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
             <div className="text-[11px] text-[var(--label-3)]">مهلت تا تسویه حساب بعدی</div>
             <div className="text-lg font-black font-mono text-amber-600 dark:text-amber-400 mt-1">
-              {toPersianDigits(billing.daysRemaining || 0)} روز
+              {billing.daysRemaining == null || billing.daysRemaining === '' ? '—' : `${toPersianDigits(billing.daysRemaining)} روز`}
             </div>
           </div>
         </div>
@@ -165,7 +162,7 @@ export default function TuitionBillingSection({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="number"
-                placeholder="مبلغ به تومان"
+                placeholder="مبلغ دریافت‌شده به تومان"
                 value={invoiceAmount}
                 onChange={e => setInvoiceAmount(e.target.value)}
                 className="px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-mono focus:outline-none"
@@ -195,9 +192,12 @@ export default function TuitionBillingSection({
                 onClick={handleCreateInvoice}
                 className="px-4 py-1.5 rounded-xl bg-amber-600 text-white font-black cursor-pointer hover:bg-amber-500 shadow-2xs"
               >
-                ثبت و تأیید رسید
+                ثبت رسید
               </button>
             </div>
+            <p className="text-[10.5px] text-[var(--label-3)] m-0">
+              بدون کد پیگیری، رسید «در انتظار بررسی» ثبت می‌شود.
+            </p>
           </div>
         )}
 
@@ -218,17 +218,23 @@ export default function TuitionBillingSection({
             <tbody className="divide-y divide-[var(--sep)]">
               {(billing.receipts || []).map((rcp, idx) => (
                 <tr key={rcp.receiptId || idx} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                  <td className="p-3 font-mono font-bold text-[var(--label)]">{rcp.receiptId}</td>
-                  <td className="p-3">{rcp.date}</td>
+                  <td className="p-3 font-mono font-bold text-[var(--label)]">{rcp.receiptId || '—'}</td>
+                  <td className="p-3">{rcp.date || NOT_LOGGED}</td>
                   <td className="p-3 font-mono font-bold">
-                    {rcp.amountToman.toLocaleString('fa-IR')} <span className="text-[10px] text-[var(--label-3)]">تومان</span>
+                    {money(rcp.amountToman)} <span className="text-[10px] text-[var(--label-3)]">تومان</span>
                   </td>
                   <td className="p-3">
-                    {rcp.method} ({rcp.bank})
+                    {rcp.method || '—'} {rcp.bank ? `(${rcp.bank})` : ''}
                   </td>
-                  <td className="p-3 font-mono text-[11px] text-[var(--label-2)]">{rcp.trackingCode}</td>
+                  <td className="p-3 font-mono text-[11px] text-[var(--label-2)]">{rcp.trackingCode || '—'}</td>
                   <td className="p-3">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                        rcp.status === 'verified'
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                          : 'bg-[var(--surface-3)] text-[var(--label-3)] border-[var(--sep)]'
+                      }`}
+                    >
                       {rcp.status === 'verified' ? 'تأیید شده' : 'در انتظار بررسی'}
                     </span>
                   </td>
@@ -265,22 +271,28 @@ export default function TuitionBillingSection({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 font-mono font-bold text-[var(--label)]">
                   <Icon name="fileText" size={13} className="text-amber-500" />
-                  <span>{rcp.receiptId}</span>
+                  <span>{rcp.receiptId || '—'}</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[9.5px] font-black border ${
+                    rcp.status === 'verified'
+                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                      : 'bg-[var(--surface-3)] text-[var(--label-3)] border-[var(--sep)]'
+                  }`}
+                >
                   {rcp.status === 'verified' ? 'تأیید شده' : 'در انتظار'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
-                <span>{rcp.method} ({rcp.bank})</span>
+                <span>{rcp.method || '—'} {rcp.bank ? `(${rcp.bank})` : ''}</span>
                 <span className="font-mono font-bold text-[var(--label)] text-xs">
-                  {rcp.amountToman.toLocaleString('fa-IR')} تومان
+                  {money(rcp.amountToman)} تومان
                 </span>
               </div>
 
               <div className="flex items-center justify-between pt-1.5 border-t border-[var(--sep)] text-[10px] text-[var(--label-3)]">
-                <span>تاریخ: {rcp.date}</span>
+                <span>تاریخ: {rcp.date || NOT_LOGGED}</span>
                 <button
                   type="button"
                   onClick={() => onOpenReceipt?.(rcp)}

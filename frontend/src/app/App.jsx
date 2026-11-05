@@ -148,6 +148,7 @@ function Shell() {
   const inWorkout = loc.pathname === '/workout' && !!S.active
   const isAdmin = loc.pathname.startsWith('/admin')
   const isCoach = loc.pathname.startsWith('/coach') || loc.pathname === '/trainer' || loc.pathname === '/settings/trainees'
+  const isCoachPanelRoute = loc.pathname === '/coach/trainees' || loc.pathname === '/trainer' || loc.pathname === '/settings/trainees'
   const isGym = loc.pathname.startsWith('/gym-portal') || loc.pathname.startsWith('/gym')
   const isPanel = isAdmin || isCoach || isGym
   const isCompanionOnboarding = loc.pathname === '/companion/onboarding' || loc.pathname === '/character-onboarding'
@@ -165,6 +166,11 @@ function Shell() {
     document.body.classList.toggle('is-admin-route', isAdmin)
     return () => document.body.classList.remove('is-admin-route')
   }, [isAdmin])
+
+  useEffect(() => {
+    document.body.classList.toggle('is-coach-panel', isCoachPanelRoute)
+    return () => document.body.classList.remove('is-coach-panel')
+  }, [isCoachPanelRoute])
 
   const authed = user || isGuest
   const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding

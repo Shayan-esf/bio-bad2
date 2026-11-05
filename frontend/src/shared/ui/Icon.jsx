@@ -390,6 +390,9 @@ P.bale = <><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.18 1.9 5.82L2.5 21.5l3.8
   P.autorenew = P.arrowPath
   P.refreshCw = P.arrowPath
   P['refresh-cw'] = P.arrowPath
+  P.arrowClockwise = P.arrowPath
+  P.send = P.arrowUpRight
+  P.pieChart = P.chart
   P.visibility = P.eye
   P.bedtime = P.moon
   P.monitor_heart = P.activity

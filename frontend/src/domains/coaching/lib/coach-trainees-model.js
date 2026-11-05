@@ -154,9 +154,7 @@ export function normalizeSupplements(supplements) {
 
 const SERVER_TRAINEE_DEFAULTS = () => ({
   workoutDays: [],
-  nutrition: { targetCalories: 2400, proteinGrams: 165, carbsGrams: 240, fatsGrams: 65, waterTargetLiters: 3 },
-  billing: { subscriptionStatus: 'active', monthlyTuitionToman: 1400000, cycleEndDate: '۱۴۰۵/۰۲/۱۵', daysRemaining: 30, receipts: [] },
-  notes: { injuries: 'ندارد', prohibitedExercises: 'ندارد', coachLogs: [] },
+  notes: { injuries: '', prohibitedExercises: '', coachLogs: [] },
 })
 
 export function mergeServerTrainee(existing, serverT) {
@@ -168,9 +166,9 @@ export function makeTrainee(form) {
     id: `tr_${Date.now()}`,
     name: form.name,
     initials: form.name.slice(0, 2),
-    age: Number(form.age) || 25,
-    phone: form.phone || '۰۹xxxxxxxxx',
-    goal: form.goal || 'آمادگی جسمانی',
+    age: Number(form.age) || null,
+    phone: form.phone || '',
+    goal: form.goal || '',
     level: 'تازه‌وارد',
     membershipTier: form.tier,
     planStatus: 'active',
@@ -187,12 +185,12 @@ export function makeTrainee(form) {
       attendedInGymCount: 0,
       onlineCheckinCount: 0,
     },
-    biometrics: { weightKg: 70, bodyFatPct: 18, muscleMassKg: 32, bmi: 22 },
-    biopadSync: { sleepAvgHours: 7, waterAvgLiters: 2.5, recoveryBattery: 80, strainAvgRpe: 7 },
+    // Nothing measured, synced, prescribed or invoiced yet — the dossier shows empty states.
+    biometrics: {},
     workoutDays: [],
-    nutrition: { targetCalories: 2300, proteinGrams: 140, carbsGrams: 260, fatsGrams: 60, waterTargetLiters: 3 },
-    billing: { subscriptionStatus: 'active', monthlyTuitionToman: 2000000, cycleEndDate: '۱۴۰۵/۰۲/۳۰', daysRemaining: 30, receipts: [] },
-    notes: { injuries: '', prohibitedExercises: '', coachLogs: [] },
+    nutrition: {},
+    billing: { subscriptionStatus: 'none', monthlyTuitionToman: 0, cycleEndDate: '', daysRemaining: 0, receipts: [] },
+    notes: { injuries: '', prohibitedExercises: '', medicalNotes: '', coachLogs: [] },
   }
 }
 
@@ -289,7 +287,7 @@ export function goalsSync(trainee, roadmap, coachLabel, currentBw, now = Date.no
   if (roadmap.estimatedWeeks) {
     goalsDelta.targetDate = new Date(now + roadmap.estimatedWeeks * 7 * 86400000).toISOString()
   }
-  if (roadmap.targetWeight) {
+  if (roadmap.targetWeight && currentBw) {
     goalsDelta.milestones = generateMilestones(currentBw, roadmap.targetWeight, roadmap.goalType || 'fat_loss')
   }
 

@@ -162,9 +162,9 @@ export default function CoachGymMembershipSection({
   return (
     <div className="space-y-5 font-sans text-start">
       {/* 1. Header & Live Telemetry Ribbon */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-500/15 via-[var(--surface)] to-transparent border border-purple-500/25 shadow-xs flex items-center justify-between flex-wrap gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-purple-600 text-white flex items-center justify-center font-black shadow-md">
+          <div className="w-11 h-11 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)] flex items-center justify-center font-black">
             <Icon name="trophy" size={22} />
           </div>
           <div>
@@ -172,7 +172,7 @@ export default function CoachGymMembershipSection({
               <h2 className="text-base sm:text-lg font-black text-[var(--label)] m-0">
                 مدیریت کارت باشگاه، گیت و کلاس‌های ورزشی
               </h2>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]">
                 اتصال مستقیم به کارت شاگرد
               </span>
             </div>
@@ -421,17 +421,17 @@ export default function CoachGymMembershipSection({
         {/* Quick Template Buttons */}
         <div>
           <div className="text-[11px] font-bold text-[var(--label-3)] mb-2">
-            الگوهای آماده پیام‌های پرکاربرد سالن:
+            الگوهای آماده:
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="dossier-nav" role="group" aria-label="الگوهای آماده پیام سالن">
             {NOTE_TEMPLATES.map((tpl, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleApplyTemplate(tpl)}
-                className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-amber-500/10 hover:border-amber-500/30 cursor-pointer transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
+                className="dossier-chip"
               >
-                <Icon name="sparkles" size={12} className="text-amber-500" />
+                <Icon name="sparkles" size={12} />
                 <span>{tpl.title}</span>
               </button>
             ))}

@@ -22,13 +22,22 @@ const MUSCLE_GROUPS = [
   'عضلات مرکزی و شکم (Core & Abs)',
 ]
 
+const NOT_LOGGED = 'ثبت نشده'
+
+function num(value) {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
 export default function TraineeMilestoneRoadmapSection({
   selectedTrainee,
   onSaveRoadmap,
 }) {
   const biometrics = selectedTrainee?.biometrics || {}
-  const currentWeight = Number(biometrics.weightKg) || Number(selectedTrainee?.weightKg) || 78.5
-  const currentBfp = Number(biometrics.bodyFatPct) || Number(selectedTrainee?.bodyFatPct) || 16.5
+  const currentWeight = num(biometrics.weightKg ?? selectedTrainee?.weightKg)
+  const currentBfp = num(biometrics.bodyFatPct ?? selectedTrainee?.bodyFatPct)
+  const currentHeightCm = num(biometrics.heightCm ?? selectedTrainee?.heightCm)
+  const currentAge = num(selectedTrainee?.age)
 
   // Tab Dimension Navigation inside Goal Hub
   const [activeDimension, setActiveDimension] = useState('body') // 'body' | 'nutrition' | 'training' | 'lifestyle' | 'milestones'
@@ -37,20 +46,22 @@ export default function TraineeMilestoneRoadmapSection({
   const [goalType, setGoalType] = useState(
     selectedTrainee?.goals?.goalType || selectedTrainee?.goalType || 'fat_loss'
   )
-  const [targetWeight, setTargetWeight] = useState(
+  const [targetWeight, setTargetWeight] = useState(() =>
     Number(selectedTrainee?.goals?.targetWeight || selectedTrainee?.goalTargetWeight) ||
-      (currentWeight > 75 ? currentWeight - 5 : currentWeight + 4)
+      (currentWeight == null ? '' : currentWeight > 75 ? currentWeight - 5 : currentWeight + 4)
   )
   const [weeklyRate, setWeeklyRate] = useState(
     Number(selectedTrainee?.goals?.weeklyRate || selectedTrainee?.weeklyRate) || 0.5
   )
-  const [targetBfp, setTargetBfp] = useState(
-    Number(selectedTrainee?.goals?.targetBfp || selectedTrainee?.targetBfp) || (currentBfp > 15 ? 12 : currentBfp - 2)
+  const [targetBfp, setTargetBfp] = useState(() =>
+    Number(selectedTrainee?.goals?.targetBfp || selectedTrainee?.targetBfp) ||
+      (currentBfp == null ? '' : currentBfp > 15 ? 12 : currentBfp - 2)
   )
 
-  const diffKg = Math.abs(currentWeight - targetWeight)
-  const isLoss = currentWeight > targetWeight
-  const estimatedWeeks = Math.max(1, Math.ceil(diffKg / (weeklyRate || 0.5)))
+  const targetWeightNum = num(targetWeight)
+  const diffKg = currentWeight == null || targetWeightNum == null ? null : Math.abs(currentWeight - targetWeightNum)
+  const isLoss = currentWeight == null || targetWeightNum == null ? null : currentWeight > targetWeightNum
+  const estimatedWeeks = diffKg == null ? null : Math.max(1, Math.ceil(diffKg / (weeklyRate || 0.5)))
 
   // 2. Dimension: Nutrition & Calories Goals
   const initialNutrition = selectedTrainee?.nutrition || {}
@@ -112,9 +123,21 @@ export default function TraineeMilestoneRoadmapSection({
   )
 
   // Auto-Calculate Nutrition based on Target Weight & Pace
+  const [autoCalcNotice, setAutoCalcNotice] = useState('')
   const handleAutoCalculateNutrition = () => {
+    const missing = [
+      currentWeight == null && 'وزن کنونی',
+      currentHeightCm == null && 'قد',
+      currentAge == null && 'سن',
+      targetWeightNum == null && 'وزن هدف',
+    ].filter(Boolean)
+    if (missing.length > 0) {
+      setAutoCalcNotice(`برای محاسبه خودکار، ${missing.join(' و ')} این شاگرد باید ثبت شده باشد.`)
+      return
+    }
+    setAutoCalcNotice('')
     // Basic BMR via Mifflin
-    const bmr = 10 * currentWeight + 6.25 * (biometrics.heightCm || 178) - 5 * (selectedTrainee?.age || 28) + 5
+    const bmr = 10 * currentWeight + 6.25 * currentHeightCm - 5 * currentAge + 5
     const tdee = Math.round(bmr * 1.5) // Moderate activity
     let cal = tdee
 
@@ -124,8 +147,8 @@ export default function TraineeMilestoneRoadmapSection({
       cal = Math.round(tdee + (weeklyRate === 0.25 ? 250 : 400))
     }
 
-    const prot = Math.round(targetWeight * 2.2) // 2.2g per kg
-    const fat = Math.round(targetWeight * 0.8) // 0.8g per kg
+    const prot = Math.round(targetWeightNum * 2.2) // 2.2g per kg
+    const fat = Math.round(targetWeightNum * 0.8) // 0.8g per kg
     const remainingCal = Math.max(200, cal - (prot * 4 + fat * 9))
     const carbs = Math.round(remainingCal / 4)
 
@@ -136,8 +159,9 @@ export default function TraineeMilestoneRoadmapSection({
     setWaterTargetLiters(Math.round((currentWeight * 0.04) * 10) / 10)
   }
 
-  // 5. Milestone Stages definition
+  // 5. Milestone Stages definition — a forward plan for the cycle, not recorded progress
   const stages = useMemo(() => {
+    if (estimatedWeeks == null || isLoss == null) return []
     return [
       {
         id: 1,
@@ -148,7 +172,6 @@ export default function TraineeMilestoneRoadmapSection({
           : 'بهبود اشتها و افزایش ذخایر داخل سلولی عضلانی با بارگیری هوشمند کربوهیدرات',
         badge: 'تطبیق ساختاری',
         color: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
-        completed: true,
       },
       {
         id: 2,
@@ -159,8 +182,6 @@ export default function TraineeMilestoneRoadmapSection({
           : 'اضافه بار تدریجی با افزایش وزنه‌ها در حرکات چندمفصلی پایه و دریافت مازاد کالری کنترل‌شده',
         badge: 'فاز پیشرونده اصلی',
         color: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-        completed: false,
-        current: true,
       },
       {
         id: 3,
@@ -169,18 +190,17 @@ export default function TraineeMilestoneRoadmapSection({
         desc: 'تنظیم مجدد متابولیسم پایه (Reverse Dieting) جهت پیشگیری از بازگشت وزن و ماندگاری فرم بدنی',
         badge: 'تثبیت و اوج‌گیری',
         color: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-        completed: false,
       },
     ]
   }, [estimatedWeeks, isLoss])
 
   const [milestonesChecklist, setMilestonesChecklist] = useState(
     selectedTrainee?.goals?.milestones || [
-      { id: 'm1', label: 'تثبیت خواب شبانه حداقل ۷.۵ ساعت و پایبندی به آب‌رسانی', done: true },
-      { id: 'm2', label: 'اجرای ۳ هفته متوالی برنامه تمرینی بدون غیبت', done: true },
-      { id: 'm3', label: `رسیدن به میانه مسیر (${toPersianDigits(Math.round(diffKg / 2))} کیلوگرم تغییر)`, done: false },
+      { id: 'm1', label: 'تثبیت خواب شبانه حداقل ۷.۵ ساعت و پایبندی به آب‌رسانی', done: false },
+      { id: 'm2', label: 'اجرای ۳ هفته متوالی برنامه تمرینی بدون غیبت', done: false },
+      { id: 'm3', label: diffKg == null ? 'رسیدن به میانه مسیر' : `رسیدن به میانه مسیر (${toPersianDigits(Math.round(diffKg / 2))} کیلوگرم تغییر)`, done: false },
       { id: 'm4', label: 'ثبت رکورد جدید در حرکت اسکوات یا پرس سینه', done: false },
-      { id: 'm5', label: `دستیابی به وزن نهایی ${toPersianDigits(targetWeight)}kg و درصد چربی ${toPersianDigits(targetBfp)}٪`, done: false },
+      { id: 'm5', label: targetWeightNum == null ? 'دستیابی به وزن و درصد چربی هدف' : `دستیابی به وزن نهایی ${toPersianDigits(targetWeightNum)}kg و درصد چربی ${toPersianDigits(targetBfp || '—')}٪`, done: false },
     ]
   )
 
@@ -268,7 +288,7 @@ export default function TraineeMilestoneRoadmapSection({
           <button
             type="button"
             onClick={handleSaveAndSyncAllGoals}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-black shadow-md cursor-pointer transition-all flex items-center gap-2 self-start sm:self-auto hover:scale-[1.02] active:scale-[0.98]"
+            className="px-4 py-2.5 rounded-xl bg-[var(--label)] hover:opacity-90 text-[var(--surface)] text-xs font-black cursor-pointer transition-opacity flex items-center gap-2 self-start sm:self-auto"
           >
             <Icon name="refreshCw" size={15} />
             <span>ثبت و سینک اهداف با پروفایل شاگرد</span>
@@ -276,7 +296,7 @@ export default function TraineeMilestoneRoadmapSection({
         </div>
 
         {/* 5-Dimensional Tab Segmented Controller */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs font-bold overflow-x-auto scrollbar-none">
+        <div className="dossier-nav" role="group" aria-label="ابعاد هدف">
           {[
             { id: 'body', label: 'وزن و ترکیب بدنی', icon: 'scale' },
             { id: 'nutrition', label: 'تغذیه، کالری و ماکروها', icon: 'apple' },
@@ -290,11 +310,8 @@ export default function TraineeMilestoneRoadmapSection({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveDimension(tab.id)}
-                className={`shrink-0 py-2 px-3 rounded-lg sm:rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-                  isActive
-                    ? 'bg-[var(--surface)] text-[var(--label)] shadow-xs font-black border border-[var(--sep)] text-amber-500'
-                    : 'text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface)]/50'
-                }`}
+                aria-current={isActive ? 'true' : undefined}
+                className={`dossier-chip${isActive ? ' is-active' : ''}`}
               >
                 <Icon name={tab.icon} size={14} />
                 <span>{tab.label}</span>
@@ -348,7 +365,11 @@ export default function TraineeMilestoneRoadmapSection({
                   <span className="text-xs text-[var(--label-3)] font-bold">kg</span>
                 </div>
                 <span className="text-[10.5px] text-[var(--label-3)] block">
-                  وزن کنونی: {toPersianDigits(currentWeight)}kg ({isLoss ? 'کاهش' : 'افزایش'} {toPersianDigits(diffKg)}kg)
+                  {currentWeight == null
+                    ? `وزن کنونی: ${NOT_LOGGED}`
+                    : diffKg == null
+                    ? `وزن کنونی: ${toPersianDigits(currentWeight)}kg`
+                    : `وزن کنونی: ${toPersianDigits(currentWeight)}kg (${isLoss ? 'کاهش' : 'افزایش'} ${toPersianDigits(diffKg)}kg)`}
                 </span>
               </div>
 
@@ -367,7 +388,9 @@ export default function TraineeMilestoneRoadmapSection({
                   <option value="1.0">۱.۰ کیلوگرم (سریع و تهاجمی)</option>
                 </select>
                 <span className="text-[10.5px] text-[var(--label-3)] block">
-                  مدت تخمینی دوره: {toPersianDigits(estimatedWeeks)} هفته ({toPersianDigits(Math.round(estimatedWeeks / 4.3))} ماه)
+                  {estimatedWeeks == null
+                    ? 'برای تخمد مدت دوره، وزن کنونی و وزن هدف لازم است.'
+                    : `مدت تخمینی دوره: ${toPersianDigits(estimatedWeeks)} هفته (${toPersianDigits(Math.round(estimatedWeeks / 4.3))} ماه)`}
                 </span>
               </div>
 
@@ -386,7 +409,7 @@ export default function TraineeMilestoneRoadmapSection({
                   <span className="text-xs text-[var(--label-3)] font-bold">٪</span>
                 </div>
                 <span className="text-[10.5px] text-[var(--label-3)] block">
-                  درصد چربی فعلی: {toPersianDigits(currentBfp)}٪
+                  درصد چربی فعلی: {currentBfp == null ? NOT_LOGGED : `${toPersianDigits(currentBfp)}٪`}
                 </span>
               </div>
             </div>
@@ -399,7 +422,9 @@ export default function TraineeMilestoneRoadmapSection({
             <div className="flex items-center justify-between p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300">
               <span className="flex items-center gap-1.5 font-bold">
                 <Icon name="sparkles" size={14} />
-                <span>محاسبه هوشمند بر پایه وزن هدف ({toPersianDigits(targetWeight)}kg) و آهنگ تغییر:</span>
+                <span>
+                  محاسبه هوشمند بر پایه {targetWeightNum == null ? 'وزن هدف (ثبت‌نشده)' : `وزن هدف (${toPersianDigits(targetWeightNum)}kg)`} و آهنگ تغییر:
+                </span>
               </span>
               <button
                 type="button"
@@ -409,6 +434,10 @@ export default function TraineeMilestoneRoadmapSection({
                 محاسبه خودکار مقادیر
               </button>
             </div>
+
+            {autoCalcNotice && (
+              <p className="text-[11px] text-[var(--amber)] m-0 font-bold">{autoCalcNotice}</p>
+            )}
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
@@ -640,14 +669,19 @@ export default function TraineeMilestoneRoadmapSection({
           <div className="space-y-4 animate-[fadeIn_0.15s_ease-out]">
             {/* Visual Roadmap Stages */}
             <div className="space-y-2.5">
-              <span className="text-xs font-black text-[var(--label)] block">مراحل و فازهای زمانی دوره:</span>
+              <span className="text-xs font-black text-[var(--label)] block">
+                فازهای پیشنهادی دوره (طرح زمانی، پیشرفت ثبت‌شده نیست):
+              </span>
+              {stages.length === 0 ? (
+                <p className="text-[11px] text-[var(--label-3)] m-0 p-3 rounded-xl bg-[var(--surface)] border border-dashed border-[var(--sep)]">
+                  برای تقسیم دوره بر فازها، ابتدا وزن کنونی و وزن هدف را وارد یا در پرونده ثبت کنید.
+                </p>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {stages.map(st => (
                   <div
                     key={st.id}
-                    className={`p-3.5 rounded-xl border relative overflow-hidden transition-all ${
-                      st.current ? 'border-amber-500/60 shadow-xs ring-2 ring-amber-500/20' : 'border-[var(--sep)] bg-[var(--surface-2)]'
-                    }`}
+                    className="p-3.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] transition-all"
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${st.color}`}>
@@ -666,6 +700,7 @@ export default function TraineeMilestoneRoadmapSection({
                   </div>
                 ))}
               </div>
+              )}
             </div>
 
             {/* Checklist */}

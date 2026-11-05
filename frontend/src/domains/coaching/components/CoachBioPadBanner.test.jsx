@@ -6,7 +6,8 @@ import CoachBioPadBanner from './CoachBioPadBanner.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
-import { readHealthVitals } from '../../health/platform/health-sync.js'
+import { readHealthVitals, readHealthAggregates } from '../../health/platform/health-sync.js'
+import { fetchHealthLatest } from '../../health/platform/health-api.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -197,35 +198,69 @@ describe('CoachBioPadBanner', () => {
     expect(text).toContain('شاگرد هنوز مکمل‌های مصرفی خود را در پرسشنامه شناخت پروفایل ثبت نکرده است')
   })
 
-  it('displays deload emergency button when recovery battery is critically low', async () => {
-    const handleDeload = vi.fn()
+  it('flags low recovery without a one-click deload action', async () => {
     const mockTrainee = {
       id: 'tr_low_rec',
       name: 'سهراب مرادی',
       biopadSync: {
-        recoveryBattery: 45, // < 65 triggers urgent deload alert
+        recoveryBattery: 45,
       },
     }
 
     // useBiopadMetrics reads HRV first, then the readiness engine, and only then biopadSync.recoveryBattery,
     // so the fixture above is reached only when the mock answers a fatigued HRV: 30 ms against the 58 ms
-    // baseline is score 41, under the 65 that raises the urgent-deload alarm.
+    // baseline is score 41, under the 65 that raises the recovery alarm.
     vi.mocked(readHealthVitals).mockResolvedValueOnce({
       sleep: [], heartRate: [{ bpm: 78 }], restingHeartRate: [{ bpm: 68 }], hrv: [{ rmssd: 30 }],
     })
     await act(async () => {
-      root.render(<CoachBioPadBanner selectedTrainee={mockTrainee} onTriggerDeload={handleDeload} />)
+      root.render(<CoachBioPadBanner selectedTrainee={mockTrainee} />)
     })
 
-    const deloadBtn = Array.from(host.querySelectorAll('button')).find(btn =>
-      btn.textContent.includes('دی‌لود فوری')
-    )
-    expect(deloadBtn).toBeDefined()
+    expect(host.textContent).toContain('نیازمند استراحت')
+    const labels = Array.from(host.querySelectorAll('button')).map(b => b.textContent)
+    expect(labels.some(text => text.includes('دی‌لود فوری'))).toBe(false)
+  })
 
-    act(() => {
-      deloadBtn.click()
+  it('shows empty states instead of invented telemetry for a trainee with no records', async () => {
+    useStore.setState({
+      S: {
+        profile: { fullName: 'کاربر تازه‌وارد', supplements: [] },
+        calories: {},
+        bodyweight: [],
+        nutrition: { logs: {} },
+      },
+      user: { name: 'کاربر تازه‌وارد' },
+    })
+    vi.mocked(readHealthVitals).mockResolvedValueOnce({
+      sleep: [], heartRate: [], restingHeartRate: [], hrv: [],
+    })
+    vi.mocked(fetchHealthLatest).mockResolvedValueOnce({
+      ok: true, hasData: false, lastSyncAt: 0, latestVitals: {},
+    })
+    vi.mocked(readHealthAggregates).mockResolvedValueOnce({})
+
+    await act(async () => {
+      root.render(<CoachBioPadBanner selectedTrainee={{ id: 'tr_new', name: 'شاگرد تازه‌وارد' }} />)
     })
 
-    expect(handleDeload).toHaveBeenCalledTimes(1)
+    const text = host.textContent
+    expect(text).toContain('خوابی برای این شاگرد ثبت نشده است')
+    expect(text).toContain('ترکیب بدنی این شاگرد ثبت نشده است')
+    expect(text).toContain('ثبت نشده')
+    expect(text).toContain('—')
+
+    // A zero from an empty sensor batch must not masquerade as a reading.
+    expect(text).not.toContain('۰ BPM')
+    expect(text).not.toContain('۰ ms')
+    expect(text).not.toContain('خواب عمیق: ۰:۰۰')
+
+    // The numbers the old fallbacks used to print for every trainee.
+    expect(text).not.toContain('۷۸.۵')
+    expect(text).not.toContain('۱۴.۵')
+    expect(text).not.toContain('۲۴.۲')
+    expect(text).not.toContain('۸۴۵۰')
+    expect(text).not.toContain('۱۸۰ س‌م')
+    expect(text).not.toContain('۷.۵ ساعت')
   })
 })

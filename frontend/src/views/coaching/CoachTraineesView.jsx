@@ -1,18 +1,20 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { STARTER_SPLITS } from '@domains/coaching/features/program-bank/data/starter-splits.js'
+import { clearGhostCoach } from '@domains/coaching/lib/trainer/trainer.js'
+import { summarizeCoachOverview } from '@domains/coaching/lib/trainer/coach-overview.js'
 
-// Subcomponents & Features
-import CoachHeaderNav from './components/CoachHeaderNav.jsx'
-import CoachStudentRequestsSection from '@domains/coaching/features/requests/CoachStudentRequestsSection.jsx'
-import CoachProgramBankSection from '@domains/coaching/features/program-bank/CoachProgramBankSection.jsx'
-import CoachTraineesDashboardView from './coach-trainees/CoachTraineesDashboardView.jsx'
+import CoachPanelShell from './coach-panel/CoachPanelShell.jsx'
+import CoachStatusBanners from './coach-panel/CoachStatusBanners.jsx'
+import CoachOverviewPage from './coach-panel/pages/CoachOverviewPage.jsx'
+import CoachStudentsPage from './coach-panel/pages/CoachStudentsPage.jsx'
+import CoachClassesPage from './coach-panel/pages/CoachClassesPage.jsx'
+import CoachRequestsPage from './coach-panel/pages/CoachRequestsPage.jsx'
+import CoachProgramBankPage from './coach-panel/pages/CoachProgramBankPage.jsx'
 import CoachTraineesDossierSection from './coach-trainees/CoachTraineesDossierSection.jsx'
-
-// Modals
 import CoachTraineesModals from './coach-trainees/CoachTraineesModals.jsx'
 
 import { useCoachTrainees } from './hooks/useCoachTrainees.js'
+import '@app/styles/coach-panel.css'
 
 export default function CoachTraineesView() {
   const nav = useNavigate()
@@ -22,79 +24,110 @@ export default function CoachTraineesView() {
     isCoach,
     activeCoach,
     ghostCoach,
+    page,
+    openPage,
+    pendingRequestsCount,
+    traineesList,
+    gymClasses,
+    selectedTrainee,
     setShowCoachSwitchModal,
     setShowProfileModal,
     setShowChallengeModal,
-    pendingRequestsCount,
-    loadApprovedTrainees,
-    fetchPendingCount,
-    activeMainTab,
-    setActiveMainTab,
-    selectedTrainee,
-    setSelectedTraineeId,
-    traineesList,
-    handleApplyWorkoutPlanToTrainee,
-    handleApplyDietPlanToTrainee,
-    handleApplySupplementsToTrainee,
+    setIsIntakeModalOpen,
+    setSearchQuery,
+    setTierFilter,
+    setChurnRiskFilter,
+    setTraineeFilter,
+    handleOpenTraineeDossier,
+    handleOpenFollowUp,
+    handleExtendTraineePlan,
     toast,
   } = ct
 
+  const { counts } = useMemo(
+    () => summarizeCoachOverview({ trainees: traineesList, classes: gymClasses, pendingRequestsCount }),
+    [traineesList, gymClasses, pendingRequestsCount]
+  )
+
   if (!user?.admin && !isCoach && !ghostCoach) return null
 
+  const profilePending =
+    !ghostCoach &&
+    (activeCoach?.status === 'pending' ||
+      activeCoach?.showInDedicatedSheet === false ||
+      activeCoach?.isNewDraft)
+
+  const expiringClasses = gymClasses.filter(
+    cls => (Number(cls.totalPlannedSessions) || 0) - (Number(cls.completedSessions) || 0) <= 2
+  ).length
+
+  const badges = {
+    students: counts.urgent,
+    classes: expiringClasses,
+    requests: pendingRequestsCount,
+    dossier: page === 'dossier' ? selectedTrainee?.name || '' : '',
+  }
+
+  const goStudents = filters => {
+    setSearchQuery('')
+    setTierFilter('all')
+    setChurnRiskFilter('all')
+    setTraineeFilter('all')
+    if (filters.traineeFilter) setTraineeFilter(filters.traineeFilter)
+    if (filters.churnRiskFilter) setChurnRiskFilter(filters.churnRiskFilter)
+    openPage('students')
+  }
+
   return (
-    <div className="w-full max-w-6xl mx-auto px-2.5 py-3 sm:p-6 pb-24 space-y-3.5 sm:space-y-5 text-start font-sans select-text">
-      {/* Top Header & Ghost Mode Navigation */}
-      <CoachHeaderNav
-        ghostCoach={ghostCoach}
-        activeCoach={activeCoach}
-        user={user}
-        setShowCoachSwitchModal={setShowCoachSwitchModal}
-        setShowChallengeModal={setShowChallengeModal}
-        setShowProfileModal={setShowProfileModal}
-        activeMainTab={activeMainTab}
-        setActiveMainTab={setActiveMainTab}
-        pendingRequestsCount={pendingRequestsCount}
-        nav={nav}
-        toast={toast}
-      />
+    <CoachPanelShell
+      page={page}
+      onSelect={openPage}
+      badges={badges}
+      coach={activeCoach}
+      ghostCoach={ghostCoach}
+      profilePending={profilePending}
+      subtitle={ghostCoach ? `گوست · ${ghostCoach.name}` : activeCoach?.name || 'پنل مربی'}
+      onOpenProfile={() => setShowProfileModal(true)}
+      onOpenChallenge={() => setShowChallengeModal(true)}
+      onExit={() => nav(-1)}
+    >
+      {page === 'overview' && (
+        <div className="flex flex-col gap-3.5">
+          <CoachStatusBanners
+            activeCoach={activeCoach}
+            ghostCoach={ghostCoach}
+            user={user}
+            onOpenProfile={() => setShowProfileModal(true)}
+            onOpenCoachSwitch={() => setShowCoachSwitchModal(true)}
+            onExitGhost={() => {
+              clearGhostCoach()
+              toast('از حالت گوست خارج شدید.')
+              nav('/admin?tab=coaches')
+            }}
+          />
 
-      {/* VIEW: Coach Student Requests Section */}
-      {activeMainTab === 'requests' && (
-        <CoachStudentRequestsSection
-          coachId={ghostCoach?.id || user?.coachId || ''}
-          coachName={ghostCoach?.name || user?.name || 'مربی بیوپاد'}
-          onTraineeApproved={() => {
-            loadApprovedTrainees()
-            fetchPendingCount()
-          }}
-          toast={toast}
-        />
+          <CoachOverviewPage
+            trainees={traineesList}
+            classes={gymClasses}
+            pendingRequestsCount={pendingRequestsCount}
+            onNavigate={openPage}
+            onOpenDossier={handleOpenTraineeDossier}
+            onOpenFollowUp={handleOpenFollowUp}
+            onExtendPlan={handleExtendTraineePlan}
+            onAddTrainee={() => setIsIntakeModalOpen(true)}
+            onOpenCheckins={() => goStudents({ traineeFilter: 'pending_checkin' })}
+            onOpenAtRisk={() => goStudents({ churnRiskFilter: 'critical' })}
+          />
+        </div>
       )}
 
-      {/* VIEW 1: Integrated Dashboard (KPI Hub + Gym Classes + Trainees Directory) */}
-      {activeMainTab === 'dashboard' && <CoachTraineesDashboardView ct={ct} />}
-
-      {/* VIEW 2: Trainee Dossier with Sub-features */}
-      {activeMainTab === 'trainee_dossier' && <CoachTraineesDossierSection ct={ct} />}
-
-      {/* VIEW 3: Coach Program Bank & Templates */}
-      {activeMainTab === 'program_bank' && (
-        <CoachProgramBankSection
-          traineesList={traineesList}
-          selectedTrainee={selectedTrainee}
-          starterSplits={STARTER_SPLITS}
-          onApplyWorkoutPlan={handleApplyWorkoutPlanToTrainee}
-          onApplyDietPlan={handleApplyDietPlanToTrainee}
-          onApplySupplements={handleApplySupplementsToTrainee}
-          onOpenTraineeDossier={tId => {
-            setSelectedTraineeId(tId)
-            setActiveMainTab('trainee_dossier')
-          }}
-          toast={toast}
-        />
-      )}
+      {page === 'students' && <CoachStudentsPage ct={ct} />}
+      {page === 'classes' && <CoachClassesPage ct={ct} />}
+      {page === 'requests' && <CoachRequestsPage ct={ct} />}
+      {page === 'program_bank' && <CoachProgramBankPage ct={ct} />}
+      {page === 'dossier' && <CoachTraineesDossierSection ct={ct} />}
 
       <CoachTraineesModals ct={ct} />
-    </div>
+    </CoachPanelShell>
   )
 }

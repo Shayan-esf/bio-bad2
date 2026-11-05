@@ -60,7 +60,7 @@ export function daySummary(state, routineId, iso) {
  * @param {string} input.iso               today, on the athlete's own clock
  * @param {(state: object, iso: string) => string|null} input.effectiveRoutineId
  */
-export function buildSnapshot({ uid, state, membership, gyms = [], iso, effectiveRoutineId }) {
+export function buildSnapshot({ uid, state, membership, gyms = [], iso, effectiveRoutineId, coach }) {
   const todayId = state ? safeCall(() => effectiveRoutineId(state, iso)) : null
   const week = state
     ? isoDays(iso, 7).map(day => daySummary(state, safeCall(() => effectiveRoutineId(state, day)), day))
@@ -75,9 +75,35 @@ export function buildSnapshot({ uid, state, membership, gyms = [], iso, effectiv
     today_routine_emoji: today.emoji,
     today_is_rest: today.rest,
     week_ahead: week,
-    membership: summarizeMembership(state, membership),
-    classes: gymClasses(gyms, membership, iso)
+    membership: summarizeMembership(state, membership, iso),
+    classes: gymClasses(gyms, membership, iso),
+    // The coach this athlete belongs to, when the app knows one. Both a name (shown to the athlete)
+    // and a uid (what the coach surface joins on) travel, because either can be missing.
+    coach: coach ? { uid: str(coach.userId, 60) || null, name: str(coach.name, 80) || null } : null,
+    // Activity signals the coach's dashboard ranks trainees by. Cheap to compute here, impossible
+    // for the bot to derive without the whole workout log.
+    last_workout: lastWorkoutIso(state),
+    workouts_7d: workoutsInWindow(state, iso, 7)
   }
+}
+
+/** The most recent dated workout, or null. */
+export function lastWorkoutIso(state) {
+  const dated = (state?.workouts || [])
+    .map(w => (typeof w?.d === 'string' ? w.d.slice(0, 10) : ''))
+    .filter(Boolean)
+  return dated.length ? dated.sort()[dated.length - 1] : null
+}
+
+/** How many finished workouts fall in the `days` before `iso`, inclusive of the boundary day. */
+export function workoutsInWindow(state, iso, days) {
+  const out = (state?.workouts || []).filter(w => {
+    const d = typeof w?.d === 'string' ? w.d.slice(0, 10) : ''
+    if (!d) return false
+    const diff = daysBetween(d, iso)
+    return diff !== null && diff >= 0 && diff < days
+  })
+  return out.length
 }
 
 /**
@@ -175,15 +201,63 @@ export function gymClasses(gyms, membership, iso, horizon = 14) {
 /**
  * The athlete's own roster row for the mirror. `phone` must already be normalized by the caller
  * (api/password.js normalizePhone) — the bot's lookup key is exactly this string.
+ *
+ * `coach_uid` is the coach's own app account, which is what makes the coach surface work: the bot
+ * finds a trainees list by joining on it, so a coach who has never registered an account has no
+ * uid and simply gets no dashboard (their trainees still see them by name on the membership card).
  */
-export function athleteRow({ uid, user, membership, gymName }) {
+export function athleteRow({ uid, user, membership, gymName, coach }) {
   return {
     uid,
     phone: str(user?.phone, 20),
     name: str(user?.name, 80),
     gym_id: str(membership?.gymId, 80) || null,
     gym_name: str(gymName || membership?.gymName, 120) || null,
-    coach_name: str(membership?.coachName, 80) || null
+    coach_name: str(coach?.name || membership?.coachName, 80) || null,
+    coach_uid: str(coach?.userId, 60) || null
+  }
+}
+
+/**
+ * One row of a coach's trainees list. Summary only, like the athlete snapshot: the coach's Telegram
+ * report says who is at risk and who has not done their check-in, not what their sets were.
+ *
+ * @param {object} input
+ * @param {object} input.user      the trainee's app user record (id, name, phone)
+ * @param {object|null} input.state  the trainee's state document
+ * @param {object|null} input.membership  their pass
+ * @param {string} input.iso       today, on the coach's clock
+ * @param {string} [input.coachId] the coach's `db.coaches[]` id
+ * @param {string} [input.planName]
+ */
+export function traineeRow({ user, state, membership, iso, coachId, planName }) {
+  const stats = summarizeMembership(state, membership, iso)
+  const workouts = Array.isArray(state?.workouts) ? state.workouts : []
+  const dated = workouts
+    .map(w => (typeof w?.d === 'string' ? w.d.slice(0, 10) : ''))
+    .filter(Boolean)
+    .sort()
+  const last = dated[dated.length - 1] || null
+  const sinceDays = last ? daysBetween(last, iso) : null
+  const last7 = dated.filter(d => {
+    const diff = daysBetween(d, iso)
+    return diff !== null && diff >= 0 && diff < 7
+  }).length
+
+  return {
+    uid: str(user?.id, 60),
+    name: str(user?.name, 80),
+    phone: str(user?.phone, 20),
+    coach_uid: str(user?.coachId, 60) || null,
+    coach_id: str(coachId, 40) || null,
+    plan_name: str(planName, 120) || null,
+    membership: stats,
+    last_workout: last,
+    days_since_workout: sinceDays,
+    workouts_7d: last7,
+    // The churn signal the coach's dashboard leads with. Two thresholds rather than one because
+    // "has not trained in a week" and "has stopped training" call for different conversations.
+    churn_risk: sinceDays === null ? 'unknown' : sinceDays >= 14 ? 'high' : sinceDays >= 7 ? 'medium' : 'low'
   }
 }
 

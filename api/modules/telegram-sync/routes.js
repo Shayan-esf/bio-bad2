@@ -44,7 +44,10 @@ export function secretMatches(given, expected) {
  * @param {Function} deps.pushTelegramSnapshot
  * @param {Function} [deps.pushStats]
  */
-export function telegramSyncRoutes({ db, json, readBody, telegramSyncSecret, pushTelegramSnapshot, pushStats }) {
+export function telegramSyncRoutes({
+  db, json, readBody, telegramSyncSecret, pushTelegramSnapshot, pushStats,
+  listCoachTrainees, resolveCoachFor
+}) {
   const authorized = req => secretMatches(req.headers?.['x-sync-secret'], telegramSyncSecret)
 
   return {
@@ -85,6 +88,37 @@ export function telegramSyncRoutes({ db, json, readBody, telegramSyncSecret, pus
         // How many profiles this instance could publish. The count, never the list.
         publishable: (db.users || []).filter(u => u?.phone).length,
         ...stats
+      })
+    },
+
+    /**
+     * The trainees of one coach, for the coach surface.
+     *
+     * The bot cannot derive this: the coach↔trainee link lives in db.users[].coachId, db.coaches[]
+     * and a phone match, none of which the mirror carries. So the app answers the question and the
+     * bot caches the answer — the same division every other route here uses.
+     *
+     * `uid` is the coach's own app account. An unknown uid is an empty list rather than a 404: the
+     * bot asks about whoever linked their chat, and "not a coach" is a normal answer.
+     */
+    'GET /api/telegram-sync/coach-trainees': async (req, res) => {
+      if (!authorized(req)) return json(res, 401, { error: 'unauthorized' })
+
+      const url = new URL(req.url, 'http://x')
+      const uid = url.searchParams.get('uid') || ''
+      const user = (db.users || []).find(u => u?.id === uid)
+      if (!user) return json(res, 200, { ok: true, coach: null, trainees: [] })
+
+      const coach = typeof resolveCoachFor === 'function' ? resolveCoachFor(db, user) : null
+      if (!coach) return json(res, 200, { ok: true, coach: null, trainees: [] })
+
+      const trainees = typeof listCoachTrainees === 'function'
+        ? listCoachTrainees(coach, url.searchParams.get('iso') || undefined)
+        : []
+      json(res, 200, {
+        ok: true,
+        coach: { id: coach.id, name: coach.name || '', specialty: coach.specialty || '' },
+        trainees
       })
     }
   }

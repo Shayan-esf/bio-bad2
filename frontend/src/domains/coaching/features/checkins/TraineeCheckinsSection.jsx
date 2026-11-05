@@ -6,6 +6,32 @@ import { SLEEP_QUALITY_LABELS } from './constants/checkin-presets.js'
 import DirectiveEditorPanel from './components/DirectiveEditorPanel.jsx'
 import CoachFeedbackPanel from './components/CoachFeedbackPanel.jsx'
 
+const NOT_LOGGED = 'ثبت نشده'
+
+function num(value) {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+function pct(value) {
+  const n = Number(value)
+  return Number.isFinite(n) ? n : null
+}
+
+function mdash(value, unit = '') {
+  const n = num(value)
+  return n == null ? '—' : `${toPersianDigits(n)}${unit ? ` ${unit}` : ''}`
+}
+
+function submittedLabel(iso) {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? NOT_LOGGED : toPersianDigits(d.toLocaleDateString('fa-IR'))
+}
+
+function weekLabel(chk) {
+  return chk?.weekNumber ? `هفته ${toPersianDigits(chk.weekNumber)}` : 'هفته ثبت‌نشده'
+}
+
 export default function TraineeCheckinsSection({
   selectedTrainee,
   onOpenWorkoutBuilder,
@@ -32,6 +58,7 @@ export default function TraineeCheckinsSection({
   const [reviewSuccessNotice, setReviewSuccessNotice] = useState('')
 
   const traineeUid = selectedTrainee?.userId || selectedTrainee?.id
+  const coachName = selectedTrainee?.coachName || 'مربی رسمی بیوپاد'
 
   // Load checkins & directive for trainee
   const loadTraineeCheckins = async () => {
@@ -46,53 +73,11 @@ export default function TraineeCheckinsSection({
           setSelectedCheckinId(res.checkins[0].id)
         }
       } else {
-        // Fallback sample check-in if new
-        const sampleList = selectedTrainee?.checkinHistory || [
-          {
-            id: 'sample_chk_1',
-            weekNumber: 4,
-            submittedAt: new Date(Date.now() - 86400000).toISOString(),
-            fastingWeightKg: 78.4,
-            avgSleepHours: 7.5,
-            sleepQuality: 'good',
-            energyLevel: 4,
-            dietAdherencePct: 92,
-            workoutAdherencePct: 96,
-            jointPain: [
-              { area: 'knee', areaName: 'زانو و کشکک', severity: 'mild', notes: 'تیر کشیدن خفیف حین ست‌های پایانی لگ‌پرس' },
-            ],
-            photos: {
-              front: null,
-              back: null,
-              left: null,
-              right: null,
-            },
-            traineeNotes: 'حجم عضلات سینه بهتر شده ولی در تمرین پا بعد از ست سوم درد خفیفی در زانوی راست حس کردم.',
-            status: 'pending_review',
-            coachFeedback: null,
-          },
-          {
-            id: 'sample_chk_prev',
-            weekNumber: 3,
-            submittedAt: new Date(Date.now() - 7 * 86400000).toISOString(),
-            fastingWeightKg: 79.2,
-            avgSleepHours: 7.0,
-            sleepQuality: 'good',
-            energyLevel: 4,
-            dietAdherencePct: 90,
-            workoutAdherencePct: 92,
-            jointPain: [],
-            photos: { front: null, back: null, left: null, right: null },
-            traineeNotes: 'هفته پرفشاری بود اما خوب پیش رفت.',
-            status: 'reviewed',
-            coachFeedback: {
-              comment: 'روند کنترل وزن عالی است، حرکات پرسی با تمرکز بیشتر روی بخش منفی اجرا شود.',
-              planAdjustment: 'continue_current',
-            },
-          },
-        ]
-        setCheckins(sampleList)
-        setSelectedCheckinId('sample_chk_1')
+        const storedHistory = Array.isArray(selectedTrainee?.checkinHistory)
+          ? selectedTrainee.checkinHistory
+          : []
+        setCheckins(storedHistory)
+        setSelectedCheckinId(storedHistory[0]?.id ?? null)
       }
 
       if (res.directive) {
@@ -119,8 +104,10 @@ export default function TraineeCheckinsSection({
   // Weight delta calculation
   const weightDelta = useMemo(() => {
     if (!activeCheckin || !comparedCheckin) return null
-    const diff = (activeCheckin.fastingWeightKg || 0) - (comparedCheckin.fastingWeightKg || 0)
-    return Number(diff.toFixed(1))
+    const cur = num(activeCheckin.fastingWeightKg)
+    const prev = num(comparedCheckin.fastingWeightKg)
+    if (cur == null || prev == null) return null
+    return Number((cur - prev).toFixed(1))
   }, [activeCheckin, comparedCheckin])
 
   useEffect(() => {
@@ -143,7 +130,7 @@ export default function TraineeCheckinsSection({
       const res = await saveCoachDirective(traineeUid, {
         message: directiveMessage.trim(),
         requiredTasks,
-        coachName: selectedTrainee?.coachName || 'استاد امینی',
+        coachName,
       })
       setIsSavingDirective(false)
       if (res.ok) {
@@ -173,7 +160,7 @@ export default function TraineeCheckinsSection({
       const res = await reviewCheckin(traineeUid, activeCheckin.id, {
         comment: coachComment.trim(),
         planAdjustment,
-        coachName: selectedTrainee?.coachName || 'استاد امینی',
+        coachName,
       })
 
       setIsSubmittingReview(false)
@@ -269,30 +256,27 @@ export default function TraineeCheckinsSection({
 
         {/* Check-ins Timeline Tabs */}
         {checkins.length > 0 ? (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none pt-2 border-t border-[var(--sep)]">
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--sep)]">
             {checkins.map(chk => {
               const isSelected = chk.id === selectedCheckinId
-              const isPending = chk.status === 'pending_review'
+              const isPending = chk.status !== 'reviewed'
 
               return (
                 <button
                   key={chk.id}
                   type="button"
                   onClick={() => setSelectedCheckinId(chk.id)}
-                  className={`px-3.5 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 shrink-0 ${
-                    isSelected
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
-                  }`}
+                  aria-current={isSelected ? 'true' : undefined}
+                  className={`dossier-chip${isSelected ? ' is-active' : ''}`}
                 >
-                  <span>هفته {toPersianDigits(chk.weekNumber || 1)}</span>
-                  <span className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-bold ${
-                    isSelected
-                      ? 'bg-white/20 text-white'
-                      : isPending
-                      ? 'bg-amber-500/20 text-amber-600 animate-pulse'
-                      : 'bg-emerald-500/15 text-emerald-600'
-                  }`}>
+                  <span>{weekLabel(chk)}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-bold ${
+                      isPending
+                        ? 'bg-[color-mix(in_srgb,var(--amber)_18%,transparent)] text-[var(--amber)]'
+                        : 'bg-[var(--surface-3)] text-[var(--label-3)]'
+                    }`}
+                  >
                     {isPending ? 'نیازمند بررسی' : 'تایید شده'}
                   </span>
                 </button>
@@ -313,14 +297,16 @@ export default function TraineeCheckinsSection({
             <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-[var(--sep)]">
               <div className="flex items-center gap-2">
                 <span className="font-black text-sm text-[var(--label)]">
-                  ارزیابی هفته {toPersianDigits(activeCheckin.weekNumber || 1)} • {selectedTrainee?.name}
+                  {activeCheckin.weekNumber
+                    ? `ارزیابی هفته ${toPersianDigits(activeCheckin.weekNumber)}`
+                    : 'ارزیابی ثبت‌شده'} • {selectedTrainee?.name}
                 </span>
                 <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                  activeCheckin.status === 'pending_review'
-                    ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                    : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                  activeCheckin.status === 'reviewed'
+                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
                 }`}>
-                  {activeCheckin.status === 'pending_review' ? '⏳ در صف بررسی مربی' : '✓ تایید و بازبینی شده'}
+                  {activeCheckin.status === 'reviewed' ? '✓ تایید و بازبینی شده' : '⏳ در صف بررسی مربی'}
                 </span>
               </div>
 
@@ -338,47 +324,61 @@ export default function TraineeCheckinsSection({
                 )}
 
                 <span className="text-[11px] text-[var(--label-3)] font-mono">
-                  {toPersianDigits(new Date(activeCheckin.submittedAt).toLocaleDateString('fa-IR'))}
+                  {submittedLabel(activeCheckin.submittedAt)}
                 </span>
               </div>
             </div>
 
             {/* Metrics 4-Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center space-y-0.5">
+              <div className="coach-stat space-y-0.5 text-center">
                 <div className="text-[10.5px] text-[var(--label-3)] font-bold">وزن ناشتا</div>
-                <div className="text-base font-black font-mono text-[var(--label)]">
-                  {toPersianDigits(activeCheckin.fastingWeightKg)} <span className="text-xs font-normal">kg</span>
+                <div className={`text-base font-black font-mono ${num(activeCheckin.fastingWeightKg) == null ? 'text-[var(--label-3)]' : 'text-[var(--label)]'}`}>
+                  {mdash(activeCheckin.fastingWeightKg, 'kg')}
                 </div>
-                <div className="text-[9.5px] text-emerald-600 font-bold">توزین صبحگاهی</div>
+                <div className="text-[9.5px] text-[var(--label-3)] font-bold">
+                  {num(activeCheckin.fastingWeightKg) == null ? NOT_LOGGED : 'توزین صبحگاهی'}
+                </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center space-y-0.5">
+              <div className="coach-stat space-y-0.5 text-center">
                 <div className="text-[10.5px] text-[var(--label-3)] font-bold">میانگین خواب</div>
-                <div className="text-base font-black font-mono text-[var(--label)]">
-                  {toPersianDigits(activeCheckin.avgSleepHours)} <span className="text-xs font-normal">ساعت</span>
+                <div className={`text-base font-black font-mono ${num(activeCheckin.avgSleepHours) == null ? 'text-[var(--label-3)]' : 'text-[var(--label)]'}`}>
+                  {mdash(activeCheckin.avgSleepHours, 'ساعت')}
                 </div>
-                <div className="text-[9.5px] text-blue-500 font-bold">
-                  {SLEEP_QUALITY_LABELS[activeCheckin.sleepQuality] || 'خوب'}
+                <div className="text-[9.5px] text-[var(--label-3)] font-bold">
+                  {SLEEP_QUALITY_LABELS[activeCheckin.sleepQuality] || NOT_LOGGED}
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center space-y-0.5">
+              <div className="coach-stat space-y-0.5 text-center">
                 <div className="text-[10.5px] text-[var(--label-3)] font-bold">سطح انرژی و ریکاوری</div>
-                <div className="text-base font-black font-mono text-amber-500">
-                  {'★'.repeat(activeCheckin.energyLevel || 4)}{'☆'.repeat(5 - (activeCheckin.energyLevel || 4))}
+                <div className="text-base font-black font-mono text-[var(--amber)]">
+                  {pct(activeCheckin.energyLevel) == null
+                    ? '—'
+                    : `${'★'.repeat(activeCheckin.energyLevel)}${'☆'.repeat(5 - activeCheckin.energyLevel)}`}
                 </div>
                 <div className="text-[9.5px] text-[var(--label-3)]">
-                  {toPersianDigits(activeCheckin.energyLevel || 4)} از ۵
+                  {pct(activeCheckin.energyLevel) == null
+                    ? NOT_LOGGED
+                    : `${toPersianDigits(activeCheckin.energyLevel)} از ۵`}
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center space-y-0.5">
+              <div className="coach-stat space-y-0.5 text-center">
                 <div className="text-[10.5px] text-[var(--label-3)] font-bold">پایبندی رژیم / تمرین</div>
-                <div className="text-base font-black font-mono text-purple-600 dark:text-purple-400">
-                  ٪{toPersianDigits(activeCheckin.dietAdherencePct || 90)} / ٪{toPersianDigits(activeCheckin.workoutAdherencePct || 95)}
+                <div className={`text-base font-black font-mono ${
+                  pct(activeCheckin.dietAdherencePct) == null && pct(activeCheckin.workoutAdherencePct) == null
+                    ? 'text-[var(--label-3)]'
+                    : 'text-[var(--label)]'
+                }`}>
+                  ٪{toPersianDigits(pct(activeCheckin.dietAdherencePct) ?? '—')} / ٪{toPersianDigits(pct(activeCheckin.workoutAdherencePct) ?? '—')}
                 </div>
-                <div className="text-[9.5px] text-purple-500 font-bold">ثبت شاگرد</div>
+                <div className="text-[9.5px] text-[var(--label-3)] font-bold">
+                  {pct(activeCheckin.dietAdherencePct) == null && pct(activeCheckin.workoutAdherencePct) == null
+                    ? NOT_LOGGED
+                    : 'ثبت شاگرد'}
+                </div>
               </div>
             </div>
           </div>
@@ -428,7 +428,8 @@ export default function TraineeCheckinsSection({
                       .filter(c => c.id !== activeCheckin.id)
                       .map(c => (
                         <option key={c.id} value={c.id}>
-                          هفته {toPersianDigits(c.weekNumber)} ({toPersianDigits(c.fastingWeightKg)} kg)
+                          {weekLabel(c)}
+                          {num(c.fastingWeightKg) == null ? '' : ` (${toPersianDigits(c.fastingWeightKg)} kg)`}
                         </option>
                       ))}
                   </select>
@@ -516,7 +517,7 @@ export default function TraineeCheckinsSection({
             <div className="p-4 rounded-3xl bg-rose-500/10 border-2 border-rose-500/30 space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 font-black text-rose-800 dark:text-rose-300">
-                  <span className="text-base">⚠️</span>
+                  <Icon name="warning" size={15} />
                   <span>گزارش درد مفصل یا آسیب‌دیدگی توسط شاگرد:</span>
                 </div>
                 <span className="text-[10.5px] font-bold text-rose-700 dark:text-rose-400">
@@ -557,10 +558,15 @@ export default function TraineeCheckinsSection({
                 <span>در صورت درد در زانو، زاویه پرس پا و اسکوات تنظیم و بار تمرینی تا رفع التهاب تعدیل شود.</span>
               </div>
             </div>
-          ) : (
+          ) : Array.isArray(activeCheckin.jointPain) && activeCheckin.jointPain.length === 0 ? (
             <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
               <span>✓</span>
               <span className="font-bold">شاگرد در این هفته هیچ‌گونه احساس درد مفصل یا تاندونی گزارش نکرده است.</span>
+            </div>
+          ) : (
+            <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] text-[var(--label-3)] text-xs flex items-center gap-2">
+              <Icon name="history" size={14} className="shrink-0" />
+              <span>پاسخ شاگرد به پرسش درد مفصل در این ارزیابی ثبت نشده است.</span>
             </div>
           )}
 

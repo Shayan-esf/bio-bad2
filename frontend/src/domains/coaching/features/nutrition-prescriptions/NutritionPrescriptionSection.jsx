@@ -301,11 +301,11 @@ export default function NutritionPrescriptionSection({
             const fullPlan = { ...buildOfficialPlan(), dietaryRestrictions: newRestrictions }
             onUpdateNutrition?.(
               {
-                targetCalories: Number(caloriesInput) || 2400,
-                proteinGrams: Number(proteinInput) || 160,
-                carbsGrams: Number(carbsInput) || 260,
-                fatsGrams: Number(fatsInput) || 65,
-                waterTargetLiters: Number(waterInput) || 3,
+                targetCalories: Number(caloriesInput) || 0,
+                proteinGrams: Number(proteinInput) || 0,
+                carbsGrams: Number(carbsInput) || 0,
+                fatsGrams: Number(fatsInput) || 0,
+                waterTargetLiters: Number(waterInput) || 0,
                 supplements,
               },
               fullPlan
@@ -317,10 +317,10 @@ export default function NutritionPrescriptionSection({
         {showCalculator && (
           <MetabolicCalculatorDrawer
             onSyncBiometrics={() => {
-              setCalcWeight(Number(selectedTrainee?.biometrics?.weightKg) || Number(selectedTrainee?.weightKg) || 80)
-              setCalcHeight(Number(selectedTrainee?.biometrics?.heightCm) || Number(selectedTrainee?.heightCm) || 178)
-              setCalcAge(Number(selectedTrainee?.age) || 26)
-              setCalcGender(selectedTrainee?.gender || 'male')
+              setCalcWeight(Number(selectedTrainee?.biometrics?.weightKg) || Number(selectedTrainee?.weightKg) || '')
+              setCalcHeight(Number(selectedTrainee?.biometrics?.heightCm) || Number(selectedTrainee?.heightCm) || '')
+              setCalcAge(Number(selectedTrainee?.age) || '')
+              setCalcGender(selectedTrainee?.gender || '')
             }}
             calcFormula={calcFormula}
             setCalcFormula={setCalcFormula}
@@ -338,6 +338,7 @@ export default function NutritionPrescriptionSection({
             setCalcGoal={setCalcGoal}
             metabolicResults={metabolicResults}
             onApplyResults={() => {
+              if (!metabolicResults) return
               setCaloriesInput(String(metabolicResults.targetKcal))
               setProteinInput(String(metabolicResults.pGrams))
               setCarbsInput(String(metabolicResults.cGrams))
@@ -375,10 +376,10 @@ export default function NutritionPrescriptionSection({
       {/* Trainee Real-world Adherence Telemetry Card */}
       <TraineeAdherenceCard
         trainee={selectedTrainee}
-        prescribedKcal={Number(caloriesInput) || 2400}
-        prescribedProtein={Number(proteinInput) || 160}
-        prescribedCarbs={Number(carbsInput) || 260}
-        prescribedFat={Number(fatsInput) || 65}
+        prescribedKcal={Number(caloriesInput) || null}
+        prescribedProtein={Number(proteinInput) || null}
+        prescribedCarbs={Number(carbsInput) || null}
+        prescribedFat={Number(fatsInput) || null}
       />
 
       {/* 2. 7-Day Meal Plan Inspection & Daily Schedule (متصل به بانک غذا) */}
@@ -533,8 +534,8 @@ export default function NutritionPrescriptionSection({
       <AutoBalanceMealModal
         isOpen={isAutoBalanceModalOpen}
         onClose={() => setIsAutoBalanceModalOpen(false)}
-        initialTargetProtein={Math.round((Number(proteinInput) || 160) / 4)}
-        initialTargetKcal={Math.round((Number(caloriesInput) || 2400) / 4)}
+        initialTargetProtein={Math.round((Number(proteinInput) || 0) / 4)}
+        initialTargetKcal={Math.round((Number(caloriesInput) || 0) / 4)}
         mealTitle={MEAL_CATEGORIES.find(m => m.key === autoBalanceTargetMealKey)?.label || 'وعده'}
         onAddItems={handleAddAutoBalancedItems}
       />

@@ -1,24 +1,38 @@
 import React, { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
+const NOT_LOGGED = 'ثبت نشده'
+const dash = value => (value == null ? '—' : toPersianDigits(value))
+const positiveOrNull = value => {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
 export default function TraineeAdherenceCard({
   trainee,
-  prescribedKcal = 2400,
-  prescribedProtein = 160,
-  prescribedCarbs = 260,
-  prescribedFat = 65,
+  prescribedKcal = null,
+  prescribedProtein = null,
+  prescribedCarbs = null,
+  prescribedFat = null,
 }) {
   // Compute adherence from trainee's logged metrics or sensible defaults
   const adherence = useMemo(() => {
-    // If trainee has recorded history, calculate real stats, else realistic preview
-    const loggedProtein = trainee?.nutritionLogs?.proteinAvg || Math.round(prescribedProtein * 0.91)
-    const loggedKcal = trainee?.nutritionLogs?.kcalAvg || Math.round(prescribedKcal * 0.95)
-    const loggedDays = trainee?.nutritionLogs?.loggedDaysCount ?? 6
+    const logs = trainee?.nutritionLogs || {}
+    const loggedProtein = positiveOrNull(logs.proteinAvg)
+    const loggedKcal = positiveOrNull(logs.kcalAvg)
+    const loggedDays = Number.isFinite(Number(logs.loggedDaysCount)) ? Number(logs.loggedDaysCount) : null
 
-    const pRatio = Math.min(100, Math.round((loggedProtein / Math.max(1, prescribedProtein)) * 100))
-    const kRatio = Math.min(100, Math.round((loggedKcal / Math.max(1, prescribedKcal)) * 100))
+    const pRatio =
+      loggedProtein != null && prescribedProtein != null
+        ? Math.min(100, Math.round((loggedProtein / prescribedProtein) * 100))
+        : null
+    const kRatio =
+      loggedKcal != null && prescribedKcal != null
+        ? Math.min(100, Math.round((loggedKcal / prescribedKcal) * 100))
+        : null
 
-    const overallScore = Math.round(pRatio * 0.6 + kRatio * 0.4)
+    const overallScore =
+      pRatio != null && kRatio != null ? Math.round(pRatio * 0.6 + kRatio * 0.4) : null
 
     return {
       loggedProtein,
@@ -27,8 +41,8 @@ export default function TraineeAdherenceCard({
       pRatio,
       kRatio,
       overallScore,
-      rating: overallScore >= 85 ? 'عالی و پیوسته' : overallScore >= 70 ? 'مطلوب با نوسان' : 'نیاز به پیگیری مربی',
-      colorTone: overallScore >= 85 ? 'emerald' : overallScore >= 70 ? 'amber' : 'rose',
+      rating: overallScore == null ? NOT_LOGGED : overallScore >= 85 ? 'عالی و پیوسته' : overallScore >= 70 ? 'مطلوب با نوسان' : 'نیاز به پیگیری مربی',
+      colorTone: overallScore == null ? 'neutral' : overallScore >= 85 ? 'emerald' : overallScore >= 70 ? 'amber' : 'rose',
     }
   }, [trainee, prescribedKcal, prescribedProtein])
 
@@ -42,13 +56,15 @@ export default function TraineeAdherenceCard({
           </span>
         </div>
         <span className={`text-[10.5px] px-2.5 py-0.5 rounded-full font-bold font-mono ${
-          adherence.overallScore >= 85
+          adherence.overallScore == null
+            ? 'bg-[var(--surface-3)] text-[var(--label-3)] border border-[var(--sep)]'
+            : adherence.overallScore >= 85
             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
             : adherence.overallScore >= 70
             ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
             : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
         }`}>
-          انطباق: {toPersianDigits(adherence.overallScore)}٪ ({adherence.rating})
+          انطباق: {dash(adherence.overallScore)}٪ ({adherence.rating})
         </span>
       </div>
 
@@ -58,16 +74,16 @@ export default function TraineeAdherenceCard({
           <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
             <span className="font-bold">پروتئین واقعی لاگ‌شده:</span>
             <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-              {toPersianDigits(adherence.pRatio)}٪
+              {dash(adherence.pRatio)}٪
             </span>
           </div>
           <div className="font-mono font-black text-sm text-[var(--label)]">
-            {toPersianDigits(adherence.loggedProtein)}g / {toPersianDigits(prescribedProtein)}g
+            {dash(adherence.loggedProtein)}g / {dash(prescribedProtein)}g
           </div>
           <div className="w-full bg-black/10 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
             <div
               className="bg-emerald-500 h-full rounded-full transition-all duration-300"
-              style={{ width: `${adherence.pRatio}%` }}
+              style={{ width: `${adherence.pRatio ?? 0}%` }}
             />
           </div>
         </div>
@@ -77,16 +93,16 @@ export default function TraineeAdherenceCard({
           <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
             <span className="font-bold">کالری واقعی مصرفی:</span>
             <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
-              {toPersianDigits(adherence.kRatio)}٪
+              {dash(adherence.kRatio)}٪
             </span>
           </div>
           <div className="font-mono font-black text-sm text-[var(--label)]">
-            {toPersianDigits(adherence.loggedKcal)} / {toPersianDigits(prescribedKcal)} kcal
+            {dash(adherence.loggedKcal)} / {dash(prescribedKcal)} kcal
           </div>
           <div className="w-full bg-black/10 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
             <div
               className="bg-amber-500 h-full rounded-full transition-all duration-300"
-              style={{ width: `${adherence.kRatio}%` }}
+              style={{ width: `${adherence.kRatio ?? 0}%` }}
             />
           </div>
         </div>
@@ -98,12 +114,12 @@ export default function TraineeAdherenceCard({
             <span className="text-[10px] text-blue-600 font-bold">۷ روز اخیر</span>
           </div>
           <div className="font-mono font-black text-sm text-blue-600 dark:text-blue-400">
-            {toPersianDigits(adherence.loggedDays)} از ۷ روز
+            {dash(adherence.loggedDays)} از ۷ روز
           </div>
           <div className="w-full bg-black/10 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
             <div
               className="bg-blue-500 h-full rounded-full transition-all duration-300"
-              style={{ width: `${(adherence.loggedDays / 7) * 100}%` }}
+              style={{ width: `${((adherence.loggedDays ?? 0) / 7) * 100}%` }}
             />
           </div>
         </div>
@@ -112,7 +128,9 @@ export default function TraineeAdherenceCard({
       <div className="text-[10.5px] text-[var(--label-2)] flex items-center gap-1.5 pt-0.5">
         <span className="text-blue-500">💡</span>
         <span>
-          {adherence.overallScore >= 85
+          {adherence.overallScore == null
+            ? 'برای این شاگرد لاگ غذایی ثبت نشده است؛ انطباق قابل محاسبه نیست.'
+            : adherence.overallScore >= 85
             ? 'انطباق بالای شاگرد با پروتئین و کالری نسخه؛ برنامه به صورت منظم اثربخشی فیزیولوژیک دارد.'
             : 'تفاوت در ثبت کالری یا پروتئین مشاهده شده است؛ ارسال یادآوری در واتساپ به ثبات شاگرد کمک می‌کند.'}
         </span>

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 // ── FMS 7-Movement Protocol Definition ───────────────────────────────────────
@@ -8,53 +8,73 @@ const FMS_TESTS = [
     id: 'deepSquat',
     name: 'اسکوات بالای سر (Deep Overhead Squat)',
     domain: 'تحرک همزمان مچ، زانو، هیپ و اکستنشن سینه',
-    defaultScore: 2,
   },
   {
     id: 'hurdleStep',
     name: 'عبور از مانع (Hurdle Step)',
     domain: 'ثبات تک‌پایی، تعادل پلویک و تحرک مفصل ران',
-    defaultScore: 2,
   },
   {
     id: 'inLineLunge',
     name: 'لانج در یک خط (In-Line Lunge)',
     domain: 'ثبات چرخش لگن و انتقال نیرو در صفحه ساجیتال',
-    defaultScore: 3,
   },
   {
     id: 'shoulderMobility',
     name: 'تحرک کمربند شانه‌ای (Shoulder Mobility)',
     domain: 'چرخش داخلی/خارجی همزمان و رترکشن اسکاپولا',
-    defaultScore: 2,
   },
   {
     id: 'legRaise',
     name: 'بالا آوردن پای صاف (Active Straight-Leg Raise)',
     domain: 'انعطاف زنجیره خلفی و همسترینگ بدون چرخش لگن',
-    defaultScore: 3,
   },
   {
     id: 'trunkStability',
     name: 'شنای ثبات تنه (Trunk Stability Push-Up)',
     domain: 'ثبات ضد اکستنشن کور و انتقال توان بالاتنه',
-    defaultScore: 2,
   },
   {
     id: 'rotaryStability',
     name: 'ثبات چرخشی (Rotary Stability)',
     domain: 'کنترل عصبی-عضلانی چندصفحه‌ای لگن و ستون فقرات',
-    defaultScore: 2,
   },
 ]
 
 // ── 1RM Core Lifts Benchmark Definition ──────────────────────────────────────
 const DEFAULT_1RM_BENCHMARKS = [
-  { id: 'squat', name: 'اسکوات هالتر از پشت', currentKg: 125, initialKg: 110, category: 'پایین‌تنه' },
-  { id: 'bench', name: 'پرس سینه هالتر تخت', currentKg: 95, initialKg: 85, category: 'بالاتنه فشاری' },
-  { id: 'deadlift', name: 'ددلیفت کانونیکال', currentKg: 145, initialKg: 130, category: 'زنجیره خلفی' },
-  { id: 'press', name: 'پرس سرشانه هالتر نظامی', currentKg: 62.5, initialKg: 55, category: 'کمربند شانه' },
+  { id: 'squat', name: 'اسکوات هالتر', keyword: 'اسکوات', category: 'پایین‌تنه' },
+  { id: 'bench', name: 'پرس سینه هالتر', keyword: 'پرس سینه', category: 'بالاتنه فشاری' },
+  { id: 'deadlift', name: 'ددلیفت', keyword: 'ددلیفت', category: 'زنجیره خلفی' },
+  { id: 'press', name: 'پرس سرشانه هالتر نظامی', keyword: 'پرس سرشانه', category: 'کمربند شانه' },
 ]
+
+const NOT_LOGGED = 'ثبت نشده'
+
+function num(value) {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+function fmsScoreOf(notes, testId) {
+  const stored = notes?.fms?.[testId] ?? notes?.fmsScores?.[testId]
+  const n = Number(stored)
+  return Number.isFinite(n) && n >= 0 && n <= 3 ? n : null
+}
+
+function buildBenchmarks(strengthProgress, notes) {
+  const records = Array.isArray(strengthProgress) ? strengthProgress : []
+  return DEFAULT_1RM_BENCHMARKS.map(row => {
+    const found = records.find(r => String(r?.exercise || '').includes(row.keyword))
+    return {
+      id: row.id,
+      name: found?.exercise || row.name,
+      category: row.category,
+      currentKg: num(found?.current1RM ?? found?.currentKg) ?? num(notes?.oneRm?.[row.id]),
+      initialKg: num(found?.start1RM ?? found?.initialKg),
+    }
+  })
+}
 
 export default function CoachNotesLogsSection({
   selectedTrainee,
@@ -63,30 +83,26 @@ export default function CoachNotesLogsSection({
   onUpdateMedicalNotes,
 }) {
   const [isEditingMedical, setIsEditingMedical] = useState(false)
-  const [injuries, setInjuries] = useState(
-    selectedTrainee?.notes?.injuries || 'آسیب‌دیدگی قدیمی مهره L5-S1 (دیسک خفیف کمری)'
-  )
+  const [injuries, setInjuries] = useState(selectedTrainee?.notes?.injuries || '')
   const [prohibitedExercises, setProhibitedExercises] = useState(
-    selectedTrainee?.notes?.prohibitedExercises || 'ددلیفت سنگین هالتر، اسکوات آزاد با بار بیش از ۸۰٪ 1RM'
+    selectedTrainee?.notes?.prohibitedExercises || ''
   )
-  const [medicalCaveats, setMedicalCaveats] = useState(
-    selectedTrainee?.notes?.medicalNotes || 'پرهیز از حرکات با بار محوری مستقیم روی ستون فقرات بدون تکیه‌گاه'
-  )
+  const [medicalCaveats, setMedicalCaveats] = useState(selectedTrainee?.notes?.medicalNotes || '')
 
   // FMS Module State
-  const [fmsScores, setFmsScores] = useState({
-    deepSquat: 2,
-    hurdleStep: 2,
-    inLineLunge: 3,
-    shoulderMobility: 2,
-    legRaise: 3,
-    trunkStability: 2,
-    rotaryStability: 2,
+  const [fmsScores, setFmsScores] = useState(() => {
+    const seeded = {}
+    FMS_TESTS.forEach(test => {
+      seeded[test.id] = fmsScoreOf(selectedTrainee?.notes, test.id)
+    })
+    return seeded
   })
   const [isEditingFms, setIsEditingFms] = useState(false)
 
   // 1RM Benchmarks State
-  const [benchmarks, setBenchmarks] = useState(DEFAULT_1RM_BENCHMARKS)
+  const [benchmarks, setBenchmarks] = useState(() =>
+    buildBenchmarks(selectedTrainee?.strengthProgress, selectedTrainee?.notes)
+  )
   const [editingLiftId, setEditingLiftId] = useState(null)
   const [newKgVal, setNewKgVal] = useState('')
 
@@ -94,12 +110,25 @@ export default function CoachNotesLogsSection({
   const [isAddingNote, setIsAddingNote] = useState(false)
   const [noteText, setNoteText] = useState('')
 
-  // Calculate total FMS score out of 21
-  const totalFmsScore = useMemo(() => {
-    return Object.values(fmsScores).reduce((acc, score) => acc + (Number(score) || 0), 0)
-  }, [fmsScores])
+  // Calculate total FMS score out of 21 — only from movements actually scored
+  const scoredFms = useMemo(
+    () => FMS_TESTS.map(test => fmsScores[test.id]).filter(score => score != null),
+    [fmsScores]
+  )
+  const totalFmsScore = useMemo(
+    () => (scoredFms.length === 0 ? null : scoredFms.reduce((acc, score) => acc + Number(score), 0)),
+    [scoredFms]
+  )
 
   const fmsEvaluation = useMemo(() => {
+    if (totalFmsScore == null) {
+      return {
+        label: `غربالگری FMS برای این شاگرد ${NOT_LOGGED} است`,
+        status: 'unrated',
+        badgeColor: 'bg-[var(--surface-3)] text-[var(--label-3)] border-[var(--sep)]',
+        desc: 'با «ثبت نمرات تست FMS» نمرات هر الگوی حرکتی را وارد کنید؛ جمع و تفسیر بر اساس همان نمرات محاسبه می‌شود.',
+      }
+    }
     if (totalFmsScore >= 18) {
       return {
         label: 'بیومکانیک عالی و ریسک آسیب حداقل',
@@ -119,7 +148,7 @@ export default function CoachNotesLogsSection({
     return {
       label: 'هشدار ریسک بالای آسیب عضلانی-اسکلتی',
       status: 'high_risk',
-      badgeColor: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25 animate-pulse',
+      badgeColor: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25',
       desc: 'اختلال عملکردی در زنجیره حرکتی؛ از بارهای محوری و تمرینات پرتوان خودداری شود.',
     }
   }, [totalFmsScore])
@@ -135,9 +164,12 @@ export default function CoachNotesLogsSection({
 
   const handleSaveNote = () => {
     if (!noteText.trim()) return
+    const today = getPersianDate(new Date())
     onAddCoachNote?.({
-      date: '۱۴۰۵/۰۱/۲۵',
-      author: 'مربی ارشد',
+      date: toPersianDigits(
+        `${today.year}/${String(today.month).padStart(2, '0')}/${String(today.day).padStart(2, '0')}`
+      ),
+      author: selectedTrainee?.coachName || 'مربی رسمی بیوپاد',
       text: noteText.trim(),
     })
     setNoteText('')
@@ -145,29 +177,22 @@ export default function CoachNotesLogsSection({
   }
 
   const handleUpdate1RmRecord = liftId => {
-    const num = Number(newKgVal)
-    if (!num || num <= 0) return
+    const value = Number(newKgVal)
+    if (!value || value <= 0) return
     setBenchmarks(prev =>
-      prev.map(b => (b.id === liftId ? { ...b, currentKg: num } : b))
+      prev.map(b => (b.id === liftId ? { ...b, currentKg: value } : b))
     )
     setEditingLiftId(null)
     setNewKgVal('')
   }
 
-  const coachLogs = selectedTrainee?.notes?.coachLogs || [
-    {
-      date: '۱۴۰۵/۰۱/۱۵',
-      author: 'مربی شایان',
-      text: 'پیشرفت عالی در اجرای فرم اسکوات جعبه؛ درد ناحیه کمری کاملاً برطرف شده است.',
-    },
-    {
-      date: '۱۴۰۴/۱۲/۲۰',
-      author: 'مربی شایان',
-      text: 'پایبندی شاگرد به برنامه غذایی بالای ۸۵ درصد است. حجم عضلات سینه در فاز هایپرتروفی صعودی است.',
-    },
-  ]
+  const coachLogs = Array.isArray(selectedTrainee?.notes?.coachLogs)
+    ? selectedTrainee.notes.coachLogs
+    : []
 
-  const traineeWeightKg = selectedTrainee?.weightKg || 82
+  const traineeWeightKg = num(
+    selectedTrainee?.biometrics?.weightKg ?? selectedTrainee?.weightKg
+  )
 
   return (
     <div className="space-y-4 font-sans text-start">
@@ -207,6 +232,7 @@ export default function CoachNotesLogsSection({
               <input
                 type="text"
                 value={injuries}
+                placeholder="مثلاً: دیسک خفیف کمری — یا خالی اگر موردی نیست"
                 onChange={e => setInjuries(e.target.value)}
                 className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
               />
@@ -219,6 +245,7 @@ export default function CoachNotesLogsSection({
               <input
                 type="text"
                 value={prohibitedExercises}
+                placeholder="حرکت‌هایی که برای این شاگرد ممنوع است"
                 onChange={e => setProhibitedExercises(e.target.value)}
                 className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
               />
@@ -231,6 +258,7 @@ export default function CoachNotesLogsSection({
               <input
                 type="text"
                 value={medicalCaveats}
+                placeholder="تمهیدات اجرایی مربی در حین تمرین"
                 onChange={e => setMedicalCaveats(e.target.value)}
                 className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
               />
@@ -285,7 +313,9 @@ export default function CoachNotesLogsSection({
                   غربالگری عملکردی ۷ گانه حرکتی (FMS Protocol)
                 </h3>
                 <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${fmsEvaluation.badgeColor}`}>
-                  امتیاز کل: {toPersianDigits(totalFmsScore)} از ۲۱
+                  {totalFmsScore == null
+                    ? `امتیاز کل: ${NOT_LOGGED}`
+                    : `امتیاز کل: ${toPersianDigits(totalFmsScore)} از ۲۱`}
                 </span>
               </div>
               <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
@@ -317,8 +347,13 @@ export default function CoachNotesLogsSection({
             <div className="text-end">
               <div className="text-[10px] text-[var(--label-3)]">نمره FMS شاگرد</div>
               <div className="text-lg font-black font-mono text-purple-600 dark:text-purple-400">
-                {toPersianDigits(totalFmsScore)} / ۲۱
+                {totalFmsScore == null ? '—' : `${toPersianDigits(totalFmsScore)} / ۲۱`}
               </div>
+              {totalFmsScore != null && scoredFms.length < FMS_TESTS.length && (
+                <div className="text-[10px] text-[var(--label-3)]">
+                  {toPersianDigits(scoredFms.length)} از {toPersianDigits(FMS_TESTS.length)} حرکت نمره‌گیری شده
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -326,7 +361,7 @@ export default function CoachNotesLogsSection({
         {/* FMS 7-Tests Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {FMS_TESTS.map((test, idx) => {
-            const score = fmsScores[test.id] || 0
+            const score = fmsScores[test.id]
             return (
               <div
                 key={test.id}
@@ -339,7 +374,9 @@ export default function CoachNotesLogsSection({
                     </span>
                     <span
                       className={`text-[10px] font-black px-1.5 py-0.5 rounded font-mono ${
-                        score === 3
+                        score == null
+                          ? 'bg-[var(--surface-3)] text-[var(--label-3)]'
+                          : score === 3
                           ? 'bg-emerald-500/15 text-emerald-600'
                           : score === 2
                           ? 'bg-blue-500/15 text-blue-600'
@@ -348,7 +385,7 @@ export default function CoachNotesLogsSection({
                           : 'bg-rose-500/15 text-rose-600'
                       }`}
                     >
-                      نمره {toPersianDigits(score)}
+                      {score == null ? NOT_LOGGED : `نمره ${toPersianDigits(score)}`}
                     </span>
                   </div>
                   <div className="text-[10px] text-[var(--label-3)] mt-1">{test.domain}</div>
@@ -376,10 +413,11 @@ export default function CoachNotesLogsSection({
                   </div>
                 ) : (
                   <div className="text-[10px] text-[var(--label-3)] pt-1 border-t border-[var(--sep)]">
-                    {score === 3 && '✅ الگوی حرکتی بدون انحراف'}
-                    {score === 2 && '⚠️ جبران حرکتی در مفاصل مجاور'}
-                    {score === 1 && '❌ ناتوانی در تکمیل بدون نقص دامنه'}
-                    {score === 0 && '⛔ احساس درد در مفصل حین آزمون'}
+                    {score === 3 && 'الگوی حرکتی بدون انحراف'}
+                    {score === 2 && 'جبران حرکتی در مفاصل مجاور'}
+                    {score === 1 && 'ناتوانی در تکمیل بدون نقص دامنه'}
+                    {score === 0 && 'احساس درد در مفصل حین آزمون'}
+                    {score == null && 'نمره‌ای برای این حرکت ثبت نشده است.'}
                   </div>
                 )}
               </div>
@@ -400,7 +438,9 @@ export default function CoachNotesLogsSection({
                 پایش رکوردهای بیشینه ۱RM در حرکات اصلی
               </h3>
               <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
-                تطبیق توان قدرتی بر اساس وزن بدن ({toPersianDigits(traineeWeightKg)} کیلوگرم) و محاسبه نرخ رشد دوره
+                {traineeWeightKg == null
+                  ? `وزن بدن این شاگرد ${NOT_LOGGED} است؛ نسبت قدرتی محاسبه نمی‌شود.`
+                  : `تطبیق توان قدرتی بر اساس وزن بدن ${toPersianDigits(traineeWeightKg)} کیلوگرم`}
               </p>
             </div>
           </div>
@@ -409,8 +449,14 @@ export default function CoachNotesLogsSection({
         {/* 1RM Tiles */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {benchmarks.map(lift => {
-            const growthPct = Math.round(((lift.currentKg - lift.initialKg) / lift.initialKg) * 100 * 10) / 10
-            const strengthRatio = (lift.currentKg / traineeWeightKg).toFixed(2)
+            const growthPct =
+              lift.currentKg == null || lift.initialKg == null
+                ? null
+                : Math.round(((lift.currentKg - lift.initialKg) / lift.initialKg) * 100 * 10) / 10
+            const strengthRatio =
+              lift.currentKg == null || traineeWeightKg == null
+                ? null
+                : (lift.currentKg / traineeWeightKg).toFixed(2)
 
             return (
               <div
@@ -424,23 +470,36 @@ export default function CoachNotesLogsSection({
                   </div>
 
                   <div className="flex items-baseline gap-1 mt-2 font-mono">
-                    <span className="text-xl font-black text-[var(--label)]">
-                      {toPersianDigits(lift.currentKg)}
+                    <span
+                      className={`text-xl font-black ${lift.currentKg == null ? 'text-[var(--label-3)]' : 'text-[var(--label)]'}`}
+                    >
+                      {lift.currentKg == null ? '—' : toPersianDigits(lift.currentKg)}
                     </span>
-                    <span className="text-xs text-[var(--label-3)] font-normal">کیلوگرم</span>
+                    <span className="text-xs text-[var(--label-3)] font-normal">
+                      {lift.currentKg == null ? NOT_LOGGED : 'کیلوگرم'}
+                    </span>
                   </div>
 
                   <div className="flex items-center justify-between text-[10.5px] mt-1 pt-1 border-t border-[var(--sep)]">
                     <span className="text-[var(--label-3)]">رشد دوره:</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                      +{toPersianDigits(growthPct)}٪
-                    </span>
+                    {growthPct == null ? (
+                      <span className="font-bold text-[var(--label-3)] font-mono">—</span>
+                    ) : (
+                      <span
+                        className={`font-bold font-mono ${
+                          growthPct < 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
+                        }`}
+                      >
+                        {growthPct >= 0 ? '+' : '−'}
+                        {toPersianDigits(Math.abs(growthPct))}٪
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between text-[10.5px] mt-0.5">
                     <span className="text-[var(--label-3)]">نسبت به وزن:</span>
                     <span className="font-bold text-blue-600 dark:text-blue-400 font-mono">
-                      {toPersianDigits(strengthRatio)}× BW
+                      {strengthRatio == null ? '—' : `${toPersianDigits(strengthRatio)}× BW`}
                     </span>
                   </div>
                 </div>
@@ -472,10 +531,10 @@ export default function CoachNotesLogsSection({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => { setEditingLiftId(lift.id); setNewKgVal(String(lift.currentKg)) }}
+                    onClick={() => { setEditingLiftId(lift.id); setNewKgVal(lift.currentKg == null ? '' : String(lift.currentKg)) }}
                     className="w-full py-1 rounded-lg bg-[var(--surface)] border border-[var(--sep)] text-[10.5px] font-bold text-[var(--label-2)] hover:text-amber-600 transition-colors cursor-pointer"
                   >
-                    ثبت رکورد جدید
+                    {lift.currentKg == null ? 'ثبت اولین رکورد' : 'ثبت رکورد جدید'}
                   </button>
                 )}
               </div>
@@ -553,8 +612,8 @@ export default function CoachNotesLogsSection({
               className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1.5"
             >
               <div className="flex items-center justify-between text-xs text-[var(--label-3)]">
-                <span className="font-mono">{log.date}</span>
-                <span className="font-bold text-[var(--label-2)]">مربی: {log.author}</span>
+                <span className="font-mono">{log.date || NOT_LOGGED}</span>
+                <span className="font-bold text-[var(--label-2)]">مربی: {log.author || 'مربی رسمی بیوپاد'}</span>
               </div>
               <p className="text-xs text-[var(--label)] leading-relaxed m-0 font-medium">
                 {log.text}

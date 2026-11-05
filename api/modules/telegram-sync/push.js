@@ -21,7 +21,8 @@
 
 import { log } from '../../kernel/log.js'
 import { effectiveRoutineId } from '../../queue.js'
-import { buildSnapshot, athleteRow } from './lib.js'
+import { normalizePhone } from '../../password.js'
+import { buildSnapshot, athleteRow, traineeRow } from './lib.js'
 
 // A workout save fires PUT /api/data, which fires this. That route runs on every set, every
 // settings toggle, every weigh-in — so the push is coalesced, twice over:
@@ -161,14 +162,71 @@ export function createSnapshotBuilder({ db, readState, readMembership, todayIn =
     const iso = todayIn(user, state)
     const membership = readMembership(uid)?.membership || null
     const gyms = db.gyms || []
-    const snapshot = buildSnapshot({ uid, state, membership, gyms, iso, effectiveRoutineId })
+    const coach = resolveCoach(db, user)
+    const snapshot = buildSnapshot({ uid, state, membership, gyms, iso, effectiveRoutineId, coach })
     const gym = gyms.find(g => g?.id === membership?.gymId)
     return {
-      athlete: athleteRow({ uid, user, membership, gymName: gym?.name }),
+      athlete: athleteRow({ uid, user, membership, gymName: gym?.name, coach }),
       snapshot,
       classes: snapshot.classes
     }
   }
+}
+
+/**
+ * The coach a profile belongs to. Three spellings exist in the app and all three are honoured, in
+ * the order that is most specific: the trainee's own `coachId` (set when a coach request is
+ * approved, admin/coaches.js#177), the coach record's `userId` back-link, and finally a phone match
+ * — which is how a coach who registered without the admin ever linking them is still found.
+ */
+export function resolveCoach(db, user) {
+  const coaches = db.coaches || []
+  if (!coaches.length) return null
+  if (user?.coachId) {
+    const byUser = coaches.find(c => c?.id === user.coachId)
+    if (byUser) return byUser
+  }
+  const byBacklink = coaches.find(c => c?.userId && c.userId === user?.id)
+  if (byBacklink) return byBacklink
+  if (user?.phone) {
+    const byPhone = coaches.find(c => c?.phone && normalizePhone(c.phone) === user.phone)
+    if (byPhone) return byPhone
+  }
+  return null
+}
+
+/**
+ * The trainees of one coach, for the coach surface. This is the same read the admin's trainees tab
+ * does (modules/admin/coaches.js), narrowed to one coach and reduced to what a Telegram message can
+ * carry.
+ *
+ * @param {{ db: object, readState: Function, readMembership: Function, todayIn?: Function }} deps
+ * @param {object} coach  the `db.coaches[]` record
+ * @param {string} iso    today, on the coach's clock
+ */
+export function traineesOf({ db, readState, readMembership, todayIn = defaultToday }, coach, iso) {
+  if (!coach) return []
+  const rows = []
+  for (const user of db.users || []) {
+    if (!user?.id) continue
+    // A coach is not their own trainee, and an admin's account is not one either.
+    if (user.id === coach.userId) continue
+    const theirs = user.coachId === coach.id ||
+      (user.phone && normalizePhone(user.phone) === normalizePhone(coach.phone || ''))
+    if (!theirs) continue
+    let state = null
+    try { state = readState(user.id) } catch { state = null }
+    if (state && typeof state === 'symbol') state = null
+    const membership = readMembership(user.id)?.membership || null
+    const plan = (db.trainees || []).find(t => t.id === user.id)?.currentPlanName || null
+    rows.push(traineeRow({
+      user, state, membership,
+      iso: iso || todayIn(user, state),
+      coachId: coach.id,
+      planName: plan
+    }))
+  }
+  return rows
 }
 
 /**

@@ -3,11 +3,18 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { isPlanExpired, isPlanExpiring, sessionQuotaOf } from './traineeListFilters.js'
 
+const dash = value => (value == null ? '—' : toPersianDigits(value))
+const positiveOrNull = value => {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
 // One trainee row: identity, coach, active plan, compliance, quota and the action buttons.
 export default function AdminTraineeRow({ trainee: t, onEdit, onCompare, onOpenDossier, onExtend }) {
   const quota = sessionQuotaOf(t)
   const isExpiring = isPlanExpiring(t)
   const isExpired = isPlanExpired(t)
+  const compliance = positiveOrNull(t.complianceRate)
 
   return (
     <tr
@@ -102,15 +109,15 @@ export default function AdminTraineeRow({ trainee: t, onEdit, onCompare, onOpenD
           <div style={{ width: 60, height: 6, borderRadius: 3, background: 'var(--surface-3)', overflow: 'hidden' }}>
             <div
               style={{
-                width: `${Math.min(100, t.complianceRate || 85)}%`,
+                width: `${compliance == null ? 0 : Math.min(100, compliance)}%`,
                 height: '100%',
-                background: (t.complianceRate || 85) >= 80 ? '#10b981' : '#f59e0b',
+                background: compliance == null ? 'var(--surface-3)' : compliance >= 80 ? '#10b981' : '#f59e0b',
                 borderRadius: 3,
               }}
             />
           </div>
           <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(t.complianceRate || 85)}٪
+            {dash(compliance)}٪
           </span>
         </div>
         {t.hasPendingCheckin && (

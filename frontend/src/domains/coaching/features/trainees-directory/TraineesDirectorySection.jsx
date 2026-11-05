@@ -2,6 +2,8 @@ import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
+const SEGMENT_BTN = 'shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer'
+
 export default function TraineesDirectorySection({
   filteredTrainees,
   traineesCount,
@@ -14,7 +16,6 @@ export default function TraineesDirectorySection({
   traineeFilter,
   setTraineeFilter,
   onOpenIntakeModal,
-  onReEngageTrainee,
   onPunchTraineeSession,
   onOpenTraineeDossier,
   onOpenFollowUp,
@@ -25,15 +26,15 @@ export default function TraineesDirectorySection({
       <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3.5">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)] flex items-center justify-center">
               <Icon name="users" size={17} />
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-[var(--label)] m-0">
-                فهرست و دایرکتوری شاگردان
+                فهرست شاگردان
               </h2>
               <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
-                مجموع {toPersianDigits(traineesCount)} پرونده ثبت‌شده
+                {toPersianDigits(traineesCount)} شاگرد
               </p>
             </div>
           </div>
@@ -41,277 +42,247 @@ export default function TraineesDirectorySection({
           <button
             type="button"
             onClick={onOpenIntakeModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-600 hover:bg-amber-500 text-white shadow-xs cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[var(--label)] text-[var(--surface)] shadow-xs cursor-pointer transition-opacity hover:opacity-90"
           >
             <Icon name="plus" size={14} />
-            <span>ثبت شاگرد جدید</span>
+            <span>شاگرد جدید</span>
           </button>
         </div>
 
         {/* Filters Controls */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[var(--sep)]">
-          {/* Search Box */}
           <div className="relative">
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="جستجو نام، هدف، شماره..."
-              className="w-full ps-8 pe-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-medium text-[var(--label)] focus:outline-none focus:border-amber-500 transition-colors"
+              className="w-full ps-8 pe-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-medium text-[var(--label)] focus:outline-none focus:border-[var(--label-3)] transition-colors"
             />
             <div className="absolute inset-y-0 start-2.5 flex items-center pointer-events-none text-[var(--label-3)]">
               <Icon name="search" size={14} />
             </div>
           </div>
 
-          {/* Membership Tier Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs">
-            {[
-              { id: 'all', label: 'همه' },
-              { id: 'private', label: 'خصوصی' },
-              { id: 'semi_private', label: 'نیمه‌خصوصی' },
-            ].map(t => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTierFilter(t.id)}
-                className={`flex-1 py-1 px-1 rounded-lg font-bold text-[11px] transition-all cursor-pointer ${
-                  tierFilter === t.id
-                    ? 'bg-[var(--surface)] text-[var(--label)] shadow-2xs'
-                    : 'text-[var(--label-3)] hover:text-[var(--label)]'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Churn Risk Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs">
-            {[
-              { id: 'all', label: 'همه' },
-              { id: 'critical', label: ' خطر ریزش' },
-              { id: 'moderate', label: 'متوسط' },
-              { id: 'low', label: 'پایدار' },
-            ].map(r => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => setChurnRiskFilter(r.id)}
-                className={`flex-1 py-1 px-1 rounded-lg font-bold text-[10.5px] transition-all cursor-pointer ${
-                  churnRiskFilter === r.id
-                    ? 'bg-[var(--surface)] text-[var(--label)] shadow-2xs'
-                    : 'text-[var(--label-3)] hover:text-[var(--label)]'
-                }`}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Plan Status Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs">
-            {[
-              { id: 'all', label: 'همه' },
-              { id: 'pending_checkin', label: 'ارزیابی هفتگی' },
-              { id: 'needs_renewal', label: 'تمدید' },
-              { id: 'active', label: 'فعال' },
-              { id: 'expired', label: 'منقضی' },
-            ].map(f => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setTraineeFilter(f.id)}
-                className={`flex-1 py-1 px-1 rounded-lg font-bold text-[11px] transition-all cursor-pointer ${
-                  traineeFilter === f.id
-                    ? 'bg-[var(--surface)] text-[var(--label)] shadow-2xs'
-                    : 'text-[var(--label-3)] hover:text-[var(--label)]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          {[
+            {
+              value: tierFilter,
+              onChange: setTierFilter,
+              options: [
+                { id: 'all', label: 'همه' },
+                { id: 'private', label: 'خصوصی' },
+                { id: 'semi_private', label: 'نیمه‌خصوصی' },
+              ],
+            },
+            {
+              value: churnRiskFilter,
+              onChange: setChurnRiskFilter,
+              options: [
+                { id: 'all', label: 'ریسک: همه' },
+                { id: 'critical', label: 'بحرانی' },
+                { id: 'moderate', label: 'متوسط' },
+                { id: 'low', label: 'پایدار' },
+              ],
+            },
+            {
+              value: traineeFilter,
+              onChange: setTraineeFilter,
+              options: [
+                { id: 'all', label: 'وضعیت: همه' },
+                { id: 'pending_checkin', label: 'ارزیابی' },
+                { id: 'needs_renewal', label: 'تمدید' },
+                { id: 'active', label: 'فعال' },
+                { id: 'expired', label: 'منقضی' },
+              ],
+            },
+          ].map((group, idx) => (
+            <div
+              key={idx}
+              className="flex items-center gap-1 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-[11px] overflow-x-auto"
+            >
+              {group.options.map(option => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => group.onChange(option.id)}
+                  className={`${SEGMENT_BTN} ${
+                    group.value === option.id
+                      ? 'bg-[var(--surface)] text-[var(--label)] shadow-2xs'
+                      : 'text-[var(--label-3)] hover:text-[var(--label)]'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 
       {/* Trainees Cards List */}
       <div className="space-y-3">
         {filteredTrainees.map(trainee => {
-          const quota = trainee.sessionQuota || {
-            totalPackageSessions: 12,
-            completedSessions: 0,
-            remainingSessions: 12,
-          }
-          const isQuotaExpiring = (quota.remainingSessions ?? 12) <= 2
-          const isAtRisk = trainee.churnRiskLevel === 'critical' || (trainee.daysSinceLastSession || 0) > 7
+          const quota = trainee.sessionQuota
+          const hasQuota = !!quota
+          const totalSessions = quota?.totalPackageSessions || 0
+          const doneSessions = quota?.completedSessions || 0
+          const remainingSessions = hasQuota
+            ? quota.remainingSessions ?? Math.max(totalSessions - doneSessions, 0)
+            : 0
+          const isQuotaExpiring = hasQuota && remainingSessions <= 2
+          const quotaPct = totalSessions > 0 ? Math.min(100, Math.round((doneSessions / totalSessions) * 100)) : 0
+
+          const absenceDays = trainee.daysSinceLastSession ?? 0
+          const isCritical = trainee.churnRiskLevel === 'critical'
+          const isAtRisk = isCritical || absenceDays > 7
+
+          const planStatus = trainee.planStatus || 'active'
+          const planLabel =
+            planStatus === 'expired'
+              ? 'منقضی شده'
+              : planStatus === 'needs_renewal'
+                ? `تمدید • ${toPersianDigits(trainee.planExpiryDays)} روز`
+                : `فعال • ${toPersianDigits(trainee.planExpiryDays)} روز`
+          const planTone =
+            planStatus === 'expired'
+              ? 'text-rose-600 dark:text-rose-400'
+              : planStatus === 'needs_renewal'
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-[var(--label-3)]'
+
+          const tierLabel = trainee.membershipTier === 'private' ? 'خصوصی' : 'نیمه‌خصوصی'
+          const followUpContext = isAtRisk
+            ? 'at_risk'
+            : trainee.hasPendingCheckin
+              ? 'pending_checkin'
+              : isQuotaExpiring
+                ? 'expiring'
+                : 'plan_ready'
 
           return (
             <motion.div
               key={trainee.id}
-              whileHover={{ y: -2 }}
+              whileHover={{ y: -1 }}
               transition={{ duration: 0.15 }}
-              className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs overflow-hidden"
             >
-              <div className="flex items-start gap-3.5">
-                {/* Avatar with Initials */}
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center font-black text-sm shrink-0">
-                  {trainee.initials}
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
-                      {trainee.name}
-                    </h3>
-                    <span className="text-[11px] text-[var(--label-3)]">
-                      ({toPersianDigits(trainee.age)} سال • {toPersianDigits(trainee.biometrics?.weightKg || 75)} کیلوگرم)
-                    </span>
-
-                    {/* Membership Tier Chip */}
-                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/5 text-[var(--label-2)] border border-[var(--sep)]">
-                      {trainee.membershipTier === 'private' ? 'VIP خصوصی' : 'نیمه‌خصوصی'}
-                    </span>
-
-                    {/* Plan Renewal Chip */}
-                    <span
-                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                        trainee.planStatus === 'needs_renewal'
-                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                          : trainee.planStatus === 'expired'
-                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                            : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                      }`}
-                    >
-                      {trainee.planStatus === 'needs_renewal' && `نیاز به تمدید (${toPersianDigits(trainee.planExpiryDays)} روز مانده)`}
-                      {trainee.planStatus === 'expired' && 'منقضی شده'}
-                      {trainee.planStatus === 'active' && `فعال (${toPersianDigits(trainee.planExpiryDays)} روز)`}
-                    </span>
-
-                    {/* Churn Risk Pill */}
-                    <span
-                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${
-                        trainee.churnRiskLevel === 'critical'
-                          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                          : trainee.churnRiskLevel === 'moderate'
-                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                            : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                      }`}
-                    >
-                      <span>ریزش: {trainee.churnRiskLevel === 'critical' ? '⚠️ بحرانی' : trainee.churnRiskLevel === 'moderate' ? 'متوسط' : 'پایدار'}</span>
-                      <span>({toPersianDigits(trainee.daysSinceLastSession ?? 0)} روز غیبت)</span>
-                    </span>
-
-                    {/* Pending Weekly Check-in Alert Badge */}
-                    {trainee.hasPendingCheckin && (
-                      <span
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onOpenTraineeDossier(trainee.id, 'weekly_checkins')
-                        }}
-                        className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 inline-flex items-center gap-1 cursor-pointer animate-pulse hover:bg-amber-500/30 transition-colors"
-                        title="ارزیابی هفتگی هوشمند جدید ارسال شده و نیازمند بررسی مربی است"
-                      >
-                        <Icon name="clipboard" size={10} className="text-amber-600 dark:text-amber-400" />
-                        <span>ارزیابی جدید شاگرد</span>
-                      </span>
-                    )}
+              <div className="p-4 space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)] flex items-center justify-center font-extrabold text-xs shrink-0">
+                    {trainee.initials}
                   </div>
-
-                  <p className="text-xs text-[var(--label-2)] m-0">
-                    هدف: <span className="font-bold text-[var(--label)]">{trainee.goal}</span> • اسپلیت: {trainee.split}
-                  </p>
-
-                  {/* Sessions & BioPad Telemetry Strip */}
-                  <div className="flex items-center gap-3 pt-1 text-[11px] flex-wrap">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                      <Icon name="checkCircle" size={13} className="text-amber-600 dark:text-amber-400" />
-                      <span className="text-[var(--label-3)]">سهمیه دوره:</span>
-                      <span className={`font-mono font-black ${isQuotaExpiring ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--label)]'}`}>
-                        {toPersianDigits(quota.completedSessions)} / {toPersianDigits(quota.totalPackageSessions)} جلسه
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-extrabold text-[var(--label)] m-0 truncate">
+                        {trainee.name}
+                      </h3>
+                      <span className={`text-[11px] font-bold shrink-0 ${planTone}`}>
+                        {planLabel}
                       </span>
-                      {isQuotaExpiring && (
-                        <span className="text-[10px] font-black text-rose-600">
-                          (فقط {toPersianDigits(quota.remainingSessions)} مانده)
-                        </span>
-                      )}
                     </div>
-
-                    {trainee.biopadSync && (
-                      <div className="inline-flex items-center gap-2 text-[11px] text-[var(--label-3)]">
-                        <span className="inline-flex items-center gap-1">
-                          <Icon name="droplet" size={12} className="text-blue-500" />
-                          {toPersianDigits(trainee.biopadSync.waterAvgLiters)}L آب
-                        </span>
-                        <span>•</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Icon name="moon" size={12} className="text-purple-500" />
-                          {toPersianDigits(trainee.biopadSync.sleepAvgHours)}h خواب
-                        </span>
-                        <span>•</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Icon name="batteryCharging" size={12} className="text-emerald-500" />
-                          ٪{toPersianDigits(trainee.biopadSync.recoveryBattery)} ریکاوری
-                        </span>
-                      </div>
-                    )}
+                    <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5 truncate">
+                      {[
+                        trainee.age ? `${toPersianDigits(trainee.age)} سال` : null,
+                        trainee.biometrics?.weightKg
+                          ? `${toPersianDigits(trainee.biometrics.weightKg)} کیلوگرم`
+                          : 'وزن ثبت نشده',
+                        tierLabel,
+                      ]
+                        .filter(Boolean)
+                        .join(' • ')}
+                    </p>
                   </div>
                 </div>
+
+                <p className="text-xs text-[var(--label-2)] m-0 truncate">
+                  <span className="text-[var(--label-3)]">هدف: </span>
+                  <span className="font-semibold text-[var(--label)]">{trainee.goal}</span>
+                  <span className="text-[var(--label-3)]"> • {trainee.split}</span>
+                </p>
+
+                {hasQuota && (
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[var(--label-3)]">سهمیه جلسات</span>
+                      <span className="font-bold text-[var(--label-2)]">
+                        {toPersianDigits(doneSessions)} از {toPersianDigits(totalSessions)}
+                        {isQuotaExpiring && (
+                          <span className="text-amber-600 dark:text-amber-400">
+                            {' '}• {toPersianDigits(remainingSessions)} مانده
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${isQuotaExpiring ? 'bg-amber-500' : 'bg-[var(--label-3)]'}`}
+                        style={{ width: `${quotaPct}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {isAtRisk && (
+                  <div className={`flex items-center gap-1.5 text-[11px] font-bold ${isCritical ? 'text-rose-600 dark:text-rose-400' : 'text-[var(--label-2)]'}`}>
+                    <Icon name="phone" size={12} />
+                    <span>
+                      {isCritical
+                        ? 'ریسک ریزش بحرانی'
+                        : `${toPersianDigits(absenceDays)} روز از آخرین تمرین`}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2 self-end md:self-center shrink-0 flex-wrap">
+              <div className="flex flex-col gap-2 p-3 border-t border-[var(--sep)] bg-[var(--surface-2)]">
                 {trainee.hasPendingCheckin && (
                   <button
                     type="button"
                     onClick={() => onOpenTraineeDossier(trainee.id, 'weekly_checkins')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black text-amber-900 dark:text-amber-200 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 cursor-pointer transition-colors shadow-2xs"
-                    title="مشاهده عکس‌های فیگور ۴ جهت و شاخص‌های ریکاوری"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-extrabold text-white bg-amber-600 hover:bg-amber-500 cursor-pointer transition-colors"
                   >
-                    <Icon name="clipboard" size={13} className="text-amber-600 dark:text-amber-400" />
-                    <span>بررسی ارزیابی ({toPersianDigits(trainee.pendingCheckinCount || 1)})</span>
+                    <Icon name="clipboard" size={13} />
+                    <span>بررسی ارزیابی هفتگی ({toPersianDigits(trainee.pendingCheckinCount || 1)})</span>
                   </button>
                 )}
 
-                {isAtRisk && (
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
-                    onClick={e => onReEngageTrainee(trainee, e)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 cursor-pointer transition-colors"
+                    onClick={() => onOpenTraineeDossier(trainee.id, 'workout_builder')}
+                    className={`inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2 rounded-xl text-[11px] font-bold cursor-pointer transition-colors ${
+                      trainee.hasPendingCheckin
+                        ? 'text-[var(--label)] bg-[var(--surface)] border border-[var(--sep)] hover:bg-[var(--surface-2)]'
+                        : 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 hover:bg-amber-500/15'
+                    }`}
                   >
-                    <Icon name="phone" size={13} />
-                    <span>پیگیری غیبت</span>
+                    <Icon name="edit" size={14} />
+                    <span>طراحی برنامه</span>
                   </button>
-                )}
 
-                <button
-                  type="button"
-                  onClick={() => onOpenFollowUp?.(trainee, isAtRisk ? 'at_risk' : trainee.hasPendingCheckin ? 'pending_checkin' : isQuotaExpiring ? 'expiring' : 'plan_ready')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 cursor-pointer transition-colors"
-                  title="ارسال پیام اختصاصی در واتساپ"
-                >
-                  <Icon name="chat" size={13} />
-                  <span>پیام واتساپ</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={e => onPunchTraineeSession(trainee.id, e)}
+                    title="کسر ۱ جلسه از پکیج تمرینی شاگرد"
+                    className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2 rounded-xl text-[11px] font-bold text-[var(--label)] bg-[var(--surface)] border border-[var(--sep)] hover:bg-[var(--surface-2)] cursor-pointer transition-colors"
+                  >
+                    <Icon name="check" size={14} />
+                    <span>
+                      پانچ جلسه
+                      {hasQuota ? ` (${toPersianDigits(remainingSessions)})` : ''}
+                    </span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={e => onPunchTraineeSession(trainee.id, e)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black text-[var(--label)] bg-[var(--surface-2)] hover:bg-black/10 dark:hover:bg-white/10 border border-[var(--sep)] cursor-pointer transition-colors"
-                  title="کسر ۱ جلسه از پکیج تمرینی شاگرد به ازای حضور در باشگاه"
-                >
-                  <Icon name="check" size={14} className="text-emerald-600" />
-                  <span>پانچ جلسه ({toPersianDigits(quota.remainingSessions)})</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenTraineeDossier(trainee.id, 'workout_builder')}
-                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-black text-white bg-amber-600 hover:bg-amber-500 shadow-xs cursor-pointer transition-colors"
-                >
-                  <Icon name="edit" size={13} />
-                  <span>طراحی برنامه</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenFollowUp?.(trainee, followUpContext)}
+                    title={isAtRisk ? 'پیگیری شاگرد در واتساپ' : 'ارسال پیام در واتساپ'}
+                    className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2 rounded-xl text-[11px] font-bold text-[var(--label)] bg-[var(--surface)] border border-[var(--sep)] hover:bg-[var(--surface-2)] cursor-pointer transition-colors"
+                  >
+                    <Icon name={isAtRisk ? 'phone' : 'chat'} size={14} />
+                    <span>{isAtRisk ? 'پیگیری' : 'پیام'}</span>
+                  </button>
+                </div>
               </div>
             </motion.div>
           )

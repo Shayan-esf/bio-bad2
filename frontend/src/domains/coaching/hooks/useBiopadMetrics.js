@@ -9,6 +9,35 @@ import {
 import { calculateComprehensiveReadiness } from '../../health/lib/readiness/readiness-model.js'
 import { resolveHealthTelemetry } from '../../health/model/health-telemetry-adapter.js'
 
+const positiveOrNull = value => {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+const firstPositive = (...values) => {
+  for (const v of values) {
+    const n = positiveOrNull(v)
+    if (n != null) return n
+  }
+  return null
+}
+
+const finiteOrNull = value => {
+  if (value == null || value === '') return null
+  const n = Number(value)
+  return Number.isFinite(n) ? n : null
+}
+
+const noSleepRecord = {
+  hours: null,
+  mins: null,
+  score: null,
+  deepMins: null,
+  remMins: null,
+  source: 'خوابی برای این شاگرد ثبت نشده است',
+  isLive: false,
+}
+
 export default function useBiopadMetrics({
   S,
   user,
@@ -38,20 +67,19 @@ export default function useBiopadMetrics({
   const readiness = useMemo(() => calculateComprehensiveReadiness(S, todayISO()), [S])
   const sleepLog = useMemo(() => sleepOf(S, todayISO()), [S])
 
-  // 1. Sleep Metrics (Health Connect -> sleepOf -> profile circadian rhythm -> baseline)
+  // 1. Sleep Metrics (Health Connect -> sleepOf -> profile circadian rhythm -> trainee baseline)
   const sleepData = useMemo(() => {
-    let rawScore = 86
     if (telemetry.sleep?.hasData && telemetry.sleep.durationMinutes > 0) {
       const mins = telemetry.sleep.durationMinutes
       const hours = Number((mins / 60).toFixed(1))
-      rawScore = telemetry.sleep.score != null ? telemetry.sleep.score : 88
-      const score = typeof rawScore === 'object' ? (rawScore.score || 85) : Number(rawScore || 85)
+      const raw = telemetry.sleep.score
+      const score = typeof raw === 'object' ? finiteOrNull(raw.score) : finiteOrNull(raw)
       return {
         hours,
         mins,
         score,
-        deepMins: telemetry.sleep.deepMinutes || Math.round(mins * 0.22),
-        remMins: telemetry.sleep.remMinutes || Math.round(mins * 0.20),
+        deepMins: finiteOrNull(telemetry.sleep.deepMinutes),
+        remMins: finiteOrNull(telemetry.sleep.remMinutes),
         source: 'Health Connect (سنسور ساعت)',
         isLive: true,
       }
@@ -61,13 +89,13 @@ export default function useBiopadMetrics({
       const mins = sleepLog.totalMinutes
       const hours = Number((mins / 60).toFixed(1))
       const res = calculateSleepScore({ totalMinutes: mins, mainMinutes: sleepLog.mainMinutes })
-      const score = typeof res === 'object' ? (res.score || 85) : Number(res || 85)
+      const score = typeof res === 'object' ? finiteOrNull(res.score) : finiteOrNull(res)
       return {
         hours,
         mins,
         score,
-        deepMins: Math.round(mins * 0.22),
-        remMins: Math.round(mins * 0.20),
+        deepMins: null,
+        remMins: null,
         source: 'ثبت هوشمند خواب BioPad',
         isLive: false,
       }
@@ -78,56 +106,66 @@ export default function useBiopadMetrics({
       if (mins > 0) {
         const hours = Number((mins / 60).toFixed(1))
         const res = calculateSleepScore({ totalMinutes: mins, mainMinutes: mins })
-        const score = typeof res === 'object' ? (res.score || 85) : Number(res || 85)
+        const score = typeof res === 'object' ? finiteOrNull(res.score) : finiteOrNull(res)
         return {
           hours,
           mins,
           score,
-          deepMins: Math.round(mins * 0.20),
-          remMins: Math.round(mins * 0.20),
-          source: 'ریتم زیستی پروفایل',
+          deepMins: null,
+          remMins: null,
+          source: 'ریتم زیستی پروفایل (خوداظهاری)',
           isLive: false,
         }
       }
     }
 
-    const baselineHours = selectedTrainee?.biopadSync?.sleepAvgHours || 7.5
-    const baselineMins = Math.round(baselineHours * 60)
-    return {
-      hours: baselineHours,
-      mins: baselineMins,
-      score: 86,
-      deepMins: Math.round(baselineMins * 0.22),
-      remMins: Math.round(baselineMins * 0.20),
-      source: 'پرونده سلامت شاگرد',
-      isLive: false,
+    const baselineHours = positiveOrNull(selectedTrainee?.biopadSync?.sleepAvgHours)
+    if (baselineHours != null) {
+      const baselineMins = Math.round(baselineHours * 60)
+      return {
+        hours: baselineHours,
+        mins: baselineMins,
+        score: null,
+        deepMins: null,
+        remMins: null,
+        source: 'میانگین همگام‌شده بیوپاد',
+        isLive: false,
+      }
     }
+
+    return noSleepRecord
   }, [telemetry.sleep, sleepLog, profile, selectedTrainee])
 
   // 2. Hydration Metrics
   const hydrationData = useMemo(() => {
     const todayMl = S?.calories?.water?.totalMl || S?.nutrition?.logs?.[todayISO()]?.waterMl || 0
-    const targetLiters = Number(
-      selectedTrainee?.nutrition?.waterTargetLiters ||
-      (profile.weightKg ? (profile.weightKg * 0.04).toFixed(1) : 3.5)
-    )
+    const prescribedTarget = positiveOrNull(selectedTrainee?.nutrition?.waterTargetLiters)
+    const weightBasedTarget = positiveOrNull(profile.weightKg)
+      ? Number((Number(profile.weightKg) * 0.04).toFixed(1))
+      : null
+    const targetLiters = prescribedTarget ?? weightBasedTarget
 
-    let consumedLiters = todayMl > 0 ? Number((todayMl / 1000).toFixed(1)) : 0
-    if (consumedLiters === 0 && selectedTrainee?.biopadSync?.waterAvgLiters) {
-      consumedLiters = Number(selectedTrainee.biopadSync.waterAvgLiters)
-    } else if (consumedLiters === 0) {
-      consumedLiters = Number((targetLiters * 0.85).toFixed(1))
-    }
+    let consumedLiters = todayMl > 0 ? Number((todayMl / 1000).toFixed(1)) : null
+    if (consumedLiters == null) consumedLiters = positiveOrNull(selectedTrainee?.biopadSync?.waterAvgLiters)
 
-    const pct = Math.min(100, Math.round((consumedLiters / Math.max(1, targetLiters)) * 100))
-    const glasses = Math.round(consumedLiters * 4)
+    const pct = consumedLiters != null && targetLiters != null
+      ? Math.min(100, Math.round((consumedLiters / Math.max(1, targetLiters)) * 100))
+      : null
+    const glasses = consumedLiters != null ? Math.round(consumedLiters * 4) : null
 
     return {
       consumedLiters,
       targetLiters,
       pct,
       glasses,
-      source: todayMl > 0 ? 'لاگ روزانه هیدراسیون' : 'هدف فیزیولوژیک آب',
+      hasRecord: consumedLiters != null,
+      source: todayMl > 0
+        ? 'لاگ روزانه هیدراسیون'
+        : consumedLiters != null
+        ? 'میانگین همگام‌شده بیوپاد'
+        : targetLiters != null
+        ? 'هدف فیزیولوژیک آب (بدون لاگ مصرف)'
+        : 'مصرف آبی ثبت نشده است',
     }
   }, [S?.calories?.water, S?.nutrition?.logs, selectedTrainee, profile])
 
@@ -137,7 +175,7 @@ export default function useBiopadMetrics({
       const s = telemetry.hrv.score
       return {
         score: s,
-        hrvMs: telemetry.hrv.hrvMs || 68,
+        hrvMs: finiteOrNull(telemetry.hrv.hrvMs),
         status: s >= 80 ? 'ریکاوری عالی' : s >= 65 ? 'آمادگی بهینه' : 'نیاز به استراحت',
         source: 'Health Connect (HRV RMSSD)',
         isLive: true,
@@ -146,22 +184,31 @@ export default function useBiopadMetrics({
 
     if (readiness?.batteryPct != null) {
       const s = readiness.batteryPct
-      const hrvFromPillar = readiness.pillars?.biometrics?.hrv || 70
       return {
         score: s,
-        hrvMs: hrvFromPillar,
+        hrvMs: finiteOrNull(readiness.pillars?.biometrics?.hrv),
         status: s >= 80 ? 'ریکاوری عالی' : s >= 65 ? 'آمادگی بهینه' : 'نیاز به استراحت',
         source: 'موتور ارزیابی ریکاوری و استرین',
         isLive: false,
       }
     }
 
-    const fallbackScore = selectedTrainee?.biopadSync?.recoveryBattery ?? 84
+    const syncedScore = finiteOrNull(selectedTrainee?.biopadSync?.recoveryBattery)
+    if (syncedScore != null) {
+      return {
+        score: syncedScore,
+        hrvMs: finiteOrNull(selectedTrainee?.biopadSync?.hrvMs),
+        status: syncedScore >= 75 ? 'ریکاوری عالی' : 'متعادل',
+        source: 'میانگین همگام‌شده بیوپاد',
+        isLive: false,
+      }
+    }
+
     return {
-      score: fallbackScore,
-      hrvMs: 65,
-      status: fallbackScore >= 75 ? 'ریکاوری عالی' : 'متعادل',
-      source: 'پایشگر پایه بیوپاد',
+      score: null,
+      hrvMs: null,
+      status: 'ثبت نشده',
+      source: 'ریکاوری‌ای برای این شاگرد ثبت نشده است',
       isLive: false,
     }
   }, [telemetry.hrv, readiness, selectedTrainee])
@@ -172,44 +219,63 @@ export default function useBiopadMetrics({
       ? S.bodyweight[S.bodyweight.length - 1]
       : null
 
-    const w = Number(telemetry.bodyComposition?.weightKg || lastWeightEntry?.w || profile.weightKg || selectedTrainee?.biometrics?.weightKg || 78.5)
-    const h = Number(profile.heightCm || selectedTrainee?.biometrics?.heightCm || 180)
-    const fat = Number(telemetry.bodyComposition?.bodyFatPercent || lastWeightEntry?.fat || selectedTrainee?.biometrics?.bodyFatPct || 14.5)
-    const bmiResult = calculateBMI(h, w)
+    const w = firstPositive(
+      telemetry.bodyComposition?.weightKg, lastWeightEntry?.w, profile.weightKg, selectedTrainee?.biometrics?.weightKg
+    )
+    const h = firstPositive(profile.heightCm, selectedTrainee?.biometrics?.heightCm)
+    const fat = firstPositive(
+      telemetry.bodyComposition?.bodyFatPercent, lastWeightEntry?.fat, selectedTrainee?.biometrics?.bodyFatPct
+    )
+    const bmiResult = w != null && h != null ? calculateBMI(h, w) : null
 
     return {
       weightKg: w,
       heightCm: h,
       bodyFatPct: fat,
-      bmi: bmiResult.bmi || 24.2,
-      bmiLabel: bmiResult.labelFa || 'نرمال و متناسب',
-      bmiColor: bmiResult.color || '#10B981',
-      source: telemetry.bodyComposition?.hasData ? 'Health Connect (ترازوی هوشمند)' : 'پرونده سلامت شاگرد',
+      bmi: bmiResult ? finiteOrNull(bmiResult.bmi) : null,
+      bmiLabel: bmiResult?.labelFa ?? null,
+      bmiColor: bmiResult?.color ?? null,
+      source: telemetry.bodyComposition?.hasData
+        ? 'Health Connect (ترازوی هوشمند)'
+        : w != null || h != null || fat != null
+        ? 'پرونده سلامت شاگرد'
+        : 'ترکیب بدنی این شاگرد ثبت نشده است',
     }
   }, [telemetry.bodyComposition, S?.bodyweight, profile, selectedTrainee])
 
   // 5. Resting Heart Rate & Cardiovascular Strain
   const heartRateData = useMemo(() => {
-    const resting = telemetry.heartRate?.restingBpm || readiness?.pillars?.biometrics?.rhr || 60
-    const current = telemetry.heartRate?.currentBpm || resting
-    const status = resting <= 65 ? 'بهینه' : resting <= 80 ? 'نرمال' : 'بالا'
+    const resting = finiteOrNull(
+      firstPositive(telemetry.heartRate?.restingBpm, readiness?.pillars?.biometrics?.rhr, selectedTrainee?.biometrics?.restingHeartRate)
+    )
+    const hasLiveHeartData = Boolean(telemetry.heartRate?.hasData) && resting != null
+    const current = finiteOrNull(telemetry.heartRate?.currentBpm)
+    const status = resting == null
+      ? 'ثبت نشده'
+      : resting <= 65 ? 'بهینه' : resting <= 80 ? 'نرمال' : 'بالا'
     return {
       rhr: resting,
       current,
       status,
-      source: telemetry.heartRate?.hasData ? 'Health Connect (سنسور ساعت)' : 'شاخص ضربان استراحت',
+      source: hasLiveHeartData
+        ? 'Health Connect (سنسور ساعت)'
+        : resting != null
+        ? 'ضربان استراحت ثبت‌شده در پرونده'
+        : 'ضربان استراحت این شاگرد ثبت نشده است',
     }
-  }, [telemetry.heartRate, readiness])
+  }, [telemetry.heartRate, readiness, selectedTrainee])
 
   // 6. Steps & Activity Calories
   const stepsData = useMemo(() => {
-    const steps = telemetry.steps?.hasData && telemetry.steps.steps ? telemetry.steps.steps : 8450
-    const goal = telemetry.steps?.goal || 10000
-    const distanceKm = telemetry.steps?.distanceMeters
+    const steps = telemetry.steps?.hasData && telemetry.steps.steps
+      ? Number(telemetry.steps.steps)
+      : null
+    const goal = finiteOrNull(telemetry.steps?.goal)
+    const distanceKm = steps != null && telemetry.steps?.distanceMeters
       ? Number((telemetry.steps.distanceMeters / 1000).toFixed(1))
-      : Number((steps * 0.00072).toFixed(1))
-    const activeCalories = telemetry.calories?.activeCalories || Math.round(steps * 0.04)
-    const pct = Math.min(100, Math.round((steps / goal) * 100))
+      : null
+    const activeCalories = finiteOrNull(telemetry.calories?.activeCalories)
+    const pct = steps != null && goal != null ? Math.min(100, Math.round((steps / goal) * 100)) : null
 
     return {
       steps,
@@ -217,7 +283,7 @@ export default function useBiopadMetrics({
       distanceKm,
       activeCalories,
       pct,
-      source: telemetry.steps?.hasData ? 'Health Connect (گام‌شمار)' : 'هدف تحرک روزانه',
+      source: telemetry.steps?.hasData ? 'Health Connect (گام‌شمار)' : 'گامی برای این شاگرد همگام نشده است',
     }
   }, [telemetry.steps, telemetry.calories])
 
@@ -228,7 +294,7 @@ export default function useBiopadMetrics({
       sensitivity === 'sensitive' ? 'حساس' :
       sensitivity === 'tolerant' ? 'مقاوم' : 'عادی'
     const cutoffHours = sensitivity === 'sensitive' ? 10 : sensitivity === 'tolerant' ? 6 : 8
-    const sleepHourStr = profile.sleepTime || '۲۳:۳۰'
+    const sleepHourStr = profile.sleepTime || null
 
     return {
       sensitivityLabel,

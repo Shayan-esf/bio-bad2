@@ -81,6 +81,15 @@ export function formatPersianDateShort(input) {
 }
 
 /**
+ * Format date as numeric Jalali: e.g. "۱۴۰۵/۰۲/۱۵"
+ */
+export function formatJalaliNumeric(input) {
+  if (!input) return ''
+  const p = getPersianDate(input)
+  return toPersianDigits(`${p.year}/${String(p.month).padStart(2, '0')}/${String(p.day).padStart(2, '0')}`)
+}
+
+/**
  * Format date to standard Jalali string: e.g. "۱۸ مهر ۱۴۰۵"
  */
 export function toJalaliDate(input) {

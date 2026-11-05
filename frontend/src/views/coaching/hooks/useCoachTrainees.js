@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 
 import { useTraineeActionHandlers } from './trainee-actions.js'
 
@@ -19,6 +19,10 @@ import { DEFAULT_COACHES } from '@domains/coaching/components/CoachBrowsePanel.j
 import { EMPTY_LOGS, EMPTY_SUB, INITIAL_CLASSES, INITIAL_TRAINEES } from '@domains/coaching/lib/coach-trainees-data.js'
 
 import { filterTrainees, mergeServerTrainee } from '@domains/coaching/lib/coach-trainees-model.js'
+
+import { useCoachPanelNav } from '../coach-panel/useCoachPanelNav.js'
+
+import { DEFAULT_DOSSIER_SUB, resolveDossierTab } from '../components/dossier/dossier-tabs.js'
 
 export function useCoachTrainees() {
   const toast = useUI(s => s.toast)
@@ -103,9 +107,6 @@ export function useCoachTrainees() {
     fetchPendingCount()
   }, [ghostCoach, user])
 
-  // Lists state
-  const [traineesList, setTraineesList] = useState(INITIAL_TRAINEES)
-
   // Reload approved trainees from server
   const loadApprovedTrainees = () => {
     const coachId = ghostCoach?.id || user?.coachId || ''
@@ -132,10 +133,39 @@ export function useCoachTrainees() {
   const measurementsLogs = S?.measurements || EMPTY_LOGS
   const subscriptionState = S?.subscription || EMPTY_SUB
 
-  // Primary navigation tabs: 'dashboard' | 'trainee_dossier' | 'requests' | 'program_bank'
-  const [activeMainTab, setActiveMainTab] = useState('dashboard')
-  const [selectedTraineeId, setSelectedTraineeId] = useState(INITIAL_TRAINEES[0].id)
-  const [dossierSubTab, setDossierSubTab] = useState('workout_builder')
+  // Navigation lives in the URL (?tab=&trainee=&sub=) so back/forward and deep links work.
+  const { page, traineeId, sub, navigate: navigatePanel } = useCoachPanelNav()
+
+  const activeMainTab =
+    page === 'dossier' ? 'trainee_dossier' : page === 'overview' ? 'dashboard' : page
+
+  const setActiveMainTab = useCallback(
+    next => {
+      navigatePanel(next === 'trainee_dossier' ? 'dossier' : next === 'dashboard' ? 'overview' : next)
+    },
+    [navigatePanel]
+  )
+
+  const [traineesList, setTraineesList] = useState(INITIAL_TRAINEES)
+
+  const selectedTraineeId = traineeId || traineesList[0]?.id || INITIAL_TRAINEES[0].id
+
+  const setSelectedTraineeId = useCallback(
+    nextId => navigatePanel(page, { trainee: nextId }),
+    [navigatePanel, page]
+  )
+
+  const dossierSubTab = resolveDossierTab(sub).id
+
+  const setDossierSubTab = useCallback(
+    next => navigatePanel(page, { sub: next }),
+    [navigatePanel, page]
+  )
+
+  const openDossier = useCallback(
+    (id, nextSub = DEFAULT_DOSSIER_SUB) => navigatePanel('dossier', { trainee: id, sub: nextSub }),
+    [navigatePanel]
+  )
 
   const [gymClasses, setGymClasses] = useState(() => {
     const storeClasses = useStore.getState().S?.trainer?.classes
@@ -190,10 +220,10 @@ export function useCoachTrainees() {
   const filteredTrainees = filterTrainees(traineesList, { searchQuery, tierFilter, churnRiskFilter, traineeFilter })
 
   // Handlers
-  const handlerScope = { activeDayIdx, ghostCoach, selectedTrainee, setActiveDayIdx, setActiveMainTab, setDossierSubTab, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setIsRoutineBankModalOpen, setSelectedTraineeId, setTraineesList, toast, user }
+  const handlerScope = { activeDayIdx, ghostCoach, selectedTrainee, setActiveDayIdx, setActiveMainTab, setDossierSubTab, openDossier, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setIsRoutineBankModalOpen, setSelectedTraineeId, setTraineesList, toast, user }
 
-  const { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleReEngageTrainee, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition } = useTraineeActionHandlers(handlerScope)
-  const { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField } = usePlanCompositionHandlers(handlerScope)
+  const { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition } = useTraineeActionHandlers(handlerScope)
+  const { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField } = usePlanCompositionHandlers(handlerScope)
 
   return {
     S,
@@ -216,6 +246,8 @@ export function useCoachTrainees() {
     bodyweightLogs,
     measurementsLogs,
     subscriptionState,
+    page,
+    openPage: navigatePanel,
     activeMainTab,
     setActiveMainTab,
     selectedTraineeId,
@@ -266,7 +298,6 @@ export function useCoachTrainees() {
     handlePunchTraineeSession,
     handleOpenFollowUp,
     handleExtendTraineePlan,
-    handleReEngageTrainee,
     handleAddGymClass,
     handleUpdateGymClass,
     handleDeleteGymClass,
@@ -287,6 +318,7 @@ export function useCoachTrainees() {
     handleSelectStarterTemplate,
     handleSelectRoutineBankPlan,
     handleUpdateExerciseField,
+    handleUpdatePlanField,
     handleRemoveExercise,
     handleAddWorkoutDay,
     handleRemoveWorkoutDay,

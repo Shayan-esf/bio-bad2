@@ -86,15 +86,15 @@ export default function CoachFeedbackChatSection({
         {/* Quick Cues Chips */}
         <div className="space-y-1.5">
           <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-            الگوهای آماده برای توصیه مربی:
+            الگوهای آماده:
           </span>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex flex-wrap items-center gap-1.5">
             {QUICK_CUES.map((cue, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleInsertCue(cue)}
-                className="shrink-0 px-2.5 py-1 rounded-lg bg-[var(--surface-2)] hover:bg-black/5 dark:hover:bg-white/5 border border-[var(--sep)] text-[11px] text-[var(--label-2)] hover:text-[var(--label)] transition-colors cursor-pointer"
+                className="dossier-chip"
               >
                 + {cue}
               </button>

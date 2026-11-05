@@ -1,17 +1,16 @@
 import { addClass, deleteClass, ensureTrainerState, saveAttendance, updateClass } from '@domains/coaching/lib/trainer/trainer.js'
 import { buildWeekPlanFromDays, extendTraineePlan, nutritionSync, punchSessionQuota } from '@domains/coaching/lib/coach-trainees-model.js'
 import { saveDietPlan } from '@domains/nutrition/lib/diet/diet-api.js'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { formatJalaliNumeric, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { useStore } from '@store/core/useStore.js'
+import { DEFAULT_DOSSIER_SUB } from '../components/dossier/dossier-tabs.js'
 
 export function useTraineeActionHandlers(scope) {
-  const { selectedTrainee, setActiveMainTab, setDossierSubTab, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setSelectedTraineeId, setTraineesList, toast } = scope
+  const { selectedTrainee, openDossier, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setTraineesList, toast } = scope
 
-  const handleOpenTraineeDossier = (traineeId, subTab = 'workout_builder') => {
-      setSelectedTraineeId(traineeId)
-      setDossierSubTab(subTab)
-      setActiveMainTab('trainee_dossier')
+  const handleOpenTraineeDossier = (traineeId, subTab = DEFAULT_DOSSIER_SUB) => {
+      openDossier(traineeId, subTab)
     }
 
   const handlePunchTraineeSession = (traineeId, e) => {
@@ -44,11 +43,6 @@ export function useTraineeActionHandlers(scope) {
           return extendTraineePlan(t)
         })
       )
-    }
-
-  const handleReEngageTrainee = (trainee, e) => {
-      e?.stopPropagation()
-      handleOpenFollowUp(trainee, 'at_risk')
     }
 
   const handleAddGymClass = newClass => {
@@ -203,6 +197,7 @@ export function useTraineeActionHandlers(scope) {
     }
 
   const handleRenewSubscription = () => {
+      const expiresAt = Date.now() + 30 * 86400000
       setTraineesList(prevList =>
         prevList.map(t => {
           if (t.id !== selectedTrainee.id) return t
@@ -213,7 +208,7 @@ export function useTraineeActionHandlers(scope) {
               ...billing,
               subscriptionStatus: 'active',
               daysRemaining: 30,
-              cycleEndDate: '۱۴۰۵/۰۲/۲۵',
+              cycleEndDate: formatJalaliNumeric(new Date(expiresAt)),
             },
           }
         })
@@ -222,7 +217,7 @@ export function useTraineeActionHandlers(scope) {
         if (!draft.subscription) draft.subscription = {}
         draft.subscription.active = true
         draft.subscription.tier = 'premium'
-        draft.subscription.expiresAt = Date.now() + 30 * 86400000
+        draft.subscription.expiresAt = expiresAt
       })
       toast(`اشتراک دوره و پکیج «${selectedTrainee.name}» به مدت ۳۰ روز تمدید شد.`)
     }
@@ -239,7 +234,11 @@ export function useTraineeActionHandlers(scope) {
           }
         })
       )
-      toast(`رسید واریز «${invoice.receiptId}» با موفقیت صادر و تایید شد.`)
+      toast(
+        invoice.status === 'verified'
+          ? `رسید واریز «${invoice.receiptId}» با کد پیگیری ثبت و تایید شد.`
+          : `رسید واریز «${invoice.receiptId}» به عنوان «در انتظار بررسی» ثبت شد.`
+      )
     }
 
   const handleUpdateMedicalNotes = ({ injuries, prohibitedExercises, medicalNotes }) => {
@@ -300,5 +299,5 @@ export function useTraineeActionHandlers(scope) {
       toast('یادداشت مربی حذف شد.')
     }
 
-  return { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleReEngageTrainee, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition }
+  return { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition }
 }

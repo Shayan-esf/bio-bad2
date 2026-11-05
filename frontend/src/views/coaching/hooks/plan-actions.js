@@ -90,6 +90,17 @@ export function usePlanCompositionHandlers(scope) {
       )
     }
 
+  const handleUpdatePlanField = (field, val) => {
+    if (!selectedTrainee) return
+    const next =
+      field === 'daysPerWeek' || field === 'planWeek' || field === 'planTotalWeeks'
+        ? Number(val) || 0
+        : val
+    setTraineesList(prevList =>
+      prevList.map(t => (t.id === selectedTrainee.id ? { ...t, [field]: next } : t))
+    )
+  }
+
   const handleRemoveExercise = exId => {
       setTraineesList(prevList =>
         prevList.map(t => {
@@ -152,15 +163,16 @@ export function usePlanCompositionHandlers(scope) {
       setTraineesList(prevList =>
         prevList.map(t => {
           if (t.id !== traineeId) return t
+          const current = t.nutrition || {}
           return {
             ...t,
             nutrition: {
-              ...t.nutrition,
-              targetCalories: dietData.targetCalories || t.nutrition.targetCalories,
-              proteinGrams: dietData.proteinGrams || t.nutrition.proteinGrams,
-              carbsGrams: dietData.carbsGrams || t.nutrition.carbsGrams,
-              fatsGrams: dietData.fatsGrams || t.nutrition.fatsGrams,
-              planTitle: dietData.title || t.nutrition.planTitle,
+              ...current,
+              targetCalories: dietData.targetCalories || current.targetCalories,
+              proteinGrams: dietData.proteinGrams || current.proteinGrams,
+              carbsGrams: dietData.carbsGrams || current.carbsGrams,
+              fatsGrams: dietData.fatsGrams || current.fatsGrams,
+              planTitle: dietData.title || current.planTitle,
             },
           }
         })
@@ -186,7 +198,9 @@ export function usePlanCompositionHandlers(scope) {
   const handleSaveComprehensiveGoals = (roadmap) => {
       if (!selectedTrainee) return
       const coachLabel = ghostCoach?.name || user?.name || 'مربی رسمی بیوپاد'
-      const sync = goalsSync(selectedTrainee, roadmap, coachLabel, selectedTrainee.weightKg || 78)
+      const recordedWeightKg =
+        Number(selectedTrainee.biometrics?.weightKg) || Number(selectedTrainee.weightKg) || null
+      const sync = goalsSync(selectedTrainee, roadmap, coachLabel, recordedWeightKg)
 
       // 1. Update Coach Local Trainees List
       setTraineesList(prev =>
@@ -196,7 +210,7 @@ export function usePlanCompositionHandlers(scope) {
       // 2. Direct Sync into Global App Store for Trainee Active Session
       useStore.getState().update(draft => {
         if (!draft.goals) draft.goals = {}
-        const currentBw = draft.profile?.weight || draft.profile?.weightKg || selectedTrainee.weightKg || 78
+        const currentBw = draft.profile?.weight || draft.profile?.weightKg || recordedWeightKg || null
         const gg = roadmap.targetWeight
           ? goalsSync(selectedTrainee, roadmap, coachLabel, currentBw)
           : sync
@@ -242,5 +256,5 @@ export function usePlanCompositionHandlers(scope) {
       toast(`شاگرد «${form.name}» ثبت شد.`)
     }
 
-  return { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField }
+  return { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField }
 }

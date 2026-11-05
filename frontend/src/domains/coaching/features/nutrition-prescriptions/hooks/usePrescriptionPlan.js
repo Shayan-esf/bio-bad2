@@ -13,7 +13,7 @@ import {
   withMealItems,
 } from '../lib/prescription-ops.js'
 
-const EMPTY_DAY = (idx, targetKcal = 2400) => ({
+const EMPTY_DAY = (idx, targetKcal = null) => ({
   dayName: WEEK_DAYS_FA[idx]?.name || 'شنبه',
   isRestDay: false,
   targetKcal,
@@ -41,28 +41,24 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
 
   // Targets state with buffer strings to avoid input jumping during editing
   const [caloriesInput, setCaloriesInput] = useState(
-    String(selectedTrainee?.nutrition?.targetCalories || selectedTrainee?.dietPlan?.targetCalories || 2400)
+    String(selectedTrainee?.nutrition?.targetCalories || selectedTrainee?.dietPlan?.targetCalories || '')
   )
   const [proteinInput, setProteinInput] = useState(
-    String(selectedTrainee?.nutrition?.proteinGrams || selectedTrainee?.dietPlan?.proteinGrams || 160)
+    String(selectedTrainee?.nutrition?.proteinGrams || selectedTrainee?.dietPlan?.proteinGrams || '')
   )
   const [carbsInput, setCarbsInput] = useState(
-    String(selectedTrainee?.nutrition?.carbsGrams || selectedTrainee?.dietPlan?.carbsGrams || 260)
+    String(selectedTrainee?.nutrition?.carbsGrams || selectedTrainee?.dietPlan?.carbsGrams || '')
   )
   const [fatsInput, setFatsInput] = useState(
-    String(selectedTrainee?.nutrition?.fatsGrams || selectedTrainee?.dietPlan?.fatsGrams || 65)
+    String(selectedTrainee?.nutrition?.fatsGrams || selectedTrainee?.dietPlan?.fatsGrams || '')
   )
   const [waterInput, setWaterInput] = useState(
-    String(selectedTrainee?.nutrition?.waterTargetLiters || selectedTrainee?.dietPlan?.waterTargetLiters || 3)
+    String(selectedTrainee?.nutrition?.waterTargetLiters || selectedTrainee?.dietPlan?.waterTargetLiters || '')
   )
 
   // Supplements list
   const [supplements, setSupplements] = useState(
-    selectedTrainee?.nutrition?.supplements || selectedTrainee?.dietPlan?.supplements || [
-      { name: 'پروتئین وی ایزوله (Whey Isolate)', dosage: '۱ اسکوپ (۳۰ گرم)', timing: 'بلافاصله بعد از تمرین' },
-      { name: 'کراتین مونوهیدرات', dosage: '۵ گرم', timing: 'همراه با آب‌میوه بعد از تمرین' },
-      { name: 'مولتی‌ویتامین و امگا ۳', dosage: '۱ عدد', timing: 'همراه با وعده صبحانه' },
-    ]
+    selectedTrainee?.nutrition?.supplements || selectedTrainee?.dietPlan?.supplements || []
   )
 
   // Add Supplement State
@@ -77,14 +73,14 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
   // Metabolic Calculator State
   const [calcFormula, setCalcFormula] = useState('mifflin')
   const [calcWeight, setCalcWeight] = useState(
-    Number(selectedTrainee?.biometrics?.weightKg) || Number(selectedTrainee?.weightKg) || 80
+    Number(selectedTrainee?.biometrics?.weightKg) || Number(selectedTrainee?.weightKg) || ''
   )
   const [calcHeight, setCalcHeight] = useState(
-    Number(selectedTrainee?.biometrics?.heightCm) || Number(selectedTrainee?.heightCm) || 178
+    Number(selectedTrainee?.biometrics?.heightCm) || Number(selectedTrainee?.heightCm) || ''
   )
-  const [calcAge, setCalcAge] = useState(Number(selectedTrainee?.age) || 26)
-  const [calcGender, setCalcGender] = useState(selectedTrainee?.gender || 'male')
-  const [calcLbm] = useState(selectedTrainee?.lbmKg || 65)
+  const [calcAge, setCalcAge] = useState(Number(selectedTrainee?.age) || '')
+  const [calcGender, setCalcGender] = useState(selectedTrainee?.gender || '')
+  const [calcLbm] = useState(Number(selectedTrainee?.lbmKg) || null)
   const [calcActivity, setCalcActivity] = useState('moderate')
   const [calcGoal, setCalcGoal] = useState('surplus_lean')
 
@@ -154,20 +150,27 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     } else if (selectedTrainee.dietaryRestrictions) {
       setDietaryRestrictions(selectedTrainee.dietaryRestrictions)
     }
-    if (selectedTrainee.nutrition) {
-      if (selectedTrainee.nutrition.targetCalories) setCaloriesInput(String(selectedTrainee.nutrition.targetCalories))
-      if (selectedTrainee.nutrition.proteinGrams) setProteinInput(String(selectedTrainee.nutrition.proteinGrams))
-      if (selectedTrainee.nutrition.carbsGrams) setCarbsInput(String(selectedTrainee.nutrition.carbsGrams))
-      if (selectedTrainee.nutrition.fatsGrams) setFatsInput(String(selectedTrainee.nutrition.fatsGrams))
-      if (selectedTrainee.nutrition.waterTargetLiters) setWaterInput(String(selectedTrainee.nutrition.waterTargetLiters))
-      if (Array.isArray(selectedTrainee.nutrition.supplements)) setSupplements(selectedTrainee.nutrition.supplements)
-    }
+    const source = selectedTrainee.nutrition || selectedTrainee.dietPlan || {}
+    setCaloriesInput(String(source.targetCalories ?? ''))
+    setProteinInput(String(source.proteinGrams ?? ''))
+    setCarbsInput(String(source.carbsGrams ?? ''))
+    setFatsInput(String(source.fatsGrams ?? ''))
+    setWaterInput(String(source.waterTargetLiters ?? ''))
+    setSupplements(Array.isArray(source.supplements) ? source.supplements : [])
+    setCalcWeight(Number(selectedTrainee.biometrics?.weightKg) || Number(selectedTrainee.weightKg) || '')
+    setCalcHeight(Number(selectedTrainee.biometrics?.heightCm) || Number(selectedTrainee.heightCm) || '')
+    setCalcAge(Number(selectedTrainee.age) || '')
+    setCalcGender(selectedTrainee.gender || '')
   }, [selectedTrainee])
 
   // Metabolic Calculations
+  const hasBodyInputs =
+    Number(calcWeight) > 0 && Number(calcHeight) > 0 && Number(calcAge) > 0 && Boolean(calcGender)
+
   const metabolicResults = useMemo(
     () =>
-      computeMetabolicResults({
+      hasBodyInputs
+        ? computeMetabolicResults({
         calcWeight,
         calcHeight,
         calcAge,
@@ -176,8 +179,9 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
         calcFormula,
         calcActivity,
         calcGoal,
-      }),
-    [calcWeight, calcHeight, calcAge, calcGender, calcLbm, calcFormula, calcActivity, calcGoal]
+      })
+        : null,
+    [calcWeight, calcHeight, calcAge, calcGender, calcLbm, calcFormula, calcActivity, calcGoal, hasBodyInputs]
   )
 
   // Construct official full diet plan
@@ -195,11 +199,11 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
       notes: generalNotes.trim(),
       generalNotes: generalNotes.trim(),
       dietaryRestrictions,
-      targetCalories: Number(caloriesInput) || 2400,
-      proteinGrams: Number(proteinInput) || 160,
-      carbsGrams: Number(carbsInput) || 260,
-      fatsGrams: Number(fatsInput) || 65,
-      waterTargetLiters: Number(waterInput) || 3,
+      targetCalories: Number(caloriesInput) || 0,
+      proteinGrams: Number(proteinInput) || 0,
+      carbsGrams: Number(carbsInput) || 0,
+      fatsGrams: Number(fatsInput) || 0,
+      waterTargetLiters: Number(waterInput) || 0,
       weeklyDays: customWeeklyDays,
       supplements,
     }
@@ -221,7 +225,8 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
 
   // Calorie-First Assistant Macro Distribution
   const handleAutoDistributeMacros = () => {
-    const totalKcal = Number(caloriesInput) || 2400
+    const totalKcal = Number(caloriesInput)
+    if (!totalKcal) return
     const preset = MACRO_SPLIT_PRESETS.find(p => p.id === selectedMacroPreset) || MACRO_SPLIT_PRESETS[0]
 
     const pKcal = totalKcal * (preset.pPct / 100)
@@ -262,7 +267,7 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
   }
 
   // Current Active Day Object
-  const currentDay = weeklyDays[activeDayIdx] || EMPTY_DAY(activeDayIdx, Number(caloriesInput) || 2400)
+  const currentDay = weeklyDays[activeDayIdx] || EMPTY_DAY(activeDayIdx, Number(caloriesInput) || null)
 
   const commitDay = day => {
     const nextDays = { ...weeklyDays, [activeDayIdx]: day }
@@ -527,11 +532,11 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
   const handleSendAndSyncWithTrainee = () => {
     const finalPlan = buildOfficialPlan()
     const payload = {
-      targetCalories: Number(caloriesInput) || 2400,
-      proteinGrams: Number(proteinInput) || 160,
-      carbsGrams: Number(carbsInput) || 260,
-      fatsGrams: Number(fatsInput) || 65,
-      waterTargetLiters: Number(waterInput) || 3,
+      targetCalories: Number(caloriesInput) || 0,
+      proteinGrams: Number(proteinInput) || 0,
+      carbsGrams: Number(carbsInput) || 0,
+      fatsGrams: Number(fatsInput) || 0,
+      waterTargetLiters: Number(waterInput) || 0,
       supplements,
     }
     onSendPlan?.(payload, finalPlan)

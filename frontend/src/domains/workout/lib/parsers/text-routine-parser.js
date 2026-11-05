@@ -4,10 +4,16 @@
  */
 
 import { uid } from '@shared/lib/i18n/format.js'
-import { t } from '@shared/lib/i18n/i18n.js'
-import { EXIDX, CATALOGUE } from '@domains/exercises/lib/exercises.js'
-import { findExerciseInText, EXERCISE_KEYWORD_MAP } from '@domains/assistant/lib/assistant-exercise-matcher.js'
-import { STANDARD_EXERCISES_CATALOG } from '../plan-importer.js'
+import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
+import { EXIDX } from '@domains/exercises/lib/exercises.js'
+import { findExerciseInText } from '@domains/assistant/lib/assistant-exercise-matcher.js'
+import { STANDARD_EXERCISES_CATALOG, resolveCanonicalExerciseId } from '../plan-importer.js'
+
+// The importer's rule table answers with an id; a row needs the catalogue entry behind it.
+const resolveExerciseName = text => {
+  const id = text ? resolveCanonicalExerciseId(text) : null
+  return id ? EXIDX[id] || null : null
+}
 
 /**
  * Normalizes Persian and Arabic numerals to English digits (0-9).
@@ -20,10 +26,58 @@ export function toEnglishDigits(str) {
 }
 
 /**
+ * One spelling for the words people actually type: ي/ى for ی, ك for ک, ة/ۀ for ه, and the
+ * zero-width non-joiner written as a space, so «سیم‌کش», «سیم کش» and «سيم كش» are one word.
+ * The form is for matching only — notes keep the person's own writing.
+ */
+export function normalizeFa(text) {
+  return toEnglishDigits(String(text || ''))
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[ةۀ]/g, 'ه')
+    .replace(/[\u200b-\u200d\u0640]/g, ' ')
+    .replace(/[«»"'“”]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
+ * The words of a line with every number and punctuation mark taken out: how a name is matched.
+ * Stripping the numbers is what makes «1پرس سینه دستگاه» and «20 .10مین الپتیکال» readable —
+ * the list marker, the set count and the item number are all noise in front of the name.
+ */
+export function nameOnly(text) {
+  return normalizeFa(text)
+    .replace(/[0-9]+/g, ' ')
+    .replace(/[()[\]{}.,،:;*+\-/\\|–—]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+// "پرس سینه دستگاه + پرس نیمه پایین (4*)12+10" is one line and two lifts. Split only where what
+// follows the plus is a name: the "+10" at the end is the second half of the prescription.
+function splitSupersetParts(line) {
+  const norm = normalizeFa(line)
+  if (!/[+＋]/.test(norm)) return [norm]
+  const parts = norm.split(/\s*[+＋]\s*(?=[^\d\s])/).filter(Boolean)
+  return parts.length > 1 ? parts : [norm]
+}
+
+const LADDER_RE = /(?:^|\s)(\d{1,3}\s*-\s*\d{1,3}\s*-\s*\d{1,3}(?:\s*-\s*\d{1,3})?)(?:\s|$)/
+const RANGE_RE = /(\d{1,3})\s*[-–—]\s*(\d{1,3})/
+const MINUTES_DOTTED_RE = /(\d{1,3})\s*\.\s*\d{1,2}\s*(?:مین(?:یوت)?|دقیقه|\bmin\b)/i
+const MINUTES_RE = /(\d{1,3})\s*(?:مین(?:یوت)?|دقیقه|\bmin\b)/i
+
+/**
  * Extracts sets, reps, weight, and rest duration from a line of text.
+ *
+ * Beyond the plain «۴ ست ۱۰ تایی» it reads what people actually write: «(4*)12» with the
+ * bracket and star, «*3» as a bare set count, a pyramid «20-15-12-10», a range «10-12», and the
+ * minutes of a cardio line. A single number after a star is a set count, not a rep count.
  */
 export function extractSetsRepsWeight(line, defaults = {}) {
-  const norm = toEnglishDigits(line || '')
+  const norm = normalizeFa(line)
+  const flat = norm.replace(/[()[\]]/g, ' ')
   const defaultSets = defaults.defaultSets ?? 3
   const defaultReps = defaults.defaultReps ?? 10
   const defaultWeight = defaults.defaultWeight ?? 0
@@ -33,51 +87,69 @@ export function extractSetsRepsWeight(line, defaults = {}) {
   let reps = defaultReps
   let weight = defaultWeight
   let restSec = defaultRestSec
+  let out = {}
 
-  // 1. Sets and Reps patterns
-  // Pattern A: "4 ست 10 تایی" or "4 ست 10 تکرار" or "4 sets 10 reps"
+  // 1. Sets and reps
+  const ladder = flat.match(LADDER_RE)
+  const multMatch = flat.match(/(\d+)\s*(?:[xX*×])\s*(\d+)/)
   const setRepMatch = norm.match(/(\d+)\s*(?:ست|sets?)\s*(\d+)\s*(?:تایی|تکرار|reps?|تا)?/i)
-  if (setRepMatch) {
+  const taMatch = norm.match(/(\d+)\s*(?:تا)\s*(\d+)/)
+  const bareSets = flat.match(/(?:^|\s)[*×]\s*(\d{1,2})(?:\s|$)/)
+
+  if (ladder) {
+    // A ladder is its own prescription: every rung is a set.
+    const rungs = ladder[1].split(/\s*-\s*/).map(Number)
+    sets = rungs.length
+    reps = rungs[0]
+    out = { ladder: rungs }
+  } else if (setRepMatch) {
     sets = parseInt(setRepMatch[1], 10)
     reps = parseInt(setRepMatch[2], 10)
-  } else {
-    // Pattern B: "4x10" or "4*10" or "4×10"
-    const multMatch = norm.match(/(\d+)\s*(?:[xX*×])\s*(\d+)/)
-    if (multMatch) {
-      sets = parseInt(multMatch[1], 10)
-      reps = parseInt(multMatch[2], 10)
-    } else {
-      // Pattern C: "3 تا 15"
-      const taMatch = norm.match(/(\d+)\s*(?:تا)\s*(\d+)/)
-      if (taMatch) {
-        sets = parseInt(taMatch[1], 10)
-        reps = parseInt(taMatch[2], 10)
-      }
+  } else if (multMatch) {
+    sets = parseInt(multMatch[1], 10)
+    reps = parseInt(multMatch[2], 10)
+  } else if (taMatch) {
+    sets = parseInt(taMatch[1], 10)
+    reps = parseInt(taMatch[2], 10)
+  } else if (bareSets) {
+    sets = parseInt(bareSets[1], 10)
+    out = { repsUnknown: true }
+  }
+
+  // A range is the bottom and the top of what the person works toward.
+  const range = !ladder && flat.match(RANGE_RE)
+  if (range && !multMatch?.slice(1).includes(range[1])) {
+    const low = parseInt(range[1], 10)
+    const high = parseInt(range[2], 10)
+    if (low > 0 && high > low) {
+      reps = high
+      out = { ...out, repsMin: low }
     }
   }
 
-  // 2. Weight patterns
-  // e.g. "با دمبل 20 کیلو" or "با وزنه 50 کیلو" or "60 کیلو" or "80kg" or "با دمبل 15"
+  // 2. Weight
   const weightMatch = norm.match(/(\d+(?:\.\d+)?)\s*(?:کیلو|کیلوگرم|kg|k\b)/i)
     || norm.match(/(?:با\s*وزنه\s*)(\d+(?:\.\d+)?)/i)
     || norm.match(/(?:با\s*دمبل\s*)(\d+(?:\.\d+)?)(?!\s*(?:ست|تکرار|تایی|[xX*×]))/i)
-  if (weightMatch) {
-    weight = parseFloat(weightMatch[1])
-  }
+  if (weightMatch) weight = parseFloat(weightMatch[1])
 
-  // 3. Rest patterns
-  // e.g. "استراحت 90 ثانیه" or "60s rest" or "1 دقیقه استراحت"
+  // 3. Rest
   const restSecMatch = norm.match(/(?:استراحت\s*)?(\d+)\s*(?:ثانیه|sec|s\b)/i)
   if (restSecMatch) {
     restSec = parseInt(restSecMatch[1], 10)
   } else {
     const restMinMatch = norm.match(/(?:استراحت\s*)?(\d+)\s*(?:دقیقه|min)/i)
-    if (restMinMatch) {
-      restSec = parseInt(restMinMatch[1], 10) * 60
-    }
+    if (restMinMatch) restSec = parseInt(restMinMatch[1], 10) * 60
   }
 
-  return { sets, reps, weight, restSec }
+  // 4. Cardio time: «۲۰ مین الپتیکال», and the item-number-first spelling «20 .10مین الپتیکال»
+  //    where the duration is written before the list marker.
+  const dotted = norm.match(MINUTES_DOTTED_RE)
+  const minutes = dotted ? parseInt(dotted[1], 10) : (norm.match(MINUTES_RE) ? parseInt(norm.match(MINUTES_RE)[1], 10) : null)
+  if (minutes) out = { ...out, minutes }
+  if (/ناتوانی|failure|to failure/i.test(norm)) out = { ...out, failure: true }
+
+  return { sets, reps, weight, restSec, ...out }
 }
 
 /**
@@ -88,24 +160,121 @@ export function getExerciseDisplayName(exId) {
   const std = STANDARD_EXERCISES_CATALOG.find(c => c.id === exId)
   if (std?.nameFa) return std.nameFa
   const item = EXIDX[exId]
-  if (item) return t(item.name) || item.name
-  return ''
+  if (!item) return ''
+  // The catalogue stores the English title as `n`; `name` only exists on user-made exercises.
+  return exerciseNameFor(item) || item.n || item.name || ''
 }
 
 /**
- * Parses multiline raw text into a structured workout routine.
+ * Finds the catalogue name this line is probably about, for the lines no rule could name.
+ * Scores the words the person wrote against the curated Persian/English names, and returns the
+ * closest few so the review can offer them instead of a dead end.
+ */
+export function suggestClosestExercises(text, limit = 3) {
+  const query = nameOnly(text)
+  const words = query.split(' ').filter(w => w.length > 2)
+  if (!words.length) return []
+  const scored = []
+  for (const c of STANDARD_EXERCISES_CATALOG) {
+    if (!EXIDX[c.id]) continue
+    const hay = normalizeFa(`${c.nameFa || ''} ${c.nameEn || ''}`).toLowerCase()
+    let score = 0
+    for (const w of words) if (hay.includes(w.toLowerCase())) score++
+    if (score) scored.push({ score: score + (query && hay.includes(query) ? 3 : 0), c })
+  }
+  return scored
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    // `n` rides along because a name is rendered through the language pack, and that needs the
+    // English title too.
+    .map(({ c }) => ({ id: c.id, name: c.nameFa || c.nameEn || '', n: c.nameEn || '' }))
+}
+
+// A heading that names its day answers in the catalogue's own numbering, 1 = شنبه … 7 = جمعه,
+// which is what the plan's schedule reads (`week-schedule.dayOf`). The zero-width non-joiner is a
+// space by now, so «سه‌شنبه» and «سه شنبه» reach the same rule.
+const WEEKDAY_RULES = [
+  { re: /^یک\s*شنبه/, name: 'یکشنبه', index: 2 },
+  { re: /^دوشنبه/, name: 'دوشنبه', index: 3 },
+  { re: /^سه\s*شنبه/, name: 'سه شنبه', index: 4 },
+  { re: /^چهار\s*شنبه/, name: 'چهارشنبه', index: 5 },
+  { re: /^پنج\s*شنبه/, name: 'پنجشنبه', index: 6 },
+  { re: /^جمعه/, name: 'جمعه', index: 7 },
+  { re: /^شنبه/, name: 'شنبه', index: 1 },
+]
+const ORDINALS = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم']
+
+// A heading is the line that opens a session: «روز اول», «روز دوم: زیربغل», «جلسه ۳», «Day 2»,
+// or a bare weekday. It is never a lift line, so a line carrying a set count is never a heading.
+function matchSessionHeading(line) {
+  const norm = normalizeFa(line)
+  if (!norm || /\d+\s*(?:ست|sets?)\s*\d+|\d+\s*[*x×]\s*\d+|\*\s*\d/i.test(norm)) return null
+
+  const named = norm.match(/^(?:روز|جلسه|تمرین|برنامه|هفته|day|session|workout|routine)(?:\s|$|[:.-])/i)
+  const ordinal = norm.match(new RegExp(`^(?:${ORDINALS.join('|')})(?:\\s|$|[:.-])`))
+  const day = WEEKDAY_RULES.find(w => w.re.test(norm))
+  if (!named && !ordinal && !day) return null
+
+  return {
+    name: norm.replace(/^[#\s*\-–—]+/, '').trim(),
+    weekday: day ? day.index : null,
+  }
+}
+
+function newSession(name, weekday, sequence) {
+  return {
+    id: uid(),
+    name: name || `جلسه ${sequence}`,
+    emoji: 'dumbbell',
+    sequence,
+    weekday,
+    ex: [],
+  }
+}
+
+function itemOf(line, matched, options) {
+  const numbers = extractSetsRepsWeight(line, options)
+  const def = EXIDX[matched.id]
+  const item = {
+    id: matched.id,
+    name: getExerciseDisplayName(matched.id) || matched.name || matched.n || '',
+    sets: numbers.sets,
+    reps: numbers.reps,
+    weight: numbers.weight,
+    restSec: numbers.restSec,
+    note: '',
+    confidence: 'low',
+    alternatives: [],
+  }
+  if (numbers.repsMin != null) item.repsMin = numbers.repsMin
+  // A cardio row is one bout of minutes, not sets of reps.
+  if (def?.bp === 'cardio' && numbers.minutes) {
+    item.mode = 'time'
+    item.sets = 1
+    item.sec = numbers.minutes * 60
+    delete item.reps
+  }
+  if (numbers.ladder) item.note = `هرم ${numbers.ladder.join('-')}`
+  if (numbers.failure) item.note = item.note ? `${item.note} · تا ناتوانی` : 'تا ناتوانی'
+  return item
+}
+
+/**
+ * Parses multiline raw text into structured workout routines.
+ *
+ * The note is read session by session, because a written plan is a week and not a list: every
+ * «روز اول / روز دوم / جلسه ۳ / شنبه» line opens a new one, and the lifts after it belong to it.
+ * A note with no heading at all is one session.
  */
 export function parseTextToRoutine(rawText, options = {}) {
   if (!rawText || typeof rawText !== 'string' || !rawText.trim()) {
+    const empty = newSession('', null, 1)
     return {
-      routine: {
-        id: uid(),
-        name: 'روتین جدید',
-        emoji: 'dumbbell',
-        ex: []
-      },
+      routine: empty,
+      routines: [empty],
       unmatchedLines: [],
-      stats: { total: 0, matched: 0 },
+      unmatched: [],
+      stats: { total: 0, matched: 0, sessions: 1 },
       error: 'متن تمرین خالی است'
     }
   }
@@ -115,53 +284,110 @@ export function parseTextToRoutine(rawText, options = {}) {
     .map(l => l.trim())
     .filter(Boolean)
 
-  const parsedExercises = []
+  const sessions = []
   const unmatchedLines = []
-  let detectedTitle = ''
+  const unmatched = []
+  let current = null
 
-  for (const line of rawLines) {
-    // Check if line looks like a title (e.g. "روز ۱: سینه و بازو" or "جلسه اول")
-    if (/^(?:روز|جلسه|تمرین|day|session|routine)\s*[:\-\d]/i.test(line) && !line.match(/\d+\s*(?:ست|x|\*)/i)) {
-      if (!detectedTitle) {
-        detectedTitle = line.replace(/^[#\s*\-]+/, '').trim()
-        continue
-      }
-    }
-
-    // Try finding exercise
-    const matchedEx = findExerciseInText(line)
-
-    if (matchedEx) {
-      const { sets, reps, weight, restSec } = extractSetsRepsWeight(line, options)
-      const exName = getExerciseDisplayName(matchedEx.id) || matchedEx.name || 'حرکت ورزشی'
-
-      parsedExercises.push({
-        id: matchedEx.id,
-        name: exName,
-        sets,
-        reps,
-        weight,
-        restSec,
-        note: ''
-      })
-    } else {
-      unmatchedLines.push(line)
-    }
+  const openSession = heading => {
+    current = newSession(heading?.name, heading?.weekday ?? null, sessions.length + 1)
+    sessions.push(current)
   }
 
-  const routineName = detectedTitle || (parsedExercises.length > 0 ? 'روتین هوشمند' : 'روتین جدید')
+  for (const line of rawLines) {
+    const heading = matchSessionHeading(line)
+    if (heading) {
+      // A heading right before any lift is the first session; one after lifts opens the next.
+      openSession(heading)
+      continue
+    }
+
+    if (!current) openSession(null)
+
+    const parts = splitSupersetParts(line)
+    const whole = extractSetsRepsWeight(line, options)
+    // A superset writes its reps once, as «12+10»: the halves take them in order.
+    const repHallves = parts.length > 1
+      ? (normalizeFa(line).match(/(\d{1,3})\s*\+\s*(\d{1,3})(?!\s*\d)/) || []).slice(1).map(Number)
+      : []
+
+    const added = []
+    const missed = []
+    parts.forEach((part, pi) => {
+      const matched = resolveExerciseName(nameOnly(part)) || findExerciseInText(nameOnly(part))
+      if (!matched) {
+        missed.push(part)
+        return
+      }
+      const item = itemOf(part, matched, options)
+      // The prescription belongs to the line, so a half that carried none inherits it.
+      if (parts.length > 1) {
+        item.sets = whole.sets
+        item.weight = whole.weight
+        item.restSec = whole.restSec
+        if (repHallves.length === parts.length) item.reps = repHallves[pi]
+      }
+      added.push(item)
+    })
+
+    // The numbers were read off the line even when its name was not, so a lift chosen for it later
+    // starts at what the person wrote rather than at the defaults.
+    const prescription = {
+      sets: whole.sets,
+      reps: whole.reps,
+      weight: whole.weight,
+      restSec: whole.restSec,
+    }
+    if (whole.minutes) {
+      prescription.mode = 'time'
+      prescription.sec = whole.minutes * 60
+    }
+
+    // A line with two halves can be read halfway: the half the table knows is kept, the other is not
+    // thrown away with the line — it keeps its own row in the unmatched box.
+    for (const part of missed) {
+      // The person's own line, not the normalized copy, is what the box below shows.
+      const text = parts.length > 1 ? part : line
+      unmatchedLines.push(text)
+      unmatched.push({
+        line: text,
+        reason: 'not-found',
+        prescription,
+        alternatives: suggestClosestExercises(part),
+      })
+    }
+    if (!added.length) continue
+
+    const startAt = current.ex.length
+    if (added.length > 1) {
+      // Both halves share one group id: two adjacent entries with the same `sg` is how the app
+      // already draws a pair, so the workout screen shows them as one unit.
+      const sg = `sg-${startAt}-${startAt + 1}`
+      added.forEach(e => { e.sg = sg })
+      const names = added.map(e => e.name)
+      added.forEach((e, i) => {
+        const partner = names[i === 0 ? 1 : 0]
+        e.note = e.note || (partner ? `سوپرست با ${partner}` : 'سوپرست')
+      })
+    }
+    current.ex.push(...added)
+  }
+
+  const cleaned = sessions.length ? sessions : [newSession('', null, 1)]
+  const routineName = cleaned.length === 1 && !cleaned[0].name
+    ? (cleaned[0].ex.length ? 'روتین هوشمند' : 'روتین جدید')
+    : cleaned[0].name
+  cleaned[0].name = routineName
 
   return {
-    routine: {
-      id: uid(),
-      name: routineName,
-      emoji: 'dumbbell',
-      ex: parsedExercises
-    },
+    routine: cleaned[0],
+    routines: cleaned,
     unmatchedLines,
+    unmatched,
     stats: {
       total: rawLines.length,
-      matched: parsedExercises.length
+      matched: cleaned.reduce((n, s) => n + s.ex.length, 0),
+      sessions: cleaned.length,
     }
   }
 }

@@ -2,224 +2,261 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { PERIODIZATION_PHASES } from '../constants/periodization.js'
 
+const SPLIT_OPTIONS = [
+  'Push / Pull / Legs (PPL)',
+  'بالاتنه / پایین‌تنه (Upper / Lower)',
+  'اسپلیت ۴ روزه کلاسیک',
+  'فول بادی ۳ روزه اختصاصی',
+]
+
+const phaseBadge =
+  'rounded-full border border-[color-mix(in_oklab,var(--amber)_28%,transparent)] bg-[color-mix(in_oklab,var(--amber)_10%,transparent)] px-2 py-0.5 text-[10px] font-black text-[var(--amber)]'
+
+function Stepper({ label, value, onDec, onInc, hint }) {
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1.5">
+      <span className="text-[11px] font-bold text-[var(--label-3)]">{label}</span>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onDec}
+          aria-label={`${label}: کمتر`}
+          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)]"
+        >
+          <Icon name="minus" size={12} />
+        </button>
+        <span className="min-w-10 text-center font-mono text-xs font-black text-[var(--label)]" title={hint}>
+          {toPersianDigits(value)}
+        </span>
+        <button
+          type="button"
+          onClick={onInc}
+          aria-label={`${label}: بیشتر`}
+          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)]"
+        >
+          <Icon name="plus" size={12} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function PeriodizationHeaderCard({
   selectedTrainee,
   selectedPhaseKey,
-  setSelectedPhaseKey,
+  onSelectPhase,
   currentWeek,
   totalWeeks,
+  onChangeWeek,
+  onChangeTotalWeeks,
+  onPlanFieldChange,
   isDeloadRecommended,
-  showMuscleReport,
-  setShowMuscleReport,
   onOpenTemplateModal,
   onSaveTemplate,
   onSendPlan,
 }) {
   const activePhase = PERIODIZATION_PHASES[selectedPhaseKey] || PERIODIZATION_PHASES.hypertrophy
+  const currentSplit = selectedTrainee?.split || SPLIT_OPTIONS[0]
+  const splitOptions = SPLIT_OPTIONS.includes(currentSplit)
+    ? SPLIT_OPTIONS
+    : [currentSplit, ...SPLIT_OPTIONS]
 
   return (
-<div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
-  <div className="flex items-center justify-between flex-wrap gap-3">
-    <div className="flex items-center gap-2.5">
-      <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-        <Icon name="dumbbell" size={17} />
+    <div className="space-y-4 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-4 shadow-xs sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--amber)_14%,transparent)] text-[var(--amber)]">
+            <Icon name="dumbbell" size={17} />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="m-0 text-sm font-extrabold text-[var(--label)] sm:text-base">
+                تدوین برنامه تمرینی اختصاصی
+              </h2>
+              <span className={phaseBadge}>فاز: {activePhase.shortName}</span>
+            </div>
+            <p className="m-0 mt-0.5 text-xs text-[var(--label-3)]">
+              جلسات، فاز پریودایزیشن، سوپرست، بار ۱RM و ملاحظات بیومکانیک
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenTemplateModal}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)]"
+          >
+            <Icon name="sparkles" size={13} className="text-[var(--amber)]" />
+            <span>الگوهای آماده</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onSaveTemplate}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)]"
+          >
+            <Icon name="bookmark" size={13} />
+            <span>ذخیره الگو</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onSendPlan}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-black text-white shadow-xs transition-colors hover:bg-amber-500"
+          >
+            <Icon name="arrowUpRight" size={13} />
+            <span>ارسال به شاگرد</span>
+          </button>
+        </div>
       </div>
-      <div>
-        <div className="flex items-center gap-2">
-          <h2 className="text-sm sm:text-base font-extrabold text-[var(--label)] m-0">
-            تدوین و طراحی برنامه تمرینی اختصاصی
-          </h2>
-          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${activePhase.badgeColor}`}>
-            فاز فعلی: {activePhase.shortName}
+
+      {/* Phase selector */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-bold text-[var(--label-3)]">فاز پریودایزیشن دوره</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Stepper
+              label="هفته جاری"
+              value={currentWeek}
+              hint={`از ${toPersianDigits(totalWeeks)} هفته`}
+              onDec={() => onChangeWeek(currentWeek - 1)}
+              onInc={() => onChangeWeek(currentWeek + 1)}
+            />
+            <Stepper
+              label="طول دوره"
+              value={totalWeeks}
+              hint="هفته"
+              onDec={() => onChangeTotalWeeks(totalWeeks - 1)}
+              onInc={() => onChangeTotalWeeks(totalWeeks + 1)}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {Object.keys(PERIODIZATION_PHASES).map(key => {
+            const phase = PERIODIZATION_PHASES[key]
+            const isSelected = selectedPhaseKey === key
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onSelectPhase(key)}
+                aria-pressed={isSelected ? 'true' : 'false'}
+                className={`flex cursor-pointer flex-col justify-between gap-1 rounded-xl border p-2.5 text-start transition-colors ${
+                  isSelected
+                    ? 'border-[color-mix(in_oklab,var(--amber)_55%,transparent)] bg-[var(--surface-2)]'
+                    : 'border-[var(--sep)] bg-[var(--surface-2)]/50 hover:border-[var(--label-3)]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-xs font-extrabold text-[var(--label)]">{phase.shortName}</span>
+                  <Icon name={phase.icon} size={14} style={{ color: phase.accent }} />
+                </div>
+                <div className="line-clamp-1 text-[10px] text-[var(--label-3)]">{phase.desc}</div>
+                <div className="flex items-center justify-between border-t border-[var(--sep)] pt-1 text-[10px] font-mono text-[var(--label-2)]">
+                  <span>RPE {phase.rpeRange}</span>
+                  <span>{phase.repRange}</span>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {isDeloadRecommended && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[color-mix(in_oklab,var(--amber)_28%,transparent)] bg-[color-mix(in_oklab,var(--amber)_10%,transparent)] p-3 text-xs">
+          <div className="flex min-w-0 items-start gap-2">
+            <Icon name="alertTriangle" size={16} className="mt-0.5 shrink-0 text-[var(--amber)]" />
+            <span className="leading-relaxed text-[var(--label)]">
+              <strong>هشدار ریکاوری:</strong> در هفته {toPersianDigits(currentWeek)} بارگیری سنگین است؛ برای
+              هفته بعد دیلود پیشنهاد می‌شود تا خستگی سیستم عصبی و فشار تاندون جمع نشود.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectPhase('deload')}
+            className="shrink-0 cursor-pointer rounded-lg border border-[color-mix(in_oklab,var(--amber)_45%,transparent)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-black text-[var(--amber)]"
+          >
+            اعمال فاز دیلود
+          </button>
+        </div>
+      )}
+
+      {/* Plan configuration */}
+      <div className="grid grid-cols-1 gap-3 border-t border-[var(--sep)] pt-3 text-xs sm:grid-cols-3">
+        <label className="block">
+          <span className="mb-1 block text-[11px] font-bold text-[var(--label-3)]">عنوان دوره:</span>
+          <input
+            type="text"
+            value={selectedTrainee?.currentPlanName || ''}
+            onChange={e => onPlanFieldChange('currentPlanName', e.target.value)}
+            className="w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-1.5 font-bold text-[var(--label)] focus:outline-none focus:border-[color-mix(in_oklab,var(--amber)_55%,transparent)]"
+          />
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-[11px] font-bold text-[var(--label-3)]">سیستم اسپلیت:</span>
+          <select
+            value={currentSplit}
+            onChange={e => onPlanFieldChange('split', e.target.value)}
+            className="w-full cursor-pointer rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-1.5 font-bold text-[var(--label)] focus:outline-none focus:border-[color-mix(in_oklab,var(--amber)_55%,transparent)]"
+          >
+            {splitOptions.map(option => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-[11px] font-bold text-[var(--label-3)]">جلسات در هفته:</span>
+          <input
+            type="number"
+            min="1"
+            max="7"
+            value={selectedTrainee?.daysPerWeek ?? ''}
+            onChange={e => onPlanFieldChange('daysPerWeek', e.target.value)}
+            className="w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-1.5 font-bold text-[var(--label)] focus:outline-none focus:border-[color-mix(in_oklab,var(--amber)_55%,transparent)]"
+          />
+        </label>
+      </div>
+
+      {/* Autoregulation directives */}
+      <div className="space-y-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-3 text-xs">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 font-black text-[var(--label)]">
+            <Icon name="sliders" size={14} className="text-[var(--amber)]" />
+            <span>دستورالعمل خودتنظیمی برای شاگرد</span>
+          </span>
+          <span className="text-[10px] font-bold text-[var(--label-3)]">
+            سقف RIR: ۱ الی ۲ تکرار
           </span>
         </div>
-        <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
-          تنظیم جلسات، فازهای پریودایزیشن، باندلینگ سوپرست، بار 1RM و مانیتورینگ بیومکانیک آسیب
-        </p>
+
+        <div className="grid grid-cols-1 gap-2 text-[11px] sm:grid-cols-2">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] p-2">
+            <input
+              type="checkbox"
+              checked={selectedTrainee?.allowAutoSwap !== false}
+              onChange={e => onPlanFieldChange('allowAutoSwap', e.target.checked)}
+              className="rounded accent-amber-600"
+            />
+            <span className="font-bold text-[var(--label-2)]">مجوز جایگزینی حرکات مشابه</span>
+          </label>
+
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] p-2">
+            <input
+              type="checkbox"
+              checked={selectedTrainee?.autoDeload !== false}
+              onChange={e => onPlanFieldChange('autoDeload', e.target.checked)}
+              className="rounded accent-amber-600"
+            />
+            <span className="font-bold text-[var(--label-2)]">دی‌لود خودکار در افت ریکاوری (زیر ۵۰٪)</span>
+          </label>
+        </div>
       </div>
     </div>
-
-    <div className="flex items-center gap-2 flex-wrap">
-      <button
-        type="button"
-        onClick={() => setShowMuscleReport(v => !v)}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-          showMuscleReport
-            ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-            : 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25 hover:bg-purple-500/20'
-        }`}
-      >
-        <Icon name="activity" size={13} className={showMuscleReport ? 'text-white' : 'text-purple-500'} />
-        <span>{showMuscleReport ? 'بستن آنالیز و نقشه عضلانی' : 'مشاهده نقشه و بالانس عضلانی'}</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={onOpenTemplateModal}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
-      >
-        <Icon name="sparkles" size={13} className="text-amber-500" />
-        <span>الگوهای آماده</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={onSaveTemplate}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
-      >
-        <Icon name="bookmark" size={13} />
-        <span>ذخیره الگو</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={onSendPlan}
-        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-600 hover:bg-amber-500 text-white shadow-xs cursor-pointer transition-colors"
-      >
-        <Icon name="send" size={13} />
-        <span>ارسال و همگام‌سازی با شاگرد</span>
-      </button>
-    </div>
-  </div>
-
-  {/* Periodization Phase Selector Tiles */}
-  <div className="pt-2">
-    <div className="text-[11px] font-bold text-[var(--label-3)] mb-2 flex items-center justify-between">
-      <span>انتخاب فاز پریودایزیشن دوره (Block Periodization):</span>
-      <div className="flex items-center gap-2">
-        <span>گام دوره:</span>
-        <span className="font-mono font-bold text-[var(--label)]">
-          هفته {toPersianDigits(currentWeek)} از {toPersianDigits(totalWeeks)}
-        </span>
-      </div>
-    </div>
-
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-      {Object.keys(PERIODIZATION_PHASES).map(key => {
-        const phase = PERIODIZATION_PHASES[key]
-        const isSelected = selectedPhaseKey === key
-        return (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setSelectedPhaseKey(key)}
-            className={`p-2.5 rounded-xl border text-start transition-all cursor-pointer flex flex-col justify-between ${
-              isSelected
-                ? 'bg-[var(--surface-2)] border-amber-500 shadow-xs ring-1 ring-amber-500/20'
-                : 'bg-[var(--surface-2)]/50 border-[var(--sep)] hover:border-[var(--label-3)]'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-[var(--label)]">{phase.shortName}</span>
-              <Icon name={phase.icon} size={14} style={{ color: phase.accent }} />
-            </div>
-            <div className="text-[10px] text-[var(--label-3)] mt-1 line-clamp-1">{phase.desc}</div>
-            <div className="flex items-center justify-between mt-2 pt-1 border-t border-[var(--sep)] text-[10px] text-[var(--label-2)] font-mono">
-              <span>RPE: {phase.rpeRange}</span>
-              <span>{phase.repRange}</span>
-            </div>
-          </button>
-        )
-      })}
-    </div>
-  </div>
-
-  {/* Deload Recommendation Alert Banner */}
-  {isDeloadRecommended && (
-    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between flex-wrap gap-2 text-xs">
-      <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
-        <Icon name="alertTriangle" size={16} className="shrink-0 text-amber-500" />
-        <span>
-          <strong>هشدار ریکاوری سیستم عصبی:</strong> شاگرد در هفته {toPersianDigits(currentWeek)} بارگیری سنگین است. توصیه می‌شود برای هفته آتی فاز دیلود را اعمال کنید تا از تجمع خستگی سیستم عصبی مرکزی (CNS) و آسیب تاندون‌ها جلوگیری شود.
-        </span>
-      </div>
-      <button
-        type="button"
-        onClick={() => setSelectedPhaseKey('deload')}
-        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer shrink-0 transition-colors"
-      >
-        اعمال فاز ریکاوری (دیلود)
-      </button>
-    </div>
-  )}
-
-  {/* Plan Configuration Grid */}
-  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[var(--sep)] text-xs">
-    <div>
-      <label className="text-[11px] font-bold text-[var(--label-3)] block mb-1">
-        عنوان دوره تمرینی:
-      </label>
-      <input
-        type="text"
-        defaultValue={selectedTrainee.currentPlanName}
-        className="w-full px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] font-bold text-[var(--label)] focus:outline-none focus:border-amber-500"
-      />
-    </div>
-
-    <div>
-      <label className="text-[11px] font-bold text-[var(--label-3)] block mb-1">
-        سیستم اسپلیت:
-      </label>
-      <select
-        defaultValue={selectedTrainee.split}
-        className="w-full px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] font-bold text-[var(--label)] focus:outline-none focus:border-amber-500 cursor-pointer"
-      >
-        <option value="Push / Pull / Legs (PPL)">Push / Pull / Legs (PPL)</option>
-        <option value="بالاتنه / پایین‌تنه (Upper / Lower)">بالاتنه / پایین‌تنه (Upper / Lower)</option>
-        <option value="اسپلیت ۴ روزه کلاسیک">اسپلیت ۴ روزه کلاسیک</option>
-        <option value="فول بادی ۳ روزه اختصاصی">فول بادی ۳ روزه اختصاصی</option>
-      </select>
-    </div>
-
-    <div>
-      <label className="text-[11px] font-bold text-[var(--label-3)] block mb-1">
-        جلسات در هفته:
-      </label>
-      <input
-        type="number"
-        defaultValue={selectedTrainee.daysPerWeek}
-        className="w-full px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] font-bold text-[var(--label)] focus:outline-none focus:border-amber-500"
-      />
-    </div>
-  </div>
-
-  {/* Autoregulation Directives for Trainee */}
-  <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs space-y-2">
-    <div className="flex items-center justify-between">
-      <span className="font-black text-[var(--label)] flex items-center gap-1.5">
-        <Icon name="sliders" size={14} className="text-amber-500" />
-        <span>دستورالعمل اتورگولاسیون مربی (Autoregulation & Swap Directives)</span>
-      </span>
-      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-        فعال روی اپلیکیشن شاگرد
-      </span>
-    </div>
-
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px]">
-      <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg bg-[var(--surface)] border border-[var(--sep)]">
-        <input
-          type="checkbox"
-          defaultChecked={selectedTrainee?.allowAutoSwap !== false}
-          className="rounded accent-amber-600"
-        />
-        <span className="font-bold text-[var(--label-2)]">مجوز جایگزینی هوشمند حرکات مشابه</span>
-      </label>
-
-      <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg bg-[var(--surface)] border border-[var(--sep)]">
-        <input
-          type="checkbox"
-          defaultChecked={true}
-          className="rounded accent-amber-600"
-        />
-        <span className="font-bold text-[var(--label-2)]">دی‌لود خودکار در افت ریکاوری (زیر ۵۰٪)</span>
-      </label>
-
-      <div className="flex items-center justify-between p-2 rounded-lg bg-[var(--surface)] border border-[var(--sep)]">
-        <span className="text-[var(--label-3)] font-bold">سقف RIR مجاز:</span>
-        <span className="font-black text-amber-600 dark:text-amber-400">۱ الی ۲ تکرار مانده به ناتوانی</span>
-      </div>
-    </div>
-  </div>
-</div>
   )
 }

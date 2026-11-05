@@ -1,7 +1,22 @@
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { calculateBMI } from '@shared/lib/profile/profile-metrics.js'
 import QuickFollowUpModal from '@domains/coaching/features/trainees-directory/components/QuickFollowUpModal.jsx'
+
+const NOT_LOGGED = 'ثبت نشده'
+const dash = value => (value == null ? '—' : toPersianDigits(value))
+const positiveOrNull = value => {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+const bmiOf = trainee => {
+  const recorded = positiveOrNull(trainee?.biometrics?.bmi)
+  if (recorded != null) return recorded
+  const w = positiveOrNull(trainee?.biometrics?.weightKg)
+  const h = positiveOrNull(trainee?.biometrics?.heightCm || trainee?.heightCm)
+  return w && h ? positiveOrNull(calculateBMI(h, w).bmi) : null
+}
 
 export default function AdminTraineeDossierModal({
   trainee,
@@ -271,15 +286,15 @@ export default function AdminTraineeDossierModal({
 
                 <div style={{ padding: 12, borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--sep)' }}>
                   <div style={{ fontSize: 11, color: 'var(--label-2)', marginBottom: 4 }}>نرخ پایبندی به برنامه</div>
-                  <div style={{ fontSize: 18, fontWeight: 900, color: '#10b981' }}>
-                    {toPersianDigits(trainee?.complianceRate || 90)}٪
+                  <div style={{ fontSize: 18, fontWeight: 900, color: trainee?.complianceRate == null ? 'var(--label-3)' : '#10b981' }}>
+                    {dash(positiveOrNull(trainee?.complianceRate))}٪
                   </div>
                 </div>
 
                 <div style={{ padding: 12, borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--sep)' }}>
                   <div style={{ fontSize: 11, color: 'var(--label-2)', marginBottom: 4 }}>ریسک ریزش (Churn Risk)</div>
-                  <div style={{ fontSize: 18, fontWeight: 900, color: trainee?.churnRiskLevel === 'critical' ? '#ef4444' : '#10b981' }}>
-                    {trainee?.churnRiskLevel === 'critical' ? 'بسیار بالا' : trainee?.churnRiskLevel === 'moderate' ? 'متوسط' : 'پایین و پایدار'}
+                  <div style={{ fontSize: 18, fontWeight: 900, color: trainee?.churnRiskLevel == null ? 'var(--label-3)' : trainee?.churnRiskLevel === 'critical' ? '#ef4444' : '#10b981' }}>
+                    {trainee?.churnRiskLevel === 'critical' ? 'بسیار بالا' : trainee?.churnRiskLevel === 'moderate' ? 'متوسط' : trainee?.churnRiskLevel === 'low' ? 'پایین و پایدار' : NOT_LOGGED}
                   </div>
                 </div>
               </div>
@@ -400,25 +415,25 @@ export default function AdminTraineeDossierModal({
                 <div style={{ padding: 12, borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--sep)', textAlign: 'center' }}>
                   <div style={{ fontSize: 11, color: 'var(--label-3)' }}>وزن فعلی</div>
                   <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--label)' }}>
-                    {toPersianDigits(trainee?.biometrics?.weightKg || 78.5)} kg
+                    {dash(positiveOrNull(trainee?.biometrics?.weightKg))} kg
                   </div>
                 </div>
                 <div style={{ padding: 12, borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--sep)', textAlign: 'center' }}>
                   <div style={{ fontSize: 11, color: 'var(--label-3)' }}>درصد چربی</div>
                   <div style={{ fontSize: 18, fontWeight: 900, color: '#f59e0b' }}>
-                    {toPersianDigits(trainee?.biometrics?.bodyFatPct || 14.5)}٪
+                    {dash(positiveOrNull(trainee?.biometrics?.bodyFatPct))}٪
                   </div>
                 </div>
                 <div style={{ padding: 12, borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--sep)', textAlign: 'center' }}>
                   <div style={{ fontSize: 11, color: 'var(--label-3)' }}>توده عضلانی</div>
                   <div style={{ fontSize: 18, fontWeight: 900, color: '#10b981' }}>
-                    {toPersianDigits(trainee?.biometrics?.muscleMassKg || 38.2)} kg
+                    {dash(positiveOrNull(trainee?.biometrics?.muscleMassKg))} kg
                   </div>
                 </div>
                 <div style={{ padding: 12, borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--sep)', textAlign: 'center' }}>
                   <div style={{ fontSize: 11, color: 'var(--label-3)' }}>شاخص BMI</div>
                   <div style={{ fontSize: 18, fontWeight: 900, color: '#0284c7' }}>
-                    {toPersianDigits(trainee?.biometrics?.bmi || 24.1)}
+                    {dash(bmiOf(trainee))}
                   </div>
                 </div>
               </div>

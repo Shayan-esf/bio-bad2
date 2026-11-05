@@ -27,7 +27,7 @@ export default function GhostCoachSwitchModal({
       >
         <div className="p-4 border-b border-[var(--sep)] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-lg">👁</span>
+            <Icon name="person" size={17} className="text-[var(--label-2)]" />
             <h3 className="text-base font-extrabold m-0">انتخاب مربی در حالت گوست</h3>
           </div>
           <button

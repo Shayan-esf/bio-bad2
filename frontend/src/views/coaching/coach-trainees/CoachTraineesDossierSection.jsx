@@ -11,6 +11,8 @@ export default function CoachTraineesDossierSection({ ct }) {
     setDossierSubTab,
     setIsExportModalOpen,
     handlePunchTraineeSession,
+    handleExtendTraineePlan,
+    handleOpenFollowUp,
     toast,
     activeDayIdx,
     setActiveDayIdx,
@@ -20,6 +22,7 @@ export default function CoachTraineesDossierSection({ ct }) {
     handleRemoveWorkoutDay,
     handleOpenAddExercise,
     handleUpdateExerciseField,
+    handleUpdatePlanField,
     handleRemoveExercise,
     handleLogMeasurement,
     handleLogWeighIn,
@@ -58,6 +61,8 @@ export default function CoachTraineesDossierSection({ ct }) {
       setDossierSubTab={setDossierSubTab}
       setIsExportModalOpen={setIsExportModalOpen}
       handlePunchTraineeSession={handlePunchTraineeSession}
+      handleExtendTraineePlan={handleExtendTraineePlan}
+      handleOpenFollowUp={handleOpenFollowUp}
       toast={toast}
       activeDayIdx={activeDayIdx}
       setActiveDayIdx={setActiveDayIdx}
@@ -67,6 +72,7 @@ export default function CoachTraineesDossierSection({ ct }) {
       handleRemoveWorkoutDay={handleRemoveWorkoutDay}
       handleOpenAddExercise={handleOpenAddExercise}
       handleUpdateExerciseField={handleUpdateExerciseField}
+      handleUpdatePlanField={handleUpdatePlanField}
       handleRemoveExercise={handleRemoveExercise}
       handleLogMeasurement={handleLogMeasurement}
       handleLogWeighIn={handleLogWeighIn}

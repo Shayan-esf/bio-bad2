@@ -1,11 +1,59 @@
 import { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { toPersianDigits, toJalaliDate } from '@shared/lib/i18n/persian-date.js'
 
 import {
   classifyMovement,
   getHistoricalSnapshotsForTrainee,
+  HISTORY_IS_MODEL_ESTIMATE,
 } from '../lib/plan-comparison-helpers.js'
+
+const NOT_LOGGED = 'ثبت نشده'
+
+// Persian display for a metric that may genuinely be missing.
+function dash(value, unit = '') {
+  if (value == null || value === '' || !Number.isFinite(Number(value))) return NOT_LOGGED
+  return `${toPersianDigits(value)}${unit}`
+}
+
+function signed(value, unit = '') {
+  if (value == null || !Number.isFinite(Number(value))) return NOT_LOGGED
+  return `${value > 0 ? '+' : ''}${toPersianDigits(value)}${unit}`
+}
+
+// Compact form for tight tiles: an em dash instead of the full empty-state label.
+function mdash(value, unit = '') {
+  if (value == null || !Number.isFinite(Number(value))) return '—'
+  return `${toPersianDigits(value)}${unit}`
+}
+
+const DELTA_TONES = {
+  emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+  blue: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
+  indigo: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+  rose: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+  amber: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+  zinc: 'bg-zinc-500/15 text-zinc-500',
+  muted: 'bg-[var(--surface-2)] text-[var(--label-3)]',
+}
+
+function DeltaTile({ label, delta, current, past, unit, downTone = 'emerald', upTone = 'indigo' }) {
+  const tone = delta == null ? 'muted' : delta < 0 ? downTone : upTone
+  return (
+    <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-1">
+      <div className="text-[11px] text-[var(--label-3)] font-bold flex items-center justify-between gap-1">
+        <span>{label}</span>
+        <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-md shrink-0 ${DELTA_TONES[tone]}`}>
+          {delta == null ? 'بدون داده' : `${delta > 0 ? '+' : ''}${toPersianDigits(delta)}${unit}`}
+        </span>
+      </div>
+      <div className="text-sm sm:text-base font-black text-[var(--label)]">
+        {mdash(current, unit)}{' '}
+        <span className="text-xs text-[var(--label-3)] font-normal">از {mdash(past, unit)}</span>
+      </div>
+    </div>
+  )
+}
 
 export default function TraineePlanComparisonEngine({
   traineesList = [],
@@ -37,10 +85,11 @@ export default function TraineePlanComparisonEngine({
     setTraineeBId(temp)
   }
 
-  // Analytical calculations for a trainee
+  // Analytical calculations for a trainee — only values the coach actually recorded are returned.
   const analyzeTrainee = (t) => {
     if (!t) return null
-    const weight = t.biometrics?.weightKg || 75
+    const num = v => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null)
+    const weight = num(t.biometrics?.weightKg)
     const days = t.workoutDays || []
     let totalSets = 0
     let totalExercises = 0
@@ -48,7 +97,7 @@ export default function TraineePlanComparisonEngine({
 
     days.forEach(d => {
       (d.exercises || []).forEach(e => {
-        const s = Number(e.sets) || 3
+        const s = Number(e.sets) || 0
         totalSets += s
         totalExercises += 1
         const cat = classifyMovement(e, d.title, d.targetMuscles)
@@ -56,14 +105,13 @@ export default function TraineePlanComparisonEngine({
       })
     })
 
-    const calories = t.nutrition?.targetCalories || 2000
-    const protein = t.nutrition?.proteinGrams || 140
-    const carbs = t.nutrition?.carbsGrams || 200
-    const fats = t.nutrition?.fatsGrams || 60
+    const calories = num(t.nutrition?.targetCalories)
+    const protein = num(t.nutrition?.proteinGrams)
+    const carbs = num(t.nutrition?.carbsGrams)
+    const fats = num(t.nutrition?.fatsGrams)
     const supplements = t.nutrition?.supplements || []
 
-    const kcalPerKg = Math.round((calories / weight) * 10) / 10
-    const proteinPerKg = Math.round((protein / weight) * 10) / 10
+    const perKg = (grams) => (grams && weight ? Math.round((grams / weight) * 10) / 10 : null)
 
     const pushPullRatio = muscleSets.pull > 0 ? (muscleSets.push / muscleSets.pull).toFixed(2) : '1.0'
 
@@ -77,16 +125,16 @@ export default function TraineePlanComparisonEngine({
       protein,
       carbs,
       fats,
-      kcalPerKg,
-      proteinPerKg,
+      kcalPerKg: perKg(calories),
+      proteinPerKg: perKg(protein),
       supplementsCount: supplements.length,
       supplements,
       weight,
-      bodyFatPct: t.biometrics?.bodyFatPct || 15,
-      muscleMassKg: t.biometrics?.muscleMassKg || 35,
-      recoveryBattery: t.biopadSync?.recoveryBattery || 75,
-      strainAvgRpe: t.biopadSync?.strainAvgRpe || 7.0,
-      sleepAvgHours: t.biopadSync?.sleepAvgHours || 7.5,
+      bodyFatPct: num(t.biometrics?.bodyFatPct),
+      muscleMassKg: num(t.biometrics?.muscleMassKg),
+      recoveryBattery: num(t.biopadSync?.recoveryBattery),
+      strainAvgRpe: num(t.biopadSync?.strainAvgRpe),
+      sleepAvgHours: num(t.biopadSync?.sleepAvgHours),
     }
   }
 
@@ -103,79 +151,67 @@ export default function TraineePlanComparisonEngine({
     return historicalSnapshots[selectedPeriod] || historicalSnapshots['1m']
   }, [historicalSnapshots, selectedPeriod])
 
-  // Longitudinal Deltas (Current - Past)
+  // Longitudinal Deltas (Current - Past); null whenever the current value was never recorded
   const deltas = useMemo(() => {
     if (!currentHistoryStats || !activePastSnapshot) return null
     const pastBio = activePastSnapshot.biometrics || {}
-    const curW = currentHistoryStats.weight
-    const pastW = pastBio.weightKg || curW
-    const dWeight = Math.round((curW - pastW) * 10) / 10
-
-    const curBfp = currentHistoryStats.bodyFatPct
-    const pastBfp = pastBio.bodyFatPct || curBfp
-    const dBfp = Math.round((curBfp - pastBfp) * 10) / 10
-
-    const curMuscle = currentHistoryStats.muscleMassKg
-    const pastMuscle = pastBio.muscleMassKg || curMuscle
-    const dMuscle = Math.round((curMuscle - pastMuscle) * 10) / 10
-
-    const dSets = currentHistoryStats.totalSets - (activePastSnapshot.workout?.totalSets || 0)
-    const dCal = currentHistoryStats.calories - (activePastSnapshot.nutrition?.calories || 0)
-    const dProt = currentHistoryStats.protein - (activePastSnapshot.nutrition?.protein || 0)
-    const dRecovery = currentHistoryStats.recoveryBattery - (activePastSnapshot.biopadSync?.recoveryBattery || 70)
+    const delta = (cur, past) =>
+      cur == null || past == null ? null : Math.round((cur - past) * 10) / 10
 
     return {
-      dWeight,
-      dBfp,
-      dMuscle,
-      dSets,
-      dCal,
-      dProt,
-      dRecovery,
+      dWeight: delta(currentHistoryStats.weight, pastBio.weightKg),
+      dBfp: delta(currentHistoryStats.bodyFatPct, pastBio.bodyFatPct),
+      dMuscle: delta(currentHistoryStats.muscleMassKg, pastBio.muscleMassKg),
+      dSets: delta(currentHistoryStats.totalSets, activePastSnapshot.workout?.totalSets),
+      dCal: delta(currentHistoryStats.calories, activePastSnapshot.nutrition?.calories),
+      dProt: delta(currentHistoryStats.protein, activePastSnapshot.nutrition?.protein),
+      dRecovery: delta(currentHistoryStats.recoveryBattery, activePastSnapshot.biopadSync?.recoveryBattery),
     }
   }, [currentHistoryStats, activePastSnapshot])
 
-  // Longitudinal AI Progress Diagnostic
+  // Longitudinal Progress Diagnostic — the past side is always a model estimate here,
+  // so every card is labelled as a projection rather than a measured result.
   const longitudinalInsights = useMemo(() => {
     if (!deltas || !historyTrainee) return []
     const list = []
     const isCut = (historyTrainee.goal || '').includes('کات') || (historyTrainee.goal || '').includes('چربی')
+    const has = v => v != null && Number.isFinite(v)
 
     if (isCut) {
-      if (deltas.dWeight < 0 && deltas.dBfp < 0) {
+      if (has(deltas.dWeight) && has(deltas.dBfp) && deltas.dWeight < 0 && deltas.dBfp < 0) {
         list.push({
           type: 'success',
           icon: 'check',
-          title: `سازگاری عالی در فاز چربی‌سوزی (${toPersianDigits(Math.abs(deltas.dWeight))}kg کاهش وزن)`,
-          text: `شاگرد توانسته ${toPersianDigits(Math.abs(deltas.dBfp))}٪ از درصد چربی کم کند و در عین حال توده عضلانی (${toPersianDigits(currentHistoryStats.muscleMassKg)}kg) حفظ شده است. شیب کات بسیار بهینه است.`,
+          title: `تخمین سازگاری در فاز چربی‌سوزی (${dash(Math.abs(deltas.dWeight), 'kg')} کاهش وزن)`,
+          text: `در برابر ${activePastSnapshot.label} (تخمین مدل)، مسیر وزن و درصد چربی (${dash(Math.abs(deltas.dBfp), '٪')} کاهش) هم‌سو است. توده عضلانی فعلی: ${dash(currentHistoryStats.muscleMassKg, 'kg')}.`,
         })
       }
     } else {
-      if (deltas.dMuscle > 0) {
+      if (has(deltas.dMuscle) && deltas.dMuscle > 0) {
         list.push({
           type: 'success',
           icon: 'dumbbell',
-          title: `افزایش توده عضلانی اسکلتی (${toPersianDigits(deltas.dMuscle)}kg+ هایپرتروفی)`,
-          text: `در مقایسه با دوره انتخابی، شاگرد با موفقیت ${toPersianDigits(deltas.dMuscle)} کیلوگرم عضله خالص ساخته است. افزایش حجم تمرین هفتگی به ${toPersianDigits(currentHistoryStats.totalSets)} ست کاملاً پاسخ مثبت داده است.`,
+          title: `تخمین افزایش توده عضلانی (${signed(deltas.dMuscle, 'kg')} نسبت به مدل)`,
+          text: `حجم تمرین هفتگی فعلی ${dash(currentHistoryStats.totalSets, ' ست')} است؛ شیب توده عضلانی نسبت به ${activePastSnapshot.label} (تخمین مدل) صعودی دیده می‌شود.`,
         })
       }
     }
 
-    if (deltas.dSets > 5) {
+    if (has(deltas.dSets) && deltas.dSets > 5) {
       list.push({
         type: 'info',
         icon: 'rocket',
-        title: `رشد حجم تمرینی به میزان ${toPersianDigits(deltas.dSets)}+ ست در هفته`,
-        text: `ظرفیت کاری (Work Capacity) شاگرد افزایش چشمگیری داشته و توانایی پذیرش اضافه بار بدون افت کیفیت ریکاوری را اثبات می‌کند.`,
+        title: `رشد حجم تمرینی به میزان ${dash(deltas.dSets, '+ ست')} در هفته`,
+        text: `ظرفیت کاری (Work Capacity) نسبت به دوره انتخابی افزایش داشته است.`,
       })
     }
 
-    if (deltas.dRecovery > 5) {
+    if (has(deltas.dRecovery) && deltas.dRecovery > 5) {
       list.push({
         type: 'success',
         icon: 'heart',
-        title: `بهبود باتری ریکاوری و تطابق عصبی (${toPersianDigits(deltas.dRecovery)}٪+)`,
-        text: `کیفیت خواب و بازیابی زیستی شاگرد نسبت به ${activePastSnapshot.label} بهبود پیدا کرده که حاشیه امنیت تمرینی را بالا می‌برد.`,
+        title: `بهبود باتری ریکاوری (${signed(deltas.dRecovery, '٪')})`,
+        text: `باتری ریکاوری فعلی نسبت به ${activePastSnapshot.label} (تخمین مدل) بالاتر است.`,
       })
     }
 
@@ -201,7 +237,8 @@ export default function TraineePlanComparisonEngine({
       })
     }
 
-    if (Math.abs(statsA.proteinPerKg - statsB.proteinPerKg) >= 0.3) {
+    if (statsA.proteinPerKg != null && statsB.proteinPerKg != null
+      && Math.abs(statsA.proteinPerKg - statsB.proteinPerKg) >= 0.3) {
       const higherProt = statsA.proteinPerKg > statsB.proteinPerKg ? traineeA : traineeB
       const lowerProt = statsA.proteinPerKg > statsB.proteinPerKg ? traineeB : traineeA
       const higherVal = Math.max(statsA.proteinPerKg, statsB.proteinPerKg)
@@ -224,8 +261,10 @@ export default function TraineePlanComparisonEngine({
     let score = 100
     const volDiff = Math.abs(statsA.totalSets - statsB.totalSets)
     score -= Math.min(25, volDiff * 2)
-    const calDiff = Math.abs(statsA.calories - statsB.calories)
-    score -= Math.min(25, Math.round(calDiff / 40))
+    if (statsA.calories != null && statsB.calories != null) {
+      const calDiff = Math.abs(statsA.calories - statsB.calories)
+      score -= Math.min(25, Math.round(calDiff / 40))
+    }
     const daysDiff = Math.abs(statsA.daysCount - statsB.daysCount)
     score -= daysDiff * 10
     return Math.max(15, Math.min(100, Math.round(score)))
@@ -236,22 +275,22 @@ export default function TraineePlanComparisonEngine({
     const text = `📈 گزارش مقایسه پیشرفت چندماهه شاگرد (بیوپاد کوچ):
 ────────────────────────
 👤 شاگرد: ${historyTrainee.name} (${historyTrainee.goal})
-📅 دوره مقایسه: اکنون (${toPersianDigits(new Date().toLocaleDateString('fa-IR'))}) در برابر ${activePastSnapshot.label} (${activePastSnapshot.jalaliDate})
+📅 دوره مقایسه: اکنون (${toJalaliDate(new Date())}) در برابر ${activePastSnapshot.label} — دوره گذشته تخمین مدل است، نه اندازه‌گیری ثبت‌شده.
 
-⚖️ ماتریس تغییرات بدنی (Deltas):
-• وزن: ${currentHistoryStats.weight}kg (${deltas.dWeight >= 0 ? `+${deltas.dWeight}` : deltas.dWeight}kg)
-• درصد چربی: ${currentHistoryStats.bodyFatPct}% (${deltas.dBfp >= 0 ? `+${deltas.dBfp}` : deltas.dBfp}%)
-• توده عضلانی: ${currentHistoryStats.muscleMassKg}kg (${deltas.dMuscle >= 0 ? `+${deltas.dMuscle}` : deltas.dMuscle}kg)
+⚖️ ماتریس تغییرات بدنی:
+• وزن: ${dash(currentHistoryStats.weight, 'kg')} (${signed(deltas.dWeight, 'kg')})
+• درصد چربی: ${dash(currentHistoryStats.bodyFatPct, '٪')} (${signed(deltas.dBfp, '٪')})
+• توده عضلانی: ${dash(currentHistoryStats.muscleMassKg, 'kg')} (${signed(deltas.dMuscle, 'kg')})
 
 🏋️‍♂️ تغییرات برنامه تمرینی:
-• حجم هفتگی: ${currentHistoryStats.totalSets} ست در برابر ${activePastSnapshot.workout?.totalSets} ست (${deltas.dSets >= 0 ? `+${deltas.dSets}` : deltas.dSets} ست)
-• اسپلیت فعلی: ${historyTrainee.split || 'اسپلیت تخصصی'} (دوره قبل: ${activePastSnapshot.workout?.split})
+• حجم هفتگی: ${dash(currentHistoryStats.totalSets, ' ست')} در برابر ${dash(activePastSnapshot.workout?.totalSets, ' ست')} (${signed(deltas.dSets, ' ست')})
+• اسپلیت فعلی: ${historyTrainee.split || 'ثبت نشده'}
 
 🥗 تغییرات رژیم غذایی:
-• کالری: ${currentHistoryStats.calories} kcal (${deltas.dCal >= 0 ? `+${deltas.dCal}` : deltas.dCal} kcal)
-• پروتئین: ${currentHistoryStats.protein}g (${deltas.dProt >= 0 ? `+${deltas.dProt}` : deltas.dProt}g)
+• کالری: ${dash(currentHistoryStats.calories, ' kcal')} (${signed(deltas.dCal, ' kcal')})
+• پروتئین: ${dash(currentHistoryStats.protein, 'g')} (${signed(deltas.dProt, 'g')})
 
-⚡ شاخص ریکاوری بیوپاد: ${currentHistoryStats.recoveryBattery}% (${deltas.dRecovery >= 0 ? `+${deltas.dRecovery}` : deltas.dRecovery}%)
+⚡ شاخص ریکاوری بیوپاد: ${dash(currentHistoryStats.recoveryBattery, '٪')} (${signed(deltas.dRecovery, '٪')})
 `
     navigator.clipboard.writeText(text)
     toast('گزارش تغییرات تاریخی و ماتریس پیشرفت در کلیپ‌بورد کپی شد.')
@@ -310,7 +349,7 @@ export default function TraineePlanComparisonEngine({
                   >
                     {traineesList.map(t => (
                       <option key={t.id} value={t.id}>
-                        {t.name} ({t.goal}) — {toPersianDigits(t.biometrics?.weightKg || 75)}kg
+                        {t.name} ({t.goal}){t.biometrics?.weightKg ? ` — ${toPersianDigits(t.biometrics.weightKg)}kg` : ''}
                       </option>
                     ))}
                   </select>
@@ -349,7 +388,7 @@ export default function TraineePlanComparisonEngine({
                   >
                     {traineesList.map(t => (
                       <option key={t.id} value={t.id}>
-                        {t.name} ({t.goal}) — {toPersianDigits(t.biometrics?.weightKg || 75)}kg
+                        {t.name} ({t.goal}){t.biometrics?.weightKg ? ` — ${toPersianDigits(t.biometrics.weightKg)}kg` : ''}
                       </option>
                     ))}
                   </select>
@@ -375,7 +414,7 @@ export default function TraineePlanComparisonEngine({
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="p-2 rounded-xl bg-[var(--surface-2)]/60">
                   <div className="text-[10px] text-[var(--label-3)]">وزن</div>
-                  <div className="font-black text-[var(--label)] mt-0.5">{toPersianDigits(statsA.weight)}kg</div>
+                  <div className="font-black text-[var(--label)] mt-0.5">{mdash(statsA.weight, 'kg')}</div>
                 </div>
                 <div className="p-2 rounded-xl bg-[var(--surface-2)]/60">
                   <div className="text-[10px] text-[var(--label-3)]">حجم تمرین</div>
@@ -383,7 +422,7 @@ export default function TraineePlanComparisonEngine({
                 </div>
                 <div className="p-2 rounded-xl bg-[var(--surface-2)]/60">
                   <div className="text-[10px] text-[var(--label-3)]">کالری</div>
-                  <div className="font-black text-[var(--label)] mt-0.5">{toPersianDigits(statsA.calories)} kcal</div>
+                  <div className="font-black text-[var(--label)] mt-0.5">{mdash(statsA.calories, ' kcal')}</div>
                 </div>
               </div>
             </div>
@@ -403,7 +442,7 @@ export default function TraineePlanComparisonEngine({
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="p-2 rounded-xl bg-[var(--surface-2)]/60">
                   <div className="text-[10px] text-[var(--label-3)]">وزن</div>
-                  <div className="font-black text-[var(--label)] mt-0.5">{toPersianDigits(statsB.weight)}kg</div>
+                  <div className="font-black text-[var(--label)] mt-0.5">{mdash(statsB.weight, 'kg')}</div>
                 </div>
                 <div className="p-2 rounded-xl bg-[var(--surface-2)]/60">
                   <div className="text-[10px] text-[var(--label-3)]">حجم تمرین</div>
@@ -411,7 +450,7 @@ export default function TraineePlanComparisonEngine({
                 </div>
                 <div className="p-2 rounded-xl bg-[var(--surface-2)]/60">
                   <div className="text-[10px] text-[var(--label-3)]">کالری</div>
-                  <div className="font-black text-[var(--label)] mt-0.5">{toPersianDigits(statsB.calories)} kcal</div>
+                  <div className="font-black text-[var(--label)] mt-0.5">{mdash(statsB.calories, ' kcal')}</div>
                 </div>
               </div>
             </div>
@@ -490,25 +529,27 @@ export default function TraineePlanComparisonEngine({
               {/* Timeline selector */}
               <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto">
                 {[
-                  { id: '1m', label: '۱ ماه قبل', date: '۱۴۰۴/۱۲' },
-                  { id: '2m', label: '۲ ماه قبل', date: '۱۴۰۴/۱۱' },
-                  { id: '3m', label: '۳ ماه قبل', date: '۱۴۰۴/۱۰' },
-                  { id: 'baseline', label: 'روز ارزیابی اولیه', date: 'شروع دوره' },
+                  { id: '1m', label: '۱ ماه قبل' },
+                  { id: '2m', label: '۲ ماه قبل' },
+                  { id: '3m', label: '۳ ماه قبل' },
+                  { id: 'baseline', label: 'روز ارزیابی اولیه' },
                 ].map(p => {
                   const isActive = selectedPeriod === p.id
+                  const snapshotDate = historicalSnapshots[p.id]?.jalaliDate
                   return (
                     <button
                       key={p.id}
                       type="button"
+                      disabled={!snapshotDate}
                       onClick={() => setSelectedPeriod(p.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${
                         isActive
                           ? 'bg-indigo-600 text-white font-black shadow-xs'
                           : 'bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)] border border-[var(--sep)]'
                       }`}
                     >
                       <span>{p.label}</span>
-                      <span className="text-[10px] opacity-75">({p.date})</span>
+                      {snapshotDate && <span className="text-[10px] opacity-75">({snapshotDate})</span>}
                     </button>
                   )
                 })}
@@ -516,68 +557,29 @@ export default function TraineePlanComparisonEngine({
             </div>
           </div>
 
+          {HISTORY_IS_MODEL_ESTIMATE && (
+            <div className="flex items-start gap-2 p-3 rounded-2xl border border-[color-mix(in_oklab,var(--amber)_28%,transparent)] bg-[color-mix(in_oklab,var(--amber)_9%,transparent)] text-[11px] leading-relaxed text-[var(--label-2)]">
+              <Icon name="history" size={14} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                ستون «دوره گذشته» تخمین مدل بیوپاد است، نه اندازه‌گیری ثبت‌شده شاگرد. برای مقایسه با داده واقعی، توزین و سایز هر جلسه را در بخش پیشرفت بدن ثبت کنید.
+              </span>
+            </div>
+          )}
+
+          {!activePastSnapshot && (
+            <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label-3)] flex items-center gap-2">
+              <Icon name="dumbbell" size={15} />
+              <span>برای این شاگرد وزنی ثبت نشده است؛ پس از ثبت اولین توزین، مقایسه زمانی فعال می‌شود.</span>
+            </div>
+          )}
+
           {/* Delta KPI Matrix Cards */}
-          {deltas && (
+          {deltas && activePastSnapshot && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {/* Weight Delta */}
-              <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-1">
-                <div className="text-[11px] text-[var(--label-3)] font-bold flex items-center justify-between">
-                  <span>تغییر وزن کل</span>
-                  <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-md ${
-                    deltas.dWeight < 0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
-                  }`}>
-                    {deltas.dWeight > 0 ? `+${toPersianDigits(deltas.dWeight)}` : toPersianDigits(deltas.dWeight)}kg
-                  </span>
-                </div>
-                <div className="text-sm sm:text-base font-black text-[var(--label)]">
-                  {toPersianDigits(currentHistoryStats.weight)} <span className="text-xs text-[var(--label-3)] font-normal">از {toPersianDigits(activePastSnapshot.biometrics?.weightKg)}kg</span>
-                </div>
-              </div>
-
-              {/* Body Fat Delta */}
-              <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-1">
-                <div className="text-[11px] text-[var(--label-3)] font-bold flex items-center justify-between">
-                  <span>درصد چربی بدنی</span>
-                  <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-md ${
-                    deltas.dBfp < 0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                  }`}>
-                    {deltas.dBfp > 0 ? `+${toPersianDigits(deltas.dBfp)}` : toPersianDigits(deltas.dBfp)}%
-                  </span>
-                </div>
-                <div className="text-sm sm:text-base font-black text-[var(--label)]">
-                  {toPersianDigits(currentHistoryStats.bodyFatPct)}% <span className="text-xs text-[var(--label-3)] font-normal">از {toPersianDigits(activePastSnapshot.biometrics?.bodyFatPct)}%</span>
-                </div>
-              </div>
-
-              {/* Muscle Mass Delta */}
-              <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-1">
-                <div className="text-[11px] text-[var(--label-3)] font-bold flex items-center justify-between">
-                  <span>توده عضلانی (SMM)</span>
-                  <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-md ${
-                    deltas.dMuscle >= 0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                  }`}>
-                    {deltas.dMuscle > 0 ? `+${toPersianDigits(deltas.dMuscle)}` : toPersianDigits(deltas.dMuscle)}kg
-                  </span>
-                </div>
-                <div className="text-sm sm:text-base font-black text-[var(--label)]">
-                  {toPersianDigits(currentHistoryStats.muscleMassKg)}kg <span className="text-xs text-[var(--label-3)] font-normal">از {toPersianDigits(activePastSnapshot.biometrics?.muscleMassKg)}kg</span>
-                </div>
-              </div>
-
-              {/* Volume Delta */}
-              <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-1">
-                <div className="text-[11px] text-[var(--label-3)] font-bold flex items-center justify-between">
-                  <span>حجم تمرین هفتگی</span>
-                  <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-md ${
-                    deltas.dSets >= 0 ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400' : 'bg-zinc-500/15 text-zinc-500'
-                  }`}>
-                    {deltas.dSets > 0 ? `+${toPersianDigits(deltas.dSets)}` : toPersianDigits(deltas.dSets)} ست
-                  </span>
-                </div>
-                <div className="text-sm sm:text-base font-black text-[var(--label)]">
-                  {toPersianDigits(currentHistoryStats.totalSets)} ست <span className="text-xs text-[var(--label-3)] font-normal">از {toPersianDigits(activePastSnapshot.workout?.totalSets)} ست</span>
-                </div>
-              </div>
+              <DeltaTile label="تغییر وزن کل" delta={deltas.dWeight} current={currentHistoryStats.weight} past={activePastSnapshot.biometrics?.weightKg} unit="kg" downTone="emerald" />
+              <DeltaTile label="درصد چربی بدنی" delta={deltas.dBfp} current={currentHistoryStats.bodyFatPct} past={activePastSnapshot.biometrics?.bodyFatPct} unit="٪" downTone="emerald" upTone="rose" />
+              <DeltaTile label="توده عضلانی (SMM)" delta={deltas.dMuscle} current={currentHistoryStats.muscleMassKg} past={activePastSnapshot.biometrics?.muscleMassKg} unit="kg" downTone="amber" />
+              <DeltaTile label="حجم تمرین هفتگی" delta={deltas.dSets} current={currentHistoryStats.totalSets} past={activePastSnapshot.workout?.totalSets} unit=" ست" downTone="zinc" />
             </div>
           )}
 
@@ -612,6 +614,7 @@ export default function TraineePlanComparisonEngine({
           )}
 
           {/* Side by side comparison: Current Month vs Past Snapshot */}
+          {currentHistoryStats && historyTrainee && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {/* CURRENT MONTH */}
             <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border-2 border-indigo-500/30 shadow-xs space-y-4">
@@ -640,10 +643,10 @@ export default function TraineePlanComparisonEngine({
                 <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 space-y-1.5">
                   <div className="text-[11px] font-black text-[var(--label)] flex items-center gap-1.5">
                     <Icon name="apple" size={13} className="text-emerald-500" />
-                    <span>رژیم تغذیه: {toPersianDigits(currentHistoryStats.calories)} kcal روزانه</span>
+                    <span>رژیم تغذیه: {mdash(currentHistoryStats.calories, ' kcal')} روزانه</span>
                   </div>
                   <div className="text-[11px] text-[var(--label-2)]">
-                    پروتئین: {toPersianDigits(currentHistoryStats.protein)}g ({toPersianDigits(currentHistoryStats.proteinPerKg)}g/kg) • کربو: {toPersianDigits(currentHistoryStats.carbs)}g
+                    پروتئین: {mdash(currentHistoryStats.protein, 'g')} ({mdash(currentHistoryStats.proteinPerKg, 'g/kg')}) • کربو: {mdash(currentHistoryStats.carbs, 'g')}
                   </div>
                 </div>
 
@@ -665,48 +668,57 @@ export default function TraineePlanComparisonEngine({
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-zinc-400" />
                   <span className="text-xs sm:text-sm font-black text-[var(--label)]">
-                    دوره گذشته: {activePastSnapshot.label}
+                    {activePastSnapshot ? `دوره گذشته: ${activePastSnapshot.label}` : 'دوره گذشته'}
                   </span>
                 </div>
-                <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--label-3)] font-bold">
-                  {activePastSnapshot.jalaliDate}
-                </span>
+                {activePastSnapshot && (
+                  <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--label-3)] font-bold">
+                    {activePastSnapshot.jalaliDate}
+                  </span>
+                )}
               </div>
 
               {/* Past Metrics */}
-              <div className="space-y-3 text-xs">
-                <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 space-y-1.5">
-                  <div className="text-[11px] font-black text-[var(--label)] flex items-center gap-1.5">
-                    <Icon name="dumbbell" size={13} className="text-amber-500" />
-                    <span>برنامه تمرین: {activePastSnapshot.workout?.split}</span>
+              {activePastSnapshot ? (
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 space-y-1.5">
+                    <div className="text-[11px] font-black text-[var(--label)] flex items-center gap-1.5">
+                      <Icon name="dumbbell" size={13} className="text-amber-500" />
+                      <span>برنامه تمرین: {activePastSnapshot.workout?.split || NOT_LOGGED}</span>
+                    </div>
+                    <div className="text-[11px] text-[var(--label-2)]">
+                      {mdash(activePastSnapshot.workout?.daysCount, ' روز')} در هفته • {mdash(activePastSnapshot.workout?.totalSets, ' ست')} کاری
+                    </div>
                   </div>
-                  <div className="text-[11px] text-[var(--label-2)]">
-                    {toPersianDigits(activePastSnapshot.workout?.daysCount)} روز در هفته • {toPersianDigits(activePastSnapshot.workout?.totalSets)} ست کاری
-                  </div>
-                </div>
 
-                <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 space-y-1.5">
-                  <div className="text-[11px] font-black text-[var(--label)] flex items-center gap-1.5">
-                    <Icon name="apple" size={13} className="text-emerald-500" />
-                    <span>رژیم تغذیه: {toPersianDigits(activePastSnapshot.nutrition?.calories)} kcal روزانه</span>
+                  <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 space-y-1.5">
+                    <div className="text-[11px] font-black text-[var(--label)] flex items-center gap-1.5">
+                      <Icon name="apple" size={13} className="text-emerald-500" />
+                      <span>رژیم تغذیه (تخمین): {mdash(activePastSnapshot.nutrition?.calories, ' kcal')} روزانه</span>
+                    </div>
+                    <div className="text-[11px] text-[var(--label-2)]">
+                      پروتئین: {mdash(activePastSnapshot.nutrition?.protein, 'g')} • کربو: {mdash(activePastSnapshot.nutrition?.carbs, 'g')}
+                    </div>
                   </div>
-                  <div className="text-[11px] text-[var(--label-2)]">
-                    پروتئین: {toPersianDigits(activePastSnapshot.nutrition?.protein)}g • کربو: {toPersianDigits(activePastSnapshot.nutrition?.carbs)}g
-                  </div>
-                </div>
 
-                <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 space-y-1.5">
-                  <div className="text-[11px] font-black text-[var(--label)] flex items-center gap-1.5">
-                    <Icon name="bolt" size={13} className="text-purple-500" />
-                    <span>مکمل‌ها: {toPersianDigits((activePastSnapshot.supplements || []).length)} مکمل</span>
-                  </div>
-                  <div className="text-[11px] text-[var(--label-2)]">
-                    {(activePastSnapshot.supplements || []).map(s => s.name).join('، ') || 'مکملی ثبت نشده بود'}
+                  <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 space-y-1.5">
+                    <div className="text-[11px] font-black text-[var(--label)] flex items-center gap-1.5">
+                      <Icon name="bolt" size={13} className="text-purple-500" />
+                      <span>مکمل‌ها: {toPersianDigits((activePastSnapshot.supplements || []).length)} مکمل</span>
+                    </div>
+                    <div className="text-[11px] text-[var(--label-2)]">
+                      {(activePastSnapshot.supplements || []).map(s => s.name).join('، ') || 'مکملی ثبت نشده بود'}
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <p className="m-0 text-xs text-[var(--label-3)]">
+                  برای ساخت مقایسه زمانی، ابتدا وزن فعلی این شاگرد را ثبت کنید.
+                </p>
+              )}
             </div>
           </div>
+          )}
         </div>
       )}
     </div>

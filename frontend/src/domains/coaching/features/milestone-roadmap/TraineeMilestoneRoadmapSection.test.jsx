@@ -135,4 +135,69 @@ describe('TraineeMilestoneRoadmapSection Multi-Dimensional Goal Hub', () => {
     expect(payload.lifestyle.dailySleepHours).toBeGreaterThan(0)
     expect(payload.coachNotes).toBeDefined()
   })
+
+  it('does not present an invented current weight or body fat for an unmeasured trainee', () => {
+    act(() => {
+      root.render(
+        <TraineeMilestoneRoadmapSection
+          selectedTrainee={{ id: 'tr_new', name: 'نوین' }}
+          onSaveRoadmap={() => {}}
+        />
+      )
+    })
+
+    expect(host.textContent).toContain('وزن کنونی: ثبت نشده')
+    expect(host.textContent).toContain('درصد چربی فعلی: ثبت نشده')
+    expect(host.textContent).toContain('برای تخمد مدت دوره، وزن کنونی و وزن هدف لازم است')
+    expect(host.textContent).not.toContain('۷۸.۵')
+    expect(host.textContent).not.toContain('۱۶.۵')
+    expect(host.querySelector('input[type="number"]').value).toBe('')
+  })
+
+  it('refuses to auto-calculate calories from a made-up height and age', () => {
+    const onSaveSpy = vi.fn()
+    act(() => {
+      root.render(
+        <TraineeMilestoneRoadmapSection
+          selectedTrainee={{ id: 'tr_new2', name: 'نوین' }}
+          onSaveRoadmap={onSaveSpy}
+        />
+      )
+    })
+
+    const nutritionTab = Array.from(host.querySelectorAll('button')).find(b =>
+      b.textContent.includes('تغذیه، کالری و ماکروها')
+    )
+    act(() => nutritionTab.click())
+
+    const autoBtn = Array.from(host.querySelectorAll('button')).find(b =>
+      b.textContent.includes('محاسبه خودکار مقادیر')
+    )
+    act(() => autoBtn.click())
+
+    expect(host.textContent).toContain('برای محاسبه خودکار')
+    expect(host.textContent).toContain('وزن کنونی و قد و سن و وزن هدف این شاگرد باید ثبت شده باشد')
+  })
+
+  it('starts the milestone checklist unchecked and drops the invented phase progress', () => {
+    act(() => {
+      root.render(
+        <TraineeMilestoneRoadmapSection
+          selectedTrainee={{ id: 'tr_new3', name: 'نوین' }}
+          onSaveRoadmap={() => {}}
+        />
+      )
+    })
+
+    const milestonesTab = Array.from(host.querySelectorAll('button')).find(b =>
+      b.textContent.includes('فازها و مایل‌استون‌ها')
+    )
+    act(() => milestonesTab.click())
+
+    expect(host.textContent).toContain('برای تقسیم دوره بر فازها')
+    const boxes = Array.from(host.querySelectorAll('input[type="checkbox"]'))
+    expect(boxes.length).toBeGreaterThan(0)
+    expect(boxes.every(b => !b.checked)).toBe(true)
+    expect(host.textContent).toContain('پیشرفت: ۰٪')
+  })
 })

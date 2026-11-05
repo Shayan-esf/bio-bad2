@@ -34,7 +34,7 @@ import MuscleExplorer from '@domains/exercises/components/MuscleExplorer.jsx'
 
 import ExerciseViewToggle from '@domains/exercises/components/ExerciseViewToggle.jsx'
 
-import { sameMuscleFirst, swapMuscleOf, getSmartExerciseSwaps, getSwapReasonBadge } from '@domains/exercises/lib/similar-exercises.js'
+import { sameMuscleFirst, swapMuscleOf, getSmartExerciseSwaps } from '@domains/exercises/lib/similar-exercises.js'
 
 import { MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
 
@@ -86,7 +86,7 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
     return getSmartExerciseSwaps(all, likeEx, {
       reason: swapReason,
       eqFilter: smartEq,
-      limit: 4,
+      limit: 3,
     })
   }, [all, likeEx, swapReason, smartEq])
 
@@ -102,33 +102,21 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
   return (
     <div className="smart-swap-panel" role="region" aria-label={isFa ? 'تعویض هوشمند حرکت' : 'Smart Exercise Swap'}>
       <div className="smart-swap-hero-box">
-        <div className="smart-swap-hero-header">
-          <div className="smart-swap-badge">
-            <Icon name="swap" style={{ fontSize: 12 }} />
-            <span>{isFa ? 'تعویض هوشمند در باشگاه' : 'Smart In-Gym Swap'}</span>
-          </div>
-          <span className="smart-swap-sub-title">
-            {isFa ? 'الگوی بیومکانیک و فعال‌سازی عضلانی یکسان' : 'Biomechanical & muscle match'}
-          </span>
-        </div>
-
         <div className="smart-swap-current-card">
           <div className="smart-swap-current-info">
-            <span className="smart-swap-current-dim">{isFa ? 'حرکت فعلی:' : 'Current exercise:'}</span>
+            <span className="smart-swap-badge">
+              <Icon name="swap" style={{ fontSize: 12 }} />
+              <span>{isFa ? 'تعویض هوشمند' : 'Smart Swap'}</span>
+            </span>
             <span className={'tt ' + exerciseNameClass(likeEx)} style={{ fontWeight: 700, fontSize: 13.5 }}>
               {exerciseNameFor(likeEx)}
             </span>
           </div>
           <div className="smart-swap-current-tags">
             <span className="smart-swap-pill-tag accent">
-              <Icon name="figureStrength" style={{ fontSize: 11 }} />
               <span>{t(MUSCLE_NAME[likeEx.tg] || likeEx.tg || likeEx.bp)}</span>
             </span>
-            {likeEx.eq && (
-              <span className="smart-swap-pill-tag">
-                {t(likeEx.eq)}
-              </span>
-            )}
+            {likeEx.eq && <span className="smart-swap-pill-tag">{t(likeEx.eq)}</span>}
           </div>
         </div>
 
@@ -138,13 +126,8 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
             className={`smart-trigger-btn busy ${swapReason === 'busy' ? 'active' : ''}`}
             onClick={() => setSwapReason(r => r === 'busy' ? 'all' : 'busy')}
           >
-            <div className="smart-trigger-icon-wrap busy">
-              <Icon name="bolt" />
-            </div>
-            <div className="smart-trigger-text">
-              <span className="smart-trigger-title">{isFa ? 'دستگاه اشغال است' : 'Machine Busy'}</span>
-              <span className="smart-trigger-desc">{isFa ? 'دمبل، کابل یا وزن بدن فوری' : 'Free kit alternative'}</span>
-            </div>
+            <Icon name="bolt" />
+            <span className="smart-trigger-title">{isFa ? 'دستگاه اشغال است' : 'Machine Busy'}</span>
           </button>
 
           <button
@@ -152,20 +135,15 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
             className={`smart-trigger-btn joint ${swapReason === 'joint' ? 'active' : ''}`}
             onClick={() => setSwapReason(r => r === 'joint' ? 'all' : 'joint')}
           >
-            <div className="smart-trigger-icon-wrap joint">
-              <Icon name="heart" />
-            </div>
-            <div className="smart-trigger-text">
-              <span className="smart-trigger-title">{isFa ? 'درد یا فشار مفاصل' : 'Joint Discomfort'}</span>
-              <span className="smart-trigger-desc">{isFa ? 'مسیر ایمن و آزاد مفاصل' : 'Joint-friendly angle'}</span>
-            </div>
+            <Icon name="heart" />
+            <span className="smart-trigger-title">{isFa ? 'درد مفاصل' : 'Joint Pain'}</span>
           </button>
         </div>
 
         <div className="smart-swap-eq-section">
           <span className="smart-swap-eq-label">
             <Icon name="kettlebell" style={{ fontSize: 11.5, opacity: 0.7 }} />
-            <span>{isFa ? 'تجهیزات در دسترس شما در باشگاه:' : 'Available equipment:'}</span>
+            <span>{isFa ? 'تجهیزات:' : 'Equipment:'}</span>
           </span>
           <div className="smart-swap-eq-strip">
             {EQ_ITEMS.map(item => (
@@ -185,63 +163,49 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
       {smartSwaps.length > 0 && (
         <div className="smart-swap-suggestions">
           <div className="smart-swap-suggestions-header">
-            <Icon name="sparkles" style={{ color: 'var(--acc, #10b981)', fontSize: 13 }} />
-            <span>
-              {swapReason === 'busy'
-                ? (isFa ? 'پیشنهادهای آماده برای شروع سریع (بدون معطلی):' : 'Ready alternatives (no waiting):')
-                : swapReason === 'joint'
-                  ? (isFa ? 'حرکات سازگار با مفاصل با درگیری عضلانی مشابه:' : 'Joint-friendly movements with same muscle stimulus:')
-                  : (isFa ? 'حرکات پیشنهادی با الگوی بیومکانیک مکمل:' : 'Top biomechanically matched options:')}
-            </span>
+            {isFa
+              ? (swapReason === 'busy' ? 'جایگزین‌های بدون معطلی' : swapReason === 'joint' ? 'حرکات مفصل‌پسند با تمرکز مشابه' : 'پیشنهاد تعویض با تمرکز مشابه')
+              : (swapReason === 'busy' ? 'No-wait alternatives' : swapReason === 'joint' ? 'Joint-friendly, same stimulus' : 'Matched alternatives')}
           </div>
 
           <div className="smart-swap-cards-list">
-            {smartSwaps.map(alt => {
-              const badge = getSwapReasonBadge(likeEx, alt, swapReason, isFa)
-              return (
-                <div key={alt.id} className="smart-swap-card">
-                  <div className="smart-swap-card-main">
-                    <Thumb ex={alt} />
-                    <div className="smart-swap-card-info">
-                      <div className="smart-swap-card-title-row">
-                        <span className={'tt ' + exerciseNameClass(alt)} style={{ fontWeight: 700, fontSize: 13.5 }}>
-                          {exerciseNameFor(alt)}
-                        </span>
-                      </div>
-                      <div className="smart-swap-card-sub">
-                        <span>{t(MUSCLE_NAME[alt.tg] || alt.tg || alt.bp)}</span>
-                        <span className="dot-sep">·</span>
-                        <span className="eq-label">{t(alt.eq)}</span>
-                      </div>
-                      <div className="smart-swap-rationale-pill">
-                        <Icon name="check" style={{ fontSize: 9.5 }} />
-                        <span>{badge}</span>
-                      </div>
+            {smartSwaps.map(alt => (
+              <div key={alt.id} className="smart-swap-card">
+                <div className="smart-swap-card-main">
+                  <Thumb ex={alt} />
+                  <div className="smart-swap-card-info">
+                    <span className={'tt smart-swap-card-name ' + exerciseNameClass(alt)}>
+                      {exerciseNameFor(alt)}
+                    </span>
+                    <div className="smart-swap-card-sub">
+                      <span>{t(MUSCLE_NAME[alt.tg] || alt.tg || alt.bp)}</span>
+                      <span className="dot-sep">·</span>
+                      <span className="eq-label">{t(alt.eq)}</span>
                     </div>
                   </div>
-
-                  <div className="smart-swap-card-actions">
-                    <button
-                      type="button"
-                      className="smart-swap-instant-btn"
-                      onClick={() => onPick(alt, true)}
-                      title={isFa ? 'جایگزینی آنی در تمرین' : 'Instant swap'}
-                    >
-                      <Icon name="swap" />
-                      <span>{isFa ? 'جایگزینی آنی' : 'Instant Swap'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="smart-swap-config-btn"
-                      onClick={() => onPick(alt, false)}
-                      title={isFa ? 'تنظیم ست‌ها و وزنه‌ها' : 'Configure sets'}
-                    >
-                      <Icon name="slider" />
-                    </button>
-                  </div>
                 </div>
-              )
-            })}
+
+                <div className="smart-swap-card-actions">
+                  <button
+                    type="button"
+                    className="smart-swap-instant-btn"
+                    onClick={() => onPick(alt, true)}
+                    title={isFa ? 'جایگزینی آنی در تمرین' : 'Instant swap'}
+                  >
+                    <Icon name="swap" />
+                    <span>{isFa ? 'تعویض' : 'Swap'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="smart-swap-config-btn"
+                    onClick={() => onPick(alt, false)}
+                    title={isFa ? 'تنظیم ست‌ها و وزنه‌ها' : 'Configure sets'}
+                  >
+                    <Icon name="slider" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

@@ -18100,77 +18100,54 @@ button.wl-summary {
    Smart Exercise Swap in Gym (تعویض هوشمند حرکت در باشگاه)
    ========================================================================== */
 .smart-swap-panel {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
 }
 
 .smart-swap-hero-box {
   background: var(--surface);
   border: 1px solid var(--border-hairline);
-  border-radius: 18px;
-  padding: 14px 16px;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  padding: 10px 12px;
 }
 
 :root[data-theme="light"] .smart-swap-hero-box {
   background: #ffffff;
   border-color: rgba(0, 0, 0, 0.07);
-  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.05);
-}
-
-.smart-swap-hero-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
 }
 
 .smart-swap-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
+  gap: 5px;
+  padding: 3px 8px;
   border-radius: 99px;
   background: rgba(16, 185, 129, 0.12);
   color: #10b981;
-  font-size: 11.5px;
-  font-weight: 800;
-}
-
-.smart-swap-sub-title {
   font-size: 11px;
-  color: var(--label-3);
-  font-weight: 500;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
 .smart-swap-current-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  background: var(--surface-2);
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--border-hairline);
-  margin-bottom: 12px;
+  gap: 8px;
+  padding-bottom: 9px;
+  margin-bottom: 9px;
+  border-bottom: 1px solid var(--border-hairline);
   flex-wrap: wrap;
 }
 
 .smart-swap-current-info {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.smart-swap-current-dim {
-  font-size: 11.5px;
-  color: var(--label-3);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .smart-swap-current-tags {
@@ -18199,28 +18176,35 @@ button.wl-summary {
 .smart-swap-triggers-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 9px;
 }
 
 .smart-trigger-btn {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 12px;
-  border-radius: 14px;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
   border: 1px solid var(--border-hairline);
   background: var(--surface-2);
   cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  text-align: start;
-  position: relative;
-  overflow: hidden;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  text-align: center;
+  font-size: 13px;
+}
+
+.smart-trigger-btn.busy {
+  color: #f59e0b;
+}
+
+.smart-trigger-btn.joint {
+  color: #ef4444;
 }
 
 .smart-trigger-btn:hover {
   background: var(--surface-3);
-  transform: translateY(-1px);
 }
 
 .smart-trigger-btn:active {
@@ -18230,78 +18214,45 @@ button.wl-summary {
 .smart-trigger-btn.busy.active {
   background: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.4);
-  box-shadow: 0 4px 14px -2px rgba(245, 158, 11, 0.2);
 }
 
 .smart-trigger-btn.joint.active {
   background: rgba(239, 68, 68, 0.12);
   border-color: rgba(239, 68, 68, 0.4);
-  box-shadow: 0 4px 14px -2px rgba(239, 68, 68, 0.2);
-}
-
-.smart-trigger-icon-wrap {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 15px;
-}
-
-.smart-trigger-icon-wrap.busy {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
-}
-
-.smart-trigger-icon-wrap.joint {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-}
-
-.smart-trigger-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
 }
 
 .smart-trigger-title {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--label);
-  line-height: 1.25;
-}
-
-.smart-trigger-desc {
-  font-size: 10px;
-  color: var(--label-3);
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .smart-swap-eq-section {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .smart-swap-eq-label {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--label-3);
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .smart-swap-eq-strip {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-bottom: 2px;
+  min-width: 0;
 }
 
 .smart-swap-eq-strip::-webkit-scrollbar {
@@ -18309,9 +18260,9 @@ button.wl-summary {
 }
 
 .smart-swap-eq-btn {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  padding: 5px 11px;
+  padding: 4px 9px;
   border-radius: 99px;
   border: 1px solid var(--border-hairline);
   background: var(--surface-2);
@@ -18342,36 +18293,32 @@ button.wl-summary {
 .smart-swap-suggestions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 6px;
 }
 
 .smart-swap-suggestions-header {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--label-2);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 4px;
+  padding: 0 2px;
 }
 
 .smart-swap-cards-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .smart-swap-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   background: var(--surface);
   border: 1px solid var(--border-hairline);
-  border-radius: 16px;
-  padding: 10px 12px;
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  border-radius: 13px;
+  padding: 7px 9px;
+  transition: border-color 0.14s ease;
 }
 
 :root[data-theme="light"] .smart-swap-card {
@@ -18381,14 +18328,12 @@ button.wl-summary {
 
 .smart-swap-card:hover {
   border-color: var(--label-3);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
 .smart-swap-card-main {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   flex: 1;
 }
@@ -18396,62 +18341,59 @@ button.wl-summary {
 .smart-swap-card-info {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   flex: 1;
 }
 
+.smart-swap-card-name {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .smart-swap-card-sub {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--label-3);
   display: flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .smart-swap-card-sub .dot-sep {
   opacity: 0.5;
 }
 
-.smart-swap-rationale-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
-  font-size: 10.5px;
-  font-weight: 600;
-  width: fit-content;
-  margin-top: 2px;
-}
-
 .smart-swap-card-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
 .smart-swap-instant-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #10b981;
-  color: #ffffff;
-  font-size: 12px;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  font-size: 11.5px;
   font-weight: 700;
   border: none;
   cursor: pointer;
-  transition: all 0.15s ease;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  transition: background 0.15s ease;
 }
 
 .smart-swap-instant-btn:hover {
-  background: #059669;
+  background: rgba(16, 185, 129, 0.2);
 }
 
 .smart-swap-instant-btn:active {
@@ -18462,18 +18404,18 @@ button.wl-summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--surface-3);
-  color: var(--label-2);
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--label-3);
   border: 1px solid var(--border-hairline);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .smart-swap-config-btn:hover {
-  background: var(--label-4);
+  background: var(--surface-3);
   color: var(--label);
 }
 
@@ -18481,8 +18423,8 @@ button.wl-summary {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 12px 0 6px;
-  opacity: 0.7;
+  margin: 8px 0 2px;
+  opacity: 0.6;
 }
 
 .smart-swap-catalogue-divider .divider-line {
@@ -18492,7 +18434,7 @@ button.wl-summary {
 }
 
 .smart-swap-catalogue-divider .divider-text {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--label-3);
   font-weight: 600;
   white-space: nowrap;

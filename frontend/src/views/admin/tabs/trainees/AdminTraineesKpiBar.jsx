@@ -17,9 +17,12 @@ export default function AdminTraineesKpiBar({
   ).length
   const activeCount = trainees.filter(t => t.planStatus === 'active').length
 
-  const avgAdherence = totalCount
-    ? Math.round(trainees.reduce((acc, t) => acc + (Number(t.complianceRate) || 85), 0) / totalCount)
-    : 92
+  const recordedRates = trainees
+    .map(t => Number(t.complianceRate))
+    .filter(n => Number.isFinite(n) && n > 0)
+  const avgAdherence = recordedRates.length
+    ? Math.round(recordedRates.reduce((acc, n) => acc + n, 0) / recordedRates.length)
+    : null
 
   const STATS = [
     {
@@ -63,11 +66,11 @@ export default function AdminTraineesKpiBar({
     {
       id: 'active',
       title: 'میانگین پایبندی به روتین',
-      value: `${toPersianDigits(avgAdherence)}٪`,
+      value: (avgAdherence == null ? '—' : `${toPersianDigits(avgAdherence)}٪`),
       unit: 'نرخ تعهد',
       icon: 'activity',
-      color: '#10b981',
-      bg: 'rgba(16, 185, 129, 0.12)',
+      color: avgAdherence == null ? 'var(--label-3)' : '#10b981',
+      bg: avgAdherence == null ? 'var(--surface-3)' : 'rgba(16, 185, 129, 0.12)',
     },
   ]
 

@@ -13,11 +13,15 @@ import ProgressPhotosReviewSection from '@domains/coaching/features/progress-pho
 import TraineeCheckinsSection from '@domains/coaching/features/checkins/TraineeCheckinsSection.jsx'
 import TuitionBillingSection from '@domains/coaching/features/tuition-billing/TuitionBillingSection.jsx'
 import CoachNotesLogsSection from '@domains/coaching/features/notes-logs/CoachNotesLogsSection.jsx'
+import CoachBioPadBanner from '@domains/coaching/components/CoachBioPadBanner.jsx'
+import { resolveDossierTab } from './dossier-tabs.js'
+import DossierSummaryPane from '../../coach-panel/dossier/DossierSummaryPane.jsx'
 
 export default function DossierSubTabContent({
   selectedTrainee,
   dossierSubTab,
   setDossierSubTab,
+  setIsExportModalOpen,
   activeDayIdx,
   setActiveDayIdx,
   handleOpenTemplateModal,
@@ -27,6 +31,7 @@ export default function DossierSubTabContent({
   handleRemoveWorkoutDay,
   handleOpenAddExercise,
   handleUpdateExerciseField,
+  handleUpdatePlanField,
   handleRemoveExercise,
   handleLogMeasurement,
   handleLogWeighIn,
@@ -54,9 +59,20 @@ export default function DossierSubTabContent({
   handleIssueInvoice,
   handleUpdateMedicalNotes,
 }) {
+  const activeSub = resolveDossierTab(dossierSubTab).id
+
   return (
     <>
-      {dossierSubTab === 'workout_builder' && (
+      {activeSub === 'summary' && (
+        <DossierSummaryPane
+          selectedTrainee={selectedTrainee}
+          bodyweightLogs={bodyweightLogs}
+          measurementsLogs={measurementsLogs}
+          setDossierSubTab={setDossierSubTab}
+        />
+      )}
+
+      {activeSub === 'workout_builder' && (
         <WorkoutBuilderSection
           selectedTrainee={selectedTrainee}
           activeDayIdx={activeDayIdx}
@@ -69,38 +85,42 @@ export default function DossierSubTabContent({
           onOpenAddExerciseModal={handleOpenAddExercise}
           onUpdateExerciseField={handleUpdateExerciseField}
           onRemoveExercise={handleRemoveExercise}
+          onUpdatePlanField={handleUpdatePlanField}
+          onOpenMuscleAnalytics={() => setDossierSubTab('muscle_analytics')}
         />
       )}
 
-      {dossierSubTab === 'body_analysis' && (
+      {activeSub === 'body_analysis' && (
         <TraineePhysiologySection
           selectedTrainee={selectedTrainee}
+          bodyweightLogs={bodyweightLogs}
+          measurementsLogs={measurementsLogs}
           onLogMeasurement={handleLogMeasurement}
           onLogWeighIn={handleLogWeighIn}
         />
       )}
 
-      {dossierSubTab === 'milestone_roadmap' && (
+      {activeSub === 'milestone_roadmap' && (
         <TraineeMilestoneRoadmapSection
           selectedTrainee={selectedTrainee}
           onSaveRoadmap={handleSaveComprehensiveGoals}
         />
       )}
 
-      {dossierSubTab === 'muscle_analytics' && (
+      {activeSub === 'muscle_analytics' && (
         <TraineeMuscleAnalyticsSection
           selectedTrainee={selectedTrainee}
           activeDayIdx={activeDayIdx}
         />
       )}
 
-      {dossierSubTab === 'vision_analytics' && (
+      {activeSub === 'vision_analytics' && (
         <TraineeVisionAnalyticsSection
           selectedTrainee={selectedTrainee}
         />
       )}
 
-      {dossierSubTab === 'nutrition_rx' && (
+      {activeSub === 'nutrition_rx' && (
         <NutritionPrescriptionSection
           selectedTrainee={selectedTrainee}
           onSendPlan={handleSendDietPlan}
@@ -109,7 +129,7 @@ export default function DossierSubTabContent({
         />
       )}
 
-      {dossierSubTab === 'feedback_chat' && (
+      {activeSub === 'feedback_chat' && (
         <CoachFeedbackChatSection
           selectedTrainee={selectedTrainee}
           onAddCoachNote={handleAddCoachNote}
@@ -117,7 +137,7 @@ export default function DossierSubTabContent({
         />
       )}
 
-      {dossierSubTab === 'gym_membership' && (
+      {activeSub === 'gym_membership' && (
         <CoachGymMembershipSection
           selectedTrainee={selectedTrainee}
           gymClasses={gymClasses}
@@ -138,7 +158,7 @@ export default function DossierSubTabContent({
         />
       )}
 
-      {dossierSubTab === 'body_progress' && (
+      {activeSub === 'body_progress' && (
         <ProgressPhotosReviewSection
           selectedTrainee={selectedTrainee}
           selectedPoseAngle={selectedPoseAngle}
@@ -158,7 +178,7 @@ export default function DossierSubTabContent({
         />
       )}
 
-      {dossierSubTab === 'weekly_checkins' && (
+      {activeSub === 'weekly_checkins' && (
         <TraineeCheckinsSection
           selectedTrainee={selectedTrainee}
           onOpenWorkoutBuilder={() => setDossierSubTab('workout_builder')}
@@ -166,7 +186,9 @@ export default function DossierSubTabContent({
         />
       )}
 
-      {dossierSubTab === 'billing_hub' && (
+      {activeSub === 'health_recovery' && <CoachBioPadBanner selectedTrainee={selectedTrainee} />}
+
+      {activeSub === 'billing_hub' && (
         <TuitionBillingSection
           selectedTrainee={selectedTrainee}
           subscription={subscriptionState}
@@ -177,7 +199,7 @@ export default function DossierSubTabContent({
         />
       )}
 
-      {dossierSubTab === 'notes_logs' && (
+      {activeSub === 'notes_logs' && (
         <CoachNotesLogsSection
           selectedTrainee={selectedTrainee}
           onAddCoachNote={handleAddCoachNote}

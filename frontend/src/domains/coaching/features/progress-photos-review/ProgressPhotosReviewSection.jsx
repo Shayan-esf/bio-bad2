@@ -2,6 +2,18 @@ import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
+const NOT_LOGGED = 'ثبت نشده'
+
+function num(value) {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+function mdash(value, unit = '') {
+  const n = num(value)
+  return n == null ? '—' : `${toPersianDigits(n)}${unit ? ` ${unit}` : ''}`
+}
+
 // ── Jackson-Pollock 3-Site Skinfold Caliper Calculation ──────────────────────
 export function calculateJacksonPollock({ chest, abdomen, thigh, age = 30, gender = 'male' }) {
   const c = Number(chest) || 0
@@ -56,22 +68,26 @@ export default function ProgressPhotosReviewSection({
   const [newThigh, setNewThigh] = useState('')
   const [isAddingMeasurement, setIsAddingMeasurement] = useState(false)
 
-  // Jackson-Pollock 3-Site Caliper Inputs
-  const [caliperChest, setCaliperChest] = useState('12')
-  const [caliperAbdomen, setCaliperAbdomen] = useState('18')
-  const [caliperThigh, setCaliperThigh] = useState('14')
+  // Jackson-Pollock 3-Site Caliper Inputs — empty until the coach measures the trainee
+  const [caliperChest, setCaliperChest] = useState('')
+  const [caliperAbdomen, setCaliperAbdomen] = useState('')
+  const [caliperThigh, setCaliperThigh] = useState('')
   const [isEditingCaliper, setIsEditingCaliper] = useState(false)
 
   const currentWeightKg = useMemo(() => {
-    if (bodyweightLogs.length > 0 && bodyweightLogs[0]?.w) return bodyweightLogs[0].w
-    return selectedTrainee?.weightKg || 80.5
+    const lastLog = num(bodyweightLogs[0]?.w)
+    if (lastLog != null) return lastLog
+    return num(selectedTrainee?.weightKg ?? selectedTrainee?.biometrics?.weightKg)
   }, [bodyweightLogs, selectedTrainee])
 
-  const traineeAge = selectedTrainee?.age || 30
-  const traineeGender = selectedTrainee?.gender || 'male'
+  const traineeAge = num(selectedTrainee?.age)
+  // The Jackson-Pollock equation needs sex and age; never assume them for the trainee.
+  const [genderChoice, setGenderChoice] = useState('')
+  const traineeGender = selectedTrainee?.gender || genderChoice || ''
 
   // Caliper result calculation
   const caliperResult = useMemo(() => {
+    if (traineeAge == null || !traineeGender) return null
     return calculateJacksonPollock({
       chest: caliperChest,
       abdomen: caliperAbdomen,
@@ -83,58 +99,34 @@ export default function ProgressPhotosReviewSection({
 
   // Body Composition metrics (Fat Mass & Lean Body Mass)
   const bodyComp = useMemo(() => {
-    const bf = caliperResult?.bodyFatPct || 15.4
+    const bf = caliperResult?.bodyFatPct
+    if (bf == null || currentWeightKg == null) {
+      return { bodyFatPct: null, fatMassKg: null, lbmKg: null }
+    }
     const fatMassKg = Math.round(((currentWeightKg * bf) / 100) * 10) / 10
     const lbmKg = Math.round((currentWeightKg - fatMassKg) * 10) / 10
-    return {
-      bodyFatPct: bf,
-      fatMassKg,
-      lbmKg,
-    }
+    return { bodyFatPct: bf, fatMassKg, lbmKg }
   }, [currentWeightKg, caliperResult])
 
-  // Waist-to-Hip Ratio (WHR)
+  const latestMeasurement = measurementsLogs?.[0] || null
+
+  // Waist-to-Hip Ratio (WHR) — typed values preview live, otherwise the last recorded sizes
   const whrResult = useMemo(() => {
-    const w = Number(newWaist) || 81
-    const h = Number(newHip) || 96
+    const w = num(newWaist) ?? num(latestMeasurement?.waist)
+    const h = num(newHip) ?? num(latestMeasurement?.hip)
+    if (w == null || h == null || !traineeGender) {
+      return { waistCm: w, hipCm: h, ratio: null, isOptimal: null }
+    }
     const ratio = Math.round((w / h) * 100) / 100
-    const isOptimal = traineeGender === 'male' ? ratio <= 0.90 : ratio <= 0.85
     return {
       waistCm: w,
       hipCm: h,
       ratio,
-      isOptimal,
+      isOptimal: traineeGender === 'male' ? ratio <= 0.9 : ratio <= 0.85,
     }
-  }, [newWaist, newHip, traineeGender])
+  }, [newWaist, newHip, latestMeasurement, traineeGender])
 
-  const history = selectedTrainee?.photoHistory || [
-    {
-      id: 'ph_1',
-      jalaliDate: '۱۴۰۴/۱۰/۱۵',
-      phase: 'شروع دوره (Baseline)',
-      weightKg: 82.5,
-      bodyFatPct: 18.4,
-      notes: 'بدون پمپ، نور طبیعی صبحگاهی',
-      angles: {
-        front: { note: 'تقارن شانه مناسب، عضلات شکم نیاز به کات' },
-        back: { note: 'پهن بودن نسبی عضلات پشتی بزرگ' },
-        side: { note: 'وضعیت قرارگیری لگن نرمال' },
-      },
-    },
-    {
-      id: 'ph_2',
-      jalaliDate: '۱۴۰۵/۰۱/۲۰',
-      phase: 'پایان فاز هایپرتروفی (Week 12)',
-      weightKg: 78.5,
-      bodyFatPct: 14.2,
-      notes: 'پایان دوره کات و فشرده‌سازی عضلانی',
-      angles: {
-        front: { note: 'خط شکمی ۶ تکه کاملاً تفکیک شده' },
-        back: { note: 'تفکیک فیله‌های کمری و تراکم دلتوئید خلفی' },
-        side: { note: 'کات عمیق عضلات چهارسر و همسترینگ' },
-      },
-    },
-  ]
+  const history = Array.isArray(selectedTrainee?.photoHistory) ? selectedTrainee.photoHistory : []
 
   const hasCompare = history.length >= 2
   const beforeItem = history.find(h => h.id === compareBeforePhotoId) || history[0]
@@ -187,26 +179,20 @@ export default function ProgressPhotosReviewSection({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs font-bold">
+            <div className="dossier-nav" role="group" aria-label="نمای پرونده پیشرفت">
               <button
                 type="button"
                 onClick={() => setActiveSubView('photos')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  activeSubView === 'photos'
-                    ? 'bg-orange-600 text-white shadow-2xs'
-                    : 'text-[var(--label-3)] hover:text-[var(--label)]'
-                }`}
+                aria-current={activeSubView === 'photos' ? 'true' : undefined}
+                className={`dossier-chip${activeSubView === 'photos' ? ' is-active' : ''}`}
               >
                 آلبوم عکس و فیگورها
               </button>
               <button
                 type="button"
                 onClick={() => setActiveSubView('anthropometrics')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  activeSubView === 'anthropometrics'
-                    ? 'bg-orange-600 text-white shadow-2xs'
-                    : 'text-[var(--label-3)] hover:text-[var(--label)]'
-                }`}
+                aria-current={activeSubView === 'anthropometrics' ? 'true' : undefined}
+                className={`dossier-chip${activeSubView === 'anthropometrics' ? ' is-active' : ''}`}
               >
                 آنتروپومتری و کالیپر ۳ نقطه‌ای
               </button>
@@ -215,7 +201,7 @@ export default function ProgressPhotosReviewSection({
             <button
               type="button"
               onClick={onRequestNewPhotos}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xs cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-[var(--label)] hover:opacity-90 text-[var(--surface)] shadow-xs cursor-pointer transition-opacity"
             >
               <Icon name="camera" size={13} />
               <span>درخواست عکس فیگور</span>
@@ -225,7 +211,7 @@ export default function ProgressPhotosReviewSection({
 
         {activeSubView === 'photos' && (
           <div className="flex items-center justify-between flex-wrap gap-2 pt-3 border-t border-[var(--sep)] text-xs">
-            <div className="flex items-center gap-1.5">
+            <div className="dossier-nav" role="group" aria-label="زاویه فیگور">
               <span className="text-[var(--label-3)] font-medium">زاویه فیگور بدنی:</span>
               {[
                 { id: 'front', label: 'نمای قدامی (Front)' },
@@ -236,11 +222,8 @@ export default function ProgressPhotosReviewSection({
                   key={ang.id}
                   type="button"
                   onClick={() => setSelectedPoseAngle(ang.id)}
-                  className={`px-3 py-1 rounded-xl font-bold transition-all cursor-pointer ${
-                    selectedPoseAngle === ang.id
-                      ? 'bg-orange-600 text-white shadow-2xs'
-                      : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
-                  }`}
+                  aria-current={selectedPoseAngle === ang.id ? 'true' : undefined}
+                  className={`dossier-chip${selectedPoseAngle === ang.id ? ' is-active' : ''}`}
                 >
                   {ang.label}
                 </button>
@@ -319,10 +302,10 @@ export default function ProgressPhotosReviewSection({
                         {beforeItem?.jalaliDate}
                       </div>
                       <div className="text-xs text-[var(--label-2)] mt-1 font-mono">
-                        وزن: {toPersianDigits(beforeItem?.weightKg)}kg • چربی: ٪{toPersianDigits(beforeItem?.bodyFatPct)}
+                        وزن: {mdash(beforeItem?.weightKg, 'kg')} • {beforeItem?.bodyFatPct == null ? 'چربی: —' : `چربی: ٪${toPersianDigits(beforeItem.bodyFatPct)}`}
                       </div>
                       <div className="mt-2 text-[11px] text-[var(--label-3)] bg-[var(--surface)] px-2.5 py-1 rounded-lg border border-[var(--sep)]">
-                        {beforeAngle?.note || 'فیگور اولیه بدون پمپ'}
+                        {beforeAngle?.note || 'یادداشتی برای این زاویه ثبت نشده'}
                       </div>
                     </div>
                   </div>
@@ -336,10 +319,10 @@ export default function ProgressPhotosReviewSection({
                       {afterItem?.jalaliDate}
                     </div>
                     <div className="text-xs text-[var(--label-2)] mt-1 font-mono">
-                      وزن: {toPersianDigits(afterItem?.weightKg)}kg • چربی: ٪{toPersianDigits(afterItem?.bodyFatPct)}
+                      وزن: {mdash(afterItem?.weightKg, 'kg')} • {afterItem?.bodyFatPct == null ? 'چربی: —' : `چربی: ٪${toPersianDigits(afterItem.bodyFatPct)}`}
                     </div>
                     <div className="mt-2 text-[11px] text-[var(--label-3)] bg-[var(--surface)] px-2.5 py-1 rounded-lg border border-[var(--sep)]">
-                      {afterAngle?.note || 'تفکیک عضلانی و هایپرتروفی'}
+                      {afterAngle?.note || 'یادداشتی برای این زاویه ثبت نشده'}
                     </div>
                   </div>
                 </div>
@@ -386,7 +369,7 @@ export default function ProgressPhotosReviewSection({
                       {selectedPoseAngle === 'front' ? 'نمای قدامی' : selectedPoseAngle === 'back' ? 'نمای خلفی' : 'نمای جانبی'}
                     </div>
                     <div className="text-[10.5px] text-[var(--label-3)] mt-0.5 font-mono">
-                      {toPersianDigits(item.weightKg)}kg • ٪{toPersianDigits(item.bodyFatPct)}
+                      {mdash(item.weightKg, 'kg')} • {item.bodyFatPct == null ? 'چربی: —' : `٪${toPersianDigits(item.bodyFatPct)}`}
                     </div>
                   </div>
 
@@ -402,6 +385,12 @@ export default function ProgressPhotosReviewSection({
                   </div>
                 </div>
               ))}
+
+              {history.length === 0 && (
+                <div className="sm:col-span-2 md:col-span-3 p-6 rounded-xl border border-dashed border-[var(--sep)] text-center text-xs text-[var(--label-3)]">
+                  هنوز مرحله‌ای با عکس فیگور برای این شاگرد ثبت نشده است. با «درخواست عکس فیگور» از شاگرد بخواهید ثبت انجام دهد.
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -423,7 +412,7 @@ export default function ProgressPhotosReviewSection({
                       فرمول چربی‌سنجی ۳ نقطه‌ای کالیپر (Jackson-Pollock 3-Site)
                     </h3>
                     <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/25">
-                      درصد چربی: {toPersianDigits(bodyComp.bodyFatPct)}٪
+                      درصد چربی: {bodyComp.bodyFatPct == null ? '—' : `${toPersianDigits(bodyComp.bodyFatPct)}٪`}
                     </span>
                   </div>
                   <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
@@ -501,45 +490,83 @@ export default function ProgressPhotosReviewSection({
               </div>
             )}
 
+            {/* Inputs the Jackson-Pollock formula needs but the dossier does not have yet */}
+            {(traineeAge == null || !traineeGender) && (
+              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2 text-[11px] text-[var(--label-2)]">
+                <div className="font-bold">برای محاسبه چربی‌سنجی، فرمول به دو ورودی نیاز دارد:</div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span>{traineeAge == null ? 'سن شاگرد ثبت نشده است.' : `سن: ${toPersianDigits(traineeAge)} سال`}</span>
+                  {traineeAge == null && (
+                    <span className="text-[var(--label-3)]">آن را در پروفایل شاگرد وارد کنید.</span>
+                  )}
+                </div>
+                {!traineeGender && (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span>جنسیت:</span>
+                    <div className="dossier-nav" role="group" aria-label="جنسیت برای فرمول کالیپر">
+                      {[
+                        { id: 'male', label: 'مرد' },
+                        { id: 'female', label: 'زن' },
+                      ].map(g => (
+                        <button
+                          key={g.id}
+                          type="button"
+                          onClick={() => setGenderChoice(g.id)}
+                          aria-current={genderChoice === g.id ? 'true' : undefined}
+                          className={`dossier-chip${genderChoice === g.id ? ' is-active' : ''}`}
+                        >
+                          {g.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* 4 Body Composition Metric Badges */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-start">
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
                 <div className="text-[11px] font-bold text-[var(--label-3)]">درصد چربی بدنی (Body Fat)</div>
                 <div className="text-xl font-black font-mono text-purple-600 dark:text-purple-400 mt-1">
-                  ٪{toPersianDigits(bodyComp.bodyFatPct)}
+                  {bodyComp.bodyFatPct == null ? '—' : `٪${toPersianDigits(bodyComp.bodyFatPct)}`}
                 </div>
                 <div className="text-[10px] text-[var(--label-3)] mt-0.5">
-                  فرمول کالیپر ۳ نقطه‌ای
+                  {bodyComp.bodyFatPct == null ? 'کالیپر ثبت نشده' : 'فرمول کالیپر ۳ نقطه‌ای'}
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
                 <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">توده عضلانی خالص (LBM)</div>
                 <div className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">
-                  {toPersianDigits(bodyComp.lbmKg)} <span className="text-xs font-normal text-[var(--label-3)]">kg</span>
+                  {mdash(bodyComp.lbmKg, 'kg')}
                 </div>
                 <div className="text-[10px] text-[var(--label-3)] mt-0.5">
-                  وزن بدون احتساب چربی
+                  {bodyComp.lbmKg == null ? NOT_LOGGED : 'وزن بدون احتساب چربی'}
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
                 <div className="text-[11px] font-bold text-amber-600 dark:text-amber-400">وزن کل بافت چربی</div>
                 <div className="text-xl font-black font-mono text-amber-600 dark:text-amber-400 mt-1">
-                  {toPersianDigits(bodyComp.fatMassKg)} <span className="text-xs font-normal text-[var(--label-3)]">kg</span>
+                  {mdash(bodyComp.fatMassKg, 'kg')}
                 </div>
                 <div className="text-[10px] text-[var(--label-3)] mt-0.5">
-                  کل ذخیره آدیپوز بدن
+                  {bodyComp.fatMassKg == null ? NOT_LOGGED : 'کل ذخیره آدیپوز بدن'}
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
                 <div className="text-[11px] font-bold text-blue-600 dark:text-blue-400">نسبت کمر به باسن (WHR)</div>
                 <div className="text-xl font-black font-mono text-blue-600 dark:text-blue-400 mt-1">
-                  {toPersianDigits(whrResult.ratio)}
+                  {whrResult.ratio == null ? '—' : toPersianDigits(whrResult.ratio)}
                 </div>
-                <div className="text-[10px] text-[var(--label-3)] mt-0.5 truncate">
-                  {whrResult.isOptimal ? '✅ سلامت قلبی-متابولیک' : '⚠️ تجمع چربی احشایی'}
+                <div className={`text-[10px] mt-0.5 truncate ${whrResult.isOptimal == null ? 'text-[var(--label-3)]' : whrResult.isOptimal ? 'text-[var(--label-3)]' : 'font-bold text-[var(--amber)]'}`}>
+                  {whrResult.isOptimal == null
+                    ? 'دور کمر و باسن ثبت نشده'
+                    : whrResult.isOptimal
+                    ? 'سلامت قلبی-متابولیک'
+                    : 'تجمع چربی احشایی'}
                 </div>
               </div>
             </div>
@@ -572,31 +599,32 @@ export default function ProgressPhotosReviewSection({
                   placeholder="وزن به کیلوگرم (مثلاً ۷۸.۵)"
                   value={newWeight}
                   onChange={e => setNewWeight(e.target.value)}
-                  className="px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-mono font-bold w-48 focus:outline-none"
+                  className="px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-mono font-bold w-full sm:w-48 focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="یادداشت (مثلاً ناشتا پس از بیدار شدن)"
                   value={newWeightNote}
                   onChange={e => setNewWeightNote(e.target.value)}
-                  className="px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] flex-1 min-w-[180px] focus:outline-none"
+                  className="px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] flex-1 min-w-[140px] sm:min-w-[180px] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleSaveWeighIn}
-                  className="px-4 py-1.5 rounded-xl bg-orange-600 text-white font-black cursor-pointer hover:bg-orange-500 shadow-2xs"
+                  className="px-4 py-1.5 rounded-xl bg-[var(--label)] text-[var(--surface)] font-black cursor-pointer hover:opacity-90 transition-opacity"
                 >
                   ذخیره در پرونده
                 </button>
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
-              {(bodyweightLogs.length > 0 ? bodyweightLogs : [
-                { d: '1405-01-20', w: 78.5, note: 'توزین صبحگاهی' },
-                { d: '1405-01-10', w: 79.2, note: 'پایان هفته دوم' },
-                { d: '1404-12-25', w: 80.4, note: 'شروع دوره' },
-              ]).slice(0, 8).map((log, idx) => (
+            {bodyweightLogs.length === 0 ? (
+              <div className="p-4 rounded-xl bg-[var(--surface-2)] border border-dashed border-[var(--sep)] text-center text-xs text-[var(--label-3)]">
+                هنوز توزینی برای این شاگرد ثبت نشده است.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+                {bodyweightLogs.slice(0, 8).map((log, idx) => (
                 <div key={idx} className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-center justify-between text-xs">
                   <div>
                     <div className="font-mono text-[11px] text-[var(--label-3)]">{log.d}</div>
@@ -606,8 +634,9 @@ export default function ProgressPhotosReviewSection({
                     {toPersianDigits(log.w)} <span className="text-[10px] font-normal text-[var(--label-3)]">kg</span>
                   </div>
                 </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Circumference Measurements (Chest, Waist, Hip, Arm, Thigh) */}
@@ -673,7 +702,7 @@ export default function ProgressPhotosReviewSection({
                   <button
                     type="button"
                     onClick={handleSaveMeasurement}
-                    className="px-4 py-1.5 rounded-xl bg-orange-600 text-white font-black cursor-pointer hover:bg-orange-500 shadow-2xs"
+                    className="px-4 py-1.5 rounded-xl bg-[var(--label)] text-[var(--surface)] font-black cursor-pointer hover:opacity-90 transition-opacity"
                   >
                     ذخیره اندازه‌ها در پروفایل
                   </button>
@@ -682,27 +711,30 @@ export default function ProgressPhotosReviewSection({
             )}
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                <div className="text-[11px] font-bold text-[var(--label-3)]">دور سینه</div>
-                <div className="text-lg font-black font-mono text-[var(--label)] mt-1">۱۰۴ <span className="text-[10px] text-[var(--label-3)]">cm</span></div>
-              </div>
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                <div className="text-[11px] font-bold text-[var(--label-3)]">دور کمر</div>
-                <div className="text-lg font-black font-mono text-[var(--label)] mt-1">۸۱ <span className="text-[10px] text-[var(--label-3)]">cm</span></div>
-              </div>
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                <div className="text-[11px] font-bold text-[var(--label-3)]">دور باسن</div>
-                <div className="text-lg font-black font-mono text-[var(--label)] mt-1">۹۶ <span className="text-[10px] text-[var(--label-3)]">cm</span></div>
-              </div>
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                <div className="text-[11px] font-bold text-[var(--label-3)]">دور بازو</div>
-                <div className="text-lg font-black font-mono text-[var(--label)] mt-1">۳۹.۵ <span className="text-[10px] text-[var(--label-3)]">cm</span></div>
-              </div>
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                <div className="text-[11px] font-bold text-[var(--label-3)]">دور ران</div>
-                <div className="text-lg font-black font-mono text-[var(--label)] mt-1">۶۰.۵ <span className="text-[10px] text-[var(--label-3)]">cm</span></div>
-              </div>
+              {[
+                { label: 'دور سینه', key: 'chest', draft: newChest },
+                { label: 'دور کمر', key: 'waist', draft: newWaist },
+                { label: 'دور باسن', key: 'hip', draft: newHip },
+                { label: 'دور بازو', key: 'arm', draft: newArm },
+                { label: 'دور ران', key: 'thigh', draft: newThigh },
+              ].map(size => {
+                const value = num(size.draft) ?? num(latestMeasurement?.[size.key])
+                return (
+                  <div key={size.key} className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+                    <div className="text-[11px] font-bold text-[var(--label-3)]">{size.label}</div>
+                    <div className={`text-lg font-black font-mono mt-1 ${value == null ? 'text-[var(--label-3)]' : 'text-[var(--label)]'}`}>
+                      {mdash(value, 'cm')}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
+
+            {!latestMeasurement && (
+              <p className="text-[11px] text-[var(--label-3)] m-0">
+                اندازه‌های دور عضلات از آخرین ثبت‌شده نمایش داده می‌شود؛ هنوز سایزی برای این شاگرد ثبت نشده است.
+              </p>
+            )}
           </div>
         </div>
       )}

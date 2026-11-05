@@ -83,7 +83,7 @@ export function getRpTier(sets) {
     id: 'mrv',
     label: 'خطر بیش‌تمرینی (MRV)',
     sub: '۱۹+ ست (آستانه فرسایش)',
-    color: 'text-rose-600 dark:text-rose-400 bg-rose-500/15 border-rose-500/30 animate-pulse',
+    color: 'text-rose-600 dark:text-rose-400 bg-rose-500/15 border-rose-500/30',
     dotColor: '#f43f5e',
     badge: 'هشدار MRV',
   }
@@ -163,6 +163,9 @@ export default function TraineeMuscleAnalyticsSection({
     if (ham === 0) return quad > 0 ? '–' : '۱.۰۰'
     return (quad / ham).toFixed(2)
   }, [activeLoad])
+
+  const isPushPullBalanced = Number(pushPullRatio) >= 0.85 && Number(pushPullRatio) <= 1.15
+  const isQuadHamBalanced = Number(quadHamstringRatio) >= 1.2 && Number(quadHamstringRatio) <= 1.7
 
   // 5. Systemic Fatigue & Recovery Capacity Index
   const fatigueIndex = useMemo(() => {
@@ -381,10 +384,8 @@ export default function TraineeMuscleAnalyticsSection({
             <div className="text-xl font-black font-mono text-blue-600 dark:text-blue-400 mt-1">
               {pushPullRatio === '–' ? '–' : `${toPersianDigits(pushPullRatio)} : ۱`}
             </div>
-            <div className="text-[10px] text-[var(--label-3)] mt-0.5">
-              {Number(pushPullRatio) >= 0.85 && Number(pushPullRatio) <= 1.15
-                ? '✅ بالانس شانه ایده‌آل'
-                : '⚠️ نیازمند تعادل پشت/سینه'}
+            <div className={`text-[10px] mt-0.5 ${isPushPullBalanced ? 'text-[var(--label-3)]' : 'font-bold text-[var(--amber)]'}`}>
+              {isPushPullBalanced ? 'بالانس شانه ایده‌آل' : 'نیازمند تعادل پشت/سینه'}
             </div>
           </div>
 
@@ -394,10 +395,8 @@ export default function TraineeMuscleAnalyticsSection({
             <div className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">
               {quadHamstringRatio === '–' ? '–' : `${toPersianDigits(quadHamstringRatio)} : ۱`}
             </div>
-            <div className="text-[10px] text-[var(--label-3)] mt-0.5">
-              {Number(quadHamstringRatio) >= 1.2 && Number(quadHamstringRatio) <= 1.7
-                ? '✅ ایمنی رباط ACL زانو'
-                : '⚠️ عدم تعادل کشش زانو'}
+            <div className={`text-[10px] mt-0.5 ${isQuadHamBalanced ? 'text-[var(--label-3)]' : 'font-bold text-[var(--amber)]'}`}>
+              {isQuadHamBalanced ? 'ایمنی رباط ACL زانو' : 'عدم تعادل کشش زانو'}
             </div>
           </div>
 
@@ -558,7 +557,7 @@ export default function TraineeMuscleAnalyticsSection({
         {/* Left Column: Interactive BodyMap Heatmap */}
         <div className="lg:col-span-5 p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex flex-col justify-between space-y-3">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between flex-wrap gap-1 mb-2">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-extrabold text-[var(--label)]">نقشه آناتومیک عضلانی</span>
                 {selectedMuscle && (
@@ -567,16 +566,16 @@ export default function TraineeMuscleAnalyticsSection({
                   </span>
                 )}
               </div>
-              <span className="text-[10px] text-[var(--label-3)]">برای فیلتر روی هر عضله کلیک کنید</span>
+              <span className="hidden text-[10px] text-[var(--label-3)] sm:block">برای فیلتر روی هر عضله کلیک کنید</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--surface-2)]/50 border border-[var(--sep)] flex items-center justify-center min-h-[310px]">
+            <div className="p-3 rounded-xl bg-[var(--surface-2)]/50 border border-[var(--sep)] flex items-center justify-center min-h-[260px] sm:min-h-[310px]">
               <BodyMap
                 load={activeLoad}
                 body={body}
                 selected={selectedMuscle}
                 onMuscle={slug => setSelectedMuscle(prev => prev === slug ? null : slug)}
-                className="tappable max-w-[280px] w-full"
+                className="tappable w-full sm:max-w-[280px]"
               />
             </div>
           </div>
@@ -609,8 +608,8 @@ export default function TraineeMuscleAnalyticsSection({
             )}
           </div>
 
-          {/* Table */}
-          <div className="overflow-x-auto rounded-xl border border-[var(--sep)]">
+          {/* Table (desktop) */}
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--sep)]">
             <table className="w-full text-xs text-start border-collapse">
               <thead>
                 <tr className="bg-[var(--surface-2)] text-[var(--label-3)] border-b border-[var(--sep)] font-bold text-[11px]">
@@ -687,6 +686,14 @@ export default function TraineeMuscleAnalyticsSection({
             </table>
           </div>
 
+          <MuscleVolumeCards
+            muscles={displayedMuscles}
+            activeLoad={activeLoad}
+            maxMuscleSets={maxMuscleSets}
+            selectedMuscle={selectedMuscle}
+            onSelect={m => setSelectedMuscle(prev => (prev === m ? null : m))}
+          />
+
           {filteredMuscles.length > 8 && (
             <div className="text-center pt-1">
               <button
@@ -738,6 +745,66 @@ export default function TraineeMuscleAnalyticsSection({
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+function MuscleVolumeCards({
+  muscles,
+  activeLoad,
+  maxMuscleSets,
+  selectedMuscle,
+  onSelect,
+}) {
+  return (
+    <div className="space-y-2 md:hidden">
+      {muscles.map(m => {
+        const sets = Math.round((activeLoad[m] || 0) * 10) / 10
+        const tier = getRpTier(sets)
+        const pctOfMax = Math.round((sets / maxMuscleSets) * 100)
+        const isSel = selectedMuscle === m
+
+        return (
+          <button
+            key={m}
+            type="button"
+            onClick={() => onSelect(m)}
+            aria-pressed={isSel}
+            className={`w-full text-start p-3 rounded-xl border transition-colors ${
+              isSel ? 'bg-purple-500/15 border-purple-500/30' : 'bg-[var(--surface-2)] border-[var(--sep)]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: tier.dotColor }} />
+                <span className="font-bold text-[var(--label)] truncate">{t(MUSCLE_NAME[m])}</span>
+              </span>
+              <span className="shrink-0 font-mono font-black text-[var(--label)]">
+                {toPersianDigits(sets)} <span className="text-[10px] font-normal text-[var(--label-3)]">ست</span>
+              </span>
+            </div>
+
+            <div className="mt-2 h-2 rounded-full bg-[var(--surface-3)] overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${pctOfMax}%`, backgroundColor: tier.dotColor }}
+              />
+            </div>
+
+            <div className="mt-2">
+              <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-full border ${tier.color}`}>
+                {tier.badge}
+              </span>
+            </div>
+          </button>
+        )
+      })}
+
+      {muscles.length === 0 && (
+        <div className="p-4 text-center text-xs text-[var(--label-3)] rounded-xl border border-dashed border-[var(--sep)]">
+          عضله‌ای با این فیلتر در برنامه ثبت نشده است.
+        </div>
+      )}
     </div>
   )
 }

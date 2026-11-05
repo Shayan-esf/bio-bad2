@@ -1,187 +1,147 @@
-import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { TRAINER_KPI_STATS } from '@data/coaching/trainer-defaults.js'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 
-/**
- * CoachKpiRibbon — Ever Health Luminescent Telemetry Ribbon
- * High-precision coaching retention & KPI hub with atmospheric glows,
- * CardIcon squircles, native Persian typography, and micro-interactions.
- */
-export default function CoachKpiRibbon({ stats = TRAINER_KPI_STATS }) {
-  const activeStats = stats || TRAINER_KPI_STATS
-
-  const cards = [
-    {
-      id: 'active_trainees',
-      label: 'شاگردان فعال و تحت‌نظر',
-      value: toPersianDigits(activeStats.activeTrainees),
-      unit: 'نفر',
-      sub: `${toPersianDigits(activeStats.vipPrivateTrainees)} خصوصی VIP • ${toPersianDigits(activeStats.semiPrivateTrainees)} نیمه‌خصوصی`,
-      icon: 'users',
-      tone: 'amber',
-      accentColor: 'var(--amber, #f59e0b)',
-      trend: '+۱۲٪ این ماه',
-      trendType: 'positive',
-    },
-    {
-      id: 'retention',
-      label: 'نرخ ماندگاری و وفاداری',
-      value: `${toPersianDigits(activeStats.retentionRatePct)}٪`,
-      unit: '',
-      sub: 'شاخص وفاداری و استمرار عالی',
-      icon: 'shield',
-      tone: 'mint',
-      accentColor: 'var(--green, #10b981)',
-      trend: '+۴.۲٪ عالی',
-      trendType: 'positive',
-    },
-    {
-      id: 'churn_rate',
-      label: 'ریزش و هشدار انصراف',
-      value: `${toPersianDigits(activeStats.churnRatePct)}٪`,
-      unit: '',
-      sub: `${toPersianDigits(activeStats.atRiskTraineesCount)} شاگرد در خطر ترک (>۷ روز)`,
-      icon: 'warning',
-      tone: 'rose',
-      accentColor: 'var(--red, #ef4444)',
-      trend: '-۱.۵٪ بهبود',
-      trendType: 'positive_inverse',
-    },
-    {
-      id: 'classes',
-      label: 'سانس‌های کلاسی امروز',
-      value: toPersianDigits(activeStats.todayClasses || activeStats.todayClassesCount || 3),
-      unit: 'کلاس',
-      sub: '۲ سالن بدنسازی و کراس‌فیت',
-      icon: 'dumbbell',
-      tone: 'blue',
-      accentColor: 'var(--teal, #0284c7)',
-      trend: 'ظرفیت تکمیل',
-      trendType: 'neutral',
-    },
-    {
-      id: 'renewals',
-      label: 'نیازمند تمدید و بازبینی',
-      value: toPersianDigits(activeStats.pendingPlanUpdates || activeStats.pendingRenewalsCount || 4),
-      unit: 'پرونده',
-      sub: 'پایان سهمیه جلسات یا دوره',
-      icon: 'clock',
-      tone: 'peach',
-      accentColor: '#f97316',
-      trend: 'اقدام فوری',
-      trendType: 'warning',
-    },
-    {
-      id: 'adherence',
-      label: 'پایبندی و ثبت تمرین',
-      value: `${toPersianDigits(activeStats.adherenceRate || activeStats.averageAdherencePct || 89)}٪`,
-      unit: '',
-      sub: `${toPersianDigits(activeStats.weeklyCheckIns || activeStats.weeklyCheckinsCompleted || 38)} چک‌این ورزشی هفتگی`,
-      icon: 'checkCircle',
-      tone: 'purple',
-      accentColor: '#8b5cf6',
-      trend: '+۸٪ صعودی',
-      trendType: 'positive',
-    },
-  ]
-
-  return (
-    <section className="space-y-3 mb-6" aria-label="خلاصه شاخص‌های عملکرد مربی">
-      {/* 1. Ribbon Header with Live Telemetry Pulse & Total Sessions Badge */}
-      <div className="flex items-center justify-between px-1 flex-wrap gap-2.5">
-        <div className="flex items-center gap-2.5">
-          <div className="relative flex items-center justify-center">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.7)]" />
-            <span className="absolute w-4 h-4 rounded-full bg-emerald-500/35 animate-ping pointer-events-none" />
-          </div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xs sm:text-sm font-black text-[var(--label)] m-0 tracking-tight">
-              داشبورد تحلیلی و مانیتورینگ عملکرد مربی
-            </h2>
-            <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              همگام‌سازی زنده
-            </span>
-          </div>
-        </div>
-
-        {/* Total Sessions In Rotation Badge */}
-        <div className="flex items-center gap-2 text-xs">
-          <div className="px-3 py-1 rounded-xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex items-center gap-2 font-bold text-[var(--label-2)]">
-            <span className="text-[11px] text-[var(--label-3)]">کل جلسات در گردش:</span>
-            <span className="font-extrabold text-[var(--label)] text-xs tabular-nums">
-              {toPersianDigits(activeStats.totalSessionsRemaining || 142)} جلسه
-            </span>
-          </div>
-        </div>
+function Tile({
+  metricKey,
+  label,
+  value,
+  unit,
+  sub,
+  icon,
+  attention = false,
+  muted = false,
+  onInspect,
+}) {
+  const content = (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-[11px] font-bold text-[var(--label-2)]" title={label}>
+          {label}
+        </span>
+        <Icon
+          name={icon}
+          size={15}
+          className={attention ? 'shrink-0 text-amber-500' : 'shrink-0 text-[var(--label-3)]'}
+        />
       </div>
 
-      {/* 2. Responsive Telemetry Metric Tiles */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3">
-        {cards.map(card => {
-          const isWarning = card.trendType === 'warning'
-          const isPositive = card.trendType === 'positive' || card.trendType === 'positive_inverse'
+      <div className="mt-2 flex items-baseline gap-1">
+        <span
+          className={`coach-stat__value ${muted ? 'text-[var(--label-2)]' : ''} ${
+            attention ? 'text-amber-600 dark:text-amber-400' : ''
+          }`}
+        >
+          {toPersianDigits(value)}
+        </span>
+        {unit && <span className="text-[10.5px] font-bold text-[var(--label-3)]">{unit}</span>}
+      </div>
 
-          return (
-            <motion.div
-              key={card.id}
-              whileHover={{ y: -2 }}
-              transition={{ type: 'spring', stiffness: 450, damping: 28 }}
-              className="relative overflow-hidden rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between transition-all bg-[var(--surface)] border border-[var(--sep)] shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_22px_rgba(0,0,0,0.06)] hover:border-[var(--sep-2)]"
-              style={{
-                backgroundImage: `radial-gradient(circle at 100% 0%, color-mix(in srgb, ${card.accentColor} 8%, transparent) 0%, transparent 70%)`,
-              }}
-            >
-              {/* Top Row: Squircle CardIcon + Refined Trend Chip */}
-              <div className="flex items-center justify-between gap-1 mb-2.5">
-                <CardIcon
-                  name={card.icon}
-                  tone={card.tone}
-                  size="sm"
-                />
+      {sub && (
+        <p className="m-0 mt-1.5 truncate text-[10.5px] font-medium text-[var(--label-3)]" title={sub}>
+          {sub}
+        </p>
+      )}
+    </>
+  )
 
-                <span
-                  className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-1 border shrink-0 ${
-                    isWarning
-                      ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/25'
-                      : isPositive
-                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-                      : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
-                  }`}
-                >
-                  {isPositive && <Icon name="trendingUp" size={10} />}
-                  {isWarning && <Icon name="warning" size={10} />}
-                  <span>{card.trend}</span>
-                </span>
-              </div>
+  if (!onInspect) return <div className="coach-stat">{content}</div>
 
-              {/* Middle: Label & Hero Metric */}
-              <div className="flex flex-col">
-                <span className="text-[11px] font-bold text-[var(--label-2)] leading-snug line-clamp-1 block" title={card.label}>
-                  {card.label}
-                </span>
+  return (
+    <button
+      type="button"
+      className="coach-stat coach-stat--action"
+      aria-haspopup="dialog"
+      aria-label={`توضیح شاخص ${label}`}
+      onClick={() => onInspect({ key: metricKey, label, value, unit, sub, icon })}
+    >
+      {content}
+    </button>
+  )
+}
 
-                <div className="mt-1.5 flex items-baseline gap-1" dir="rtl">
-                  <span className="text-[22px] sm:text-[24px] font-black tabular-nums tracking-tight text-[var(--label)] leading-none">
-                    {card.value}
-                  </span>
-                  {card.unit && (
-                    <span className="text-[11px] font-bold text-[var(--label-3)]">
-                      {card.unit}
-                    </span>
-                  )}
-                </div>
+export default function CoachKpiRibbon({ stats = {}, onInspect }) {
+  const s = stats || {}
+  const activeTrainees = s.activeTrainees || 0
+  const atRisk = s.atRisk || 0
+  const pendingCheckins = s.pendingCheckins || 0
+  const expiringPlans = s.expiringPlans || 0
+  const classes = s.classes || 0
+  const pendingRequests = s.pendingRequests || 0
 
-                {/* Bottom Context / Subtitle */}
-                <p className="text-[10px] font-medium text-[var(--label-3)] mt-2 pt-1.5 border-t border-[var(--sep)] line-clamp-1 leading-tight m-0" title={card.sub}>
-                  {card.sub}
-                </p>
-              </div>
-            </motion.div>
-          )
-        })}
+  return (
+    <section className="space-y-3" aria-label="شاخص‌های زنده پنل مربی">
+      <div className="flex flex-wrap items-end justify-between gap-2 px-0.5">
+        <div>
+          <h2 className="coach-section-title">شاخص‌های زنده</h2>
+          <p className="coach-section-sub">تصویر امروز از شاگردان، کلاس‌ها و صف درخواست‌ها</p>
+        </div>
+        <span className="text-[10.5px] font-bold text-[var(--label-3)]">
+          {toPersianDigits(s.totalSessionsRemaining || 0)} جلسه در گردش
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <Tile
+          metricKey="activeTrainees"
+          label="شاگردان فعال"
+          value={activeTrainees}
+          unit="نفر"
+          sub={`${toPersianDigits(s.privateTrainees || 0)} خصوصی · ${toPersianDigits(
+            s.semiPrivateTrainees || 0
+          )} نیمه‌خصوصی`}
+          icon="users"
+          onInspect={onInspect}
+        />
+        <Tile
+          metricKey="atRisk"
+          label="در خطر ریزش"
+          value={atRisk}
+          unit="نفر"
+          sub={atRisk > 0 ? 'نیازمند پیگیری امروز' : 'کسی در خطر نیست'}
+          icon="warning"
+          attention={atRisk > 0}
+          onInspect={onInspect}
+        />
+        <Tile
+          metricKey="pendingCheckins"
+          label="ارزیابی معلق"
+          value={pendingCheckins}
+          unit="مورد"
+          sub={pendingCheckins > 0 ? 'منتظر فیدبک مربی' : 'همه پاسخ داده شده'}
+          icon="clipboard"
+          attention={pendingCheckins > 0}
+          onInspect={onInspect}
+        />
+        <Tile
+          metricKey="expiringPlans"
+          label="تمدید و سهمیه"
+          value={expiringPlans}
+          unit="پرونده"
+          sub={expiringPlans > 0 ? 'نزدیک پایان دوره' : 'همه دوره‌ها معتبر'}
+          icon="timer"
+          attention={expiringPlans > 0}
+          onInspect={onInspect}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        <Tile
+          metricKey="classes"
+          label="کلاس‌های در جریان"
+          value={classes}
+          unit="کلاس"
+          icon="dumbbell"
+          onInspect={onInspect}
+        />
+        <Tile
+          metricKey="pendingRequests"
+          label="درخواست‌های جدید"
+          value={pendingRequests}
+          unit="درخواست"
+          icon="bell"
+          attention={pendingRequests > 0}
+          onInspect={onInspect}
+        />
       </div>
     </section>
   )

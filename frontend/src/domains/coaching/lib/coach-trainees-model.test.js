@@ -117,12 +117,16 @@ describe('plan builders', () => {
 })
 
 describe('trainee factories', () => {
-  it('merges a server trainee over the local copy with defaults first', () => {
+  it('merges a server trainee over the local copy without inventing records', () => {
     const merged = mergeServerTrainee({ name: 'سارا', goal: 'قدرت' }, { id: 'srv_1', phone: '۰۹۱۲' })
     expect(merged).toMatchObject({ id: 'srv_1', name: 'سارا', goal: 'قدرت', phone: '۰۹۱۲' })
     expect(merged.workoutDays).toEqual([])
-    expect(merged.nutrition.targetCalories).toBe(2400)
-    expect(merged.billing.subscriptionStatus).toBe('active')
+    expect(merged.nutrition).toBeUndefined()
+    expect(merged.billing).toBeUndefined()
+    expect(merged.notes.injuries).toBe('')
+
+    const withServerData = mergeServerTrainee({}, { id: 'srv_2', billing: { subscriptionStatus: 'active', monthlyTuitionToman: 900000 } })
+    expect(withServerData.billing).toMatchObject({ subscriptionStatus: 'active', monthlyTuitionToman: 900000 })
   })
 
   it('builds a new trainee from the intake form', () => {
@@ -130,6 +134,20 @@ describe('trainee factories', () => {
     expect(t.id).toMatch(/^tr_\d+$/)
     expect(t).toMatchObject({ name: 'آرمان', initials: 'آر', age: 31, membershipTier: 'private', planStatus: 'active' })
     expect(t.sessionQuota).toMatchObject({ totalPackageSessions: 8, remainingSessions: 8 })
+  })
+
+  it('does not seed measurements, telemetry, prescription or money for a new trainee', () => {
+    const t = makeTrainee({ name: 'ناشناس', age: '', phone: '', goal: '', tier: 'semi_private' })
+    expect(t.age).toBeNull()
+    expect(t.phone).toBe('')
+    expect(t.goal).toBe('')
+    expect(t.biometrics).toEqual({})
+    expect(t.biopadSync).toBeUndefined()
+    expect(t.nutrition).toEqual({})
+    expect(t.billing.receipts).toEqual([])
+    expect(t.billing.monthlyTuitionToman).toBe(0)
+    expect(t.billing.subscriptionStatus).toBe('none')
+    expect(t.sessionQuota).toMatchObject({ totalPackageSessions: 12, remainingSessions: 12 })
   })
 
   it('normalizes supplement rows with defaults', () => {

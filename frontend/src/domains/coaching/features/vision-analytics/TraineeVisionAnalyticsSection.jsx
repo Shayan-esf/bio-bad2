@@ -13,14 +13,32 @@ const FAULT_LABELS = {
   incompleteRom: { title: 'دامنه ناقص حرکت', tone: 'blue', desc: 'رسیدن به انقباض و کشش استاندارد در هر تکرار' },
 }
 
+function measurement(value) {
+  const n = Number(value)
+  return Number.isFinite(n) && n >= 0 ? n : null
+}
+
+// Average only over the logs that actually carry the metric — a missing reading is never
+// padded with a plausible-looking number.
+function averageOf(logs, key) {
+  const values = logs.map(l => measurement(l?.[key])).filter(v => v != null)
+  if (values.length === 0) return null
+  return Math.round(values.reduce((sum, v) => sum + v, 0) / values.length)
+}
+
 export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [exerciseFilter, setExerciseFilter] = useState('all')
 
-  const traineeId = selectedTrainee?.userId || selectedTrainee?.id || 'guest'
+  const traineeId = selectedTrainee?.userId || selectedTrainee?.id
 
   const fetchAnalytics = async () => {
+    if (!traineeId) {
+      setData(null)
+      setLoading(false)
+      return
+    }
     setLoading(true)
     try {
       const res = await api(`/api/vision/analytics?userId=${encodeURIComponent(traineeId)}`)
@@ -61,9 +79,9 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
     return logs.filter(l => l.exerciseId === exerciseFilter)
   }, [logs, exerciseFilter])
 
-  const avgFormScore = summary.averageFormScore ?? (logs.length ? Math.round(logs.reduce((sum, l) => sum + (l.formScore || 85), 0) / logs.length) : null)
-  const avgRomPct = summary.averageRomPct ?? (logs.length ? Math.round(logs.reduce((sum, l) => sum + (l.averageRomPct || 90), 0) / logs.length) : null)
-  const totalReps = summary.totalReps ?? logs.reduce((sum, l) => sum + (l.completedReps || 0), 0)
+  const avgFormScore = summary.averageFormScore ?? averageOf(logs, 'formScore')
+  const avgRomPct = summary.averageRomPct ?? averageOf(logs, 'averageRomPct')
+  const totalReps = summary.totalReps ?? logs.reduce((sum, l) => sum + (measurement(l.completedReps) || 0), 0)
 
   // Fault occurrences
   const faultCounts = useMemo(() => {
@@ -102,12 +120,12 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
               <h3 className="text-base sm:text-lg font-black text-[var(--label)] m-0">
                 آنالیز بینایی ماشین و بیومکانیک حرکت
               </h3>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-teal-500 text-white shadow-xs">
+              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--sep)] text-[var(--label-2)]">
                 AI Vision Coach
               </span>
             </div>
             <p className="text-xs text-[var(--label-2)] mt-0.5 m-0 font-medium">
-              پرونده تله‌متری زوایای مفاصل، دامنه نوسان (ROM) و خطاهای تکنیکی «{selectedTrainee?.name}»
+              پرونده تله‌متری زوایای مفاصل، دامنه نوسان (ROM) و خطاهای تکنیکی «{selectedTrainee?.name || 'این شاگرد'}»
             </p>
           </div>
         </div>
@@ -189,14 +207,14 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
                 >
                   <div>
                     <div className="text-xs font-black text-[var(--label)] flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-[var(--amber)] shrink-0" />
                       <span>{meta.title}</span>
                     </div>
                     <div className="text-[11px] text-[var(--label-2)] mt-1 font-medium leading-relaxed">
                       {meta.desc}
                     </div>
                   </div>
-                  <span className="shrink-0 px-2 py-0.5 rounded-lg bg-red-500/15 text-red-600 dark:text-red-400 font-black text-xs">
+                  <span className="shrink-0 px-2 py-0.5 rounded-lg bg-[color-mix(in_srgb,var(--amber)_16%,transparent)] text-[var(--amber)] font-black text-xs">
                     {toPersianDigits(count)} بار
                   </span>
                 </div>
@@ -239,7 +257,7 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-xs text-start border-collapse">
               <thead>
                 <tr className="border-b border-[var(--sep)] text-[var(--label-3)] font-black text-[11px]">
@@ -256,8 +274,8 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
                 {filteredLogs.map((log, idx) => {
                   const ex = EXIDX[log.exerciseId]
                   const exName = ex ? exerciseNameFor(ex) : log.exerciseId
-                  const formScore = log.formScore ?? Math.round(log.averageRomPct || 85)
-                  const scorePillColor = formScore >= 85 ? 'text-emerald-600 bg-emerald-500/10' : formScore >= 70 ? 'text-amber-600 bg-amber-500/10' : 'text-red-600 bg-red-500/10'
+                  const formScore = measurement(log.formScore)
+                  const scorePillColor = formScoreTone(formScore)
 
                   return (
                     <tr key={log.id || idx} className="hover:bg-[var(--surface)]/50 transition-colors">
@@ -265,24 +283,24 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
                         {exName}
                       </td>
                       <td className="py-2.5 px-3 text-center text-[var(--label-2)] tabular-nums">
-                        ست {toPersianDigits((log.setIndex || 0) + 1)}
+                        {Number.isFinite(log.setIndex) ? `ست ${toPersianDigits(log.setIndex + 1)}` : 'ست —'}
                       </td>
                       <td className="py-2.5 px-3 text-center font-black text-[var(--label)] tabular-nums">
-                        {toPersianDigits(log.completedReps || 0)} / {toPersianDigits(log.targetReps || 10)}
+                        {toPersianDigits(measurement(log.completedReps) ?? '—')} / {toPersianDigits(measurement(log.targetReps) ?? '—')}
                       </td>
                       <td className="py-2.5 px-3 text-center text-teal-600 dark:text-teal-400 font-bold tabular-nums">
-                        {log.averageRomPct ? `${toPersianDigits(Math.round(log.averageRomPct))}٪` : '—'}
+                        {measurement(log.averageRomPct) == null ? '—' : `${toPersianDigits(Math.round(log.averageRomPct))}٪`}
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         <span className={`inline-block px-2 py-0.5 rounded-md font-black tabular-nums ${scorePillColor}`}>
-                          {toPersianDigits(formScore)}٪
+                          {formScore == null ? '—' : `${toPersianDigits(formScore)}٪`}
                         </span>
                       </td>
                       <td className="py-2.5 px-3 text-center text-[var(--label-2)] tabular-nums">
-                        {log.tempo ? `${log.tempo.eccentric || 2}s / ${log.tempo.concentric || 1}s` : '—'}
+                        {tempoLabel(log.tempo)}
                       </td>
                       <td className="py-2.5 px-3 text-end text-[var(--label-3)] text-[10.5px] tabular-nums whitespace-nowrap">
-                        {log.createdAt ? fmtDate(log.createdAt.slice(0, 10)) : 'امروز'}
+                        {log.createdAt ? fmtDate(log.createdAt.slice(0, 10)) : 'بدون تاریخ'}
                       </td>
                     </tr>
                   )
@@ -291,7 +309,66 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
             </table>
           </div>
         )}
+
+        {filteredLogs.length > 0 && <SetLogCards logs={filteredLogs} />}
       </div>
+    </div>
+  )
+}
+
+function formScoreTone(score) {
+  if (score == null) return 'text-[var(--label-3)] bg-[var(--surface-3)]'
+  if (score >= 85) return 'text-emerald-600 bg-emerald-500/10'
+  if (score >= 70) return 'text-amber-600 bg-amber-500/10'
+  return 'text-red-600 bg-red-500/10'
+}
+
+function tempoLabel(tempo) {
+  if (!tempo) return 'تمپو —'
+  const e = measurement(tempo.eccentric)
+  const c = measurement(tempo.concentric)
+  if (e == null && c == null) return 'تمپو —'
+  return `${e == null ? '—' : `${toPersianDigits(e)}s`} / ${c == null ? '—' : `${toPersianDigits(c)}s`}`
+}
+
+function SetLogCards({ logs }) {
+  return (
+    <div className="space-y-2 md:hidden">
+      {logs.map((log, idx) => {
+        const ex = EXIDX[log.exerciseId]
+        const exName = ex ? exerciseNameFor(ex) : log.exerciseId
+        const formScore = measurement(log.formScore)
+
+        return (
+          <div
+            key={log.id || idx}
+            className="p-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] space-y-2"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-black text-[var(--label)] leading-relaxed">{exName}</span>
+              <span className="shrink-0 text-[10.5px] text-[var(--label-3)] tabular-nums">
+                {Number.isFinite(log.setIndex) ? `ست ${toPersianDigits(log.setIndex + 1)}` : 'ست —'} ·{' '}
+                {log.createdAt ? fmtDate(log.createdAt.slice(0, 10)) : 'بدون تاریخ'}
+              </span>
+            </div>
+
+            <div className="flex items-center flex-wrap gap-1.5 text-[11px] font-mono">
+              <span className="px-2 py-0.5 rounded-lg bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label)]">
+                {toPersianDigits(measurement(log.completedReps) ?? '—')} / {toPersianDigits(measurement(log.targetReps) ?? '—')} تکرار
+              </span>
+              <span className="px-2 py-0.5 rounded-lg bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)]">
+                ROM {measurement(log.averageRomPct) == null ? '—' : `${toPersianDigits(Math.round(log.averageRomPct))}٪`}
+              </span>
+              <span className="px-2 py-0.5 rounded-lg bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)]">
+                {tempoLabel(log.tempo)}
+              </span>
+              <span className={`px-2 py-0.5 rounded-lg font-black ${formScoreTone(formScore)}`}>
+                {formScore == null ? '—' : `${toPersianDigits(formScore)}٪`}
+              </span>
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }

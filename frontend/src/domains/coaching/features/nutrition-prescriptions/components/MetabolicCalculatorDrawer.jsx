@@ -68,7 +68,7 @@ export default function MetabolicCalculatorDrawer({
           <input
             type="number"
             value={calcWeight}
-            onChange={e => setCalcWeight(Number(e.target.value) || 75)}
+            onChange={e => setCalcWeight(e.target.value)}
             className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-[var(--label)] text-center text-xs"
           />
         </div>
@@ -78,7 +78,7 @@ export default function MetabolicCalculatorDrawer({
           <input
             type="number"
             value={calcHeight}
-            onChange={e => setCalcHeight(Number(e.target.value) || 178)}
+            onChange={e => setCalcHeight(e.target.value)}
             className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-[var(--label)] text-center text-xs"
           />
         </div>
@@ -88,7 +88,7 @@ export default function MetabolicCalculatorDrawer({
           <input
             type="number"
             value={calcAge}
-            onChange={e => setCalcAge(Number(e.target.value) || 26)}
+            onChange={e => setCalcAge(e.target.value)}
             className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-[var(--label)] text-center text-xs"
           />
         </div>
@@ -100,6 +100,7 @@ export default function MetabolicCalculatorDrawer({
             onChange={e => setCalcGender(e.target.value)}
             className="w-full px-2 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs font-bold"
           >
+            <option value="">انتخاب کنید</option>
             <option value="male">مرد</option>
             <option value="female">زن</option>
           </select>
@@ -142,19 +143,19 @@ export default function MetabolicCalculatorDrawer({
           <div>
             <span className="text-[10px] text-[var(--label-3)]">متابولیسم پایه (BMR):</span>
             <span className="font-mono font-black text-sm text-[var(--label)] ms-1.5">
-              {toPersianDigits(metabolicResults.bmr)} kcal
+              {metabolicResults?.bmr == null ? '\u2014' : toPersianDigits(metabolicResults.bmr)} kcal
             </span>
           </div>
           <div>
             <span className="text-[10px] text-[var(--label-3)]">کالری نگهداری (TDEE):</span>
             <span className="font-mono font-black text-sm text-[var(--label)] ms-1.5">
-              {toPersianDigits(metabolicResults.tdee)} kcal
+              {metabolicResults?.tdee == null ? '\u2014' : toPersianDigits(metabolicResults.tdee)} kcal
             </span>
           </div>
           <div>
             <span className="text-[10px] font-bold text-emerald-600">کالری هدف محاسبه‌شده:</span>
             <span className="font-mono font-black text-sm text-emerald-600 ms-1.5">
-              {toPersianDigits(metabolicResults.targetKcal)} kcal
+              {metabolicResults?.targetKcal == null ? '\u2014' : toPersianDigits(metabolicResults.targetKcal)} kcal
             </span>
           </div>
         </div>
@@ -162,6 +163,7 @@ export default function MetabolicCalculatorDrawer({
         <button
           type="button"
           onClick={onApplyResults}
+          disabled={!metabolicResults}
           className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs cursor-pointer shadow-xs"
         >
           اعمال این کالری به عنوان تارگت رژیم

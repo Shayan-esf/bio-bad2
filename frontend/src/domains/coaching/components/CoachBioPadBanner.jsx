@@ -20,7 +20,12 @@ import {
 
 export { AVAILABLE_METRIC_CARDS }
 
-export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) {
+const NOT_LOGGED = 'ثبت نشده'
+const dash = v => (v == null ? '—' : toPersianDigits(v))
+const pctOf = (value, baseline) =>
+  value == null || !baseline ? 0 : Math.min(100, Math.round((value / baseline) * 100))
+
+export default function CoachBioPadBanner({ selectedTrainee }) {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
 
@@ -124,14 +129,10 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
     healthConfig,
   })
 
-  const needsDeload = recoveryData.score < 65
+  const needsDeload = recoveryData.score != null && recoveryData.score < 65
 
   return (
-    <div className="p-3.5 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-[var(--surface-card)] to-[var(--surface-subcard)] border border-emerald-500/25 shadow-sm space-y-4 relative overflow-hidden text-start">
-      {/* Background atmospheric glow */}
-      <div className="absolute top-0 end-0 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 start-0 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="p-3.5 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4 relative text-start">
       {/* Top Header */}
       <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2.5 relative z-10">
         <div className="flex items-center gap-3 min-w-0">
@@ -143,7 +144,7 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
               </h3>
               {isConnected ? (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   <span>داده‌های زنده Health Connect</span>
                 </span>
               ) : (
@@ -161,29 +162,14 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
 
         {/* Action Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          {needsDeload && (
-            <button
-              type="button"
-              onClick={onTriggerDeload}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/35 hover:bg-rose-500/25 cursor-pointer transition-colors animate-pulse"
-              title="هشدار خستگی شدید و افت آمادگی خودمختار"
-            >
-              <Icon name="zap" size={13} className="text-rose-500" />
-              <span>دی‌لود فوری</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => setShowSettings(!showSettings)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-              showSettings
-                ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
-                : 'bg-[var(--surface-2)] text-[var(--label)] border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5'
-            }`}
+            aria-expanded={showSettings}
+            className={`dossier-chip${showSettings ? ' is-active' : ''}`}
             title="انتخاب کارت‌های تلمتری نمایشی"
           >
-            <Icon name="gear" size={14} className={showSettings ? 'text-white' : 'text-[var(--label-2)]'} />
+            <Icon name="gear" size={14} />
             <span>شخصی‌سازی کارت‌ها</span>
           </button>
         </div>
@@ -191,7 +177,7 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
 
       {/* Settings Customization Drawer */}
       {showSettings && (
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface)] border border-emerald-500/30 shadow-lg space-y-3 relative z-20 transition-all">
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] shadow-xs space-y-3 relative z-20 transition-all">
           <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5 flex-wrap gap-2">
             <div>
               <h4 className="text-xs sm:text-sm font-bold text-[var(--label)] m-0 flex items-center gap-1.5">
@@ -281,29 +267,29 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
               <div className="flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl sm:text-2xl font-black font-mono text-[var(--label)] tracking-tight">
-                    {toPersianDigits(sleepData.hours)}
+                    {dash(sleepData.hours)}
                   </span>
                   <span className="text-xs font-semibold text-[var(--label-3)]">ساعت</span>
                 </div>
 
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
-                  امتیاز ٪{toPersianDigits(sleepData.score)}
+                  {sleepData.score == null ? NOT_LOGGED : `امتیاز ٪${toPersianDigits(sleepData.score)}`}
                 </span>
               </div>
 
               {/* Progress bar to 8 hours baseline */}
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500"
-                  style={{ width: `${Math.min(100, Math.round((sleepData.mins / 480) * 100))}%` }}
+                  className="h-full rounded-full bg-blue-500"
+                  style={{ width: `${pctOf(sleepData.mins, 480)}%` }}
                 />
               </div>
             </div>
 
             {/* Footer Stats */}
             <div className="pt-2 border-t border-[var(--sep)]/60 flex items-center justify-between text-[10.5px] text-[var(--label-3)]">
-              <span>خواب عمیق: {toPersianDigits(Math.floor(sleepData.deepMins / 60))}:{toPersianDigits(String(sleepData.deepMins % 60).padStart(2, '0'))}</span>
-              <span>REM: {toPersianDigits(sleepData.remMins)} د</span>
+              <span>خواب عمیق: {sleepData.deepMins == null ? NOT_LOGGED : `${toPersianDigits(Math.floor(sleepData.deepMins / 60))}:${toPersianDigits(String(sleepData.deepMins % 60).padStart(2, '0'))}`}</span>
+              <span>REM: {sleepData.remMins == null ? NOT_LOGGED : `${toPersianDigits(sleepData.remMins)} د`}</span>
             </div>
           </div>
         )}
@@ -329,31 +315,31 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
               <div className="flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl sm:text-2xl font-black font-mono text-[var(--label)] tracking-tight">
-                    {toPersianDigits(hydrationData.consumedLiters)}
+                    {dash(hydrationData.consumedLiters)}
                   </span>
                   <span className="text-xs font-semibold text-[var(--label-3)]">
-                    از {toPersianDigits(hydrationData.targetLiters)} لیتر
+                    {hydrationData.targetLiters == null ? '' : `از ${toPersianDigits(hydrationData.targetLiters)} لیتر`}
                   </span>
                 </div>
 
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shrink-0">
-                  ٪{toPersianDigits(hydrationData.pct)} هدف
+                  {hydrationData.pct == null ? NOT_LOGGED : `٪${toPersianDigits(hydrationData.pct)} هدف`}
                 </span>
               </div>
 
               {/* Liquid hydration bar */}
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-500"
-                  style={{ width: `${hydrationData.pct}%` }}
+                  className="h-full rounded-full bg-cyan-500"
+                  style={{ width: `${hydrationData.pct ?? 0}%` }}
                 />
               </div>
             </div>
 
             {/* Footer Stats */}
             <div className="pt-2 border-t border-[var(--sep)]/60 flex items-center justify-between text-[10.5px] text-[var(--label-3)]">
-              <span>{toPersianDigits(hydrationData.glasses)} لیوان استاندارد</span>
-              <span>هدف: {toPersianDigits(hydrationData.targetLiters)} لیتر</span>
+              <span>لیوان: {dash(hydrationData.glasses)}</span>
+              <span>هدف: {dash(hydrationData.targetLiters)} لیتر</span>
             </div>
           </div>
         )}
@@ -381,7 +367,7 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
                   <span className={`text-xl sm:text-2xl font-black font-mono tracking-tight ${
                     needsDeload ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
                   }`}>
-                    ٪{toPersianDigits(recoveryData.score)}
+                    {recoveryData.score == null ? '—' : `٪${toPersianDigits(recoveryData.score)}`}
                   </span>
                   <span className="text-xs font-semibold text-[var(--label-3)]">شارژ ریکاوری</span>
                 </div>
@@ -400,18 +386,18 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
                 <div
                   className={`h-full rounded-full ${
                     needsDeload
-                      ? 'bg-gradient-to-r from-rose-500 to-amber-500'
-                      : 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                      ? 'bg-rose-500'
+                      : 'bg-emerald-500'
                   }`}
-                  style={{ width: `${Math.max(10, Math.min(100, recoveryData.score))}%` }}
+                  style={{ width: `${recoveryData.score == null ? 0 : Math.max(10, Math.min(100, recoveryData.score))}%` }}
                 />
               </div>
             </div>
 
             {/* Footer Stats */}
             <div className="pt-2 border-t border-[var(--sep)]/60 flex items-center justify-between text-[10.5px] text-[var(--label-3)]">
-              <span>HRV: {toPersianDigits(recoveryData.hrvMs)} ms</span>
-              <span>{needsDeload ? 'نیازمند استراحت' : 'آمادگی عصبی کامل'}</span>
+              <span>HRV: {recoveryData.hrvMs == null ? NOT_LOGGED : `${toPersianDigits(recoveryData.hrvMs)} ms`}</span>
+              <span>{recoveryData.score == null ? 'شارژ ریکاوری ثبت نشده است' : needsDeload ? 'نیازمند استراحت' : 'آمادگی عصبی کامل'}</span>
             </div>
           </div>
         )}
@@ -437,29 +423,29 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
               <div className="flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl sm:text-2xl font-black font-mono text-[var(--label)] tracking-tight">
-                    {toPersianDigits(bodyCompData.weightKg)}
+                    {dash(bodyCompData.weightKg)}
                   </span>
                   <span className="text-xs font-semibold text-[var(--label-3)]">کیلوگرم</span>
                 </div>
 
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-                  BMI: {toPersianDigits(bodyCompData.bmi)}
+                  BMI: {dash(bodyCompData.bmi)}
                 </span>
               </div>
 
               {/* Body fat meter */}
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500"
-                  style={{ width: `${Math.min(100, Math.round((bodyCompData.bodyFatPct / 30) * 100))}%` }}
+                  className="h-full rounded-full bg-emerald-500"
+                  style={{ width: `${pctOf(bodyCompData.bodyFatPct, 30)}%` }}
                 />
               </div>
             </div>
 
             {/* Footer Stats */}
             <div className="pt-2 border-t border-[var(--sep)]/60 flex items-center justify-between text-[10.5px] text-[var(--label-3)]">
-              <span>قد: {toPersianDigits(bodyCompData.heightCm)} س‌م</span>
-              <span>چربی: ٪{toPersianDigits(bodyCompData.bodyFatPct)}</span>
+              <span>قد: {dash(bodyCompData.heightCm)} س‌م</span>
+              <span>چربی: {bodyCompData.bodyFatPct == null ? NOT_LOGGED : `٪${toPersianDigits(bodyCompData.bodyFatPct)}`}</span>
             </div>
           </div>
         )}
@@ -485,7 +471,7 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
               <div className="flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl sm:text-2xl font-black font-mono text-rose-600 dark:text-rose-400 tracking-tight">
-                    {toPersianDigits(heartRateData.rhr)}
+                    {dash(heartRateData.rhr)}
                   </span>
                   <span className="text-xs font-semibold text-[var(--label-3)]">BPM</span>
                 </div>
@@ -497,16 +483,16 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
 
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-500"
-                  style={{ width: `${Math.min(100, Math.round((heartRateData.rhr / 100) * 100))}%` }}
+                  className="h-full rounded-full bg-rose-500"
+                  style={{ width: `${pctOf(heartRateData.rhr, 100)}%` }}
                 />
               </div>
             </div>
 
             {/* Footer Stats */}
             <div className="pt-2 border-t border-[var(--sep)]/60 flex items-center justify-between text-[10.5px] text-[var(--label-3)]">
-              <span>لحظه‌ای: {toPersianDigits(heartRateData.current)} BPM</span>
-              <span>سطح قلبی پایدار</span>
+              <span>لحظه‌ای: {heartRateData.current == null ? NOT_LOGGED : `${toPersianDigits(heartRateData.current)} BPM`}</span>
+              <span>{heartRateData.rhr == null ? 'ضربان استراحتی ثبت نشده است' : 'ضربان استراحت ثبت‌شده'}</span>
             </div>
           </div>
         )}
@@ -532,28 +518,28 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
               <div className="flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl sm:text-2xl font-black font-mono text-amber-600 dark:text-amber-400 tracking-tight">
-                    {toPersianDigits(stepsData.steps.toLocaleString())}
+                    {stepsData.steps == null ? '—' : toPersianDigits(stepsData.steps.toLocaleString())}
                   </span>
                   <span className="text-xs font-semibold text-[var(--label-3)]">گام</span>
                 </div>
 
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
-                  ٪{toPersianDigits(stepsData.pct)}
+                  {stepsData.pct == null ? NOT_LOGGED : `٪${toPersianDigits(stepsData.pct)}`}
                 </span>
               </div>
 
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500"
-                  style={{ width: `${stepsData.pct}%` }}
+                  className="h-full rounded-full bg-amber-500"
+                  style={{ width: `${stepsData.pct ?? 0}%` }}
                 />
               </div>
             </div>
 
             {/* Footer Stats */}
             <div className="pt-2 border-t border-[var(--sep)]/60 flex items-center justify-between text-[10.5px] text-[var(--label-3)]">
-              <span>{toPersianDigits(stepsData.distanceKm)} کیلومتر</span>
-              <span>{toPersianDigits(stepsData.activeCalories)} کالری فعال</span>
+              <span>{dash(stepsData.distanceKm)} کیلومتر</span>
+              <span>{dash(stepsData.activeCalories)} کالری فعال</span>
             </div>
           </div>
         )}
@@ -590,13 +576,13 @@ export default function CoachBioPadBanner({ selectedTrainee, onTriggerDeload }) 
               </div>
 
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
-                <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-600 w-3/4" />
+                <div className="h-full rounded-full bg-orange-500 w-3/4" />
               </div>
             </div>
 
             {/* Footer Stats */}
             <div className="pt-2 border-t border-[var(--sep)]/60 flex items-center justify-between text-[10.5px] text-[var(--label-3)]">
-              <span>ساعت خواب: {toPersianDigits(caffeineData.sleepHourStr)}</span>
+              <span>ساعت خواب: {caffeineData.sleepHourStr || NOT_LOGGED}</span>
               <span>قطع مصرف در عصر</span>
             </div>
           </div>

@@ -22,6 +22,9 @@ export const STANDARD_EXERCISES_CATALOG = [
   { id: '0662', nameFa: 'شنا سوئدی استاندارد', nameEn: 'Push-up', muscle: 'سینه', eq: 'وزن بدن', cat: 'calisthenics' },
   { id: '0663', nameFa: 'شنا دست جمع (الماسی)', nameEn: 'Diamond Push-up', muscle: 'پشت بازو / سینه', eq: 'وزن بدن', cat: 'calisthenics' },
   { id: '1030', nameFa: 'دستگاه پروانه (پک دک)', nameEn: 'Pec Deck Fly', muscle: 'سینه', eq: 'دستگاه', cat: 'strength' },
+  { id: '0757', nameFa: 'پرس بالا سینه اسمیت', nameEn: 'Smith Incline Bench Press', muscle: 'بالا سینه', eq: 'اسمیت', cat: 'strength' },
+  { id: '0576', nameFa: 'پرس سینه دستگاه', nameEn: 'Lever Chest Press', muscle: 'سینه', eq: 'دستگاه', cat: 'strength' },
+  { id: '0009', nameFa: 'دیپ سینه دستگاه کمکی', nameEn: 'Assisted Chest Dip', muscle: 'سینه', eq: 'دستگاه', cat: 'strength' },
 
   // زیربغل و پشت (Back)
   { id: '0027', nameFa: 'زیربغل هالتر خم', nameEn: 'Barbell Bent Over Row', muscle: 'زیربغل و پشت', eq: 'هالتر', cat: 'strength' },
@@ -35,6 +38,7 @@ export const STANDARD_EXERCISES_CATALOG = [
   { id: '1349', nameFa: 'زیربغل تی‌بار', nameEn: 'T-Bar Row', muscle: 'زیربغل', eq: 'دستگاه / هالتر', cat: 'strength' },
   { id: '0095', nameFa: 'شراگ هالتر ایستاده (کول)', nameEn: 'Barbell Shrug', muscle: 'کول و تراپز', eq: 'هالتر', cat: 'strength' },
   { id: '0499', nameFa: 'زیربغل استرالیایی (اینورتد رو)', nameEn: 'Inverted Row', muscle: 'پشت', eq: 'وزن بدن', cat: 'calisthenics' },
+  { id: '0199', nameFa: 'پول‌آور سیم‌کش (دست صاف)', nameEn: 'Cable Straight-Arm Pullover', muscle: 'زیربغل', eq: 'سیم‌کش', cat: 'strength' },
 
   // پا و باسن (Legs & Glutes)
   { id: '0043', nameFa: 'اسکوات با هالتر از پشت', nameEn: 'Barbell Full Squat', muscle: 'چهارسر و باسن', eq: 'هالتر', cat: 'strength' },
@@ -67,6 +71,7 @@ export const STANDARD_EXERCISES_CATALOG = [
   { id: '1605', nameFa: 'پشت بازو سیم‌کش طناب', nameEn: 'Cable Triceps Pushdown (Rope)', muscle: 'پشت بازو', eq: 'سیم‌کش', cat: 'strength' },
   { id: '0860', nameFa: 'پشت بازو سیم‌کش با میله صاف', nameEn: 'Cable Triceps Pushdown (Bar)', muscle: 'پشت بازو', eq: 'سیم‌کش', cat: 'strength' },
   { id: '0052', nameFa: 'پشت بازو هالتر خوابیده (فرانسوی)', nameEn: 'Barbell Lying Triceps Extension', muscle: 'پشت بازو', eq: 'هالتر', cat: 'strength' },
+  { id: '1723', nameFa: 'پشت بازو سیم‌کش تک دست', nameEn: 'Cable One-Arm Triceps Pushdown', muscle: 'پشت بازو', eq: 'سیم‌کش', cat: 'strength' },
 
   // شکم و میان‌تنه (Abs & Core)
   { id: '0001', nameFa: 'کرانچ روی زمین', nameEn: 'Crunch', muscle: 'راست شکمی', eq: 'وزن بدن', cat: 'strength' },
@@ -74,6 +79,8 @@ export const STANDARD_EXERCISES_CATALOG = [
   { id: '0463', nameFa: 'پلنک ایستا روی ساعد', nameEn: 'Front Plank', muscle: 'کل میان‌تنه', eq: 'وزن بدن', cat: 'isometric' },
   { id: '0003', nameFa: 'کرانچ دوچرخه (ایربایک)', nameEn: 'Air Bicycle Crunch', muscle: 'مورب شکمی', eq: 'وزن بدن', cat: 'strength' },
   { id: '1247', nameFa: 'چرخش روسی با وزنه', nameEn: 'Russian Twist', muscle: 'مورب شکمی', eq: 'وزن بدن / دمبل', cat: 'strength' },
+  { id: '0242', nameFa: 'کرانچ سیم‌کش با طناب', nameEn: 'Cable Crunch', muscle: 'راست شکمی', eq: 'سیم‌کش', cat: 'strength' },
+  { id: '8194', nameFa: 'زیر شکم خوابیده زانو خم', nameEn: 'Lying Knee Raise', muscle: 'زیر شکم', eq: 'وزن بدن', cat: 'calisthenics' },
 
   // تحرک‌پذیری و کشش (Mobility)
   { id: '4365', nameFa: 'کشش گربه گاو یوگا', nameEn: 'Cat Cow Pose', muscle: 'ستون فقرات و کمر', eq: 'وزن بدن', cat: 'mobility' },
@@ -81,7 +88,11 @@ export const STANDARD_EXERCISES_CATALOG = [
   { id: '4512', nameFa: 'کشش عضلات نزدیک‌کننده و کشاله', nameEn: 'Adductor Stretch', muscle: 'داخل ران', eq: 'وزن بدن', cat: 'stretching' },
   { id: '1777', nameFa: 'کشش سینه و دست بالای سر', nameEn: 'Overhead Chest Stretch', muscle: 'سینه و کتف', eq: 'وزن بدن', cat: 'stretching' },
   { id: '1980', nameFa: 'کشش سرشانه ضربدری جلو سینه', nameEn: 'Cross Body Shoulder Stretch', muscle: 'سرشانه', eq: 'وزن بدن', cat: 'stretching' },
-  { id: '6121', nameFa: 'پیچش ستون فقرات نشسته', nameEn: 'Seated Spine Twist', muscle: 'ستون فقرات', eq: 'وزن بدن', cat: 'yoga' }
+  { id: '6121', nameFa: 'پیچش ستون فقرات نشسته', nameEn: 'Seated Spine Twist', muscle: 'ستون فقرات', eq: 'وزن بدن', cat: 'yoga' },
+
+  // هوازی (Cardio)
+  { id: '2141', nameFa: 'الپتیکال', nameEn: 'Elliptical Cross Trainer', muscle: 'کل بدن', eq: 'دستگاه', cat: 'cardio' },
+  { id: '3666', nameFa: 'تردمیل روی شیب', nameEn: 'Incline Treadmill Walk', muscle: 'پا و قلب', eq: 'تردمیل', cat: 'cardio' }
 ]
 
 /**
@@ -295,19 +306,32 @@ const DAY_MAP = {
   'جمعه': 5, 'fri': 5, 'friday': 5, '5': 5
 }
 
+/* The table the text parser reads a written note against. `normalizeFa` in that parser has
+   already turned a zero-width non-joiner into a space, so every written-together word here is
+   matched with `\s*`: «سیم‌کش», «سیم کش» and «سيم كش» reach it as the same two words. Specific
+   names sit above the general ones they contain — «پرس سینه دستگاه» is a machine press, not a
+   barbell press, and the first matching rule wins. */
 export const CANONICAL_KEYWORD_RULES = [
   // سینه
+  { pattern: /بالا\s*سینه.*اسمیت|اسمیت.*بالا\s*سینه/i, id: '0757' },
   { pattern: /بالا\s*سینه.*دمبل|دمبل.*بالا\s*سینه/i, id: '0314' },
   { pattern: /بالا\s*سینه.*هالتر|هالتر.*بالا\s*سینه/i, id: '0047' },
-  { pattern: /زیر\s*سینه.*هالتر|هالتر.*زیر\s*سینه/i, id: '0033' },
+  { pattern: /پرس\s*سینه.*اسمیت|اسمیت.*پرس\s*سینه/i, id: '0748' },
+  { pattern: /پرس\s*سینه.*(?:دستگاه|سیم\s*کش)/i, id: '0576' },
+  // «نیمه پایین» alone is also how people describe a half rep, so the rule needs the press around it.
+  { pattern: /(?:پرس|سینه).*نیمه\s*پایین|پرس\s*نیمه|زیر\s*سینه/i, id: '0033' },
   { pattern: /پرس\s*سینه.*دمبل|سینه.*دمبل/i, id: '0289' },
+  // «دمبل جفت» is the pair pressed together, a dumbbell bench press with a squeeze.
+  { pattern: /دمبل\s*جفت|جفت\s*دمبل/i, id: '0289' },
   { pattern: /پرس\s*سینه.*هالتر|پرس\s*سینه|bench\s*press/i, id: '0025' },
   { pattern: /قفسه.*سینه.*دمبل|فلای.*دمبل|dumbbell\s*fly/i, id: '0308' },
   { pattern: /کراس\s*اوور|کراس\s*آور|قفسه.*سیم|cable\s*fly/i, id: '0171' },
+  { pattern: /کراس/i, id: '0171' },
   { pattern: /پک\s*دک|پروانه.*دستگاه|pec\s*deck/i, id: '1030' },
   { pattern: /شنا.*الماسی|شنا.*دست\s*جمع|diamond\s*push/i, id: '0663' },
-  { pattern: /شنا.*سوئدی|شنا\b|push[\s-]?up/i, id: '0662' },
-  { pattern: /دیپ|پارالل|dips?/i, id: '0251' },
+  { pattern: /شنا.*سوئدی|شنا|push[\s-]?up/i, id: '0662' },
+  { pattern: /دیپ.*دستگاه|دستگاه.*دیپ|assisted.*dip/i, id: '0009' },
+  { pattern: /دیپ|پارالل|موازی|dips?/i, id: '0251' },
 
   // پا و باسن
   { pattern: /اسکوات.*جلو|اسکات.*جلو|front\s*squat/i, id: '0042' },
@@ -315,7 +339,7 @@ export const CANONICAL_KEYWORD_RULES = [
   { pattern: /ایر\s*اسکوات|اسکوات.*وزن\s*بدن|air\s*squat/i, id: '3948' },
   { pattern: /پرس\s*پا|leg\s*press/i, id: '0739' },
   { pattern: /جلو\s*پا|leg\s*extension/i, id: '0585' },
-  { pattern: /پشت\s*پا.*خوابیده|پشت\s*پا.*دستگاه|پشت\s*پا\b|leg\s*curl/i, id: '0586' },
+  { pattern: /پشت\s*پا.*خوابیده|پشت\s*پا.*دستگاه|پشت\s*پا|leg\s*curl/i, id: '0586' },
   { pattern: /لانج|لانژ|lunge/i, id: '0543' },
   { pattern: /هیپ\s*تراست|hip\s*thrust/i, id: '0442' },
   { pattern: /ساق\s*پا.*نشسته|seated\s*calf/i, id: '1371' },
@@ -325,23 +349,27 @@ export const CANONICAL_KEYWORD_RULES = [
   // پشت و زیربغل
   { pattern: /ددلیفت.*رومانیایی|romanian\s*deadlift|rdl/i, id: '0085' },
   { pattern: /ددلیفت|deadlift/i, id: '0032' },
-  { pattern: /زیربغل.*دمبل.*خم|دمبل.*خم|dumbbell.*row/i, id: '0293' },
-  { pattern: /زیربغل.*هالتر.*خم|هالتر.*خم|bent\s*over\s*row|barbell.*row/i, id: '0027' },
-  { pattern: /لت|سیم‌?کش.*بالا|زیربغل.*سیم‌?کش|lat\s*pulldown/i, id: '0150' },
+  { pattern: /پول\s*آور|pull\s*over|pullover/i, id: '0199' },
+  // «اچ» is the H-bar row people write for the T-bar handle.
+  { pattern: /زیر\s*بغل.*اچ|اچ\s*بار|h\s*bar/i, id: '1349' },
+  { pattern: /زیر\s*بغل.*تک\s*دست|یک\s*دست.*به\s*پهلو|one\s*arm.*row/i, id: '0293' },
+  { pattern: /زیر\s*بغل.*دمبل.*خم|دمبل.*خم|dumbbell.*row/i, id: '0293' },
+  { pattern: /زیر\s*بغل.*هالتر.*خم|هالتر.*خم|bent\s*over\s*row|barbell.*row/i, id: '0027' },
+  { pattern: /لت|سیم\s*کش.*بالا|زیر\s*بغل.*سیم\s*کش|lat\s*pulldown/i, id: '0150' },
   { pattern: /قایقی|روئینگ|seated\s*row/i, id: '0861' },
-  { pattern: /تی‌?بار|t-?bar/i, id: '1349' },
+  { pattern: /تی\s*بار|t-?bar/i, id: '1349' },
   { pattern: /شراگ|کول|shrug/i, id: '0095' },
-  { pattern: /بارفیکس.*مچ\s*برعکس|چین‌?آپ|chin[\s-]?up/i, id: '0253' },
-  { pattern: /بارفیکس|پول‌?آپ|pull[\s-]?up/i, id: '0652' },
-  { pattern: /اینورتد\s*رو|زیربغل.*استرالیایی|inverted\s*row/i, id: '0499' },
+  { pattern: /بارفیکس.*مچ\s*برعکس|چین\s*آپ|chin[\s-]?up/i, id: '0253' },
+  { pattern: /بارفیکس|پول\s*آپ|pull[\s-]?up/i, id: '0652' },
+  { pattern: /اینورتد\s*رو|زیر\s*بغل.*استرالیایی|inverted\s*row/i, id: '0499' },
 
   // سرشانه
   { pattern: /نظامی|پرس\s*سرشانه.*هالتر|military\s*press/i, id: '1162' },
   { pattern: /پرس\s*سرشانه.*دمبل|سرشانه.*دمبل|shoulder\s*press/i, id: '0405' },
   { pattern: /نشر.*جانب|نشر.*بغل|lateral\s*raise/i, id: '0334' },
   { pattern: /نشر.*خم|نشر.*پشت|rear\s*lateral|rear\s*delt/i, id: '0310' },
-  { pattern: /فیس\s*پول|فیس‌?پول|face\s*pull/i, id: '11060' },
-  { pattern: /پایک\s*پوش‌?آپ|شنا.*پایپ|pike\s*push/i, id: '0655' },
+  { pattern: /فیس\s*پول|face\s*pull/i, id: '11060' },
+  { pattern: /پایک\s*پوش\s*آپ|شنا.*پایپ|pike\s*push/i, id: '0655' },
 
   // بازو
   { pattern: /جلو\s*بازو.*چکشی|hammer\s*curl/i, id: '0313' },
@@ -350,12 +378,15 @@ export const CANONICAL_KEYWORD_RULES = [
   { pattern: /جلو\s*بازو.*دمبل|dumbbell.*curl/i, id: '0294' },
   { pattern: /جلو\s*بازو|biceps?\s*curl/i, id: '0031' },
   { pattern: /پشت\s*بازو.*هالتر|فرانسوی|skull\s*crusher/i, id: '0052' },
-  { pattern: /پشت\s*بازو.*طناب|پشت\s*بازو.*سیم‌?کش|triceps?\s*pushdown/i, id: '1605' },
+  { pattern: /پشت\s*بازو.*تک\s*دست|one\s*arm.*pushdown/i, id: '1723' },
+  { pattern: /پشت\s*بازو.*طناب|پشت\s*بازو.*سیم\s*کش|triceps?\s*pushdown/i, id: '1605' },
   { pattern: /پشت\s*بازو|triceps?/i, id: '1605' },
 
   // شکم
   { pattern: /پلنک|پلانک|plank/i, id: '0463' },
+  { pattern: /زیر\s*شکم.*خوابیده/i, id: '8194' },
   { pattern: /زیر\s*شکم|پا.*آویزان|hanging\s*leg\s*raise/i, id: '0011' },
+  { pattern: /طناب.*سیم\s*کش|سیم\s*کش.*طناب|rope\s*crunch|cable\s*crunch/i, id: '0242' },
   { pattern: /ایربایک|دوچرخه.*شکم|bicycle\s*crunch/i, id: '0003' },
   { pattern: /چرخش\s*روسی|russian\s*twist/i, id: '1247' },
   { pattern: /کرانچ|دراز\s*و\s*نشست|crunch|sit[\s-]?up/i, id: '0001' },
@@ -363,7 +394,12 @@ export const CANONICAL_KEYWORD_RULES = [
   // موبیلیتی
   { pattern: /گربه\s*گاو|cat\s*cow/i, id: '4365' },
   { pattern: /۹۰[\s-]۹۰|90[\s-]90/i, id: '6560' },
-  { pattern: /نزدیک‌?کننده|کشاله|adductor/i, id: '4512' }
+  { pattern: /نزدیک\s*کننده|کشاله|adductor/i, id: '4512' },
+
+  // هوازی
+  { pattern: /تردمیل.*شیب|شیب.*تردمیل|incline.*treadmill/i, id: '3666' },
+  { pattern: /تردمیل|treadmill/i, id: '2197' },
+  { pattern: /الپتیکال|الیپتیکال|elliptical/i, id: '2141' },
 ]
 
 /**

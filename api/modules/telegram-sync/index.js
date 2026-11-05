@@ -13,7 +13,7 @@
  * touches the environment — that file is the one window onto it.
  */
 
-import { createSnapshotPusher, createSnapshotBuilder, createGymFanout } from './push.js'
+import { createSnapshotPusher, createSnapshotBuilder, createGymFanout, traineesOf, resolveCoach } from './push.js'
 import { telegramSyncRoutes as routes } from './routes.js'
 
 // Filled by the factory below, during the server's route merge.
