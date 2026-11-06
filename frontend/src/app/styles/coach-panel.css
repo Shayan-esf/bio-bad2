@@ -1065,6 +1065,49 @@ body.is-coach-panel #app {
   font-size: 12px;
 }
 
+/* ---- dossier tab bar ----
+
+   On a phone the rail of primary sections overflows its row by roughly 300px and its scrollbar is
+   hidden, so the chip that opens the remaining nine sections sat off-screen and was never found.
+   It lives outside the scroller now, and the selected chip takes the accent tint because the
+   surface-on-surface difference was not readable at arm's length. */
+.dossier-nav--tabs {
+  flex-wrap: nowrap;
+}
+
+.dossier-nav--tabs > .dossier-rail {
+  flex: 0 1 auto;
+  width: auto;
+}
+
+.dossier-nav--tabs > .dossier-rail > .dossier-chip.is-active {
+  background: color-mix(in srgb, var(--acc) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--acc) 34%, var(--sep));
+  color: var(--acc);
+}
+
+.dossier-all-chip {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding-inline: 10px;
+  white-space: nowrap;
+  font-size: 12px;
+  border-color: var(--acc-line);
+  background: var(--surface);
+}
+
+.dossier-all-chip__count {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: var(--acc-soft);
+  color: var(--acc);
+  font-size: 10.5px;
+  font-weight: 900;
+  text-align: center;
+}
+
 /* ---- grouped metric tiles ---- */
 
 .dossier-tiles {

@@ -33,6 +33,7 @@ const render = (dossierSubTab = 'summary') =>
   act(() => root.render(<DossierSubTabsBar dossierSubTab={dossierSubTab} setDossierSubTab={setDossierSubTab} />))
 
 const chipByText = text => [...container.querySelectorAll('.dossier-chip')].find(b => b.textContent.includes(text))
+const moreChip = () => container.querySelector('.dossier-all-chip')
 const sheetRoot = renderSheet => {
   const host = document.createElement('div')
   const mounted = createRoot(host)
@@ -57,6 +58,28 @@ describe('DossierSubTabsBar', () => {
     expect(chipByText('همه بخش‌ها').getAttribute('aria-haspopup')).toBe('dialog')
   })
 
+  it('keeps the door to the rest of the dossier outside the scroller and counts what is behind it', () => {
+    render()
+
+    const more = moreChip()
+    expect(more.closest('.dossier-rail')).toBeNull()
+    expect(more.textContent).toContain('۱۴')
+    expect(more.getAttribute('aria-label')).toBe('همه ۱۴ بخش پرونده')
+  })
+
+  it('pulls an off-row primary section into view when it becomes the active one', () => {
+    render()
+
+    const rail = container.querySelector('.dossier-rail')
+    const scrollBy = vi.fn()
+    rail.scrollBy = scrollBy
+    rail.getBoundingClientRect = () => ({ left: 140, right: 390 })
+    container.querySelector('[data-dossier-tab="nutrition_rx"]').getBoundingClientRect = () => ({ left: 20, right: 128 })
+
+    render('nutrition_rx')
+    expect(scrollBy).toHaveBeenCalledWith({ left: -120, behavior: 'smooth' })
+  })
+
   it('marks the active section without a helper sentence', () => {
     render('nutrition_rx')
 
@@ -74,7 +97,7 @@ describe('DossierSubTabsBar', () => {
   it('folds an off-row section into the all-sections chip and keeps the place visible', () => {
     render('muscle_analytics')
 
-    const all = chipByText('همه بخش‌ها')
+    const all = moreChip()
     expect(all.className).toContain('is-active')
     expect(all.textContent).toContain('آنالیز عضلانی')
     expect(all.getAttribute('aria-haspopup')).toBe('dialog')
@@ -82,7 +105,7 @@ describe('DossierSubTabsBar', () => {
 
   it('opens the grouped sheet and selects from it', () => {
     render()
-    act(() => chipByText('همه بخش‌ها').click())
+    act(() => moreChip().click())
 
     expect(mocks.openSheet).toHaveBeenCalledTimes(1)
     const [renderSheet, options] = mocks.openSheet.mock.calls[0]
