@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '@shared/api/api.js'
+import { confirmSheet } from '@app/sheets.jsx'
 
 export function useChangelogDirectory({ toast }) {
   const [changelogs, setChangelogs] = useState([])
@@ -24,18 +25,25 @@ export function useChangelogDirectory({ toast }) {
     loadChangelogs()
   }, [])
 
-  const handleDelete = async (id, ver) => {
-    if (!window.confirm(`آیا از حذف اطلاعات نسخه ${ver} اطمینان دارید؟`)) return
-    try {
-      await api('/api/admin/changelog/delete', {
-        method: 'POST',
-        body: JSON.stringify({ id }),
-      })
-      toast(`نسخه ${ver} حذف شد.`)
-      loadChangelogs()
-    } catch (err) {
-      toast(err.message || 'خطا در حذف نسخه')
-    }
+  const handleDelete = (id, ver) => {
+    confirmSheet({
+      title: 'حذف اطلاعات نسخه',
+      message: `آیا از حذف اطلاعات نسخه ${ver} اطمینان دارید؟`,
+      confirmText: 'حذف',
+      danger: true,
+      onConfirm: async () => {
+        try {
+          await api('/api/admin/changelog/delete', {
+            method: 'POST',
+            body: JSON.stringify({ id }),
+          })
+          toast(`نسخه ${ver} حذف شد.`)
+          loadChangelogs()
+        } catch (err) {
+          toast(err.message || 'خطا در حذف نسخه')
+        }
+      },
+    })
   }
 
   const handleToggleActive = async (item) => {

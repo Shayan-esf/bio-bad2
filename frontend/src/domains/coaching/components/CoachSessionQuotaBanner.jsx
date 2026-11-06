@@ -1,5 +1,6 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import MetricTile from '@domains/coaching/components/ui/MetricTile.jsx'
 
 const FALLBACK_QUOTA = {
   totalPackageSessions: 0,
@@ -26,37 +27,43 @@ export default function CoachSessionQuotaBanner({ selectedTrainee }) {
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-        {[
-          { label: 'کل پکیج', value: quota.totalPackageSessions, unit: 'جلسه', primary: true },
-          { label: 'استفاده‌شده', value: quota.completedSessions, unit: 'جلسه', primary: true },
-          {
-            label: 'باقیمانده',
-            value: remaining,
-            unit: 'جلسه',
-            primary: true,
-            attention: isCritical,
-          },
-          { label: 'حضور در باشگاه', value: quota.attendedInGymCount || 0, unit: 'بار' },
-          { label: 'چک‌این آنلاین', value: quota.onlineCheckinCount || 0, unit: 'بار' },
-        ].map(tile => (
-          <div key={tile.label} className="coach-stat">
-            <div className="truncate text-[10.5px] font-bold text-[var(--label-3)]" title={tile.label}>
-              {tile.label}
-            </div>
-            <div
-              className={
-                tile.primary
-                  ? `coach-stat__value mt-1${tile.attention ? ' text-[var(--amber)]' : ''}`
-                  : 'mt-1 text-base font-black text-[var(--label-2)]'
-              }
-            >
-              {toPersianDigits(Number(tile.value) || 0)}
-              <span className="ms-1 text-[10px] font-bold text-[var(--label-3)]">{tile.unit}</span>
-            </div>
-          </div>
-        ))}
+      <div className="dossier-tiles">
+        <MetricTile
+          label="کل پکیج"
+          value={toPersianDigits(Number(quota.totalPackageSessions) || 0)}
+          unit="جلسه"
+        />
+        <MetricTile
+          label="استفاده‌شده"
+          value={toPersianDigits(Number(quota.completedSessions) || 0)}
+          unit="جلسه"
+        />
+        <MetricTile
+          label="باقی‌مانده"
+          value={toPersianDigits(remaining)}
+          unit="جلسه"
+          attention={isCritical}
+        />
       </div>
+
+      <details className="dossier-disclosure">
+        <summary>
+          <span>حضور در باشگاه و چک‌این آنلاین</span>
+          <Icon name="chevronDown" size={14} className="icn" />
+        </summary>
+        <div className="dossier-tiles dossier-tiles--2 mt-2">
+          <MetricTile
+            label="حضور در باشگاه"
+            value={toPersianDigits(Number(quota.attendedInGymCount) || 0)}
+            unit="بار"
+          />
+          <MetricTile
+            label="چک‌این آنلاین"
+            value={toPersianDigits(Number(quota.onlineCheckinCount) || 0)}
+            unit="بار"
+          />
+        </div>
+      </details>
     </section>
   )
 }

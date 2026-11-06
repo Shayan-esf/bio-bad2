@@ -3,6 +3,7 @@ import TraineesDirectorySection from '@domains/coaching/features/trainees-direct
 
 export default function CoachStudentsPage({ ct }) {
   const {
+    traineesList,
     filteredTrainees,
     searchQuery,
     setSearchQuery,
@@ -21,7 +22,7 @@ export default function CoachStudentsPage({ ct }) {
   return (
     <TraineesDirectorySection
       filteredTrainees={filteredTrainees}
-      traineesCount={filteredTrainees.length}
+      traineesCount={traineesList.length}
       searchQuery={searchQuery}
       setSearchQuery={setSearchQuery}
       tierFilter={tierFilter}

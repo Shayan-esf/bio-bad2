@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { Button } from '@shared/ui/controls.jsx'
+import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import { fetchCheckins, reviewCheckin, saveCoachDirective } from '../../../today/lib/checkin-api.js'
 import { SLEEP_QUALITY_LABELS } from './constants/checkin-presets.js'
 import DirectiveEditorPanel from './components/DirectiveEditorPanel.jsx'
@@ -121,6 +123,15 @@ export default function TraineeCheckinsSection({
     setReviewSuccessNotice('')
   }, [activeCheckin?.id])
 
+  useEffect(() => {
+    if (!previewPhoto) return
+    const onKey = e => {
+      if (e.key === 'Escape') setPreviewPhoto(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [previewPhoto])
+
   // Save Directive handler
   const handleSaveDirective = async () => {
     if (!traineeUid) return
@@ -196,48 +207,39 @@ export default function TraineeCheckinsSection({
 
 
   return (
-    <div className="space-y-4 font-sans text-start select-text" dir="rtl">
-      {/* 1. Header Card with Directives Trigger */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg border border-blue-500/25">
-              📋
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-black text-[var(--label)] m-0">
-                  پنل تخصصی ارزیابی‌های هفتگی (Weekly Check-in Hub)
-                </h2>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-700 dark:text-blue-300">
-                  شاگرد: {selectedTrainee?.name}
-                </span>
-              </div>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
-                مدیریت ابلاغیه‌ها، تریاژ آسیب، مقایسه تصاویر فیگور و تصمیم‌گیری برنامه
-              </p>
-            </div>
+    <div className="dossier-section-wrap font-sans text-start select-text" dir="rtl">
+      {/* 1. Header: identity → directive → week rail */}
+      <div className="coach-card checkin-head">
+        <div className="checkin-head__row">
+          <span className="checkin-head__icon" aria-hidden="true">
+            <Icon name="clipboard" size={18} />
+          </span>
+          <div className="checkin-head__titles">
+            <h2 className="checkin-head__title">ارزیابی‌های هفتگی</h2>
+            <p className="checkin-head__sub">ابلاغیه، تریاژ آسیب، مقایسه فیگور و تصمیم برنامه</p>
           </div>
+          <StatusPill>{toPersianDigits(checkins.length)} ارزیابی</StatusPill>
+        </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowDirectiveEditor(!showDirectiveEditor)}
-              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-colors shadow-xs"
-            >
-              <span>📢</span>
-              <span>{showDirectiveEditor ? 'بستن فرم ابلاغیه' : 'تنظیم ابلاغیه و تکالیف هفته'}</span>
-            </button>
+        <div className="checkin-head__actions">
+          <Button
+            variant={showDirectiveEditor ? 'tinted' : 'plain'}
+            icon="bell"
+            aria-expanded={showDirectiveEditor}
+            onClick={() => setShowDirectiveEditor(v => !v)}
+          >
+            {showDirectiveEditor ? 'بستن ابلاغیه' : 'ابلاغیه و تکالیف هفته'}
+          </Button>
 
-            <button
-              type="button"
-              onClick={loadTraineeCheckins}
-              className="p-2 rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] border border-[var(--sep)] flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-colors"
-              title="به‌روزرسانی"
-            >
-              <Icon name="refreshCw" size={13} className={isLoading ? 'animate-spin' : ''} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={loadTraineeCheckins}
+            className="checkin-refresh"
+            title="به‌روزرسانی"
+            aria-label="به‌روزرسانی ارزیابی‌ها"
+          >
+            <Icon name="repeat" size={15} className={isLoading ? 'animate-spin' : ''} />
+          </button>
         </div>
 
         {/* Coach Directive Editor (Collapsible) */}
@@ -256,125 +258,111 @@ export default function TraineeCheckinsSection({
 
         {/* Check-ins Timeline Tabs */}
         {checkins.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--sep)]">
-            {checkins.map(chk => {
-              const isSelected = chk.id === selectedCheckinId
-              const isPending = chk.status !== 'reviewed'
+          <div className="checkin-timeline">
+            <div className="dossier-rail" role="group" aria-label="ارزیابی‌های هفتگی">
+              {checkins.map(chk => {
+                const isSelected = chk.id === selectedCheckinId
+                const isPending = chk.status !== 'reviewed'
 
-              return (
-                <button
-                  key={chk.id}
-                  type="button"
-                  onClick={() => setSelectedCheckinId(chk.id)}
-                  aria-current={isSelected ? 'true' : undefined}
-                  className={`dossier-chip${isSelected ? ' is-active' : ''}`}
-                >
-                  <span>{weekLabel(chk)}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-bold ${
-                      isPending
-                        ? 'bg-[color-mix(in_srgb,var(--amber)_18%,transparent)] text-[var(--amber)]'
-                        : 'bg-[var(--surface-3)] text-[var(--label-3)]'
-                    }`}
+                return (
+                  <button
+                    key={chk.id}
+                    type="button"
+                    onClick={() => setSelectedCheckinId(chk.id)}
+                    aria-current={isSelected ? 'true' : undefined}
+                    className={`dossier-chip${isSelected ? ' is-active' : ''}`}
                   >
-                    {isPending ? 'نیازمند بررسی' : 'تایید شده'}
-                  </span>
-                </button>
-              )
-            })}
+                    <span>{weekLabel(chk)}</span>
+                    <StatusPill tone={isPending ? 'amber' : 'ok'}>
+                      {isPending ? 'نیازمند بررسی' : 'تایید شده'}
+                    </StatusPill>
+                  </button>
+                )
+              })}
+            </div>
           </div>
         ) : (
-          <div className="text-xs text-[var(--label-3)] py-4 text-center border-t border-[var(--sep)]">
-            هنوز فرم ارزیابی هفتگی توسط این شاگرد ارسال نشده است.
+          <div className="checkin-empty">
+            <Icon name="history" size={14} />
+            <span>هنوز فرم ارزیابی هفتگی توسط این شاگرد ارسال نشده است.</span>
           </div>
         )}
       </div>
 
       {activeCheckin && (
         <div className="space-y-4">
-          {/* 2. Top Summary & Biometric Delta Strip */}
-          <div className="p-4 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3">
-            <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-[var(--sep)]">
-              <div className="flex items-center gap-2">
-                <span className="font-black text-sm text-[var(--label)]">
-                  {activeCheckin.weekNumber
-                    ? `ارزیابی هفته ${toPersianDigits(activeCheckin.weekNumber)}`
-                    : 'ارزیابی ثبت‌شده'} • {selectedTrainee?.name}
-                </span>
-                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                  activeCheckin.status === 'reviewed'
-                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                }`}>
-                  {activeCheckin.status === 'reviewed' ? '✓ تایید و بازبینی شده' : '⏳ در صف بررسی مربی'}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                {weightDelta !== null && (
-                  <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-lg ${
-                    weightDelta < 0
-                      ? 'bg-emerald-500/15 text-emerald-600'
-                      : weightDelta > 0
-                      ? 'bg-blue-500/15 text-blue-600'
-                      : 'bg-[var(--surface-2)] text-[var(--label-3)]'
-                  }`}>
-                    تغییر وزن: {weightDelta > 0 ? `+${toPersianDigits(weightDelta)}` : toPersianDigits(weightDelta)} kg
-                  </span>
-                )}
-
-                <span className="text-[11px] text-[var(--label-3)] font-mono">
-                  {submittedLabel(activeCheckin.submittedAt)}
-                </span>
-              </div>
+          {/* 2. Week summary & biometric deltas */}
+          <div className="coach-card checkin-summary">
+            <div className="checkin-summary__head">
+              <h3 className="checkin-summary__title">
+                {activeCheckin.weekNumber
+                  ? `ارزیابی هفته ${toPersianDigits(activeCheckin.weekNumber)}`
+                  : 'ارزیابی ثبت‌شده'}
+              </h3>
+              <StatusPill tone={activeCheckin.status === 'reviewed' ? 'ok' : 'amber'}>
+                {activeCheckin.status === 'reviewed' ? 'تایید و بازبینی شده' : 'در صف بررسی مربی'}
+              </StatusPill>
+              <span className="checkin-summary__date">
+                {submittedLabel(activeCheckin.submittedAt)}
+              </span>
             </div>
 
-            {/* Metrics 4-Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="coach-stat space-y-0.5 text-center">
-                <div className="text-[10.5px] text-[var(--label-3)] font-bold">وزن ناشتا</div>
-                <div className={`text-base font-black font-mono ${num(activeCheckin.fastingWeightKg) == null ? 'text-[var(--label-3)]' : 'text-[var(--label)]'}`}>
+            {weightDelta !== null && (
+              <span
+                className={`checkin-delta${
+                  weightDelta < 0 ? ' is-down' : weightDelta > 0 ? ' is-up' : ''
+                }`}
+              >
+                <Icon name="scale" size={13} />
+                تغییر وزن: {weightDelta > 0 ? `+${toPersianDigits(weightDelta)}` : toPersianDigits(weightDelta)} kg
+              </span>
+            )}
+
+            <div className="checkin-stat-grid">
+              <div className="checkin-stat">
+                <div className="checkin-stat__label">وزن ناشتا</div>
+                <div className={`checkin-stat__value${num(activeCheckin.fastingWeightKg) == null ? ' is-empty' : ''}`}>
                   {mdash(activeCheckin.fastingWeightKg, 'kg')}
                 </div>
-                <div className="text-[9.5px] text-[var(--label-3)] font-bold">
+                <div className="checkin-stat__note">
                   {num(activeCheckin.fastingWeightKg) == null ? NOT_LOGGED : 'توزین صبحگاهی'}
                 </div>
               </div>
 
-              <div className="coach-stat space-y-0.5 text-center">
-                <div className="text-[10.5px] text-[var(--label-3)] font-bold">میانگین خواب</div>
-                <div className={`text-base font-black font-mono ${num(activeCheckin.avgSleepHours) == null ? 'text-[var(--label-3)]' : 'text-[var(--label)]'}`}>
+              <div className="checkin-stat">
+                <div className="checkin-stat__label">میانگین خواب</div>
+                <div className={`checkin-stat__value${num(activeCheckin.avgSleepHours) == null ? ' is-empty' : ''}`}>
                   {mdash(activeCheckin.avgSleepHours, 'ساعت')}
                 </div>
-                <div className="text-[9.5px] text-[var(--label-3)] font-bold">
+                <div className="checkin-stat__note">
                   {SLEEP_QUALITY_LABELS[activeCheckin.sleepQuality] || NOT_LOGGED}
                 </div>
               </div>
 
-              <div className="coach-stat space-y-0.5 text-center">
-                <div className="text-[10.5px] text-[var(--label-3)] font-bold">سطح انرژی و ریکاوری</div>
-                <div className="text-base font-black font-mono text-[var(--amber)]">
+              <div className="checkin-stat">
+                <div className="checkin-stat__label">انرژی و ریکاوری</div>
+                <div className="checkin-stat__value is-amber">
                   {pct(activeCheckin.energyLevel) == null
                     ? '—'
                     : `${'★'.repeat(activeCheckin.energyLevel)}${'☆'.repeat(5 - activeCheckin.energyLevel)}`}
                 </div>
-                <div className="text-[9.5px] text-[var(--label-3)]">
+                <div className="checkin-stat__note">
                   {pct(activeCheckin.energyLevel) == null
                     ? NOT_LOGGED
                     : `${toPersianDigits(activeCheckin.energyLevel)} از ۵`}
                 </div>
               </div>
 
-              <div className="coach-stat space-y-0.5 text-center">
-                <div className="text-[10.5px] text-[var(--label-3)] font-bold">پایبندی رژیم / تمرین</div>
-                <div className={`text-base font-black font-mono ${
+              <div className="checkin-stat">
+                <div className="checkin-stat__label">پایبندی رژیم / تمرین</div>
+                <div className={`checkin-stat__value${
                   pct(activeCheckin.dietAdherencePct) == null && pct(activeCheckin.workoutAdherencePct) == null
-                    ? 'text-[var(--label-3)]'
-                    : 'text-[var(--label)]'
+                    ? ' is-empty'
+                    : ''
                 }`}>
                   ٪{toPersianDigits(pct(activeCheckin.dietAdherencePct) ?? '—')} / ٪{toPersianDigits(pct(activeCheckin.workoutAdherencePct) ?? '—')}
                 </div>
-                <div className="text-[9.5px] text-[var(--label-3)] font-bold">
+                <div className="checkin-stat__note">
                   {pct(activeCheckin.dietAdherencePct) == null && pct(activeCheckin.workoutAdherencePct) == null
                     ? NOT_LOGGED
                     : 'ثبت شاگرد'}
@@ -383,128 +371,112 @@ export default function TraineeCheckinsSection({
             </div>
           </div>
 
-          {/* 3. 4-Angle Physique Photos & Side-by-Side Comparison Inspector */}
-          <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3">
-            <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5 flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <Icon name="camera" size={16} className="text-emerald-500" />
-                <h3 className="text-xs sm:text-sm font-black text-[var(--label)] m-0">
-                  عکس‌های فیگور ۴ جهت (Front, Back, Left, Right)
-                </h3>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {checkins.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setIsComparing(!isComparing)}
-                    className={`px-3 py-1 rounded-xl text-xs font-bold cursor-pointer transition-all border ${
-                      isComparing
-                        ? 'bg-purple-600 text-white border-purple-600'
-                        : 'bg-[var(--surface-2)] text-[var(--label-2)] border-[var(--sep)] hover:text-[var(--label)]'
-                    }`}
-                  >
-                    <span>🔄 {isComparing ? 'بستن مقایسه' : 'مقایسه با هفته‌های قبل'}</span>
-                  </button>
-                )}
-
-                <span className="text-[10.5px] text-[var(--label-3)]">
-                  کلیک جهت بزرگنمایی
-                </span>
-              </div>
+          {/* 3. 4-angle physique photos & comparison */}
+          <div className="coach-card checkin-photos">
+            <div className="checkin-section-head">
+              <h3>
+                <Icon name="camera" size={15} className="text-[var(--amber)]" />
+                عکس‌های فیگور ۴ جهت
+              </h3>
+              {checkins.length > 1 && (
+                <Button
+                  variant={isComparing ? 'tinted' : 'plain'}
+                  icon="repeat"
+                  onClick={() => setIsComparing(v => !v)}
+                >
+                  {isComparing ? 'بستن مقایسه' : 'مقایسه با هفته‌های قبل'}
+                </Button>
+              )}
+              <span className="checkin-section-head__hint">برای بزرگ‌نمایی بزنید</span>
             </div>
 
-            {/* Comparison Selector if active */}
             {isComparing && (
-              <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-purple-900 dark:text-purple-200">مقایسه با هفته:</span>
-                  <select
-                    value={compareCheckinId || comparedCheckin?.id || ''}
-                    onChange={e => setCompareCheckinId(e.target.value)}
-                    className="px-2.5 py-1 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold outline-none cursor-pointer"
-                  >
-                    {checkins
-                      .filter(c => c.id !== activeCheckin.id)
-                      .map(c => (
-                        <option key={c.id} value={c.id}>
-                          {weekLabel(c)}
-                          {num(c.fastingWeightKg) == null ? '' : ` (${toPersianDigits(c.fastingWeightKg)} kg)`}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                <span className="text-[11px] text-purple-700 dark:text-purple-300">
-                  نمایش همزمان عکس‌های دو هفته برای ارزیابی هایپرتروفی و تفکیک
-                </span>
+              <div className="checkin-compare-bar">
+                <span>مقایسه با هفته:</span>
+                <select
+                  value={compareCheckinId || comparedCheckin?.id || ''}
+                  onChange={e => setCompareCheckinId(e.target.value)}
+                  aria-label="انتخاب هفته برای مقایسه"
+                >
+                  {checkins
+                    .filter(c => c.id !== activeCheckin.id)
+                    .map(c => (
+                      <option key={c.id} value={c.id}>
+                        {weekLabel(c)}
+                        {num(c.fastingWeightKg) == null ? '' : ` (${toPersianDigits(c.fastingWeightKg)} kg)`}
+                      </option>
+                    ))}
+                </select>
+                <span className="checkin-compare-bar__hint">نمایش هم‌زمان دو هفته</span>
               </div>
             )}
 
-            {/* Photos Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className={`checkin-photo-grid${isComparing ? ' is-comparing' : ''}`}>
               {[
                 { key: 'front', label: 'روبرو (Front)', src: activeCheckin.photos?.front, compSrc: comparedCheckin?.photos?.front },
                 { key: 'back', label: 'پشت (Back)', src: activeCheckin.photos?.back, compSrc: comparedCheckin?.photos?.back },
                 { key: 'left', label: 'پهلوی چپ (Left)', src: activeCheckin.photos?.left, compSrc: comparedCheckin?.photos?.left },
                 { key: 'right', label: 'پهلوی راست (Right)', src: activeCheckin.photos?.right, compSrc: comparedCheckin?.photos?.right },
               ].map(angle => (
-                <div
-                  key={angle.key}
-                  className="p-2 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between space-y-1.5"
-                >
-                  <span className="font-bold text-[11px] text-[var(--label)] text-center block">
-                    {angle.label}
-                  </span>
+                <div key={angle.key} className="checkin-photo">
+                  <span className="checkin-photo__label">{angle.label}</span>
 
                   {isComparing ? (
-                    /* Side-by-side split inside each angle card */
-                    <div className="grid grid-cols-2 gap-1 aspect-[3/4]">
-                      <div
+                    <div className="checkin-photo__compare">
+                      <button
+                        type="button"
+                        className="checkin-photo__frame"
                         onClick={() => angle.src && setPreviewPhoto(angle.src)}
-                        className="rounded-lg overflow-hidden bg-black/20 border border-[var(--sep)] relative cursor-pointer"
+                        aria-label={`بزرگ‌نمایی فیگور این هفته ${angle.label}`}
                       >
                         {angle.src ? (
-                          <img src={angle.src} alt="جاری" className="w-full h-full object-cover" />
+                          <img src={angle.src} alt="جاری" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[9px] text-[var(--label-3)]">
+                          <span className="checkin-photo__empty">
+                            <Icon name="person" size={20} />
                             بدون عکس
-                          </div>
+                          </span>
                         )}
-                        <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[8px] text-center font-bold">
-                          این هفته
-                        </span>
-                      </div>
+                        <span className="checkin-photo__tag">این هفته</span>
+                      </button>
 
-                      <div
+                      <button
+                        type="button"
+                        className="checkin-photo__frame"
                         onClick={() => angle.compSrc && setPreviewPhoto(angle.compSrc)}
-                        className="rounded-lg overflow-hidden bg-black/20 border border-[var(--sep)] relative cursor-pointer"
+                        aria-label={`بزرگ‌نمایی فیگور هفته مقایسه ${angle.label}`}
                       >
                         {angle.compSrc ? (
-                          <img src={angle.compSrc} alt="قبل" className="w-full h-full object-cover" />
+                          <img src={angle.compSrc} alt="قبل" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[9px] text-[var(--label-3)]">
+                          <span className="checkin-photo__empty">
+                            <Icon name="person" size={20} />
                             بدون عکس
-                          </div>
+                          </span>
                         )}
-                        <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[8px] text-center font-bold">
+                        <span className="checkin-photo__tag">
                           هفته {toPersianDigits(comparedCheckin?.weekNumber || 'قبل')}
                         </span>
-                      </div>
+                      </button>
                     </div>
                   ) : angle.src ? (
-                    <div
+                    <button
+                      type="button"
+                      className="checkin-photo__frame"
                       onClick={() => setPreviewPhoto(angle.src)}
-                      className="aspect-[3/4] rounded-xl overflow-hidden bg-black/20 border border-[var(--sep)] cursor-pointer group relative shadow-2xs"
+                      aria-label={`بزرگ‌نمایی ${angle.label}`}
                     >
-                      <img src={angle.src} alt={angle.label} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                      <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity">
-                        🔍 بزرگنمایی
-                      </div>
-                    </div>
+                      <img src={angle.src} alt={angle.label} />
+                      <span className="checkin-photo__tag">
+                        <Icon name="magnifier" size={11} /> بزرگ‌نمایی
+                      </span>
+                    </button>
                   ) : (
-                    <div className="aspect-[3/4] rounded-xl border border-dashed border-[var(--sep)] bg-[var(--surface)] flex flex-col items-center justify-center text-center p-2 text-[var(--label-3)]">
-                      <span className="text-2xl mb-1 opacity-50">👤</span>
-                      <span className="text-[10px]">عکس ثبت نشده</span>
+                    <div className="checkin-photo__frame">
+                      <span className="checkin-photo__empty">
+                        <Icon name="person" size={20} />
+                        عکس ثبت نشده
+                      </span>
                     </div>
                   )}
                 </div>
@@ -512,73 +484,57 @@ export default function TraineeCheckinsSection({
             </div>
           </div>
 
-          {/* 4. Joint Health & Musculoskeletal Injury Alert */}
+          {/* 4. Joint health & injury triage */}
           {activeCheckin.jointPain && activeCheckin.jointPain.length > 0 ? (
-            <div className="p-4 rounded-3xl bg-rose-500/10 border-2 border-rose-500/30 space-y-2.5 text-xs">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-black text-rose-800 dark:text-rose-300">
-                  <Icon name="warning" size={15} />
-                  <span>گزارش درد مفصل یا آسیب‌دیدگی توسط شاگرد:</span>
-                </div>
-                <span className="text-[10.5px] font-bold text-rose-700 dark:text-rose-400">
-                  نیازمند تریاژ و اصلاح حرکات فشاری
+            <div className="checkin-pain">
+              <div className="checkin-pain__head">
+                <span className="flex items-center gap-1.5">
+                  <Icon name="warning" size={15} className="text-[var(--red)]" />
+                  گزارش درد مفصل یا آسیب‌دیدگی
                 </span>
+                <StatusPill tone="rose">نیازمند تریاژ</StatusPill>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="checkin-pain__grid">
                 {activeCheckin.jointPain.map((pain, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-2xl bg-[var(--surface)] border border-rose-500/30 space-y-1"
-                  >
-                    <div className="flex items-center justify-between font-bold">
-                      <span className="text-[var(--label)]">{pain.areaName || pain.area}</span>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                        pain.severity === 'severe'
-                          ? 'bg-rose-600 text-white'
-                          : pain.severity === 'moderate'
-                          ? 'bg-amber-500 text-stone-950'
-                          : 'bg-yellow-500/20 text-yellow-800 dark:text-yellow-300'
-                      }`}>
-                        شدت: {pain.severity === 'severe' ? 'شدید' : pain.severity === 'moderate' ? 'متوسط' : 'خفیف'}
-                      </span>
+                  <div key={idx} className="checkin-pain__item">
+                    <div className="checkin-pain__item-head">
+                      <span>{pain.areaName || pain.area}</span>
+                      <StatusPill tone={pain.severity === 'severe' ? 'rose' : pain.severity === 'moderate' ? 'amber' : 'neutral'}>
+                        {pain.severity === 'severe' ? 'شدید' : pain.severity === 'moderate' ? 'متوسط' : 'خفیف'}
+                      </StatusPill>
                     </div>
                     {pain.notes && (
-                      <p className="text-[11px] text-[var(--label-2)] m-0 leading-relaxed">
-                        توضیحات شاگرد: {pain.notes}
-                      </p>
+                      <p className="checkin-pain__note">توضیحات شاگرد: {pain.notes}</p>
                     )}
                   </div>
                 ))}
               </div>
 
-              {/* Coaching medical hint */}
-              <div className="pt-1.5 border-t border-rose-500/20 text-[11px] text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
-                <span>💡 توصیه مربی‌گری:</span>
-                <span>در صورت درد در زانو، زاویه پرس پا و اسکوات تنظیم و بار تمرینی تا رفع التهاب تعدیل شود.</span>
+              <div className="checkin-pain__hint">
+                <Icon name="info" size={13} className="shrink-0" />
+                <span>
+                  <b>توصیه مربی‌گری:</b> در صورت درد در زانو، زاویه پرس پا و اسکوات تنظیم و بار تمرینی تا رفع التهاب تعدیل شود.
+                </span>
               </div>
             </div>
           ) : Array.isArray(activeCheckin.jointPain) && activeCheckin.jointPain.length === 0 ? (
-            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
-              <span>✓</span>
-              <span className="font-bold">شاگرد در این هفته هیچ‌گونه احساس درد مفصل یا تاندونی گزارش نکرده است.</span>
+            <div className="flex items-center gap-2 rounded-2xl border border-[color-mix(in_srgb,var(--green)_24%,var(--sep))] bg-[color-mix(in_srgb,var(--green)_7%,var(--surface))] px-3.5 py-3 text-[11.5px] font-bold text-[var(--label-2)]">
+              <Icon name="checkCircle" size={15} className="shrink-0 text-[var(--green)]" />
+              <span>شاگرد در این هفته هیچ‌گونه احساس درد مفصل یا تاندونی گزارش نکرده است.</span>
             </div>
           ) : (
-            <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] text-[var(--label-3)] text-xs flex items-center gap-2">
+            <div className="flex items-center gap-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] px-3.5 py-3 text-[11.5px] font-bold text-[var(--label-3)]">
               <Icon name="history" size={14} className="shrink-0" />
               <span>پاسخ شاگرد به پرسش درد مفصل در این ارزیابی ثبت نشده است.</span>
             </div>
           )}
 
-          {/* 5. Trainee Personal Notes */}
+          {/* 5. Trainee note to coach */}
           {activeCheckin.traineeNotes && (
-            <div className="p-4 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] space-y-1.5 text-xs">
-              <span className="font-black text-xs text-[var(--label)] block">
-                پیام شاگرد به مربی:
-              </span>
-              <p className="text-xs text-[var(--label-2)] m-0 leading-relaxed p-2.5 rounded-xl bg-[var(--surface-2)]">
-                {activeCheckin.traineeNotes}
-              </p>
+            <div className="coach-card checkin-note">
+              <span className="checkin-note__label">پیام شاگرد به مربی</span>
+              <p className="checkin-note__body">{activeCheckin.traineeNotes}</p>
             </div>
           )}
 
@@ -597,20 +553,24 @@ export default function TraineeCheckinsSection({
         </div>
       )}
 
-      {/* Photo Zoom Lightbox Modal */}
+      {/* Photo zoom lightbox */}
       {previewPhoto && (
         <div
+          className="checkin-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="بزرگ‌نمایی عکس فیگور"
           onClick={() => setPreviewPhoto(null)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 cursor-pointer"
         >
-          <div className="relative max-w-xl max-h-[85vh] rounded-3xl overflow-hidden shadow-2xl bg-black border border-white/20">
-            <img src={previewPhoto} alt="بزرگنمایی فیگور" className="w-full h-full object-contain" />
+          <div className="checkin-lightbox__frame" onClick={e => e.stopPropagation()}>
+            <img src={previewPhoto} alt="بزرگنمایی فیگور" />
             <button
               type="button"
               onClick={() => setPreviewPhoto(null)}
-              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 text-white font-black flex items-center justify-center cursor-pointer border border-white/20"
+              className="checkin-lightbox__close"
+              aria-label="بستن بزرگ‌نمایی"
             >
-              ✕
+              <Icon name="xmark" size={18} />
             </button>
           </div>
         </div>

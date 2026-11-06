@@ -23,33 +23,15 @@ export default function UserCreateModal({
 }) {
   return (
     <div
+      className="card adm-modal"
       style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,0.6)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
+        width: 'min(92vw, 480px)',
+        maxHeight: 'min(92dvh, calc(100dvh - 24px))',
+        overflowY: 'auto',
+        padding: '20px 16px',
+        direction: 'rtl',
       }}
-      onClick={() => !creating && onClose?.()}
     >
-      <div
-        className="card"
-        style={{
-          width: '100%',
-          maxWidth: 480,
-          maxHeight: '92dvh',
-          overflowY: 'auto',
-          padding: '20px 16px',
-          borderRadius: 20,
-          boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
-          margin: 0,
-        }}
-        onClick={e => e.stopPropagation()}
-      >
         <div className="row between" style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div
@@ -220,7 +202,6 @@ export default function UserCreateModal({
             </button>
           </div>
         </form>
-      </div>
     </div>
   )
 }

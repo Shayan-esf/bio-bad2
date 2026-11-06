@@ -3,6 +3,8 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtTomanFa as formatToman } from '@shared/lib/i18n/format.js'
 
+const DEFAULT_REJECT_NOTE = 'نیاز به اصلاح مدارک، تصاویر یا اطلاعات ارسالی'
+
 export default function CoachProfileRequestsPanel({
   profileRequests,
   filteredProfileRequests,
@@ -11,6 +13,7 @@ export default function CoachProfileRequestsPanel({
   setProfileRequestFilter,
   processingProfileReqId,
   handleProfileRequestAction,
+  openRejectModal,
 }) {
   return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -193,7 +196,7 @@ export default function CoachProfileRequestsPanel({
                           <button
                             type="button"
                             disabled={isProcessing}
-                            onClick={() => setRejectProfileModalReq(req)}
+                            onClick={() => openRejectModal(req, DEFAULT_REJECT_NOTE)}
                             style={{
                               padding: '8px 14px',
                               borderRadius: 10,

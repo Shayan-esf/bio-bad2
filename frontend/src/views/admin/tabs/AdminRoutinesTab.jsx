@@ -20,12 +20,11 @@ const DIFFICULTY_MAP = {
 
 export default function AdminRoutinesTab() {
   const toast = useUI(s => s.toast)
+  const openSheet = useUI(s => s.openSheet)
   const [routines, setRoutines] = useState([])
   const [loading, setLoading] = useState(true)
   const [filterQuery, setFilterQuery] = useState('')
   const [diffFilter, setDiffFilter] = useState('all')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingProgram, setEditingProgram] = useState(null)
 
   const fetchRoutines = async () => {
     try {
@@ -42,6 +41,14 @@ export default function AdminRoutinesTab() {
   useEffect(() => {
     fetchRoutines()
   }, [])
+
+  // The program editor opens through the shared sheet container: the editor used to paint its
+  // own layer at z-index 9999, and anything the tab opened while it was up — this delete
+  // confirm, an image picker — landed under it and could not be pressed.
+  const openProgramModal = program => openSheet(
+    close => <RoutineProgramModal program={program} onClose={close} onSaved={fetchRoutines} />,
+    { kind: 'center' }
+  )
 
   const handleDelete = (prog, e) => {
     e?.stopPropagation?.()
@@ -109,7 +116,7 @@ export default function AdminRoutinesTab() {
 
         <button
           type="button"
-          onClick={() => { setEditingProgram(null); setModalOpen(true) }}
+          onClick={() => openProgramModal(null)}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -296,7 +303,7 @@ export default function AdminRoutinesTab() {
                 }}>
                   <button
                     type="button"
-                    onClick={() => { setEditingProgram(p); setModalOpen(true) }}
+                    onClick={() => openProgramModal(p)}
                     style={{
                       padding: '6px 12px',
                       borderRadius: 8,
@@ -335,13 +342,6 @@ export default function AdminRoutinesTab() {
       )}
 
       {/* Modal */}
-      {modalOpen && (
-        <RoutineProgramModal
-          program={editingProgram}
-          onClose={() => setModalOpen(false)}
-          onSaved={fetchRoutines}
-        />
-      )}
     </div>
   )
 }

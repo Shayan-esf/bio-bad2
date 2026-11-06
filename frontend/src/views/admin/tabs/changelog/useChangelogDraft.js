@@ -1,64 +1,62 @@
 import { useState } from 'react'
 import { api } from '@shared/api/api.js'
-import { CHANGELOG_SEEN_KEY } from '@shared/ui/ChangelogModal.jsx'
 
-export function useChangelogDraft({ toast, changelogs, loadChangelogs }) {
-  // Editor Modal State
-  const [isEditorOpen, setIsEditorOpen] = useState(false)
-  const [editingId, setEditingId] = useState(null)
+const emptyAddedRow = () => ({ title: '', desc: '', tag: 'جدید' })
+const emptyComingRow = () => ({ title: '', desc: '', eta: 'بزودی' })
+const rowsOf = (list, emptyRow) => (Array.isArray(list) && list.length > 0 ? list : [emptyRow()])
+
+// The editor lives inside a sheet now, so the draft is seeded once from what the sheet was opened
+// with: a changelog for an edit, the standard first-draft values for a new version.
+function seedDraft(seedItem) {
+  if (!seedItem) {
+    return {
+      editingId: null,
+      version: 'v2.5.0',
+      title: '',
+      summary: '',
+      releaseDate: new Date().toLocaleDateString('fa-IR'),
+      badgeText: 'نسخه جدید',
+      active: true,
+      forcePopup: true,
+      added: [emptyAddedRow()],
+      comingSoon: [emptyComingRow()],
+    }
+  }
+  return {
+    editingId: seedItem.id,
+    version: seedItem.version || '',
+    title: seedItem.title || '',
+    summary: seedItem.summary || '',
+    releaseDate: seedItem.releaseDate || '',
+    badgeText: seedItem.badgeText || 'نسخه جدید',
+    active: seedItem.active !== false,
+    forcePopup: !!seedItem.forcePopup,
+    added: rowsOf(seedItem.added, emptyAddedRow),
+    comingSoon: rowsOf(seedItem.comingSoon, emptyComingRow),
+  }
+}
+
+export function useChangelogDraft({ toast, loadChangelogs, seedItem = null, onSaved }) {
+  const seed = seedDraft(seedItem)
+
+  const [editingId] = useState(seed.editingId)
   const [submitting, setSubmitting] = useState(false)
 
   // Draft form states
-  const [version, setVersion] = useState('')
-  const [title, setTitle] = useState('')
-  const [summary, setSummary] = useState('')
-  const [releaseDate, setReleaseDate] = useState('')
-  const [badgeText, setBadgeText] = useState('نسخه جدید')
-  const [active, setActive] = useState(true)
-  const [forcePopup, setForcePopup] = useState(true)
+  const [version, setVersion] = useState(seed.version)
+  const [title, setTitle] = useState(seed.title)
+  const [summary, setSummary] = useState(seed.summary)
+  const [releaseDate, setReleaseDate] = useState(seed.releaseDate)
+  const [badgeText, setBadgeText] = useState(seed.badgeText)
+  const [active, setActive] = useState(seed.active)
+  const [forcePopup, setForcePopup] = useState(seed.forcePopup)
 
   // Dynamic lists
-  const [addedItems, setAddedItems] = useState([
-    { title: '', desc: '', tag: 'جدید' }
-  ])
-  const [comingSoonItems, setComingSoonItems] = useState([
-    { title: '', desc: '', eta: 'بزودی' }
-  ])
-
-  // Live Preview Modal State
-  const [previewData, setPreviewData] = useState(null)
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
-
-  const openNewForm = () => {
-    setEditingId(null)
-    setVersion('v2.5.0')
-    setTitle('')
-    setSummary('')
-    setReleaseDate(new Date().toLocaleDateString('fa-IR'))
-    setBadgeText('نسخه جدید')
-    setActive(true)
-    setForcePopup(true)
-    setAddedItems([{ title: '', desc: '', tag: 'جدید' }])
-    setComingSoonItems([{ title: '', desc: '', eta: 'بزودی' }])
-    setIsEditorOpen(true)
-  }
-
-  const openEditForm = (item) => {
-    setEditingId(item.id)
-    setVersion(item.version || '')
-    setTitle(item.title || '')
-    setSummary(item.summary || '')
-    setReleaseDate(item.releaseDate || '')
-    setBadgeText(item.badgeText || 'نسخه جدید')
-    setActive(item.active !== false)
-    setForcePopup(!!item.forcePopup)
-    setAddedItems(Array.isArray(item.added) && item.added.length > 0 ? item.added : [{ title: '', desc: '', tag: 'جدید' }])
-    setComingSoonItems(Array.isArray(item.comingSoon) && item.comingSoon.length > 0 ? item.comingSoon : [{ title: '', desc: '', eta: 'بزودی' }])
-    setIsEditorOpen(true)
-  }
+  const [addedItems, setAddedItems] = useState(seed.added)
+  const [comingSoonItems, setComingSoonItems] = useState(seed.comingSoon)
 
   const handleAddAddedRow = () => {
-    setAddedItems(prev => [...prev, { title: '', desc: '', tag: 'جدید' }])
+    setAddedItems(prev => [...prev, emptyAddedRow()])
   }
 
   const handleRemoveAddedRow = (index) => {
@@ -70,7 +68,7 @@ export function useChangelogDraft({ toast, changelogs, loadChangelogs }) {
   }
 
   const handleAddComingRow = () => {
-    setComingSoonItems(prev => [...prev, { title: '', desc: '', eta: 'بزودی' }])
+    setComingSoonItems(prev => [...prev, emptyComingRow()])
   }
 
   const handleRemoveComingRow = (index) => {
@@ -93,12 +91,6 @@ export function useChangelogDraft({ toast, changelogs, loadChangelogs }) {
     added: addedItems.filter(x => x.title.trim()),
     comingSoon: comingSoonItems.filter(x => x.title.trim()),
   })
-
-  const handleOpenLivePreview = (customItem = null) => {
-    const item = customItem || getCurrentDraftObject()
-    setPreviewData(item)
-    setIsPreviewOpen(true)
-  }
 
   const handleSave = async (e) => {
     e.preventDefault()
@@ -127,8 +119,8 @@ export function useChangelogDraft({ toast, changelogs, loadChangelogs }) {
       })
       if (res?.ok) {
         toast('نسخه چنج‌لاگ با موفقیت ذخیره و منتشر شد.')
-        setIsEditorOpen(false)
         loadChangelogs()
+        onSaved?.()
       }
     } catch (err) {
       toast(err.message || 'خطا در ثبت چنج‌لاگ')
@@ -137,26 +129,13 @@ export function useChangelogDraft({ toast, changelogs, loadChangelogs }) {
     }
   }
 
-  const handleTestClientPopup = () => {
-    try {
-      localStorage.removeItem(CHANGELOG_SEEN_KEY)
-      toast('حافظه بازدید کاربر ریست شد. مودال برای خود شما دوباره باز می‌شود.')
-      const activeVer = changelogs.find(c => c.active !== false) || changelogs[0]
-      if (activeVer) {
-        handleOpenLivePreview(activeVer)
-      }
-    } catch {}
-  }
-
   return {
-    isEditorOpen, setIsEditorOpen, editingId, submitting,
+    editingId, submitting,
     version, setVersion, title, setTitle, summary, setSummary, releaseDate, setReleaseDate,
     badgeText, setBadgeText, active, setActive, forcePopup, setForcePopup,
     addedItems, comingSoonItems,
-    previewData, isPreviewOpen, setIsPreviewOpen,
-    openNewForm, openEditForm,
     handleAddAddedRow, handleRemoveAddedRow, handleUpdateAddedRow,
     handleAddComingRow, handleRemoveComingRow, handleUpdateComingRow,
-    handleOpenLivePreview, handleSave, handleTestClientPopup,
+    getCurrentDraftObject, handleSave,
   }
 }

@@ -1,9 +1,11 @@
 import Icon from '@shared/ui/Icon.jsx'
+import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import { sessionsRemaining } from '@domains/coaching/lib/trainer/coach-overview.js'
 import { useUI } from '@store/ui/useUI.js'
 import CoachKpiDetailSheet from '../overview/CoachKpiDetailSheet.jsx'
 import CoachTraineePickerSheet from './CoachTraineePickerSheet.jsx'
 import DossierActionsSheet from './DossierActionsSheet.jsx'
+import DossierContextStrip from './DossierContextStrip.jsx'
 import { getDossierSignals } from './dossier-signals.js'
 
 export default function CoachDossierHeader({
@@ -11,6 +13,7 @@ export default function CoachDossierHeader({
   traineesList = [],
   setSelectedTraineeId,
   setDossierSubTab,
+  dossierSubTab,
   setIsExportModalOpen,
   handlePunchTraineeSession,
   handleExtendTraineePlan,
@@ -31,7 +34,7 @@ export default function CoachDossierHeader({
   const primaryAction = pendingCheckin
     ? { label: 'بررسی چک‌این', icon: 'clipboard', run: () => setDossierSubTab('weekly_checkins') }
     : needsRenewal
-      ? { label: 'تمدید دوره', icon: 'refreshCw', run: () => handleExtendTraineePlan?.(trainee.id) }
+      ? { label: 'تمدید دوره', icon: 'repeat', run: () => handleExtendTraineePlan?.(trainee.id) }
       : { label: 'پانچ حضور', icon: 'check', run: () => handlePunchTraineeSession?.(trainee.id) }
 
   const openPicker = () =>
@@ -77,9 +80,9 @@ export default function CoachDossierHeader({
   const isPrivate = trainee.membershipTier === 'private'
 
   return (
-    <header className="dossier-header">
-      <div className="dossier-header__top">
-        <span className="dossier-avatar" aria-hidden="true">
+    <header className="dossier-head">
+      <div className="dossier-head__id">
+        <span className="dossier-head__avatar" aria-hidden="true">
           {trainee.initials || 'ش'}
         </span>
 
@@ -88,17 +91,17 @@ export default function CoachDossierHeader({
           <Icon name="chevronDown" size={13} className="text-[var(--label-3)]" />
         </button>
 
-        <span className={`dossier-pill${isPrivate ? ' dossier-pill--private' : ''}`}>
+        <StatusPill tone={isPrivate ? 'amber' : 'neutral'}>
           {isPrivate ? 'خصوصی' : 'نیمه‌خصوصی'}
-        </span>
-
-        {trainee.planStatus === 'needs_renewal' && (
-          <span className="dossier-pill">دوره نیازمند تمدید</span>
-        )}
+        </StatusPill>
       </div>
 
+      {dossierSubTab && dossierSubTab !== 'summary' && (
+        <DossierContextStrip trainee={trainee} onOpenSummary={() => setDossierSubTab('summary')} />
+      )}
+
       {signals.length > 0 && (
-        <div className="dossier-signals" aria-label="وضعیت جاری شاگرد">
+        <div className="dossier-rail" aria-label="وضعیت جاری شاگرد">
           {signals.map(signal => (
             <button
               key={signal.key}
@@ -113,7 +116,7 @@ export default function CoachDossierHeader({
         </div>
       )}
 
-      <div className="dossier-header__actions">
+      <div className="dossier-head__actions">
         <button type="button" onClick={primaryAction.run} className="dossier-cta">
           <Icon name={primaryAction.icon} size={14} />
           <span>{primaryAction.label}</span>

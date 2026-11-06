@@ -1,4 +1,5 @@
 import Icon from '@shared/ui/Icon.jsx'
+import SheetShell from '@domains/coaching/components/ui/SheetShell.jsx'
 
 export default function DossierActionsSheet({
   onExportPdf,
@@ -13,28 +14,16 @@ export default function DossierActionsSheet({
   }
 
   const rows = [
-    { key: 'export', icon: 'filePdf', label: 'خروجی PDF پرونده', run: onExportPdf },
+    { key: 'export', icon: 'download', label: 'خروجی PDF پرونده', run: onExportPdf },
     { key: 'follow-up', icon: 'bell', label: 'پیگیری و فالوآپ', run: onFollowUp },
-    { key: 'extend', icon: 'refreshCw', label: 'تمدید دوره (۴ هفته / ۱۲ جلسه)', run: onExtendPlan },
+    { key: 'extend', icon: 'repeat', label: 'تمدید دوره (۴ هفته / ۱۲ جلسه)', run: onExtendPlan },
     { key: 'weigh-in', icon: 'scale', label: 'ثبت وزن و اندازه', run: () => onNavigate?.('body_analysis') },
     { key: 'note', icon: 'note', label: 'یادداشت مربی', run: () => onNavigate?.('feedback_chat') },
   ]
 
   return (
-    <div className="text-start">
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--sep)] pb-3">
-        <h2 className="m-0 text-sm font-extrabold text-[var(--label)]">کارهای پرونده</h2>
-        <button
-          type="button"
-          onClick={close}
-          aria-label="بستن"
-          className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--surface-2)] text-[var(--label-2)]"
-        >
-          <Icon name="xmark" size={13} />
-        </button>
-      </div>
-
-      <div className="mt-2 flex flex-col gap-1">
+    <SheetShell title="کارهای پرونده" icon="list" onClose={close}>
+      <div className="flex flex-col gap-1">
         {rows.map(row => (
           <button
             key={row.key}
@@ -47,6 +36,6 @@ export default function DossierActionsSheet({
           </button>
         ))}
       </div>
-    </div>
+    </SheetShell>
   )
 }

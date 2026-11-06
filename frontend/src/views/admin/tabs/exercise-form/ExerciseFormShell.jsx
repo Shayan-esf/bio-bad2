@@ -5,35 +5,16 @@ import Icon from '@shared/ui/Icon.jsx'
 export default function ExerciseFormShell({ existing, activeTab, onSelectTab, onClose, children }) {
   return (
     <div
+      className="adm-modal"
       style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        background: 'rgba(0, 0, 0, 0.7)',
-        backdropFilter: 'blur(5px)',
+        width: 'min(94vw, 780px)',
+        maxHeight: 'min(94dvh, calc(100dvh - 24px))',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '12px 8px',
+        flexDirection: 'column',
+        overflow: 'hidden',
         direction: 'rtl',
       }}
-      onClick={onClose}
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 780,
-          maxHeight: '94dvh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          borderRadius: 20,
-          boxShadow: '0 24px 60px rgba(0,0,0,0.35)',
-          background: 'var(--surface)',
-          border: '1px solid var(--sep)',
-        }}
-        onClick={e => e.stopPropagation()}
-      >
         {/* Modal Header */}
         <div
           style={{
@@ -149,7 +130,6 @@ export default function ExerciseFormShell({ existing, activeTab, onSelectTab, on
         </div>
 
         {children}
-      </div>
     </div>
   )
 }

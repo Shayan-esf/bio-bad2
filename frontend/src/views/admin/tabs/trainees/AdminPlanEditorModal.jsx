@@ -139,33 +139,16 @@ export default function AdminPlanEditorModal({
 
   return (
     <div
+      className="adm-modal"
       style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        background: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(6px)',
+        width: 'min(96vw, 960px)',
+        maxHeight: 'min(94vh, calc(100dvh - 24px))',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '12px 8px',
+        flexDirection: 'column',
+        overflow: 'hidden',
         direction: 'rtl',
       }}
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 960,
-          maxHeight: '94dvh',
-          background: 'var(--surface)',
-          borderRadius: 20,
-          border: '1px solid var(--sep)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.4)',
-        }}
-      >
         <PlanEditorHeader trainee={trainee} onClose={onClose} />
 
         <PlanMetaFields
@@ -220,7 +203,6 @@ export default function AdminPlanEditorModal({
           onClose={onClose}
           onSave={handleSaveAll}
         />
-      </div>
     </div>
   )
 }

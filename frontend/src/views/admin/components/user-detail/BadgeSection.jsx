@@ -2,7 +2,7 @@ import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import UserExclusiveBadge from '@shared/ui/UserExclusiveBadge.jsx'
 
-export default function BadgeSection({ u, setShowBadgeModal }) {
+export default function BadgeSection({ u, onOpenBadge }) {
   return (
     <div style={{ marginTop: 12, padding: '14px', borderRadius: 12, background: 'color-mix(in srgb, #f59e0b 8%, var(--surface-2))', border: '1px solid color-mix(in srgb, #f59e0b 30%, var(--sep))' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
@@ -32,7 +32,7 @@ export default function BadgeSection({ u, setShowBadgeModal }) {
         <button
           type="button"
           className="btn"
-          onClick={() => setShowBadgeModal(true)}
+          onClick={onOpenBadge}
           style={{ fontSize: 12, fontWeight: 700, borderColor: '#f59e0b', color: '#f59e0b', padding: '6px 12px' }}
         >
           {u.badge ? 'تغییر یا مدیریت نشان' : 'اعطای نشان افتخاری ✨'}

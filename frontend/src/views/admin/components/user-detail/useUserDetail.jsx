@@ -4,6 +4,7 @@ import { confirmSheet } from '@app/sheets.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { ResetCodeSheet } from '../ResetCodeSheet.jsx'
+import AdminBadgeModal from '../AdminBadgeModal.jsx'
 import { useUserBadgeActions } from './useUserBadgeActions.js'
 
 export function useUserDetail({ id, onChanged, close }) {
@@ -20,7 +21,6 @@ export function useUserDetail({ id, onChanged, close }) {
   const [ghosting, setGhosting] = useState(false)
   const [ghostReason, setGhostReasonState] = useState('بررسی و رفع باگ کاربر')
   const [showGhostSheet, setShowGhostSheet] = useState(false)
-  const [showBadgeModal, setShowBadgeModal] = useState(false)
   const [showBanSection, setShowBanSection] = useState(false)
   const [banReasonInput, setBanReasonInput] = useState('')
   const [savingBan, setSavingBan] = useState(false)
@@ -179,6 +179,18 @@ export function useUserDetail({ id, onChanged, close }) {
     reloadUser,
   })
 
+  const openBadgeModal = () => {
+    openSheet(close => (
+      <AdminBadgeModal
+        user={u}
+        currentBadge={u.badge}
+        onSave={handleSaveBadge}
+        onRemove={handleRemoveBadge}
+        onClose={close}
+      />
+    ), { kind: 'center' })
+  }
+
   const pwInstance = typeof u?.password === 'boolean'
   const resetPassword = () => confirmSheet({
     title: 'Reset ' + u.name + '’s password?',
@@ -214,8 +226,7 @@ export function useUserDetail({ id, onChanged, close }) {
     setGhostReasonState,
     showGhostSheet,
     setShowGhostSheet,
-    showBadgeModal,
-    setShowBadgeModal,
+    openBadgeModal,
     showBanSection,
     setShowBanSection,
     banReasonInput,
@@ -232,8 +243,6 @@ export function useUserDetail({ id, onChanged, close }) {
     handleSaveSubscription,
     handleSetDirectPassword,
     handleStartGhostMode,
-    handleSaveBadge,
-    handleRemoveBadge,
     resetPassword,
   }
 }

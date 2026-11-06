@@ -113,34 +113,16 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
 
   return (
     <div
+      className="adm-modal"
       style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        background: 'rgba(0, 0, 0, 0.65)',
-        backdropFilter: 'blur(5px)',
+        width: 'min(92vw, 560px)',
+        maxHeight: 'min(90vh, calc(100dvh - 24px))',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
+        flexDirection: 'column',
+        overflow: 'hidden',
+        direction: 'rtl',
       }}
-      onClick={onClose}
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 560,
-          background: 'var(--surface)',
-          borderRadius: 20,
-          border: '1px solid var(--sep)',
-          boxShadow: '0 20px 50px rgba(0,0,0,0.3)',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          maxHeight: '90vh',
-        }}
-        onClick={e => e.stopPropagation()}
-      >
         {/* Header */}
         <div style={{
           display: 'flex',
@@ -438,7 +420,6 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
             </button>
           </div>
         </form>
-      </div>
     </div>
   )
 }

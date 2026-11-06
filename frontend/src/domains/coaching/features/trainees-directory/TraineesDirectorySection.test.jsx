@@ -129,4 +129,64 @@ describe('TraineesDirectorySection card', () => {
     expect(container.textContent).not.toContain('۱۲')
     expect(buttonByText('پانچ جلسه').textContent).toBe('پانچ جلسه')
   })
+
+  it('keeps the filter groups behind one button instead of a wall above the list', () => {
+    render()
+
+    expect(buttonByText('فیلترها')).toBeTruthy()
+    expect(container.textContent).not.toContain('پایدار')
+    expect(container.textContent).not.toContain('ارزیابی معلق')
+  })
+
+  it('lifts whoever needs a decision into its own group above the rest', () => {
+    render({
+      filteredTrainees: [
+        {
+          ...trainee,
+          id: 'tr_calm',
+          name: 'آرام شاگرد',
+          hasPendingCheckin: false,
+          daysSinceLastSession: 1,
+          churnRiskLevel: 'low',
+          sessionQuota: { totalPackageSessions: 24, completedSessions: 10, remainingSessions: 14 },
+        },
+        trainee,
+      ],
+    })
+
+    expect(container.textContent).toContain('نیازمند توجه')
+    expect(container.textContent).toContain('بقیه شاگردان')
+
+    const cards = [...container.querySelectorAll('.trainee-card')]
+    expect(cards).toHaveLength(2)
+    expect(cards[0].textContent).toContain('سهراب مرادی')
+    expect(cards[1].textContent).toContain('آرام شاگرد')
+  })
+
+  it('stays quiet when nothing needs attention', () => {
+    render({ filteredTrainees: [{ ...trainee, hasPendingCheckin: false }] })
+
+    expect(container.textContent).not.toContain('نیازمند توجه')
+    expect(container.textContent).not.toContain('بقیه شاگردان')
+  })
+
+  it('explains an empty filtered list and offers to clear the filters', () => {
+    render({ filteredTrainees: [], traineesCount: 4, tierFilter: 'private' })
+
+    expect(container.textContent).toContain('شاگردی با این فیلترها پیدا نشد')
+
+    act(() => buttonByText('پاک کردن فیلترها').click())
+    expect(defaultProps.setSearchQuery).toHaveBeenCalledWith('')
+    expect(defaultProps.setTierFilter).toHaveBeenCalledWith('all')
+    expect(defaultProps.setChurnRiskFilter).toHaveBeenCalledWith('all')
+    expect(defaultProps.setTraineeFilter).toHaveBeenCalledWith('all')
+  })
+
+  it('invites the first trainee when the roster is empty for real', () => {
+    render({ filteredTrainees: [], traineesCount: 0 })
+
+    expect(container.textContent).toContain('هنوز شاگردی ثبت نشده')
+    expect(buttonByText('ثبت اولین شاگرد')).toBeTruthy()
+    expect(buttonByText('پاک کردن فیلترها')).toBeFalsy()
+  })
 })

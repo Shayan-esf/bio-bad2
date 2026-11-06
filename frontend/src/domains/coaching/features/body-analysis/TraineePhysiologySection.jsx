@@ -131,9 +131,9 @@ export default function TraineePhysiologySection({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="dossier-section-wrap">
       {/* Overview Hero Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs">
+      <div className="coach-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--sep)] pb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center font-black shrink-0">
@@ -192,7 +192,7 @@ export default function TraineePhysiologySection({
             <div className="text-xl sm:text-2xl font-black text-[var(--label)]">
               {bmiData ? toPersianDigits(bmiData.bmi) : '—'}
             </div>
-            <p className="text-[10.5px] text-[var(--label-3)] m-0">
+            <p className="text-[11px] text-[var(--label-3)] m-0">
               {bmiData ? 'محدوده سلامت نرمال: ۱۸.۵ الی ۲۴.۹' : 'نیازمند ثبت قد و وزن'}
             </p>
           </div>
@@ -217,7 +217,7 @@ export default function TraineePhysiologySection({
             <div className="text-xl sm:text-2xl font-black text-[var(--label)]">
               {bfpData ? `${toPersianDigits(bfpData.bfp)}٪` : '—'}
             </div>
-            <p className="text-[10.5px] text-[var(--label-3)] m-0">
+            <p className="text-[11px] text-[var(--label-3)] m-0">
               {bfpData ? 'تخمین فرمول دورنبرگ فیزیولوژیک' : 'نیازمند ثبت سن و جنسیت'}
             </p>
           </div>
@@ -232,7 +232,7 @@ export default function TraineePhysiologySection({
               {bmr == null ? '—' : `${toPersianDigits(bmr)} `}
               {bmr != null && <span className="text-xs font-normal text-[var(--label-3)]">kcal</span>}
             </div>
-            <p className="text-[10.5px] text-[var(--label-3)] m-0">
+            <p className="text-[11px] text-[var(--label-3)] m-0">
               {bmr == null ? NOT_LOGGED : 'کالری بقا و کارکرد بیولوژیک در حالت استراحت'}
             </p>
           </div>
@@ -249,7 +249,7 @@ export default function TraineePhysiologySection({
               {tdee == null ? '—' : `${toPersianDigits(tdee)} `}
               {tdee != null && <span className="text-xs font-normal text-[var(--label-3)]">kcal</span>}
             </div>
-            <p className="text-[10.5px] text-[var(--label-3)] m-0">
+            <p className="text-[11px] text-[var(--label-3)] m-0">
               {tdee == null ? 'بر اساس ضریب فعالیت ۱.۵۵ محاسبه می‌شود' : 'نقطه تثبیت وزن بر اساس سطح فعالیت ورزشی'}
             </p>
           </div>
@@ -259,10 +259,10 @@ export default function TraineePhysiologySection({
       {/* Composition Breakdown & Ideal Range */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {/* Body Mass Composition */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3.5">
+        <div className="coach-card space-y-3.5">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-black text-[var(--label)] m-0 flex items-center gap-2">
-              <Icon name="pieChart" size={16} className="text-blue-500" />
+              <Icon name="chart" size={16} className="text-[var(--amber)]" />
               <span>تفکیک بافت عضلانی از چربی (LBM vs Fat)</span>
             </h3>
             <span className="text-xs font-bold text-[var(--label-3)]">
@@ -292,7 +292,7 @@ export default function TraineePhysiologySection({
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="flex items-center justify-between p-2 rounded-lg bg-[var(--surface)]">
                 <span className="flex items-center gap-1.5 text-[var(--label-2)]">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
@@ -311,7 +311,7 @@ export default function TraineePhysiologySection({
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-blue-500/[0.08] border border-blue-500/20 text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+          <div className="p-3 rounded-xl bg-[var(--amber)]/[0.08] border border-[var(--amber)]/20 text-xs text-[var(--label-2)] leading-relaxed">
             <span className="font-black">خوانش داده‌ها: </span>
             {bfpData && leanMassKg != null
               ? `درصد چربی ثبت‌شده ${toPersianDigits(bfpData.bfp)}٪ (دسته ${bfpData.categoryFa}) و توده خالص ${toPersianDigits(leanMassKg)} کیلوگرم. مبنای تصمیم بعدی را روی همین اعداد بگذارید و پس از هر ارزیابی مجدد به‌روز کنید.`
@@ -320,10 +320,10 @@ export default function TraineePhysiologySection({
         </div>
 
         {/* Healthy Range & Target Weight Guidance */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3.5">
+        <div className="coach-card space-y-3.5">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-black text-[var(--label)] m-0 flex items-center gap-2">
-              <Icon name="target" size={16} className="text-emerald-500" />
+              <Icon name="target" size={16} className="text-[var(--amber)]" />
               <span>محدوده وزن ایده‌آل و اهداف کالریک</span>
             </h3>
           </div>
@@ -347,7 +347,7 @@ export default function TraineePhysiologySection({
               {[
                 { label: 'تراز کالری هایپرتروفی (+۳۰۰ kcal)', offset: 300, tone: 'text-amber-600' },
                 { label: 'تراز کالری تثبیت (Maintenance)', offset: 0, tone: 'text-[var(--label)]' },
-                { label: 'تراز کالری چربی‌سوزی (-۵۰۰ kcal)', offset: -500, tone: 'text-blue-600' },
+                { label: 'تراز کالری چربی‌سوزی (-۵۰۰ kcal)', offset: -500, tone: 'text-[var(--label-2)]' },
               ].map(row => (
                 <div key={row.label} className="flex justify-between text-[11px] text-[var(--label-3)]">
                   <span>{row.label}:</span>
@@ -357,7 +357,7 @@ export default function TraineePhysiologySection({
                 </div>
               ))}
               {tdee == null && (
-                <p className="text-[10.5px] text-[var(--label-3)] m-0">
+                <p className="text-[11px] text-[var(--label-3)] m-0">
                   برای محاسبه ترازهای کالری، وزن، قد، سن و جنسیت شاگرد باید ثبت شده باشد.
                 </p>
               )}
@@ -372,7 +372,7 @@ export default function TraineePhysiologySection({
               value={newWeighInVal}
               onChange={e => setNewWeighInVal(e.target.value)}
               placeholder="ثبت وزن جدید امروز (kg)"
-              className="flex-1 p-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-bold text-[var(--label)] focus:outline-none focus:border-amber-500"
+              className="flex-1 min-w-0 min-h-11 px-3 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-base font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
             />
             <button
               type="button"
@@ -382,7 +382,7 @@ export default function TraineePhysiologySection({
                   setNewWeighInVal('')
                 }
               }}
-              className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black shadow-xs cursor-pointer transition-colors"
+              className="shrink-0 min-h-11 px-4 rounded-xl bg-[var(--amber)] hover:brightness-105 text-[#20160a] text-sm font-black shadow-xs cursor-pointer transition-[filter]"
             >
               ثبت توزین
             </button>
@@ -391,11 +391,11 @@ export default function TraineePhysiologySection({
       </div>
 
       {/* Anthropometric Measurements & Muscle Symmetry Map */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
+      <div className="coach-card space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-              <Icon name="activity" size={17} />
+            <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
+              <Icon name="ruler" size={17} />
             </div>
             <div>
               <h3 className="text-sm font-black text-[var(--label)] m-0">
@@ -413,9 +413,9 @@ export default function TraineePhysiologySection({
               if (editingCirc) handleSaveMeasurements()
               else setEditingCirc(true)
             }}
-            className="px-3 py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface)] border border-[var(--sep)] text-xs font-bold text-[var(--label)] cursor-pointer transition-colors flex items-center gap-1.5"
+            className="min-h-11 px-3.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--sep)] text-xs font-bold text-[var(--label)] cursor-pointer transition-colors flex items-center gap-1.5"
           >
-            <Icon name={editingCirc ? 'check' : 'edit'} size={13} />
+            <Icon name={editingCirc ? 'check' : 'pencil'} size={14} />
             <span>{editingCirc ? 'ذخیره سایزها' : 'ویرایش اندازه‌ها'}</span>
           </button>
         </div>
@@ -426,14 +426,14 @@ export default function TraineePhysiologySection({
             { label: 'عدم تقارن دور بازوها:', value: armAsymmetry, threshold: 1.5, ok: 1.0, okText: 'تقارن ایده‌آل', warnText: 'نیازمند تمرین تک‌دست' },
             { label: 'عدم تقارن دور ران‌ها:', value: thighAsymmetry, threshold: 2.0, ok: 1.5, okText: 'تقارن مطلوب', warnText: 'نیازمند تمرکز یونیلترال' },
           ].map(row => (
-            <div key={row.label} className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-center justify-between">
-              <span className="text-[var(--label-3)]">{row.label}</span>
+            <div key={row.label} className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[11px] text-[var(--label-3)]">{row.label}</span>
               {row.value == null ? (
-                <span className="font-black text-[var(--label-3)]">
+                <span className="text-[11px] font-black text-[var(--label-3)]">
                   — ({NOT_LOGGED})
                 </span>
               ) : (
-                <span className={`font-black ${Number(row.value) > row.threshold ? 'text-amber-600' : 'text-emerald-600'}`}>
+                <span className={`text-[11px] font-black ${Number(row.value) > row.threshold ? 'text-[var(--amber)]' : 'text-emerald-600 dark:text-emerald-400'}`}>
                   {toPersianDigits(row.value)} سانتی‌متر ({Number(row.value) <= row.ok ? row.okText : row.warnText})
                 </span>
               )}
@@ -459,10 +459,11 @@ export default function TraineePhysiologySection({
               {editingCirc ? (
                 <input
                   type="number"
+                  inputMode="decimal"
                   step="0.5"
                   value={circumferences[item.key] ?? ''}
                   onChange={e => setCircumferences({ ...circumferences, [item.key]: e.target.value })}
-                  className="w-full text-center py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-xs font-black text-[var(--label)]"
+                  className="w-full min-h-11 text-center px-1 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                 />
               ) : (
                 <span className={`text-sm font-black ${sizeValue(item.key) == null ? 'text-[var(--label-3)]' : 'text-[var(--label)]'}`}>

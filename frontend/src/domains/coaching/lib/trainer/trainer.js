@@ -2,6 +2,28 @@
 import { DEFAULT_TRAINER_STATE } from '@data/coaching/trainer-defaults.js'
 
 /**
+ * Bring a class record to the canonical shape the class screens read.
+ * Seeded/persisted classes still carry time/days/venue and isFull.
+ */
+export function normalizeClass(cls) {
+  if (!cls || typeof cls !== 'object') return cls
+
+  if (!cls.schedule) {
+    const days = Array.isArray(cls.days) ? cls.days.join('، ') : cls.days
+    const schedule = [cls.time, days].filter(Boolean).join(' • ')
+    if (schedule) cls.schedule = schedule
+  }
+
+  if (!cls.location && cls.venue) cls.location = cls.venue
+
+  const capacity = Math.max(1, Number(cls.capacity) || 1)
+  const booked = Number(cls.booked) || 0
+  cls.status = booked >= capacity ? 'full' : 'available'
+
+  return cls
+}
+
+/**
  * Ensure the trainer slice exists and has all required properties.
  */
 export function ensureTrainerState(S) {
@@ -14,6 +36,8 @@ export function ensureTrainerState(S) {
     if (!Array.isArray(S.trainer.templates)) S.trainer.templates = [...DEFAULT_TRAINER_STATE.templates]
     if (!S.trainer.attendance || typeof S.trainer.attendance !== 'object') S.trainer.attendance = { ...DEFAULT_TRAINER_STATE.attendance }
   }
+
+  if (Array.isArray(S.trainer.classes)) S.trainer.classes.forEach(normalizeClass)
 }
 
 /**

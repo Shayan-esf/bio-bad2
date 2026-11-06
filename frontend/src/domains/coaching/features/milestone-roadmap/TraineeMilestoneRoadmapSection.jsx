@@ -171,7 +171,7 @@ export default function TraineeMilestoneRoadmapSection({
           ? 'تخلیه آب اضافی و گلیکوژن با اصلاح الگوی نمک و کربوهیدرات و آغاز تطبیق میتوکندریال'
           : 'بهبود اشتها و افزایش ذخایر داخل سلولی عضلانی با بارگیری هوشمند کربوهیدرات',
         badge: 'تطبیق ساختاری',
-        color: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
+        color: 'border-[var(--sep)] bg-[var(--surface-3)] text-[var(--label-2)]',
       },
       {
         id: 2,
@@ -262,24 +262,24 @@ export default function TraineeMilestoneRoadmapSection({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="dossier-section-wrap">
       {/* Top Header & Live Sync Banner */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
+      <div className="coach-card space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--sep)] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center font-black shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[var(--amber)]/15 text-[var(--amber)] border border-[var(--amber)]/30 flex items-center justify-center font-black shrink-0">
               <Icon name="flag" size={20} />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-sm sm:text-base font-black text-[var(--label)] m-0">
                   مرکز هدف‌گذاری جامع شاگرد: {selectedTrainee?.name}
                 </h2>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-bold border border-emerald-500/30">
+                <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)] font-bold border border-[var(--sep)]">
                   همگام با اپلیکیشن شاگرد
                 </span>
               </div>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
+              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
                 تعیین دقیق اهداف وزن، کالری و ماکروها، رکوردهای تمرینی، خواب و مایل‌استون‌های دوره‌ای
               </p>
             </div>
@@ -288,36 +288,38 @@ export default function TraineeMilestoneRoadmapSection({
           <button
             type="button"
             onClick={handleSaveAndSyncAllGoals}
-            className="px-4 py-2.5 rounded-xl bg-[var(--label)] hover:opacity-90 text-[var(--surface)] text-xs font-black cursor-pointer transition-opacity flex items-center gap-2 self-start sm:self-auto"
+            className="min-h-11 px-4 rounded-xl bg-[var(--label)] hover:opacity-90 text-[var(--surface)] text-xs font-black cursor-pointer transition-opacity flex items-center justify-center gap-2 self-stretch sm:self-auto"
           >
-            <Icon name="refreshCw" size={15} />
+            <Icon name="repeat" size={15} />
             <span>ثبت و سینک اهداف با پروفایل شاگرد</span>
           </button>
         </div>
 
         {/* 5-Dimensional Tab Segmented Controller */}
-        <div className="dossier-nav" role="group" aria-label="ابعاد هدف">
-          {[
-            { id: 'body', label: 'وزن و ترکیب بدنی', icon: 'scale' },
-            { id: 'nutrition', label: 'تغذیه، کالری و ماکروها', icon: 'apple' },
-            { id: 'training', label: 'تمرین و رکوردهای ۱RM', icon: 'dumbbell' },
-            { id: 'lifestyle', label: 'خواب، گام و ریکاوری', icon: 'heart' },
-            { id: 'milestones', label: 'فازها و مایل‌استون‌ها', icon: 'flag' },
-          ].map(tab => {
-            const isActive = activeDimension === tab.id
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveDimension(tab.id)}
-                aria-current={isActive ? 'true' : undefined}
-                className={`dossier-chip${isActive ? ' is-active' : ''}`}
-              >
-                <Icon name={tab.icon} size={14} />
-                <span>{tab.label}</span>
-              </button>
-            )
-          })}
+        <div className="dossier-nav">
+          <div className="dossier-rail" role="group" aria-label="ابعاد هدف">
+            {[
+              { id: 'body', label: 'وزن و ترکیب بدنی', icon: 'scale' },
+              { id: 'nutrition', label: 'تغذیه، کالری و ماکروها', icon: 'apple' },
+              { id: 'training', label: 'تمرین و رکوردهای ۱RM', icon: 'dumbbell' },
+              { id: 'lifestyle', label: 'خواب، گام و ریکاوری', icon: 'heart' },
+              { id: 'milestones', label: 'فازها و مایل‌استون‌ها', icon: 'flag' },
+            ].map(tab => {
+              const isActive = activeDimension === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveDimension(tab.id)}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`dossier-chip${isActive ? ' is-active' : ''}`}
+                >
+                  <Icon name={tab.icon} size={14} />
+                  <span>{tab.label}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         {/* TAB 1: BODY & WEIGHT COMPOSITION */}
@@ -360,7 +362,7 @@ export default function TraineeMilestoneRoadmapSection({
                     step="0.5"
                     value={targetWeight}
                     onChange={e => setTargetWeight(Number(e.target.value))}
-                    className="w-full p-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-sm font-black text-[var(--label)] focus:outline-none focus:border-amber-500"
+                    className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                   />
                   <span className="text-xs text-[var(--label-3)] font-bold">kg</span>
                 </div>
@@ -380,7 +382,7 @@ export default function TraineeMilestoneRoadmapSection({
                 <select
                   value={weeklyRate}
                   onChange={e => setWeeklyRate(Number(e.target.value))}
-                  className="w-full p-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-xs font-black text-[var(--label)] focus:outline-none focus:border-amber-500 cursor-pointer"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base sm:text-xs font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
                 >
                   <option value="0.25">۰.۲۵ کیلوگرم (آرام و پایدار)</option>
                   <option value="0.5">۰.۵ کیلوگرم (استاندارد فیزیولوژیک)</option>
@@ -404,7 +406,7 @@ export default function TraineeMilestoneRoadmapSection({
                     step="0.5"
                     value={targetBfp}
                     onChange={e => setTargetBfp(Number(e.target.value))}
-                    className="w-full p-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-sm font-black text-[var(--label)] focus:outline-none focus:border-amber-500"
+                    className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                   />
                   <span className="text-xs text-[var(--label-3)] font-bold">٪</span>
                 </div>
@@ -419,9 +421,9 @@ export default function TraineeMilestoneRoadmapSection({
         {/* TAB 2: NUTRITION, CALORIES & MACROS */}
         {activeDimension === 'nutrition' && (
           <div className="space-y-3.5 animate-[fadeIn_0.15s_ease-out]">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-[var(--amber)]/[0.08] border border-[var(--amber)]/25 text-xs text-[var(--label-2)]">
               <span className="flex items-center gap-1.5 font-bold">
-                <Icon name="sparkles" size={14} />
+                <Icon name="sparkles" size={14} className="text-[var(--amber)]" />
                 <span>
                   محاسبه هوشمند بر پایه {targetWeightNum == null ? 'وزن هدف (ثبت‌نشده)' : `وزن هدف (${toPersianDigits(targetWeightNum)}kg)`} و آهنگ تغییر:
                 </span>
@@ -429,7 +431,7 @@ export default function TraineeMilestoneRoadmapSection({
               <button
                 type="button"
                 onClick={handleAutoCalculateNutrition}
-                className="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-black text-[11px] cursor-pointer transition-colors"
+                className="shrink-0 min-h-11 px-3.5 rounded-lg bg-[var(--amber)] hover:brightness-105 text-[#20160a] font-black text-xs cursor-pointer transition-[filter]"
               >
                 محاسبه خودکار مقادیر
               </button>
@@ -447,62 +449,62 @@ export default function TraineeMilestoneRoadmapSection({
                     type="number"
                     value={targetCalories}
                     onChange={e => setTargetCalories(Number(e.target.value))}
-                    className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-sm text-[var(--label)]"
+                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                   />
-                  <span className="text-[10px] text-[var(--label-3)]">kcal</span>
+                  <span className="text-[10.5px] text-[var(--label-3)]">kcal</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-rose-500">پروتئین خالص</label>
+                <label className="block text-[11px] font-bold text-[var(--label)]">پروتئین خالص</label>
                 <div className="flex items-center gap-1">
                   <input
                     type="number"
                     value={proteinGrams}
                     onChange={e => setProteinGrams(Number(e.target.value))}
-                    className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-sm text-rose-500"
+                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                   />
-                  <span className="text-[10px] text-[var(--label-3)]">g</span>
+                  <span className="text-[10.5px] text-[var(--label-3)]">g</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-amber-500">کربوهیدرات</label>
+                <label className="block text-[11px] font-bold text-[var(--amber)]">کربوهیدرات</label>
                 <div className="flex items-center gap-1">
                   <input
                     type="number"
                     value={carbsGrams}
                     onChange={e => setCarbsGrams(Number(e.target.value))}
-                    className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-sm text-amber-500"
+                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                   />
-                  <span className="text-[10px] text-[var(--label-3)]">g</span>
+                  <span className="text-[10.5px] text-[var(--label-3)]">g</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-blue-500">چربی مفید</label>
+                <label className="block text-[11px] font-bold text-[var(--label-2)]">چربی مفید</label>
                 <div className="flex items-center gap-1">
                   <input
                     type="number"
                     value={fatsGrams}
                     onChange={e => setFatsGrams(Number(e.target.value))}
-                    className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-sm text-blue-500"
+                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                   />
-                  <span className="text-[10px] text-[var(--label-3)]">g</span>
+                  <span className="text-[10.5px] text-[var(--label-3)]">g</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-teal-500">هدف آب مصرفی</label>
+                <label className="block text-[11px] font-bold text-[var(--label-2)]">هدف آب مصرفی</label>
                 <div className="flex items-center gap-1">
                   <input
                     type="number"
                     step="0.5"
                     value={waterTargetLiters}
                     onChange={e => setWaterTargetLiters(Number(e.target.value))}
-                    className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-sm text-teal-500"
+                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                   />
-                  <span className="text-[10px] text-[var(--label-3)]">لیتر</span>
+                  <span className="text-[10.5px] text-[var(--label-3)]">لیتر</span>
                 </div>
               </div>
             </div>
@@ -518,7 +520,7 @@ export default function TraineeMilestoneRoadmapSection({
                 <select
                   value={workoutDaysPerWeek}
                   onChange={e => setWorkoutDaysPerWeek(Number(e.target.value))}
-                  className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-xs font-bold text-[var(--label)]"
+                  className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base sm:text-xs font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
                 >
                   <option value="2">۲ جلسه در هفته</option>
                   <option value="3">۳ جلسه در هفته</option>
@@ -533,7 +535,7 @@ export default function TraineeMilestoneRoadmapSection({
                 <select
                   value={trainingPhase}
                   onChange={e => setTrainingPhase(e.target.value)}
-                  className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-xs font-bold text-[var(--label)]"
+                  className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base sm:text-xs font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
                 >
                   {TRAINING_PHASES.map(ph => (
                     <option key={ph.id} value={ph.id}>{ph.label}</option>
@@ -549,7 +551,7 @@ export default function TraineeMilestoneRoadmapSection({
                     step="0.5"
                     value={targetRpe}
                     onChange={e => setTargetRpe(Number(e.target.value))}
-                    className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-sm text-[var(--label)]"
+                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                   />
                   <span className="text-[10px] text-[var(--label-3)]">RPE</span>
                 </div>
@@ -560,7 +562,7 @@ export default function TraineeMilestoneRoadmapSection({
                 <select
                   value={priorityMuscle}
                   onChange={e => setPriorityMuscle(e.target.value)}
-                  className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-xs font-bold text-[var(--label)]"
+                  className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base sm:text-xs font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
                 >
                   {MUSCLE_GROUPS.map(m => (
                     <option key={m} value={m}>{m}</option>
@@ -580,7 +582,7 @@ export default function TraineeMilestoneRoadmapSection({
                       type="number"
                       value={benchPressTarget}
                       onChange={e => setBenchPressTarget(Number(e.target.value))}
-                      className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-xs"
+                      className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                     />
                     <span className="text-xs text-[var(--label-3)]">kg</span>
                   </div>
@@ -592,7 +594,7 @@ export default function TraineeMilestoneRoadmapSection({
                       type="number"
                       value={squatTarget}
                       onChange={e => setSquatTarget(Number(e.target.value))}
-                      className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-xs"
+                      className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                     />
                     <span className="text-xs text-[var(--label-3)]">kg</span>
                   </div>
@@ -604,7 +606,7 @@ export default function TraineeMilestoneRoadmapSection({
                       type="number"
                       value={deadliftTarget}
                       onChange={e => setDeadliftTarget(Number(e.target.value))}
-                      className="w-full p-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-xs"
+                      className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                     />
                     <span className="text-xs text-[var(--label-3)]">kg</span>
                   </div>
@@ -625,7 +627,7 @@ export default function TraineeMilestoneRoadmapSection({
                   step="0.5"
                   value={dailySleepHours}
                   onChange={e => setDailySleepHours(Number(e.target.value))}
-                  className="w-full p-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-sm font-black text-[var(--label)]"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                 />
                 <span className="text-xs text-[var(--label-3)] font-bold">ساعت</span>
               </div>
@@ -640,7 +642,7 @@ export default function TraineeMilestoneRoadmapSection({
                   step="500"
                   value={dailySteps}
                   onChange={e => setDailySteps(Number(e.target.value))}
-                  className="w-full p-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-sm font-black text-[var(--label)]"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                 />
                 <span className="text-xs text-[var(--label-3)] font-bold">گام</span>
               </div>
@@ -655,7 +657,7 @@ export default function TraineeMilestoneRoadmapSection({
                   step="10"
                   value={weeklyCardioMinutes}
                   onChange={e => setWeeklyCardioMinutes(Number(e.target.value))}
-                  className="w-full p-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-sm font-black text-[var(--label)]"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                 />
                 <span className="text-xs text-[var(--label-3)] font-bold">دقیقه</span>
               </div>
@@ -715,7 +717,7 @@ export default function TraineeMilestoneRoadmapSection({
                 {milestonesChecklist.map(m => (
                   <label
                     key={m.id}
-                    className="flex items-center gap-2 p-2 rounded-lg bg-[var(--surface)] border border-[var(--sep)] cursor-pointer text-xs"
+                    className="flex items-center gap-2.5 min-h-11 p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--sep)] cursor-pointer text-xs"
                   >
                     <input
                       type="checkbox"
@@ -742,7 +744,7 @@ export default function TraineeMilestoneRoadmapSection({
             type="text"
             value={coachNotes}
             onChange={e => setCoachNotes(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-amber-500"
+            className="w-full min-h-11 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-base sm:text-xs text-[var(--label)] font-bold focus:outline-none focus:border-[var(--amber)]"
             placeholder="مثال: کنترل فاز منفی ۲ ثانیه، تمرکز روی پروتکل آب‌رسانی و ثبت منظم وزن صبحگاهی"
           />
         </div>

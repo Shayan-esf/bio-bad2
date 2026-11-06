@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import SportsDietPresetsModal from './components/SportsDietPresetsModal.jsx'
 import FoodSubstitutesModal from './components/FoodSubstitutesModal.jsx'
@@ -220,45 +221,43 @@ export default function NutritionPrescriptionSection({
   }
 
   return (
-    <div className="space-y-4 font-sans text-start select-text">
+    <div className="dossier-section-wrap font-sans text-start select-text">
       {/* 1. Header Card with Live Action Buttons */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
+      <div className="coach-card space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--surface-2)] text-[var(--amber)]">
               <Icon name="apple" size={20} />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-black text-[var(--label)] m-0 truncate">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="m-0 text-sm font-black text-[var(--label)]">
                   طراحی و تجویز رژیم غذایی اختصاصی شاگرد
                 </h2>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                  نسخه مربی
-                </span>
+                <StatusPill>نسخه مربی</StatusPill>
               </div>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate">
+              <p className="m-0 mt-0.5 text-[11px] font-semibold text-[var(--label-3)]">
                 متصل به بانک غذاهای ایرانی، محاسبه BMR/TDEE و همگام‌سازی بلادرنگ با پروفایل کاربر
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowCalculator(v => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/25 hover:bg-purple-500/20 cursor-pointer transition-colors"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-xs font-bold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
             >
-              <Icon name="scale" size={13} />
+              <Icon name="scale" size={14} />
               <span>{showCalculator ? 'بستن ماشین‌حساب BMR' : 'محاسبه متابولیک BMR / TDEE'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleSendAndSyncWithTrainee}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer transition-all active:scale-95"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[var(--amber)] px-4 text-xs font-black text-[#20160a] shadow-xs transition-opacity hover:opacity-90"
             >
-              <Icon name="send" size={13} />
+              <Icon name="arrowUpRight" size={14} />
               <span>ارسال و همگام‌سازی با شاگرد</span>
             </button>
           </div>
@@ -275,7 +274,7 @@ export default function NutritionPrescriptionSection({
               value={planTitle}
               onChange={e => setPlanTitle(e.target.value)}
               placeholder="رژیم هایپرتروفی و کات عضلانی..."
-              className="w-full px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-bold text-[var(--label)] focus:outline-none focus:border-emerald-500"
+              className="min-h-11 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-base font-bold text-[var(--label)] focus:border-[var(--amber)] focus:outline-none"
             />
           </div>
 
@@ -288,7 +287,7 @@ export default function NutritionPrescriptionSection({
               value={generalNotes}
               onChange={e => setGeneralNotes(e.target.value)}
               placeholder="توصیه‌های مصرف آب، زمان‌بندی وعده‌ها و استراحت..."
-              className="w-full px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] focus:outline-none focus:border-emerald-500"
+              className="min-h-11 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-base text-[var(--label)] focus:border-[var(--amber)] focus:outline-none"
             />
           </div>
         </div>

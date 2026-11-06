@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useDeferredValue } from 'react'
+import { useState, useEffect, useMemo, useDeferredValue, createElement } from 'react'
 import { useUI } from '@store/ui/useUI.js'
 import { useStore } from '@store/core/useStore.js'
 import { api } from '@shared/api/api.js'
@@ -11,11 +11,13 @@ import {
 } from '@domains/exercises/lib/exercises.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { parseCsvExercises } from '@shared/lib/csv.js'
+import { ExerciseFormModal } from '../ExerciseFormModal.jsx'
 
 const PAGE_CHUNK = 32
 
 export function useAdminExercises({}) {
   const toast = useUI(s => s.toast)
+  const openSheet = useUI(s => s.openSheet)
   const S = useStore(s => s.S)
   const [adminExercises, setAdminExercises] = useState(() => getServerExercises())
   const [loading, setLoading] = useState(false)
@@ -27,9 +29,19 @@ export function useAdminExercises({}) {
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [visibleCount, setVisibleCount] = useState(PAGE_CHUNK)
 
-  // Form Modal State
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingEx, setEditingEx] = useState(null)
+  // The form opens through the shared sheet container; its own layer used to cover every sheet.
+  const openExerciseForm = ex =>
+    openSheet(
+      close => createElement(ExerciseFormModal, {
+        existing: ex,
+        onClose: close,
+        onSaved: () => {
+          close()
+          fetchExercises()
+        },
+      }),
+      { kind: 'center' }
+    )
 
   // Single fast API call to refresh admin movements
   const fetchExercises = async () => {
@@ -104,14 +116,12 @@ export function useAdminExercises({}) {
 
   // Open modal for Create
   const handleOpenCreate = () => {
-    setEditingEx(null)
-    setModalOpen(true)
+    openExerciseForm(null)
   }
 
   // Open modal for Edit
   const handleOpenEdit = ex => {
-    setEditingEx(ex)
-    setModalOpen(true)
+    openExerciseForm(ex)
   }
 
   // Delete exercise
@@ -229,7 +239,7 @@ export function useAdminExercises({}) {
     toast, S, adminExercises, loading, search, setSearch,
     sourceFilter, setSourceFilter, bodyPartFilter, setBodyPartFilter,
     equipmentFilter, setEquipmentFilter, categoryFilter, setCategoryFilter,
-    modalOpen, setModalOpen, editingEx, fetchExercises,
+    openExerciseForm, fetchExercises,
     combinedList, adminIds, filteredList, visibleList, visibleCount, setVisibleCount,
     handleOpenCreate, handleOpenEdit, handleDelete,
     handleExportJson, handleExportCsv, handleImportFile

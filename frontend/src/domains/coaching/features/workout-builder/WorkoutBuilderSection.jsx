@@ -1,13 +1,11 @@
 import { useEffect } from 'react'
 import { useUI } from '@store/ui/useUI.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { Button } from '@shared/ui/controls.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { EXIDX } from '../../../exercises/lib/exercises.js'
 import PeriodizationHeaderCard from './components/PeriodizationHeaderCard.jsx'
-import ExerciseBuilderRow, {
-  BUILDER_GRID,
-  BUILDER_GRID_LABELS,
-} from './components/ExerciseBuilderRow.jsx'
+import ExerciseBuilderRow from './components/ExerciseBuilderRow.jsx'
 import OneRmLoadSheet from './components/OneRmLoadSheet.jsx'
 import BiomechanicCautionSheet from './components/BiomechanicCautionSheet.jsx'
 import {
@@ -97,7 +95,7 @@ export default function WorkoutBuilderSection({
   const cautionCount = exercises.filter(ex => detectContraindication(ex.name, selectedTrainee?.notes)).length
 
   return (
-    <div className="space-y-4 text-start font-sans">
+    <div className="dossier-section-wrap text-start font-sans">
       <PeriodizationHeaderCard
         selectedTrainee={selectedTrainee}
         selectedPhaseKey={selectedPhaseKey}
@@ -117,10 +115,10 @@ export default function WorkoutBuilderSection({
         onSendPlan={onSendPlan}
       />
 
-      <div className="space-y-4 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-4 shadow-xs sm:p-5">
+      <div className="coach-card wb-day">
         {/* Days navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sep)] pb-3">
-          <div className="dossier-nav" role="group" aria-label="جلسه‌های این برنامه">
+        <div className="wb-days">
+          <div className="dossier-rail" role="group" aria-label="جلسه‌های این برنامه">
             {workoutDays.map((day, idx) => (
               <button
                 key={day.dayId || idx}
@@ -145,33 +143,14 @@ export default function WorkoutBuilderSection({
 
         {currentDay ? (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="m-0 text-sm font-extrabold text-[var(--label)]">{currentDay.title}</h3>
-                <p className="m-0 mt-0.5 text-xs text-[var(--label-3)]">
-                  عضلات هدف: {currentDay.targetMuscles}
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-bold text-[var(--label-2)]">
-                  <span className="rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1">
-                    {toPersianDigits(exercises.length)} حرکت
-                  </span>
-                  <span className="rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1">
-                    مجموع {toPersianDigits(totalSets)} ست
-                  </span>
-                  {cautionCount > 0 && (
-                    <span className="rounded-lg border border-[color-mix(in_oklab,var(--amber)_28%,transparent)] bg-[color-mix(in_oklab,var(--amber)_10%,transparent)] px-2 py-1 text-[var(--amber)]">
-                      {toPersianDigits(cautionCount)} ملاحظه بیومکانیک
-                    </span>
-                  )}
-                </div>
+            <div className="wb-day__head">
+              <div className="wb-day__titles">
+                <h3 className="wb-day__title">{currentDay.title}</h3>
+                <p className="wb-day__sub">عضلات هدف: {currentDay.targetMuscles}</p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onOpenAddExerciseModal}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-amber-500"
-                >
+              <div className="wb-day__actions">
+                <button type="button" onClick={onOpenAddExerciseModal} className="wb-add">
                   <Icon name="plus" size={13} />
                   <span>افزودن حرکت</span>
                 </button>
@@ -180,7 +159,7 @@ export default function WorkoutBuilderSection({
                   <button
                     type="button"
                     onClick={() => onRemoveWorkoutDay(activeIdx)}
-                    className="cursor-pointer rounded-xl border border-[var(--sep)] p-2 text-[var(--label-3)] transition-colors hover:text-rose-500"
+                    className="wb-icon-btn"
                     title="حذف این جلسه"
                     aria-label={`حذف جلسه ${currentDay.title}`}
                   >
@@ -190,19 +169,9 @@ export default function WorkoutBuilderSection({
               </div>
             </div>
 
-            {/* Column labels — desktop only; the mobile cells carry their own labels */}
-            <div
-              className={`${BUILDER_GRID} hidden rounded-xl bg-[var(--surface-2)] px-2 py-2 text-[10.5px] font-bold text-[var(--label-3)] md:grid`}
-            >
-              {BUILDER_GRID_LABELS.map((label, i) => (
-                <div key={i} className={i === 0 ? 'text-start' : 'text-center'}>
-                  {label}
-                </div>
-              ))}
-            </div>
-
+            
             {exercises.length > 0 ? (
-              <div className="space-y-2 md:space-y-0">
+              <div className="wb-exercise-list">
                 {exercises.map(ex => {
                   const catEx = EXIDX[ex.id]
                   return (
@@ -224,10 +193,20 @@ export default function WorkoutBuilderSection({
                 })}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-[var(--sep)] bg-[var(--surface-2)]/40 p-6 text-center text-xs text-[var(--label-3)]">
+              <div className="wb-empty-row">
                 حرکتی برای این جلسه ثبت نشده است. با «افزودن حرکت» از کاتالوگ حرکات انتخاب کنید.
               </div>
             )}
+
+            <div className="wb-meta">
+              <span className="wb-chip">{toPersianDigits(exercises.length)} حرکت</span>
+              <span className="wb-chip">مجموع {toPersianDigits(totalSets)} ست</span>
+              {cautionCount > 0 && (
+                <span className="wb-chip is-amber">
+                  {toPersianDigits(cautionCount)} ملاحظه بیومکانیک
+                </span>
+              )}
+            </div>
 
             {onOpenMuscleAnalytics && (
               <button
@@ -236,40 +215,29 @@ export default function WorkoutBuilderSection({
                 className="dossier-strip"
                 title="بار حجم تمرین روی عضلات را در بخش آنالیز ببینید"
               >
-                <Icon name="activity" size={14} className="shrink-0 text-[var(--label-3)]" />
+                <Icon name="chartLine" size={14} className="shrink-0 text-[var(--label-3)]" />
                 <span>آنالیز و بالانس عضلانی این برنامه</span>
                 <Icon name="chevronLeft" size={14} className="ms-auto shrink-0 text-[var(--label-3)]" />
               </button>
             )}
           </div>
         ) : (
-          <div className="space-y-3 rounded-xl border border-dashed border-[var(--sep)] bg-[var(--surface-2)]/50 px-4 py-10 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[color-mix(in_oklab,var(--amber)_12%,transparent)] text-[var(--amber)]">
+          <div className="wb-empty">
+            <span className="wb-empty__icon" aria-hidden="true">
               <Icon name="dumbbell" size={22} />
-            </div>
-            <h4 className="m-0 text-sm font-extrabold text-[var(--label)]">
-              هنوز جلسه‌ای برای این شاگرد طراحی نشده است
-            </h4>
-            <p className="mx-auto max-w-sm text-xs text-[var(--label-3)]">
+            </span>
+            <h4 className="wb-empty__title">هنوز جلسه‌ای برای این شاگرد طراحی نشده است</h4>
+            <p className="wb-empty__text">
               یک جلسه جدید بسازید یا از الگوهای استاندارد (PPL، بالاتنه/پایین‌تنه) شروع کنید.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={onAddWorkoutDay}
-                className="dossier-cta cursor-pointer"
-              >
+            <div className="wb-empty__actions">
+              <button type="button" onClick={onAddWorkoutDay} className="wb-add">
                 <Icon name="plus" size={13} />
                 <span>ایجاد اولین جلسه</span>
               </button>
-              <button
-                type="button"
-                onClick={onOpenTemplateModal}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3.5 py-1.5 text-xs font-bold text-[var(--label)]"
-              >
-                <Icon name="sparkles" size={13} className="text-[var(--amber)]" />
-                <span>الگوهای آماده</span>
-              </button>
+              <Button variant="tinted" icon="sparkles" onClick={onOpenTemplateModal}>
+                الگوهای آماده
+              </Button>
             </div>
           </div>
         )}

@@ -11,6 +11,7 @@ export default function CoachStudentRequestsPanel({
   setRequestFilter,
   processingRequestId,
   handleRequestAction,
+  openRejectModal,
 }) {
   return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -144,8 +145,7 @@ export default function CoachStudentRequestsPanel({
                         <button
                           disabled={isProcessing}
                           onClick={() => {
-                            setRejectModalReq(req)
-                            setRejectReason('تکمیل ظرفیت فعلی مربی')
+                            openRejectModal(req, 'تکمیل ظرفیت فعلی مربی')
                           }}
                           style={{
                             padding: '7px 14px',

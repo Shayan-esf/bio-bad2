@@ -195,19 +195,19 @@ export default function CoachNotesLogsSection({
   )
 
   return (
-    <div className="space-y-4 font-sans text-start">
+    <div className="dossier-section-wrap font-sans text-start">
       {/* 1. Medical Advisories & Biomechanical Restrictions Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3.5">
+      <div className="coach-card space-y-3.5">
         <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-              <Icon name="alertTriangle" size={17} />
+              <Icon name="warning" size={17} />
             </div>
             <div>
               <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
                 ملاحظات پزشکی، آسیب‌دیدگی‌ها و هشدارهای بیومکانیک
               </h3>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
+              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
                 هماهنگ با موتور تطبیق خودکار پرهیزهای حرکتی در طراح برنامه تمرینی
               </p>
             </div>
@@ -216,17 +216,17 @@ export default function CoachNotesLogsSection({
           <button
             type="button"
             onClick={() => setIsEditingMedical(v => !v)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 min-h-11 px-3 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
           >
-            <Icon name={isEditingMedical ? 'x' : 'edit'} size={13} />
+            <Icon name={isEditingMedical ? 'xmark' : 'pencil'} size={14} />
             <span>{isEditingMedical ? 'انصراف' : 'ویرایش محدودیت‌ها'}</span>
           </button>
         </div>
 
         {isEditingMedical ? (
-          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 space-y-3 text-xs">
+          <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-3 text-xs">
             <div>
-              <label className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
+              <label className="font-bold text-[var(--label-2)] block mb-1">
                 سوابق آسیب‌دیدگی یا درد مفاصل (زانو، دیسک کمر، شانه):
               </label>
               <input
@@ -234,12 +234,12 @@ export default function CoachNotesLogsSection({
                 value={injuries}
                 placeholder="مثلاً: دیسک خفیف کمری — یا خالی اگر موردی نیست"
                 onChange={e => setInjuries(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
+                className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
               />
             </div>
 
             <div>
-              <label className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
+              <label className="font-bold text-[var(--label-2)] block mb-1">
                 حرکات ممنوعه یا پرخطر (لیست سیاه حرکتی):
               </label>
               <input
@@ -247,12 +247,12 @@ export default function CoachNotesLogsSection({
                 value={prohibitedExercises}
                 placeholder="حرکت‌هایی که برای این شاگرد ممنوع است"
                 onChange={e => setProhibitedExercises(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
+                className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
               />
             </div>
 
             <div>
-              <label className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
+              <label className="font-bold text-[var(--label-2)] block mb-1">
                 توصیه‌های بیومکانیک مربی در طول تمرین:
               </label>
               <input
@@ -260,7 +260,7 @@ export default function CoachNotesLogsSection({
                 value={medicalCaveats}
                 placeholder="تمهیدات اجرایی مربی در حین تمرین"
                 onChange={e => setMedicalCaveats(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
+                className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
               />
             </div>
 
@@ -268,7 +268,7 @@ export default function CoachNotesLogsSection({
               <button
                 type="button"
                 onClick={handleSaveMedical}
-                className="px-4 py-1.5 rounded-xl bg-rose-600 text-white font-black cursor-pointer hover:bg-rose-500 shadow-2xs"
+                className="min-h-11 px-4 rounded-xl bg-[var(--amber)] text-[#20160a] text-xs font-black cursor-pointer hover:brightness-105 transition-[filter]"
               >
                 ذخیره در پروفایل سلامت شاگرد
               </button>
@@ -276,14 +276,14 @@ export default function CoachNotesLogsSection({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-rose-500/5 border border-rose-500/15 space-y-1">
+            <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
               <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400">آسیب‌دیدگی‌های ثبت‌شده:</span>
               <p className="text-xs font-semibold text-[var(--label)] m-0">
                 {injuries || 'آسیب‌دیدگی خاصی ثبت نشده است.'}
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-rose-500/5 border border-rose-500/15 space-y-1">
+            <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
               <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400">حرکات ممنوعه بیومکانیک:</span>
               <p className="text-xs font-bold text-rose-600 dark:text-rose-400 m-0">
                 {prohibitedExercises || 'موردی تعریف نشده'}
@@ -301,24 +301,24 @@ export default function CoachNotesLogsSection({
       </div>
 
       {/* 2. Functional Movement Screen (FMS) Assessment Module */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
+      <div className="coach-card space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
               <Icon name="target" size={17} />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
                   غربالگری عملکردی ۷ گانه حرکتی (FMS Protocol)
                 </h3>
-                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${fmsEvaluation.badgeColor}`}>
+                <span className={`text-[10.5px] font-black px-2 py-0.5 rounded-full border ${fmsEvaluation.badgeColor}`}>
                   {totalFmsScore == null
                     ? `امتیاز کل: ${NOT_LOGGED}`
                     : `امتیاز کل: ${toPersianDigits(totalFmsScore)} از ۲۱`}
                 </span>
               </div>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
+              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
                 ارزیابی زنجیره حرکتی، عدم تقارن مفاصل و پایش ریسک آسیب عضلانی-اسکلتی
               </p>
             </div>
@@ -327,9 +327,9 @@ export default function CoachNotesLogsSection({
           <button
             type="button"
             onClick={() => setIsEditingFms(v => !v)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 min-h-11 px-3 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
           >
-            <Icon name={isEditingFms ? 'x' : 'edit'} size={13} />
+            <Icon name={isEditingFms ? 'xmark' : 'pencil'} size={14} />
             <span>{isEditingFms ? 'اتمام ثبت' : 'ثبت نمرات تست FMS'}</span>
           </button>
         </div>
@@ -345,12 +345,12 @@ export default function CoachNotesLogsSection({
 
           <div className="flex items-center gap-3">
             <div className="text-end">
-              <div className="text-[10px] text-[var(--label-3)]">نمره FMS شاگرد</div>
-              <div className="text-lg font-black font-mono text-purple-600 dark:text-purple-400">
+              <div className="text-[10.5px] text-[var(--label-3)]">نمره FMS شاگرد</div>
+              <div className="text-lg font-black font-mono text-[var(--amber)]">
                 {totalFmsScore == null ? '—' : `${toPersianDigits(totalFmsScore)} / ۲۱`}
               </div>
               {totalFmsScore != null && scoredFms.length < FMS_TESTS.length && (
-                <div className="text-[10px] text-[var(--label-3)]">
+                <div className="text-[10.5px] text-[var(--label-3)]">
                   {toPersianDigits(scoredFms.length)} از {toPersianDigits(FMS_TESTS.length)} حرکت نمره‌گیری شده
                 </div>
               )}
@@ -379,9 +379,9 @@ export default function CoachNotesLogsSection({
                           : score === 3
                           ? 'bg-emerald-500/15 text-emerald-600'
                           : score === 2
-                          ? 'bg-blue-500/15 text-blue-600'
+                          ? 'bg-[var(--amber)]/15 text-[var(--amber)]'
                           : score === 1
-                          ? 'bg-amber-500/15 text-amber-600'
+                          ? 'bg-[var(--surface-3)] text-[var(--label-2)]'
                           : 'bg-rose-500/15 text-rose-600'
                       }`}
                     >
@@ -392,17 +392,17 @@ export default function CoachNotesLogsSection({
                 </div>
 
                 {isEditingFms ? (
-                  <div className="flex items-center justify-between pt-1 border-t border-[var(--sep)]">
-                    <span className="text-[10px] text-[var(--label-3)]">نمره (۰ تا ۳):</span>
+                  <div className="flex items-center justify-between pt-1 border-t border-[var(--sep)] flex-wrap gap-1.5">
+                    <span className="text-[10.5px] text-[var(--label-3)]">نمره (۰ تا ۳):</span>
                     <div className="flex gap-1">
                       {[0, 1, 2, 3].map(sVal => (
                         <button
                           key={sVal}
                           type="button"
                           onClick={() => setFmsScores(prev => ({ ...prev, [test.id]: sVal }))}
-                          className={`w-6 h-6 rounded text-[11px] font-bold cursor-pointer transition-colors ${
+                          className={`w-11 h-11 rounded-lg text-[13px] font-bold cursor-pointer transition-colors ${
                             score === sVal
-                              ? 'bg-purple-600 text-white shadow-2xs'
+                              ? 'bg-[var(--amber)] text-[#20160a] shadow-2xs'
                               : 'bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)]'
                           }`}
                         >
@@ -427,17 +427,17 @@ export default function CoachNotesLogsSection({
       </div>
 
       {/* 3. 1RM Benchmark Tracker Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
+      <div className="coach-card space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
               <Icon name="dumbbell" size={17} />
             </div>
             <div>
               <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
                 پایش رکوردهای بیشینه ۱RM در حرکات اصلی
               </h3>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
+              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
                 {traineeWeightKg == null
                   ? `وزن بدن این شاگرد ${NOT_LOGGED} است؛ نسبت قدرتی محاسبه نمی‌شود.`
                   : `تطبیق توان قدرتی بر اساس وزن بدن ${toPersianDigits(traineeWeightKg)} کیلوگرم`}
@@ -498,7 +498,7 @@ export default function CoachNotesLogsSection({
 
                   <div className="flex items-center justify-between text-[10.5px] mt-0.5">
                     <span className="text-[var(--label-3)]">نسبت به وزن:</span>
-                    <span className="font-bold text-blue-600 dark:text-blue-400 font-mono">
+                    <span className="font-bold text-[var(--label-2)] font-mono">
                       {strengthRatio == null ? '—' : `${toPersianDigits(strengthRatio)}× BW`}
                     </span>
                   </div>
@@ -511,19 +511,20 @@ export default function CoachNotesLogsSection({
                       placeholder="وزنه (kg)"
                       value={newKgVal}
                       onChange={e => setNewKgVal(e.target.value)}
-                      className="w-full px-2 py-1 rounded border border-[var(--sep)] bg-[var(--surface)] text-xs font-mono"
+                      className="w-full min-w-0 min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-mono focus:outline-none focus:border-[var(--amber)]"
                     />
                     <button
                       type="button"
                       onClick={() => handleUpdate1RmRecord(lift.id)}
-                      className="px-2 py-1 rounded bg-amber-600 text-white text-[10px] font-bold cursor-pointer"
+                      className="shrink-0 min-h-11 px-3 rounded-lg bg-[var(--amber)] text-[#20160a] text-xs font-bold cursor-pointer"
                     >
                       ثبت
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingLiftId(null)}
-                      className="px-1.5 py-1 text-[var(--label-3)] text-[10px] cursor-pointer"
+                      aria-label="انصراف از ثبت رکورد"
+                      className="shrink-0 w-11 h-11 rounded-lg text-[var(--label-3)] text-base cursor-pointer"
                     >
                       ×
                     </button>
@@ -532,7 +533,7 @@ export default function CoachNotesLogsSection({
                   <button
                     type="button"
                     onClick={() => { setEditingLiftId(lift.id); setNewKgVal(lift.currentKg == null ? '' : String(lift.currentKg)) }}
-                    className="w-full py-1 rounded-lg bg-[var(--surface)] border border-[var(--sep)] text-[10.5px] font-bold text-[var(--label-2)] hover:text-amber-600 transition-colors cursor-pointer"
+                    className="w-full min-h-11 rounded-lg bg-[var(--surface)] border border-[var(--sep)] text-[11px] font-bold text-[var(--label-2)] hover:text-[var(--amber)] transition-colors cursor-pointer"
                   >
                     {lift.currentKg == null ? 'ثبت اولین رکورد' : 'ثبت رکورد جدید'}
                   </button>
@@ -544,45 +545,45 @@ export default function CoachNotesLogsSection({
       </div>
 
       {/* 4. Confidential Coach Log & Notes Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3.5">
+      <div className="coach-card space-y-3.5">
         <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
               <Icon name="bookmark" size={17} />
             </div>
             <div>
               <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
                 یادداشت‌های محرمانه مربی و سوابق رفتاری
               </h3>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
+              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
                 ثبت تاریخچه پیشرفت، انگیزه و بازخوردهای خصوصی مربی
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             <button
               type="button"
               onClick={onExportPdf}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
             >
-              <Icon name="download" size={13} />
+              <Icon name="download" size={14} />
               <span>خروجی PDF</span>
             </button>
             <button
               type="button"
               onClick={() => setIsAddingNote(v => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-purple-600 hover:bg-purple-500 text-white shadow-xs cursor-pointer transition-colors"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl text-xs font-black bg-[var(--amber)] hover:brightness-105 text-[#20160a] shadow-xs cursor-pointer transition-[filter]"
             >
-              <Icon name={isAddingNote ? 'x' : 'plus'} size={13} />
+              <Icon name={isAddingNote ? 'xmark' : 'plus'} size={14} />
               <span>{isAddingNote ? 'انصراف' : 'ثبت یادداشت'}</span>
             </button>
           </div>
         </div>
 
         {isAddingNote && (
-          <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/20 space-y-2 text-xs">
-            <label className="font-bold text-purple-700 dark:text-purple-300 block">
+          <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2 text-xs">
+            <label className="font-bold text-[var(--label-2)] block">
               متن یادداشت محرمانه مربی برای این جلسه یا دوره:
             </label>
             <textarea
@@ -590,13 +591,13 @@ export default function CoachNotesLogsSection({
               value={noteText}
               onChange={e => setNoteText(e.target.value)}
               placeholder="مثلاً: وضعیت ریکاوری شاگرد بررسی شد. در ست‌های پایانی اسکوات نیاز به حمایت ذهنی بیشتر دارد..."
-              className="w-full p-2.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
+              className="w-full min-h-[92px] p-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base sm:text-xs text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
             />
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={handleSaveNote}
-                className="px-4 py-1.5 rounded-xl bg-purple-600 text-white font-black cursor-pointer hover:bg-purple-500 shadow-2xs"
+                className="min-h-11 px-4 rounded-xl bg-[var(--amber)] text-[#20160a] text-xs font-black cursor-pointer hover:brightness-105 transition-[filter]"
               >
                 ثبت در سوابق شاگرد
               </button>

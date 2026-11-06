@@ -8,8 +8,6 @@ export function useCoachProfileRequests({ toast, loadCoaches }) {
   const [loadingProfileRequests, setLoadingProfileRequests] = useState(false)
   const [profileRequestFilter, setProfileRequestFilter] = useState('pending') // 'all' | 'pending' | 'approved' | 'rejected'
   const [processingProfileReqId, setProcessingProfileReqId] = useState(null)
-  const [rejectProfileModalReq, setRejectProfileModalReq] = useState(null)
-  const [profileRejectNote, setProfileRejectNote] = useState('نیاز به اصلاح مدارک، تصاویر یا اطلاعات ارسالی')
 
   const loadProfileRequests = async () => {
     try {
@@ -37,12 +35,14 @@ export function useCoachProfileRequests({ toast, loadCoaches }) {
       })
       if (res?.ok) {
         toast(action === 'approve' ? 'تغییرات پروفایل مربی تایید و منتشر شد.' : 'درخواست ویرایش مربی رد شد.')
-        setRejectProfileModalReq(null)
         await loadProfileRequests()
         await loadCoaches()
+        return true
       }
+      return false
     } catch (err) {
       toast(err.message || 'خطا در بررسی درخواست ویرایش مربی')
+      return false
     } finally {
       setProcessingProfileReqId(null)
     }
@@ -53,7 +53,7 @@ export function useCoachProfileRequests({ toast, loadCoaches }) {
 
   return {
     profileRequests, loadingProfileRequests, profileRequestFilter, setProfileRequestFilter,
-    processingProfileReqId, rejectProfileModalReq, setRejectProfileModalReq, profileRejectNote, setProfileRejectNote,
+    processingProfileReqId,
     loadProfileRequests, handleProfileRequestAction, filteredProfileRequests, pendingProfileRequestsCount,
   }
 }

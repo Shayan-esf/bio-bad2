@@ -1,21 +1,10 @@
 import Icon from '@shared/ui/Icon.jsx'
+import SheetShell from '@domains/coaching/components/ui/SheetShell.jsx'
 import { DOSSIER_GROUPS, DOSSIER_TABS } from '../../components/dossier/dossier-tabs.js'
 
 export default function DossierAllSectionsSheet({ activeSub, onSelect, close }) {
   return (
-    <div className="text-start">
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--sep)] pb-3">
-        <h2 className="m-0 text-sm font-extrabold text-[var(--label)]">همه بخش‌های پرونده</h2>
-        <button
-          type="button"
-          onClick={close}
-          aria-label="بستن"
-          className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--surface-2)] text-[var(--label-2)]"
-        >
-          <Icon name="xmark" size={13} />
-        </button>
-      </div>
-
+    <SheetShell title="همه بخش‌های پرونده" icon="list" onClose={close}>
       {DOSSIER_GROUPS.map(group => {
         const tabs = DOSSIER_TABS.filter(tab => tab.group === group.id)
         if (tabs.length === 0) return null
@@ -48,6 +37,6 @@ export default function DossierAllSectionsSheet({ activeSub, onSelect, close }) 
           </section>
         )
       })}
-    </div>
+    </SheetShell>
   )
 }

@@ -21,8 +21,20 @@ vi.mock('../../../shared/api/api.js', () => ({
   }),
 }))
 
+// The challenge form comes through the shared sheet container now, so the tab records the sheet
+// and these tests mount its render() themselves — that is what the sheet host does in the app.
+const sheets = []
 vi.mock('../../../store/ui/useUI.js', () => ({
-  useUI: selector => (selector ? selector({ toast: vi.fn() }) : { toast: vi.fn() }),
+  useUI: selector => (selector
+    ? selector({
+      toast: vi.fn(),
+      openSheet: (render, opts) => {
+        const sheet = { render, opts, close: vi.fn() }
+        sheets.push(sheet)
+        return sheet
+      },
+    })
+    : { toast: vi.fn() }),
 }))
 
 const confirmed = []
@@ -46,13 +58,29 @@ const typeInto = async (el, value) => act(() => {
 
 describe('AdminThirtyDayChallengesTab', () => {
   let host, root
+  const formHosts = []
   beforeEach(() => {
-    calls.length = 0; confirmed.length = 0
+    calls.length = 0; confirmed.length = 0; sheets.length = 0
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   })
-  afterEach(() => { act(() => root.unmount()); host.remove() })
+  afterEach(() => {
+    for (const h of formHosts.splice(0)) { act(() => h.root.unmount()); h.el.remove() }
+    act(() => root.unmount()); host.remove()
+  })
 
   const mount = async () => { await act(async () => { root.render(<AdminThirtyDayChallengesTab />) }) }
+
+  // the sheet host paints the panel outside the tab, so render the captured sheet the same way
+  const openForm = async label => {
+    await tap(host, label)
+    const sheet = sheets[sheets.length - 1]
+    expect(sheet, 'the form opens as a sheet').toBeTruthy()
+    const el = document.createElement('div'); document.body.appendChild(el)
+    const r = createRoot(el)
+    await act(async () => { r.render(sheet.render(sheet.close)) })
+    formHosts.push({ el, root: r, sheet })
+    return el
+  }
 
   it('loads the catalog and shows header, KPI cards and one card per challenge', async () => {
     await mount()
@@ -91,22 +119,23 @@ describe('AdminThirtyDayChallengesTab', () => {
 
   it('opens the create form from the header button and the edit form from a card', async () => {
     await mount()
-    await tap(host, 'ایجاد چالش ۳۰ روزه')
-    expect(txt(host)).toContain('ایجاد چالش ۳۰ روزه جدید')
-    await tap(host, 'انصراف')
-    expect(txt(host)).not.toContain('آدرس تصویر کاور')
-    await tap(host, 'ویرایش')
-    expect(txt(host)).toContain('ویرایش چالش ۳۰ روزه')
+    const created = await openForm('ایجاد چالش ۳۰ روزه')
+    expect(txt(created)).toContain('ایجاد چالش ۳۰ روزه جدید')
+    expect(created.querySelector('.adm-modal'), 'the form is a panel, not its own layer').toBeTruthy()
+    await tap(created, 'انصراف')
+    expect(sheets[sheets.length - 1].close, 'cancel closes the sheet').toHaveBeenCalled()
+    const edited = await openForm('ویرایش')
+    expect(txt(edited)).toContain('ویرایش چالش ۳۰ روزه')
   })
 
   it('saves a new challenge through the form to the admin save route', async () => {
     await mount()
-    await tap(host, 'ایجاد چالش ۳۰ روزه')
-    const byPlaceholder = ph => [...host.querySelectorAll('input')].find(i => (i.placeholder || '').startsWith(ph))
+    const form = await openForm('ایجاد چالش ۳۰ روزه')
+    const byPlaceholder = ph => [...form.querySelectorAll('input')].find(i => (i.placeholder || '').startsWith(ph))
     await typeInto(byPlaceholder('مثال: چالش ۳۰ روزه کات'), 'چالش آزمایشی مرورگر')
     await typeInto(byPlaceholder('https://images.unsplash.com'), 'https://img.example/cover.jpg')
     // The header's own «ایجاد چالش ۳۰ روزه» button carries the same words, so match the modal's exactly.
-    const submit = [...host.querySelectorAll('button')].find(b => b.textContent.trim() === 'ایجاد چالش')
+    const submit = [...form.querySelectorAll('button')].find(b => b.textContent.trim() === 'ایجاد چالش')
     expect(submit).toBeTruthy()
     await act(async () => { submit.click(); await new Promise(r => setTimeout(r, 0)) })
     const saved = calls.find(c => c.path === '/api/admin/thirty-day-challenges/save')

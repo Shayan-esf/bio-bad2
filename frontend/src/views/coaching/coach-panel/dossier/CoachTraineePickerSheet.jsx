@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import SheetShell from '@domains/coaching/components/ui/SheetShell.jsx'
 
 export default function CoachTraineePickerSheet({ trainees = [], selectedId, onSelect, close }) {
   const [query, setQuery] = useState('')
@@ -11,21 +12,14 @@ export default function CoachTraineePickerSheet({ trainees = [], selectedId, onS
   }, [query, trainees])
 
   return (
-    <div className="text-start">
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--sep)] pb-3">
-        <h2 className="m-0 text-sm font-extrabold text-[var(--label)]">تغییر شاگرد</h2>
-        <button
-          type="button"
-          onClick={close}
-          aria-label="بستن"
-          className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--surface-2)] text-[var(--label-2)]"
-        >
-          <Icon name="xmark" size={13} />
-        </button>
-      </div>
-
-      <label className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-2">
-        <Icon name="search" size={14} className="shrink-0 text-[var(--label-3)]" />
+    <SheetShell
+      title="تغییر شاگرد"
+      subtitle="جستجوی نام یا شماره شاگرد"
+      icon="personCircle"
+      onClose={close}
+    >
+      <label className="dossier-picker-search">
+        <Icon name="magnifier" size={14} className="shrink-0 text-[var(--label-3)]" />
         <input
           type="search"
           value={query}
@@ -68,6 +62,6 @@ export default function CoachTraineePickerSheet({ trainees = [], selectedId, onS
           </p>
         )}
       </div>
-    </div>
+    </SheetShell>
   )
 }

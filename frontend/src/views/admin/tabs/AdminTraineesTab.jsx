@@ -33,6 +33,7 @@ import {
 
 export default function AdminTraineesTab() {
   const toast = useUI(s => s.toast)
+  const openSheet = useUI(s => s.openSheet)
   const [trainees, setTrainees] = useState([])
   const [coaches, setCoaches] = useState([])
   const [loading, setLoading] = useState(true)
@@ -42,11 +43,6 @@ export default function AdminTraineesTab() {
   const [statusFilter, setStatusFilter] = useState('all') // all | needs_renewal | active | expired | pending_checkin | at_risk
   const [coachFilter, setCoachFilter] = useState('all')
   const [tierFilter, setTierFilter] = useState('all') // all | private | semi_private
-
-  // Modals
-  const [comparisonTrainee, setComparisonTrainee] = useState(null)
-  const [editorTrainee, setEditorTrainee] = useState(null)
-  const [dossierTrainee, setDossierTrainee] = useState(null)
 
   // 1. Load Trainees and Coaches
   const loadData = async () => {
@@ -202,6 +198,44 @@ export default function AdminTraineesTab() {
     )
   }
 
+  const openEditor = trainee =>
+    openSheet(
+      close => (
+        <AdminPlanEditorModal trainee={trainee} onClose={close} onSave={handleSavePlan} />
+      ),
+      { kind: 'center', locked: true }
+    )
+
+  const openDossier = trainee =>
+    openSheet(
+      close => (
+        <AdminTraineeDossierModal
+          trainee={trainee}
+          coaches={coaches}
+          onClose={close}
+          onOpenPlanEditor={openEditor}
+          onOpenComparison={openComparison}
+          onExtendPlan={handleExtendPlan}
+          onPunchSession={handlePunchSession}
+          onReassignCoach={handleReassignCoach}
+        />
+      ),
+      { kind: 'center', locked: true }
+    )
+
+  const openComparison = trainee =>
+    openSheet(
+      close => (
+        <AdminPlanComparisonModal
+          trainee={trainee}
+          allTrainees={trainees}
+          onClose={close}
+          onApplyPlanToTrainee={handleApplyComparedPlan}
+        />
+      ),
+      { kind: 'center', locked: true }
+    )
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, direction: 'rtl' }}>
       {/* 1. Header & Title Banner */}
@@ -230,42 +264,11 @@ export default function AdminTraineesTab() {
       {/* 4. Trainees & Programs Master Table */}
       <AdminTraineesTable
         trainees={filteredTrainees}
-        onEdit={setEditorTrainee}
-        onCompare={setComparisonTrainee}
-        onOpenDossier={setDossierTrainee}
+        onEdit={openEditor}
+        onCompare={openComparison}
+        onOpenDossier={openDossier}
         onExtend={handleExtendPlan}
       />
-
-      {/* 5. Modals */}
-      {comparisonTrainee && (
-        <AdminPlanComparisonModal
-          trainee={comparisonTrainee}
-          allTrainees={trainees}
-          onClose={() => setComparisonTrainee(null)}
-          onApplyPlanToTrainee={handleApplyComparedPlan}
-        />
-      )}
-
-      {editorTrainee && (
-        <AdminPlanEditorModal
-          trainee={editorTrainee}
-          onClose={() => setEditorTrainee(null)}
-          onSave={handleSavePlan}
-        />
-      )}
-
-      {dossierTrainee && (
-        <AdminTraineeDossierModal
-          trainee={dossierTrainee}
-          coaches={coaches}
-          onClose={() => setDossierTrainee(null)}
-          onOpenPlanEditor={t => setEditorTrainee(t)}
-          onOpenComparison={t => setComparisonTrainee(t)}
-          onExtendPlan={handleExtendPlan}
-          onPunchSession={handlePunchSession}
-          onReassignCoach={handleReassignCoach}
-        />
-      )}
     </div>
   )
 }

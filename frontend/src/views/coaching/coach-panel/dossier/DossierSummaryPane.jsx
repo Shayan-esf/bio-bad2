@@ -22,6 +22,15 @@ function lastValue(log, keys) {
   return null
 }
 
+function SummaryRow({ label, children }) {
+  return (
+    <div className="dossier-summary__row">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}
+
 export default function DossierSummaryPane({
   selectedTrainee,
   bodyweightLogs = [],
@@ -56,62 +65,60 @@ export default function DossierSummaryPane({
 
   return (
     <div className="dossier-summary">
+      {medical && (
+        <div className="dossier-alert" role="note">
+          <Icon name="warning" size={15} className="mt-0.5 shrink-0 text-[var(--amber)]" />
+          <div>
+            <span className="dossier-alert__label">هشدار پزشکی</span>
+            <div className="dossier-alert__body">{medical}</div>
+          </div>
+        </div>
+      )}
+
       <CoachSessionQuotaBanner selectedTrainee={trainee} />
 
-      <dl className="dossier-summary__list">
-        <div className="dossier-summary__row">
-          <dt>آخرین توزین</dt>
-          <dd>
+      <section className="dossier-group">
+        <h3 className="dossier-group__title">بدن</h3>
+        <dl className="dossier-summary__list">
+          <SummaryRow label="آخرین توزین">
             {weight !== null ? `${fa(weight)} کیلوگرم` : 'ثبتی ندارد'}
             {lastWeighIn?.d && (
               <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
                 {lastWeighIn.d}
               </span>
             )}
-          </dd>
-        </div>
+          </SummaryRow>
 
-        <div className="dossier-summary__row">
-          <dt>آخرین اندازه‌ها</dt>
-          <dd>
+          <SummaryRow label="آخرین اندازه‌ها">
             {chest !== null || waist !== null
               ? `سینه ${chest !== null ? fa(chest) : '—'} · کمر ${waist !== null ? fa(waist) : '—'} سانتی‌متر`
               : 'ثبتی ندارد'}
-          </dd>
-        </div>
+          </SummaryRow>
+        </dl>
+      </section>
 
-        <div className="dossier-summary__row">
-          <dt>فاصله از آخرین تمرین</dt>
-          <dd>{fa(gapDays)} روز</dd>
-        </div>
+      <section className="dossier-group">
+        <h3 className="dossier-group__title">تمرین</h3>
+        <dl className="dossier-summary__list">
+          <SummaryRow label="فاصله از آخرین تمرین">{fa(gapDays)} روز</SummaryRow>
 
-        <div className="dossier-summary__row">
-          <dt>جلسات باقی‌مانده</dt>
-          <dd>{fa(sessionsRemaining(trainee))} جلسه</dd>
-        </div>
+          <SummaryRow label="جلسات باقی‌مانده">{fa(sessionsRemaining(trainee))} جلسه</SummaryRow>
 
-        <div className="dossier-summary__row">
-          <dt>هدف و اسپلیت</dt>
-          <dd>
+          <SummaryRow label="هدف و اسپلیت">
             {trainee.goal || 'هدفی ثبت نشده'}
             {trainee.split && (
               <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
                 {trainee.split}
               </span>
             )}
-          </dd>
-        </div>
+          </SummaryRow>
+        </dl>
+      </section>
 
-        {medical && (
-          <div className="dossier-summary__row">
-            <dt>هشدار پزشکی</dt>
-            <dd>{medical}</dd>
-          </div>
-        )}
-
-        <div className="dossier-summary__row">
-          <dt>وضعیت دوره</dt>
-          <dd>
+      <section className="dossier-group">
+        <h3 className="dossier-group__title">دوره و مالی</h3>
+        <dl className="dossier-summary__list">
+          <SummaryRow label="وضعیت دوره">
             {billing.subscriptionStatus === 'active'
               ? `${fa(billing.daysRemaining || 0)} روز تا ${billing.cycleEndDate || '—'}`
               : 'نیازمند تمدید'}
@@ -122,11 +129,11 @@ export default function DossierSummaryPane({
             >
               شهریه و مالی
             </button>
-          </dd>
-        </div>
-      </dl>
+          </SummaryRow>
+        </dl>
+      </section>
 
-      <div className="dossier-nav">
+      <div className="dossier-rail" aria-label="میان‌برهای پرونده">
         {SHORTCUTS.map(shortcut => (
           <button
             key={shortcut.id}

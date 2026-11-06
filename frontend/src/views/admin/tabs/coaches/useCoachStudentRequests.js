@@ -8,8 +8,6 @@ export function useCoachStudentRequests({ toast, loadCoaches }) {
   const [loadingRequests, setLoadingRequests] = useState(false)
   const [requestFilter, setRequestFilter] = useState('pending') // 'all' | 'pending' | 'approved' | 'rejected'
   const [processingRequestId, setProcessingRequestId] = useState(null)
-  const [rejectModalReq, setRejectModalReq] = useState(null)
-  const [rejectReason, setRejectReason] = useState('تکمیل ظرفیت فعلی مربی')
 
   const loadRequests = async () => {
     try {
@@ -37,12 +35,14 @@ export function useCoachStudentRequests({ toast, loadCoaches }) {
       })
       if (res?.ok) {
         toast(action === 'approve' ? 'شاگرد با موفقیت تایید و به مربی متصل شد.' : 'درخواست شاگرد رد شد و علت ارسال گردید.')
-        setRejectModalReq(null)
         await loadRequests()
         await loadCoaches()
+        return true
       }
+      return false
     } catch (err) {
       toast(err.message || 'خطا در پردازش درخواست')
+      return false
     } finally {
       setProcessingRequestId(null)
     }
@@ -53,7 +53,6 @@ export function useCoachStudentRequests({ toast, loadCoaches }) {
 
   return {
     requests, loadingRequests, requestFilter, setRequestFilter, processingRequestId,
-    rejectModalReq, setRejectModalReq, rejectReason, setRejectReason,
     loadRequests, handleRequestAction, filteredRequests, pendingRequestsCount,
   }
 }

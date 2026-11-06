@@ -9,13 +9,12 @@ import CustomSelect from '../components/CustomSelect.jsx'
 
 export default function AdminThirtyDayChallengesTab() {
   const toast = useUI(s => s.toast)
+  const openSheet = useUI(s => s.openSheet)
   const [challenges, setChallenges] = useState([])
   const [loading, setLoading] = useState(true)
   const [filterQuery, setFilterQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all') // 'all' | 'active' | 'inactive'
   const [categoryFilter, setCategoryFilter] = useState('all')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingChallenge, setEditingChallenge] = useState(null)
 
   const fetchChallenges = async () => {
     try {
@@ -113,6 +112,12 @@ export default function AdminThirtyDayChallengesTab() {
     })
   }, [challenges, filterQuery, statusFilter, categoryFilter])
 
+  const openChallenge = challenge =>
+    openSheet(
+      close => <ThirtyDayChallengeFormModal challenge={challenge} onClose={close} onSaved={fetchChallenges} />,
+      { kind: 'center' }
+    )
+
   return (
     <div className="adm-tab-pane" style={{ direction: 'rtl' }}>
       {/* 1. Header Toolbar */}
@@ -162,7 +167,7 @@ export default function AdminThirtyDayChallengesTab() {
 
           <button
             type="button"
-            onClick={() => { setEditingChallenge(null); setModalOpen(true) }}
+            onClick={() => openChallenge(null)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -334,7 +339,7 @@ export default function AdminThirtyDayChallengesTab() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <button
                         type="button"
-                        onClick={() => { setEditingChallenge(ch); setModalOpen(true) }}
+                        onClick={() => openChallenge(ch)}
                         style={{ padding: '5px 10px', borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--sep)', color: 'var(--label)', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}
                       >
                         ویرایش
@@ -355,14 +360,6 @@ export default function AdminThirtyDayChallengesTab() {
         </div>
       )}
 
-      {/* Modal */}
-      {modalOpen && (
-        <ThirtyDayChallengeFormModal
-          challenge={editingChallenge}
-          onClose={() => setModalOpen(false)}
-          onSaved={fetchChallenges}
-        />
-      )}
     </div>
   )
 }

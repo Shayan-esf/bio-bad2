@@ -160,34 +160,34 @@ export default function CoachGymMembershipSection({
   }
 
   return (
-    <div className="space-y-5 font-sans text-start">
+    <div className="dossier-section-wrap font-sans text-start">
       {/* 1. Header & Live Telemetry Ribbon */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex items-center justify-between flex-wrap gap-4">
+      <div className="coach-card flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)] flex items-center justify-center font-black">
             <Icon name="trophy" size={22} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-black text-[var(--label)] m-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-sm sm:text-base font-black text-[var(--label)] m-0">
                 مدیریت کارت باشگاه، گیت و کلاس‌های ورزشی
               </h2>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]">
+              <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]">
                 اتصال مستقیم به کارت شاگرد
               </span>
             </div>
-            <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
+            <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
               کنترل هوشمند سهمیه جلسات، ثبت تردد گیت، تخصیص کمد، و ارسال یادداشت اختصاصی مربی
             </p>
           </div>
         </div>
 
         {/* Quick Actions */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           <button
             type="button"
             onClick={handlePunchGymAttendance}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer transition-all active:scale-95"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 rounded-xl text-xs font-black bg-[var(--amber)] hover:brightness-105 text-[#20160a] shadow-xs cursor-pointer transition-[filter]"
             title="پانچ تردد گیت و ثبت حضور در باشگاه"
           >
             <Icon name="checkCircle" size={14} />
@@ -197,27 +197,27 @@ export default function CoachGymMembershipSection({
           <button
             type="button"
             onClick={handleRenew30Days}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-purple-600 hover:bg-purple-500 text-white shadow-xs cursor-pointer transition-all active:scale-95"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 rounded-xl text-xs font-black bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-[var(--sep)] shadow-xs cursor-pointer transition-colors"
             title="تمدید ۳۰ روزه کارت باشگاه"
           >
-            <Icon name="refresh" size={14} />
+            <Icon name="repeat" size={14} />
             <span>تمدید ۳۰ روزه دوره</span>
           </button>
         </div>
       </div>
 
       {/* 2. Live Card Overview & Quick Stats Grid */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
+      <div className="coach-card space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-              <Icon name="creditCard" size={16} />
+            <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
+              <Icon name="package" size={16} />
             </div>
             <div>
               <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
                 وضعیت زنده کارت عضویت {selectedTrainee?.name ? `«${selectedTrainee.name}»` : 'کاربر'}
               </h3>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
+              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
                 {membership.gymName} • {membership.planName}
               </p>
             </div>
@@ -226,17 +226,17 @@ export default function CoachGymMembershipSection({
           <button
             type="button"
             onClick={() => setIsEditingCard(v => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
           >
-            <Icon name={isEditingCard ? 'x' : 'edit'} size={13} />
+            <Icon name={isEditingCard ? 'xmark' : 'pencil'} size={14} />
             <span>{isEditingCard ? 'بستن فرم ویرایش' : 'ویرایش کارت و اشتراک'}</span>
           </button>
         </div>
 
         {/* Card Editor Form */}
         {isEditingCard && (
-          <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 space-y-3 text-xs">
-            <div className="font-bold text-purple-800 dark:text-purple-300">
+          <div className="p-4 rounded-xl bg-[var(--amber)]/[0.08] border border-[var(--amber)]/20 space-y-3 text-xs">
+            <div className="font-bold text-[var(--label)]">
               ویرایش پارامترهای کارت عضویت باشگاه:
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
@@ -246,7 +246,7 @@ export default function CoachGymMembershipSection({
                   type="text"
                   value={editGymName}
                   onChange={e => setEditGymName(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                 />
               </div>
 
@@ -256,7 +256,7 @@ export default function CoachGymMembershipSection({
                   type="text"
                   value={editPlanName}
                   onChange={e => setEditPlanName(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                 />
               </div>
 
@@ -265,7 +265,7 @@ export default function CoachGymMembershipSection({
                 <select
                   value={editTier}
                   onChange={e => setEditTier(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
                 >
                   <option value="gold">طلایی (Gold)</option>
                   <option value="vip">VIP پلاتینیوم</option>
@@ -280,7 +280,7 @@ export default function CoachGymMembershipSection({
                   type="number"
                   value={editTotalSessions}
                   onChange={e => setEditTotalSessions(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-mono focus:outline-none"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] font-mono focus:outline-none focus:border-[var(--amber)]"
                 />
               </div>
 
@@ -290,7 +290,7 @@ export default function CoachGymMembershipSection({
                   type="text"
                   value={editLockerNumber}
                   onChange={e => setEditLockerNumber(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-mono focus:outline-none"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] font-mono focus:outline-none focus:border-[var(--amber)]"
                 />
               </div>
 
@@ -300,7 +300,7 @@ export default function CoachGymMembershipSection({
                   type="number"
                   value={editFeeAmount}
                   onChange={e => setEditFeeAmount(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-mono focus:outline-none"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] font-mono focus:outline-none focus:border-[var(--amber)]"
                 />
               </div>
 
@@ -310,7 +310,7 @@ export default function CoachGymMembershipSection({
                   type="text"
                   value={editCardCode}
                   onChange={e => setEditCardCode(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-mono focus:outline-none"
+                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base text-[var(--label)] font-mono focus:outline-none focus:border-[var(--amber)]"
                 />
               </div>
 
@@ -320,25 +320,25 @@ export default function CoachGymMembershipSection({
                     type="checkbox"
                     checked={editFeePaid}
                     onChange={e => setEditFeePaid(e.target.checked)}
-                    className="w-4 h-4 rounded text-purple-600"
+                    className="w-5 h-5 rounded accent-[var(--amber)]"
                   />
                   <span>شهریه دوره تسویه شده است</span>
                 </label>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-purple-500/20">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--sep)]">
               <button
                 type="button"
                 onClick={() => setIsEditingCard(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)]"
+                className="min-h-11 px-4 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)]"
               >
                 انصراف
               </button>
               <button
                 type="button"
                 onClick={handleSaveCardSettings}
-                className="px-4 py-1.5 rounded-xl bg-purple-600 text-white font-black cursor-pointer hover:bg-purple-500 shadow-2xs"
+                className="min-h-11 px-4 rounded-xl bg-[var(--amber)] text-[#20160a] text-xs font-black cursor-pointer hover:brightness-105 transition-[filter]"
               >
                 ذخیره تغییرات در کارت شاگرد
               </button>
@@ -353,7 +353,7 @@ export default function CoachGymMembershipSection({
             <div className="text-base sm:text-lg font-black font-mono text-[var(--label)] mt-1">
               {toPersianDigits(stats.attendedCount)} از {stats.isUnlimited ? 'نامحدود' : toPersianDigits(stats.totalSessions)}
             </div>
-            <div className="text-[10px] text-purple-600 dark:text-purple-400 font-bold mt-0.5">
+            <div className="text-[10.5px] text-[var(--amber)] font-bold mt-0.5">
               ({toPersianDigits(Math.round(stats.sessionProgressPct))}٪ تکمیل)
             </div>
           </div>
@@ -363,7 +363,7 @@ export default function CoachGymMembershipSection({
             <div className="text-base sm:text-lg font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">
               {stats.isUnlimited ? '∞' : toPersianDigits(stats.remainingSessions)} جلسه
             </div>
-            <div className="text-[10px] text-[var(--label-3)] mt-0.5">
+            <div className="text-[10.5px] text-[var(--label-3)] mt-0.5">
               سهمیه قابل استفاده
             </div>
           </div>
@@ -373,7 +373,7 @@ export default function CoachGymMembershipSection({
             <div className="text-base sm:text-lg font-black font-mono text-amber-600 dark:text-amber-400 mt-1">
               {toPersianDigits(stats.daysRemaining)} روز
             </div>
-            <div className="text-[10px] text-[var(--label-3)] mt-0.5">
+            <div className="text-[10.5px] text-[var(--label-3)] mt-0.5">
               تا تاریخ {formatPersianDateShort(membership.endDate)}
             </div>
           </div>
@@ -382,9 +382,9 @@ export default function CoachGymMembershipSection({
             <div className="text-[11px] text-[var(--label-3)] font-bold">کمد و گیت ورود</div>
             <div className="text-sm sm:text-base font-extrabold text-[var(--label)] mt-1 flex items-center justify-center gap-1.5">
               <span>کمد: {toPersianDigits(membership.lockerNumber || '۴۲')}</span>
-              <span className="text-[10px] text-[var(--label-3)] font-mono">({membership.cardCode})</span>
+              <span className="text-[10.5px] text-[var(--label-3)] font-mono">({membership.cardCode})</span>
             </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">
+            <div className="text-[10.5px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">
               {membership.feePaid ? 'تسویه کامل شهریه ✓' : 'شهریه معوق'}
             </div>
           </div>
@@ -392,17 +392,17 @@ export default function CoachGymMembershipSection({
       </div>
 
       {/* 3. DEDICATED COACH NOTE COMPONENT FOR USER'S GYM CARD */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
+      <div className="coach-card space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
               <Icon name="chat" size={17} />
             </div>
             <div>
               <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
                 کامپوننت اختصاصی یادداشت مربی روی کارت باشگاه شاگرد
               </h3>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
+              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
                 پیام ثبت‌شده در اینجا بلادرنگ در بالای کارت باشگاه و آمار حضور کاربر نمایش داده می‌شود
               </p>
             </div>
@@ -411,9 +411,9 @@ export default function CoachGymMembershipSection({
           <button
             type="button"
             onClick={handleSaveCoachNote}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-black bg-amber-600 hover:bg-amber-500 text-white shadow-xs cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-xl text-xs font-black bg-[var(--amber)] hover:brightness-105 text-[#20160a] shadow-xs cursor-pointer transition-[filter]"
           >
-            <Icon name="send" size={13} />
+            <Icon name="arrowUpRight" size={14} />
             <span>انتشار روی کارت باشگاه کاربر</span>
           </button>
         </div>
@@ -447,7 +447,7 @@ export default function CoachGymMembershipSection({
             <select
               value={coachNoteTag}
               onChange={e => setCoachNoteTag(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-bold text-[var(--label)] focus:outline-none"
+              className="w-full min-h-11 px-3 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-base sm:text-xs font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
             >
               <option value="نکته تمرینی سالن">نکته تمرینی سالن</option>
               <option value="هشدار ایمنی و فرم حرکت">هشدار ایمنی و فرم حرکت</option>
@@ -465,7 +465,7 @@ export default function CoachGymMembershipSection({
               type="text"
               value={coachName}
               onChange={e => setCoachName(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-bold text-[var(--label)] focus:outline-none"
+              className="w-full min-h-11 px-3 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-base sm:text-xs font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
             />
           </div>
 
@@ -486,14 +486,14 @@ export default function CoachGymMembershipSection({
             value={coachNoteText}
             onChange={e => setCoachNoteText(e.target.value)}
             placeholder="مثلاً: ورزشکار عزیز، حتماً قبل از شروع تمرینات با وزنه ۱۰ دقیقه گرم کردن هوازی سبک انجام دهید..."
-            className="w-full p-3 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] leading-relaxed focus:outline-none focus:border-amber-500"
+            className="w-full min-h-[92px] p-3 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-base sm:text-xs text-[var(--label)] leading-relaxed focus:outline-none focus:border-[var(--amber)]"
           />
         </div>
 
         {/* Live Preview on Card */}
         <div className="pt-2">
           <div className="text-[11px] font-bold text-[var(--label-3)] mb-1.5 flex items-center gap-1.5">
-            <Icon name="eye" size={13} className="text-purple-500" />
+            <Icon name="magnifier" size={13} className="text-[var(--amber)]" />
             <span>پیش‌نمایش زنده در کارت باشگاه و آمار کاربر:</span>
           </div>
           <GymCoachNoteCard
@@ -510,15 +510,15 @@ export default function CoachGymMembershipSection({
 
       {/* 4. Gym Classes Section Integration */}
       {gymClasses.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3.5">
+        <div className="coach-card space-y-3.5">
           <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3">
             <div className="flex items-center gap-2">
-              <Icon name="users" size={16} className="text-blue-500" />
+              <Icon name="person" size={16} className="text-[var(--amber)]" />
               <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
                 کلاس‌ها و سانس‌های گروهی فعال باشگاه
               </h3>
             </div>
-            <span className="text-xs text-[var(--label-3)]">
+            <span className="text-[11px] text-[var(--label-3)]">
               {toPersianDigits(gymClasses.length)} کلاس در جدول هفتگی
             </span>
           </div>
@@ -529,9 +529,9 @@ export default function CoachGymMembershipSection({
                 key={cls.id}
                 className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2 text-xs"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-extrabold text-[var(--label)]">{cls.title}</span>
-                  <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-md">
+                  <span className="shrink-0 text-[10.5px] font-bold text-[var(--label-2)] bg-[var(--surface-3)] px-2 py-0.5 rounded-md">
                     {cls.schedule}
                   </span>
                 </div>
@@ -543,14 +543,14 @@ export default function CoachGymMembershipSection({
                   <button
                     type="button"
                     onClick={() => onOpenClassAttendance?.(cls)}
-                    className="flex-1 py-1 rounded-lg text-center font-bold bg-[var(--surface)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+                    className="flex-1 min-h-11 rounded-lg text-center text-xs font-bold bg-[var(--surface)] text-[var(--label)] border border-[var(--sep)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
                   >
                     حضور و غیاب
                   </button>
                   <button
                     type="button"
                     onClick={() => onClassSessionComplete?.(cls.id)}
-                    className="px-2.5 py-1 rounded-lg text-center font-bold bg-blue-600 text-white cursor-pointer hover:bg-blue-500"
+                    className="shrink-0 min-h-11 px-3 rounded-lg text-center text-xs font-bold bg-[var(--amber)] text-[#20160a] cursor-pointer hover:brightness-105 transition-[filter]"
                     title="ثبت جلسه"
                   >
                     +۱ جلسه

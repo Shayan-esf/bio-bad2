@@ -49,40 +49,40 @@ export default function TuitionBillingSection({
   }
 
   return (
-    <div className="space-y-4 font-sans text-start">
+    <div className="dossier-section-wrap font-sans text-start">
       {/* 1. Financial Status Summary Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4">
+      <div className="coach-card space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <Icon name="creditCard" size={17} />
+            <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
+              <Icon name="package" size={17} />
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-[var(--label)] m-0">
                 وضعیت مالی، اشتراک و شهریه دوره
               </h2>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
+              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
                 پایش تاریخ پایان دوره‌ها، سهمیه جلسات و تمدید اشتراک مستقیم در حساب شاگرد
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             <button
               type="button"
               onClick={onOpenReminderModal}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
             >
-              <Icon name="bell" size={13} className="text-amber-500" />
+              <Icon name="bell" size={14} className="text-[var(--amber)]" />
               <span>ارسال یادآور پیامکی</span>
             </button>
 
             <button
               type="button"
               onClick={onRenewSubscription}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-600 hover:bg-amber-500 text-white shadow-xs cursor-pointer transition-colors"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 rounded-xl text-xs font-black bg-[var(--amber)] hover:brightness-105 text-[#20160a] shadow-xs cursor-pointer transition-[filter]"
             >
-              <Icon name="check" size={13} />
+              <Icon name="check" size={14} />
               <span>تمدید ۳۰ روزه دوره و پکیج</span>
             </button>
           </div>
@@ -115,7 +115,7 @@ export default function TuitionBillingSection({
             <div className="text-[11px] text-[var(--label-3)]">شهریه مصوب دوره</div>
             <div className="text-base sm:text-lg font-black font-mono text-[var(--label)] mt-1">
               {money(billing.monthlyTuitionToman)}{' '}
-              <span className="text-[10px] text-[var(--label-3)] font-normal">تومان</span>
+              <span className="text-[10.5px] text-[var(--label-3)] font-normal">تومان</span>
             </div>
           </div>
 
@@ -136,10 +136,10 @@ export default function TuitionBillingSection({
       </div>
 
       {/* 2. Receipts & Financial Invoices Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3.5">
+      <div className="coach-card space-y-3.5">
         <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <Icon name="fileText" size={16} className="text-amber-500" />
+            <Icon name="note" size={16} className="text-[var(--amber)]" />
             <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
               رسیدهای بانکی و تراکنش‌های واریزی شهریه
             </h3>
@@ -148,29 +148,30 @@ export default function TuitionBillingSection({
           <button
             type="button"
             onClick={() => setIsIssuingInvoice(v => !v)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 min-h-11 px-3 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
           >
-            <Icon name={isIssuingInvoice ? 'x' : 'plus'} size={13} />
+            <Icon name={isIssuingInvoice ? 'xmark' : 'plus'} size={14} />
             <span>{isIssuingInvoice ? 'انصراف' : 'ثبت فاکتور/رسید واریز'}</span>
           </button>
         </div>
 
         {/* Issue Invoice Form */}
         {isIssuingInvoice && (
-          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-3 text-xs">
-            <div className="font-bold text-amber-700 dark:text-amber-400">ثبت رسید پرداخت جدید:</div>
+          <div className="p-3.5 rounded-xl bg-[var(--amber)]/[0.08] border border-[var(--amber)]/20 space-y-3 text-xs">
+            <div className="font-bold text-[var(--label)]">ثبت رسید پرداخت جدید:</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="number"
+                inputMode="decimal"
                 placeholder="مبلغ دریافت‌شده به تومان"
                 value={invoiceAmount}
                 onChange={e => setInvoiceAmount(e.target.value)}
-                className="px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-mono focus:outline-none"
+                className="px-3 min-h-11 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-mono text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
               />
               <select
                 value={invoiceBank}
                 onChange={e => setInvoiceBank(e.target.value)}
-                className="px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] focus:outline-none"
+                className="px-3 min-h-11 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
               >
                 <option value="ملت">بانک ملت</option>
                 <option value="سامان">بانک سامان</option>
@@ -183,19 +184,19 @@ export default function TuitionBillingSection({
                 placeholder="کد پیگیری یا شماره فیش"
                 value={invoiceTracking}
                 onChange={e => setInvoiceTracking(e.target.value)}
-                className="px-3 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-mono focus:outline-none"
+                className="px-3 min-h-11 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-mono text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
               />
             </div>
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={handleCreateInvoice}
-                className="px-4 py-1.5 rounded-xl bg-amber-600 text-white font-black cursor-pointer hover:bg-amber-500 shadow-2xs"
+                className="min-h-11 px-5 rounded-xl bg-[var(--amber)] hover:brightness-105 text-[#20160a] text-sm font-black cursor-pointer transition-[filter]"
               >
                 ثبت رسید
               </button>
             </div>
-            <p className="text-[10.5px] text-[var(--label-3)] m-0">
+            <p className="text-[11px] text-[var(--label-3)] m-0">
               بدون کد پیگیری، رسید «در انتظار بررسی» ثبت می‌شود.
             </p>
           </div>
@@ -221,7 +222,7 @@ export default function TuitionBillingSection({
                   <td className="p-3 font-mono font-bold text-[var(--label)]">{rcp.receiptId || '—'}</td>
                   <td className="p-3">{rcp.date || NOT_LOGGED}</td>
                   <td className="p-3 font-mono font-bold">
-                    {money(rcp.amountToman)} <span className="text-[10px] text-[var(--label-3)]">تومان</span>
+                    {money(rcp.amountToman)} <span className="text-[10.5px] text-[var(--label-3)]">تومان</span>
                   </td>
                   <td className="p-3">
                     {rcp.method || '—'} {rcp.bank ? `(${rcp.bank})` : ''}
@@ -229,7 +230,7 @@ export default function TuitionBillingSection({
                   <td className="p-3 font-mono text-[11px] text-[var(--label-2)]">{rcp.trackingCode || '—'}</td>
                   <td className="p-3">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                      className={`px-2 py-0.5 rounded-full text-[10.5px] font-extrabold border ${
                         rcp.status === 'verified'
                           ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                           : 'bg-[var(--surface-3)] text-[var(--label-3)] border-[var(--sep)]'
@@ -242,7 +243,7 @@ export default function TuitionBillingSection({
                     <button
                       type="button"
                       onClick={() => onOpenReceipt?.(rcp)}
-                      className="px-2.5 py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] hover:bg-black/10 dark:hover:bg-white/10 text-xs font-bold cursor-pointer transition-colors"
+                      className="min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-xs font-bold cursor-pointer transition-colors"
                     >
                       مشاهده
                     </button>
@@ -270,11 +271,11 @@ export default function TuitionBillingSection({
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 font-mono font-bold text-[var(--label)]">
-                  <Icon name="fileText" size={13} className="text-amber-500" />
+                  <Icon name="note" size={13} className="text-[var(--amber)]" />
                   <span>{rcp.receiptId || '—'}</span>
                 </div>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[9.5px] font-black border ${
+                  className={`px-2 py-0.5 rounded-full text-[10.5px] font-black border ${
                     rcp.status === 'verified'
                       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                       : 'bg-[var(--surface-3)] text-[var(--label-3)] border-[var(--sep)]'
@@ -291,12 +292,12 @@ export default function TuitionBillingSection({
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pt-1.5 border-t border-[var(--sep)] text-[10px] text-[var(--label-3)]">
+              <div className="flex items-center justify-between pt-1.5 border-t border-[var(--sep)] text-[11px] text-[var(--label-3)]">
                 <span>تاریخ: {rcp.date || NOT_LOGGED}</span>
                 <button
                   type="button"
                   onClick={() => onOpenReceipt?.(rcp)}
-                  className="px-2 py-0.5 rounded-md border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-bold cursor-pointer"
+                  className="min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs font-bold cursor-pointer"
                 >
                   رسید
                 </button>

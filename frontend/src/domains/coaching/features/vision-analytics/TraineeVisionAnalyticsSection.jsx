@@ -108,23 +108,23 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
   const scoreColor = avgFormScore == null ? 'var(--label-3)' : avgFormScore >= 85 ? '#10b981' : avgFormScore >= 70 ? '#f59e0b' : '#ef4444'
 
   return (
-    <div className="space-y-4 font-sans text-start">
+    <div className="dossier-section-wrap font-sans text-start">
       {/* Header Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="coach-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-teal-500/15 border border-teal-500/30 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 shadow-xs">
-            <Icon name="camera" size={24} />
+          <div className="w-11 h-11 rounded-2xl bg-[var(--amber)]/15 border border-[var(--amber)]/30 text-[var(--amber)] flex items-center justify-center shrink-0">
+            <Icon name="camera" size={22} />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base sm:text-lg font-black text-[var(--label)] m-0">
+              <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0">
                 آنالیز بینایی ماشین و بیومکانیک حرکت
               </h3>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--sep)] text-[var(--label-2)]">
+              <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)]">
                 AI Vision Coach
               </span>
             </div>
-            <p className="text-xs text-[var(--label-2)] mt-0.5 m-0 font-medium">
+            <p className="text-[11px] text-[var(--label-2)] mt-0.5 m-0 font-medium">
               پرونده تله‌متری زوایای مفاصل، دامنه نوسان (ROM) و خطاهای تکنیکی «{selectedTrainee?.name || 'این شاگرد'}»
             </p>
           </div>
@@ -134,9 +134,10 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
           type="button"
           onClick={fetchAnalytics}
           disabled={loading}
-          className="self-end sm:self-center px-3 py-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-xs font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+          aria-label={loading ? 'در حال بارگذاری تحلیل بینایی' : 'به‌روزرسانی تحلیل بینایی'}
+          className="self-stretch sm:self-center min-h-11 px-3.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
         >
-          <Icon name="refresh" size={13} className={loading ? 'animate-spin' : ''} />
+          <Icon name="rotateCcw" size={14} className={loading ? 'animate-spin' : ''} />
           <span>{loading ? 'در حال بارگذاری...' : 'بروزرسانی'}</span>
         </button>
       </div>
@@ -148,15 +149,15 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
           <div className="text-xl sm:text-2xl font-black mt-1" style={{ color: scoreColor }}>
             {avgFormScore != null ? `${toPersianDigits(avgFormScore)}٪` : '—'}
           </div>
-          <div className="text-[10px] text-[var(--label-3)] mt-0.5">کیفیت اجرای تکنیک</div>
+          <div className="text-[10.5px] text-[var(--label-3)] mt-0.5">کیفیت اجرای تکنیک</div>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center">
           <div className="text-[11px] text-[var(--label-3)] font-bold">میانگین دامنه حرکت (ROM)</div>
-          <div className="text-xl sm:text-2xl font-black text-teal-600 dark:text-teal-400 mt-1">
+          <div className="text-xl sm:text-2xl font-black text-[var(--amber)] mt-1">
             {avgRomPct != null ? `${toPersianDigits(avgRomPct)}٪` : '—'}
           </div>
-          <div className="text-[10px] text-[var(--label-3)] mt-0.5">درصد تکمیل دامنه</div>
+          <div className="text-[10.5px] text-[var(--label-3)] mt-0.5">درصد تکمیل دامنه</div>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center">
@@ -164,7 +165,7 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
           <div className="text-xl sm:text-2xl font-black text-[var(--label)] mt-1">
             {toPersianDigits(logs.length)}
           </div>
-          <div className="text-[10px] text-[var(--label-3)] mt-0.5">ثبت دقیق با دوربین</div>
+          <div className="text-[10.5px] text-[var(--label-3)] mt-0.5">ثبت دقیق با دوربین</div>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center">
@@ -172,18 +173,18 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
           <div className="text-xl sm:text-2xl font-black text-[var(--label)] mt-1">
             {toPersianDigits(totalReps)}
           </div>
-          <div className="text-[10px] text-[var(--label-3)] mt-0.5">تکرار استاندارد</div>
+          <div className="text-[10.5px] text-[var(--label-3)] mt-0.5">تکرار استاندارد</div>
         </div>
       </div>
 
       {/* AI Coaching Feedback Banner */}
       {data?.coachingFeedback && (
-        <div className="p-4 rounded-2xl bg-teal-500/10 border border-teal-500/25 flex items-start gap-3">
-          <div className="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0 mt-0.5">
+        <div className="p-4 rounded-2xl bg-[var(--amber)]/[0.08] border border-[var(--amber)]/25 flex items-start gap-3">
+          <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/20 text-[var(--amber)] flex items-center justify-center shrink-0 mt-0.5">
             <Icon name="sparkles" size={16} />
           </div>
           <div className="text-xs sm:text-sm text-[var(--label)] leading-relaxed">
-            <strong className="block text-teal-700 dark:text-teal-300 font-black mb-1">
+            <strong className="block text-[var(--amber)] font-black mb-1">
               تحلیل هوشمند وضعیت تکنیکی مربی بیوپاد:
             </strong>
             {data.coachingFeedback}
@@ -193,8 +194,8 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
 
       {/* Faults Summary */}
       {Object.keys(faultCounts).length > 0 && (
-        <div className="p-4 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2.5">
-          <h4 className="text-xs font-black text-[var(--label-3)] uppercase tracking-wider m-0">
+        <div className="coach-card space-y-2.5">
+          <h4 className="text-[11px] font-black text-[var(--label-3)] uppercase tracking-wider m-0">
             خطاهای بیومکانیک پرتکرار شناسایی‌شده توسط هوش مصنوعی
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -225,10 +226,10 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
       )}
 
       {/* Filter and Table of Sets */}
-      <div className="p-4 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-3">
+      <div className="coach-card space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h4 className="text-xs font-black text-[var(--label)] m-0 flex items-center gap-1.5">
-            <Icon name="history" size={14} className="text-teal-600 dark:text-teal-400" />
+            <Icon name="history" size={14} className="text-[var(--amber)]" />
             <span>تاریخچه ست‌های مانیتورشده با دوربین</span>
           </h4>
 
@@ -236,7 +237,7 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
             <select
               value={exerciseFilter}
               onChange={e => setExerciseFilter(e.target.value)}
-              className="py-1 px-2.5 rounded-lg bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold cursor-pointer"
+              className="min-h-11 py-1 px-2.5 rounded-lg bg-[var(--surface-2)] border border-[var(--sep)] text-base sm:text-xs text-[var(--label)] font-bold cursor-pointer focus:outline-none focus:border-[var(--amber)]"
             >
               <option value="all">تمام حرکات ({toPersianDigits(logs.length)})</option>
               {exerciseOptions.map(opt => (
@@ -246,7 +247,14 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
           )}
         </div>
 
-        {filteredLogs.length === 0 ? (
+        {loading ? (
+          <div className="p-8 text-center rounded-xl bg-[var(--surface-2)] border border-dashed border-[var(--sep)] space-y-2">
+            <Icon name="cloud" size={30} className="mx-auto text-[var(--label-3)] opacity-40" />
+            <div className="text-xs sm:text-sm font-bold text-[var(--label-2)]">
+              در حال دریافت داده‌های تحلیل بینایی از سرور...
+            </div>
+          </div>
+        ) : filteredLogs.length === 0 ? (
           <div className="p-8 text-center rounded-xl bg-[var(--surface)] border border-dashed border-[var(--sep)] space-y-2">
             <Icon name="camera" size={32} className="mx-auto text-[var(--label-3)] opacity-40" />
             <div className="text-xs sm:text-sm font-bold text-[var(--label-2)]">
@@ -288,7 +296,7 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
                       <td className="py-2.5 px-3 text-center font-black text-[var(--label)] tabular-nums">
                         {toPersianDigits(measurement(log.completedReps) ?? '—')} / {toPersianDigits(measurement(log.targetReps) ?? '—')}
                       </td>
-                      <td className="py-2.5 px-3 text-center text-teal-600 dark:text-teal-400 font-bold tabular-nums">
+                      <td className="py-2.5 px-3 text-center text-[var(--amber)] font-bold tabular-nums">
                         {measurement(log.averageRomPct) == null ? '—' : `${toPersianDigits(Math.round(log.averageRomPct))}٪`}
                       </td>
                       <td className="py-2.5 px-3 text-center">

@@ -7,7 +7,7 @@ import CoachPendingQueuePanel from './coaches/CoachPendingQueuePanel.jsx'
 import CoachProfileRequestsPanel from './CoachProfileRequestsPanel.jsx'
 import CoachStudentRequestsPanel from './CoachStudentRequestsPanel.jsx'
 import CoachesSubTabs from './coaches/CoachesSubTabs.jsx'
-import RejectReasonModal from './coaches/RejectReasonModal.jsx'
+import { openRejectReason } from './coaches/RejectReasonModal.jsx'
 import { PROFILE_REJECT_REASONS, STUDENT_REJECT_REASONS } from './coaches/coach-reject-reasons.js'
 import { useCoachProfileRequests } from './coaches/useCoachProfileRequests.js'
 import { useCoachStudentRequests } from './coaches/useCoachStudentRequests.js'
@@ -35,13 +35,12 @@ export default function AdminCoachesTab() {
 
   const {
     requests, loadingRequests, requestFilter, setRequestFilter, processingRequestId,
-    rejectModalReq, setRejectModalReq, rejectReason, setRejectReason,
     loadRequests, handleRequestAction, filteredRequests, pendingRequestsCount,
   } = useCoachStudentRequests({ toast, loadCoaches })
 
   const {
     profileRequests, loadingProfileRequests, profileRequestFilter, setProfileRequestFilter,
-    processingProfileReqId, rejectProfileModalReq, setRejectProfileModalReq, profileRejectNote, setProfileRejectNote,
+    processingProfileReqId,
     loadProfileRequests, handleProfileRequestAction, filteredProfileRequests, pendingProfileRequestsCount,
   } = useCoachProfileRequests({ toast, loadCoaches })
 
@@ -55,6 +54,28 @@ export default function AdminCoachesTab() {
   const openCoachModal = (coach = null) => {
     openSheet(close => <AddEditCoachSheet coach={coach} close={close} onSaved={loadCoaches} />)
   }
+
+  // Each queue's reject dialog. The sheet holds the typed reason and closes only once the
+  // request went through, so a failed send leaves what the operator wrote on screen.
+  const openStudentRejectModal = (req, defaultNote) => openRejectReason({
+    title: 'ثبت علت رد درخواست شاگرد',
+    meta: <>کاربر: <strong style={{ color: 'var(--label)' }}>{req.userName}</strong> — مربی: <strong style={{ color: 'var(--label)' }}>{req.coachName}</strong></>,
+    noteLabel: 'متن نهایی ارسال‌شده به شاگرد:',
+    reasons: STUDENT_REJECT_REASONS,
+    initialNote: defaultNote,
+    confirmLabel: 'تایید رد درخواست',
+    submit: note => handleRequestAction(req.id, 'reject', note),
+  })
+
+  const openProfileRejectModal = (req, defaultNote) => openRejectReason({
+    title: 'ثبت علت رد ویرایش پروفایل مربی',
+    meta: <>مربی: <strong style={{ color: 'var(--label)' }}>{req.coachName}</strong></>,
+    noteLabel: 'متن نهایی ارسال‌شده به مربی:',
+    reasons: PROFILE_REJECT_REASONS,
+    initialNote: defaultNote,
+    confirmLabel: 'تایید رد درخواست ویرایش',
+    submit: note => handleProfileRequestAction(req.id, 'reject', note),
+  })
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -112,6 +133,7 @@ export default function AdminCoachesTab() {
           setProfileRequestFilter={setProfileRequestFilter}
           processingProfileReqId={processingProfileReqId}
           handleProfileRequestAction={handleProfileRequestAction}
+          openRejectModal={openProfileRejectModal}
         />
       )}
       {/* 3. Sub-Tab 2: Student Requests (Requests & Approvals) */}
@@ -124,38 +146,7 @@ export default function AdminCoachesTab() {
           setRequestFilter={setRequestFilter}
           processingRequestId={processingRequestId}
           handleRequestAction={handleRequestAction}
-        />
-      )}
-
-      {/* Rejection Reason Modal */}
-      {rejectModalReq && (
-        <RejectReasonModal
-          title="ثبت علت رد درخواست شاگرد"
-          meta={<>کاربر: <strong style={{ color: 'var(--label)' }}>{rejectModalReq.userName}</strong> — مربی: <strong style={{ color: 'var(--label)' }}>{rejectModalReq.coachName}</strong></>}
-          noteLabel="متن نهایی ارسال‌شده به شاگرد:"
-          reasons={STUDENT_REJECT_REASONS}
-          value={rejectReason}
-          onChange={setRejectReason}
-          confirmLabel="تایید رد درخواست"
-          busy={processingRequestId === rejectModalReq.id}
-          onCancel={() => setRejectModalReq(null)}
-          onConfirm={() => handleRequestAction(rejectModalReq.id, 'reject', rejectReason)}
-        />
-      )}
-
-      {/* Profile Update Rejection Reason Modal */}
-      {rejectProfileModalReq && (
-        <RejectReasonModal
-          title="ثبت علت رد ویرایش پروفایل مربی"
-          meta={<>مربی: <strong style={{ color: 'var(--label)' }}>{rejectProfileModalReq.coachName}</strong></>}
-          noteLabel="متن نهایی ارسال‌شده به مربی:"
-          reasons={PROFILE_REJECT_REASONS}
-          value={profileRejectNote}
-          onChange={setProfileRejectNote}
-          confirmLabel="تایید رد درخواست ویرایش"
-          busy={processingProfileReqId === rejectProfileModalReq.id}
-          onCancel={() => setRejectProfileModalReq(null)}
-          onConfirm={() => handleProfileRequestAction(rejectProfileModalReq.id, 'reject', profileRejectNote)}
+          openRejectModal={openStudentRejectModal}
         />
       )}
     </div>

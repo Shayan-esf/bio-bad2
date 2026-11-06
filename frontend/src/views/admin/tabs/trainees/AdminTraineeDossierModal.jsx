@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import { useUI } from '@store/ui/useUI.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { calculateBMI } from '@shared/lib/profile/profile-metrics.js'
 import QuickFollowUpModal from '@domains/coaching/features/trainees-directory/components/QuickFollowUpModal.jsx'
@@ -28,10 +29,19 @@ export default function AdminTraineeDossierModal({
   onPunchSession,
   onReassignCoach,
 }) {
+  const openSheet = useUI(s => s.openSheet)
   const [activeTab, setActiveTab] = useState('overview') // 'overview' | 'history' | 'biometrics'
   const [selectedCoachId, setSelectedCoachId] = useState(trainee?.coachId || '')
-  const [isFollowUpOpen, setIsFollowUpOpen] = useState(false)
-  const [followUpContext, setFollowUpContext] = useState('at_risk')
+
+  // The follow-up form paints its own full-screen layer; inside a sheet that layer would be
+  // trapped by the dialog box, so it opens as its own (unframed) sheet instead.
+  const openFollowUp = ctx =>
+    openSheet(
+      close => (
+        <QuickFollowUpModal trainee={trainee} context={ctx} isOpen onClose={close} />
+      ),
+      { kind: 'viewer' }
+    )
 
   const currentCoach = coaches.find(c => c.id === (trainee?.coachId || selectedCoachId))
 
@@ -51,33 +61,16 @@ export default function AdminTraineeDossierModal({
 
   return (
     <div
+      className="adm-modal"
       style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        background: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(6px)',
+        width: 'min(96vw, 920px)',
+        maxHeight: 'min(92vh, calc(100dvh - 24px))',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
+        flexDirection: 'column',
+        overflow: 'hidden',
         direction: 'rtl',
       }}
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 920,
-          maxHeight: '92vh',
-          background: 'var(--surface)',
-          borderRadius: 20,
-          border: '1px solid var(--sep)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.4)',
-        }}
-      >
         {/* Header */}
         <div
           style={{
@@ -206,10 +199,7 @@ export default function AdminTraineeDossierModal({
             <button
               type="button"
               className="btn"
-              onClick={() => {
-                setFollowUpContext(trainee?.churnRiskLevel === 'critical' ? 'at_risk' : 'routine_checkin')
-                setIsFollowUpOpen(true)
-              }}
+              onClick={() => openFollowUp(trainee?.churnRiskLevel === 'critical' ? 'at_risk' : 'routine_checkin')}
               style={{ fontSize: 11, padding: '5px 12px', display: 'flex', alignItems: 'center', gap: 5 }}
             >
               <Icon name="chat" size={13} />
@@ -471,16 +461,6 @@ export default function AdminTraineeDossierModal({
             بستن پرونده
           </button>
         </div>
-      </div>
-
-      {isFollowUpOpen && (
-        <QuickFollowUpModal
-          trainee={trainee}
-          context={followUpContext}
-          isOpen={isFollowUpOpen}
-          onClose={() => setIsFollowUpOpen(false)}
-        />
-      )}
     </div>
   )
 }

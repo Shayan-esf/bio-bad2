@@ -132,7 +132,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
   const needsDeload = recoveryData.score != null && recoveryData.score < 65
 
   return (
-    <div className="p-3.5 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-4 relative text-start">
+    <div className="coach-card dossier-section-wrap relative text-start">
       {/* Top Header */}
       <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2.5 relative z-10">
         <div className="flex items-center gap-3 min-w-0">
@@ -143,13 +143,13 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                 تلمتری سلامت و ریکاوری (BioPad)
               </h3>
               {isConnected ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   <span>داده‌های زنده Health Connect</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--label-3)]" />
                   <span>پایشگر هوشمند بیومتریک و پروفایل</span>
                 </span>
               )}
@@ -166,7 +166,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
             type="button"
             onClick={() => setShowSettings(!showSettings)}
             aria-expanded={showSettings}
-            className={`dossier-chip${showSettings ? ' is-active' : ''}`}
+            className={`dossier-chip min-h-11${showSettings ? ' is-active' : ''}`}
             title="انتخاب کارت‌های تلمتری نمایشی"
           >
             <Icon name="gear" size={14} />
@@ -181,7 +181,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
           <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5 flex-wrap gap-2">
             <div>
               <h4 className="text-xs sm:text-sm font-bold text-[var(--label)] m-0 flex items-center gap-1.5">
-                <Icon name="sliders" size={15} className="text-emerald-500" />
+                <Icon name="sliders" size={15} className="text-[var(--amber)]" />
                 <span>شخصی‌سازی کارت‌های تلمتری بیوپاد</span>
               </h4>
               <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
@@ -193,14 +193,14 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
               <button
                 type="button"
                 onClick={resetCardsToDefault}
-                className="text-[11px] text-[var(--label-3)] hover:text-[var(--label)] underline cursor-pointer"
+                className="min-h-11 px-2 text-[11px] text-[var(--label-3)] hover:text-[var(--label)] underline cursor-pointer"
               >
                 بازنشانی به پیش‌فرض
               </button>
               <button
                 type="button"
                 onClick={() => setShowSettings(false)}
-                className="px-3 py-1 rounded-xl bg-[var(--surface-2)] hover:bg-black/5 dark:hover:bg-white/5 text-xs font-bold text-[var(--label)] border border-[var(--sep)] cursor-pointer"
+                className="min-h-11 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-black/5 dark:hover:bg-white/5 text-xs font-bold text-[var(--label)] border border-[var(--sep)] cursor-pointer"
               >
                 تأیید و بستن
               </button>
@@ -216,7 +216,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                   onClick={() => toggleCard(card.id)}
                   className={`p-2.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-2.5 ${
                     isActive
-                      ? 'bg-emerald-500/10 border-emerald-500/40 ring-1 ring-emerald-500/25 shadow-xs'
+                      ? 'bg-[var(--amber)]/[0.07] border-[var(--amber)]/40 ring-1 ring-[var(--amber)]/20 shadow-xs'
                       : 'bg-[var(--surface-2)] border-[var(--sep)] opacity-60 hover:opacity-100'
                   }`}
                 >
@@ -226,14 +226,14 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                       <div className="text-xs font-bold text-[var(--label)] truncate">
                         {card.labelFa}
                       </div>
-                      <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">
+                      <div className="text-[10.5px] text-[var(--label-3)] truncate mt-0.5">
                         {card.descFa}
                       </div>
                     </div>
                   </div>
 
                   <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
-                    isActive ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-[var(--sep)] bg-[var(--surface)]'
+                    isActive ? 'bg-[var(--amber)] border-[var(--amber)] text-[#20160a]' : 'border-[var(--sep)] bg-[var(--surface)]'
                   }`}>
                     {isActive && <Icon name="check" size={11} />}
                   </div>
@@ -248,7 +248,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-3.5 relative z-10">
         {/* 1. Sleep & Circadian Card */}
         {activeCards.includes('sleep') && (
-          <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between space-y-3 transition-all hover:border-blue-500/40 hover:shadow-sm min-h-[148px]">
+          <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between space-y-3 min-h-[148px]">
             {/* Header: Full Title on Row 1 */}
             <div className="flex items-center gap-2.5 min-w-0">
               <CardIcon name="moon" tone="blue" size="sm" />
@@ -256,7 +256,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                 <h4 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0 truncate leading-tight">
                   خواب شبانه
                 </h4>
-                <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">
+                <div className="text-[10.5px] text-[var(--label-3)] truncate mt-0.5">
                   {sleepData.source}
                 </div>
               </div>
@@ -272,7 +272,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                   <span className="text-xs font-semibold text-[var(--label-3)]">ساعت</span>
                 </div>
 
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)] shrink-0">
                   {sleepData.score == null ? NOT_LOGGED : `امتیاز ٪${toPersianDigits(sleepData.score)}`}
                 </span>
               </div>
@@ -280,7 +280,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
               {/* Progress bar to 8 hours baseline */}
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-blue-500"
+                  className="h-full rounded-full bg-[var(--amber)]"
                   style={{ width: `${pctOf(sleepData.mins, 480)}%` }}
                 />
               </div>
@@ -296,7 +296,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
 
         {/* 2. Hydration & Daily Water Card */}
         {activeCards.includes('water') && (
-          <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between space-y-3 transition-all hover:border-cyan-500/40 hover:shadow-sm min-h-[148px]">
+          <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between space-y-3 min-h-[148px]">
             {/* Header: Full Title on Row 1 */}
             <div className="flex items-center gap-2.5 min-w-0">
               <CardIcon name="drop" tone="cyan" size="sm" />
@@ -304,7 +304,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                 <h4 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0 truncate leading-tight">
                   آب مصرفی روزانه
                 </h4>
-                <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">
+                <div className="text-[10.5px] text-[var(--label-3)] truncate mt-0.5">
                   {hydrationData.source}
                 </div>
               </div>
@@ -322,7 +322,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                   </span>
                 </div>
 
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)] shrink-0">
                   {hydrationData.pct == null ? NOT_LOGGED : `٪${toPersianDigits(hydrationData.pct)} هدف`}
                 </span>
               </div>
@@ -330,7 +330,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
               {/* Liquid hydration bar */}
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-cyan-500"
+                  className="h-full rounded-full bg-[var(--amber)]"
                   style={{ width: `${hydrationData.pct ?? 0}%` }}
                 />
               </div>
@@ -346,7 +346,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
 
         {/* 3. Recovery Battery & Autonomic HRV Card */}
         {activeCards.includes('recovery') && (
-          <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between space-y-3 transition-all hover:border-purple-500/40 hover:shadow-sm min-h-[148px]">
+          <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between space-y-3 min-h-[148px]">
             {/* Header: Full Title on Row 1 */}
             <div className="flex items-center gap-2.5 min-w-0">
               <CardIcon name="heart" tone="purple" size="sm" />
@@ -354,7 +354,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                 <h4 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0 truncate leading-tight">
                   باتری ریکاوری و HRV
                 </h4>
-                <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">
+                <div className="text-[10.5px] text-[var(--label-3)] truncate mt-0.5">
                   {recoveryData.source}
                 </div>
               </div>
@@ -372,7 +372,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                   <span className="text-xs font-semibold text-[var(--label-3)]">شارژ ریکاوری</span>
                 </div>
 
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
+                <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold border shrink-0 ${
                   needsDeload
                     ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                     : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
@@ -404,7 +404,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
 
         {/* 4. Body Composition & Anthropometry Card */}
         {activeCards.includes('bodyComp') && (
-          <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between space-y-3 transition-all hover:border-emerald-500/40 hover:shadow-sm min-h-[148px]">
+          <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between space-y-3 min-h-[148px]">
             {/* Header: Full Title on Row 1 */}
             <div className="flex items-center gap-2.5 min-w-0">
               <CardIcon name="scale" tone="mint" size="sm" />
@@ -412,7 +412,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                 <h4 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0 truncate leading-tight">
                   ترکیب بدنی و BMI
                 </h4>
-                <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">
+                <div className="text-[10.5px] text-[var(--label-3)] truncate mt-0.5">
                   {bodyCompData.source}
                 </div>
               </div>
@@ -428,7 +428,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                   <span className="text-xs font-semibold text-[var(--label-3)]">کیلوگرم</span>
                 </div>
 
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)] shrink-0">
                   BMI: {dash(bodyCompData.bmi)}
                 </span>
               </div>
@@ -436,7 +436,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
               {/* Body fat meter */}
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-emerald-500"
+                  className="h-full rounded-full bg-[var(--amber)]"
                   style={{ width: `${pctOf(bodyCompData.bodyFatPct, 30)}%` }}
                 />
               </div>
@@ -452,7 +452,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
 
         {/* 5. Resting Heart Rate (RHR) Card */}
         {activeCards.includes('heartRate') && (
-          <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between space-y-3 transition-all hover:border-rose-500/40 hover:shadow-sm min-h-[148px]">
+          <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between space-y-3 min-h-[148px]">
             {/* Header: Full Title on Row 1 */}
             <div className="flex items-center gap-2.5 min-w-0">
               <CardIcon name="heart" tone="pink" size="sm" />
@@ -460,7 +460,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                 <h4 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0 truncate leading-tight">
                   ضربان استراحت (RHR)
                 </h4>
-                <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">
+                <div className="text-[10.5px] text-[var(--label-3)] truncate mt-0.5">
                   {heartRateData.source}
                 </div>
               </div>
@@ -470,20 +470,20 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
             <div>
               <div className="flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-xl sm:text-2xl font-black font-mono text-rose-600 dark:text-rose-400 tracking-tight">
+                  <span className="text-xl sm:text-2xl font-black font-mono text-[var(--label)] tracking-tight">
                     {dash(heartRateData.rhr)}
                   </span>
                   <span className="text-xs font-semibold text-[var(--label-3)]">BPM</span>
                 </div>
 
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)] shrink-0">
                   وضعیت: {heartRateData.status}
                 </span>
               </div>
 
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-rose-500"
+                  className="h-full rounded-full bg-[var(--amber)]"
                   style={{ width: `${pctOf(heartRateData.rhr, 100)}%` }}
                 />
               </div>
@@ -499,7 +499,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
 
         {/* 6. Steps & Activity Card */}
         {activeCards.includes('steps') && (
-          <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between space-y-3 transition-all hover:border-amber-500/40 hover:shadow-sm min-h-[148px]">
+          <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between space-y-3 min-h-[148px]">
             {/* Header: Full Title on Row 1 */}
             <div className="flex items-center gap-2.5 min-w-0">
               <CardIcon name="bolt" tone="amber" size="sm" />
@@ -507,7 +507,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                 <h4 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0 truncate leading-tight">
                   گام‌ها و تحرک روزانه
                 </h4>
-                <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">
+                <div className="text-[10.5px] text-[var(--label-3)] truncate mt-0.5">
                   {stepsData.source}
                 </div>
               </div>
@@ -517,20 +517,20 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
             <div>
               <div className="flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-xl sm:text-2xl font-black font-mono text-amber-600 dark:text-amber-400 tracking-tight">
+                  <span className="text-xl sm:text-2xl font-black font-mono text-[var(--label)] tracking-tight">
                     {stepsData.steps == null ? '—' : toPersianDigits(stepsData.steps.toLocaleString())}
                   </span>
                   <span className="text-xs font-semibold text-[var(--label-3)]">گام</span>
                 </div>
 
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)] shrink-0">
                   {stepsData.pct == null ? NOT_LOGGED : `٪${toPersianDigits(stepsData.pct)}`}
                 </span>
               </div>
 
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-amber-500"
+                  className="h-full rounded-full bg-[var(--amber)]"
                   style={{ width: `${stepsData.pct ?? 0}%` }}
                 />
               </div>
@@ -546,7 +546,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
 
         {/* 7. Caffeine Window Card */}
         {activeCards.includes('caffeine') && (
-          <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between space-y-3 transition-all hover:border-orange-500/40 hover:shadow-sm min-h-[148px]">
+          <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between space-y-3 min-h-[148px]">
             {/* Header: Full Title on Row 1 */}
             <div className="flex items-center gap-2.5 min-w-0">
               <CardIcon name="coffee" tone="orange" size="sm" />
@@ -554,7 +554,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                 <h4 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0 truncate leading-tight">
                   پنجره کافئین و خواب
                 </h4>
-                <div className="text-[10px] text-[var(--label-3)] truncate mt-0.5">
+                <div className="text-[10.5px] text-[var(--label-3)] truncate mt-0.5">
                   پاکسازی آدنوزین
                 </div>
               </div>
@@ -570,13 +570,13 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                   <span className="text-xs font-semibold text-[var(--label-3)]">ساعت قبل خواب</span>
                 </div>
 
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--surface)] text-[var(--label-2)] border border-[var(--sep)] shrink-0">
                   {caffeineData.sensitivityLabel}
                 </span>
               </div>
 
               <div className="w-full h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden mt-2">
-                <div className="h-full rounded-full bg-orange-500 w-3/4" />
+                <div className="h-full rounded-full bg-[var(--amber)] w-3/4" />
               </div>
             </div>
 
@@ -591,16 +591,16 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
 
       {/* 8. Self-Reported Sports Supplements Section */}
       {activeCards.includes('supplements') && (
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface-card)]/95 border border-[var(--sep)] shadow-xs space-y-3 relative z-10">
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-3 relative z-10">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2.5">
               <CardIcon name="sparkles" tone="purple" size="sm" />
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <h4 className="text-xs sm:text-sm font-bold text-[var(--label)] m-0">
                     مکمل‌های خوداظهاری ورزشکار
                   </h4>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 font-bold border border-purple-500/20">
+                  <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-[var(--surface)] text-[var(--label-2)] font-bold border border-[var(--sep)]">
                     ثبت در پرونده سلامت
                   </span>
                 </div>
@@ -631,7 +631,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                 return (
                   <div
                     key={sup.id}
-                    className="p-2.5 sm:p-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] flex items-center justify-between gap-2.5 transition-all hover:border-purple-500/35 hover:shadow-xs"
+                    className="p-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] flex items-center justify-between gap-2.5"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <CardIcon name={sup.icon} tone={conf.tone} size="sm" />
@@ -646,12 +646,12 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
                     </div>
 
                     {sup.isTaken ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
                         <Icon name="check" size={11} />
                         <span>مصرف امروز</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--surface-2)] text-[var(--label-3)] border border-[var(--sep)] shrink-0">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[var(--surface-2)] text-[var(--label-3)] border border-[var(--sep)] shrink-0">
                         ثبت پرونده
                       </span>
                     )}

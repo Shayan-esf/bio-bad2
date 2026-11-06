@@ -3,7 +3,6 @@ import React from 'react'
 import DossierSubTabsBar from './dossier/DossierSubTabsBar.jsx'
 import DossierSubTabContent from './dossier/DossierSubTabContent.jsx'
 import CoachDossierHeader from '../coach-panel/dossier/CoachDossierHeader.jsx'
-import DossierContextStrip from '../coach-panel/dossier/DossierContextStrip.jsx'
 
 export default function CoachTraineeDossierView({
   selectedTrainee,
@@ -61,15 +60,12 @@ export default function CoachTraineeDossierView({
         selectedTraineeId={selectedTraineeId}
         setSelectedTraineeId={setSelectedTraineeId}
         setDossierSubTab={setDossierSubTab}
+        dossierSubTab={dossierSubTab}
         setIsExportModalOpen={setIsExportModalOpen}
         handlePunchTraineeSession={handlePunchTraineeSession}
         handleExtendTraineePlan={handleExtendTraineePlan}
         handleOpenFollowUp={handleOpenFollowUp}
       />
-
-      {dossierSubTab !== 'summary' && (
-        <DossierContextStrip trainee={selectedTrainee} onOpenSummary={() => setDossierSubTab('summary')} />
-      )}
 
       <DossierSubTabsBar dossierSubTab={dossierSubTab} setDossierSubTab={setDossierSubTab} />
 

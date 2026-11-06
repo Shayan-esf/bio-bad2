@@ -8,7 +8,7 @@ import { setGhostCoach } from '@domains/coaching/lib/trainer/trainer.js'
 import { filterUsers, userFilterCounts } from './users/userFilters.js'
 import UsersToolbar from './users/UsersToolbar.jsx'
 import UsersTable from './users/UsersTable.jsx'
-import UserCreateModal from './users/UserCreateModal.jsx'
+import { openUserCreate } from './users/UserCreateSheet.jsx'
 
 export default function AdminUsersTab({
   users = [],
@@ -22,17 +22,6 @@ export default function AdminUsersTab({
   const canManageAdmins = !currentUser?.adminRole || currentUser.adminRole === 'super_admin'
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all') // all | live | active | pro | coach | admin | disabled
-  const [showCreateModal, setShowCreateModal] = useState(false)
-  const [creating, setCreating] = useState(false)
-
-  // New User Form State
-  const [newName, setNewName] = useState('')
-  const [newEmail, setNewEmail] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [newTier, setNewTier] = useState('pro')
-  const [newDays, setNewDays] = useState(30)
-  const [newIsAdmin, setNewIsAdmin] = useState(false)
-  const [newAdminRole, setNewAdminRole] = useState('content_manager')
 
   const handleQuickGhost = u => {
     confirmSheet({
@@ -63,46 +52,6 @@ export default function AdminUsersTab({
     toast(`حالت گوست فعال شد: مشاهده پنل مربیگری «${u.name}»`)
     nav('/coach/trainees')
   }
-
-  const handleCreateUser = async e => {
-    e?.preventDefault()
-    if (!newName.trim()) return toast('نام کاربر الزامی است')
-    if (newPassword && newPassword.length < 6) return toast('حداقل طول رمز عبور ۶ کاراکتر است')
-
-    try {
-      setCreating(true)
-      const res = await api('/api/admin/user/create', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: newName.trim(),
-          email: newEmail.trim() || undefined,
-          password: newPassword || undefined,
-          tier: newTier,
-          daysLeft: newTier === 'free' ? 0 : Number(newDays),
-          admin: newIsAdmin,
-          adminRole: newIsAdmin ? newAdminRole : undefined,
-        }),
-      })
-
-      if (res?.ok) {
-        toast(`حساب کاربری «${res.user.name}» با موفقیت ساخته شد ✅`)
-        setShowCreateModal(false)
-        setNewName('')
-        setNewEmail('')
-        setNewPassword('')
-        setNewTier('pro')
-        setNewDays(30)
-        setNewIsAdmin(false)
-        setNewAdminRole('content_manager')
-        onRefresh?.()
-      }
-    } catch (err) {
-      toast(err.message || 'خطا در ثبت کاربر جدید')
-    } finally {
-      setCreating(false)
-    }
-  }
-
   const filteredUsers = filterUsers(users, filter, search, isUserActive)
   const counts = userFilterCounts(users, isUserActive)
 
@@ -115,7 +64,7 @@ export default function AdminUsersTab({
         onFilterChange={setFilter}
         search={search}
         onSearchChange={setSearch}
-        onCreateClick={() => setShowCreateModal(true)}
+        onCreateClick={() => openUserCreate({ canManageAdmins, onCreated: onRefresh })}
       />
 
       <UsersTable
@@ -127,28 +76,6 @@ export default function AdminUsersTab({
         onOpenCoach={handleOpenCoachPanel}
       />
 
-      {showCreateModal && (
-        <UserCreateModal
-          creating={creating}
-          canManageAdmins={canManageAdmins}
-          onClose={() => setShowCreateModal(false)}
-          onSubmit={handleCreateUser}
-          name={newName}
-          onNameChange={setNewName}
-          email={newEmail}
-          onEmailChange={setNewEmail}
-          password={newPassword}
-          onPasswordChange={setNewPassword}
-          tier={newTier}
-          onTierChange={setNewTier}
-          days={newDays}
-          onDaysChange={setNewDays}
-          isAdmin={newIsAdmin}
-          onIsAdminChange={setNewIsAdmin}
-          adminRole={newAdminRole}
-          onAdminRoleChange={setNewAdminRole}
-        />
-      )}
     </div>
   )
 }

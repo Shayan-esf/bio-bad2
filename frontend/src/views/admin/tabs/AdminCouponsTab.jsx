@@ -14,13 +14,12 @@ function formatToman(num) {
 
 export default function AdminCouponsTab() {
   const toast = useUI(s => s.toast)
+  const openSheet = useUI(s => s.openSheet)
   const [coupons, setCoupons] = useState([])
   const [loading, setLoading] = useState(true)
   const [filterQuery, setFilterQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all') // 'all', 'active', 'inactive'
   const [tierFilter, setTierFilter] = useState('all') // 'all', 'plus', 'premium'
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingCoupon, setEditingCoupon] = useState(null)
 
   const fetchCoupons = async () => {
     try {
@@ -110,6 +109,12 @@ export default function AdminCouponsTab() {
     })
   }, [coupons, filterQuery, statusFilter, tierFilter])
 
+  const openCouponForm = coupon =>
+    openSheet(
+      close => <CouponFormModal coupon={coupon} onClose={close} onSaved={fetchCoupons} />,
+      { kind: 'center' }
+    )
+
   return (
     <div className="adm-tab-pane" style={{ direction: 'rtl' }}>
       {/* 1. Header Toolbar */}
@@ -144,7 +149,7 @@ export default function AdminCouponsTab() {
 
         <button
           type="button"
-          onClick={() => { setEditingCoupon(null); setModalOpen(true) }}
+          onClick={() => openCouponForm(null)}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -529,7 +534,7 @@ export default function AdminCouponsTab() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <button
                       type="button"
-                      onClick={() => { setEditingCoupon(c); setModalOpen(true) }}
+                      onClick={() => openCouponForm(c)}
                       style={{
                         padding: '5px 10px',
                         borderRadius: 8,
@@ -568,14 +573,6 @@ export default function AdminCouponsTab() {
         </div>
       )}
 
-      {/* Modal */}
-      {modalOpen && (
-        <CouponFormModal
-          coupon={editingCoupon}
-          onClose={() => setModalOpen(false)}
-          onSaved={fetchCoupons}
-        />
-      )}
     </div>
   )
 }

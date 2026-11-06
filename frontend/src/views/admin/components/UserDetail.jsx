@@ -1,4 +1,3 @@
-import AdminBadgeModal from './AdminBadgeModal.jsx'
 import React from 'react'
 import { useUserDetail } from './user-detail/useUserDetail.jsx'
 import UserDetailSummary from './user-detail/UserDetailSummary.jsx'
@@ -32,8 +31,7 @@ export function UserDetail({ id, onChanged, close }) {
     setGhostReasonState,
     showGhostSheet,
     setShowGhostSheet,
-    showBadgeModal,
-    setShowBadgeModal,
+    openBadgeModal,
     showBanSection,
     setShowBanSection,
     banReasonInput,
@@ -49,8 +47,6 @@ export function UserDetail({ id, onChanged, close }) {
     handleSaveSubscription,
     handleSetDirectPassword,
     handleStartGhostMode,
-    handleSaveBadge,
-    handleRemoveBadge,
     resetPassword,
   } = useUserDetail({ id, onChanged, close })
 
@@ -83,7 +79,7 @@ export function UserDetail({ id, onChanged, close }) {
       />
 
       {/* Exclusive Badge Management Section */}
-      <BadgeSection u={u} setShowBadgeModal={setShowBadgeModal} />
+      <BadgeSection u={u} onOpenBadge={openBadgeModal} />
 
       {/* Ghost Mode Impersonation Section */}
       <GhostModeSection
@@ -124,16 +120,6 @@ export function UserDetail({ id, onChanged, close }) {
       )}
 
       <WorkoutHistorySection workouts={workouts} d={d} />
-
-      {showBadgeModal && (
-        <AdminBadgeModal
-          user={u}
-          currentBadge={u.badge}
-          onSave={handleSaveBadge}
-          onRemove={handleRemoveBadge}
-          onClose={() => setShowBadgeModal(false)}
-        />
-      )}
     </>
   )
 }

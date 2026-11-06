@@ -952,7 +952,7 @@ export default function AdminSubscriptionsTab() {
                 borderRadius: 16,
                 padding: '10px 20px',
                 boxShadow: '0 10px 30px rgba(0,0,0,0.25)',
-                zIndex: 999,
+                zIndex: 90,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 14,

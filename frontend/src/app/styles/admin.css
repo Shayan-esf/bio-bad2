@@ -912,6 +912,25 @@ body.is-admin-route .conn-bar,
   }
 }
 
+/* ---------- admin panels opened through the shared sheet container ----------
+   These panels used to hand-roll their own `position: fixed; inset: 0` layer, which sat over
+   everything and swallowed the sheets the app opens underneath it. They now come through
+   `openSheet`, so they render inside `.center`. `openSheet` keeps no width knob (a `cls` it is
+   handed is dropped), so the widening uses the app's existing `.center:has(...)` idiom. The
+   panel brings its own padding, width and scroll area, so the wrapper takes its measure from
+   the panel and the base `max-height` keeps accounting for the safe area. */
+.center:has(.adm-modal) {
+  width: auto;
+  max-width: min(96vw, 1000px);
+  padding: 0;
+}
+
+@media (max-width: 640px) {
+  .center:has(.adm-modal) {
+    max-width: calc(100vw - 16px);
+  }
+}
+
 .adm-field-label {
   display: block;
   font-size: 11.5px;
