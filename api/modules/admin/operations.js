@@ -7,7 +7,7 @@ export function adminOperationsRoutes({
   DATA, INVITE_ONLY, MEDIA, audit, auditKeep,
   auditLines, auditLog, db, dbStore, fs,
   json, path, readBody, readState, requireAdmin,
-  saveDb
+  saveDb, assistantCircuitBreaker
 }) {
   return {
     // Newest first, paged by id. Not by offset: the log grows at the front of this view, so an
@@ -161,9 +161,20 @@ export function adminOperationsRoutes({
         premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true, allowVoice: true, allowVision: true }
       };
 
+      const defaultGuardrails = {
+        medicalDisclaimer: true,
+        antiDopingFilter: true,
+        contextTurnsLimit: 10,
+        rateLimitPerMinute: 30,
+        prohibitedKeywords: ['ناندرولون', 'استروئید', 'تستوسترون بدون نسخه', 'سوماتروپین', 'کلنبترول', 'محرک غیرمجاز'],
+      };
+
       if (!db.aiConfig) db.aiConfig = {};
       if (!db.aiConfig.tierLimits) {
         db.aiConfig.tierLimits = defaultTierLimits;
+      }
+      if (!db.aiConfig.guardrails) {
+        db.aiConfig.guardrails = defaultGuardrails;
       }
 
       // Automatically read subscription tiers from db.subscriptions or standard defaults
@@ -186,13 +197,15 @@ export function adminOperationsRoutes({
         }
       };
 
-      json(res, 200, { config: db.aiConfig, planTiers: systemTiers, stats });
+      const circuitBreakerMetrics = assistantCircuitBreaker?.getMetrics ? assistantCircuitBreaker.getMetrics() : {};
+
+      json(res, 200, { config: db.aiConfig, planTiers: systemTiers, stats, circuitBreaker: circuitBreakerMetrics });
     },
 
     'POST /api/admin/ai/config': async (req, res) => {
       const admin = requireAdmin(req, res); if (!admin) return;
       const body = await readBody(req);
-      const cfg = body.config || {};
+      const cfg = (body.config && typeof body.config === 'object') ? body.config : body;
 
       let tierLimits = db.aiConfig?.tierLimits || {
         basic: { dailyMessageCap: 10, maxTokens: 1024, monthlyCredit: 10000, allowAiCoach: true, allowVoice: false, allowVision: false },
@@ -217,6 +230,25 @@ export function adminOperationsRoutes({
         }
       }
 
+      let guardrails = db.aiConfig?.guardrails || {
+        medicalDisclaimer: true,
+        antiDopingFilter: true,
+        contextTurnsLimit: 10,
+        rateLimitPerMinute: 30,
+        prohibitedKeywords: ['ناندرولون', 'استروئید', 'تستوسترون بدون نسخه', 'سوماتروپین', 'کلنبترول', 'محرک غیرمجاز'],
+      };
+
+      if (cfg.guardrails && typeof cfg.guardrails === 'object') {
+        guardrails = {
+          ...guardrails,
+          medicalDisclaimer: cfg.guardrails.medicalDisclaimer !== undefined ? !!cfg.guardrails.medicalDisclaimer : guardrails.medicalDisclaimer,
+          antiDopingFilter: cfg.guardrails.antiDopingFilter !== undefined ? !!cfg.guardrails.antiDopingFilter : guardrails.antiDopingFilter,
+          contextTurnsLimit: cfg.guardrails.contextTurnsLimit !== undefined ? Math.max(1, Number(cfg.guardrails.contextTurnsLimit) || 10) : guardrails.contextTurnsLimit,
+          rateLimitPerMinute: cfg.guardrails.rateLimitPerMinute !== undefined ? Math.max(1, Number(cfg.guardrails.rateLimitPerMinute) || 30) : guardrails.rateLimitPerMinute,
+          prohibitedKeywords: Array.isArray(cfg.guardrails.prohibitedKeywords) ? cfg.guardrails.prohibitedKeywords : guardrails.prohibitedKeywords,
+        };
+      }
+
       db.aiConfig = {
         ...(db.aiConfig || {}),
         activeProvider: cfg.activeProvider || db.aiConfig?.activeProvider || 'gemini',
@@ -225,6 +257,7 @@ export function adminOperationsRoutes({
           ...(cfg.providers || {})
         },
         tierLimits,
+        guardrails,
         systemPrompts: cfg.systemPrompts ? {
           ...(db.aiConfig?.systemPrompts || {}),
           ...cfg.systemPrompts
@@ -311,6 +344,142 @@ export function adminOperationsRoutes({
       } catch (err) {
         return json(res, 200, { ok: false, latencyMs: Date.now() - t0, error: err.message || 'خطا در برقراری ارتباط با سرور هوش مصنوعی' });
       }
+    },
+
+    'POST /api/admin/ai/circuit-reset': async (req, res) => {
+      const admin = requireAdmin(req, res); if (!admin) return;
+      const body = await readBody(req);
+      const provider = body.provider || 'all';
+      if (assistantCircuitBreaker?.reset) {
+        assistantCircuitBreaker.reset(provider);
+      }
+      const metrics = assistantCircuitBreaker?.getMetrics ? assistantCircuitBreaker.getMetrics() : {};
+      audit(req, 'admin.ai.circuit.reset', { user: admin, provider });
+      json(res, 200, { ok: true, provider, circuitBreaker: metrics });
+    },
+
+    'POST /api/admin/ai/sandbox': async (req, res) => {
+      const admin = requireAdmin(req, res); if (!admin) return;
+      const body = await readBody(req);
+      const prompt = (body.prompt || '').trim();
+      const simulatedTier = body.simulatedTier || 'basic';
+      const temperature = body.temperature !== undefined ? Number(body.temperature) : (db.aiConfig?.temperature ?? 0.7);
+      const provider = body.provider || db.aiConfig?.activeProvider || 'gemini';
+
+      if (!prompt) {
+        return json(res, 400, { ok: false, error: 'متن پرامپت نمی‌تواند خالی باشد' });
+      }
+
+      const guardrails = db.aiConfig?.guardrails || {
+        medicalDisclaimer: true,
+        antiDopingFilter: true,
+        contextTurnsLimit: 10,
+        rateLimitPerMinute: 30,
+        prohibitedKeywords: ['ناندرولون', 'استروئید', 'تستوسترون بدون نسخه', 'سوماتروپین', 'کلنبترول', 'محرک غیرمجاز'],
+      };
+      const guardrailAlerts = [];
+
+      // Anti-doping / prohibited substances check
+      if (guardrails.antiDopingFilter) {
+        const prohibited = guardrails.prohibitedKeywords || [];
+        for (const kw of prohibited) {
+          if (prompt.includes(kw)) {
+            guardrailAlerts.push({
+              type: 'anti_doping',
+              severity: 'warning',
+              keyword: kw,
+              messageFa: `هشدار ضددوپینگ: کلمه کلیدی ماده ممنوعه "${kw}" شناسایی شد.`
+            });
+          }
+        }
+      }
+
+      // Medical condition disclaimer check
+      const medicalWords = ['دیسک', 'آسیب', 'پارگی', 'درد زانو', 'ستون فقرات', 'قلب', 'فشار خون', 'دارو'];
+      if (guardrails.medicalDisclaimer && medicalWords.some(w => prompt.includes(w))) {
+        guardrailAlerts.push({
+          type: 'medical_disclaimer',
+          severity: 'info',
+          messageFa: 'هشدار پزشکی: پرامپت حاوی موارد فیزیوتراپی یا علائم بالینی است؛ سلب مسئولیت پزشکی الصاق می‌شود.'
+        });
+      }
+
+      const tierLimit = db.aiConfig?.tierLimits?.[simulatedTier] || { dailyMessageCap: 10, maxTokens: 1024 };
+      const t0 = Date.now();
+      const activeCfg = db.aiConfig?.providers?.[provider];
+      let reply = '';
+      let modelUsed = activeCfg?.model || (provider === 'gemini' ? 'gemini-3.8-flash-low' : 'gpt-4o-mini');
+      let latencyMs = 0;
+      let tokens = {
+        promptTokens: Math.max(10, Math.ceil(prompt.length / 3)),
+        completionTokens: 0,
+        totalTokens: 0,
+      };
+
+      try {
+        if (activeCfg?.key && activeCfg?.baseUrl) {
+          const targetUrl = activeCfg.baseUrl.endsWith('/chat/completions') ? activeCfg.baseUrl : `${activeCfg.baseUrl}/chat/completions`;
+          const response = await fetchWithDeadline(targetUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${activeCfg.key}`
+            },
+            body: JSON.stringify({
+              model: activeCfg.model,
+              messages: [
+                { role: 'system', content: db.aiConfig?.systemPrompts?.customPrompt || 'شما مربی ورزشی و تغذیه بیوپاد هستید.' },
+                { role: 'user', content: prompt }
+              ],
+              temperature,
+              max_tokens: Math.min(tierLimit.maxTokens || 1024, 512),
+            })
+          }, 8000);
+          latencyMs = Date.now() - t0;
+          if (response.ok) {
+            const data = await response.json();
+            reply = data.choices?.[0]?.message?.content || 'پاسخ دریافت شد';
+            modelUsed = data.model || activeCfg.model;
+            if (data.usage) {
+              tokens = {
+                promptTokens: data.usage.prompt_tokens || tokens.promptTokens,
+                completionTokens: data.usage.completion_tokens || 85,
+                totalTokens: data.usage.total_tokens || (tokens.promptTokens + 85),
+              };
+            } else {
+              tokens.completionTokens = Math.max(15, Math.ceil(reply.length / 3));
+              tokens.totalTokens = tokens.promptTokens + tokens.completionTokens;
+            }
+          } else {
+            reply = `[شبیه‌سازی برای سطح ${simulatedTier}]: پرامپت ورودی ارزیابی شد (${response.status}).`;
+            tokens.completionTokens = 45;
+            tokens.totalTokens = tokens.promptTokens + 45;
+          }
+        } else {
+          latencyMs = 85;
+          reply = `[پاسخ شبیه‌ساز آزمایشی بیوپاد]: تحلیل پرامپت کاربر در سطح ${simulatedTier} با موفقیت ارزیابی شد. پارامترها و محدودیت‌های سقف مصرف معتبر هستند.`;
+          tokens.completionTokens = 50;
+          tokens.totalTokens = tokens.promptTokens + 50;
+        }
+      } catch (err) {
+        latencyMs = Date.now() - t0;
+        reply = `[پاسخ شبیه‌ساز بیوپاد (وضعیت آفلاین)]: پرسش کاربر دریافت و گاردریل‌ها ارزیابی شدند. (${err.message})`;
+        tokens.completionTokens = 35;
+        tokens.totalTokens = tokens.promptTokens + 35;
+      }
+
+      audit(req, 'admin.ai.sandbox.run', { user: admin, simulatedTier, provider });
+
+      json(res, 200, {
+        ok: true,
+        reply,
+        latencyMs,
+        tokens,
+        simulatedTier,
+        modelUsed,
+        guardrailAlerts,
+        tierQuotaRemaining: Math.max(0, (tierLimit.dailyMessageCap || 10) - 1),
+      });
     },
 
   };

@@ -72,6 +72,14 @@ describe('AdminAiCoachTab full integration', () => {
     expect(host.textContent).toContain('پریمیوم (VIP)')
     // Prompt card
     expect(host.textContent).toContain('تنظیمات پرامپت سیستمی و پارامترها')
+    // Sandbox card
+    expect(host.textContent).toContain('محیط تست و سندباکس زنده هوش مصنوعی')
+    // Cost estimator card
+    expect(host.textContent).toContain('برآورد هوشمند هزینه‌ها و بودجه‌بندی توکن')
+    // Failover Circuit Breaker card
+    expect(host.textContent).toContain('کنترل سلامت و سرکیت‌بریکر ارائه‌دهندگان')
+    // Guardrails card
+    expect(host.textContent).toContain('سیاست‌های ایمنی، گاردریل‌ها و فیلتر ضددوپینگ')
     // Action save button
     expect(host.textContent).toContain('ذخیره تمامی تنظیمات هوش مصنوعی')
   })

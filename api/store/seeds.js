@@ -799,6 +799,13 @@ const AI_CONFIG_SEED = {
     plus: { dailyMessageCap: 60, maxTokens: 2048, monthlyCredit: 100000, allowAiCoach: true, allowVoice: true, allowVision: true },
     premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true, allowVoice: true, allowVision: true }
   },
+  guardrails: {
+    medicalDisclaimer: true,
+    antiDopingFilter: true,
+    contextTurnsLimit: 10,
+    rateLimitPerMinute: 30,
+    prohibitedKeywords: ['ناندرولون', 'استروئید', 'تستوسترون بدون نسخه', 'سوماتروپین', 'کلنبترول', 'محرک غیرمجاز']
+  },
   systemPrompts: {
     activePreset: 'default',
     customPrompt: ''

@@ -15,6 +15,14 @@ const DEFAULT_PLAN_TIERS = [
   { id: 'premium', titleFa: 'پریمیوم (VIP)', titleEn: 'Premium', monthlyPrice: 249000, badgeFa: 'ویژه' },
 ]
 
+const DEFAULT_GUARDRAILS = {
+  medicalDisclaimer: true,
+  antiDopingFilter: true,
+  contextTurnsLimit: 10,
+  rateLimitPerMinute: 30,
+  prohibitedKeywords: ['ناندرولون', 'استروئید', 'تستوسترون بدون نسخه', 'سوماتروپین', 'کلنبترول', 'محرک غیرمجاز'],
+}
+
 export function useAiCoachConfig({ toast }) {
   const [config, setConfig] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -54,6 +62,17 @@ export function useAiCoachConfig({ toast }) {
   const [streamEnabled, setStreamEnabled] = useState(true)
   const [fallbackProvider, setFallbackProvider] = useState('thk')
 
+  // Advanced Guardrails & Safety Policies
+  const [guardrails, setGuardrails] = useState(DEFAULT_GUARDRAILS)
+
+  // Circuit Breaker Metrics
+  const [circuitBreaker, setCircuitBreaker] = useState({})
+  const [resettingCircuit, setResettingCircuit] = useState(false)
+
+  // Interactive Sandbox Playground
+  const [sandboxLoading, setSandboxLoading] = useState(false)
+  const [sandboxResult, setSandboxResult] = useState(null)
+
   const loadConfig = useCallback(async () => {
     try {
       setLoading(true)
@@ -79,8 +98,14 @@ export function useAiCoachConfig({ toast }) {
         if (res.config.systemPrompts) {
           setSystemPrompts(res.config.systemPrompts)
         }
+        if (res.config.guardrails) {
+          setGuardrails(prev => ({ ...prev, ...res.config.guardrails }))
+        }
       }
 
+      if (res?.circuitBreaker) {
+        setCircuitBreaker(res.circuitBreaker)
+      }
       if (res?.planTiers && Array.isArray(res.planTiers) && res.planTiers.length > 0) {
         setPlanTiers(res.planTiers)
       }
@@ -129,6 +154,77 @@ export function useAiCoachConfig({ toast }) {
         [field]: value,
       },
     }))
+  }
+
+  const updateGuardrails = (field, value) => {
+    setGuardrails(prev => ({
+      ...prev,
+      [field]: value,
+    }))
+  }
+
+  const addProhibitedKeyword = (keyword) => {
+    if (!keyword || !keyword.trim()) return
+    const kw = keyword.trim()
+    setGuardrails(prev => ({
+      ...prev,
+      prohibitedKeywords: prev.prohibitedKeywords.includes(kw) ? prev.prohibitedKeywords : [...prev.prohibitedKeywords, kw]
+    }))
+  }
+
+  const removeProhibitedKeyword = (keyword) => {
+    setGuardrails(prev => ({
+      ...prev,
+      prohibitedKeywords: prev.prohibitedKeywords.filter(k => k !== keyword)
+    }))
+  }
+
+  const handleResetCircuitBreaker = async (provider = 'all') => {
+    setResettingCircuit(true)
+    try {
+      const res = await api('/api/admin/ai/circuit-reset', {
+        method: 'POST',
+        body: JSON.stringify({ provider })
+      })
+      if (res?.circuitBreaker) {
+        setCircuitBreaker(res.circuitBreaker)
+      }
+      toast(provider === 'all' ? 'مدار تمامی ارائه‌دهنده‌ها با موفقیت بازنشانی شد 🔄' : `مدار ارائه‌دهنده ${provider} بازنشانی شد 🔄`)
+    } catch (err) {
+      toast(err.message || 'خطا در بازنشانی مدار سرکیت‌بریکر')
+    } finally {
+      setResettingCircuit(false)
+    }
+  }
+
+  const handleRunSandbox = async ({ prompt, simulatedTier, provider, temperature: customTemp }) => {
+    if (!prompt || !prompt.trim()) {
+      toast('لطفاً متن پرامپت را وارد کنید')
+      return
+    }
+    setSandboxLoading(true)
+    setSandboxResult(null)
+    try {
+      const res = await api('/api/admin/ai/sandbox', {
+        method: 'POST',
+        body: JSON.stringify({
+          prompt: prompt.trim(),
+          simulatedTier: simulatedTier || 'basic',
+          provider: provider || selectedProvider,
+          temperature: customTemp !== undefined ? Number(customTemp) : Number(temperature),
+        })
+      })
+      if (res?.ok) {
+        setSandboxResult(res)
+        toast('پاسخ آزمایشی دستیار دریافت شد ⚡')
+      } else {
+        toast(res?.error || 'خطا در اجرای آزمایشی')
+      }
+    } catch (err) {
+      toast(err.message || 'خطا در اجرای سندباکس')
+    } finally {
+      setSandboxLoading(false)
+    }
   }
 
   const handleTestConnection = async (testPrompt = null) => {
@@ -194,6 +290,7 @@ export function useAiCoachConfig({ toast }) {
           activeProvider: setAsActive ? selectedProvider : (config?.activeProvider || 'gemini'),
           providers: updatedProviders,
           tierLimits,
+          guardrails,
           systemPrompts,
           maxTokens: Number(maxTokens),
           temperature: Number(temperature),
@@ -213,6 +310,9 @@ export function useAiCoachConfig({ toast }) {
         setConfig(res.config)
         if (res.config.tierLimits) {
           setTierLimits(res.config.tierLimits)
+        }
+        if (res.config.guardrails) {
+          setGuardrails(res.config.guardrails)
         }
         toast(setAsActive
           ? `کلید ذخیره شد و موتور «${PROVIDER_METAS[selectedProvider].nameFa}» به عنوان فعال انتخاب شد ✅`
@@ -237,6 +337,9 @@ export function useAiCoachConfig({ toast }) {
     maxTokens, setMaxTokens, temperature, setTemperature, dailyCap, setDailyCap,
     allowGuestAi, setAllowGuestAi, streamEnabled, setStreamEnabled,
     fallbackProvider, setFallbackProvider,
+    guardrails, updateGuardrails, addProhibitedKeyword, removeProhibitedKeyword,
+    circuitBreaker, resettingCircuit, handleResetCircuitBreaker,
+    sandboxLoading, sandboxResult, handleRunSandbox,
     activeMeta, selectedMeta,
     handleSelectProvider, handlePasteKey, handleTestConnection, handleSaveConfig,
     reload: loadConfig,

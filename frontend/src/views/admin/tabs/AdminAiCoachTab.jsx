@@ -4,10 +4,14 @@ import Icon from '@shared/ui/Icon.jsx'
 import { useAiCoachConfig } from './ai-coach/useAiCoachConfig.js'
 import AiEngineHeader from './ai-coach/AiEngineHeader.jsx'
 import AiLiveAnalyticsCard from './ai-coach/AiLiveAnalyticsCard.jsx'
+import AiCostEstimatorCard from './ai-coach/AiCostEstimatorCard.jsx'
+import AiTierLimitsCard from './ai-coach/AiTierLimitsCard.jsx'
 import AiProviderGrid from './ai-coach/AiProviderGrid.jsx'
 import AiProviderConfigBox from './ai-coach/AiProviderConfigBox.jsx'
-import AiTierLimitsCard from './ai-coach/AiTierLimitsCard.jsx'
+import AiFailoverCircuitCard from './ai-coach/AiFailoverCircuitCard.jsx'
+import AiGuardrailsCard from './ai-coach/AiGuardrailsCard.jsx'
 import AiPromptAndParametersCard from './ai-coach/AiPromptAndParametersCard.jsx'
+import AiSandboxPlaygroundCard from './ai-coach/AiSandboxPlaygroundCard.jsx'
 import AiLegacyWizardCard from './ai-coach/AiLegacyWizardCard.jsx'
 
 export default function AdminAiCoachTab() {
@@ -20,6 +24,10 @@ export default function AdminAiCoachTab() {
     systemPrompts, setSystemPrompts,
     temperature, setTemperature,
     allowGuestAi, setAllowGuestAi, streamEnabled, setStreamEnabled,
+    fallbackProvider, setFallbackProvider,
+    guardrails, updateGuardrails, addProhibitedKeyword, removeProhibitedKeyword,
+    circuitBreaker, resettingCircuit, handleResetCircuitBreaker,
+    sandboxLoading, sandboxResult, handleRunSandbox,
     activeMeta, selectedMeta,
     handleSelectProvider, handlePasteKey, handleTestConnection, handleSaveConfig,
     reload,
@@ -33,14 +41,42 @@ export default function AdminAiCoachTab() {
       {/* 2. Real-Time Telemetry & Usage Analytics */}
       <AiLiveAnalyticsCard stats={stats} onRefresh={reload} />
 
-      {/* 3. Subscription Tier Quotas & Token Credit Management (Auto-synced with tiers) */}
+      {/* 3. Cost & Budget Forecasting */}
+      <AiCostEstimatorCard stats={stats} activeProvider={config?.activeProvider || 'gemini'} />
+
+      {/* 4. Interactive Live AI Sandbox & Playground */}
+      <AiSandboxPlaygroundCard
+        onRunSandbox={handleRunSandbox}
+        loading={sandboxLoading}
+        result={sandboxResult}
+        selectedProvider={selectedMeta?.nameFa}
+      />
+
+      {/* 5. Subscription Tier Quotas & Token Credit Management (Auto-synced with tiers) */}
       <AiTierLimitsCard
         tierLimits={tierLimits}
         planTiers={planTiers}
         updateTierLimit={updateTierLimit}
       />
 
-      {/* 4. Provider Selection Grid */}
+      {/* 6. Failover & Circuit Breaker Controls */}
+      <AiFailoverCircuitCard
+        circuitBreaker={circuitBreaker}
+        fallbackProvider={fallbackProvider}
+        onUpdateFallback={setFallbackProvider}
+        onResetCircuit={handleResetCircuitBreaker}
+        resetting={resettingCircuit}
+      />
+
+      {/* 7. Safety Guardrails & Anti-Doping Policy */}
+      <AiGuardrailsCard
+        guardrails={guardrails}
+        onUpdateGuardrails={updateGuardrails}
+        onAddKeyword={addProhibitedKeyword}
+        onRemoveKeyword={removeProhibitedKeyword}
+      />
+
+      {/* 8. Provider Selection Grid */}
       <div className="space-y-2.5">
         <div className="text-xs font-bold text-slate-700 dark:text-slate-300">
           انتخاب ارائه‌دهنده سرویس هوش مصنوعی جهت پیکربندی:
@@ -52,7 +88,7 @@ export default function AdminAiCoachTab() {
         />
       </div>
 
-      {/* 5. API Key, Model & Endpoint Configuration Box */}
+      {/* 9. API Key, Model & Endpoint Configuration Box */}
       <AiProviderConfigBox
         config={config}
         selectedMeta={selectedMeta}
@@ -73,7 +109,7 @@ export default function AdminAiCoachTab() {
         onSave={handleSaveConfig}
       />
 
-      {/* 6. System Prompts & Global Parameters */}
+      {/* 10. System Prompts & Global Parameters */}
       <AiPromptAndParametersCard
         systemPrompts={systemPrompts}
         setSystemPrompts={setSystemPrompts}
@@ -85,13 +121,13 @@ export default function AdminAiCoachTab() {
         setAllowGuestAi={setAllowGuestAi}
       />
 
-      {/* 7. Advanced Debugging & Background Job Logs */}
+      {/* 11. Advanced Debugging & Background Job Logs */}
       <AiLegacyWizardCard
         showLegacyWizard={showLegacyWizard}
         setShowLegacyWizard={setShowLegacyWizard}
       />
 
-      {/* 8. Sticky Action Save Bar */}
+      {/* 12. Sticky Action Save Bar */}
       <div className="sticky bottom-4 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />

@@ -5,17 +5,16 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as coachConfig from './modules/coach/config.js';
-import { coachRoutes } from './modules/coach/routes.js';
-import { assistantRoutes } from './modules/assistant/routes.js';
+import { coachRoutes } from './modules/coach/routes.js'; import { assistantRoutes } from './modules/assistant/routes.js'; import { assistantCircuitBreaker } from './modules/assistant/circuit-breaker.js';
 import { calorieRoutes } from './modules/calories/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
-import { dietRoutes } from './modules/diet/routes.js';
+import { dietRoutes } from './modules/diet/routes.js'; import { supplementRoutes } from './modules/supplements/routes.js';
 import { checkinRoutes } from './modules/checkin/routes.js';
 import { loadCheckinStore } from './modules/checkin/store.js';
 import { loadHealthStore } from './modules/health/store.js';
 import { membershipRoutes } from './modules/membership/routes.js';
 import { loadMembershipStore } from './modules/membership/store.js';
-import { visionRoutes } from './modules/vision/routes.js';
+import { visionRoutes } from './modules/vision/routes.js'; import { referralRoutes } from './modules/referrals/routes.js';
 import { testPush } from './push-messages.js';
 import { hashPassword, passwordLength, warmUp } from './password.js';
 import { dropDeviceLinks } from './device-link.js';
@@ -171,7 +170,7 @@ const {
    list. What each module reads out of it is its own business. */
 const routeDeps = {
   ACCOUNT_FAILS, acctKey, ADDR_FAILS, addressPaused, ADMIN_ROLE_TEMPLATES,
-  ADMIN_UIDS, ALLOW_GUEST, atomicWrite, audit, auditFail, auditKeep,
+  ADMIN_UIDS, ALLOW_GUEST, assistantCircuitBreaker, atomicWrite, audit, auditFail, auditKeep,
   auditLines, auditLog, b64uToBuf, cancelRestTimer, claimFirstAdmin,
   clearCookie, clearGhostCookie, coachConfig, config, crypto, DATA,
   dataWritable, db, dbStore, DEFAULT_LANG, deviceIdOf, dropDeviceLinks,
@@ -202,9 +201,9 @@ const routeDeps = {
 const routeFactories = [
   visionModelRoutes, workoutRoutes, exerciseRoutes, systemRoutes, billingRoutes,
   contentRoutes, syncRoutes, challengeRoutes, pushRoutes, coachManagementRoutes,
-  coachingRoutes, gymRoutes, adminRoutes, accountRoutes, authRoutes,
+  coachingRoutes, gymRoutes, adminRoutes, accountRoutes, authRoutes, referralRoutes,
   ...(PASSWORD_LOGIN ? [passwordRoutes] : []),
-  coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes,
+  coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes, supplementRoutes,
   checkinRoutes, membershipRoutes, visionRoutes, telegramSyncRoutes,
   ...(MEDIA_ON ? [mediaApiRoutes] : [])
 ];

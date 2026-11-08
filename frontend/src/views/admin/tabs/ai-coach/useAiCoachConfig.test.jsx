@@ -116,4 +116,91 @@ describe('useAiCoachConfig hook', () => {
     const callBody = JSON.parse(api.mock.calls[1][1].body)
     expect(callBody.config.tierLimits.basic.dailyMessageCap).toBe(25)
   })
+
+  it('manages guardrails, circuit breaker reset, and sandbox execution', async () => {
+    api.mockResolvedValueOnce({
+      config: {
+        activeProvider: 'gemini',
+        fallbackProvider: 'thk',
+        providers: { gemini: { key: 'k1' } },
+        guardrails: {
+          medicalDisclaimer: true,
+          antiDopingFilter: true,
+          contextTurnsLimit: 12,
+          rateLimitPerMinute: 30,
+          prohibitedKeywords: ['استروئید', 'ناندرولون'],
+        },
+      },
+      circuitBreaker: {
+        gemini: { state: 'OPEN', consecutiveFailures: 3 },
+        thk: { state: 'CLOSED', consecutiveFailures: 0 },
+      },
+    })
+
+    const toast = vi.fn()
+    await act(async () => {
+      root.render(<HookProbe toast={toast} />)
+    })
+
+    expect(hookState.guardrails.medicalDisclaimer).toBe(true)
+    expect(hookState.circuitBreaker.gemini.state).toBe('OPEN')
+
+    act(() => {
+      hookState.updateGuardrails('medicalDisclaimer', false)
+      hookState.addProhibitedKeyword('تستوسترون')
+    })
+    expect(hookState.guardrails.medicalDisclaimer).toBe(false)
+    expect(hookState.guardrails.prohibitedKeywords).toContain('تستوسترون')
+
+    act(() => {
+      hookState.removeProhibitedKeyword('استروئید')
+    })
+    expect(hookState.guardrails.prohibitedKeywords).not.toContain('استروئید')
+
+    // Circuit reset test
+    api.mockResolvedValueOnce({
+      ok: true,
+      circuitBreaker: {
+        gemini: { state: 'CLOSED', consecutiveFailures: 0 },
+        thk: { state: 'CLOSED', consecutiveFailures: 0 },
+      },
+    })
+
+    await act(async () => {
+      await hookState.handleResetCircuitBreaker('gemini')
+    })
+
+    expect(api).toHaveBeenCalledWith(
+      '/api/admin/ai/circuit-reset',
+      expect.objectContaining({
+        method: 'POST',
+      })
+    )
+    expect(hookState.circuitBreaker.gemini.state).toBe('CLOSED')
+
+    // Sandbox execution test
+    api.mockResolvedValueOnce({
+      ok: true,
+      reply: 'تست موفق پاسخ دستیار',
+      latencyMs: 140,
+      tokens: { promptTokens: 10, completionTokens: 20, totalTokens: 30 },
+      simulatedTier: 'plus',
+      guardrailAlerts: [],
+    })
+
+    await act(async () => {
+      await hookState.handleRunSandbox({
+        prompt: 'برنامه تمرینی',
+        simulatedTier: 'plus',
+      })
+    })
+
+    expect(api).toHaveBeenCalledWith(
+      '/api/admin/ai/sandbox',
+      expect.objectContaining({
+        method: 'POST',
+      })
+    )
+    expect(hookState.sandboxResult.reply).toBe('تست موفق پاسخ دستیار')
+  })
 })
