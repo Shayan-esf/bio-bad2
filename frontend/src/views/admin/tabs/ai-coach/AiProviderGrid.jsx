@@ -3,7 +3,7 @@ import { PROVIDER_METAS } from './ai-provider-metas.js'
 
 export default function AiProviderGrid({ config, selectedProvider, onSelect }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(140px, 100%), 1fr))', gap: 10 }}>
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
       {Object.entries(PROVIDER_METAS).map(([key, meta]) => {
         const isSelected = selectedProvider === key
         const isActive = config?.activeProvider === key
@@ -14,50 +14,37 @@ export default function AiProviderGrid({ config, selectedProvider, onSelect }) {
             key={key}
             type="button"
             onClick={() => onSelect(key)}
-            style={{
-              padding: '12px 14px',
-              borderRadius: 14,
-              background: isSelected ? 'var(--surface)' : 'var(--surface-2)',
-              border: isSelected ? `2px solid ${meta.color}` : '1px solid var(--sep)',
-              textAlign: 'right',
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              gap: 8,
-              boxShadow: isSelected ? `0 4px 18px color-mix(in srgb, ${meta.color} 25%, transparent)` : 'none',
-              transition: 'all 0.15s ease',
-            }}
+            className={`p-3.5 rounded-xl border text-start transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+              isSelected
+                ? 'bg-white dark:bg-slate-900 border-indigo-600 dark:border-indigo-400 shadow-md ring-2 ring-indigo-500/20'
+                : 'bg-white/80 dark:bg-slate-800/40 border-slate-200/80 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-slate-800/80'
+            }`}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            {/* Top row: Status indicator & Active badge */}
+            <div className="flex items-center justify-between w-full">
               <span
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 99,
-                  background: hasKey ? 'var(--green)' : 'var(--label-3)',
-                }}
+                className={`w-2.5 h-2.5 rounded-full ${hasKey ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}`}
                 title={hasKey ? 'کلید ذخیره شده است' : 'فاقد کلید'}
               />
               {isActive && (
-                <span
-                  style={{
-                    fontSize: 10,
-                    fontWeight: 800,
-                    padding: '2px 6px',
-                    borderRadius: 6,
-                    background: 'var(--acc)',
-                    color: '#fff',
-                  }}
-                >
-                  فعال روی سرور
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-600 text-white leading-none">
+                  فعال
                 </span>
               )}
             </div>
 
+            {/* Provider title and subtitle */}
             <div>
-              <div style={{ fontWeight: 800, fontSize: 13, color: 'var(--label)' }}>{meta.nameFa}</div>
-              <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 2 }}>{meta.tagFa}</div>
+              <div className="font-bold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <span
+                  className="w-2 h-2 rounded-full inline-block shrink-0"
+                  style={{ backgroundColor: meta.color }}
+                />
+                <span className="truncate">{meta.nameFa}</span>
+              </div>
+              <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate font-mono">
+                {meta.defaultModel}
+              </div>
             </div>
           </button>
         )

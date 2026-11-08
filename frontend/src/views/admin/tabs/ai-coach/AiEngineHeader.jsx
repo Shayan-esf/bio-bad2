@@ -3,73 +3,44 @@ import Icon from '@shared/ui/Icon.jsx'
 
 export default function AiEngineHeader({ activeMeta }) {
   return (
-    <div className="card" style={{ margin: 0, padding: '18px 20px' }}>
-      <div className="row between" style={{ flexWrap: 'wrap', gap: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 14,
-              background: 'linear-gradient(135deg, #8b5cf6, var(--acc))',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 4px 16px rgba(139, 92, 246, 0.35)',
-            }}
-          >
+    <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-sm p-5 transition-all">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Left icon and title */}
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 text-white flex items-center justify-center shadow-lg shadow-purple-500/20 shrink-0">
             <Icon name="sparkles" size={24} />
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <h2 style={{ margin: 0, fontSize: 17 }}>موتور هوش مصنوعی و کلیدهای API</h2>
-              <span
-                style={{
-                  padding: '3px 8px',
-                  borderRadius: 999,
-                  background: 'rgba(16, 185, 129, 0.15)',
-                  color: '#059669',
-                  fontSize: 11,
-                  fontWeight: 800,
-                }}
-              >
-                سرویس متصل
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                مرکز پیشرفته مدیریت هوش مصنوعی و کلیدهای API
+              </h2>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                سرویس متصل و فعال
               </span>
             </div>
-            <div className="adm-lead" style={{ margin: '4px 0 0' }}>
-              تنظیم کلیدهای دسترسی (Gemini، OpenAI، Claude، DeepSeek، TokenHarbor)، پینگ زنده و سقف مصرف کاربران.
-            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              مدیریت هوشمند ارائه‌دهندگان (Gemini، OpenAI، Claude، DeepSeek، TokenHarbor)، پینگ زنده، سقف پیام و اعتبارات سطوح اشتراک
+            </p>
           </div>
         </div>
 
         {/* Current Active Engine Badge */}
-        <div
-          style={{
-            padding: '8px 14px',
-            borderRadius: 12,
-            background: 'var(--surface-2)',
-            border: `1.5px solid ${activeMeta?.color || 'var(--acc)'}`,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-          }}
-        >
-          <div style={{ textAlign: 'left' }}>
-            <div style={{ fontSize: 10.5, color: 'var(--label-3)' }}>ارائه‌دهنده فعال کل سیستم</div>
-            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--label)', marginTop: 1 }}>
-              {activeMeta?.nameFa}
+        <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-white/10 shrink-0 w-fit">
+          <div className="text-start">
+            <div className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold">ارائه‌دهنده فعال سیستم:</div>
+            <div className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 mt-0.5">
+              <span
+                className="w-2.5 h-2.5 rounded-full inline-block"
+                style={{ backgroundColor: activeMeta?.color || '#10b981' }}
+              />
+              <span>{activeMeta?.nameFa || 'Gemini'}</span>
+              <span className="text-[11px] font-mono text-slate-400 font-normal">
+                ({activeMeta?.defaultModel || '3.8-flash'})
+              </span>
             </div>
           </div>
-          <div
-            style={{
-              width: 10,
-              height: 10,
-              borderRadius: 99,
-              background: activeMeta?.color || 'var(--green)',
-              boxShadow: `0 0 10px ${activeMeta?.color || 'var(--green)'}`,
-            }}
-          />
         </div>
       </div>
     </div>
