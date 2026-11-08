@@ -1,6 +1,6 @@
 /* Admin -> operations: the activity log, backup export, storage and sweeps, instance settings, and the AI config/test tools.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
-import { applyAiProviderEnv } from '../../kernel/config.js';
+import { applyAiProviderEnv, envValue } from '../../kernel/config.js';
 import { fetchWithDeadline } from '../../kernel/http.js';
 
 export function adminOperationsRoutes({
@@ -169,12 +169,41 @@ export function adminOperationsRoutes({
         prohibitedKeywords: ['ناندرولون', 'استروئید', 'تستوسترون بدون نسخه', 'سوماتروپین', 'کلنبترول', 'محرک غیرمجاز'],
       };
 
+      const defaultUserAccessRules = {
+        tierProviders: {
+          basic: 'gemini',
+          plus: 'thk',
+          premium: 'gonka'
+        },
+        specialUsers: [
+          {
+            userId: 'shayan',
+            provider: 'gonka',
+            dailyMessageCap: 500,
+            maxTokens: 4096,
+            model: 'shayan',
+            note: 'دسترسی اختصاصی توسعه‌دهنده به API گون‌کا'
+          }
+        ]
+      };
+
       if (!db.aiConfig) db.aiConfig = {};
+      if (!db.aiConfig.providers) db.aiConfig.providers = {};
+      if (!db.aiConfig.providers.gonka) {
+        db.aiConfig.providers.gonka = {
+          key: envValue('GONKA_API_KEY', 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972'),
+          baseUrl: envValue('GONKA_BASE_URL', 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka'),
+          model: 'deepseek-ai/DeepSeek-V4-Flash-0731'
+        };
+      }
       if (!db.aiConfig.tierLimits) {
         db.aiConfig.tierLimits = defaultTierLimits;
       }
       if (!db.aiConfig.guardrails) {
         db.aiConfig.guardrails = defaultGuardrails;
+      }
+      if (!db.aiConfig.userAccessRules) {
+        db.aiConfig.userAccessRules = defaultUserAccessRules;
       }
 
       // Automatically read subscription tiers from db.subscriptions or standard defaults
@@ -199,7 +228,7 @@ export function adminOperationsRoutes({
 
       const circuitBreakerMetrics = assistantCircuitBreaker?.getMetrics ? assistantCircuitBreaker.getMetrics() : {};
 
-      json(res, 200, { config: db.aiConfig, planTiers: systemTiers, stats, circuitBreaker: circuitBreakerMetrics });
+      json(res, 200, { ok: true, config: db.aiConfig, planTiers: systemTiers, stats, circuitBreaker: circuitBreakerMetrics });
     },
 
     'POST /api/admin/ai/config': async (req, res) => {
@@ -249,6 +278,20 @@ export function adminOperationsRoutes({
         };
       }
 
+      let userAccessRules = db.aiConfig?.userAccessRules || {
+        tierProviders: { basic: 'gemini', plus: 'thk', premium: 'gonka' },
+        specialUsers: [{ userId: 'shayan', provider: 'gonka', dailyMessageCap: 500, maxTokens: 4096, model: 'shayan' }]
+      };
+      if (cfg.userAccessRules && typeof cfg.userAccessRules === 'object') {
+        userAccessRules = {
+          tierProviders: {
+            ...(userAccessRules.tierProviders || {}),
+            ...(cfg.userAccessRules.tierProviders || {})
+          },
+          specialUsers: Array.isArray(cfg.userAccessRules.specialUsers) ? cfg.userAccessRules.specialUsers : userAccessRules.specialUsers
+        };
+      }
+
       db.aiConfig = {
         ...(db.aiConfig || {}),
         activeProvider: cfg.activeProvider || db.aiConfig?.activeProvider || 'gemini',
@@ -258,6 +301,7 @@ export function adminOperationsRoutes({
         },
         tierLimits,
         guardrails,
+        userAccessRules,
         systemPrompts: cfg.systemPrompts ? {
           ...(db.aiConfig?.systemPrompts || {}),
           ...cfg.systemPrompts
@@ -319,18 +363,22 @@ export function adminOperationsRoutes({
           return json(res, 200, { ok: true, latencyMs, reply, model: data.model || model });
         }
   
-        // OpenAI / Gemini / DeepSeek / TokenHarbor / Custom (OpenAI-compatible)
+        // OpenAI / Gemini / DeepSeek / TokenHarbor / Gonka / Custom (OpenAI-compatible)
         const targetUrl = baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl}/chat/completions`;
         const headers = { 'Content-Type': 'application/json' };
         if (key) headers['Authorization'] = `Bearer ${key}`;
-  
+
+        const effectiveTestModel = (model && model !== 'shayan')
+          ? model
+          : (provider === 'gemini' ? 'gemini-3.8-flash-low' : (provider === 'gonka' ? 'deepseek-ai/DeepSeek-V4-Flash-0731' : 'gpt-4o-mini'));
+
         const response = await fetchWithDeadline(targetUrl, {
           method: 'POST',
           headers,
           body: JSON.stringify({
-            model: model || (provider === 'gemini' ? 'gemini-3.8-flash-low' : 'gpt-4o-mini'),
+            model: effectiveTestModel,
             messages: [{ role: 'user', content: 'Ping test. Say hello in Persian in 3 words.' }],
-            max_tokens: 35,
+            max_tokens: 150,
           })
         });
         const latencyMs = Date.now() - t0;
@@ -339,7 +387,7 @@ export function adminOperationsRoutes({
           return json(res, 200, { ok: false, latencyMs, error: `خطای ارائه‌دهنده (${response.status}): ${errText.slice(0, 140)}` });
         }
         const data = await response.json();
-        const reply = data.choices?.[0]?.message?.content || 'پاسخ دریافت شد';
+        const reply = data.choices?.[0]?.message?.content || data.reply || data.response || data.message || 'پاسخ دریافت شد';
         return json(res, 200, { ok: true, latencyMs, reply, model: data.model || model });
       } catch (err) {
         return json(res, 200, { ok: false, latencyMs: Date.now() - t0, error: err.message || 'خطا در برقراری ارتباط با سرور هوش مصنوعی' });

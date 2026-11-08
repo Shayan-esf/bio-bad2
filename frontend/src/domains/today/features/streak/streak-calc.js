@@ -42,8 +42,10 @@ export function getPreviousMonthKey(monthKey) {
  *    Counts consecutive workouts where the rest interval between sessions does not exceed
  *    the standard recovery threshold (<= 3 days, e.g. 1-2 rest days). A longer gap ends the
  *    counted run: rest days are not sessions, so freeze tokens never add days to this number.
- *    A freeze only shields the streak while the user is *currently* resting (4-14 days since
- *    the last session), keeping it from resetting instead of inflating the count.
+ *    A freeze only shields the streak while the user is *currently* resting (4-14 completed rest
+ *    days since the last session), keeping it from resetting instead of inflating the count.
+ *    A day only counts once it has fully ended: today is still in play, so it is never frozen
+ *    and never activates the shield by itself.
  *
  *    Planned session days that have already passed without a workout are what the month's
  *    two freeze tokens cover: the most recent misses are frozen first, and those days read as
@@ -115,18 +117,22 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
     const diffMs = todayRefDate.getTime() - lastWorkoutDate.getTime()
     daysSinceLastWorkout = Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)))
 
+    // Only days that have fully ended count against the streak. Today is still in progress, so a
+    // session logged later today is still on time and must not trigger a freeze or the shield.
+    const completedRestDays = Math.max(0, daysSinceLastWorkout - 1)
+
     // Check if the current streak from the last session is alive
     let currentAlive = false
-    if (daysSinceLastWorkout <= 2) {
-      // 0-2 days: Trained today, yesterday, or 2 days ago -> Fully active
+    if (completedRestDays <= 2) {
+      // 0-2 completed rest days (trained within the last 3 days) -> Fully active
       currentAlive = true
       isSessionStreakActive = true
-    } else if (daysSinceLastWorkout === 3) {
-      // 3 days: End of standard rest window -> Active, next session due
+    } else if (completedRestDays === 3) {
+      // End of standard rest window -> Active, next session due today
       currentAlive = true
       isSessionStreakActive = true
-    } else if (daysSinceLastWorkout >= 4 && daysSinceLastWorkout <= 7) {
-      // 4-7 days: Missed regular window -> Can monthly freeze protect current streak?
+    } else if (completedRestDays >= 4 && completedRestDays <= 7) {
+      // 4-7 completed rest days: Missed regular window -> Can monthly freeze protect current streak?
       const usedNow = monthlyFreezesUsed.get(currentMonthKey) || 0
       if (usedNow < 2) {
         monthlyFreezesUsed.set(currentMonthKey, usedNow + 1)
@@ -139,8 +145,8 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
           reason: 'current_gap',
         })
       }
-    } else if (daysSinceLastWorkout >= 8 && daysSinceLastWorkout <= 14) {
-      // 8-14 days: Missed 2 session windows -> Requires both 2 monthly freezes
+    } else if (completedRestDays >= 8 && completedRestDays <= 14) {
+      // 8-14 completed rest days: Missed 2 session windows -> Requires both 2 monthly freezes
       const usedNow = monthlyFreezesUsed.get(currentMonthKey) || 0
       if (usedNow === 0) {
         monthlyFreezesUsed.set(currentMonthKey, 2)
@@ -157,10 +163,10 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
 
     // The rest days the shield is covering right now: no session was logged in them and a
     // freeze token is paying for them. The calendar strip marks them so those empty days read
-    // as "protected", not as missed sessions.
+    // as "protected", not as missed sessions. Today is excluded — it has not ended yet.
     if (freezeShieldActive) {
       const cursor = new Date(lastWorkoutIso + 'T12:00:00')
-      for (let k = 0; k < daysSinceLastWorkout; k++) {
+      for (let k = 1; k < daysSinceLastWorkout; k++) {
         cursor.setDate(cursor.getDate() + 1)
         frozenDays.push(isoOf(cursor))
       }

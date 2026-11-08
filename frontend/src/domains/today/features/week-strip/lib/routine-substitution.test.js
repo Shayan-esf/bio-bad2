@@ -1,5 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { findRoutineSubstitution, formatSubstitutedDate, computePlannedSessionsPerWeek, isDayPlanOverridden } from './routine-substitution.js'
+
+afterEach(() => _setLangState('en', null, null, null))
 
 describe('routine-substitution', () => {
   const S = {
@@ -206,6 +209,44 @@ describe('routine-substitution', () => {
     expect(plannedPerWeek).toBe(4)
     expect(doneThisWeek).toBe(3)
     expect(weekGoalPct).toBe(75)
+  })
+
+  describe('week scoping', () => {
+    const plannedSaturday = {
+      week: { 6: ['r1'] },
+      routines: [{ id: 'r1', name: 'جلسه اول' }],
+    }
+
+    it('a workout on a rest day of the week is not a substitute unless it matches the routine', () => {
+      const S = {
+        ...plannedSaturday,
+        // Wednesday of the same Monday-start week, an unrelated free session
+        workouts: [{ id: 'extra', d: '2026-10-28', routineIds: ['other'], name: 'تمرین آزاد' }],
+      }
+      expect(findRoutineSubstitution({ S, iso: '2026-10-31' })).toBeNull()
+    })
+
+    it('the same routine done in an earlier week is history, not a substitute', () => {
+      const S = {
+        ...plannedSaturday,
+        // Saturday a week before
+        workouts: [{ id: 'old', d: '2026-10-24', routineIds: ['r1'], name: 'جلسه اول' }],
+      }
+      expect(findRoutineSubstitution({ S, iso: '2026-10-31' })).toBeNull()
+    })
+
+    it('follows a Saturday-first week: Sunday inside that week counts, the week before does not', () => {
+      _setLangState('fa', null, null, null)
+      const S = {
+        ...plannedSaturday,
+        workouts: [{ id: 'sun', d: '2026-11-01', routineIds: ['r1'], name: 'جلسه اول' }],
+      }
+      // Saturday 2026-10-31 opens a Sat–Fri week, so Sunday 11-01 is inside it
+      expect(findRoutineSubstitution({ S, iso: '2026-10-31' })?.substitutedIso).toBe('2026-11-01')
+
+      const earlier = { ...S, workouts: [{ id: 'old', d: '2026-10-25', routineIds: ['r1'], name: 'جلسه اول' }] }
+      expect(findRoutineSubstitution({ S: earlier, iso: '2026-10-31' })).toBeNull()
+    })
   })
 
   describe('isDayPlanOverridden', () => {

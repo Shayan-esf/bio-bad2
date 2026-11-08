@@ -167,14 +167,30 @@ describe('streak-calc (Session Continuity & Weekly Target)', () => {
     expect(res.isSessionStreakActive).toBe(true)
     expect(res.sessionStreak).toBe(3)
     expect(res.freezesRemainingThisMonth).toBe(1)
-    // the five shielded rest days, so the calendar can badge them
+    // Only the four completed rest days are shielded; today is still in progress
     expect(res.frozenDays).toEqual([
       '2026-10-20',
       '2026-10-21',
       '2026-10-22',
       '2026-10-23',
-      '2026-10-24',
     ])
+  })
+
+  it('does not freeze the current day before it ends', () => {
+    // Last workout 4 days ago (2026-10-20) and today (2026-10-24) has no session yet: the day is
+    // not over, so nothing may be frozen or shielded until it ends.
+    const res = calculateTargetStreak({
+      S: { workouts: [{ d: '2026-10-16' }, { d: '2026-10-18' }, { d: '2026-10-20' }] },
+      today: new Date('2026-10-24T12:00:00Z'),
+      plannedPerWeek: 3,
+    })
+
+    expect(res.daysSinceLastWorkout).toBe(4)
+    expect(res.freezeShieldActive).toBe(false)
+    expect(res.frozenDays).toEqual([])
+    expect(res.freezesRemainingThisMonth).toBe(2)
+    expect(res.sessionStreak).toBe(3)
+    expect(res.isSessionStreakActive).toBe(true)
   })
 
   it('does not falsely assign freezes to empty weeks before the user ever started working out', () => {

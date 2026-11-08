@@ -52,6 +52,7 @@ export function saveDietTemplate(tmpl) {
     ...tmpl,
     id: cleanId,
     title: tmpl.title ? String(tmpl.title).trim() : 'رژیم عمومی جدید',
+    published: tmpl.published !== false,
     updatedAt: now,
     createdAt: tmpl.createdAt || now,
     meals: Array.isArray(tmpl.meals) ? tmpl.meals : []

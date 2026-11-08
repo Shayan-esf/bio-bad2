@@ -1,8 +1,20 @@
 import { useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { formatJalaliNumeric, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { TextField } from '@shared/ui/controls.jsx'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
+import DossierEmptyState from '@domains/coaching/components/ui/DossierEmptyState.jsx'
+import MetricTile from '@domains/coaching/components/ui/MetricTile.jsx'
+import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 
 const NOT_LOGGED = 'ثبت نشده'
+const EASE = [0.22, 1, 0.36, 1]
+
+const compactBtn =
+  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-[12px] font-extrabold transition-colors active:scale-[0.98]'
+const amberBtn =
+  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--amber)] px-3.5 text-[12px] font-black text-[#20160a] transition-[filter] hover:brightness-105 active:scale-[0.98]'
 
 function money(toman) {
   const n = Number(toman)
@@ -17,6 +29,7 @@ export default function TuitionBillingSection({
   onRenewSubscription,
   onIssueInvoice,
 }) {
+  const reduce = useReducedMotion()
   const [isIssuingInvoice, setIsIssuingInvoice] = useState(false)
   const [invoiceAmount, setInvoiceAmount] = useState('')
   const [invoiceBank, setInvoiceBank] = useState('ملت')
@@ -50,128 +63,124 @@ export default function TuitionBillingSection({
 
   return (
     <div className="dossier-section-wrap font-sans text-start">
-      {/* 1. Financial Status Summary Card */}
-      <div className="coach-card space-y-4">
-        <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
-              <Icon name="package" size={17} />
-            </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[var(--label)] m-0">
-                وضعیت مالی، اشتراک و شهریه دوره
-              </h2>
-              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
-                پایش تاریخ پایان دوره‌ها، سهمیه جلسات و تمدید اشتراک مستقیم در حساب شاگرد
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+      <DossierCard
+        icon="creditCard"
+        title="وضعیت مالی، اشتراک و شهریه دوره"
+        subtitle="پایش تاریخ پایان دوره‌ها، سهمیه جلسات و تمدید اشتراک مستقیم در حساب شاگرد"
+        delay={0.04}
+        actions={
+          <>
             <button
               type="button"
               onClick={onOpenReminderModal}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
+              className={`${compactBtn} w-full border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label)] hover:bg-[var(--surface-3)] min-[520px]:w-auto`}
             >
-              <Icon name="bell" size={14} className="text-[var(--amber)]" />
+              <Icon name="bell" size={14} className="shrink-0 text-[var(--amber)]" />
               <span>ارسال یادآور پیامکی</span>
             </button>
-
             <button
               type="button"
               onClick={onRenewSubscription}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 rounded-xl text-xs font-black bg-[var(--amber)] hover:brightness-105 text-[#20160a] shadow-xs cursor-pointer transition-[filter]"
+              className={`${amberBtn} w-full min-[520px]:w-auto`}
             >
-              <Icon name="check" size={14} />
+              <Icon name="check" size={14} className="shrink-0" />
               <span>تمدید ۳۰ روزه دوره و پکیج</span>
             </button>
-          </div>
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
+          <MetricTile
+            icon={
+              billing.subscriptionStatus === 'active'
+                ? 'checkCircle'
+                : !billing.subscriptionStatus || billing.subscriptionStatus === 'none'
+                ? 'info'
+                : 'warning'
+            }
+            label="وضعیت اشتراک در سیستم"
+            value={
+              billing.subscriptionStatus === 'active'
+                ? 'معتبر و فعال'
+                : !billing.subscriptionStatus || billing.subscriptionStatus === 'none'
+                ? NOT_LOGGED
+                : 'نیازمند تمدید'
+            }
+            valueClassName="text-[13px]"
+            tone={
+              billing.subscriptionStatus === 'active'
+                ? 'ok'
+                : !billing.subscriptionStatus || billing.subscriptionStatus === 'none'
+                ? 'neutral'
+                : 'amber'
+            }
+          />
+          <MetricTile
+            icon="creditCard"
+            label="شهریه مصوب دوره"
+            value={money(billing.monthlyTuitionToman)}
+            unit={money(billing.monthlyTuitionToman) === '—' ? undefined : 'تومان'}
+            valueClassName="text-[14px]"
+          />
+          <MetricTile
+            icon="calendar"
+            label="تاریخ پایان دوره جاری"
+            value={billing.cycleEndDate || '—'}
+            valueClassName="text-[14px]"
+          />
+          <MetricTile
+            icon="timer"
+            label="مهلت تا تسویه حساب بعدی"
+            value={billing.daysRemaining == null || billing.daysRemaining === '' ? '—' : `${toPersianDigits(billing.daysRemaining)} روز`}
+            tone="amber"
+          />
         </div>
+      </DossierCard>
 
-        {/* 4 Metric Badges */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
-          <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-            <div className="text-[11px] text-[var(--label-3)]">وضعیت اشتراک در سیستم</div>
-            <div className="mt-1.5">
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10.5px] font-extrabold border ${
-                  billing.subscriptionStatus === 'active'
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-                    : !billing.subscriptionStatus || billing.subscriptionStatus === 'none'
-                    ? 'bg-[var(--surface-3)] text-[var(--label-3)] border-[var(--sep)]'
-                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
-                }`}
-              >
-                {billing.subscriptionStatus === 'active'
-                  ? 'معتبر و فعال'
-                  : !billing.subscriptionStatus || billing.subscriptionStatus === 'none'
-                  ? NOT_LOGGED
-                  : 'نیازمند تمدید'}
-              </span>
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-            <div className="text-[11px] text-[var(--label-3)]">شهریه مصوب دوره</div>
-            <div className="text-base sm:text-lg font-black font-mono text-[var(--label)] mt-1">
-              {money(billing.monthlyTuitionToman)}{' '}
-              <span className="text-[10.5px] text-[var(--label-3)] font-normal">تومان</span>
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-            <div className="text-[11px] text-[var(--label-3)]">تاریخ پایان دوره جاری</div>
-            <div className="text-sm sm:text-base font-bold font-mono text-[var(--label)] mt-1.5">
-              {billing.cycleEndDate || '—'}
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-            <div className="text-[11px] text-[var(--label-3)]">مهلت تا تسویه حساب بعدی</div>
-            <div className="text-lg font-black font-mono text-amber-600 dark:text-amber-400 mt-1">
-              {billing.daysRemaining == null || billing.daysRemaining === '' ? '—' : `${toPersianDigits(billing.daysRemaining)} روز`}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Receipts & Financial Invoices Card */}
-      <div className="coach-card space-y-3.5">
-        <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <Icon name="note" size={16} className="text-[var(--amber)]" />
-            <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
-              رسیدهای بانکی و تراکنش‌های واریزی شهریه
-            </h3>
-          </div>
-
+      <DossierCard
+        icon="note"
+        title="رسیدهای بانکی و تراکنش‌های واریزی شهریه"
+        delay={0.08}
+        status={<StatusPill>{toPersianDigits((billing.receipts || []).length)} رسید</StatusPill>}
+        actions={
           <button
             type="button"
             onClick={() => setIsIssuingInvoice(v => !v)}
-            className="inline-flex items-center justify-center gap-1 min-h-11 px-3 rounded-xl text-xs font-bold bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
+            aria-expanded={isIssuingInvoice}
+            className={`${compactBtn} ${
+              isIssuingInvoice
+                ? 'border-[var(--amber)]/40 bg-[var(--amber)]/12 text-[var(--amber)]'
+                : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
+            }`}
           >
-            <Icon name={isIssuingInvoice ? 'xmark' : 'plus'} size={14} />
+            <Icon name={isIssuingInvoice ? 'xmark' : 'plus'} size={14} className="shrink-0" />
             <span>{isIssuingInvoice ? 'انصراف' : 'ثبت فاکتور/رسید واریز'}</span>
           </button>
-        </div>
-
-        {/* Issue Invoice Form */}
+        }
+      >
         {isIssuingInvoice && (
-          <div className="p-3.5 rounded-xl bg-[var(--amber)]/[0.08] border border-[var(--amber)]/20 space-y-3 text-xs">
-            <div className="font-bold text-[var(--label)]">ثبت رسید پرداخت جدید:</div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.26, ease: EASE }}
+            className="flex flex-col gap-2.5 rounded-xl border border-[var(--amber)]/25 bg-[var(--amber)]/8 p-3"
+          >
+            <span className="text-[12px] font-extrabold text-[var(--label)]">ثبت رسید پرداخت جدید:</span>
+            <div className="grid grid-cols-1 gap-2 min-[560px]:grid-cols-3">
+              <TextField
                 type="number"
                 inputMode="decimal"
                 placeholder="مبلغ دریافت‌شده به تومان"
+                aria-label="مبلغ دریافت‌شده به تومان"
                 value={invoiceAmount}
                 onChange={e => setInvoiceAmount(e.target.value)}
-                className="px-3 min-h-11 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-mono text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                className="font-mono"
               />
               <select
                 value={invoiceBank}
                 onChange={e => setInvoiceBank(e.target.value)}
-                className="px-3 min-h-11 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
+                aria-label="بانک مقصد واریز"
+                className="min-h-11 w-full cursor-pointer rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 text-[16px] font-bold text-[var(--label)] focus:border-[var(--amber)] focus:outline-none sm:text-[13px]"
               >
                 <option value="ملت">بانک ملت</option>
                 <option value="سامان">بانک سامان</option>
@@ -179,139 +188,128 @@ export default function TuitionBillingSection({
                 <option value="رسالت">بانک قرض‌الحسنه رسالت</option>
                 <option value="پوز باشگاه">کارتخوان اختصاصی باشگاه</option>
               </select>
-              <input
+              <TextField
                 type="text"
                 placeholder="کد پیگیری یا شماره فیش"
+                aria-label="کد پیگیری یا شماره فیش"
                 value={invoiceTracking}
                 onChange={e => setInvoiceTracking(e.target.value)}
-                className="px-3 min-h-11 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-mono text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                className="font-mono"
               />
             </div>
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={handleCreateInvoice}
-                className="min-h-11 px-5 rounded-xl bg-[var(--amber)] hover:brightness-105 text-[#20160a] text-sm font-black cursor-pointer transition-[filter]"
-              >
-                ثبت رسید
-              </button>
-            </div>
-            <p className="text-[11px] text-[var(--label-3)] m-0">
+            <button
+              type="button"
+              onClick={handleCreateInvoice}
+              className={`${amberBtn} w-full min-[520px]:w-auto min-[520px]:self-end`}
+            >
+              <Icon name="check" size={14} className="shrink-0" />
+              ثبت رسید
+            </button>
+            <p className="m-0 text-[10.5px] font-semibold text-[var(--label-3)]">
               بدون کد پیگیری، رسید «در انتظار بررسی» ثبت می‌شود.
             </p>
-          </div>
+          </motion.div>
         )}
 
-        {/* Invoices: Desktop Table + Mobile Responsive Cards */}
-        <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--sep)]">
-          <table className="w-full text-start text-xs border-collapse">
-            <thead>
-              <tr className="bg-[var(--surface-2)] border-b border-[var(--sep)] text-[var(--label-3)] text-[11px] font-bold">
-                <th className="p-3 text-start">شناسه فاکتور</th>
-                <th className="p-3 text-start">تاریخ واریز</th>
-                <th className="p-3 text-start">مبلغ</th>
-                <th className="p-3 text-start">شیوه پرداخت</th>
-                <th className="p-3 text-start">کد پیگیری</th>
-                <th className="p-3 text-start">وضعیت</th>
-                <th className="p-3 text-center">عملیات</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--sep)]">
+        {(billing.receipts || []).length === 0 ? (
+          <DossierEmptyState
+            icon="note"
+            title="رسید واریزی ثبت نشده است."
+            hint="با «ثبت فاکتور/رسید واریز» اولین رسید شهریه این شاگرد را ثبت کنید."
+          />
+        ) : (
+          <>
+            <div className="hidden overflow-x-auto rounded-xl border border-[var(--sep)] md:block">
+              <table className="w-full border-collapse text-start text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--sep)] bg-[var(--surface-2)] text-[11px] font-bold text-[var(--label-3)]">
+                    <th className="p-3 text-start">شناسه فاکتور</th>
+                    <th className="p-3 text-start">تاریخ واریز</th>
+                    <th className="p-3 text-start">مبلغ</th>
+                    <th className="p-3 text-start">شیوه پرداخت</th>
+                    <th className="p-3 text-start">کد پیگیری</th>
+                    <th className="p-3 text-start">وضعیت</th>
+                    <th className="p-3 text-center">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--sep)]">
+                  {(billing.receipts || []).map((rcp, idx) => (
+                    <tr key={rcp.receiptId || idx} className="transition-colors hover:bg-black/5 dark:hover:bg-white/5">
+                      <td className="p-3 font-mono font-bold text-[var(--label)]">{rcp.receiptId || '—'}</td>
+                      <td className="whitespace-nowrap p-3">{rcp.date || NOT_LOGGED}</td>
+                      <td className="whitespace-nowrap p-3 font-mono font-bold">
+                        {money(rcp.amountToman)} <span className="text-[10.5px] font-normal text-[var(--label-3)]">تومان</span>
+                      </td>
+                      <td className="p-3">
+                        {rcp.method || '—'} {rcp.bank ? `(${rcp.bank})` : ''}
+                      </td>
+                      <td className="p-3 font-mono text-[11px] text-[var(--label-2)]">{rcp.trackingCode || '—'}</td>
+                      <td className="p-3">
+                        <StatusPill tone={rcp.status === 'verified' ? 'ok' : 'neutral'} icon={rcp.status === 'verified' ? 'checkCircle' : 'clock'}>
+                          {rcp.status === 'verified' ? 'تأیید شده' : 'در انتظار بررسی'}
+                        </StatusPill>
+                      </td>
+                      <td className="p-3 text-center">
+                        <button
+                          type="button"
+                          onClick={() => onOpenReceipt?.(rcp)}
+                          className={`${compactBtn} border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label)] hover:bg-[var(--surface-3)]`}
+                        >
+                          مشاهده
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex flex-col gap-2 md:hidden">
               {(billing.receipts || []).map((rcp, idx) => (
-                <tr key={rcp.receiptId || idx} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                  <td className="p-3 font-mono font-bold text-[var(--label)]">{rcp.receiptId || '—'}</td>
-                  <td className="p-3">{rcp.date || NOT_LOGGED}</td>
-                  <td className="p-3 font-mono font-bold">
-                    {money(rcp.amountToman)} <span className="text-[10.5px] text-[var(--label-3)]">تومان</span>
-                  </td>
-                  <td className="p-3">
-                    {rcp.method || '—'} {rcp.bank ? `(${rcp.bank})` : ''}
-                  </td>
-                  <td className="p-3 font-mono text-[11px] text-[var(--label-2)]">{rcp.trackingCode || '—'}</td>
-                  <td className="p-3">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10.5px] font-extrabold border ${
-                        rcp.status === 'verified'
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                          : 'bg-[var(--surface-3)] text-[var(--label-3)] border-[var(--sep)]'
-                      }`}
-                    >
-                      {rcp.status === 'verified' ? 'تأیید شده' : 'در انتظار بررسی'}
+                <motion.article
+                  key={rcp.receiptId || idx}
+                  initial={reduce ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.24, delay: reduce ? 0 : Math.min(idx, 6) * 0.035, ease: EASE }}
+                  className="flex flex-col gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <Icon name="note" size={13} className="shrink-0 text-[var(--amber)]" />
+                      <span className="truncate font-mono text-[12px] font-black text-[var(--label)]">{rcp.receiptId || '—'}</span>
                     </span>
-                  </td>
-                  <td className="p-3 text-center">
+                    <StatusPill tone={rcp.status === 'verified' ? 'ok' : 'neutral'}>
+                      {rcp.status === 'verified' ? 'تأیید شده' : 'در انتظار'}
+                    </StatusPill>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="min-w-0 truncate text-[var(--label-2)]">{rcp.method || '—'} {rcp.bank ? `(${rcp.bank})` : ''}</span>
+                    <span className="shrink-0 whitespace-nowrap font-mono text-[12px] font-black text-[var(--label)]">
+                      {money(rcp.amountToman)} تومان
+                    </span>
+                  </div>
+
+                  {rcp.trackingCode ? (
+                    <div className="truncate font-mono text-[10.5px] text-[var(--label-3)]">کد پیگیری: {rcp.trackingCode}</div>
+                  ) : null}
+
+                  <div className="flex items-center justify-between gap-2 border-t border-[var(--sep)] pt-2">
+                    <span className="min-w-0 truncate text-[10.5px] text-[var(--label-3)]">تاریخ: {rcp.date || NOT_LOGGED}</span>
                     <button
                       type="button"
                       onClick={() => onOpenReceipt?.(rcp)}
-                      className="min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-xs font-bold cursor-pointer transition-colors"
+                      className={`${compactBtn} shrink-0 border-[var(--sep)] bg-[var(--surface)] text-[var(--label)]`}
                     >
-                      مشاهده
+                      رسید
                     </button>
-                  </td>
-                </tr>
+                  </div>
+                </motion.article>
               ))}
-
-              {(!billing.receipts || billing.receipts.length === 0) && (
-                <tr>
-                  <td colSpan={7} className="p-6 text-center text-xs text-[var(--label-3)]">
-                    رسید واریزی ثبت نشده است.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Mobile Receipts Cards */}
-        <div className="block md:hidden space-y-2.5">
-          {(billing.receipts || []).map((rcp, idx) => (
-            <div
-              key={rcp.receiptId || idx}
-              className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--sep)] text-xs space-y-2 text-start"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 font-mono font-bold text-[var(--label)]">
-                  <Icon name="note" size={13} className="text-[var(--amber)]" />
-                  <span>{rcp.receiptId || '—'}</span>
-                </div>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10.5px] font-black border ${
-                    rcp.status === 'verified'
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                      : 'bg-[var(--surface-3)] text-[var(--label-3)] border-[var(--sep)]'
-                  }`}
-                >
-                  {rcp.status === 'verified' ? 'تأیید شده' : 'در انتظار'}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
-                <span>{rcp.method || '—'} {rcp.bank ? `(${rcp.bank})` : ''}</span>
-                <span className="font-mono font-bold text-[var(--label)] text-xs">
-                  {money(rcp.amountToman)} تومان
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between pt-1.5 border-t border-[var(--sep)] text-[11px] text-[var(--label-3)]">
-                <span>تاریخ: {rcp.date || NOT_LOGGED}</span>
-                <button
-                  type="button"
-                  onClick={() => onOpenReceipt?.(rcp)}
-                  className="min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs font-bold cursor-pointer"
-                >
-                  رسید
-                </button>
-              </div>
             </div>
-          ))}
-
-          {(!billing.receipts || billing.receipts.length === 0) && (
-            <div className="p-6 text-center text-xs text-[var(--label-3)] rounded-xl border border-[var(--sep)] bg-[var(--surface-2)]/40">
-              رسید واریزی ثبت نشده است.
-            </div>
-          )}
-        </div>
-      </div>
+          </>
+        )}
+      </DossierCard>
     </div>
   )
 }

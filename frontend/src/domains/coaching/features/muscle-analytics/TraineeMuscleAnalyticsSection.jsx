@@ -1,10 +1,20 @@
 import { useMemo, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { loadOf, rankOf, MUSCLE_NAME, musclesOf } from '../../../exercises/lib/muscles.js'
 import { EXIDX } from '../../../exercises/lib/exercises.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import BodyMap, { BodyMapLegend } from '@shared/ui/charts/BodyMap.jsx'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
+import DossierChipRail from '@domains/coaching/components/ui/DossierChipRail.jsx'
+import DossierEmptyState from '@domains/coaching/components/ui/DossierEmptyState.jsx'
+import MetricTile from '@domains/coaching/components/ui/MetricTile.jsx'
+import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
+
+const EASE = [0.22, 1, 0.36, 1]
+const compactBtn =
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-[12px] font-extrabold transition-colors active:scale-[0.98]'
 
 const SPLIT_DEFS = {
   push: {
@@ -95,6 +105,7 @@ export default function TraineeMuscleAnalyticsSection({
   body = 'male',
   compact = false,
 }) {
+  const reduce = useReducedMotion()
   const [viewScope, setViewScope] = useState('weekly') // 'weekly' | 'day'
   const [selectedMuscle, setSelectedMuscle] = useState(null)
   const [showAllMuscles, setShowAllMuscles] = useState(false)
@@ -237,267 +248,235 @@ export default function TraineeMuscleAnalyticsSection({
     <div className="dossier-section-wrap font-sans text-start">
       {/* Trainee Physiological Awareness & BioPad Telemetry Strip */}
       {(biopad || hasInjuriesOrWarnings) && (
-        <div className="coach-card space-y-3">
-          <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5 flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
-                <Icon name="heart" size={16} />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-extrabold text-[var(--label)] m-0">
-                  وضعیت فیزیولوژیک و پایش زنده شاگرد ({selectedTrainee?.name})
-                </h3>
-                <p className="text-[10.5px] text-[var(--label-3)] m-0">
-                  همگام‌سازی تلمتری سلامت، باتری ریکاوری و موارد احتیاطی حین چینش برنامه
-                </p>
-              </div>
-            </div>
-            {biopad?.recoveryBattery != null && (
-              <span
-                className={`px-2.5 py-1 rounded-full text-[10.5px] font-mono font-extrabold border ${
-                  biopad.recoveryBattery >= 75
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-                    : biopad.recoveryBattery >= 50
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
-                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25'
-                }`}
+        <DossierCard
+          icon="heart"
+          title={<>وضعیت فیزیولوژیک و پایش زنده شاگرد ({selectedTrainee?.name})</>}
+          subtitle="همگام‌سازی تلمتری سلامت، باتری ریکاوری و موارد احتیاطی حین چینش برنامه"
+          status={
+            biopad?.recoveryBattery != null ? (
+              <StatusPill
+                icon="battery"
+                tone={biopad.recoveryBattery >= 75 ? 'ok' : biopad.recoveryBattery >= 50 ? 'amber' : 'rose'}
               >
                 باتری ریکاوری: {toPersianDigits(biopad.recoveryBattery)}٪
-              </span>
-            )}
-          </div>
-
+              </StatusPill>
+            ) : null
+          }
+        >
           {/* Biometrics 4 Quick Indicators */}
           {biopad && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                <div className="text-[10.5px] text-[var(--label-3)]">میانگین خواب شبانه</div>
-                <div className="text-sm font-black font-mono text-[var(--label)] mt-0.5">
-                  {toPersianDigits(biopad.sleepAvgHours || 0)} <span className="text-[10.5px] font-normal text-[var(--label-3)]">ساعت</span>
-                </div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                <div className="text-[10.5px] text-[var(--label-3)]">مصرف آب روزانه</div>
-                <div className="text-sm font-black font-mono text-[var(--label)] mt-0.5">
-                  {toPersianDigits(biopad.waterAvgLiters || 0)} <span className="text-[10.5px] font-normal text-[var(--label-3)]">لیتر</span>
-                </div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                <div className="text-[10.5px] text-[var(--label-3)]">فشار تمرین اخیر (RPE)</div>
-                <div className="text-sm font-black font-mono text-[var(--label)] mt-0.5">
-                  {toPersianDigits(biopad.strainAvgRpe || 0)} <span className="text-[10.5px] font-normal text-[var(--label-3)]">از ۱۰</span>
-                </div>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
-                <div className="text-[10.5px] text-[var(--label-3)]">آمادگی سیستم عصبی</div>
-                <div className="text-sm font-black font-mono text-[var(--label)] mt-0.5">
-                  {biopad.recoveryBattery >= 75 ? 'عالی (Full Drive)' : biopad.recoveryBattery >= 50 ? 'متوسط (معمولی)' : 'نیازمند کاهش بار'}
-                </div>
-              </div>
+            <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
+              <MetricTile
+                icon="moon"
+                label="میانگین خواب شبانه"
+                value={toPersianDigits(biopad.sleepAvgHours || 0)}
+                unit="ساعت"
+              />
+              <MetricTile
+                icon="drop"
+                label="مصرف آب روزانه"
+                value={toPersianDigits(biopad.waterAvgLiters || 0)}
+                unit="لیتر"
+              />
+              <MetricTile
+                icon="gauge"
+                label="فشار تمرین اخیر (RPE)"
+                value={toPersianDigits(biopad.strainAvgRpe || 0)}
+                unit="از ۱۰"
+              />
+              <MetricTile
+                icon="bolt"
+                label="آمادگی سیستم عصبی"
+                value={biopad.recoveryBattery >= 75 ? 'عالی (Full Drive)' : biopad.recoveryBattery >= 50 ? 'متوسط (معمولی)' : 'نیازمند کاهش بار'}
+                valueClassName="!text-[13px]"
+                tone={biopad.recoveryBattery >= 75 ? 'ok' : biopad.recoveryBattery >= 50 ? 'amber' : 'danger'}
+              />
             </div>
           )}
 
           {/* Active Contraindications & Injury Guard Banner */}
           {hasInjuriesOrWarnings && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs space-y-1.5">
-              <div className="flex items-center gap-1.5 font-black text-amber-700 dark:text-amber-400">
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0 : 0.26, delay: reduce ? 0 : 0.04, ease: EASE }}
+              className="flex flex-col gap-1.5 rounded-xl border border-[var(--amber)]/25 bg-[var(--amber)]/10 p-3"
+            >
+              <div className="flex items-center gap-1.5 text-xs font-black text-[var(--amber)]">
                 <Icon name="warning" size={14} />
                 <span>محدودیت‌های پاتولوژیک و حرکات ممنوعه شاگرد:</span>
               </div>
               {notes?.injuries && (
-                <div className="text-[11px] text-[var(--label)] leading-relaxed">
-                  <span className="font-bold text-amber-600 dark:text-amber-400">آسیب‌دیدگی: </span>
+                <div className="text-[11px] leading-relaxed text-[var(--label)]">
+                  <span className="font-bold text-[var(--amber)]">آسیب‌دیدگی: </span>
                   {notes.injuries}
                 </div>
               )}
               {notes?.prohibitedExercises && (
-                <div className="text-[11px] text-[var(--label)] leading-relaxed">
-                  <span className="font-bold text-rose-600 dark:text-rose-400">حرکات ممنوعه: </span>
+                <div className="text-[11px] leading-relaxed text-[var(--label)]">
+                  <span className="font-bold text-[var(--red)]">حرکات ممنوعه: </span>
                   {notes.prohibitedExercises}
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
-        </div>
+        </DossierCard>
       )}
 
       {/* 1. Header Card with Scope Filter */}
-      <div className="coach-card space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[var(--amber)]/15 text-[var(--amber)] flex items-center justify-center">
-              <Icon name="gauge" size={17} />
-            </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[var(--label)] m-0">
-                آنالیز علمی هایپرتروفی (RP Tiers) و بالانس بیومکانیک
-              </h2>
-              <p className="text-[11px] sm:text-xs text-[var(--label-3)] m-0 mt-0.5">
-                تطبیق با متدولوژی Renaissance Periodization، شاخص ریکاوری CNS و تقارن مفاصل «{selectedTrainee?.name}»
-              </p>
-            </div>
-          </div>
-
-          {/* Scope Toggle: Weekly vs Day */}
-          <div className="dossier-nav w-full sm:w-auto">
-            <div className="dossier-rail" role="group" aria-label="دامنه محاسبه حجم">
-              <button
-                type="button"
-                onClick={() => { setViewScope('weekly'); setSelectedMuscle(null) }}
-                aria-pressed={viewScope === 'weekly'}
-                className={`dossier-chip ${viewScope === 'weekly' ? 'is-active' : ''}`}
-              >
-                کل برنامه هفتگی ({toPersianDigits(workoutDays.length)} جلسه)
-              </button>
-              <button
-                type="button"
-                onClick={() => { setViewScope('day'); setSelectedMuscle(null) }}
-                aria-pressed={viewScope === 'day'}
-                className={`dossier-chip ${viewScope === 'day' ? 'is-active' : ''}`}
-              >
-                جلسه انتخابی ({currentDay ? currentDay.title.split(':')[0] : 'جلسه'})
-              </button>
-            </div>
-          </div>
-        </div>
+      <DossierCard
+        icon="gauge"
+        title="آنالیز علمی هایپرتروفی (RP Tiers) و بالانس بیومکانیک"
+        subtitle={<>تطبیق با متدولوژی Renaissance Periodization، شاخص ریکاوری CNS و تقارن مفاصل «{selectedTrainee?.name}»</>}
+        delay={0.04}
+      >
+        {/* Scope Toggle: Weekly vs Day */}
+        <DossierChipRail ariaLabel="دامنه محاسبه حجم">
+          <button
+            type="button"
+            onClick={() => { setViewScope('weekly'); setSelectedMuscle(null) }}
+            aria-pressed={viewScope === 'weekly'}
+            className={`dossier-chip ${viewScope === 'weekly' ? 'is-active' : ''}`}
+          >
+            کل برنامه هفتگی ({toPersianDigits(workoutDays.length)} جلسه)
+          </button>
+          <button
+            type="button"
+            onClick={() => { setViewScope('day'); setSelectedMuscle(null) }}
+            aria-pressed={viewScope === 'day'}
+            className={`dossier-chip ${viewScope === 'day' ? 'is-active' : ''}`}
+          >
+            جلسه انتخابی ({currentDay ? currentDay.title.split(':')[0] : 'جلسه'})
+          </button>
+        </DossierChipRail>
 
         {/* 4 Core Scientific Metric Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2">
+        <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
           {/* Metric 1: Total Sets */}
-          <div className="metric-tile">
-            <span className="metric-tile__label">کل ست‌های برنامه</span>
-            <span className="metric-tile__value">
-              {toPersianDigits(totalSets)} <span className="metric-tile__unit">ست</span>
-            </span>
-            <span className="text-[10.5px] text-[var(--label-3)]">
-              در {toPersianDigits(rankedMuscles.length)} گروه عضلانی
-            </span>
-          </div>
+          <MetricTile
+            label="کل ست‌های برنامه"
+            value={toPersianDigits(totalSets)}
+            unit="ست"
+            hint={`در ${toPersianDigits(rankedMuscles.length)} گروه عضلانی`}
+          />
 
           {/* Metric 2: Push:Pull Balance */}
-          <div className={`metric-tile ${isPushPullBalanced ? '' : 'is-attention'}`}>
-            <span className="metric-tile__label">تقارن فشاری:کششی (Push:Pull)</span>
-            <span className="metric-tile__value">
-              {pushPullRatio === '–' ? '–' : `${toPersianDigits(pushPullRatio)} : ۱`}
-            </span>
-            <span className="text-[10.5px] text-[var(--label-3)]">
-              {isPushPullBalanced ? 'بالانس شانه ایده‌آل' : 'نیازمند تعادل پشت/سینه'}
-            </span>
-          </div>
+          <MetricTile
+            label="تقارن فشاری:کششی (Push:Pull)"
+            value={pushPullRatio === '–' ? '–' : `${toPersianDigits(pushPullRatio)} : ۱`}
+            attention={!isPushPullBalanced}
+            hint={isPushPullBalanced ? 'بالانس شانه ایده‌آل' : 'نیازمند تعادل پشت/سینه'}
+          />
 
           {/* Metric 3: Quad:Hamstring Balance */}
-          <div className={`metric-tile ${isQuadHamBalanced ? '' : 'is-attention'}`}>
-            <span className="metric-tile__label">نسبت چهارسر:همسترینگ</span>
-            <span className="metric-tile__value">
-              {quadHamstringRatio === '–' ? '–' : `${toPersianDigits(quadHamstringRatio)} : ۱`}
-            </span>
-            <span className="text-[10.5px] text-[var(--label-3)]">
-              {isQuadHamBalanced ? 'ایمنی رباط ACL زانو' : 'عدم تعادل کشش زانو'}
-            </span>
-          </div>
+          <MetricTile
+            label="نسبت چهارسر:همسترینگ"
+            value={quadHamstringRatio === '–' ? '–' : `${toPersianDigits(quadHamstringRatio)} : ۱`}
+            attention={!isQuadHamBalanced}
+            hint={isQuadHamBalanced ? 'ایمنی رباط ACL زانو' : 'عدم تعادل کشش زانو'}
+          />
 
           {/* Metric 4: Systemic Fatigue Index */}
-          <div className="metric-tile">
-            <span className="metric-tile__label">ظرفیت ریکاوری CNS</span>
-            <span className={`metric-tile__value ${fatigueIndex.color}`}>
-              {toPersianDigits(fatigueIndex.score)}٪
-            </span>
-            <span className="text-[10.5px] text-[var(--label-3)]">
-              {fatigueIndex.label}
-            </span>
-          </div>
+          <MetricTile
+            label="ظرفیت ریکاوری CNS"
+            value={`${toPersianDigits(fatigueIndex.score)}٪`}
+            tone={
+              fatigueIndex.status === 'optimal'
+                ? 'ok'
+                : fatigueIndex.status === 'strained'
+                ? 'amber'
+                : fatigueIndex.status === 'overtrained'
+                ? 'danger'
+                : undefined
+            }
+            hint={fatigueIndex.label}
+          />
         </div>
+      </DossierCard>
 
-        {/* Renaissance Periodization (RP) Tiers Bar */}
-        <div className="pt-2 border-t border-[var(--sep)] space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs font-bold text-[var(--label)] gap-2">
-            <span>توزیع عضلات در لایه‌های هایپرتروفی مایک اسراتل (RP Hypertrophy Tiers):</span>
-            <div className="w-full sm:w-auto min-w-0">
-              <div className="dossier-rail" role="group" aria-label="فیلتر لایه‌های هایپرتروفی">
-                <button
-                  type="button"
-                  onClick={() => setTierFilter('all')}
-                  aria-pressed={tierFilter === 'all'}
-                  className={`dossier-chip ${tierFilter === 'all' ? 'is-active' : ''}`}
-                >
-                  همه ({toPersianDigits(rankedMuscles.length)})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTierFilter('mav')}
-                  aria-pressed={tierFilter === 'mav'}
-                  className={`dossier-chip ${tierFilter === 'mav' ? 'is-active' : ''}`}
-                >
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#f59e0b' }} />
-                  MAV طلایی ({toPersianDigits(rpTiersBreakdown.mav)})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTierFilter('mev')}
-                  aria-pressed={tierFilter === 'mev'}
-                  className={`dossier-chip ${tierFilter === 'mev' ? 'is-active' : ''}`}
-                >
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#10b981' }} />
-                  MEV مؤثر ({toPersianDigits(rpTiersBreakdown.mev)})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTierFilter('mrv')}
-                  aria-pressed={tierFilter === 'mrv'}
-                  className={`dossier-chip ${tierFilter === 'mrv' ? 'is-active' : ''}`}
-                >
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#f43f5e' }} />
-                  هشدار MRV ({toPersianDigits(rpTiersBreakdown.mrv)})
-                </button>
-              </div>
-            </div>
-          </div>
+      {/* Renaissance Periodization (RP) Tiers */}
+      <DossierCard
+        icon="chart"
+        title="توزیع عضلات در لایه‌های هایپرتروفی مایک اسراتل (RP Hypertrophy Tiers):"
+        delay={0.08}
+      >
+        <DossierChipRail ariaLabel="فیلتر لایه‌های هایپرتروفی">
+          <button
+            type="button"
+            onClick={() => setTierFilter('all')}
+            aria-pressed={tierFilter === 'all'}
+            className={`dossier-chip ${tierFilter === 'all' ? 'is-active' : ''}`}
+          >
+            همه ({toPersianDigits(rankedMuscles.length)})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTierFilter('mav')}
+            aria-pressed={tierFilter === 'mav'}
+            className={`dossier-chip ${tierFilter === 'mav' ? 'is-active' : ''}`}
+          >
+            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#f59e0b' }} />
+            MAV طلایی ({toPersianDigits(rpTiersBreakdown.mav)})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTierFilter('mev')}
+            aria-pressed={tierFilter === 'mev'}
+            className={`dossier-chip ${tierFilter === 'mev' ? 'is-active' : ''}`}
+          >
+            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#10b981' }} />
+            MEV مؤثر ({toPersianDigits(rpTiersBreakdown.mev)})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTierFilter('mrv')}
+            aria-pressed={tierFilter === 'mrv'}
+            className={`dossier-chip ${tierFilter === 'mrv' ? 'is-active' : ''}`}
+          >
+            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#f43f5e' }} />
+            هشدار MRV ({toPersianDigits(rpTiersBreakdown.mrv)})
+          </button>
+        </DossierChipRail>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
-            <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20">
-              <div className="font-extrabold text-blue-700 dark:text-blue-300">MV (حجم نگهداری)</div>
-              <div className="text-[10.5px] text-[var(--label-3)]">۴ تا ۷ ست هفتگی</div>
-              <div className="mt-1 font-mono font-bold text-blue-600 dark:text-blue-400">
-                {toPersianDigits(rpTiersBreakdown.mv)} عضله
-              </div>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-              <div className="font-extrabold text-emerald-700 dark:text-emerald-300">MEV (حداقل رشد)</div>
-              <div className="text-[10.5px] text-[var(--label-3)]">۸ تا ۱۱ ست هفتگی</div>
-              <div className="mt-1 font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                {toPersianDigits(rpTiersBreakdown.mev)} عضله
-              </div>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
-              <div className="font-extrabold text-amber-700 dark:text-amber-300">MAV (پنجره طلایی رشد)</div>
-              <div className="text-[10.5px] text-[var(--label-3)]">۱۲ تا ۱۸ ست (سازگاری حداکثر)</div>
-              <div className="mt-1 font-mono font-bold text-amber-600 dark:text-amber-400">
-                {toPersianDigits(rpTiersBreakdown.mav)} عضله
-              </div>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
-              <div className="font-extrabold text-rose-700 dark:text-rose-300">MRV (سقف ریکاوری)</div>
-              <div className="text-[10.5px] text-[var(--label-3)]">۱۹+ ست (آستانه بیش‌تمرینی)</div>
-              <div className="mt-1 font-mono font-bold text-rose-600 dark:text-rose-400">
-                {toPersianDigits(rpTiersBreakdown.mrv)} عضله
-              </div>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
+          <MetricTile
+            label="MV (حجم نگهداری)"
+            value={toPersianDigits(rpTiersBreakdown.mv)}
+            unit="عضله"
+            hint="۴ تا ۷ ست هفتگی"
+            tone="accent"
+          />
+          <MetricTile
+            label="MEV (حداقل رشد)"
+            value={toPersianDigits(rpTiersBreakdown.mev)}
+            unit="عضله"
+            hint="۸ تا ۱۱ ست هفتگی"
+            tone="ok"
+          />
+          <MetricTile
+            label="MAV (پنجره طلایی رشد)"
+            value={toPersianDigits(rpTiersBreakdown.mav)}
+            unit="عضله"
+            hint="۱۲ تا ۱۸ ست (سازگاری حداکثر)"
+            tone="amber"
+          />
+          <MetricTile
+            label="MRV (سقف ریکاوری)"
+            value={toPersianDigits(rpTiersBreakdown.mrv)}
+            unit="عضله"
+            hint="۱۹+ ست (آستانه بیش‌تمرینی)"
+            tone="danger"
+          />
         </div>
-      </div>
+      </DossierCard>
 
       {/* 2. Visual Movement Split Distribution Spectrum */}
-      <div className="coach-card space-y-3">
-        <div className="flex items-center justify-between text-xs font-bold text-[var(--label)] gap-2">
-          <span>توزیع حجم اسپلیت‌های حرکتی (Movement Split Distribution)</span>
-          <span className="text-[var(--label-2)] font-mono shrink-0">
-            {toPersianDigits(totalSets)} ست کل
-          </span>
-        </div>
-
+      <DossierCard
+        icon="chart"
+        title="توزیع حجم اسپلیت‌های حرکتی (Movement Split Distribution)"
+        delay={0.12}
+        status={<StatusPill>{toPersianDigits(totalSets)} ست کل</StatusPill>}
+      >
         {/* Multi-color Spectrum Bar */}
         <div className="w-full h-3.5 rounded-full bg-[var(--surface-3)] overflow-hidden flex gap-0.5 p-0.5 border border-[var(--sep)]">
           {Object.keys(SPLIT_DEFS).map(key => {
@@ -516,12 +495,18 @@ export default function TraineeMuscleAnalyticsSection({
         </div>
 
         {/* Split Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-          {Object.keys(SPLIT_DEFS).map(key => {
+        <div className="grid grid-cols-2 gap-2.5 min-[560px]:grid-cols-4">
+          {Object.keys(SPLIT_DEFS).map((key, idx) => {
             const def = SPLIT_DEFS[key]
             const stat = splitStats[key]
             return (
-              <div key={key} className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between">
+              <motion.div
+                key={key}
+                initial={reduce ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduce ? 0 : 0.26, delay: reduce ? 0 : 0.12 + idx * 0.04, ease: EASE }}
+                className="flex min-w-0 flex-col justify-between rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5"
+              >
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: def.color }} />
                   <span className="text-xs font-extrabold text-[var(--label)] truncate">{def.name}</span>
@@ -535,68 +520,57 @@ export default function TraineeMuscleAnalyticsSection({
                     {toPersianDigits(stat.pct)}٪
                   </span>
                 </div>
-              </div>
+              </motion.div>
             )
           })}
         </div>
-      </div>
+      </DossierCard>
 
       {/* 3. Anatomical BodyMap & RP Muscle Volume Matrix */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         {/* Left Column: Interactive BodyMap Heatmap */}
-        <div className="lg:col-span-5 coach-card flex flex-col justify-between space-y-3">
-          <div>
-            <div className="flex items-center justify-between flex-wrap gap-1 mb-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-sm font-extrabold text-[var(--label)]">نقشه آناتومیک عضلانی</span>
-                {selectedMuscle && (
-                  <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-[var(--amber)]/15 text-[var(--amber)] border border-[var(--amber)]/25">
-                    {t(MUSCLE_NAME[selectedMuscle])}
-                  </span>
-                )}
-              </div>
-              <span className="hidden text-[10.5px] text-[var(--label-3)] sm:block">برای فیلتر روی هر عضله کلیک کنید</span>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[var(--surface-2)]/50 border border-[var(--sep)] flex items-center justify-center min-h-[260px] sm:min-h-[310px]">
-              <BodyMap
-                load={activeLoad}
-                body={body}
-                selected={selectedMuscle}
-                onMuscle={slug => setSelectedMuscle(prev => prev === slug ? null : slug)}
-                className="tappable w-full sm:max-w-[280px]"
-              />
-            </div>
+        <DossierCard
+          icon="person"
+          title="نقشه آناتومیک عضلانی"
+          subtitle="برای فیلتر روی هر عضله کلیک کنید"
+          delay={0.16}
+          className="lg:col-span-5"
+          status={selectedMuscle ? <StatusPill tone="amber">{t(MUSCLE_NAME[selectedMuscle])}</StatusPill> : null}
+        >
+          <div className="flex min-h-[260px] items-center justify-center rounded-xl border border-[var(--sep)] bg-[var(--surface-2)]/50 p-3 sm:min-h-[310px]">
+            <BodyMap
+              load={activeLoad}
+              body={body}
+              selected={selectedMuscle}
+              onMuscle={slug => setSelectedMuscle(prev => prev === slug ? null : slug)}
+              className="tappable w-full sm:max-w-[280px]"
+            />
           </div>
 
-          <div className="pt-2 border-t border-[var(--sep)]">
+          <div className="border-t border-[var(--sep)] pt-2">
             <BodyMapLegend />
           </div>
-        </div>
+        </DossierCard>
 
         {/* Right Column: Muscle Volume Matrix Table with RP Tiers */}
-        <div className="lg:col-span-7 coach-card space-y-3.5">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h3 className="text-sm font-extrabold text-[var(--label)] m-0">
-                ماتریس حجم عضلانی بر پایه استانداردهای علمی RP
-              </h3>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
-                حجم بهینه MAV: ۱۲ الی ۱۸ ست | حجم نگهداری MV: ۴ الی ۷ ست
-              </p>
-            </div>
-
-            {selectedMuscle && (
+        <DossierCard
+          icon="list"
+          title="ماتریس حجم عضلانی بر پایه استانداردهای علمی RP"
+          subtitle="حجم بهینه MAV: ۱۲ الی ۱۸ ست | حجم نگهداری MV: ۴ الی ۷ ست"
+          delay={0.2}
+          className="lg:col-span-7"
+          actions={
+            selectedMuscle ? (
               <button
                 type="button"
                 onClick={() => setSelectedMuscle(null)}
-                className="min-h-11 px-3 rounded-xl text-[11px] font-bold text-[var(--label-2)] bg-[var(--surface-2)] border border-[var(--sep)] hover:text-[var(--label)] cursor-pointer"
+                className={`${compactBtn} border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]`}
               >
                 پاک کردن فیلتر عضله
               </button>
-            )}
-          </div>
-
+            ) : null
+          }
+        >
           {/* Table (desktop) */}
           <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--sep)]">
             <table className="w-full text-xs text-start border-collapse">
@@ -684,11 +658,11 @@ export default function TraineeMuscleAnalyticsSection({
           />
 
           {filteredMuscles.length > 8 && (
-            <div className="text-center pt-1">
+            <div className="flex justify-center pt-1">
               <button
                 type="button"
                 onClick={() => setShowAllMuscles(v => !v)}
-                className="min-h-11 px-4 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface-2)] border border-[var(--sep)] hover:text-[var(--label)] cursor-pointer"
+                className={`${compactBtn} border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]`}
               >
                 {showAllMuscles ? 'نمایش کمتر (۸ عضله برتر)' : `مشاهده تمام عضلات (${toPersianDigits(filteredMuscles.length)} عضله)`}
               </button>
@@ -697,9 +671,14 @@ export default function TraineeMuscleAnalyticsSection({
 
           {/* Drilldown: Exercises contributing to selected muscle */}
           {selectedMuscle && (
-            <div className="p-3.5 rounded-xl bg-[var(--amber)]/[0.07] border border-[var(--amber)]/20 space-y-2 mt-2">
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0 : 0.26, ease: EASE }}
+              className="flex flex-col gap-2 rounded-xl border border-[var(--amber)]/20 bg-[var(--amber)]/[0.07] p-3.5"
+            >
               <div className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--label)]">
-                <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex min-w-0 items-center gap-1.5">
                   <Icon name="check" size={13} className="text-[var(--amber)] shrink-0" />
                   <span className="truncate">حرکات تحریک‌کننده عضله «{t(MUSCLE_NAME[selectedMuscle])}» در برنامه:</span>
                 </div>
@@ -707,11 +686,11 @@ export default function TraineeMuscleAnalyticsSection({
               </div>
 
               {exercisesForSelectedMuscle.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
                   {exercisesForSelectedMuscle.map((exItem, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--sep)] flex items-center justify-between gap-2"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] p-2.5"
                     >
                       <div className="min-w-0">
                         <div className="font-bold text-[var(--label)] truncate">{exItem.name}</div>
@@ -726,13 +705,13 @@ export default function TraineeMuscleAnalyticsSection({
                   ))}
                 </div>
               ) : (
-                <div className="text-xs text-[var(--label-3)] py-1">
+                <div className="py-1 text-xs text-[var(--label-3)]">
                   حرکت مستقیمی برای این عضله در دامنه انتخابی یافت نشد.
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
-        </div>
+        </DossierCard>
       </div>
     </div>
   )

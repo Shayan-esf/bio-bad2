@@ -26,7 +26,8 @@ export function useHistory({}) {
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
 
-  const initialTab = searchParams.get('tab') === 'records' ? 'records' : 'sessions'
+  const paramTab = searchParams.get('tab')
+  const initialTab = paramTab === 'records' || paramTab === 'calculator' ? paramTab : 'sessions'
   const [activeTab, setActiveTab] = useState(initialTab)
   const [q, setQ] = useState('')
   const [selectedMuscle, setSelectedMuscle] = useState('all')
@@ -36,7 +37,7 @@ export function useHistory({}) {
 
   const switchTab = tab => {
     setActiveTab(tab)
-    setSearchParams(tab === 'records' ? { tab: 'records' } : {})
+    setSearchParams(tab !== 'sessions' ? { tab } : {})
   }
 
   const rows = useMemo(() => historyRows(S), [S])

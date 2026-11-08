@@ -1,8 +1,32 @@
+import { motion, useReducedMotion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { Button } from '@shared/ui/controls.jsx'
+import { TextArea } from '@shared/ui/controls.jsx'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
+import DossierChipRail from '@domains/coaching/components/ui/DossierChipRail.jsx'
 import { COACH_COMMENT_PRESETS, PLAN_ADJUSTMENT_OPTIONS } from '../constants/checkin-presets.js'
+
+const EASE = [0.22, 1, 0.36, 1]
+
+const BRIDGES = [
+  {
+    ids: ['adjust_workout', 'adjust_both'],
+    icon: 'dumbbell',
+    title: 'طراح تمرین شاگرد',
+    sub: 'اصلاح وزنه، تکرار یا جایگزینی حرکات فشاری به دلیل آسیب',
+    cta: 'باز کردن تمرین',
+    key: 'workout',
+  },
+  {
+    ids: ['adjust_diet', 'adjust_both'],
+    icon: 'apple',
+    title: 'تجویز رژیم غذایی شاگرد',
+    sub: 'تنظیم کالری، پروتئین و مکمل‌ها بر اساس نوسان وزن',
+    cta: 'باز کردن رژیم',
+    key: 'diet',
+  },
+]
 
 export default function CoachFeedbackPanel({
   planAdjustment,
@@ -15,117 +39,129 @@ export default function CoachFeedbackPanel({
   onOpenWorkoutBuilder,
   onOpenNutritionRx,
 }) {
-  return (
-    <div className="coach-card coach-review">
-      <div className="coach-review__head">
-        <h3 className="coach-review__title">
-          <Icon name="chat" size={15} className="text-[var(--amber)]" />
-          بازخورد مربی و تصمیم برنامه
-        </h3>
+  const reduce = useReducedMotion()
+  const openBridge = { workout: onOpenWorkoutBuilder, diet: onOpenNutritionRx }
 
-        {reviewSuccessNotice ? (
+  return (
+    <DossierCard
+      icon="chat"
+      title="بازخورد مربی و تصمیم برنامه"
+      subtitle="تصمیم هفته آینده را ثبت کنید و مستقیم به طراح تمرین یا رژیم بروید"
+      delay={0.2}
+      status={
+        reviewSuccessNotice ? (
           <StatusPill tone="ok" icon="check">{reviewSuccessNotice}</StatusPill>
         ) : (
           <StatusPill tone={planAdjustment === 'continue_current' ? 'neutral' : 'amber'}>
             پیش‌نویس بازبینی
           </StatusPill>
-        )}
-      </div>
-
-      <div>
-        <label className="coach-review__label">تصمیم درباره برنامه هفته آینده</label>
-        <div className="coach-review__options" role="group" aria-label="تصمیم درباره برنامه هفته آینده">
-          {PLAN_ADJUSTMENT_OPTIONS.map(opt => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setPlanAdjustment(opt.id)}
-              aria-pressed={planAdjustment === opt.id}
-              className={`coach-review__option${planAdjustment === opt.id ? ' is-on' : ''}`}
-            >
-              <span aria-hidden="true">{opt.icon}</span>
-              <span>{opt.label}</span>
-              {planAdjustment === opt.id && <Icon name="check" size={13} className="ms-auto" />}
-            </button>
-          ))}
+        )
+      }
+    >
+      <div className="flex flex-col gap-2">
+        <span className="text-[11px] font-extrabold text-[var(--label-2)]">
+          تصمیم درباره برنامه هفته آینده
+        </span>
+        <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2" role="group" aria-label="تصمیم درباره برنامه هفته آینده">
+          {PLAN_ADJUSTMENT_OPTIONS.map(opt => {
+            const isOn = planAdjustment === opt.id
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setPlanAdjustment(opt.id)}
+                aria-pressed={isOn}
+                className={`relative flex min-h-[56px] items-center gap-2.5 overflow-hidden rounded-xl border p-3 text-start transition-colors ${
+                  isOn
+                    ? 'border-[var(--acc)] bg-[var(--acc)]/10'
+                    : 'border-[var(--sep)] bg-[var(--surface-2)] active:bg-[var(--surface-3)]'
+                }`}
+              >
+                {isOn && (
+                  <motion.span
+                    layoutId="checkin-decision-fill"
+                    className="absolute inset-0 bg-[var(--acc)]/8"
+                    transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--surface)] text-[15px]" aria-hidden="true">
+                  {opt.icon}
+                </span>
+                <span className={`relative min-w-0 flex-1 text-[11.5px] font-extrabold leading-5 ${isOn ? 'text-[var(--label)]' : 'text-[var(--label-2)]'}`}>
+                  {opt.label}
+                </span>
+                {isOn && <Icon name="check" size={15} className="relative shrink-0 text-[var(--acc)]" />}
+              </button>
+            )
+          })}
         </div>
       </div>
 
-      {/* Direct Bridge Buttons to Workout & Diet Builders */}
-      {(planAdjustment === 'adjust_workout' || planAdjustment === 'adjust_both') && (
-        <div className="coach-review__bridge">
-          <div className="coach-review__bridge-copy">
-            <span className="coach-review__bridge-title">
-              <Icon name="dumbbell" size={14} className="text-[var(--amber)]" />
-              طراح تمرین شاگرد
-            </span>
-            <span className="coach-review__bridge-sub">
-              اصلاح وزنه، تکرار یا جایگزینی حرکات فشاری به دلیل آسیب
-            </span>
-          </div>
-          <Button variant="tinted" trailingIcon="chevronLeft" onClick={onOpenWorkoutBuilder}>
-            باز کردن تمرین
-          </Button>
-        </div>
-      )}
+      {BRIDGES.filter(b => b.ids.includes(planAdjustment)).map(bridge => (
+        <motion.div
+          key={bridge.key}
+          initial={reduce ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduce ? 0 : 0.22, ease: EASE }}
+          className="flex flex-col gap-2.5 rounded-xl border border-[var(--amber)]/30 bg-[var(--amber)]/8 p-3 min-[520px]:flex-row min-[520px]:items-center"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--amber)]/15 text-[var(--amber)]" aria-hidden="true">
+            <Icon name={bridge.icon} size={16} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12px] font-black text-[var(--label)]">{bridge.title}</span>
+            <span className="mt-0.5 block text-[10.5px] font-semibold leading-4 text-[var(--label-3)]">{bridge.sub}</span>
+          </span>
+          <button
+            type="button"
+            onClick={openBridge[bridge.key]}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--amber)]/40 bg-[var(--surface)] px-3.5 text-[12px] font-extrabold text-[var(--label)] transition-colors active:scale-[0.98]"
+          >
+            {bridge.cta}
+            <Icon name="chevronLeft" size={14} />
+          </button>
+        </motion.div>
+      ))}
 
-      {(planAdjustment === 'adjust_diet' || planAdjustment === 'adjust_both') && (
-        <div className="coach-review__bridge">
-          <div className="coach-review__bridge-copy">
-            <span className="coach-review__bridge-title">
-              <Icon name="apple" size={14} className="text-[var(--amber)]" />
-              تجویز رژیم غذایی شاگرد
-            </span>
-            <span className="coach-review__bridge-sub">
-              تنظیم کالری، پروتئین و مکمل‌ها بر اساس نوسان وزن
-            </span>
-          </div>
-          <Button variant="tinted" trailingIcon="chevronLeft" onClick={onOpenNutritionRx}>
-            باز کردن رژیم
-          </Button>
-        </div>
-      )}
-
-      <div>
-        <label className="coach-review__label" htmlFor="coach-review-comment">
+      <div className="flex flex-col gap-2">
+        <label className="text-[11px] font-extrabold text-[var(--label-2)]" htmlFor="coach-review-comment">
           پیام تفصیلی مربی به شاگرد:
         </label>
 
-        <div className="coach-review__presets" role="group" aria-label="پیام‌های آماده">
+        <DossierChipRail ariaLabel="پیام‌های آماده">
           {COACH_COMMENT_PRESETS.map((txt, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => setCoachComment(txt)}
-              className="coach-review__preset"
+              title={txt}
+              className="dossier-chip"
             >
+              <Icon name="plus" size={12} className="dossier-chip__icon" />
               پیام آماده {toPersianDigits(idx + 1)}
             </button>
           ))}
-        </div>
+        </DossierChipRail>
 
-        <textarea
+        <TextArea
           id="coach-review-comment"
           value={coachComment}
           onChange={e => setCoachComment(e.target.value)}
           placeholder="تحلیل تغییرات عضلانی، نکات خواب، رژیم و تصمیم هفته آینده..."
-          rows={3}
-          className="field area mt-1.5"
+          rows={4}
         />
       </div>
 
-      <Button
-        variant="primary"
+      <button
         type="button"
-        icon={isSubmittingReview ? 'repeat' : 'checkCircle'}
         onClick={onSubmit}
         disabled={isSubmittingReview}
-        className={`coach-review__submit${isSubmittingReview ? ' is-busy' : ''}`}
+        className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--acc)] px-4 text-[13px] font-black text-[var(--on-acc)] shadow-[0_12px_26px_-18px_var(--acc)] transition-transform active:scale-[0.98] disabled:opacity-60"
       >
-        {isSubmittingReview
-          ? 'در حال ثبت تاییدیه و ارسال به شاگرد...'
-          : 'تایید ارزیابی و ارسال بازخورد'}
-      </Button>
-    </div>
+        <Icon name={isSubmittingReview ? 'repeat' : 'checkCircle'} size={17} className={isSubmittingReview ? 'animate-spin' : ''} />
+        {isSubmittingReview ? 'در حال ثبت تاییدیه و ارسال به شاگرد...' : 'تایید ارزیابی و ارسال بازخورد'}
+      </button>
+    </DossierCard>
   )
 }

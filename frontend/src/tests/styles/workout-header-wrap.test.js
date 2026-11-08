@@ -8,10 +8,10 @@ const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'ut
 
 describe('the workout header subtitle', () => {
   it('wraps to a second line instead of cutting the set count', () => {
-    const rule = css.match(/\.whdr-mid \.sub\{([^}]*)\}/)?.[1] || ''
+    const rule = css.match(/\.whdr-mid \.sub\s*\{([^}]*)\}/)?.[1] || ''
     expect(rule).not.toBe('')
     expect(rule).not.toMatch(/nowrap/)
     expect(rule).not.toMatch(/text-overflow:ellipsis/)
-    expect(rule).toMatch(/line-clamp:2/)
+    expect(rule).toMatch(/line-clamp:\s*2/)
   })
 })

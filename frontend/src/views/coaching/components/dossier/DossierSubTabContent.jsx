@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 import WorkoutBuilderSection from '@domains/coaching/features/workout-builder/WorkoutBuilderSection.jsx'
@@ -61,13 +61,18 @@ export default function DossierSubTabContent({
   handleUpdateMedicalNotes,
 }) {
   const activeSub = resolveDossierTab(dossierSubTab).id
+  const anchorRef = useRef(null)
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    // Inside a sheet the page itself never scrolls, so resetting window would leave the reader
+    // stranded at the bottom of the previous section.
+    const sheet = anchorRef.current?.closest('.sheet')
+    if (sheet) sheet.scrollTop = 0
+    else window.scrollTo(0, 0)
   }, [activeSub])
 
   return (
-    <>
+    <div ref={anchorRef} className="contents">
       {activeSub === 'summary' && (
         <DossierSummaryPane
           selectedTrainee={selectedTrainee}
@@ -130,7 +135,6 @@ export default function DossierSubTabContent({
           selectedTrainee={selectedTrainee}
           onSendPlan={handleSendDietPlan}
           onUpdateNutrition={handleUpdateNutrition}
-          onAddSupplementClick={() => toast('افزودن مکمل به پروتکل تجویز شاگرد.')}
         />
       )}
 
@@ -212,6 +216,6 @@ export default function DossierSubTabContent({
           onUpdateMedicalNotes={handleUpdateMedicalNotes}
         />
       )}
-    </>
+    </div>
   )
 }

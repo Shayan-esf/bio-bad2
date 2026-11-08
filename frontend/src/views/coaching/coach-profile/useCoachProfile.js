@@ -46,6 +46,10 @@ export function useCoachProfile({}) {
             gallery: Array.isArray(res.coach.gallery) ? res.coach.gallery : (def?.gallery || []),
             certificates: Array.isArray(res.coach.certificates) ? res.coach.certificates : (def?.certificates || []),
             honors: Array.isArray(res.coach.honors) && res.coach.honors.length ? res.coach.honors : (def?.honors || []),
+            careerTimeline: Array.isArray(res.coach.careerTimeline) && res.coach.careerTimeline.length ? res.coach.careerTimeline : (def?.careerTimeline || []),
+            caseStudies: Array.isArray(res.coach.caseStudies) && res.coach.caseStudies.length ? res.coach.caseStudies : (def?.caseStudies || []),
+            aboutStructured: res.coach.aboutStructured || def?.aboutStructured || null,
+            gymClasses: Array.isArray(res.coach.gymClasses) && res.coach.gymClasses.length ? res.coach.gymClasses : (def?.gymClasses || []),
           })
         } else {
           setCoach(DEFAULT_COACHES.find(d => d.id === id) || null)
@@ -103,9 +107,16 @@ export function useCoachProfile({}) {
         icon: 'phone',
         label: isFa ? 'تماس' : 'Call',
         href: `tel:${toAsciiDigits(coach.phone)}`,
-        tone: 'bg-amber-500 text-stone-950 shadow-md shadow-amber-500/25',
+        tone: 'bg-amber-500 hover:bg-amber-400 text-stone-950 shadow-md shadow-amber-500/25',
       },
-      ...socialLinks(coach, isFa),
+      coach.instagram && {
+        key: 'instagram',
+        icon: 'instagram',
+        label: coach.instagram ? `@${String(coach.instagram).replace('@', '').trim()}` : (isFa ? 'اینستاگرام' : 'Instagram'),
+        href: `https://instagram.com/${String(coach.instagram).replace('@', '').trim()}`,
+        tone: 'bg-gradient-to-r from-purple-600 via-pink-600 to-rose-500 hover:opacity-95 text-white shadow-md shadow-pink-500/25',
+        isPrimary: true,
+      },
     ].filter(Boolean)
   }, [coach, isFa])
 

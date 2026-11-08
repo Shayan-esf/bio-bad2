@@ -7,12 +7,12 @@ export default function CoachRoutineBankModal({
   onClose,
   starterTemplates = [],
   routineBankCatalog = [],
+  coachBankRoutines = [],
   onSelectStarterTemplate,
   onSelectRoutineBankPlan,
+  onSelectCoachBankRoutine,
 }) {
-  if (!isOpen) return null
-
-  const [activeTab, setActiveTab] = useState('routine_bank') // 'routine_bank' | 'starter_splits'
+  const [activeTab, setActiveTab] = useState('routine_bank') // 'routine_bank' | 'starter_splits' | 'coach_bank'
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -39,6 +39,8 @@ export default function CoachRoutineBankModal({
     }
     return list
   }, [routineBankCatalog, categoryFilter, searchQuery])
+
+  if (!isOpen) return null
 
   return (
     <div
@@ -78,7 +80,7 @@ export default function CoachRoutineBankModal({
 
         {/* Tab Switcher: Routine Bank vs Starter Templates */}
         <div className="p-3 border-b border-[var(--sep)] bg-[var(--surface-2)]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs font-bold">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs font-bold overflow-x-auto scrollbar-none">
             <button
               type="button"
               onClick={() => setActiveTab('routine_bank')}
@@ -103,6 +105,19 @@ export default function CoachRoutineBankModal({
             >
               <Icon name="layers" size={13} />
               <span>الگوهای پایه مربی ({toPersianDigits(starterTemplates.length)})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('coach_bank')}
+              className={`py-1.5 px-3 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'coach_bank'
+                  ? 'bg-amber-600 text-white font-black shadow-xs'
+                  : 'text-[var(--label-2)] hover:text-[var(--label)]'
+              }`}
+            >
+              <Icon name="star" size={13} />
+              <span>الگوهای خودتان ({toPersianDigits(coachBankRoutines.length)})</span>
             </button>
           </div>
 
@@ -195,7 +210,7 @@ export default function CoachRoutineBankModal({
                 )
               })
             )
-          ) : (
+          ) : activeTab === 'starter_splits' ? (
             starterTemplates.map(tpl => (
               <div
                 key={tpl.id}
@@ -232,6 +247,55 @@ export default function CoachRoutineBankModal({
                 </div>
               </div>
             ))
+          ) : coachBankRoutines.length === 0 ? (
+            <div className="p-8 text-center text-xs text-[var(--label-3)]">
+              هنوز الگویی در بانک برنامه تمرینی خودتان ذخیره نکرده‌اید.
+            </div>
+          ) : (
+            coachBankRoutines.map(record => {
+              const days = record.payload?.days || []
+              return (
+                <div
+                  key={record.id}
+                  onClick={() => {
+                    onSelectCoachBankRoutine?.(record)
+                    onClose()
+                  }}
+                  className="p-3.5 rounded-2xl bg-[var(--surface-2)] hover:bg-black/5 dark:hover:bg-white/5 border border-[var(--sep)] hover:border-amber-500/50 cursor-pointer transition-all flex items-start justify-between gap-3 group"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-black text-[var(--label)] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                        {record.title}
+                      </span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold">
+                        {toPersianDigits(days.length)} روز
+                      </span>
+                    </div>
+                    {record.subtitle ? (
+                      <p className="text-[11px] text-[var(--label-3)] m-0 leading-relaxed">
+                        {record.subtitle}
+                      </p>
+                    ) : null}
+                    <div className="text-[10.5px] text-[var(--label-2)] pt-1 flex items-center gap-1.5 flex-wrap">
+                      {days.map((d, dIdx) => (
+                        <span
+                          key={d.dayId || dIdx}
+                          className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--sep)] text-[10px]"
+                        >
+                          {(d.title || d.name || 'جلسه').split(':')[0]} ({toPersianDigits((d.exercises || d.ex || []).length)} حرکت)
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="shrink-0 flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 mt-1">
+                    <span>اعمال الگو</span>
+                    <Icon name="chevronLeft" size={14} />
+                  </div>
+                </div>
+              )
+            })
           )}
         </div>
       </div>

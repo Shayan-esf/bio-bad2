@@ -124,6 +124,25 @@ export default function TodayView() {
   const plannedPerWeek = useMemo(() => {
     return computePlannedSessionsPerWeek(S, wkStart)
   }, [S, wkStart])
+
+  // The hero card always talks about the current week, even while the strip below is browsing
+  // another one. "Complete" means every session the week's plan asked for has been done.
+  const todayKey = today.toDateString()
+  const nowWkStartIso = useMemo(() => {
+    const d = new Date(today)
+    d.setDate(today.getDate() - weekDayOffset(today.getDay(), ws))
+    return isoOf(d)
+  }, [todayKey, ws])
+  const weekComplete = useMemo(() => {
+    const start = new Date(nowWkStartIso + 'T12:00:00')
+    const planned = computePlannedSessionsPerWeek(S, start)
+    if (planned <= 0) return false
+    const end = new Date(start)
+    end.setDate(start.getDate() + 6)
+    const endIso = isoOf(end)
+    const done = (S?.workouts || []).filter(w => w?.d && w.d >= nowWkStartIso && w.d <= endIso).length
+    return done >= planned
+  }, [S, nowWkStartIso])
   const bwPoints = (S?.bodyweight || []).slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
 
   const weekGoalPct = plannedPerWeek > 0
@@ -278,6 +297,7 @@ export default function TodayView() {
         doneDuration={doneDuration}
         plannedExCount={plannedExCount}
         plannedSetsCount={plannedSetsCount}
+        weekComplete={weekComplete}
       />
 
       {/* 5. Active Challenges Card (Public & Coach Assigned - Gated by Addon) */}

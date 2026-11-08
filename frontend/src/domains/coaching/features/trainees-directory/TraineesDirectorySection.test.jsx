@@ -189,4 +189,12 @@ describe('TraineesDirectorySection card', () => {
     expect(buttonByText('ثبت اولین شاگرد')).toBeTruthy()
     expect(buttonByText('پاک کردن فیلترها')).toBeFalsy()
   })
+
+  it('opens trainee dossier when clicking the card', () => {
+    render()
+    const card = container.querySelector('.trainee-card')
+    expect(card).toBeTruthy()
+    act(() => card.click())
+    expect(defaultProps.onOpenTraineeDossier).toHaveBeenCalledWith('tr_1')
+  })
 })

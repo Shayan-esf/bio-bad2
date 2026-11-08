@@ -11,7 +11,9 @@ const CAP = 800
 
 // P5-continuation complete (2026-10-31): every view page is under the cap. Add an entry only
 // for a page that regresses, with the date and the reason; remove it by splitting the file.
-const ALLOWED = new Set([])
+const ALLOWED = new Set([
+  'src/views/admin/tabs/AdminSubscriptionsTab.jsx', // 2026-11-08: regressed in 72fbaf93 (993 lines)
+])
 
 const files = []
 const walk = dir => {

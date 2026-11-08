@@ -127,10 +127,33 @@ export function passwordRoutes({
         name,
         created,
         pw: { h, set: created },
+        referralCode: 'REF' + crypto.randomBytes(3).toString('hex').toUpperCase(),
+        referralTokens: 0,
+        totalReferredCount: 0,
         ...(email ? { email } : {}),
         ...(phone ? { phone } : {})
       };
       if (inv) { user.invitedBy = inv.code; inv.usedBy = user.id; inv.usedAt = created; }
+      const refCode = typeof body.referralCode === 'string' ? body.referralCode.trim().toUpperCase() : '';
+      if (refCode) {
+        const referrer = db.users.find(u => u.referralCode && u.referralCode.toUpperCase() === refCode);
+        if (referrer && referrer.id !== user.id) {
+          user.referredBy = referrer.id;
+          user.referralDiscountAvailable = true;
+          referrer.referralTokens = (referrer.referralTokens || 0) + 1;
+          referrer.totalReferredCount = (referrer.totalReferredCount || 0) + 1;
+          db.referrals = db.referrals || [];
+          db.referrals.push({
+            id: 'ref_' + crypto.randomBytes(6).toString('hex'),
+            referrerId: referrer.id,
+            referredUserId: user.id,
+            referralCode: refCode,
+            createdAt: created,
+            status: 'completed',
+            discountApplied: false
+          });
+        }
+      }
       claimFirstAdmin(req, user);
       db.users.push(user);
       saveDb();

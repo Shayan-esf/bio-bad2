@@ -43,6 +43,7 @@ export const SECTION_DEFINITIONS = [
   { id: 'gyms', label: 'باشگاه‌داران', icon: 'tag', desc: 'ثبت و مدیریت سالن‌ها و مجموعه‌های ورزشی' },
   { id: 'exercises', label: 'بانک و کاتالوگ حرکات', icon: 'barbell', desc: 'افزودن، ویرایش و دسته‌بندی حرکات و گیف‌ها' },
   { id: 'routines', label: 'بانک برنامه‌های تمرینی', icon: 'clipboard', desc: 'طراحی برنامه‌های رسمی و پیش‌فرض سیستم' },
+  { id: 'program_bank', label: 'بانک عمومی رژیم و مکمل', icon: 'apple', desc: 'طراحی، انتشار و لغو انتشار رژیم‌ها و استک‌های عمومی مربیان' },
   { id: 'articles', label: 'مقالات و وبلاگ عمومی', icon: 'note', desc: 'انتشار مقالات علمی، راهنماها و پادکست‌های صوتی' },
   { id: 'announcements', label: 'اعلانات و وب‌پوش', icon: 'bell', desc: 'ارسال اعلان‌های سراسری و نوتیفیکیشن وب‌پوش' },
   { id: 'remarketing', label: 'هوشمندسازی و ریمارکتینگ', icon: 'sparkles', desc: 'قوانین بازگشت کاربران و پیام‌های هوشمند روزانه' },

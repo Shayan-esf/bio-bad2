@@ -76,6 +76,26 @@ export function usePlanCompositionHandlers(scope) {
       toast(`الگوی «${tpl.title}» روی برنامه شاگرد اعمال شد.`)
     }
 
+  const handleSelectCoachBankRoutine = record => {
+      const days = record.payload?.days
+      if (!Array.isArray(days) || !days.length) {
+        toast('این الگو جلسه‌ای ندارد و قابل اعمال نیست.')
+        return
+      }
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== selectedTrainee.id) return t
+          return {
+            ...t,
+            split: record.payload?.split || record.title,
+            workoutDays: structuredClone(days),
+          }
+        })
+      )
+      setActiveDayIdx(0)
+      toast(`الگوی «${record.title}» از بانک شما روی برنامه شاگرد اعمال شد.`)
+    }
+
   const handleSelectRoutineBankPlan = item => {
       const importedDays = buildDaysFromRoutineBank(item)
 
@@ -275,5 +295,5 @@ export function usePlanCompositionHandlers(scope) {
       toast(`شاگرد «${form.name}» ثبت شد.`)
     }
 
-  return { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSaveTemplateToBank, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField }
+  return { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSaveTemplateToBank, handleSelectCoachBankRoutine, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField }
 }

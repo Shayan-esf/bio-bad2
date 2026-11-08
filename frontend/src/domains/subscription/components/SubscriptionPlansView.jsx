@@ -25,6 +25,7 @@ export default function SubscriptionPlansView() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
@@ -43,7 +44,10 @@ export default function SubscriptionPlansView() {
   const pricing = calcPlanPrice(selectedTier, selectedCycle, null, planTiers)
   const activePlanObj = planTiers[selectedTier] || planTiers.plus || PLAN_TIERS.plus
   const isCurrentPlanSelected = selectedTier === currentSub.tier && selectedCycle === currentSub.cycle
-  const discountAmount = appliedCoupon?.discountAmount || 0
+  const isReferralDiscount = Boolean(user?.referralDiscountAvailable)
+  const referralDiscountAmount = isReferralDiscount ? Math.round(pricing.total * 0.2) : 0
+  const couponDiscountAmount = appliedCoupon?.discountAmount || 0
+  const discountAmount = couponDiscountAmount + referralDiscountAmount
   const effectiveTotal = Math.max(0, pricing.total - discountAmount)
 
   const handleApplyCoupon = async () => {
@@ -160,6 +164,10 @@ export default function SubscriptionPlansView() {
         draft.subscription.invoices = [newInvoice, ...(draft.subscription.invoices || [])]
       })
 
+      if (user?.referralDiscountAvailable) {
+        useStore.getState().setUser({ ...user, referralDiscountAvailable: false })
+      }
+
       setIsProcessing(false)
       setShowConfirmModal(false)
 
@@ -195,6 +203,28 @@ export default function SubscriptionPlansView() {
         setSelectedCycle={setSelectedCycle}
         isFa={isFa}
       />
+
+      {/* Referral Discount Notice */}
+      {isReferralDiscount && (
+        <div className="p-3.5 mb-3 rounded-2xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 flex items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+              <Icon name="gift" style={{ fontSize: 16 }} />
+            </span>
+            <div>
+              <div className="text-[12.5px] font-extrabold text-amber-600 dark:text-amber-400">
+                {isFa ? '۲۰٪ تخفیف معرف شما فعال است!' : '20% Referral Discount Active!'}
+              </div>
+              <div className="text-[11px] text-[var(--label-2)] mt-0.5">
+                {isFa ? 'این تخفیف به‌صورت خودکار بر روی مبلغ کل اولین خرید اشتراک شما کسر گردید.' : 'Automatically deducted from your first subscription purchase.'}
+              </div>
+            </div>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-black shrink-0">
+            {isFa ? '۲۰٪ هدیه' : '20% OFF'}
+          </span>
+        </div>
+      )}
 
       {/* 3. Voucher & Coupon Sections */}
       <SubscriptionVoucherCouponSection
@@ -253,7 +283,7 @@ export default function SubscriptionPlansView() {
             gap: 10,
           }}
         >
-          {/* Notification: Payment temporarily coupon-only */}
+          {/* Notification: Payment info */}
           <div
             style={{
               display: 'flex',
@@ -261,19 +291,19 @@ export default function SubscriptionPlansView() {
               gap: 8,
               padding: '8px 12px',
               borderRadius: 10,
-              background: 'rgba(245, 158, 11, 0.12)',
-              border: '1px solid rgba(245, 158, 11, 0.28)',
-              color: '#d97706',
+              background: isReferralDiscount ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)',
+              border: isReferralDiscount ? '1px solid rgba(16, 185, 129, 0.28)' : '1px solid rgba(245, 158, 11, 0.28)',
+              color: isReferralDiscount ? '#059669' : '#d97706',
               fontSize: 12,
               fontWeight: 600,
               lineHeight: 1.4,
             }}
           >
-            <Icon name="info" size={15} style={{ flexShrink: 0, color: '#f59e0b' }} />
+            <Icon name={isReferralDiscount ? 'gift' : 'info'} size={15} style={{ flexShrink: 0, color: isReferralDiscount ? '#10b981' : '#f59e0b' }} />
             <span>
-              {isFa
-                ? 'پرداخت در حال حاضر فقط با کد تخفیف موقت امکان‌پذیر است.'
-                : 'Payment is currently only available with temporary discount coupon.'}
+              {isReferralDiscount
+                ? (isFa ? 'تخفیف معرف: ۲۰٪ تخفیف ویژه شما بر روی صورت‌حساب اعمال شده است.' : 'Referral discount: 20% discount applied to your order.')
+                : (isFa ? 'پرداخت در حال حاضر فقط با کد تخفیف موقت امکان‌پذیر است.' : 'Payment is currently only available with temporary discount coupon.')}
             </span>
           </div>
 
@@ -290,10 +320,10 @@ export default function SubscriptionPlansView() {
                 {isFa ? 'مبلغ قابل پرداخت:' : 'Total Payable:'}
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <div style={{ fontSize: 16, fontWeight: 900, color: appliedCoupon ? '#10b981' : 'var(--label)' }}>
+                <div style={{ fontSize: 16, fontWeight: 900, color: discountAmount > 0 ? '#10b981' : 'var(--label)' }}>
                   {formatToman(effectiveTotal, isFa)}
                 </div>
-                {appliedCoupon && (
+                {discountAmount > 0 && (
                   <div style={{ fontSize: 12, color: 'var(--label-3)', textDecoration: 'line-through' }}>
                     {formatToman(pricing.total, isFa)}
                   </div>
@@ -301,37 +331,42 @@ export default function SubscriptionPlansView() {
               </div>
             </div>
 
-            <button
-              type="button"
-              disabled={!appliedCoupon || isCurrentPlanSelected || isProcessing}
-              onClick={() => {
-                if (!appliedCoupon) return
-                setShowConfirmModal(true)
-              }}
-              style={{
-                padding: '12px 24px',
-                borderRadius: 14,
-                border: 'none',
-                background: (!appliedCoupon || isCurrentPlanSelected) ? 'var(--surface-3)' : activePlanObj.color,
-                color: (!appliedCoupon || isCurrentPlanSelected) ? 'var(--label-3)' : '#ffffff',
-                fontSize: 14,
-                fontWeight: 800,
-                cursor: (!appliedCoupon || isCurrentPlanSelected) ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                boxShadow: (!appliedCoupon || isCurrentPlanSelected) ? 'none' : `0 4px 14px ${activePlanObj.color}44`,
-                transition: 'all 0.15s ease',
-                opacity: (!appliedCoupon && !isCurrentPlanSelected) ? 0.75 : 1,
-              }}
-            >
-              <Icon name={!appliedCoupon && !isCurrentPlanSelected ? 'lock' : 'check'} style={{ fontSize: 15 }} />
-              <span>
-                {isCurrentPlanSelected
-                  ? (isFa ? 'همین پلن فعال است' : 'Current Plan')
-                  : (isFa ? `فعال‌سازی پلن ${activePlanObj.titleFa}` : `Activate ${activePlanObj.titleEn}`)}
-              </span>
-            </button>
+            {(() => {
+              const canCheckout = Boolean(appliedCoupon || isReferralDiscount)
+              return (
+                <button
+                  type="button"
+                  disabled={!canCheckout || isCurrentPlanSelected || isProcessing}
+                  onClick={() => {
+                    if (!canCheckout) return
+                    setShowConfirmModal(true)
+                  }}
+                  style={{
+                    padding: '12px 24px',
+                    borderRadius: 14,
+                    border: 'none',
+                    background: (!canCheckout || isCurrentPlanSelected) ? 'var(--surface-3)' : activePlanObj.color,
+                    color: (!canCheckout || isCurrentPlanSelected) ? 'var(--label-3)' : '#ffffff',
+                    fontSize: 14,
+                    fontWeight: 800,
+                    cursor: (!canCheckout || isCurrentPlanSelected) ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    boxShadow: (!canCheckout || isCurrentPlanSelected) ? 'none' : `0 4px 14px ${activePlanObj.color}44`,
+                    transition: 'all 0.15s ease',
+                    opacity: (!canCheckout && !isCurrentPlanSelected) ? 0.75 : 1,
+                  }}
+                >
+                  <Icon name={!canCheckout && !isCurrentPlanSelected ? 'lock' : 'check'} style={{ fontSize: 15 }} />
+                  <span>
+                    {isCurrentPlanSelected
+                      ? (isFa ? 'همین پلن فعال است' : 'Current Plan')
+                      : (isFa ? `فعال‌سازی پلن ${activePlanObj.titleFa}` : `Activate ${activePlanObj.titleEn}`)}
+                  </span>
+                </button>
+              )
+            })()}
           </div>
         </div>
       </div>
@@ -347,6 +382,9 @@ export default function SubscriptionPlansView() {
         pricing={pricing}
         effectiveTotal={effectiveTotal}
         appliedCoupon={appliedCoupon}
+        discountAmount={discountAmount}
+        isReferralDiscount={isReferralDiscount}
+        referralDiscountAmount={referralDiscountAmount}
         onConfirm={handleConfirmPurchase}
         isFa={isFa}
       />

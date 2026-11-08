@@ -54,7 +54,10 @@ export function coachingRoutes({
 
     'POST /api/coaches/request': async (req, res) => {
       const body = await readBody(req);
-      const { coachId, note, goal, packageId, packageTitle, price, userId, userName, userPhone } = body;
+      const {
+        coachId, note, goal, packageId, packageTitle, price,
+        userId, userName, userPhone, fitnessLevel, daysPerWeek, injuries, biometrics
+      } = body;
       const coach = (db.coaches || []).find(c => c.id === coachId);
       if (!coach) return json(res, 404, { error: 'Coach not found' });
       const sessionUser = sessionOf(req)?.user;
@@ -73,6 +76,10 @@ export function coachingRoutes({
         price: Number(price) || coach.monthlyPackagePrice || 1200000,
         note: text(note || ''),
         goal: text(goal || ''),
+        fitnessLevel: fitnessLevel || 'متوسط',
+        daysPerWeek: Number(daysPerWeek) || 4,
+        injuries: text(injuries || ''),
+        biometrics: biometrics || null,
         createdAt: new Date().toISOString(),
         status: 'pending',
       };

@@ -16,6 +16,7 @@ import { askAddDeviceData } from '@app/sheets.jsx'
 import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from './PasswordAuth.jsx'
 import { openDeviceLinkRedeem } from './Passkeys.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
+import { getSavedReferralCode, saveReferralCode } from '@domains/referral/index.js'
 
 function RegisterSheet({ close, autoPasskey = false }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -24,6 +25,7 @@ function RegisterSheet({ close, autoPasskey = false }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
+  const [refCode, setRefCode] = useState(() => getSavedReferralCode())
   const inviteOnly = !!config?.invite_only
   // A password is offered only where the instance allows it (#118), and is the only choice in a
   // browser that cannot make a passkey. Where both work, the passkey stays the first one.
@@ -46,7 +48,7 @@ function RegisterSheet({ close, autoPasskey = false }) {
     }
     if (inviteOnly && !code.trim()) { useUI.getState().toast(t('An invite code is required')); return }
     try {
-      const u = await passkeyRegister(n, code.trim(), cleanPhone)
+      const u = await passkeyRegister(n, code.trim(), cleanPhone, refCode.trim().toUpperCase())
       setUser(u); close()
       if (hasData(useStore.getState().S)) { await pushState(); useUI.getState().toast(t('Profile created, and this device’s data moved into it')) }
       else { await pullState(); useUI.getState().toast(t('Welcome, {0}', u.name)) }
@@ -89,6 +91,13 @@ function RegisterSheet({ close, autoPasskey = false }) {
         onChange={e => setCode(e.target.value.toUpperCase())} style={{ letterSpacing: '.14em', fontWeight: 600, textAlign: 'center' }} />
       <div className="dim small" style={{ marginTop: 6 }}>{t('This app is invite-only. Enter the code you were given.')}</div>
     </>}
+    <div style={{ height: 10 }} />
+    <input className="input" placeholder={isFa ? 'کد معرف (اختیاری)' : t('Referral code (optional)')} maxLength={30}
+      value={refCode} onChange={e => { const v = e.target.value.toUpperCase(); setRefCode(v); saveReferralCode(v) }}
+      style={{ letterSpacing: '.08em', fontWeight: 600, textAlign: 'center' }} />
+    <div className="text-[11.5px] text-amber-600 dark:text-amber-400 font-medium" style={{ marginTop: 4 }}>
+      {isFa ? '🎁 با ثبت کد معرف، ۲۰٪ تخفیف روی اولین خرید اشتراک برای شما محاسبه می‌شود.' : t('Get 20% discount on your first subscription purchase with a referral code.')}
+    </div>
     <div style={{ height: 12 }} />
     <Button variant="primary" onClick={go}>{isFa ? 'ساخت کلید عبور و ورود' : t('Create passkey')}</Button>
     {isLocalhost() && (

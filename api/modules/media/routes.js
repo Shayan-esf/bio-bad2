@@ -72,6 +72,7 @@ export function mediaApiRoutes({
         '.png': 'image/png',
         '.gif': 'image/gif',
         '.svg': 'image/svg+xml',
+        '.pdf': 'application/pdf',
       };
       const mime = mimeMap[ext] || 'application/octet-stream';
       const range = req.headers.range;

@@ -182,6 +182,7 @@ const PROVIDER_KEY_ENV = {
   anthropic: 'ANTHROPIC_API_KEY',
   deepseek: 'DEEPSEEK_API_KEY',
   thk: 'THK_API_KEY',
+  gonka: 'GONKA_API_KEY',
 }
 
 /** Reflect the admin's active AI provider into the environment the engines read. A field that is
@@ -190,5 +191,6 @@ export function applyAiProviderEnv(provider, active) {
   if (!active) return
   if (active.key && PROVIDER_KEY_ENV[provider]) setEnvValue(PROVIDER_KEY_ENV[provider], active.key)
   if (active.baseUrl && provider === 'gemini') setEnvValue('GEMINI_BASE_URL', active.baseUrl)
+  if (active.baseUrl && provider === 'gonka') setEnvValue('GONKA_BASE_URL', active.baseUrl)
   if (active.model) setEnvValue('AI_MODEL', active.model)
 }

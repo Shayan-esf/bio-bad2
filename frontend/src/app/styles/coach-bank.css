@@ -1,0 +1,235 @@
+/* Coach bank pages — shared motion.
+ * The bank used `animate-[fadeIn_…]` / `animate-[scaleUp_…]` utilities, but neither keyframe
+ * existed anywhere in the stylesheet, so every "entrance" ran as a no-op. The keyframes live
+ * here once and cards opt in through the bank-* classes. Motion is transform-based (never
+ * layout) and switches off wholesale for reduced-motion users. */
+
+@keyframes bank-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes bank-veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bank-sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bank-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes bank-aurora {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(12%, -8%, 0) scale(1.18);
+    opacity: 0.9;
+  }
+}
+
+@keyframes bank-halo {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes bank-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes bank-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bank-bump {
+  0% {
+    transform: scale(0.86);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bank-rise {
+  animation: bank-rise 460ms var(--ease) both;
+}
+
+/* Opacity only: a transform here would make the bank root the containing block for the
+ * fixed overlays it renders, so the full-screen designer would size to the list instead. */
+.bank-fade {
+  animation: bank-fade 240ms ease-out both;
+}
+
+.bank-stagger > * {
+  animation: bank-rise 460ms var(--ease) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 45ms);
+}
+
+.bank-veil {
+  animation: bank-veil 200ms ease-out both;
+}
+
+.bank-sheet {
+  animation: bank-sheet-up 320ms var(--ease) both;
+}
+
+.bank-dialog {
+  animation: bank-dialog-in 300ms var(--ease) both;
+}
+
+.bank-aurora {
+  animation: bank-aurora 11s ease-in-out infinite;
+}
+
+.bank-halo {
+  animation: bank-halo 3s ease-out infinite;
+}
+
+.bank-bar {
+  transform-origin: right center;
+  animation: bank-bar 720ms var(--ease) both;
+}
+
+.bank-bump {
+  animation: bank-bump 260ms var(--ease) both;
+}
+
+.bank-scroll-x {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.bank-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+/* The app hides every scrollbar globally; the overlay bodies opt back in with a slim thumb
+ * in the panel's own neutrals so a long diet or split reads as scrollable on desktop. */
+.bank-scroll-y {
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--label-3) transparent;
+}
+
+.bank-scroll-y::-webkit-scrollbar {
+  display: block !important;
+  width: 6px !important;
+  height: 6px !important;
+}
+
+.bank-scroll-y::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.bank-scroll-y::-webkit-scrollbar-thumb {
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--label-3) 45%, transparent) !important;
+}
+
+.bank-scroll-y::-webkit-scrollbar-thumb:hover {
+  background: var(--label-3) !important;
+}
+
+.bank-card {
+  transition:
+    transform 220ms var(--ease),
+    border-color 160ms ease,
+    box-shadow 220ms var(--ease);
+}
+
+.bank-card:hover {
+  transform: translate3d(0, -3px, 0);
+}
+
+.bank-card:active {
+  transform: translate3d(0, 0, 0) scale(0.99);
+}
+
+.bank-lift {
+  transition:
+    transform 140ms var(--ease),
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.bank-lift:active {
+  transform: scale(0.955);
+}
+
+@media (hover: none) {
+  .bank-card:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bank-rise,
+  .bank-fade,
+  .bank-stagger > *,
+  .bank-veil,
+  .bank-sheet,
+  .bank-dialog,
+  .bank-aurora,
+  .bank-halo,
+  .bank-bar,
+  .bank-bump {
+    animation: none !important;
+  }
+
+  .bank-card,
+  .bank-card:hover,
+  .bank-card:active,
+  .bank-lift:active {
+    transform: none !important;
+    transition: none !important;
+  }
+}

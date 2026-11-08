@@ -56,7 +56,21 @@ export default function TraineeCard({
   ].filter(Boolean)
 
   return (
-    <article className="trainee-card">
+    <article
+      className="trainee-card group cursor-pointer transition-colors"
+      onClick={() => onOpenTraineeDossier?.(trainee.id)}
+      role="button"
+      tabIndex={0}
+      aria-label={`پرونده شاگرد ${trainee.name}`}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target === e.currentTarget || !e.target.closest('button, a, input')) {
+            e.preventDefault()
+            onOpenTraineeDossier?.(trainee.id)
+          }
+        }
+      }}
+    >
       <div className="trainee-card__top">
         <div className="trainee-card__avatar" aria-hidden="true">
           {trainee.initials}
@@ -64,7 +78,10 @@ export default function TraineeCard({
 
         <div className="trainee-card__identity">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="trainee-card__name">{trainee.name}</h3>
+            <h3 className="trainee-card__name flex items-center gap-1.5 transition-colors group-hover:text-[var(--accent)]">
+              <span>{trainee.name}</span>
+              <Icon name="chevronLeft" size={13} className="text-[var(--label-3)] shrink-0 opacity-70" />
+            </h3>
             <StatusPill tone={plan.tone}>{plan.label}</StatusPill>
           </div>
 
@@ -118,7 +135,10 @@ export default function TraineeCard({
       {trainee.hasPendingCheckin && (
         <button
           type="button"
-          onClick={() => onOpenTraineeDossier(trainee.id, 'weekly_checkins')}
+          onClick={e => {
+            e.stopPropagation()
+            onOpenTraineeDossier?.(trainee.id, 'weekly_checkins')
+          }}
           className="trainee-card__pending"
         >
           <span className="inline-flex items-center gap-1.5">
@@ -133,7 +153,10 @@ export default function TraineeCard({
         <Button
           variant="tinted"
           icon="pencil"
-          onClick={() => onOpenTraineeDossier(trainee.id, 'workout_builder')}
+          onClick={e => {
+            e.stopPropagation()
+            onOpenTraineeDossier?.(trainee.id, 'workout_builder')
+          }}
         >
           طراحی برنامه
         </Button>
@@ -141,7 +164,10 @@ export default function TraineeCard({
         <Button
           variant="tinted"
           icon="check"
-          onClick={e => onPunchTraineeSession(trainee.id, e)}
+          onClick={e => {
+            e.stopPropagation()
+            onPunchTraineeSession?.(trainee.id, e)
+          }}
           title="کسر ۱ جلسه از پکیج تمرینی شاگرد"
         >
           {quota ? `پانچ جلسه (${fa(quota.remaining)})` : 'پانچ جلسه'}
@@ -150,7 +176,10 @@ export default function TraineeCard({
         <Button
           variant="tinted"
           icon={isAtRisk ? 'phoneScreen' : 'chat'}
-          onClick={() => onOpenFollowUp?.(trainee, followUpContext)}
+          onClick={e => {
+            e.stopPropagation()
+            onOpenFollowUp?.(trainee, followUpContext)
+          }}
           title={isAtRisk ? 'پیگیری شاگرد در واتساپ' : 'ارسال پیام در واتساپ'}
         >
           {isAtRisk ? 'پیگیری' : 'پیام'}

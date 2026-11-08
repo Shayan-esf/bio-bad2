@@ -351,6 +351,9 @@ export function adminCoachesRoutes({
         if (coach && request.changes) {
           const ch = request.changes;
           if (ch.name !== undefined) coach.name = ch.name;
+          if (ch.category !== undefined) coach.category = ch.category;
+          if (ch.location !== undefined) coach.location = ch.location;
+          if (ch.maxCapacity !== undefined) coach.maxCapacity = ch.maxCapacity;
           if (ch.experienceYears !== undefined) coach.experienceYears = ch.experienceYears;
           if (ch.photoUrl !== undefined) coach.photoUrl = ch.photoUrl;
           if (ch.bio !== undefined) coach.bio = ch.bio;
@@ -361,6 +364,7 @@ export function adminCoachesRoutes({
           if (ch.telegram !== undefined) coach.telegram = ch.telegram;
           if (ch.whatsapp !== undefined) coach.whatsapp = ch.whatsapp;
           if (ch.bale !== undefined) coach.bale = ch.bale;
+          if (ch.tiktok !== undefined) coach.tiktok = ch.tiktok;
           if (ch.sessionPrice !== undefined) coach.sessionPrice = ch.sessionPrice;
           if (ch.monthlyPackagePrice !== undefined) coach.monthlyPackagePrice = ch.monthlyPackagePrice;
           if (ch.vipPackagePrice !== undefined) coach.vipPackagePrice = ch.vipPackagePrice;
@@ -368,12 +372,16 @@ export function adminCoachesRoutes({
           if (Array.isArray(ch.packages)) coach.packages = ch.packages;
           if (Array.isArray(ch.honors)) coach.honors = ch.honors;
           if (Array.isArray(ch.caseStudies)) coach.caseStudies = ch.caseStudies;
+          if (Array.isArray(ch.careerTimeline)) coach.careerTimeline = ch.careerTimeline;
+          if (Array.isArray(ch.gymClasses)) coach.gymClasses = ch.gymClasses;
           if (Array.isArray(ch.certificates)) coach.certificates = ch.certificates;
+          if (Array.isArray(ch.gallery)) coach.gallery = ch.gallery;
+          if (ch.aboutStructured && typeof ch.aboutStructured === 'object') coach.aboutStructured = ch.aboutStructured;
           if (coach.status === 'pending') coach.status = 'verified';
           coach.showInDedicatedSheet = true;
           coach.hasPendingUpdate = false;
           coach.updatedAt = new Date().toISOString();
-          if (coach.userId && db.users) { const tu = db.users.find(u => u.id === coach.userId); if (tu) { tu.coachId = coach.id; tu.isCoach = true; if (tu.tier !== 'coach') tu.tier = 'coach'; } }
+          if (coach.userId && db.users) { const tu = db.users.find(u => u.id === coach.userId); if (tu) { tu.coachId = coach.id; tu.isCoach = true; if (tu.tier !== 'coach') tu.tier = 'coach'; if (ch.name) tu.name = coach.name; } }
         }
         audit(req, 'admin.coachProfile.approve', { user: admin, msg: `Approved profile updates for ${request.coachName}` });
       } else if (action === 'reject') {

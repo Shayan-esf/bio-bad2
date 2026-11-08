@@ -6,6 +6,7 @@ import AiEngineHeader from './ai-coach/AiEngineHeader.jsx'
 import AiLiveAnalyticsCard from './ai-coach/AiLiveAnalyticsCard.jsx'
 import AiCostEstimatorCard from './ai-coach/AiCostEstimatorCard.jsx'
 import AiTierLimitsCard from './ai-coach/AiTierLimitsCard.jsx'
+import AiUserAccessRoutingCard from './ai-coach/AiUserAccessRoutingCard.jsx'
 import AiProviderGrid from './ai-coach/AiProviderGrid.jsx'
 import AiProviderConfigBox from './ai-coach/AiProviderConfigBox.jsx'
 import AiFailoverCircuitCard from './ai-coach/AiFailoverCircuitCard.jsx'
@@ -21,6 +22,7 @@ export default function AdminAiCoachTab() {
     showLegacyWizard, setShowLegacyWizard,
     currentKey, setCurrentKey, currentBaseUrl, setCurrentBaseUrl, currentModel, setCurrentModel,
     tierLimits, updateTierLimit, planTiers, stats,
+    userAccessRules, updateTierProvider, addSpecialUser, removeSpecialUser, updateSpecialUser,
     systemPrompts, setSystemPrompts,
     temperature, setTemperature,
     allowGuestAi, setAllowGuestAi, streamEnabled, setStreamEnabled,
@@ -59,7 +61,17 @@ export default function AdminAiCoachTab() {
         updateTierLimit={updateTierLimit}
       />
 
-      {/* 6. Failover & Circuit Breaker Controls */}
+      {/* 6. Dynamic Tier Provider Routing & Special Users Quota Whitelist */}
+      <AiUserAccessRoutingCard
+        planTiers={planTiers}
+        userAccessRules={userAccessRules}
+        updateTierProvider={updateTierProvider}
+        addSpecialUser={addSpecialUser}
+        removeSpecialUser={removeSpecialUser}
+        updateSpecialUser={updateSpecialUser}
+      />
+
+      {/* 7. Failover & Circuit Breaker Controls */}
       <AiFailoverCircuitCard
         circuitBreaker={circuitBreaker}
         fallbackProvider={fallbackProvider}

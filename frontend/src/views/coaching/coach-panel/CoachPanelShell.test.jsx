@@ -108,4 +108,15 @@ describe('CoachPanelShell drawer', () => {
     expect(drawer()).toBeNull()
     expect(defaultProps.onOpenProfile).toHaveBeenCalled()
   })
+
+  it('closes the drawer before exiting to the app', () => {
+    render()
+    openDrawer()
+
+    const exitBtn = [...drawer().querySelectorAll('button')].find(b => b.textContent.includes('بازگشت به اپلیکیشن'))
+    act(() => exitBtn.click())
+
+    expect(drawer()).toBeNull()
+    expect(defaultProps.onExit).toHaveBeenCalled()
+  })
 })

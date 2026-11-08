@@ -17,6 +17,7 @@ import { askAddDeviceData } from '@app/sheets.jsx'
 import { Row, Button } from '@shared/ui/controls.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
 import { checkName, checkPassword, fieldError, isPhone, normalizePhone, PASSWORD_MIN } from '@shared/lib/validation/fields.js'
+import { getSavedReferralCode, saveReferralCode } from '@domains/referral/index.js'
 
 // The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
 // answered without a round trip. The server still decides.
@@ -193,6 +194,7 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [again, setAgain] = useState('')
+  const [refCode, setRefCode] = useState(() => getSavedReferralCode())
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
   const submit = async ev => {
@@ -216,9 +218,10 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     if (bad) { setErr(bad); return }
     setBusy(true); setErr(null)
     try {
+      const cleanRef = refCode.trim().toUpperCase()
       const u = cleanPhone
-        ? await passwordRegister(n, pw, code.trim(), mail, cleanPhone)
-        : await passwordRegister(n, pw, code.trim(), mail)
+        ? await passwordRegister(n, pw, code.trim(), mail, cleanPhone, cleanRef)
+        : await passwordRegister(n, pw, code.trim(), mail, null, cleanRef)
       const st = useStore.getState()
       st.setUser(u); close()
       if (hasData(useStore.getState().S)) { await st.pushState(); toast(t('Profile created, and this device’s data moved into it')) }
@@ -245,6 +248,12 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     <input className="input" type="email" name="email" autoComplete="email" inputMode="email" placeholder={t('E-mail (optional)')} maxLength={254}
       value={email} onChange={e => setEmail(e.target.value)} {...field} />
     <div className="dim small" style={{ marginTop: 6 }}>{t('Lets you sign in with it instead of your name. Nothing is ever sent to it.')}</div>
+    <div style={{ height: 10 }} />
+    <input className="input" type="text" name="referral-code" placeholder={isFa ? 'کد معرف (اختیاری)' : t('Referral code (optional)')} maxLength={30}
+      value={refCode} onChange={e => { const v = e.target.value.toUpperCase(); setRefCode(v); saveReferralCode(v) }} style={codeStyle} />
+    <div className="text-[11.5px] text-amber-600 dark:text-amber-400 font-medium" style={{ marginTop: 5 }}>
+      {isFa ? '🎁 با ثبت کد معرف، ۲۰٪ تخفیف روی اولین خرید اشتراک به حساب شما تعلق می‌گیرد.' : t('Enter a referral code to get 20% off your first subscription purchase.')}
+    </div>
     {inviteOnly && <>
       <div style={{ height: 10 }} />
       <input className="input" placeholder={t('Invite code')} maxLength={40} value={code}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
 import { Button } from '@shared/ui/controls.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -8,6 +9,11 @@ import MetricTile from '@domains/coaching/components/ui/MetricTile.jsx'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 
 const fa = toPersianDigits
+const EASE = [0.22, 1, 0.36, 1]
+const FOCUS_RING =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--amber)]'
+const LABEL =
+  'mb-1.5 flex items-center gap-1.5 text-[11px] font-black text-[var(--label-3)]'
 
 export default function ClassDetailsSheet({
   classDetails,
@@ -19,6 +25,7 @@ export default function ClassDetailsSheet({
   onCompleteSession,
   onClose,
 }) {
+  const reduce = useReducedMotion()
   const [cls, setCls] = useState(classDetails)
   const [selectedTraineeToEnroll, setSelectedTraineeToEnroll] = useState('')
   const [customStudentName, setCustomStudentName] = useState('')
@@ -105,7 +112,7 @@ export default function ClassDetailsSheet({
           <Button
             variant="tinted"
             icon="checkCircle"
-            className="class-sheet__btn"
+            className="!text-[12.5px]"
             onClick={() => {
               onClose()
               onOpenAttendance(cls)
@@ -113,47 +120,62 @@ export default function ClassDetailsSheet({
           >
             حضور و غیاب سانس
           </Button>
-          <Button variant="primary" icon="plus" className="class-sheet__btn" onClick={completeSession}>
+          <Button variant="primary" icon="plus" className="!text-[12.5px]" onClick={completeSession}>
             برگزاری یک جلسه
           </Button>
         </>
       }
     >
-      <div className="dossier-tiles dossier-tiles--2">
+      <div className="grid grid-cols-2 gap-2">
         <MetricTile label="اشغال سالن" value={`${fa(booked)} از ${fa(capacity)}`} unit="نفر" />
         <MetricTile label="جلسات ترم" value={`${fa(completed)} از ${fa(planned)}`} />
         <MetricTile label="جلسات باقیمانده" value={fa(remaining)} unit="جلسه" />
         <MetricTile label="لیست انتظار" value={fa(cls.waitlistCount || 0)} unit="نفر" attention={!!cls.waitlistCount} />
       </div>
 
-      <div className="class-details__meta">
-        <div>
-          <Icon name="clock" size={14} className="text-[var(--amber)]" />
-          <span className="class-details__meta-label">برنامه هفتگی:</span>
-          <span className="class-details__meta-value">{schedule}</span>
+      <div className="flex flex-col gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)]/60 p-2.5">
+        <div className="flex items-start gap-2">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--amber)]/12 text-[var(--amber)]">
+            <Icon name="clock" size={13} />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-black text-[var(--label-3)]">برنامه هفتگی</span>
+            <span className="block break-words text-[11.5px] font-extrabold leading-5 text-[var(--label)]">
+              {schedule}
+            </span>
+          </div>
         </div>
-        <div>
-          <Icon name="pin" size={14} className="text-[var(--label-3)]" />
-          <span className="class-details__meta-label">مکان برگزاری:</span>
-          <span className="class-details__meta-value">{location}</span>
+        <div className="flex items-start gap-2">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--surface-3)] text-[var(--label-2)]">
+            <Icon name="pin" size={13} />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-black text-[var(--label-3)]">مکان برگزاری</span>
+            <span className="block break-words text-[11.5px] font-extrabold leading-5 text-[var(--label)]">
+              {location}
+            </span>
+          </div>
         </div>
       </div>
 
-      <section className="class-roster">
-        <div className="class-roster__head">
-          <h3 className="class-roster__title">
+      <section className="flex flex-col gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="m-0 flex items-center gap-1.5 text-[12px] font-black text-[var(--label)]">
             <Icon name="person" size={14} className="text-[var(--label-3)]" />
-            شاگردان ثبت‌نام‌شده ({fa(enrolled.length)} نفر)
+            <span>شاگردان ثبت‌نام‌شده ({fa(enrolled.length)} نفر)</span>
           </h3>
-          <StatusPill tone={free === 0 ? 'rose' : 'neutral'}>
+          <StatusPill tone={free === 0 ? 'rose' : booked / capacity >= 0.8 ? 'amber' : 'neutral'}>
             {free === 0 ? 'تکمیل ظرفیت' : `${fa(free)} جای خالی`}
           </StatusPill>
         </div>
 
-        <div className="class-enroll">
-          <span className="class-form__label">ثبت‌نام شاگرد جدید در این سانس:</span>
+        <div className="flex flex-col gap-2 rounded-xl border border-dashed border-[var(--sep)] bg-[var(--surface-2)]/50 p-2.5">
+          <span className="flex items-center gap-1.5 text-[11px] font-black text-[var(--label-2)]">
+            <Icon name="plus" size={13} className="text-[var(--amber)]" />
+            <span>ثبت‌نام شاگرد جدید در این سانس:</span>
+          </span>
 
-          <div className="class-form__grid">
+          <div className="grid gap-2 min-[420px]:grid-cols-2">
             {traineesList.length > 0 ? (
               <select
                 value={selectedTraineeToEnroll}
@@ -161,7 +183,7 @@ export default function ClassDetailsSheet({
                   setSelectedTraineeToEnroll(e.target.value)
                   setCustomStudentName('')
                 }}
-                className="field class-form__select"
+                className="field min-w-0"
                 aria-label="انتخاب شاگرد از پنل"
               >
                 <option value="">— انتخاب از شاگردان پنل —</option>
@@ -181,44 +203,76 @@ export default function ClassDetailsSheet({
                 setSelectedTraineeToEnroll('')
               }}
               placeholder="یا نوشتن نام شاگرد جدید..."
-              className="field"
+              className="field min-w-0"
               aria-label="نام شاگرد جدید"
             />
           </div>
 
-          <Button variant="tinted" icon="plus" className="class-enroll__submit" onClick={enroll}>
+          <Button variant="tinted" icon="plus" className="min-h-11 w-full" onClick={enroll}>
             ثبت‌نام در سانس
           </Button>
         </div>
 
         {enrolled.length === 0 ? (
-          <p className="class-roster__empty">هنوز شاگردی برای این سانس ثبت‌نام نشده است.</p>
+          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[var(--sep)] px-3 py-5 text-center">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--surface-2)] text-[var(--label-3)]">
+              <Icon name="person" size={18} />
+            </span>
+            <p className="m-0 text-[11.5px] font-bold text-[var(--label-3)]">
+              هنوز شاگردی برای این سانس ثبت‌نام نشده است.
+            </p>
+          </div>
         ) : (
-          <div className="class-roster__list">
+          <div className="flex flex-col gap-1.5">
             {enrolled.map((name, idx) => (
-              <div key={`${name}-${idx}`} className="class-roster__row">
-                <span className="class-roster__avatar" aria-hidden="true">{name.charAt(0)}</span>
-                <span className="class-roster__name">{name}</span>
-                <span className="class-roster__tag">عضو رسمی</span>
-                <button
+              <motion.div
+                key={`${name}-${idx}`}
+                initial={reduce ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: reduce ? 0 : 0.2,
+                  ease: EASE,
+                  delay: reduce ? 0 : Math.min(idx, 10) * 0.025,
+                }}
+                className="flex items-center gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)]/50 p-2"
+              >
+                <span
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--surface-3)] text-[12px] font-black text-[var(--label-2)]"
+                  aria-hidden="true"
+                >
+                  {name.charAt(0)}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[12px] font-black text-[var(--label)]">
+                  {name}
+                </span>
+                <span className="hidden shrink-0 rounded-md bg-[var(--surface-3)] px-1.5 py-0.5 text-[9.5px] font-black text-[var(--label-3)] min-[420px]:inline">
+                  عضو رسمی
+                </span>
+                <motion.button
                   type="button"
+                  whileTap={reduce ? undefined : { scale: 0.9 }}
                   onClick={() => remove(name)}
-                  className="class-roster__remove"
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[var(--label-3)] transition-colors hover:bg-[var(--red)]/10 hover:text-[var(--red)] ${FOCUS_RING}`}
                   aria-label={`حذف ${name} از این کلاس`}
                   title="حذف از این کلاس"
                 >
                   <Icon name="trash" size={15} />
-                </button>
-              </div>
+                </motion.button>
+              </motion.div>
             ))}
           </div>
         )}
       </section>
 
-      <button type="button" onClick={requestDelete} className="class-delete">
+      <motion.button
+        type="button"
+        whileTap={reduce ? undefined : { scale: 0.99 }}
+        onClick={requestDelete}
+        className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--red)]/30 bg-[var(--red)]/5 px-3 text-[11px] font-black text-[var(--red)] transition-colors active:bg-[var(--red)]/10 ${FOCUS_RING}`}
+      >
         <Icon name="trash" size={14} />
         <span>حذف این سانس</span>
-      </button>
+      </motion.button>
     </SheetShell>
   )
 }

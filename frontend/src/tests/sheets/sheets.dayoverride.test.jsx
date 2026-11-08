@@ -164,8 +164,7 @@ describe('Day sheet list in a coach week', () => {
   })
 
   it('moving a routine in dayOverrideSheet automatically cancels its old weekday in s.week', () => {
-    // Wednesday (3) originally had 'd1', Thursday (4) was rest
-    const wedIso = '2026-11-04'
+    // Wednesday (3) originally had 'd1', Thursday (4) was rest (e.g. 2026-11-04 to 2026-11-05)
     const thuIso = '2026-11-05'
     setS({
       week: { 3: ['d1'] },

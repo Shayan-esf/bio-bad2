@@ -43,6 +43,8 @@ export default function CoachTraineesModals({ ct }) {
     S,
     handleSelectStarterTemplate,
     handleSelectRoutineBankPlan,
+    handleSelectCoachBankRoutine,
+    bankByKind,
     showChallengeModal,
     setShowChallengeModal,
     isFollowUpModalOpen,
@@ -115,8 +117,10 @@ export default function CoachTraineesModals({ ct }) {
         onClose={() => setIsRoutineBankModalOpen(false)}
         starterTemplates={STARTER_TEMPLATES}
         routineBankCatalog={getRoutineBankCatalog(selectedTrainee?.profile || {}, S)}
+        coachBankRoutines={bankByKind?.workout || []}
         onSelectStarterTemplate={handleSelectStarterTemplate}
         onSelectRoutineBankPlan={handleSelectRoutineBankPlan}
+        onSelectCoachBankRoutine={handleSelectCoachBankRoutine}
       />
 
       {/* Coach Challenge Creator Modal */}

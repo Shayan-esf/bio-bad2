@@ -782,6 +782,11 @@ const AI_CONFIG_SEED = {
       baseUrl: 'https://tokenharbor.ai/v1',
       model: 'deepseek-chat',
     },
+    gonka: {
+      key: envValue('GONKA_API_KEY', 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972'),
+      baseUrl: envValue('GONKA_BASE_URL', 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka'),
+      model: 'deepseek-ai/DeepSeek-V4-Flash-0731',
+    },
     custom: {
       key: '',
       baseUrl: 'http://localhost:11434/v1',
@@ -798,6 +803,23 @@ const AI_CONFIG_SEED = {
     basic: { dailyMessageCap: 10, maxTokens: 1024, monthlyCredit: 10000, allowAiCoach: true, allowVoice: false, allowVision: false },
     plus: { dailyMessageCap: 60, maxTokens: 2048, monthlyCredit: 100000, allowAiCoach: true, allowVoice: true, allowVision: true },
     premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true, allowVoice: true, allowVision: true }
+  },
+  userAccessRules: {
+    tierProviders: {
+      basic: 'gemini',
+      plus: 'thk',
+      premium: 'gonka'
+    },
+    specialUsers: [
+      {
+        userId: 'shayan',
+        provider: 'gonka',
+        dailyMessageCap: 500,
+        maxTokens: 4096,
+        model: 'shayan',
+        note: 'دسترسی اختصاصی توسعه‌دهنده به API گون‌کا'
+      }
+    ]
   },
   guardrails: {
     medicalDisclaimer: true,

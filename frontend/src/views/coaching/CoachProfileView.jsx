@@ -1,24 +1,23 @@
 import React, { useState } from 'react'
 import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import CoachRequestModal from '@domains/coaching/components/CoachRequestModal.jsx'
 import {
+  CoachRequestModal,
   CoachApplicationModal,
   CoachJoinBannerCta,
+  CoachCareerTimeline,
 } from '@domains/coaching/index.js'
 import {
   CoachBioPadAdvantages,
   CoachCaseStudiesCarousel,
   CoachFaq,
   CoachProcessTimeline,
-  CoachSocialShowcase,
   CoachTuitionMatrix,
 } from '@domains/coaching/features/profile/CoachProfileSections.jsx'
 import { useCoachProfile } from './coach-profile/useCoachProfile.js'
 import { coachProfileDetail } from './coach-profile/coach-profile-model.js'
 import { CoachProfileHero } from './coach-profile/CoachProfileHero.jsx'
 import { CoachProfileStats } from './coach-profile/CoachProfileStats.jsx'
-import { CoachProfileContact } from './coach-profile/CoachProfileContact.jsx'
 import { CoachProfileCta } from './coach-profile/CoachProfileCta.jsx'
 
 export default function CoachProfileView() {
@@ -27,7 +26,7 @@ export default function CoachProfileView() {
   const {
     nav, coach, loading, setMyRequest, showRequestModal, setShowRequestModal, selectedPackageForModal,
     photoBroken, setPhotoBroken, back, isFa, user, profile, isCurrent, pendingHere, pendingElsewhere,
-    actions, toast, handleSelectPackage, handleShare
+    actions, toast, handleSelectPackage, handleShare, update
   } = vm
 
   if (loading) {
@@ -69,12 +68,12 @@ export default function CoachProfileView() {
   }
 
   const {
-    price, services, packages, gallery, certificates, heroPhoto, specialtyChips, category,
-    capacity, activeTrainees, freeSeats, capacityFull, usedPct, stats
+    price, services, packages, onlinePackages, inPersonClasses, gallery, certificates, heroPhoto, specialtyChips, category,
+    capacity, activeTrainees, onlineTrainees, freeSeats, capacityFull, usedPct, stats
   } = coachProfileDetail(coach, isFa)
 
   return (
-    <div className="narrow px-3 py-3 sm:px-0">
+    <div className="narrow px-2 sm:px-0 py-2 sm:py-3.5">
       <SubPageHeader title={isFa ? 'پروفایل مربی' : 'Coach profile'} backLabel={isFa ? 'مربیان' : 'Coaches'} onBack={back} />
 
       <CoachProfileHero
@@ -90,10 +89,11 @@ export default function CoachProfileView() {
         handleShare={handleShare}
       />
 
-      <div className={`space-y-3.5 ${actions.length > 0 ? 'mt-3.5' : 'mt-4'}`}>
+      <div className={`space-y-2.5 sm:space-y-3.5 ${actions.length > 0 ? 'mt-2.5 sm:mt-3.5' : 'mt-3 sm:mt-4'}`}>
         <CoachProfileStats
           isFa={isFa}
           activeTrainees={activeTrainees}
+          onlineTrainees={onlineTrainees}
           capacity={capacity}
           capacityFull={capacityFull}
           freeSeats={freeSeats}
@@ -106,19 +106,36 @@ export default function CoachProfileView() {
           services={services}
         />
 
-        {/* Tuition & Packages Comparison Matrix */}
+        {/* Career Path & Gym Affiliations Timeline */}
+        <CoachCareerTimeline
+          timeline={coach.careerTimeline}
+          coach={coach}
+          isFa={isFa}
+        />
+
+        {/* Tuition, Packages & Weekly Schedule Matrix with 3 Tabs (Online, In-Person, Schedule) */}
         <CoachTuitionMatrix
           packages={packages}
+          onlinePackages={onlinePackages}
+          inPersonClasses={inPersonClasses}
           currentPrice={price}
           onSelectPackage={handleSelectPackage}
+          coach={coach}
           isFa={isFa}
+        />
+
+        {/* Primary Coach Coaching / Class CTA Card */}
+        <CoachProfileCta
+          isFa={isFa}
+          price={price}
+          isCurrent={isCurrent}
+          pendingHere={pendingHere}
+          pendingElsewhere={pendingElsewhere}
+          setShowRequestModal={setShowRequestModal}
         />
 
         {/* Case Studies & Real Trainee Transformations */}
         <CoachCaseStudiesCarousel coach={coach} isFa={isFa} />
-
-        {/* Social Channels Showcase */}
-        <CoachSocialShowcase coach={coach} isFa={isFa} toast={toast} />
 
         {/* BioPad Ecosystem Synergy & Advantages (2 Tabs: For Trainee vs For Coach) */}
         <CoachBioPadAdvantages isFa={isFa} />
@@ -131,25 +148,17 @@ export default function CoachProfileView() {
 
         {/* Coach Recruitment CTA Banner */}
         <CoachJoinBannerCta onOpenApply={() => setShowApplyModal(true)} isFa={isFa} />
-
-        <CoachProfileContact isFa={isFa} coach={coach} />
-
-        <CoachProfileCta
-          isFa={isFa}
-          price={price}
-          isCurrent={isCurrent}
-          pendingHere={pendingHere}
-          pendingElsewhere={pendingElsewhere}
-          setShowRequestModal={setShowRequestModal}
-        />
       </div>
 
       {showRequestModal && (
         <CoachRequestModal
-          coach={coach}
+          key={selectedPackageForModal || 'coach-request-modal'}
+          coach={{ ...coach, packages }}
+          packages={packages}
           isFa={isFa}
           user={user}
           profile={profile}
+          update={update}
           initialPackageId={selectedPackageForModal || 'monthly_plan'}
           toast={toast}
           onClose={() => setShowRequestModal(false)}

@@ -10,6 +10,7 @@ export { default as TuitionBillingSection } from './features/tuition-billing/Tui
 export { default as CoachNotesLogsSection } from './features/notes-logs/CoachNotesLogsSection.jsx'
 
 // cross-domain surface
+export { default as CoachRequestModal } from './components/CoachRequestModal.jsx'
 export { default as CoachChallengeCreatorModal } from './features/challenges/CoachChallengeCreatorModal.jsx'
 export { default as DedicatedCoachSheet } from './components/DedicatedCoachSheet.jsx'
 export { DEFAULT_COACHES } from './components/CoachBrowsePanel.jsx'
@@ -19,11 +20,22 @@ export {
   CoachBioPadAdvantages,
   CoachSocialShowcase,
   CoachHonorsShowcase,
+  CoachAboutStructuredShowcase,
   CoachTuitionMatrix,
+  CoachCareerTimeline,
+  CoachScheduleSection,
+  CoachScheduleGrid,
+  CoachScheduleFullscreenModal,
   getCoachSocialsList,
 } from './features/profile/CoachProfileSections.jsx'
+export { normalizeCareerTimeline } from './lib/coach-career.js'
 export { default as DietQualityRadarCard } from './features/nutrition-prescriptions/components/DietQualityRadarCard.jsx'
 export { default as FoodSubstitutesModal } from './features/nutrition-prescriptions/components/FoodSubstitutesModal.jsx'
 export { default as AutoBalanceMealModal } from './features/nutrition-prescriptions/components/AutoBalanceMealModal.jsx'
 export { default as CoachApplicationModal } from './components/CoachApplicationModal.jsx'
 export { default as CoachJoinBannerCta } from './components/CoachJoinBannerCta.jsx'
+export { default as AddClassSheet } from './features/gym-classes/components/AddClassSheet.jsx'
+export { default as ClassDetailsSheet } from './features/gym-classes/components/ClassDetailsSheet.jsx'
+export { default as AttendanceSheet } from './features/gym-classes/components/AttendanceSheet.jsx'
+export { default as CoachProfileSettingsModal } from './features/profile/CoachProfileSettingsModal.jsx'
+export { default as CoachCareerTimelineTab } from './features/profile/components/CoachCareerTimelineTab.jsx'

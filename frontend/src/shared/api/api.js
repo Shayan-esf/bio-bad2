@@ -376,8 +376,8 @@ export function passkeyError(e, fallback) {
   }
   return e?.message || fallback
 }
-export async function passkeyRegister(name, code, phone) {
-  const { cid, options } = await api('/api/register/options', { method: 'POST', body: JSON.stringify({ name, code: code || '', ...(phone ? { phone } : {}) }) })
+export async function passkeyRegister(name, code, phone, referralCode) {
+  const { cid, options } = await api('/api/register/options', { method: 'POST', body: JSON.stringify({ name, code: code || '', ...(phone ? { phone } : {}), ...(referralCode ? { referralCode } : {}) }) })
   const cred = await navigator.credentials.create({ publicKey: toCreationOptions(options) })
   const res = await api('/api/register/verify', { method: 'POST', body: JSON.stringify({ cid, credential: credToJSON(cred) }) })
   return res.user
@@ -415,15 +415,16 @@ const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(bo
 export async function passwordLogin(name, password) {
   return (await post('/api/login/password', { name, password })).user
 }
-// `email` and `phone` are optional, and sent only when there is one: a server from before the field would
+// `email`, `phone`, and `referralCode` are optional, and sent only when there is one: a server from before the field would
 // otherwise ignore it without a word, which is the same thing.
-export async function passwordRegister(name, password, code, email, phone) {
+export async function passwordRegister(name, password, code, email, phone, referralCode) {
   return (await post('/api/register/password', {
     name,
     password,
     code: code || '',
     ...(email ? { email } : {}),
-    ...(phone ? { phone } : {})
+    ...(phone ? { phone } : {}),
+    ...(referralCode ? { referralCode } : {})
   })).user
 }
 export async function passwordResetRedeem(name, code, next) {

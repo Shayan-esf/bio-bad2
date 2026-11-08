@@ -14,8 +14,12 @@ export default function SubscriptionConfirmModal({
   effectiveTotal,
   handleConfirmPurchase,
   isFa,
+  isReferralDiscount,
+  referralDiscountAmount,
+  onConfirm,
 }) {
   if (!show) return null
+  const confirmAction = onConfirm || handleConfirmPurchase
 
   return (
     <div
@@ -81,9 +85,15 @@ export default function SubscriptionConfirmModal({
               <span style={{ fontWeight: 800 }}>- {formatToman(discountAmount, isFa)}</span>
             </div>
           )}
+          {isReferralDiscount && referralDiscountAmount > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#f59e0b' }}>
+              <span>{isFa ? 'تخفیف معرف (۲۰٪):' : 'Referral Discount (20%):'}</span>
+              <span style={{ fontWeight: 800 }}>- {formatToman(referralDiscountAmount, isFa)}</span>
+            </div>
+          )}
           <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--sep)', paddingTop: 6, fontWeight: 800 }}>
             <span style={{ color: 'var(--label)' }}>{isFa ? 'مبلغ نهایی:' : 'Final Payable:'}</span>
-            <span style={{ color: appliedCoupon ? '#10b981' : 'var(--label)', fontSize: 14 }}>
+            <span style={{ color: (appliedCoupon || isReferralDiscount) ? '#10b981' : 'var(--label)', fontSize: 14 }}>
               {formatToman(effectiveTotal, isFa)}
             </span>
           </div>
@@ -112,7 +122,7 @@ export default function SubscriptionConfirmModal({
           <button
             type="button"
             disabled={isProcessing}
-            onClick={handleConfirmPurchase}
+            onClick={confirmAction}
             style={{
               flex: 1.4,
               padding: '11px',

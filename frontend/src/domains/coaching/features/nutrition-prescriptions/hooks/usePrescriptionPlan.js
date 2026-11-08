@@ -30,7 +30,7 @@ const EMPTY_DAY = (idx, targetKcal = null) => ({
   meals: { breakfast: [], lunch: [], dinner: [], snack: [] },
 })
 
-export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpdateNutrition }) {
+export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpdateNutrition, toast = () => {} }) {
   const [activeDayIdx, setActiveDayIdx] = useState(0)
 
   // Plan Title & General Notes
@@ -448,6 +448,103 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     )
   }
 
+  // The coach's own diet and supplement templates live in the same synced bank
+  const dietBankRecords = useMemo(() => selectByKind(coachBank, 'diet'), [coachBank])
+  const supplementBankRecords = useMemo(() => selectByKind(coachBank, 'supplement'), [coachBank])
+
+  const writeCoachBank = mutator => {
+    useStore.getState().update(draft => {
+      ensureTrainerState(draft)
+      draft.trainer.bank = mutator(draft.trainer.bank)
+    })
+  }
+
+  // Only the active day travels with a saved template: the whole document is pushed on every
+  // write, and seven full days would multiply that payload for no benefit.
+  const handleSavePlanToDietBank = () => {
+    const title = planTitle.trim() || `رژیم غذایی ${selectedTrainee?.name || 'شاگرد'}`
+    const sampleDay = weeklyDays[activeDayIdx] || weeklyDays[0] || null
+    writeCoachBank(bank =>
+      addBankItem(
+        bank,
+        makeBankItem({
+          kind: 'diet',
+          title,
+          subtitle: selectedTrainee ? `نسخهٔ ${selectedTrainee.name}` : 'الگوی رژیم مربی',
+          source: selectedTrainee ? 'trainee_plan' : 'custom',
+          payload: {
+            title,
+            notes: generalNotes.trim(),
+            targetCalories: Number(caloriesInput) || 0,
+            proteinGrams: Number(proteinInput) || 0,
+            carbsGrams: Number(carbsInput) || 0,
+            fatsGrams: Number(fatsInput) || 0,
+            waterTargetLiters: Number(waterInput) || 0,
+            dietaryRestrictions,
+            weeklyDays: sampleDay ? { 0: sampleDay } : null,
+          },
+        })
+      )
+    )
+    toast(`الگوی «${title}» در بانک رژیم شما ذخیره شد.`)
+  }
+
+  // A saved template carries plan-level targets plus one sample day, so loading it fills the
+  // targets and the day the coach is looking at, and leaves the rest of the week alone.
+  const handleApplyDietBankRecord = record => {
+    const payload = record?.payload
+    if (!payload) return
+    setPlanTitle(payload.title || record.title)
+    setGeneralNotes(payload.notes || '')
+    if (payload.targetCalories) setCaloriesInput(String(payload.targetCalories))
+    if (payload.proteinGrams) setProteinInput(String(payload.proteinGrams))
+    if (payload.carbsGrams) setCarbsInput(String(payload.carbsGrams))
+    if (payload.fatsGrams) setFatsInput(String(payload.fatsGrams))
+    if (payload.waterTargetLiters) setWaterInput(String(payload.waterTargetLiters))
+    if (Array.isArray(payload.dietaryRestrictions)) setDietaryRestrictions(payload.dietaryRestrictions)
+
+    const sampleDay = payload.weeklyDays?.[0]
+    const nextDays = sampleDay
+      ? {
+          ...weeklyDays,
+          [activeDayIdx]: {
+            ...sampleDay,
+            dayName: WEEK_DAYS_FA[activeDayIdx]?.name || sampleDay.dayName,
+          },
+        }
+      : weeklyDays
+    if (sampleDay) setWeeklyDays(nextDays)
+
+    notifyParent(
+      payload.targetCalories || caloriesInput,
+      payload.proteinGrams || proteinInput,
+      payload.carbsGrams || carbsInput,
+      payload.fatsGrams || fatsInput,
+      payload.waterTargetLiters || waterInput,
+      supplements,
+      nextDays
+    )
+    toast(`الگوی «${record.title}» از بانک رژیم شما بارگذاری شد.`)
+  }
+
+  const handleSaveStackToBank = () => {
+    const list = supplements.map(sup => ({ ...sup }))
+    const title = `استک مکمل ${selectedTrainee?.name || 'مربی'}`
+    writeCoachBank(bank =>
+      addBankItem(
+        bank,
+        makeBankItem({
+          kind: 'supplement',
+          title,
+          subtitle: `پروتکل ${list.length} مکملی`,
+          source: selectedTrainee ? 'trainee_plan' : 'custom',
+          payload: { supplements: list, stackKey: null },
+        })
+      )
+    )
+    toast(`«${title}» در بانک مکمل شما ذخیره شد.`)
+  }
+
   // Open Substitutes Modal for a specific item
   const handleOpenSubstitutes = (item, mealKey, idx) => {
     setSubstituteTargetItem(item)
@@ -640,6 +737,13 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     handleAddSupplement,
     handleRemoveSupplement,
     handleSendAndSyncWithTrainee,
+    bank: {
+      dietBankRecords,
+      handleApplyDietBankRecord,
+      handleSavePlanToDietBank,
+      handleSaveStackToBank,
+      supplementBankRecords,
+    },
     picker: {
       isFoodPickerOpen,
       setIsFoodPickerOpen,

@@ -18,7 +18,10 @@ export {
   VisionCoachModal,
   WorkoutReportView,
   WorkoutHeartZonesCard,
+  OneRepMaxCalculator,
 } from './components/index.js'
+
+export { oneRepMaxSheet, OneRepMaxSheet } from './sheets/index.js'
 
 export { FORGOTTEN_GAP_MS, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 

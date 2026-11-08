@@ -3,6 +3,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import { CharacterAvatar } from '@domains/companion/index.js'
 import CoachWhistle3dSvg from '@shared/ui/CoachWhistle3dSvg.jsx'
 import AddonCube3dSvg from '@shared/ui/AddonCube3dSvg.jsx'
+import ReferralGift3dSvg from '@shared/ui/ReferralGift3dSvg.jsx'
 import { SubscriptionGem } from '@domains/subscription/index.js'
 import { activeAddonsCount } from '@domains/addons/lib/addon-store.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -143,13 +144,13 @@ export function SettingsAccountCard({
                       ? `${toPersianDigits(questionnaireStats.total)} سوال جامع • حدود ۴ دقیقه`
                       : `${questionnaireStats.total} quick questions • ~4 min`)}
               </span>
-              <div className="flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1.5 rounded-xl bg-sky-600 text-white shadow-xs shrink-0 group-hover/cta:bg-sky-500 transition-colors">
+              <div className="flex items-center gap-1.5 text-xs font-black px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-xs shrink-0 group-hover/cta:from-sky-500 group-hover/cta:to-blue-500 transition-all">
                 <span>
                   {questionnaireStats.completedCount > 0
                     ? (lang === 'fa' ? 'ادامه پرسشنامه' : 'Continue')
                     : (lang === 'fa' ? 'شروع پرسشنامه' : 'Start')}
                 </span>
-                <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 10 }} />
+                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
               </div>
             </div>
           </div>
@@ -220,25 +221,40 @@ export function SettingsAddonsCard({ S, open, lang }) {
           </div>
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-end sm:justify-between gap-2">
-          <div className="hidden sm:flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25">
+        <div className="mt-3.5 pt-3 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25 shrink-0 shadow-2xs">
               <Icon name="drop" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'آب' : 'Water'}</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#8B5E34] dark:text-amber-300 border border-[#8B5E34]/20 dark:border-amber-400/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#8B5E34] dark:text-amber-300 border border-[#8B5E34]/20 dark:border-amber-400/25 shrink-0 shadow-2xs">
               <Icon name="coffee" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'کافئین' : 'Caffeine'}</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25 shrink-0 shadow-2xs">
               <Icon name="flame" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'پروتئین' : 'Protein'}</span>
             </span>
           </div>
 
-          <div className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95">
-            <span>{lang === 'fa' ? 'جزئیات مارکت' : 'Details & Market'}</span>
-            <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
+        
+
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation()
+                open('marketplace')
+              }}
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 via-sky-600 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-black text-xs sm:text-[13px] shadow-md shadow-sky-500/25 dark:shadow-sky-500/15 border border-sky-400/30 transition-all active:scale-95 cursor-pointer group/btn"
+            >
+              <span>{lang === 'fa' ? 'جزئیات مارکت' : 'Details & Market'}</span>
+              <Icon
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                style={{ fontSize: 12 }}
+                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+              />
+            </button>
           </div>
         </div>
       </div>
@@ -296,37 +312,45 @@ export function SettingsDedicatedCoachCard({ profile, openDedicatedCoachSheet, l
           </div>
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-amber-900/10 dark:border-white/10 flex items-center justify-end sm:justify-between gap-2 relative z-10">
-          <div className="hidden sm:flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-amber-900 dark:text-amber-200 border border-amber-600/20">
+        <div className="mt-3.5 pt-3 border-t border-amber-900/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 relative z-10">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-amber-900 dark:text-amber-200 border border-amber-600/20 shrink-0 shadow-2xs">
               <Icon name="dumbbell" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'برنامه تمرینی' : 'Workout'}</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25 shrink-0 shadow-2xs">
               <Icon name="flame" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'رژیم غذایی' : 'Diet'}</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25 shrink-0 shadow-2xs">
               <Icon name="chat" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'پشتیبانی' : 'Chat'}</span>
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={e => {
-              e.stopPropagation()
-              openDedicatedCoachSheet()
-            }}
-            className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95 cursor-pointer border-0"
-          >
-            <span>
-              {profile.dedicatedCoachName
-                ? (lang === 'fa' ? 'مشاهده و تغییر مربی' : 'View / Change')
-                : (lang === 'fa' ? 'مشاهده لیست مربیان' : 'Browse Coaches')}
-            </span>
-            <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
-          </button>
+          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
+          
+
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation()
+                openDedicatedCoachSheet()
+              }}
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-stone-950 font-black text-xs sm:text-[13px] shadow-md shadow-amber-500/25 dark:shadow-amber-500/15 border border-amber-300/40 transition-all active:scale-95 cursor-pointer group/btn"
+            >
+              <span>
+                {profile.dedicatedCoachName
+                  ? (lang === 'fa' ? 'مشاهده و تغییر مربی' : 'View / Change')
+                  : (lang === 'fa' ? 'درخواست مربی اختصاصی' : 'Request Coach')}
+              </span>
+              <Icon
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                style={{ fontSize: 12 }}
+                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+              />
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -392,33 +416,47 @@ export function SettingsTraineesCard({ canSeeCoachCard, ghostCoach, user, profil
           </div>
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-end sm:justify-between gap-2">
-          <div className="hidden sm:flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25">
+        <div className="mt-3.5 pt-3 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25 shrink-0 shadow-2xs">
               <Icon name="personCircle" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'شاگردان' : 'Trainees'}</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25 shrink-0 shadow-2xs">
               <Icon name="calendar" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'سانس‌ها' : 'Classes'}</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#6366F1] dark:text-indigo-300 border border-[#6366F1]/20 dark:border-indigo-400/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#6366F1] dark:text-indigo-300 border border-[#6366F1]/20 dark:border-indigo-400/25 shrink-0 shadow-2xs">
               <Icon name="dumbbell" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'برنامه شخصی' : 'Plans'}</span>
             </span>
           </div>
 
-          <div
-            className={`w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95 ${
-              ghostCoach ? 'bg-purple-600 hover:bg-purple-700' : 'bg-[#059669] hover:bg-[#047857]'
-            }`}
-          >
-            <span>
-              {ghostCoach
-                ? (lang === 'fa' ? 'مشاهده پنل گوست' : 'Enter Ghost Hub')
-                : (lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub')}
-            </span>
-            <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
+           
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation()
+                open('trainees')
+              }}
+              className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl text-white font-black text-xs sm:text-[13px] border transition-all active:scale-95 cursor-pointer group/btn ${
+                ghostCoach
+                  ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 hover:from-purple-700 hover:to-indigo-700 shadow-md shadow-purple-500/25 border-purple-400/30'
+                  : 'bg-gradient-to-r from-emerald-500 via-teal-600 to-emerald-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-500/25 border-emerald-400/30'
+              }`}
+            >
+              <span>
+                {ghostCoach
+                  ? (lang === 'fa' ? 'مشاهده پنل گوست' : 'Enter Ghost Hub')
+                  : (lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub')}
+              </span>
+              <Icon
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                style={{ fontSize: 12 }}
+                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+              />
+            </button>
           </div>
         </div>
       </div>
@@ -492,23 +530,112 @@ export function SettingsSubscriptionCard({ S, open, lang }) {
           </div>
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex items-center justify-end sm:justify-between gap-2">
-          <div className="hidden sm:flex items-center gap-1.5 overflow-hidden text-[11px] font-bold">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[var(--label-2)] border border-black/5 dark:border-white/10">
+        <div className="mt-3.5 pt-3 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[var(--label-2)] border border-black/5 dark:border-white/10 shrink-0 shadow-2xs">
               <Icon name="sparkles" style={{ fontSize: 11, color: tier.color }} />
               <span>{sub.tier === 'premium' ? (lang === 'fa' ? 'پریمیوم نامحدود' : 'Premium VIP') : sub.tier === 'plus' ? (lang === 'fa' ? 'امکانات پلاس' : 'Plus Tier') : (lang === 'fa' ? 'ارتقا به پلاس' : 'Upgrade')}</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[var(--label-2)] border border-black/5 dark:border-white/10">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[var(--label-2)] border border-black/5 dark:border-white/10 shrink-0 shadow-2xs">
+              <Icon name="checkCircle" style={{ fontSize: 11 }} />
               <span>{sub.autoRenew ? (lang === 'fa' ? 'تمدید خودکار فعال' : 'Auto-renew ON') : (lang === 'fa' ? 'تمدید دستی' : 'Manual')}</span>
             </span>
           </div>
 
-          <div
-            className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-xl text-white font-extrabold text-[11.5px] shadow-sm shrink-0 transition-transform active:scale-95"
-            style={{ background: tier.color }}
-          >
-            <span>{lang === 'fa' ? (sub.tier === 'basic' ? 'خرید اشتراک' : 'مدیریت اشتراک') : (sub.tier === 'basic' ? 'Upgrade' : 'Manage')}</span>
-            <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
+          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
+            
+
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation()
+                open('subscription')
+              }}
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl text-white font-black text-xs sm:text-[13px] border border-white/20 transition-all active:scale-95 cursor-pointer group/btn"
+              style={{
+                background: `linear-gradient(135deg, ${tier.color} 0%, color-mix(in srgb, ${tier.color} 80%, black) 100%)`,
+                boxShadow: `0 4px 14px -2px ${tier.color}55`,
+              }}
+            >
+              <span>{lang === 'fa' ? (sub.tier === 'basic' ? 'خرید اشتراک' : 'مدیریت اشتراک') : (sub.tier === 'basic' ? 'Upgrade' : 'Manage')}</span>
+              <Icon
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                style={{ fontSize: 12 }}
+                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function SettingsReferralCard({ open, lang }) {
+  return (
+    <div className="mb-4">
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => open('referral')}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('referral') } }}
+        className="w-full text-start p-4 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-amber-500/25 dark:border-amber-400/20 shadow-sm cursor-pointer bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-transparent dark:from-amber-500/15 dark:via-orange-500/10 dark:to-transparent"
+      >
+        <div className="pointer-events-none absolute -top-10 -end-10 w-36 h-36 rounded-full blur-2xl opacity-40 bg-amber-400/30" />
+
+        <div className="flex items-center justify-between gap-3 relative z-10">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="shrink-0 p-1 rounded-2xl bg-white/70 dark:bg-black/20 backdrop-blur-xs border border-amber-500/20 shadow-xs">
+              <ReferralGift3dSvg size={44} idPrefix="settingsReferralCard" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[16px] font-extrabold text-[var(--label)] truncate">
+                  {lang === 'fa' ? 'دعوت از دوستان و دریافت پاداش' : 'Refer Friends & Earn Rewards'}
+                </span>
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 shrink-0 border border-amber-500/30">
+                  {lang === 'fa' ? '۲۰٪ تخفیف + توکن هدیه' : '20% OFF + Token'}
+                </span>
+              </div>
+              <div className="text-[11.5px] text-[var(--label-2)] truncate mt-0.5 font-medium">
+                {lang === 'fa'
+                  ? '۲۰٪ تخفیف اولین اشتراک برای دوستان شما + توکن پاداش پلن برای شما'
+                  : '20% discount on first plan for friends + reward tokens for you'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-3.5 pt-3 border-t border-amber-500/15 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 relative z-10">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-amber-800 dark:text-amber-200 border border-amber-500/20 shrink-0 shadow-2xs">
+              <Icon name="star" size={12} className="text-amber-500" />
+              <span>{lang === 'fa' ? 'هر دعوت = ۱ توکن' : '1 Invite = 1 Token'}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-orange-800 dark:text-orange-200 border border-orange-500/20 shrink-0 shadow-2xs">
+              <Icon name="sparkles" size={12} className="text-orange-500" />
+              <span>{lang === 'fa' ? 'اشتراک رایگان' : 'Free Pass'}</span>
+            </span>
+          </div>
+
+          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
+            
+
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation()
+                open('referral')
+              }}
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-400 to-amber-500 hover:from-amber-400 hover:to-orange-300 text-stone-950 font-black text-xs sm:text-[13px] shadow-md shadow-amber-500/25 dark:shadow-amber-500/15 border border-amber-300/40 transition-all active:scale-95 cursor-pointer group/btn"
+            >
+              <span>{lang === 'fa' ? 'مشاهده و کپی لینک' : 'View & Share'}</span>
+              <Icon
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                style={{ fontSize: 12 }}
+                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+              />
+            </button>
           </div>
         </div>
       </div>

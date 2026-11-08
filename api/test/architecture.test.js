@@ -35,6 +35,7 @@ const FS_ALLOWLIST = new Map([
   ['modules/coach/adapters/claude.js', { readOnly: true, why: 'reads its own package.json for the CLI version — rule 1' }],
   ['modules/coach/adapters/spawn.js', { readOnly: true, why: 'reads /etc/passwd for the uid the runtime drops to — the system, not instance state' }],
   ['modules/diet/templates-store.js', { readOnly: true, why: 'existsSync in the seed-on-first-read branch; the bytes go through store/document.js' }],
+  ['modules/supplements/stacks-store.js', { readOnly: true, why: 'existsSync in the seed-on-first-read branch; the bytes go through store/document.js' }],
   ['modules/coach/handle.js', { readOnly: true, why: 'reads DATA/secret, the boot key — the same read kernel/boot-secrets.js wraps, and one a later pass can fold' }],
   ['modules/assistant/rag/reader-state.js', { readOnly: true, why: 'reads a state file handed to it by path — store/state.js is where that read would move' }],
   ['modules/health/store.js', { readOnly: false, why: 'the privacy erase answers (un)purged from existsSync + unlinkSync — the documented exception' }],

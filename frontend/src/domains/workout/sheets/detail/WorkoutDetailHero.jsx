@@ -1,63 +1,103 @@
 import Icon from '@shared/ui/Icon.jsx'
 import { fmtDate, fmtNum } from '@shared/lib/i18n/format.js'
 import { t } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-export function WorkoutDetailHero({ w, st, dur, totalSets, routineGlyph, isFa, qualityEval }) {
+export function WorkoutDetailHero({ w = {}, st = {}, dur, totalSets, routineGlyph, isFa, qualityEval = {} }) {
+  const rawVol = Number.isFinite(w.vol) ? w.vol : (Number.isFinite(w.v) ? w.v : 0)
+  const volFormatted = rawVol > 0 ? (isFa ? toPersianDigits(fmtNum(rawVol)) : fmtNum(rawVol)) : null
+
   return (
-    <div className="card card-activity wd-hero-card" style={{ marginBottom: 4 }}>
-      <div className="row between wd-hero-top" style={{ alignItems: 'flex-start', marginBottom: 14 }}>
-        <div className="row" style={{ gap: 12, alignItems: 'center', minWidth: 0 }}>
-          <span className="card-icon-squircle blue wd-hero-squircle">
+    <div className="card card-activity wd-hero-card mb-3 p-4 sm:p-5 relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-sm">
+      <div className="flex items-start justify-between gap-3 mb-3.5">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <span className="card-icon-squircle blue wd-hero-squircle w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 text-xl sm:text-2xl shadow-xs">
             <Icon name={routineGlyph || 'dumbbell'} />
           </span>
-          <div style={{ minWidth: 0 }}>
-            <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1.25 }}>{w.name}</h3>
-            <div className="dim small" style={{ marginTop: 3, fontSize: 13, color: 'var(--label-2)' }}>
-              {[fmtDate(w.d, true), ...(w.bw ? [fmtNum(w.bw) + ' ' + st.unit] : [])].join(' · ')}
+          <div className="min-w-0 flex-1">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug tracking-tight break-words m-0">
+              {w.name}
+            </h3>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-1.5">
+              <span>{fmtDate(w.d, true)}</span>
+              {w.bw && (
+                <>
+                  <span className="text-slate-300 dark:text-slate-600">·</span>
+                  <span>{isFa ? toPersianDigits(fmtNum(w.bw)) : fmtNum(w.bw)} {st.unit}</span>
+                </>
+              )}
             </div>
           </div>
         </div>
         {w.prs && w.prs.length > 0 && (
-          <span className="pr wd-pr-badge" style={{ flexShrink: 0, padding: '4px 10px', borderRadius: 9999 }}>
-            <Icon name="trophy" />{w.prs.length} PR
+          <span className="pr wd-pr-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 self-start mt-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/40 dark:border-amber-700/40 shadow-xs">
+            <Icon name="trophy" size={13} />
+            <span>{isFa ? toPersianDigits(w.prs.length) : w.prs.length} PR</span>
           </span>
         )}
       </div>
 
       {/* 4 Metric Tiles: Duration, Volume, Sets, Quality/Score */}
-      <div className="wd-stat-tiles-grid">
-        <div className="wd-stat-tile">
-          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
-            <Icon name="stopwatch" style={{ fontSize: 13, color: 'var(--blue)' }} />
-            <span>{t('Duration')}</span>
+      <div className="wd-stat-tiles-grid grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 mt-3">
+        <div className="wd-stat-tile p-2.5 sm:p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/5 flex flex-col justify-between gap-1.5 min-w-0 min-h-[70px]">
+          <div className="wd-tile-lbl flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <Icon name="stopwatch" className="text-blue-500 shrink-0" size={13} />
+            <span className="truncate">{t('Duration')}</span>
           </div>
-          <div className="wd-tile-val">{dur || '—'}</div>
+          <div className="wd-tile-val text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 leading-tight break-words min-w-0" title={dur || '—'}>
+            {dur || '—'}
+          </div>
         </div>
 
-        <div className="wd-stat-tile">
-          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
-            <Icon name="dumbbell" style={{ fontSize: 13, color: 'var(--acc)' }} />
-            <span>{t('Volume')}</span>
+        <div className="wd-stat-tile p-2.5 sm:p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/5 flex flex-col justify-between gap-1.5 min-w-0 min-h-[70px]">
+          <div className="wd-tile-lbl flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <Icon name="activity" className="text-amber-500 shrink-0" size={13} />
+            <span className="truncate">{t('Volume')}</span>
           </div>
-          <div className="wd-tile-val">{fmtNum(w.vol)} <span className="wd-tile-unit">{st.unit}</span></div>
+          <div className="wd-tile-val flex flex-wrap items-baseline gap-x-1 gap-y-0.5 min-w-0 leading-tight">
+            {volFormatted ? (
+              <>
+                <span className="text-[14px] sm:text-[16px] font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                  {volFormatted}
+                </span>
+                <span className="wd-tile-unit text-[10.5px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {st.unit}
+                </span>
+              </>
+            ) : (
+              <span className="text-slate-400 text-sm">—</span>
+            )}
+          </div>
         </div>
 
-        <div className="wd-stat-tile">
-          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
-            <Icon name="check" style={{ fontSize: 13, color: 'var(--green)' }} />
-            <span>{t('Sets')}</span>
+        <div className="wd-stat-tile p-2.5 sm:p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/5 flex flex-col justify-between gap-1.5 min-w-0 min-h-[70px]">
+          <div className="wd-tile-lbl flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <Icon name="check" className="text-emerald-500 shrink-0" size={13} />
+            <span className="truncate">{t('Sets')}</span>
           </div>
-          <div className="wd-tile-val">{totalSets}</div>
+          <div className="wd-tile-val text-[15px] sm:text-[17px] font-extrabold text-slate-900 dark:text-slate-100 min-w-0 leading-tight">
+            {totalSets ? (isFa ? toPersianDigits(totalSets) : fmtNum(totalSets)) : '—'}
+          </div>
         </div>
 
-        <div className="wd-stat-tile wd-stat-score-tile">
-          <div className="wd-tile-lbl row" style={{ gap: 5, alignItems: 'center' }}>
-            <Icon name="sparkles" style={{ fontSize: 13, color: '#f59e0b' }} />
-            <span>{isFa ? 'امتیاز و کیفیت' : t('Score')}</span>
+        <div className="wd-stat-tile wd-stat-score-tile p-2.5 sm:p-3 rounded-xl bg-gradient-to-br from-slate-50/70 to-amber-50/40 dark:from-slate-800/40 dark:to-amber-950/20 border border-amber-300/30 dark:border-amber-700/30 flex flex-col justify-between gap-1.5 min-w-0 min-h-[70px]">
+          <div className="wd-tile-lbl flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-amber-700 dark:text-amber-400">
+            <Icon name="sparkles" className="text-amber-500 shrink-0" size={13} />
+            <span className="truncate">{isFa ? 'امتیاز و کیفیت' : t('Score')}</span>
           </div>
-          <div className="wd-tile-val wd-score-tile-val">
-            <span>{qualityEval.scoreFormatted}</span>
-            <span className="wd-tile-sub-score">/۱۰</span>
+          <div className="wd-tile-val wd-score-tile-val flex items-baseline gap-1 min-w-0 leading-tight">
+            {qualityEval.scoreFormatted ? (
+              <>
+                <span className="text-[15px] sm:text-[17px] font-extrabold text-amber-600 dark:text-amber-400 tracking-tight">
+                  {isFa ? toPersianDigits(qualityEval.scoreFormatted) : qualityEval.scoreFormatted}
+                </span>
+                <span className="wd-tile-sub-score text-[10.5px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500">
+                  {isFa ? 'از ۱۰' : '/10'}
+                </span>
+              </>
+            ) : (
+              <span className="text-slate-400 text-sm">—</span>
+            )}
           </div>
         </div>
       </div>

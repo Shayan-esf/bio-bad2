@@ -44,11 +44,20 @@ const buttonByText = text =>
   [...host.querySelectorAll('button')].find(b => b.textContent.includes(text))
 
 describe('SupplementStacksTab', () => {
-  it('copies a stack protocol without crashing', () => {
+  it('copies a stack protocol without crashing', async () => {
     const { toast } = render()
 
-    expect(() => act(() => buttonByText('کپی پروتکل').click())).not.toThrow()
+    await act(async () => buttonByText('کپی پروتکل').click())
     expect(toast).toHaveBeenCalledWith(expect.stringContaining('کپی شد'))
+  })
+
+  it('reports a blocked clipboard instead of claiming success', async () => {
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'))
+    const { toast } = render()
+
+    await act(async () => buttonByText('کپی پروتکل').click())
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('ممکن نشد'))
+    expect(toast).not.toHaveBeenCalledWith(expect.stringContaining('کپی شد'))
   })
 
   it('opens the assign modal for the stack', () => {

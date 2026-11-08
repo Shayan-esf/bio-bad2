@@ -1,6 +1,11 @@
 import { useState, useMemo } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
+import DossierChipRail from '@domains/coaching/components/ui/DossierChipRail.jsx'
+import DossierEmptyState from '@domains/coaching/components/ui/DossierEmptyState.jsx'
+import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import {
   SUPPLEMENT_CATALOG,
   SUPPLEMENT_CATEGORIES,
@@ -11,10 +16,16 @@ import {
 } from '../../../nutrition/lib/supplements/supplement-catalog.js'
 import SupplementEditModal from './SupplementEditModal.jsx'
 
+const EASE = [0.22, 1, 0.36, 1]
+const iconBtn =
+  'grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label-3)] transition-colors active:scale-[0.96]'
+
 export default function CoachSupplementStudio({
   supplements = [],
   onChangeSupplements,
   traineeName = '',
+  bankStacks = [],
+  onSaveStackToBank,
   toast = () => {},
 }) {
   const [searchQuery, setSearchQuery] = useState('')
@@ -24,6 +35,7 @@ export default function CoachSupplementStudio({
   const [editingIndex, setEditingIndex] = useState(-1)
   const [isCopiedWhatsApp, setIsCopiedWhatsApp] = useState(false)
   const [showCatalogDrawer, setShowCatalogDrawer] = useState(false)
+  const reduce = useReducedMotion()
 
   // Filter catalog
   const filteredCatalog = useMemo(() => {
@@ -34,6 +46,32 @@ export default function CoachSupplementStudio({
   const interactions = useMemo(() => {
     return detectSupplementInteractions(supplements)
   }, [supplements])
+
+  // The coach's saved protocols ride the same 1-click rail as the standard biopad stacks
+  const stackChips = useMemo(
+    () => [
+      ...SUPPLEMENT_STACKS.map(stack => ({
+        key: `std_${stack.id}`,
+        label: stack.name,
+        hint: stack.target,
+        count: stack.supplements.length,
+        isCoach: false,
+        ref: stack,
+      })),
+      ...(bankStacks || []).map(record => {
+        const items = record.payload?.supplements || []
+        return {
+          key: record.id,
+          label: record.title,
+          hint: record.subtitle || 'استک شخصی شما',
+          count: items.length,
+          isCoach: true,
+          ref: { id: record.id, name: record.title, target: 'استک ذخیره‌شدهٔ خودتان', supplements: items },
+        }
+      }),
+    ],
+    [bankStacks]
+  )
 
   // Handlers
   const handleAddFromCatalog = item => {
@@ -139,369 +177,372 @@ export default function CoachSupplementStudio({
   }
 
   return (
-    <div className="space-y-4">
-      {/* 1. Header Toolbar */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3.5">
-        <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3 flex-wrap gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center font-black text-sm shadow-2xs">
-              <Icon name="bolt" size={17} />
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-black text-[var(--label)] m-0 flex items-center gap-2">
-                <span>استودیو تخصصی تجویز مکمل‌های ورزشی</span>
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[10.5px] font-mono">
-                  {toPersianDigits(supplements.length)} مکمل فعال
-                </span>
-              </h3>
-              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
-                طراحی سریع نسخه دارویی و ارگوژنیک با دوز، زمان و روش جذب بهینه
-              </p>
-            </div>
-          </div>
-
-          {/* Quick Action Buttons */}
-          <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex min-w-0 flex-col gap-3">
+      <DossierCard
+        icon="pill"
+        tone="amber"
+        title="استودیو تخصصی تجویز مکمل‌های ورزشی"
+        subtitle="نسخه دارویی و ارگوژنیک با دوز، زمان و روش جذب بهینه"
+        status={<StatusPill tone="amber">{toPersianDigits(supplements.length)} مکمل فعال</StatusPill>}
+        delay={0.04}
+        actions={
+          <>
             <button
               type="button"
               onClick={handleExportWhatsApp}
               disabled={supplements.length === 0}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                isCopiedWhatsApp
-                  ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed'
-              }`}
               title="کپی متن نسخه برای ارسال مستقیم در واتساپ"
-            >
-              <Icon name="clipboard" size={13} />
-              <span>{isCopiedWhatsApp ? '✓ کپی شد' : 'خروجی واتساپ'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowCatalogDrawer(v => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-black transition-all cursor-pointer ${
-                showCatalogDrawer
-                  ? 'bg-amber-600 text-white border-amber-600'
-                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/25'
+              className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-[12px] font-extrabold transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
+                isCopiedWhatsApp
+                  ? 'border-[var(--green)] bg-[var(--green)] text-[#08130c]'
+                  : 'border-[var(--green)]/30 bg-[var(--green)]/10 text-[var(--green)]'
               }`}
             >
-              <Icon name="sparkles" size={13} />
-              <span>{showCatalogDrawer ? 'بستن بانک مکمل' : 'بانک ۶۹ مکمل علمی'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleOpenAddNew}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--surface-2)] text-[var(--label)] border border-[var(--sep)] hover:bg-black/5 dark:hover:bg-white/5 text-xs font-bold cursor-pointer transition-colors"
-            >
-              <Icon name="plus" size={13} />
-              <span>افزودن مکمل سفارشی</span>
+              <Icon name={isCopiedWhatsApp ? 'check' : 'whatsapp'} size={14} />
+              <span className="whitespace-nowrap">{isCopiedWhatsApp ? 'کپی شد' : 'خروجی واتساپ'}</span>
             </button>
 
             {supplements.length > 0 && (
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 cursor-pointer transition-colors"
                 title="پاکسازی کامل نسخه"
+                aria-label="پاکسازی کامل نسخه مکمل"
+                className={`${iconBtn} hover:border-[var(--red)]/40 hover:text-[var(--red)]`}
               >
-                <Icon name="trash" size={13} />
+                <Icon name="trash" size={15} />
               </button>
             )}
-          </div>
+          </>
+        }
+      >
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setShowCatalogDrawer(v => !v)}
+            aria-expanded={showCatalogDrawer}
+            className={`inline-flex min-h-12 min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-[12.5px] font-black transition-colors active:scale-[0.98] ${
+              showCatalogDrawer
+                ? 'border-[var(--amber)] bg-[var(--amber)] text-[#20160a]'
+                : 'border-[var(--amber)]/35 bg-[var(--amber)]/12 text-[var(--amber)]'
+            }`}
+          >
+            <Icon name={showCatalogDrawer ? 'chevronUp' : 'sparkles'} size={15} />
+            <span className="whitespace-nowrap">{showCatalogDrawer ? 'بستن بانک مکمل' : 'بانک ۶۹ مکمل علمی'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenAddNew}
+            className="inline-flex min-h-12 min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[12.5px] font-extrabold text-[var(--label)] transition-colors active:scale-[0.98]"
+          >
+            <Icon name="plus" size={15} />
+            <span className="whitespace-nowrap">افزودن مکمل سفارشی</span>
+          </button>
+
+          {onSaveStackToBank && supplements.length > 0 && (
+            <button
+              type="button"
+              onClick={onSaveStackToBank}
+              title="پروتکل فعلی را در بانک مکمل خودت ذخیره کن"
+              className="inline-flex min-h-12 min-w-[128px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[12.5px] font-extrabold text-[var(--label)] transition-colors active:scale-[0.98]"
+            >
+              <Icon name="bookmark" size={15} className="text-[var(--amber)]" />
+              <span className="whitespace-nowrap">ذخیره در بانک مکمل</span>
+            </button>
+          )}
         </div>
 
-        {/* 1-Click Stacks Bar */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)]">
-            <span className="flex items-center gap-1">
-              <Icon name="activity" size={12} className="text-amber-500" />
-              <span>الگوهای آماده ورزشی (یک‌کلیک برای پرکردن کل استک):</span>
-            </span>
-          </div>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="flex items-center gap-1.5 text-[11px] font-extrabold text-[var(--label-2)]">
+            <Icon name="bolt" size={13} className="shrink-0 text-[var(--amber)]" />
+            الگوهای آماده ورزشی (یک‌کلیک برای پرکردن کل استک)
+          </span>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none snap-x">
-            {SUPPLEMENT_STACKS.map(stack => (
+          <DossierChipRail ariaLabel="الگوهای آماده مکمل">
+            {stackChips.map(chip => (
               <button
-                key={stack.id}
+                key={chip.key}
                 type="button"
-                onClick={() => handleApplyStack(stack)}
-                className="shrink-0 snap-start px-3 py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-amber-500/15 text-[var(--label)] hover:text-amber-700 dark:hover:text-amber-300 border border-[var(--sep)] hover:border-amber-500/30 transition-all text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-2xs"
-                title={stack.target}
+                onClick={() => handleApplyStack(chip.ref)}
+                title={chip.hint}
+                className={`inline-flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-[12px] font-extrabold transition-colors active:scale-[0.97] ${
+                  chip.isCoach
+                    ? 'border-[var(--amber)]/45 bg-[var(--amber)]/12 text-[var(--label)]'
+                    : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
+                }`}
               >
-                <span>{stack.name}</span>
-                <span className="text-[10px] text-[var(--label-3)] font-mono">
-                  ({toPersianDigits(stack.supplements.length)})
+                {chip.isCoach && <Icon name="star" size={12} className="shrink-0 text-[var(--amber)]" />}
+                <span>{chip.label}</span>
+                <span className="text-[10px] font-bold tabular-nums text-[var(--label-3)]">
+                  ({toPersianDigits(chip.count)})
                 </span>
               </button>
             ))}
-          </div>
+          </DossierChipRail>
         </div>
-      </div>
+      </DossierCard>
 
-      {/* 2. Interactive Supplement Bank (Collapsible or visible) */}
       {showCatalogDrawer && (
-        <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-amber-500/30 shadow-md space-y-3.5 animate-[fadeIn_0.15s_ease-out]">
-          <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[var(--sep)]">
-            <div className="flex items-center gap-2">
-              <span className="text-base">💊</span>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-[var(--label)] m-0">
-                  بانک جامع مکمل‌های استاندارد (کلیک کنید تا به نسخه اضافه شود)
-                </h4>
-                <p className="text-[10.5px] text-[var(--label-3)] m-0">
-                  فیلتر بر اساس هدف یا جستجوی مستقیم در میان ۶۹ مکمل استاندارد
-                </p>
-              </div>
-            </div>
-
-            <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
-              {toPersianDigits(filteredCatalog.length)} مورد یافته شد
-            </span>
-          </div>
-
-          {/* Search Bar matching user prompt */}
+        <DossierCard
+          icon="sparkles"
+          tone="amber"
+          title="بانک جامع مکمل‌های استاندارد"
+          subtitle="فیلتر بر اساس هدف یا جستجو در میان ۶۹ مکمل استاندارد؛ با یک ضربه به نسخه اضافه می‌شود"
+          status={<StatusPill tone="amber">{toPersianDigits(filteredCatalog.length)} مورد یافته شد</StatusPill>}
+        >
           <div className="relative">
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="مکمل مد نظر خود را جست و جو نمایید!"
-              className="w-full ps-9 pe-3 py-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] font-bold focus:outline-none focus:border-amber-500 transition-colors placeholder:text-[var(--label-3)]"
+              aria-label="جستجو در بانک مکمل‌ها"
+              className="min-h-12 w-full min-w-0 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] ps-10 pe-12 text-[16px] font-bold text-[var(--label)] transition-colors placeholder:font-medium placeholder:text-[var(--label-4)] focus:border-[var(--amber)] focus:outline-none sm:text-[12.5px]"
             />
             <Icon
-              name="search"
-              size={14}
-              className="absolute start-3 top-1/2 -translate-y-1/2 text-[var(--label-3)]"
+              name="magnifier"
+              size={16}
+              className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--label-3)]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute end-3 top-1/2 -translate-y-1/2 text-xs text-[var(--label-3)] hover:text-[var(--label)]"
+                aria-label="پاک کردن جستجو"
+                className="absolute end-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-[var(--label-3)] transition-colors hover:bg-[var(--surface-3)] hover:text-[var(--label)]"
               >
-                ✕
+                <Icon name="xmark" size={14} />
               </button>
             )}
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none snap-x">
-            {SUPPLEMENT_CATEGORIES.map(cat => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`shrink-0 snap-start px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                  selectedCategory === cat.id
-                    ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
-                    : 'bg-[var(--surface-2)] text-[var(--label-2)] border-[var(--sep)] hover:text-[var(--label)]'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
+          <DossierChipRail ariaLabel="دسته‌بندی مکمل‌ها">
+            {SUPPLEMENT_CATEGORIES.map(cat => {
+              const active = selectedCategory === cat.id
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  aria-pressed={active}
+                  className={`inline-flex min-h-11 shrink-0 snap-start cursor-pointer items-center whitespace-nowrap rounded-xl border px-3 text-[11.5px] font-extrabold transition-colors active:scale-[0.97] ${
+                    active
+                      ? 'border-[var(--amber)] bg-[var(--amber)] text-[#20160a]'
+                      : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              )
+            })}
+          </DossierChipRail>
 
-          {/* Catalog Items Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-72 overflow-y-auto pe-1 scrollbar-thin">
-            {filteredCatalog.map(item => (
-              <div
-                key={item.id}
-                className="p-2.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] hover:border-amber-500/40 hover:bg-amber-500/5 transition-all flex flex-col justify-between gap-2 group text-start"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="font-extrabold text-xs text-[var(--label)] truncate">
+          {filteredCatalog.length === 0 ? (
+            <DossierEmptyState
+              icon="magnifier"
+              title="مکملی با این جستجو پیدا نشد"
+              hint="عبارت دیگری را امتحان کنید یا دسته‌بندی را روی «همه» بگذارید."
+              action={
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('')
+                    setSelectedCategory('all')
+                  }}
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[12px] font-extrabold text-[var(--label)] transition-colors active:scale-[0.98]"
+                >
+                  <Icon name="reset" size={14} />
+                  پاک کردن جستجو و فیلتر
+                </button>
+              }
+            />
+          ) : (
+            <div className="scrollbar-thin grid max-h-[340px] grid-cols-1 gap-2 overflow-y-auto pe-1 min-[420px]:grid-cols-2 lg:grid-cols-3">
+              {filteredCatalog.map((item, idx) => (
+                <motion.div
+                  key={item.id}
+                  initial={reduce ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.22, delay: reduce ? 0 : Math.min(idx, 8) * 0.02, ease: EASE }}
+                  className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="line-clamp-2 min-w-0 text-[12px] font-black leading-5 text-[var(--label)]">
                       {item.name}
                     </span>
-                    <span className="text-[9.5px] px-1.5 py-0.5 rounded-md bg-[var(--surface)] text-amber-600 dark:text-amber-400 border border-[var(--sep)] font-bold shrink-0">
-                      {item.tag || 'ورزشی'}
-                    </span>
+                    <StatusPill tone="amber">{item.tag || 'ورزشی'}</StatusPill>
                   </div>
-                  <div className="text-[10px] text-[var(--label-3)] mt-1 font-mono line-clamp-1">
-                    دوز: {item.defaultDosage}
-                  </div>
-                  <div className="text-[10px] text-[var(--label-3)] font-mono line-clamp-1">
-                    زمان: {item.defaultTiming}
-                  </div>
-                </div>
 
-                <div className="flex items-center justify-between pt-1 border-t border-[var(--sep)]">
-                  <span className="text-[9.5px] text-[var(--label-3)] truncate max-w-[140px]">
-                    {item.defaultMethod}
-                  </span>
+                  <dl className="m-0 flex min-w-0 flex-col gap-1 text-[10.5px]">
+                    <div className="flex items-baseline gap-1">
+                      <dt className="shrink-0 font-bold text-[var(--label-3)]">دوز:</dt>
+                      <dd className="m-0 min-w-0 truncate font-extrabold text-[var(--amber)]">{item.defaultDosage}</dd>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <dt className="shrink-0 font-bold text-[var(--label-3)]">زمان:</dt>
+                      <dd className="m-0 min-w-0 truncate font-semibold text-[var(--label-2)]">{item.defaultTiming}</dd>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <dt className="shrink-0 font-bold text-[var(--label-3)]">روش:</dt>
+                      <dd className="m-0 min-w-0 truncate font-semibold text-[var(--label-3)]">{item.defaultMethod}</dd>
+                    </div>
+                  </dl>
+
                   <button
                     type="button"
                     onClick={() => handleAddFromCatalog(item)}
-                    className="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 font-bold text-[10.5px] cursor-pointer transition-colors flex items-center gap-1 shrink-0"
+                    className="mt-auto inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/12 text-[12px] font-black text-[var(--amber)] transition-colors active:scale-[0.98]"
                   >
-                    <span>+</span>
-                    <span>افزودن</span>
+                    <Icon name="plus" size={14} />
+                    افزودن به نسخه
                   </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </DossierCard>
       )}
 
-      {/* 3. Trainee's Prescribed Supplements List */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs space-y-3">
-        <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2.5">
-          <span className="text-xs font-bold text-[var(--label)]">
-            لیست مکمل‌های تجویزی در نسخه «{traineeName || 'شاگرد'}»:
-          </span>
-          <span className="text-[11px] text-[var(--label-3)] font-mono">
-            {toPersianDigits(supplements.length)} قلم
-          </span>
-        </div>
-
-        {/* Clinical Advisory Warnings for Coach */}
+      <DossierCard
+        icon="clipboard"
+        title={`لیست مکمل‌های تجویزی در نسخه «${traineeName || 'شاگرد'}»`}
+        subtitle="دوز، زمان‌بندی و روش جذب هر قلم؛ تداخل‌های علمی پیش از ارسال بررسی می‌شوند"
+        status={<StatusPill>{toPersianDigits(supplements.length)} قلم</StatusPill>}
+        delay={0.08}
+      >
         {interactions.length > 0 && (
-          <div className="space-y-2">
-            {interactions.map(w => (
-              <div
-                key={w.id}
-                className={`p-3 rounded-2xl border flex items-start gap-2.5 text-start ${
-                  w.type === 'warning'
-                    ? 'bg-amber-500/10 border-amber-500/25 text-amber-800 dark:text-amber-300'
-                    : 'bg-blue-500/10 border-blue-500/25 text-blue-800 dark:text-blue-300'
-                }`}
-              >
-                <span className="text-sm shrink-0 mt-0.5">
-                  {w.type === 'warning' ? '⚠️' : '💡'}
-                </span>
-                <div className="min-w-0 space-y-0.5">
-                  <div className="text-[11.5px] font-black">
-                    {w.title}
+          <div className="flex flex-col gap-2">
+            {interactions.map(w => {
+              const warn = w.type === 'warning'
+              return (
+                <div
+                  key={w.id}
+                  className={`flex items-start gap-2.5 rounded-xl border p-2.5 ${
+                    warn ? 'border-[var(--amber)]/30 bg-[var(--amber)]/10' : 'border-[var(--blue)]/30 bg-[var(--blue)]/10'
+                  }`}
+                >
+                  <span
+                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
+                      warn ? 'bg-[var(--amber)]/18 text-[var(--amber)]' : 'bg-[var(--blue)]/18 text-[var(--blue)]'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <Icon name={warn ? 'warning' : 'info'} size={15} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[11.5px] font-black leading-5 text-[var(--label)]">{w.title}</div>
+                    <p className="m-0 mt-0.5 text-[10.5px] font-semibold leading-5 text-[var(--label-2)]">{w.message}</p>
                   </div>
-                  <p className="text-[10.5px] text-[var(--label-2)] m-0 leading-relaxed">
-                    {w.message}
-                  </p>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
 
         {supplements.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl border border-dashed border-[var(--sep)] bg-[var(--surface-2)]/50 space-y-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto text-xl">
-              💊
-            </div>
-            <div className="font-bold text-xs text-[var(--label)]">
-              هنوز مکملی برای این شاگرد تجویز نشده است.
-            </div>
-            <p className="text-[11px] text-[var(--label-3)] max-w-sm mx-auto">
-              می‌توانید با دکمه «بانک ۶۹ مکمل علمی» یا استک‌های آماده ورزشی، پروتکل اختصاصی مکمل را در چند ثانیه تنظیم کنید.
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowCatalogDrawer(true)}
-              className="px-4 py-1.5 rounded-xl bg-amber-600 text-white font-black text-xs cursor-pointer shadow-xs hover:bg-amber-500 transition-colors inline-flex items-center gap-1.5"
-            >
-              <Icon name="sparkles" size={13} />
-              <span>انتخاب از بانک مکمل‌ها</span>
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {supplements.map((sup, idx) => (
-              <div
-                key={sup.id || idx}
-                className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] hover:border-amber-500/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-start"
+          <DossierEmptyState
+            icon="pill"
+            title="هنوز مکملی برای این شاگرد تجویز نشده است."
+            hint="می‌توانید با دکمه «بانک ۶۹ مکمل علمی» یا استک‌های آماده ورزشی، پروتکل اختصاصی مکمل را در چند ثانیه تنظیم کنید."
+            action={
+              <button
+                type="button"
+                onClick={() => setShowCatalogDrawer(true)}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--amber)] px-4 text-[12px] font-black text-[#20160a] transition-transform active:scale-[0.98]"
               >
-                {/* Info Block */}
-                <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center font-black text-xs shrink-0 border border-amber-500/20 mt-0.5 sm:mt-0">
+                <Icon name="sparkles" size={14} />
+                انتخاب از بانک مکمل‌ها
+              </button>
+            }
+          />
+        ) : (
+          <div className="flex flex-col gap-2">
+            {supplements.map((sup, idx) => (
+              <motion.article
+                key={sup.id || idx}
+                initial={reduce ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduce ? 0 : 0.26, delay: reduce ? 0 : Math.min(idx, 6) * 0.035, ease: EASE }}
+                className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5 sm:p-3"
+              >
+                <div className="flex items-start gap-2.5">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-[var(--amber)]/25 bg-[var(--amber)]/12 text-[12px] font-black tabular-nums text-[var(--amber)]">
                     {toPersianDigits(idx + 1)}
-                  </div>
+                  </span>
 
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-black text-xs sm:text-sm text-[var(--label)]">
-                        {sup.name}
-                      </span>
-                      {sup.scheduleDays === 'workout_days' && (
-                        <span className="text-[9.5px] px-1.5 py-0.5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400 font-bold border border-purple-500/20">
-                          روزهای تمرین
-                        </span>
-                      )}
-                      {sup.scheduleDays === 'rest_days' && (
-                        <span className="text-[9.5px] px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold border border-blue-500/20">
-                          روزهای استراحت
-                        </span>
-                      )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="min-w-0 text-[13px] font-black leading-5 text-[var(--label)]">{sup.name}</span>
+                      {sup.scheduleDays === 'workout_days' && <StatusPill tone="accent">روزهای تمرین</StatusPill>}
+                      {sup.scheduleDays === 'rest_days' && <StatusPill>روزهای استراحت</StatusPill>}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px] text-[var(--label-2)] font-mono">
-                      <div className="flex items-center gap-1 truncate">
-                        <span className="font-bold text-[var(--label-3)]">مقدار مصرف:</span>
-                        <span className="font-black text-amber-600 dark:text-amber-400">
+                    <dl className="m-0 mt-1.5 grid grid-cols-1 gap-1 min-[420px]:grid-cols-3 min-[420px]:gap-2">
+                      <div className="flex min-w-0 items-baseline gap-1">
+                        <dt className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">مقدار مصرف:</dt>
+                        <dd className="m-0 min-w-0 truncate text-[11px] font-black text-[var(--amber)]">
                           {sup.dosage || 'استاندارد'}
-                        </span>
+                        </dd>
                       </div>
-
-                      <div className="flex items-center gap-1 truncate">
-                        <span className="font-bold text-[var(--label-3)]">زمان مصرف:</span>
-                        <span className="font-semibold text-[var(--label)]">
+                      <div className="flex min-w-0 items-baseline gap-1">
+                        <dt className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">زمان مصرف:</dt>
+                        <dd className="m-0 min-w-0 truncate text-[11px] font-bold text-[var(--label)]">
                           {sup.timing || 'نامشخص'}
-                        </span>
+                        </dd>
                       </div>
-
-                      <div className="flex items-center gap-1 truncate">
-                        <span className="font-bold text-[var(--label-3)]">نحوه مصرف:</span>
-                        <span className="text-[var(--label-2)] truncate">
+                      <div className="flex min-w-0 items-baseline gap-1">
+                        <dt className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">نحوه مصرف:</dt>
+                        <dd className="m-0 min-w-0 truncate text-[11px] font-semibold text-[var(--label-2)]">
                           {sup.method || 'همراه با آب'}
-                        </span>
+                        </dd>
                       </div>
-                    </div>
+                    </dl>
 
                     {sup.notes && (
-                      <div className="text-[10px] text-amber-700 dark:text-amber-400/90 bg-amber-500/10 px-2 py-0.5 rounded-md inline-block">
+                      <p className="m-0 mt-1.5 rounded-lg border border-[var(--amber)]/25 bg-[var(--amber)]/10 px-2 py-1 text-[10.5px] font-bold leading-4 text-[var(--label-2)]">
                         نکته مربی: {sup.notes}
-                      </div>
+                      </p>
                     )}
                   </div>
                 </div>
 
-                {/* Operations Toolbar */}
-                <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--sep)]">
+                <div className="flex items-center gap-1.5 border-t border-[var(--sep)] pt-2.5">
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(sup, idx)}
-                    className="px-2.5 py-1.5 rounded-xl bg-[var(--surface)] hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-[var(--sep)] hover:border-amber-500/30 text-xs font-bold cursor-pointer transition-colors flex items-center gap-1"
                     title="ویرایش تخصصی مکمل"
+                    className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[12px] font-extrabold text-[var(--label)] transition-colors active:scale-[0.98]"
                   >
-                    <Icon name="pencil" size={12} />
-                    <span>ویرایش</span>
+                    <Icon name="pencil" size={14} className="text-[var(--amber)]" />
+                    ویرایش
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleDuplicate(sup, idx)}
-                    className="p-1.5 rounded-xl bg-[var(--surface)] hover:bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-[var(--sep)] text-xs font-bold cursor-pointer transition-colors"
                     title="تکثیر مکمل"
+                    aria-label={`تکثیر ${sup.name}`}
+                    className={`${iconBtn} hover:border-[var(--blue)]/40 hover:text-[var(--blue)]`}
                   >
-                    <Icon name="copy" size={12} />
+                    <Icon name="copy" size={15} />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleRemove(idx)}
-                    className="p-1.5 rounded-xl bg-[var(--surface)] hover:bg-rose-500/15 text-rose-500 border border-[var(--sep)] text-xs font-bold cursor-pointer transition-colors"
                     title="حذف مکمل"
+                    aria-label={`حذف ${sup.name}`}
+                    className={`${iconBtn} hover:border-[var(--red)]/40 hover:text-[var(--red)]`}
                   >
-                    <Icon name="trash" size={12} />
+                    <Icon name="trash" size={15} />
                   </button>
                 </div>
-              </div>
+              </motion.article>
             ))}
           </div>
         )}
-      </div>
+      </DossierCard>
 
       {/* 4. Edit / Add Modal */}
       <SupplementEditModal

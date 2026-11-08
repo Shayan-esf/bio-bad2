@@ -1,6 +1,15 @@
+import { useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import DossierChipRail from '@domains/coaching/components/ui/DossierChipRail.jsx'
 import { checkFoodConflicts } from '../constants/dietary-restrictions.js'
+
+const EASE = [0.22, 1, 0.36, 1]
+const NOTE_CHIPS = ['۴۵ دقیقه قبل تمرین', 'بلافاصله بعد تمرین', 'همراه سالاد و لیموترش', 'بدون روغن و نمک', 'با ۲ لیوان آب', '۱ ساعت قبل خواب']
+
+const iconBtn =
+  'grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-3)] transition-colors active:scale-[0.96]'
 
 export default function MealPlanCard({
   category,
@@ -17,198 +26,241 @@ export default function MealPlanCard({
   onMealNotesChange,
   onAppendMealNote,
 }) {
+  const reduce = useReducedMotion()
+  const [showMore, setShowMore] = useState(false)
+
   const mealTotalKcal = items.reduce((acc, it) => acc + (Number(it.kcal) || 0), 0)
   const mealTotalProtein = items.reduce((acc, it) => acc + (Number(it.protein) || 0), 0)
   const mealTotalCarbs = items.reduce((acc, it) => acc + (Number(it.carbs) || 0), 0)
   const mealTotalFat = items.reduce((acc, it) => acc + (Number(it.fat) || 0), 0)
 
+  const secondary = [
+    { key: 'copy', icon: 'copy', label: 'کپی وعده', title: 'کپی این وعده به سایر روزها یا سایر وعده‌ها', run: () => onCopyMeal(category.key) },
+    { key: 'balance', icon: 'sparkles', label: 'چینش خودکار', title: 'چینش خودکار هوشمند پروتئین و کربو این وعده', run: () => onAutoBalance(category.key) },
+    { key: 'custom', icon: 'pencil', label: 'غذای دستی', title: 'افزودن دستی غذای دلخواه با کالری و ماکروها', run: () => onOpenCustomFood(category.key) },
+  ]
+
   return (
-    <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2.5 flex flex-col justify-between">
-      <div>
-        <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2 mb-2">
-          <div className="flex items-center gap-1.5">
-            <Icon name={category.icon} size={15} className={category.color} />
-            <span className="font-extrabold text-[var(--label)]">{category.label}</span>
-          </div>
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
+      className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-3"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--surface)] ${category.color || 'text-[var(--amber)]'}`} aria-hidden="true">
+          <Icon name={category.icon} size={16} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[12.5px] font-black text-[var(--label)]">{category.label}</span>
+          {mealTotalKcal > 0 && (
+            <span className="block text-[10.5px] font-bold tabular-nums text-[var(--green)]">
+              {toPersianDigits(mealTotalKcal)} kcal
+            </span>
+          )}
+        </span>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {mealTotalKcal > 0 && (
-              <span className="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 me-1">
-                {toPersianDigits(mealTotalKcal)} kcal
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => onCopyMeal(category.key)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/25 text-[10.5px] font-bold cursor-pointer transition-colors"
-              title="کپی این وعده به سایر روزها یا سایر وعده‌ها"
-            >
-              <Icon name="copy" size={11} />
-              <span>کپی وعده</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onAutoBalance(category.key)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-teal-700 dark:text-teal-300 border border-teal-500/25 text-[10.5px] font-bold cursor-pointer transition-colors"
-              title="چینش خودکار هوشمند پروتئین و کربو این وعده"
-            >
-              <span>⚡</span>
-              <span>چینش خودکار</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenFoodPicker(category.key)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[10.5px] font-bold cursor-pointer transition-colors"
-            >
-              <Icon name="plus" size={11} />
-              <span>از بانک غذا</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenCustomFood(category.key)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-[10.5px] font-bold cursor-pointer transition-colors"
-              title="افزودن دستی غذای دلخواه با کالری و ماکروها"
-            >
-              <span>➕</span>
-              <span>غذای دستی</span>
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => onOpenFoodPicker(category.key)}
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--acc)] px-3 text-[11.5px] font-black text-[var(--on-acc)] transition-transform active:scale-[0.97]"
+        >
+          <Icon name="plus" size={14} />
+          از بانک غذا
+        </button>
 
-        {/* Food Items List */}
-        {items.length > 0 ? (
-          <div className="space-y-1.5">
-            {items.map((item, idx) => {
-              const itemConflicts = checkFoodConflicts(item, dietaryRestrictions)
-              return (
-                <div
-                  key={item.id || idx}
-                  className={`flex items-center justify-between text-xs p-2.5 rounded-xl bg-[var(--surface)] border group shadow-2xs ${
-                    itemConflicts.length > 0
-                      ? 'border-amber-500/50 bg-amber-500/5'
-                      : 'border-[var(--sep)]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-base shrink-0">{item.icon || '🍲'}</span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-[var(--label)] truncate">
-                          {item.name}
-                        </span>
+        <button
+          type="button"
+          onClick={() => setShowMore(v => !v)}
+          aria-expanded={showMore}
+          aria-label={`کارهای وعده ${category.label}`}
+          className={`${iconBtn} ${showMore ? '!border-[var(--acc)]/40 !text-[var(--acc)]' : ''}`}
+        >
+          <Icon name="list" size={16} />
+        </button>
+      </div>
+
+      {showMore && (
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduce ? 0 : 0.18, ease: EASE }}
+          className="grid grid-cols-3 gap-1.5"
+        >
+          {secondary.map(action => (
+            <button
+              key={action.key}
+              type="button"
+              title={action.title}
+              onClick={() => {
+                action.run()
+                setShowMore(false)
+              }}
+              className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-1 text-[10.5px] font-extrabold text-[var(--label-2)] transition-colors active:scale-[0.97]"
+            >
+              <Icon name={action.icon} size={15} className="text-[var(--label-3)]" />
+              <span className="truncate">{action.label}</span>
+            </button>
+          ))}
+        </motion.div>
+      )}
+
+      {items.length > 0 ? (
+        <div className="flex flex-col gap-1.5">
+          {items.map((item, idx) => {
+            const itemConflicts = checkFoodConflicts(item, dietaryRestrictions)
+            return (
+              <div
+                key={item.id || idx}
+                className={`flex flex-col gap-2 rounded-xl border p-2.5 ${
+                  itemConflicts.length > 0
+                    ? 'border-[var(--amber)]/45 bg-[var(--amber)]/6'
+                    : 'border-[var(--sep)] bg-[var(--surface)]'
+                }`}
+              >
+                <div className="flex items-start gap-2">
+                  <span className="shrink-0 text-base leading-6" aria-hidden="true">{item.icon || '🍲'}</span>
+
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate text-[12px] font-extrabold text-[var(--label)]">{item.name}</span>
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] font-semibold text-[var(--label-3)]">
+                      <span className="whitespace-nowrap tabular-nums">{item.amount}</span>
+                      {item.note && <span className="text-[var(--amber)]">({item.note})</span>}
+                    </span>
+                    {itemConflicts.length > 0 && (
+                      <span className="mt-1 flex flex-wrap gap-1">
                         {itemConflicts.map((c, ci) => (
                           <span
                             key={ci}
-                            className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[9px] font-bold"
                             title={c.message}
+                            className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[var(--amber)]/15 px-1.5 py-0.5 text-[9px] font-black text-[var(--amber)]"
                           >
-                            ⚠️ {c.restrictionLabel}
+                            <Icon name="warning" size={10} />
+                            {c.restrictionLabel}
                           </span>
                         ))}
-                      </div>
-                      <div className="text-[10px] text-[var(--label-3)] font-mono flex items-center gap-1 flex-wrap">
-                        <span>{item.amount}</span>
-                        {item.note && <span className="text-amber-600 dark:text-amber-400">({item.note})</span>}
-                      </div>
-                    </div>
+                      </span>
+                    )}
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <div className="flex items-center gap-0.5">
-                      <button
-                        type="button"
-                        onClick={() => onScaleItemPortion(category.key, idx, 0.75)}
-                        className="px-1 py-0.5 rounded bg-[var(--surface-2)] hover:bg-[var(--surface)] text-[9px] font-mono text-[var(--label-2)] border border-[var(--sep)] cursor-pointer"
-                        title="کاهش ۲۵٪ مقدار"
-                      >
-                        -25%
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onScaleItemPortion(category.key, idx, 1.25)}
-                        className="px-1 py-0.5 rounded bg-[var(--surface-2)] hover:bg-[var(--surface)] text-[9px] font-mono text-[var(--label-2)] border border-[var(--sep)] cursor-pointer"
-                        title="افزایش ۲۵٪ مقدار"
-                      >
-                        +25%
-                      </button>
-                    </div>
-
-                    <div className="text-end font-mono text-[10.5px]">
-                      <div className="font-bold text-emerald-600 dark:text-emerald-400">
-                        {toPersianDigits(item.kcal)} kcal
-                      </div>
-                      <div className="text-[9.5px] text-[var(--label-3)]">
-                        P:{toPersianDigits(item.protein || 0)} C:{toPersianDigits(item.carbs || 0)} F:{toPersianDigits(item.fat || 0)}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onOpenSubstitutes(item, category.key, idx)}
-                      className="text-[var(--label-3)] hover:text-emerald-500 p-1 cursor-pointer transition-colors"
-                      title="جایگزین‌های معادل پروتئین"
-                    >
-                      <span className="text-xs">🔄</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onRemoveFoodFromMeal(category.key, idx)}
-                      className="text-[var(--label-3)] hover:text-rose-500 p-1 cursor-pointer transition-colors"
-                      title="حذف غذا"
-                    >
-                      <Icon name="trash" size={12} />
-                    </button>
+                  <div className="shrink-0 text-end">
+                    <span className="block whitespace-nowrap text-[11.5px] font-black tabular-nums text-[var(--green)]">
+                      {toPersianDigits(item.kcal)} kcal
+                    </span>
+                    <span className="mt-0.5 block whitespace-nowrap text-[9.5px] font-semibold tabular-nums text-[var(--label-3)]">
+                      P:{toPersianDigits(item.protein || 0)} C:{toPersianDigits(item.carbs || 0)} F:{toPersianDigits(item.fat || 0)}
+                    </span>
                   </div>
                 </div>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="text-xs text-[var(--label-3)] py-4 text-center">
-            هنوز غذایی به وعده {category.label} اضافه نشده است.
-          </div>
-        )}
 
-        {/* Meal Notes / Instructions with Coach Quick Chips */}
-        <div className="pt-2 border-t border-[var(--sep)] space-y-1.5 mt-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-[var(--label-2)] flex items-center gap-1">
-              <span>📝</span>
-              <span>توضیحات و دستور مربی برای وعده {category.label}:</span>
-            </span>
-          </div>
-          <input
-            type="text"
-            value={mealNote || ''}
-            onChange={e => onMealNotesChange(category.key, e.target.value)}
-            placeholder="مثلاً: قبل تمرین همراه با سالاد و آب فراوان مصرف شود..."
-            className="w-full px-2.5 py-1 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[10.5px] text-[var(--label)] focus:outline-none focus:border-emerald-500"
-          />
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none text-[9.5px]">
-            <span className="text-[var(--label-3)] shrink-0">افزودن سریع:</span>
-            {['۴۵ دقیقه قبل تمرین', 'بلافاصله بعد تمرین', 'همراه سالاد و لیموترش', 'بدون روغن و نمک', 'با ۲ لیوان آب', '۱ ساعت قبل خواب'].map(chip => (
+                <div className="flex items-center gap-1.5 border-t border-[var(--sep)] pt-2">
+                  <div className="flex min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--sep)]">
+                    <button
+                      type="button"
+                      onClick={() => onScaleItemPortion(category.key, idx, 0.75)}
+                      title="کاهش ۲۵٪ مقدار"
+                      aria-label={`کاهش ۲۵٪ مقدار ${item.name}`}
+                      className="grid h-11 min-w-0 flex-1 place-items-center bg-[var(--surface-2)] text-[10.5px] font-black tabular-nums text-[var(--label-2)] transition-colors active:bg-[var(--surface-3)]"
+                    >
+                      -25%
+                    </button>
+                    <span className="w-px shrink-0 bg-[var(--sep)]" aria-hidden="true" />
+                    <button
+                      type="button"
+                      onClick={() => onScaleItemPortion(category.key, idx, 1.25)}
+                      title="افزایش ۲۵٪ مقدار"
+                      aria-label={`افزایش ۲۵٪ مقدار ${item.name}`}
+                      className="grid h-11 min-w-0 flex-1 place-items-center bg-[var(--surface-2)] text-[10.5px] font-black tabular-nums text-[var(--label-2)] transition-colors active:bg-[var(--surface-3)]"
+                    >
+                      +25%
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onOpenSubstitutes(item, category.key, idx)}
+                    title="جایگزین‌های معادل پروتئین"
+                    aria-label={`جایگزین‌های ${item.name}`}
+                    className={iconBtn}
+                  >
+                    <Icon name="swap" size={15} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onRemoveFoodFromMeal(category.key, idx)}
+                    title="حذف غذا"
+                    aria-label={`حذف ${item.name}`}
+                    className={`${iconBtn} active:!border-[var(--red)]/40 active:!text-[var(--red)]`}
+                  >
+                    <Icon name="trash" size={15} />
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onOpenFoodPicker(category.key)}
+          className="flex flex-col items-center gap-1.5 rounded-xl border border-dashed border-[var(--sep)] bg-[var(--surface)]/50 px-3 py-5 text-center transition-colors active:bg-[var(--surface-3)]"
+        >
+          <Icon name="plus" size={18} className="text-[var(--label-3)]" />
+          <span className="text-[11px] font-bold text-[var(--label-3)]">
+            هنوز غذایی به وعده {category.label} اضافه نشده است.
+          </span>
+        </button>
+      )}
+
+      <div className="flex flex-col gap-1.5 border-t border-[var(--sep)] pt-2.5">
+        <label className="flex items-center gap-1.5 text-[10.5px] font-extrabold text-[var(--label-2)]" htmlFor={`meal-note-${category.key}`}>
+          <Icon name="note" size={12} className="text-[var(--label-3)]" />
+          <span className="min-w-0 truncate">توضیحات و دستور مربی برای وعده {category.label}:</span>
+        </label>
+        <input
+          id={`meal-note-${category.key}`}
+          type="text"
+          value={mealNote || ''}
+          onChange={e => onMealNotesChange(category.key, e.target.value)}
+          placeholder="مثلاً: قبل تمرین همراه با سالاد و آب فراوان مصرف شود..."
+          className="min-h-11 w-full min-w-0 rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 text-[16px] text-[var(--label)] outline-none placeholder:text-[11px] placeholder:text-[var(--label-3)] focus:border-[var(--acc)] sm:text-[11.5px]"
+        />
+        <div className="flex items-center gap-1.5">
+          <span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">افزودن سریع:</span>
+          <DossierChipRail className="min-w-0 flex-1" ariaLabel={`افزودن سریع توضیحات وعده ${category.label}`}>
+            {NOTE_CHIPS.map(chip => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => onAppendMealNote(category.key, chip)}
-                className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--sep)] text-[var(--label-2)] hover:border-emerald-500 hover:text-emerald-600 transition-colors shrink-0 cursor-pointer"
+                className="dossier-chip !min-h-9 !text-[10px]"
               >
                 +{chip}
               </button>
             ))}
-          </div>
+          </DossierChipRail>
         </div>
       </div>
 
       {items.length > 0 && (
-        <div className="pt-2 border-t border-[var(--sep)] flex items-center justify-between text-[10.5px] font-mono text-[var(--label-3)]">
-          <span>مجموع درشت‌مغذی‌های وعده:</span>
-          <span>
-            پروتئین: {toPersianDigits(Math.round(mealTotalProtein))}g | کربوهیدرات: {toPersianDigits(Math.round(mealTotalCarbs))}g | چربی: {toPersianDigits(Math.round(mealTotalFat))}g
-          </span>
+        <div className="grid grid-cols-3 gap-1.5 border-t border-[var(--sep)] pt-2.5">
+          {[
+            { label: 'پروتئین', value: mealTotalProtein, color: 'text-[var(--red)]' },
+            { label: 'کربوهیدرات', value: mealTotalCarbs, color: 'text-[var(--amber)]' },
+            { label: 'چربی', value: mealTotalFat, color: 'text-[var(--blue)]' },
+          ].map(macro => (
+            <div key={macro.label} className="min-w-0 rounded-lg bg-[var(--surface)] px-2 py-1.5 text-center">
+              <div className="truncate text-[9.5px] font-bold text-[var(--label-3)]">
+                مجموع {macro.label} وعده
+              </div>
+              <div className={`text-[12px] font-black tabular-nums ${macro.color}`}>
+                {toPersianDigits(Math.round(macro.value))}g
+              </div>
+            </div>
+          ))}
         </div>
       )}
-    </div>
+    </motion.div>
   )
 }

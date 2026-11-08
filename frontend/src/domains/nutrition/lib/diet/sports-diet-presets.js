@@ -203,7 +203,7 @@ export const SPORTS_DIET_PRESETS = [
 /**
  * Helper to build complete 7-day plan from factory
  */
-function buildWeeklyPlan({ title, coachName, baseKcal, baseProtein, baseCarbs, baseFat, dailyMealsFactory }) {
+export function buildWeeklyPlan({ title, coachName, baseKcal, baseProtein, baseCarbs, baseFat, dailyMealsFactory }) {
   const weeklyDays = {}
   for (const day of WEEK_DAYS_FA) {
     const dayData = dailyMealsFactory(day.idx)

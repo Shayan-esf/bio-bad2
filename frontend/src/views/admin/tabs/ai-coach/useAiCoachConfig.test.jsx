@@ -203,4 +203,47 @@ describe('useAiCoachConfig hook', () => {
     )
     expect(hookState.sandboxResult.reply).toBe('تست موفق پاسخ دستیار')
   })
+
+  it('manages userAccessRules (tier providers and special users whitelist)', async () => {
+    api.mockResolvedValueOnce({
+      config: {
+        activeProvider: 'gemini',
+        providers: {
+          gemini: { key: 'k1' },
+          gonka: { key: 'k-gonka' },
+        },
+        userAccessRules: {
+          tierProviders: { basic: 'gemini', plus: 'thk', premium: 'gonka' },
+          specialUsers: [
+            { userId: 'shayan', provider: 'gonka', dailyMessageCap: 500, maxTokens: 4096 }
+          ]
+        }
+      },
+      planTiers: [{ id: 'basic' }, { id: 'plus' }, { id: 'premium' }],
+      stats: {},
+    })
+
+    const toast = vi.fn()
+    await act(async () => {
+      root.render(<HookProbe toast={toast} />)
+    })
+
+    expect(hookState.userAccessRules.tierProviders.premium).toBe('gonka')
+    expect(hookState.userAccessRules.specialUsers[0].userId).toBe('shayan')
+
+    act(() => {
+      hookState.updateTierProvider('basic', 'gonka')
+      hookState.addSpecialUser({ userId: 'reza_coach', provider: 'gonka', dailyMessageCap: 300 })
+      hookState.updateSpecialUser('shayan', 'dailyMessageCap', 600)
+    })
+
+    expect(hookState.userAccessRules.tierProviders.basic).toBe('gonka')
+    expect(hookState.userAccessRules.specialUsers.find(u => u.userId === 'reza_coach')?.dailyMessageCap).toBe(300)
+    expect(hookState.userAccessRules.specialUsers.find(u => u.userId === 'shayan')?.dailyMessageCap).toBe(600)
+
+    act(() => {
+      hookState.removeSpecialUser('reza_coach')
+    })
+    expect(hookState.userAccessRules.specialUsers.find(u => u.userId === 'reza_coach')).toBeUndefined()
+  })
 })

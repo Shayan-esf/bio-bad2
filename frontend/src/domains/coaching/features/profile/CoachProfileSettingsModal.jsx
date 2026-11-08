@@ -17,6 +17,7 @@ import CoachCaseStudiesTab from './components/CoachCaseStudiesTab.jsx'
 import CoachSubscriptionsTab from './components/CoachSubscriptionsTab.jsx'
 import CoachProfileInfoTab from './components/CoachProfileInfoTab.jsx'
 import CoachSocialTab from './components/CoachSocialTab.jsx'
+import CoachCareerTimelineTab from './components/CoachCareerTimelineTab.jsx'
 
 import { PRODUCT_CATEGORIES } from './constants/coach-profile-constants.js'
 
@@ -38,9 +39,19 @@ export default function CoachProfileSettingsModal({
   const [pendingRequest, setPendingRequest] = useState(null)
   const [loadingPendingRequest, setLoadingPendingRequest] = useState(false)
 
+  // Coach Identity & BioPad Core Fields
+  const [name, setName] = useState(coach.name || '')
+  const [category, setCategory] = useState(coach.category || 'crossfit')
+  const [location, setLocation] = useState(coach.location || coach.gym || '')
+  const [maxCapacity, setMaxCapacity] = useState(coach.maxCapacity || coach.capacity || 20)
+  const [phone, setPhone] = useState(coach.phone || '')
+  const [email, setEmail] = useState(coach.email || '')
+  const [tiktok, setTiktok] = useState(coach.tiktok || '')
+
   // Profile Fields
   const [photoUrl, setPhotoUrl] = useState(coach.photoUrl || coach.avatarUrl || '')
   const [bio, setBio] = useState(coach.bio || '')
+  const [aboutStructured, setAboutStructured] = useState(() => coach.aboutStructured || null)
   const [specialty, setSpecialty] = useState(coach.specialty || '')
   const [servicesText, setServicesText] = useState(() =>
     Array.isArray(coach.services) ? coach.services.join('\n') : ''
@@ -81,6 +92,18 @@ export default function CoachProfileSettingsModal({
   const [formCsAfterPhoto, setFormCsAfterPhoto] = useState('')
   const [formCsStory, setFormCsStory] = useState('')
   const [formCsKeyResultsText, setFormCsKeyResultsText] = useState('')
+
+  // Career Timeline & Club Tenures State
+  const [careerTimeline, setCareerTimeline] = useState(() => Array.isArray(coach.careerTimeline) ? coach.careerTimeline : [])
+  const [isCareerFormOpen, setIsCareerFormOpen] = useState(false)
+  const [editingCareerId, setEditingCareerId] = useState(null)
+  const [formClub, setFormClub] = useState('')
+  const [formRole, setFormRole] = useState('')
+  const [formPeriod, setFormPeriod] = useState('')
+  const [formIsCurrent, setFormIsCurrent] = useState(false)
+  const [formLocation, setFormLocation] = useState('')
+  const [careerDescription, setCareerDescription] = useState('')
+  const [formHighlightsText, setFormHighlightsText] = useState('')
 
   // Check pending update request from backend
   useEffect(() => {
@@ -461,6 +484,90 @@ export default function CoachProfileSettingsModal({
     toast?.('کیس‌استادی حذف شد.')
   }
 
+  // Career Timeline Handlers
+  const handleOpenAddCareer = () => {
+    setEditingCareerId(null)
+    setFormClub('')
+    setFormRole('')
+    setFormPeriod('')
+    setFormIsCurrent(false)
+    setFormLocation('')
+    setCareerDescription('')
+    setFormHighlightsText('')
+    setIsCareerFormOpen(true)
+  }
+
+  const handleOpenEditCareer = (item) => {
+    setEditingCareerId(item.id)
+    setFormClub(item.club || '')
+    setFormRole(item.role || '')
+    setFormPeriod(item.period || '')
+    setFormIsCurrent(Boolean(item.isCurrent))
+    setFormLocation(item.location || '')
+    setCareerDescription(item.description || '')
+    setFormHighlightsText(Array.isArray(item.highlights) ? item.highlights.join('\n') : '')
+    setIsCareerFormOpen(true)
+  }
+
+  const handleSaveCareerForm = (e) => {
+    e?.preventDefault()
+    if (!formClub.trim()) {
+      toast?.('لطفاً نام باشگاه را وارد کنید.')
+      return
+    }
+    if (!formRole.trim()) {
+      toast?.('لطفاً سمت مربیگری را وارد کنید.')
+      return
+    }
+    const highlights = formHighlightsText
+      .split('\n')
+      .map(h => h.trim())
+      .filter(Boolean)
+
+    if (editingCareerId) {
+      setCareerTimeline(prev =>
+        prev.map(item =>
+          item.id === editingCareerId
+            ? {
+                ...item,
+                club: formClub.trim(),
+                role: formRole.trim(),
+                period: formPeriod.trim(),
+                isCurrent: formIsCurrent,
+                location: formLocation.trim(),
+                description: careerDescription.trim(),
+                highlights,
+              }
+            : (formIsCurrent ? { ...item, isCurrent: false } : item)
+        )
+      )
+      toast?.('سابقه باشگاهی به‌روزرسانی شد.')
+    } else {
+      const newItem = {
+        id: `career_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        club: formClub.trim(),
+        role: formRole.trim(),
+        period: formPeriod.trim(),
+        isCurrent: formIsCurrent,
+        location: formLocation.trim(),
+        description: careerDescription.trim(),
+        highlights,
+      }
+      setCareerTimeline(prev => {
+        const next = formIsCurrent ? prev.map(it => ({ ...it, isCurrent: false })) : [...prev]
+        return [newItem, ...next]
+      })
+      toast?.('سابقه باشگاهی جدید اضافه شد.')
+    }
+    setIsCareerFormOpen(false)
+  }
+
+  const handleDeleteCareer = (id, clubName) => {
+    if (!confirm(`آیا از حذف سابقه «${clubName}» اطمینان دارید؟`)) return
+    setCareerTimeline(prev => prev.filter(item => item.id !== id))
+    toast?.('سابقه باشگاهی حذف شد.')
+  }
+
   // Final Save to Backend API (Dispatches update request for admin review and approval)
   const handleSaveAll = async () => {
     setSaving(true)
@@ -476,8 +583,16 @@ export default function CoachProfileSettingsModal({
         .filter(Boolean)
 
       const changes = {
+        name: name.trim(),
+        category,
+        location: location.trim(),
+        maxCapacity: Number(maxCapacity) || 20,
+        phone: phone.trim(),
+        email: email.trim(),
+        tiktok: tiktok.trim(),
         photoUrl: photoUrl.trim(),
         bio: bio.trim(),
+        aboutStructured: aboutStructured || undefined,
         specialty: specialty.trim(),
         gallery: normalizeGallery(galleryPreview),
         certificates: normalizeCertificates(certificatesPreview),
@@ -492,6 +607,8 @@ export default function CoachProfileSettingsModal({
         packages,
         honors,
         caseStudies,
+        careerTimeline,
+        gymClasses: Array.isArray(coach.gymClasses) ? coach.gymClasses : [],
         services: parsedServices.length ? parsedServices : (coach.services || []),
       }
 
@@ -500,7 +617,7 @@ export default function CoachProfileSettingsModal({
         body: JSON.stringify({
           coachId: coach.id,
           userId: coach.userId,
-          name: coach.name,
+          name: name.trim() || coach.name,
           changes,
         }),
       })
@@ -508,7 +625,25 @@ export default function CoachProfileSettingsModal({
       if (res?.ok) {
         toast?.('درخواست و مشخصات مربیگری با موفقیت ثبت شد و در صف بررسی و تایید نهایی ادمین قرار گرفت.')
         setPendingRequest(res.request)
-        onCoachUpdated?.({ ...(res.coach || coach), hasPendingUpdate: true })
+        const updatedCoach = {
+          ...(res.coach || coach),
+          name: name.trim() || coach.name,
+          category,
+          location: location.trim(),
+          maxCapacity: Number(maxCapacity) || 20,
+          phone: phone.trim(),
+          email: email.trim(),
+          tiktok: tiktok.trim(),
+          careerTimeline,
+          packages,
+          honors,
+          caseStudies,
+          bio: bio.trim(),
+          specialty: specialty.trim(),
+          photoUrl: photoUrl.trim(),
+          hasPendingUpdate: true,
+        }
+        onCoachUpdated?.(updatedCoach)
         onClose()
       }
     } catch (err) {
@@ -533,9 +668,10 @@ export default function CoachProfileSettingsModal({
   })
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div className="w-full max-w-[620px] max-h-[92vh] overflow-y-auto no-scrollbar bg-[var(--surface-card)] rounded-3xl p-4 sm:p-6 border border-black/10 dark:border-white/10 shadow-2xl space-y-4 text-start font-sans">
-        <CoachProfileSettingsHeader
+    <div className="fixed inset-0 z-50 bg-[var(--surface-card)] flex flex-col">
+      <div className="w-full h-full overflow-y-auto no-scrollbar bg-[var(--surface-card)] p-4 sm:p-6 md:p-8 space-y-5 text-start font-sans">
+        <div className="w-full max-w-5xl mx-auto space-y-5 pb-12">
+          <CoachProfileSettingsHeader
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           onClose={onClose}
@@ -543,6 +679,7 @@ export default function CoachProfileSettingsModal({
           packages={packages}
           honors={honors}
           caseStudies={caseStudies}
+          careerTimeline={careerTimeline}
         />
 
         {/* TAB 1: PACKAGES & PRODUCTS MANAGEMENT */}
@@ -636,6 +773,34 @@ export default function CoachProfileSettingsModal({
           />
         )}
 
+        {/* TAB: CAREER TIMELINE & CLUB TENURES */}
+        {activeTab === 'career' && (
+          <CoachCareerTimelineTab
+            careerTimeline={careerTimeline}
+            editingCareerId={editingCareerId}
+            formClub={formClub}
+            formDescription={careerDescription}
+            formHighlightsText={formHighlightsText}
+            formIsCurrent={formIsCurrent}
+            formLocation={formLocation}
+            formPeriod={formPeriod}
+            formRole={formRole}
+            handleDeleteCareer={handleDeleteCareer}
+            handleOpenAddCareer={handleOpenAddCareer}
+            handleOpenEditCareer={handleOpenEditCareer}
+            handleSaveCareerForm={handleSaveCareerForm}
+            isCareerFormOpen={isCareerFormOpen}
+            setFormClub={setFormClub}
+            setFormDescription={setCareerDescription}
+            setFormHighlightsText={setFormHighlightsText}
+            setFormIsCurrent={setFormIsCurrent}
+            setFormLocation={setFormLocation}
+            setFormPeriod={setFormPeriod}
+            setFormRole={setFormRole}
+            setIsCareerFormOpen={setIsCareerFormOpen}
+          />
+        )}
+
         {/* TAB 3: SUBSCRIPTION HISTORY */}
         {activeTab === 'history' && (
           <CoachSubscriptionsTab
@@ -652,20 +817,30 @@ export default function CoachProfileSettingsModal({
         {/* TAB 3: COACH PROFILE INFO */}
         {activeTab === 'profile' && (
           <CoachProfileInfoTab
+            aboutStructured={aboutStructured}
             bale={bale}
             bio={bio}
+            category={category}
             certificatesPreview={certificatesPreview}
             certificatesText={certificatesText}
             galleryPreview={galleryPreview}
             galleryText={galleryText}
             instagram={instagram}
+            location={location}
+            maxCapacity={maxCapacity}
+            name={name}
             photoUrl={photoUrl}
             servicesText={servicesText}
+            setAboutStructured={setAboutStructured}
             setBale={setBale}
             setBio={setBio}
+            setCategory={setCategory}
             setCertificatesText={setCertificatesText}
             setGalleryText={setGalleryText}
             setInstagram={setInstagram}
+            setLocation={setLocation}
+            setMaxCapacity={setMaxCapacity}
+            setName={setName}
             setPhotoUrl={setPhotoUrl}
             setServicesText={setServicesText}
             setShowInDedicatedSheet={setShowInDedicatedSheet}
@@ -675,6 +850,7 @@ export default function CoachProfileSettingsModal({
             showInDedicatedSheet={showInDedicatedSheet}
             specialty={specialty}
             telegram={telegram}
+            toast={toast}
             whatsapp={whatsapp}
           />
         )}
@@ -683,12 +859,18 @@ export default function CoachProfileSettingsModal({
         {activeTab === 'socials' && (
           <CoachSocialTab
             bale={bale}
+            email={email}
             instagram={instagram}
+            phone={phone}
             setBale={setBale}
+            setEmail={setEmail}
             setInstagram={setInstagram}
+            setPhone={setPhone}
             setTelegram={setTelegram}
+            setTiktok={setTiktok}
             setWhatsapp={setWhatsapp}
             telegram={telegram}
+            tiktok={tiktok}
             whatsapp={whatsapp}
           />
         )}
@@ -717,6 +899,7 @@ export default function CoachProfileSettingsModal({
           >
             انصراف
           </button>
+        </div>
         </div>
       </div>
     </div>

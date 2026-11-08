@@ -22,7 +22,7 @@ export default function DossierActionsSheet({
   ]
 
   return (
-    <SheetShell title="کارهای پرونده" icon="list" onClose={close}>
+    <SheetShell title="کارهای پرونده" subtitle="کارهای جانبی این شاگرد" icon="list" onClose={close}>
       <div className="flex flex-col gap-1">
         {rows.map(row => (
           <button
@@ -31,8 +31,14 @@ export default function DossierActionsSheet({
             onClick={action(row.run)}
             className="dossier-sheet-row"
           >
-            <Icon name={row.icon} size={15} className="shrink-0 text-[var(--label-3)]" />
-            <span className="min-w-0 flex-1">{row.label}</span>
+            <span
+              aria-hidden="true"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--amber)]"
+            >
+              <Icon name={row.icon} size={16} />
+            </span>
+            <span className="min-w-0 flex-1 text-[12.5px] font-extrabold">{row.label}</span>
+            <Icon name="chevronLeft" size={14} className="shrink-0 text-[var(--label-4)]" />
           </button>
         ))}
       </div>

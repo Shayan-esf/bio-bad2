@@ -27,8 +27,10 @@ import AdminBackupTab from './tabs/AdminBackupTab.jsx'
 import AdminArticlesTab from './tabs/AdminArticlesTab.jsx'
 import AdminExercisesTab from './tabs/AdminExercisesTab.jsx'
 import AdminRoutinesTab from './tabs/AdminRoutinesTab.jsx'
+import AdminProgramBankTab from './tabs/AdminProgramBankTab.jsx'
 import AdminThirtyDayChallengesTab from './tabs/AdminThirtyDayChallengesTab.jsx'
 import AdminCouponsTab from './tabs/AdminCouponsTab.jsx'
+import AdminReferralsTab from './tabs/AdminReferralsTab.jsx'
 import AdminInAppCardsTab from './tabs/AdminInAppCardsTab.jsx'
 import AdminAuthMethodsTab from './tabs/AdminAuthMethodsTab.jsx'
 import AdminAdminsTab from './tabs/AdminAdminsTab.jsx'
@@ -283,6 +285,11 @@ export default function Admin() {
             <AdminRoutinesTab />
           </div>
 
+          {/* TAB: Public Diet & Supplement Bank (admin-published) */}
+          <div style={{ display: activeTab === 'program_bank' ? 'block' : 'none' }}>
+            <AdminProgramBankTab />
+          </div>
+
           {/* TAB: 30-Day Challenge Catalog */}
           <div style={{ display: activeTab === 'thirty_day_challenges' ? 'block' : 'none' }}>
             <AdminThirtyDayChallengesTab />
@@ -340,6 +347,11 @@ export default function Admin() {
           {/* TAB 5: Subscriptions & Marketplace */}
           <div style={{ display: activeTab === 'subscriptions' ? 'block' : 'none' }}>
             <AdminSubscriptionsTab />
+          </div>
+
+          {/* TAB: Referral & Affiliates Program */}
+          <div style={{ display: activeTab === 'referrals' ? 'block' : 'none' }}>
+            <AdminReferralsTab />
           </div>
 
           {/* TAB: Admins & Role-Based Access Control (RBAC) */}

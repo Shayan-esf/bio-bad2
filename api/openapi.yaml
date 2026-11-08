@@ -3240,6 +3240,41 @@ paths:
             application/json:
               schema: { type: object }
 
+  /api/coach/media/upload:
+    post:
+      tags: [coach, media]
+      operationId: uploadCoachMedia
+      summary: Upload coach profile portrait, gallery images, or certificate files
+      description: >-
+        Accepts a base64 data URI representing an image (JPEG, PNG, WebP, GIF) or PDF certificate document,
+        validates file size (up to 20MB) and content type, saves the file to shared exercise-media storage with
+        content hash addressing, and returns the public URL.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                name: { type: string, description: 'File name prefix for reference' }
+                data: { type: string, description: 'Base64 data URI with MIME prefix' }
+      responses:
+        '200':
+          description: File uploaded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  filename: { type: string }
+                  url: { type: string }
+                  size: { type: integer }
+                  mime: { type: string }
+        '400':
+          description: Invalid data URI, unsupported format, or file too large
+
   # ================================================================ Coach dashboard: the trainee list, the request queue, the coach's own page — none of it asks who is calling
 
   /api/coach/my-trainees:
@@ -4323,6 +4358,30 @@ paths:
                   lastPushAt: { type: [string, 'null'], format: date-time }
         '401':
           description: '`X-Sync-Secret` missing or wrong.'
+
+  /api/telegram-sync/coach-trainees:
+    get:
+      tags: [telegram]
+      operationId: telegramSyncCoachTrainees
+      summary: List coach trainees for telegram sync
+      parameters:
+        - name: uid
+          in: query
+          schema: { type: string }
+        - name: iso
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Coach and trainees list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+        '401':
+          description: Unauthorized
 
   /api/vision/session/rep-result:
     post:
@@ -13145,6 +13204,170 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+
+  /api/referrals/me:
+    get:
+      tags: [billing]
+      operationId: getMyReferrals
+      summary: Get user referral code, statistics, token balance and offers
+      responses:
+        '200':
+          description: Referral details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  referralCode: { type: string }
+                  referralTokens: { type: integer }
+                  totalReferredCount: { type: integer }
+        '401':
+          description: Authentication required
+
+  /api/referrals/redeem-offer:
+    post:
+      tags: [billing]
+      operationId: redeemReferralOffer
+      summary: Redeem referral tokens for subscription rewards
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [offerId]
+              properties:
+                offerId: { type: string }
+      responses:
+        '200':
+          description: Reward applied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  message: { type: string }
+        '400':
+          description: Insufficient tokens or invalid offer
+        '401':
+          description: Authentication required
+
+  /api/referrals/customize-code:
+    post:
+      tags: [billing]
+      operationId: customizeReferralCode
+      summary: Customize user personal referral vanity code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customCode]
+              properties:
+                customCode: { type: string }
+      responses:
+        '200':
+          description: Referral code customized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  referralCode: { type: string }
+        '400':
+          description: Invalid code format
+        '409':
+          description: Code already taken
+
+  /api/admin/referrals/stats:
+    get:
+      tags: [admin]
+      operationId: getAdminReferralStats
+      summary: Get aggregated referral stats and top referrers leaderboard
+      responses:
+        '200':
+          description: Aggregated statistics and leaderboard
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+        '403':
+          description: Admin required
+
+  /api/admin/referrals/offers:
+    get:
+      tags: [admin]
+      operationId: getAdminReferralOffers
+      summary: Get all referral reward offers
+      responses:
+        '200':
+          description: List of offers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+        '403':
+          description: Admin required
+    post:
+      tags: [admin]
+      operationId: updateAdminReferralOffers
+      summary: Create or toggle referral reward offers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated offers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+        '403':
+          description: Admin required
+
+  /api/admin/referrals/adjust-tokens:
+    post:
+      tags: [admin]
+      operationId: adjustUserReferralTokens
+      summary: Manually adjust a user's referral token balance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId, deltaTokens]
+              properties:
+                userId: { type: string }
+                deltaTokens: { type: number }
+                reason: { type: string }
+      responses:
+        '200':
+          description: Token balance adjusted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  newBalance: { type: number }
+        '403':
+          description: Admin required
+        '404':
+          description: User not found
 
   # ================================================================ AI assistant: the chat surface, and a per-user history file nobody reads back
 

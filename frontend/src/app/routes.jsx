@@ -31,8 +31,10 @@ const GymPortalView = lazyDefault(() => import('@views/gym-portal/GymPortalView.
 const CoachChat = lazyDefault(() => import('@views/coaching/CoachChat.jsx'))
 const CoachIntake = lazyDefault(() => import('@views/coaching/CoachIntake.jsx'))
 const CoachProfileView = lazyDefault(() => import('@views/coaching/CoachProfileView.jsx'))
+const CoachCaseStudiesView = lazyDefault(() => import('@views/coaching/CoachCaseStudiesView.jsx'))
 const CoachSetup = lazyDefault(() => import('@views/coaching/CoachSetup.jsx'))
 const CoachTraineesView = lazyDefault(() => import('@views/coaching/CoachTraineesView.jsx'))
+const ReferralView = lazyDefault(() => import('@views/referral/ReferralView.jsx'))
 const CoachesListView = lazyDefault(() => import('@views/coaching/CoachesListView.jsx'))
 const GymMembershipView = lazyDefault(() => import('@views/membership/GymMembershipView.jsx'))
 const SleepTrackerView = lazyDefault(() => import('@views/health/SleepTrackerView.jsx'))
@@ -147,7 +149,10 @@ export default function AppRoutes() {
         <Route path="/settings/addons" element={<AddonsMarketplaceView />} />
         <Route path="/coaches" element={<CoachesListView />} />
         <Route path="/coaches/:id" element={<CoachProfileView />} />
+        <Route path="/coaches/:id/case-studies" element={<CoachCaseStudiesView />} />
         <Route path="/settings/coaches" element={<CoachesListView />} />
+        <Route path="/referral" element={<ReferralView />} />
+        <Route path="/settings/referral" element={<ReferralView />} />
         <Route path="/settings" element={<SettingsRoute />} />
         <Route path="/settings/:page" element={<SettingsRoute />} />
         {/* The Coach screens gate themselves on the instance config; the routes exist

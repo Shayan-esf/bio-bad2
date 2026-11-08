@@ -1,5 +1,5 @@
-import { t, dateLocale } from '@shared/lib/i18n/i18n.js'
-import { isoOf, DAYS } from '@shared/lib/i18n/format.js'
+import { t, dateLocale, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { isoOf, DAYS, startOfWeek, weekStartOf, SATURDAY } from '@shared/lib/i18n/format.js'
 import { effectiveRoutines, effectiveRoutineIds, workoutDay } from '@domains/workout/lib/history/history.js'
 import { pinState } from '@domains/sync/lib/queue.js'
 
@@ -83,31 +83,20 @@ export function findRoutineSubstitution({ S, iso, routines = null, wkStart = nul
   })
   if (isDirectlyDone) return null
 
-  // Calculate week bounds if wkStart is provided
-  let startIso = null
-  let endIso = null
-  if (wkStart) {
-    const d0 = new Date(wkStart)
-    const d6 = new Date(wkStart)
-    d6.setDate(d0.getDate() + 6)
-    startIso = isoOf(d0)
-    endIso = isoOf(d6)
-  }
+  // Only the week that owns `iso` takes part. A session from an earlier week is history, not a
+  // stand-in for this one — and a workout logged on a rest day is only a substitute when it
+  // actually matches a planned routine. Same first weekday the Today strip and the Plan rows use.
+  const ws = baseLang(getLang()) === 'fa' && S?.weekStart !== 0 ? SATURDAY : weekStartOf(S)
+  const start = wkStart ? new Date(wkStart) : startOfWeek(iso, ws)
+  const end = new Date(start)
+  end.setDate(start.getDate() + 6)
+  const startIso = isoOf(start)
+  const endIso = isoOf(end)
 
-  // Look for a workout in S.workouts logged on a different date (in the same week or within +/- 6 days)
-  const workouts = S.workouts || []
-  for (const w of workouts) {
+  for (const w of S.workouts || []) {
     const wDate = workoutDay(w)
     if (!wDate || wDate === iso) continue
-
-    // Check bounds if week is known
-    if (startIso && endIso) {
-      if (wDate < startIso || wDate > endIso) continue
-    } else {
-      // Fallback: within 6 days difference
-      const diffDays = Math.abs((new Date(wDate).getTime() - new Date(iso).getTime()) / 86400000)
-      if (diffDays > 6) continue
-    }
+    if (wDate < startIso || wDate > endIso) continue
 
     const matchedRoutine = plannedRoutines.find(pr => workoutMatchesRoutine(w, pr))
 
@@ -116,35 +105,6 @@ export function findRoutineSubstitution({ S, iso, routines = null, wkStart = nul
         isSubstituted: true,
         routine: matchedRoutine,
         routineName: matchedRoutine.name,
-        targetIso: iso,
-        substitutedIso: wDate,
-        substitutedDateLabel: formatSubstitutedDate(wDate),
-        workout: w,
-      }
-    }
-  }
-
-  // Fallback: If user completed a workout on an unscheduled rest day in the same week,
-  // and this scheduled day has no direct workout, treat it as substituting this planned routine
-  for (const w of workouts) {
-    const wDate = workoutDay(w)
-    if (!wDate || wDate === iso) continue
-
-    if (startIso && endIso) {
-      if (wDate < startIso || wDate > endIso) continue
-    } else {
-      const diffDays = Math.abs((new Date(wDate).getTime() - new Date(iso).getTime()) / 86400000)
-      if (diffDays > 6) continue
-    }
-
-    // Check if wDate was an unscheduled rest day (no planned routines on wDate)
-    const routinesOnWDate = effectiveRoutineIds(S, wDate)
-    if (routinesOnWDate.length === 0) {
-      const fallbackRoutine = plannedRoutines[0]
-      return {
-        isSubstituted: true,
-        routine: fallbackRoutine,
-        routineName: fallbackRoutine.name,
         targetIso: iso,
         substitutedIso: wDate,
         substitutedDateLabel: formatSubstitutedDate(wDate),

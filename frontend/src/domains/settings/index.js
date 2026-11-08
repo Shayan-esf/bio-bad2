@@ -47,6 +47,7 @@ export {
   SettingsDedicatedCoachCard,
   SettingsTraineesCard,
   SettingsSubscriptionCard,
+  SettingsReferralCard,
 } from './components/SettingsPromoCards.jsx'
 
 export {

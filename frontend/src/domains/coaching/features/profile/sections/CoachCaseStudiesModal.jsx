@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { BeforeAfterImageCompare } from './BeforeAfterImageCompare.jsx'
@@ -9,9 +9,23 @@ export function CoachCaseStudiesModal({
   coach,
   caseStudies = [],
   isFa = true,
+  initialCaseId = null,
 }) {
-  const [selectedCase, setSelectedCase] = useState(null)
   const items = Array.isArray(caseStudies) && caseStudies.length > 0 ? caseStudies : []
+  const [selectedCase, setSelectedCase] = useState(null)
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialCaseId) {
+        const found = items.find((it) => (it.id || it.traineeName) === initialCaseId)
+        if (found) {
+          setSelectedCase(found)
+          return
+        }
+      }
+      setSelectedCase(items[0] || null)
+    }
+  }, [isOpen, initialCaseId, items])
 
   if (!isOpen) return null
 

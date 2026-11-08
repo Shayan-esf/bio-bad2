@@ -14,9 +14,10 @@ export default function HeroHeader({
   isDone,
   hasPlanned,
   isSubstituted,
+  isWeekComplete,
   todayName,
 }) {
-  const isRest = !isActive && !isDone && !hasPlanned && !isSubstituted
+  const isRest = !isActive && !isDone && !hasPlanned && !isSubstituted && !isWeekComplete
 
   return (
     <div className={`flex items-start justify-between gap-3 ${isRest ? 'mb-2' : 'mb-3.5'}`}>
@@ -30,11 +31,14 @@ export default function HeroHeader({
             isDone={isDone}
             hasPlanned={hasPlanned}
             isSubstituted={isSubstituted}
+            isWeekComplete={isWeekComplete}
             stateTheme={stateTheme}
           />
 
           <h2 className="text-lg sm:text-[19px] font-black text-[var(--label)] m-0 tracking-tight leading-snug line-clamp-2">
-            {todayName || (isDone ? (isFa ? 'تمرین تکمیل‌شده امروز' : t("Today's Workout")) : isSubstituted ? (isFa ? 'جلسه جایگزین‌شده' : t('Substituted Session')) : (isFa ? 'روز استراحت و ریکاوری' : t('Rest day')))}
+            {isWeekComplete
+              ? (isFa ? 'همه جلسات این هفته انجام شد' : t('All sessions this week completed'))
+              : todayName || (isDone ? (isFa ? 'تمرین تکمیل‌شده امروز' : t("Today's Workout")) : isSubstituted ? (isFa ? 'جلسه جایگزین‌شده' : t('Substituted Session')) : (isFa ? 'روز استراحت و ریکاوری' : t('Rest day')))}
           </h2>
         </div>
       </div>

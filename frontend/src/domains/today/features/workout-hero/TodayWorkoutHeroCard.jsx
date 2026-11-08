@@ -10,6 +10,7 @@ import DoneWorkoutSummary from './components/DoneWorkoutSummary.jsx'
 import ActiveWorkoutBanner from './components/ActiveWorkoutBanner.jsx'
 import PlannedWorkoutOverview from './components/PlannedWorkoutOverview.jsx'
 import SubstitutedWorkoutPanel from './components/SubstitutedWorkoutPanel.jsx'
+import WeekCompletePanel from './components/WeekCompletePanel.jsx'
 import RestDayPanel from './components/RestDayPanel.jsx'
 import HeroActions from './components/HeroActions.jsx'
 import LegacyTodayRow from './components/LegacyTodayRow.jsx'
@@ -27,6 +28,7 @@ export default function TodayWorkoutHeroCard({
   doneDuration = null,
   plannedExCount = 0,
   plannedSetsCount = 0,
+  weekComplete = false,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [expanded, setExpanded] = useState(false)
@@ -47,6 +49,9 @@ export default function TodayWorkoutHeroCard({
 
   const isSubstituted = Boolean(substitution)
   const hasPlanned = Boolean(targetRoutines.length > 0) && !isDone && !isActive && !isSubstituted
+  // Every session the week's plan asked for is done: this outranks the substituted/planned/rest
+  // views so an already-moved session no longer invites "choose another workout".
+  const isWeekComplete = Boolean(weekComplete) && !isActive
 
   const figure = useMemo(() => figureOf(S), [S?.exFigure, S?.body])
 
@@ -71,8 +76,8 @@ export default function TodayWorkoutHeroCard({
   const currentRoutine = routine || todayRoutines[0] || null
 
   const { iconName, colorKey } = useMemo(
-    () => heroVisual({ isActive, isDone, hasPlanned, isSubstituted, currentRoutine }),
-    [isActive, isDone, hasPlanned, isSubstituted, currentRoutine]
+    () => heroVisual({ isActive, isDone, hasPlanned, isSubstituted, isWeekComplete, currentRoutine }),
+    [isActive, isDone, hasPlanned, isSubstituted, isWeekComplete, currentRoutine]
   )
 
   const stateTheme = COLOR_THEMES[colorKey] || COLOR_THEMES.slate
@@ -91,10 +96,26 @@ export default function TodayWorkoutHeroCard({
         isDone={isDone}
         hasPlanned={hasPlanned}
         isSubstituted={isSubstituted}
+        isWeekComplete={isWeekComplete}
         todayName={todayName}
       />
 
-      {isDone ? (
+      {isActive ? (
+        <ActiveWorkoutBanner isFa={isFa} nav={nav} />
+      ) : isWeekComplete ? (
+        <>
+          {isDone && (
+            <DoneWorkoutSummary
+              isFa={isFa}
+              doneVol={doneVol}
+              doneSetsCount={doneSetsCount}
+              doneDuration={doneDuration}
+              unit={S?.unit}
+            />
+          )}
+          <WeekCompletePanel isFa={isFa} />
+        </>
+      ) : isDone ? (
         <DoneWorkoutSummary
           isFa={isFa}
           doneVol={doneVol}
@@ -102,14 +123,11 @@ export default function TodayWorkoutHeroCard({
           doneDuration={doneDuration}
           unit={S?.unit}
         />
-      ) : isActive ? (
-        <ActiveWorkoutBanner isFa={isFa} nav={nav} />
       ) : isSubstituted ? (
         <SubstitutedWorkoutPanel
           isFa={isFa}
           substitution={substitution}
           todayName={todayName}
-          todayIso={todayIso}
         />
       ) : hasPlanned ? (
         <PlannedWorkoutOverview
@@ -138,6 +156,7 @@ export default function TodayWorkoutHeroCard({
         isDone={isDone}
         hasPlanned={hasPlanned}
         isSubstituted={isSubstituted}
+        isWeekComplete={isWeekComplete}
         substitution={substitution}
         onToday={onToday}
         nav={nav}

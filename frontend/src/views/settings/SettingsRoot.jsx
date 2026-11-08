@@ -18,6 +18,7 @@ import {
   SettingsDedicatedCoachCard,
   SettingsTraineesCard,
   SettingsSubscriptionCard,
+  SettingsReferralCard,
 } from '@domains/settings/index.js'
 import { PLAN_TIERS, getActivePlanTiers, effectiveSubscription } from '@domains/subscription/lib/subscription.js'
 import { profileOf, getQuestionnaireStats } from '@shared/lib/profile/profile-model.js'
@@ -202,6 +203,12 @@ export function SettingsRoot({
           {/* Subscription Card */}
           <SettingsSubscriptionCard
             S={S}
+            open={open}
+            lang={lang}
+          />
+
+          {/* Referral & Rewards Card */}
+          <SettingsReferralCard
             open={open}
             lang={lang}
           />

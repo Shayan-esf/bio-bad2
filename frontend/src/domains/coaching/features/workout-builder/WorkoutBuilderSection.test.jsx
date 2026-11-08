@@ -48,6 +48,7 @@ let handlers
 
 beforeEach(() => {
   mocks.openSheet.mockReset()
+  mocks.close.mockReset()
   handlers = {
     setActiveDayIdx: vi.fn(),
     onOpenTemplateModal: vi.fn(),
@@ -201,6 +202,40 @@ describe('WorkoutBuilderSection', () => {
   it('shows an add-first hint when the open day has no exercises', () => {
     render(trainee(), 1)
     expect(container.textContent).toContain('حرکتی برای این جلسه ثبت نشده است')
+  })
+
+  it('previews the plan in a sheet and sends only after confirmation', () => {
+    render()
+
+    act(() => buttonWith('ارسال به شاگرد').click())
+    expect(mocks.openSheet).toHaveBeenCalledTimes(1)
+    expect(handlers.onSendPlan).not.toHaveBeenCalled()
+
+    const sheet = lastSheet()
+    expect(sheet.text()).toContain('ارسال برنامه اختصاصی')
+    expect(sheet.text()).toContain('۲ حرکت و ۷ ست ثبت شده است')
+    expect(sheet.text()).toContain('عنوان دوره: دوره ۸ هفته‌ای هایپرتروفی')
+
+    sheet.click('تأیید و ارسال')
+    expect(handlers.onSendPlan).toHaveBeenCalledTimes(1)
+    expect(mocks.close).toHaveBeenCalledTimes(1)
+  })
+
+  it('blocks confirmation while the plan has no exercises', () => {
+    render({
+      ...trainee(),
+      workoutDays: [{ dayId: 'd1', title: 'روز ۱', targetMuscles: 'سینه', exercises: [] }],
+    })
+
+    act(() => buttonWith('ارسال به شاگرد').click())
+    const sheet = lastSheet()
+    const confirm = [...sheet.host.querySelectorAll('button')].find(b =>
+      b.textContent.includes('تأیید و ارسال')
+    )
+
+    expect(confirm.disabled).toBe(true)
+    act(() => confirm.click())
+    expect(handlers.onSendPlan).not.toHaveBeenCalled()
   })
 
   it('never renders a page-local modal overlay', () => {

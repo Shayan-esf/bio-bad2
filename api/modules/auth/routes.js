@@ -36,6 +36,7 @@ export function authRoutes({
       const phone = hasPhone ? normalizePhone(body.phone) : null;
       if (hasPhone && !phone) return json(res, 400, { error: 'that is not a valid phone number', code: 'phone-invalid' });
       if (phone && phoneTaken(phone)) return json(res, 409, { error: 'another profile already uses this phone number', code: 'phone-taken' });
+      const referralCode = text(body.referralCode).trim().toUpperCase();
       const uid = crypto.randomBytes(12).toString('base64url');
       const options = await generateRegistrationOptions({
         rpName: RP_NAME, rpID: RP_ID,
@@ -44,7 +45,7 @@ export function authRoutes({
         authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
         excludeCredentials: []
       });
-      const cid = putChallenge({ kind: 'register', challenge: options.challenge, name, uid, code, ...(phone ? { phone } : {}) });
+      const cid = putChallenge({ kind: 'register', challenge: options.challenge, name, uid, code, ...(phone ? { phone } : {}), ...(referralCode ? { referralCode } : {}) });
       json(res, 200, { cid, options });
     },
 
@@ -87,8 +88,35 @@ export function authRoutes({
           return json(res, 403, { error: 'invite code is no longer valid, ask for a new one', code: 'invite' });
         }
       }
-      const user = { id: c.uid, name: c.name, created: new Date().toISOString(), ...(c.phone ? { phone: c.phone } : {}) };
+      const user = {
+        id: c.uid,
+        name: c.name,
+        created: new Date().toISOString(),
+        referralCode: 'REF' + crypto.randomBytes(3).toString('hex').toUpperCase(),
+        referralTokens: 0,
+        totalReferredCount: 0,
+        ...(c.phone ? { phone: c.phone } : {})
+      };
       if (invite) { user.invitedBy = invite.code; invite.usedBy = user.id; invite.usedAt = user.created; }
+      if (c.referralCode) {
+        const referrer = db.users.find(u => u.referralCode && u.referralCode.toUpperCase() === c.referralCode);
+        if (referrer && referrer.id !== user.id) {
+          user.referredBy = referrer.id;
+          user.referralDiscountAvailable = true;
+          referrer.referralTokens = (referrer.referralTokens || 0) + 1;
+          referrer.totalReferredCount = (referrer.totalReferredCount || 0) + 1;
+          db.referrals = db.referrals || [];
+          db.referrals.push({
+            id: 'ref_' + crypto.randomBytes(6).toString('hex'),
+            referrerId: referrer.id,
+            referredUserId: user.id,
+            referralCode: c.referralCode,
+            createdAt: user.created,
+            status: 'completed',
+            discountApplied: false
+          });
+        }
+      }
       claimFirstAdmin(req, user);
       db.users.push(user);
       db.creds.push({

@@ -17,7 +17,7 @@ import {
   deleteDietTemplate
 } from './templates-store.js';
 
-export function dietRoutes({ json, readBody, readSession }) {
+export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdmin, audit }) {
   return {
     // GET /api/diet/plan: Fetch current active diet plan or empty state
     'GET /api/diet/plan': async (req, res) => {
@@ -107,13 +107,13 @@ export function dietRoutes({ json, readBody, readSession }) {
       });
     },
 
-    // GET /api/diet/templates: Get all public/general system diet templates
+    // GET /api/diet/templates: Get all published public/general system diet templates
     'GET /api/diet/templates': async (req, res) => {
-      const user = readSession(req);
+      const user = (readSession ? readSession(req) : null) || (localAdmin ? localAdmin(req) : null);
       if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
 
       try {
-        const templates = loadDietTemplates();
+        const templates = loadDietTemplates().filter(t => t.published !== false);
         return json(res, 200, {
           ok: true,
           templates,
@@ -125,11 +125,9 @@ export function dietRoutes({ json, readBody, readSession }) {
       }
     },
 
-    // GET /api/admin/diet-templates: Admin list of general diet templates
+    // GET /api/admin/diet-templates: Admin list of general diet templates, drafts included
     'GET /api/admin/diet-templates': async (req, res) => {
-      const user = readSession(req);
-      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
-      if (!user.admin) return json(res, 403, { ok: false, error: 'admin access required' });
+      if (!requireAdmin(req, res)) return;
 
       try {
         const templates = loadDietTemplates();
@@ -146,9 +144,7 @@ export function dietRoutes({ json, readBody, readSession }) {
 
     // POST /api/admin/diet-templates: Admin create or update general diet template
     'POST /api/admin/diet-templates': async (req, res) => {
-      const user = readSession(req);
-      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
-      if (!user.admin) return json(res, 403, { ok: false, error: 'admin access required' });
+      const admin = requireAdmin(req, res, 'program_bank', 'edit'); if (!admin) return;
 
       try {
         const body = await readBody(req);
@@ -157,7 +153,12 @@ export function dietRoutes({ json, readBody, readSession }) {
         }
 
         const template = body.template || body;
-        const result = saveDietTemplate(template);
+        const result = saveDietTemplate({
+          ...template,
+          author: template.author || admin.name || 'مدیر سیستم',
+          authorRole: 'admin',
+        });
+        audit(req, 'admin.diet_template.save', { user: admin, msg: `${result.template.title} (${result.template.id})` });
         return json(res, 200, result);
       } catch (err) {
         log.error('[diet-routes] POST admin template error:', err);
@@ -167,9 +168,7 @@ export function dietRoutes({ json, readBody, readSession }) {
 
     // POST /api/admin/diet-templates/delete: Admin delete general diet template
     'POST /api/admin/diet-templates/delete': async (req, res) => {
-      const user = readSession(req);
-      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
-      if (!user.admin) return json(res, 403, { ok: false, error: 'admin access required' });
+      const admin = requireAdmin(req, res, 'program_bank', 'delete'); if (!admin) return;
 
       try {
         const body = await readBody(req);
@@ -177,6 +176,7 @@ export function dietRoutes({ json, readBody, readSession }) {
         if (!id) return json(res, 400, { ok: false, error: 'id required' });
 
         const result = deleteDietTemplate(id);
+        audit(req, 'admin.diet_template.delete', { user: admin, msg: String(id) });
         return json(res, 200, result);
       } catch (err) {
         log.error('[diet-routes] DELETE admin template error:', err);

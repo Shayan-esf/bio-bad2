@@ -8,6 +8,7 @@ import { t, getLang, baseLang, exerciseNameFor } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { best1RM } from '../../../workout/lib/progression/onerm.js'
 import { exerciseHistorySheet } from '@app/sheets.jsx'
+import { oneRepMaxSheet } from '@domains/workout/index.js'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import { MUSCLE_NAME } from '../../../exercises/lib/muscles.js'
 import { Segmented } from '@shared/ui/controls.jsx'
@@ -342,7 +343,8 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
       </div>
 
       {/* Metric Mode Filter */}
-      <div className="my-2" onClick={e => e.stopPropagation()}>
+      {/* Metric Mode Filter Tabs & 1RM Calculator Launcher */}
+      <div className="my-2 flex items-center justify-between gap-2 flex-wrap" onClick={e => e.stopPropagation()}>
         <Segmented
           className="seg-range"
           value={metricMode}
@@ -353,6 +355,23 @@ export default function ExerciseProgressCard({ S, workouts = [] }) {
             { value: 'volume', label: isFa ? 'اضافه‌بار حجمی' : 'Volume Overload' },
           ]}
         />
+        <button
+          type="button"
+          onClick={e => {
+            e.stopPropagation()
+            oneRepMaxSheet({
+              initialWeight: exerciseRecords[0]?.bestWeight || 100,
+              initialReps: exerciseRecords[0]?.bestReps || 5,
+              exerciseName: exerciseRecords[0]?.name || '',
+              initialUnit: unit,
+            })
+          }}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 font-bold text-xs border border-blue-500/20 transition-all active:scale-[0.98] cursor-pointer"
+          title={isFa ? 'باز کردن ماشین‌حساب پیشرفته 1RM' : 'Open 1RM Calculator'}
+        >
+          <Icon name="calculator" size={13} />
+          <span>{isFa ? 'ماشین‌حساب ۱RM' : '1RM Calc'}</span>
+        </button>
       </div>
 
       {/* Visual Progression Line Chart */}

@@ -227,7 +227,7 @@ export function useCoachTrainees() {
   const handlerScope = { activeDayIdx, ghostCoach, saveCoachBankItem: coachBankApi.saveCoachBankItem, selectedTrainee, setActiveDayIdx, setActiveMainTab, setDossierSubTab, openDossier, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setIsRoutineBankModalOpen, setSelectedTraineeId, setTraineesList, toast, user }
 
   const { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition } = useTraineeActionHandlers(handlerScope)
-  const { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSaveTemplateToBank, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField } = usePlanCompositionHandlers(handlerScope)
+  const { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSaveTemplateToBank, handleSelectCoachBankRoutine, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField } = usePlanCompositionHandlers(handlerScope)
 
   return {
     S,
@@ -323,6 +323,7 @@ export function useCoachTrainees() {
     handleSaveTemplateToBank,
     handleSelectStarterTemplate,
     handleSelectRoutineBankPlan,
+    handleSelectCoachBankRoutine,
     handleUpdateExerciseField,
     handleUpdatePlanField,
     handleRemoveExercise,

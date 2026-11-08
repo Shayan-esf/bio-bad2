@@ -18,6 +18,7 @@ import CoachTraineesModals from './coach-trainees/CoachTraineesModals.jsx'
 
 import { useCoachTrainees } from './hooks/useCoachTrainees.js'
 import '@app/styles/coach-panel.css'
+import '@app/styles/coach-bank.css'
 
 export default function CoachTraineesView() {
   const nav = useNavigate()
@@ -81,6 +82,15 @@ export default function CoachTraineesView() {
     openPage('students')
   }
 
+  const handleExit = () => {
+    if (ghostCoach) {
+      clearGhostCoach()
+      nav('/admin?tab=coaches')
+      return
+    }
+    nav('/home')
+  }
+
   return (
     <CoachPanelShell
       page={page}
@@ -92,7 +102,7 @@ export default function CoachTraineesView() {
       subtitle={ghostCoach ? `گوست · ${ghostCoach.name}` : activeCoach?.name || 'پنل مربی'}
       onOpenProfile={() => setShowProfileModal(true)}
       onOpenChallenge={() => setShowChallengeModal(true)}
-      onExit={() => nav(-1)}
+      onExit={handleExit}
     >
       {page === 'overview' && (
         <div className="flex flex-col gap-3.5">

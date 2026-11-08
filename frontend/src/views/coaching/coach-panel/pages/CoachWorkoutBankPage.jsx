@@ -11,6 +11,7 @@ export default function CoachWorkoutBankPage({ ct }) {
     saveCoachBankItem,
     toast,
     traineesList,
+    updateCoachBankItem,
   } = ct
 
   return (
@@ -21,6 +22,7 @@ export default function CoachWorkoutBankPage({ ct }) {
       onApplyWorkoutPlan={handleApplyWorkoutPlanToTrainee}
       onOpenTraineeDossier={handleOpenTraineeDossier}
       onSaveToBank={saveCoachBankItem}
+      onUpdateBankItem={updateCoachBankItem}
       starterSplits={STARTER_SPLITS}
       toast={toast}
       traineesList={traineesList}

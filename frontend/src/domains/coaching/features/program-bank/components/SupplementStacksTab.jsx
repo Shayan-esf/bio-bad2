@@ -1,6 +1,40 @@
+import { useEffect, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { SUPPLEMENT_CATEGORIES, formatSupplementsForWhatsApp } from '@domains/nutrition/lib/supplements/supplement-catalog.js'
+import BankSourceFilter from './BankSourceFilter.jsx'
+
+const fa = toPersianDigits
+
+const CATEGORY_ICON = {
+  all: 'sparkles',
+  protein_carbs: 'dumbbell',
+  amino_acids: 'drop',
+  performance: 'bolt',
+  vitamins_minerals: 'sun',
+  fat_burners: 'flame',
+  health_joints: 'shield',
+}
+
+const PAGE_SIZE = 12
+
+const cleanName = name => (name || '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '')
+
+/* Phones on a LAN dev origin have no async clipboard, so the legacy path is the only way the
+ * protocol button works there. Both paths report honestly: a rejected write never claims success. */
+const legacyCopy = text => {
+  if (typeof document.execCommand !== 'function') return false
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.opacity = '0'
+  document.body.appendChild(area)
+  area.select()
+  const copied = document.execCommand('copy')
+  area.remove()
+  return copied
+}
 
 export default function SupplementStacksTab({
   categoryFilter,
@@ -8,138 +42,310 @@ export default function SupplementStacksTab({
   filteredSupplementCatalog,
   handleOpenAssignModal,
   setCategoryFilter,
+  setPreviewDetailItem,
   toast = () => {},
+  sourceFilter = 'all',
+  onSourceFilter,
+  publicCount = 0,
+  customCount = 0,
+  offline = false,
+  onEditCustom,
+  onDuplicateCustom,
+  onDeleteCustom,
 }) {
+  const [copied, setCopied] = useState(null)
+  const [catalogLimit, setCatalogLimit] = useState(PAGE_SIZE)
+
+  useEffect(() => {
+    setCatalogLimit(PAGE_SIZE)
+  }, [categoryFilter])
+
+  const handleCopy = async stack => {
+    const text = formatSupplementsForWhatsApp(stack.supplements, 'شاگرد گرامی')
+    let ok = false
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text)
+        ok = true
+      } else {
+        ok = legacyCopy(text)
+      }
+    } catch {
+      ok = false
+    }
+
+    if (ok) {
+      setCopied({ id: stack.id, tick: (copied?.tick || 0) + 1 })
+      toast(`متن استک «${stack.name}» کپی شد.`)
+    } else {
+      toast('کپی خودکار ممکن نشد؛ پروتکل را از پیش‌نمایش انتخاب و کپی کنید.')
+    }
+  }
+
+  const catalogVisible = filteredSupplementCatalog.slice(0, catalogLimit)
+
   return (
-<div className="space-y-5">
-  {/* Stacks Header */}
-  <div className="flex items-center justify-between">
-    <h3 className="text-sm font-black text-[var(--label)] m-0 flex items-center gap-2">
-      <Icon name="bolt" size={16} className="text-purple-500" />
-      <span>استک‌های تخصصی مکمل‌های ورزشی بیوپاد</span>
-    </h3>
-    <span className="text-xs text-[var(--label-3)]">
-      {toPersianDigits(filteredStacks.length)} استک استاندارد
-    </span>
-  </div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="m-0 flex items-center gap-2 text-sm font-black text-[var(--label)]">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-violet-500/12 text-violet-600 dark:text-violet-400">
+            <Icon name="pill" size={16} />
+          </span>
+          <span>استک‌های تخصصی مکمل‌های ورزشی بیوپاد</span>
+        </h3>
+        <span className="rounded-full border border-[var(--sep)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-black text-[var(--label-2)]">
+          {fa(filteredStacks.length)} استک
+        </span>
+      </div>
 
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-    {filteredStacks.map(stack => (
-      <div
-        key={stack.id}
-        className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-sm hover:border-purple-500/40 transition-all flex flex-col justify-between space-y-4"
-      >
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h4 className="text-sm font-black text-[var(--label)] m-0">
-              {stack.name}
-            </h4>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
-              {toPersianDigits(stack.supplements.length)} مکمل
-            </span>
-          </div>
+      <BankSourceFilter
+        value={sourceFilter}
+        onChange={onSourceFilter}
+        publicCount={publicCount}
+        customCount={customCount}
+        accent="violet"
+        offline={offline}
+      />
 
-          <p className="text-xs text-[var(--label-2)] m-0">
-            {stack.target}
-          </p>
-
-          {/* Supplements items list */}
-          <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--sep)] space-y-1.5">
-            {stack.supplements.map((sup, sIdx) => (
-              <div
-                key={sIdx}
-                className="flex items-center justify-between gap-2 text-xs"
+      {filteredStacks.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-[var(--sep)] bg-[var(--surface)] px-5 py-10 text-center">
+          <span className="mx-auto mb-2 grid h-11 w-11 place-items-center rounded-2xl bg-[var(--surface-2)] text-[var(--label-3)]">
+            <Icon name="magnifier" size={20} />
+          </span>
+          <p className="m-0 text-xs font-black text-[var(--label)]">استکی با این فیلتر پیدا نشد</p>
+          <p className="m-0 mt-1 text-[11px] text-[var(--label-3)]">فیلتر منبع را تغییر دهید یا با دکمه «طراحی استک مکمل جدید» استک اختصاصی بسازید.</p>
+          {sourceFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => onSourceFilter?.('all')}
+              className="bank-lift mt-3 h-9 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[11px] font-bold text-[var(--label-2)]"
+            >
+              نمایش همه استک‌ها
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="bank-stagger grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {filteredStacks.map((stack, idx) => {
+            const justCopied = copied?.id === stack.id
+            return (
+              <article
+                key={stack.id}
+                style={{ '--i': idx }}
+                className="bank-card relative flex flex-col overflow-hidden rounded-3xl border border-[var(--sep)] bg-[var(--surface)] shadow-sm hover:border-violet-500/40"
               >
-                <span className="font-bold text-[var(--label)] flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                  {sup.name}
-                </span>
-                <span className="text-[11px] text-[var(--label-3)]">
-                  {sup.dosage} • {sup.timing}
-                </span>
-              </div>
-            ))}
-          </div>
+                <span aria-hidden="true" className="bank-bar block h-1 w-full bg-gradient-to-l from-violet-400 via-purple-500 to-fuchsia-500" />
+
+                <div className="flex flex-1 flex-col gap-3 p-4">
+                  <div className="flex items-start gap-2.5">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 text-white shadow-md shadow-violet-500/25">
+                      <Icon name="pill" size={18} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="m-0 line-clamp-2 text-[13px] font-black leading-5 text-[var(--label)]">
+                        {cleanName(stack.name)}
+                      </h4>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${
+                            stack.isCustom
+                              ? 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                              : 'border-fuchsia-500/25 bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300'
+                          }`}
+                        >
+                          {stack.isCustom ? 'اختصاصی مربی' : 'عمومی · ادمین'}
+                        </span>
+                        <span className="rounded-full border border-violet-500/25 bg-violet-500/12 px-2 py-0.5 text-[10px] font-black text-violet-700 dark:text-violet-300">
+                          {fa(stack.supplements.length)} مکمل
+                        </span>
+                        <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-bold text-[var(--label-3)]">
+                          پروتکل آماده ارسال
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="m-0 text-[11px] leading-5 text-[var(--label-2)]">{stack.target}</p>
+
+                  <div className="space-y-1.5 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/60 p-2.5">
+                    {stack.supplements.map((supplement, supIndex) => (
+                      <div key={`${supplement.name}_${supIndex}`} className="flex items-center gap-2 rounded-xl bg-[var(--surface)] px-2.5 py-2">
+                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-lg bg-violet-500/12 text-[10px] font-black text-violet-600 dark:text-violet-400">
+                          {fa(supIndex + 1)}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[11px] font-black text-[var(--label)]">{supplement.name}</span>
+                          <span className="mt-0.5 block truncate text-[10px] text-[var(--label-3)]">{supplement.timing}</span>
+                        </span>
+                        <span className="shrink-0 rounded-lg bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-bold text-[var(--label-2)]">
+                          {supplement.dosage}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sep)] pt-3">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDetailItem?.({ type: 'supplement', item: stack })}
+                        aria-label="جزئیات استک"
+                        title="جزئیات استک"
+                        className="bank-lift grid h-8 w-8 place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]"
+                      >
+                        <Icon name="list" size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(stack)}
+                        className={`bank-lift inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold ${
+                          justCopied
+                            ? 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                            : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
+                        }`}
+                      >
+                        <span key={copied?.tick} className={justCopied ? 'bank-bump grid place-items-center' : 'grid place-items-center'}>
+                          <Icon name={justCopied ? 'check' : 'copy'} size={12} />
+                        </span>
+                        <span>کپی پروتکل</span>
+                      </button>
+                      {stack.isCustom && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => onEditCustom?.(stack)}
+                            title="ویرایش استک"
+                            aria-label="ویرایش استک"
+                            className="bank-lift grid h-8 w-8 place-items-center rounded-xl text-[var(--label-2)] hover:bg-violet-500/10 hover:text-violet-600 dark:hover:text-violet-400"
+                          >
+                            <Icon name="pencil" size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDuplicateCustom?.(stack)}
+                            title="تکثیر استک"
+                            aria-label="تکثیر استک"
+                            className="bank-lift grid h-8 w-8 place-items-center rounded-xl text-[var(--label-2)] hover:bg-violet-500/10 hover:text-violet-600 dark:hover:text-violet-400"
+                          >
+                            <Icon name="copy" size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteCustom?.(stack.id)}
+                            title="حذف از بانک"
+                            aria-label="حذف از بانک"
+                            className="bank-lift grid h-8 w-8 place-items-center rounded-xl text-rose-500 hover:bg-rose-500/10"
+                          >
+                            <Icon name="trash" size={13} />
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenAssignModal('supplement', stack.name, stack)}
+                      className="bank-lift inline-flex h-8 items-center gap-1 rounded-xl bg-violet-600 px-3 text-[11px] font-black text-white shadow-sm shadow-violet-600/25 hover:bg-violet-500"
+                    >
+                      <Icon name="check" size={12} />
+                      <span>اعمال استک به شاگرد</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            )
+          })}
         </div>
+      )}
 
-        {/* Actions */}
-        <div className="pt-2 border-t border-[var(--sep)] flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              const text = formatSupplementsForWhatsApp(stack.supplements, 'شاگرد گرامی')
-              navigator.clipboard?.writeText(text)
-              toast(`متن استک «${stack.name}» کپی شد.`)
-            }}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] bg-[var(--surface-2)] cursor-pointer flex items-center gap-1"
-          >
-            <span>کپی پروتکل</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleOpenAssignModal('supplement', stack.name, stack)}
-            className="px-4 py-1.5 rounded-xl text-xs font-black text-white bg-purple-600 hover:bg-purple-500 shadow-xs cursor-pointer transition-all flex items-center gap-1.5"
-          >
-            <Icon name="check" size={13} />
-            <span>اعمال استک به شاگرد</span>
-          </button>
-        </div>
-      </div>
-    ))}
-  </div>
-
-  {/* Full Supplement Catalog 69 Items */}
-  <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-sm space-y-4">
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div className="flex items-center gap-2">
-        <Icon name="shield" size={16} className="text-purple-500" />
-        <h4 className="text-xs sm:text-sm font-black text-[var(--label)] m-0">
-          کاتالوگ جامع ۶۹ مکمل ورزشی و فیتنس با دوز و زمان‌بندی علمی
-        </h4>
-      </div>
-
-      {/* Categories */}
-      <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
-        {SUPPLEMENT_CATEGORIES.map(cat => (
-          <button
-            key={cat.id}
-            type="button"
-            onClick={() => setCategoryFilter(cat.id)}
-            className={`shrink-0 px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              categoryFilter === cat.id
-                ? 'bg-purple-600 text-white font-black'
-                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            {cat.label}
-          </button>
-        ))}
-      </div>
-    </div>
-
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-96 overflow-y-auto p-1">
-      {filteredSupplementCatalog.map(item => (
-        <div
-          key={item.id}
-          className="p-3 rounded-2xl bg-[var(--surface-2)]/50 border border-[var(--sep)] space-y-1 hover:border-purple-500/40 transition-colors"
-        >
-          <div className="text-xs font-black text-[var(--label)] flex items-center justify-between">
-            <span>{item.name}</span>
-            <span className="text-[10px] text-[var(--label-3)] font-normal">
-              {item.defaultDosage}
+      <section className="bank-rise space-y-3 rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="m-0 flex items-center gap-2 text-xs font-black text-[var(--label)] sm:text-sm">
+            <span className="grid h-7 w-7 place-items-center rounded-xl bg-violet-500/12 text-violet-600 dark:text-violet-400">
+              <Icon name="shield" size={14} />
             </span>
-          </div>
-          <div className="text-[11px] text-[var(--label-2)]">
-            زمان: {item.defaultTiming}
-          </div>
-          <div className="text-[10px] text-[var(--label-3)] truncate">
-            طریقه: {item.defaultMethod}
-          </div>
+            <span>کاتالوگ جامع مکمل‌های ورزشی با دوز و زمان‌بندی علمی</span>
+          </h4>
+          <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[10px] font-black text-[var(--label-2)]">
+            {fa(filteredSupplementCatalog.length)} مکمل
+          </span>
         </div>
-      ))}
+
+        <div className="bank-scroll-x -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          {SUPPLEMENT_CATEGORIES.map(category => {
+            const isActive = categoryFilter === category.id
+            return (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => setCategoryFilter(category.id)}
+                aria-pressed={isActive}
+                className={`bank-lift flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-bold ${
+                  isActive
+                    ? 'bg-violet-600 text-white shadow-sm shadow-violet-600/25'
+                    : 'border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)]'
+                }`}
+              >
+                <Icon name={CATEGORY_ICON[category.id] || 'pill'} size={13} />
+                <span>{category.label}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        {filteredSupplementCatalog.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[var(--sep)] bg-[var(--surface-2)]/50 px-4 py-8 text-center text-[11px] font-bold text-[var(--label-3)]">
+            مکملی با این فیلتر پیدا نشد.
+          </div>
+        ) : (
+          <>
+            <div key={categoryFilter} className="bank-stagger grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {catalogVisible.map((item, idx) => (
+                <div
+                  key={item.id}
+                  style={{ '--i': idx }}
+                  className="bank-card rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/50 p-3 hover:border-violet-500/40"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 flex-1 truncate text-[11px] font-black text-[var(--label)]">{item.name}</span>
+                    <span className="shrink-0 rounded-lg bg-violet-500/12 px-1.5 py-0.5 text-[10px] font-black text-violet-700 dark:text-violet-300">
+                      {item.defaultDosage}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-1 text-[10px] font-bold text-[var(--label-2)]">
+                    <Icon name="clock" size={11} className="text-[var(--label-3)]" />
+                    <span className="truncate">{item.defaultTiming}</span>
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-[10px] leading-4 text-[var(--label-3)]">
+                    {item.defaultMethod}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {filteredSupplementCatalog.length > catalogLimit && (
+              <button
+                type="button"
+                onClick={() => setCatalogLimit(filteredSupplementCatalog.length)}
+                className="bank-lift flex h-10 w-full items-center justify-center gap-1.5 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] text-[11px] font-black text-[var(--label-2)]"
+              >
+                <Icon name="chevronDown" size={14} />
+                <span>نمایش {fa(filteredSupplementCatalog.length - catalogLimit)} مکمل دیگر</span>
+              </button>
+            )}
+            {catalogLimit > PAGE_SIZE && (
+              <button
+                type="button"
+                onClick={() => setCatalogLimit(PAGE_SIZE)}
+                className="bank-lift flex h-10 w-full items-center justify-center gap-1.5 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] text-[11px] font-bold text-[var(--label-3)]"
+              >
+                <Icon name="chevronUp" size={14} />
+                <span>جمع کردن فهرست</span>
+              </button>
+            )}
+          </>
+        )}
+      </section>
     </div>
-  </div>
-</div>
   )
 }

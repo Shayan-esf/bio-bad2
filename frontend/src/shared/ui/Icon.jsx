@@ -49,6 +49,7 @@ const P = {
   rocket: <><path d="M12 3.6c2.8 2.5 4.2 5.7 4.2 9.1v4.5H7.8v-4.5c0-3.4 1.4-6.6 4.2-9.1Z" /><circle cx="12" cy="10.3" r="1.8" /><path d="M7.8 14 5.2 16.6v3.8l2.6-2M16.2 14l2.6 2.6v3.8l-2.6-2" /></>,
   sparkles: <><path d="m8.4 3.8 1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9L4.4 7.8l2.9-1.1Z" /><path d="m16.2 12.4.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z" /></>,
   gem: <><path d="M6 3.8h12l4 5.2-10 11.2L2 9l4-5.2Z" /><path d="M2 9h20M7.5 9 12 20.2 16.5 9M6 3.8l1.5 5.2M18 3.8l-1.5 5.2M10.2 3.8l-1.5 5.2M13.8 3.8l1.5 5.2" /></>,
+  gift: <><rect x="3.4" y="8.4" width="17.2" height="12.2" rx="2" /><path d="M12 8.4v12.2M3.4 12.8h17.2" /><path d="M12 8.4C9.6 8.4 7.4 5.6 9.7 3.8c2.3-1.8 3.5 1.8 2.3 4.6ZM12 8.4c2.4 0 4.6-2.8 2.3-4.6-2.3-1.8-3.5 1.8-2.3 4.6Z" /></>,
   lightbulb: <><path d="M9.2 16.4a5.6 5.6 0 1 1 5.6 0v1.8H9.2Z" /><path d="M10 20.6h4" /></>,
 
   /* ---- routine glyphs: what a training day actually is ---- */
@@ -156,6 +157,7 @@ const P = {
   // at tab-bar size without trying to draw a real (unscannable) code.
   qr: <><rect x="3.6" y="3.6" width="6" height="6" rx="1.2" /><rect x="14.4" y="3.6" width="6" height="6" rx="1.2" /><rect x="3.6" y="14.4" width="6" height="6" rx="1.2" /><path d="M14.4 14.4h2.4v2.4M20.4 14.4v.01M14.4 20.4h.01M17.4 17.4h3M17.4 20.4h3" /></>,
   camera: <><path d="M3.6 8.8a2 2 0 0 1 2-2h1.9l1.3-2.1h6.4l1.3 2.1h1.9a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2Z" /><circle cx="12" cy="12.8" r="3.3" /></>,
+  video: <><rect x="3.4" y="6.4" width="12.2" height="11.2" rx="2.4" /><path d="m15.6 10 5-3.4v10.8l-5-3.4" /></>,
   image: <><rect x="3.6" y="4.8" width="16.8" height="14.4" rx="2.6" /><circle cx="8.6" cy="9.6" r="1.7" /><path d="m4.4 17.4 4.8-4.6 3.3 3 3-2.6 4.1 4" /></>,
   warning: <><path d="M12 3.4 21.2 19.4H2.8Z" /><path d="M12 9.6v4.4" /><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none" /></>,
 
@@ -312,6 +314,7 @@ P.instagram = <><rect x="2" y="2" width="20" height="20" rx="5" ry="5" /><path d
 P.telegram = <path d="M21.5 2 2 9.5l7 3 2.5 7.5L15 15l6.5-13z" />
 P.whatsapp = <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
 P.bale = <><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.18 1.9 5.82L2.5 21.5l3.86-1.32C7.94 21.24 9.89 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" /><path d="M8 12.5l2.5 2.5 5.5-5.5" /></>
+P.tiktok = <><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" /></>
 
   /* ---- documents, export & administrative ---- */
   P.file = <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" /></>

@@ -135,7 +135,19 @@ export default function CoachActionCenterCard({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-3"
+                  onClick={() => onOpenDossier?.(trainee.id)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`پرونده شاگرد ${trainee.name}`}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      if (e.target === e.currentTarget || !e.target.closest('button, a, input')) {
+                        e.preventDefault()
+                        onOpenDossier?.(trainee.id)
+                      }
+                    }
+                  }}
+                  className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-3 cursor-pointer transition-colors hover:border-[var(--sep-strong)]"
                 >
                   <div className="flex items-start gap-2.5">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface)] text-[11px] font-black text-[var(--label-2)] ring-1 ring-[var(--sep)]">
@@ -154,7 +166,10 @@ export default function CoachActionCenterCard({
                   <div className="flex items-center gap-1.5 border-t border-[var(--sep)] pt-2">
                     <button
                       type="button"
-                      onClick={() => onOpenFollowUp?.(trainee, activeTab)}
+                      onClick={e => {
+                        e.stopPropagation()
+                        onOpenFollowUp?.(trainee, activeTab)
+                      }}
                       className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[var(--label)] px-2 py-1.5 text-[10.5px] font-bold text-[var(--surface)] transition-opacity hover:opacity-90"
                       title="ارسال پیام پیگیری"
                     >
@@ -164,7 +179,10 @@ export default function CoachActionCenterCard({
 
                     <button
                       type="button"
-                      onClick={() => onOpenDossier?.(trainee.id)}
+                      onClick={e => {
+                        e.stopPropagation()
+                        onOpenDossier?.(trainee.id)
+                      }}
                       className="cursor-pointer rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 py-1.5 text-[10.5px] font-bold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
                       title="مشاهده پرونده شاگرد"
                     >
@@ -174,7 +192,10 @@ export default function CoachActionCenterCard({
                     {activeTab === 'expiring' && onExtendPlan && (
                       <button
                         type="button"
-                        onClick={() => onExtendPlan(trainee.id)}
+                        onClick={e => {
+                          e.stopPropagation()
+                          onExtendPlan(trainee.id)
+                        }}
                         className="cursor-pointer rounded-lg bg-amber-500/15 px-2 py-1.5 text-[10.5px] font-bold text-amber-700 transition-colors hover:bg-amber-500/25 dark:text-amber-300"
                         title="تمدید فوری ۴ هفته‌ای"
                       >

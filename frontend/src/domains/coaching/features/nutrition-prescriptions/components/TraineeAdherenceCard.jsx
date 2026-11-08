@@ -1,11 +1,53 @@
 import React, { useMemo } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
 
 const NOT_LOGGED = 'ثبت نشده'
 const dash = value => (value == null ? '—' : toPersianDigits(value))
 const positiveOrNull = value => {
   const n = Number(value)
   return Number.isFinite(n) && n > 0 ? n : null
+}
+
+const TONE = {
+  emerald: { pill: 'ok', bar: 'bg-[var(--green)]', value: 'text-[var(--green)]' },
+  amber: { pill: 'amber', bar: 'bg-[var(--amber)]', value: 'text-[var(--amber)]' },
+  rose: { pill: 'rose', bar: 'bg-[var(--red)]', value: 'text-[var(--red)]' },
+  neutral: { pill: 'neutral', bar: 'bg-[var(--label-3)]', value: 'text-[var(--label-2)]' },
+}
+
+function AdherenceMeter({ label, ratio, value, hint, tone, icon, delay }) {
+  const reduce = useReducedMotion()
+  const palette = TONE[tone] || TONE.neutral
+  const width = Math.max(0, Math.min(100, ratio ?? 0))
+
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5">
+      <div className="flex items-center gap-1.5">
+        <Icon name={icon} size={13} className="shrink-0 text-[var(--label-3)]" />
+        <span className="min-w-0 flex-1 truncate text-[10.5px] font-extrabold text-[var(--label-2)]">{label}</span>
+        <span className={`shrink-0 text-[11px] font-black tabular-nums ${palette.value}`}>
+          {dash(ratio)}٪
+        </span>
+      </div>
+
+      <div className="truncate text-[13px] font-black tabular-nums text-[var(--label)]">{value}</div>
+
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-3)]">
+        <motion.div
+          className={`h-full rounded-full ${palette.bar}`}
+          initial={reduce ? false : { width: 0 }}
+          animate={{ width: `${width}%` }}
+          transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
+        />
+      </div>
+
+      {hint ? <span className="text-[10px] font-semibold text-[var(--label-3)]">{hint}</span> : null}
+    </div>
+  )
 }
 
 export default function TraineeAdherenceCard({
@@ -15,7 +57,6 @@ export default function TraineeAdherenceCard({
   prescribedCarbs = null,
   prescribedFat = null,
 }) {
-  // Compute adherence from trainee's logged metrics or sensible defaults
   const adherence = useMemo(() => {
     const logs = trainee?.nutritionLogs || {}
     const loggedProtein = positiveOrNull(logs.proteinAvg)
@@ -46,87 +87,48 @@ export default function TraineeAdherenceCard({
     }
   }, [trainee, prescribedKcal, prescribedProtein])
 
+  const palette = TONE[adherence.colorTone] || TONE.neutral
+
   return (
-    <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-blue-500/5 via-indigo-500/5 to-purple-500/5 border border-blue-500/20 space-y-3 shadow-2xs">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-base sm:text-lg">📊</span>
-          <span className="text-xs sm:text-sm font-black text-[var(--label)]">
-            شاخص پایبندی و انطباق واقعی تغذیه {trainee?.name || 'شاگرد'} (هفته اخیر)
-          </span>
-        </div>
-        <span className={`text-[10.5px] px-2.5 py-0.5 rounded-full font-bold font-mono ${
-          adherence.overallScore == null
-            ? 'bg-[var(--surface-3)] text-[var(--label-3)] border border-[var(--sep)]'
-            : adherence.overallScore >= 85
-            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-            : adherence.overallScore >= 70
-            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-            : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-        }`}>
+    <DossierCard
+      icon="chart"
+      title={`شاخص پایبندی و انطباق واقعی تغذیه ${trainee?.name || 'شاگرد'} (هفته اخیر)`}
+      status={
+        <StatusPill tone={palette.pill}>
           انطباق: {dash(adherence.overallScore)}٪ ({adherence.rating})
-        </span>
+        </StatusPill>
+      }
+    >
+      <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-3">
+        <AdherenceMeter
+          icon="flame"
+          label="پروتئین واقعی لاگ‌شده:"
+          ratio={adherence.pRatio}
+          value={`${dash(adherence.loggedProtein)}g / ${dash(prescribedProtein)}g`}
+          tone={adherence.pRatio == null ? 'neutral' : 'emerald'}
+          delay={0.1}
+        />
+        <AdherenceMeter
+          icon="bolt"
+          label="کالری واقعی مصرفی:"
+          ratio={adherence.kRatio}
+          value={`${dash(adherence.loggedKcal)} / ${dash(prescribedKcal)} kcal`}
+          tone={adherence.kRatio == null ? 'neutral' : 'amber'}
+          delay={0.16}
+        />
+        <AdherenceMeter
+          icon="checkCircle"
+          label="ثبت منظم لاگ:"
+          ratio={adherence.loggedDays == null ? null : Math.round((adherence.loggedDays / 7) * 100)}
+          value={`${dash(adherence.loggedDays)} از ۷ روز`}
+          hint="۷ روز اخیر"
+          tone={adherence.loggedDays == null ? 'neutral' : 'emerald'}
+          delay={0.22}
+        />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        {/* Metric 1: Protein Adherence */}
-        <div className="p-2.5 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 space-y-1">
-          <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
-            <span className="font-bold">پروتئین واقعی لاگ‌شده:</span>
-            <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-              {dash(adherence.pRatio)}٪
-            </span>
-          </div>
-          <div className="font-mono font-black text-sm text-[var(--label)]">
-            {dash(adherence.loggedProtein)}g / {dash(prescribedProtein)}g
-          </div>
-          <div className="w-full bg-black/10 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
-            <div
-              className="bg-emerald-500 h-full rounded-full transition-all duration-300"
-              style={{ width: `${adherence.pRatio ?? 0}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Metric 2: Calorie Adherence */}
-        <div className="p-2.5 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 space-y-1">
-          <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
-            <span className="font-bold">کالری واقعی مصرفی:</span>
-            <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
-              {dash(adherence.kRatio)}٪
-            </span>
-          </div>
-          <div className="font-mono font-black text-sm text-[var(--label)]">
-            {dash(adherence.loggedKcal)} / {dash(prescribedKcal)} kcal
-          </div>
-          <div className="w-full bg-black/10 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
-            <div
-              className="bg-amber-500 h-full rounded-full transition-all duration-300"
-              style={{ width: `${adherence.kRatio ?? 0}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Metric 3: Consistency Streak */}
-        <div className="p-2.5 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 space-y-1">
-          <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
-            <span className="font-bold">ثبت منظم لاگ:</span>
-            <span className="text-[10px] text-blue-600 font-bold">۷ روز اخیر</span>
-          </div>
-          <div className="font-mono font-black text-sm text-blue-600 dark:text-blue-400">
-            {dash(adherence.loggedDays)} از ۷ روز
-          </div>
-          <div className="w-full bg-black/10 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
-            <div
-              className="bg-blue-500 h-full rounded-full transition-all duration-300"
-              style={{ width: `${((adherence.loggedDays ?? 0) / 7) * 100}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="text-[10.5px] text-[var(--label-2)] flex items-center gap-1.5 pt-0.5">
-        <span className="text-blue-500">💡</span>
+      <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-2)] px-3 py-2.5 text-[10.5px] font-semibold leading-5 text-[var(--label-2)]">
+        <Icon name="info" size={13} className="mt-0.5 shrink-0 text-[var(--label-3)]" />
         <span>
           {adherence.overallScore == null
             ? 'برای این شاگرد لاگ غذایی ثبت نشده است؛ انطباق قابل محاسبه نیست.'
@@ -135,6 +137,6 @@ export default function TraineeAdherenceCard({
             : 'تفاوت در ثبت کالری یا پروتئین مشاهده شده است؛ ارسال یادآوری در واتساپ به ثبات شاگرد کمک می‌کند.'}
         </span>
       </div>
-    </div>
+    </DossierCard>
   )
 }

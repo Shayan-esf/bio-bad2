@@ -1,14 +1,29 @@
 import { useState, useEffect, useMemo } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { Button } from '@shared/ui/controls.jsx'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
+import DossierEmptyState from '@domains/coaching/components/ui/DossierEmptyState.jsx'
+import DossierChipRail from '@domains/coaching/components/ui/DossierChipRail.jsx'
+import MetricTile from '@domains/coaching/components/ui/MetricTile.jsx'
 import { fetchCheckins, reviewCheckin, saveCoachDirective } from '../../../today/lib/checkin-api.js'
 import { SLEEP_QUALITY_LABELS } from './constants/checkin-presets.js'
 import DirectiveEditorPanel from './components/DirectiveEditorPanel.jsx'
 import CoachFeedbackPanel from './components/CoachFeedbackPanel.jsx'
 
 const NOT_LOGGED = 'ثبت نشده'
+const EASE = [0.22, 1, 0.36, 1]
+
+const ANGLES = [
+  { key: 'front', label: 'روبرو (Front)', short: 'روبرو' },
+  { key: 'back', label: 'پشت (Back)', short: 'پشت' },
+  { key: 'left', label: 'پهلوی چپ (Left)', short: 'پهلوی چپ' },
+  { key: 'right', label: 'پهلوی راست (Right)', short: 'پهلوی راست' },
+]
+
+const compactBtn =
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-[12px] font-extrabold transition-colors active:scale-[0.98]'
 
 function num(value) {
   const n = Number(value)
@@ -20,11 +35,6 @@ function pct(value) {
   return Number.isFinite(n) ? n : null
 }
 
-function mdash(value, unit = '') {
-  const n = num(value)
-  return n == null ? '—' : `${toPersianDigits(n)}${unit ? ` ${unit}` : ''}`
-}
-
 function submittedLabel(iso) {
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? NOT_LOGGED : toPersianDigits(d.toLocaleDateString('fa-IR'))
@@ -34,26 +44,36 @@ function weekLabel(chk) {
   return chk?.weekNumber ? `هفته ${toPersianDigits(chk.weekNumber)}` : 'هفته ثبت‌نشده'
 }
 
+function EmptyFrame({ label }) {
+  return (
+    <span className="flex h-full w-full flex-col items-center justify-center gap-2 text-[var(--label-3)]">
+      <Icon name="person" size={26} />
+      <span className="px-3 text-center text-[11px] font-bold">{label}</span>
+    </span>
+  )
+}
+
 export default function TraineeCheckinsSection({
   selectedTrainee,
   onOpenWorkoutBuilder,
   onOpenNutritionRx,
 }) {
+  const reduce = useReducedMotion()
   const [checkins, setCheckins] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const [selectedCheckinId, setSelectedCheckinId] = useState(null)
   const [previewPhoto, setPreviewPhoto] = useState(null)
   const [compareCheckinId, setCompareCheckinId] = useState(null)
   const [isComparing, setIsComparing] = useState(false)
+  const [activeAngle, setActiveAngle] = useState('front')
+  const [comparePct, setComparePct] = useState(50)
 
-  // Directive & Tasks Creator state
   const [directiveMessage, setDirectiveMessage] = useState('')
   const [requiredTasks, setRequiredTasks] = useState(['t_photos', 't_metrics', 't_sleep', 't_adherence'])
   const [isSavingDirective, setIsSavingDirective] = useState(false)
   const [directiveNotice, setDirectiveNotice] = useState('')
   const [showDirectiveEditor, setShowDirectiveEditor] = useState(false)
 
-  // Coach feedback form state for selected checkin
   const [coachComment, setCoachComment] = useState('')
   const [planAdjustment, setPlanAdjustment] = useState('continue_current')
   const [isSubmittingReview, setIsSubmittingReview] = useState(false)
@@ -62,7 +82,6 @@ export default function TraineeCheckinsSection({
   const traineeUid = selectedTrainee?.userId || selectedTrainee?.id
   const coachName = selectedTrainee?.coachName || 'مربی رسمی بیوپاد'
 
-  // Load checkins & directive for trainee
   const loadTraineeCheckins = async () => {
     if (!traineeUid) return
     setIsLoading(true)
@@ -103,7 +122,6 @@ export default function TraineeCheckinsSection({
     return checkins.find(c => c.id === compareCheckinId) || checkins[1] || null
   }, [checkins, compareCheckinId])
 
-  // Weight delta calculation
   const weightDelta = useMemo(() => {
     if (!activeCheckin || !comparedCheckin) return null
     const cur = num(activeCheckin.fastingWeightKg)
@@ -132,7 +150,6 @@ export default function TraineeCheckinsSection({
     return () => window.removeEventListener('keydown', onKey)
   }, [previewPhoto])
 
-  // Save Directive handler
   const handleSaveDirective = async () => {
     if (!traineeUid) return
     setIsSavingDirective(true)
@@ -162,7 +179,6 @@ export default function TraineeCheckinsSection({
     )
   }
 
-  // Submit Review handler
   const handleReviewSubmit = async () => {
     if (!activeCheckin || !traineeUid) return
     setIsSubmittingReview(true)
@@ -205,198 +221,254 @@ export default function TraineeCheckinsSection({
     }
   }
 
+  const angle = ANGLES.find(a => a.key === activeAngle) || ANGLES[0]
+  const currentSrc = activeCheckin?.photos?.[angle.key]
+  const compareSrc = comparedCheckin?.photos?.[angle.key]
+  const canCompare = isComparing && !!comparedCheckin && comparedCheckin.id !== activeCheckin?.id
+
+  const weight = num(activeCheckin?.fastingWeightKg)
+  const sleep = num(activeCheckin?.avgSleepHours)
+  const energy = pct(activeCheckin?.energyLevel)
+  const dietPct = pct(activeCheckin?.dietAdherencePct)
+  const workoutPct = pct(activeCheckin?.workoutAdherencePct)
+  const stars = energy == null ? null : Math.max(0, Math.min(5, Math.round(energy)))
 
   return (
     <div className="dossier-section-wrap font-sans text-start select-text" dir="rtl">
-      {/* 1. Header: identity → directive → week rail */}
-      <div className="coach-card checkin-head">
-        <div className="checkin-head__row">
-          <span className="checkin-head__icon" aria-hidden="true">
-            <Icon name="clipboard" size={18} />
-          </span>
-          <div className="checkin-head__titles">
-            <h2 className="checkin-head__title">ارزیابی‌های هفتگی</h2>
-            <p className="checkin-head__sub">ابلاغیه، تریاژ آسیب، مقایسه فیگور و تصمیم برنامه</p>
-          </div>
-          <StatusPill>{toPersianDigits(checkins.length)} ارزیابی</StatusPill>
-        </div>
+      <DossierCard
+        icon="clipboard"
+        title="ارزیابی‌های هفتگی"
+        subtitle="ابلاغیه، تریاژ آسیب، مقایسه فیگور و تصمیم برنامه"
+        status={<StatusPill>{toPersianDigits(checkins.length)} ارزیابی</StatusPill>}
+        actions={
+          <>
+            <button
+              type="button"
+              aria-expanded={showDirectiveEditor}
+              onClick={() => setShowDirectiveEditor(v => !v)}
+              className={`${compactBtn} flex-1 sm:flex-none ${
+                showDirectiveEditor
+                  ? 'border-[var(--amber)]/40 bg-[var(--amber)]/12 text-[var(--amber)]'
+                  : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)]'
+              }`}
+            >
+              <Icon name="bell" size={14} className="shrink-0" />
+              <span className="truncate">{showDirectiveEditor ? 'بستن ابلاغیه' : 'ابلاغیه و تکالیف هفته'}</span>
+            </button>
 
-        <div className="checkin-head__actions">
-          <Button
-            variant={showDirectiveEditor ? 'tinted' : 'plain'}
-            icon="bell"
-            aria-expanded={showDirectiveEditor}
-            onClick={() => setShowDirectiveEditor(v => !v)}
-          >
-            {showDirectiveEditor ? 'بستن ابلاغیه' : 'ابلاغیه و تکالیف هفته'}
-          </Button>
-
-          <button
-            type="button"
-            onClick={loadTraineeCheckins}
-            className="checkin-refresh"
-            title="به‌روزرسانی"
-            aria-label="به‌روزرسانی ارزیابی‌ها"
-          >
-            <Icon name="repeat" size={15} className={isLoading ? 'animate-spin' : ''} />
-          </button>
-        </div>
-
-        {/* Coach Directive Editor (Collapsible) */}
+            <button
+              type="button"
+              onClick={loadTraineeCheckins}
+              title="به‌روزرسانی"
+              aria-label="به‌روزرسانی ارزیابی‌ها"
+              className={`${compactBtn} w-11 shrink-0 !px-0 border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)]`}
+            >
+              <Icon name="repeat" size={15} className={isLoading ? 'animate-spin' : ''} />
+            </button>
+          </>
+        }
+      >
         {showDirectiveEditor && (
-          <DirectiveEditorPanel
-            traineeName={selectedTrainee?.name}
-            directiveMessage={directiveMessage}
-            setDirectiveMessage={setDirectiveMessage}
-            requiredTasks={requiredTasks}
-            onToggleTask={toggleTask}
-            onSave={handleSaveDirective}
-            isSavingDirective={isSavingDirective}
-            directiveNotice={directiveNotice}
-          />
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.22, ease: EASE }}
+          >
+            <DirectiveEditorPanel
+              traineeName={selectedTrainee?.name}
+              directiveMessage={directiveMessage}
+              setDirectiveMessage={setDirectiveMessage}
+              requiredTasks={requiredTasks}
+              onToggleTask={toggleTask}
+              onSave={handleSaveDirective}
+              isSavingDirective={isSavingDirective}
+              directiveNotice={directiveNotice}
+            />
+          </motion.div>
         )}
 
-        {/* Check-ins Timeline Tabs */}
         {checkins.length > 0 ? (
-          <div className="checkin-timeline">
-            <div className="dossier-rail" role="group" aria-label="ارزیابی‌های هفتگی">
-              {checkins.map(chk => {
-                const isSelected = chk.id === selectedCheckinId
-                const isPending = chk.status !== 'reviewed'
+          <DossierChipRail ariaLabel="ارزیابی‌های هفتگی">
+            {checkins.map(chk => {
+              const isSelected = chk.id === selectedCheckinId
+              const isPending = chk.status !== 'reviewed'
 
+              return (
+                <button
+                  key={chk.id}
+                  type="button"
+                  onClick={() => setSelectedCheckinId(chk.id)}
+                  aria-current={isSelected ? 'true' : undefined}
+                  className={`dossier-chip${isSelected ? ' is-active' : ''}`}
+                >
+                  <span>{weekLabel(chk)}</span>
+                  <StatusPill tone={isPending ? 'amber' : 'ok'}>
+                    {isPending ? 'نیازمند بررسی' : 'تایید شده'}
+                  </StatusPill>
+                </button>
+              )
+            })}
+          </DossierChipRail>
+        ) : (
+          <DossierEmptyState
+            icon="history"
+            title="هنوز فرم ارزیابی هفتگی توسط این شاگرد ارسال نشده است."
+            hint="پس از ارسال فرم توسط شاگرد، وزن ناشتا، خواب، عکس‌های فیگور و گزارش درد اینجا ظاهر می‌شود."
+            action={
+              <button
+                type="button"
+                onClick={loadTraineeCheckins}
+                className={`${compactBtn} border-[var(--sep)] bg-[var(--surface)] text-[var(--label-2)]`}
+              >
+                <Icon name="repeat" size={14} className={isLoading ? 'animate-spin' : ''} />
+                بررسی دوباره
+              </button>
+            }
+          />
+        )}
+      </DossierCard>
+
+      {activeCheckin && (
+        <>
+          <DossierCard
+            icon="chart"
+            title={
+              activeCheckin.weekNumber
+                ? `ارزیابی هفته ${toPersianDigits(activeCheckin.weekNumber)}`
+                : 'ارزیابی ثبت‌شده'
+            }
+            subtitle={`ارسال شاگرد در ${submittedLabel(activeCheckin.submittedAt)}`}
+            status={
+              <StatusPill tone={activeCheckin.status === 'reviewed' ? 'ok' : 'amber'}>
+                {activeCheckin.status === 'reviewed' ? 'تایید و بازبینی شده' : 'در صف بررسی مربی'}
+              </StatusPill>
+            }
+            delay={0.04}
+          >
+            {weightDelta !== null && (
+              <div
+                className={`flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 text-[11.5px] font-extrabold ${
+                  weightDelta < 0
+                    ? 'border-[var(--green)]/30 bg-[var(--green)]/8 text-[var(--green)]'
+                    : weightDelta > 0
+                      ? 'border-[var(--amber)]/30 bg-[var(--amber)]/8 text-[var(--amber)]'
+                      : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)]'
+                }`}
+              >
+                <Icon name="scale" size={14} className="shrink-0" />
+                <span className="whitespace-nowrap">
+                  تغییر وزن: {weightDelta > 0 ? `+${toPersianDigits(weightDelta)}` : toPersianDigits(weightDelta)} kg
+                </span>
+                <span className="ms-auto whitespace-nowrap text-[10.5px] font-bold text-[var(--label-3)]">
+                  نسبت به {weekLabel(comparedCheckin)}
+                </span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
+              <MetricTile
+                icon="scale"
+                label="وزن ناشتا"
+                value={weight == null ? '—' : toPersianDigits(weight)}
+                unit={weight == null ? undefined : 'kg'}
+                hint={weight == null ? NOT_LOGGED : 'توزین صبحگاهی'}
+              />
+              <MetricTile
+                icon="moon"
+                label="میانگین خواب"
+                value={sleep == null ? '—' : toPersianDigits(sleep)}
+                unit={sleep == null ? undefined : 'ساعت'}
+                hint={SLEEP_QUALITY_LABELS[activeCheckin.sleepQuality] || NOT_LOGGED}
+                tone={sleep != null && sleep < 6 ? 'amber' : undefined}
+              />
+              <MetricTile
+                icon="bolt"
+                label="انرژی و ریکاوری"
+                value={stars == null ? '—' : `${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}`}
+                valueClassName="text-[15px] tracking-[0.04em]"
+                hint={energy == null ? NOT_LOGGED : `${toPersianDigits(energy)} از ۵`}
+                tone={stars == null ? undefined : 'amber'}
+              />
+              <MetricTile
+                icon="target"
+                label="پایبندی رژیم / تمرین"
+                value={`٪${toPersianDigits(dietPct ?? '—')} / ٪${toPersianDigits(workoutPct ?? '—')}`}
+                valueClassName="text-[14px]"
+                hint={dietPct == null && workoutPct == null ? NOT_LOGGED : 'ثبت شاگرد'}
+              />
+            </div>
+          </DossierCard>
+
+          <DossierCard
+            icon="camera"
+            title="عکس‌های فیگور ۴ جهت"
+            subtitle={
+              canCompare
+                ? 'دسته را بکشید تا تغییرات دو هفته روی یک عکس دیده شود'
+                : 'یک جهت را انتخاب کنید و برای بزرگ‌نمایی روی عکس بزنید'
+            }
+            delay={0.08}
+            actions={
+              checkins.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setIsComparing(v => !v)}
+                  aria-pressed={isComparing}
+                  className={`${compactBtn} ${
+                    isComparing
+                      ? 'border-[var(--acc)]/40 bg-[var(--acc)]/12 text-[var(--acc)]'
+                      : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)]'
+                  }`}
+                >
+                  <Icon name="swap" size={14} className="shrink-0" />
+                  {isComparing ? 'بستن مقایسه' : 'مقایسه با هفته‌های قبل'}
+                </button>
+              ) : null
+            }
+          >
+            <div className="grid grid-cols-4 gap-1.5">
+              {ANGLES.map(a => {
+                const src = activeCheckin.photos?.[a.key]
+                const isActive = a.key === activeAngle
                 return (
                   <button
-                    key={chk.id}
+                    key={a.key}
                     type="button"
-                    onClick={() => setSelectedCheckinId(chk.id)}
-                    aria-current={isSelected ? 'true' : undefined}
-                    className={`dossier-chip${isSelected ? ' is-active' : ''}`}
+                    onClick={() => setActiveAngle(a.key)}
+                    aria-pressed={isActive}
+                    className={`relative flex min-h-[68px] flex-col items-center justify-end overflow-hidden rounded-xl border p-1 transition-colors ${
+                      isActive
+                        ? 'border-[var(--acc)] bg-[var(--acc)]/10'
+                        : 'border-[var(--sep)] bg-[var(--surface-2)]'
+                    }`}
                   >
-                    <span>{weekLabel(chk)}</span>
-                    <StatusPill tone={isPending ? 'amber' : 'ok'}>
-                      {isPending ? 'نیازمند بررسی' : 'تایید شده'}
-                    </StatusPill>
+                    {src ? (
+                      <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+                    ) : (
+                      <Icon name="person" size={18} className="absolute inset-0 m-auto text-[var(--label-3)]" />
+                    )}
+                    <span
+                      className={`relative z-10 w-full truncate rounded-md px-1 py-0.5 text-center text-[10px] font-black ${
+                        isActive
+                          ? 'bg-[var(--acc)] text-[var(--on-acc)]'
+                          : 'bg-[var(--surface)]/90 text-[var(--label-2)]'
+                      }`}
+                    >
+                      {a.short}
+                    </span>
                   </button>
                 )
               })}
             </div>
-          </div>
-        ) : (
-          <div className="checkin-empty">
-            <Icon name="history" size={14} />
-            <span>هنوز فرم ارزیابی هفتگی توسط این شاگرد ارسال نشده است.</span>
-          </div>
-        )}
-      </div>
-
-      {activeCheckin && (
-        <div className="space-y-4">
-          {/* 2. Week summary & biometric deltas */}
-          <div className="coach-card checkin-summary">
-            <div className="checkin-summary__head">
-              <h3 className="checkin-summary__title">
-                {activeCheckin.weekNumber
-                  ? `ارزیابی هفته ${toPersianDigits(activeCheckin.weekNumber)}`
-                  : 'ارزیابی ثبت‌شده'}
-              </h3>
-              <StatusPill tone={activeCheckin.status === 'reviewed' ? 'ok' : 'amber'}>
-                {activeCheckin.status === 'reviewed' ? 'تایید و بازبینی شده' : 'در صف بررسی مربی'}
-              </StatusPill>
-              <span className="checkin-summary__date">
-                {submittedLabel(activeCheckin.submittedAt)}
-              </span>
-            </div>
-
-            {weightDelta !== null && (
-              <span
-                className={`checkin-delta${
-                  weightDelta < 0 ? ' is-down' : weightDelta > 0 ? ' is-up' : ''
-                }`}
-              >
-                <Icon name="scale" size={13} />
-                تغییر وزن: {weightDelta > 0 ? `+${toPersianDigits(weightDelta)}` : toPersianDigits(weightDelta)} kg
-              </span>
-            )}
-
-            <div className="checkin-stat-grid">
-              <div className="checkin-stat">
-                <div className="checkin-stat__label">وزن ناشتا</div>
-                <div className={`checkin-stat__value${num(activeCheckin.fastingWeightKg) == null ? ' is-empty' : ''}`}>
-                  {mdash(activeCheckin.fastingWeightKg, 'kg')}
-                </div>
-                <div className="checkin-stat__note">
-                  {num(activeCheckin.fastingWeightKg) == null ? NOT_LOGGED : 'توزین صبحگاهی'}
-                </div>
-              </div>
-
-              <div className="checkin-stat">
-                <div className="checkin-stat__label">میانگین خواب</div>
-                <div className={`checkin-stat__value${num(activeCheckin.avgSleepHours) == null ? ' is-empty' : ''}`}>
-                  {mdash(activeCheckin.avgSleepHours, 'ساعت')}
-                </div>
-                <div className="checkin-stat__note">
-                  {SLEEP_QUALITY_LABELS[activeCheckin.sleepQuality] || NOT_LOGGED}
-                </div>
-              </div>
-
-              <div className="checkin-stat">
-                <div className="checkin-stat__label">انرژی و ریکاوری</div>
-                <div className="checkin-stat__value is-amber">
-                  {pct(activeCheckin.energyLevel) == null
-                    ? '—'
-                    : `${'★'.repeat(activeCheckin.energyLevel)}${'☆'.repeat(5 - activeCheckin.energyLevel)}`}
-                </div>
-                <div className="checkin-stat__note">
-                  {pct(activeCheckin.energyLevel) == null
-                    ? NOT_LOGGED
-                    : `${toPersianDigits(activeCheckin.energyLevel)} از ۵`}
-                </div>
-              </div>
-
-              <div className="checkin-stat">
-                <div className="checkin-stat__label">پایبندی رژیم / تمرین</div>
-                <div className={`checkin-stat__value${
-                  pct(activeCheckin.dietAdherencePct) == null && pct(activeCheckin.workoutAdherencePct) == null
-                    ? ' is-empty'
-                    : ''
-                }`}>
-                  ٪{toPersianDigits(pct(activeCheckin.dietAdherencePct) ?? '—')} / ٪{toPersianDigits(pct(activeCheckin.workoutAdherencePct) ?? '—')}
-                </div>
-                <div className="checkin-stat__note">
-                  {pct(activeCheckin.dietAdherencePct) == null && pct(activeCheckin.workoutAdherencePct) == null
-                    ? NOT_LOGGED
-                    : 'ثبت شاگرد'}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. 4-angle physique photos & comparison */}
-          <div className="coach-card checkin-photos">
-            <div className="checkin-section-head">
-              <h3>
-                <Icon name="camera" size={15} className="text-[var(--amber)]" />
-                عکس‌های فیگور ۴ جهت
-              </h3>
-              {checkins.length > 1 && (
-                <Button
-                  variant={isComparing ? 'tinted' : 'plain'}
-                  icon="repeat"
-                  onClick={() => setIsComparing(v => !v)}
-                >
-                  {isComparing ? 'بستن مقایسه' : 'مقایسه با هفته‌های قبل'}
-                </Button>
-              )}
-              <span className="checkin-section-head__hint">برای بزرگ‌نمایی بزنید</span>
-            </div>
 
             {isComparing && (
-              <div className="checkin-compare-bar">
-                <span>مقایسه با هفته:</span>
+              <label className="flex min-h-11 flex-wrap items-center gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-2">
+                <span className="text-[11px] font-extrabold text-[var(--label-2)]">مقایسه با هفته:</span>
                 <select
                   value={compareCheckinId || comparedCheckin?.id || ''}
                   onChange={e => setCompareCheckinId(e.target.value)}
                   aria-label="انتخاب هفته برای مقایسه"
+                  className="min-h-9 min-w-0 flex-1 rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2 text-[16px] font-bold text-[var(--label)] outline-none sm:text-[12px]"
                 >
                   {checkins
                     .filter(c => c.id !== activeCheckin.id)
@@ -407,138 +479,156 @@ export default function TraineeCheckinsSection({
                       </option>
                     ))}
                 </select>
-                <span className="checkin-compare-bar__hint">نمایش هم‌زمان دو هفته</span>
-              </div>
+              </label>
             )}
 
-            <div className={`checkin-photo-grid${isComparing ? ' is-comparing' : ''}`}>
-              {[
-                { key: 'front', label: 'روبرو (Front)', src: activeCheckin.photos?.front, compSrc: comparedCheckin?.photos?.front },
-                { key: 'back', label: 'پشت (Back)', src: activeCheckin.photos?.back, compSrc: comparedCheckin?.photos?.back },
-                { key: 'left', label: 'پهلوی چپ (Left)', src: activeCheckin.photos?.left, compSrc: comparedCheckin?.photos?.left },
-                { key: 'right', label: 'پهلوی راست (Right)', src: activeCheckin.photos?.right, compSrc: comparedCheckin?.photos?.right },
-              ].map(angle => (
-                <div key={angle.key} className="checkin-photo">
-                  <span className="checkin-photo__label">{angle.label}</span>
-
-                  {isComparing ? (
-                    <div className="checkin-photo__compare">
-                      <button
-                        type="button"
-                        className="checkin-photo__frame"
-                        onClick={() => angle.src && setPreviewPhoto(angle.src)}
-                        aria-label={`بزرگ‌نمایی فیگور این هفته ${angle.label}`}
-                      >
-                        {angle.src ? (
-                          <img src={angle.src} alt="جاری" />
-                        ) : (
-                          <span className="checkin-photo__empty">
-                            <Icon name="person" size={20} />
-                            بدون عکس
-                          </span>
-                        )}
-                        <span className="checkin-photo__tag">این هفته</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        className="checkin-photo__frame"
-                        onClick={() => angle.compSrc && setPreviewPhoto(angle.compSrc)}
-                        aria-label={`بزرگ‌نمایی فیگور هفته مقایسه ${angle.label}`}
-                      >
-                        {angle.compSrc ? (
-                          <img src={angle.compSrc} alt="قبل" />
-                        ) : (
-                          <span className="checkin-photo__empty">
-                            <Icon name="person" size={20} />
-                            بدون عکس
-                          </span>
-                        )}
-                        <span className="checkin-photo__tag">
-                          هفته {toPersianDigits(comparedCheckin?.weekNumber || 'قبل')}
-                        </span>
-                      </button>
-                    </div>
-                  ) : angle.src ? (
-                    <button
-                      type="button"
-                      className="checkin-photo__frame"
-                      onClick={() => setPreviewPhoto(angle.src)}
-                      aria-label={`بزرگ‌نمایی ${angle.label}`}
-                    >
-                      <img src={angle.src} alt={angle.label} />
-                      <span className="checkin-photo__tag">
-                        <Icon name="magnifier" size={11} /> بزرگ‌نمایی
-                      </span>
-                    </button>
+            <div
+              className="relative mx-auto w-full overflow-hidden rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]"
+              style={{ aspectRatio: '3 / 4', maxHeight: '62vh', maxWidth: '420px' }}
+            >
+              {canCompare ? (
+                <>
+                  {compareSrc ? (
+                    <img src={compareSrc} alt="هفته مقایسه" className="absolute inset-0 h-full w-full object-cover" />
                   ) : (
-                    <div className="checkin-photo__frame">
-                      <span className="checkin-photo__empty">
-                        <Icon name="person" size={20} />
-                        عکس ثبت نشده
-                      </span>
+                    <EmptyFrame label="عکسی برای هفته مقایسه ثبت نشده" />
+                  )}
+
+                  {currentSrc && (
+                    <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - comparePct}% 0 0)` }}>
+                      <img src={currentSrc} alt="این هفته" className="h-full w-full object-cover" />
                     </div>
                   )}
-                </div>
-              ))}
+
+                  <span
+                    className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-[var(--acc)]"
+                    style={{ left: `${comparePct}%` }}
+                  />
+                  <span
+                    className="pointer-events-none absolute top-1/2 z-10 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-[var(--acc)] bg-[var(--surface)] text-[var(--acc)] shadow-lg"
+                    style={{ left: `${comparePct}%` }}
+                    aria-hidden="true"
+                  >
+                    <Icon name="swap" size={15} />
+                  </span>
+
+                  <span className="pointer-events-none absolute top-2 left-2 z-10 rounded-lg bg-[var(--acc)] px-2 py-1 text-[10px] font-black text-[var(--on-acc)]">
+                    این هفته
+                  </span>
+                  <span className="pointer-events-none absolute top-2 right-2 z-10 rounded-lg bg-[var(--surface)]/90 px-2 py-1 text-[10px] font-black text-[var(--label-2)]">
+                    {weekLabel(comparedCheckin)}
+                  </span>
+
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={comparePct}
+                    dir="ltr"
+                    onChange={e => setComparePct(Number(e.target.value))}
+                    aria-label={`جابه‌جایی مرز مقایسه ${angle.label}`}
+                    className="absolute inset-0 z-20 h-full w-full cursor-ew-resize opacity-0"
+                  />
+                </>
+              ) : currentSrc ? (
+                <button
+                  type="button"
+                  onClick={() => setPreviewPhoto(currentSrc)}
+                  aria-label={`بزرگ‌نمایی ${angle.label}`}
+                  className="absolute inset-0 h-full w-full"
+                >
+                  <img src={currentSrc} alt={angle.label} className="h-full w-full object-cover" />
+                </button>
+              ) : (
+                <EmptyFrame label="عکس ثبت نشده" />
+              )}
+
+              {(canCompare ? currentSrc || compareSrc : currentSrc) && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewPhoto(canCompare ? compareSrc || currentSrc : currentSrc)}
+                  aria-label={`بزرگ‌نمایی فیگور ${angle.label}`}
+                  className="absolute bottom-2 left-2 z-30 grid h-11 w-11 place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface)]/90 text-[var(--label-2)] backdrop-blur-sm"
+                >
+                  <Icon name="expand" size={16} />
+                </button>
+              )}
             </div>
-          </div>
 
-          {/* 4. Joint health & injury triage */}
+            <p className="m-0 text-center text-[10.5px] font-semibold text-[var(--label-3)]">
+              {angle.label}
+              {canCompare ? ' · نمایش هم‌زمان دو هفته' : ' · برای بزرگ‌نمایی بزنید'}
+            </p>
+          </DossierCard>
+
           {activeCheckin.jointPain && activeCheckin.jointPain.length > 0 ? (
-            <div className="checkin-pain">
-              <div className="checkin-pain__head">
-                <span className="flex items-center gap-1.5">
-                  <Icon name="warning" size={15} className="text-[var(--red)]" />
-                  گزارش درد مفصل یا آسیب‌دیدگی
-                </span>
-                <StatusPill tone="rose">نیازمند تریاژ</StatusPill>
-              </div>
-
-              <div className="checkin-pain__grid">
+            <DossierCard
+              icon="warning"
+              tone="danger"
+              title="گزارش درد مفصل یا آسیب‌دیدگی"
+              status={<StatusPill tone="rose">نیازمند تریاژ</StatusPill>}
+              delay={0.12}
+            >
+              <div className="flex flex-col gap-2">
                 {activeCheckin.jointPain.map((pain, idx) => (
-                  <div key={idx} className="checkin-pain__item">
-                    <div className="checkin-pain__item-head">
-                      <span>{pain.areaName || pain.area}</span>
-                      <StatusPill tone={pain.severity === 'severe' ? 'rose' : pain.severity === 'moderate' ? 'amber' : 'neutral'}>
+                  <div key={idx} className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[12.5px] font-black text-[var(--label)]">
+                        {pain.areaName || pain.area}
+                      </span>
+                      <StatusPill
+                        tone={pain.severity === 'severe' ? 'rose' : pain.severity === 'moderate' ? 'amber' : 'neutral'}
+                      >
                         {pain.severity === 'severe' ? 'شدید' : pain.severity === 'moderate' ? 'متوسط' : 'خفیف'}
                       </StatusPill>
                     </div>
                     {pain.notes && (
-                      <p className="checkin-pain__note">توضیحات شاگرد: {pain.notes}</p>
+                      <p className="m-0 mt-1.5 text-[11.5px] font-semibold leading-6 text-[var(--label-2)]">
+                        توضیحات شاگرد: {pain.notes}
+                      </p>
                     )}
                   </div>
                 ))}
               </div>
 
-              <div className="checkin-pain__hint">
-                <Icon name="info" size={13} className="shrink-0" />
+              <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-2)] px-3 py-2.5 text-[11px] font-semibold leading-5 text-[var(--label-2)]">
+                <Icon name="info" size={13} className="mt-0.5 shrink-0 text-[var(--label-3)]" />
                 <span>
-                  <b>توصیه مربی‌گری:</b> در صورت درد در زانو، زاویه پرس پا و اسکوات تنظیم و بار تمرینی تا رفع التهاب تعدیل شود.
+                  <b className="font-black">توصیه مربی‌گری:</b> در صورت درد در زانو، زاویه پرس پا و اسکوات تنظیم و بار
+                  تمرینی تا رفع التهاب تعدیل شود.
                 </span>
               </div>
-            </div>
+            </DossierCard>
           ) : Array.isArray(activeCheckin.jointPain) && activeCheckin.jointPain.length === 0 ? (
-            <div className="flex items-center gap-2 rounded-2xl border border-[color-mix(in_srgb,var(--green)_24%,var(--sep))] bg-[color-mix(in_srgb,var(--green)_7%,var(--surface))] px-3.5 py-3 text-[11.5px] font-bold text-[var(--label-2)]">
-              <Icon name="checkCircle" size={15} className="shrink-0 text-[var(--green)]" />
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0 : 0.26, delay: reduce ? 0 : 0.12, ease: EASE }}
+              className="flex items-start gap-2 rounded-2xl border border-[var(--green)]/30 bg-[var(--green)]/8 px-3.5 py-3 text-[11.5px] font-bold leading-6 text-[var(--label-2)]"
+            >
+              <Icon name="checkCircle" size={15} className="mt-0.5 shrink-0 text-[var(--green)]" />
               <span>شاگرد در این هفته هیچ‌گونه احساس درد مفصل یا تاندونی گزارش نکرده است.</span>
-            </div>
+            </motion.div>
           ) : (
-            <div className="flex items-center gap-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] px-3.5 py-3 text-[11.5px] font-bold text-[var(--label-3)]">
-              <Icon name="history" size={14} className="shrink-0" />
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0 : 0.26, delay: reduce ? 0 : 0.12, ease: EASE }}
+              className="flex items-start gap-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] px-3.5 py-3 text-[11.5px] font-bold leading-6 text-[var(--label-3)]"
+            >
+              <Icon name="history" size={14} className="mt-0.5 shrink-0" />
               <span>پاسخ شاگرد به پرسش درد مفصل در این ارزیابی ثبت نشده است.</span>
-            </div>
+            </motion.div>
           )}
 
-          {/* 5. Trainee note to coach */}
           {activeCheckin.traineeNotes && (
-            <div className="coach-card checkin-note">
-              <span className="checkin-note__label">پیام شاگرد به مربی</span>
-              <p className="checkin-note__body">{activeCheckin.traineeNotes}</p>
-            </div>
+            <DossierCard icon="chat" title="پیام شاگرد به مربی" delay={0.16}>
+              <p className="m-0 rounded-xl bg-[var(--surface-2)] p-3 text-[12px] font-semibold leading-7 text-[var(--label)]">
+                {activeCheckin.traineeNotes}
+              </p>
+            </DossierCard>
           )}
 
-          {/* 6. Coach Feedback & Decision Panel with Direct Bridge to Workout/Diet */}
           <CoachFeedbackPanel
             planAdjustment={planAdjustment}
             setPlanAdjustment={setPlanAdjustment}
@@ -550,30 +640,43 @@ export default function TraineeCheckinsSection({
             onOpenWorkoutBuilder={onOpenWorkoutBuilder}
             onOpenNutritionRx={onOpenNutritionRx}
           />
-        </div>
+        </>
       )}
 
-      {/* Photo zoom lightbox */}
       {previewPhoto && (
-        <div
-          className="checkin-lightbox"
+        <motion.div
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduce ? 0 : 0.18 }}
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 p-3 backdrop-blur-sm"
+          style={{
+            paddingBlockStart: 'calc(var(--sat, 0px) + 12px)',
+            paddingBlockEnd: 'calc(var(--sab, 0px) + 12px)',
+          }}
           role="dialog"
           aria-modal="true"
           aria-label="بزرگ‌نمایی عکس فیگور"
           onClick={() => setPreviewPhoto(null)}
         >
-          <div className="checkin-lightbox__frame" onClick={e => e.stopPropagation()}>
-            <img src={previewPhoto} alt="بزرگنمایی فیگور" />
-            <button
-              type="button"
-              onClick={() => setPreviewPhoto(null)}
-              className="checkin-lightbox__close"
-              aria-label="بستن بزرگ‌نمایی"
-            >
-              <Icon name="xmark" size={18} />
-            </button>
-          </div>
-        </div>
+          <motion.img
+            initial={reduce ? false : { scale: 0.94 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: reduce ? 0 : 0.22, ease: EASE }}
+            src={previewPhoto}
+            alt="بزرگنمایی فیگور"
+            className="max-h-full max-w-full rounded-2xl object-contain"
+            onClick={e => e.stopPropagation()}
+          />
+          <button
+            type="button"
+            onClick={() => setPreviewPhoto(null)}
+            aria-label="بستن بزرگ‌نمایی"
+            className="absolute left-3 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur-md"
+            style={{ insetBlockStart: 'calc(var(--sat, 0px) + 12px)' }}
+          >
+            <Icon name="xmark" size={18} />
+          </button>
+        </motion.div>
       )}
     </div>
   )

@@ -37,7 +37,44 @@ function saveHistory(uid, history) {
 
 export function assistantRoutes({ json, readBody, readSession, readHealthStore, isAdmin, localAdmin, db, readState }) {
   function checkAndIncrementTierQuota(req, user, isAdminUser) {
-    if (isAdminUser) return { ok: true };
+    const userAccessRules = db?.aiConfig?.userAccessRules || {};
+    const specialUsers = Array.isArray(userAccessRules.specialUsers) ? userAccessRules.specialUsers : [];
+    const specialRule = specialUsers.find(u =>
+      u.userId && (
+        u.userId === user?.id ||
+        u.userId === user?.username ||
+        (user?.name && u.userId.toLowerCase() === user.name.toLowerCase()) ||
+        (user && (u.userId === 'shayan' || u.userId === 'admin') && (user.id === 'shayan' || user.username === 'shayan' || user.role === 'admin' || isAdminUser))
+      )
+    );
+
+    const userState = (readState && user?.id) ? readState(user.id) : null;
+    const userTier = isAdminUser ? 'admin' : (userState?.subscription?.tier || user?.subscriptionTier || 'basic');
+    const tierLimits = db?.aiConfig?.tierLimits || {
+      basic: { dailyMessageCap: 10, maxTokens: 1024, monthlyCredit: 10000, allowAiCoach: true },
+      plus: { dailyMessageCap: 60, maxTokens: 2048, monthlyCredit: 100000, allowAiCoach: true },
+      premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true }
+    };
+
+    const baseTierConfig = tierLimits[userTier] || tierLimits.premium || tierLimits.basic || { dailyMessageCap: 10, maxTokens: 1024 };
+    const tierConfig = specialRule
+      ? {
+          ...baseTierConfig,
+          dailyMessageCap: specialRule.dailyMessageCap !== undefined ? specialRule.dailyMessageCap : (isAdminUser ? 0 : baseTierConfig.dailyMessageCap),
+          maxTokens: specialRule.maxTokens !== undefined ? specialRule.maxTokens : (baseTierConfig.maxTokens || 4096),
+          provider: specialRule.provider || 'gonka',
+          model: specialRule.model || 'deepseek-ai/DeepSeek-V4-Flash-0731',
+          isSpecialUser: true
+        }
+      : {
+          ...baseTierConfig,
+          provider: userAccessRules.tierProviders?.[userTier] || (isAdminUser ? (db?.aiConfig?.activeProvider || 'gonka') : null)
+        };
+
+    if (isAdminUser) {
+      return { ok: true, tier: 'admin', maxTokens: tierConfig.maxTokens || 4096, tierConfig };
+    }
+
     const allowGuest = db?.aiConfig?.allowGuestAi !== undefined ? db.aiConfig.allowGuestAi : true;
     if (!user && !allowGuest) {
       return {
@@ -48,15 +85,6 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
       };
     }
 
-    const userState = (readState && user?.id) ? readState(user.id) : null;
-    const userTier = userState?.subscription?.tier || user?.subscriptionTier || 'basic';
-    const tierLimits = db?.aiConfig?.tierLimits || {
-      basic: { dailyMessageCap: 10, maxTokens: 1024, monthlyCredit: 10000, allowAiCoach: true },
-      plus: { dailyMessageCap: 60, maxTokens: 2048, monthlyCredit: 100000, allowAiCoach: true },
-      premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true }
-    };
-    const tierConfig = tierLimits[userTier] || tierLimits.basic || { dailyMessageCap: 10, maxTokens: 1024 };
-
     const todayDate = new Date().toISOString().slice(0, 10);
     const trackingId = user?.id || `anon_${req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'guest'}`;
     const usageKey = `${todayDate}:${trackingId}`;
@@ -65,7 +93,9 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
       db.aiDailyUsage = db.aiDailyUsage || {};
       const usedToday = db.aiDailyUsage[usageKey] || 0;
       if (tierConfig.dailyMessageCap > 0 && usedToday >= tierConfig.dailyMessageCap) {
-        const tierNameFa = userTier === 'premium' ? 'پریمیوم (VIP)' : userTier === 'plus' ? 'پلاس (پولی)' : 'پایه (رایگان)';
+        const tierNameFa = specialRule
+          ? `کاربر ویژه (${specialRule.userId})`
+          : (userTier === 'premium' ? 'پریمیوم (VIP)' : userTier === 'plus' ? 'پلاس (پولی)' : 'پایه (رایگان)');
         return {
           ok: false,
           status: 429,
@@ -86,7 +116,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
       }
     }
 
-    return { ok: true, tier: userTier, maxTokens: tierConfig.maxTokens };
+    return { ok: true, tier: userTier, maxTokens: tierConfig.maxTokens, tierConfig };
   }
   /* Admin used to be decided here from `body.isAdmin`, `context.isAdmin` and a Host header match, so
      any client could ask for the developer-flavoured answers. Now it is the same decision the rest of
@@ -113,16 +143,23 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
           return json(res, quotaCheck.status || 429, { ok: false, error: quotaCheck.error, code: quotaCheck.code, ...quotaCheck });
         }
 
+        const effectiveProvider = body.provider || quotaCheck.tierConfig?.provider || null;
+        const effectiveModel = body.modelId || quotaCheck.tierConfig?.model || null;
+
         const result = await processAssistantChat({
           uid: user?.id,
           message,
           history,
           context,
-          modelId: body.modelId,
-          provider: body.provider,
+          modelId: effectiveModel,
+          provider: effectiveProvider,
           isAdmin: callerIsAdmin(req),
           readHealthStore
         });
+
+        if (effectiveProvider) {
+          result.metrics = { ...(result.metrics || {}), provider: effectiveProvider };
+        }
 
         // Optionally persist to user session history if signed in
         if (user && user.id && body.saveHistory !== false) {

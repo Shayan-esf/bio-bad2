@@ -113,6 +113,9 @@ export function createIdentity({
     canEdit: u.canEdit ?? true,
     canDelete: u.canDelete ?? (u.adminRole === 'super_admin' || !u.adminRole),
     badge: u.badge || null,
+    referralCode: u.referralCode || null,
+    referralDiscountAvailable: !!u.referralDiscountAvailable,
+    referralTokens: u.referralTokens || 0,
   });
 
   return {

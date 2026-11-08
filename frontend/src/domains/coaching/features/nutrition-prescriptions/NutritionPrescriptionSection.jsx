@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import SportsDietPresetsModal from './components/SportsDietPresetsModal.jsx'
 import FoodSubstitutesModal from './components/FoodSubstitutesModal.jsx'
@@ -12,6 +14,7 @@ import MetabolicCalculatorDrawer from './components/MetabolicCalculatorDrawer.js
 import CoachMacroTargetsPanel from './components/CoachMacroTargetsPanel.jsx'
 import PrescriptionWeekPlanCard from './components/PrescriptionWeekPlanCard.jsx'
 import CoachFoodPickerModal from './components/CoachFoodPickerModal.jsx'
+import CoachDietBankPickerModal from './components/CoachDietBankPickerModal.jsx'
 import CoachCustomFoodModal from './components/CoachCustomFoodModal.jsx'
 import CopyDayPlanModal from './components/CopyDayPlanModal.jsx'
 import CoachSupplementStudio from '../supplements/CoachSupplementStudio.jsx'
@@ -39,7 +42,9 @@ export default function NutritionPrescriptionSection({
   onUpdateNutrition,
 }) {
   const toast = useUI(s => s.toast)
+  const reduce = useReducedMotion()
   const [showCalculator, setShowCalculator] = useState(false)
+  const [showMoreActions, setShowMoreActions] = useState(false)
 
   // Custom Food Modal State
   const [isCustomFoodModalOpen, setIsCustomFoodModalOpen] = useState(false)
@@ -58,8 +63,9 @@ export default function NutritionPrescriptionSection({
   const [isCopyMealModalOpen, setIsCopyMealModalOpen] = useState(false)
   const [copyMealSourceKey, setCopyMealSourceKey] = useState('breakfast')
   const [isPresetsModalOpen, setIsPresetsModalOpen] = useState(false)
+  const [isDietBankModalOpen, setIsDietBankModalOpen] = useState(false)
 
-  const plan = usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpdateNutrition })
+  const plan = usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpdateNutrition, toast })
   const {
     activeDayIdx,
     setActiveDayIdx,
@@ -116,6 +122,7 @@ export default function NutritionPrescriptionSection({
     handleExecuteCopyMeal,
     handleExecuteCopyDay,
     handleApplySportsPreset,
+    bank,
     isSubstitutesModalOpen,
     setIsSubstitutesModalOpen,
     substituteTargetItem,
@@ -222,97 +229,110 @@ export default function NutritionPrescriptionSection({
 
   return (
     <div className="dossier-section-wrap font-sans text-start select-text">
-      {/* 1. Header Card with Live Action Buttons */}
-      <div className="coach-card space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--surface-2)] text-[var(--amber)]">
-              <Icon name="apple" size={20} />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="m-0 text-sm font-black text-[var(--label)]">
-                  طراحی و تجویز رژیم غذایی اختصاصی شاگرد
-                </h2>
-                <StatusPill>نسخه مربی</StatusPill>
-              </div>
-              <p className="m-0 mt-0.5 text-[11px] font-semibold text-[var(--label-3)]">
-                متصل به بانک غذاهای ایرانی، محاسبه BMR/TDEE و همگام‌سازی بلادرنگ با پروفایل کاربر
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowCalculator(v => !v)}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-xs font-bold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
-            >
-              <Icon name="scale" size={14} />
-              <span>{showCalculator ? 'بستن ماشین‌حساب BMR' : 'محاسبه متابولیک BMR / TDEE'}</span>
-            </button>
-
+      <DossierCard
+        icon="apple"
+        tone="amber"
+        title="طراحی و تجویز رژیم غذایی اختصاصی شاگرد"
+        subtitle="بانک غذاهای ایرانی، محاسبه BMR/TDEE و همگام‌سازی بلادرنگ با پروفایل شاگرد"
+        status={<StatusPill tone="amber">نسخه مربی</StatusPill>}
+        actions={
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <button
               type="button"
               onClick={handleSendAndSyncWithTrainee}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[var(--amber)] px-4 text-xs font-black text-[#20160a] shadow-xs transition-opacity hover:opacity-90"
+              className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--amber)] px-4 text-[13px] font-black text-[#20160a] shadow-[0_10px_24px_-16px_var(--amber)] transition-transform active:scale-[0.98] min-[520px]:w-auto"
             >
-              <Icon name="arrowUpRight" size={14} />
+              <Icon name="arrowUpRight" size={15} />
               <span>ارسال و همگام‌سازی با شاگرد</span>
             </button>
-          </div>
-        </div>
 
-        {/* Plan Title & Notes Header Input */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[var(--sep)]">
-          <div>
-            <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">
-              عنوان رژیم تجویزی:
+            <button
+              type="button"
+              onClick={() => setIsDietBankModalOpen(true)}
+              className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[12px] font-extrabold text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-[0.98] min-[520px]:flex-none"
+            >
+              <Icon name="folder" size={14} />
+              <span className="whitespace-nowrap">از بانک رژیم من</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowMoreActions(v => !v)}
+              aria-expanded={showMoreActions}
+              aria-label="کارهای بیشتر نسخه تغذیه"
+              className={`grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl border transition-colors active:scale-[0.96] ${
+                showMoreActions
+                  ? 'border-[var(--amber)]/45 bg-[var(--amber)]/12 text-[var(--amber)]'
+                  : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-3)]'
+              }`}
+            >
+              <Icon name={showMoreActions ? 'chevronUp' : 'list'} size={16} />
+            </button>
+          </div>
+        }
+      >
+        {showMoreActions && (
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setShowCalculator(v => !v)
+                setShowMoreActions(false)
+              }}
+              aria-expanded={showCalculator}
+              className="flex min-h-12 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-start transition-colors hover:bg-[var(--surface-3)]"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--blue)]/12 text-[var(--blue)]">
+                <Icon name="scale" size={16} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[12px] font-extrabold text-[var(--label)]">
+                  {showCalculator ? 'بستن ماشین‌حساب BMR' : 'محاسبه متابولیک BMR / TDEE'}
+                </span>
+                <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
+                  بر پایه قد، وزن، سن و سطح فعالیت؛ نتیجه روی درشت‌مغذی‌ها اعمال می‌شود
+                </span>
+              </span>
+              <Icon name="chevronLeft" size={14} className="shrink-0 text-[var(--label-4)]" />
+            </button>
+          </motion.div>
+        )}
+
+        <div className="grid grid-cols-1 gap-2.5 border-t border-[var(--sep)] pt-3 min-[560px]:grid-cols-2">
+          <div className="min-w-0">
+            <label htmlFor="prescription-title" className="mb-1 block text-[11px] font-extrabold text-[var(--label-2)]">
+              عنوان رژیم تجویزی
             </label>
             <input
+              id="prescription-title"
               type="text"
               value={planTitle}
               onChange={e => setPlanTitle(e.target.value)}
               placeholder="رژیم هایپرتروفی و کات عضلانی..."
-              className="min-h-11 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-base font-bold text-[var(--label)] focus:border-[var(--amber)] focus:outline-none"
+              className="min-h-11 w-full min-w-0 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[16px] font-bold text-[var(--label)] transition-colors placeholder:font-medium placeholder:text-[var(--label-4)] focus:border-[var(--amber)] focus:outline-none sm:text-[12.5px]"
             />
           </div>
 
-          <div>
-            <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">
-              دستورالعمل کلی مربی به شاگرد:
+          <div className="min-w-0">
+            <label htmlFor="prescription-notes" className="mb-1 block text-[11px] font-extrabold text-[var(--label-2)]">
+              دستورالعمل کلی مربی به شاگرد
             </label>
             <input
+              id="prescription-notes"
               type="text"
               value={generalNotes}
               onChange={e => setGeneralNotes(e.target.value)}
               placeholder="توصیه‌های مصرف آب، زمان‌بندی وعده‌ها و استراحت..."
-              className="min-h-11 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-base text-[var(--label)] focus:border-[var(--amber)] focus:outline-none"
+              className="min-h-11 w-full min-w-0 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[16px] text-[var(--label)] transition-colors placeholder:text-[var(--label-4)] focus:border-[var(--amber)] focus:outline-none sm:text-[12.5px]"
             />
           </div>
         </div>
 
-        {/* Trainee Dietary Restrictions & Allergies Selector */}
-        <DietaryRestrictionsPicker
-          selectedRestrictions={dietaryRestrictions}
-          onChange={newRestrictions => {
-            setDietaryRestrictions(newRestrictions)
-            const fullPlan = { ...buildOfficialPlan(), dietaryRestrictions: newRestrictions }
-            onUpdateNutrition?.(
-              {
-                targetCalories: Number(caloriesInput) || 0,
-                proteinGrams: Number(proteinInput) || 0,
-                carbsGrams: Number(carbsInput) || 0,
-                fatsGrams: Number(fatsInput) || 0,
-                waterTargetLiters: Number(waterInput) || 0,
-                supplements,
-              },
-              fullPlan
-            )
-          }}
-        />
-
-        {/* Metabolic Calculator Collapsible Drawer */}
         {showCalculator && (
           <MetabolicCalculatorDrawer
             onSyncBiometrics={() => {
@@ -354,25 +374,43 @@ export default function NutritionPrescriptionSection({
             }}
           />
         )}
+      </DossierCard>
 
-        <CoachMacroTargetsPanel
-          selectedMacroPreset={selectedMacroPreset}
-          setSelectedMacroPreset={setSelectedMacroPreset}
-          onAutoDistribute={handleAutoDistributeMacros}
-          caloriesInput={caloriesInput}
-          onCaloriesChange={handleCaloriesChange}
-          proteinInput={proteinInput}
-          onProteinChange={handleProteinChange}
-          carbsInput={carbsInput}
-          onCarbsChange={handleCarbsChange}
-          fatsInput={fatsInput}
-          onFatsChange={handleFatsChange}
-          waterInput={waterInput}
-          onWaterChange={handleWaterChange}
-        />
-      </div>
+      <DietaryRestrictionsPicker
+        selectedRestrictions={dietaryRestrictions}
+        onChange={newRestrictions => {
+          setDietaryRestrictions(newRestrictions)
+          const fullPlan = { ...buildOfficialPlan(), dietaryRestrictions: newRestrictions }
+          onUpdateNutrition?.(
+            {
+              targetCalories: Number(caloriesInput) || 0,
+              proteinGrams: Number(proteinInput) || 0,
+              carbsGrams: Number(carbsInput) || 0,
+              fatsGrams: Number(fatsInput) || 0,
+              waterTargetLiters: Number(waterInput) || 0,
+              supplements,
+            },
+            fullPlan
+          )
+        }}
+      />
 
-      {/* Trainee Real-world Adherence Telemetry Card */}
+      <CoachMacroTargetsPanel
+        selectedMacroPreset={selectedMacroPreset}
+        setSelectedMacroPreset={setSelectedMacroPreset}
+        onAutoDistribute={handleAutoDistributeMacros}
+        caloriesInput={caloriesInput}
+        onCaloriesChange={handleCaloriesChange}
+        proteinInput={proteinInput}
+        onProteinChange={handleProteinChange}
+        carbsInput={carbsInput}
+        onCarbsChange={handleCarbsChange}
+        fatsInput={fatsInput}
+        onFatsChange={handleFatsChange}
+        waterInput={waterInput}
+        onWaterChange={handleWaterChange}
+      />
+
       <TraineeAdherenceCard
         trainee={selectedTrainee}
         prescribedKcal={Number(caloriesInput) || null}
@@ -425,6 +463,8 @@ export default function NutritionPrescriptionSection({
           notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, newSups, weeklyDays)
         }}
         traineeName={selectedTrainee?.name}
+        bankStacks={bank.supplementBankRecords}
+        onSaveStackToBank={bank.handleSaveStackToBank}
         toast={toast}
       />
 
@@ -518,6 +558,16 @@ export default function NutritionPrescriptionSection({
         onClose={() => setIsPresetsModalOpen(false)}
         onApplyPreset={handleApplySportsPreset}
         coachName={selectedTrainee?.coachName || 'مربی فیتنس'}
+      />
+
+      {/* 7b. Coach Diet Bank Modal (الگوهای ذخیره‌شدهٔ خود مربی) */}
+      <CoachDietBankPickerModal
+        isOpen={isDietBankModalOpen}
+        onClose={() => setIsDietBankModalOpen(false)}
+        records={bank.dietBankRecords}
+        currentPlanTitle={planTitle.trim()}
+        onApplyRecord={bank.handleApplyDietBankRecord}
+        onSaveCurrentPlan={bank.handleSavePlanToDietBank}
       />
 
       {/* 8. Smart Food Macro Substitutes Modal */}

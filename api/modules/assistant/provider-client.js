@@ -35,9 +35,14 @@ const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash-low';
 const DEFAULT_THK_KEY = 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY';
 const DEFAULT_THK_BASE = 'https://tokenharbor.ai/v1';
 
+const DEFAULT_GONKA_KEY = 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972';
+const DEFAULT_GONKA_BASE = 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka';
+const DEFAULT_GONKA_MODEL = 'deepseek-ai/DeepSeek-V4-Flash-0731';
+
 // Reset circuit breakers on start
 assistantCircuitBreaker.reset('gemini');
 assistantCircuitBreaker.reset('thk');
+assistantCircuitBreaker.reset('gonka');
 
 /* Re-read the .env on every call, and let the file win over the inherited environment — this is
    how an admin who edits .env mid-session is heard without a restart. Beside the process, one
@@ -54,15 +59,28 @@ export function resolveSmartModelForQuery(query = '', requestedModel = null, req
   loadEnvIfPresent();
   const defaultModel = envValue('AI_MODEL', DEFAULT_GEMINI_MODEL);
 
-  // If user explicitly chose a model
-  if (requestedModel && requestedModel !== 'auto') {
+  // If user explicitly chose a model or provider
+  if ((requestedModel && requestedModel !== 'auto') || requestedProvider) {
+    if (requestedProvider === 'gonka' || requestedModel === 'shayan') {
+      const resolvedModel = (!requestedModel || requestedModel === 'shayan' || requestedModel === 'auto')
+        ? DEFAULT_GONKA_MODEL
+        : requestedModel;
+      return {
+        modelId: resolvedModel,
+        provider: 'gonka',
+        routerReason: 'مدل و ارائه‌دهنده اختصاصی گون‌کا'
+      };
+    }
+
     const isThk = requestedProvider === 'thk' ||
-      requestedModel.startsWith('deepseek') ||
-      requestedModel.startsWith('llama') ||
-      requestedModel.startsWith('meta-llama') ||
-      requestedModel.startsWith('gpt');
+      (requestedModel && (
+        requestedModel.startsWith('deepseek') ||
+        requestedModel.startsWith('llama') ||
+        requestedModel.startsWith('meta-llama') ||
+        requestedModel.startsWith('gpt')
+      ));
     return {
-      modelId: requestedModel,
+      modelId: requestedModel || (isThk ? 'deepseek-chat' : defaultModel),
       provider: requestedProvider || (isThk ? 'thk' : 'gemini'),
       routerReason: 'مدل انتخابی کاربر'
     };
@@ -83,6 +101,20 @@ export function getAssistantConfig(requestedModel = null, requestedProvider = nu
   let cleanModel = requestedModel;
   if (!cleanModel || cleanModel === 'auto') {
     cleanModel = defaultModel;
+  }
+
+  // Gonka AI / Supabase Edge Function
+  const isGonka = requestedProvider === 'gonka' || cleanModel === 'shayan';
+  if (isGonka) {
+    const apiKey = envValue('GONKA_API_KEY', DEFAULT_GONKA_KEY);
+    const baseUrl = envValue('GONKA_BASE_URL', DEFAULT_GONKA_BASE);
+    return {
+      provider: 'gonka',
+      apiKey,
+      baseUrl,
+      model: (!cleanModel || cleanModel === 'shayan') ? DEFAULT_GONKA_MODEL : cleanModel,
+      hasApiKey: !!apiKey
+    };
   }
 
   // TokenHarbor specific models
@@ -127,11 +159,16 @@ export async function callExternalLlm({ config, message, history = [], context =
   const { provider, apiKey, baseUrl, model } = config;
   const messages = buildLlmMessages({ message, history, context });
 
-  // TokenHarbor AI / OpenAI-compatible Chat Completions
+  // TokenHarbor AI / Gonka / OpenAI-compatible Chat Completions
   const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
-  const completionsUrl = cleanBase.endsWith('/v1')
-    ? `${cleanBase}/chat/completions`
-    : `${cleanBase}/v1/chat/completions`;
+  let completionsUrl;
+  if (cleanBase.endsWith('/chat/completions')) {
+    completionsUrl = cleanBase;
+  } else if (cleanBase.endsWith('/v1') || cleanBase.includes('/functions/v1/')) {
+    completionsUrl = `${cleanBase}/chat/completions`;
+  } else {
+    completionsUrl = `${cleanBase}/v1/chat/completions`;
+  }
 
   const callableModel = (provider === 'thk' || completionsUrl.includes('tokenharbor.ai')) && (model || '').includes('/')
     ? model.split('/').pop()
@@ -174,7 +211,7 @@ export async function callExternalLlm({ config, message, history = [], context =
   }
 
   const data = await res.json();
-  const reply = data.choices?.[0]?.message?.content || '';
+  const reply = data.choices?.[0]?.message?.content || data.reply || data.response || data.message || (typeof data === 'string' ? data : '');
   return { reply, provider: provider || 'openai' };
 }
 

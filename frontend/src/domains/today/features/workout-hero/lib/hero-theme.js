@@ -68,11 +68,15 @@ export const COLOR_THEMES = {
   },
 }
 
-// The icon and tone follow what the card is showing: a running session, a finished workout,
-// a substituted routine done elsewhere, the planned routine's own emoji/name, or the calm rest-day slate.
-export function heroVisual({ isActive, isDone, hasPlanned, isSubstituted, currentRoutine }) {
+// The icon and tone follow what the card is showing: a running session, a finished week, a
+// finished workout, a substituted routine done elsewhere, the planned routine's own emoji/name,
+// or the calm rest-day slate.
+export function heroVisual({ isActive, isDone, hasPlanned, isSubstituted, isWeekComplete, currentRoutine }) {
   if (isActive) {
     return { iconName: 'bolt', colorKey: 'emerald' }
+  }
+  if (isWeekComplete) {
+    return { iconName: 'trophy', colorKey: 'emerald' }
   }
   if (isDone) {
     return { iconName: 'trophy', colorKey: 'blue' }

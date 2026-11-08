@@ -25,7 +25,7 @@ export default function CoachTraineePickerSheet({ trainees = [], selectedId, onS
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="جستجوی نام یا شماره شاگرد"
-          className="w-full min-w-0 border-0 bg-transparent text-xs font-bold text-[var(--label)] outline-none placeholder:text-[var(--label-3)]"
+          className="w-full min-w-0 border-0 bg-transparent text-[16px] font-bold text-[var(--label)] outline-none placeholder:text-[var(--label-3)] sm:text-[13px]"
         />
       </label>
 

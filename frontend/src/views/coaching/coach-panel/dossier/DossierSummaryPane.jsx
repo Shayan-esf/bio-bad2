@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CoachSessionQuotaBanner from '@domains/coaching/components/CoachSessionQuotaBanner.jsx'
@@ -6,6 +7,8 @@ import { useUI } from '@store/ui/useUI.js'
 import DossierAllSectionsSheet from './DossierAllSectionsSheet.jsx'
 
 const fa = value => toPersianDigits(value)
+const EASE = [0.22, 1, 0.36, 1]
+const SPRING = { type: 'spring', stiffness: 420, damping: 30 }
 
 const SHORTCUTS = [
   { id: 'workout_builder', label: 'برنامه تمرینی', icon: 'dumbbell' },
@@ -24,10 +27,27 @@ function lastValue(log, keys) {
 
 function SummaryRow({ label, children }) {
   return (
-    <div className="dossier-summary__row">
-      <dt>{label}</dt>
-      <dd>{children}</dd>
+    <div className="flex min-h-11 items-baseline justify-between gap-3 rounded-xl bg-[var(--surface-2)]/60 px-2.5 py-2">
+      <dt className="shrink-0 text-[11px] font-extrabold text-[var(--label-3)]">{label}</dt>
+      <dd className="m-0 min-w-0 text-end text-[12px] font-bold leading-6 text-[var(--label)]">
+        {children}
+      </dd>
     </div>
+  )
+}
+
+function SummaryGroup({ title, children, ...motionProps }) {
+  return (
+    <motion.section
+      {...motionProps}
+      className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3"
+    >
+      <h3 className="m-0 mb-2 flex items-center gap-1.5 text-[11px] font-black text-[var(--label-2)]">
+        <span className="h-3 w-[3px] rounded-full bg-[var(--amber)]" aria-hidden="true" />
+        {title}
+      </h3>
+      <dl className="m-0 flex flex-col gap-1.5">{children}</dl>
+    </motion.section>
   )
 }
 
@@ -38,6 +58,7 @@ export default function DossierSummaryPane({
   setDossierSubTab,
 }) {
   const openSheet = useUI(s => s.openSheet)
+  const reduce = useReducedMotion()
   if (!selectedTrainee) return null
 
   const trainee = selectedTrainee
@@ -50,6 +71,12 @@ export default function DossierSummaryPane({
   const billing = trainee.billing || {}
   const notes = trainee.notes || {}
   const medical = [notes.injuries, notes.prohibitedExercises].filter(Boolean).join(' — ')
+
+  const fade = (delay = 0) => ({
+    initial: reduce ? false : { opacity: 0, y: 8 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: reduce ? 0 : 0.26, delay: reduce ? 0 : delay, ease: EASE },
+  })
 
   const openAllSections = () =>
     openSheet(
@@ -64,93 +91,105 @@ export default function DossierSummaryPane({
     )
 
   return (
-    <div className="dossier-summary">
+    <div className="flex flex-col gap-3">
       {medical && (
-        <div className="dossier-alert" role="note">
-          <Icon name="warning" size={15} className="mt-0.5 shrink-0 text-[var(--amber)]" />
-          <div>
-            <span className="dossier-alert__label">هشدار پزشکی</span>
-            <div className="dossier-alert__body">{medical}</div>
+        <motion.div
+          {...fade(0)}
+          role="note"
+          className="flex items-start gap-2.5 rounded-2xl border border-[var(--amber)]/30 bg-[var(--amber)]/8 p-3"
+        >
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--amber)]/15 text-[var(--amber)]">
+            <Icon name="warning" size={15} />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-[10.5px] font-black text-[var(--amber)]">هشدار پزشکی</span>
+            <div className="mt-0.5 break-words text-[11.5px] font-semibold leading-6 text-[var(--label-2)]">
+              {medical}
+            </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
-      <CoachSessionQuotaBanner selectedTrainee={trainee} />
+      <motion.div {...fade(0.04)}>
+        <CoachSessionQuotaBanner selectedTrainee={trainee} />
+      </motion.div>
 
-      <section className="dossier-group">
-        <h3 className="dossier-group__title">بدن</h3>
-        <dl className="dossier-summary__list">
-          <SummaryRow label="آخرین توزین">
-            {weight !== null ? `${fa(weight)} کیلوگرم` : 'ثبتی ندارد'}
-            {lastWeighIn?.d && (
-              <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
-                {lastWeighIn.d}
-              </span>
-            )}
-          </SummaryRow>
+      <SummaryGroup {...fade(0.08)} title="بدن">
+        <SummaryRow label="آخرین توزین">
+          {weight !== null ? `${fa(weight)} کیلوگرم` : 'ثبتی ندارد'}
+          {lastWeighIn?.d && (
+            <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
+              {lastWeighIn.d}
+            </span>
+          )}
+        </SummaryRow>
 
-          <SummaryRow label="آخرین اندازه‌ها">
-            {chest !== null || waist !== null
-              ? `سینه ${chest !== null ? fa(chest) : '—'} · کمر ${waist !== null ? fa(waist) : '—'} سانتی‌متر`
-              : 'ثبتی ندارد'}
-          </SummaryRow>
-        </dl>
-      </section>
+        <SummaryRow label="آخرین اندازه‌ها">
+          {chest !== null || waist !== null
+            ? `سینه ${chest !== null ? fa(chest) : '—'} · کمر ${waist !== null ? fa(waist) : '—'} سانتی‌متر`
+            : 'ثبتی ندارد'}
+        </SummaryRow>
+      </SummaryGroup>
 
-      <section className="dossier-group">
-        <h3 className="dossier-group__title">تمرین</h3>
-        <dl className="dossier-summary__list">
-          <SummaryRow label="فاصله از آخرین تمرین">{fa(gapDays)} روز</SummaryRow>
+      <SummaryGroup {...fade(0.12)} title="تمرین">
+        <SummaryRow label="فاصله از آخرین تمرین">{fa(gapDays)} روز</SummaryRow>
 
-          <SummaryRow label="جلسات باقی‌مانده">{fa(sessionsRemaining(trainee))} جلسه</SummaryRow>
+        <SummaryRow label="جلسات باقی‌مانده">{fa(sessionsRemaining(trainee))} جلسه</SummaryRow>
 
-          <SummaryRow label="هدف و اسپلیت">
-            {trainee.goal || 'هدفی ثبت نشده'}
-            {trainee.split && (
-              <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
-                {trainee.split}
-              </span>
-            )}
-          </SummaryRow>
-        </dl>
-      </section>
+        <SummaryRow label="هدف و اسپلیت">
+          {trainee.goal || 'هدفی ثبت نشده'}
+          {trainee.split && (
+            <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
+              {trainee.split}
+            </span>
+          )}
+        </SummaryRow>
+      </SummaryGroup>
 
-      <section className="dossier-group">
-        <h3 className="dossier-group__title">دوره و مالی</h3>
-        <dl className="dossier-summary__list">
-          <SummaryRow label="وضعیت دوره">
-            {billing.subscriptionStatus === 'active'
-              ? `${fa(billing.daysRemaining || 0)} روز تا ${billing.cycleEndDate || '—'}`
-              : 'نیازمند تمدید'}
-            <button
-              type="button"
-              onClick={() => setDossierSubTab('billing_hub')}
-              className="dossier-link block mt-1"
-            >
-              شهریه و مالی
-            </button>
-          </SummaryRow>
-        </dl>
-      </section>
-
-      <div className="dossier-rail" aria-label="میان‌برهای پرونده">
-        {SHORTCUTS.map(shortcut => (
+      <SummaryGroup {...fade(0.16)} title="دوره و مالی">
+        <SummaryRow label="وضعیت دوره">
+          {billing.subscriptionStatus === 'active'
+            ? `${fa(billing.daysRemaining || 0)} روز تا ${billing.cycleEndDate || '—'}`
+            : 'نیازمند تمدید'}
           <button
+            type="button"
+            onClick={() => setDossierSubTab('billing_hub')}
+            className="dossier-link mt-1 block min-h-11 rounded-lg px-2 text-[11px] font-extrabold"
+          >
+            شهریه و مالی
+          </button>
+        </SummaryRow>
+      </SummaryGroup>
+
+      <motion.div {...fade(0.2)} className="dossier-rail" aria-label="میان‌برهای پرونده">
+        {SHORTCUTS.map(shortcut => (
+          <motion.button
             key={shortcut.id}
             type="button"
             onClick={() => setDossierSubTab(shortcut.id)}
-            className="dossier-chip"
+            whileTap={reduce ? undefined : { scale: 0.95 }}
+            whileHover={reduce ? undefined : { scale: 1.02 }}
+            transition={SPRING}
+            className="dossier-chip min-h-11 rounded-xl px-3 text-[12px] font-bold active:bg-[var(--surface-3)]"
           >
-            <Icon name={shortcut.icon} size={14} />
+            <Icon name={shortcut.icon} size={14} className="text-[var(--label-3)]" />
             <span>{shortcut.label}</span>
-          </button>
+          </motion.button>
         ))}
 
-        <button type="button" onClick={openAllSections} aria-haspopup="dialog" className="dossier-chip">
-          <Icon name="list" size={14} />
+        <motion.button
+          type="button"
+          onClick={openAllSections}
+          aria-haspopup="dialog"
+          whileTap={reduce ? undefined : { scale: 0.95 }}
+          transition={SPRING}
+          className="dossier-chip min-h-11 rounded-xl border-dashed px-3 text-[12px] font-bold active:bg-[var(--surface-3)]"
+        >
+          <Icon name="list" size={14} className="text-[var(--label-3)]" />
           <span>همه بخش‌ها</span>
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
     </div>
   )
 }
+

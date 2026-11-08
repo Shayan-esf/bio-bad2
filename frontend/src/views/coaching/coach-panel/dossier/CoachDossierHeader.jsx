@@ -80,28 +80,42 @@ export default function CoachDossierHeader({
   const isPrivate = trainee.membershipTier === 'private'
 
   return (
-    <header className="dossier-head">
-      <div className="dossier-head__id">
-        <span className="dossier-head__avatar" aria-hidden="true">
-          {trainee.initials || 'ش'}
-        </span>
-
-        <button type="button" onClick={openPicker} className="dossier-picker-btn" title="تغییر شاگرد">
-          <span className="dossier-picker-btn__name">{trainee.name}</span>
-          <Icon name="chevronDown" size={13} className="text-[var(--label-3)]" />
+    <header className="grid grid-cols-1 gap-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-3 sm:gap-y-2 sm:p-3.5">
+      <div className="flex items-center gap-2 sm:col-start-1 sm:row-start-1">
+        <button
+          type="button"
+          onClick={openPicker}
+          title="تغییر شاگرد"
+          aria-label={`${trainee.name} — تغییر شاگرد`}
+          className="-mx-1 flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-xl px-1 text-start transition-colors active:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--amber)] sm:flex-none"
+        >
+          <span
+            aria-hidden="true"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] font-black text-[var(--label-2)]"
+          >
+            {trainee.initials || 'ش'}
+          </span>
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-[15px] font-black leading-tight tracking-[-0.02em] text-[var(--label)]">
+              {trainee.name}
+            </span>
+            <Icon name="chevronDown" size={13} className="shrink-0 text-[var(--label-3)]" />
+          </span>
         </button>
 
-        <StatusPill tone={isPrivate ? 'amber' : 'neutral'}>
+        <StatusPill tone="neutral">
           {isPrivate ? 'خصوصی' : 'نیمه‌خصوصی'}
         </StatusPill>
       </div>
 
       {dossierSubTab && dossierSubTab !== 'summary' && (
-        <DossierContextStrip trainee={trainee} onOpenSummary={() => setDossierSubTab('summary')} />
+        <div className="sm:col-span-2">
+          <DossierContextStrip trainee={trainee} onOpenSummary={() => setDossierSubTab('summary')} />
+        </div>
       )}
 
       {signals.length > 0 && (
-        <div className="dossier-rail" aria-label="وضعیت جاری شاگرد">
+        <div className="dossier-rail dossier-header-signals sm:col-span-2" role="group" aria-label="وضعیت جاری شاگرد">
           {signals.map(signal => (
             <button
               key={signal.key}
@@ -110,15 +124,23 @@ export default function CoachDossierHeader({
               aria-haspopup="dialog"
               className={`dossier-signal${signal.attention ? ' is-attention' : ''}`}
             >
+              <Icon name={signal.attention ? 'warning' : 'info'} size={13} className="shrink-0" />
               <span>{signal.label}</span>
+              {signals.length === 1 && (
+                <Icon name="chevronLeft" size={13} className="ms-auto shrink-0 opacity-60" />
+              )}
             </button>
           ))}
         </div>
       )}
 
-      <div className="dossier-head__actions">
-        <button type="button" onClick={primaryAction.run} className="dossier-cta">
-          <Icon name={primaryAction.icon} size={14} />
+      <div className="flex items-center gap-2 sm:col-start-2 sm:row-start-1">
+        <button
+          type="button"
+          onClick={primaryAction.run}
+          className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--acc)] px-3 text-[12.5px] font-black text-[var(--on-acc)] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--amber)]"
+        >
+          <Icon name={primaryAction.icon} size={15} />
           <span>{primaryAction.label}</span>
         </button>
 
@@ -127,9 +149,9 @@ export default function CoachDossierHeader({
           onClick={openActions}
           aria-haspopup="dialog"
           aria-label="کارهای پرونده"
-          className="dossier-more-btn"
+          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors active:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--amber)]"
         >
-          <Icon name="more" size={16} />
+          <Icon name="more" size={17} />
         </button>
       </div>
     </header>

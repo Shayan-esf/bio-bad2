@@ -291,6 +291,7 @@ export default function Settings({ page = null, find = null, via = null }) {
     if (id === 'marketplace' || id === 'addons') { nav('/marketplace'); return }
     if (id === 'trainees' || id === 'coach-trainees' || id === 'trainer') { nav('/coach/trainees'); return }
     if (id === 'gym-portal' || id === 'gym-manager') { nav('/gym-portal'); return }
+    if (id === 'referral') { nav('/referral'); return }
     nav('/settings/' + id)
   }
 

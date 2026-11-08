@@ -1,10 +1,16 @@
 import { useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { Button } from '@shared/ui/controls.jsx'
+import { TextArea } from '@shared/ui/controls.jsx'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
+import DossierEmptyState from '@domains/coaching/components/ui/DossierEmptyState.jsx'
+import DossierChipRail from '@domains/coaching/components/ui/DossierChipRail.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
+
+const EASE = [0.22, 1, 0.36, 1]
 
 const QUICK_CUES = [
   'تمرکز بر کنترل فاز منفی و عدم رهاسازی وزنه',
@@ -20,6 +26,7 @@ export default function CoachFeedbackChatSection({
   onDeleteCoachNote,
 }) {
   const toast = useUI(s => s.toast)
+  const reduce = useReducedMotion()
   const [noteText, setNoteText] = useState('')
 
   const coachLogs = selectedTrainee?.notes?.coachLogs || []
@@ -55,107 +62,95 @@ export default function CoachFeedbackChatSection({
 
   return (
     <div className="dossier-section-wrap text-start font-sans">
-      {/* 1. Header Card */}
-      <div className="coach-card">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-[var(--amber)]">
-              <Icon name="chat" size={16} />
-            </span>
-            <div className="min-w-0">
-              <h2 className="m-0 text-sm font-extrabold text-[var(--label)]">
-                یادداشت‌ها و توصیه‌های مربی به {selectedTrainee?.name || 'شاگرد'}
-              </h2>
-              <p className="m-0 mt-0.5 text-[11px] font-semibold text-[var(--label-3)]">
-                ثبت بازخورد، اصلاح تکنیک و دستورالعمل‌های مربی در پرونده اختصاصی شاگرد
-              </p>
-            </div>
-          </div>
+      <DossierCard
+        icon="chat"
+        title={`یادداشت‌ها و توصیه‌های مربی به ${selectedTrainee?.name || 'شاگرد'}`}
+        subtitle="ثبت بازخورد، اصلاح تکنیک و دستورالعمل‌های مربی در پرونده اختصاصی شاگرد"
+        status={<StatusPill>{toPersianDigits(coachLogs.length)} یادداشت ثبت‌شده</StatusPill>}
+      />
 
-          <StatusPill>{toPersianDigits(coachLogs.length)} یادداشت ثبت‌شده</StatusPill>
-        </div>
-      </div>
-
-      {/* 2. New Note Editor Card */}
-      <div className="coach-card space-y-3">
-        <div className="flex items-center gap-2 border-b border-[var(--sep)] pb-2.5">
-          <Icon name="pencil" size={15} className="text-[var(--amber)]" />
-          <h3 className="m-0 text-sm font-extrabold text-[var(--label)]">
-            ثبت یادداشت یا توصیه جدید
-          </h3>
-        </div>
-
-        {/* Quick Cues Chips */}
-        <div className="space-y-1.5">
-          <span className="text-[11px] font-bold text-[var(--label-3)]">الگوهای آماده:</span>
-          <div className="dossier-rail" aria-label="الگوهای آماده یادداشت">
+      <DossierCard icon="pencil" title="ثبت یادداشت یا توصیه جدید" delay={0.05}>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[11px] font-extrabold text-[var(--label-3)]">الگوهای آماده:</span>
+          <DossierChipRail ariaLabel="الگوهای آماده یادداشت">
             {QUICK_CUES.map((cue, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleInsertCue(cue)}
+                title={cue}
                 className="dossier-chip"
               >
-                + {cue}
+                <Icon name="plus" size={12} className="dossier-chip__icon" />
+                {cue}
               </button>
             ))}
-          </div>
+          </DossierChipRail>
         </div>
 
-        {/* Input Textarea & Submit */}
-        <form onSubmit={handleSubmit} className="space-y-2.5">
-          <textarea
-            rows={3}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
+          <TextArea
+            rows={4}
             value={noteText}
             onChange={e => setNoteText(e.target.value)}
             placeholder={`نکته، فیدبک یا دستورالعمل مدنظر برای ${selectedTrainee?.name || 'شاگرد'} را اینجا بنویسید...`}
-            className="min-h-[92px] w-full resize-none rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-3 text-base leading-relaxed text-[var(--label)] transition-colors placeholder:text-[var(--label-3)] focus:border-[var(--amber)] focus:outline-none"
+            aria-label="متن یادداشت مربی"
           />
 
-          <p className="m-0 text-[11px] text-[var(--label-3)]">
-            این یادداشت در پرونده آموزشی شاگرد بایگانی خواهد شد.
-          </p>
-
-          <Button variant="primary" type="submit" icon="check" disabled={!noteText.trim()}>
-            ثبت یادداشت برای شاگرد
-          </Button>
-        </form>
-      </div>
-
-      {/* 3. Notes Archive Feed */}
-      <div className="coach-card space-y-3">
-        <div className="flex items-center gap-2 border-b border-[var(--sep)] pb-2.5">
-          <Icon name="bookmark" size={15} className="text-[var(--label-3)]" />
-          <h3 className="m-0 text-sm font-extrabold text-[var(--label)]">
-            سوابق یادداشت‌های ثبت‌شده برای شاگرد
-          </h3>
-        </div>
-
-        {coachLogs.length === 0 ? (
-          <div className="py-6 text-center">
-            <Icon name="note" size={24} className="mx-auto text-[var(--label-3)] opacity-40" />
-            <p className="m-0 mt-2 text-xs font-bold text-[var(--label-3)]">
-              هنوز یادداشتی برای «{selectedTrainee?.name || 'شاگرد'}» ثبت نشده است.
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="m-0 text-[10.5px] font-semibold text-[var(--label-3)]">
+              این یادداشت در پرونده آموزشی شاگرد بایگانی خواهد شد.
             </p>
-            <p className="m-0 mt-1 text-[11px] text-[var(--label-3)] opacity-75">
-              توصیه‌های تمرینی خود را از فرم بالا ثبت کنید.
-            </p>
+            <span className="text-[10.5px] font-bold tabular-nums text-[var(--label-3)]">
+              {toPersianDigits(noteText.trim().length)} نویسه
+            </span>
           </div>
+
+          <button
+            type="submit"
+            disabled={!noteText.trim()}
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--acc)] px-4 text-[12.5px] font-black text-[var(--on-acc)] transition-transform active:scale-[0.98] disabled:opacity-45 min-[520px]:w-auto min-[520px]:self-end min-[520px]:px-6"
+          >
+            <Icon name="check" size={16} />
+            ثبت یادداشت برای شاگرد
+          </button>
+        </form>
+      </DossierCard>
+
+      <DossierCard
+        icon="bookmark"
+        title="سوابق یادداشت‌های ثبت‌شده برای شاگرد"
+        delay={0.1}
+        status={coachLogs.length > 0 ? <StatusPill>{toPersianDigits(coachLogs.length)} مورد</StatusPill> : null}
+      >
+        {coachLogs.length === 0 ? (
+          <DossierEmptyState
+            icon="note"
+            title={`هنوز یادداشتی برای «${selectedTrainee?.name || 'شاگرد'}» ثبت نشده است.`}
+            hint="توصیه‌های تمرینی خود را از فرم بالا ثبت کنید."
+          />
         ) : (
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             {coachLogs.map((log, idx) => (
-              <div
+              <motion.article
                 key={log._id || idx}
-                className="space-y-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-3"
+                initial={reduce ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduce ? 0 : 0.24, delay: reduce ? 0 : Math.min(idx, 6) * 0.035, ease: EASE }}
+                className="flex flex-col gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-3"
               >
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--label-3)]">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="font-bold text-[var(--label-2)]">
+                <div className="flex items-center gap-2">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--surface-3)] text-[var(--label-3)]" aria-hidden="true">
+                    <Icon name="person" size={13} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[11.5px] font-black text-[var(--label-2)]">
                       نویسنده: {log.author || 'مربی'}
                     </span>
-                    <span>•</span>
-                    <span className="font-mono">{toPersianDigits(log.date || '')}</span>
-                  </div>
+                    <span className="block text-[10.5px] font-semibold tabular-nums text-[var(--label-3)]">
+                      {toPersianDigits(log.date || '')}
+                    </span>
+                  </span>
 
                   {onDeleteCoachNote && (
                     <button
@@ -163,21 +158,21 @@ export default function CoachFeedbackChatSection({
                       onClick={() => onDeleteCoachNote(idx)}
                       aria-label="حذف این یادداشت"
                       title="حذف این یادداشت"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--label-3)] transition-colors hover:text-[var(--red)]"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[var(--label-3)] transition-colors active:bg-[var(--red)]/10 active:text-[var(--red)]"
                     >
-                      <Icon name="trash" size={14} />
+                      <Icon name="trash" size={15} />
                     </button>
                   )}
                 </div>
 
-                <p className="m-0 text-xs font-medium leading-relaxed text-[var(--label)]">
+                <p className="m-0 border-t border-[var(--sep)] pt-2 text-[12px] font-medium leading-7 text-[var(--label)]">
                   {log.text}
                 </p>
-              </div>
+              </motion.article>
             ))}
           </div>
         )}
-      </div>
+      </DossierCard>
     </div>
   )
 }

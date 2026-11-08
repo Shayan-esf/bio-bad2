@@ -42,7 +42,7 @@ const sheetRoot = renderSheet => {
 }
 
 describe('DossierSubTabsBar', () => {
-  it('shows the five primary sections and one sheet entry', () => {
+  it('shows the five primary sections and one sheet entry under a hub title', () => {
     render()
 
     const chips = [...container.querySelectorAll('.dossier-chip')]
@@ -56,6 +56,10 @@ describe('DossierSubTabsBar', () => {
       expect.stringContaining('همه بخش‌ها'),
     ])
     expect(chipByText('همه بخش‌ها').getAttribute('aria-haspopup')).toBe('dialog')
+
+    const title = container.querySelector('#dossier-tabdeck-title')
+    expect(title.textContent).toBe('بخش‌های پرونده')
+    expect(container.querySelector('.dossier-tabdeck').getAttribute('aria-labelledby')).toBe('dossier-tabdeck-title')
   })
 
   it('keeps the door to the rest of the dossier outside the scroller and counts what is behind it', () => {

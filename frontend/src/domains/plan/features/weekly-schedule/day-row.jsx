@@ -7,7 +7,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { AnimatePresence, motion } from 'framer-motion'
 import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
 import { useStore } from '@store/core/useStore.js'
-import { setsDone } from '@domains/workout/lib/history/history.js'
+import { setsDone, workoutDay } from '@domains/workout/lib/history/history.js'
 import { findRoutineSubstitution, workoutMatchesRoutine } from '@domains/today/features/week-strip/lib/routine-substitution.js'
 
 export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }) => {
@@ -19,20 +19,9 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
     dayDate.setDate(currentWeekStart.getDate() + offsetDays)
     const dayIso = isoOf(dayDate)
 
-    const allWorkouts = st?.workouts || []
-    const workoutsOnDay = allWorkouts.filter(w => w?.d === dayIso)
-    let completedWorkout = workoutsOnDay.length > 0 ? workoutsOnDay[workoutsOnDay.length - 1] : null
-
-    if (!completedWorkout && rs && rs.length > 0) {
-      const routineIds = new Set(rs.map(r => r.id))
-      completedWorkout = allWorkouts.slice().reverse().find(w => {
-        if (!w?.d) return false
-        const wDay = new Date(w.d + 'T12:00:00').getDay()
-        if (wDay !== d) return false
-        const wRoutines = Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]
-        return wRoutines.some(id => routineIds.has(id))
-      }) || null
-    }
+    const workoutsOnDay = (st?.workouts || []).filter(w => workoutDay(w) === dayIso)
+    const completedWorkout = workoutsOnDay.length > 0 ? workoutsOnDay[workoutsOnDay.length - 1] : null
+    const completedDay = completedWorkout ? workoutDay(completedWorkout) : null
 
     // --- Routine Substitution Detection ---
     // Direction A: This day was scheduled for a routine, but that routine was completed on another day this week
@@ -355,9 +344,9 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                         </span>
                       </div>
                       <div className="text-[10.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5 flex-wrap">
-                        {completedWorkout.d && (
+                        {completedDay && (
                           <span>
-                            {isFa ? `ثبت‌شده در ${fmtDate(completedWorkout.d, true)}` : fmtDate(completedWorkout.d, true)}
+                            {isFa ? `ثبت‌شده در ${fmtDate(completedDay, true)}` : fmtDate(completedDay, true)}
                           </span>
                         )}
                         {setsDone(completedWorkout) > 0 && (

@@ -3,6 +3,7 @@ import HistoryHeader from './history/HistoryHeader.jsx'
 import HistoryRecordsTab from './history/HistoryRecordsTab.jsx'
 import HistorySessionsTab from './history/HistorySessionsTab.jsx'
 import HistoryDialogs from './history/HistoryDialogs.jsx'
+import { OneRepMaxCalculator } from '@domains/workout/index.js'
 
 export { historyRows } from '@domains/stats/lib/history-records.js'
 
@@ -100,6 +101,15 @@ export default function History() {
         rows={rows}
         nav={nav}
       />
+
+      {activeTab === 'calculator' && (
+        <OneRepMaxCalculator
+          initialUnit={unit || 'kg'}
+          initialWeight={topLiftRecord?.bestWeight || 100}
+          initialReps={topLiftRecord?.bestReps || 5}
+          exerciseName={topLiftRecord?.name || ''}
+        />
+      )}
 
       <HistoryDialogs
         showShareDialog={showShareDialog}

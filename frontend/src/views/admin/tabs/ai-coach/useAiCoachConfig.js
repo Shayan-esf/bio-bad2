@@ -23,6 +23,24 @@ const DEFAULT_GUARDRAILS = {
   prohibitedKeywords: ['ناندرولون', 'استروئید', 'تستوسترون بدون نسخه', 'سوماتروپین', 'کلنبترول', 'محرک غیرمجاز'],
 }
 
+const DEFAULT_USER_ACCESS_RULES = {
+  tierProviders: {
+    basic: 'gemini',
+    plus: 'thk',
+    premium: 'gonka'
+  },
+  specialUsers: [
+    {
+      userId: 'shayan',
+      provider: 'gonka',
+      dailyMessageCap: 500,
+      maxTokens: 4096,
+      model: 'deepseek-ai/DeepSeek-V4-Flash-0731',
+      note: 'دسترسی اختصاصی توسعه‌دهنده به API گون‌کا'
+    }
+  ]
+}
+
 export function useAiCoachConfig({ toast }) {
   const [config, setConfig] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -65,6 +83,9 @@ export function useAiCoachConfig({ toast }) {
   // Advanced Guardrails & Safety Policies
   const [guardrails, setGuardrails] = useState(DEFAULT_GUARDRAILS)
 
+  // Subscription Tier Providers & Whitelisted Special Users
+  const [userAccessRules, setUserAccessRules] = useState(DEFAULT_USER_ACCESS_RULES)
+
   // Circuit Breaker Metrics
   const [circuitBreaker, setCircuitBreaker] = useState({})
   const [resettingCircuit, setResettingCircuit] = useState(false)
@@ -100,6 +121,17 @@ export function useAiCoachConfig({ toast }) {
         }
         if (res.config.guardrails) {
           setGuardrails(prev => ({ ...prev, ...res.config.guardrails }))
+        }
+        if (res.config.userAccessRules) {
+          setUserAccessRules({
+            tierProviders: {
+              ...DEFAULT_USER_ACCESS_RULES.tierProviders,
+              ...(res.config.userAccessRules.tierProviders || {})
+            },
+            specialUsers: Array.isArray(res.config.userAccessRules.specialUsers)
+              ? res.config.userAccessRules.specialUsers
+              : DEFAULT_USER_ACCESS_RULES.specialUsers
+          })
         }
       }
 
@@ -176,6 +208,61 @@ export function useAiCoachConfig({ toast }) {
     setGuardrails(prev => ({
       ...prev,
       prohibitedKeywords: prev.prohibitedKeywords.filter(k => k !== keyword)
+    }))
+  }
+
+  const updateTierProvider = (tierId, provider) => {
+    setUserAccessRules(prev => ({
+      ...prev,
+      tierProviders: {
+        ...(prev?.tierProviders || {}),
+        [tierId]: provider
+      }
+    }))
+  }
+
+  const addSpecialUser = ({ userId, provider = 'gonka', dailyMessageCap = 500, maxTokens = 4096, model = 'deepseek-ai/DeepSeek-V4-Flash-0731', note = '' }) => {
+    if (!userId || !userId.trim()) return
+    const cleanId = userId.trim()
+    setUserAccessRules(prev => {
+      const existing = prev?.specialUsers || []
+      const filtered = existing.filter(u => u.userId !== cleanId)
+      return {
+        ...prev,
+        specialUsers: [
+          ...filtered,
+          {
+            userId: cleanId,
+            provider,
+            dailyMessageCap: Number(dailyMessageCap) || 500,
+            maxTokens: Number(maxTokens) || 4096,
+            model: model || 'deepseek-ai/DeepSeek-V4-Flash-0731',
+            note: note.trim()
+          }
+        ]
+      }
+    })
+  }
+
+  const removeSpecialUser = (userId) => {
+    setUserAccessRules(prev => ({
+      ...prev,
+      specialUsers: (prev?.specialUsers || []).filter(u => u.userId !== userId)
+    }))
+  }
+
+  const updateSpecialUser = (userId, field, value) => {
+    setUserAccessRules(prev => ({
+      ...prev,
+      specialUsers: (prev?.specialUsers || []).map(u => {
+        if (u.userId === userId) {
+          return {
+            ...u,
+            [field]: (field === 'dailyMessageCap' || field === 'maxTokens') ? Number(value) || 0 : value
+          }
+        }
+        return u
+      })
     }))
   }
 
@@ -291,6 +378,7 @@ export function useAiCoachConfig({ toast }) {
           providers: updatedProviders,
           tierLimits,
           guardrails,
+          userAccessRules,
           systemPrompts,
           maxTokens: Number(maxTokens),
           temperature: Number(temperature),
@@ -313,6 +401,9 @@ export function useAiCoachConfig({ toast }) {
         }
         if (res.config.guardrails) {
           setGuardrails(res.config.guardrails)
+        }
+        if (res.config.userAccessRules) {
+          setUserAccessRules(res.config.userAccessRules)
         }
         toast(setAsActive
           ? `کلید ذخیره شد و موتور «${PROVIDER_METAS[selectedProvider].nameFa}» به عنوان فعال انتخاب شد ✅`
@@ -338,6 +429,7 @@ export function useAiCoachConfig({ toast }) {
     allowGuestAi, setAllowGuestAi, streamEnabled, setStreamEnabled,
     fallbackProvider, setFallbackProvider,
     guardrails, updateGuardrails, addProhibitedKeyword, removeProhibitedKeyword,
+    userAccessRules, setUserAccessRules, updateTierProvider, addSpecialUser, removeSpecialUser, updateSpecialUser,
     circuitBreaker, resettingCircuit, handleResetCircuitBreaker,
     sandboxLoading, sandboxResult, handleRunSandbox,
     activeMeta, selectedMeta,

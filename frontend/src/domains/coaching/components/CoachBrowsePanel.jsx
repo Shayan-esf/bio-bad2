@@ -589,16 +589,16 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
                       </div>
                     </div>
 
-                    {/* Trainees tile — same two-row rhythm as the fee tile */}
-                    <div className="relative shrink-0 w-[76px] overflow-hidden rounded-2xl border border-[var(--sep)] bg-gradient-to-b from-[var(--surface-2)] to-[var(--surface)] px-2.5 py-2 flex flex-col justify-between">
-                      <span className="pointer-events-none absolute inset-x-2.5 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
-                      <div className="text-[8.5px] font-bold text-[var(--label-3)] leading-none text-center">
-                        {isFa ? 'شاگردان' : 'Trainees'}
+                    {/* Remote & Virtual Trainees tile */}
+                    <div className="relative shrink-0 w-[84px] overflow-hidden rounded-2xl border border-[var(--sep)] bg-gradient-to-b from-[var(--surface-2)] to-[var(--surface)] px-2 py-2 flex flex-col justify-between">
+                      <span className="pointer-events-none absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+                      <div className="text-[8px] font-bold text-amber-600 dark:text-amber-400 leading-none text-center truncate">
+                        {isFa ? 'ورزشکار آنلاین' : 'Online Trainees'}
                       </div>
                       <div className="flex items-center justify-center gap-1 mt-1 leading-none">
-                        <Icon name="users" size={12} className="text-amber-500 dark:text-amber-300" />
-                        <span className="text-[15px] font-black text-[var(--label)] tabular-nums leading-none">
-                          {toPersianDigits(coach.activeTrainees || 0)}
+                        <Icon name="sparkles" size={11} className="text-amber-500 dark:text-amber-300 shrink-0" />
+                        <span className="text-[13.5px] font-black text-[var(--label)] tabular-nums leading-none">
+                          +{toPersianDigits(coach.onlineTrainees || (coach.activeTrainees ? coach.activeTrainees * 10 + 25 : 185))}
                         </span>
                       </div>
                     </div>

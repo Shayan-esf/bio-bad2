@@ -3,8 +3,12 @@ import { todayISO } from '@shared/lib/i18n/format.js'
 import { workoutDetailSheet, dayOverrideSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
-export default function HeroActions({ isFa, isActive, isDone, hasPlanned, isSubstituted, substitution, onToday, nav }) {
-  const isRest = !isActive && !isDone && !hasPlanned && !isSubstituted
+export default function HeroActions({ isFa, isActive, isDone, hasPlanned, isSubstituted, isWeekComplete, substitution, onToday, nav }) {
+  const isRest = !isActive && !isDone && !hasPlanned && !isSubstituted && !isWeekComplete
+
+  // The weekly plan is finished: nothing left to start and no "choose another" nudge. A summary
+  // of today's own workout (when there is one) stays reachable through the primary button.
+  if (isWeekComplete && !isDone) return null
 
   return (
     <>
@@ -43,8 +47,9 @@ export default function HeroActions({ isFa, isActive, isDone, hasPlanned, isSubs
         </button>
       </div>
 
-      {/* Door to choose different workout when session is not running and not a rest day */}
-      {!isActive && !isRest && (
+      {/* Door to choose different workout when session is not running, not a rest day and the
+          week still has sessions outstanding */}
+      {!isActive && !isRest && !isWeekComplete && (
         <div className="mt-2.5 text-center">
           <button
             type="button"

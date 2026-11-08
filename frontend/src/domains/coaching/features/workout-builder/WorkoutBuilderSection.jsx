@@ -1,19 +1,23 @@
 import { useEffect } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useUI } from '@store/ui/useUI.js'
+import { oneRepMaxSheet } from '@domains/workout/index.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { Button } from '@shared/ui/controls.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { EXIDX } from '../../../exercises/lib/exercises.js'
+import { PERIODIZATION_PHASES } from './constants/periodization.js'
 import PeriodizationHeaderCard from './components/PeriodizationHeaderCard.jsx'
 import ExerciseBuilderRow from './components/ExerciseBuilderRow.jsx'
 import OneRmLoadSheet from './components/OneRmLoadSheet.jsx'
 import BiomechanicCautionSheet from './components/BiomechanicCautionSheet.jsx'
+import SendPlanReviewSheet from './components/SendPlanReviewSheet.jsx'
 import {
   detectContraindication,
   estimateOneRmBase,
 } from './lib/workout-builder-helpers.js'
 
-export { PERIODIZATION_PHASES } from './constants/periodization.js'
+export { PERIODIZATION_PHASES }
 
 const CAUTION_CUE = 'ملاحظه مربی: با وزنه سبک و تمرکز بر قوس ایمن اجرا شود'
 
@@ -33,6 +37,7 @@ export default function WorkoutBuilderSection({
   onOpenMuscleAnalytics,
 }) {
   const openSheet = useUI(s => s.openSheet)
+  const reduce = useReducedMotion()
 
   const workoutDays = selectedTrainee?.workoutDays || []
   const activeIdx = workoutDays[activeDayIdx] ? activeDayIdx : 0
@@ -68,6 +73,60 @@ export default function WorkoutBuilderSection({
         onAddCue={() => onUpdateExerciseField(caution.exId, 'cue', CAUTION_CUE)}
       />
     ), { kind: 'sheet' })
+
+  const planExercises = workoutDays.flatMap(day => day.exercises || [])
+  const planExerciseCount = planExercises.length
+  const planSetCount = planExercises.reduce((sum, ex) => sum + (Number(ex.sets) || 0), 0)
+  const planCautionCount = planExercises.filter(ex =>
+    detectContraindication(ex.name, selectedTrainee?.notes)
+  ).length
+  const activePhase = PERIODIZATION_PHASES[selectedPhaseKey] || PERIODIZATION_PHASES.hypertrophy
+
+  const focusRing =
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--amber)]'
+  const dayChipClass = active =>
+    `inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-[12px] font-black transition-colors ${focusRing} ${
+      active
+        ? 'border-[var(--amber)] bg-[var(--surface)] text-[var(--label)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+        : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] active:bg-[var(--surface-3)]'
+    }`
+  const rowVariants = {
+    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 8 },
+    show: i => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: reduce ? 0 : 0.22,
+        delay: reduce ? 0 : Math.min(i, 6) * 0.035,
+        ease: [0.22, 1, 0.36, 1],
+      },
+    }),
+    exit: { opacity: 0, y: -4, transition: { duration: reduce ? 0 : 0.16 } },
+  }
+
+  const openSendReview = () =>
+    openSheet(
+      close => (
+        <SendPlanReviewSheet
+          traineeName={selectedTrainee?.name}
+          phase={activePhase}
+          currentWeek={currentWeek}
+          totalWeeks={totalWeeks}
+          days={workoutDays}
+          exerciseCount={planExerciseCount}
+          setCount={planSetCount}
+          cautionCount={planCautionCount}
+          planName={(selectedTrainee?.currentPlanName || '').trim()}
+          split={selectedTrainee?.split || ''}
+          onConfirm={() => {
+            onSendPlan?.()
+            close()
+          }}
+          close={close}
+        />
+      ),
+      { kind: 'sheet' }
+    )
 
   const handleToggleSuperset = ex => {
     const groupKey = 'A'
@@ -112,136 +171,238 @@ export default function WorkoutBuilderSection({
         isDeloadRecommended={isDeloadRecommended}
         onOpenTemplateModal={onOpenTemplateModal}
         onSaveTemplate={onSaveTemplate}
-        onSendPlan={onSendPlan}
+        onOpenCalculator={() => oneRepMaxSheet({ exerciseName: currentDay?.exercises?.[0]?.name || '' })}
+        onSendPlan={openSendReview}
+        planCautionCount={planCautionCount}
       />
 
-      <div className="coach-card wb-day">
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduce ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="coach-card flex flex-col gap-3"
+      >
         {/* Days navigation */}
-        <div className="wb-days">
+        <div className="border-b border-[var(--sep)] pb-2.5">
           <div className="dossier-rail" role="group" aria-label="جلسه‌های این برنامه">
             {workoutDays.map((day, idx) => (
-              <button
+              <motion.button
                 key={day.dayId || idx}
                 type="button"
                 onClick={() => setActiveDayIdx(idx)}
                 aria-current={activeIdx === idx ? 'page' : undefined}
-                className={`dossier-chip${activeIdx === idx ? ' is-active' : ''}`}
+                whileTap={reduce ? undefined : { scale: 0.95 }}
+                animate={reduce ? undefined : { scale: activeIdx === idx ? 1.03 : 1 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                className={dayChipClass(activeIdx === idx)}
+                style={
+                  activeIdx === idx
+                    ? {
+                        background: 'color-mix(in srgb, var(--amber) 14%, var(--surface))',
+                        borderColor: 'color-mix(in srgb, var(--amber) 50%, var(--sep))',
+                      }
+                    : undefined
+                }
               >
                 <span>{day.title}</span>
-                <span className="text-[10px] font-black text-[var(--label-3)]">
+                <span
+                  className={`grid h-4 min-w-4 place-items-center rounded-md px-1 text-[10px] font-black ${
+                    activeIdx === idx
+                      ? 'bg-[var(--amber)] text-[#20160a]'
+                      : 'bg-[var(--surface-3)] text-[var(--label-3)]'
+                  }`}
+                >
                   {toPersianDigits((day.exercises || []).length)}
                 </span>
-              </button>
+              </motion.button>
             ))}
 
-            <button type="button" onClick={onAddWorkoutDay} className="dossier-chip">
+            <motion.button
+              type="button"
+              onClick={onAddWorkoutDay}
+              whileTap={reduce ? undefined : { scale: 0.95 }}
+              className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-dashed border-[var(--sep)] bg-transparent px-3 text-[12px] font-black text-[var(--label-2)] active:bg-[var(--surface-2)] ${focusRing}`}
+            >
               <Icon name="plus" size={13} />
               <span>جلسه جدید</span>
-            </button>
+            </motion.button>
           </div>
         </div>
 
         {currentDay ? (
-          <div className="space-y-3">
-            <div className="wb-day__head">
-              <div className="wb-day__titles">
-                <h3 className="wb-day__title">{currentDay.title}</h3>
-                <p className="wb-day__sub">عضلات هدف: {currentDay.targetMuscles}</p>
+          <motion.div
+            key={currentDay.dayId || activeIdx}
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-3"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2.5">
+              <div className="min-w-0 flex-1 basis-[180px]">
+                <h3 className="m-0 break-words text-[14px] font-black leading-6 text-[var(--label)]">
+                  {currentDay.title}
+                </h3>
+                <p className="m-0 mt-0.5 break-words text-[11.5px] font-bold leading-6 text-[var(--label-3)]">
+                  عضلات هدف: {currentDay.targetMuscles}
+                </p>
               </div>
 
-              <div className="wb-day__actions">
-                <button type="button" onClick={onOpenAddExerciseModal} className="wb-add">
+              <div className="flex w-full items-center gap-2 min-[480px]:w-auto">
+                <motion.button
+                  type="button"
+                  onClick={onOpenAddExerciseModal}
+                  whileTap={reduce ? undefined : { scale: 0.96 }}
+                  className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--amber)] px-3.5 text-[12.5px] font-black text-[#20160a] shadow-[0_10px_24px_-18px_rgba(0,0,0,0.6)] transition-[filter] active:brightness-95 min-[480px]:flex-none ${focusRing}`}
+                >
                   <Icon name="plus" size={13} />
                   <span>افزودن حرکت</span>
-                </button>
+                </motion.button>
 
                 {workoutDays.length > 1 && (
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => onRemoveWorkoutDay(activeIdx)}
-                    className="wb-icon-btn"
+                    whileTap={reduce ? undefined : { scale: 0.92 }}
+                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--sep)] bg-transparent text-[var(--label-3)] active:bg-[var(--surface-2)] ${focusRing}`}
                     title="حذف این جلسه"
                     aria-label={`حذف جلسه ${currentDay.title}`}
                   >
                     <Icon name="trash" size={15} />
-                  </button>
+                  </motion.button>
                 )}
               </div>
             </div>
 
             
             {exercises.length > 0 ? (
-              <div className="wb-exercise-list">
-                {exercises.map(ex => {
-                  const catEx = EXIDX[ex.id]
-                  return (
-                    <ExerciseBuilderRow
-                      key={ex.id}
-                      ex={ex}
-                      catEx={catEx}
-                      contraindication={detectContraindication(ex.name, selectedTrainee?.notes)}
-                      isSuperset={!!ex.supersetGroup || ex.setType === 'superset'}
-                      baseOneRm={estimateOneRmBase(ex.name)}
-                      onUpdateField={onUpdateExerciseField}
-                      onApplySetScheme={handleApplySetScheme}
-                      onToggleSuperset={handleToggleSuperset}
-                      onRemove={onRemoveExercise}
-                      onOpenLoadCalculator={openLoadCalculator}
-                      onOpenCaution={openCaution}
-                    />
-                  )
-                })}
+              <div className="flex flex-col gap-2 min-[768px]:gap-0">
+                <AnimatePresence initial={false}>
+                  {exercises.map((ex, idx) => {
+                    const catEx = EXIDX[ex.id]
+                    return (
+                      <motion.div
+                        key={ex.id}
+                        custom={idx}
+                        variants={rowVariants}
+                        initial="hidden"
+                        animate="show"
+                        exit="exit"
+                      >
+                        <ExerciseBuilderRow
+                          ex={ex}
+                          catEx={catEx}
+                          contraindication={detectContraindication(ex.name, selectedTrainee?.notes)}
+                          isSuperset={!!ex.supersetGroup || ex.setType === 'superset'}
+                          baseOneRm={estimateOneRmBase(ex.name)}
+                          onUpdateField={onUpdateExerciseField}
+                          onApplySetScheme={handleApplySetScheme}
+                          onToggleSuperset={handleToggleSuperset}
+                          onRemove={onRemoveExercise}
+                          onOpenLoadCalculator={openLoadCalculator}
+                          onOpenCaution={openCaution}
+                        />
+                      </motion.div>
+                    )
+                  })}
+                </AnimatePresence>
               </div>
             ) : (
-              <div className="wb-empty-row">
+              <motion.div
+                initial={reduce ? false : { opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: reduce ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="rounded-xl border border-dashed border-[var(--sep)] bg-[var(--surface-2)]/40 px-3.5 py-5 text-center text-[11.5px] font-bold leading-7 text-[var(--label-3)]"
+              >
                 حرکتی برای این جلسه ثبت نشده است. با «افزودن حرکت» از کاتالوگ حرکات انتخاب کنید.
-              </div>
+              </motion.div>
             )}
 
-            <div className="wb-meta">
-              <span className="wb-chip">{toPersianDigits(exercises.length)} حرکت</span>
-              <span className="wb-chip">مجموع {toPersianDigits(totalSets)} ست</span>
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-extrabold text-[var(--label-2)]">
+              <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={exercises.length}
+                    initial={reduce ? false : { y: 8, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={reduce ? undefined : { y: -8, opacity: 0 }}
+                    transition={{ duration: reduce ? 0 : 0.18 }}
+                  >
+                    {toPersianDigits(exercises.length)}
+                  </motion.span>
+                </AnimatePresence>
+                حرکت
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1">
+                مجموع {toPersianDigits(totalSets)} ست
+              </span>
               {cautionCount > 0 && (
-                <span className="wb-chip is-amber">
+                <motion.span
+                  initial={reduce ? false : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--amber)] bg-[var(--amber)]/10 px-2 py-1 text-[var(--amber)]"
+                >
+                  <Icon name="alertTriangle" size={11} />
                   {toPersianDigits(cautionCount)} ملاحظه بیومکانیک
-                </span>
+                </motion.span>
               )}
             </div>
 
             {onOpenMuscleAnalytics && (
-              <button
+              <motion.button
                 type="button"
                 onClick={onOpenMuscleAnalytics}
-                className="dossier-strip"
+                whileTap={reduce ? undefined : { scale: 0.99 }}
+                className={`dossier-strip min-h-11 px-3 ${focusRing}`}
                 title="بار حجم تمرین روی عضلات را در بخش آنالیز ببینید"
               >
                 <Icon name="chartLine" size={14} className="shrink-0 text-[var(--label-3)]" />
                 <span>آنالیز و بالانس عضلانی این برنامه</span>
                 <Icon name="chevronLeft" size={14} className="ms-auto shrink-0 text-[var(--label-3)]" />
-              </button>
+              </motion.button>
             )}
-          </div>
+          </motion.div>
         ) : (
-          <div className="wb-empty">
-            <span className="wb-empty__icon" aria-hidden="true">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[var(--sep)] bg-[var(--surface-2)]/50 px-4 py-7 text-center"
+          >
+            <motion.span
+              aria-hidden="true"
+              initial={reduce ? false : { scale: 0.6, opacity: 0, rotate: -12 }}
+              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+              transition={
+                reduce ? { duration: 0 } : { type: 'spring', stiffness: 340, damping: 18, delay: 0.08 }
+              }
+              className="grid h-12 w-12 place-items-center rounded-2xl bg-[var(--amber)]/12 text-[var(--amber)]"
+            >
               <Icon name="dumbbell" size={22} />
-            </span>
-            <h4 className="wb-empty__title">هنوز جلسه‌ای برای این شاگرد طراحی نشده است</h4>
-            <p className="wb-empty__text">
+            </motion.span>
+            <h4 className="m-0 text-[13.5px] font-black text-[var(--label)]">
+              هنوز جلسه‌ای برای این شاگرد طراحی نشده است
+            </h4>
+            <p className="m-0 max-w-[320px] text-[11.5px] font-semibold leading-7 text-[var(--label-3)]">
               یک جلسه جدید بسازید یا از الگوهای استاندارد (PPL، بالاتنه/پایین‌تنه) شروع کنید.
             </p>
-            <div className="wb-empty__actions">
-              <button type="button" onClick={onAddWorkoutDay} className="wb-add">
+            <div className="flex flex-wrap justify-center gap-2 pt-1">
+              <motion.button
+                type="button"
+                onClick={onAddWorkoutDay}
+                whileTap={reduce ? undefined : { scale: 0.96 }}
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--amber)] px-3.5 text-[12.5px] font-black text-[#20160a] ${focusRing}`}
+              >
                 <Icon name="plus" size={13} />
                 <span>ایجاد اولین جلسه</span>
-              </button>
+              </motion.button>
               <Button variant="tinted" icon="sparkles" onClick={onOpenTemplateModal}>
                 الگوهای آماده
               </Button>
             </div>
-          </div>
+          </motion.div>
         )}
-      </div>
+      </motion.div>
     </div>
   )
 }

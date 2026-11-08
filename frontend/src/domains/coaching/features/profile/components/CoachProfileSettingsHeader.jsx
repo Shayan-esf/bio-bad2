@@ -6,10 +6,21 @@ export default function CoachProfileSettingsHeader({
   setActiveTab,
   onClose,
   pendingRequest,
-  packages,
-  honors,
-  caseStudies,
+  packages = [],
+  honors = [],
+  caseStudies = [],
+  careerTimeline = [],
 }) {
+  const tabs = [
+    { id: 'packages', label: 'پکیج‌ها', icon: 'tag', count: packages.length },
+    { id: 'honors', label: 'افتخارات', icon: 'trophy', count: honors.length },
+    { id: 'case-studies', label: 'کیس‌استادی‌ها', icon: 'sparkles', count: caseStudies.length },
+    { id: 'career', label: 'سوابق باشگاه‌ها', icon: 'briefcase', count: careerTimeline.length },
+    { id: 'profile', label: 'مشخصات و گالری', icon: 'personCircle' },
+    { id: 'socials', label: 'شبکه‌های ارتباطی', icon: 'link' },
+    { id: 'history', label: 'تاریخچه', icon: 'clock' },
+  ]
+
   return (
     <>
 {/* Header */}
@@ -26,9 +37,10 @@ export default function CoachProfileSettingsHeader({
   <button
     type="button"
     onClick={onClose}
-    className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:bg-[var(--surface-3)] cursor-pointer"
+    className="w-9 h-9 rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-3)] flex items-center justify-center transition-all cursor-pointer border border-[var(--sep)] shrink-0"
+    title="بستن"
   >
-    ✕
+    <Icon name="xmark" size={16} />
   </button>
 </div>
 
@@ -45,85 +57,37 @@ export default function CoachProfileSettingsHeader({
   </div>
 )}
 
-{/* Tab Switcher */}
-<div className="flex items-center gap-1.5 p-1 bg-[var(--surface-2)] rounded-2xl border border-[var(--sep)] overflow-x-auto no-scrollbar">
-  <button
-    type="button"
-    onClick={() => setActiveTab('packages')}
-    className={`flex-1 min-w-[90px] py-2 px-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-      activeTab === 'packages'
-        ? 'bg-amber-500 text-stone-950 shadow-xs'
-        : 'text-[var(--label-2)] hover:text-[var(--label)]'
-    }`}
-  >
-    <Icon name="tag" size={14} />
-    <span>پکیج‌ها ({toPersianDigits(packages.length)})</span>
-  </button>
-
-  <button
-    type="button"
-    onClick={() => setActiveTab('honors')}
-    className={`flex-1 min-w-[90px] py-2 px-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-      activeTab === 'honors'
-        ? 'bg-amber-500 text-stone-950 shadow-xs'
-        : 'text-[var(--label-2)] hover:text-[var(--label)]'
-    }`}
-  >
-    <Icon name="trophy" size={14} />
-    <span>افتخارات ({toPersianDigits(honors.length)})</span>
-  </button>
-
-  <button
-    type="button"
-    onClick={() => setActiveTab('case-studies')}
-    className={`flex-1 min-w-[90px] py-2 px-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-      activeTab === 'case-studies'
-        ? 'bg-amber-500 text-stone-950 shadow-xs'
-        : 'text-[var(--label-2)] hover:text-[var(--label)]'
-    }`}
-  >
-    <Icon name="sparkles" size={14} />
-    <span>کیس‌استادی‌ها ({toPersianDigits(caseStudies.length)})</span>
-  </button>
-
-  <button
-    type="button"
-    onClick={() => setActiveTab('profile')}
-    className={`flex-1 min-w-[90px] py-2 px-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-      activeTab === 'profile'
-        ? 'bg-amber-500 text-stone-950 shadow-xs'
-        : 'text-[var(--label-2)] hover:text-[var(--label)]'
-    }`}
-  >
-    <Icon name="personCircle" size={14} />
-    <span>پروفایل و گالری</span>
-  </button>
-
-  <button
-    type="button"
-    onClick={() => setActiveTab('socials')}
-    className={`flex-1 min-w-[90px] py-2 px-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-      activeTab === 'socials'
-        ? 'bg-amber-500 text-stone-950 shadow-xs'
-        : 'text-[var(--label-2)] hover:text-[var(--label)]'
-    }`}
-  >
-    <Icon name="link" size={14} />
-    <span>شبکه‌های ارتباطی</span>
-  </button>
-
-  <button
-    type="button"
-    onClick={() => setActiveTab('history')}
-    className={`flex-1 min-w-[90px] py-2 px-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-      activeTab === 'history'
-        ? 'bg-amber-500 text-stone-950 shadow-xs'
-        : 'text-[var(--label-2)] hover:text-[var(--label)]'
-    }`}
-  >
-    <Icon name="clock" size={14} />
-    <span>تاریخچه</span>
-  </button>
+{/* Tab Switcher - Single Tier */}
+<div className="flex items-center gap-1.5 p-1.5 bg-[var(--surface-2)] rounded-2xl border border-[var(--sep)] overflow-x-auto no-scrollbar w-full">
+  {tabs.map((tab) => {
+    const isActive = activeTab === tab.id
+    return (
+      <button
+        key={tab.id}
+        type="button"
+        onClick={() => setActiveTab(tab.id)}
+        className={`flex-1 min-w-max py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0 select-none ${
+          isActive
+            ? 'bg-amber-500 text-stone-950 font-black shadow-xs'
+            : 'text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-3)]/70'
+        }`}
+      >
+        <Icon name={tab.icon} size={14} />
+        <span>{tab.label}</span>
+        {typeof tab.count === 'number' && (
+          <span
+            className={`text-[10px] px-1.5 py-0.5 rounded-full font-black leading-none ${
+              isActive
+                ? 'bg-stone-950/20 text-stone-950'
+                : 'bg-[var(--surface-3)] text-[var(--label-2)]'
+            }`}
+          >
+            {toPersianDigits(tab.count)}
+          </span>
+        )}
+      </button>
+    )
+  })}
 </div>
     </>
   )

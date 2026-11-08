@@ -2,8 +2,9 @@
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
 export function coachManagementRoutes({
-  crypto, db, json, loadCheckinStore, normalizeCoachCertificates,
-  normalizeCoachGallery, readBody, saveDb, text
+  atomicWrite, crypto, db, EXERCISE_MEDIA_DIR, json, loadCheckinStore,
+  normalizeCoachCertificates, normalizeCoachGallery, path, readBody,
+  saveDb, text
 }) {
   return {
     'GET /api/coach/my-trainees': async (req, res) => {
@@ -83,14 +84,16 @@ export function coachManagementRoutes({
           initials: (request.userName || 'ش‌ج').slice(0, 2),
           phone: request.userPhone || '',
           goal: request.goal || 'تناسب اندام و هایپرتروفی',
-          level: 'متوسط',
+          level: request.fitnessLevel || 'متوسط',
           membershipTier: request.packageId === 'vip_coaching' ? 'private' : 'semi_private',
           planStatus: 'active',
           planExpiryDays: 30,
           currentPlanName: `دوره اختصاصی ${coach?.name || 'مربی'}`,
           split: 'Push / Pull / Legs (PPL)',
-          daysPerWeek: 4,
+          daysPerWeek: Number(request.daysPerWeek) || 4,
           biometrics: request.biometrics || { weightKg: 75, bodyFatPct: 15, bmi: 23 },
+          injuries: request.injuries || '',
+          note: request.note || '',
           joinedAt: new Date().toISOString(),
         };
         const existingTraineeIdx = db.trainees.findIndex(t => t.id === traineeRecord.id);
@@ -113,12 +116,24 @@ export function coachManagementRoutes({
 
     'POST /api/coach/profile': async (req, res) => {
       const body = await readBody(req);
-      const { coachId, photoUrl, bio, specialty, instagram, telegram, whatsapp, bale, sessionPrice, monthlyPackagePrice, vipPackagePrice, showInDedicatedSheet, packages, gallery, certificates } = body;
+      const {
+        coachId, name, category, location, maxCapacity, experienceYears, tiktok,
+        photoUrl, bio, aboutStructured, specialty, instagram, telegram, whatsapp,
+        bale, sessionPrice, monthlyPackagePrice, vipPackagePrice, showInDedicatedSheet,
+        packages, gallery, certificates, honors, caseStudies, careerTimeline, gymClasses
+      } = body;
       db.coaches = db.coaches || [];
       const coach = db.coaches.find(c => c.id === coachId);
       if (!coach) return json(res, 404, { error: 'Coach not found' });
+      if (name !== undefined) coach.name = text(name);
+      if (category !== undefined) coach.category = text(category);
+      if (location !== undefined) coach.location = text(location);
+      if (maxCapacity !== undefined) coach.maxCapacity = Number(maxCapacity) || 20;
+      if (experienceYears !== undefined) coach.experienceYears = Number(experienceYears) || 0;
+      if (tiktok !== undefined) coach.tiktok = text(tiktok).trim();
       if (photoUrl !== undefined) coach.photoUrl = text(photoUrl);
       if (bio !== undefined) coach.bio = text(bio);
+      if (aboutStructured !== undefined) coach.aboutStructured = aboutStructured;
       if (specialty !== undefined) coach.specialty = text(specialty);
       if (instagram !== undefined) coach.instagram = text(instagram).trim();
       if (telegram !== undefined) coach.telegram = text(telegram).trim();
@@ -130,6 +145,10 @@ export function coachManagementRoutes({
       if (showInDedicatedSheet !== undefined) coach.showInDedicatedSheet = Boolean(showInDedicatedSheet);
       if (gallery !== undefined) coach.gallery = normalizeCoachGallery(gallery);
       if (certificates !== undefined) coach.certificates = normalizeCoachCertificates(certificates);
+      if (Array.isArray(honors)) coach.honors = honors;
+      if (Array.isArray(caseStudies)) coach.caseStudies = caseStudies;
+      if (Array.isArray(careerTimeline)) coach.careerTimeline = careerTimeline;
+      if (Array.isArray(gymClasses)) coach.gymClasses = gymClasses;
 
       if (Array.isArray(packages)) {
         coach.packages = packages.map((p, idx) => ({
@@ -211,9 +230,13 @@ export function coachManagementRoutes({
         status: 'pending',
         changes: {
           name: changes.name !== undefined ? text(changes.name) : coach.name,
+          category: changes.category !== undefined ? text(changes.category) : (coach.category || 'crossfit'),
+          location: changes.location !== undefined ? text(changes.location) : (coach.location || ''),
+          maxCapacity: changes.maxCapacity !== undefined ? Number(changes.maxCapacity) || 20 : (coach.maxCapacity || 20),
           experienceYears: changes.experienceYears !== undefined ? Number(changes.experienceYears) || 0 : coach.experienceYears,
           photoUrl: changes.photoUrl !== undefined ? text(changes.photoUrl) : (coach.photoUrl || ''),
           bio: changes.bio !== undefined ? text(changes.bio) : (coach.bio || ''),
+          aboutStructured: changes.aboutStructured && typeof changes.aboutStructured === 'object' ? changes.aboutStructured : coach.aboutStructured,
           specialty: changes.specialty !== undefined ? text(changes.specialty) : (coach.specialty || ''),
           phone: changes.phone !== undefined ? text(changes.phone) : (coach.phone || ''),
           email: changes.email !== undefined ? text(changes.email) : (coach.email || ''),
@@ -221,6 +244,7 @@ export function coachManagementRoutes({
           telegram: changes.telegram !== undefined ? text(changes.telegram) : (coach.telegram || ''),
           whatsapp: changes.whatsapp !== undefined ? text(changes.whatsapp) : (coach.whatsapp || ''),
           bale: changes.bale !== undefined ? text(changes.bale) : (coach.bale || ''),
+          tiktok: changes.tiktok !== undefined ? text(changes.tiktok) : (coach.tiktok || ''),
           sessionPrice: changes.sessionPrice !== undefined ? Number(changes.sessionPrice) || 0 : coach.sessionPrice,
           monthlyPackagePrice: changes.monthlyPackagePrice !== undefined ? Number(changes.monthlyPackagePrice) || 0 : coach.monthlyPackagePrice,
           vipPackagePrice: changes.vipPackagePrice !== undefined ? Number(changes.vipPackagePrice) || 0 : coach.vipPackagePrice,
@@ -228,7 +252,10 @@ export function coachManagementRoutes({
           packages: Array.isArray(changes.packages) ? changes.packages : (coach.packages || []),
           honors: Array.isArray(changes.honors) ? changes.honors : (coach.honors || []),
           caseStudies: Array.isArray(changes.caseStudies) ? changes.caseStudies : (coach.caseStudies || []),
+          careerTimeline: Array.isArray(changes.careerTimeline) ? changes.careerTimeline : (coach.careerTimeline || []),
+          gymClasses: Array.isArray(changes.gymClasses) ? changes.gymClasses : (coach.gymClasses || []),
           certificates: Array.isArray(changes.certificates) ? changes.certificates : (coach.certificates || []),
+          gallery: Array.isArray(changes.gallery) ? normalizeCoachGallery(changes.gallery) : (coach.gallery || []),
         },
       };
 
@@ -236,6 +263,49 @@ export function coachManagementRoutes({
       coach.hasPendingUpdate = true;
       saveDb();
       json(res, 200, { ok: true, request: requestRecord, coach });
+    },
+
+    'POST /api/coach/media/upload': async (req, res) => {
+      const body = await readBody(req, 25 * 1024 * 1024);
+      const dataUri = body.data || body.file;
+      if (!dataUri || typeof dataUri !== 'string') {
+        return json(res, 400, { error: 'محتوای فایل ارسالی معتبر نیست' });
+      }
+      const match = /^data:([a-zA-Z0-9/+-]+);base64,(.+)$/.exec(dataUri);
+      if (!match) {
+        return json(res, 400, { error: 'فرمت Base64 فایل نامعتبر است' });
+      }
+      const mime = match[1].toLowerCase();
+      const buffer = Buffer.from(match[2], 'base64');
+      if (buffer.length > 20 * 1024 * 1024) {
+        return json(res, 400, { error: 'حجم فایل نباید بیش از ۲۰ مگابایت باشد' });
+      }
+      const extMap = {
+        'video/mp4': 'mp4',
+        'video/webm': 'webm',
+        'image/webp': 'webp',
+        'image/jpeg': 'jpg',
+        'image/jpg': 'jpg',
+        'image/png': 'png',
+        'image/gif': 'gif',
+        'application/pdf': 'pdf',
+      };
+      const ext = extMap[mime];
+      if (!ext) {
+        return json(res, 400, { error: 'فرمت فایل پشتیبانی نمی‌شود (فقط عکس‌های JPG، PNG، WebP، GIF یا اسناد PDF)' });
+      }
+      const hash = crypto.createHash('sha256').update(buffer).digest('hex').slice(0, 16);
+      const sanitizedName = text(body.name || 'coach_media').trim().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
+      const filename = `${sanitizedName}_${hash}.${ext}`;
+      const targetPath = path.join(EXERCISE_MEDIA_DIR, filename);
+      atomicWrite(targetPath, buffer);
+      json(res, 200, {
+        ok: true,
+        filename,
+        url: `/api/exercise-media/${filename}`,
+        size: buffer.length,
+        mime,
+      });
     },
 
     'GET /api/coach/profile-request': async (req, res) => {
