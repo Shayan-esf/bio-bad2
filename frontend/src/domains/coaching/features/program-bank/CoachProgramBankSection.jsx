@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { getRoutineBankCatalog } from '../../../workout/lib/trial-plan.js'
@@ -9,28 +9,34 @@ import {
   filterSupplements,
 } from '../../../nutrition/lib/supplements/supplement-catalog.js'
 import AssignToTraineeModal from './components/AssignToTraineeModal.jsx'
+import BankPageHeader from './components/BankPageHeader.jsx'
 import CreateCustomRoutineModal from './components/CreateCustomRoutineModal.jsx'
 import TraineePlanComparisonEngine from './components/TraineePlanComparisonEngine.jsx'
 import { STARTER_SPLITS as DEFAULT_STARTER_SPLITS } from './data/starter-splits.js'
 import { buildAllInOneBundles } from './lib/program-bank-bundles.js'
+import { COACH_BANK_BADGE, COACH_BANK_KINDS } from './lib/coach-bank-kinds.js'
 import BundlesTab from './components/BundlesTab.jsx'
 import WorkoutRoutinesTab from './components/WorkoutRoutinesTab.jsx'
 import NutritionPresetsTab from './components/NutritionPresetsTab.jsx'
 import SupplementStacksTab from './components/SupplementStacksTab.jsx'
 
 export default function CoachProgramBankSection({
+  bankKind = 'workout',
   traineesList = [],
   selectedTrainee = null,
   starterSplits = DEFAULT_STARTER_SPLITS,
   onApplyWorkoutPlan,
   onApplyDietPlan,
   onApplySupplements,
-  onApplyFullBundle,
   onOpenTraineeDossier,
+  coachWorkoutBank = [],
+  onSaveToBank,
+  onDeleteFromBank,
   toast = () => {},
 }) {
+  const kind = COACH_BANK_KINDS[bankKind] || COACH_BANK_KINDS.workout
   const effectiveSplits = (starterSplits && starterSplits.length > 0) ? starterSplits : DEFAULT_STARTER_SPLITS
-  const [activeSubTab, setActiveSubTab] = useState('bundles') // 'bundles' | 'workouts' | 'nutrition' | 'supplements'
+  const [view, setView] = useState('bundles') // bundle page only: 'bundles' | 'compare'
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
 
@@ -40,23 +46,19 @@ export default function CoachProgramBankSection({
   const [createRoutineModalOpen, setCreateRoutineModalOpen] = useState(false)
   const [previewDetailItem, setPreviewDetailItem] = useState(null)
 
-  // Custom persistent routines & items
-  const [customRoutines, setCustomRoutines] = useState(() => {
-    try {
-      const stored = localStorage.getItem('biopad_coach_custom_routines')
-      return stored ? JSON.parse(stored) : []
-    } catch {
-      return []
-    }
-  })
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('biopad_coach_custom_routines', JSON.stringify(customRoutines))
-    } catch {
-      // ignore
-    }
-  }, [customRoutines])
+  // The coach's own routines come from the synced bank, not from this device's storage.
+  const customRoutines = useMemo(
+    () =>
+      (coachWorkoutBank || []).map(record => ({
+        id: record.id,
+        title: record.title,
+        desc: record.subtitle || 'الگوی تمرینی سفارشی مربی',
+        category: 'custom',
+        days: record.payload?.days || [],
+        isCustom: true,
+      })),
+    [coachWorkoutBank]
+  )
 
   // System routine catalog
   const routineBankCatalog = useMemo(() => {
@@ -243,187 +245,84 @@ export default function CoachProgramBankSection({
   }
 
   const handleSaveCustomRoutine = newRoutine => {
-    setCustomRoutines(prev => [newRoutine, ...prev])
-    toast(`الگوی «${newRoutine.title}» در بانک برنامه‌های اختصاصی مربی ذخیره شد.`)
+    onSaveToBank?.({
+      kind: 'workout',
+      title: newRoutine.title,
+      subtitle: newRoutine.desc,
+      source: 'custom',
+      payload: { days: newRoutine.days, split: newRoutine.title },
+    })
+    toast(`الگوی «${newRoutine.title}» در بانک برنامه تمرینی شما ذخیره شد.`)
   }
 
   const handleDeleteCustomRoutine = routineId => {
-    setCustomRoutines(prev => prev.filter(r => r.id !== routineId))
-    toast('الگوی سفارشی از بانک حذف شد.')
+    onDeleteFromBank?.(routineId)
+    toast('الگوی سفارشی از بانک شما حذف شد.')
   }
+
+  const bankKpis =
+    bankKind === 'workout'
+      ? [{ icon: 'dumbbell', tile: 'bg-amber-500/15 text-amber-500', label: 'اسپلیت‌ها و روتین‌ها', value: allWorkoutSplits.length, suffix: 'برنامه تمرینی' }]
+      : bankKind === 'diet'
+        ? [{ icon: 'apple', tile: 'bg-emerald-500/15 text-emerald-500', label: 'الگوهای رژیم ورزشی', value: SPORTS_DIET_PRESETS.length, suffix: 'رژیم علمی ۷ روزه' }]
+        : bankKind === 'supplement'
+          ? [{ icon: 'bolt', tile: 'bg-purple-500/15 text-purple-500', label: 'استک و کاتالوگ مکمل', value: `${SUPPLEMENT_STACKS.length} استک + ${SUPPLEMENT_CATALOG.length} مکمل` }]
+          : [
+              { icon: 'rocket', tile: 'bg-indigo-500/15 text-indigo-500', label: 'پکیج‌های ۳۶۰°', value: ALL_IN_ONE_BUNDLES.length, suffix: 'پکیج کامل' },
+              { icon: 'chart', tile: 'bg-indigo-500/15 text-indigo-500', label: 'شاگردان قابل مقایسه', value: traineesList.length, suffix: 'شاگرد' },
+            ]
+
+  const bankActions =
+    bankKind === 'workout' ? (
+      <button
+        type="button"
+        onClick={() => setCreateRoutineModalOpen(true)}
+        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black text-white bg-indigo-600 hover:bg-indigo-500 shadow-md cursor-pointer transition-all"
+      >
+        <Icon name="plus" size={14} />
+        <span>طراحی روتین تمرینی جدید</span>
+      </button>
+    ) : bankKind === 'bundle' ? (
+      <div className="flex items-center gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)]">
+        {[
+          { id: 'bundles', label: 'پکیج‌های جامع ۳۶۰°', icon: 'rocket' },
+          { id: 'compare', label: 'مقایسه هوشمند برنامه‌ها', icon: 'chart' },
+        ].map(item => {
+          const isView = view === item.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setView(item.id)}
+              className={`py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                isView
+                  ? 'bg-[var(--surface)] text-[var(--label)] font-black shadow-xs border border-[var(--sep)] ring-2 ring-indigo-500/30'
+                  : 'text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface)]/40'
+              }`}
+            >
+              <Icon name={item.icon} size={14} className={isView ? 'text-indigo-500' : 'text-[var(--label-3)]'} />
+              <span>{item.label}</span>
+            </button>
+          )
+        })}
+      </div>
+    ) : null
 
   return (
     <div className="space-y-5 animate-[fadeIn_0.15s_ease-out]" dir="rtl">
-      {/* Top Banner & KPI Summary */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xl shadow-lg shadow-indigo-500/25">
-              <Icon name="bookmark" size={24} />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-black text-[var(--label)] m-0 flex items-center gap-2">
-                <span>بانک برنامه‌های عمومی و کاتالوگ الگوها</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
-                  بیوپاد کوچ پرو
-                </span>
-              </h2>
-              <p className="text-xs text-[var(--label-2)] m-0 mt-0.5">
-                مدیریت جامع روتین‌های تمرینی، رژیم‌های علمی ورزشی، استک‌های تخصصی مکمل و پکیج‌های آماده
-              </p>
-            </div>
-          </div>
+      <BankPageHeader
+        icon={kind.icon}
+        title={kind.title}
+        badge={COACH_BANK_BADGE}
+        caption={kind.caption}
+        kpis={bankKpis}
+        actions={bankActions}
+        searchQuery={searchQuery}
+        onSearch={setSearchQuery}
+        searchPlaceholder={kind.searchPlaceholder}
+      />
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setActiveSubTab('compare')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                activeSubTab === 'compare'
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm font-black'
-                  : 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 border-indigo-500/25'
-              }`}
-            >
-              <Icon name="chart" size={14} />
-              <span>مقایسه هوشمند برنامه‌ها</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCreateRoutineModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black text-white bg-indigo-600 hover:bg-indigo-500 shadow-md cursor-pointer transition-all"
-            >
-              <Icon name="plus" size={14} />
-              <span>طراحی روتین تمرینی جدید</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Quick KPI Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--sep)] flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
-              <Icon name="rocket" size={16} />
-            </div>
-            <div>
-              <div className="text-[11px] text-[var(--label-3)] font-bold">پکیج‌های ۳۶۰°</div>
-              <div className="text-sm font-black text-[var(--label)]">
-                {toPersianDigits(ALL_IN_ONE_BUNDLES.length)} پکیج کامل
-              </div>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--sep)] flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
-              <Icon name="dumbbell" size={16} />
-            </div>
-            <div>
-              <div className="text-[11px] text-[var(--label-3)] font-bold">اسپلیت‌ها و روتین‌ها</div>
-              <div className="text-sm font-black text-[var(--label)]">
-                {toPersianDigits(allWorkoutSplits.length)} برنامه تمرینی
-              </div>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--sep)] flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
-              <Icon name="apple" size={16} />
-            </div>
-            <div>
-              <div className="text-[11px] text-[var(--label-3)] font-bold">الگوهای رژیم ورزشی</div>
-              <div className="text-sm font-black text-[var(--label)]">
-                {toPersianDigits(SPORTS_DIET_PRESETS.length)} رژیم علمی ۷ روزه
-              </div>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--sep)] flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center">
-              <Icon name="bolt" size={16} />
-            </div>
-            <div>
-              <div className="text-[11px] text-[var(--label-3)] font-bold">استک و کاتالوگ مکمل</div>
-              <div className="text-sm font-black text-[var(--label)]">
-                {toPersianDigits(SUPPLEMENT_STACKS.length)} استک + {toPersianDigits(SUPPLEMENT_CATALOG.length)} مکمل
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Sub-tab Switcher & Search Bar */}
-        <div className="pt-2 border-t border-[var(--sep)] flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Sub-tabs Segmented Controls */}
-          <div className="flex items-center gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] overflow-x-auto scrollbar-none">
-            {[
-              { id: 'bundles', label: 'پکیج‌های جامع ۳۶۰°', icon: 'rocket', count: ALL_IN_ONE_BUNDLES.length },
-              { id: 'workouts', label: 'برنامه‌های تمرینی و حرکات', icon: 'dumbbell', count: allWorkoutSplits.length },
-              { id: 'nutrition', label: 'رژیم‌ها و تغذیه ورزشی', icon: 'apple', count: SPORTS_DIET_PRESETS.length },
-              { id: 'supplements', label: 'بانک مکمل‌ها و استک‌ها', icon: 'bolt', count: SUPPLEMENT_STACKS.length },
-              { id: 'compare', label: 'مقایسه هوشمند برنامه‌ها', icon: 'chart', count: traineesList.length },
-            ].map(tab => {
-              const isActive = activeSubTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveSubTab(tab.id)
-                    setCategoryFilter('all')
-                  }}
-                  className={`py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                    isActive
-                      ? 'bg-[var(--surface)] text-[var(--label)] font-black shadow-xs border border-[var(--sep)] ring-2 ring-indigo-500/30'
-                      : 'text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface)]/40'
-                  }`}
-                >
-                  <Icon name={tab.icon} size={14} className={isActive ? 'text-indigo-500' : 'text-[var(--label-3)]'} />
-                  <span>{tab.label}</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[var(--surface-2)] text-[var(--label-3)]">
-                    {toPersianDigits(tab.count)}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Search Box */}
-          <div className="relative w-full md:w-72">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder="جستجو در تمام الگوها و حرکات..."
-              className="w-full ps-8 pe-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs font-bold text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none focus:border-indigo-500 transition-colors"
-            />
-            <Icon
-              name="magnifier"
-              size={14}
-              className="absolute start-2.5 top-1/2 -translate-y-1/2 text-[var(--label-3)] pointer-events-none"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* SUBTAB 1: Comprehensive All-in-One Bundles */}
-      {activeSubTab === 'bundles' && (
-        <BundlesTab
-          filteredBundles={filteredBundles}
-          handleOpenAssignModal={handleOpenAssignModal}
-          setPreviewDetailItem={setPreviewDetailItem}
-        />
-      )}
-
-      {/* SUBTAB 2: Workout Routines & Splits */}
-      {activeSubTab === 'workouts' && (
+      {bankKind === 'workout' && (
         <WorkoutRoutinesTab
           allWorkoutSplits={allWorkoutSplits}
           handleDeleteCustomRoutine={handleDeleteCustomRoutine}
@@ -432,8 +331,7 @@ export default function CoachProgramBankSection({
         />
       )}
 
-      {/* SUBTAB 3: Nutrition & Diet Presets */}
-      {activeSubTab === 'nutrition' && (
+      {bankKind === 'diet' && (
         <NutritionPresetsTab
           filteredDietPresets={filteredDietPresets}
           handleOpenAssignModal={handleOpenAssignModal}
@@ -441,19 +339,26 @@ export default function CoachProgramBankSection({
         />
       )}
 
-      {/* SUBTAB 4: Supplements & Stacks */}
-      {activeSubTab === 'supplements' && (
+      {bankKind === 'supplement' && (
         <SupplementStacksTab
           categoryFilter={categoryFilter}
           filteredStacks={filteredStacks}
           filteredSupplementCatalog={filteredSupplementCatalog}
           handleOpenAssignModal={handleOpenAssignModal}
           setCategoryFilter={setCategoryFilter}
+          toast={toast}
         />
       )}
 
-      {/* SUBTAB 5: Specialized Auto Trainee Plan Comparison */}
-      {activeSubTab === 'compare' && (
+      {bankKind === 'bundle' && view === 'bundles' && (
+        <BundlesTab
+          filteredBundles={filteredBundles}
+          handleOpenAssignModal={handleOpenAssignModal}
+          setPreviewDetailItem={setPreviewDetailItem}
+        />
+      )}
+
+      {bankKind === 'bundle' && view === 'compare' && (
         <TraineePlanComparisonEngine
           traineesList={traineesList}
           onApplyWorkoutPlan={onApplyWorkoutPlan}
@@ -567,11 +472,13 @@ export default function CoachProgramBankSection({
         onConfirmAssign={handleConfirmAssign}
       />
 
-      <CreateCustomRoutineModal
-        isOpen={createRoutineModalOpen}
-        onClose={() => setCreateRoutineModalOpen(false)}
-        onSaveRoutine={handleSaveCustomRoutine}
-      />
+      {bankKind === 'workout' && (
+        <CreateCustomRoutineModal
+          isOpen={createRoutineModalOpen}
+          onClose={() => setCreateRoutineModalOpen(false)}
+          onSaveRoutine={handleSaveCustomRoutine}
+        />
+      )}
     </div>
   )
 }

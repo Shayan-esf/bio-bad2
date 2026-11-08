@@ -8,7 +8,16 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 const stub = name => ({ default: () => <div>section:{name}</div> })
 
-vi.mock('@domains/coaching/features/workout-builder/WorkoutBuilderSection.jsx', () => ({ default: () => <div>section:workout_builder</div> }))
+vi.mock('@domains/coaching/features/workout-builder/WorkoutBuilderSection.jsx', () => ({
+  default: ({ onSaveTemplate }) => (
+    <div>
+      section:workout_builder
+      <button type="button" onClick={onSaveTemplate}>
+        ذخیره در بانک تمرین
+      </button>
+    </div>
+  ),
+}))
 vi.mock('@domains/coaching/features/body-analysis/TraineePhysiologySection.jsx', () => ({ default: () => <div>section:body_analysis</div> }))
 vi.mock('@domains/coaching/features/milestone-roadmap/TraineeMilestoneRoadmapSection.jsx', () => ({ default: () => <div>section:milestone_roadmap</div> }))
 vi.mock('@domains/coaching/features/muscle-analytics/TraineeMuscleAnalyticsSection.jsx', () => ({ default: () => <div>section:muscle_analytics</div> }))
@@ -99,6 +108,18 @@ describe('DossierSubTabContent', () => {
 
     render({ dossierSubTab: undefined })
     expect(container.textContent).toContain('section:summary')
+  })
+
+  it('saves the trainee plan into the coach bank from the builder', () => {
+    const handleSaveTemplateToBank = vi.fn()
+    render({ dossierSubTab: 'workout_builder', handleSaveTemplateToBank })
+
+    const button = [...container.querySelectorAll('button')].find(b =>
+      b.textContent.includes('ذخیره در بانک تمرین')
+    )
+    expect(button).toBeTruthy()
+    act(() => button.click())
+    expect(handleSaveTemplateToBank).toHaveBeenCalledTimes(1)
   })
 
   it('opens the export modal from the medical file section', () => {

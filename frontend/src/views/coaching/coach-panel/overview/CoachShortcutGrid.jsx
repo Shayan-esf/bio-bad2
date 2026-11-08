@@ -21,11 +21,14 @@ function Shortcut({ icon, label, caption, onClick }) {
 
 export default function CoachShortcutGrid({
   onAddTrainee,
+  onOpenBundlesCompare,
   onOpenCheckins,
   onOpenAtRisk,
   onOpenClasses,
-  onOpenProgramBank,
+  onOpenDietBank,
+  onOpenSupplementBank,
   onOpenRequests,
+  onOpenWorkoutBank,
 }) {
   return (
     <section className="coach-card">
@@ -42,10 +45,28 @@ export default function CoachShortcutGrid({
         <Shortcut icon="warning" label="پیگیری ریزش" caption="شاگردان در خطر" onClick={onOpenAtRisk} />
         <Shortcut icon="dumbbell" label="کلاس‌ها" caption="سانس‌ها و ظرفیت" onClick={onOpenClasses} />
         <Shortcut
-          icon="bookmark"
-          label="بانک برنامه"
-          caption="قالب‌های آماده"
-          onClick={onOpenProgramBank}
+          icon="barbell"
+          label="بانک برنامه تمرینی"
+          caption="اسپلیت‌ها و حرکات"
+          onClick={onOpenWorkoutBank}
+        />
+        <Shortcut
+          icon="apple"
+          label="بانک رژیم"
+          caption="الگوهای تغذیه ورزشی"
+          onClick={onOpenDietBank}
+        />
+        <Shortcut
+          icon="pill"
+          label="بانک مکمل"
+          caption="استک‌ها و کاتالوگ"
+          onClick={onOpenSupplementBank}
+        />
+        <Shortcut
+          icon="layers"
+          label="پکیج ۳۶۰ و مقایسه"
+          caption="باندل کامل و مقایسه برنامه‌ها"
+          onClick={onOpenBundlesCompare}
         />
         <Shortcut icon="bell" label="درخواست‌ها" caption="صف تایید شاگرد" onClick={onOpenRequests} />
       </div>

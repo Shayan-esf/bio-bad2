@@ -80,7 +80,7 @@ export default function PeriodizationHeaderCard({
           </button>
           <button type="button" onClick={onSaveTemplate} className="pz-btn">
             <Icon name="bookmark" size={14} />
-            <span>ذخیره الگو</span>
+            <span>ذخیره در بانک تمرین</span>
           </button>
           <button type="button" onClick={onSendPlan} className="pz-btn is-primary">
             <Icon name="arrowUpRight" size={14} />

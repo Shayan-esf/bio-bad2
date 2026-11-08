@@ -5,6 +5,7 @@ describe('coach panel navigation metadata', () => {
   it('maps legacy page ids onto the url vocabulary', () => {
     expect(normalizePage('dashboard')).toBe('overview')
     expect(normalizePage('trainee_dossier')).toBe('dossier')
+    expect(normalizePage('program_bank')).toBe('workout_bank')
   })
 
   it('falls back to the overview for unknown or missing values', () => {
@@ -19,7 +20,17 @@ describe('coach panel navigation metadata', () => {
     }
 
     const grouped = NAV_GROUPS.flatMap(group => group.items.map(item => item.page))
-    expect(grouped).toEqual(['overview', 'students', 'classes', 'requests', 'program_bank', 'dossier'])
+    expect(grouped).toEqual([
+      'overview',
+      'students',
+      'classes',
+      'requests',
+      'workout_bank',
+      'diet_bank',
+      'supplement_bank',
+      'bundles_compare',
+      'dossier',
+    ])
     expect(PRIMARY_PAGES).toEqual(['overview', 'students', 'classes', 'requests'])
   })
 

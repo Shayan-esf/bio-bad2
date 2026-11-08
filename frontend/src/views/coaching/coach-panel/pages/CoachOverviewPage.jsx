@@ -103,11 +103,14 @@ export default function CoachOverviewPage({
 
           <CoachShortcutGrid
             onAddTrainee={onAddTrainee}
+            onOpenBundlesCompare={() => onNavigate?.('bundles_compare')}
             onOpenCheckins={onOpenCheckins}
             onOpenAtRisk={onOpenAtRisk}
             onOpenClasses={() => onNavigate?.('classes')}
-            onOpenProgramBank={() => onNavigate?.('program_bank')}
+            onOpenDietBank={() => onNavigate?.('diet_bank')}
+            onOpenSupplementBank={() => onNavigate?.('supplement_bank')}
             onOpenRequests={() => onNavigate?.('requests')}
+            onOpenWorkoutBank={() => onNavigate?.('workout_bank')}
           />
         </div>
 

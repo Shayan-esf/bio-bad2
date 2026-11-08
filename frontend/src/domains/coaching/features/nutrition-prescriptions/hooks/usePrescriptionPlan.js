@@ -1,4 +1,12 @@
 import { useState, useMemo, useEffect } from 'react'
+import { useStore } from '@store/core/useStore.js'
+import { ensureTrainerState } from '@domains/coaching/lib/trainer/trainer.js'
+import {
+  addBankItem,
+  makeBankItem,
+  patchBankItem,
+  selectByKind,
+} from '@domains/coaching/lib/coach-bank/coach-bank.js'
 import { DEFAULT_DIET_PLAN, WEEK_DAYS_FA, normalizeWeeklyDays } from '../../../../nutrition/lib/diet/diet-service.js'
 import useCoachFoodSearch from './useCoachFoodSearch.js'
 import { MACRO_SPLIT_PRESETS, MEAL_CATEGORIES, STANDARD_UNITS } from '../constants/prescription-constants.js'
@@ -101,24 +109,33 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     )
   })
 
-  // Coach Custom Foods in localStorage
-  const [coachCustomFoods, setCoachCustomFoods] = useState(() => {
-    try {
-      const stored = localStorage.getItem('biopad_coach_custom_foods')
-      return stored ? JSON.parse(stored) : []
-    } catch {
-      return []
-    }
-  })
+  // The coach's own food library lives in the synced bank, so it follows him to any device.
+  const coachBank = useStore(s => s.S?.trainer?.bank)
+  const coachCustomFoods = useMemo(
+    () => selectByKind(coachBank, 'food').map(record => record.payload),
+    [coachBank]
+  )
 
   const persistCustomFood = foodItem => {
-    try {
-      const updated = [foodItem, ...coachCustomFoods.filter(f => f.nameFa !== foodItem.nameFa)]
-      setCoachCustomFoods(updated)
-      localStorage.setItem('biopad_coach_custom_foods', JSON.stringify(updated))
-    } catch (e) {
-      console.warn('Failed saving to coach library:', e)
-    }
+    const name = foodItem.nameFa || foodItem.name
+    useStore.getState().update(draft => {
+      ensureTrainerState(draft)
+      const twin = draft.trainer.bank.find(
+        record => record.kind === 'food' && (record.payload?.nameFa || record.payload?.name) === name
+      )
+      draft.trainer.bank = twin
+        ? patchBankItem(draft.trainer.bank, twin.id, { title: name, payload: foodItem })
+        : addBankItem(
+            draft.trainer.bank,
+            makeBankItem({
+              kind: 'food',
+              title: name,
+              subtitle: foodItem.categoryFa || '',
+              source: 'custom',
+              payload: foodItem,
+            })
+          )
+    })
   }
 
   const foodSearch = useCoachFoodSearch({ isFoodPickerOpen, coachCustomFoods })

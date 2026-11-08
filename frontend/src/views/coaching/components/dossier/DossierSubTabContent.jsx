@@ -25,6 +25,7 @@ export default function DossierSubTabContent({
   activeDayIdx,
   setActiveDayIdx,
   handleOpenTemplateModal,
+  handleSaveTemplateToBank,
   toast,
   handleSendPlan,
   handleAddWorkoutDay,
@@ -82,7 +83,7 @@ export default function DossierSubTabContent({
           activeDayIdx={activeDayIdx}
           setActiveDayIdx={setActiveDayIdx}
           onOpenTemplateModal={handleOpenTemplateModal}
-          onSaveTemplate={() => toast('برنامه جاری به عنوان الگوی آماده مربی ذخیره شد.')}
+          onSaveTemplate={handleSaveTemplateToBank}
           onSendPlan={handleSendPlan}
           onAddWorkoutDay={handleAddWorkoutDay}
           onRemoveWorkoutDay={handleRemoveWorkoutDay}

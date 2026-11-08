@@ -17,6 +17,7 @@ export default function CoachTraineesDossierSection({ ct }) {
     activeDayIdx,
     setActiveDayIdx,
     handleOpenTemplateModal,
+    handleSaveTemplateToBank,
     handleSendPlan,
     handleAddWorkoutDay,
     handleRemoveWorkoutDay,
@@ -67,6 +68,7 @@ export default function CoachTraineesDossierSection({ ct }) {
       activeDayIdx={activeDayIdx}
       setActiveDayIdx={setActiveDayIdx}
       handleOpenTemplateModal={handleOpenTemplateModal}
+      handleSaveTemplateToBank={handleSaveTemplateToBank}
       handleSendPlan={handleSendPlan}
       handleAddWorkoutDay={handleAddWorkoutDay}
       handleRemoveWorkoutDay={handleRemoveWorkoutDay}

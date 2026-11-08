@@ -1,28 +1,25 @@
 import React from 'react'
-import { STARTER_SPLITS } from '@domains/coaching/features/program-bank/data/starter-splits.js'
 import CoachProgramBankSection from '@domains/coaching/features/program-bank/CoachProgramBankSection.jsx'
 
-export default function CoachProgramBankPage({ ct }) {
+export default function CoachBundlesComparePage({ ct }) {
   const {
-    traineesList,
-    selectedTrainee,
-    handleApplyWorkoutPlanToTrainee,
     handleApplyDietPlanToTrainee,
     handleApplySupplementsToTrainee,
+    handleApplyWorkoutPlanToTrainee,
     handleOpenTraineeDossier,
     toast,
+    traineesList,
   } = ct
 
   return (
     <CoachProgramBankSection
-      traineesList={traineesList}
-      selectedTrainee={selectedTrainee}
-      starterSplits={STARTER_SPLITS}
-      onApplyWorkoutPlan={handleApplyWorkoutPlanToTrainee}
+      bankKind="bundle"
       onApplyDietPlan={handleApplyDietPlanToTrainee}
       onApplySupplements={handleApplySupplementsToTrainee}
+      onApplyWorkoutPlan={handleApplyWorkoutPlanToTrainee}
       onOpenTraineeDossier={handleOpenTraineeDossier}
       toast={toast}
+      traineesList={traineesList}
     />
   )
 }

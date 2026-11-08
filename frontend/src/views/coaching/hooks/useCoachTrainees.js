@@ -4,6 +4,8 @@ import { useTraineeActionHandlers } from './trainee-actions.js'
 
 import { usePlanCompositionHandlers } from './plan-actions.js'
 
+import { useCoachBank } from './useCoachBank.js'
+
 import { useNavigate } from 'react-router-dom'
 
 import { useStore } from '@store/core/useStore.js'
@@ -89,6 +91,8 @@ export function useCoachTrainees() {
     }
     return availableCoaches[0] || null
   }, [ghostCoach, availableCoaches, user])
+
+  const coachBankApi = useCoachBank({ coachId: activeCoach?.id || null })
 
   // Fetch pending student requests count
   const fetchPendingCount = () => {
@@ -220,10 +224,10 @@ export function useCoachTrainees() {
   const filteredTrainees = filterTrainees(traineesList, { searchQuery, tierFilter, churnRiskFilter, traineeFilter })
 
   // Handlers
-  const handlerScope = { activeDayIdx, ghostCoach, selectedTrainee, setActiveDayIdx, setActiveMainTab, setDossierSubTab, openDossier, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setIsRoutineBankModalOpen, setSelectedTraineeId, setTraineesList, toast, user }
+  const handlerScope = { activeDayIdx, ghostCoach, saveCoachBankItem: coachBankApi.saveCoachBankItem, selectedTrainee, setActiveDayIdx, setActiveMainTab, setDossierSubTab, openDossier, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setIsRoutineBankModalOpen, setSelectedTraineeId, setTraineesList, toast, user }
 
   const { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition } = useTraineeActionHandlers(handlerScope)
-  const { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField } = usePlanCompositionHandlers(handlerScope)
+  const { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSaveTemplateToBank, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField } = usePlanCompositionHandlers(handlerScope)
 
   return {
     S,
@@ -258,6 +262,7 @@ export function useCoachTrainees() {
     setTraineesList,
     gymClasses,
     setGymClasses,
+    ...coachBankApi,
     searchQuery,
     setSearchQuery,
     tierFilter,
@@ -315,6 +320,7 @@ export function useCoachTrainees() {
     handleDeleteCoachNote,
     handleOpenAddExercise,
     handleOpenTemplateModal,
+    handleSaveTemplateToBank,
     handleSelectStarterTemplate,
     handleSelectRoutineBankPlan,
     handleUpdateExerciseField,

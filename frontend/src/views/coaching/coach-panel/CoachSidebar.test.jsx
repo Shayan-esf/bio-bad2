@@ -36,11 +36,19 @@ const render = props => act(() => root.render(<CoachSidebar {...defaultProps} {.
 const navButtons = () => [...container.querySelectorAll('nav[aria-label="ناوبری پنل مربی"] button')]
 
 describe('CoachSidebar', () => {
-  it('renders the six grouped destinations with the active one selected', () => {
+  it('renders the nine grouped destinations with the active one selected', () => {
     render()
 
     const buttons = navButtons()
-    expect(buttons).toHaveLength(6)
+    expect(buttons).toHaveLength(9)
+    expect(buttons.map(b => b.textContent)).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('بانک برنامه تمرینی'),
+        expect.stringContaining('بانک رژیم'),
+        expect.stringContaining('بانک مکمل'),
+        expect.stringContaining('پکیج ۳۶۰ و مقایسه'),
+      ])
+    )
     const active = buttons.find(b => b.getAttribute('aria-selected') === 'true')
     expect(active.textContent).toContain('شاگردان')
   })
@@ -48,8 +56,9 @@ describe('CoachSidebar', () => {
   it('hides zero badges and formats positive ones with Persian digits', () => {
     render({ badges: { students: 0, requests: 3 } })
 
-    expect(container.textContent).toContain('۳')
-    expect(container.textContent).not.toContain('۰')
+    const badges = [...container.querySelectorAll('.coach-nav-badge')]
+    expect(badges).toHaveLength(1)
+    expect(badges[0].textContent).toBe('۳')
   })
 
   it('shows the selected trainee as the dossier badge', () => {

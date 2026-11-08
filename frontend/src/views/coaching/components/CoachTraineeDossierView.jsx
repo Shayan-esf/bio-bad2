@@ -19,6 +19,7 @@ export default function CoachTraineeDossierView({
   activeDayIdx,
   setActiveDayIdx,
   handleOpenTemplateModal,
+  handleSaveTemplateToBank,
   handleSendPlan,
   handleAddWorkoutDay,
   handleRemoveWorkoutDay,
@@ -77,6 +78,7 @@ export default function CoachTraineeDossierView({
         activeDayIdx={activeDayIdx}
         setActiveDayIdx={setActiveDayIdx}
         handleOpenTemplateModal={handleOpenTemplateModal}
+        handleSaveTemplateToBank={handleSaveTemplateToBank}
         toast={toast}
         handleSendPlan={handleSendPlan}
         handleAddWorkoutDay={handleAddWorkoutDay}

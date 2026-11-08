@@ -3,7 +3,10 @@ export const COACH_PAGES = [
   'students',
   'classes',
   'requests',
-  'program_bank',
+  'workout_bank',
+  'diet_bank',
+  'supplement_bank',
+  'bundles_compare',
   'dossier',
 ]
 
@@ -14,13 +17,18 @@ export const PAGE_TITLES = {
   students: 'شاگردان',
   classes: 'کلاس‌ها',
   requests: 'درخواست‌ها',
-  program_bank: 'بانک برنامه',
+  workout_bank: 'بانک برنامه تمرینی',
+  diet_bank: 'بانک رژیم',
+  supplement_bank: 'بانک مکمل',
+  bundles_compare: 'پکیج ۳۶۰ و مقایسه',
   dossier: 'پرونده شاگرد',
 }
 
 const LEGACY_PAGES = {
   dashboard: 'overview',
   trainee_dossier: 'dossier',
+  // The single bank page became four tools; old links still mean the workout bank.
+  program_bank: 'workout_bank',
 }
 
 export function normalizePage(raw) {
@@ -41,7 +49,10 @@ export const NAV_GROUPS = [
   {
     caption: 'ابزارها',
     items: [
-      { page: 'program_bank', label: 'بانک برنامه', icon: 'bookmark' },
+      { page: 'workout_bank', label: 'بانک برنامه تمرینی', icon: 'barbell' },
+      { page: 'diet_bank', label: 'بانک رژیم', icon: 'apple' },
+      { page: 'supplement_bank', label: 'بانک مکمل', icon: 'pill' },
+      { page: 'bundles_compare', label: 'پکیج ۳۶۰ و مقایسه', icon: 'layers' },
       { page: 'dossier', label: 'پرونده شاگرد', icon: 'fileText' },
     ],
   },

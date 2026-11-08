@@ -162,8 +162,17 @@ describe('CoachOverviewPage', () => {
     act(() => buttonByText('پیگیری ریزش').click())
     expect(defaultProps.onOpenAtRisk).toHaveBeenCalled()
 
-    act(() => buttonByText('بانک برنامه').click())
-    expect(defaultProps.onNavigate).toHaveBeenCalledWith('program_bank')
+    act(() => buttonByText('بانک برنامه تمرینی').click())
+    expect(defaultProps.onNavigate).toHaveBeenCalledWith('workout_bank')
+
+    act(() => buttonByText('بانک رژیم').click())
+    expect(defaultProps.onNavigate).toHaveBeenCalledWith('diet_bank')
+
+    act(() => buttonByText('بانک مکمل').click())
+    expect(defaultProps.onNavigate).toHaveBeenCalledWith('supplement_bank')
+
+    act(() => buttonByText('پکیج ۳۶۰ و مقایسه').click())
+    expect(defaultProps.onNavigate).toHaveBeenCalledWith('bundles_compare')
   })
 
   it('stays calm when there is nothing to do and offers first steps', () => {

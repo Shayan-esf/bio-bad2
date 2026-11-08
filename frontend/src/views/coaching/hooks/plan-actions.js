@@ -5,7 +5,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
 
 export function usePlanCompositionHandlers(scope) {
-  const { activeDayIdx, ghostCoach, selectedTrainee, setActiveDayIdx, setIsRoutineBankModalOpen, setTraineesList, toast, user } = scope
+  const { activeDayIdx, ghostCoach, saveCoachBankItem, selectedTrainee, setActiveDayIdx, setIsRoutineBankModalOpen, setTraineesList, toast, user } = scope
 
   const handleOpenAddExercise = () => {
       exercisePicker(pickedEx => {
@@ -40,6 +40,25 @@ export function usePlanCompositionHandlers(scope) {
 
   const handleOpenTemplateModal = () => {
       setIsRoutineBankModalOpen(true)
+    }
+
+  const handleSaveTemplateToBank = () => {
+      if (!selectedTrainee) return
+      const days = (selectedTrainee.workoutDays || []).map(day => ({ ...day }))
+      if (!days.length) {
+        toast('ابتدا یک جلسه تمرینی بسازید، بعد آن را در بانک ذخیره کنید.')
+        return
+      }
+      const title =
+        selectedTrainee.currentPlanName || selectedTrainee.split || `الگوی ${selectedTrainee.name}`
+      saveCoachBankItem({
+        kind: 'workout',
+        title,
+        subtitle: `برنامه شاگرد ${selectedTrainee.name}`,
+        source: 'trainee_plan',
+        payload: { days, split: title },
+      })
+      toast(`الگوی «${title}» در بانک برنامه تمرینی شما ذخیره شد.`)
     }
 
   const handleSelectStarterTemplate = tpl => {
@@ -256,5 +275,5 @@ export function usePlanCompositionHandlers(scope) {
       toast(`شاگرد «${form.name}» ثبت شد.`)
     }
 
-  return { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField }
+  return { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSaveTemplateToBank, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField }
 }

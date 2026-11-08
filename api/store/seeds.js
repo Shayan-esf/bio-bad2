@@ -792,6 +792,17 @@ const AI_CONFIG_SEED = {
   temperature: 0.7,
   dailyCapPerUser: 50,
   allowGuestAi: true,
+  streamEnabled: true,
+  fallbackProvider: 'thk',
+  tierLimits: {
+    basic: { dailyMessageCap: 10, maxTokens: 1024, monthlyCredit: 10000, allowAiCoach: true, allowVoice: false, allowVision: false },
+    plus: { dailyMessageCap: 60, maxTokens: 2048, monthlyCredit: 100000, allowAiCoach: true, allowVoice: true, allowVision: true },
+    premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true, allowVoice: true, allowVision: true }
+  },
+  systemPrompts: {
+    activePreset: 'default',
+    customPrompt: ''
+  },
   updatedAt: new Date().toISOString(),
 };
 

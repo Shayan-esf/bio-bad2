@@ -8,6 +8,7 @@ export default function SupplementStacksTab({
   filteredSupplementCatalog,
   handleOpenAssignModal,
   setCategoryFilter,
+  toast = () => {},
 }) {
   return (
 <div className="space-y-5">
@@ -67,7 +68,7 @@ export default function SupplementStacksTab({
             type="button"
             onClick={() => {
               const text = formatSupplementsForWhatsApp(stack.supplements, 'شاگرد گرامی')
-              navigator.clipboard.writeText(text)
+              navigator.clipboard?.writeText(text)
               toast(`متن استک «${stack.name}» کپی شد.`)
             }}
             className="px-3 py-1.5 rounded-xl text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] bg-[var(--surface-2)] cursor-pointer flex items-center gap-1"

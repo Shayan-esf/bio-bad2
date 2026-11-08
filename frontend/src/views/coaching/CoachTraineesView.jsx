@@ -9,7 +9,10 @@ import CoachOverviewPage from './coach-panel/pages/CoachOverviewPage.jsx'
 import CoachStudentsPage from './coach-panel/pages/CoachStudentsPage.jsx'
 import CoachClassesPage from './coach-panel/pages/CoachClassesPage.jsx'
 import CoachRequestsPage from './coach-panel/pages/CoachRequestsPage.jsx'
-import CoachProgramBankPage from './coach-panel/pages/CoachProgramBankPage.jsx'
+import CoachWorkoutBankPage from './coach-panel/pages/CoachWorkoutBankPage.jsx'
+import CoachDietBankPage from './coach-panel/pages/CoachDietBankPage.jsx'
+import CoachSupplementBankPage from './coach-panel/pages/CoachSupplementBankPage.jsx'
+import CoachBundlesComparePage from './coach-panel/pages/CoachBundlesComparePage.jsx'
 import CoachTraineesDossierSection from './coach-trainees/CoachTraineesDossierSection.jsx'
 import CoachTraineesModals from './coach-trainees/CoachTraineesModals.jsx'
 
@@ -124,7 +127,10 @@ export default function CoachTraineesView() {
       {page === 'students' && <CoachStudentsPage ct={ct} />}
       {page === 'classes' && <CoachClassesPage ct={ct} />}
       {page === 'requests' && <CoachRequestsPage ct={ct} />}
-      {page === 'program_bank' && <CoachProgramBankPage ct={ct} />}
+      {page === 'workout_bank' && <CoachWorkoutBankPage ct={ct} />}
+      {page === 'diet_bank' && <CoachDietBankPage ct={ct} />}
+      {page === 'supplement_bank' && <CoachSupplementBankPage ct={ct} />}
+      {page === 'bundles_compare' && <CoachBundlesComparePage ct={ct} />}
       {page === 'dossier' && <CoachTraineesDossierSection ct={ct} />}
 
       <CoachTraineesModals ct={ct} />

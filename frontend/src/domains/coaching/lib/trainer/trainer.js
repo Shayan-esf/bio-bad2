@@ -37,6 +37,7 @@ export function ensureTrainerState(S) {
     if (!S.trainer.attendance || typeof S.trainer.attendance !== 'object') S.trainer.attendance = { ...DEFAULT_TRAINER_STATE.attendance }
   }
 
+  if (!Array.isArray(S.trainer.bank)) S.trainer.bank = []
   if (Array.isArray(S.trainer.classes)) S.trainer.classes.forEach(normalizeClass)
 }
 
