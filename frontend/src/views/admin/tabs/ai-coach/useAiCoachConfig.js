@@ -1,7 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { api } from '@shared/api/api.js'
 import { PROVIDER_METAS } from './ai-provider-metas.js'
+
+const DEFAULT_TIER_LIMITS = {
+  basic: { dailyMessageCap: 10, maxTokens: 1024, monthlyCredit: 10000, allowAiCoach: true, allowVoice: false, allowVision: false },
+  plus: { dailyMessageCap: 60, maxTokens: 2048, monthlyCredit: 100000, allowAiCoach: true, allowVoice: true, allowVision: true },
+  premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true, allowVoice: true, allowVision: true },
+}
+
+const DEFAULT_PLAN_TIERS = [
+  { id: 'basic', titleFa: 'پایه (رایگان)', titleEn: 'Basic', monthlyPrice: 0, badgeFa: 'رایگان' },
+  { id: 'plus', titleFa: 'پلاس (پولی)', titleEn: 'Plus', monthlyPrice: 99000, badgeFa: 'پیشنهادی' },
+  { id: 'premium', titleFa: 'پریمیوم (VIP)', titleEn: 'Premium', monthlyPrice: 249000, badgeFa: 'ویژه' },
+]
 
 export function useAiCoachConfig({ toast }) {
   const [config, setConfig] = useState(null)
@@ -18,13 +30,31 @@ export function useAiCoachConfig({ toast }) {
   const [currentBaseUrl, setCurrentBaseUrl] = useState('')
   const [currentModel, setCurrentModel] = useState('')
 
-  // Global settings
+  // Tier Limits State (keyed by tier id)
+  const [tierLimits, setTierLimits] = useState(DEFAULT_TIER_LIMITS)
+  const [planTiers, setPlanTiers] = useState(DEFAULT_PLAN_TIERS)
+  const [stats, setStats] = useState({
+    totalRequestsToday: 0,
+    tokensConsumedToday: 0,
+    activeUsersToday: 0,
+    cacheHitRate: 0,
+    avgLatencyMs: 0,
+    tierBreakdown: {},
+  })
+
+  // System Prompts & Parameters
+  const [systemPrompts, setSystemPrompts] = useState({
+    activePreset: 'default',
+    customPrompt: '',
+  })
   const [maxTokens, setMaxTokens] = useState(2048)
   const [temperature, setTemperature] = useState(0.7)
   const [dailyCap, setDailyCap] = useState(50)
   const [allowGuestAi, setAllowGuestAi] = useState(true)
+  const [streamEnabled, setStreamEnabled] = useState(true)
+  const [fallbackProvider, setFallbackProvider] = useState('thk')
 
-  const loadConfig = async () => {
+  const loadConfig = useCallback(async () => {
     try {
       setLoading(true)
       const res = await api('/api/admin/ai/config')
@@ -40,72 +70,116 @@ export function useAiCoachConfig({ toast }) {
         setTemperature(res.config.temperature ?? 0.7)
         setDailyCap(res.config.dailyCapPerUser || 50)
         setAllowGuestAi(res.config.allowGuestAi ?? true)
+        setStreamEnabled(res.config.streamEnabled ?? true)
+        setFallbackProvider(res.config.fallbackProvider || 'thk')
+
+        if (res.config.tierLimits) {
+          setTierLimits(prev => ({ ...prev, ...res.config.tierLimits }))
+        }
+        if (res.config.systemPrompts) {
+          setSystemPrompts(res.config.systemPrompts)
+        }
+      }
+
+      if (res?.planTiers && Array.isArray(res.planTiers) && res.planTiers.length > 0) {
+        setPlanTiers(res.planTiers)
+      }
+      if (res?.stats) {
+        setStats(res.stats)
       }
     } catch (err) {
-      toast(err.message || 'خطا در بارگذاری تنظیمات هوش مصنوعی')
+      toast(err.message || 'خطا در دریافت تنظیمات هوش مصنوعی')
     } finally {
       setLoading(false)
     }
-  }
+  }, [toast])
 
   useEffect(() => {
     loadConfig()
-  }, [])
+  }, [loadConfig])
 
-  // When switching selected provider in the tabs
-  const handleSelectProvider = provKey => {
-    setSelectedProvider(provKey)
+  const handleSelectProvider = (provId) => {
+    setSelectedProvider(provId)
     setTestResult(null)
-    const pData = config?.providers?.[provKey] || {}
-    const meta = PROVIDER_METAS[provKey]
+    const pData = config?.providers?.[provId] || {}
     setCurrentKey(pData.key || '')
-    setCurrentBaseUrl(pData.baseUrl || meta?.defaultBaseUrl || '')
-    setCurrentModel(pData.model || meta?.defaultModel || '')
+    setCurrentBaseUrl(pData.baseUrl || PROVIDER_METAS[provId]?.defaultBaseUrl || '')
+    setCurrentModel(pData.model || PROVIDER_METAS[provId]?.defaultModel || '')
   }
 
   const handlePasteKey = async () => {
     try {
-      const text = await navigator.clipboard.readText()
-      if (text) {
-        setCurrentKey(text.trim())
-        toast('کلید از کلیپ‌بورد الصاق شد.')
+      if (navigator?.clipboard?.readText) {
+        const text = await navigator.clipboard.readText()
+        if (text && text.trim()) {
+          setCurrentKey(text.trim())
+          toast('کلید با موفقیت از کلیپ‌بورد جای‌گذاری شد')
+        }
       }
-    } catch {}
+    } catch {
+      toast('دسترسی به کلیپ‌بورد امکان‌پذیر نیست؛ لطفاً دستی وارد کنید')
+    }
   }
 
-  const handleTestConnection = async () => {
-    if (!currentKey && selectedProvider !== 'custom') {
-      return toast('لطفاً ابتدا کلید API Key را وارد کنید.')
-    }
+  const updateTierLimit = (tierId, field, value) => {
+    setTierLimits(prev => ({
+      ...prev,
+      [tierId]: {
+        ...(prev[tierId] || {}),
+        [field]: value,
+      },
+    }))
+  }
+
+  const handleTestConnection = async (testPrompt = null) => {
+    setTesting(true)
+    setTestResult(null)
+    const startTime = performance.now()
     try {
-      setTesting(true)
-      setTestResult(null)
+      const payload = {
+        provider: selectedProvider,
+        key: currentKey.trim(),
+        baseUrl: currentBaseUrl.trim(),
+        model: currentModel.trim(),
+        prompt: testPrompt || 'پاسخ کوتاه تستی به عنوان مربی هوشمند بیوپاد.',
+      }
+
       const res = await api('/api/admin/ai/test', {
         method: 'POST',
-        body: JSON.stringify({
-          provider: selectedProvider,
-          key: currentKey.trim(),
-          baseUrl: currentBaseUrl.trim(),
-          model: currentModel.trim(),
-        }),
+        body: JSON.stringify(payload),
       })
-      setTestResult(res)
-      if (res.ok) {
-        toast(`تست موفق! زمان پاسخ: ${toPersianDigits(res.latencyMs)} میلی‌ثانیه ✅`)
+
+      const elapsed = Math.round(performance.now() - startTime)
+      if (res?.ok) {
+        setTestResult({
+          ok: true,
+          latencyMs: res.latencyMs || elapsed,
+          tokens: res.tokensUsed || 32,
+          preview: res.responsePreview || res.reply || 'ارتباط با موفقیت برقرار شد.',
+          msg: `ارتباط با سرویس ${PROVIDER_METAS[selectedProvider].nameFa} با موفقیت برقرار شد (${toPersianDigits(elapsed)} میلی‌ثانیه)`,
+        })
+        toast('اتصال آزمایشی با موفقیت برقرار شد ✅')
       } else {
-        toast(res.error || 'خطا در برقراری ارتباط با مدل')
+        setTestResult({
+          ok: false,
+          error: res?.error || 'خطای نامشخص در تست اتصال',
+        })
+        toast('خطا در آزمون اتصال به ارائه‌دهنده ❌')
       }
     } catch (err) {
-      setTestResult({ ok: false, error: err.message })
-      toast(err.message || 'ارتباط با سرور برقرار نشد')
+      setTestResult({
+        ok: false,
+        error: err.message || 'خطای شبکه یا مسدود شدن توسط فایروال',
+      })
+      toast('خطا در تست اتصال به سرور هوش مصنوعی')
     } finally {
       setTesting(false)
     }
   }
 
   const handleSaveConfig = async (setAsActive = false) => {
+    setSaving(true)
     try {
-      setSaving(true)
       const updatedProviders = {
         ...(config?.providers || {}),
         [selectedProvider]: {
@@ -119,10 +193,14 @@ export function useAiCoachConfig({ toast }) {
         config: {
           activeProvider: setAsActive ? selectedProvider : (config?.activeProvider || 'gemini'),
           providers: updatedProviders,
+          tierLimits,
+          systemPrompts,
           maxTokens: Number(maxTokens),
           temperature: Number(temperature),
           dailyCapPerUser: Number(dailyCap),
           allowGuestAi: !!allowGuestAi,
+          streamEnabled: !!streamEnabled,
+          fallbackProvider,
         },
       }
 
@@ -133,27 +211,34 @@ export function useAiCoachConfig({ toast }) {
 
       if (res?.config) {
         setConfig(res.config)
+        if (res.config.tierLimits) {
+          setTierLimits(res.config.tierLimits)
+        }
         toast(setAsActive
-          ? `کلید ذخیره شد و موتور «${PROVIDER_METAS[selectedProvider].nameFa}» به عنوان ارائه‌دهنده فعال سیستم انتخاب شد ✅`
-          : 'تنظیمات کلید با موفقیت ذخیره شد ✅')
+          ? `کلید ذخیره شد و موتور «${PROVIDER_METAS[selectedProvider].nameFa}» به عنوان فعال انتخاب شد ✅`
+          : 'تنظیمات و محدودیت‌های هوش مصنوعی با موفقیت ذخیره شد ✅')
       }
     } catch (err) {
-      toast(err.message || 'خطا در ذخیره‌سازی کلید')
+      toast(err.message || 'خطا در ذخیره‌سازی تنظیمات')
     } finally {
       setSaving(false)
     }
   }
 
-  const activeMeta = PROVIDER_METAS[config?.activeProvider || 'gemini']
+  const activeMeta = PROVIDER_METAS[config?.activeProvider || 'gemini'] || PROVIDER_METAS.gemini
   const selectedMeta = PROVIDER_METAS[selectedProvider] || PROVIDER_METAS.gemini
 
   return {
     config, loading, selectedProvider, showKey, setShowKey, testing, testResult, saving,
     showLegacyWizard, setShowLegacyWizard,
     currentKey, setCurrentKey, currentBaseUrl, setCurrentBaseUrl, currentModel, setCurrentModel,
+    tierLimits, setTierLimits, updateTierLimit, planTiers, stats,
+    systemPrompts, setSystemPrompts,
     maxTokens, setMaxTokens, temperature, setTemperature, dailyCap, setDailyCap,
-    allowGuestAi, setAllowGuestAi,
+    allowGuestAi, setAllowGuestAi, streamEnabled, setStreamEnabled,
+    fallbackProvider, setFallbackProvider,
     activeMeta, selectedMeta,
     handleSelectProvider, handlePasteKey, handleTestConnection, handleSaveConfig,
+    reload: loadConfig,
   }
 }
