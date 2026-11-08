@@ -1,37 +1,58 @@
 import React from 'react'
 import { useUI } from '@store/ui/useUI.js'
+import Icon from '@shared/ui/Icon.jsx'
 import { useAiCoachConfig } from './ai-coach/useAiCoachConfig.js'
 import AiEngineHeader from './ai-coach/AiEngineHeader.jsx'
+import AiLiveAnalyticsCard from './ai-coach/AiLiveAnalyticsCard.jsx'
 import AiProviderGrid from './ai-coach/AiProviderGrid.jsx'
 import AiProviderConfigBox from './ai-coach/AiProviderConfigBox.jsx'
-import AiQuotaSettings from './ai-coach/AiQuotaSettings.jsx'
+import AiTierLimitsCard from './ai-coach/AiTierLimitsCard.jsx'
+import AiPromptAndParametersCard from './ai-coach/AiPromptAndParametersCard.jsx'
 import AiLegacyWizardCard from './ai-coach/AiLegacyWizardCard.jsx'
 
 export default function AdminAiCoachTab() {
   const toast = useUI(s => s.toast)
   const {
-    config, selectedProvider, showKey, setShowKey, testing, testResult, saving,
+    config, loading, selectedProvider, showKey, setShowKey, testing, testResult, saving,
     showLegacyWizard, setShowLegacyWizard,
     currentKey, setCurrentKey, currentBaseUrl, setCurrentBaseUrl, currentModel, setCurrentModel,
-    maxTokens, setMaxTokens, temperature, setTemperature, dailyCap, setDailyCap,
-    allowGuestAi, setAllowGuestAi,
+    tierLimits, updateTierLimit, planTiers, stats,
+    systemPrompts, setSystemPrompts,
+    temperature, setTemperature,
+    allowGuestAi, setAllowGuestAi, streamEnabled, setStreamEnabled,
     activeMeta, selectedMeta,
     handleSelectProvider, handlePasteKey, handleTestConnection, handleSaveConfig,
+    reload,
   } = useAiCoachConfig({ toast })
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="space-y-6 max-w-7xl mx-auto pb-16">
       {/* 1. Overview & Current Active Engine Header */}
       <AiEngineHeader activeMeta={activeMeta} />
 
-      {/* 2. Provider Selection Tabs Grid */}
-      <AiProviderGrid
-        config={config}
-        selectedProvider={selectedProvider}
-        onSelect={handleSelectProvider}
+      {/* 2. Real-Time Telemetry & Usage Analytics */}
+      <AiLiveAnalyticsCard stats={stats} onRefresh={reload} />
+
+      {/* 3. Subscription Tier Quotas & Token Credit Management (Auto-synced with tiers) */}
+      <AiTierLimitsCard
+        tierLimits={tierLimits}
+        planTiers={planTiers}
+        updateTierLimit={updateTierLimit}
       />
 
-      {/* 3. API Key & Endpoint Configuration Box for Selected Provider */}
+      {/* 4. Provider Selection Grid */}
+      <div className="space-y-2.5">
+        <div className="text-xs font-bold text-slate-700 dark:text-slate-300">
+          انتخاب ارائه‌دهنده سرویس هوش مصنوعی جهت پیکربندی:
+        </div>
+        <AiProviderGrid
+          config={config}
+          selectedProvider={selectedProvider}
+          onSelect={handleSelectProvider}
+        />
+      </div>
+
+      {/* 5. API Key, Model & Endpoint Configuration Box */}
       <AiProviderConfigBox
         config={config}
         selectedMeta={selectedMeta}
@@ -52,24 +73,53 @@ export default function AdminAiCoachTab() {
         onSave={handleSaveConfig}
       />
 
-      {/* 4. Global AI Quota & Limits Settings */}
-      <AiQuotaSettings
-        maxTokens={maxTokens}
-        setMaxTokens={setMaxTokens}
-        dailyCap={dailyCap}
-        setDailyCap={setDailyCap}
+      {/* 6. System Prompts & Global Parameters */}
+      <AiPromptAndParametersCard
+        systemPrompts={systemPrompts}
+        setSystemPrompts={setSystemPrompts}
         temperature={temperature}
         setTemperature={setTemperature}
+        streamEnabled={streamEnabled}
+        setStreamEnabled={setStreamEnabled}
         allowGuestAi={allowGuestAi}
         setAllowGuestAi={setAllowGuestAi}
-        onSave={handleSaveConfig}
       />
 
-      {/* 5. Legacy Advanced Engine Wizard Toggle */}
+      {/* 7. Advanced Debugging & Background Job Logs */}
       <AiLegacyWizardCard
         showLegacyWizard={showLegacyWizard}
         setShowLegacyWizard={setShowLegacyWizard}
       />
+
+      {/* 8. Sticky Action Save Bar */}
+      <div className="sticky bottom-4 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span>تغییرات به صورت آنی پس از ذخیره بر تمام ماژول‌ها و دستیار ورزشی اعمال می‌شوند.</span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={reload}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer transition-all"
+          >
+            <Icon name="refresh-cw" size={13} className={loading ? 'animate-spin' : ''} />
+            <span>بارگذاری مجدد</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSaveConfig(false)}
+            disabled={saving}
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-bold shadow-md shadow-indigo-600/25 cursor-pointer transition-all disabled:opacity-50"
+          >
+            <Icon name="check" size={15} />
+            <span>{saving ? 'درحال ذخیره‌سازی...' : 'ذخیره تمامی تنظیمات هوش مصنوعی'}</span>
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
