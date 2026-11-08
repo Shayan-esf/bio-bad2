@@ -35,7 +35,59 @@ function saveHistory(uid, history) {
   historyStore.save(uid, history);
 }
 
-export function assistantRoutes({ json, readBody, readSession, readHealthStore, isAdmin, localAdmin }) {
+export function assistantRoutes({ json, readBody, readSession, readHealthStore, isAdmin, localAdmin, db, readState }) {
+  function checkAndIncrementTierQuota(req, user, isAdminUser) {
+    if (isAdminUser) return { ok: true };
+    const allowGuest = db?.aiConfig?.allowGuestAi !== undefined ? db.aiConfig.allowGuestAi : true;
+    if (!user && !allowGuest) {
+      return {
+        ok: false,
+        status: 403,
+        error: 'دسترسی مهمان به هوش مصنوعی غیرفعال است. لطفاً وارد حساب کاربری خود شوید.',
+        code: 'GUEST_AI_DISABLED'
+      };
+    }
+
+    const userState = (readState && user?.id) ? readState(user.id) : null;
+    const userTier = userState?.subscription?.tier || user?.subscriptionTier || 'basic';
+    const tierLimits = db?.aiConfig?.tierLimits || {
+      basic: { dailyMessageCap: 10, maxTokens: 1024, monthlyCredit: 10000, allowAiCoach: true },
+      plus: { dailyMessageCap: 60, maxTokens: 2048, monthlyCredit: 100000, allowAiCoach: true },
+      premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true }
+    };
+    const tierConfig = tierLimits[userTier] || tierLimits.basic || { dailyMessageCap: 10, maxTokens: 1024 };
+
+    const todayDate = new Date().toISOString().slice(0, 10);
+    const trackingId = user?.id || `anon_${req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'guest'}`;
+    const usageKey = `${todayDate}:${trackingId}`;
+
+    if (db) {
+      db.aiDailyUsage = db.aiDailyUsage || {};
+      const usedToday = db.aiDailyUsage[usageKey] || 0;
+      if (tierConfig.dailyMessageCap > 0 && usedToday >= tierConfig.dailyMessageCap) {
+        const tierNameFa = userTier === 'premium' ? 'پریمیوم (VIP)' : userTier === 'plus' ? 'پلاس (پولی)' : 'پایه (رایگان)';
+        return {
+          ok: false,
+          status: 429,
+          error: `سقف پیام‌های مجاز روزانه شما در سطح اشتراک ${tierNameFa} (${tierConfig.dailyMessageCap} پیام) به پایان رسیده است. برای ارسال پیام‌های بیشتر، سطح اشتراک خود را ارتقا دهید.`,
+          code: 'TIER_QUOTA_EXCEEDED',
+          tier: userTier,
+          dailyMessageCap: tierConfig.dailyMessageCap,
+          used: usedToday
+        };
+      }
+      db.aiDailyUsage[usageKey] = usedToday + 1;
+
+      if (db.aiUsageStats) {
+        db.aiUsageStats.totalRequestsToday = (db.aiUsageStats.totalRequestsToday || 0) + 1;
+        if (db.aiUsageStats.tierBreakdown && db.aiUsageStats.tierBreakdown[userTier]) {
+          db.aiUsageStats.tierBreakdown[userTier].requests = (db.aiUsageStats.tierBreakdown[userTier].requests || 0) + 1;
+        }
+      }
+    }
+
+    return { ok: true, tier: userTier, maxTokens: tierConfig.maxTokens };
+  }
   /* Admin used to be decided here from `body.isAdmin`, `context.isAdmin` and a Host header match, so
      any client could ask for the developer-flavoured answers. Now it is the same decision the rest of
      the API makes: a signed-in admin, or the loopback dev user when ADMIN_LOCAL_AUTH is on. */
@@ -55,6 +107,11 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
         const history = Array.isArray(body.history) ? body.history : [];
         const context = body.context && typeof body.context === 'object' ? body.context : {};
         const user = readSession ? readSession(req) : null;
+        const adminCaller = callerIsAdmin(req);
+        const quotaCheck = checkAndIncrementTierQuota(req, user, adminCaller);
+        if (!quotaCheck.ok) {
+          return json(res, quotaCheck.status || 429, { ok: false, error: quotaCheck.error, code: quotaCheck.code, ...quotaCheck });
+        }
 
         const result = await processAssistantChat({
           uid: user?.id,
@@ -100,6 +157,11 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
         const history = Array.isArray(body.history) ? body.history : [];
         const context = body.context && typeof body.context === 'object' ? body.context : {};
         const user = readSession ? readSession(req) : null;
+        const adminCaller = callerIsAdmin(req);
+        const quotaCheck = checkAndIncrementTierQuota(req, user, adminCaller);
+        if (!quotaCheck.ok) {
+          return json(res, quotaCheck.status || 429, { ok: false, error: quotaCheck.error, code: quotaCheck.code, ...quotaCheck });
+        }
 
         // Setup Server-Sent Events headers
         res.writeHead(200, {
