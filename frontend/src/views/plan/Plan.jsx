@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
@@ -23,6 +23,7 @@ import PlanExerciseManagerSheet from '@domains/plan/components/PlanExerciseManag
 import RoutineManagementSection from '@domains/plan/features/routine-management/RoutineManagementSection.jsx'
 import WeeklyScheduleSection from '@domains/plan/features/weekly-schedule/WeeklyScheduleSection.jsx'
 import PlanRoutineUpdateNudgeCard from '@domains/plan/components/PlanRoutineUpdateNudgeCard.jsx'
+import { PlanPromoSlider } from '@domains/plan/index.js'
 import { isDevOrAdmin } from '@domains/assistant/lib/ai-models-manager.js'
 import PlanStatsBar from '@domains/plan/components/PlanStatsBar.jsx'
 import { NutritionTodayCard } from '@domains/today/index.js'
@@ -44,7 +45,11 @@ const readView = () => {
 
 export default function PlanView() {
   const nav = useNavigate()
-  const [searchParams] = useSearchParams()
+  const searchParams = new URLSearchParams(
+    typeof window !== 'undefined'
+      ? (window.location.search || (window.location.hash.includes('?') ? window.location.hash.slice(window.location.hash.indexOf('?')) : ''))
+      : ''
+  )
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const config = useStore(s => s.config)
@@ -160,6 +165,9 @@ export default function PlanView() {
 
       {/* Plan Stats Overview */}
       <PlanStatsBar S={S} />
+
+      {/* Plan Promotional & Educational Slider (Coaches, Challenges, Starter Programs) */}
+      <PlanPromoSlider />
 
       {/* Routine Update Prompt (empty state CTA, 2-week nudge, and always visible for admin/localhost) */}
       <PlanRoutineUpdateNudgeCard

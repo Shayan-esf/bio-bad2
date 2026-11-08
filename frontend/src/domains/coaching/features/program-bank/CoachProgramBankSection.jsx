@@ -631,6 +631,7 @@ export default function CoachProgramBankSection({
             handleDuplicateCustomRoutine={item => openDesigner('duplicate', item)}
             handleOpenAssignModal={handleOpenAssignModal}
             setPreviewDetailItem={setPreviewDetailItem}
+            onCreateCustom={() => openDesigner('create')}
           />
         )}
 
@@ -647,6 +648,7 @@ export default function CoachProgramBankSection({
             onEditCustom={item => openDietDesigner('edit', item)}
             onDuplicateCustom={item => openDietDesigner('duplicate', item)}
             onDeleteCustom={handleDeleteCustomDiet}
+            onCreateCustom={() => openDietDesigner('create')}
           />
         )}
 
@@ -667,6 +669,7 @@ export default function CoachProgramBankSection({
             onEditCustom={item => openStackDesigner('edit', item)}
             onDuplicateCustom={item => openStackDesigner('duplicate', item)}
             onDeleteCustom={handleDeleteCustomStack}
+            onCreateCustom={() => openStackDesigner('create')}
           />
         )}
 

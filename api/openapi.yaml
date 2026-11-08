@@ -4482,6 +4482,50 @@ paths:
   # The dashboard's Content tab: banners, changelog entries, the article bank and the
   # remarketing rule list. Writes answer through requireAdmin's section check, so a role
   # without the section (or without edit/delete) gets 403 rather than a silent no-op.
+  /api/admin/plan-banners:
+    get:
+      tags: [admin, content]
+      operationId: adminPlanBannersGet
+      summary: 'Admin: get plan banners configuration'
+      description: Returns current plan banners configuration.
+      responses:
+        '200':
+          description: Plan banners config.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  banners: { type: object, nullable: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/plan-banners/save:
+    post:
+      tags: [admin, content]
+      operationId: adminPlanBannersSave
+      summary: 'Admin: save plan banners configuration'
+      description: Updates plan banners settings and slides.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Saved successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  banners: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /api/admin/announcements:
     get:
       tags: [admin, content]
@@ -11495,6 +11539,23 @@ paths:
   # one that is merely empty, so deleting every row from the admin panel keeps it deleted until the next fresh
   # instance — except for the articles, which this file's own read re-seeds on every call. That asymmetry is documented
   # under `GET /api/articles`.
+
+  /api/plan-banners:
+    get:
+      tags: [content]
+      operationId: planBannersGet
+      summary: 'Promotional and educational banners for the Plan view'
+      description: Returns the configured banner slider settings and slides for the Plan view.
+      responses:
+        '200':
+          description: Plan banner configuration.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  banners: { type: object, nullable: true }
 
   /api/announcements:
     get:

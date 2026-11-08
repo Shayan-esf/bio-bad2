@@ -215,4 +215,9 @@ describe('English-name switches with every exercise-name pack', () => {
     }
     _setLangState('en', {}, null, null)
   })
+
+  it('prioritizes ex.customName over catalog translations or English names', () => {
+    const ex = { id: '0025', n: 'barbell bench press', customName: 'پرس سینه اختصاصی شاگرد' }
+    expect(exerciseNameFor(ex)).toBe('پرس سینه اختصاصی شاگرد')
+  })
 })

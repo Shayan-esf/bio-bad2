@@ -138,4 +138,115 @@ describe('CreateCustomRoutineModal & BankExercisePickerModal', () => {
     expect(selectedId).toBeTruthy()
     expect(addButtons[0].textContent).toContain('اضافه شد')
   })
+
+  it('renders exercise GIF thumbnail and opens movement details dialog on click', () => {
+    const initialRoutine = {
+      id: 'test_rtn',
+      title: 'روتین تست مربی',
+      category: 'strength',
+      daysCount: 1,
+      workoutDays: [
+        {
+          id: 'day_1',
+          title: 'جلسه اول',
+          exercises: [
+            {
+              id: '0025',
+              name: 'پرس سینه با هالتر',
+              sets: 4,
+              reps: '8-10',
+            },
+          ],
+        },
+      ],
+    }
+
+    act(() => {
+      root.render(
+        <CreateCustomRoutineModal
+          isOpen={true}
+          initialRoutine={initialRoutine}
+          onClose={() => {}}
+          onSaveRoutine={() => {}}
+        />
+      )
+    })
+
+    const gifBtn = host.querySelector('button[title="مشاهده گیف، فرم و جزئیات حرکت"]')
+    expect(gifBtn).toBeTruthy()
+    expect(gifBtn.getAttribute('aria-label')).toContain('پرس سینه با هالتر')
+
+    act(() => {
+      gifBtn.click()
+    })
+
+    // Movement details dialog opens with header and close action
+    const detailDialog = host.querySelector('div[role="dialog"][aria-modal="true"]')
+    expect(detailDialog).toBeTruthy()
+    expect(detailDialog.textContent).toContain('جزئیات و آموزش اجرای حرکت')
+  })
+
+  it('allows coach to customize exercise name with inline edit, badge and reset', () => {
+    const initialRoutine = {
+      id: 'test_rtn_2',
+      title: 'روتین با نام دلخواه',
+      daysCount: 1,
+      workoutDays: [
+        {
+          id: 'day_1',
+          title: 'جلسه تمرینی',
+          exercises: [
+            {
+              id: '0025',
+              name: 'پرس سینه با هالتر',
+              sets: 3,
+              reps: '10',
+            },
+          ],
+        },
+      ],
+    }
+
+    act(() => {
+      root.render(
+        <CreateCustomRoutineModal
+          isOpen={true}
+          initialRoutine={initialRoutine}
+          onClose={() => {}}
+          onSaveRoutine={() => {}}
+        />
+      )
+    })
+
+    const editBtn = host.querySelector('button[title="ویرایش نام حرکت برای شما و شاگرد"]')
+    expect(editBtn).toBeTruthy()
+
+    act(() => {
+      editBtn.click()
+    })
+
+    // Inline input appears
+    const input = host.querySelector('input[placeholder="نام دلخواه حرکت..."]')
+    expect(input).toBeTruthy()
+    expect(input.value).toBe('پرس سینه با هالتر')
+
+    // Change input value
+    act(() => {
+      const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+      nativeSetter.call(input, 'پرس سینه سنگین تخصصی')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+
+    // Save
+    const saveBtn = host.querySelector('button[title="ذخیره نام دلخواه"]')
+    expect(saveBtn).toBeTruthy()
+    act(() => {
+      saveBtn.click()
+    })
+
+    // Updated custom name is rendered along with "نام مربی" badge
+    expect(host.textContent).toContain('پرس سینه سنگین تخصصی')
+    expect(host.textContent).toContain('نام مربی')
+    expect(host.textContent).toContain('نام اصلی:')
+  })
 })

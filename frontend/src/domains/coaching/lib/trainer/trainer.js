@@ -38,7 +38,32 @@ export function ensureTrainerState(S) {
   }
 
   if (!Array.isArray(S.trainer.bank)) S.trainer.bank = []
+  if (!S.trainer.exerciseAliases || typeof S.trainer.exerciseAliases !== 'object') S.trainer.exerciseAliases = {}
   if (Array.isArray(S.trainer.classes)) S.trainer.classes.forEach(normalizeClass)
+}
+
+/**
+ * Get coach custom alias for an exercise if set.
+ */
+export function getTrainerExerciseAlias(trainer, exerciseId) {
+  return trainer?.exerciseAliases?.[exerciseId] || null
+}
+
+/**
+ * Set or delete coach custom alias for an exercise.
+ */
+export function setTrainerExerciseAlias(trainer, exerciseId, alias) {
+  if (!trainer || !exerciseId) return trainer
+  if (!trainer.exerciseAliases || typeof trainer.exerciseAliases !== 'object') {
+    trainer.exerciseAliases = {}
+  }
+  const clean = typeof alias === 'string' ? alias.trim() : ''
+  if (clean) {
+    trainer.exerciseAliases[exerciseId] = clean
+  } else {
+    delete trainer.exerciseAliases[exerciseId]
+  }
+  return trainer
 }
 
 /**

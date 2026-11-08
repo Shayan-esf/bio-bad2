@@ -1008,4 +1008,5 @@ export const DEFAULT_TRAINER_STATE = {
     },
   },
   templates: [...COACH_PRESET_TEMPLATES],
+  exerciseAliases: {},
 }

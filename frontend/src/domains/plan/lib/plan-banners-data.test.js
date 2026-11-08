@@ -1,0 +1,61 @@
+import { describe, it, expect } from 'vitest'
+import {
+  DEFAULT_PLAN_BANNERS,
+  BANNER_GRADIENTS,
+  mergePlanBanners
+} from './plan-banners-data.js'
+
+describe('plan-banners-data', () => {
+  it('provides comprehensive default plan banners', () => {
+    expect(DEFAULT_PLAN_BANNERS.enabled).toBe(true)
+    expect(DEFAULT_PLAN_BANNERS.slides.length).toBeGreaterThanOrEqual(3)
+
+    const coachSlide = DEFAULT_PLAN_BANNERS.slides.find(s => s.id === 'coach_mentorship')
+    expect(coachSlide).toBeDefined()
+    expect(coachSlide.ctaTarget).toBe('/coaches')
+
+    const challengeSlide = DEFAULT_PLAN_BANNERS.slides.find(s => s.id === 'thirty_day_challenges')
+    expect(challengeSlide).toBeDefined()
+    expect(challengeSlide.ctaTarget).toBe('/thirty-day-challenges')
+
+    const starterSlide = DEFAULT_PLAN_BANNERS.slides.find(s => s.id === 'starter_ready_plans')
+    expect(starterSlide).toBeDefined()
+    expect(starterSlide.ctaAction).toBe('starter_plans')
+  })
+
+  it('contains valid gradient presets', () => {
+    expect(BANNER_GRADIENTS.indigo).toBeDefined()
+    expect(BANNER_GRADIENTS.amber).toBeDefined()
+    expect(BANNER_GRADIENTS.emerald).toBeDefined()
+    expect(BANNER_GRADIENTS.rose).toBeDefined()
+  })
+
+  it('safely merges null or invalid stored data with defaults', () => {
+    const res = mergePlanBanners(null)
+    expect(res.enabled).toBe(true)
+    expect(res.slides.length).toBe(DEFAULT_PLAN_BANNERS.slides.length)
+  })
+
+  it('preserves valid custom slides and falls back on invalid gradient', () => {
+    const custom = {
+      enabled: true,
+      autoPlay: false,
+      interval: 8000,
+      slides: [
+        {
+          id: 'custom_1',
+          title: 'Custom Title',
+          grad: 'non_existent_grad',
+          ctaAction: 'route',
+          ctaTarget: '/custom',
+        }
+      ]
+    }
+    const merged = mergePlanBanners(custom)
+    expect(merged.autoPlay).toBe(false)
+    expect(merged.interval).toBe(8000)
+    expect(merged.slides.length).toBe(1)
+    expect(merged.slides[0].title).toBe('Custom Title')
+    expect(merged.slides[0].grad).toBe('indigo') // fell back to indigo
+  })
+})

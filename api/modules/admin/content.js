@@ -292,5 +292,38 @@ export function adminContentRoutes({
       json(res, 200, { ok: true });
     },
 
+    'GET /api/admin/plan-banners': async (req, res) => {
+      if (!requireAdmin(req, res)) return;
+      json(res, 200, { ok: true, banners: db.planBanners || null });
+    },
+
+    'POST /api/admin/plan-banners/save': async (req, res) => {
+      const admin = requireAdmin(req, res, 'plan_banners', 'edit'); if (!admin) return;
+      const body = await readBody(req);
+      db.planBanners = {
+        enabled: body.enabled !== false,
+        autoPlay: body.autoPlay !== false,
+        interval: Number(body.interval) || 6500,
+        slides: Array.isArray(body.slides) ? body.slides.map(s => ({
+          id: text(s.id || '').trim() || ('banner_' + crypto.randomBytes(3).toString('hex')),
+          active: s.active !== false,
+          tag: text(s.tag || '').trim(),
+          badge: text(s.badge || '').trim(),
+          title: text(s.title || '').trim(),
+          subtitle: text(s.subtitle || '').trim(),
+          ctaText: text(s.ctaText || '').trim(),
+          ctaAction: ['route', 'starter_plans', 'external_url'].includes(s.ctaAction) ? s.ctaAction : 'route',
+          ctaTarget: text(s.ctaTarget || '').trim(),
+          icon: text(s.icon || 'dumbbell').trim(),
+          grad: text(s.grad || 'indigo').trim(),
+          image: text(s.image || '').trim(),
+        })) : [],
+        updatedAt: new Date().toISOString(),
+      };
+      saveDb();
+      audit(req, 'admin.plan_banners.save', { user: admin, count: (db.planBanners.slides || []).length });
+      json(res, 200, { ok: true, banners: db.planBanners });
+    },
+
   };
 }

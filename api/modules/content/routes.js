@@ -83,5 +83,9 @@ export function contentRoutes({
       json(res, 200, { ok: true, likes: art.likes });
     },
 
+    'GET /api/plan-banners': async (req, res) => {
+      json(res, 200, { ok: true, banners: db.planBanners || null });
+    },
+
   };
 }

@@ -1,13 +1,83 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
-import { EXIDX } from '../../../../exercises/lib/exercises.js'
+import { EXIDX, gifSrc, imgSrc, isVideoSrc, figureOf } from '@domains/exercises/lib/exercises.js'
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { WorkoutSetSchemePicker } from '../../../../workout/index.js'
+import { WorkoutSetSchemePicker } from '@domains/workout/index.js'
+import { Thumb } from '@domains/media/index.js'
+import { ExerciseDetail } from '@domains/exercises/index.js'
+import { useStore } from '@store/core/useStore.js'
+import { ensureTrainerState, setTrainerExerciseAlias, getTrainerExerciseAlias } from '../../../lib/trainer/trainer.js'
 import BankOverlay from './BankOverlay.jsx'
 import BankExercisePickerModal from './BankExercisePickerModal.jsx'
 
 const fa = toPersianDigits
+
+function ExerciseGifThumb({ exercise, onClick }) {
+  const [hasError, setHasError] = useState(false)
+  const videoRef = useRef(null)
+  const body = useStore(s => figureOf(s?.S))
+  const catEx = EXIDX[exercise.id] || exercise
+  const mediaUrl = catEx ? gifSrc(catEx, body) : null
+  const posterUrl = catEx ? imgSrc(catEx, body) : null
+  const isVideo = isVideoSrc(mediaUrl)
+
+  useEffect(() => {
+    const el = videoRef.current
+    if (!el || !isVideo) return
+    el.muted = true
+    el.defaultMuted = true
+    el.setAttribute('muted', '')
+    el.setAttribute('playsinline', '')
+    el.setAttribute('webkit-playsinline', 'true')
+    const p = el.play?.()
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {})
+    }
+  }, [isVideo, mediaUrl])
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title="مشاهده گیف، فرم و جزئیات حرکت"
+      aria-label={`مشاهده جزئیات و گیف ${exercise.name || 'حرکت'}`}
+      className="bank-lift group relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-[var(--sep)] bg-[var(--surface)] hover:border-amber-500/50 transition-all cursor-pointer shadow-2xs"
+    >
+      {!hasError && mediaUrl ? (
+        isVideo ? (
+          <video
+            ref={videoRef}
+            src={mediaUrl}
+            poster={posterUrl}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="h-full w-full object-cover pointer-events-none"
+            onError={() => setHasError(true)}
+          />
+        ) : (
+          <img
+            src={mediaUrl}
+            alt={exercise.name}
+            loading="lazy"
+            className="h-full w-full object-cover pointer-events-none"
+            onError={() => setHasError(true)}
+          />
+        )
+      ) : (
+        <Thumb ex={catEx} />
+      )}
+      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+        <Icon name="info" size={13} className="text-white drop-shadow" />
+      </div>
+      <span className="absolute bottom-0.5 start-0.5 rounded bg-black/75 px-1 py-0.2 text-[8px] font-black text-amber-300 leading-none pointer-events-none">
+        GIF
+      </span>
+    </button>
+  )
+}
 
 const CATEGORIES = [
   { id: 'splits', label: 'اسپلیت‌ها و روزها' },
@@ -67,6 +137,10 @@ export default function CreateCustomRoutineModal({
   const [searchExQuery, setSearchExQuery] = useState('')
   const [isExercisePickerOpen, setIsExercisePickerOpen] = useState(false)
   const [error, setError] = useState('')
+  const [detailExercise, setDetailExercise] = useState(null)
+  const [editingExKey, setEditingExKey] = useState(null)
+  const [editingName, setEditingName] = useState('')
+  const trainer = useStore(s => s?.S?.trainer)
 
   const isEdit = Boolean(initialRoutine?.id)
 
@@ -78,7 +152,7 @@ export default function CreateCustomRoutineModal({
             title: initialRoutine.title || '',
             desc: initialRoutine.desc || '',
             category: initialRoutine.category || 'splits',
-            days: cloneDays(initialRoutine.days),
+            days: cloneDays(initialRoutine.days || initialRoutine.workoutDays),
           }
         : createDraft()
     )
@@ -177,9 +251,12 @@ export default function CreateCustomRoutineModal({
   const handleAddExercise = exerciseId => {
     const catalogItem = EXIDX[exerciseId]
     if (!catalogItem || !currentDay) return
+    const coachAlias = getTrainerExerciseAlias(trainer, exerciseId)
+    const exName = coachAlias || exerciseNameFor(catalogItem)
     const newExercise = {
       id: exerciseId,
-      name: exerciseNameFor(catalogItem),
+      name: exName,
+      customName: coachAlias || undefined,
       sets: 3,
       reps: '10-12',
       rpe: '8',
@@ -190,6 +267,55 @@ export default function CreateCustomRoutineModal({
     }
     patchDay(currentDayIdx, { exercises: [...currentDay.exercises, newExercise] })
     setSearchExQuery('')
+  }
+
+  const handleStartEditExerciseName = (exIndex, currentName) => {
+    setEditingExKey(exIndex)
+    setEditingName(currentName || '')
+  }
+
+  const handleSaveExerciseName = exIndex => {
+    const trimmed = (editingName || '').trim()
+    if (!trimmed || !currentDay) {
+      setEditingExKey(null)
+      return
+    }
+    const next = [...currentDay.exercises]
+    const currentEx = next[exIndex]
+    if (!currentEx) return
+    next[exIndex] = {
+      ...currentEx,
+      name: trimmed,
+      customName: trimmed,
+    }
+    patchDay(currentDayIdx, { exercises: next })
+    setEditingExKey(null)
+
+    useStore.getState().update?.(draft => {
+      ensureTrainerState(draft)
+      setTrainerExerciseAlias(draft.trainer, currentEx.id, trimmed)
+    })
+  }
+
+  const handleResetExerciseName = exIndex => {
+    if (!currentDay) return
+    const next = [...currentDay.exercises]
+    const currentEx = next[exIndex]
+    if (!currentEx) return
+    const catItem = EXIDX[currentEx.id]
+    const defaultName = catItem ? exerciseNameFor(catItem) : currentEx.name
+    next[exIndex] = {
+      ...currentEx,
+      name: defaultName,
+      customName: undefined,
+    }
+    patchDay(currentDayIdx, { exercises: next })
+    setEditingExKey(null)
+
+    useStore.getState().update?.(draft => {
+      ensureTrainerState(draft)
+      setTrainerExerciseAlias(draft.trainer, currentEx.id, null)
+    })
   }
 
   const handleRemoveExercise = exIndex => {
@@ -587,11 +713,86 @@ export default function CreateCustomRoutineModal({
                             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[var(--surface)] text-[11px] font-black text-[var(--label-2)]">
                               {fa(exIndex + 1)}
                             </span>
+                            <ExerciseGifThumb
+                              exercise={exercise}
+                              onClick={() => setDetailExercise(EXIDX[exercise.id] || exercise)}
+                            />
                             <div className="min-w-0 flex-1">
-                              <div className="truncate text-xs font-black text-[var(--label)]">{exercise.name}</div>
-                              <div className="mt-0.5 truncate text-[10px] text-[var(--label-3)]">
-                                {EXIDX[exercise.id]?.target || EXIDX[exercise.id]?.cat || 'حرکت کاتالوگ بیوپاد'}
-                              </div>
+                              {editingExKey === exIndex ? (
+                                <div className="flex items-center gap-1.5 py-0.5">
+                                  <input
+                                    type="text"
+                                    value={editingName}
+                                    onChange={e => setEditingName(e.target.value)}
+                                    onKeyDown={e => {
+                                      if (e.key === 'Enter') {
+                                        e.preventDefault()
+                                        handleSaveExerciseName(exIndex)
+                                      } else if (e.key === 'Escape') {
+                                        setEditingExKey(null)
+                                      }
+                                    }}
+                                    autoFocus
+                                    placeholder="نام دلخواه حرکت..."
+                                    className="w-full rounded-lg border border-amber-500/50 bg-[var(--surface)] px-2 py-1 text-xs font-bold text-[var(--label)] outline-none focus:ring-1 focus:ring-amber-500"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveExerciseName(exIndex)}
+                                    title="ذخیره نام دلخواه"
+                                    aria-label="ذخیره نام دلخواه"
+                                    className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-amber-500 text-white hover:bg-amber-600 transition-colors cursor-pointer"
+                                  >
+                                    <Icon name="check" size={13} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingExKey(null)}
+                                    title="انصراف"
+                                    aria-label="انصراف از تغییر نام"
+                                    className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--surface)] text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
+                                  >
+                                    <Icon name="xmark" size={13} />
+                                  </button>
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="flex items-center gap-1.5">
+                                    <div className="truncate text-xs font-black text-[var(--label)]">
+                                      {exercise.name}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleStartEditExerciseName(exIndex, exercise.name)}
+                                      title="ویرایش نام حرکت برای شما و شاگرد"
+                                      aria-label={`ویرایش نام ${exercise.name}`}
+                                      className="grid h-5 w-5 shrink-0 place-items-center rounded text-[var(--label-3)] hover:bg-[var(--surface)] hover:text-amber-500 transition-colors cursor-pointer"
+                                    >
+                                      <Icon name="edit" size={11} />
+                                    </button>
+                                    {exercise.customName && (
+                                      <span className="shrink-0 rounded bg-amber-500/10 px-1 py-0.2 text-[9px] font-black text-amber-500">
+                                        نام مربی
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-[var(--label-3)]">
+                                    <span className="truncate">
+                                      {EXIDX[exercise.id]?.target || EXIDX[exercise.id]?.cat || 'حرکت کاتالوگ بیوپاد'}
+                                    </span>
+                                    {exercise.customName && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleResetExerciseName(exIndex)}
+                                        className="shrink-0 text-amber-600 dark:text-amber-400 hover:underline text-[9px] font-bold"
+                                        title="بازنشانی به نام پیش‌فرض کاتالوگ"
+                                      >
+                                        (نام اصلی: {EXIDX[exercise.id]?.fa || EXIDX[exercise.id]?.nameFa || EXIDX[exercise.id]?.n || 'اصلی'})
+                                      </button>
+                                    )}
+                                  </div>
+                                </>
+                              )}
                             </div>
                             <div className="flex shrink-0 items-center gap-0.5">
                               <button
@@ -705,6 +906,38 @@ export default function CreateCustomRoutineModal({
         existingExerciseIds={currentDay?.exercises?.map(e => e.id) || []}
         onSelectExercise={handleAddExercise}
       />
+
+      {detailExercise && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[10010] flex items-center justify-center p-3 sm:p-6"
+        >
+          <div
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+            onClick={() => setDetailExercise(null)}
+          />
+          <div className="relative z-10 flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-[var(--sep)] bg-[var(--surface)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--sep)] px-4 py-3">
+              <span className="text-xs font-black text-[var(--label)]">جزئیات و آموزش اجرای حرکت</span>
+              <button
+                type="button"
+                onClick={() => setDetailExercise(null)}
+                aria-label="بستن پنجره جزئیات حرکت"
+                className="grid h-8 w-8 place-items-center rounded-xl text-[var(--label-2)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+              >
+                <Icon name="xmark" size={16} />
+              </button>
+            </div>
+            <div className="overflow-y-auto p-4 max-h-[calc(92vh-60px)]">
+              <ExerciseDetail
+                ex={detailExercise}
+                close={() => setDetailExercise(null)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </BankOverlay>
   )
 }

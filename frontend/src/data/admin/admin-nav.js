@@ -8,6 +8,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'trainees', label: 'شاگردان و برنامه‌ها', icon: 'clipboard', group: 'main', hasBadge: 'trainees' },
   { id: 'gyms', label: 'باشگاه‌های همکار', icon: 'tag', group: 'main' },
   { id: 'gyms_hero', label: 'هدر باشگاه‌های همکار', icon: 'chartLine', group: 'content' },
+  { id: 'plan_banners', label: 'بنرهای صفحه برنامه', icon: 'sparkles', group: 'content' },
   { id: 'exercises', label: 'بانک و کاتالوگ حرکات', icon: 'barbell', group: 'content' },
   { id: 'routines', label: 'بانک برنامه‌های تمرینی', icon: 'clipboard', group: 'content' },
   { id: 'program_bank', label: 'بانک عمومی رژیم و مکمل', icon: 'apple', group: 'content' },

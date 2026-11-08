@@ -19,6 +19,7 @@ import AdminCoachesTab from './tabs/AdminCoachesTab.jsx'
 import AdminTraineesTab from './tabs/AdminTraineesTab.jsx'
 import AdminGymOwnersTab from './tabs/AdminGymOwnersTab.jsx'
 import AdminGymsHeroTab from './tabs/AdminGymsHeroTab.jsx'
+import AdminPlanBannersTab from './tabs/AdminPlanBannersTab.jsx'
 import AdminAnalyticsTab from './tabs/AdminAnalyticsTab.jsx'
 import AdminAnnouncementsTab from './tabs/AdminAnnouncementsTab.jsx'
 import AdminChangelogTab from './tabs/AdminChangelogTab.jsx'
@@ -273,6 +274,11 @@ export default function Admin() {
           {/* TAB: Partner Gyms Hero Banner CMS */}
           <div style={{ display: activeTab === 'gyms_hero' ? 'block' : 'none' }}>
             <AdminGymsHeroTab />
+          </div>
+
+          {/* TAB: Plan Page Promo & Coach/Challenge Banners */}
+          <div style={{ display: activeTab === 'plan_banners' ? 'block' : 'none' }}>
+            <AdminPlanBannersTab />
           </div>
 
           {/* TAB: Exercise Catalog & Movement Bank */}

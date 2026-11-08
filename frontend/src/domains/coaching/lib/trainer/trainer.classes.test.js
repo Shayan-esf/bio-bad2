@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GYM_CLASSES } from '@data/coaching/trainer-defaults.js'
-import { ensureTrainerState, normalizeClass } from './trainer.js'
+import { ensureTrainerState, normalizeClass, getTrainerExerciseAlias, setTrainerExerciseAlias } from './trainer.js'
 
 describe('normalizeClass', () => {
   it('maps legacy time/days/venue onto schedule/location and derives status', () => {
@@ -63,5 +63,23 @@ describe('normalizeClass', () => {
       expect(cls.location).toBeTruthy()
       expect(['available', 'full']).toContain(cls.status)
     }
+  })
+})
+
+describe('trainer exerciseAliases', () => {
+  it('ensures exerciseAliases object exists in trainer state', () => {
+    const S = {}
+    ensureTrainerState(S)
+    expect(S.trainer.exerciseAliases).toEqual({})
+  })
+
+  it('sets and retrieves trainer custom exercise alias', () => {
+    const trainer = { exerciseAliases: {} }
+    setTrainerExerciseAlias(trainer, 'bench-press', 'پرس سینه تخصصی مربی')
+    expect(getTrainerExerciseAlias(trainer, 'bench-press')).toBe('پرس سینه تخصصی مربی')
+
+    // Empty alias deletes the custom alias
+    setTrainerExerciseAlias(trainer, 'bench-press', '   ')
+    expect(getTrainerExerciseAlias(trainer, 'bench-press')).toBeNull()
   })
 })
