@@ -1,3 +1,5 @@
+import { toAsciiDigits } from '@shared/lib/i18n/persian-date.js'
+
 export function getCoachSocialsList(coach, isFa = true) {
   if (!coach) return []
   return [
@@ -29,8 +31,8 @@ export function getCoachSocialsList(coach, isFa = true) {
       key: 'whatsapp',
       platform: isFa ? 'واتس‌اپ' : 'WhatsApp',
       handle: coach.whatsapp,
-      rawHandle: coach.whatsapp.replace(/\D/g, ''),
-      href: `https://wa.me/${coach.whatsapp.replace(/\D/g, '')}`,
+      rawHandle: toAsciiDigits(coach.whatsapp).replace(/\D/g, ''),
+      href: `https://wa.me/${toAsciiDigits(coach.whatsapp).replace(/\D/g, '')}`,
       actionLabel: isFa ? 'پیام مستقیم' : 'Chat',
       hint: isFa ? 'پاسخ‌گویی به سوالات قبل از ثبت‌نام' : 'Quick inquiry chat',
       icon: 'whatsapp',

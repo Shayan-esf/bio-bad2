@@ -91,24 +91,26 @@ describe('goals-model tests', () => {
     expect(reachedRes.achieved).toBe(true)
   })
 
-  it('calculates daily habits progress correctly', () => {
+  it('calculates daily missions from the athlete goals (session, protein, calories, water, sleep)', () => {
     const today = '2026-10-26'
     const mockState = {
+      bodyweight: [{ d: '2026-10-01', w: 60 }],
       goals: {
         ...DEFAULT_GOALS,
         habits: {
           workoutDaysPerWeek: 4,
           dailyWaterMl: 2500,
           dailyCalories: 2000,
+          dailyProteinG: 120,
           dailySleepHours: 8,
         },
       },
       workouts: [{ d: today, name: 'Chest Day' }],
+      hydration: { [today]: { total: 2600 } },
       calories: {
         days: {
           [today]: {
-            waterMl: 2600,
-            totalCalories: 1950,
+            lunch: [{ id: '1', kcal: 1950, protein: 120, carbs: 180, fat: 55 }],
           },
         },
       },
@@ -120,8 +122,77 @@ describe('goals-model tests', () => {
     }
 
     const res = calculateDailyHabitsProgress(mockState, today)
-    expect(res.doneCount).toBe(4)
+    expect(res.pillars.map(p => p.id)).toEqual(['workout', 'protein', 'calories', 'water', 'sleep'])
+    expect(res.doneCount).toBe(5)
     expect(res.totalScorePct).toBe(100)
     expect(res.allCompleted).toBe(true)
+  })
+
+  it('reads water and calories from the real app stores (hydration totals + meal slots)', () => {
+    const today = '2026-10-26'
+    const mockState = {
+      goals: {
+        ...DEFAULT_GOALS,
+        habits: { workoutDaysPerWeek: 4, dailyWaterMl: 2500, dailyCalories: 2000, dailySleepHours: 8 },
+      },
+      workouts: [{ d: today, name: 'Chest Day' }],
+      hydration: { [today]: { total: 2750 } },
+      calories: {
+        days: {
+          [today]: {
+            breakfast: [{ id: '1', kcal: 600, protein: 30, carbs: 60, fat: 20 }],
+            lunch: [{ id: '2', kcal: 800, protein: 50, carbs: 80, fat: 25 }],
+            dinner: [{ id: '3', kcal: 550, protein: 40, carbs: 50, fat: 18 }],
+            snack: [],
+          },
+        },
+      },
+      sleep: { [today]: { totalMinutes: 450 } },
+    }
+
+    const res = calculateDailyHabitsProgress(mockState, today)
+    expect(res.pillars.find(p => p.id === 'water').done).toBe(true)
+    expect(res.pillars.find(p => p.id === 'calories').done).toBe(true)
+    expect(res.pillars.find(p => p.id === 'protein')).toBeUndefined() // no protein target set
+    expect(res.doneCount).toBe(4) // session + calories + water + sleep
+  })
+
+  it('supports dynamic water target and smart rest-day auto completion', () => {
+    const today = '2026-10-26'
+    const mockRestState = {
+      bodyweight: [{ d: '2026-10-20', w: 80 }],
+      routines: [{ id: 'r1', name: 'Push' }],
+      week: { 0: 'r1' }, // Day 0 is Sunday, today is Monday (Day 1) -> Rest day
+      hydration: { [today]: { total: 2900 } },
+      goals: {
+        ...DEFAULT_GOALS,
+        habits: {
+          custom: [
+            { id: 'supps', labelFa: 'مصرف مکمل', doneDates: [today] },
+          ],
+        },
+      },
+    }
+
+    const res = calculateDailyHabitsProgress(mockRestState, today)
+    expect(res.isRestDay).toBe(true)
+    expect(res.workoutDone).toBe(true)
+    expect(res.targetWaterMl).toBeGreaterThanOrEqual(2500)
+    expect(res.pillars.find(p => p.id === 'workout').statusText).toBe('روز ریکاوری')
+    expect(res.pillars.find(p => p.id === 'supps').done).toBe(true)
+    expect(res.doneCount).toBe(3) // workout (rest auto-done) + water + supps
+    expect(res.allCompleted).toBe(true)
+  })
+
+  it('falls back to the glasses mirror when hydration store has no entry', () => {
+    const today = '2026-10-26'
+    const mockState = {
+      goals: { ...DEFAULT_GOALS, habits: { dailyWaterMl: 2000 } },
+      calories: { waterGlassesByDate: { [today]: 9 } }, // 9 * 250 = 2250ml
+    }
+    const res = calculateDailyHabitsProgress(mockState, today)
+    const water = res.pillars.find(p => p.id === 'water')
+    expect(water.done).toBe(true)
+    expect(water.pct).toBe(100)
   })
 })

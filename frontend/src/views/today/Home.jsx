@@ -20,6 +20,7 @@ import MorningCheckInBanner from '@domains/today/features/readiness/MorningCheck
 import RoutineQueueSection from '@domains/today/features/routine-queue/RoutineQueueSection.jsx'
 import TodayWorkoutHeroCard from '@domains/today/features/workout-hero/TodayWorkoutHeroCard.jsx'
 import { ThirtyDayChallengesSection } from '@domains/today/features/thirty-day-challenges/index.js'
+import { VideoCoursesCarousel } from '@domains/video-courses/index.js'
 import TodayGoalRingCard from '@domains/today/features/daily-goals/TodayGoalRingCard.jsx'
 import DailyStatsCards from '@domains/today/features/daily-stats/DailyStatsCards.jsx'
 import TodayWeekStrip from '@domains/today/features/week-strip/TodayWeekStrip.jsx'
@@ -33,13 +34,12 @@ import CaffeineTodayCard from '@domains/today/features/caffeine/CaffeineTodayCar
 import SleepTodayCard from '@domains/today/features/sleep/SleepTodayCard.jsx'
 import TodayArticlesCard from '@domains/today/features/articles/TodayArticlesCard.jsx'
 import { WorkplaceStretchCard } from '@domains/today/features/workplace-stretch/index.js'
-import TodaySmartEventsBanner from '@domains/today/features/smart-events/TodaySmartEventsBanner.jsx'
+import { detectTodayEvents } from '@domains/today/index.js'
 import TodayDedicatedCoachCard from '@domains/today/features/coach/TodayDedicatedCoachCard.jsx'
 import TodayChallengesCard from '@domains/today/features/challenges/TodayChallengesCard.jsx'
 import UserExclusiveBadge from '@shared/ui/UserExclusiveBadge.jsx'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
-import { useCompanion, CompanionBadge } from '@domains/companion/index.js'
 import { MenstrualCycleCard, calculateCyclePhase } from '@domains/health/index.js'
 
 export default function TodayView() {
@@ -47,7 +47,6 @@ export default function TodayView() {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const update = useStore(s => s.update)
-  const companion = useCompanion()
   const trouble = useConnectionTrouble()
   const [weekOffset, setWeekOffset] = useState(0)
 
@@ -202,6 +201,23 @@ export default function TodayView() {
     return { day: 14, cycleLength: 28, phase: 'ovulation' }
   }, [S])
 
+  const hasNotifications = useMemo(() => {
+    try {
+      const dismissed = JSON.parse(sessionStorage.getItem('biopod_dismissed_smart_events') || '[]')
+      const evs = detectTodayEvents({
+        S,
+        today: todayISO(),
+        currentHour: new Date().getHours(),
+        todayRoutines,
+        doneToday,
+        todayName,
+      })
+      return evs.some(e => !dismissed.includes(e.id))
+    } catch {
+      return false
+    }
+  }, [S, todayRoutines, doneToday, todayName])
+
   return (
     <div className="narrow">
       {/* 1. Header with BioPad Mark & Welcome */}
@@ -225,17 +241,15 @@ export default function TodayView() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {(user?.admin || isLocalhost()) && companion?.name && (
-            <CompanionBadge
-              name={companion.name}
-              colorKey={companion.colorKey}
-              level={companion.level}
-              size={38}
-              onClick={() => {
-                nav('/companion/onboarding')
-              }}
-            />
-          )}
+          <button
+            className="iconbtn relative flex-none"
+            onClick={() => nav('/notifications')}
+            aria-label={t('Notifications')}
+            title={t('Notifications')}
+          >
+            <Icon name="bell" />
+            {hasNotifications && <span className="tab-dot" aria-hidden="true" />}
+          </button>
           <button
             className="iconbtn relative flex-none"
             onClick={() => nav('/settings')}
@@ -247,15 +261,6 @@ export default function TodayView() {
           </button>
         </div>
       </header>
-
-      {/* Real-time Contextual Smart Notifications (Class/Gym, Calorie Surplus, Weight Log, Hydration) */}
-      <TodaySmartEventsBanner
-        S={S}
-        todayRoutines={todayRoutines}
-        doneToday={doneToday}
-        todayName={todayName}
-        onToday={onToday}
-      />
 
       {/* Dedicated Coach Status & Follow-up Banner */}
       <TodayDedicatedCoachCard isDoneToday={Boolean(doneToday)} />
@@ -327,6 +332,9 @@ export default function TodayView() {
       />
      {/* 30-Day Challenges Feature (Ready-made Challenge Workout Programs) */}
       <ThirtyDayChallengesSection />
+
+      {/* Video courses: admin and coach lessons, free or single-purchase */}
+      <VideoCoursesCarousel />
 
   
 

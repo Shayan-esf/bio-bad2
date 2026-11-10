@@ -15,6 +15,8 @@ export default function AdminThirtyDayChallengesTab() {
   const [filterQuery, setFilterQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all') // 'all' | 'active' | 'inactive'
   const [categoryFilter, setCategoryFilter] = useState('all')
+  const [submissions, setSubmissions] = useState([])
+  const [reviewNotes, setReviewNotes] = useState({})
 
   const fetchChallenges = async () => {
     try {
@@ -28,8 +30,18 @@ export default function AdminThirtyDayChallengesTab() {
     }
   }
 
+  const fetchSubmissions = async () => {
+    try {
+      const res = await api('/api/admin/thirty-day-challenges/submissions?status=pending')
+      setSubmissions(Array.isArray(res?.submissions) ? res.submissions : [])
+    } catch {
+      setSubmissions([])
+    }
+  }
+
   useEffect(() => {
     fetchChallenges()
+    fetchSubmissions()
   }, [])
 
   const handleToggleStatus = async (ch, e) => {
@@ -85,12 +97,48 @@ export default function AdminThirtyDayChallengesTab() {
     })
   }
 
+  const reviewSubmission = action => async submission => {
+    try {
+      const res = await api('/api/admin/thirty-day-challenges/submissions/review', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: submission.id,
+          action,
+          note: (reviewNotes[submission.id] || '').trim(),
+        }),
+      })
+      setSubmissions(prev => prev.filter(item => item.id !== submission.id))
+      setReviewNotes(prev => {
+        const next = { ...prev }
+        delete next[submission.id]
+        return next
+      })
+      if (action === 'approve') {
+        toast(res?.challenge ? `چالش «${submission.title}» تایید و در کاتالوگ منتشر شد` : 'چالش تایید شد')
+        await fetchChallenges()
+      } else {
+        toast(`درخواست «${submission.title}» رد شد`)
+      }
+    } catch (err) {
+      toast(err.message || 'خطا در بررسی درخواست مربی')
+    }
+  }
+
+  const approveSubmission = submission => {
+    confirmSheet({
+      title: `تایید و انتشار «${submission.title}»`,
+      message: `این پکیج ۳۰ روزه اثر «${submission.coachName}» با قیمت ${toPersianDigits(Number(submission.price) || 0)} تومان در کارت‌های چالش ۳۰ روزه منتشر می‌شود.`,
+      confirmText: 'تایید و انتشار',
+      onConfirm: () => reviewSubmission('approve')(submission),
+    })
+  }
+
   const stats = useMemo(() => {
     const total = challenges.length
     const active = challenges.filter(c => c.active !== false).length
     const totalParticipants = challenges.reduce((sum, c) => sum + (c.participantsCount || 0), 0)
-    return { total, active, hidden: total - active, totalParticipants }
-  }, [challenges])
+    return { total, active, hidden: total - active, totalParticipants, pending: submissions.length }
+  }, [challenges, submissions])
 
   const categories = useMemo(() => {
     const map = new Map()
@@ -193,8 +241,9 @@ export default function AdminThirtyDayChallengesTab() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))', gap: 12, marginBottom: 20 }}>
         {[
           { label: 'کل چالش‌های کاتالوگ', value: `${toPersianDigits(stats.total)}`, color: 'var(--label)' },
-          { label: 'فعال در صفحه امروز', value: `${toPersianDigits(stats.active)}`, color: '#10b981' },
-          { label: 'پنهان‌شده', value: `${toPersianDigits(stats.hidden)}`, color: 'var(--label-3)' },
+          { label: 'موارد عمومی ادمین', value: `${toPersianDigits(stats.active)}`, color: '#10b981' },
+          { label: 'پکیج‌های خصوصی ادمین', value: `${toPersianDigits(stats.hidden)}`, color: 'var(--label-3)' },
+          { label: 'درخواست مربیان', value: `${toPersianDigits(stats.pending)}`, color: '#f59e0b' },
           { label: 'مجموع شرکت‌کنندگان', value: `${toPersianDigits(stats.totalParticipants.toLocaleString('fa-IR'))} نفر`, color: 'var(--acc)' },
         ].map(kpi => (
           <div key={kpi.label} style={{ padding: '14px 16px', borderRadius: 14, background: 'var(--surface-2)', border: '1px solid var(--sep)' }}>
@@ -204,7 +253,118 @@ export default function AdminThirtyDayChallengesTab() {
         ))}
       </div>
 
-      {/* 3. Search & Filters */}
+      {/* 3. Coach submissions awaiting review */}
+      {submissions.length > 0 && (
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+            <h3 style={{ fontSize: 14, fontWeight: 900, color: 'var(--label)', margin: 0 }}>
+              درخواست‌های مربیان برای انتشار چالش
+            </h3>
+            <span style={{ padding: '2px 8px', borderRadius: 8, background: 'rgba(245, 158, 11, 0.15)', color: '#b45309', fontSize: 11, fontWeight: 800 }}>
+              {toPersianDigits(submissions.length)} در انتظار
+            </span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))', gap: 12 }}>
+            {submissions.map(submission => {
+              const cover = submission.image || submission.gif
+              return (
+                <div
+                  key={submission.id}
+                  style={{
+                    borderRadius: 16,
+                    background: 'var(--surface-2)',
+                    border: '1px solid rgba(245, 158, 11, 0.35)',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  <div style={{ position: 'relative', height: 110 }}>
+                    {cover ? (
+                      <img src={cover} alt={submission.title} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <div style={{ position: 'absolute', inset: 0, background: 'var(--surface-3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Icon name="trophy" size={24} style={{ color: 'var(--label-3)' }} />
+                      </div>
+                    )}
+                    <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.78), transparent)' }} />
+                    <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 6 }}>
+                      {submission.gif && (
+                        <span style={{ padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 800, background: 'rgba(245,158,11,0.85)', color: '#fff' }}>
+                          گیف اختصاصی
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ position: 'absolute', bottom: 8, right: 10, left: 10 }}>
+                      <div style={{ fontSize: 10.5, fontWeight: 700, color: '#fbbf24' }}>{submission.categoryLabel || submission.category}</div>
+                      <div style={{ fontSize: 13, fontWeight: 900, color: '#fff', lineHeight: 1.4 }} className="line-clamp-1">{submission.title}</div>
+                    </div>
+                  </div>
+
+                  <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 9, flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11, fontWeight: 700 }}>
+                      <span style={{ color: 'var(--label-2)' }}>مربی: {submission.coachName || '—'}</span>
+                      <span style={{ color: '#059669', fontWeight: 900 }}>
+                        {toPersianDigits(Number(submission.price) || 0)} تومان
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 11.5, color: 'var(--label-2)', lineHeight: 1.7 }} className="line-clamp-2">{submission.subtitle}</div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 10.5, fontWeight: 700, background: 'var(--surface-3)', color: 'var(--label-2)' }}>
+                        {toPersianDigits(submission.daysPerWeek || 0)} روز/هفته • ~{toPersianDigits(submission.sessionMinutes || 0)} دقیقه
+                      </span>
+                      {submission.level && (
+                        <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 10.5, fontWeight: 700, background: 'var(--surface-3)', color: 'var(--label-2)' }}>
+                          {submission.level}
+                        </span>
+                      )}
+                    </div>
+
+                    <textarea
+                      rows={2}
+                      placeholder="دلیل رد یا یادداشت برای مربی (اختیاری)"
+                      value={reviewNotes[submission.id] || ''}
+                      onChange={e => setReviewNotes(prev => ({ ...prev, [submission.id]: e.target.value }))}
+                      style={{
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: 10,
+                        background: 'var(--surface)',
+                        border: '1px solid var(--sep)',
+                        fontSize: 11.5,
+                        color: 'var(--label)',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        resize: 'vertical',
+                      }}
+                    />
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 'auto', paddingTop: 8, borderTop: '1px solid var(--sep)' }}>
+                      <button
+                        type="button"
+                        onClick={() => approveSubmission(submission)}
+                        style={{ flex: 1, padding: '8px 10px', borderRadius: 9, background: '#10b981', border: 'none', color: '#fff', fontSize: 11.5, fontWeight: 800, cursor: 'pointer' }}
+                      >
+                        تایید و انتشار
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => reviewSubmission('reject')(submission)}
+                        style={{ flex: 1, padding: '8px 10px', borderRadius: 9, background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.25)', color: '#ef4444', fontSize: 11.5, fontWeight: 800, cursor: 'pointer' }}
+                      >
+                        رد درخواست
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 4. Search & Filters */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200 }}>
           <input
@@ -239,15 +399,15 @@ export default function AdminThirtyDayChallengesTab() {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
             options={[
-              { value: 'all', label: 'همه وضعیت‌ها' },
-              { value: 'active', label: 'فقط فعال‌ها' },
-              { value: 'inactive', label: 'پنهان‌شده‌ها' },
+              { value: 'all', label: 'همه موارد' },
+              { value: 'active', label: 'موارد عمومی ادمین' },
+              { value: 'inactive', label: 'پکیج‌های خصوصی ادمین' },
             ]}
           />
         </div>
       </div>
 
-      {/* 4. Challenge Cards */}
+      {/* 5. Challenge Cards */}
       {loading ? (
         <div style={{ padding: 40, textAlign: 'center', color: 'var(--label-3)', fontSize: 13 }}>
           در حال بارگذاری کاتالوگ چالش‌ها...
@@ -300,6 +460,11 @@ export default function AdminThirtyDayChallengesTab() {
                         {ch.badge}
                       </span>
                     )}
+                    {ch.gif && (
+                      <span style={{ padding: '3px 8px', borderRadius: 6, fontSize: 10.5, fontWeight: 800, background: 'rgba(245,158,11,0.85)', color: '#fff' }}>
+                        گیف اختصاصی
+                      </span>
+                    )}
                   </div>
                   <div style={{ position: 'absolute', bottom: 8, right: 10, left: 10 }}>
                     <div style={{ fontSize: 10.5, fontWeight: 700, color: ch.accentColor || '#f59e0b' }}>{ch.categoryLabel || ch.category}</div>
@@ -309,6 +474,15 @@ export default function AdminThirtyDayChallengesTab() {
 
                 {/* Body */}
                 <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11, fontWeight: 700 }}>
+                    <span style={{ color: 'var(--label-2)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      {ch.coachName ? <><Icon name="person" size={12} />{ch.coachName}</> : 'کاتالوگ رسمی'}
+                    </span>
+                    <span style={{ color: Number(ch.price) > 0 ? '#059669' : 'var(--label-3)', fontWeight: 900 }}>
+                      {Number(ch.price) > 0 ? `${toPersianDigits(Number(ch.price))} تومان` : 'رایگان'}
+                    </span>
+                  </div>
+
                   <div style={{ fontSize: 11.5, color: 'var(--label-2)', lineHeight: 1.7 }} className="line-clamp-2">{ch.subtitle}</div>
 
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

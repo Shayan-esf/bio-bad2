@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { clearGhostCoach } from '@domains/coaching/lib/trainer/trainer.js'
 import { summarizeCoachOverview } from '@domains/coaching/lib/trainer/coach-overview.js'
@@ -13,6 +13,8 @@ import CoachWorkoutBankPage from './coach-panel/pages/CoachWorkoutBankPage.jsx'
 import CoachDietBankPage from './coach-panel/pages/CoachDietBankPage.jsx'
 import CoachSupplementBankPage from './coach-panel/pages/CoachSupplementBankPage.jsx'
 import CoachBundlesComparePage from './coach-panel/pages/CoachBundlesComparePage.jsx'
+import CoachChallengePackagesPage from './coach-panel/pages/CoachChallengePackagesPage.jsx'
+import CoachVideoStudioPage from './coach-panel/pages/CoachVideoStudioPage.jsx'
 import CoachTraineesDossierSection from './coach-trainees/CoachTraineesDossierSection.jsx'
 import CoachTraineesModals from './coach-trainees/CoachTraineesModals.jsx'
 
@@ -52,6 +54,13 @@ export default function CoachTraineesView() {
     () => summarizeCoachOverview({ trainees: traineesList, classes: gymClasses, pendingRequestsCount }),
     [traineesList, gymClasses, pendingRequestsCount]
   )
+
+  const [classesIntent, setClassesIntent] = useState(null)
+
+  const openClassesWithIntent = intent => {
+    setClassesIntent({ ...intent, token: Date.now() })
+    openPage('classes')
+  }
 
   if (!user?.admin && !isCoach && !ghostCoach) return null
 
@@ -130,17 +139,28 @@ export default function CoachTraineesView() {
             onAddTrainee={() => setIsIntakeModalOpen(true)}
             onOpenCheckins={() => goStudents({ traineeFilter: 'pending_checkin' })}
             onOpenAtRisk={() => goStudents({ churnRiskFilter: 'critical' })}
+            onOpenSchedule={() => openClassesWithIntent({ view: 'schedule' })}
+            onAddClass={() => openClassesWithIntent({ view: 'schedule', add: true })}
+            onManageClass={cls => openClassesWithIntent({ classId: cls.id })}
           />
         </div>
       )}
 
       {page === 'students' && <CoachStudentsPage ct={ct} />}
-      {page === 'classes' && <CoachClassesPage ct={ct} />}
+      {page === 'classes' && (
+        <CoachClassesPage
+          ct={ct}
+          intent={classesIntent}
+          onIntentConsumed={() => setClassesIntent(null)}
+        />
+      )}
       {page === 'requests' && <CoachRequestsPage ct={ct} />}
       {page === 'workout_bank' && <CoachWorkoutBankPage ct={ct} />}
       {page === 'diet_bank' && <CoachDietBankPage ct={ct} />}
       {page === 'supplement_bank' && <CoachSupplementBankPage ct={ct} />}
       {page === 'bundles_compare' && <CoachBundlesComparePage ct={ct} />}
+      {page === 'challenge_studio' && <CoachChallengePackagesPage ct={ct} />}
+      {page === 'video_studio' && <CoachVideoStudioPage ct={ct} />}
       {page === 'dossier' && <CoachTraineesDossierSection ct={ct} />}
 
       <CoachTraineesModals ct={ct} />

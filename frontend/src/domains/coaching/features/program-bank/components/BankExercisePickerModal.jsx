@@ -155,18 +155,43 @@ export default function BankExercisePickerModal({
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [isOpen, onClose])
 
+  // Coach custom exercises from trainer bank
+  const coachCustomExs = useMemo(() => {
+    const bank = S?.trainer?.bank || []
+    return bank.filter(item => item?.kind === 'exercise').map(item => ({
+      ...item.payload,
+      isCoachExercise: true,
+    }))
+  }, [S?.trainer?.bank])
+
+  const dynamicMuscleTabs = useMemo(() => {
+    if (!coachCustomExs.length) return MUSCLE_TABS
+    return [
+      { id: 'all', label: 'همه عضلات' },
+      { id: 'coach_custom', label: `⭐ اختصاصی مربی (${fa(coachCustomExs.length)})` },
+      ...MUSCLE_TABS.slice(1),
+    ]
+  }, [coachCustomExs.length])
+
   // All catalog items including custom/server
   const fullCatalog = useMemo(() => {
     const list = allExercises(S)
-    return Array.isArray(list) && list.length > 0 ? list : CATALOGUE
-  }, [S])
+    const base = Array.isArray(list) && list.length > 0 ? list : CATALOGUE
+    if (!coachCustomExs.length) return base
+    const seen = new Set(base.map(e => e.id))
+    const extra = coachCustomExs.filter(e => e && e.id && !seen.has(e.id))
+    return [...extra, ...base]
+  }, [S, coachCustomExs])
 
   // Filtered exercises
   const filteredExercises = useMemo(() => {
     let list = fullCatalog
 
-    // 1. Muscle Map Selection filter (highest priority when selected)
-    if (selectedMapMuscle) {
+    // 0. Coach Custom Filter
+    if (selectedMuscleTab === 'coach_custom') {
+      list = list.filter(ex => ex.isCoachExercise || ex.coachId || coachCustomExs.some(c => c.id === ex.id))
+    } else if (selectedMapMuscle) {
+      // 1. Muscle Map Selection filter (highest priority when selected)
       list = list.filter(ex => {
         const m = musclesOf(ex)
         return Boolean(m && m[selectedMapMuscle] > 0)
@@ -175,7 +200,7 @@ export default function BankExercisePickerModal({
       list = [...movers, ...helpers]
     } else if (selectedMuscleTab !== 'all') {
       // 2. Text Tab Filter (when map muscle not explicitly chosen)
-      const tab = MUSCLE_TABS.find(t => t.id === selectedMuscleTab)
+      const tab = dynamicMuscleTabs.find(t => t.id === selectedMuscleTab)
       if (tab) {
         list = list.filter(ex => {
           const bpMatch = tab.bps && tab.bps.includes(ex.bp)
@@ -334,7 +359,7 @@ export default function BankExercisePickerModal({
 
             <span className="h-4 w-[1px] bg-[var(--sep)] shrink-0 mx-0.5" />
 
-            {MUSCLE_TABS.map(tab => {
+            {dynamicMuscleTabs.map(tab => {
               const active = selectedMuscleTab === tab.id && !selectedMapMuscle
               return (
                 <button
@@ -529,6 +554,11 @@ export default function BankExercisePickerModal({
                         {equipText && (
                           <span className="rounded-md bg-[var(--surface)] px-1.5 py-0.5 text-[var(--label-3)] border border-[var(--sep)]">
                             {equipText}
+                          </span>
+                        )}
+                        {(item.isCoachExercise || item.coachId || coachCustomExs.some(c => c.id === item.id)) && (
+                          <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+                            اختصاصی مربی
                           </span>
                         )}
                         {isAlreadyInDay && !isJustAdded && (

@@ -15,9 +15,15 @@ export function useRoutineProgramModal({ program, onClose, onSaved }) {
   const [description, setDescription] = useState(program?.description || '')
   const [difficulty, setDifficulty] = useState(program?.difficulty || 'intermediate')
   const [daysPerWeek, setDaysPerWeek] = useState(program?.daysPerWeek || 3)
+  // Published packs are the public bank; unpublished ones are the admin's private drafts.
+  const [published, setPublished] = useState(program ? program.published !== false : true)
   const [routines, setRoutines] = useState(() => {
+    // Stored plans carry their movements in `ex`; the builder edits `exercises`.
     if (Array.isArray(program?.routines) && program.routines.length > 0) {
-      return JSON.parse(JSON.stringify(program.routines))
+      return JSON.parse(JSON.stringify(program.routines)).map(r => ({
+        ...r,
+        exercises: r.exercises || r.ex || [],
+      }))
     }
     return [
       {
@@ -152,6 +158,7 @@ export function useRoutineProgramModal({ program, onClose, onSaved }) {
         difficulty,
         daysPerWeek: Number(daysPerWeek),
         routines,
+        published,
         active: true,
       }
 
@@ -181,6 +188,8 @@ export function useRoutineProgramModal({ program, onClose, onSaved }) {
     setDifficulty,
     daysPerWeek,
     setDaysPerWeek,
+    published,
+    setPublished,
     routines,
     saving,
     exSearch,

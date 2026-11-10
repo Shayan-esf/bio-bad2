@@ -32,6 +32,7 @@ const CoachChat = lazyDefault(() => import('@views/coaching/CoachChat.jsx'))
 const CoachIntake = lazyDefault(() => import('@views/coaching/CoachIntake.jsx'))
 const CoachProfileView = lazyDefault(() => import('@views/coaching/CoachProfileView.jsx'))
 const CoachCaseStudiesView = lazyDefault(() => import('@views/coaching/CoachCaseStudiesView.jsx'))
+const CoachChallengesView = lazyDefault(() => import('@views/coaching/CoachChallengesView.jsx'))
 const CoachSetup = lazyDefault(() => import('@views/coaching/CoachSetup.jsx'))
 const CoachTraineesView = lazyDefault(() => import('@views/coaching/CoachTraineesView.jsx'))
 const ReferralView = lazyDefault(() => import('@views/referral/ReferralView.jsx'))
@@ -55,6 +56,9 @@ const ArticlesView = lazyDefault(() => import('@domains/articles/components/Arti
 const ArticleDetailView = lazyDefault(() => import('@domains/articles/components/ArticleDetailView.jsx'))
 const ChallengesView = lazyDefault(() => import('@views/challenges/ChallengesView.jsx'))
 const ThirtyDayChallengesView = lazyDefault(() => import('@views/today/ThirtyDayChallengesView.jsx'))
+const VideoCoursesView = lazyDefault(() => import('@views/courses/VideoCoursesView.jsx'))
+const VideoCourseDetailView = lazyDefault(() => import('@views/courses/VideoCourseDetailView.jsx'))
+const CoachVideoCoursesView = lazyDefault(() => import('@views/courses/CoachVideoCoursesView.jsx'))
 const CharacterOnboardingView = lazyDefault(() => import('@views/companion/CharacterOnboardingView.jsx'))
 const NutritionView = lazyDefault(() => import('@views/nutrition/NutritionView.jsx'))
 const NutritionAnalyticsView = lazyDefault(() => import('@views/nutrition/NutritionAnalyticsView.jsx'))
@@ -62,6 +66,7 @@ const DietPlanView = lazyDefault(() => import('@views/nutrition/DietPlanView.jsx
 const CalorieCounterView = lazyDefault(() => import('@views/nutrition/CalorieCounterView.jsx'))
 const HydrationView = lazyDefault(() => import('@views/nutrition/HydrationView.jsx'))
 const CaffeineView = lazyDefault(() => import('@views/nutrition/CaffeineView.jsx'))
+const NotificationsView = lazyDefault(() => import('@views/notifications/NotificationsView.jsx'))
 
 /** Everything behind the sign-in and onboarding gates: one place for the route table. */
 export default function AppRoutes() {
@@ -74,6 +79,7 @@ export default function AppRoutes() {
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/onboarding" element={<OnboardingQuestionnaireView onComplete={goHome} onSkip={goHome} />} />
         <Route path="/home" element={<Home />} />
+        <Route path="/notifications" element={<NotificationsView />} />
         {/* Gym check-in — switched off in Settings, the route falls through to the
             catch-all redirect below. */}
         {checkIn !== false && <Route path="/checkin" element={<CheckIn />} />}
@@ -133,6 +139,8 @@ export default function AppRoutes() {
         <Route path="/recovery" element={<Navigate to="/" replace />} />
         <Route path="/challenges" element={<ChallengesView />} />
         <Route path="/thirty-day-challenges" element={<ThirtyDayChallengesView />} />
+        <Route path="/video-courses" element={<VideoCoursesView />} />
+        <Route path="/video-courses/:id" element={<VideoCourseDetailView />} />
         <Route path="/assistant" element={<AiAssistantView />} />
         <Route path="/ai" element={<Navigate to="/assistant" replace />} />
         <Route path="/marketplace" element={<AddonsMarketplaceView />} />
@@ -150,6 +158,8 @@ export default function AppRoutes() {
         <Route path="/coaches" element={<CoachesListView />} />
         <Route path="/coaches/:id" element={<CoachProfileView />} />
         <Route path="/coaches/:id/case-studies" element={<CoachCaseStudiesView />} />
+        <Route path="/coaches/:id/challenges" element={<CoachChallengesView />} />
+        <Route path="/coaches/:id/courses" element={<CoachVideoCoursesView />} />
         <Route path="/settings/coaches" element={<CoachesListView />} />
         <Route path="/referral" element={<ReferralView />} />
         <Route path="/settings/referral" element={<ReferralView />} />

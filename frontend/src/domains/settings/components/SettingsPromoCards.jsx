@@ -7,7 +7,7 @@ import ReferralGift3dSvg from '@shared/ui/ReferralGift3dSvg.jsx'
 import { SubscriptionGem } from '@domains/subscription/index.js'
 import { activeAddonsCount } from '@domains/addons/lib/addon-store.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { DEFAULT_SUBSCRIPTION, getActivePlanTiers, PLAN_TIERS } from '@domains/subscription/lib/subscription.js'
+import { effectiveSubscription, getActivePlanTiers, PLAN_TIERS } from '@domains/subscription/lib/subscription.js'
 import { Section } from '@shared/ui/controls.jsx'
 
 export function SettingsAccountCard({
@@ -465,7 +465,7 @@ export function SettingsTraineesCard({ canSeeCoachCard, ghostCoach, user, profil
 }
 
 export function SettingsSubscriptionCard({ S, open, lang }) {
-  const sub = S?.subscription || DEFAULT_SUBSCRIPTION
+  const sub = effectiveSubscription(S?.subscription)
   const currentTiers = getActivePlanTiers(S)
   const tier = currentTiers[sub.tier] || currentTiers.plus || PLAN_TIERS.plus
   const daysLeft = sub.daysLeft ?? (sub.tier === 'basic' ? 0 : (sub.isTrial ? 10 : 0))

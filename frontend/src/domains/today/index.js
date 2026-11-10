@@ -19,3 +19,8 @@ export { default as RoutineBankSheet } from './features/trial-program/RoutineBan
 export { default as DietRegimenTodayCard } from './features/diet-regimen/DietRegimenTodayCard.jsx'
 export { default as CalorieTodayCard } from './features/calories/CalorieTodayCard.jsx'
 export { default as TodayChallengesCard } from './features/challenges/TodayChallengesCard.jsx'
+export { TodaySmartEventsBanner } from './features/smart-events/TodaySmartEventsBanner.jsx'
+export { detectTodayEvents } from './features/smart-events/smart-events-detector.js'
+export { default as TodayGoalRingCard } from './features/daily-goals/TodayGoalRingCard.jsx'
+export { default as TodayGoalDetailSheet } from './features/daily-goals/TodayGoalDetailSheet.jsx'
+

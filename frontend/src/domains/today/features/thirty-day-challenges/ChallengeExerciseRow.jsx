@@ -121,13 +121,13 @@ export default function ChallengeExerciseRow({
               </span>
             </div>
 
-            <button
-              type="button"
-              className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--label-3)] group-hover:text-[var(--label)] transition-colors"
-              aria-label="مشاهده جزئیات حرکت"
-            >
-              <span className="text-xs">‹</span>
-            </button>
+            {/* Purely decorative: the whole row already opens the details sheet */}
+            <Icon
+              name="chevronLeft"
+              style={{ fontSize: 14 }}
+              className="text-[var(--label-3)] transition-colors group-hover:text-[var(--label)]"
+              aria-hidden="true"
+            />
           </div>
         ) : (
           /* Edit Mode Controls: Reorder Up/Down & Swap */

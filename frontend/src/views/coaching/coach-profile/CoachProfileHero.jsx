@@ -1,6 +1,6 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { PHOTO_FADE, initialsOf } from './coach-profile-model.js'
+import { PHOTO_FADE, initialsOf, toAsciiDigits } from './coach-profile-model.js'
 
 export function CoachProfileHero({ coach, isFa, isCurrent, pendingHere, actions, heroPhoto, photoBroken, setPhotoBroken, specialtyChips, handleShare }) {
   return <>
@@ -119,7 +119,7 @@ export function CoachProfileHero({ coach, isFa, isCurrent, pendingHere, actions,
                 )}
                 {coach.whatsapp && (
                   <a
-                    href={`https://wa.me/${String(coach.whatsapp).replace(/\D/g, '')}`}
+                    href={`https://wa.me/${toAsciiDigits(coach.whatsapp).replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1 hover:text-emerald-500 transition-colors font-mono"

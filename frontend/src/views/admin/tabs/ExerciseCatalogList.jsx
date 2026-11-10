@@ -3,8 +3,10 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { isCustomEx } from '@domains/exercises/lib/exercises.js'
 import { exerciseNameFor } from '@shared/lib/i18n/i18n-core.js'
 import { t } from '@shared/lib/i18n/i18n.js'
+import { exerciseDetailSheet } from '@app/sheets.jsx'
 import { MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
 import { BODYPART_LABELS, CATEGORY_LABELS, DIFFICULTY_MAP } from '@data/admin/admin-labels.js'
+import { PAGE_CHUNK } from './exercises/useAdminExercises.js'
 
 export default function ExerciseCatalogList({
   filteredList,
@@ -13,6 +15,7 @@ export default function ExerciseCatalogList({
   handleOpenCreate,
   handleOpenEdit,
   handleDelete,
+  handleCopyCoachExercise,
   visibleCount,
   setVisibleCount,
 }) {
@@ -50,13 +53,14 @@ export default function ExerciseCatalogList({
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 14 }}>
             {visibleList.map(ex => {
-              const isAdminEx = adminIds.has(ex.id) || isCustomEx(ex)
+              const isCoachEx = ex.source === 'coach'
+              const isAdminEx = !isCoachEx && (adminIds.has(ex.id) || isCustomEx(ex))
               const faName = ex.nameFa || ex.fa || exerciseNameFor(ex, false)
               const diffInfo = DIFFICULTY_MAP[ex.difficulty] || DIFFICULTY_MAP.intermediate
 
               return (
                 <div
-                  key={ex.id}
+                  key={`${isCoachEx ? 'coach_' : ''}${ex.id}`}
                   style={{
                     padding: 16,
                     borderRadius: 16,
@@ -64,7 +68,7 @@ export default function ExerciseCatalogList({
                     flexDirection: 'column',
                     gap: 12,
                     border: '1px solid',
-                    borderColor: isAdminEx ? '#10b981' : 'var(--sep)',
+                    borderColor: isCoachEx ? '#f59e0b' : isAdminEx ? '#10b981' : 'var(--sep)',
                     background: 'var(--surface)',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
                   }}
@@ -118,6 +122,20 @@ export default function ExerciseCatalogList({
                             اختصاصی ادمین
                           </span>
                         )}
+                        {isCoachEx && (
+                          <span
+                            style={{
+                              fontSize: 10,
+                              padding: '2px 6px',
+                              borderRadius: 6,
+                              background: 'rgba(245, 158, 11, 0.14)',
+                              color: '#b45309',
+                              fontWeight: 800,
+                            }}
+                          >
+                            اختصاصی مربی
+                          </span>
+                        )}
                       </div>
 
                       <div
@@ -151,6 +169,26 @@ export default function ExerciseCatalogList({
 
                   {/* Tags Row */}
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {isCoachEx && ex.coachName && (
+                      <span
+                        style={{
+                          fontSize: 11,
+                          padding: '3px 8px',
+                          borderRadius: 6,
+                          background: 'rgba(245, 158, 11, 0.1)',
+                          color: '#b45309',
+                          border: '1px solid rgba(245, 158, 11, 0.3)',
+                          fontWeight: 700,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                      >
+                        <Icon name="person" size={11} />
+                        {ex.coachName}
+                      </span>
+                    )}
+
                     <span
                       style={{
                         fontSize: 11,
@@ -222,29 +260,56 @@ export default function ExerciseCatalogList({
                       <span>پیش‌نمایش جزئیات</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(ex)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 5,
-                        flex: 1,
-                        padding: '8px 10px',
-                        borderRadius: 8,
-                        background: 'var(--surface-2)',
-                        border: '1px solid var(--sep)',
-                        color: 'var(--label)',
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      <Icon name="pencil" size={14} />
-                      <span>{isAdminEx ? 'ویرایش' : 'شبیه‌سازی'}</span>
-                    </button>
+                    {isCoachEx ? (
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCoachExercise?.(ex)}
+                        title="افزودن یک کپی از این حرکت به کاتالوگ مرکزی"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 5,
+                          flex: 1,
+                          padding: '8px 10px',
+                          borderRadius: 8,
+                          background: 'var(--surface-2)',
+                          border: '1px solid rgba(245, 158, 11, 0.45)',
+                          color: '#b45309',
+                          fontSize: 12,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        <Icon name="plus" size={14} />
+                        <span>کپی به کتابخانه</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(ex)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 5,
+                          flex: 1,
+                          padding: '8px 10px',
+                          borderRadius: 8,
+                          background: 'var(--surface-2)',
+                          border: '1px solid var(--sep)',
+                          color: 'var(--label)',
+                          fontSize: 12,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        <Icon name="pencil" size={14} />
+                        <span>{isAdminEx ? 'ویرایش' : 'شبیه‌سازی'}</span>
+                      </button>
+                    )}
 
                     {isAdminEx && (
                       <button

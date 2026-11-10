@@ -25,6 +25,7 @@ export default function AdminRoutinesTab() {
   const [loading, setLoading] = useState(true)
   const [filterQuery, setFilterQuery] = useState('')
   const [diffFilter, setDiffFilter] = useState('all')
+  const [scopeFilter, setScopeFilter] = useState('all')
 
   const fetchRoutines = async () => {
     try {
@@ -71,6 +72,25 @@ export default function AdminRoutinesTab() {
     })
   }
 
+  const handleTogglePublished = async (prog, e) => {
+    e?.stopPropagation?.()
+    const nextPublished = prog.published === false
+    try {
+      const res = await api('/api/admin/system-routines/status', {
+        method: 'POST',
+        body: JSON.stringify({ id: prog.id, published: nextPublished }),
+      })
+      setRoutines(prev => prev.map(r => (
+        r.id === prog.id ? { ...r, ...(res?.systemRoutine || {}), published: nextPublished } : r
+      )))
+      toast(nextPublished
+        ? 'برنامه عمومی شد و در دسترس مربیان قرار گرفت'
+        : 'برنامه به پیش‌نویس خصوصی ادمین منتقل شد')
+    } catch (err) {
+      toast(err.message || 'خطا در تغییر وضعیت انتشار برنامه')
+    }
+  }
+
   const filtered = useMemo(() => {
     return routines.filter(r => {
       const q = filterQuery.trim().toLowerCase()
@@ -78,9 +98,11 @@ export default function AdminRoutinesTab() {
         return false
       }
       if (diffFilter !== 'all' && r.difficulty !== diffFilter) return false
+      if (scopeFilter === 'public' && r.published === false) return false
+      if (scopeFilter === 'private' && r.published !== false) return false
       return true
     })
-  }, [routines, filterQuery, diffFilter])
+  }, [routines, filterQuery, diffFilter, scopeFilter])
 
   return (
     <div className="adm-tab-pane" style={{ direction: 'rtl' }}>
@@ -110,7 +132,7 @@ export default function AdminRoutinesTab() {
             </span>
           </div>
           <div style={{ fontSize: 12, color: 'var(--label-3)', marginTop: 4 }}>
-            مدیریت برنامه‌های تمرینی پیش‌فرض سیستم برای بارگذاری در بخش برنامه هفتگی کاربران (Starter Plans)
+            پک‌های عمومی برای مربیان در دسترس‌اند؛ پک‌های خصوصی فقط پیش‌نویس همین پنل‌اند
           </div>
         </div>
 
@@ -145,6 +167,33 @@ export default function AdminRoutinesTab() {
         marginBottom: 16,
         flexWrap: 'wrap',
       }}>
+        <div style={{ display: 'inline-flex', gap: 4, padding: 3, borderRadius: 11, background: 'var(--surface-2)', border: '1px solid var(--sep)' }}>
+          {[
+            { id: 'all', label: `همه (${toPersianDigits(routines.length)})` },
+            { id: 'public', label: `موارد عمومی ادمین (${toPersianDigits(routines.filter(r => r.published !== false).length)})` },
+            { id: 'private', label: `پکیج‌های خصوصی ادمین (${toPersianDigits(routines.filter(r => r.published === false).length)})` },
+          ].map(chip => (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => setScopeFilter(chip.id)}
+              style={{
+                padding: '6px 10px',
+                borderRadius: 8,
+                border: 'none',
+                background: scopeFilter === chip.id ? 'var(--surface)' : 'transparent',
+                color: scopeFilter === chip.id ? 'var(--label)' : 'var(--label-3)',
+                fontSize: 11.5,
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: scopeFilter === chip.id ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
+              }}
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+
         <div style={{ flex: 1, minWidth: 200 }}>
           <input
             type="text"
@@ -203,7 +252,7 @@ export default function AdminRoutinesTab() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
           {filtered.map(p => {
             const diffInfo = DIFFICULTY_MAP[p.difficulty] || DIFFICULTY_MAP.intermediate
-            const totalExercises = (p.routines || []).reduce((acc, r) => acc + (r.exercises || []).length, 0)
+            const totalExercises = (p.routines || []).reduce((acc, r) => acc + (r.exercises || r.ex || []).length, 0)
 
             return (
               <div
@@ -230,16 +279,28 @@ export default function AdminRoutinesTab() {
                     )}
                   </div>
 
-                  <span style={{
-                    padding: '3px 8px',
-                    borderRadius: 6,
-                    fontSize: 11,
-                    fontWeight: 800,
-                    background: diffInfo.bg,
-                    color: diffInfo.color,
-                  }}>
-                    {diffInfo.label}
-                  </span>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+                    <span style={{
+                      padding: '3px 8px',
+                      borderRadius: 6,
+                      fontSize: 11,
+                      fontWeight: 800,
+                      background: diffInfo.bg,
+                      color: diffInfo.color,
+                    }}>
+                      {diffInfo.label}
+                    </span>
+                    <span style={{
+                      padding: '3px 8px',
+                      borderRadius: 6,
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      background: p.published === false ? 'var(--surface-3)' : 'color-mix(in srgb, var(--acc) 12%, transparent)',
+                      color: p.published === false ? 'var(--label-3)' : 'var(--acc)',
+                    }}>
+                      {p.published === false ? 'پیش‌نویس خصوصی' : 'منتشرشده عمومی'}
+                    </span>
+                  </div>
                 </div>
 
                 {p.description && (
@@ -285,7 +346,7 @@ export default function AdminRoutinesTab() {
                         }}
                       >
                         <span style={{ fontWeight: 600 }}>• {r.name}</span>
-                        <span style={{ color: 'var(--label-3)' }}>{toPersianDigits((r.exercises || []).length)} حرکت</span>
+                        <span style={{ color: 'var(--label-3)' }}>{toPersianDigits((r.exercises || r.ex || []).length)} حرکت</span>
                       </div>
                     ))}
                   </div>
@@ -301,6 +362,23 @@ export default function AdminRoutinesTab() {
                   paddingTop: 10,
                   borderTop: '1px solid var(--sep)',
                 }}>
+                  <button
+                    type="button"
+                    onClick={e => handleTogglePublished(p, e)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: 8,
+                      background: 'var(--surface)',
+                      border: '1px solid var(--sep)',
+                      color: 'var(--label-2)',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {p.published === false ? 'انتشار عمومی' : 'خصوصی‌سازی'}
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => openProgramModal(p)}

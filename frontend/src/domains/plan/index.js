@@ -13,5 +13,5 @@ export { default as TextToRoutineTab } from './components/text-parser/TextToRout
 export { default as TextToRoutineSheet } from './components/text-parser/TextToRoutineSheet.jsx'
 export { default as PlanRoutineUpdateNudgeCard } from './components/PlanRoutineUpdateNudgeCard.jsx'
 export { default as PlanPromoSlider } from './components/PlanPromoSlider.jsx'
-export { DEFAULT_PLAN_BANNERS, BANNER_GRADIENTS, mergePlanBanners } from './lib/plan-banners-data.js'
+export { DEFAULT_PLAN_BANNERS, BANNER_GRADIENTS, mergePlanBanners, mergeBanners } from './lib/plan-banners-data.js'
 export { default as QueueRow } from './components/QueueRow.jsx'

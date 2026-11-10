@@ -289,4 +289,35 @@ describe('streak-calc (Session Continuity & Weekly Target)', () => {
     expect(res.isThisMonthDone).toBe(true)
     expect(res.streakMonths).toBe(2)
   })
+
+  it('freezes a missed planned session (e.g. Saturday) even if subsequent session (Sunday) was logged without explicit dayPlan', () => {
+    // Week schedule: Saturday (6), Sunday (0), Tuesday (2), Thursday (4)
+    const S = {
+      weekStart: 6, // Week starts on Saturday (default in Persian)
+      week: {
+        '6': ['routine-sat'],
+        '0': ['routine-sun'],
+      },
+      routines: [
+        { id: 'routine-sat', name: 'Saturday Routine' },
+        { id: 'routine-sun', name: 'Sunday Routine' },
+      ],
+      workouts: [
+        { d: '2026-11-08' }, // Sunday session done
+      ],
+      // dayPlan is intentionally undefined to verify standard un-overridden plan
+    }
+
+    // Today is Monday 2026-11-09. Saturday was 2026-11-07 (missed).
+    const res = calculateTargetStreak({
+      S,
+      today: new Date('2026-11-09T12:00:00Z'),
+      plannedPerWeek: 4,
+    })
+
+    expect(res.frozenDays).toContain('2026-11-07')
+    expect(res.freezesUsedThisMonth).toBe(1)
+    expect(res.freezesRemainingThisMonth).toBe(1)
+    expect(res.sessionStreak).toBeGreaterThanOrEqual(1)
+  })
 })

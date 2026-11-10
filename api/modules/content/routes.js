@@ -84,7 +84,11 @@ export function contentRoutes({
     },
 
     'GET /api/plan-banners': async (req, res) => {
-      json(res, 200, { ok: true, banners: db.planBanners || null });
+      const placement = new URL(req.url, 'http://x').searchParams.get('placement');
+      const banners = placement === 'coaches' || placement === 'catalog'
+        ? (db.pageBanners && db.pageBanners[placement]) || null
+        : db.planBanners || null;
+      json(res, 200, { ok: true, banners });
     },
 
   };

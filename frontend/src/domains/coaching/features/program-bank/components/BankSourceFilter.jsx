@@ -6,6 +6,7 @@ const fa = toPersianDigits
 const ACCENTS = {
   emerald: 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/25',
   violet: 'bg-violet-600 text-white shadow-sm shadow-violet-600/25',
+  indigo: 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25',
 }
 
 const OPTIONS = [

@@ -13,6 +13,8 @@ import { adminContentRoutes } from './content.js';
 import { adminThirtyDayChallengesRoutes } from './thirty-day-challenges.js';
 import { adminExercisesRoutes } from './exercises.js';
 import { adminWorkoutsRoutes } from './workouts.js';
+import { adminProgramBundlesRoutes } from './program-bundles.js';
+import { adminVideoCoursesRoutes } from './video-courses.js';
 
 export function adminRoutes(ctx) {
   return {
@@ -28,5 +30,7 @@ export function adminRoutes(ctx) {
     ...adminThirtyDayChallengesRoutes(ctx),
     ...adminExercisesRoutes(ctx),
     ...adminWorkoutsRoutes(ctx),
+    ...adminProgramBundlesRoutes(ctx),
+    ...adminVideoCoursesRoutes(ctx),
   };
 }

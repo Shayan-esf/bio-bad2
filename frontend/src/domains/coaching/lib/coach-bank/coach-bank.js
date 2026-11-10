@@ -4,7 +4,7 @@
  * payload is kept in exactly the shape the existing appliers consume, so no adapter layer sits
  * between the bank and a trainee's plan. */
 
-export const COACH_BANK_KINDS = ['workout', 'diet', 'supplement', 'food']
+export const COACH_BANK_KINDS = ['workout', 'diet', 'supplement', 'food', 'exercise', 'bundle']
 
 export const COACH_BANK_MIGRATED_FLAG = 'biopad_coach_bank_migrated_v1'
 

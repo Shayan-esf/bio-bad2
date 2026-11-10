@@ -5,7 +5,7 @@
  * boot only proves the case the current switches make — PASSWORD_LOGIN and MEDIA_UPLOADS both off
  * would hide two factories here. So this test reads the source, resolves every factory regardless of
  * the flags, and asks the same question: does the bag answer every name, and is any name carried for
- * nobody? `adminRoutes(ctx)` takes the bag whole, so its twelve tables are read from their own files.
+ * nobody? `adminRoutes(ctx)` takes the bag whole, so its tables are read from their own files.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -90,7 +90,7 @@ test('no bag key is carried for a factory that never asks for it', async () => {
   }
   assert.deepEqual(wholeBag, ['adminRoutes'], 'a second factory takes the bag whole — the dead-key sweep below cannot see through it')
   const admin = await adminTableNames()
-  assert.equal(admin.files, 12, 'modules/admin/index.js no longer merges twelve tables')
+  assert.equal(admin.files, 14, 'modules/admin/index.js no longer merges fourteen tables')
   for (const name of admin.names) used.add(name)
   assert.deepEqual([...bagKeys()].filter(k => !used.has(k)).sort(), [], 'routeDeps carries a name nobody destructures')
 })

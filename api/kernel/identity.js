@@ -27,7 +27,7 @@ export function createIdentity({
       badge: 'Content Manager',
       color: '#0284c7',
       description: 'مدیریت بانک و کاتالوگ حرکات، برنامه‌های تمرینی، مقالات علمی و بنرهای اطلاع‌رسانی',
-      permissions: ['overview', 'exercises', 'routines', 'articles', 'thirty_day_challenges', 'announcements', 'changelog'],
+      permissions: ['overview', 'exercises', 'routines', 'bundles', 'program_bank', 'articles', 'thirty_day_challenges', 'video_courses', 'announcements', 'changelog'],
       canEdit: true,
       canDelete: false,
       canManageAdmins: false,
@@ -96,6 +96,8 @@ export function createIdentity({
     if (!requiredSection) return true;
     const perms = Array.isArray(user.adminPermissions) ? user.adminPermissions : [];
     if (requiredSection === 'changelog' && perms.includes('announcements')) return true;
+    // Bundles are composed from the program desk; an operator trusted with the packs can build them.
+    if (requiredSection === 'bundles' && perms.includes('routines')) return true;
     return perms.includes('*') || perms.includes(requiredSection);
   }
 

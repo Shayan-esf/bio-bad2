@@ -26,6 +26,10 @@ export const PERSIAN_WEEKDAYS_MEDIUM = [
 
 export const toPersianDigits = n => String(n ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])
 
+export const toAsciiDigits = value => String(value ?? '')
+  .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+
 /**
  * Converts a JS Date or ISO string into Persian Solar Hijri components
  */

@@ -34,13 +34,18 @@ export default function ProgramBankGroup({
   badgeTone = 'amber',
   count = 0,
   action = null,
+  bare = false,
   children,
 }) {
   const tone = TONES[badgeTone] || TONES.amber
 
   return (
-    <section className="space-y-3 rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-2.5 sm:p-3.5 shadow-xs">
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--sep)]/70 pb-3">
+    <section className={bare ? 'space-y-3' : 'space-y-3 rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-2.5 sm:p-3.5 shadow-xs'}>
+      <div
+        className={`flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${
+          bare ? '' : 'border-b border-[var(--sep)]/70 pb-3'
+        }`}
+      >
         <div className="flex items-start sm:items-center gap-3">
           <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-2xl ${tone.iconBg}`}>
             <Icon name={icon} size={18} />
@@ -74,7 +79,7 @@ export default function ProgramBankGroup({
         )}
       </div>
 
-      <div className="pt-1">
+      <div className={bare ? '' : 'pt-1'}>
         {children}
       </div>
     </section>

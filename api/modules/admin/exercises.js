@@ -3,18 +3,98 @@
 
 import { atomicWrite } from '../../durable.js';
 
+/* A coach's own movements live in that coach's synced document (`S.trainer.bank`, one record per
+   exercise), not in `db.exercises`. The admin catalogue lists them for discovery and filtering but
+   keeps them read-only: the record belongs to the coach's state, so editing from here would mean
+   writing into another user's document. */
+const COACH_BP_ALIASES = { arms: 'upper arms', legs: 'upper legs', core: 'waist' };
+
+function collectCoachExercises({ DATA, db, fs, readStateCached, text }) {
+  let uids;
+  try {
+    uids = fs.readdirSync(DATA)
+      .filter(name => /^state-[a-zA-Z0-9_-]+\.json$/.test(name))
+      .map(name => name.slice(6, -5));
+  } catch {
+    return { coachExercises: [], coachCatalog: [] };
+  }
+
+  const users = db.users || [];
+  const profiles = db.coaches || [];
+  const coachExercises = [];
+  const coachCatalog = [];
+
+  for (const uid of uids) {
+    const bank = readStateCached(uid)?.trainer?.bank;
+    if (!Array.isArray(bank)) continue;
+    const items = bank.filter(item => item && item.kind === 'exercise' && item.payload && (item.payload.id || item.id));
+    if (!items.length) continue;
+
+    const user = users.find(u => u.id === uid);
+    const profile = profiles.find(c => c.userId === uid || (user?.coachId && c.id === user.coachId));
+    const coachName = text(profile?.name || user?.name || '').trim() || 'مربی بدون نام';
+    const coachId = profile?.id || user?.coachId || null;
+
+    for (const item of items) {
+      const p = item.payload || {};
+      const rawBp = text(p.bp).trim().toLowerCase();
+      const mediaUrl = text(p.media?.url || p.gifUrl || '').trim();
+      const showsAsImage = /^data:image\//i.test(mediaUrl) || /\.(png|jpe?g|webp|gif|svg)(?:[?#]|$)/i.test(mediaUrl);
+      const cues = Array.isArray(p.cues) ? p.cues : (Array.isArray(p.cues?.fa) ? p.cues.fa : []);
+      coachExercises.push({
+        id: text(p.id || item.id).trim(),
+        // The catalogue card shows `n` in the English line and `nameFa` as the title; a coach
+        // payload stores the Persian name in both `name` and `n`, with `nameEn` beside it.
+        n: text(p.nameEn || p.n || p.name).trim(),
+        nameFa: text(p.name || p.n || '').trim(),
+        nameEn: text(p.nameEn || '').trim(),
+        bp: COACH_BP_ALIASES[rawBp] || rawBp,
+        eq: text(p.eq).trim().toLowerCase(),
+        cat: text(p.cat).trim().toLowerCase(),
+        tg: text(p.tg || (Array.isArray(p.primaries) ? p.primaries[0] : '')).trim().toLowerCase(),
+        primaries: Array.isArray(p.primaries) ? p.primaries : [],
+        secondaries: Array.isArray(p.secondaries) ? p.secondaries : [],
+        difficulty: text(p.difficulty || 'intermediate').trim().toLowerCase(),
+        desc: text(p.desc || p.description || '').trim(),
+        instructions: Array.isArray(p.instructions) ? p.instructions : cues,
+        tempo: text(p.tempo || '').trim(),
+        rest: Number(p.rest) || 60,
+        img: showsAsImage ? mediaUrl : '',
+        gif: mediaUrl,
+        media: p.media || (mediaUrl ? { url: mediaUrl, kind: 'gif' } : undefined),
+        source: 'coach',
+        isCoachBank: true,
+        coachId,
+        coachUid: uid,
+        coachName,
+        createdAt: item.createdAt || null,
+        updatedAt: item.updatedAt || null,
+      });
+    }
+
+    coachCatalog.push({ uid, coachId, name: coachName, count: items.length });
+  }
+
+  coachExercises.sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
+  coachCatalog.sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+  return { coachExercises, coachCatalog };
+}
+
 export function adminExercisesRoutes({
-  EXERCISE_MEDIA_DIR, audit, crypto, db,
-  json, path, readBody, requireAdmin, saveDb,
+  DATA, EXERCISE_MEDIA_DIR, audit, crypto, db, fs,
+  json, path, readBody, readStateCached, requireAdmin, saveDb,
   text
 }) {
   return {
     'GET /api/admin/exercises': async (req, res) => {
       if (!requireAdmin(req, res)) return;
       db.exercises = db.exercises || [];
+      const { coachExercises, coachCatalog } = collectCoachExercises({ DATA, db, fs, readStateCached, text });
       json(res, 200, {
         exercises: db.exercises,
         totalCount: db.exercises.length,
+        coachExercises,
+        coachCatalog,
       });
     },
 

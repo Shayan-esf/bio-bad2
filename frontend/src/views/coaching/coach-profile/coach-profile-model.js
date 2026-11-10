@@ -49,7 +49,7 @@ export function socialLinks(coach, isFa) {
       key: 'whatsapp',
       icon: 'whatsapp',
       label: isFa ? 'واتس‌اپ' : 'WhatsApp',
-      href: `https://wa.me/${String(coach.whatsapp).replace(/\D/g, '')}`,
+      href: `https://wa.me/${toAsciiDigits(coach.whatsapp).replace(/\D/g, '')}`,
       tone: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
     },
     coach.bale && {

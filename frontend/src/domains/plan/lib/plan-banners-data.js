@@ -62,6 +62,36 @@ export const BANNER_GRADIENTS = {
     glow: 'rgba(168, 85, 247, 0.35)',
     label: 'بنفش و سرخابی',
   },
+  sunset: {
+    bg: 'from-orange-600 via-amber-600 to-stone-800',
+    border: 'border-amber-400/30',
+    badge: 'bg-amber-500/25 text-amber-100 border-amber-400/30',
+    btn: 'bg-white text-amber-950 hover:bg-amber-50 shadow-amber-950/20',
+    accent: 'text-amber-200',
+    dot: 'bg-amber-400',
+    glow: 'rgba(217, 119, 6, 0.38)',
+    label: 'نارنجی و سنگی',
+  },
+  ember: {
+    bg: 'from-amber-600 via-orange-700 to-stone-900',
+    border: 'border-amber-400/30',
+    badge: 'bg-amber-500/25 text-amber-100 border-amber-400/30',
+    btn: 'bg-white text-amber-950 hover:bg-amber-50 shadow-amber-950/20',
+    accent: 'text-amber-200',
+    dot: 'bg-amber-400',
+    glow: 'rgba(180, 83, 9, 0.4)',
+    label: 'کهربایی و دودی',
+  },
+  dusk: {
+    bg: 'from-stone-800 via-amber-900 to-orange-900',
+    border: 'border-stone-400/30',
+    badge: 'bg-stone-500/25 text-stone-100 border-stone-400/30',
+    btn: 'bg-white text-stone-950 hover:bg-stone-50 shadow-stone-950/20',
+    accent: 'text-stone-200',
+    dot: 'bg-amber-400',
+    glow: 'rgba(68, 64, 60, 0.45)',
+    label: 'دودی و کهربایی',
+  },
 }
 
 export const DEFAULT_PLAN_BANNERS = {
@@ -96,6 +126,19 @@ export const DEFAULT_PLAN_BANNERS = {
       grad: 'amber',
     },
     {
+      id: 'video_challenges',
+      active: true,
+      tag: 'چالش‌های ویدیویی بیوپاد',
+      badge: 'آماده شروع',
+      title: 'چالش‌های ویدیویی آماده‌ست',
+      subtitle: 'همراه ویدیوهای آموزشی قدم‌به‌قدم تمرین کن؛ از فهرست کارت‌های آموزش ویدیویی، دوره متناسب با هدف و سطح خودت را انتخاب کن.',
+      ctaText: 'مشاهده آموزش‌های ویدیویی',
+      ctaAction: 'route',
+      ctaTarget: '/video-courses',
+      icon: 'video',
+      grad: 'blue',
+    },
+    {
       id: 'starter_ready_plans',
       active: true,
       tag: 'بانک برنامه‌های استاندارد',
@@ -113,22 +156,26 @@ export const DEFAULT_PLAN_BANNERS = {
 
 const clean = val => (typeof val === 'string' ? val.trim() : '')
 
-export function mergePlanBanners(stored) {
+export function mergeBanners(defaults, stored) {
+  const config = defaults || DEFAULT_PLAN_BANNERS
   if (!stored || typeof stored !== 'object') {
-    return { ...DEFAULT_PLAN_BANNERS }
+    return { ...config }
   }
 
-  const rawSlides = Array.isArray(stored.slides) ? stored.slides : DEFAULT_PLAN_BANNERS.slides
+  const rawSlides = Array.isArray(stored.slides) ? stored.slides : config.slides
   const slides = rawSlides.map((slide, idx) => {
     const s = slide || {}
     const gradKey = s.grad && BANNER_GRADIENTS[s.grad] ? s.grad : 'indigo'
     return {
       id: clean(s.id) || `slide_${idx + 1}`,
       active: s.active !== false,
-      tag: clean(s.tag) || 'ویژه',
+      tag: clean(s.tag),
+      tagEn: clean(s.tagEn),
       badge: clean(s.badge),
       title: clean(s.title) || 'برنامه تمرینی بیوپاد',
+      titleEn: clean(s.titleEn),
       subtitle: clean(s.subtitle) || '',
+      subtitleEn: clean(s.subtitleEn),
       ctaText: clean(s.ctaText) || 'مشاهده بیشتر',
       ctaAction: ['route', 'starter_plans', 'external_url'].includes(s.ctaAction) ? s.ctaAction : 'route',
       ctaTarget: clean(s.ctaTarget),
@@ -142,6 +189,10 @@ export function mergePlanBanners(stored) {
     enabled: stored.enabled !== false,
     autoPlay: stored.autoPlay !== false,
     interval: Number(stored.interval) > 1000 ? Number(stored.interval) : 6500,
-    slides: slides.length > 0 ? slides : DEFAULT_PLAN_BANNERS.slides,
+    slides: slides.length > 0 ? slides : config.slides,
   }
+}
+
+export function mergePlanBanners(stored) {
+  return mergeBanners(DEFAULT_PLAN_BANNERS, stored)
 }

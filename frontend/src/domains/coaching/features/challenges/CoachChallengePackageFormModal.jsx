@@ -1,0 +1,628 @@
+import React, { useMemo, useState } from 'react'
+import Icon from '@shared/ui/Icon.jsx'
+import { api } from '@shared/api/api.js'
+import { useUI } from '@store/ui/useUI.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { formatToman } from '@domains/coaching/lib/format.js'
+
+const CATEGORIES = [
+  { value: 'fat_loss', label: 'چربی‌سوزی و کات', color: '#f59e0b' },
+  { value: 'core', label: 'فرم‌دهی شکم و پهلو', color: '#10b981' },
+  { value: 'hypertrophy', label: 'حجم و هایپرتروفی', color: '#06b6d4' },
+  { value: 'lower_body', label: 'پایین‌تنه و سرینی', color: '#a855f7' },
+  { value: 'calisthenics', label: 'کالیستنیکس و وزن بدن', color: '#f43f5e' },
+  { value: 'general', label: 'عمومی', color: '#64748b' },
+]
+
+const BADGE_TONES = [
+  { value: 'amber', label: 'کهربایی' },
+  { value: 'emerald', label: 'زمردی' },
+  { value: 'cyan', label: 'فیروزه‌ای' },
+  { value: 'purple', label: 'بنفش' },
+  { value: 'rose', label: 'گل‌گونه' },
+]
+
+const MAX_MEDIA_BYTES = 12 * 1024 * 1024
+const URL_PATTERN = /^(https?:\/\/[^\s]+|\/[^\s]*)$/i
+const PRICE_MAX = 500000000
+
+const fieldClass =
+  'w-full rounded-xl border border-[var(--border)] bg-[var(--surface-sunken)] px-3.5 py-2.5 text-xs font-bold text-[var(--label)] outline-hidden transition-colors focus:border-[var(--accent)]'
+
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩'
+
+function toLatinDigits(value) {
+  return String(value ?? '')
+    .replace(/[۰-۹]/g, digit => String(FA_DIGITS.indexOf(digit)))
+    .replace(/[٠-٩]/g, digit => String(AR_DIGITS.indexOf(digit)))
+}
+
+function digitsOnly(value) {
+  return toLatinDigits(value).replace(/[^\d]/g, '')
+}
+
+function FieldError({ message }) {
+  if (!message) return null
+  return <p className="m-0 mt-1 text-[10.5px] font-bold text-rose-600 dark:text-rose-400">{message}</p>
+}
+
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('خواندن فایل ناموفق بود'))
+    reader.readAsDataURL(file)
+  })
+}
+
+function splitList(raw, separator = /[,،\n]/) {
+  return String(raw || '')
+    .split(separator)
+    .map(part => part.trim())
+    .filter(Boolean)
+}
+
+export default function CoachChallengePackageFormModal({
+  coach,
+  submission = null,
+  seed = null,
+  seedKind = 'preset',
+  onClose,
+  onSaved,
+}) {
+  const toast = useUI(s => s.toast)
+  const source = submission || seed
+  const [form, setForm] = useState(() => ({
+    title: source?.title || '',
+    subtitle: source?.subtitle || '',
+    category: source?.category || 'fat_loss',
+    categoryLabel: source?.categoryLabel || 'چربی‌سوزی و کات',
+    level: source?.level || 'متوسط',
+    daysPerWeek: source?.daysPerWeek ?? 4,
+    sessionMinutes: source?.sessionMinutes ?? 35,
+    equipment: source?.equipment || '',
+    price: source?.price ?? '',
+    image: source?.image || '',
+    gif: source?.gif || '',
+    videoUrl: source?.videoUrl || '',
+    badge: source?.badge || 'پیشنهاد مربی',
+    badgeTone: source?.badgeTone || 'cyan',
+    accentColor: source?.accentColor || '#f59e0b',
+    gradient: source?.gradient || '',
+    tags: Array.isArray(source?.tags) ? source.tags.join('، ') : '',
+    highlights: Array.isArray(source?.highlights) ? source.highlights.join('\n') : '',
+  }))
+  const [uploading, setUploading] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [errors, setErrors] = useState({})
+
+  const set = (key, value) => {
+    setForm(prev => ({ ...prev, [key]: value }))
+    setErrors(prev => {
+      if (!prev[key]) return prev
+      const next = { ...prev }
+      delete next[key]
+      return next
+    })
+  }
+
+  const setNumber = (key, value, maxLength) => {
+    set(key, digitsOnly(value).slice(0, maxLength))
+  }
+
+  const validateForm = () => {
+    const next = {}
+    const title = form.title.trim()
+    const subtitle = form.subtitle.trim()
+    const categoryLabel = form.categoryLabel.trim()
+    const level = form.level.trim()
+    const equipment = form.equipment.trim()
+    const badge = form.badge.trim()
+    const image = form.image.trim()
+    const gif = form.gif.trim()
+    const videoUrl = form.videoUrl.trim()
+    const days = digitsOnly(form.daysPerWeek)
+    const minutes = digitsOnly(form.sessionMinutes)
+    const price = digitsOnly(form.price)
+
+    if (!title) next.title = 'عنوان پکیج الزامی است'
+    else if (title.length < 3) next.title = 'عنوان باید حداقل ۳ کاراکتر باشد'
+    else if (title.length > 150) next.title = 'عنوان حداکثر ۱۵۰ کاراکتر است'
+
+    if (subtitle.length > 300) next.subtitle = 'توضیح کوتاه حداکثر ۳۰۰ کاراکتر است'
+    if (categoryLabel.length > 60) next.categoryLabel = 'برچسب دسته حداکثر ۶۰ کاراکتر است'
+    if (level.length > 60) next.level = 'سطح دشواری حداکثر ۶۰ کاراکتر است'
+    if (equipment.length > 120) next.equipment = 'تجهیزات حداکثر ۱۲۰ کاراکتر است'
+    if (badge.length > 40) next.badge = 'برچسب کارت حداکثر ۴۰ کاراکتر است'
+
+    if (!days || Number(days) < 1 || Number(days) > 7) next.daysPerWeek = 'عدد بین ۱ تا ۷ وارد کنید'
+    if (!minutes || Number(minutes) < 5 || Number(minutes) > 180) next.sessionMinutes = 'عدد بین ۵ تا ۱۸۰ وارد کنید'
+    if (price && Number(price) > PRICE_MAX) next.price = 'قیمت بیش از حد مجاز است'
+
+    if (!gif && !image) next.image = 'یک گیف اختصاصی یا تصویر کاور بگذارید'
+    else if (image && (!URL_PATTERN.test(image) || image.length > 500)) next.image = 'آدرس تصویر معتبر نیست'
+    if (gif && (!URL_PATTERN.test(gif) || gif.length > 500)) next.gif = 'آدرس گیف معتبر نیست'
+    if (videoUrl && (!URL_PATTERN.test(videoUrl) || videoUrl.length > 500)) next.videoUrl = 'آدرس ویدیو معتبر نیست'
+
+    const tagList = splitList(form.tags)
+    if (tagList.length > 12) next.tags = 'حداکثر ۱۲ برچسب مجاز است'
+    else if (tagList.some(tag => tag.length > 30)) next.tags = 'هر برچسب حداکثر ۳۰ کاراکتر است'
+
+    const highlightList = splitList(form.highlights, /\n+/)
+    if (highlightList.length > 12) next.highlights = 'حداکثر ۱۲ سرفصل مجاز است'
+    else if (highlightList.some(item => item.length > 160)) next.highlights = 'هر سرفصل حداکثر ۱۶۰ کاراکتر است'
+
+    return next
+  }
+
+  const livePrice = useMemo(() => {
+    const value = Number(form.price)
+    return Number.isFinite(value) && value > 0 ? value : 0
+  }, [form.price])
+
+  const handleUpload = async (file, kind) => {
+    if (!file) return
+    if (file.size > MAX_MEDIA_BYTES) {
+      toast('حجم فایل باید کمتر از ۱۲ مگابایت باشد')
+      return
+    }
+    if (kind === 'gif' && !['image/gif', 'image/webp'].includes(file.type)) {
+      toast('برای گیف فقط فایل GIF یا WebP مجاز است')
+      return
+    }
+    if (kind === 'image' && !file.type.startsWith('image/')) {
+      toast('فایل انتخاب‌شده تصویر نیست')
+      return
+    }
+    setUploading(kind)
+    try {
+      const data = await readAsDataUrl(file)
+      const res = await api('/api/coach/media/upload', {
+        method: 'POST',
+        body: JSON.stringify({ data, name: file.name || `challenge_${kind}` }),
+      })
+      if (!res?.url) throw new Error('آپلود انجام نشد')
+      set(kind, res.url)
+      toast(kind === 'gif' ? 'گیف اختصاصی آپلود شد' : 'تصویر کاور آپلود شد')
+    } catch (err) {
+      toast(err.message || 'خطا در آپلود فایل')
+    } finally {
+      setUploading('')
+    }
+  }
+
+  const handleSubmit = async event => {
+    event.preventDefault()
+    const validation = validateForm()
+    setErrors(validation)
+    if (Object.keys(validation).length > 0) {
+      toast('لطفاً فیلدهای مشخص‌شده را اصلاح کنید')
+      return
+    }
+    if (!coach?.id) {
+      toast('پروفایل مربی پیدا نشد؛ دوباره وارد شوید')
+      return
+    }
+
+    try {
+      setSaving(true)
+      const category = CATEGORIES.find(item => item.value === form.category)
+      await api('/api/coach/thirty-day-challenges/submit', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: submission?.id || undefined,
+          coachId: coach.id,
+          userId: coach.userId || undefined,
+          title: form.title.trim(),
+          subtitle: form.subtitle.trim(),
+          category: form.category,
+          categoryLabel: form.categoryLabel.trim() || category?.label || 'چالش ۳۰ روزه',
+          level: form.level.trim(),
+          daysPerWeek: Number(digitsOnly(form.daysPerWeek)) || 4,
+          sessionMinutes: Number(digitsOnly(form.sessionMinutes)) || 30,
+          equipment: form.equipment.trim(),
+          price: Math.max(0, Math.round(Number(digitsOnly(form.price)) || 0)),
+          image: form.image.trim(),
+          gif: form.gif.trim(),
+          videoUrl: form.videoUrl.trim(),
+          badge: form.badge.trim(),
+          badgeTone: form.badgeTone,
+          accentColor: form.accentColor,
+          gradient: form.gradient.trim(),
+          tags: splitList(form.tags),
+          highlights: splitList(form.highlights, /\n+/),
+        }),
+      })
+
+      toast(submission
+        ? 'تغییرات ذخیره و برای تایید ادمین ارسال شد'
+        : 'چالش برای بررسی ادمین ارسال شد؛ پس از تایید در کاتالوگ منتشر می‌شود')
+      onSaved?.()
+      onClose?.()
+    } catch (err) {
+      toast(err.message || 'خطا در ثبت چالش')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[150] flex flex-col bg-[var(--surface)] text-start sm:items-center sm:justify-center sm:bg-black/60 sm:p-4"
+      dir="rtl"
+      onClick={onClose}
+    >
+      <div
+        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--surface)] shadow-2xl sm:h-auto sm:max-h-[min(92vh,calc(100dvh-24px))] sm:w-[min(94vw,640px)] sm:rounded-[26px] sm:border sm:border-[var(--border)]"
+        onClick={event => event.stopPropagation()}
+      >
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-2)] px-4 pb-3.5 pt-[max(14px,env(safe-area-inset-top))] sm:py-3.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+            <Icon name="trophy" size={19} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="m-0 truncate text-sm font-black text-[var(--label)]">
+              {submission
+                ? 'ویرایش و ارسال مجدد پکیج'
+                : seed
+                  ? seedKind === 'duplicate'
+                    ? 'ساخت نسخه جدید پکیج'
+                    : 'ساخت پکیج از قالب آماده'
+                  : 'ساخت پکیج چالش ۳۰ روزه'}
+            </h2>
+            <p className="m-0 mt-0.5 truncate text-[10.5px] font-bold text-[var(--label-3)]">
+              {seed && !submission ? 'مشخصات و قیمت را متناسب با خودت تغییر بده' : 'برنامه، قیمت و گیف اختصاصی خودت را بساز'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="بستن"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-3)] text-[var(--label-2)] hover:opacity-80"
+        >
+          <Icon name="xmark" size={16} />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="flex-1 space-y-3.5 overflow-y-auto p-4 pb-[calc(16px+env(safe-area-inset-bottom))] sm:pb-4">
+        {seed && !submission && seedKind !== 'duplicate' && (
+          <div className="flex items-start gap-2 rounded-xl border border-indigo-500/25 bg-indigo-500/8 px-3 py-2.5">
+            <Icon name="crown" size={14} className="mt-0.5 shrink-0 text-indigo-500" />
+            <p className="m-0 text-[10.5px] font-bold leading-relaxed text-[var(--label-2)]">
+              این پکیج از قالب آماده «{seed.title}» شروع شده؛ مشخصات، گیف و قیمت را متناسب با خودت تغییر بده.
+            </p>
+          </div>
+        )}
+
+        <div>
+          <label className="mb-1 block text-[11px] font-black text-[var(--label)]">عنوان پکیج چالش *</label>
+          <input
+            type="text"
+            value={form.title}
+            onChange={event => set('title', event.target.value)}
+            placeholder="مثال: چالش ۳۰ روزه تراش سیکس‌پک با کوچ اختصاصی"
+            maxLength={150}
+            aria-invalid={Boolean(errors.title)}
+            className={`${fieldClass} ${errors.title ? 'border-rose-500/60' : ''}`}
+          />
+          <FieldError message={errors.title} />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-[11px] font-black text-[var(--label)]">توضیح کوتاه</label>
+          <input
+            type="text"
+            value={form.subtitle}
+            onChange={event => set('subtitle', event.target.value)}
+            placeholder="هدف این پکیج و سبک تمرینش را یک خطی بنویس"
+            maxLength={300}
+            aria-invalid={Boolean(errors.subtitle)}
+            className={`${fieldClass} ${errors.subtitle ? 'border-rose-500/60' : ''}`}
+          />
+          <FieldError message={errors.subtitle} />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-[11px] font-black text-[var(--label)]">دسته برنامه</label>
+          <div className="grid grid-cols-2 gap-2">
+            {CATEGORIES.map(item => {
+              const active = form.category === item.value
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setForm(prev => ({
+                    ...prev,
+                    category: item.value,
+                    categoryLabel: item.label,
+                    accentColor: item.color,
+                  }))}
+                  className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[11px] font-black transition-colors ${
+                    active
+                      ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
+                      : 'border-[var(--border)] bg-[var(--surface-sunken)] text-[var(--label-2)]'
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full" style={{ background: item.color }} />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">سطح دشواری</label>
+            <input
+              type="text"
+              value={form.level}
+              onChange={event => set('level', event.target.value)}
+              placeholder="مبتدی تا پیشرفته"
+              maxLength={60}
+              aria-invalid={Boolean(errors.level)}
+              className={`${fieldClass} ${errors.level ? 'border-rose-500/60' : ''}`}
+            />
+            <FieldError message={errors.level} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">تجهیزات</label>
+            <input
+              type="text"
+              value={form.equipment}
+              onChange={event => set('equipment', event.target.value)}
+              placeholder="دمبل و وزن بدن"
+              maxLength={120}
+              aria-invalid={Boolean(errors.equipment)}
+              className={`${fieldClass} ${errors.equipment ? 'border-rose-500/60' : ''}`}
+            />
+            <FieldError message={errors.equipment} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">روز در هفته</label>
+            <input
+              type="text"
+              dir="ltr"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={1}
+              value={form.daysPerWeek}
+              onChange={event => setNumber('daysPerWeek', event.target.value, 1)}
+              aria-invalid={Boolean(errors.daysPerWeek)}
+              className={`${fieldClass} ${errors.daysPerWeek ? 'border-rose-500/60' : ''}`}
+            />
+            <FieldError message={errors.daysPerWeek} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">دقیقه هر جلسه</label>
+            <input
+              type="text"
+              dir="ltr"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={3}
+              value={form.sessionMinutes}
+              onChange={event => setNumber('sessionMinutes', event.target.value, 3)}
+              aria-invalid={Boolean(errors.sessionMinutes)}
+              className={`${fieldClass} ${errors.sessionMinutes ? 'border-rose-500/60' : ''}`}
+            />
+            <FieldError message={errors.sessionMinutes} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">قیمت پکیج (تومان)</label>
+            <input
+              type="text"
+              dir="ltr"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={12}
+              placeholder="0"
+              value={form.price}
+              onChange={event => setNumber('price', event.target.value, 12)}
+              aria-invalid={Boolean(errors.price)}
+              className={`${fieldClass} ${errors.price ? 'border-rose-500/60' : ''}`}
+            />
+            <FieldError message={errors.price} />
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-amber-500/25 bg-amber-500/8 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <Icon name="video" size={14} style={{ color: '#d97706' }} />
+              <span className="text-[11.5px] font-black text-[var(--label)]">گیف اختصاصی چالش</span>
+            </div>
+            <span className="text-[10px] font-bold text-[var(--label-3)]">حداکثر ۱۲ مگابایت</span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+              {form.gif ? (
+                <img src={form.gif} alt="گیف اختصاصی چالش" className="h-full w-full object-cover" />
+              ) : (
+                <Icon name="image" size={22} className="text-[var(--label-3)]" />
+              )}
+            </div>
+
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <label className={`inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--label)] px-3 py-2 text-[11px] font-black text-[var(--surface)] ${uploading ? 'opacity-60' : ''}`}>
+                <Icon name="camera" size={14} />
+                <span>{uploading === 'gif' ? 'در حال آپلود...' : form.gif ? 'تعویض گیف' : 'آپلود گیف'}</span>
+                <input
+                  type="file"
+                  accept="image/gif,image/webp"
+                  className="hidden"
+                  disabled={Boolean(uploading)}
+                  onChange={event => {
+                    handleUpload(event.target.files?.[0], 'gif')
+                    event.target.value = ''
+                  }}
+                />
+              </label>
+              {form.gif && (
+                <button
+                  type="button"
+                  onClick={() => set('gif', '')}
+                  className="w-fit text-[10.5px] font-bold text-rose-600 dark:text-rose-400"
+                >
+                  حذف گیف
+                </button>
+              )}
+              <span className="text-[10px] leading-relaxed text-[var(--label-3)]">
+                این گیف در صفحه چالش و کارت پکیج به شاگردان نشان داده می‌شود.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-[11px] font-black text-[var(--label)]">تصویر کاور (اختیاری)</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="url"
+              dir="ltr"
+              value={form.image}
+              onChange={event => set('image', event.target.value)}
+              placeholder="https://..."
+              maxLength={500}
+              aria-invalid={Boolean(errors.image)}
+              className={`${fieldClass} font-mono text-[11px] ${errors.image ? 'border-rose-500/60' : ''}`}
+            />
+            <label className="flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2.5 text-[10.5px] font-black text-[var(--label-2)]">
+              <Icon name="camera" size={13} />
+              <span>{uploading === 'image' ? '...' : 'انتخاب'}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={Boolean(uploading)}
+                onChange={event => {
+                  handleUpload(event.target.files?.[0], 'image')
+                  event.target.value = ''
+                }}
+              />
+            </label>
+          </div>
+          <FieldError message={errors.image || errors.gif} />
+          <p className="mt-1 text-[10px] text-[var(--label-3)]">
+            اگر کاور نگذاری، همان گیف به‌عنوان کاور کارت استفاده می‌شود.
+          </p>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-[11px] font-black text-[var(--label)]">ویدیو معرفی چالش (اختیاری)</label>
+          <input
+            type="url"
+            dir="ltr"
+            value={form.videoUrl}
+            onChange={event => set('videoUrl', event.target.value)}
+            placeholder="https://.../challenge-intro.mp4"
+            maxLength={500}
+            aria-invalid={Boolean(errors.videoUrl)}
+            className={`${fieldClass} font-mono text-[11px] ${errors.videoUrl ? 'border-rose-500/60' : ''}`}
+          />
+          <FieldError message={errors.videoUrl} />
+          <p className="mt-1 text-[10px] text-[var(--label-3)]">
+            بالای صفحه معرفی چالش پخش می‌شود؛ اگر خالی باشد، تصویر کاور به‌عنوان بنر نمایش داده می‌شود.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">برچسب روی کارت</label>
+            <input
+              type="text"
+              value={form.badge}
+              onChange={event => set('badge', event.target.value)}
+              placeholder="پیشنهاد مربی"
+              maxLength={40}
+              aria-invalid={Boolean(errors.badge)}
+              className={`${fieldClass} ${errors.badge ? 'border-rose-500/60' : ''}`}
+            />
+            <FieldError message={errors.badge} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">رنگ برچسب</label>
+            <select
+              value={form.badgeTone}
+              onChange={event => set('badgeTone', event.target.value)}
+              className={fieldClass}
+            >
+              {BADGE_TONES.map(tone => (
+                <option key={tone.value} value={tone.value}>{tone.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-[11px] font-black text-[var(--label)]">سرفصل‌های برنامه (هر خط یک مورد)</label>
+          <textarea
+            rows={3}
+            value={form.highlights}
+            onChange={event => set('highlights', event.target.value)}
+            placeholder={'۴ جلسه در هفته با تمرکز بر چربی‌سوزی\nپایش هفتگی و اصلاح برنامه توسط مربی'}
+            aria-invalid={Boolean(errors.highlights)}
+            className={`${fieldClass} resize-y leading-relaxed ${errors.highlights ? 'border-rose-500/60' : ''}`}
+          />
+          <FieldError message={errors.highlights} />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-[11px] font-black text-[var(--label)]">برچسب‌ها (با ویرگول جدا کن)</label>
+          <input
+            type="text"
+            value={form.tags}
+            onChange={event => set('tags', event.target.value)}
+            placeholder="HIIT، شکم و پهلو، کات"
+            aria-invalid={Boolean(errors.tags)}
+            className={`${fieldClass} ${errors.tags ? 'border-rose-500/60' : ''}`}
+          />
+          <FieldError message={errors.tags} />
+        </div>
+
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5">
+          <div className="min-w-0">
+            <div className="text-[11px] font-black text-[var(--label)]">درآمد پکیج</div>
+            <div className="mt-0.5 text-[10px] font-bold text-[var(--label-3)]">
+              {livePrice > 0
+                ? `${formatToman(livePrice)} تومان برای هر شاگرد`
+                : 'قیمت صفر یعنی نمایش رایگان در کاتالوگ'}
+            </div>
+          </div>
+          <span className="rounded-full bg-emerald-500/12 px-2.5 py-1 text-[10.5px] font-black text-emerald-700 dark:text-emerald-300">
+            {toPersianDigits(30)} روزه
+          </span>
+        </div>
+
+        <div className="rounded-xl border border-sky-500/20 bg-sky-500/8 px-3 py-2.5 text-[10.5px] leading-relaxed text-sky-800 dark:text-sky-300">
+          پس از ارسال، ادمین پکیج را بررسی می‌کند. با تایید، کارت چالش در کاتالوگ «چالش‌های ۳۰ روزه» و صفحه امروز منتشر می‌شود.
+        </div>
+
+        <div className="flex items-center gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] py-2.5 text-xs font-black text-[var(--label)]"
+          >
+            انصراف
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex-[2] rounded-xl bg-[var(--accent)] py-2.5 text-xs font-black text-[var(--on-acc)] shadow-md disabled:opacity-60"
+          >
+            {saving ? 'در حال ارسال...' : submission ? 'ذخیره و ارسال مجدد' : 'ارسال برای تایید ادمین'}
+          </button>
+        </div>
+      </form>
+      </div>
+    </div>
+  )
+}

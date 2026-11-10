@@ -152,8 +152,20 @@ export function healCustomEx(list) {
   })
   return changed ? out : list
 }
-// Full searchable catalogue — customs first, then server catalogue additions, then built-in.
-export const allExercises = st => [...(st?.customEx || []), ...serverExercises, ...CATALOGUE]
+export const coachExercisesOf = st => {
+  const bank = st?.trainer?.bank
+  if (!Array.isArray(bank)) return []
+  return bank.filter(item => item?.kind === 'exercise' && item?.payload?.id).map(item => item.payload)
+}
+
+// Full searchable catalogue — customs first, coach exercises, then server catalogue additions, then built-in.
+export const allExercises = st => [
+  ...(st?.customEx || []),
+  ...coachExercisesOf(st),
+  ...(Array.isArray(st?.coachExercises) ? st.coachExercises : []),
+  ...serverExercises,
+  ...CATALOGUE,
+]
 
 function searchableText(value) {
   if (Array.isArray(value)) return value.map(searchableText).join(' ')

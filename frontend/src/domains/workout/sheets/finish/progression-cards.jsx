@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { EXIDX } from '@domains/exercises/lib/exercises.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { t, exerciseNameFor, exerciseNameClass, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
@@ -19,11 +20,17 @@ export function setsLine(sets, unit) {
 
 export const TREND = { 1: ['arrowUp', 'var(--green)'], 0: ['minus', 'var(--text-2)'], [-1]: ['arrowDown', 'var(--orange)'] }
 
+const COMPARE_ROWS = 3
+
 export function LastAndNext({ st, w }) {
+  const [open, setOpen] = useState(false)
   const rows = finishCompare(st, w)
   if (!rows.length) return null
   const isFa = baseLang(getLang()) === 'fa'
   const nextWord = { up: t('step up'), hold: t('same again'), down: t('lighter'), deload: t('deload') }
+  // Same reasoning as the exercises list: a full routine repeats every name twice on this
+  // sheet, so the comparison opens on the three that changed the plan.
+  const shown = open ? rows : rows.slice(0, COMPARE_ROWS)
   return (
     <div className="finish-card finish-progression-card">
       <div className="finish-card-header">
@@ -38,7 +45,7 @@ export function LastAndNext({ st, w }) {
         </div>
       </div>
       <div className="finish-compare-list">
-        {rows.map(row => {
+        {shown.map(row => {
           const ex = EXIDX[row.id]
           const tr = row.trend == null ? null : TREND[row.trend]
           return (
@@ -87,6 +94,21 @@ export function LastAndNext({ st, w }) {
           )
         })}
       </div>
+      {rows.length > COMPARE_ROWS && (
+        <button
+          type="button"
+          className="finish-more-btn"
+          onClick={() => setOpen(v => !v)}
+          aria-expanded={open}
+        >
+          <Icon name={open ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 12 }} />
+          <span>
+            {open
+              ? (isFa ? 'نمایش کمتر' : 'Show less')
+              : (isFa ? `${toPersianDigits(rows.length - COMPARE_ROWS)} حرکت دیگر` : `${rows.length - COMPARE_ROWS} more exercises`)}
+          </span>
+        </button>
+      )}
     </div>
   )
 }

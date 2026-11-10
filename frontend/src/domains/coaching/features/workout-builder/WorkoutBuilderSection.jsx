@@ -6,6 +6,8 @@ import Icon from '@shared/ui/Icon.jsx'
 import { Button } from '@shared/ui/controls.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { EXIDX } from '../../../exercises/lib/exercises.js'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
+import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import { PERIODIZATION_PHASES } from './constants/periodization.js'
 import PeriodizationHeaderCard from './components/PeriodizationHeaderCard.jsx'
 import ExerciseBuilderRow from './components/ExerciseBuilderRow.jsx'
@@ -85,7 +87,7 @@ export default function WorkoutBuilderSection({
   const focusRing =
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--amber)]'
   const dayChipClass = active =>
-    `inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-[12px] font-black transition-colors ${focusRing} ${
+    `inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-[12px] font-black transition-colors ${focusRing} ${
       active
         ? 'border-[var(--amber)] bg-[var(--surface)] text-[var(--label)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
         : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] active:bg-[var(--surface-3)]'
@@ -176,58 +178,100 @@ export default function WorkoutBuilderSection({
         planCautionCount={planCautionCount}
       />
 
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduce ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="coach-card flex flex-col gap-3"
+      <DossierCard
+        icon="dumbbell"
+        tone="amber"
+        delay={0.04}
+        title={currentDay ? currentDay.title : 'ساختار برنامه تمرینی'}
+        subtitle={
+          currentDay
+            ? `عضلات هدف: ${currentDay.targetMuscles}`
+            : 'جلسات، حرکات، ست و تکرار برنامه را بسازید و برای شاگرد ارسال کنید.'
+        }
+        status={
+          currentDay && workoutDays.length > 1 ? (
+            <StatusPill>
+              جلسه {toPersianDigits(activeIdx + 1)} از {toPersianDigits(workoutDays.length)}
+            </StatusPill>
+          ) : null
+        }
+        actions={
+          currentDay ? (
+            <div className="flex w-full items-center gap-2 min-[480px]:w-auto">
+              <motion.button
+                type="button"
+                onClick={onOpenAddExerciseModal}
+                whileTap={reduce ? undefined : { scale: 0.96 }}
+                className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--amber)] px-3.5 text-[12.5px] font-black text-[#20160a] shadow-[0_10px_24px_-18px_rgba(0,0,0,0.6)] transition-[filter] active:brightness-95 min-[480px]:flex-none ${focusRing}`}
+              >
+                <Icon name="plus" size={13} />
+                <span>افزودن حرکت</span>
+              </motion.button>
+
+              {workoutDays.length > 1 && (
+                <motion.button
+                  type="button"
+                  onClick={() => onRemoveWorkoutDay(activeIdx)}
+                  whileTap={reduce ? undefined : { scale: 0.92 }}
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--sep)] bg-transparent text-[var(--label-3)] active:bg-[var(--surface-2)] ${focusRing}`}
+                  title="حذف این جلسه"
+                  aria-label={`حذف جلسه ${currentDay.title}`}
+                >
+                  <Icon name="trash" size={15} />
+                </motion.button>
+              )}
+            </div>
+          ) : null
+        }
       >
         {/* Days navigation */}
-        <div className="border-b border-[var(--sep)] pb-2.5">
-          <div className="dossier-rail" role="group" aria-label="جلسه‌های این برنامه">
-            {workoutDays.map((day, idx) => (
-              <motion.button
-                key={day.dayId || idx}
-                type="button"
-                onClick={() => setActiveDayIdx(idx)}
-                aria-current={activeIdx === idx ? 'page' : undefined}
-                whileTap={reduce ? undefined : { scale: 0.95 }}
-                animate={reduce ? undefined : { scale: activeIdx === idx ? 1.03 : 1 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                className={dayChipClass(activeIdx === idx)}
-                style={
-                  activeIdx === idx
-                    ? {
-                        background: 'color-mix(in srgb, var(--amber) 14%, var(--surface))',
-                        borderColor: 'color-mix(in srgb, var(--amber) 50%, var(--sep))',
-                      }
-                    : undefined
-                }
-              >
-                <span>{day.title}</span>
-                <span
-                  className={`grid h-4 min-w-4 place-items-center rounded-md px-1 text-[10px] font-black ${
+        {workoutDays.length > 0 && (
+          <div className="border-b border-[var(--sep)] pb-2.5">
+            <div className="dossier-rail" role="group" aria-label="جلسه‌های این برنامه">
+              {workoutDays.map((day, idx) => (
+                <motion.button
+                  key={day.dayId || idx}
+                  type="button"
+                  onClick={() => setActiveDayIdx(idx)}
+                  aria-current={activeIdx === idx ? 'page' : undefined}
+                  whileTap={reduce ? undefined : { scale: 0.95 }}
+                  animate={reduce ? undefined : { scale: activeIdx === idx ? 1.03 : 1 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                  className={dayChipClass(activeIdx === idx)}
+                  style={
                     activeIdx === idx
-                      ? 'bg-[var(--amber)] text-[#20160a]'
-                      : 'bg-[var(--surface-3)] text-[var(--label-3)]'
-                  }`}
+                      ? {
+                          background: 'color-mix(in srgb, var(--amber) 14%, var(--surface))',
+                          borderColor: 'color-mix(in srgb, var(--amber) 50%, var(--sep))',
+                        }
+                      : undefined
+                  }
                 >
-                  {toPersianDigits((day.exercises || []).length)}
-                </span>
-              </motion.button>
-            ))}
+                  <span>{day.title}</span>
+                  <span
+                    className={`grid h-4 min-w-4 place-items-center rounded-md px-1 text-[10px] font-black ${
+                      activeIdx === idx
+                        ? 'bg-[var(--amber)] text-[#20160a]'
+                        : 'bg-[var(--surface-3)] text-[var(--label-3)]'
+                    }`}
+                  >
+                    {toPersianDigits((day.exercises || []).length)}
+                  </span>
+                </motion.button>
+              ))}
 
-            <motion.button
-              type="button"
-              onClick={onAddWorkoutDay}
-              whileTap={reduce ? undefined : { scale: 0.95 }}
-              className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-dashed border-[var(--sep)] bg-transparent px-3 text-[12px] font-black text-[var(--label-2)] active:bg-[var(--surface-2)] ${focusRing}`}
-            >
-              <Icon name="plus" size={13} />
-              <span>جلسه جدید</span>
-            </motion.button>
+              <motion.button
+                type="button"
+                onClick={onAddWorkoutDay}
+                whileTap={reduce ? undefined : { scale: 0.95 }}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-dashed border-[var(--sep)] bg-transparent px-3 text-[12px] font-black text-[var(--label-2)] active:bg-[var(--surface-2)] ${focusRing}`}
+              >
+                <Icon name="plus" size={13} />
+                <span>جلسه جدید</span>
+              </motion.button>
+            </div>
           </div>
-        </div>
+        )}
 
         {currentDay ? (
           <motion.div
@@ -235,45 +279,8 @@ export default function WorkoutBuilderSection({
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduce ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-3"
+            className="flex min-w-0 flex-col gap-3"
           >
-            <div className="flex flex-wrap items-start justify-between gap-2.5">
-              <div className="min-w-0 flex-1 basis-[180px]">
-                <h3 className="m-0 break-words text-[14px] font-black leading-6 text-[var(--label)]">
-                  {currentDay.title}
-                </h3>
-                <p className="m-0 mt-0.5 break-words text-[11.5px] font-bold leading-6 text-[var(--label-3)]">
-                  عضلات هدف: {currentDay.targetMuscles}
-                </p>
-              </div>
-
-              <div className="flex w-full items-center gap-2 min-[480px]:w-auto">
-                <motion.button
-                  type="button"
-                  onClick={onOpenAddExerciseModal}
-                  whileTap={reduce ? undefined : { scale: 0.96 }}
-                  className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--amber)] px-3.5 text-[12.5px] font-black text-[#20160a] shadow-[0_10px_24px_-18px_rgba(0,0,0,0.6)] transition-[filter] active:brightness-95 min-[480px]:flex-none ${focusRing}`}
-                >
-                  <Icon name="plus" size={13} />
-                  <span>افزودن حرکت</span>
-                </motion.button>
-
-                {workoutDays.length > 1 && (
-                  <motion.button
-                    type="button"
-                    onClick={() => onRemoveWorkoutDay(activeIdx)}
-                    whileTap={reduce ? undefined : { scale: 0.92 }}
-                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--sep)] bg-transparent text-[var(--label-3)] active:bg-[var(--surface-2)] ${focusRing}`}
-                    title="حذف این جلسه"
-                    aria-label={`حذف جلسه ${currentDay.title}`}
-                  >
-                    <Icon name="trash" size={15} />
-                  </motion.button>
-                )}
-              </div>
-            </div>
-
-            
             {exercises.length > 0 ? (
               <div className="flex flex-col gap-2 min-[768px]:gap-0">
                 <AnimatePresence initial={false}>
@@ -402,7 +409,7 @@ export default function WorkoutBuilderSection({
             </div>
           </motion.div>
         )}
-      </motion.div>
+      </DossierCard>
     </div>
   )
 }

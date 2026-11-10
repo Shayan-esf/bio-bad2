@@ -25,6 +25,8 @@ describe('coach panel navigation metadata', () => {
       'students',
       'classes',
       'requests',
+      'challenge_studio',
+      'video_studio',
       'workout_bank',
       'diet_bank',
       'supplement_bank',

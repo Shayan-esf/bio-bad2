@@ -176,6 +176,37 @@ export function SettingsRoot({
             lang={lang}
           />
 
+          {/* Quick links to screens that have no tab of their own */}
+          <Section title={lang === 'fa' ? 'دسترسی سریع' : 'Quick access'}>
+            <Row
+              icon="dumbbell"
+              iconTint="#EA580C"
+              title={lang === 'fa' ? 'شروع تمرین' : 'Start a workout'}
+              subtitle={lang === 'fa' ? 'تمرین امروز یا جلسهٔ نیمه‌کاره را ادامه بده' : "Start today's session or continue one in progress"}
+              accessory="chevron"
+              onClick={() => nav('/workout')}
+              className="sp-root-row"
+            />
+            <Row
+              icon="trophy"
+              iconTint="#F59E0B"
+              title={lang === 'fa' ? 'چالش‌ها' : 'Challenges'}
+              subtitle={lang === 'fa' ? 'چالش‌های ۳۰ روزه و برنامه‌های تحول' : '30-day challenges and transformation plans'}
+              accessory="chevron"
+              onClick={() => nav('/thirty-day-challenges')}
+              className="sp-root-row"
+            />
+            <Row
+              icon="video"
+              iconTint="var(--purple)"
+              title={lang === 'fa' ? 'دوره‌های ویدیویی' : 'Video courses'}
+              subtitle={lang === 'fa' ? 'آموزش‌های ویدیویی بیوپاد و مربی‌ها؛ رایگان یا خرید تک‌دوره' : 'Video lessons from BioPad and coaches, free or single purchase'}
+              accessory="chevron"
+              onClick={() => nav('/video-courses')}
+              className="sp-root-row"
+            />
+          </Section>
+
           {/* Add-ons & Marketplace Card */}
           <SettingsAddonsCard
             S={S}

@@ -7,6 +7,8 @@ export const COACH_PAGES = [
   'diet_bank',
   'supplement_bank',
   'bundles_compare',
+  'challenge_studio',
+  'video_studio',
   'dossier',
 ]
 
@@ -21,6 +23,8 @@ export const PAGE_TITLES = {
   diet_bank: 'بانک رژیم',
   supplement_bank: 'بانک مکمل',
   bundles_compare: 'پکیج ۳۶۰ و مقایسه',
+  challenge_studio: 'پکیج و چالش ۳۰ روزه',
+  video_studio: 'استودیو دوره ویدیویی',
   dossier: 'پرونده شاگرد',
 }
 
@@ -44,6 +48,8 @@ export const NAV_GROUPS = [
       { page: 'students', label: 'شاگردان', icon: 'users' },
       { page: 'classes', label: 'کلاس‌ها', icon: 'dumbbell' },
       { page: 'requests', label: 'درخواست‌ها', icon: 'bell' },
+      { page: 'challenge_studio', label: 'پکیج و چالش ۳۰ روزه', icon: 'trophy' },
+      { page: 'video_studio', label: 'استودیو دوره ویدیویی', icon: 'video' },
     ],
   },
   {

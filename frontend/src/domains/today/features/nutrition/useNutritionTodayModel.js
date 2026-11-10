@@ -103,8 +103,40 @@ export function useNutritionTodayModel({ S, iso }) {
   // tile stretches across the row instead, with room for its own detail.
   const oddExtra = totalExtra === 1
 
+  // Determine whether the athlete has configured their protein / supplement goals
+  const hasConfiguredTargets = Boolean(
+    targets?.configured ||
+    targets?.isSet ||
+    S?.goals?.habits?.dailyProteinG != null ||
+    (targets?.customSupplements && targets.customSupplements.length > 0) ||
+    allActiveSupplements.length > 0 ||
+    (targets?.activeMedicalSupplements && targets.activeMedicalSupplements.length > 0) ||
+    (targets?.mode && targets.mode !== 'smart') ||
+    (targets?.proteinPerKg && targets.proteinPerKg !== 2.0) ||
+    (targets?.manualProtein && targets.manualProtein !== 160) ||
+    (targets?.creatineTarget && targets.creatineTarget !== 5)
+  )
+
+  const hasLoggedIntake = useMemo(() => {
+    if (proteinConsumed > 0 || creatineConsumed > 0 || vitaminsTakenCount > 0 || effectiveTakenSupplements > 0) {
+      return true
+    }
+    const logs = S?.nutrition?.logs
+    if (!logs || typeof logs !== 'object') return false
+    return Object.values(logs).some(log =>
+      (log?.protein && log.protein > 0) ||
+      (log?.creatine && log.creatine > 0) ||
+      (Array.isArray(log?.entries) && log.entries.length > 0) ||
+      (Array.isArray(log?.vitamins) && log.vitamins.length > 0) ||
+      (Array.isArray(log?.medicalSupplements) && log.medicalSupplements.length > 0)
+    )
+  }, [proteinConsumed, creatineConsumed, vitaminsTakenCount, effectiveTakenSupplements, S?.nutrition?.logs])
+
+  const hasNutritionGoal = hasConfiguredTargets || hasLoggedIntake
+
   return {
     isFa,
+    hasNutritionGoal,
     targetProtein,
     targetCreatine,
     activeVitamins,

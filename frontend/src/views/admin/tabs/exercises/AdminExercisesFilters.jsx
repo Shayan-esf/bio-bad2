@@ -6,7 +6,7 @@ import { ALL_EQUIPMENT } from '@domains/exercises/lib/equipment.js'
 import { BODYPART_LABELS, CATEGORY_LABELS } from '@data/admin/admin-labels.js'
 import { CustomSelect } from '../AdminExerciseFormBits.jsx'
 
-export function AdminExercisesFilters({ search, setSearch, sourceFilter, setSourceFilter, bodyPartFilter, setBodyPartFilter, equipmentFilter, setEquipmentFilter, categoryFilter, setCategoryFilter, combinedList, adminExercises, visibleList, filteredList }) {
+export function AdminExercisesFilters({ search, setSearch, sourceFilter, setSourceFilter, coachFilter, setCoachFilter, bodyPartFilter, setBodyPartFilter, equipmentFilter, setEquipmentFilter, categoryFilter, setCategoryFilter, combinedList, adminExercises, coachExercises, coachCatalog, visibleList, filteredList }) {
   return <>
       {/* 2. Filters & Search Bar */}
       <div
@@ -86,6 +86,7 @@ export function AdminExercisesFilters({ search, setSearch, sourceFilter, setSour
               {[
                 { id: 'all', label: `همه (${toPersianDigits(combinedList.length)})` },
                 { id: 'custom', label: `اختصاصی ادمین (${toPersianDigits(adminExercises.length)})` },
+                ...(coachExercises.length ? [{ id: 'coach', label: `اختصاصی مربی‌ها (${toPersianDigits(coachExercises.length)})` }] : []),
                 { id: 'builtin', label: 'پیش‌فرض' },
               ].map(s => {
                 const on = sourceFilter === s.id
@@ -149,13 +150,27 @@ export function AdminExercisesFilters({ search, setSearch, sourceFilter, setSour
               />
             </div>
 
-            {(bodyPartFilter !== 'all' || equipmentFilter !== 'all' || categoryFilter !== 'all' || search) && (
+            {coachCatalog.length > 0 && (
+              <div style={{ minWidth: 170 }}>
+                <CustomSelect
+                  value={coachFilter}
+                  onChange={e => setCoachFilter(e.target.value)}
+                  options={[
+                    { value: 'all', label: `همه مربی‌ها (${toPersianDigits(coachCatalog.length)})` },
+                    ...coachCatalog.map(c => ({ value: c.uid, label: `${c.name} (${toPersianDigits(c.count)})` })),
+                  ]}
+                />
+              </div>
+            )}
+
+            {(bodyPartFilter !== 'all' || equipmentFilter !== 'all' || categoryFilter !== 'all' || coachFilter !== 'all' || search) && (
               <button
                 type="button"
                 onClick={() => {
                   setBodyPartFilter('all')
                   setEquipmentFilter('all')
                   setCategoryFilter('all')
+                  setCoachFilter('all')
                   setSearch('')
                 }}
                 style={{

@@ -5,7 +5,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { best1RM, formulaOf } from '../../../workout/lib/progression/onerm.js'
 import { calculate1RMProgress } from '../../../goals/lib/goals-model.js'
-import { goalSheet } from '@app/sheets.jsx'
+import { goalHubSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
@@ -61,7 +61,7 @@ export default function StrengthTargetCard() {
 
         <button
           type="button"
-          onClick={() => goalSheet()}
+          onClick={() => goalHubSheet({ initialTab: 'strength' })}
           className="px-3 py-1.5 rounded-xl text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-all shrink-0 active:scale-95"
         >
           تعیین رکورد هدف
@@ -92,7 +92,7 @@ export default function StrengthTargetCard() {
 
         <button
           type="button"
-          onClick={() => goalSheet()}
+          onClick={() => goalHubSheet({ initialTab: 'strength' })}
           className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-all flex items-center gap-1 active:scale-95"
         >
           <Icon name="edit" size={12} />

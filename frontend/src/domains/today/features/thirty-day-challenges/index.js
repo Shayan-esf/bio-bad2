@@ -1,6 +1,7 @@
 export { default as ThirtyDayChallengesSection } from './ThirtyDayChallengesSection.jsx'
 export { default as ThirtyDayChallengeDetailView } from './ThirtyDayChallengeDetailView.jsx'
-export { default as ThirtyDayChallengePreviewModal } from './ThirtyDayChallengePreviewModal.jsx'
+export { default as ThirtyDayChallengePresentation } from './ThirtyDayChallengePresentation.jsx'
+export { default as ThirtyDayChallengeFlow } from './ThirtyDayChallengeFlow.jsx'
 export { default as ChallengeWorkoutSettingsSheet } from './ChallengeWorkoutSettingsSheet.jsx'
 export { default as ChallengeExerciseRow } from './ChallengeExerciseRow.jsx'
 export { default as ChallengeGordolMascot } from './ChallengeGordolMascot.jsx'

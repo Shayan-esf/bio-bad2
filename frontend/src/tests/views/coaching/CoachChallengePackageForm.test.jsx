@@ -1,0 +1,112 @@
+// @vitest-environment happy-dom
+// The package form used to rely on native number inputs. On a phone the price field is typed
+// with Persian digits, type=number rejected them, and step=10000 flagged perfectly valid prices.
+// The fields are text-backed now, digits are normalised, and every rule reports inline.
+import React, { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import CoachChallengePackageFormModal from '../../../domains/coaching/features/challenges/CoachChallengePackageFormModal.jsx'
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+const mocks = vi.hoisted(() => ({ toast: vi.fn(), api: vi.fn(() => Promise.resolve({ ok: true })) }))
+
+vi.mock('@store/ui/useUI.js', () => {
+  const snap = { toast: mocks.toast }
+  const useUI = selector => (selector ? selector(snap) : snap)
+  useUI.getState = () => snap
+  return { useUI }
+})
+vi.mock('@shared/api/api.js', () => ({ api: mocks.api }))
+
+const mounted = []
+async function mount(el) {
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+  const root = createRoot(host)
+  mounted.push(root)
+  await act(async () => root.render(el))
+  return host
+}
+
+afterEach(() => {
+  for (const root of mounted.splice(0)) act(() => root.unmount())
+  document.body.innerHTML = ''
+  mocks.toast.mockClear()
+  mocks.api.mockClear()
+})
+
+const inputs = host => [...host.querySelectorAll('input')]
+const byPlaceholder = (host, text) => inputs(host).find(input => (input.getAttribute('placeholder') || '').includes(text))
+const change = async (input, value) => {
+  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+  await act(async () => {
+    setter.call(input, value)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+}
+
+describe('CoachChallengePackageFormModal fields', () => {
+  it('accepts Persian digits in the price field instead of rejecting them', async () => {
+    const host = await mount(<CoachChallengePackageFormModal coach={{ id: 'c1', name: 'مربی' }} onClose={vi.fn()} onSaved={vi.fn()} />)
+
+    const price = byPlaceholder(host, '0')
+    expect(price.getAttribute('type')).toBe('text')
+    expect(price.hasAttribute('step')).toBe(false)
+
+    await change(price, '۳۵۰۰۰۰')
+    expect(price.value).toBe('350000')
+
+    await change(price, '350,000')
+    expect(price.value).toBe('350000')
+  })
+
+  it('reports invalid fields inline and never posts them', async () => {
+    const host = await mount(<CoachChallengePackageFormModal coach={{ id: 'c1', name: 'مربی' }} onClose={vi.fn()} onSaved={vi.fn()} />)
+
+    const form = host.querySelector('form')
+    await act(async () => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+
+    expect(host.textContent).toContain('عنوان پکیج الزامی است')
+    expect(host.textContent).toContain('یک گیف اختصاصی یا تصویر کاور بگذارید')
+    expect(mocks.api).not.toHaveBeenCalled()
+  })
+
+  it('rejects out-of-range numbers with a field message', async () => {
+    const host = await mount(<CoachChallengePackageFormModal coach={{ id: 'c1', name: 'مربی' }} onClose={vi.fn()} onSaved={vi.fn()} />)
+
+    const numeric = inputs(host).filter(input => input.getAttribute('inputmode') === 'numeric')
+    // order: days/week, minutes, price
+    await change(numeric[0], '9')
+    await change(numeric[1], '3')
+    await change(numeric[2], '350000')
+
+    await act(async () => {
+      host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+
+    expect(host.textContent).toContain('عدد بین ۱ تا ۷ وارد کنید')
+    expect(host.textContent).toContain('عدد بین ۵ تا ۱۸۰ وارد کنید')
+    expect(mocks.api).not.toHaveBeenCalled()
+  })
+
+  it('keeps a valid price as a number in the submitted payload', async () => {
+    const host = await mount(<CoachChallengePackageFormModal coach={{ id: 'c1', name: 'مربی' }} onClose={vi.fn()} onSaved={vi.fn()} />)
+
+    await change(byPlaceholder(host, 'مثال: چالش'), 'چالش ۳۰ روزه تست')
+    await change(byPlaceholder(host, 'https://'), '/api/exercise-media/cover.gif')
+    const numeric = inputs(host).filter(input => input.getAttribute('inputmode') === 'numeric')
+    await change(numeric[2], '۳۵۰۰۰۰')
+
+    await act(async () => {
+      host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+
+    expect(mocks.api).toHaveBeenCalledTimes(1)
+    const [url, options] = mocks.api.mock.calls[0]
+    expect(url).toBe('/api/coach/thirty-day-challenges/submit')
+    expect(JSON.parse(options.body).price).toBe(350000)
+  })
+})

@@ -24,9 +24,11 @@ export function FinishFeelCard({ isFa, FEEL_ITEMS, feel, selectFeel }) {
               type="button"
               className={`finish-feel-btn ${item.tone} ${active ? 'active' : ''}`}
               onClick={() => selectFeel(item.id)}
+              aria-pressed={active}
             >
               <Icon name={item.icon} />
-              <span>{item.label}</span>
+              <span className="finish-feel-label">{item.label}</span>
+              {active && <Icon name="check" className="finish-feel-check" />}
             </button>
           )
         })}

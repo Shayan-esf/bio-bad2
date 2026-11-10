@@ -93,6 +93,7 @@ test('route modules never import server.js — the entry point wires modules, no
    harmless. Like the fs allowlist, an entry that nobody uses any more has to be pruned. */
 const SHARED_ASSETS = new Map([
   ['modules/exercises/library.js', 'the exercise catalogue — generated from the frontend dataset, read-only, and the Coach, the assistant and the exercises routes all speak the same exercise ids'],
+  ['modules/video-courses/lib.js', 'the course record shape and its redaction — the member catalog, the coach studio and the admin console must agree on it, or one of them leaks a paid video URL'],
 ])
 
 test('a feature never imports a sibling feature — the entry point is the only place they meet', { skip: WHEN_MODULES_EXIST }, () => {

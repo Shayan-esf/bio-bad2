@@ -259,7 +259,11 @@ export const useStore = create((set, get) => {
     // custom exercises marked as such (#378): one stored without the flag by an older plan import
     // goes out with it on the next push, without a stamp of its own (healCustomEx).
     S.customEx = healCustomEx(S.customEx)
-    registerCustom(S.customEx)
+    const coachExs = Array.isArray(S?.trainer?.bank)
+      ? S.trainer.bank.filter(item => item?.kind === 'exercise' && item?.payload?.id).map(item => item.payload)
+      : []
+    const assignedCoachExs = Array.isArray(S?.coachExercises) ? S.coachExercises : []
+    registerCustom([...(S.customEx || []), ...coachExs, ...assignedCoachExs])
     // A refused write used to take the change with it — Finish looked like it simply did
     // nothing. The copy is kept in memory either way and marked as owed to the server, so a
     // signed-in device still gets it there; and it is said out loud once, because a change that

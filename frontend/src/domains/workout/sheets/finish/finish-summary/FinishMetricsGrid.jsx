@@ -2,10 +2,30 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
+const clockOf = ms => {
+  const d = new Date(ms)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 export function FinishMetricsGrid({
   isFa, durationStr, volStr, doneSets, workSets, warmupSets, prCount, w,
   hasCardioOnly, hasBodyweightOnly, isMobility,
 }) {
+  // "Elapsed time" only repeated the number above it. The clock range is the part the duration
+  // cannot tell, and it is what a user reads when comparing two sessions.
+  const span = w.start && w.end && w.end > w.start
+    ? (isFa ? `${clockOf(w.start)} تا ${clockOf(w.end)}` : `${clockOf(w.start)} – ${clockOf(w.end)}`)
+    : null
+  const volumeSub = w.vol > 0
+    ? (isFa ? 'مجموع بار وزنه‌ها' : 'Total lifted')
+    : hasCardioOnly
+      ? (isFa ? 'جلسه هوازی بدون وزنه' : 'Cardio session')
+      : hasBodyweightOnly
+        ? (isFa ? 'مقاومت وزن بدن' : 'Body resistance')
+        : isMobility
+          ? (isFa ? 'دامنه حرکتی و گرم‌کردن' : 'Range of motion')
+          : (isFa ? 'بدون بار ثبت‌شده' : 'No load logged')
+
   return (
     <div className="finish-metrics-grid">
       <div className="finish-metric-tile">
@@ -19,7 +39,7 @@ export function FinishMetricsGrid({
           {isFa && durationStr !== '—' ? toPersianDigits(durationStr) : durationStr}
         </div>
         <div className="finish-metric-sub">
-          {durationStr !== '—' ? (isFa ? 'زمان سپری‌شده' : 'Elapsed time') : (isFa ? 'ثبت مستقیم' : 'Direct log')}
+          {span ? (isFa ? toPersianDigits(span) : span) : (isFa ? 'ثبت مستقیم' : 'Direct log')}
         </div>
       </div>
 
@@ -43,11 +63,7 @@ export function FinishMetricsGrid({
                   ? (isFa ? 'موبیلیتی' : 'Mobility')
                   : '—'}
         </div>
-        <div className="finish-metric-sub">
-          {w.vol > 0
-            ? (isFa ? 'مجموع بار وزنه‌ها' : 'Total lifted')
-            : (isFa ? 'تمرکز بدون وزنه' : 'Body resistance')}
-        </div>
+        <div className="finish-metric-sub">{volumeSub}</div>
       </div>
 
       <div className="finish-metric-tile">

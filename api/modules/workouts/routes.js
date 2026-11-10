@@ -7,7 +7,8 @@ export function workoutRoutes({
   return {
     'GET /api/system-routines': async (req, res) => {
       db.systemRoutines = db.systemRoutines || [];
-      json(res, 200, { systemRoutines: db.systemRoutines });
+      // Draft packs belong to the admin desk only; the app's starter chooser lists published ones.
+      json(res, 200, { systemRoutines: db.systemRoutines.filter(r => r.published !== false) });
     },
 
   };

@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useMemo, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
@@ -40,9 +40,25 @@ export default function NutritionView() {
 
   const today = todayISO()
   const [selectedIso, setSelectedIso] = useState(today)
-  const [activeTab, setActiveTab] = useState('log') // 'log' | 'analytics' | 'settings'
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState(
+    tabParam === 'settings' || tabParam === 'analytics' ? tabParam : 'log'
+  )
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
+
+  useEffect(() => {
+    const tab = searchParams.get('tab')
+    if (tab && (tab === 'settings' || tab === 'analytics' || tab === 'log')) {
+      setActiveTab(tab)
+    }
+  }, [searchParams])
+
+  const handleTabChange = newTab => {
+    setActiveTab(newTab)
+    setSearchParams(newTab === 'log' ? {} : { tab: newTab }, { replace: true })
+  }
 
   const targets = S?.nutrition?.targets || {}
   const targetProtein = useMemo(() => calcDailyProteinTarget(S), [S])
@@ -160,7 +176,7 @@ export default function NutritionView() {
       <div className="grid grid-cols-3 gap-1.5 p-1 mb-5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
         <button
           type="button"
-          onClick={() => setActiveTab('log')}
+          onClick={() => handleTabChange('log')}
           className={`py-2 px-3 rounded-xl text-[12px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             activeTab === 'log'
               ? 'bg-[var(--surface)] text-amber-500 shadow-xs'
@@ -173,7 +189,7 @@ export default function NutritionView() {
 
         <button
           type="button"
-          onClick={() => setActiveTab('analytics')}
+          onClick={() => handleTabChange('analytics')}
           className={`py-2 px-3 rounded-xl text-[12px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             activeTab === 'analytics'
               ? 'bg-[var(--surface)] text-amber-500 shadow-xs'
@@ -186,7 +202,7 @@ export default function NutritionView() {
 
         <button
           type="button"
-          onClick={() => setActiveTab('settings')}
+          onClick={() => handleTabChange('settings')}
           className={`py-2 px-3 rounded-xl text-[12px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             activeTab === 'settings'
               ? 'bg-[var(--surface)] text-amber-500 shadow-xs'

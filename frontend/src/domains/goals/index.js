@@ -20,4 +20,5 @@ export {
 } from './lib/sports-science.js'
 
 export { default as GoalSettingSheet } from './sheets/GoalSettingSheet.jsx'
+export { default as GoalProximityOverview } from './components/GoalProximityOverview.jsx'
 export { default as WeeklyPaceSelector } from './features/macro/WeeklyPaceSelector.jsx'

@@ -25,7 +25,7 @@ export function FinishPrCard({ isFa, prs, e1prs, prCount, st }) {
           <div key={id} className="finish-pr-row">
             <span className="finish-pr-badge">
               <Icon name="trophy" style={{ fontSize: 11 }} />
-              <span>{t('New PR')}</span>
+              <span>{isFa ? 'رکورد جدید' : t('New PR')}</span>
             </span>
             <span className={'tt ' + exerciseNameClass(EXIDX[id])} style={{ fontWeight: 700, fontSize: 14 }}>
               {EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}

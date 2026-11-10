@@ -110,6 +110,7 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
       activeMedicalSupplements,
       showVitaminsInTodayCard,
       showMedicalInTodayCard,
+      configured: true,
     })
   }
 
@@ -125,6 +126,7 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
       activeMedicalSupplements,
       showVitaminsInTodayCard: nextVal,
       showMedicalInTodayCard,
+      configured: true,
     })
   }
 
@@ -140,6 +142,7 @@ export default function NutritionSettingsSection({ S, onUpdateTargets, onUpdateP
       activeMedicalSupplements,
       showVitaminsInTodayCard,
       showMedicalInTodayCard: nextVal,
+      configured: true,
     })
   }
 

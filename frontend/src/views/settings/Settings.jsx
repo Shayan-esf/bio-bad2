@@ -17,7 +17,7 @@ import { leaveServer } from '@domains/sync/components/ServerSync.jsx'
 import { passwordOn } from '@domains/auth/components/PasswordAuth.jsx'
 import { usePasskeys } from '@domains/auth/components/Passkeys.jsx'
 import SubscriptionManagementView from '../subscription/SubscriptionManagementView.jsx'
-import { PLAN_TIERS, getActivePlanTiers, DEFAULT_SUBSCRIPTION } from '@domains/subscription/lib/subscription.js'
+import { PLAN_TIERS, getActivePlanTiers, effectiveSubscription } from '@domains/subscription/lib/subscription.js'
 import ComprehensiveBodyAnalysisSheet from '@domains/weight/components/ComprehensiveBodyAnalysisSheet.jsx'
 import HealthConnectModalSheet from '@domains/health/components/HealthConnectModalSheet.jsx'
 import { wakeLockSupported } from '@app/lib/wakelock.js'
@@ -251,7 +251,7 @@ export default function Settings({ page = null, find = null, via = null }) {
     data: () => '',
     about: () => 'v' + __APP_VERSION__,
     subscription: () => {
-      const sub = S?.subscription || DEFAULT_SUBSCRIPTION
+      const sub = effectiveSubscription(S?.subscription)
       const tiers = getActivePlanTiers(S)
       const tier = tiers[sub.tier] || tiers.plus || PLAN_TIERS.plus
       return lang === 'fa' ? tier.titleFa : tier.titleEn

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
@@ -18,7 +18,6 @@ import AdminSystemTab from './tabs/AdminSystemTab.jsx'
 import AdminCoachesTab from './tabs/AdminCoachesTab.jsx'
 import AdminTraineesTab from './tabs/AdminTraineesTab.jsx'
 import AdminGymOwnersTab from './tabs/AdminGymOwnersTab.jsx'
-import AdminGymsHeroTab from './tabs/AdminGymsHeroTab.jsx'
 import AdminPlanBannersTab from './tabs/AdminPlanBannersTab.jsx'
 import AdminAnalyticsTab from './tabs/AdminAnalyticsTab.jsx'
 import AdminAnnouncementsTab from './tabs/AdminAnnouncementsTab.jsx'
@@ -29,7 +28,9 @@ import AdminArticlesTab from './tabs/AdminArticlesTab.jsx'
 import AdminExercisesTab from './tabs/AdminExercisesTab.jsx'
 import AdminRoutinesTab from './tabs/AdminRoutinesTab.jsx'
 import AdminProgramBankTab from './tabs/AdminProgramBankTab.jsx'
+import AdminProgramBundlesTab from './tabs/AdminProgramBundlesTab.jsx'
 import AdminThirtyDayChallengesTab from './tabs/AdminThirtyDayChallengesTab.jsx'
+import AdminVideoCoursesTab from './tabs/AdminVideoCoursesTab.jsx'
 import AdminCouponsTab from './tabs/AdminCouponsTab.jsx'
 import AdminReferralsTab from './tabs/AdminReferralsTab.jsx'
 import AdminInAppCardsTab from './tabs/AdminInAppCardsTab.jsx'
@@ -51,7 +52,22 @@ export default function Admin() {
   const [inviteOnly, setInviteOnly] = useState(false)
   const [serverInfo, setServerInfo] = useState(null)
   const [tick, setTick] = useState(0)
-  const [activeTab, setActiveTab] = useState('overview')
+  const [searchParams] = useSearchParams()
+  const requestedTab = searchParams.get('tab')
+  const requestedPlacement = searchParams.get('placement')
+
+  const [activeTab, setActiveTab] = useState(() => {
+    const legacy = requestedTab === 'gyms_hero'
+      ? 'plan_banners'
+      : requestedTab === 'program_bank'
+        ? 'diet_bank'
+        : requestedTab
+    if (legacy && (legacy === 'overview' || legacy === 'inapp_cards' || ADMIN_NAV_ITEMS.some(item => item.id === legacy))) {
+      return legacy
+    }
+    return 'overview'
+  })
+  const bannerPlacement = requestedPlacement || (requestedTab === 'gyms_hero' ? 'gyms' : 'plan')
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
@@ -153,7 +169,10 @@ export default function Admin() {
   // Client-side access guard for restricted admin roles
   const isSuper = !user?.adminRole || user.adminRole === 'super_admin'
   const userPerms = Array.isArray(user?.adminPermissions) ? user.adminPermissions : ['*']
-  const canAccessCurrentTab = isSuper || userPerms.includes('*') || userPerms.includes(activeTab) || activeTab === 'overview'
+  const currentTabItem = ADMIN_NAV_ITEMS.find(item => item.id === activeTab)
+  const tabKeys = [activeTab, currentTabItem?.perm].filter(Boolean)
+  const canAccessCurrentTab = isSuper || userPerms.includes('*') || activeTab === 'overview'
+    || tabKeys.some(key => userPerms.includes(key))
 
   useEffect(() => {
     if (!canAccessCurrentTab) {
@@ -161,7 +180,6 @@ export default function Admin() {
     }
   }, [canAccessCurrentTab])
 
-  const currentTabItem = ADMIN_NAV_ITEMS.find(item => item.id === activeTab)
   const currentTabTitle = currentTabItem ? currentTabItem.label : 'نمای کلی و آمار'
 
   return (
@@ -271,14 +289,9 @@ export default function Admin() {
             <AdminGymOwnersTab />
           </div>
 
-          {/* TAB: Partner Gyms Hero Banner CMS */}
-          <div style={{ display: activeTab === 'gyms_hero' ? 'block' : 'none' }}>
-            <AdminGymsHeroTab />
-          </div>
-
-          {/* TAB: Plan Page Promo & Coach/Challenge Banners */}
+          {/* TAB: Banner sliders per page (plan, coaches, catalogue, partner gyms) */}
           <div style={{ display: activeTab === 'plan_banners' ? 'block' : 'none' }}>
-            <AdminPlanBannersTab />
+            <AdminPlanBannersTab initialPlacement={bannerPlacement} />
           </div>
 
           {/* TAB: Exercise Catalog & Movement Bank */}
@@ -291,14 +304,26 @@ export default function Admin() {
             <AdminRoutinesTab />
           </div>
 
-          {/* TAB: Public Diet & Supplement Bank (admin-published) */}
-          <div style={{ display: activeTab === 'program_bank' ? 'block' : 'none' }}>
-            <AdminProgramBankTab />
+          {/* TAB: 360° Bundles (workout + diet + supplements) */}
+          <div style={{ display: activeTab === 'bundles' ? 'block' : 'none' }}>
+            <AdminProgramBundlesTab />
+          </div>
+
+          {/* TAB: Diet and Supplement banks — two nav entries, one desk */}
+          <div style={{ display: activeTab === 'diet_bank' || activeTab === 'supplement_bank' ? 'block' : 'none' }}>
+            {(activeTab === 'diet_bank' || activeTab === 'supplement_bank') && (
+              <AdminProgramBankTab key={activeTab} kind={activeTab === 'diet_bank' ? 'diet' : 'supplement'} />
+            )}
           </div>
 
           {/* TAB: 30-Day Challenge Catalog */}
           <div style={{ display: activeTab === 'thirty_day_challenges' ? 'block' : 'none' }}>
             <AdminThirtyDayChallengesTab />
+          </div>
+
+          {/* TAB: Video Courses */}
+          <div style={{ display: activeTab === 'video_courses' ? 'block' : 'none' }}>
+            <AdminVideoCoursesTab />
           </div>
 
           {/* TAB: Knowledge Base & Blog CMS */}

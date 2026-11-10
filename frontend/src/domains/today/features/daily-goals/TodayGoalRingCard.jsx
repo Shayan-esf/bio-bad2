@@ -1,22 +1,32 @@
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
-import { todayISO, fmtNum } from '@shared/lib/i18n/format.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { calculateGoalProgress, calculateDailyHabitsProgress } from '../../../goals/lib/goals-model.js'
-import { goalSheet } from '@app/sheets.jsx'
+import { calculateDailyHabitsProgress } from '@domains/goals/lib/goals-model.js'
+import { goalHubSheet, todayGoalDetailSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
+
+const MAIN_PILLAR_IDS = ['workout', 'protein', 'calories', 'water']
+const iconBtn = 'h-9 w-9 rounded-[13px] flex items-center justify-center shrink-0 cursor-pointer border border-black/[0.04] dark:border-white/[0.06] bg-black/[0.045] dark:bg-white/[0.07] text-[var(--label-2)] hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-500/10 active:scale-95 transition-all'
 
 export default function TodayGoalRingCard() {
   const S = useStore(s => s.S)
   const today = todayISO()
 
-  const macroProgress = useMemo(() => calculateGoalProgress(S), [S])
   const dailyProgress = useMemo(() => calculateDailyHabitsProgress(S, today), [S, today])
+  const { pillars } = dailyProgress
 
-  const { totalScorePct, doneCount, totalCount, pillars } = dailyProgress
-  const { hasGoal, progressPct, targetW, curW, deltaToTarget, activeMilestone, isLoss, reached } = macroProgress
+  // Strictly keep only the 4 main pillars (workout, protein, calories, water)
+  const mainPillars = useMemo(() => {
+    return (pillars || []).filter(p => MAIN_PILLAR_IDS.includes(p.id)).slice(0, 4)
+  }, [pillars])
+
+  const doneCount = mainPillars.filter(p => p.done).length
+  const totalCount = mainPillars.length
+  const totalScorePct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0
+  const allDone = totalCount > 0 && doneCount === totalCount
 
   // SVG circular ring geometry
   const radius = 38
@@ -28,45 +38,65 @@ export default function TodayGoalRingCard() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-[var(--surface-1)] border border-amber-500/20 dark:border-amber-400/20 shadow-xs mb-4"
+      onClick={() => todayGoalDetailSheet()}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          todayGoalDetailSheet()
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label="مأموریت‌های امروز، برای مشاهده جزئیات کلیک کنید"
+      className="relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-[var(--surface-1)] border border-amber-500/20 dark:border-amber-400/20 shadow-xs mb-4 cursor-pointer active:scale-[0.99] transition-transform"
       dir="rtl"
     >
       {/* Background Soft Glow */}
       <div className="absolute top-0 right-0 w-44 h-44 bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent rounded-full blur-2xl pointer-events-none -mr-16 -mt-16" />
 
       {/* Top Header Row */}
-      <div className="flex items-center justify-between gap-3 mb-3.5 relative z-10">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center justify-between gap-2 mb-3 relative z-10">
+        <div className="flex items-center gap-2 min-w-0">
           <CardIcon name="trophy" tone="amber" size="sm" />
-          <div className="min-w-0">
-            <h3 className="text-xs sm:text-sm font-black text-[var(--label)] leading-snug truncate">
-              هدف‌گذاری و تعهد روزانه
-            </h3>
-            <p className="text-[11px] font-medium text-[var(--label-2)] mt-0.5 leading-tight truncate">
-              {doneCount === totalCount
-                ? 'عالی! تمام اهداف فرآیندی امروز کامل شدند 🎉'
-                : `${toPersianDigits(doneCount)} از ${toPersianDigits(totalCount)} عادت امروز تیک خورده`}
-            </p>
-          </div>
+          <h3 className="text-[13px] sm:text-sm font-black text-[var(--label)] leading-tight truncate">
+            مأموریت‌های امروز
+          </h3>
         </div>
 
-        <button
-          type="button"
-          onClick={() => goalSheet()}
-          className="h-7 px-2.5 rounded-xl text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer"
-          aria-label="تنظیم هدف"
-        >
-          <Icon name="edit" size={11} />
-          <span>تنظیم هدف</span>
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              goalHubSheet({ initialTab: 'macro' })
+            }}
+            className={iconBtn}
+            aria-label="تنظیم هدف"
+            title="تنظیم هدف"
+          >
+            <Icon name="pencil" size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              todayGoalDetailSheet()
+            }}
+            className={iconBtn}
+            aria-label="جزئیات تعهد روزانه"
+            title="جزئیات"
+          >
+            <Icon name="chevronRight" size={16} />
+          </button>
+        </div>
       </div>
 
-      {/* Main Content: Ring + Habit Badges */}
-      <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 p-3 rounded-2xl bg-[var(--surface-sunken)]/60 dark:bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5 relative z-10">
+      {/* Main Content: Ring + Today's Missions */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-2.5 sm:p-3 rounded-2xl bg-[var(--surface-sunken)]/60 dark:bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5 relative z-10">
         {/* Progress Ring & Summary */}
-        <div className="flex items-center gap-3 shrink-0 self-center sm:self-auto">
+        <div className="flex items-center gap-3 sm:flex-col sm:gap-2 sm:w-[104px] shrink-0">
           <div
-            className="relative w-20 h-20 sm:w-[88px] sm:h-[88px] shrink-0 flex items-center justify-center"
+            className="relative w-[68px] h-[68px] sm:w-[88px] sm:h-[88px] shrink-0 flex items-center justify-center"
             role="progressbar"
             aria-valuenow={totalScorePct}
             aria-valuemin={0}
@@ -111,99 +141,88 @@ export default function TodayGoalRingCard() {
 
             {/* Center Label */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none">
-              <span className="text-lg sm:text-xl font-black text-[var(--label)] tabular-nums leading-none tracking-tight">
+              <span className="text-base sm:text-xl font-black text-[var(--label)] tabular-nums leading-none tracking-tight">
                 {toPersianDigits(totalScorePct)}٪
               </span>
-              <span className="text-[9.5px] font-bold text-[var(--label-3)] mt-1 leading-none">
+              <span className="text-[8.5px] sm:text-[9.5px] font-bold text-[var(--label-3)] mt-0.5 sm:mt-1 leading-none">
                 تعهد امروز
               </span>
             </div>
           </div>
+
+          {/* Completion Summary */}
+          <div className="min-w-0 flex-1 sm:flex-none sm:text-center">
+            <div className="text-[13px] sm:text-[12.5px] font-black text-[var(--label)] leading-tight tabular-nums">
+              {toPersianDigits(doneCount)} از {toPersianDigits(totalCount)}
+            </div>
+            <div className="text-[10px] font-semibold text-[var(--label-3)] mt-0.5 leading-tight">
+              {allDone ? 'همه مأموریت‌ها انجام شد 🎉' : 'مأموریت انجام شده'}
+            </div>
+            <div className="sm:hidden mt-1.5 h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
+              <div
+                className="h-full rounded-full transition-[width] duration-700 bg-gradient-to-l from-amber-500 to-orange-500"
+                style={{ width: `${totalScorePct}%` }}
+              />
+            </div>
+          </div>
         </div>
 
-        {/* Habit Pillars 2x2 Grid */}
+        {/* Today's Missions — Exactly 4 Core Pillars */}
         <div className="grid grid-cols-2 gap-2 w-full flex-1">
-          {pillars.map(pillar => (
-            <div
-              key={pillar.id}
-              className={`flex items-center gap-2.5 p-2 sm:p-2.5 rounded-xl border transition-all ${
-                pillar.done
-                  ? 'bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12] border-emerald-500/25 dark:border-emerald-500/30'
-                  : 'bg-[var(--surface-1)] dark:bg-[var(--surface-2)]/60 border-black/5 dark:border-white/5'
-              }`}
-            >
+          {mainPillars.map(pillar => {
+            const rest = Boolean(pillar.isRestDay)
+            const pct = Math.max(0, Math.min(100, pillar.done ? 100 : (pillar.pct || 0)))
+            return (
               <div
-                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                key={pillar.id}
+                className={`flex flex-col gap-1.5 p-1.5 sm:p-2.5 rounded-xl border transition-colors ${
                   pillar.done
-                    ? 'bg-emerald-500 text-white shadow-2xs'
-                    : 'bg-black/5 dark:bg-white/10 text-[var(--label-3)]'
+                    ? (rest
+                      ? 'bg-purple-500/[0.08] dark:bg-purple-500/[0.12] border-purple-500/25 dark:border-purple-500/30'
+                      : 'bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12] border-emerald-500/25 dark:border-emerald-500/30')
+                    : 'bg-[var(--surface-1)] dark:bg-[var(--surface-2)]/60 border-black/5 dark:border-white/5'
                 }`}
               >
-                <Icon name={pillar.done ? 'check' : pillar.icon} size={13} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[11.5px] font-bold text-[var(--label)] truncate leading-tight">
-                  {pillar.labelFa}
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                  <span
+                    className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      pillar.done
+                        ? (rest ? 'bg-purple-500 text-white' : 'bg-emerald-500 text-white')
+                        : ''
+                    }`}
+                    style={pillar.done ? undefined : { color: pillar.color, background: `${pillar.color}1f` }}
+                  >
+                    <Icon name={pillar.done ? (rest ? 'moon' : 'check') : pillar.icon} size={12} />
+                  </span>
+                  <span className="text-[11px] sm:text-[11.5px] font-bold text-[var(--label)] truncate leading-tight">
+                    {pillar.labelFa}
+                  </span>
                 </div>
-                <div className="text-[10px] leading-tight mt-0.5 font-medium truncate">
-                  {pillar.done ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">انجام شد</span>
-                  ) : pillar.pct > 0 ? (
-                    <span className="text-cyan-600 dark:text-cyan-400 font-bold tabular-nums">
-                      {toPersianDigits(pillar.pct)}٪ ثبت شد
-                    </span>
-                  ) : pillar.logged ? (
-                    <span className="text-amber-600 dark:text-amber-400 font-medium">بخشی ثبت شد</span>
-                  ) : (
-                    <span className="text-[var(--label-3)]">در انتظار ثبت</span>
-                  )}
+
+                <div
+                  className={`text-[10px] sm:text-[10.5px] leading-tight font-semibold tabular-nums truncate ${
+                    pillar.done
+                      ? (rest ? 'text-purple-600 dark:text-purple-400' : 'text-emerald-600 dark:text-emerald-400')
+                      : 'text-[var(--label-3)]'
+                  }`}
+                >
+                  {pillar.statusText}
+                </div>
+
+                <div className="h-1 rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-500 ${pillar.done ? (rest ? 'bg-purple-500' : 'bg-emerald-500') : ''}`}
+                    style={{
+                      width: `${pct}%`,
+                      background: pillar.done ? undefined : pillar.color,
+                    }}
+                  />
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
-
-      {/* Macro Goal & Milestone Status Bar */}
-      {hasGoal && (
-        <div className="mt-3 p-2.5 sm:p-3 rounded-2xl bg-[var(--surface-sunken)]/60 dark:bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 relative z-10">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-5 h-5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <Icon name="sparkles" size={11} />
-            </span>
-            <div className="text-[11.5px] font-bold text-[var(--label)] truncate">
-              <span>هدف کلان: </span>
-              <span className="text-[var(--label-2)] font-medium">
-                {isLoss ? 'کاهش وزن' : 'افزایش حجم'} تا {toPersianDigits(fmtNum(targetW))} ک‌گ
-              </span>
-            </div>
-            <span className="px-1.5 py-0.5 rounded-md text-[10.5px] font-black bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 tabular-nums shrink-0">
-              {toPersianDigits(progressPct)}٪
-            </span>
-          </div>
-
-          {/* Milestone text */}
-          <div className="text-[11px] font-medium text-[var(--label-2)] flex items-center gap-1.5 shrink-0">
-            {reached ? (
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                <Icon name="check" size={12} />
-                <span>تبریک! به وزن هدف رسیده‌اید</span>
-              </span>
-            ) : activeMilestone ? (
-              <span>
-                ایستگاه بعدی: <strong className="text-[var(--label)] font-bold">{activeMilestone.labelFa}</strong>{' '}
-                <span className="text-[var(--label-3)] font-normal">
-                  (مرز {toPersianDigits(fmtNum(activeMilestone.targetKg))} ک‌گ)
-                </span>
-              </span>
-            ) : (
-              <span className="text-[var(--label-3)]">
-                تنها {toPersianDigits(fmtNum(deltaToTarget))} ک‌گ تا خط پایان
-              </span>
-            )}
-          </div>
-        </div>
-      )}
     </motion.div>
   )
 }

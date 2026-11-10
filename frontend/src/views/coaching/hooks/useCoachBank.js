@@ -61,7 +61,15 @@ export function useCoachBank({ coachId = null } = {}) {
       workout: selectByKind(coachBank, 'workout'),
       diet: selectByKind(coachBank, 'diet'),
       supplement: selectByKind(coachBank, 'supplement'),
+      exercise: selectByKind(coachBank, 'exercise'),
+      bundle: selectByKind(coachBank, 'bundle'),
     }),
+    [coachBank]
+  )
+
+  // The exercise picker and workout bank read exercise records with payloads
+  const coachCustomExercises = useMemo(
+    () => selectByKind(coachBank, 'exercise').map(item => item.payload),
     [coachBank]
   )
 
@@ -74,6 +82,7 @@ export function useCoachBank({ coachId = null } = {}) {
   return {
     bankByKind,
     coachBank,
+    coachCustomExercises,
     coachCustomFoods,
     deleteCoachBankItem,
     saveCoachBankItem,

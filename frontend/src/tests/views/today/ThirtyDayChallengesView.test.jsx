@@ -17,14 +17,36 @@ vi.mock('react-router-dom', () => ({
   useParams: () => ({}), useLocation: () => ({ pathname: '/thirty-day-challenges' }),
 }))
 
+// The studio is a coach-only surface; the catalog decides whether to offer its entry from the
+// signed-in viewer's role.
+const viewer = { user: null, S: null }
+vi.mock('../../../store/core/useStore.js', () => ({
+  useStore: selector => selector(viewer),
+}))
+
 vi.mock('../../../shared/api/api.js', () => ({
   api: vi.fn(() => Promise.resolve({ challenges: CATALOG.map(c => ({ ...c })) })),
 }))
 
 // The workout detail screen owns stores, sheets and a plan hook; this page is under test, not it.
-vi.mock('../../../domains/today/features/thirty-day-challenges/index.js', () => ({
-  ThirtyDayChallengeDetailView: ({ challenge }) => <div data-testid="detail">جزئیات {challenge.title}</div>,
-}))
+// The flow stub keeps the real two-step contract: presentation first, day plan only after joining.
+vi.mock('../../../domains/today/features/thirty-day-challenges/index.js', async () => {
+  const { useState } = await import('react')
+  return {
+    ThirtyDayChallengeFlow: ({ challenge, close }) => {
+      const [joined, setJoined] = useState(false)
+      return joined ? (
+        <div data-testid="detail">جزئیات {challenge.title}</div>
+      ) : (
+        <div data-testid="presentation">
+          معرفی {challenge.title}
+          <button type="button" onClick={() => setJoined(true)}>شرکت در چالش</button>
+          <button type="button" onClick={close}>بازگشت</button>
+        </div>
+      )
+    },
+  }
+})
 
 import ThirtyDayChallengesView from '../../../views/today/ThirtyDayChallengesView.jsx'
 
@@ -32,6 +54,8 @@ describe('ThirtyDayChallengesView', () => {
   let host, root
   beforeEach(() => {
     navigated.length = 0
+    viewer.user = null
+    viewer.S = null
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   })
   afterEach(() => { act(() => root.unmount()); host.remove() })
@@ -50,20 +74,38 @@ describe('ThirtyDayChallengesView', () => {
     expect(host.querySelectorAll('li')).toHaveLength(3)
   })
 
-  it('opens the day plan of the challenge that was pressed', async () => {
+  it('opens the presentation first and the day plan only after joining', async () => {
     await mount()
     const card = [...host.querySelectorAll('div')].filter(d => d.className.includes('rounded-[24px]'))[0]
     expect(card.textContent).toContain('چالش کات')
     await act(async () => { card.click(); await new Promise(r => setTimeout(r, 0)) })
-    expect(host.textContent).toContain('جزئیات چالش کات')
+    expect(host.querySelector('[data-testid="presentation"]').textContent).toContain('معرفی چالش کات')
+    expect(host.querySelector('[data-testid="detail"]')).toBeNull()
+    const join = [...host.querySelector('[data-testid="presentation"]').querySelectorAll('button')].find(b => b.textContent.includes('شرکت در چالش'))
+    await act(async () => { join.click() })
+    expect(host.querySelector('[data-testid="detail"]').textContent).toContain('جزئیات چالش کات')
   })
 
-  it('narrows the list with the category pills', async () => {
+  it('narrows the list with the category pills inside the filter panel', async () => {
     await mount()
+    const toggle = [...host.querySelectorAll('button')].find(b => b.textContent.includes('فیلترها'))
+    await act(async () => { toggle.click() })
     const pill = [...host.querySelectorAll('button')].find(b => b.textContent.includes('میان‌تنه'))
     await act(async () => { pill.click(); await new Promise(r => setTimeout(r, 0)) })
     expect(host.textContent).toContain('چالش میان‌تنه')
     expect(host.textContent).not.toContain('چالش کات')
+  })
+
+  it('expands and collapses the filter panel from its toggle', async () => {
+    await mount()
+    const toggle = [...host.querySelectorAll('button')].find(b => b.textContent.includes('فیلترها'))
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    await act(async () => { toggle.click() })
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(host.textContent).toContain('دسته‌بندی')
+    expect(host.textContent).toContain('ترتیب نمایش')
+    await act(async () => { toggle.click() })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('says so when the admin console has emptied the catalog', async () => {
@@ -71,5 +113,22 @@ describe('ThirtyDayChallengesView', () => {
     api.mockResolvedValueOnce({ challenges: [] })
     await mount()
     expect(host.textContent).toContain('در حال حاضر چالش ۳۰ روزه‌ای')
+  })
+
+  it('offers a coach the package-creation entry that opens the studio form', async () => {
+    viewer.user = { id: 'u_coach', role: 'coach' }
+    await mount()
+
+    expect(host.textContent).toContain('پکیج اختصاصی خودت را بساز')
+    const cta = [...host.querySelectorAll('button')].find(b => b.textContent.includes('ساخت پکیج'))
+    await act(async () => { cta.click() })
+    expect(navigated).toContain('/coach/trainees?tab=challenge_studio&new=1')
+  })
+
+  it('keeps the package-creation entry away from trainees', async () => {
+    viewer.user = { id: 'u_trainee', role: 'trainee' }
+    await mount()
+
+    expect(host.textContent).not.toContain('پکیج اختصاصی خودت را بساز')
   })
 })

@@ -27,7 +27,7 @@ export function FinishActions({ close, w, isFa }) {
           title={isFa ? 'اشتراک‌گذاری خلاصه تمرین' : t('Share as image')}
         >
           <Icon name="share" />
-          <span>{isFa ? 'اشتراک‌گذاری' : t('Share')}</span>
+          <span>{isFa ? 'اشتراک' : t('Share')}</span>
         </button>
       </div>
     </div>

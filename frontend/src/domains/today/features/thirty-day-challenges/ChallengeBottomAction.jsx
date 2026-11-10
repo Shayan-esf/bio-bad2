@@ -2,28 +2,51 @@ import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
-export default function ChallengeBottomAction({ plan, selectedDay, handleStartWorkout, isPremium = true }) {
+export default function ChallengeBottomAction({ plan, selectedDay, handleStartWorkout, isPremium = true, purchasePrice = 0 }) {
+  const isPurchase = Number(purchasePrice) > 0
+  const label = isPurchase
+    ? 'درخواست پکیج از مربی'
+    : isPremium
+      ? plan.isRestDay
+        ? 'حرکات کششی ریکاوری'
+        : `شروع روز ${toPersianDigits(selectedDay)}`
+      : 'ارتقا به پریمیوم برای شروع'
+
   return (
-    <footer className="fixed bottom-0 inset-x-0 z-30 p-4 bg-gradient-to-t from-[#F4F4F6] via-[#F4F4F6]/90 to-transparent dark:from-black dark:via-black/90 pointer-events-none">
-      <div className="max-w-md mx-auto pointer-events-auto">
+    <footer
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pt-5"
+      style={{
+        paddingBottom: 'calc(14px + var(--sab))',
+        backgroundImage:
+          'linear-gradient(to top, var(--bg) 55%, color-mix(in srgb, var(--bg) 70%, transparent) 78%, transparent)',
+      }}
+    >
+      <div className="pointer-events-auto mx-auto max-w-md">
         <button
           type="button"
           onClick={handleStartWorkout}
-          className={`w-full h-13 rounded-full active:scale-[0.98] text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer ${
-            isPremium
-              ? 'bg-black hover:bg-zinc-900'
-              : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-purple-500/25'
-          }`}
+          aria-label={label}
+          className="flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent)] text-[14px] font-black text-[var(--on-acc)] shadow-xl transition-transform active:scale-[0.98] sm:text-base"
         >
-          {isPremium ? (
+          {isPurchase ? (
             <>
-              <span>{plan.isRestDay ? 'مشاهده حرکات کششی ریکاوری' : `شروع روز ${toPersianDigits(selectedDay)}`}</span>
-              <span className="text-xs">▶</span>
+              <Icon name="gift" style={{ fontSize: 15 }} />
+              <span className="flex flex-col items-start leading-tight">
+                <span>{label}</span>
+                <span className="text-[10px] font-bold opacity-80">
+                  {toPersianDigits(Number(purchasePrice).toLocaleString('fa-IR'))} تومان
+                </span>
+              </span>
+            </>
+          ) : isPremium ? (
+            <>
+              <Icon name="play" style={{ fontSize: 14 }} />
+              <span>{label}</span>
             </>
           ) : (
             <>
-              <Icon name="sparkles" style={{ fontSize: 16 }} />
-              <span>ارتقا به پریمیوم برای شروع چالش</span>
+              <Icon name="crown" style={{ fontSize: 16 }} />
+              <span>{label}</span>
             </>
           )}
         </button>

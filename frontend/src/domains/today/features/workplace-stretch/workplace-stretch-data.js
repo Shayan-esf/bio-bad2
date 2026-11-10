@@ -230,6 +230,17 @@ const HOUR_PROGRAM_BIAS = [
 /** How many rows the card shows. The programs list may grow; the card stays this tall. */
 const CARD_ROWS = 2
 
+/**
+ * The card only appears during the waking/work day (07:00–21:00 local). Overnight a desk-break
+ * prompt is noise, and an always-on card crowds the Today page.
+ */
+export const STRETCH_CARD_FROM_HOUR = 7
+export const STRETCH_CARD_UNTIL_HOUR = 21
+
+export function isStretchCardTime(hour = new Date().getHours()) {
+  return hour >= STRETCH_CARD_FROM_HOUR && hour < STRETCH_CARD_UNTIL_HOUR
+}
+
 // Deterministic per day so a session does not reshuffle on every render, but does turn over
 // from one day to the next — that variety is the point of the bank.
 function makeRng(seed) {

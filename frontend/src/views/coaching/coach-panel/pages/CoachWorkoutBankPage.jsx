@@ -18,6 +18,7 @@ export default function CoachWorkoutBankPage({ ct }) {
     <CoachProgramBankSection
       bankKind="workout"
       coachWorkoutBank={bankByKind.workout}
+      coachExerciseBank={bankByKind.exercise}
       onDeleteFromBank={deleteCoachBankItem}
       onApplyWorkoutPlan={handleApplyWorkoutPlanToTrainee}
       onOpenTraineeDossier={handleOpenTraineeDossier}

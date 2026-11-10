@@ -166,7 +166,7 @@ describe('staleness', () => {
   })
 
   it('a rename of a routine whose name is longer than the Coach reads is not shown as stale', async () => {
-    const { validateReview } = await import('@server/modules/coach/core/validate.js')
+    const { validateReview } = await import('@server/modules/coach/core/review-validator.js')
     const S = state()
     S.routines[0].name = 'Upper body, heavy day — '.repeat(6)
     // The real path: the server's payload cuts the name, and the validator copies what the

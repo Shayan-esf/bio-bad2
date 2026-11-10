@@ -11,46 +11,48 @@ export default function ChallengeDetailHeader({
 }) {
   return (
     <header
-      className={`sticky top-0 z-30 transition-all duration-200 px-4 py-3 flex items-center justify-between ${
+      className={`sticky top-0 z-30 flex items-center justify-between gap-2 px-4 pb-3 transition-colors duration-200 ${
         isScrolled
-          ? 'bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md shadow-xs border-b border-black/5 dark:border-white/5'
+          ? 'border-b border-[var(--border)] bg-[var(--surface)]/90 shadow-xs backdrop-blur-md'
           : 'bg-transparent'
       }`}
+      style={{ paddingTop: 'calc(var(--sat) + 12px)' }}
     >
-      {/* Settings Slider Button (Right side in RTL) */}
+      {/* Settings (right side in RTL) */}
       <button
         type="button"
         onClick={() => setSettingsOpen(true)}
-        className="w-10 h-10 rounded-full bg-white dark:bg-zinc-800 shadow-xs border border-black/5 dark:border-white/10 flex items-center justify-center text-[var(--label)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/80 text-[var(--label)] shadow-xs backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
         title="تنظیمات تمرین"
         aria-label="تنظیمات تمرین"
       >
-        <Icon name="sliders" style={{ fontSize: 16 }} />
+        <Icon name="sliders" style={{ fontSize: 17 }} />
       </button>
 
-      {/* Center Title (visible when scrolled) */}
+      {/* Center title, revealed once the hero scrolls away */}
       <div
-        className={`text-center transition-opacity duration-200 ${
-          isScrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        aria-hidden={!isScrolled}
+        className={`min-w-0 flex-1 text-center transition-opacity duration-200 ${
+          isScrolled ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
-        <h2 className="text-sm font-black text-[var(--label)] m-0">
+        <h2 className="m-0 truncate text-[13px] font-black text-[var(--label)]">
           روز {toPersianDigits(selectedDay)}
         </h2>
-        <span className="text-[10px] text-[var(--label-3)] font-bold">
+        <span className="mt-0.5 block truncate text-[10px] font-bold text-[var(--label-3)]">
           {plan.categoryLabel}
         </span>
       </div>
 
-      {/* Close Button (Left side in RTL) */}
+      {/* Close (left side in RTL) */}
       <button
         type="button"
         onClick={close}
-        className="w-10 h-10 rounded-full bg-white dark:bg-zinc-800 shadow-xs border border-black/5 dark:border-white/10 flex items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/80 text-[var(--label-2)] shadow-xs backdrop-blur-md transition-transform hover:scale-105 hover:text-[var(--label)] active:scale-95"
         title="بستن"
         aria-label="بستن"
       >
-        ✕
+        <Icon name="xmark" style={{ fontSize: 17 }} />
       </button>
     </header>
   )

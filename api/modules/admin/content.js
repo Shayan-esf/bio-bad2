@@ -1,6 +1,23 @@
 /* Admin -> content: announcements, changelogs, remarketing rules, and articles.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
+/* The banner editor manages one slider per page. The plan page keeps its original
+   db.planBanners document; every other placement lives under db.pageBanners[placement]. */
+const BANNER_PLACEMENTS = new Set(['plan', 'coaches', 'catalog']);
+
+function bannerPlacement(value) {
+  return BANNER_PLACEMENTS.has(value) ? value : 'plan';
+}
+
+function readBannerPlacement(req) {
+  return bannerPlacement(new URL(req.url, 'http://x').searchParams.get('placement'));
+}
+
+function storedBanners(db, placement) {
+  if (placement === 'plan') return db.planBanners || null;
+  return (db.pageBanners && db.pageBanners[placement]) || null;
+}
+
 export function adminContentRoutes({
   audit, crypto, db, ensureDefaultEducationalArticles, json,
   readBody, readState, record, requireAdmin, saveDb,
@@ -294,13 +311,14 @@ export function adminContentRoutes({
 
     'GET /api/admin/plan-banners': async (req, res) => {
       if (!requireAdmin(req, res)) return;
-      json(res, 200, { ok: true, banners: db.planBanners || null });
+      json(res, 200, { ok: true, banners: storedBanners(db, readBannerPlacement(req)) });
     },
 
     'POST /api/admin/plan-banners/save': async (req, res) => {
       const admin = requireAdmin(req, res, 'plan_banners', 'edit'); if (!admin) return;
       const body = await readBody(req);
-      db.planBanners = {
+      const placement = bannerPlacement(body.placement);
+      const banners = {
         enabled: body.enabled !== false,
         autoPlay: body.autoPlay !== false,
         interval: Number(body.interval) || 6500,
@@ -308,9 +326,12 @@ export function adminContentRoutes({
           id: text(s.id || '').trim() || ('banner_' + crypto.randomBytes(3).toString('hex')),
           active: s.active !== false,
           tag: text(s.tag || '').trim(),
+          tagEn: text(s.tagEn || '').trim(),
           badge: text(s.badge || '').trim(),
           title: text(s.title || '').trim(),
+          titleEn: text(s.titleEn || '').trim(),
           subtitle: text(s.subtitle || '').trim(),
+          subtitleEn: text(s.subtitleEn || '').trim(),
           ctaText: text(s.ctaText || '').trim(),
           ctaAction: ['route', 'starter_plans', 'external_url'].includes(s.ctaAction) ? s.ctaAction : 'route',
           ctaTarget: text(s.ctaTarget || '').trim(),
@@ -320,9 +341,14 @@ export function adminContentRoutes({
         })) : [],
         updatedAt: new Date().toISOString(),
       };
+      if (placement === 'plan') db.planBanners = banners;
+      else {
+        db.pageBanners = db.pageBanners || {};
+        db.pageBanners[placement] = banners;
+      }
       saveDb();
-      audit(req, 'admin.plan_banners.save', { user: admin, count: (db.planBanners.slides || []).length });
-      json(res, 200, { ok: true, banners: db.planBanners });
+      audit(req, 'admin.plan_banners.save', { user: admin, placement, count: banners.slides.length });
+      json(res, 200, { ok: true, placement, banners });
     },
 
   };

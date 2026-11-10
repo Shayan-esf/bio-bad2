@@ -9,6 +9,11 @@ export function adminThirtyDayChallengesRoutes({
   const cleanList = (arr, max = 12) =>
     Array.isArray(arr) ? arr.map(x => text(x || '')).filter(Boolean).slice(0, max) : [];
 
+  const safeUrl = value => {
+    const raw = text(value || '').trim();
+    return /^(https?:\/\/|\/)/.test(raw) ? raw.slice(0, 500) : '';
+  };
+
   return {
     'GET /api/admin/thirty-day-challenges': async (req, res) => {
       if (!requireAdmin(req, res, 'thirty_day_challenges', 'view')) return;
@@ -23,6 +28,8 @@ export function adminThirtyDayChallengesRoutes({
 
       db.thirtyDayChallenges = db.thirtyDayChallenges || [];
       const num = (v, fallback) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : fallback; };
+      const existing = body.id ? db.thirtyDayChallenges.find(c => c.id === body.id) : null;
+      if (body.id && !existing) return json(res, 404, { error: 'چالش یافت نشد' });
 
       const fields = {
         title: title.slice(0, 150),
@@ -36,7 +43,13 @@ export function adminThirtyDayChallengesRoutes({
         daysPerWeek: num(body.daysPerWeek, 4),
         sessionMinutes: num(body.sessionMinutes, 30),
         equipment: text(body.equipment || '').trim().slice(0, 120),
-        image: text(body.image || '').trim().slice(0, 500),
+        image: safeUrl(body.image),
+        gif: body.gif !== undefined ? safeUrl(body.gif) : (existing?.gif || ''),
+        videoUrl: body.videoUrl !== undefined ? safeUrl(body.videoUrl) : (existing?.videoUrl || ''),
+        price: body.price !== undefined ? Math.max(0, Math.round(Number(body.price) || 0)) : (Number(existing?.price) || 0),
+        coachId: body.coachId !== undefined ? text(body.coachId || '').trim().slice(0, 40) : (existing?.coachId || ''),
+        coachName: body.coachName !== undefined ? text(body.coachName || '').trim().slice(0, 80) : (existing?.coachName || ''),
+        coachPhoto: body.coachPhoto !== undefined ? safeUrl(body.coachPhoto) : (existing?.coachPhoto || ''),
         accentColor: text(body.accentColor || '#f59e0b').slice(0, 20),
         gradient: text(body.gradient || '').slice(0, 120),
         tags: cleanList(body.tags),
@@ -46,8 +59,7 @@ export function adminThirtyDayChallengesRoutes({
       const now = new Date().toISOString();
       let challenge;
       if (body.id) {
-        challenge = db.thirtyDayChallenges.find(c => c.id === body.id);
-        if (!challenge) return json(res, 404, { error: 'چالش یافت نشد' });
+        challenge = existing;
         Object.assign(challenge, fields, { updatedAt: now });
         if (typeof body.active === 'boolean') challenge.active = body.active;
       } else {
@@ -92,6 +104,88 @@ export function adminThirtyDayChallengesRoutes({
       const count = seedDefaultThirtyDayChallenges(true);
       audit(req, 'admin.thirtyDayChallenge.seed', { user: admin, count });
       json(res, 200, { ok: true, reseeded: count, challenges: db.thirtyDayChallenges || [] });
+    },
+
+    /* Coach submissions waiting for a decision. Approval is the publish step: it copies the
+       submission into the catalog above, priced, with the coach attribution on the card. */
+    'GET /api/admin/thirty-day-challenges/submissions': async (req, res) => {
+      if (!requireAdmin(req, res, 'thirty_day_challenges', 'view')) return;
+      const url = new URL(req.url, 'http://localhost');
+      const status = url.searchParams.get('status') || 'pending';
+      const all = db.thirtyDayChallengeSubmissions || [];
+      const submissions = status === 'all' ? all : all.filter(s => s.status === status);
+      json(res, 200, { ok: true, submissions });
+    },
+
+    'POST /api/admin/thirty-day-challenges/submissions/review': async (req, res) => {
+      const admin = requireAdmin(req, res, 'thirty_day_challenges', 'edit'); if (!admin) return;
+      const body = await readBody(req);
+      const action = body.action === 'approve' ? 'approve' : body.action === 'reject' ? 'reject' : '';
+      if (!action) return json(res, 400, { error: 'عملیات بررسی نامعتبر است' });
+
+      db.thirtyDayChallengeSubmissions = db.thirtyDayChallengeSubmissions || [];
+      const submission = db.thirtyDayChallengeSubmissions.find(s => s.id === body.id);
+      if (!submission) return json(res, 404, { error: 'درخواست یافت نشد' });
+      if (submission.status !== 'pending') {
+        return json(res, 409, { error: 'این درخواست قبلاً بررسی شده است' });
+      }
+
+      const now = new Date().toISOString();
+      const note = text(body.note || '').trim().slice(0, 300);
+      const reviewer = admin.name || admin.phone || admin.id || 'admin';
+
+      if (action === 'reject') {
+        submission.status = 'rejected';
+        submission.adminNote = note;
+        submission.reviewedAt = now;
+        submission.reviewedBy = reviewer;
+        saveDb();
+        audit(req, 'admin.thirtyDayChallenge.reject', { user: admin, msg: `${submission.title} (${submission.id})` });
+        return json(res, 200, { ok: true, submission });
+      }
+
+      db.thirtyDayChallenges = db.thirtyDayChallenges || [];
+      const challenge = {
+        id: 'ch30_' + crypto.randomBytes(4).toString('hex'),
+        title: submission.title,
+        subtitle: submission.subtitle,
+        badge: submission.badge || 'پیشنهاد مربی',
+        badgeTone: submission.badgeTone || 'cyan',
+        category: submission.category || 'general',
+        categoryLabel: submission.categoryLabel || 'چالش ۳۰ روزه مربی',
+        level: submission.level || '',
+        durationDays: 30,
+        daysPerWeek: Number(submission.daysPerWeek) || 4,
+        sessionMinutes: Number(submission.sessionMinutes) || 30,
+        equipment: submission.equipment || '',
+        image: submission.image || submission.gif || '',
+        gif: submission.gif || '',
+        videoUrl: submission.videoUrl || '',
+        price: Number(submission.price) || 0,
+        coachId: submission.coachId || '',
+        coachName: submission.coachName || '',
+        coachPhoto: submission.coachPhoto || '',
+        accentColor: submission.accentColor || '#f59e0b',
+        gradient: submission.gradient || '',
+        tags: cleanList(submission.tags),
+        highlights: cleanList(submission.highlights),
+        participantsCount: 0,
+        active: true,
+        sourceSubmissionId: submission.id,
+        createdAt: now,
+        updatedAt: now,
+      };
+      db.thirtyDayChallenges.unshift(challenge);
+
+      submission.status = 'approved';
+      submission.challengeId = challenge.id;
+      submission.adminNote = note;
+      submission.reviewedAt = now;
+      submission.reviewedBy = reviewer;
+
+      saveDb();
+      audit(req, 'admin.thirtyDayChallenge.approve', { user: admin, msg: `${submission.title} (${challenge.id})` });
+      json(res, 200, { ok: true, submission, challenge });
     },
   };
 }

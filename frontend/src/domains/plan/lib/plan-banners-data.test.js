@@ -21,6 +21,12 @@ describe('plan-banners-data', () => {
     const starterSlide = DEFAULT_PLAN_BANNERS.slides.find(s => s.id === 'starter_ready_plans')
     expect(starterSlide).toBeDefined()
     expect(starterSlide.ctaAction).toBe('starter_plans')
+
+    const videoSlide = DEFAULT_PLAN_BANNERS.slides.find(s => s.id === 'video_challenges')
+    expect(videoSlide).toBeDefined()
+    expect(videoSlide.ctaAction).toBe('route')
+    expect(videoSlide.ctaTarget).toBe('/video-courses')
+    expect(videoSlide.icon).toBe('video')
   })
 
   it('contains valid gradient presets', () => {

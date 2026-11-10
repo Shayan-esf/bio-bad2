@@ -4,7 +4,13 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CoachProgramBankSection from './CoachProgramBankSection.jsx'
 import { STARTER_SPLITS } from './data/starter-splits.js'
+import { getRoutineBankCatalog } from '../../../workout/lib/trial-plan.js'
 import { SPORTS_DIET_PRESETS } from '../../../nutrition/lib/diet/sports-diet-presets.js'
+
+// The admin catalog fetch is its own concern; keep these UI tests off the network.
+vi.mock('./hooks/usePublicBundles.js', () => ({
+  usePublicBundles: () => ({ bundles: [], loading: false, offline: false }),
+}))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -533,8 +539,7 @@ describe('diet bank: public admin source + coach customs', () => {
 })
 
 describe('supplement bank: public admin source + coach customs', () => {
-  it('opens the stack designer from the add button and saves a manual stack', () => {
-    const onSaveToBank = vi.fn()
+  it('opens the stack designer from the add button and saves a manual stack', () => {    const onSaveToBank = vi.fn()
     renderBank({ bankKind: 'supplement', onSaveToBank })
 
     act(() => buttonByText('طراحی استک مکمل جدید').click())
@@ -642,5 +647,142 @@ describe('supplement bank: public admin source + coach customs', () => {
     act(() => buttonByText('تایید و اعمال روی پرونده').click())
 
     expect(onApplySupplements).toHaveBeenCalledWith('tr_1', bankStack.payload.supplements)
+  })
+})
+
+const bankBundle = {
+  id: 'cbank_bundle_1',
+  kind: 'bundle',
+  title: 'پکیج ۳۶۰ سهراب',
+  subtitle: 'حجم خشک اختصاصی',
+  payload: {
+    badge: 'پکیج اختصاصی مربی',
+    category: 'hypertrophy',
+    level: 'پیشرفته',
+    duration: '۱۰ هفته',
+    icon: 'rocket',
+    color: 'from-blue-600 to-indigo-600',
+    workout: { splitTitle: 'PPL اختصاصی', daysCount: 5, desc: '', data: [] },
+    nutrition: { title: 'رژیم ۲۸۰۰', targetKcal: 2800, proteinG: 200, carbsG: 300, fatG: 70, desc: '' },
+    supplements: {
+      title: 'استک ریکاوری',
+      items: [{ name: 'کراتین مونوهیدرات', dosage: '۵ گرم', timing: 'بعد تمرین', method: 'با آب' }],
+    },
+  },
+}
+
+describe('bundle bank: admin catalog + coach-made 360 packages', () => {
+  it('offers the package builder and groups the two sources', () => {
+    renderBank({ bankKind: 'bundle' })
+
+    expect(buttonByText('ساخت پکیج جدید')).toBeTruthy()
+    expect(host.textContent).toContain('پکیج‌های اختصاصی من')
+    expect(host.textContent).toContain('هنوز پکیج اختصاصی نساخته‌ای')
+    expect(host.textContent).toContain('پکیج‌های جامع ۳۶۰ درجه (تمرین + رژیم + مکمل)')
+    expect(host.textContent).toContain('بانک عمومی ادمین')
+  })
+
+  it('builds a custom 360 package from the shipped library and saves it to the coach bank', () => {
+    const onSaveToBank = vi.fn()
+    renderBank({ bankKind: 'bundle', onSaveToBank })
+
+    act(() => buttonByText('ساخت پکیج جدید').click())
+    expect(host.textContent).toContain('ساخت پکیج اختصاصی ۳۶۰ درجه')
+
+    setInputValue(host.querySelector('#bundle-title'), 'پکیج آزمایشی مربی')
+    submitDesigner()
+
+    expect(onSaveToBank).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'bundle',
+        title: 'پکیج آزمایشی مربی',
+        source: 'custom',
+        payload: expect.objectContaining({
+          workout: expect.objectContaining({ splitTitle: expect.any(String), data: expect.any(Array) }),
+          nutrition: expect.objectContaining({ targetKcal: expect.any(Number) }),
+          supplements: expect.objectContaining({ items: expect.any(Array) }),
+        }),
+      })
+    )
+  })
+
+  it('offers the system routine catalog inside the builder, not just starter splits', () => {
+    const catalog = getRoutineBankCatalog()
+    renderBank({ bankKind: 'bundle' })
+
+    act(() => buttonByText('ساخت پکیج جدید').click())
+
+    const workoutSelect = host.querySelector('[aria-label="انتخاب برنامه تمرینی پکیج"]')
+    expect(workoutSelect.options.length).toBeGreaterThanOrEqual(STARTER_SPLITS.length + catalog.length)
+    catalog.slice(0, 3).forEach(routine => {
+      expect(Array.from(workoutSelect.options).some(option => option.textContent.includes(routine.planTitleFa))).toBe(true)
+    })
+  })
+
+  it('blocks a package without a name with a visible validation error', () => {
+    const onSaveToBank = vi.fn()
+    renderBank({ bankKind: 'bundle', onSaveToBank })
+
+    act(() => buttonByText('ساخت پکیج جدید').click())
+    submitDesigner()
+
+    expect(host.querySelector('[role="alert"]')).toBeTruthy()
+    expect(onSaveToBank).not.toHaveBeenCalled()
+  })
+
+  it('lists coach packages with their pillars and separates them from the admin catalog', () => {
+    renderBank({ bankKind: 'bundle', coachBundleBank: [bankBundle] })
+
+    expect(host.textContent).toContain('پکیج ۳۶۰ سهراب')
+    expect(host.textContent).toContain('PPL اختصاصی')
+    expect(host.textContent).toContain('اختصاصی مربی')
+
+    act(() => buttonByText('اختصاصی مربی').click())
+    expect(host.textContent).toContain('پکیج ۳۶۰ سهراب')
+    expect(host.textContent).not.toContain('پکیج‌های جامع ۳۶۰ درجه (تمرین + رژیم + مکمل)')
+
+    act(() => buttonByText('بانک عمومی ادمین').click())
+    expect(host.textContent).not.toContain('پکیج ۳۶۰ سهراب')
+    expect(host.textContent).toContain('پکیج‌های جامع ۳۶۰ درجه (تمرین + رژیم + مکمل)')
+  })
+
+  it('edits a coach package in place', () => {
+    const onSaveToBank = vi.fn()
+    const onUpdateBankItem = vi.fn()
+    renderBank({ bankKind: 'bundle', coachBundleBank: [bankBundle], onSaveToBank, onUpdateBankItem })
+
+    act(() => host.querySelector('[title="ویرایش پکیج"]').click())
+    expect(host.querySelector('#bundle-title').value).toBe('پکیج ۳۶۰ سهراب')
+    expect(host.textContent).toContain('ذخیره تغییرات پکیج')
+
+    setInputValue(host.querySelector('#bundle-title'), 'پکیج ویرایش‌شده مربی')
+    submitDesigner()
+
+    expect(onUpdateBankItem).toHaveBeenCalledWith(
+      'cbank_bundle_1',
+      expect.objectContaining({ title: 'پکیج ویرایش‌شده مربی' })
+    )
+    expect(onSaveToBank).not.toHaveBeenCalled()
+  })
+
+  it('duplicates a coach package as a new draft and deletes another with undo', () => {
+    const onSaveToBank = vi.fn()
+    const onDeleteFromBank = vi.fn()
+    renderBank({ bankKind: 'bundle', coachBundleBank: [bankBundle], onSaveToBank, onDeleteFromBank })
+
+    act(() => host.querySelector('[title="تکثیر پکیج"]').click())
+    expect(host.querySelector('#bundle-title').value).toBe('پکیج ۳۶۰ سهراب (کپی)')
+    submitDesigner()
+    expect(onSaveToBank).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'bundle', title: 'پکیج ۳۶۰ سهراب (کپی)' })
+    )
+
+    act(() => host.querySelector('[title="حذف از بانک"]').click())
+    expect(onDeleteFromBank).toHaveBeenCalledWith('cbank_bundle_1')
+
+    act(() => buttonByText('بازگردانی').click())
+    expect(onSaveToBank).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'bundle', title: 'پکیج ۳۶۰ سهراب', payload: bankBundle.payload })
+    )
   })
 })

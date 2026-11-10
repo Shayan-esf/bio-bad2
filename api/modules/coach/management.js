@@ -492,5 +492,120 @@ export function coachManagementRoutes({
       json(res, 200, { ok: true });
     },
 
+    /* Coach-created 30-day challenge packages. A submission is not part of the public catalog
+       until an admin approves it; on approval the admin module copies it into
+       db.thirtyDayChallenges as a normal challenge card with a price and the coach attribution. */
+    'GET /api/coach/thirty-day-challenges': async (req, res) => {
+      const url = new URL(req.url, 'http://localhost');
+      const coachId = url.searchParams.get('coachId') || '';
+      db.thirtyDayChallengeSubmissions = db.thirtyDayChallengeSubmissions || [];
+      const submissions = coachId
+        ? db.thirtyDayChallengeSubmissions.filter(s => s.coachId === coachId)
+        : db.thirtyDayChallengeSubmissions;
+      json(res, 200, { submissions });
+    },
+
+    'POST /api/coach/thirty-day-challenges/submit': async (req, res) => {
+      const body = await readBody(req);
+      const coachId = text(body.coachId || '').trim();
+      const userId = text(body.userId || '').trim();
+      if (!coachId && !userId) return json(res, 400, { error: 'شناسه مربی الزامی است' });
+
+      const coach = (db.coaches || []).find(c => c.id === coachId || (userId && c.userId === userId));
+      if (!coach) return json(res, 404, { error: 'مربی یافت نشد' });
+
+      const title = text(body.title || '').trim();
+      if (!title) return json(res, 400, { error: 'عنوان چالش الزامی است' });
+
+      const safeUrl = value => {
+        const raw = text(value || '').trim();
+        return /^(https?:\/\/|\/)/.test(raw) ? raw.slice(0, 500) : '';
+      };
+      const cleanList = (arr, max = 12) =>
+        Array.isArray(arr) ? arr.map(x => text(x || '').trim()).filter(Boolean).slice(0, max) : [];
+      const num = (value, fallback) => {
+        const n = Number(value);
+        return Number.isFinite(n) && n >= 0 ? n : fallback;
+      };
+
+      db.thirtyDayChallengeSubmissions = db.thirtyDayChallengeSubmissions || [];
+      const now = new Date().toISOString();
+      const existing = body.id
+        ? (db.thirtyDayChallengeSubmissions.find(s => s.id === body.id) || null)
+        : null;
+      if (body.id && !existing) return json(res, 404, { error: 'درخواست یافت نشد' });
+      if (existing && existing.coachId !== coach.id) {
+        return json(res, 403, { error: 'این درخواست متعلق به مربی دیگری است' });
+      }
+      if (existing && existing.status === 'approved') {
+        return json(res, 409, { error: 'چالش تایید‌شده قابل ویرایش نیست؛ برای تغییر با ادمین هماهنگ کنید' });
+      }
+
+      const fields = {
+        coachId: coach.id,
+        coachName: coach.name || text(body.coachName || 'مربی بیوپاد'),
+        coachPhoto: coach.photoUrl || coach.avatarUrl || '',
+        title: title.slice(0, 150),
+        subtitle: text(body.subtitle || '').trim().slice(0, 300),
+        badge: text(body.badge || '').trim().slice(0, 40),
+        badgeTone: text(body.badgeTone || 'amber').slice(0, 20),
+        category: text(body.category || 'general').slice(0, 30),
+        categoryLabel: text(body.categoryLabel || '').trim().slice(0, 60),
+        level: text(body.level || '').trim().slice(0, 60),
+        durationDays: 30,
+        daysPerWeek: Math.min(7, Math.max(1, num(body.daysPerWeek, 4))),
+        sessionMinutes: Math.min(180, Math.max(5, num(body.sessionMinutes, 30))),
+        equipment: text(body.equipment || '').trim().slice(0, 120),
+        price: Math.round(num(body.price, 0)),
+        image: safeUrl(body.image),
+        gif: safeUrl(body.gif),
+        videoUrl: safeUrl(body.videoUrl),
+        accentColor: /^#[0-9a-fA-F]{6}$/.test(String(body.accentColor || '')) ? body.accentColor : '#f59e0b',
+        gradient: text(body.gradient || '').slice(0, 120),
+        tags: cleanList(body.tags),
+        highlights: cleanList(body.highlights),
+      };
+
+      let submission;
+      if (existing) {
+        Object.assign(existing, fields, {
+          status: 'pending',
+          adminNote: '',
+          submittedAt: now,
+          updatedAt: now,
+        });
+        submission = existing;
+      } else {
+        submission = {
+          id: 'chsub_' + crypto.randomBytes(4).toString('hex'),
+          ...fields,
+          status: 'pending',
+          adminNote: '',
+          submittedAt: now,
+          updatedAt: now,
+        };
+        db.thirtyDayChallengeSubmissions.unshift(submission);
+      }
+
+      saveDb();
+      json(res, 200, { ok: true, submission });
+    },
+
+    'POST /api/coach/thirty-day-challenges/withdraw': async (req, res) => {
+      const body = await readBody(req);
+      db.thirtyDayChallengeSubmissions = db.thirtyDayChallengeSubmissions || [];
+      const submission = db.thirtyDayChallengeSubmissions.find(s => s.id === body.id);
+      if (!submission) return json(res, 404, { error: 'درخواست یافت نشد' });
+      if (submission.status === 'approved') {
+        return json(res, 409, { error: 'چالش تایید‌شده را نمی‌توان حذف کرد' });
+      }
+      if (body.coachId && submission.coachId !== body.coachId) {
+        return json(res, 403, { error: 'دسترسی غیرمجاز' });
+      }
+      db.thirtyDayChallengeSubmissions = db.thirtyDayChallengeSubmissions.filter(s => s.id !== submission.id);
+      saveDb();
+      json(res, 200, { ok: true });
+    },
+
   };
 }

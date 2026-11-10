@@ -47,6 +47,9 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
     sessionMinutes: challenge?.sessionMinutes ?? 35,
     equipment: challenge?.equipment || '',
     image: challenge?.image || '',
+    gif: challenge?.gif || '',
+    videoUrl: challenge?.videoUrl || '',
+    price: challenge?.price ?? 0,
     accentColor: challenge?.accentColor || '#f59e0b',
     gradient: challenge?.gradient || '',
     tags: Array.isArray(challenge?.tags) ? challenge.tags.join('، ') : '',
@@ -89,6 +92,9 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
         sessionMinutes: Number(form.sessionMinutes) || 35,
         equipment: form.equipment,
         image: form.image,
+        gif: form.gif,
+        videoUrl: form.videoUrl.trim(),
+        price: Math.max(0, Math.round(Number(form.price) || 0)),
         accentColor: form.accentColor,
         gradient: form.gradient,
         tags: splitList(form.tags),
@@ -300,6 +306,78 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
               style={{ ...inputStyle, fontFamily: 'monospace', fontSize: 12 }}
               required
             />
+          </div>
+
+          <div>
+            <label className="adm-field-label">آدرس گیف اختصاصی (اختیاری)</label>
+            <input
+              type="url"
+              dir="ltr"
+              placeholder="https://.../challenge.gif"
+              value={form.gif}
+              onChange={e => set('gif', e.target.value)}
+              style={{ ...inputStyle, fontFamily: 'monospace', fontSize: 12 }}
+            />
+            {form.gif ? (
+              <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
+                <img
+                  src={form.gif}
+                  alt="پیش‌نمایش گیف چالش"
+                  style={{ width: 96, height: 64, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--sep)' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => set('gif', '')}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--label-3)', fontSize: 12, cursor: 'pointer' }}
+                >
+                  حذف گیف
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          <div>
+            <label className="adm-field-label">آدرس ویدیو معرفی (اختیاری)</label>
+            <input
+              type="url"
+              dir="ltr"
+              placeholder="https://.../challenge-intro.mp4"
+              value={form.videoUrl}
+              onChange={e => set('videoUrl', e.target.value)}
+              style={{ ...inputStyle, fontFamily: 'monospace', fontSize: 12 }}
+            />
+            <div style={{ marginTop: 6, fontSize: 11, color: 'var(--label-3)', lineHeight: 1.7 }}>
+              در صفحه معرفی چالش، بالای بنر پخش می‌شود؛ اگر خالی باشد همان تصویر کاور نمایش داده می‌شود.
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div>
+              <label className="adm-field-label">قیمت پکیج (تومان)</label>
+              <input
+                type="number"
+                dir="ltr"
+                min="0"
+                step="1000"
+                placeholder="0 = رایگان"
+                value={form.price}
+                onChange={e => set('price', e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+            <div>
+              <label className="adm-field-label">مربی سازنده</label>
+              <div style={{
+                ...inputStyle,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                color: challenge?.coachName ? 'var(--label)' : 'var(--label-3)',
+              }}>
+                <span>{challenge?.coachName || 'بدون مربی (کاتالوگ رسمی)'}</span>
+                {challenge?.coachName ? <Icon name="person" size={13} /> : null}
+              </div>
+            </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: 12 }}>

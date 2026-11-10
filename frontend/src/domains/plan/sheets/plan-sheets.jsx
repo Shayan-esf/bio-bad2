@@ -86,7 +86,7 @@ export function StarterPlanChooser({ close }) {
             id: uid(),
             name: r.name,
             emoji: r.emoji || 'dumbbell',
-            ex: (r.exercises || []).map(e => ({
+            ex: (r.exercises || r.ex || []).map(e => ({
               id: e.id,
               sets: Number(e.sets) || 3,
               reps: Number(e.reps) || 10,

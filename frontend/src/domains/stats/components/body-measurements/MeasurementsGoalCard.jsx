@@ -5,7 +5,7 @@ import { toPersianDigits, isFaLang } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { toMeasurementDisplay, latestMeasurement } from '@domains/workout/lib/history/measurements.js'
 import { calculateMeasurementProgress } from '@domains/goals/lib/goals-model.js'
-import { goalSheet } from '@app/sheets.jsx'
+import { goalHubSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
@@ -111,7 +111,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
 
         <button
           type="button"
-          onClick={() => goalSheet()}
+          onClick={() => goalHubSheet({ initialTab: 'measurements' })}
           className="px-3 py-1.5 rounded-xl text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-all shrink-0 active:scale-95"
         >
           تنظیم هدف سایز
@@ -137,7 +137,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
 
         <button
           type="button"
-          onClick={() => goalSheet()}
+          onClick={() => goalHubSheet({ initialTab: 'measurements' })}
           className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-all flex items-center gap-1 active:scale-95"
         >
           <Icon name="edit" size={12} />

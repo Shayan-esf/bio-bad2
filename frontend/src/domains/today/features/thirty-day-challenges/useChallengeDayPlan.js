@@ -11,7 +11,7 @@ export function useChallengeDayPlan({ challenge, dayNum, toast }) {
   // Initial generated plan state
   const [plan, setPlan] = useState(() => generateChallengeDayPlan(challenge, dayNum))
   const [intensity, setIntensity] = useState('normal') // 'lighter' | 'normal' | 'harder'
-  const [warmupEnabled, setWarmupEnabled] = useState(true)
+  const [warmupEnabled, setWarmupEnabled] = useState(() => !plan.isRestDay)
   const [cooldownEnabled, setCooldownEnabled] = useState(true)
   const [isEditMode, setIsEditMode] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)

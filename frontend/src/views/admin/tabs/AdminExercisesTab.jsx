@@ -6,10 +6,11 @@ import ExerciseCatalogList from './ExerciseCatalogList.jsx'
 export default function AdminExercisesTab() {
   const vm = useAdminExercises({})
   const {
-    adminExercises, loading, search, setSearch, sourceFilter, setSourceFilter, bodyPartFilter, setBodyPartFilter,
+    adminExercises, coachExercises, coachCatalog, loading, search, setSearch, sourceFilter, setSourceFilter, coachFilter, setCoachFilter,
+    bodyPartFilter, setBodyPartFilter,
     equipmentFilter, setEquipmentFilter, categoryFilter, setCategoryFilter,
     fetchExercises, combinedList, adminIds, filteredList, visibleList, visibleCount, setVisibleCount,
-    handleOpenCreate, handleOpenEdit, handleDelete, handleExportJson, handleExportCsv, handleImportFile
+    handleOpenCreate, handleOpenEdit, handleDelete, handleCopyCoachExercise, handleExportJson, handleExportCsv, handleImportFile
   } = vm
 
   return (
@@ -17,6 +18,8 @@ export default function AdminExercisesTab() {
       <AdminExercisesHeader
         combinedList={combinedList}
         adminExercises={adminExercises}
+        coachExercises={coachExercises}
+        coachCatalog={coachCatalog}
         handleImportFile={handleImportFile}
         handleExportCsv={handleExportCsv}
         handleExportJson={handleExportJson}
@@ -30,6 +33,8 @@ export default function AdminExercisesTab() {
         setSearch={setSearch}
         sourceFilter={sourceFilter}
         setSourceFilter={setSourceFilter}
+        coachFilter={coachFilter}
+        setCoachFilter={setCoachFilter}
         bodyPartFilter={bodyPartFilter}
         setBodyPartFilter={setBodyPartFilter}
         equipmentFilter={equipmentFilter}
@@ -38,6 +43,8 @@ export default function AdminExercisesTab() {
         setCategoryFilter={setCategoryFilter}
         combinedList={combinedList}
         adminExercises={adminExercises}
+        coachExercises={coachExercises}
+        coachCatalog={coachCatalog}
         visibleList={visibleList}
         filteredList={filteredList}
       />
@@ -50,6 +57,7 @@ export default function AdminExercisesTab() {
         handleOpenCreate={handleOpenCreate}
         handleOpenEdit={handleOpenEdit}
         handleDelete={handleDelete}
+        handleCopyCoachExercise={handleCopyCoachExercise}
         visibleCount={visibleCount}
         setVisibleCount={setVisibleCount}
       />

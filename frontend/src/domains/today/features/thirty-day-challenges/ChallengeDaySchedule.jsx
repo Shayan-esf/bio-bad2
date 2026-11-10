@@ -1,37 +1,70 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
+import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
+const DAYS = Array.from({ length: 30 }, (_, i) => i + 1)
+
 export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelect }) {
+  const itemRefs = useRef({})
+  const week = Math.ceil(selectedDay / 7)
+
+  // Keep the active day in view when the plan opens or the day changes.
+  useEffect(() => {
+    const node = itemRefs.current[selectedDay]
+    if (node && typeof node.scrollIntoView === 'function') {
+      node.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+    }
+  }, [selectedDay])
+
   return (
-    <section className="mb-5 px-0.5">
-      <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)] mb-2 px-1">
-        <span>برنامه ۳۰ روزه:</span>
-        <span className="text-blue-600 dark:text-blue-400 font-black">
-          {plan.isRestDay ? 'روز ریکاوری و ترمیم عضلات 💤' : `جلسه ${toPersianDigits(selectedDay)} از ۳۰`}
+    <section className="mb-4">
+      <div className="mb-2 flex items-center justify-between gap-2 px-1">
+        <h2 className="m-0 text-[11px] font-black text-[var(--label-2)]">برنامه ۳۰ روزه</h2>
+        <span
+          className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-black ${
+            plan.isRestDay
+              ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+              : 'bg-[var(--surface-2)] text-[var(--label-2)]'
+          }`}
+        >
+          {plan.isRestDay ? (
+            <>
+              <Icon name="moon" style={{ fontSize: 10 }} />
+              روز ریکاوری
+            </>
+          ) : (
+            `هفته ${toPersianDigits(week)}`
+          )}
         </span>
       </div>
 
       <div
-        className="flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5 scrollbar-none snap-x"
+        className="flex snap-x items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5"
         style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
       >
-        {Array.from({ length: 30 }, (_, i) => i + 1).map(d => {
+        {DAYS.map(d => {
           const isRest = d % 7 === 0
           const isCurrent = d === selectedDay
           return (
             <button
               key={d}
+              ref={el => {
+                itemRefs.current[d] = el
+              }}
               type="button"
               onClick={() => handleDaySelect(d)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black shrink-0 snap-start transition-all cursor-pointer ${
+              aria-current={isCurrent ? 'true' : undefined}
+              aria-label={`روز ${toPersianDigits(d)}${isRest ? ' ریکاوری' : ''}`}
+              className={`flex h-10 w-10 shrink-0 snap-center cursor-pointer flex-col items-center justify-center rounded-2xl border text-[12px] font-black transition-all ${
                 isCurrent
-                  ? 'bg-blue-600 text-white shadow-md scale-105'
+                  ? 'border-transparent bg-[var(--accent)] text-[var(--on-acc)] shadow-md'
                   : isRest
-                    ? 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 border border-black/5 dark:border-white/5'
-                    : 'bg-white dark:bg-zinc-800 text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 shadow-2xs'
+                    ? 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-3)]'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)]'
               }`}
             >
-              {isRest ? `${toPersianDigits(d)} 💤` : toPersianDigits(d)}
+              <span className="leading-none">{toPersianDigits(d)}</span>
+              {isRest && <Icon name="moon" style={{ fontSize: 8 }} className="mt-0.5" />}
             </button>
           )
         })}

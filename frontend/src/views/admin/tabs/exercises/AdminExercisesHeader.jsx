@@ -3,7 +3,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { BODYPARTS } from '@domains/exercises/lib/exercises.js'
 import { ALL_EQUIPMENT } from '@domains/exercises/lib/equipment.js'
 
-export function AdminExercisesHeader({ combinedList, adminExercises, handleImportFile, handleExportCsv, handleExportJson, handleOpenCreate, fetchExercises, loading }) {
+export function AdminExercisesHeader({ combinedList, adminExercises, coachExercises = [], coachCatalog = [], handleImportFile, handleExportCsv, handleExportJson, handleOpenCreate, fetchExercises, loading }) {
   return <>
       {/* 1. Header Banner & Stats */}
       <div
@@ -39,7 +39,7 @@ export function AdminExercisesHeader({ combinedList, adminExercises, handleImpor
                 مدیریت بانک و کاتالوگ حرکات
               </h2>
               <div style={{ fontSize: 12, color: 'var(--label-3)', marginTop: 4 }}>
-                افزودن و اتصال حرکات جدید به کتابخانه مرکزی، تعریف عضلات آناتومیک و مراحل اجرای ورزشی
+                افزودن و اتصال حرکات جدید به کتابخانه مرکزی، تعریف عضلات آناتومیک و مراحل اجرا، و مرور کاتالوگ‌های اختصاصی مربی‌ها
               </div>
             </div>
           </div>
@@ -199,6 +199,24 @@ export function AdminExercisesHeader({ combinedList, adminExercises, handleImpor
             <div style={{ fontSize: 11.5, color: 'var(--label-3)', fontWeight: 600 }}>حرکات ثبت‌شده ادمین</div>
             <div style={{ fontSize: 22, fontWeight: 900, marginTop: 4, color: '#10b981' }}>
               {toPersianDigits(adminExercises.length)}
+            </div>
+          </div>
+
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: 14,
+              background: 'var(--surface)',
+              border: '1px solid var(--sep)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+            }}
+          >
+            <div style={{ fontSize: 11.5, color: 'var(--label-3)', fontWeight: 600 }}>کاتالوگ اختصاصی مربی‌ها</div>
+            <div style={{ fontSize: 22, fontWeight: 900, marginTop: 4, color: '#f59e0b' }}>
+              {toPersianDigits(coachExercises.length)}
+            </div>
+            <div style={{ fontSize: 10.5, color: 'var(--label-3)', marginTop: 2 }}>
+              از {toPersianDigits(coachCatalog.length)} مربی
             </div>
           </div>
 

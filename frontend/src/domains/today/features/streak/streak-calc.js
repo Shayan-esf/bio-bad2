@@ -147,17 +147,20 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
       }
     } else if (completedRestDays >= 8 && completedRestDays <= 14) {
       // 8-14 completed rest days: Missed 2 session windows -> Requires both 2 monthly freezes
-      const usedNow = monthlyFreezesUsed.get(currentMonthKey) || 0
-      if (usedNow === 0) {
-        monthlyFreezesUsed.set(currentMonthKey, 2)
-        freezeShieldActive = true
-        currentAlive = true
-        isSessionStreakActive = true
-        freezeEvents.push({
-          date: todayIso,
-          monthKey: currentMonthKey,
-          reason: 'current_double_gap',
-        })
+      // Only valid if the gap occurred within the current month, not carried over from an old dead streak in a previous month
+      if (getMonthKey(lastWorkoutIso, isFa) === currentMonthKey) {
+        const usedNow = monthlyFreezesUsed.get(currentMonthKey) || 0
+        if (usedNow === 0) {
+          monthlyFreezesUsed.set(currentMonthKey, 2)
+          freezeShieldActive = true
+          currentAlive = true
+          isSessionStreakActive = true
+          freezeEvents.push({
+            date: todayIso,
+            monthKey: currentMonthKey,
+            reason: 'current_double_gap',
+          })
+        }
       }
     }
 
@@ -170,6 +173,36 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
         cursor.setDate(cursor.getDate() + 1)
         frozenDays.push(isoOf(cursor))
       }
+    }
+
+    // Missed planned session days in the current month: walking back from yesterday, every day the plan had a
+    // session for but no workout was logged is covered by a freeze token, newest first, until
+    // the month's two tokens are gone. Eligible days include:
+    // 1. Any missed planned day in the current week (e.g. Saturday when today is Monday)
+    // 2. Any missed planned day inside the live session chain
+    if (S) {
+      const chainStartIso = recentSessionChain[recentSessionChain.length - 1]?.d || sortedDates[0] || null
+      const currentWeekStartIso = isoOf(new Date(todayRefDate.getTime() - ((todayRefDate.getDay() - ws + 7) % 7) * 86400000))
+      const minEligibleIso = chainStartIso && chainStartIso < currentWeekStartIso ? chainStartIso : currentWeekStartIso
+
+      const loggedDays = new Set(workouts.map(workoutDay).filter(Boolean))
+      const covered = new Set(frozenDays)
+      let tokensLeft = Math.max(0, 2 - (monthlyFreezesUsed.get(currentMonthKey) || 0))
+      const cursor = new Date(todayRefDate)
+
+      while (tokensLeft > 0) {
+        cursor.setDate(cursor.getDate() - 1)
+        const iso = isoOf(cursor)
+        if (iso < minEligibleIso || getMonthKey(iso, isFa) !== currentMonthKey) break
+        if (loggedDays.has(iso) || covered.has(iso)) continue
+        if (!effectiveRoutineIds(S, iso).length) continue
+        if (findRoutineSubstitution({ S, iso })) continue
+        frozenDays.push(iso)
+        covered.add(iso)
+        tokensLeft--
+        monthlyFreezesUsed.set(currentMonthKey, (monthlyFreezesUsed.get(currentMonthKey) || 0) + 1)
+      }
+      frozenDays.sort()
     }
 
     if (currentAlive) {
@@ -197,42 +230,55 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
             status: 'connected',
           })
         } else {
-          // Anything longer than the standard rest window is rest, not training. Freeze
-          // tokens shield the streak while it is *currently* resting (see
-          // daysSinceLastWorkout above); they never turn rest days into sessions, so the
-          // run of consecutive sessions ends at this gap and is not counted past it.
+          // Check if intermediate frozen days bridge the gap
+          const bridging = frozenDays.filter(fIso => fIso > prevIso && fIso < currIso)
+          if (bridging.length > 0) {
+            const chainMilestones = [prevIso, ...bridging, currIso]
+            let bridged = true
+            for (let m = 1; m < chainMilestones.length; m++) {
+              const d1 = new Date(chainMilestones[m - 1] + 'T12:00:00')
+              const d2 = new Date(chainMilestones[m] + 'T12:00:00')
+              const subGap = Math.round((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24))
+              if (subGap > 3) {
+                bridged = false
+                break
+              }
+            }
+            if (bridged) {
+              chainCount++
+              recentSessionChain.push({
+                d: prevIso,
+                gap: gapDays,
+                status: 'frozen_bridge',
+              })
+              continue
+            }
+          }
           break
         }
       }
       sessionStreak = chainCount
     }
+  } else if (S) {
+    // If no workouts recorded yet, check if missed planned days in current week can be frozen
+    const covered = new Set(frozenDays)
+    let tokensLeft = Math.max(0, 2 - (monthlyFreezesUsed.get(currentMonthKey) || 0))
+    const cursor = new Date(todayRefDate)
+    const currentWeekStartIso = isoOf(new Date(todayRefDate.getTime() - ((todayRefDate.getDay() - ws + 7) % 7) * 86400000))
 
-    // Missed planned session days: walking back from yesterday, every day the plan had a
-    // session for but no workout was logged is covered by a freeze token, newest first, until
-    // the month's two tokens are gone. Only days inside the live chain qualify — a miss before
-    // the chain started has nothing to protect — and the covered days are handed to the
-    // calendar so they read as protected instead of missed. They never join the chain count
-    // above: a freeze hides a rest day, it does not invent a session.
-    if (isSessionStreakActive && S?.week && Array.isArray(S?.routines) && S?.dayPlan) {
-      const chainStartIso = recentSessionChain[recentSessionChain.length - 1]?.d || sortedDates[0]
-      const loggedDays = new Set(workouts.map(workoutDay).filter(Boolean))
-      const covered = new Set(frozenDays)
-      let tokensLeft = Math.max(0, 2 - (monthlyFreezesUsed.get(currentMonthKey) || 0))
-      const cursor = new Date(todayRefDate)
-      while (tokensLeft > 0) {
-        cursor.setDate(cursor.getDate() - 1)
-        const iso = isoOf(cursor)
-        if (iso < chainStartIso || getMonthKey(iso, isFa) !== currentMonthKey) break
-        if (loggedDays.has(iso) || covered.has(iso)) continue
-        if (!effectiveRoutineIds(S, iso).length) continue
-        if (findRoutineSubstitution({ S, iso })) continue
-        frozenDays.push(iso)
-        covered.add(iso)
-        tokensLeft--
-        monthlyFreezesUsed.set(currentMonthKey, (monthlyFreezesUsed.get(currentMonthKey) || 0) + 1)
-      }
-      frozenDays.sort()
+    while (tokensLeft > 0) {
+      cursor.setDate(cursor.getDate() - 1)
+      const iso = isoOf(cursor)
+      if (iso < currentWeekStartIso || getMonthKey(iso, isFa) !== currentMonthKey) break
+      if (covered.has(iso)) continue
+      if (!effectiveRoutineIds(S, iso).length) continue
+      if (findRoutineSubstitution({ S, iso })) continue
+      frozenDays.push(iso)
+      covered.add(iso)
+      tokensLeft--
+      monthlyFreezesUsed.set(currentMonthKey, (monthlyFreezesUsed.get(currentMonthKey) || 0) + 1)
     }
+    frozenDays.sort()
   }
 
   // --- PART 2: Monthly Target Streak & Continuity (بازه ۱ ماهه) ---

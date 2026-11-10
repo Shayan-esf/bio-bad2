@@ -16,6 +16,8 @@ export function RoutineProgramModal({ program, onClose, onSaved }) {
     setDifficulty,
     daysPerWeek,
     setDaysPerWeek,
+    published,
+    setPublished,
     routines,
     saving,
     exSearch,
@@ -60,6 +62,8 @@ export function RoutineProgramModal({ program, onClose, onSaved }) {
           setDifficulty={setDifficulty}
           daysPerWeek={daysPerWeek}
           setDaysPerWeek={setDaysPerWeek}
+          published={published}
+          setPublished={setPublished}
         />
 
         <RoutineProgramDaysBuilder

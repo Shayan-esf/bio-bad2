@@ -1,0 +1,138 @@
+// @vitest-environment happy-dom
+import React, { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+const CHALLENGE = {
+  id: 'ch30_test',
+  title: 'چالش ۳۰ روزه کات',
+  subtitle: 'تمرینات پرفشار چربی‌سوزی و کات عضلانی',
+  category: 'fat_loss',
+  categoryLabel: 'چربی‌سوزی و کات',
+  badge: 'محبوب‌ترین',
+  level: 'متوسط',
+  durationDays: 30,
+  daysPerWeek: 4,
+  sessionMinutes: 35,
+  equipment: 'دمبل و وزن بدن',
+  participantsCount: 1840,
+  price: 0,
+  image: 'https://img/cover.jpg',
+  accentColor: '#f59e0b',
+  tags: ['HIIT', 'کات'],
+  highlights: ['۴ جلسه در هفته', 'افزایش متابولیسم پایه'],
+}
+
+// The day plan owns stores, sheets and the plan hook; the flow under test only needs its shell.
+vi.mock('../../../domains/today/features/thirty-day-challenges/ThirtyDayChallengeDetailView.jsx', () => ({
+  default: ({ challenge, close }) => (
+    <div data-testid="detail">
+      برنامه روزانه {challenge.title}
+      <button type="button" onClick={close}>بازگشت به معرفی</button>
+    </div>
+  ),
+}))
+
+import ThirtyDayChallengeFlow from '../../../domains/today/features/thirty-day-challenges/ThirtyDayChallengeFlow.jsx'
+
+const settle = () => act(async () => { await new Promise(r => setTimeout(r, 400)) })
+
+describe('ThirtyDayChallengeFlow', () => {
+  let host, root, closed
+  beforeEach(() => {
+    closed = 0
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
+  })
+  afterEach(() => { act(() => root.unmount()); host.remove() })
+
+  const mount = async (challenge = CHALLENGE) => {
+    await act(async () => {
+      root.render(<ThirtyDayChallengeFlow challenge={challenge} dayNum={1} close={() => { closed += 1 }} />)
+    })
+  }
+
+  const press = async el => { await act(async () => { el.click() }); await settle() }
+
+  it('opens on the presentation, not the day plan', async () => {
+    await mount()
+    expect(host.textContent).toContain('چالش ۳۰ روزه کات')
+    expect(host.textContent).toContain('تمرینات پرفشار چربی‌سوزی و کات عضلانی')
+    expect(host.textContent).toContain('۴ جلسه در هفته')
+    expect(host.textContent).toContain('افزایش متابولیسم پایه')
+    expect(host.textContent).toContain('۳۰ روز')
+    expect(host.textContent).toContain('~۳۵ دقیقه')
+    expect(host.textContent).toContain('دمبل و وزن بدن')
+    expect(host.textContent).toContain('۱٬۸۴۰ نفر تاکنون در این چالش شرکت کرده‌اند')
+    expect(host.textContent).toContain('رایگان')
+    expect(host.textContent).toContain('مسیر ۳۰ روزه تو')
+    expect(host.textContent).toContain('سازگاری')
+    expect(host.textContent).toContain('تثبیت و تحول')
+    expect(host.textContent).toContain('چشم‌انداز روز ۳۰')
+    expect(host.textContent).toContain('چربی‌سوزی عمیق و کات عضلانی')
+    expect(host.textContent).toContain('۱۷ جلسه تمرین')
+    expect(host.querySelector('img').getAttribute('src')).toBe('https://img/cover.jpg')
+    expect(host.querySelector('video')).toBeNull()
+    expect(host.querySelector('[data-testid="detail"]')).toBeNull()
+    expect([...host.querySelectorAll('button')].some(b => b.textContent.includes('شرکت در چالش'))).toBe(true)
+  })
+
+  it('plays the intro video above the presentation when the challenge has one', async () => {
+    await mount({ ...CHALLENGE, videoUrl: 'https://cdn/intro.mp4' })
+    const video = host.querySelector('video')
+    expect(video.getAttribute('src')).toBe('https://cdn/intro.mp4')
+    expect(video.getAttribute('poster')).toBe('https://img/cover.jpg')
+    expect(host.querySelector('img')).toBeNull()
+    const sound = host.querySelector('button[aria-label="پخش صدای ویدیو"]')
+    expect(sound).toBeTruthy()
+    await act(async () => { sound.click() })
+    expect(host.querySelector('button[aria-label="قطع صدای ویدیو"]')).toBeTruthy()
+  })
+
+  it('falls back to the banner image when the video cannot load', async () => {
+    await mount({ ...CHALLENGE, videoUrl: 'https://cdn/broken.mp4' })
+    await act(async () => { host.querySelector('video').dispatchEvent(new Event('error')) })
+    expect(host.querySelector('video')).toBeNull()
+    expect(host.querySelector('img').getAttribute('src')).toBe('https://img/cover.jpg')
+  })
+
+  it('shows the coach behind the challenge and the package price', async () => {
+    await mount({ ...CHALLENGE, coachName: 'استاد امینی', coachPhoto: 'https://img/coach.jpg', price: 98000 })
+    expect(host.textContent).toContain('استاد امینی')
+    expect(host.textContent).toContain('طراح و مربی این چالش')
+    expect(host.textContent).toContain('۹۸٬۰۰۰ تومان')
+  })
+
+  it('opens the day plan only after the user joins', async () => {
+    await mount()
+    const join = [...host.querySelectorAll('button')].find(b => b.textContent.includes('شرکت در چالش'))
+    await press(join)
+    expect(host.querySelector('[data-testid="detail"]').textContent).toContain('برنامه روزانه چالش ۳۰ روزه کات')
+    expect(host.textContent).not.toContain('شرکت در چالش')
+    expect(closed).toBe(0)
+  })
+
+  it('returns to the presentation when the day plan is backed out of', async () => {
+    await mount()
+    const join = [...host.querySelectorAll('button')].find(b => b.textContent.includes('شرکت در چالش'))
+    await press(join)
+    const back = [...host.querySelector('[data-testid="detail"]').querySelectorAll('button')].find(b => b.textContent.includes('بازگشت به معرفی'))
+    await press(back)
+    expect(host.querySelector('[data-testid="detail"]')).toBeNull()
+    expect(host.textContent).toContain('شرکت در چالش')
+    expect(closed).toBe(0)
+  })
+
+  it('closes the whole flow from the presentation back button', async () => {
+    await mount()
+    await press(host.querySelector('button[aria-label="بازگشت"]'))
+    expect(closed).toBe(1)
+  })
+
+  it('closes the presentation on Escape', async () => {
+    await mount()
+    await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
+    expect(closed).toBe(1)
+  })
+})

@@ -8,27 +8,40 @@ import { useStore } from '@store/core/useStore.js'
 import {
   DEFAULT_PLAN_BANNERS,
   BANNER_GRADIENTS,
-  mergePlanBanners
+  mergeBanners
 } from '../lib/plan-banners-data.js'
 
-const CACHE_KEY = 'biopad_plan_banners_cache'
+const PLAN_CACHE_KEY = 'biopad_plan_banners_cache'
 
-export default function PlanPromoSlider({ className = '' }) {
+export default function PlanPromoSlider({
+  className = '',
+  defaults = DEFAULT_PLAN_BANNERS,
+  remote = true,
+  placement = 'plan',
+  manageHref,
+  label = 'پیشنهادات و برنامه‌های ویژه',
+  resolveSlide = null,
+}) {
   const navigate = useNavigate()
   const user = useStore(s => s.user)
   const isAdmin = Boolean(user?.admin)
+  const cacheKey = placement === 'plan' ? PLAN_CACHE_KEY : `biopad_banners_cache_${placement}`
+  const manageLink = manageHref === undefined
+    ? `/admin?tab=plan_banners&placement=${placement}`
+    : manageHref
 
   // Initial load from cache or defaults
   const [config, setConfig] = useState(() => {
+    if (!remote) return defaults
     try {
-      const cached = localStorage.getItem(CACHE_KEY)
+      const cached = localStorage.getItem(cacheKey)
       if (cached) {
-        return mergePlanBanners(JSON.parse(cached))
+        return mergeBanners(defaults, JSON.parse(cached))
       }
     } catch {
       // ignore
     }
-    return DEFAULT_PLAN_BANNERS
+    return defaults
   })
 
   const [activeIdx, setActiveIdx] = useState(0)
@@ -38,15 +51,16 @@ export default function PlanPromoSlider({ className = '' }) {
 
   // Fetch remote settings on mount
   useEffect(() => {
+    if (!remote) return undefined
     let unmounted = false
     ;(async () => {
       try {
-        const res = await api('/api/plan-banners')
+        const res = await api(`/api/plan-banners?placement=${placement}`)
         if (!unmounted && res?.banners) {
-          const merged = mergePlanBanners(res.banners)
+          const merged = mergeBanners(defaults, res.banners)
           setConfig(merged)
           try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify(merged))
+            localStorage.setItem(cacheKey, JSON.stringify(merged))
           } catch {
             // storage quota/disabled
           }
@@ -58,7 +72,7 @@ export default function PlanPromoSlider({ className = '' }) {
     return () => {
       unmounted = true
     }
-  }, [])
+  }, [remote, placement, defaults, cacheKey])
 
   // Active slides only
   const activeSlides = useMemo(() => {
@@ -120,7 +134,13 @@ export default function PlanPromoSlider({ className = '' }) {
     }
   }
 
-  const currentSlide = activeSlides[activeIdx]
+  // A caller can retarget or relabel one slide at render time (e.g. send subscribers straight to
+  // the feature instead of the store page that sells it).
+  const currentSlide = useMemo(() => {
+    const slide = activeSlides[activeIdx]
+    const override = slide && resolveSlide ? resolveSlide(slide) : null
+    return override ? { ...slide, ...override } : slide
+  }, [activeSlides, activeIdx, resolveSlide])
 
   const handleAction = (e, slide) => {
     if (e) e.stopPropagation()
@@ -143,7 +163,7 @@ export default function PlanPromoSlider({ className = '' }) {
 
   return (
     <section
-      aria-label="پیشنهادات و برنامه‌های ویژه"
+      aria-label={label}
       className={`relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg transition-all duration-300 text-white select-none ${className}`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -188,12 +208,12 @@ export default function PlanPromoSlider({ className = '' }) {
 
           {/* Left side: Admin button & Nav Arrows */}
           <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-            {isAdmin && (
+            {isAdmin && manageLink && (
               <button
                 type="button"
                 onClick={e => {
                   e.stopPropagation()
-                  navigate('/admin?tab=plan_banners')
+                  navigate(manageLink)
                 }}
                 className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/35 hover:bg-black/50 text-white/90 hover:text-white text-[10px] font-bold backdrop-blur-sm transition-all border border-white/20 cursor-pointer shadow-xs"
                 title="مدیریت بنرها در پنل ادمین"

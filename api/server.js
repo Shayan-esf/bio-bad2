@@ -25,6 +25,7 @@ import { createStateStore, UNREADABLE, forClient } from './store/state.js';
 import { seedStore } from './store/seeds.js';
 import { createArticleSeeds } from './store/article-seeds.js';
 import { createThirtyDayChallengeSeeds } from './store/thirty-day-challenge-seeds.js';
+import { createSampleVideoCourseSeeds } from './store/video-course-seeds.js';
 import { loadEnvFile, loadConfig, ensureDirs } from './kernel/config.js';
 import { json, readBody as readBodyRaw, HttpError } from './kernel/http.js';
 import { createRouter } from './kernel/router.js';
@@ -56,6 +57,7 @@ import { coachManagementRoutes } from './modules/coach/management.js';
 import { pushRoutes } from './modules/push/routes.js';
 import { mediaApiRoutes } from './modules/media/routes.js';
 import { challengeRoutes } from './modules/challenges/routes.js';
+import { videoCourseRoutes } from './modules/video-courses/routes.js'; import { coachVideoCourseRoutes } from './modules/coach/video-courses.js';
 import { syncRoutes } from './modules/sync/routes.js';
 import { contentRoutes } from './modules/content/routes.js';
 import { billingRoutes } from './modules/billing/routes.js';
@@ -161,6 +163,8 @@ const {
 const { dataWritable } = createHealthProbe({ DATA, fs, path });
 const { ensureDefaultEducationalArticles, seedDefaultEducationalArticles } = createArticleSeeds({ db, saveDb });
 ensureDefaultEducationalArticles();
+const { ensureSampleVideoCourses } = createSampleVideoCourseSeeds({ db, saveDb });
+ensureSampleVideoCourses();
 const { seedDefaultThirtyDayChallenges } = createThirtyDayChallengeSeeds({ db, saveDb });
 const {
   COACH_CERTIFICATES_MAX, COACH_GALLERY_MAX, normalizeCoachCertificates, normalizeCoachGallery, publicCoach
@@ -199,8 +203,8 @@ const routeDeps = {
 /* One list, so the boot check and the merge see the same factories, in the order the tables always
    merged: a later key wins, and the two guarded families stay absent — not refusing — when off. */
 const routeFactories = [
-  visionModelRoutes, workoutRoutes, exerciseRoutes, systemRoutes, billingRoutes,
-  contentRoutes, syncRoutes, challengeRoutes, pushRoutes, coachManagementRoutes,
+  visionModelRoutes, workoutRoutes, exerciseRoutes, systemRoutes, billingRoutes, videoCourseRoutes,
+  contentRoutes, syncRoutes, challengeRoutes, pushRoutes, coachManagementRoutes, coachVideoCourseRoutes,
   coachingRoutes, gymRoutes, adminRoutes, accountRoutes, authRoutes, referralRoutes,
   ...(PASSWORD_LOGIN ? [passwordRoutes] : []),
   coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes, supplementRoutes,

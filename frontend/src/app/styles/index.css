@@ -17043,6 +17043,8 @@ button.wl-summary {
   background: var(--bg);
   box-shadow: 0 24px 70px -15px rgba(0, 0, 0, 0.45);
   border: 1px solid var(--border-hairline);
+  /* the sheet body scrolls inside; the header and the action bar must not be clipped by it */
+  overflow: hidden;
 }
 
 @media (max-width: 640px) {
@@ -17073,9 +17075,15 @@ button.wl-summary {
   .center.workout-finish-center,
   .center:has(.workout-finish-modal) {
     width: min(92vw, 540px);
+    /* a definite height, so the inner 100% resolves and the body — not the clipped card —
+       carries the scroll. With an auto height the summary ran past the viewport and the
+       bottom of a long session was unreachable on desktop. */
+    height: min(92dvh, 900px);
     max-height: calc(100dvh - 48px);
     border-radius: 30px;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 }
 
@@ -17084,24 +17092,89 @@ button.wl-summary {
   flex-direction: column;
   width: 100%;
   height: 100%;
-  min-height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
   box-sizing: border-box;
   background: var(--bg);
   color: var(--label);
   position: relative;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  padding: calc(var(--sat) + 16px) 18px calc(var(--sab) + 24px) 18px;
+  overflow: hidden;
+}
+
+/* Fixed header: the only reason the close button no longer disappears mid-scroll */
+.finish-topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: calc(var(--sat, 0px) + 8px) 14px 2px;
+  background: var(--bg);
+  position: relative;
+  z-index: 30;
+}
+
+.finish-scroll-body {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
+  padding: 0 18px 18px;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Ensure direct children of finish scroll body do not shrink into each other */
+.finish-scroll-body > * {
+  flex-shrink: 0;
+}
+
+@media (min-width: 641px) {
+  .finish-scroll-body {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--border-hairline) transparent !important;
+  }
+
+  .finish-scroll-body::-webkit-scrollbar {
+    width: 6px !important;
+    display: block !important;
+  }
+
+  .finish-scroll-body::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+
+  .finish-scroll-body::-webkit-scrollbar-thumb {
+    background: var(--border-hairline) !important;
+    border-radius: 999px !important;
+  }
+
+  .finish-scroll-body::-webkit-scrollbar-thumb:hover {
+    background: var(--label-4) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .finish-scroll-body {
+    scrollbar-width: none;
+  }
+
+  .finish-scroll-body::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* the media section is its own card; a wrapper card around it read as a box in a box */
+.finish-scroll-body > .wmedia {
+  margin-block: 0;
 }
 
 .finish-modal-close-btn {
-  position: absolute;
-  top: calc(var(--sat, 0px) + 12px);
-  inset-inline-end: 16px;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: var(--surface-2);
   display: inline-flex;
@@ -17111,7 +17184,7 @@ button.wl-summary {
   font-size: 15px;
   border: 1px solid var(--border-hairline);
   cursor: pointer;
-  z-index: 30;
+  flex: none;
   transition: background var(--fast), transform var(--fast), color var(--fast);
 }
 
@@ -17131,11 +17204,12 @@ button.wl-summary {
 
 /* Celebration Hero */
 .finish-hero-section {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 10px 8px 6px;
+  padding: 2px 4px 4px;
   position: relative;
 }
 
@@ -17167,30 +17241,61 @@ button.wl-summary {
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
+  gap: 5px;
+  padding: 4px 11px;
   border-radius: 99px;
-  background: color-mix(in srgb, #10b981 12%, var(--surface-2));
-  border: 1px solid rgba(16, 185, 129, 0.22);
-  color: #10b981;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+  color: var(--label-2);
   font-size: 11.5px;
   font-weight: 700;
   margin-bottom: 8px;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.finish-hero-badge.pr {
+  background: color-mix(in srgb, #f59e0b 14%, var(--surface-2));
+  border-color: rgba(245, 158, 11, 0.28);
+  color: #b45309;
+}
+
+:root[data-theme="dark"] .finish-hero-badge.pr {
+  color: #fbbf24;
+}
+
+.finish-hero-badge.load {
+  background: color-mix(in srgb, #3b82f6 13%, var(--surface-2));
+  border-color: rgba(59, 130, 246, 0.26);
+  color: #1d4ed8;
+}
+
+:root[data-theme="dark"] .finish-hero-badge.load {
+  color: #93c5fd;
+}
+
+.finish-hero-badge.saved {
+  background: color-mix(in srgb, #10b981 13%, var(--surface-2));
+  border-color: rgba(16, 185, 129, 0.24);
+  color: #047857;
+}
+
+:root[data-theme="dark"] .finish-hero-badge.saved {
+  color: #34d399;
 }
 
 .finish-trophy-squircle {
   position: relative;
   z-index: 1;
-  width: 70px;
-  height: 70px;
-  border-radius: 24px;
+  width: clamp(58px, 16vw, 70px);
+  height: clamp(58px, 16vw, 70px);
+  border-radius: 23px;
   background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
   color: #78350F;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 34px;
+  font-size: clamp(28px, 8.4vw, 34px);
   box-shadow: 0 10px 25px -4px rgba(245, 158, 11, 0.35);
   margin-bottom: 10px;
   animation: trophy-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -17223,11 +17328,20 @@ button.wl-summary {
 .finish-hero-title {
   position: relative;
   z-index: 1;
-  font-size: 24px;
+  font-size: clamp(19px, 5.4vw, 23px);
   font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1.3;
   color: var(--label);
-  margin: 0 0 6px 0;
+  margin: 0 0 8px 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  /* "روز دوم: زیربغل، پشت، کول، شکم و هوازی" is a normal routine name and used to push the
+     date and duration off the first screen on a phone */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .finish-hero-meta {
@@ -17244,12 +17358,18 @@ button.wl-summary {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
+  padding: 4px 9px;
   border-radius: 99px;
   background: var(--surface-2);
   color: var(--label-2);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+
+.finish-meta-chip > span {
+  white-space: nowrap;
 }
 
 /* 4-Metric Grid */
@@ -17299,22 +17419,26 @@ button.wl-summary {
 }
 
 .finish-metric-value {
-  font-size: 21px;
+  font-size: clamp(17px, 4.9vw, 21px);
   font-weight: 800;
   color: var(--label);
   letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .finish-metric-sub {
   font-size: 11px;
   color: var(--label-3);
   font-weight: 500;
-  line-height: 1.25;
-  white-space: nowrap;
+  line-height: 1.3;
+  /* the ellipsis cut "۱ ساعت و ۰ دقیقه" and the set breakdown on a 360px phone; two lines
+     always fit and the grid keeps both tiles in a row the same height */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* BioPad Section Cards */
@@ -17367,6 +17491,7 @@ button.wl-summary {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 46px;
   padding: 10px 12px;
   border-radius: 14px;
   border: 1px solid var(--border-hairline);
@@ -17378,6 +17503,28 @@ button.wl-summary {
   transition: all 0.18s cubic-bezier(0.2, 0, 0, 1);
   text-align: start;
   box-sizing: border-box;
+}
+
+.finish-feel-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finish-feel-check {
+  margin-inline-start: auto;
+  flex: none;
+  font-size: 13px;
+}
+
+.finish-feel-btn.active {
+  animation: feel-pop 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes feel-pop {
+  from { transform: scale(0.97); }
+  to { transform: scale(1); }
 }
 
 .finish-feel-btn:focus-visible {
@@ -17473,10 +17620,27 @@ button.wl-summary {
 .finish-bodymap-box {
   background: var(--surface-2);
   border-radius: 16px;
-  padding: 14px 10px;
+  padding: 10px 8px;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+/* the map is the proof, not the headline: 46vh/340px of anatomy pushed every card below it
+   off the first two screens of a phone. The map is a shrink-to-fit flex item inside a
+   centring flex box, so it has to be told to take the card's width or both views collapse. */
+.finish-bodymap-box .bodymap {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.finish-bodymap-box .bm-v {
+  max-height: 190px;
+}
+
+.finish-bodymap-box .bm-ph {
+  height: 150px;
 }
 
 .finish-top-muscles-chips {
@@ -17618,6 +17782,21 @@ button.wl-summary {
   border: 1px solid var(--border-hairline);
 }
 
+.finish-ex-idx {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--surface-3);
+  color: var(--label-3);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
 .finish-ex-item-info {
   display: flex;
   flex-direction: column;
@@ -17632,15 +17811,48 @@ button.wl-summary {
   font-weight: 500;
 }
 
+/* One tap to reveal the rest of a long list */
+.finish-more-btn {
+  width: 100%;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-subtle);
+  background: transparent;
+  color: var(--label-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--fast), color var(--fast), transform var(--fast);
+}
+
+.finish-more-btn:hover {
+  background: var(--surface-2);
+  color: var(--label);
+}
+
+.finish-more-btn:active {
+  transform: scale(0.99);
+}
+
+.finish-more-btn:focus-visible {
+  outline: 2px solid var(--brand-blue, #155dfc);
+  outline-offset: 2px;
+}
+
 /* Sticky Action Button & Share Action */
 .finish-bottom-action {
   position: sticky;
   bottom: 0;
   margin-top: auto;
   padding-top: 14px;
-  padding-bottom: max(8px, var(--sab, 0px));
+  padding-bottom: max(10px, var(--sab, 0px));
   z-index: 20;
-  background: linear-gradient(to top, var(--bg) 85%, transparent 100%);
+  background: linear-gradient(to top, var(--bg) 82%, transparent 100%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -17710,6 +17922,54 @@ button.wl-summary {
 
 .finish-share-btn:active {
   transform: scale(0.97);
+}
+
+.finish-share-btn span {
+  white-space: nowrap;
+}
+
+/* No camera data yet: a one-line coach tip, not a paragraph between the user and the actions */
+.finish-vision-card.is-empty {
+  padding: 14px;
+  gap: 0;
+}
+
+@media (max-width: 380px) {
+  .finish-scroll-body {
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .finish-card {
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .finish-metrics-grid {
+    gap: 8px;
+  }
+
+  .finish-metric-tile {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .finish-feel-grid {
+    gap: 6px;
+  }
+
+  .finish-feel-btn {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
+  .finish-actions-row {
+    gap: 8px;
+  }
+
+  .finish-share-btn {
+    font-size: 12.5px !important;
+  }
 }
 
 /* ============================================================================

@@ -18,6 +18,8 @@ export const PARAM_ROUTES = [
   { re: /^\/api\/vision\/analytics\/set\/([a-zA-Z0-9_.-]+)$/, key: '/api/vision/analytics/set/{sessionId}', names: ['visionSessionId'], method: 'GET' },
   // Coach profile page. GET-only, so the literal POST routes under /api/coaches keep their own keys.
   { re: /^\/api\/coaches\/([A-Za-z0-9_.-]+)$/, key: '/api/coaches/{id}', names: ['coachId'], method: 'GET', unless: 'my-request' },
+  // Video course detail. GET-only: the literal POST routes under /api/video-courses keep their keys.
+  { re: /^\/api\/video-courses\/([A-Za-z0-9_.-]+)$/, key: '/api/video-courses/{id}', names: ['courseId'], method: 'GET' },
 ]
 
 /** The route key a request resolves to, plus the parameters cut out of its path. */

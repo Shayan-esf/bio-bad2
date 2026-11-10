@@ -11,6 +11,7 @@ import {
 
 import GoalSheetHeader from '../components/GoalSheetHeader.jsx'
 import GoalNavigationTabs from '../components/GoalNavigationTabs.jsx'
+import GoalProximityOverview from '../components/GoalProximityOverview.jsx'
 import GoalSheetFooter from '../components/GoalSheetFooter.jsx'
 
 import GoalTypeSelector from '../features/macro/GoalTypeSelector.jsx'
@@ -21,7 +22,7 @@ import BodyCompositionTargetCard from '../features/measurements/BodyCompositionT
 import DailyHabitsNutritionCard from '../features/habits/DailyHabitsNutritionCard.jsx'
 import MilestoneRoadmapTracker from '../features/milestones/MilestoneRoadmapTracker.jsx'
 
-export default function GoalSettingSheet({ close }) {
+export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
@@ -34,7 +35,7 @@ export default function GoalSettingSheet({ close }) {
   const pMeasurements = S?.profile?.bodyMeasurements || {}
 
   // Form State: Active Tab
-  const [tab, setTab] = useState('macro')
+  const [tab, setTab] = useState(initialTab)
 
   // Macro State: Prefill from S.goals OR onboarding / profile questions
   const initialGoalType = initialGoals.type || S?.profile?.goal || (Array.isArray(S?.profile?.goals) && S.profile.goals[0]) || 'fat_loss'
@@ -146,10 +147,12 @@ export default function GoalSettingSheet({ close }) {
         }
         state.profile.workoutDaysPerWeek = Number(workoutDays)
       }
-      if (state.nutrition?.targets) {
-        state.nutrition.targets.calories = Number(calories)
-        state.nutrition.targets.proteinGrams = Math.round(curWeight * Number(proteinPerKg))
-      }
+      if (!state.nutrition) state.nutrition = {}
+      if (!state.nutrition.targets) state.nutrition.targets = {}
+      state.nutrition.targets.calories = Number(calories)
+      state.nutrition.targets.proteinGrams = Math.round(curWeight * Number(proteinPerKg))
+      state.nutrition.targets.proteinPerKg = Number(proteinPerKg)
+      state.nutrition.targets.configured = true
     })
 
     toast('اهداف جامع بیوپاد با موفقیت ذخیره و همگام‌سازی شدند')
@@ -218,6 +221,9 @@ export default function GoalSettingSheet({ close }) {
 
       {/* 3. Tab Body Content */}
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        {/* Goal Proximity Summary */}
+        <GoalProximityOverview onSelectTab={setTab} />
+
         <AnimatePresence mode="wait">
           <motion.div
             key={tab}

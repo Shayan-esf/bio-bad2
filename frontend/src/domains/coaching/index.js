@@ -39,3 +39,6 @@ export { default as ClassDetailsSheet } from './features/gym-classes/components/
 export { default as AttendanceSheet } from './features/gym-classes/components/AttendanceSheet.jsx'
 export { default as CoachProfileSettingsModal } from './features/profile/CoachProfileSettingsModal.jsx'
 export { default as CoachCareerTimelineTab } from './features/profile/components/CoachCareerTimelineTab.jsx'
+export { default as CoachProgramBankSection } from './features/program-bank/CoachProgramBankSection.jsx'
+export { default as CoachCustomExercisesTab } from './features/program-bank/components/CoachCustomExercisesTab.jsx'
+export { default as CreateCustomExerciseModal } from './features/program-bank/components/CreateCustomExerciseModal.jsx'

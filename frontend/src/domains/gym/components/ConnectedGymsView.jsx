@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { api } from '@shared/api/api.js'
@@ -27,6 +28,7 @@ const CAPTION_FADE = {
 }
 
 export default function ConnectedGymsView() {
+  const navigate = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
@@ -242,6 +244,18 @@ export default function ConnectedGymsView() {
             </button>
           )}
         </div>
+
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={e => { e.stopPropagation(); navigate('/admin?tab=plan_banners&placement=gyms') }}
+            className="absolute top-3 end-3 z-20 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/35 hover:bg-black/50 text-white/90 hover:text-white text-[10px] font-bold backdrop-blur-sm transition-all border border-white/20 cursor-pointer"
+            title="مدیریت بنرها در پنل ادمین"
+          >
+            <Icon name="gear" size={11} />
+            <span>مدیریت بنرها</span>
+          </button>
+        )}
 
         {/* dots only (tap to switch, swipe handled by container) */}
         <div className="absolute bottom-2 left-3 flex items-center justify-start py-2 z-10 pointer-events-none">

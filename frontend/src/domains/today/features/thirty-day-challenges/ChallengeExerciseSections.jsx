@@ -4,6 +4,57 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { vibrate } from '@app/lib/sound.js'
 import ChallengeExerciseRow from './ChallengeExerciseRow.jsx'
 
+function SectionToggle({ checked, onChange, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onChange}
+      className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ${
+        checked ? 'bg-[var(--accent)]' : 'bg-[var(--label-4)]'
+      }`}
+    >
+      <span
+        className={`block h-5 w-5 rounded-full transition-transform duration-200 ${
+          checked
+            ? '-translate-x-5 bg-[var(--on-acc)]'
+            : 'translate-x-0 bg-[var(--surface)] shadow-xs'
+        }`}
+      />
+    </button>
+  )
+}
+
+function SectionHeading({ icon, tone, title, count, toggle }) {
+  return (
+    <div className="flex items-center justify-between gap-2 px-1">
+      <div className="flex min-w-0 items-center gap-2">
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${tone}`}
+          aria-hidden="true"
+        >
+          <Icon name={icon} style={{ fontSize: 13 }} />
+        </span>
+        <h3 className="m-0 truncate text-[13.5px] font-black text-[var(--label)]">{title}</h3>
+        {toggle}
+      </div>
+      <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--label-2)]">
+        {count}
+      </span>
+    </div>
+  )
+}
+
+function EmptyNotice({ children }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)]/60 p-3.5 text-center">
+      <p className="m-0 text-[11.5px] font-bold leading-relaxed text-[var(--label-2)]">{children}</p>
+    </div>
+  )
+}
+
 export default function ChallengeExerciseSections({
   plan,
   isEditMode,
@@ -15,13 +66,25 @@ export default function ChallengeExerciseSections({
   moveExercise,
   handleSwap,
 }) {
+  const renderRows = (listKey, exercises) =>
+    exercises.map((ex, idx) => (
+      <ChallengeExerciseRow
+        key={ex.id}
+        exercise={ex}
+        isEditMode={isEditMode}
+        onSwap={() => handleSwap(listKey, idx)}
+        onMoveUp={idx > 0 ? () => moveExercise(listKey, idx, -1) : null}
+        onMoveDown={idx < exercises.length - 1 ? () => moveExercise(listKey, idx, 1) : null}
+      />
+    ))
+
   return (
     <>
-      {/* Instruction Hint & Edit Switch Bar */}
-      <section className="flex items-center justify-between gap-2 mb-4 px-1">
-        <span className="text-xs font-bold text-[var(--label-2)]">
+      {/* Hint + edit switch */}
+      <section className="mb-3 flex items-center justify-between gap-2 px-1">
+        <span className="text-[11px] font-bold leading-snug text-[var(--label-2)]">
           {isEditMode
-            ? 'بکش تا جابه‌جا شن، یا جایگزینشون کن'
+            ? 'با فلش‌ها ترتیب رو عوض کن یا حرکت رو جایگزین کن'
             : 'روی هر حرکت بزن تا جزئیاتش رو ببینی'}
         </span>
 
@@ -31,153 +94,90 @@ export default function ChallengeExerciseSections({
             vibrate?.(20)
             setIsEditMode(!isEditMode)
           }}
-          className={`px-3 py-1 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
+          aria-pressed={isEditMode}
+          className={`flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-[11.5px] font-black shadow-2xs transition-colors ${
             isEditMode
-              ? 'bg-black text-white dark:bg-white dark:text-black'
-              : 'bg-white dark:bg-zinc-800 text-[var(--label)] border border-black/5 dark:border-white/10'
+              ? 'bg-[var(--accent)] text-[var(--on-acc)]'
+              : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--label)]'
           }`}
         >
-          {isEditMode ? (
-            <span>تموم ✓</span>
-          ) : (
-            <>
-              <Icon name="note" style={{ fontSize: 12 }} />
-              <span>ویرایش</span>
-            </>
-          )}
+          <Icon name={isEditMode ? 'check' : 'note'} style={{ fontSize: 12 }} />
+          <span>{isEditMode ? 'تمومه' : 'ویرایش'}</span>
         </button>
       </section>
 
       {/* 1. Warm-up Section */}
-      <section className="mb-6 space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            {/* Toggle switch for Warm-up */}
-            <div
-              onClick={() => {
+      <section className="mb-4 space-y-2.5">
+        <SectionHeading
+          icon="flame"
+          tone="bg-orange-500/12 text-orange-600 dark:text-orange-400"
+          title="گرم‌کردن"
+          count={
+            warmupEnabled
+              ? `${toPersianDigits(plan.warmupExercises.length)} حرکت`
+              : 'خاموش'
+          }
+          toggle={
+            <SectionToggle
+              checked={warmupEnabled}
+              onChange={() => {
                 vibrate?.(20)
                 setWarmupEnabled(!warmupEnabled)
               }}
-              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer p-0.5 ${
-                warmupEnabled ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-zinc-700'
-              }`}
-            >
-              <div
-                className={`w-5 h-5 rounded-full bg-white shadow-xs transform transition-transform ${
-                  warmupEnabled ? '-translate-x-5' : 'translate-x-0'
-                }`}
-              />
-            </div>
-            <h3 className="text-sm font-black text-[var(--label)] m-0 flex items-center gap-1.5">
-              <span>گرم‌کردن</span>
-              <span>🔥</span>
-            </h3>
-          </div>
-        </div>
+              label="گرم‌کردن"
+            />
+          }
+        />
 
         {warmupEnabled ? (
-          <div className="space-y-2">
-            {plan.warmupExercises.map((ex, idx) => (
-              <ChallengeExerciseRow
-                key={ex.id}
-                exercise={ex}
-                isEditMode={isEditMode}
-                onSwap={() => handleSwap('warmupExercises', idx)}
-                onMoveUp={idx > 0 ? () => moveExercise('warmupExercises', idx, -1) : null}
-                onMoveDown={
-                  idx < plan.warmupExercises.length - 1
-                    ? () => moveExercise('warmupExercises', idx, 1)
-                    : null
-                }
-              />
-            ))}
-          </div>
+          <div className="space-y-2">{renderRows('warmupExercises', plan.warmupExercises)}</div>
         ) : (
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-zinc-800/60 border border-black/5 dark:border-white/5 text-center text-xs font-bold text-[var(--label-2)]">
-            گرم کردی؟ باشه، مستقیم می‌ریم سراغ تمرین.
-          </div>
+          <EmptyNotice>
+            {plan.isRestDay
+              ? 'امروز روز ریکاوری است؛ گرم‌کردن لازم نیست.'
+              : 'گرم‌کردن خاموش شد؛ مستقیم می‌ریم سراغ تمرین.'}
+          </EmptyNotice>
         )}
       </section>
 
       {/* 2. Main Workout Section */}
-      <section className="mb-6 space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <h3 className="text-sm font-black text-[var(--label)] m-0 flex items-center gap-1.5">
-            <span>تمرین</span>
-            <span>🏋️</span>
-          </h3>
-
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--surface-2)] text-[var(--label-2)] border border-black/5 dark:border-white/5">
-            {toPersianDigits(plan.roundsCount)} دور
-          </span>
-        </div>
-
-        <div className="space-y-2">
-          {plan.mainExercises.map((ex, idx) => (
-            <ChallengeExerciseRow
-              key={ex.id}
-              exercise={ex}
-              isEditMode={isEditMode}
-              onSwap={() => handleSwap('mainExercises', idx)}
-              onMoveUp={idx > 0 ? () => moveExercise('mainExercises', idx, -1) : null}
-              onMoveDown={
-                idx < plan.mainExercises.length - 1
-                  ? () => moveExercise('mainExercises', idx, 1)
-                  : null
-              }
-            />
-          ))}
-        </div>
+      <section className="mb-4 space-y-2.5">
+        <SectionHeading
+          icon="dumbbell"
+          tone="bg-violet-500/12 text-violet-600 dark:text-violet-400"
+          title="تمرین"
+          count={`${toPersianDigits(plan.roundsCount)} دور · ${toPersianDigits(plan.mainExercises.length)} حرکت`}
+        />
+        <div className="space-y-2">{renderRows('mainExercises', plan.mainExercises)}</div>
       </section>
 
       {/* 3. Cool-down Section */}
       <section className="mb-6 space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            {/* Toggle switch for Cool-down */}
-            <div
-              onClick={() => {
+        <SectionHeading
+          icon="stretch"
+          tone="bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+          title="سردکردن"
+          count={
+            cooldownEnabled
+              ? `${toPersianDigits(plan.cooldownExercises.length)} حرکت`
+              : 'خاموش'
+          }
+          toggle={
+            <SectionToggle
+              checked={cooldownEnabled}
+              onChange={() => {
                 vibrate?.(20)
                 setCooldownEnabled(!cooldownEnabled)
               }}
-              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer p-0.5 ${
-                cooldownEnabled ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-zinc-700'
-              }`}
-            >
-              <div
-                className={`w-5 h-5 rounded-full bg-white shadow-xs transform transition-transform ${
-                  cooldownEnabled ? '-translate-x-5' : 'translate-x-0'
-                }`}
-              />
-            </div>
-            <h3 className="text-sm font-black text-[var(--label)] m-0 flex items-center gap-1.5">
-              <span>سردکردن</span>
-              <span>🌿</span>
-            </h3>
-          </div>
-        </div>
+              label="سردکردن"
+            />
+          }
+        />
 
         {cooldownEnabled ? (
-          <div className="space-y-2">
-            {plan.cooldownExercises.map((ex, idx) => (
-              <ChallengeExerciseRow
-                key={ex.id}
-                exercise={ex}
-                isEditMode={isEditMode}
-                onSwap={() => handleSwap('cooldownExercises', idx)}
-                onMoveUp={idx > 0 ? () => moveExercise('cooldownExercises', idx, -1) : null}
-                onMoveDown={
-                  idx < plan.cooldownExercises.length - 1
-                    ? () => moveExercise('cooldownExercises', idx, 1)
-                    : null
-                }
-              />
-            ))}
-          </div>
+          <div className="space-y-2">{renderRows('cooldownExercises', plan.cooldownExercises)}</div>
         ) : (
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-zinc-800/60 border border-black/5 dark:border-white/5 text-center text-xs font-bold text-[var(--label-2)]">
-            سردکردن غیرفعال شد.
-          </div>
+          <EmptyNotice>سردکردن خاموش شد؛ بعد از تمرین بهترین موقع برای کششه.</EmptyNotice>
         )}
       </section>
     </>

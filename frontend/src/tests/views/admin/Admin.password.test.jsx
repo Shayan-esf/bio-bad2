@@ -25,12 +25,19 @@ vi.mock('../../../store/core/useStore.js', () => {
   return { useStore }
 })
 vi.mock('../../../store/ui/useUI.js', () => {
-  const snap = () => ({ toast: () => {}, openSheet: (render, opts) => mocks.sheets.push({ render, opts }) })
+  // The real store hands out the same action functions forever; a fresh closure per selector
+  // call would make any `useCallback([toast])` re-run its loader on every render.
+  const toast = () => {}
+  const openSheet = (render, opts) => mocks.sheets.push({ render, opts })
+  const snap = () => ({ toast, openSheet })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap
   return { useUI }
 })
-vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => () => {},
+  useSearchParams: () => [new URLSearchParams(), () => {}],
+}))
 vi.mock('../../../app/sheets.jsx', () => ({ confirmSheet: (...a) => mocks.confirm(...a) }))
 vi.mock('../../../views/admin/AdminCoach.jsx', () => ({ default: () => null }))
 

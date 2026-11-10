@@ -15,6 +15,7 @@ import { Button } from '@shared/ui/controls.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 // Sub-features
+import CatalogPromoSlider from '@domains/exercises/components/CatalogPromoSlider.jsx'
 import ExerciseFilterBar from '@domains/exercises/features/filter-search/ExerciseFilterBar.jsx'
 import ExerciseCatalogList from '@domains/exercises/features/exercise-catalog/ExerciseCatalogList.jsx'
 
@@ -222,7 +223,7 @@ export default function ExercisesView() {
         </button>
       </header>
 
-   
+      <CatalogPromoSlider className="mb-3.5" />
 
       <ExerciseFilterBar
         q={q}

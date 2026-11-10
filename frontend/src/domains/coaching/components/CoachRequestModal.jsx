@@ -150,7 +150,7 @@ export default function CoachRequestModal({
   if (!coach) return null
 
   return (
-    <div className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div className="fixed inset-0 z-[140] bg-black/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
       <div className="w-full max-w-[480px] bg-[var(--surface-card)] rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-black/10 dark:border-white/10 shadow-2xl text-start animate-in fade-in zoom-in-95 duration-200 max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-black/5 dark:border-white/10 mb-3 shrink-0">

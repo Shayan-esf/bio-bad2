@@ -1,8 +1,6 @@
-import { AnimatePresence } from 'framer-motion'
 import TodayWeekStripHeader from './TodayWeekStripHeader.jsx'
 import WeekStreakCard from './WeekStreakCard.jsx'
 import WeekDaysGrid from './components/WeekDaysGrid.jsx'
-import WeekDeficitBanner from './components/WeekDeficitBanner.jsx'
 import WeekLegend from './components/WeekLegend.jsx'
 import WeekProgressBar from './WeekProgressBar.jsx'
 import SelectedDaySummary from './SelectedDaySummary.jsx'
@@ -28,7 +26,6 @@ export default function TodayWeekStrip({
     streakExpanded,
     setStreakExpanded,
     selectedIso,
-    setDismissedDeficits,
     selectedRoutines,
     isSelectedDone,
     isSelectedFrozen,
@@ -38,9 +35,6 @@ export default function TodayWeekStrip({
     selectedSubstituted,
     selectedWorkouts,
     selectDay,
-    weekDeficitInfo,
-    deficitKey,
-    isDeficitDismissed,
     selectedDateLabel,
     hasCompletedWorkout,
   } = useWeekStripSelection({
@@ -84,18 +78,6 @@ export default function TodayWeekStrip({
           weekGoalPct={weekGoalPct}
         />
       )}
-
-      {/* Weekly Deficit Warning Banner (if user missed planned sessions) */}
-      <AnimatePresence>
-        {weekDeficitInfo && !isDeficitDismissed && (
-          <WeekDeficitBanner
-            key={deficitKey}
-            info={weekDeficitInfo}
-            isFa={isFa}
-            onDismiss={() => setDismissedDeficits(prev => ({ ...prev, [deficitKey]: true }))}
-          />
-        )}
-      </AnimatePresence>
 
       {/* 3. 7-Day Calendar Strip */}
       <WeekDaysGrid

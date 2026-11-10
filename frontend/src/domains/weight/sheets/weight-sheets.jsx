@@ -400,6 +400,6 @@ export function GoalSheet({ close }) {
 
 export const goalSheet = () => ui().openSheet(close => <GoalSheet close={close} />)
 
-export const goalHubSheet = () => ui().openSheet(close => <GoalSettingSheet close={close} />)
+export const goalHubSheet = (opts = {}) => ui().openSheet(close => <GoalSettingSheet close={close} initialTab={typeof opts?.initialTab === 'string' ? opts.initialTab : 'macro'} />)
 
 export const legacyGoalSheet = () => ui().openSheet(close => <GoalSheet close={close} />)

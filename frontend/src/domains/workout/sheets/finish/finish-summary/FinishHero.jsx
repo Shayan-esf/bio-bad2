@@ -5,9 +5,10 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { ConfettiCanvas } from '../celebration.jsx'
 
-export function FinishHero({ close, isFa, w, prCount, doneSets, durationStr }) {
-  return <>
-    {close && (
+export function FinishTopBar({ close, onWheel }) {
+  if (!close) return null
+  return (
+    <div className="finish-topbar" onWheel={onWheel}>
       <button
         type="button"
         className="finish-modal-close-btn"
@@ -16,22 +17,36 @@ export function FinishHero({ close, isFa, w, prCount, doneSets, durationStr }) {
       >
         <Icon name="xmark" />
       </button>
-    )}
+    </div>
+  )
+}
 
-    {/* BioPad Celebration Hero Header with Confetti */}
+// Emoji used to double the trophy above and the Icon set everywhere else; the badge now takes
+// its colour from what actually happened in the session.
+function heroBadge({ prCount, vol, doneSets }) {
+  if (prCount > 0) {
+    return { tone: 'pr', icon: 'trophy', fa: 'جلسه رکوردشکن!', en: 'PR Breaker Session!' }
+  }
+  if (vol > 3000) {
+    return { tone: 'load', icon: 'bolt', fa: 'توان و بار فوق‌العاده', en: 'High Training Load' }
+  }
+  if (doneSets > 0) {
+    return { tone: 'saved', icon: 'checkCircle', fa: 'تمرین ثبت و ذخیره شد', en: 'Session Saved' }
+  }
+  return { tone: 'plain', icon: 'sparkles', fa: 'جلسه به پایان رسید', en: 'Workout Complete' }
+}
+
+export function FinishHero({ isFa, w, prCount, doneSets, durationStr }) {
+  const badge = heroBadge({ prCount, vol: w.vol, doneSets })
+  return (
     <div className="finish-hero-section">
       <ConfettiCanvas />
       <div className={`finish-trophy-squircle ${prCount > 0 ? 'pr-burst' : ''}`}>
         <Icon name={prCount > 0 ? 'trophy' : (w.entries?.length ? 'dumbbell' : 'sparkles')} />
       </div>
-      <div className="finish-hero-badge">
-        {prCount > 0
-          ? (isFa ? '🏆 جلسه رکوردشکن!' : '🏆 PR Breaker Session!')
-          : w.vol > 3000
-            ? (isFa ? '⚡ توان و بار فوق‌العاده' : '⚡ High Training Load')
-            : doneSets > 0
-              ? (isFa ? '✨ تمرین ثبت و ذخیره شد' : '✨ Session Saved')
-              : (isFa ? 'جلسه به پایان رسید' : 'Workout Complete')}
+      <div className={`finish-hero-badge ${badge.tone}`}>
+        <Icon name={badge.icon} style={{ fontSize: 11 }} />
+        <span>{isFa ? badge.fa : badge.en}</span>
       </div>
       <h2 className="finish-hero-title">{w.name || t('Workout complete!')}</h2>
       <div className="finish-hero-meta">
@@ -53,5 +68,5 @@ export function FinishHero({ close, isFa, w, prCount, doneSets, durationStr }) {
         )}
       </div>
     </div>
-  </>
+  )
 }

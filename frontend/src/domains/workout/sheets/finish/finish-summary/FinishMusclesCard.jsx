@@ -17,9 +17,7 @@ export function FinishMusclesCard({ isFa, loadMap, topMuscles, st }) {
           </div>
         </div>
       </div>
-      <div className="finish-bodymap-box">
-        <BodyMap load={loadMap} body={st.body} />
-      </div>
+      {/* The named muscles read first; the map is the proof underneath them, not the headline. */}
       {topMuscles.length > 0 ? (
         <div className="finish-top-muscles-chips">
           <span className="finish-top-muscles-title">{isFa ? 'عضلات اصلی درگیر:' : 'Primary muscles:'}</span>
@@ -34,6 +32,9 @@ export function FinishMusclesCard({ isFa, loadMap, topMuscles, st }) {
           {isFa ? 'تحریک سبک بدون ثبت فشار مستقیم وزنه' : 'Light stimulation session'}
         </div>
       )}
+      <div className="finish-bodymap-box">
+        <BodyMap load={loadMap} body={st.body} />
+      </div>
     </div>
   )
 }

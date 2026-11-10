@@ -17,18 +17,31 @@ vi.mock('../../../shared/api/api.js', () => ({
   }
 }))
 vi.mock('../../../store/core/useStore.js', () => {
-  const snap = () => ({ user: { id: 'adm', name: 'Admin', admin: true }, S: {} })
+  // Zustand hands out the same object until the store changes; a fresh user/S per call makes
+  // every effect that lists them as a dependency re-run and set state, which never settles.
+  const user = { id: 'adm', name: 'Admin', admin: true }
+  const S = {}
+  const snap = () => ({ user, S })
   const useStore = selector => selector ? selector(snap()) : snap()
   useStore.getState = snap
   return { useStore }
 })
 vi.mock('../../../store/ui/useUI.js', () => {
-  const snap = () => ({ toast: () => {}, openSheet: render => mocks.sheets.push(render) })
+  const toast = () => {}
+  const openSheet = render => mocks.sheets.push(render)
+  const snap = () => ({ toast, openSheet })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap
   return { useUI }
 })
-vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
+vi.mock('react-router-dom', () => {
+  const searchParams = new URLSearchParams()
+  const navigate = () => {}
+  return {
+    useNavigate: () => navigate,
+    useSearchParams: () => [searchParams, () => {}],
+  }
+})
 vi.mock('../../../app/sheets.jsx', () => ({ confirmSheet: vi.fn() }))
 vi.mock('../../../views/admin/AdminCoach.jsx', () => ({ default: () => null }))
 

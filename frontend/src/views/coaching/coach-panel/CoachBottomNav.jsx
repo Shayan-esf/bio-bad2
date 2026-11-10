@@ -1,9 +1,10 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { NAV_GROUPS } from './coach-nav.js'
+import { NAV_GROUPS, PRIMARY_PAGES } from './coach-nav.js'
 
-const ITEMS = NAV_GROUPS[0].items
+// The bar stays four slots wide; challenge studio lives in the full sidebar list only.
+const ITEMS = NAV_GROUPS[0].items.filter(item => PRIMARY_PAGES.includes(item.page))
 
 function badgeText(value) {
   if (typeof value !== 'number' || value <= 0) return null

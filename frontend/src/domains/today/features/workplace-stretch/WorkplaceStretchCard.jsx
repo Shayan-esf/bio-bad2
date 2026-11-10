@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
-import { buildStretchRoutines } from './workplace-stretch-data.js'
+import { buildStretchRoutines, isStretchCardTime } from './workplace-stretch-data.js'
 import { useCompanionStore } from '../../../companion/store/companion-store.js'
 import { DeskWorkerMascotSvg, MorningMascotSvg } from './MascotDeskAvatars.jsx'
 import WorkplaceStretchSheet from './WorkplaceStretchSheet.jsx'
@@ -14,6 +14,13 @@ import WorkplaceStretchSheet from './WorkplaceStretchSheet.jsx'
 export default function WorkplaceStretchCard({ className = '' }) {
   const [selectedRoutine, setSelectedRoutine] = useState(null)
   const [autoStartTimer, setAutoStartTimer] = useState(false)
+  const [inWindow, setInWindow] = useState(() => isStretchCardTime())
+
+  // Re-check on a slow tick so the card leaves/returns at the window edges without a reload.
+  useEffect(() => {
+    const id = setInterval(() => setInWindow(isStretchCardTime()), 30000)
+    return () => clearInterval(id)
+  }, [])
 
   const injuries = useCompanionStore(s => s.injuries)
   const occupation = useCompanionStore(s => s.occupation)
@@ -28,6 +35,9 @@ export default function WorkplaceStretchCard({ className = '' }) {
     setSelectedRoutine(routine)
     setAutoStartTimer(autoStart)
   }
+
+  // An open session is never yanked away when the window closes mid-stretch.
+  if (!inWindow && !selectedRoutine) return null
 
   return (
     <>

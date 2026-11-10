@@ -1,11 +1,20 @@
+import { useState } from 'react'
 import { EXIDX } from '@domains/exercises/lib/exercises.js'
 import { t, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-/* Exercises Summary List */
+/* Exercises Summary List. A full routine is 12 rows and the sheet also lists the comparison
+   underneath it; four rows and a count keep the card from becoming a wall of near-identical
+   text, and the rest is one tap away. */
+const COLLAPSED_ROWS = 4
+
 export function FinishExercisesList({ isFa, w, prs, st }) {
-  if (!w.entries || w.entries.length === 0) return null
+  const [open, setOpen] = useState(false)
+  const entries = w.entries || []
+  if (!entries.length) return null
+  const shown = open ? entries : entries.slice(0, COLLAPSED_ROWS)
+  const hidden = entries.length - shown.length
   return (
     <div className="finish-card finish-exercises-summary-card">
       <div className="finish-card-header">
@@ -15,18 +24,19 @@ export function FinishExercisesList({ isFa, w, prs, st }) {
         <div className="finish-card-header-text">
           <div className="finish-card-title">{isFa ? 'حرکات اجرا شده' : t('Exercises')}</div>
           <div className="finish-card-sub">
-            {isFa ? `${toPersianDigits(w.entries.length)} حرکت در این برنامه` : `${w.entries.length} movements in this routine`}
+            {isFa ? `${toPersianDigits(entries.length)} حرکت در این برنامه` : `${entries.length} movements in this routine`}
           </div>
         </div>
       </div>
       <div className="finish-ex-list">
-        {w.entries.map((entry, idx) => {
+        {shown.map((entry, idx) => {
           const ex = EXIDX[entry.id]
           const dSets = (entry.sets || []).filter(s => s.done)
           const bestW = dSets.length ? Math.max(...dSets.map(s => s.w || 0)) : 0
           const totalReps = dSets.reduce((sum, s) => sum + (s.r || 0), 0)
           return (
             <div key={idx} className="finish-ex-item">
+              <span className="finish-ex-idx" aria-hidden="true">{isFa ? toPersianDigits(idx + 1) : idx + 1}</span>
               <div className="finish-ex-item-info">
                 <div className="row" style={{ gap: 6, alignItems: 'center' }}>
                   <span className={'tt ' + exerciseNameClass(ex)} style={{ fontWeight: 700, fontSize: 13.5 }}>
@@ -58,13 +68,28 @@ export function FinishExercisesList({ isFa, w, prs, st }) {
               {prs.includes(entry.id) && (
                 <span className="finish-pr-badge">
                   <Icon name="trophy" style={{ fontSize: 10 }} />
-                  <span>{t('New PR')}</span>
+                  <span>{isFa ? 'رکورد جدید' : t('New PR')}</span>
                 </span>
               )}
             </div>
           )
         })}
       </div>
+      {entries.length > COLLAPSED_ROWS && (
+        <button
+          type="button"
+          className="finish-more-btn"
+          onClick={() => setOpen(v => !v)}
+          aria-expanded={open}
+        >
+          <Icon name={open ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 12 }} />
+          <span>
+            {open
+              ? (isFa ? 'نمایش کمتر' : 'Show less')
+              : (isFa ? `${toPersianDigits(hidden)} حرکت دیگر` : `${hidden} more exercises`)}
+          </span>
+        </button>
+      )}
     </div>
   )
 }

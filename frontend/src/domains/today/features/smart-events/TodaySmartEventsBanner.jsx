@@ -1,12 +1,14 @@
+import { useEffect } from 'react'
 import { useSmartEvents } from './useSmartEvents.jsx'
 import SmartEventBannerView from './SmartEventBannerView.jsx'
 
-export default function TodaySmartEventsBanner({
+export function TodaySmartEventsBanner({
   S,
   todayRoutines = [],
   doneToday = null,
   todayName = '',
   onToday = () => {},
+  onEventsCountChange,
 }) {
   const {
     isFa,
@@ -25,6 +27,10 @@ export default function TodaySmartEventsBanner({
     onToday,
   })
 
+  useEffect(() => {
+    onEventsCountChange?.(activeEvents.length)
+  }, [activeEvents.length, onEventsCountChange])
+
   if (!currentEvent) return null
 
   return (
@@ -40,3 +46,5 @@ export default function TodaySmartEventsBanner({
     />
   )
 }
+
+export default TodaySmartEventsBanner

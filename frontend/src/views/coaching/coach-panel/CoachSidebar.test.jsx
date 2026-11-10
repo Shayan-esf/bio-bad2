@@ -36,17 +36,19 @@ const render = props => act(() => root.render(<CoachSidebar {...defaultProps} {.
 const navButtons = () => [...container.querySelectorAll('nav[aria-label="ناوبری پنل مربی"] button')]
 
 describe('CoachSidebar', () => {
-  it('renders the nine grouped destinations with the active one selected', () => {
+  it('renders the eleven grouped destinations with the active one selected', () => {
     render()
 
     const buttons = navButtons()
-    expect(buttons).toHaveLength(9)
+    expect(buttons).toHaveLength(11)
     expect(buttons.map(b => b.textContent)).toEqual(
       expect.arrayContaining([
         expect.stringContaining('بانک برنامه تمرینی'),
         expect.stringContaining('بانک رژیم'),
         expect.stringContaining('بانک مکمل'),
         expect.stringContaining('پکیج ۳۶۰ و مقایسه'),
+        expect.stringContaining('پکیج و چالش ۳۰ روزه'),
+        expect.stringContaining('استودیو دوره ویدیویی'),
       ])
     )
     const active = buttons.find(b => b.getAttribute('aria-selected') === 'true')

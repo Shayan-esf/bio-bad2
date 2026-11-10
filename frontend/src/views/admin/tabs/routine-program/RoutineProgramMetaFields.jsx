@@ -11,6 +11,8 @@ export default function RoutineProgramMetaFields({
   setDifficulty,
   daysPerWeek,
   setDaysPerWeek,
+  published,
+  setPublished,
 }) {
   return (
     <>
@@ -111,6 +113,47 @@ export default function RoutineProgramMetaFields({
             resize: 'vertical',
           }}
         />
+      </div>
+
+      <div>
+        <label className="adm-field-label">وضعیت انتشار (Visibility)</label>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <button
+            type="button"
+            onClick={() => setPublished(true)}
+            style={{
+              padding: '9px 12px',
+              borderRadius: 10,
+              border: `1.5px solid ${published ? 'var(--acc)' : 'var(--sep)'}`,
+              background: published ? 'color-mix(in srgb, var(--acc) 12%, transparent)' : 'var(--surface-2)',
+              color: published ? 'var(--acc)' : 'var(--label-2)',
+              fontSize: 12.5,
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            عمومی (در دسترس مربیان)
+          </button>
+          <button
+            type="button"
+            onClick={() => setPublished(false)}
+            style={{
+              padding: '9px 12px',
+              borderRadius: 10,
+              border: `1.5px solid ${!published ? 'var(--label-2)' : 'var(--sep)'}`,
+              background: !published ? 'var(--surface-3)' : 'var(--surface-2)',
+              color: published ? 'var(--label-3)' : 'var(--label)',
+              fontSize: 12.5,
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            خصوصی (پیش‌نویس ادمین)
+          </button>
+        </div>
+        <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 6, lineHeight: 1.6 }}>
+          پیش‌نویس‌های خصوصی فقط در همین پنل دیده می‌شوند و در بخش انتخاب برنامه ورزشکار نمایش داده نمی‌شوند.
+        </div>
       </div>
     </>
   )

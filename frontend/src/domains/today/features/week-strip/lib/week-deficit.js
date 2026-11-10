@@ -4,7 +4,7 @@ import { effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
 
 // Weekly target shortfall, in two shapes: a past week that simply ended short, and the current
 // week where the remaining days may no longer be enough. Returns null when there is nothing to warn.
-export function computeWeekDeficit({ plannedPerWeek, doneThisWeek, weekOffset, wkStart, S, doneDays, today, isFa, substitutedDayMap = {} }) {
+export function computeWeekDeficit({ plannedPerWeek, doneThisWeek, weekOffset, wkStart, S, doneDays, today, isFa, substitutedDayMap = {}, frozenDaySet = new Set() }) {
   if (!plannedPerWeek || plannedPerWeek <= 0) return null
   const deficit = Math.max(0, plannedPerWeek - doneThisWeek)
   if (deficit <= 0) return null
@@ -38,9 +38,10 @@ export function computeWeekDeficit({ plannedPerWeek, doneThisWeek, weekOffset, w
       const hasPlan = effectiveRoutineIds(S, iso).length > 0
       const hasDone = doneDays?.has?.(iso)
       const hasSubstituted = Boolean(substitutedDayMap?.[iso])
+      const isFrozen = Boolean(frozenDaySet?.has?.(iso))
       if (iso >= today) {
         remainingDaysCount++
-      } else if (hasPlan && !hasDone && !hasSubstituted) {
+      } else if (hasPlan && !hasDone && !hasSubstituted && !isFrozen) {
         pastMissedCount++
         if (!firstMissedIso) firstMissedIso = iso
       }

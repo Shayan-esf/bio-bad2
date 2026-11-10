@@ -10,6 +10,7 @@ import CoachKpiRibbon from '@domains/coaching/components/CoachKpiRibbon.jsx'
 import CoachActionCenterCard from '@domains/coaching/components/CoachActionCenterCard.jsx'
 import CoachShortcutGrid from '../overview/CoachShortcutGrid.jsx'
 import CoachClassesSummaryCard from '../overview/CoachClassesSummaryCard.jsx'
+import CoachWeeklyTimetableCard from '../overview/CoachWeeklyTimetableCard.jsx'
 import CoachTraineeHighlightsCard from '../overview/CoachTraineeHighlightsCard.jsx'
 import CoachKpiDetailSheet from '../overview/CoachKpiDetailSheet.jsx'
 
@@ -38,6 +39,9 @@ export default function CoachOverviewPage({
   onAddTrainee,
   onOpenCheckins,
   onOpenAtRisk,
+  onOpenSchedule,
+  onAddClass,
+  onManageClass,
 }) {
   const openSheet = useUI(s => s.openSheet)
   const { counts, lists } = useMemo(
@@ -92,13 +96,20 @@ export default function CoachOverviewPage({
       <CoachKpiRibbon stats={counts} onInspect={inspectStat} />
 
       <div className="coach-overview__split">
-        <div className="flex flex-col gap-3.5">
+        <div className="flex min-w-0 flex-col gap-3.5">
           <CoachActionCenterCard
             trainees={trainees}
             onOpenDossier={onOpenDossier}
             onOpenFollowUp={onOpenFollowUp}
             onExtendPlan={onExtendPlan}
             maxItems={4}
+          />
+
+          <CoachWeeklyTimetableCard
+            classes={classes}
+            onManageSchedule={onOpenSchedule}
+            onAddClass={onAddClass}
+            onManageClass={onManageClass}
           />
 
           <CoachShortcutGrid
@@ -114,7 +125,7 @@ export default function CoachOverviewPage({
           />
         </div>
 
-        <div className="flex flex-col gap-3.5">
+        <div className="flex min-w-0 flex-col gap-3.5">
           <CoachClassesSummaryCard
             classes={lists.classesByRemaining}
             onOpenClasses={() => onNavigate?.('classes')}

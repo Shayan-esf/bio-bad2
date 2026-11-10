@@ -1,7 +1,27 @@
 import { useState, useMemo } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { toPersianDigits, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
+import DossierChipRail from '@domains/coaching/components/ui/DossierChipRail.jsx'
+import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import { GOAL_TYPES, WEEKLY_PACE_OPTIONS } from '../../../goals/lib/goals-model.js'
+
+const EASE = [0.22, 1, 0.36, 1]
+const numField =
+  'min-h-11 w-full min-w-0 rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 text-[16px] font-black tabular-nums text-[var(--label)] outline-none transition-colors focus:border-[var(--amber)] sm:text-[12.5px]'
+const pickerField =
+  'min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 text-[16px] font-bold text-[var(--label)] outline-none transition-colors focus:border-[var(--amber)] sm:text-[12px]'
+const hintText = 'block text-[10px] font-semibold leading-4 text-[var(--label-3)]'
+const tile = 'flex min-w-0 flex-col gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5'
+
+const DIMENSIONS = [
+  { id: 'body', label: 'وزن و ترکیب بدنی', icon: 'scale' },
+  { id: 'nutrition', label: 'تغذیه، کالری و ماکروها', icon: 'apple' },
+  { id: 'training', label: 'تمرین و رکوردهای ۱RM', icon: 'dumbbell' },
+  { id: 'lifestyle', label: 'خواب، گام و ریکاوری', icon: 'heart' },
+  { id: 'milestones', label: 'فازها و مایل‌استون‌ها', icon: 'flag' },
+]
 
 const TRAINING_PHASES = [
   { id: 'hypertrophy', label: 'هایپرتروفی و حجم عضلانی (Hypertrophy)', rpe: 8.0, desc: 'افزایش سطح مقطع عضلانی با ست‌های ۸ تا ۱۲ تکرار' },
@@ -33,6 +53,7 @@ export default function TraineeMilestoneRoadmapSection({
   selectedTrainee,
   onSaveRoadmap,
 }) {
+  const reduce = useReducedMotion()
   const biometrics = selectedTrainee?.biometrics || {}
   const currentWeight = num(biometrics.weightKg ?? selectedTrainee?.weightKg)
   const currentBfp = num(biometrics.bodyFatPct ?? selectedTrainee?.bodyFatPct)
@@ -263,110 +284,94 @@ export default function TraineeMilestoneRoadmapSection({
 
   return (
     <div className="dossier-section-wrap">
-      {/* Top Header & Live Sync Banner */}
-      <div className="coach-card space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--sep)] pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[var(--amber)]/15 text-[var(--amber)] border border-[var(--amber)]/30 flex items-center justify-center font-black shrink-0">
-              <Icon name="flag" size={20} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-base font-black text-[var(--label)] m-0">
-                  مرکز هدف‌گذاری جامع شاگرد: {selectedTrainee?.name}
-                </h2>
-                <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)] font-bold border border-[var(--sep)]">
-                  همگام با اپلیکیشن شاگرد
-                </span>
-              </div>
-              <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
-                تعیین دقیق اهداف وزن، کالری و ماکروها، رکوردهای تمرینی، خواب و مایل‌استون‌های دوره‌ای
-              </p>
-            </div>
-          </div>
-
+      <DossierCard
+        icon="flag"
+        tone="amber"
+        title={`مرکز هدف‌گذاری جامع شاگرد: ${selectedTrainee?.name || 'شاگرد'}`}
+        subtitle="اهداف وزن، کالری و ماکرو، رکوردهای تمرینی، خواب و مایل‌استون‌های دوره"
+        status={<StatusPill tone="amber">همگام با اپلیکیشن شاگرد</StatusPill>}
+        actions={
           <button
             type="button"
             onClick={handleSaveAndSyncAllGoals}
-            className="min-h-11 px-4 rounded-xl bg-[var(--label)] hover:opacity-90 text-[var(--surface)] text-xs font-black cursor-pointer transition-opacity flex items-center justify-center gap-2 self-stretch sm:self-auto"
+            className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--label)] px-4 text-[12.5px] font-black text-[var(--surface)] transition-opacity hover:opacity-90 active:scale-[0.98] sm:w-auto"
           >
             <Icon name="repeat" size={15} />
-            <span>ثبت و سینک اهداف با پروفایل شاگرد</span>
+            <span className="whitespace-nowrap">ثبت و سینک اهداف با پروفایل شاگرد</span>
           </button>
-        </div>
+        }
+      >
+        <DossierChipRail ariaLabel="ابعاد هدف">
+          {DIMENSIONS.map(tab => {
+            const isActive = activeDimension === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveDimension(tab.id)}
+                aria-current={isActive ? 'true' : undefined}
+                className={`dossier-chip !min-h-11 shrink-0 snap-start whitespace-nowrap${isActive ? ' is-active' : ''}`}
+              >
+                <Icon name={tab.icon} size={14} />
+                <span>{tab.label}</span>
+              </button>
+            )
+          })}
+        </DossierChipRail>
 
-        {/* 5-Dimensional Tab Segmented Controller */}
-        <div className="dossier-nav">
-          <div className="dossier-rail" role="group" aria-label="ابعاد هدف">
-            {[
-              { id: 'body', label: 'وزن و ترکیب بدنی', icon: 'scale' },
-              { id: 'nutrition', label: 'تغذیه، کالری و ماکروها', icon: 'apple' },
-              { id: 'training', label: 'تمرین و رکوردهای ۱RM', icon: 'dumbbell' },
-              { id: 'lifestyle', label: 'خواب، گام و ریکاوری', icon: 'heart' },
-              { id: 'milestones', label: 'فازها و مایل‌استون‌ها', icon: 'flag' },
-            ].map(tab => {
-              const isActive = activeDimension === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveDimension(tab.id)}
-                  aria-current={isActive ? 'true' : undefined}
-                  className={`dossier-chip${isActive ? ' is-active' : ''}`}
-                >
-                  <Icon name={tab.icon} size={14} />
-                  <span>{tab.label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* TAB 1: BODY & WEIGHT COMPOSITION */}
         {activeDimension === 'body' && (
-          <div className="space-y-3.5 animate-[fadeIn_0.15s_ease-out]">
-            {/* Goal Types Selector */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[var(--label-2)]">استراتژی و هدف کلان شاگرد:</label>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                {GOAL_TYPES.map(g => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => setGoalType(g.id)}
-                    className={`p-2.5 rounded-xl border text-start cursor-pointer transition-all ${
-                      goalType === g.id
-                        ? 'bg-amber-500/15 border-amber-500 text-amber-500 font-bold shadow-2xs'
-                        : 'bg-[var(--surface-2)] border-[var(--sep)] text-[var(--label-2)] hover:bg-white/5'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 text-xs font-black">
-                      <Icon name={g.icon} size={13} />
-                      <span>{g.labelFa}</span>
-                    </div>
-                    <div className="text-[10px] opacity-75 mt-1 truncate">{g.descFa}</div>
-                  </button>
-                ))}
+          <motion.div
+            key="body"
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
+            className="flex min-w-0 flex-col gap-3"
+          >
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <span className="text-[11.5px] font-extrabold text-[var(--label-2)]">استراتژی و هدف کلان شاگرد</span>
+              <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-5">
+                {GOAL_TYPES.map(g => {
+                  const active = goalType === g.id
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setGoalType(g.id)}
+                      aria-pressed={active}
+                      className={`flex min-h-[62px] min-w-0 cursor-pointer flex-col justify-center gap-0.5 rounded-xl border px-2.5 py-2 text-start transition-colors active:scale-[0.98] ${
+                        active
+                          ? 'border-[var(--amber)]/60 bg-[var(--amber)]/12 text-[var(--label)]'
+                          : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)]'
+                      }`}
+                    >
+                      <span className={`flex items-center gap-1.5 text-[11.5px] font-black ${active ? 'text-[var(--amber)]' : ''}`}>
+                        <Icon name={g.icon} size={13} className="shrink-0" />
+                        <span className="min-w-0 truncate">{g.labelFa}</span>
+                      </span>
+                      <span className="line-clamp-2 text-[10px] font-semibold leading-4 opacity-70">{g.descFa}</span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
-            {/* Inputs row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1.5">
-                <label className="block text-xs font-bold text-[var(--label-3)]">
+            <div className="grid grid-cols-1 gap-2.5 min-[520px]:grid-cols-3">
+              <div className={tile}>
+                <label htmlFor="goal-target-weight" className="text-[11px] font-extrabold text-[var(--label-3)]">
                   وزن هدف نهایی (kg)
                 </label>
-                <div className="flex items-center gap-2">
+                <span className="flex items-baseline gap-1.5">
                   <input
+                    id="goal-target-weight"
                     type="number"
                     step="0.5"
                     value={targetWeight}
                     onChange={e => setTargetWeight(Number(e.target.value))}
-                    className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                    className={numField}
                   />
-                  <span className="text-xs text-[var(--label-3)] font-bold">kg</span>
-                </div>
-                <span className="text-[10.5px] text-[var(--label-3)] block">
+                  <span className="shrink-0 text-[11px] font-bold text-[var(--label-3)]">kg</span>
+                </span>
+                <span className={hintText}>
                   {currentWeight == null
                     ? `وزن کنونی: ${NOT_LOGGED}`
                     : diffKg == null
@@ -375,152 +380,175 @@ export default function TraineeMilestoneRoadmapSection({
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1.5">
-                <label className="block text-xs font-bold text-[var(--label-3)]">
+              <div className={tile}>
+                <label htmlFor="goal-weekly-rate" className="text-[11px] font-extrabold text-[var(--label-3)]">
                   آهنگ تغییر در هر هفته (kg/week)
                 </label>
                 <select
+                  id="goal-weekly-rate"
                   value={weeklyRate}
                   onChange={e => setWeeklyRate(Number(e.target.value))}
-                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base sm:text-xs font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
+                  className={pickerField}
                 >
                   <option value="0.25">۰.۲۵ کیلوگرم (آرام و پایدار)</option>
                   <option value="0.5">۰.۵ کیلوگرم (استاندارد فیزیولوژیک)</option>
                   <option value="0.75">۰.۷۵ کیلوگرم (پیشرفته و متمرکز)</option>
                   <option value="1.0">۱.۰ کیلوگرم (سریع و تهاجمی)</option>
                 </select>
-                <span className="text-[10.5px] text-[var(--label-3)] block">
+                <span className={hintText}>
                   {estimatedWeeks == null
                     ? 'برای تخمد مدت دوره، وزن کنونی و وزن هدف لازم است.'
                     : `مدت تخمینی دوره: ${toPersianDigits(estimatedWeeks)} هفته (${toPersianDigits(Math.round(estimatedWeeks / 4.3))} ماه)`}
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1.5">
-                <label className="block text-xs font-bold text-[var(--label-3)]">
+              <div className={tile}>
+                <label htmlFor="goal-target-bfp" className="text-[11px] font-extrabold text-[var(--label-3)]">
                   درصد چربی هدف (BFP ٪)
                 </label>
-                <div className="flex items-center gap-2">
+                <span className="flex items-baseline gap-1.5">
                   <input
+                    id="goal-target-bfp"
                     type="number"
                     step="0.5"
                     value={targetBfp}
                     onChange={e => setTargetBfp(Number(e.target.value))}
-                    className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                    className={numField}
                   />
-                  <span className="text-xs text-[var(--label-3)] font-bold">٪</span>
-                </div>
-                <span className="text-[10.5px] text-[var(--label-3)] block">
+                  <span className="shrink-0 text-[11px] font-bold text-[var(--label-3)]">٪</span>
+                </span>
+                <span className={hintText}>
                   درصد چربی فعلی: {currentBfp == null ? NOT_LOGGED : `${toPersianDigits(currentBfp)}٪`}
                 </span>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* TAB 2: NUTRITION, CALORIES & MACROS */}
         {activeDimension === 'nutrition' && (
-          <div className="space-y-3.5 animate-[fadeIn_0.15s_ease-out]">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-[var(--amber)]/[0.08] border border-[var(--amber)]/25 text-xs text-[var(--label-2)]">
-              <span className="flex items-center gap-1.5 font-bold">
-                <Icon name="sparkles" size={14} className="text-[var(--amber)]" />
-                <span>
+          <motion.div
+            key="nutrition"
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
+            className="flex min-w-0 flex-col gap-3"
+          >
+            <div className="flex flex-col gap-2 rounded-xl border border-[var(--amber)]/25 bg-[var(--amber)]/[0.08] p-2.5 min-[520px]:flex-row min-[520px]:items-center min-[520px]:justify-between">
+              <span className="flex min-w-0 items-start gap-1.5 text-[11px] font-bold leading-5 text-[var(--label-2)]">
+                <Icon name="sparkles" size={14} className="mt-0.5 shrink-0 text-[var(--amber)]" />
+                <span className="min-w-0">
                   محاسبه هوشمند بر پایه {targetWeightNum == null ? 'وزن هدف (ثبت‌نشده)' : `وزن هدف (${toPersianDigits(targetWeightNum)}kg)`} و آهنگ تغییر:
                 </span>
               </span>
               <button
                 type="button"
                 onClick={handleAutoCalculateNutrition}
-                className="shrink-0 min-h-11 px-3.5 rounded-lg bg-[var(--amber)] hover:brightness-105 text-[#20160a] font-black text-xs cursor-pointer transition-[filter]"
+                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[var(--amber)] px-3.5 text-[12px] font-black text-[#20160a] transition-[filter] hover:brightness-105 active:scale-[0.98]"
               >
+                <Icon name="calculator" size={14} />
                 محاسبه خودکار مقادیر
               </button>
             </div>
 
             {autoCalcNotice && (
-              <p className="text-[11px] text-[var(--amber)] m-0 font-bold">{autoCalcNotice}</p>
+              <p className="m-0 rounded-lg bg-[var(--amber)]/10 px-2.5 py-2 text-[11px] font-bold leading-5 text-[var(--amber)]">
+                {autoCalcNotice}
+              </p>
             )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-[var(--label-3)]">انرژی هدف (کالری)</label>
-                <div className="flex items-center gap-1">
+            <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-5">
+              <div className={tile}>
+                <label htmlFor="goal-kcal" className="text-[10.5px] font-extrabold text-[var(--label-3)]">انرژی هدف (کالری)</label>
+                <span className="flex items-baseline gap-1">
                   <input
+                    id="goal-kcal"
                     type="number"
                     value={targetCalories}
                     onChange={e => setTargetCalories(Number(e.target.value))}
-                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                    className={`${numField} px-1.5 text-center`}
                   />
-                  <span className="text-[10.5px] text-[var(--label-3)]">kcal</span>
-                </div>
+                  <span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">kcal</span>
+                </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-[var(--label)]">پروتئین خالص</label>
-                <div className="flex items-center gap-1">
+              <div className={tile}>
+                <label htmlFor="goal-protein" className="text-[10.5px] font-extrabold text-[var(--label)]">پروتئین خالص</label>
+                <span className="flex items-baseline gap-1">
                   <input
+                    id="goal-protein"
                     type="number"
                     value={proteinGrams}
                     onChange={e => setProteinGrams(Number(e.target.value))}
-                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                    className={`${numField} px-1.5 text-center`}
                   />
-                  <span className="text-[10.5px] text-[var(--label-3)]">g</span>
-                </div>
+                  <span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">g</span>
+                </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-[var(--amber)]">کربوهیدرات</label>
-                <div className="flex items-center gap-1">
+              <div className={tile}>
+                <label htmlFor="goal-carbs" className="text-[10.5px] font-extrabold text-[var(--amber)]">کربوهیدرات</label>
+                <span className="flex items-baseline gap-1">
                   <input
+                    id="goal-carbs"
                     type="number"
                     value={carbsGrams}
                     onChange={e => setCarbsGrams(Number(e.target.value))}
-                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                    className={`${numField} px-1.5 text-center`}
                   />
-                  <span className="text-[10.5px] text-[var(--label-3)]">g</span>
-                </div>
+                  <span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">g</span>
+                </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-[var(--label-2)]">چربی مفید</label>
-                <div className="flex items-center gap-1">
+              <div className={tile}>
+                <label htmlFor="goal-fats" className="text-[10.5px] font-extrabold text-[var(--label-2)]">چربی مفید</label>
+                <span className="flex items-baseline gap-1">
                   <input
+                    id="goal-fats"
                     type="number"
                     value={fatsGrams}
                     onChange={e => setFatsGrams(Number(e.target.value))}
-                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                    className={`${numField} px-1.5 text-center`}
                   />
-                  <span className="text-[10.5px] text-[var(--label-3)]">g</span>
-                </div>
+                  <span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">g</span>
+                </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-[var(--label-2)]">هدف آب مصرفی</label>
-                <div className="flex items-center gap-1">
+              <div className={`${tile} col-span-2 min-[560px]:col-span-1`}>
+                <label htmlFor="goal-water" className="text-[10.5px] font-extrabold text-[var(--label-2)]">هدف آب مصرفی</label>
+                <span className="flex items-baseline gap-1">
                   <input
+                    id="goal-water"
                     type="number"
                     step="0.5"
                     value={waterTargetLiters}
                     onChange={e => setWaterTargetLiters(Number(e.target.value))}
-                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                    className={`${numField} px-1.5 text-center`}
                   />
-                  <span className="text-[10.5px] text-[var(--label-3)]">لیتر</span>
-                </div>
+                  <span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">لیتر</span>
+                </span>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* TAB 3: WORKOUT & PERFORMANCE 1RM */}
         {activeDimension === 'training' && (
-          <div className="space-y-3.5 animate-[fadeIn_0.15s_ease-out]">
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-[var(--label-3)]">جلسات تمرین در هفته</label>
+          <motion.div
+            key="training"
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
+            className="flex min-w-0 flex-col gap-3"
+          >
+            <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
+              <div className={tile}>
+                <label htmlFor="goal-workout-days" className="text-[10.5px] font-extrabold text-[var(--label-3)]">جلسات تمرین در هفته</label>
                 <select
+                  id="goal-workout-days"
                   value={workoutDaysPerWeek}
                   onChange={e => setWorkoutDaysPerWeek(Number(e.target.value))}
-                  className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base sm:text-xs font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
+                  className={pickerField}
                 >
                   <option value="2">۲ جلسه در هفته</option>
                   <option value="3">۳ جلسه در هفته</option>
@@ -530,12 +558,13 @@ export default function TraineeMilestoneRoadmapSection({
                 </select>
               </div>
 
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-[var(--label-3)]">فاز فیزیولوژیک تمرینی</label>
+              <div className={tile}>
+                <label htmlFor="goal-training-phase" className="text-[10.5px] font-extrabold text-[var(--label-3)]">فاز فیزیولوژیک تمرینی</label>
                 <select
+                  id="goal-training-phase"
                   value={trainingPhase}
                   onChange={e => setTrainingPhase(e.target.value)}
-                  className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base sm:text-xs font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
+                  className={pickerField}
                 >
                   {TRAINING_PHASES.map(ph => (
                     <option key={ph.id} value={ph.id}>{ph.label}</option>
@@ -543,26 +572,28 @@ export default function TraineeMilestoneRoadmapSection({
                 </select>
               </div>
 
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-[var(--label-3)]">میانگین شدت هدف (RPE)</label>
-                <div className="flex items-center gap-1">
+              <div className={tile}>
+                <label htmlFor="goal-rpe" className="text-[10.5px] font-extrabold text-[var(--label-3)]">میانگین شدت هدف (RPE)</label>
+                <span className="flex items-baseline gap-1">
                   <input
+                    id="goal-rpe"
                     type="number"
                     step="0.5"
                     value={targetRpe}
                     onChange={e => setTargetRpe(Number(e.target.value))}
-                    className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-black text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                    className={`${numField} px-1.5 text-center`}
                   />
-                  <span className="text-[10px] text-[var(--label-3)]">RPE</span>
-                </div>
+                  <span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">RPE</span>
+                </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1">
-                <label className="block text-[11px] font-bold text-[var(--label-3)]">عضله با اولویت تمرکز</label>
+              <div className={tile}>
+                <label htmlFor="goal-priority-muscle" className="text-[10.5px] font-extrabold text-[var(--label-3)]">عضله با اولویت تمرکز</label>
                 <select
+                  id="goal-priority-muscle"
                   value={priorityMuscle}
                   onChange={e => setPriorityMuscle(e.target.value)}
-                  className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base sm:text-xs font-bold text-[var(--label)] focus:outline-none focus:border-[var(--amber)] cursor-pointer"
+                  className={pickerField}
                 >
                   {MUSCLE_GROUPS.map(m => (
                     <option key={m} value={m}>{m}</option>
@@ -571,184 +602,194 @@ export default function TraineeMilestoneRoadmapSection({
               </div>
             </div>
 
-            {/* Target 1RMs */}
-            <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2">
-              <span className="text-xs font-black text-[var(--label)] block">اهداف رکوردی توان بیشینه (Target 1RM Bench / Squat / Deadlift):</span>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-[10.5px] text-[var(--label-3)] mb-1">پرس سینه هالتر (1RM):</label>
-                  <div className="flex items-center gap-1">
+            <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5">
+              <span className="flex items-start gap-1.5 text-[11.5px] font-black leading-5 text-[var(--label)]">
+                <Icon name="dumbbell" size={14} className="mt-0.5 shrink-0 text-[var(--amber)]" />
+                اهداف رکوردی توان بیشینه (Target 1RM Bench / Squat / Deadlift):
+              </span>
+              <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <label htmlFor="goal-1rm-bench" className="text-[10px] font-bold text-[var(--label-3)]">پرس سینه هالتر (1RM):</label>
+                  <span className="flex items-baseline gap-1">
                     <input
+                      id="goal-1rm-bench"
                       type="number"
                       value={benchPressTarget}
                       onChange={e => setBenchPressTarget(Number(e.target.value))}
-                      className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                      className={numField}
                     />
-                    <span className="text-xs text-[var(--label-3)]">kg</span>
-                  </div>
+                    <span className="shrink-0 text-[10.5px] font-bold text-[var(--label-3)]">kg</span>
+                  </span>
                 </div>
-                <div>
-                  <label className="block text-[10.5px] text-[var(--label-3)] mb-1">اسکوات پا هالتر (1RM):</label>
-                  <div className="flex items-center gap-1">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <label htmlFor="goal-1rm-squat" className="text-[10px] font-bold text-[var(--label-3)]">اسکوات پا هالتر (1RM):</label>
+                  <span className="flex items-baseline gap-1">
                     <input
+                      id="goal-1rm-squat"
                       type="number"
                       value={squatTarget}
                       onChange={e => setSquatTarget(Number(e.target.value))}
-                      className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                      className={numField}
                     />
-                    <span className="text-xs text-[var(--label-3)]">kg</span>
-                  </div>
+                    <span className="shrink-0 text-[10.5px] font-bold text-[var(--label-3)]">kg</span>
+                  </span>
                 </div>
-                <div>
-                  <label className="block text-[10.5px] text-[var(--label-3)] mb-1">ددلیفت کلاسیک (1RM):</label>
-                  <div className="flex items-center gap-1">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <label htmlFor="goal-1rm-deadlift" className="text-[10px] font-bold text-[var(--label-3)]">ددلیفت کلاسیک (1RM):</label>
+                  <span className="flex items-baseline gap-1">
                     <input
+                      id="goal-1rm-deadlift"
                       type="number"
                       value={deadliftTarget}
                       onChange={e => setDeadliftTarget(Number(e.target.value))}
-                      className="w-full min-h-11 px-2 rounded-lg border border-[var(--sep)] bg-[var(--surface)] font-mono font-bold text-base text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                      className={numField}
                     />
-                    <span className="text-xs text-[var(--label-3)]">kg</span>
-                  </div>
+                    <span className="shrink-0 text-[10.5px] font-bold text-[var(--label-3)]">kg</span>
+                  </span>
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* TAB 4: LIFESTYLE, SLEEP & RECOVERY */}
         {activeDimension === 'lifestyle' && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-[fadeIn_0.15s_ease-out]">
-            <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1.5">
-              <label className="block text-xs font-bold text-[var(--label-3)]">حداقل ساعت خواب شبانه</label>
-              <div className="flex items-center gap-2">
+          <motion.div
+            key="lifestyle"
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
+            className="grid grid-cols-1 gap-2.5 min-[520px]:grid-cols-3"
+          >
+            <div className={tile}>
+              <label htmlFor="goal-sleep" className="text-[11px] font-extrabold text-[var(--label-3)]">حداقل ساعت خواب شبانه</label>
+              <span className="flex items-baseline gap-1.5">
                 <input
+                  id="goal-sleep"
                   type="number"
                   step="0.5"
                   value={dailySleepHours}
                   onChange={e => setDailySleepHours(Number(e.target.value))}
-                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                  className={numField}
                 />
-                <span className="text-xs text-[var(--label-3)] font-bold">ساعت</span>
-              </div>
-              <span className="text-[10px] text-[var(--label-3)] block">توصیه ورزشی: بین ۷.۵ تا ۹ ساعت خواب پیوسته</span>
+                <span className="shrink-0 text-[11px] font-bold text-[var(--label-3)]">ساعت</span>
+              </span>
+              <span className={hintText}>توصیه ورزشی: بین ۷.۵ تا ۹ ساعت خواب پیوسته</span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1.5">
-              <label className="block text-xs font-bold text-[var(--label-3)]">هدف گام‌های روزانه (تحرک NEAT)</label>
-              <div className="flex items-center gap-2">
+            <div className={tile}>
+              <label htmlFor="goal-steps" className="text-[11px] font-extrabold text-[var(--label-3)]">هدف گام‌های روزانه (تحرک NEAT)</label>
+              <span className="flex items-baseline gap-1.5">
                 <input
+                  id="goal-steps"
                   type="number"
                   step="500"
                   value={dailySteps}
                   onChange={e => setDailySteps(Number(e.target.value))}
-                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                  className={numField}
                 />
-                <span className="text-xs text-[var(--label-3)] font-bold">گام</span>
-              </div>
-              <span className="text-[10px] text-[var(--label-3)] block">میانگین استاندارد چربی‌سوزی: ۱۰,۰۰۰ گام</span>
+                <span className="shrink-0 text-[11px] font-bold text-[var(--label-3)]">گام</span>
+              </span>
+              <span className={hintText}>میانگین استاندارد چربی‌سوزی: ۱۰,۰۰۰ گام</span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-1.5">
-              <label className="block text-xs font-bold text-[var(--label-3)]">دقایق هوازی هفتگی (Cardio)</label>
-              <div className="flex items-center gap-2">
+            <div className={tile}>
+              <label htmlFor="goal-cardio" className="text-[11px] font-extrabold text-[var(--label-3)]">دقایق هوازی هفتگی (Cardio)</label>
+              <span className="flex items-baseline gap-1.5">
                 <input
+                  id="goal-cardio"
                   type="number"
                   step="10"
                   value={weeklyCardioMinutes}
                   onChange={e => setWeeklyCardioMinutes(Number(e.target.value))}
-                  className="w-full min-h-11 px-3 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-base font-black text-[var(--label)] focus:outline-none focus:border-[var(--amber)]"
+                  className={numField}
                 />
-                <span className="text-xs text-[var(--label-3)] font-bold">دقیقه</span>
-              </div>
-              <span className="text-[10px] text-[var(--label-3)] block">شامل تمرینات هوازی LISS شیب‌دار یا اینتروال</span>
+                <span className="shrink-0 text-[11px] font-bold text-[var(--label-3)]">دقیقه</span>
+              </span>
+              <span className={hintText}>شامل تمرینات هوازی LISS شیب‌دار یا اینتروال</span>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* TAB 5: PHASES & MILESTONES */}
         {activeDimension === 'milestones' && (
-          <div className="space-y-4 animate-[fadeIn_0.15s_ease-out]">
-            {/* Visual Roadmap Stages */}
-            <div className="space-y-2.5">
-              <span className="text-xs font-black text-[var(--label)] block">
+          <motion.div
+            key="milestones"
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
+            className="flex min-w-0 flex-col gap-3"
+          >
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="text-[11.5px] font-extrabold text-[var(--label)]">
                 فازهای پیشنهادی دوره (طرح زمانی، پیشرفت ثبت‌شده نیست):
               </span>
               {stages.length === 0 ? (
-                <p className="text-[11px] text-[var(--label-3)] m-0 p-3 rounded-xl bg-[var(--surface)] border border-dashed border-[var(--sep)]">
+                <p className="m-0 rounded-xl border border-dashed border-[var(--sep)] bg-[var(--surface)] p-3 text-[11px] font-semibold leading-5 text-[var(--label-3)]">
                   برای تقسیم دوره بر فازها، ابتدا وزن کنونی و وزن هدف را وارد یا در پرونده ثبت کنید.
                 </p>
               ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {stages.map(st => (
-                  <div
-                    key={st.id}
-                    className="p-3.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] transition-all"
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${st.color}`}>
-                        {st.badge}
-                      </span>
-                      <span className="text-[10px] font-mono text-[var(--label-3)] font-bold">
-                        {st.weeks}
-                      </span>
+                <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+                  {stages.map(st => (
+                    <div
+                      key={st.id}
+                      className="flex min-w-0 flex-col gap-1 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`rounded-md px-2 py-0.5 text-[10px] font-black ${st.color}`}>{st.badge}</span>
+                        <span className="shrink-0 text-[10px] font-bold tabular-nums text-[var(--label-3)]">{st.weeks}</span>
+                      </div>
+                      <span className="text-[12px] font-black leading-5 text-[var(--label)]">{st.title}</span>
+                      <span className="text-[10.5px] font-semibold leading-5 text-[var(--label-3)]">{st.desc}</span>
                     </div>
-                    <div className="text-xs font-black text-[var(--label)] mb-1">
-                      {st.title}
-                    </div>
-                    <div className="text-[11px] text-[var(--label-3)] leading-relaxed">
-                      {st.desc}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
               )}
             </div>
 
-            {/* Checklist */}
-            <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-black text-[var(--label)]">مایل‌استون‌های بررسی عملکرد شاگرد:</span>
-                <span className="font-mono text-amber-500 font-bold">
+            <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="min-w-0 text-[11.5px] font-black text-[var(--label)]">مایل‌استون‌های بررسی عملکرد شاگرد:</span>
+                <span className="shrink-0 whitespace-nowrap text-[11px] font-bold tabular-nums text-[var(--amber)]">
                   پیشرفت: {toPersianDigits(progressPct)}٪
                 </span>
               </div>
-              <div className="space-y-1.5">
+              <div className="flex flex-col gap-1.5">
                 {milestonesChecklist.map(m => (
                   <label
                     key={m.id}
-                    className="flex items-center gap-2.5 min-h-11 p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--sep)] cursor-pointer text-xs"
+                    className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 py-2 text-[11.5px] transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={m.done}
                       onChange={() => toggleMilestone(m.id)}
-                      className="accent-amber-500"
+                      className="h-4 w-4 shrink-0 accent-[var(--amber)]"
                     />
-                    <span className={m.done ? 'line-through opacity-60' : 'font-bold text-[var(--label)]'}>
+                    <span className={`min-w-0 ${m.done ? 'text-[var(--label-3)] line-through' : 'font-bold text-[var(--label)]'}`}>
                       {m.label}
                     </span>
                   </label>
                 ))}
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
 
-        {/* Coach Special Instructions Box */}
-        <div className="pt-2 border-t border-[var(--sep)]">
-          <label className="block text-xs font-bold text-[var(--label-2)] mb-1">
-            دستورالعمل و توصیه راهبردی مربی برای دوره شاگرد:
+        <div className="flex min-w-0 flex-col gap-1.5 border-t border-[var(--sep)] pt-3">
+          <label htmlFor="goal-coach-notes" className="text-[11.5px] font-extrabold text-[var(--label-2)]">
+            دستورالعمل و توصیه راهبردی مربی برای دوره شاگرد
           </label>
           <input
+            id="goal-coach-notes"
             type="text"
             value={coachNotes}
             onChange={e => setCoachNotes(e.target.value)}
-            className="w-full min-h-11 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-base sm:text-xs text-[var(--label)] font-bold focus:outline-none focus:border-[var(--amber)]"
+            className="min-h-11 w-full min-w-0 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[16px] font-bold text-[var(--label)] outline-none transition-colors placeholder:font-medium placeholder:text-[var(--label-4)] focus:border-[var(--amber)] sm:text-[12.5px]"
             placeholder="مثال: کنترل فاز منفی ۲ ثانیه، تمرکز روی پروتکل آب‌رسانی و ثبت منظم وزن صبحگاهی"
           />
         </div>
-      </div>
+      </DossierCard>
     </div>
   )
 }

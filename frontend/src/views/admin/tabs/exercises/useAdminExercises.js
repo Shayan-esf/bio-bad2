@@ -13,17 +13,20 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { parseCsvExercises } from '@shared/lib/csv.js'
 import { ExerciseFormModal } from '../ExerciseFormModal.jsx'
 
-const PAGE_CHUNK = 32
+export const PAGE_CHUNK = 32
 
 export function useAdminExercises({}) {
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
   const S = useStore(s => s.S)
   const [adminExercises, setAdminExercises] = useState(() => getServerExercises())
+  const [coachExercises, setCoachExercises] = useState([])
+  const [coachCatalog, setCoachCatalog] = useState([])
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState('')
   const deferredSearch = useDeferredValue(search)
-  const [sourceFilter, setSourceFilter] = useState('all') // 'all' | 'custom' | 'builtin'
+  const [sourceFilter, setSourceFilter] = useState('all') // 'all' | 'custom' | 'coach' | 'builtin'
+  const [coachFilter, setCoachFilter] = useState('all')
   const [bodyPartFilter, setBodyPartFilter] = useState('all')
   const [equipmentFilter, setEquipmentFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
@@ -52,6 +55,8 @@ export function useAdminExercises({}) {
         setAdminExercises(res.exercises)
         setServerExercises(res.exercises)
       }
+      setCoachExercises(Array.isArray(res?.coachExercises) ? res.coachExercises : [])
+      setCoachCatalog(Array.isArray(res?.coachCatalog) ? res.coachCatalog : [])
     } catch (err) {
       toast(err.message || 'خطا در بارگذاری حرکات کاتالوگ')
     } finally {
@@ -63,10 +68,13 @@ export function useAdminExercises({}) {
     fetchExercises()
   }, [])
 
-  // All combined exercises
+  // Coach-bank exercises arrive from the server already normalised; the same movement may also be
+  // in the admin's own state, so the coach-tagged record wins and the duplicate is dropped.
+  const coachIds = useMemo(() => new Set(coachExercises.map(e => e.id)), [coachExercises])
   const combinedList = useMemo(() => {
-    return allExercises(S)
-  }, [S, adminExercises])
+    const base = allExercises(S)
+    return coachExercises.length ? [...coachExercises, ...base.filter(e => !coachIds.has(e.id))] : base
+  }, [S, adminExercises, coachExercises, coachIds])
 
   const adminIds = useMemo(() => {
     return new Set(adminExercises.map(e => e.id))
@@ -76,10 +84,16 @@ export function useAdminExercises({}) {
   const filteredList = useMemo(() => {
     let list = combinedList
 
-    if (sourceFilter === 'custom') {
-      list = list.filter(e => adminIds.has(e.id) || isCustomEx(e))
+    if (sourceFilter === 'coach') {
+      list = list.filter(e => e.source === 'coach')
+    } else if (sourceFilter === 'custom') {
+      list = list.filter(e => e.source !== 'coach' && (adminIds.has(e.id) || isCustomEx(e)))
     } else if (sourceFilter === 'builtin') {
-      list = list.filter(e => !adminIds.has(e.id) && !isCustomEx(e))
+      list = list.filter(e => e.source !== 'coach' && !adminIds.has(e.id) && !isCustomEx(e))
+    }
+
+    if (coachFilter !== 'all') {
+      list = list.filter(e => e.source === 'coach' && e.coachUid === coachFilter)
     }
 
     if (bodyPartFilter !== 'all') {
@@ -102,17 +116,30 @@ export function useAdminExercises({}) {
         const id = (e.id || '').toLowerCase()
         const tg = (e.tg || '').toLowerCase()
         const eq = (e.eq || '').toLowerCase()
-        return n.includes(q) || fa.includes(q) || id.includes(q) || tg.includes(q) || eq.includes(q)
+        const coach = (e.coachName || '').toLowerCase()
+        return n.includes(q) || fa.includes(q) || id.includes(q) || tg.includes(q) || eq.includes(q) || coach.includes(q)
       })
     }
 
     return list
-  }, [combinedList, sourceFilter, bodyPartFilter, equipmentFilter, categoryFilter, deferredSearch, adminIds])
+  }, [combinedList, sourceFilter, coachFilter, bodyPartFilter, equipmentFilter, categoryFilter, deferredSearch, adminIds])
 
   // Reset pagination when filters change
   useEffect(() => {
     setVisibleCount(PAGE_CHUNK)
-  }, [sourceFilter, bodyPartFilter, equipmentFilter, categoryFilter, deferredSearch])
+  }, [sourceFilter, coachFilter, bodyPartFilter, equipmentFilter, categoryFilter, deferredSearch])
+
+  // Picking a coach narrows the list to coach records, which is the only place coachName applies.
+  const handleCoachFilter = value => {
+    setCoachFilter(value)
+    if (value !== 'all') setSourceFilter('coach')
+  }
+
+  // Leaving the coach segment drops the coach filter too, so the segment label and the list agree.
+  const handleSourceFilter = value => {
+    setSourceFilter(value)
+    if (value !== 'coach') setCoachFilter('all')
+  }
 
   // Open modal for Create
   const handleOpenCreate = () => {
@@ -141,6 +168,51 @@ export function useAdminExercises({}) {
           fetchExercises()
         } catch (err) {
           toast(err.message || 'خطا در حذف حرکت')
+        }
+      },
+    })
+  }
+
+  // A coach record is read-only here; copying it into the central catalogue is the one write this
+  // screen offers, and it leaves the coach's own bank untouched.
+  const handleCopyCoachExercise = ex => {
+    if (!ex.bp || !ex.eq) {
+      toast('این حرکت بخش بدن یا تجهیزات ندارد؛ ابتدا در پنل مربی کامل شود')
+      return
+    }
+    confirmSheet({
+      title: `افزودن «${ex.nameFa || ex.n}» به کتابخانه مرکزی؟`,
+      message: 'یک کپی از حرکت اختصاصی این مربی در کاتالوگ مرکزی ساخته می‌شود؛ نسخه اصلی در بانک مربی دست‌نخورده می‌ماند.',
+      confirmText: 'افزودن کپی به کتابخانه',
+      onConfirm: async () => {
+        try {
+          setLoading(true)
+          await api('/api/admin/exercises', {
+            method: 'POST',
+            body: JSON.stringify({
+              n: ex.n || ex.nameFa,
+              nameFa: ex.nameFa,
+              bp: ex.bp,
+              eq: ex.eq,
+              cat: ex.cat || 'strength',
+              tg: ex.tg,
+              primaries: ex.primaries,
+              secondaries: ex.secondaries,
+              difficulty: ex.difficulty,
+              desc: ex.desc,
+              instructions: ex.instructions,
+              tempo: ex.tempo,
+              rest: ex.rest,
+              img: ex.img,
+              gif: ex.gif,
+            }),
+          })
+          toast('حرکت به کتابخانه مرکزی افزوده شد')
+          await fetchExercises()
+        } catch (err) {
+          toast(err.message || 'خطا در افزودن حرکت به کتابخانه')
+        } finally {
+          setLoading(false)
         }
       },
     })
@@ -236,12 +308,13 @@ export function useAdminExercises({}) {
   }
 
   return {
-    toast, S, adminExercises, loading, search, setSearch,
-    sourceFilter, setSourceFilter, bodyPartFilter, setBodyPartFilter,
+    toast, S, adminExercises, coachExercises, coachCatalog, loading, search, setSearch,
+    sourceFilter, setSourceFilter: handleSourceFilter, coachFilter, setCoachFilter: handleCoachFilter,
+    bodyPartFilter, setBodyPartFilter,
     equipmentFilter, setEquipmentFilter, categoryFilter, setCategoryFilter,
     openExerciseForm, fetchExercises,
     combinedList, adminIds, filteredList, visibleList, visibleCount, setVisibleCount,
-    handleOpenCreate, handleOpenEdit, handleDelete,
+    handleOpenCreate, handleOpenEdit, handleDelete, handleCopyCoachExercise,
     handleExportJson, handleExportCsv, handleImportFile
   }
 }

@@ -324,46 +324,36 @@ export function SettingsAboutPage({
 }) {
   const isFa = lang === 'fa'
   const [showChangelogModal, setShowChangelogModal] = useState(false)
+  const openLink = url => { try { window.open(url, '_blank', 'noopener') } catch { /* popup blocked */ } }
 
   return <>
     <div
       className="mb-5 p-5 sm:p-6 rounded-3xl relative overflow-hidden transition-all text-center"
       style={{
-        background: 'linear-gradient(145deg, rgba(var(--acc-rgb, 99, 102, 241), 0.12) 0%, rgba(16, 185, 129, 0.05) 50%, var(--surface) 100%)',
-        border: '1.5px solid rgba(var(--acc-rgb, 99, 102, 241), 0.22)',
-        boxShadow: '0 10px 30px -10px rgba(0, 0, 0, 0.08), 0 0 20px rgba(var(--acc-rgb, 99, 102, 241), 0.06)',
+        background: 'linear-gradient(180deg, rgba(var(--acc-rgb, 99, 102, 241), 0.10) 0%, rgba(var(--acc-rgb, 99, 102, 241), 0.03) 45%, var(--surface) 100%)',
+        border: '1px solid rgba(var(--acc-rgb, 99, 102, 241), 0.18)',
+        boxShadow: '0 12px 30px -18px rgba(var(--acc-rgb, 99, 102, 241), 0.45)',
       }}
     >
       <div
-        className="absolute -top-10 -right-10 w-36 h-36 rounded-full pointer-events-none opacity-30 blur-2xl"
+        className="absolute -top-12 -right-12 w-36 h-36 rounded-full pointer-events-none opacity-20 blur-2xl"
         style={{ background: 'var(--acc)' }}
-      />
-      <div
-        className="absolute -bottom-10 -left-10 w-32 h-32 rounded-full pointer-events-none opacity-20 blur-xl"
-        style={{ background: 'var(--green)' }}
       />
 
       <div className="relative z-10 flex flex-col items-center">
         <div
-          className="w-16 h-16 rounded-2xl flex items-center justify-center mb-3 shadow-lg relative"
+          className="w-[76px] h-[76px] rounded-[22px] flex items-center justify-center mb-3.5"
           style={{
-            background: 'linear-gradient(135deg, var(--acc), #8b5cf6)',
-            color: '#fff',
-            boxShadow: '0 8px 24px rgba(99, 102, 241, 0.35)',
+            background: '#fff',
+            border: '1px solid rgba(21, 93, 252, 0.14)',
+            boxShadow: '0 12px 26px -14px rgba(21, 93, 252, 0.55)',
           }}
         >
-          <Icon name="sparkles" style={{ fontSize: 32 }} />
-          <span
-            className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-[var(--surface)] flex items-center justify-center"
-            style={{ background: 'var(--green)' }}
-            title="Active"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-          </span>
+          <img src="/biopod_mark.svg" alt={isFa ? 'نشان بیوپاد' : 'BioPad mark'} width={48} height={48} />
         </div>
 
         <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--label-1)] mb-1">
-          {isFa ? 'بیو پاد · BioPad' : 'BioPad'}
+          {isFa ? 'بیوپاد · BioPad' : 'BioPad'}
         </h2>
 
         <p className="text-[12.5px] text-[var(--label-2)] max-w-xs font-medium leading-relaxed mb-3.5">
@@ -385,13 +375,14 @@ export function SettingsAboutPage({
           </span>
 
           <span
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-emerald-600 dark:text-emerald-400"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
             style={{
               background: 'rgba(16, 185, 129, 0.12)',
+              color: 'rgb(5, 150, 105)',
               border: '1px solid rgba(16, 185, 129, 0.25)',
             }}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'rgb(16, 185, 129)' }} />
             <span>{isFa ? 'نسخه رسمی و فعال' : 'Active & Stable'}</span>
           </span>
         </div>
@@ -451,11 +442,33 @@ export function SettingsAboutPage({
     </div>
 
     <Section
+      title={isFa ? 'ارتباط با ما' : 'Contact & support'}
+      footer={isFa
+        ? 'معرفی کامل بیوپاد، آموزش‌ها و پشتیبانی از این راه‌ها در دسترس است.'
+        : 'Product updates, guides and support are available through these channels.'}>
+      <Row icon="globe" iconTint="var(--blue)"
+        title={isFa ? 'وب‌سایت معرفی' : 'Website'}
+        subtitle="biopad.vercel.app"
+        accessory="chevron"
+        onClick={() => openLink('https://biopad.vercel.app/fa')} />
+      <Row icon="instagram" iconTint="var(--pink)"
+        title={isFa ? 'اینستاگرام' : 'Instagram'}
+        subtitle={<span dir="ltr">@biopadto</span>}
+        accessory="chevron"
+        onClick={() => openLink('https://instagram.com/biopadto')} />
+      <Row icon="telegram" iconTint="var(--teal)"
+        title={isFa ? 'تلگرام و پشتیبانی' : 'Telegram support'}
+        subtitle={<span dir="ltr">@biopadsuport_bot</span>}
+        accessory="chevron"
+        onClick={() => openLink('https://t.me/biopadsuport_bot')} />
+    </Section>
+
+    <Section
       title={isFa ? 'به‌روزرسانی و تغییرات برنامه' : t('Updates')}
       footer={isFa
-        ? 'به‌روزرسانی‌های بیو پاد به صورت خودکار یا از این بخش قابل بررسی و دریافت است.'
+        ? 'به‌روزرسانی‌های بیوپاد به صورت خودکار یا از این بخش قابل بررسی و دریافت است.'
         : (MOBILE ? (android ? t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.'))}>
-      <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={(isFa ? 'بیو پاد v' : 'v') + (isFa ? toPersianDigits(__APP_VERSION__) : __APP_VERSION__)} />
+      <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={(isFa ? '' : 'v') + (isFa ? toPersianDigits(__APP_VERSION__) : __APP_VERSION__)} />
       <Row
         icon="sparkles"
         iconTint="var(--acc)"
@@ -466,7 +479,7 @@ export function SettingsAboutPage({
       />
       {MOBILE
         ? android && <Row icon="download" iconTint="var(--green)"
-            title={updateInfo?.hasUpdate ? (isFa ? `به‌روزرسانی به بیو پاد v${toPersianDigits(updateInfo.latestVersion)}` : t('Update to openGym v{0}', updateInfo.latestVersion)) : t('Check for updates')}
+            title={updateInfo?.hasUpdate ? (isFa ? `به‌روزرسانی به بیوپاد v${toPersianDigits(updateInfo.latestVersion)}` : t('Update to openGym v{0}', updateInfo.latestVersion)) : t('Check for updates')}
             subtitle={checking ? t('Checking…') : (isFa ? `نسخه فعلی شما v${toPersianDigits(__APP_VERSION__)}` : t('You have v{0}', __APP_VERSION__))}
             accessory="chevron"
             onClick={() => (updateInfo?.hasUpdate ? onUpdateRowClick() : checkNow())} />
@@ -478,7 +491,7 @@ export function SettingsAboutPage({
     {!MOBILE && !standalone() && <Section title={t('Tip')}>
       <Row icon="share" iconTint="var(--blue)"
         title={IS_ANDROID ? t('In Chrome: ⋮ menu → Add to Home screen') : t('In Safari: Share → Add to Home Screen')}
-        subtitle={(isFa ? 'برای نصب بیو پاد به عنوان یک اپلیکیشن تمام‌صفحه و سریع.' : t('to install openGym as a full-screen app.')) + ' ' + (user ? (isFa ? 'داده‌ها با حساب کاربری شما همگام است.' : t('Your data syncs with your profile. Sign in anywhere and it’s there.')) : (isFa ? 'داده‌ها روی این دستگاه ذخیره می‌شود؛ گاهی پشتیبان بگیرید.' : t('Guest data stays on this device, so export a backup now and then!')))} />
+        subtitle={(isFa ? 'برای نصب بیوپاد به عنوان یک اپلیکیشن تمام‌صفحه و سریع.' : t('to install openGym as a full-screen app.')) + ' ' + (user ? (isFa ? 'داده‌ها با حساب کاربری شما همگام است.' : t('Your data syncs with your profile. Sign in anywhere and it’s there.')) : (isFa ? 'داده‌ها روی این دستگاه ذخیره می‌شود؛ گاهی پشتیبان بگیرید.' : t('Guest data stays on this device, so export a backup now and then!')))} />
     </Section>}
 
     <div
@@ -490,11 +503,11 @@ export function SettingsAboutPage({
     >
       <div className="text-[11.5px] text-[var(--label-2)] leading-relaxed font-medium mb-2">
         {isFa
-          ? 'بیو پاد ابزار پایش سلامت و عملکرد ورزشی است و جایگزین توصیه‌ی مستقیم پزشک نیست.'
+          ? 'بیوپاد ابزار پایش سلامت و عملکرد ورزشی است و جایگزین توصیه‌ی مستقیم پزشک نیست.'
           : 'BioPad is an athletic performance & wellness monitoring tool and does not replace medical advice.'}
       </div>
       <div className="text-[11px] text-[var(--label-3)] leading-relaxed">
-        <span className="font-bold text-[var(--label-2)]">بیو پاد · BioPad</span> v{__APP_VERSION__}
+        <span className="font-bold text-[var(--label-2)]">{isFa ? 'بیوپاد · BioPad' : 'BioPad'}</span> v{__APP_VERSION__}
         <br />
         {isFa ? 'سامانه هوشمند تمرین و مدیریت برنامه ورزشی' : t('free & open source (AGPL v3)')}
         <div className="mt-1 opacity-70">

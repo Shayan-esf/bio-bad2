@@ -9,6 +9,7 @@ export function ConfettiCanvas() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
@@ -103,24 +104,24 @@ export function WorkoutVisionSummaryCard({ w, isFa }) {
   }, [w.id])
 
   const hasData = (telemetry && telemetry.totalEntries > 0) || inlineVisionSets.length > 0
-  if (!hasData && !loading) {
+  // While the analytics request is in flight the card used to fall through to the report below
+  // with placeholder 85%/90% numbers: a fabricated form score shown for as long as the fetch took.
+  if (loading) return null
+  if (!hasData) {
     return (
-      <div className="finish-card finish-vision-card" style={{ background: 'linear-gradient(135deg, rgba(20, 184, 166, 0.08), rgba(6, 182, 212, 0.03))', border: '1px solid rgba(20, 184, 166, 0.2)' }}>
+      <div className="finish-card finish-vision-card is-empty">
         <div className="finish-card-header">
           <span className="card-icon-squircle mini teal" style={{ background: 'rgba(20, 184, 166, 0.15)', color: '#0d9488' }}>
             <Icon name="camera" />
           </span>
           <div className="finish-card-header-text">
-            <div className="finish-card-title">{isFa ? 'مربی بینایی هوشمند (AI Vision)' : 'AI Vision Coach'}</div>
+            <div className="finish-card-title">{isFa ? 'مربی بینایی هوشمند' : 'AI Vision Coach'}</div>
             <div className="finish-card-sub">
-              {isFa ? 'آنالیز بیومکانیک و تصحیح زوایای مفاصل با دوربین' : 'Biomechanical angle tracking & rep counting'}
+              {isFa
+                ? 'تمرین بعدی دوربین حرکات را روشن کنید تا زاویه مفاصل و شمارش تکرارها زنده تحلیل شود.'
+                : 'Turn on the camera in your next session for live joint angles and rep counting.'}
             </div>
           </div>
-        </div>
-        <div style={{ fontSize: 12, color: 'var(--label-2)', lineHeight: 1.6, padding: '4px 2px' }}>
-          {isFa
-            ? 'در تمرین بعدی با لمس آیکون دوربین در سربرگ هر حرکت، هوش مصنوعی زوایای مفاصل، دامنه نوسان (ROM) و شمارش دقیق تکرارها را به صورت زنده ارزیابی می‌کند.'
-            : 'During your next workout, tap the camera icon on any exercise to get real-time joint angle evaluation, ROM tracking, and automatic rep counting.'}
         </div>
       </div>
     )
@@ -157,7 +158,7 @@ export function WorkoutVisionSummaryCard({ w, isFa }) {
             {isFa ? `${toPersianDigits(totalVisionSets)} ست پایش زنده با دوربین` : `${totalVisionSets} sets tracked with live camera`}
           </div>
         </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 999, background: `${scoreColor}18`, border: `1px solid ${scoreColor}40`, color: scoreColor, fontWeight: 900, fontSize: 13 }}>
+        <div style={{ marginInlineStart: 'auto', display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 999, background: `${scoreColor}18`, border: `1px solid ${scoreColor}40`, color: scoreColor, fontWeight: 900, fontSize: 13 }}>
           <Icon name="checkCircle" style={{ fontSize: 13 }} />
           <span>{isFa ? `${toPersianDigits(avgFormScore)}٪` : `${avgFormScore}%`}</span>
         </div>

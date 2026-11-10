@@ -395,7 +395,8 @@ export default function CreateCustomDietModal({
                       id={`diet-macro-${field.id}`}
                       type="number"
                       min="0"
-                      inputMode="numeric"
+                      step="any"
+                      inputMode="decimal"
                       value={draft[field.id]}
                       onChange={event => setDraft(current => ({ ...current, [field.id]: Number(event.target.value) || 0 }))}
                       className="mt-1 h-9 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-2 text-sm font-black text-[var(--label)] outline-none focus:border-emerald-500"
@@ -519,7 +520,8 @@ export default function CreateCustomDietModal({
                                 <input
                                   type="number"
                                   min="0"
-                                  inputMode="numeric"
+                                  step="any"
+                                  inputMode="decimal"
                                   value={item[field.id]}
                                   onChange={event => patchItem(slot.id, index, { [field.id]: Number(event.target.value) || 0 })}
                                   aria-label={`${field.label} ${item.name || slot.label} ${index + 1}`}

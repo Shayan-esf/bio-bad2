@@ -7,8 +7,11 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   DEFAULT_PLAN_BANNERS,
   BANNER_GRADIENTS,
-  mergePlanBanners
+  mergeBanners
 } from '@domains/plan/index.js'
+import { DEFAULT_COACH_PROMOS } from '@domains/coaching/lib/coach-promos.js'
+import { DEFAULT_CATALOG_PROMO_BANNERS } from '@domains/exercises/lib/catalog-promo-banners.js'
+import AdminGymsHeroTab from './AdminGymsHeroTab.jsx'
 
 const AVAILABLE_ICONS = [
   { id: 'dumbbell', label: 'دمبل' },
@@ -22,41 +25,144 @@ const AVAILABLE_ICONS = [
   { id: 'gift', label: 'هدیه' },
   { id: 'rocket', label: 'موشک' },
   { id: 'activity', label: 'فعالیت' },
+  { id: 'video', label: 'ویدیو و آموزش' },
 ]
 
-const ACTION_SUGGESTIONS = [
+const PLAN_ACTIONS = [
   { label: 'لیست مربیان', action: 'route', target: '/coaches' },
   { label: 'چالش‌های ۳۰ روزه', action: 'route', target: '/thirty-day-challenges' },
+  { label: 'آموزش‌های ویدیویی', action: 'route', target: '/video-courses' },
   { label: 'برنامه‌های آماده تمرینی', action: 'starter_plans', target: '' },
   { label: 'بانک حرکات ورزشی', action: 'route', target: '/library' },
 ]
 
-export default function AdminPlanBannersTab() {
+const CATALOG_ACTIONS = [
+  { label: 'بانک حرکات ورزشی', action: 'route', target: '/library' },
+  { label: 'لیست مربیان', action: 'route', target: '/coaches' },
+  { label: 'چالش‌های ۳۰ روزه', action: 'route', target: '/thirty-day-challenges' },
+  { label: 'فعال‌سازی هوش مصنوعی', action: 'route', target: '/addons/ai_coach' },
+]
+
+const PLACEMENTS = [
+  {
+    id: 'plan',
+    label: 'صفحه برنامه (Plan)',
+    icon: 'clipboard',
+    defaults: DEFAULT_PLAN_BANNERS,
+    title: 'مدیریت بنرهای اسلایدی صفحه برنامه (Plan)',
+    desc: 'تنظیم بنرهای تبلیغاتی و تشویقی برای معرفی مربیان، چالش‌های ۳۰ روزه و روتین‌های آماده ورزشی',
+    previewLabel: 'پیش‌نمایش زنده در صفحه برنامه',
+    supportsTag: true,
+    supportsBadge: true,
+    supportsCta: true,
+    actions: PLAN_ACTIONS,
+    newSlide: () => ({
+      tag: 'پیشنهاد جدید',
+      badge: 'ویژه',
+      title: 'عنوان بنر جدید',
+      subtitle: 'توضیحات جذاب و خلاصه درباره این پیشنهاد یا برنامه...',
+      ctaText: 'مشاهده جزئیات',
+      ctaAction: 'route',
+      ctaTarget: '/coaches',
+      icon: 'sparkles',
+      grad: 'indigo',
+    }),
+  },
+  {
+    id: 'coaches',
+    label: 'صفحه مربیان',
+    icon: 'dumbbell',
+    defaults: DEFAULT_COACH_PROMOS,
+    title: 'مدیریت بنرهای اسلایدی صفحه مربیان',
+    desc: 'اسلایدهای بالای فهرست مربیان اختصاصی؛ متن فارسی و انگلیسی، رنگ و آیکون هر اسلاید قابل ویرایش است.',
+    previewLabel: 'پیش‌نمایش زنده در صفحه مربیان',
+    supportsTag: true,
+    supportsBadge: false,
+    supportsCta: false,
+    bilingual: true,
+    actions: [],
+    newSlide: () => ({
+      tag: 'مربیان بیوپاد',
+      tagEn: 'BioPad coaches',
+      title: 'عنوان اسلاید جدید',
+      titleEn: 'New slide title',
+      subtitle: 'توضیح کوتاه درباره این بخش از خدمات مربیگری...',
+      subtitleEn: 'A short line about this part of coaching...',
+      icon: 'dumbbell',
+      grad: 'amber',
+    }),
+  },
+  {
+    id: 'catalog',
+    label: 'کاتالوگ حرکات',
+    icon: 'barbell',
+    defaults: DEFAULT_CATALOG_PROMO_BANNERS,
+    title: 'مدیریت بنرهای اسلایدی کاتالوگ حرکات',
+    desc: 'بنرهای معرفی بانک حرکات، چالش‌ها و دستیار هوشمند در بالای صفحه کاتالوگ تمارین.',
+    previewLabel: 'پیش‌نمایش زنده در کاتالوگ حرکات',
+    supportsTag: false,
+    supportsBadge: false,
+    supportsCta: true,
+    actions: CATALOG_ACTIONS,
+    newSlide: () => ({
+      title: 'عنوان بنر جدید کاتالوگ',
+      subtitle: 'توضیح کوتاه درباره این پیشنهاد...',
+      ctaText: 'مشاهده جزئیات',
+      ctaAction: 'route',
+      ctaTarget: '/library',
+      icon: 'video',
+      grad: 'indigo',
+    }),
+  },
+  {
+    id: 'gyms',
+    label: 'باشگاه‌های همکار',
+    icon: 'tag',
+  },
+]
+
+export default function AdminPlanBannersTab({ initialPlacement = 'plan' }) {
   const toast = useUI(s => s.toast)
+
+  const [placement, setPlacement] = useState(
+    PLACEMENTS.some(p => p.id === initialPlacement) ? initialPlacement : 'plan'
+  )
+  const meta = PLACEMENTS.find(p => p.id === placement) || PLACEMENTS[0]
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [banners, setBanners] = useState(DEFAULT_PLAN_BANNERS)
+  const [banners, setBanners] = useState(meta.defaults || DEFAULT_PLAN_BANNERS)
   const [previewIdx, setPreviewIdx] = useState(0)
   const [editingSlide, setEditingSlide] = useState(null) // slide object or null
 
-  // Fetch banners configuration
-  const loadBanners = async () => {
+  // Fetch banners configuration for the selected page
+  const loadBanners = async (placeId, pageMeta) => {
     try {
       setLoading(true)
-      const res = await api('/api/admin/plan-banners')
-      setBanners(mergePlanBanners(res?.banners))
+      const res = await api(`/api/admin/plan-banners?placement=${placeId}`)
+      setBanners(mergeBanners(pageMeta.defaults, res?.banners))
     } catch (err) {
-      toast(err.message || 'خطا در بارگذاری بنرهای صفحه برنامه')
-      setBanners(DEFAULT_PLAN_BANNERS)
+      toast(err.message || `خطا در بارگذاری بنرهای ${pageMeta.label}`)
+      setBanners(pageMeta.defaults)
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    loadBanners()
-  }, [])
+    if (placement === 'gyms') {
+      setLoading(false)
+      return
+    }
+    loadBanners(placement, meta)
+  }, [placement])
+
+  const selectPlacement = id => {
+    if (id === placement) return
+    setPlacement(id)
+    setEditingSlide(null)
+    setPreviewIdx(0)
+  }
 
   // Save banners to backend
   const handleSave = async () => {
@@ -64,11 +170,11 @@ export default function AdminPlanBannersTab() {
       setSaving(true)
       const res = await api('/api/admin/plan-banners/save', {
         method: 'POST',
-        body: JSON.stringify(banners),
+        body: JSON.stringify({ ...banners, placement }),
       })
       if (res?.ok) {
-        toast('تنظیمات و بنرهای صفحه برنامه با موفقیت ذخیره شدند.')
-        setBanners(mergePlanBanners(res.banners))
+        toast(`تنظیمات بنرهای ${meta.label} با موفقیت ذخیره شد.`)
+        setBanners(mergeBanners(meta.defaults, res.banners))
         setEditingSlide(null)
       }
     } catch (err) {
@@ -81,11 +187,11 @@ export default function AdminPlanBannersTab() {
   // Reset to default banners
   const handleReset = () => {
     confirmSheet({
-      title: 'بازنشانی بنرهای صفحه برنامه',
+      title: `بازنشانی بنرهای ${meta.label}`,
       message: 'آیا از بازنشانی بنرها به حالت پیش‌فرض اولیه اطمینان دارید؟ تغییرات پس از ذخیره نهایی اعمال خواهند شد.',
       confirmText: 'بازنشانی به پیش‌فرض',
       onConfirm: () => {
-        setBanners(DEFAULT_PLAN_BANNERS)
+        setBanners(meta.defaults)
         setPreviewIdx(0)
         setEditingSlide(null)
         toast('بنرها به مقادیر پیش‌فرض تغییر یافتند. جهت اعمال در سامانه، دکمه ذخیره را بزنید.')
@@ -169,27 +275,47 @@ export default function AdminPlanBannersTab() {
 
   // Add a new blank slide
   const handleAddNewSlide = () => {
-    const newSlide = {
+    setEditingSlide({
       id: `banner_${Date.now()}`,
       active: true,
-      tag: 'پیشنهاد جدید',
-      badge: 'ویژه',
-      title: 'عنوان بنر جدید',
-      subtitle: 'توضیحات جذاب و خلاصه درباره این پیشنهاد یا برنامه...',
-      ctaText: 'مشاهده جزئیات',
-      ctaAction: 'route',
-      ctaTarget: '/coaches',
-      icon: 'sparkles',
-      grad: 'indigo',
-    }
-    setEditingSlide(newSlide)
+      ...meta.newSlide(),
+    })
+  }
+
+  const placementTabs = (
+    <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] w-fit">
+      {PLACEMENTS.map(p => (
+        <button
+          key={p.id}
+          type="button"
+          onClick={() => selectPlacement(p.id)}
+          className={`px-3 py-1.5 rounded-lg text-[11px] font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+            placement === p.id
+              ? 'bg-blue-600 text-white shadow-xs'
+              : 'text-[var(--label-2)] hover:bg-[var(--surface-3)]'
+          }`}
+        >
+          <Icon name={p.icon} size={13} />
+          {p.label}
+        </button>
+      ))}
+    </div>
+  )
+
+  if (placement === 'gyms') {
+    return (
+      <div className="flex flex-col gap-4 max-w-4xl font-sans text-start pb-12">
+        {placementTabs}
+        <AdminGymsHeroTab />
+      </div>
+    )
   }
 
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3 text-start">
         <div className="w-8 h-8 rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
-        <span className="text-xs font-bold text-[var(--label-3)]">درحال دریافت بنرهای صفحه برنامه…</span>
+        <span className="text-xs font-bold text-[var(--label-3)]">درحال دریافت بنرهای {meta.label}…</span>
       </div>
     )
   }
@@ -200,15 +326,17 @@ export default function AdminPlanBannersTab() {
 
   return (
     <div className="flex flex-col gap-6 max-w-4xl font-sans text-start pb-12">
+      {placementTabs}
+
       {/* Header Info */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="text-base font-black text-[var(--label)] flex items-center gap-2">
             <Icon name="sparkles" className="text-amber-500" size={20} />
-            مدیریت بنرهای اسلایدی صفحه برنامه (Plan)
+            {meta.title}
           </h2>
           <p className="text-xs text-[var(--label-2)] mt-1 font-medium">
-            تنظیم بنرهای تبلیغاتی و تشویقی برای معرفی مربیان، چالش‌های ۳۰ روزه و روتین‌های آماده ورزشی
+            {meta.desc}
           </p>
         </div>
 
@@ -322,7 +450,7 @@ export default function AdminPlanBannersTab() {
         <div className="flex items-center justify-between">
           <span className="text-xs font-black text-[var(--label)] flex items-center gap-1.5">
             <Icon name="sparkles" size={14} className="text-blue-500" />
-            پیش‌نمایش زنده در صفحه برنامه
+            {meta.previewLabel}
             {editingSlide && (
               <span className="text-[10px] text-amber-500 font-bold bg-amber-500/10 px-2 py-0.5 rounded-md">
                 درحال ویرایش اسلاید
@@ -400,18 +528,20 @@ export default function AdminPlanBannersTab() {
               </p>
             </div>
 
-            <div className="relative z-10 flex items-center justify-between gap-3 pt-1">
-              <div
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black shadow-md ${previewGrad.btn}`}
-              >
-                <span>{currentPreviewSlide.ctaText || 'مشاهده'}</span>
-                <Icon name="arrowLeft" size={13} />
-              </div>
+            {meta.supportsCta && (
+              <div className="relative z-10 flex items-center justify-between gap-3 pt-1">
+                <div
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black shadow-md ${previewGrad.btn}`}
+                >
+                  <span>{currentPreviewSlide.ctaText || 'مشاهده'}</span>
+                  <Icon name="arrowLeft" size={13} />
+                </div>
 
-              <span className="text-[10px] text-white/70 font-mono">
-                اکشن: {currentPreviewSlide.ctaAction} {currentPreviewSlide.ctaTarget ? `(${currentPreviewSlide.ctaTarget})` : ''}
-              </span>
-            </div>
+                <span className="text-[10px] text-white/70 font-mono">
+                  اکشن: {currentPreviewSlide.ctaAction} {currentPreviewSlide.ctaTarget ? `(${currentPreviewSlide.ctaTarget})` : ''}
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -451,18 +581,20 @@ export default function AdminPlanBannersTab() {
             </div>
 
             {/* Tag */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label)] mb-1">
-                تگ بالای بنر
-              </label>
-              <input
-                type="text"
-                value={editingSlide.tag || ''}
-                onChange={e => handleSlideChange('tag', e.target.value)}
-                placeholder="مثال: مربیان رسمی و تخصصی"
-                className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden focus:border-blue-500"
-              />
-            </div>
+            {meta.supportsTag && (
+              <div>
+                <label className="block text-xs font-bold text-[var(--label)] mb-1">
+                  تگ بالای بنر
+                </label>
+                <input
+                  type="text"
+                  value={editingSlide.tag || ''}
+                  onChange={e => handleSlideChange('tag', e.target.value)}
+                  placeholder="مثال: مربیان رسمی و تخصصی"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden focus:border-blue-500"
+                />
+              </div>
+            )}
 
             {/* Subtitle */}
             <div className="sm:col-span-2">
@@ -479,81 +611,133 @@ export default function AdminPlanBannersTab() {
             </div>
 
             {/* Badge */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label)] mb-1">
-                نشانک ویژه (اختیاری)
-              </label>
-              <input
-                type="text"
-                value={editingSlide.badge || ''}
-                onChange={e => handleSlideChange('badge', e.target.value)}
-                placeholder="مثال: برنامه اختصاصی یا ۳۰ روزه"
-                className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden focus:border-blue-500"
-              />
-            </div>
+            {meta.supportsBadge && (
+              <div>
+                <label className="block text-xs font-bold text-[var(--label)] mb-1">
+                  نشانک ویژه (اختیاری)
+                </label>
+                <input
+                  type="text"
+                  value={editingSlide.badge || ''}
+                  onChange={e => handleSlideChange('badge', e.target.value)}
+                  placeholder="مثال: برنامه اختصاصی یا ۳۰ روزه"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden focus:border-blue-500"
+                />
+              </div>
+            )}
 
-            {/* Button Text */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label)] mb-1">
-                متن دکمه اقدام (CTA)
-              </label>
-              <input
-                type="text"
-                value={editingSlide.ctaText || ''}
-                onChange={e => handleSlideChange('ctaText', e.target.value)}
-                placeholder="مثال: مشاهده لیست مربیان"
-                className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden focus:border-blue-500"
-              />
-            </div>
+            {meta.bilingual && (
+              <>
+                {meta.supportsTag && (
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--label)] mb-1">
+                      Tag (English)
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={editingSlide.tagEn || ''}
+                      onChange={e => handleSlideChange('tagEn', e.target.value)}
+                      placeholder="e.g. BioPad coaches"
+                      className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden focus:border-blue-500"
+                    />
+                  </div>
+                )}
+                <div>
+                  <label className="block text-xs font-bold text-[var(--label)] mb-1">
+                    Title (English)
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={editingSlide.titleEn || ''}
+                    onChange={e => handleSlideChange('titleEn', e.target.value)}
+                    placeholder="e.g. Federation-certified coaches"
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[var(--label)] mb-1">
+                    Subtitle (English)
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={editingSlide.subtitleEn || ''}
+                    onChange={e => handleSlideChange('subtitleEn', e.target.value)}
+                    placeholder="e.g. Every listed coach is certified..."
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-medium focus:outline-hidden focus:border-blue-500"
+                  />
+                </div>
+              </>
+            )}
 
-            {/* Action Type */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label)] mb-1">
-                نوع اکشن با کلیک دکمه
-              </label>
-              <select
-                value={editingSlide.ctaAction}
-                onChange={e => handleSlideChange('ctaAction', e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden"
-              >
-                <option value="route">انتقال به صفحه داخل اپ (Route)</option>
-                <option value="starter_plans">باز کردن برگه برنامه‌های آماده تمرینی</option>
-                <option value="external_url">لینک خارجی به وبسایت دیگر</option>
-              </select>
-            </div>
+            {meta.supportsCta && (
+              <>
+                {/* Button Text */}
+                <div>
+                  <label className="block text-xs font-bold text-[var(--label)] mb-1">
+                    متن دکمه اقدام (CTA)
+                  </label>
+                  <input
+                    type="text"
+                    value={editingSlide.ctaText || ''}
+                    onChange={e => handleSlideChange('ctaText', e.target.value)}
+                    placeholder="مثال: مشاهده لیست مربیان"
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden focus:border-blue-500"
+                  />
+                </div>
 
-            {/* Action Target */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--label)] mb-1">
-                مقصد اکشن / مسیر (Route Path یا URL)
-              </label>
-              <input
-                type="text"
-                value={editingSlide.ctaTarget || ''}
-                disabled={editingSlide.ctaAction === 'starter_plans'}
-                onChange={e => handleSlideChange('ctaTarget', e.target.value)}
-                placeholder={editingSlide.ctaAction === 'route' ? 'مثال: /coaches یا /thirty-day-challenges' : 'https://...'}
-                className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-mono disabled:opacity-40 focus:outline-hidden"
-              />
-            </div>
+                {/* Action Type */}
+                <div>
+                  <label className="block text-xs font-bold text-[var(--label)] mb-1">
+                    نوع اکشن با کلیک دکمه
+                  </label>
+                  <select
+                    value={editingSlide.ctaAction}
+                    onChange={e => handleSlideChange('ctaAction', e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:outline-hidden"
+                  >
+                    <option value="route">انتقال به صفحه داخل اپ (Route)</option>
+                    <option value="starter_plans">باز کردن برگه برنامه‌های آماده تمرینی</option>
+                    <option value="external_url">لینک خارجی به وبسایت دیگر</option>
+                  </select>
+                </div>
 
-            {/* Quick Action Presets */}
-            <div className="sm:col-span-2 flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10.5px] font-bold text-[var(--label-3)]">مسیرهای سریع آماده:</span>
-              {ACTION_SUGGESTIONS.map((preset, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => {
-                    handleSlideChange('ctaAction', preset.action)
-                    handleSlideChange('ctaTarget', preset.target)
-                  }}
-                  className="px-2 py-0.5 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[10px] font-bold text-[var(--label-2)] border border-[var(--sep)] cursor-pointer"
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
+                {/* Action Target */}
+                <div>
+                  <label className="block text-xs font-bold text-[var(--label)] mb-1">
+                    مقصد اکشن / مسیر (Route Path یا URL)
+                  </label>
+                  <input
+                    type="text"
+                    value={editingSlide.ctaTarget || ''}
+                    disabled={editingSlide.ctaAction === 'starter_plans'}
+                    onChange={e => handleSlideChange('ctaTarget', e.target.value)}
+                    placeholder={editingSlide.ctaAction === 'route' ? 'مثال: /coaches یا /thirty-day-challenges' : 'https://...'}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] font-mono disabled:opacity-40 focus:outline-hidden"
+                  />
+                </div>
+
+                {/* Quick Action Presets */}
+                <div className="sm:col-span-2 flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10.5px] font-bold text-[var(--label-3)]">مسیرهای سریع آماده:</span>
+                  {meta.actions.map((preset, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        handleSlideChange('ctaAction', preset.action)
+                        handleSlideChange('ctaTarget', preset.target)
+                      }}
+                      className="px-2 py-0.5 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[10px] font-bold text-[var(--label-2)] border border-[var(--sep)] cursor-pointer"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
 
             {/* Theme Gradient Selector */}
             <div className="sm:col-span-2">

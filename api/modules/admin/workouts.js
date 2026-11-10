@@ -24,18 +24,21 @@ export function adminWorkoutsRoutes({
       db.systemRoutines = db.systemRoutines || [];
       const now = new Date().toISOString();
       const id = body.id ? text(body.id).trim() : ('sys_plan_' + crypto.randomBytes(4).toString('hex'));
+      const existing = db.systemRoutines.find(r => r.id === id) || null;
   
       const routines = Array.isArray(body.routines) ? body.routines.map(r => ({
         key: text(r.key || ('r_' + crypto.randomBytes(3).toString('hex'))).trim(),
         name: text(r.name || 'جلسه تمرین').trim(),
         emoji: text(r.emoji || 'dumbbell').trim(),
-        ex: Array.isArray(r.ex) ? r.ex.map(e => ({
+        // The admin editor sends `exercises`; seeded and older admin records carry `ex`. Store
+        // one shape — `ex`, the one the contract documents — but read either on the way in.
+        ex: (Array.isArray(r.exercises) ? r.exercises : Array.isArray(r.ex) ? r.ex : []).map(e => ({
           id: text(e.id || '').trim(),
           sets: Math.max(1, Number(e.sets) || 3),
           reps: Math.max(1, Number(e.reps) || 10),
           weight: Number(e.weight) || 0,
           rest: Number(e.rest) || 60,
-        })).filter(e => e.id) : []
+        })).filter(e => e.id),
       })) : [];
   
       const schedule = Array.isArray(body.schedule) ? body.schedule : [];
@@ -43,17 +46,25 @@ export function adminWorkoutsRoutes({
       const routineRecord = {
         id,
         name,
+        nameFa: text(body.nameFa || existing?.nameFa || '').trim(),
         nameEn: text(body.nameEn || '').trim(),
         about: text(body.about || body.description || '').trim(),
-        level: text(body.level || 'intermediate').trim().toLowerCase(),
+        description: text(body.description || body.about || '').trim(),
+        level: text(body.level || existing?.level || 'intermediate').trim().toLowerCase(),
+        difficulty: text(body.difficulty || existing?.difficulty || 'intermediate').trim().toLowerCase(),
         goal: text(body.goal || 'hypertrophy').trim().toLowerCase(),
         days: Number(body.days) || schedule.length || routines.length || 3,
+        daysPerWeek: Number(body.daysPerWeek) || existing?.daysPerWeek || routines.length || 3,
         routines,
         schedule,
         tags: Array.isArray(body.tags) ? body.tags.map(t => text(t).trim()).filter(Boolean) : [],
         custom: true,
         adminAdded: true,
         source: 'admin',
+        // Private packs stay out of the public starter chooser until they are published.
+        published: typeof body.published === 'boolean'
+          ? body.published
+          : (existing ? existing.published !== false : true),
         createdBy: admin.name || 'مدیر سیستم',
         updatedAt: now,
       };
@@ -70,6 +81,18 @@ export function adminWorkoutsRoutes({
       saveDb();
       audit(req, 'admin.system_routine.save', { user: admin, msg: `${routineRecord.name} (${routineRecord.id})` });
       json(res, 200, { ok: true, systemRoutine: routineRecord });
+    },
+
+    'POST /api/admin/system-routines/status': async (req, res) => {
+      const admin = requireAdmin(req, res, 'routines', 'edit'); if (!admin) return;
+      const body = await readBody(req);
+      const routine = (db.systemRoutines || []).find(r => r.id === text(body.id).trim());
+      if (!routine) return json(res, 404, { error: 'برنامه یافت نشد' });
+      routine.published = body.published !== false;
+      routine.updatedAt = new Date().toISOString();
+      saveDb();
+      audit(req, 'admin.system_routine.status', { user: admin, msg: `${routine.id}: published=${routine.published}` });
+      json(res, 200, { ok: true, systemRoutine: routine });
     },
 
     'POST /api/admin/system-routines/delete': async (req, res) => {

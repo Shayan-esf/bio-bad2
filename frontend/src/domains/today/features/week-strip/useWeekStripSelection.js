@@ -91,10 +91,10 @@ export function useWeekStripSelection({
     setSelectedIso(iso)
   }, [])
 
-  // Deficit calculation for weekly target (skipping substituted days)
+  // Deficit calculation for weekly target (skipping substituted and frozen days)
   const weekDeficitInfo = useMemo(
-    () => computeWeekDeficit({ plannedPerWeek, doneThisWeek, weekOffset, wkStart, S, doneDays, today, isFa, substitutedDayMap }),
-    [plannedPerWeek, doneThisWeek, weekOffset, wkStart, S, doneDays, today, isFa, substitutedDayMap]
+    () => computeWeekDeficit({ plannedPerWeek, doneThisWeek, weekOffset, wkStart, S, doneDays, today, isFa, substitutedDayMap, frozenDaySet }),
+    [plannedPerWeek, doneThisWeek, weekOffset, wkStart, S, doneDays, today, isFa, substitutedDayMap, frozenDaySet]
   )
 
   const deficitKey = useMemo(() => deficitKeyOf(weekDeficitInfo, wkStart), [weekDeficitInfo, wkStart])

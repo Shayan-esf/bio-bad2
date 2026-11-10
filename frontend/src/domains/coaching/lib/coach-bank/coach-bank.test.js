@@ -65,10 +65,25 @@ describe('coach bank records', () => {
     const bank = [
       makeBankItem({ kind: 'workout', title: 'PPL', now: NOW }),
       makeBankItem({ kind: 'food', title: 'خورش', payload: { nameFa: 'خورش', kcalPer100g: 120 }, now: NOW }),
+      makeBankItem({
+        kind: 'exercise',
+        title: 'پرس سینه دمبل دست مربی',
+        payload: {
+          id: 'cex_1',
+          name: 'پرس سینه دمبل دست مربی',
+          gifUrl: 'https://example.com/coach.gif',
+          cues: { fa: ['کتف‌ها قفل به نیمکت'] },
+          mistakes: { fa: ['قوس دادن شدید به کمر'] },
+        },
+        now: NOW,
+      }),
     ]
 
     expect(selectByKind(bank, 'workout')).toHaveLength(1)
     expect(selectByKind(bank, 'food')[0].title).toBe('خورش')
+    expect(selectByKind(bank, 'exercise')).toHaveLength(1)
+    expect(selectByKind(bank, 'exercise')[0].payload.gifUrl).toBe('https://example.com/coach.gif')
+    expect(selectByKind(bank, 'exercise')[0].payload.cues.fa).toEqual(['کتف‌ها قفل به نیمکت'])
     expect(selectByKind(undefined, 'food')).toEqual([])
     expect(findFoodBankRecords(bank)).toEqual([{ nameFa: 'خورش', kcalPer100g: 120 }])
   })

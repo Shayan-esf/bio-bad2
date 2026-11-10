@@ -32,8 +32,8 @@ const KINDS = [
 
 const STATUS_FILTERS = [
   { id: 'all', label: 'همه' },
-  { id: 'published', label: 'منتشرشده' },
-  { id: 'draft', label: 'پیش‌نویس' },
+  { id: 'published', label: 'موارد عمومی ادمین' },
+  { id: 'draft', label: 'پکیج‌های خصوصی ادمین' },
 ]
 
 const isPublished = item => item.published !== false
@@ -43,9 +43,9 @@ const itemTitle = item => item.title || item.name || 'بدون نام'
  * coach sees in the «بانک عمومی ادمین» half of their diet/supplement bank; a draft stays
  * invisible until it is published. The designers are the same full-screen pages the coach
  * uses, in admin mode with the publish switch. */
-export default function AdminProgramBankTab() {
+export default function AdminProgramBankTab({ kind: initialKind = 'diet' }) {
   const toast = useUI(s => s.toast)
-  const [kind, setKind] = useState('diet')
+  const [kind, setKind] = useState(initialKind)
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -67,6 +67,10 @@ export default function AdminProgramBankTab() {
     }
     setLoading(false)
   }, [])
+
+  useEffect(() => {
+    setKind(initialKind)
+  }, [initialKind])
 
   useEffect(() => {
     setQuery('')

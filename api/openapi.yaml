@@ -3889,6 +3889,145 @@ paths:
         '500':
           description: '`{ error: ''server error'' }` — the durable save failing, after the row was already removed in memory.'
 
+  /api/coach/thirty-day-challenges:
+    get:
+      tags: [coaching, challenges]
+      operationId: coachThirtyDayChallengeSubmissions
+      summary: 'The 30-day challenge packages a coach has submitted'
+      description: >-
+        Reads `db.thirtyDayChallengeSubmissions`, filtered by `coachId` when one is sent. The rows
+        are the coach's own drafts and their review state: `pending` (waiting for an admin),
+        `approved` (published into the catalog, with `challengeId`), or `rejected` (with the
+        admin's `adminNote`). A missing `coachId` returns every coach's submissions. No session is
+        read, matching the rest of this coach surface.
+      security: []
+      parameters:
+        - name: coachId
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: '`{ submissions }` in stored order (newest first).'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  submissions:
+                    type: array
+                    items: { type: object, additionalProperties: true }
+
+  /api/coach/thirty-day-challenges/submit:
+    post:
+      tags: [coaching, challenges]
+      operationId: coachThirtyDayChallengeSubmit
+      summary: 'Submit (or resubmit) a 30-day challenge package for admin approval'
+      description: >-
+        Creates a `chsub_` row or updates one the same coach still owns while it is `pending` or
+        `rejected`; a resubmit resets it to `pending` and clears the old review note. Titles are
+        trimmed and capped, numbers are clamped (1–7 days a week, 5–180 minutes), `price` is a
+        non-negative integer, and `image`/`gif` only keep absolute `http(s)` or root-relative
+        URLs. `coachName` and `coachPhoto` come from the roster, so the attribution is not the
+        caller's assertion. An approved submission cannot be edited (409) — it is already a
+        catalog card, and further changes belong to the admin console.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                id: { type: string, description: Omit to create a new submission. }
+                coachId: { type: string }
+                userId: { type: string, description: Alternative lookup when the coach has no id handy. }
+                title: { type: string, maxLength: 150 }
+                subtitle: { type: string, maxLength: 300 }
+                category: { type: string, description: 'Free text, e.g. fat_loss, core, hypertrophy, lower_body, calisthenics.' }
+                categoryLabel: { type: string, maxLength: 60 }
+                level: { type: string, maxLength: 60 }
+                daysPerWeek: { type: integer, minimum: 1, maximum: 7, default: 4 }
+                sessionMinutes: { type: integer, minimum: 5, maximum: 180, default: 30 }
+                equipment: { type: string, maxLength: 120 }
+                price: { type: integer, minimum: 0, default: 0, description: The package price shown on the published card, in Toman. }
+                image: { type: string, description: Cover URL; stored only when absolute or root-relative. }
+                gif: { type: string, description: The coach's own animated GIF; uploaded first through `POST /api/coach/media/upload`. }
+                badge: { type: string, maxLength: 40 }
+                badgeTone: { type: string, maxLength: 20 }
+                accentColor: { type: string, description: '#rrggbb; anything else falls back to #f59e0b.' }
+                gradient: { type: string, maxLength: 120 }
+                tags: { type: array, items: { type: string }, maxItems: 12 }
+                highlights: { type: array, items: { type: string }, maxItems: 12 }
+      responses:
+        '200':
+          description: '`{ ok, submission }` — the row as stored, `status: pending`.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  submission: { type: object, additionalProperties: true }
+        '400':
+          description: Missing coach or title (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: Unknown coach or submission (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: The submission is already approved (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/coach/thirty-day-challenges/withdraw:
+    post:
+      tags: [coaching, challenges]
+      operationId: coachThirtyDayChallengeWithdraw
+      summary: 'Withdraw a coach submission that is not published yet'
+      description: >-
+        Removes the `chsub_` row from the queue. An approved submission is refused with 409
+        because it has already become a catalog card; deleting that card is an admin action.
+        When a `coachId` is sent it must match the stored owner.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                coachId: { type: string, description: Optional ownership check. }
+      responses:
+        '200':
+          description: Removed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '403':
+          description: The submission belongs to another coach (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: Unknown submission (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Already approved (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /api/admin/coach-profile-requests:
     get:
       tags: [admin, coach]
@@ -5078,6 +5217,88 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /api/admin/thirty-day-challenges/submissions:
+    get:
+      tags: [admin, content]
+      operationId: adminThirtyDayChallengeSubmissions
+      summary: 'Admin: coach-created 30-day challenge packages awaiting review'
+      description: >-
+        The queue behind the console's «درخواست‌های مربیان» panel. Coach submissions live in
+        `db.thirtyDayChallengeSubmissions` until an admin approves them; approval copies the
+        submission into `db.thirtyDayChallenges`. `status` defaults to `pending`; `all` returns
+        every state (pending, approved, rejected). Needs `thirty_day_challenges`/`view`.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: '`pending` (default), `approved`, `rejected`, or `all`.'
+          schema: { type: string, enum: [pending, approved, rejected, all], default: pending }
+      responses:
+        '200':
+          description: Submissions in stored order (newest first).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  submissions:
+                    type: array
+                    items: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/thirty-day-challenges/submissions/review:
+    post:
+      tags: [admin, content]
+      operationId: adminThirtyDayChallengeReview
+      summary: 'Admin: approve or reject a coach challenge submission'
+      description: >-
+        `action: approve` publishes the submission as a normal catalog card: the copy keeps the
+        coach's GIF, cover, price and attribution, is active immediately, and appears in the
+        challenge grid on the same tab and in the app. `action: reject` only records `adminNote`
+        and changes the status — nothing is published. A submission can be reviewed once; a
+        second call answers 409. Needs `thirty_day_challenges`/`edit`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, action]
+              properties:
+                id: { type: string, description: The `chsub_` id. }
+                action: { type: string, enum: [approve, reject] }
+                note: { type: string, maxLength: 300, description: 'Optional review note; shown to the coach on rejection.' }
+      responses:
+        '200':
+          description: '`{ ok, submission }`, plus `challenge` when approved.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  submission: { type: object, additionalProperties: true }
+                  challenge: { $ref: '#/components/schemas/ThirtyDayChallenge' }
+        '400':
+          description: Missing or unknown `action` (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: Unknown submission id (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Already reviewed (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   # ------------------------------------------------ Admin: the coach roster and its trainees
   # The human-coaching side of the dashboard: who is on the roster, what they charge, the
   # requests athletes send in, and the trainee rows the churn tools write. This is not the
@@ -5557,9 +5778,14 @@ paths:
       summary: The admin's ready-made programs, whole
       description: |
         Public read of `db.systemRoutines` — the plans the Workout hub offers an athlete as a
-        starting point. No session, no origin check (a GET is never checked), no filtering, no
-        paging, no sorting: the array exactly as stored, newest first, because both write paths
-        `unshift` a new plan at the head and replace an existing id in place.
+        starting point. No session, no origin check (a GET is never checked), no paging, no
+        sorting: newest first, because both write paths `unshift` a new plan at the head and
+        replace an existing id in place.
+
+        Only published plans are answered: anything carrying `published: false` — the private
+        drafts an admin keeps to themselves — is filtered out here and stays visible solely
+        through `GET /api/admin/system-routines`. A plan saved before the flag existed has no
+        `published` key and counts as published.
 
         Nothing seeds this array at boot. A fresh instance answers `{ systemRoutines: [] }`, and
         the app's starter-program chooser simply shows no programs — its own fetch failure is
@@ -5567,10 +5793,10 @@ paths:
         same as one whose API is unreachable.
 
         The field a consumer has to get right is the session's movement list: what is stored under
-        `routines` carries its exercises in `ex`, the shape `POST /api/admin/system-routines`
-        rebuilds on every save. Reading `routines[].exercises` — which the chooser screen does
-        today — finds no movement in any plan. The mismatch is real and recorded here rather than
-        quietly smoothed over; see that admin route for what a save does to each field.
+        `routines` carries its exercises in `ex`. The save route accepts either `ex` or
+        `exercises` on the way in and always writes `ex`, and the app's readers accept both, so
+        either spelling works client-side and only `ex` is ever served. See that admin route for
+        what a save does to each field.
 
         As on `GET /api/exercises`, the handler answers the whole array with `Cache-Control:
         no-store` and no validator, so every open of the chooser re-fetches every plan with every
@@ -5579,7 +5805,8 @@ paths:
       responses:
         '200':
           description: >-
-            Every stored program. Empty on an instance whose admins have not saved one.
+            Every published program. Empty on an instance whose admins have not saved one, or
+            have saved only drafts.
           content:
             application/json:
               schema:
@@ -5647,15 +5874,21 @@ paths:
                   type: string
                   description: Omit to create — then it is `sys_plan_` plus 8 hex characters.
                 name: { type: string, description: Trimmed; empty after trimming is the 400. }
+                nameFa: { type: string, description: The Persian name the app shows first. }
                 nameEn: { type: string }
                 about: { type: string, description: '`description` is accepted as its other name.' }
-                level: { type: string, default: intermediate, description: Lowercased as stored. }
+                description: { type: string, description: Stored beside `about`, so both spellings answer. }
+                level: { type: string, default: intermediate, description: Lowercased as stored; kept on an update when omitted. }
+                difficulty: { type: string, default: intermediate, description: Lowercased; the badge the starter chooser shows. Kept on an update when omitted. }
                 goal: { type: string, default: hypertrophy, description: Lowercased as stored. }
                 days:
                   type: integer
                   description: >-
                     Falls back in order: what was sent, the length of `schedule`, the length of
                     `routines`, then 3.
+                daysPerWeek:
+                  type: integer
+                  description: What was sent, else the stored value, else the session count, else 3.
                 routines:
                   type: array
                   description: The sessions of the plan. Anything that is not an array stores as none.
@@ -5671,9 +5904,10 @@ paths:
                       ex:
                         type: array
                         description: >-
-                          The movements. An entry with no `id` is dropped, and the numbers are
-                          clamped — at least one set, at least one rep, zero weight and 60
-                          seconds rest when they are not numbers.
+                          The movements, stored under `ex` whichever of `ex`/`exercises` was sent.
+                          An entry with no `id` is dropped, and the numbers are clamped — at least
+                          one set, at least one rep, zero weight and 60 seconds rest when they are
+                          not numbers.
                         items:
                           type: object
                           required: [id]
@@ -5685,6 +5919,14 @@ paths:
                             rest: { type: integer, default: 60 }
                 schedule: { type: array, items: { type: object }, description: Stored as sent when it is an array, otherwise empty. }
                 tags: { type: array, items: { type: string } }
+                published:
+                  type: boolean
+                  default: true
+                  description: >-
+                    Whether the plan is on the public list. Omitted keeps the previous value on an
+                    update and publishes a new plan; `false` makes it a private draft only this
+                    admin console sees. `POST /api/admin/system-routines/status` flips it without
+                    resending the plan.
       responses:
         '200':
           description: The plan as stored.
@@ -5732,6 +5974,447 @@ paths:
               example: { error: 'شناسه برنامه الزامی است' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/system-routines/status:
+    post:
+      tags: [admin, catalogue]
+      operationId: adminSystemRoutineStatus
+      summary: 'Admin: publish or withdraw a system routine'
+      description: >-
+        Needs `routines`/`edit`. Flips the one flag the public list filters on, without resending
+        the plan: `published: false` withdraws it from `GET /api/system-routines` (it stays in this
+        console's list as a private draft), anything else publishes it. An unknown id answers 404,
+        unlike delete.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                published: { type: boolean, default: true, description: Omitted counts as publishing. }
+      responses:
+        '200':
+          description: The plan with its new flag.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  systemRoutine: { $ref: '#/components/schemas/SystemRoutine' }
+        '404':
+          description: No plan with that id.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: 'برنامه یافت نشد' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ------------------------------------------------ Admin: 360° bundles
+  # A bundle is a snapshot of one workout pack, one diet template and one supplement stack, so a
+  # coach can put all three on a trainee's dossier at once. The public list is what the coach app
+  # reads; drafts are the admin desk's private shelf.
+  /api/program-bundles:
+    get:
+      tags: [catalogue]
+      operationId: listProgramBundles
+      summary: The published 360° bundles, for the coach app
+      description: >-
+        Signed-in users only — a coach session or the local admin. Answers the bundles with
+        `published !== false` (a bundle saved before the flag existed counts as published), each
+        one a stored snapshot: the workout days, the macros and the supplement items are copied
+        in, so editing the source pack or diet later does not change a bundle already saved.
+        Drafts are filtered out here and read only through `GET /api/admin/program-bundles`.
+      responses:
+        '200':
+          description: The published bundles, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  bundles:
+                    type: array
+                    items: { $ref: '#/components/schemas/ProgramBundle' }
+                  totalCount: { type: integer }
+        '401':
+          description: No session and no local admin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { ok: false, error: 'not signed in' }
+
+  /api/admin/program-bundles:
+    get:
+      tags: [admin, catalogue]
+      operationId: adminProgramBundles
+      summary: 'Admin: list the bundles, drafts included'
+      description: >-
+        Needs `bundles`/`view` — and `routines` in the permission list is accepted as the same
+        thing, so the exercise manager sees this tab too. The whole store, published and draft,
+        newest first.
+      responses:
+        '200':
+          description: The whole shelf.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  bundles:
+                    type: array
+                    items: { $ref: '#/components/schemas/ProgramBundle' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+    post:
+      tags: [admin, catalogue]
+      operationId: adminProgramBundleSave
+      summary: 'Admin: create or update a bundle'
+      description: >-
+        Needs `bundles`/`edit`. A whole-record write: the snapshot is rebuilt from what is sent,
+        `createdAt` and `createdBy` survive an update and the update stamps `updatedAt`. A sent
+        `id` must already exist (404 otherwise); omitting it creates one as `bundle_` plus 8 hex
+        characters. `published` omitted keeps the previous value on an update and publishes a new
+        bundle. The three payloads are the required content — no title, no workout day, no
+        nutrition target and no supplement item each fail with their own 400, in that order.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, workout, nutrition, supplements]
+              properties:
+                id: { type: string, description: Omit to create — then `bundle_` plus 8 hex characters. }
+                title: { type: string, description: Trimmed, at most 150 characters. }
+                subtitle: { type: string }
+                badge: { type: string, default: 'پکیج جامع ادمین' }
+                category: { type: string, default: hypertrophy }
+                level: { type: string, default: 'متوسط' }
+                duration: { type: string, default: '۸ هفته' }
+                icon: { type: string, default: rocket }
+                color: { type: string, default: 'from-blue-600 to-indigo-600' }
+                workout:
+                  type: object
+                  properties:
+                    splitTitle: { type: string }
+                    daysCount: { type: integer, description: Defaults to the length of `data`. }
+                    desc: { type: string }
+                    data:
+                      type: array
+                      description: The copied workout days; an empty array is the 400.
+                      items:
+                        type: object
+                        properties:
+                          dayId: { type: string, description: Defaults to `d_` plus the index. }
+                          title: { type: string, default: 'جلسه N' }
+                          targetMuscles: { type: string }
+                          exercises:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id: { type: string }
+                                name: { type: string }
+                                sets: { type: integer, minimum: 1, default: 3 }
+                                reps: { type: string, default: '10' }
+                                load: { type: string }
+                                rpe: { type: string }
+                nutrition:
+                  type: object
+                  properties:
+                    title: { type: string }
+                    targetKcal: { type: number, description: Zero is the 400. }
+                    proteinG: { type: number }
+                    carbsG: { type: number }
+                    fatG: { type: number }
+                    desc: { type: string }
+                supplements:
+                  type: object
+                  properties:
+                    title: { type: string }
+                    items:
+                      type: array
+                      description: An empty array is the 400. Nameless entries are dropped.
+                      items:
+                        type: object
+                        properties:
+                          name: { type: string }
+                          dosage: { type: string }
+                          timing: { type: string }
+                          method: { type: string }
+                sourceRoutineId: { type: string }
+                sourceDietId: { type: string }
+                sourceStackId: { type: string }
+                published: { type: boolean, default: true }
+      responses:
+        '200':
+          description: The bundle as stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  bundle: { $ref: '#/components/schemas/ProgramBundle' }
+        '400':
+          description: A missing body, title, workout day, nutrition target or supplement item.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { ok: false, error: 'عنوان پکیج الزامی است' }
+        '404':
+          description: The sent id is not on the shelf.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { ok: false, error: 'پکیج یافت نشد' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/program-bundles/status:
+    post:
+      tags: [admin, catalogue]
+      operationId: adminProgramBundleStatus
+      summary: 'Admin: publish or withdraw a bundle'
+      description: >-
+        Needs `bundles`/`edit`. Flips `published` without resending the bundle; an unknown id
+        answers 404.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                published: { type: boolean, default: true, description: Omitted counts as publishing. }
+      responses:
+        '200':
+          description: The bundle with its new flag.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  bundle: { $ref: '#/components/schemas/ProgramBundle' }
+        '404':
+          description: No bundle with that id.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { ok: false, error: 'پکیج یافت نشد' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/program-bundles/delete:
+    post:
+      tags: [admin, catalogue]
+      operationId: adminProgramBundleDelete
+      summary: 'Admin: delete a bundle'
+      description: >-
+        Needs `bundles`/`delete`. An id that is not on the shelf removes nothing and still answers
+        ok. Bundles already applied to a trainee are snapshots on that dossier, so a delete does
+        not change anyone's current plan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [id], properties: { id: { type: string } } }
+      responses:
+        '200':
+          description: The shelf without that id.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '400':
+          description: No id, or only spaces (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { ok: false, error: 'شناسه پکیج الزامی است' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ------------------------------------------------ The public supplement-stack bank
+  # The same published/draft contract as the diet template library, kept in its own JSON file:
+  # every signed-in coach reads the published list, the admin console sees drafts too.
+  /api/supplement/stacks:
+    get:
+      tags: [nutrition]
+      operationId: supplementStacksList
+      summary: The published supplement stacks, for the coach app
+      description: >-
+        A session is required — or the loopback local admin, so a dev instance works before anyone
+        signs in. Answers only the stacks with `published !== false`; drafts stay on the admin
+        console. The file is seeded lazily: a missing `supplement-stacks.json` is written with the
+        five shipped stacks on the first read, and a missing, unparseable or empty list reads back
+        as those defaults. As with the diet library, an emptied file therefore cannot empty the
+        bank.
+      responses:
+        '200':
+          description: The published stacks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  stacks:
+                    type: array
+                    items: { $ref: '#/components/schemas/SupplementStack' }
+                  totalCount: { type: integer }
+        '401':
+          description: No session and no local admin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { ok: false, error: 'not signed in' }
+        '500':
+          description: The seeding write or the read threw.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/admin/supplement-stacks:
+    get:
+      tags: [admin, nutrition]
+      operationId: adminSupplementStacks
+      summary: 'Admin: list the stacks, drafts included'
+      description: >-
+        The whole file, published and draft, in stored order. Needs an admin, not a particular
+        section permission — the tab's writes are the gated part.
+      responses:
+        '200':
+          description: The whole bank.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  stacks:
+                    type: array
+                    items: { $ref: '#/components/schemas/SupplementStack' }
+                  totalCount: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500':
+          description: The seeding write or the read threw.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+    post:
+      tags: [admin, nutrition]
+      operationId: adminSupplementStackSave
+      summary: 'Admin: create or update a supplement stack'
+      description: >-
+        Needs `program_bank`/`edit`. The stack is `body.stack`, or the whole body when there is no
+        `stack` key — so anything else at the top level is spread into the stored record verbatim.
+        The store sets `id` (`stack_` plus the epoch when not sent), trims `name` (defaulting to
+        «استک مکمل عمومی جدید»), `desc` and `target`, stamps `updatedAt` and keeps `createdAt`,
+        and defaults `published` to true — so an omitted flag publishes, unlike a routine save
+        where omission keeps the old value. Supplement rows are trimmed and nameless ones dropped.
+        A matching id is replaced in place; a new one is unshifted to the head.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                stack: { $ref: '#/components/schemas/SupplementStack' }
+                published: { type: boolean, default: true }
+                name: { type: string }
+                desc: { type: string }
+                target: { type: string }
+                supplements:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name: { type: string }
+                      dosage: { type: string }
+                      timing: { type: string }
+                      method: { type: string }
+              additionalProperties: true
+      responses:
+        '200':
+          description: The stack as stored, and the whole bank after the write.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  stack: { $ref: '#/components/schemas/SupplementStack' }
+                  stacks:
+                    type: array
+                    items: { $ref: '#/components/schemas/SupplementStack' }
+        '400':
+          description: No body, or a body that is not a JSON object.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { ok: false, error: 'body required' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500':
+          description: 'The store refused the record or the write failed; the message is English and reaches the caller.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/admin/supplement-stacks/delete:
+    post:
+      tags: [admin, nutrition]
+      operationId: adminSupplementStackDelete
+      summary: 'Admin: delete a supplement stack'
+      description: >-
+        Needs `program_bank`/`delete`. Removes every record with that id and answers with the bank
+        that remains; an id that matches nothing still answers ok. Deleting the last stack writes
+        an empty list, which the next read turns back into the shipped five — the bank can be
+        replaced but not emptied.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [id], properties: { id: { type: string } } }
+      responses:
+        '200':
+          description: The bank after the filter, whether or not anything matched.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  stacks:
+                    type: array
+                    items: { $ref: '#/components/schemas/SupplementStack' }
+        '400':
+          description: No id (message is English here).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { ok: false, error: 'id required' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500':
+          description: The write failed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /api/admin/workout-hub/stats:
     get:
@@ -6277,6 +6960,106 @@ paths:
                       On failure: `خطای ارائه‌دهنده (<status>): <first 140 characters of the
                       provider's own error body>` — which can carry what the provider said about
                       the key — or the exception's message when the request never completed.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/ai/circuit-reset:
+    post:
+      tags: [admin]
+      operationId: adminAiCircuitReset
+      summary: 'Admin: reset the assistant circuit breaker'
+      description: >-
+        Clears the open-circuit state one provider or all of them, so the assistant starts trying
+        that provider again immediately instead of waiting out its cool-down. Nothing is stored —
+        the breaker is in-process state, so a restart clears it too — and the answer is the metrics
+        read back right after the reset.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider: { type: string, default: all, description: A provider id, or `all` for every breaker. }
+      responses:
+        '200':
+          description: The breaker metrics after the reset.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  provider: { type: string }
+                  circuitBreaker:
+                    type: object
+                    additionalProperties: true
+                    description: 'Per-provider state — open, failures, last failure time — as the breaker reports it.'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/ai/sandbox:
+    post:
+      tags: [admin]
+      operationId: adminAiSandbox
+      summary: 'Admin: run a prompt through the AI pipeline without spending a user''s quota'
+      description: >-
+        The sandbox behind the admin AI tab: one prompt is sent to the configured provider as if a
+        user of `simulatedTier` had written it, and the guardrail checks run on the way in. A
+        forbidden-substance keyword raises an `anti_doping` warning and clinical wording a
+        `medical_disclaimer` notice; both are returned, neither blocks the call. The tier's own
+        limits are reported rather than enforced — `tierQuotaRemaining` is the cap minus this one
+        message. Nothing is stored and no user quota moves.
+
+        Every outcome is `200`: a provider that refuses or a fetch that throws comes back as a
+        simulated reply with the reason inside it, so read `reply`, not the status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prompt]
+              properties:
+                prompt: { type: string, description: Trimmed; empty is the 400. }
+                simulatedTier: { type: string, default: basic, description: A key into the stored tier limits. }
+                provider: { type: string, description: Defaults to the stored active provider, then `gemini`. }
+                temperature: { type: number, description: Defaults to the stored value, then 0.7. }
+      responses:
+        '200':
+          description: The reply, its latency, token estimate and any guardrail alerts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  reply: { type: string }
+                  latencyMs: { type: integer }
+                  tokens:
+                    type: object
+                    properties:
+                      promptTokens: { type: integer }
+                      completionTokens: { type: integer }
+                      totalTokens: { type: integer }
+                  simulatedTier: { type: string }
+                  modelUsed: { type: string }
+                  guardrailAlerts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type: { type: string, enum: [anti_doping, medical_disclaimer] }
+                        severity: { type: string }
+                        keyword: { type: string, description: The matched keyword, on a doping alert. }
+                        messageFa: { type: string }
+                  tierQuotaRemaining: { type: integer }
+        '400':
+          description: No prompt, or only spaces (Persian message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { ok: false, error: 'متن پرامپت نمی‌تواند خالی باشد' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -7195,6 +7978,13 @@ paths:
         This is the same array `GET /api/exercises` hands to every client, so an admin's edit is
         live for all users immediately, and `totalCount` is the number the exercise picker shows.
         A store that has never been written answers `{ exercises: [], totalCount: 0 }`.
+
+        `coachExercises` carries the movements coaches created in their own bank
+        (`S.trainer.bank`, records of kind `exercise`), gathered from every profile with a state
+        file and normalised to the catalogue's field names. They are listed read-only — the
+        record belongs to the coach's synced document — and `coachCatalog` is the per-coach count
+        the filter offers. Body-part ids are mapped onto the central catalogue's (`arms` →
+        `upper arms`, `legs` → `upper legs`, `core` → `waist`) so one filter matches both sources.
       responses:
         '200':
           description: The library.
@@ -7207,6 +7997,30 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Exercise' }
                   totalCount: { type: integer }
+                  coachExercises:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                      properties:
+                        id: { type: string }
+                        n: { type: string }
+                        nameFa: { type: string }
+                        bp: { type: string }
+                        eq: { type: string }
+                        source: { type: string, enum: [coach] }
+                        coachUid: { type: string }
+                        coachId: { type: string, nullable: true }
+                        coachName: { type: string }
+                  coachCatalog:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        uid: { type: string }
+                        coachId: { type: string, nullable: true }
+                        name: { type: string }
+                        count: { type: integer }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -9612,6 +10426,10 @@ paths:
         A session is required; the admin flag is not. Whoever is signed in gets the library the admin maintains —
         the same array, in the same order, with the same fields, including the notes an author leaves in it.
 
+        Only published templates: anything carrying `published: false` — an admin's private draft — is filtered
+        out here and appears only in the admin list. Built-ins and templates saved before the flag existed have
+        no `published` key and count as published.
+
         The read is not read-only. `diet-templates.json` is seeded lazily: when the file does not exist, this call
         writes the three built-in templates to disk as a side effect of answering a `GET`. A single unauthenticated
         crawl of an admin screen is enough to create the file on a fresh instance.
@@ -9665,10 +10483,10 @@ paths:
       operationId: adminDietTemplatesList
       summary: 'Admin: the same template library the app reads'
       description: >-
-        Byte for byte the payload of `GET /api/diet/templates` — one `loadDietTemplates()` call, the same defaults,
-        the same lazy seeding, the same `totalCount`. The only difference is who may ask: this one wants `admin`
-        true on the record, and because both exist, an admin screen and a member screen can disagree about what
-        failed. A 403 here is a 200 there.
+        The library as `GET /api/diet/templates` would load it — one `loadDietTemplates()` call, the same defaults,
+        the same lazy seeding — but without its published filter: drafts are here too, which is the one difference
+        the payload has, along with who may ask. This one wants `admin` true on the record, and because both exist,
+        an admin screen and a member screen can disagree about what failed. A 403 here is a 200 there.
       responses:
         '200':
           description: 'The library.'
@@ -9726,6 +10544,8 @@ paths:
           not a merge, a save that omits `createdAt` resets it to now, and the template's real age disappears.
         - `meals` — the array as sent, or `[]` when it is missing or not an array. An array of anything is accepted;
           nothing inside it is checked.
+        - `published` — `true` unless the body sent exactly `false`. An update that omits it republishes a draft,
+          since this is a replace.
 
         Everything else — `goal`, `goalLabel`, `level`, `targetCalories`, the three macro gram targets,
         `waterTargetLiters`, `generalNotes`, `author`, and any key the sender invents — is stored verbatim with no
@@ -14243,6 +15063,425 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /api/video-courses:
+    get:
+      tags: [challenges, content]
+      operationId: videoCourseCatalog
+      summary: 'The video-course catalog'
+      description: >-
+        Courses with `active: false` are omitted. Every course carries its computed `access`
+        (`free`, `premium`, `purchased` or `locked`), `purchaseStatus`, `sessionCount` and
+        `totalDurationSec`; session video URLs are never part of a list row. A signed-in caller is
+        read from the session cookie — the client is not asked who it is. `coachId` narrows the
+        list to one coach's published courses.
+      parameters:
+        - in: query
+          name: coachId
+          schema: { type: string }
+          description: Only courses attributed to this coach.
+      responses:
+        '200':
+          description: The catalog.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  courses:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+
+  /api/video-courses/{id}:
+    get:
+      tags: [challenges, content]
+      operationId: videoCourseDetail
+      summary: 'One video course, with the sessions this caller may play'
+      description: >-
+        A session's `videoUrl` is present only when this caller is entitled to it: the course is
+        free, the session is marked `isPreview`, the caller's subscription tier is `premium`, or an
+        admin approved a purchase for this course. Locked sessions still carry their title,
+        description and duration, with `locked: true` and no `videoUrl`. The intro video is always
+        returned — it is the sales page, not a lesson.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The course.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  course:
+                    type: object
+                    additionalProperties: true
+        '404':
+          description: No active course with that id.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: 'دوره یافت نشد' }
+
+  /api/video-courses/purchase:
+    post:
+      tags: [challenges, content]
+      operationId: videoCoursePurchaseRequest
+      summary: 'Ask to buy a single course'
+      description: >-
+        Creates a `pending` row in `db.videoCoursePurchases`; nothing is granted until an admin
+        approves it. Requires a signed-in session. A free, premium or already-purchased course is a
+        409. Repeating the request while one is pending returns that same pending row.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courseId]
+              properties:
+                courseId: { type: string }
+                note: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: The purchase row (existing or new).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  purchase: { type: object, additionalProperties: true }
+                  alreadyPending: { type: boolean }
+        '401':
+          description: No session.
+        '404':
+          description: No active course with that id.
+        '409':
+          description: Free course, or the caller already has access.
+
+  /api/admin/video-courses:
+    get:
+      tags: [admin]
+      operationId: adminVideoCourseCatalog
+      summary: 'Admin: the full video-course catalog, including hidden rows'
+      description: Needs `video_courses`/`view`. Records are returned unredacted — the console edits them.
+      responses:
+        '200':
+          description: All courses.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  courses: { type: array, items: { type: object, additionalProperties: true } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/video-courses/save:
+    post:
+      tags: [admin]
+      operationId: adminVideoCourseSave
+      summary: 'Admin: create or update a video course'
+      description: >-
+        Needs `video_courses`/`edit`. A creation publishes immediately (`active` unless exactly
+        `false`). `sessions` is the stored lesson list: up to 60 entries, each needing a title;
+        ids are kept when they match `vs_<alnum>` and minted otherwise. Session video URLs are
+        stored as typed when they start with `http(s)://` or `/`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                id: { type: string, description: Omit to create. }
+                title: { type: string, maxLength: 150 }
+                subtitle: { type: string, maxLength: 300 }
+                description: { type: string, maxLength: 4000 }
+                badge: { type: string, maxLength: 40 }
+                category: { type: string, maxLength: 30, default: general }
+                categoryLabel: { type: string, maxLength: 60 }
+                level: { type: string, maxLength: 60 }
+                coverImage: { type: string, maxLength: 500 }
+                introVideoUrl: { type: string, maxLength: 500 }
+                price: { type: integer, minimum: 0, description: '0 means free.' }
+                coachId: { type: string, maxLength: 40 }
+                coachName: { type: string, maxLength: 80 }
+                coachPhoto: { type: string, maxLength: 500 }
+                accentColor: { type: string, pattern: '^#[0-9a-fA-F]{6}$', default: '#8b5cf6' }
+                tags: { type: array, items: { type: string }, maxItems: 12 }
+                highlights: { type: array, items: { type: string }, maxItems: 12 }
+                faqs:
+                  type: array
+                  maxItems: 12
+                  items:
+                    type: object
+                    properties:
+                      q: { type: string, maxLength: 200 }
+                      a: { type: string, maxLength: 1000 }
+                sessions:
+                  type: array
+                  maxItems: 60
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      title: { type: string, maxLength: 160 }
+                      description: { type: string, maxLength: 800 }
+                      videoUrl: { type: string, maxLength: 500 }
+                      durationSec: { type: integer, minimum: 0, maximum: 43200 }
+                      isPreview: { type: boolean, default: false }
+                active: { type: boolean, default: true }
+      responses:
+        '200':
+          description: The course as stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  course: { type: object, additionalProperties: true }
+        '400':
+          description: No title.
+        '404':
+          description: An `id` that is not in the catalog.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/video-courses/status:
+    post:
+      tags: [admin]
+      operationId: adminVideoCourseStatus
+      summary: 'Admin: publish or hide a video course'
+      description: Needs `video_courses`/`edit`. `active` is taken from the truthiness of the body.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                active: { type: boolean }
+      responses:
+        '200':
+          description: The updated course.
+        '404':
+          description: No course with that id.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/video-courses/delete:
+    post:
+      tags: [admin]
+      operationId: adminVideoCourseDelete
+      summary: 'Admin: delete a video course'
+      description: Needs `video_courses`/`delete`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+      responses:
+        '200':
+          description: Removed (idempotent).
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/video-courses/submissions:
+    get:
+      tags: [admin]
+      operationId: adminVideoCourseSubmissions
+      summary: 'Admin: coach-submitted courses waiting for a decision'
+      description: Needs `video_courses`/`view`. `status` defaults to `pending`; `all` returns every row.
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [pending, approved, rejected, all], default: pending }
+      responses:
+        '200':
+          description: Matching submissions.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/video-courses/submissions/review:
+    post:
+      tags: [admin]
+      operationId: adminVideoCourseReview
+      summary: 'Admin: approve or reject a coach course'
+      description: >-
+        Needs `video_courses`/`edit`. Approval is the publish step: the submission is copied into
+        `db.videoCourses` with the coach attribution and `sourceSubmissionId`, and the submission
+        records `courseId`, the reviewer and the note. Only a `pending` row can be reviewed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, action]
+              properties:
+                id: { type: string }
+                action: { type: string, enum: [approve, reject] }
+                note: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: The reviewed submission (and the published course on approval).
+        '400':
+          description: Unknown action.
+        '404':
+          description: No submission with that id.
+        '409':
+          description: Already reviewed.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/video-courses/purchases:
+    get:
+      tags: [admin]
+      operationId: adminVideoCoursePurchases
+      summary: 'Admin: single-course purchase requests'
+      description: Needs `video_courses`/`view`. `status` defaults to `pending`.
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [pending, approved, rejected, all], default: pending }
+      responses:
+        '200':
+          description: Matching purchase rows.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/video-courses/purchases/review:
+    post:
+      tags: [admin]
+      operationId: adminVideoCoursePurchaseReview
+      summary: 'Admin: approve or reject a course purchase'
+      description: >-
+        Needs `video_courses`/`edit`. Approval is the entitlement: the course detail endpoint then
+        returns every session's URL to that user, and the course's `buyersCount` goes up by one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, action]
+              properties:
+                id: { type: string }
+                action: { type: string, enum: [approve, reject] }
+                note: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: The reviewed purchase.
+        '400':
+          description: Unknown action.
+        '404':
+          description: No purchase with that id.
+        '409':
+          description: Already reviewed.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/coach/video-courses:
+    get:
+      tags: [coaching, admin]
+      operationId: coachVideoCourseSubmissions
+      summary: 'Coach: own video-course submissions'
+      description: >-
+        Every submission for `coachId`, or all of them when the query is omitted (the admin console
+        uses that). `approved` rows are published; `pending` and `rejected` are not.
+      parameters:
+        - in: query
+          name: coachId
+          schema: { type: string }
+      responses:
+        '200':
+          description: Matching submissions.
+
+  /api/coach/video-courses/submit:
+    post:
+      tags: [coaching]
+      operationId: coachVideoCourseSubmit
+      summary: 'Coach: create or resubmit a video course'
+      description: >-
+        Resolves the coach from `coachId` or `userId`, then writes a `pending` submission. An
+        approved submission cannot be edited. The coach id, name and photo come from the coach
+        record, not the body. Sessions follow the admin save shape.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                id: { type: string, description: Omit to create; include to resubmit a rejected draft. }
+                coachId: { type: string }
+                userId: { type: string }
+                title: { type: string, maxLength: 150 }
+                subtitle: { type: string, maxLength: 300 }
+                description: { type: string, maxLength: 4000 }
+                price: { type: integer, minimum: 0 }
+                coverImage: { type: string, maxLength: 500 }
+                introVideoUrl: { type: string, maxLength: 500 }
+                sessions:
+                  type: array
+                  maxItems: 60
+                  items: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: The submission.
+        '400':
+          description: No coach id, or no title.
+        '403':
+          description: The submission belongs to another coach.
+        '404':
+          description: Coach or submission not found.
+        '409':
+          description: The submission was already approved.
+
+  /api/coach/video-courses/withdraw:
+    post:
+      tags: [coaching]
+      operationId: coachVideoCourseWithdraw
+      summary: 'Coach: withdraw a submission'
+      description: Removes a pending or rejected submission. An approved course cannot be withdrawn.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                coachId: { type: string }
+      responses:
+        '200':
+          description: Removed.
+        '403':
+          description: The submission belongs to another coach.
+        '404':
+          description: No submission with that id.
+        '409':
+          description: Already approved.
+
 components:
   securitySchemes:
     cookieAuth:
@@ -15534,11 +16773,15 @@ components:
       properties:
         id: { type: string, description: 'Admin-made plans get `sys_plan_` plus 8 hex characters; seeded plans keep their own.' }
         name: { type: string }
+        nameFa: { type: string, description: The Persian name; the app shows it before `name`. }
         nameEn: { type: string }
         about: { type: string, description: The plan's own summary line. }
+        description: { type: string, description: Written beside `about`; the starter chooser reads this spelling. }
         level: { type: string, description: Lowercased; `intermediate` when not chosen. }
+        difficulty: { type: string, description: Lowercased; the badge the starter chooser shows. }
         goal: { type: string, description: Lowercased; `hypertrophy` when not chosen. }
         days: { type: integer, description: How many days the plan runs — the session count when nobody says otherwise. }
+        daysPerWeek: { type: integer, description: The figure the chooser shows; the session count when nobody says otherwise. }
         routines:
           type: array
           description: The sessions, in the order the editor put them.
@@ -15561,6 +16804,11 @@ components:
                     rest: { type: integer, description: Seconds. }
         schedule: { type: array, items: { type: object }, description: The day-by-day layout the editor drags out; stored as sent. }
         tags: { type: array, items: { type: string } }
+        published:
+          type: boolean
+          description: >-
+            On the public list unless false. Plans saved before the flag existed carry no key and
+            are published; `POST /api/admin/system-routines/status` flips it.
         custom: { type: boolean, description: Always true on a save through this endpoint. }
         adminAdded: { type: boolean, description: Always true on a save through this endpoint. }
         source: { type: string, description: 'On a save through this endpoint, `admin` — the mark that separates an edited plan from a seeded one.' }
@@ -15591,6 +16839,83 @@ components:
         routineCount: { type: integer }
         exCount: { type: integer }
         createdAt: { type: string, format: date-time, description: New categories only. }
+        updatedAt: { type: string, format: date-time }
+      additionalProperties: true
+
+    ProgramBundle:
+      type: object
+      description: >-
+        A 360° package: one workout pack, one diet template and one supplement stack copied in, so
+        applying it to a trainee puts all three on the dossier at once. The copies are the point —
+        editing the source packs afterwards leaves the bundle, and any dossier it was applied to,
+        unchanged.
+      required: [id, title, workout, nutrition, supplements]
+      properties:
+        id: { type: string, description: '`bundle_` plus 8 hex characters when not given.' }
+        title: { type: string }
+        subtitle: { type: string }
+        badge: { type: string, default: 'پکیج جامع ادمین' }
+        category: { type: string, default: hypertrophy, description: The card's colour grouping in the coach app. }
+        level: { type: string, default: 'متوسط' }
+        duration: { type: string, default: '۸ هفته' }
+        icon: { type: string, description: Icon name the app looks up, not a glyph. }
+        color: { type: string, description: A Tailwind gradient pair, stored as sent. }
+        workout:
+          type: object
+          properties:
+            splitTitle: { type: string }
+            daysCount: { type: integer }
+            desc: { type: string }
+            data:
+              type: array
+              description: The copied workouts, in the trainee plan's own day shape.
+              items:
+                type: object
+                properties:
+                  dayId: { type: string }
+                  title: { type: string }
+                  targetMuscles: { type: string }
+                  exercises:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        sets: { type: integer, minimum: 1 }
+                        reps: { type: string }
+                        load: { type: string }
+                        rpe: { type: string }
+        nutrition:
+          type: object
+          properties:
+            title: { type: string }
+            targetKcal: { type: number }
+            proteinG: { type: number }
+            carbsG: { type: number }
+            fatG: { type: number }
+            desc: { type: string }
+        supplements:
+          type: object
+          properties:
+            title: { type: string }
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  name: { type: string }
+                  dosage: { type: string }
+                  timing: { type: string }
+                  method: { type: string }
+        sourceRoutineId: { type: string, description: The system routine it was built from, for the editor's own linking. }
+        sourceDietId: { type: string }
+        sourceStackId: { type: string }
+        published:
+          type: boolean
+          description: On the coach app's list unless false. Flipped by `POST /api/admin/program-bundles/status`.
+        createdBy: { type: string, description: The admin who wrote it, or "مدیر سیستم". }
+        createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
       additionalProperties: true
 
@@ -16989,6 +18314,43 @@ components:
         updatedAt:
           type: string
           description: 'Full ISO timestamp of the last save, always rewritten.'
+        published:
+          type: boolean
+          description: >-
+            On the public library unless false — the store defaults an omitted flag to true on every save, so a
+            draft must send `published: false` each time. Drafts are still returned by the admin list and hidden
+            from `GET /api/diet/templates`.
+      additionalProperties: true
+
+    SupplementStack:
+      type: object
+      description: >-
+        One shared supplement stack in `supplement-stacks.json`. The store guarantees `id`, `name`,
+        `desc`, `target`, `published`, `createdAt`, `updatedAt` and a `supplements` array; anything
+        else the sender put at the top level of the body is kept verbatim.
+      required: [id, name]
+      properties:
+        id: { type: string, description: '`stack_` plus the epoch when the body sends none.' }
+        name: { type: string, description: 'Trimmed, or «استک مکمل عمومی جدید» when empty.' }
+        desc: { type: string, description: Trimmed. }
+        target: { type: string, description: 'The goal line the coach app shows, e.g. «حجم».' }
+        supplements:
+          type: array
+          description: 'Rows are trimmed; a row with no name is dropped. Empty is a valid stack.'
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              dosage: { type: string }
+              timing: { type: string }
+              method: { type: string }
+        published:
+          type: boolean
+          description: 'On the public list unless false. An omitted flag publishes — unlike a routine save.'
+        author: { type: string }
+        authorRole: { type: string, description: '`admin` when the route fills it in.' }
+        createdAt: { type: string, format: date-time, description: 'Sent value, or now.' }
+        updatedAt: { type: string, format: date-time, description: Always rewritten on save. }
       additionalProperties: true
 
     DietTemplateSlot:

@@ -8,6 +8,7 @@ import { Button } from '@shared/ui/controls.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import { ChallengesView } from '@domains/challenges/index.js'
+import { TodayGoalDetailSheet } from '@domains/today/index.js'
 
 export { bwSheet, weighInsSheet, bwDeltaColor, goalSheet, goalHubSheet, legacyGoalSheet } from '@domains/weight/sheets/index.js'
 export { barWeightSheet, plateInventorySheet, dumbbellInventorySheet, detailTags, exerciseDetailSheet, exerciseHistorySheet, addToRoutineSheet, customExSheet, deleteCustomEx, exercisePicker, swapActiveWorkoutExercise, equipmentProfileSheet, exConfigSheet, glyphPicker, effortPickerSheet } from '@domains/exercises/sheets/index.js'
@@ -60,3 +61,6 @@ export function confirmSheet(opts) {
 }
 
 export const challengesSheet = () => ui().openSheet(close => <ChallengesView isSheet={true} onClose={close} />)
+
+export const todayGoalDetailSheet = () => ui().openSheet(close => <TodayGoalDetailSheet close={close} />)
+

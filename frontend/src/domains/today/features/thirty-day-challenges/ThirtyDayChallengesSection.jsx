@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import ThirtyDayChallengeDetailView from './ThirtyDayChallengeDetailView.jsx'
+import ThirtyDayChallengeFlow from './ThirtyDayChallengeFlow.jsx'
 import { useThirtyDayChallenges } from './useThirtyDayChallenges.js'
 
 export default function ThirtyDayChallengesSection({ className = '' }) {
@@ -88,7 +88,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-black bg-purple-600/85 backdrop-blur-md text-white border border-white/20 shadow-2xs">
                       <Icon name="sparkles" style={{ fontSize: 11 }} />
-                      <span>چالش VIP پریمیوم</span>
+                      <span>{ch.coachName ? 'پیشنهاد مربی' : 'چالش VIP پریمیوم'}</span>
                     </span>
 
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/20 backdrop-blur-md text-white border border-white/10">
@@ -98,8 +98,11 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
 
                   {/* Bottom Text & Meta Row */}
                   <div className="space-y-1.5">
-                    <div className="text-[10.5px] font-bold text-sky-300 drop-shadow-xs">
-                      {ch.categoryLabel}
+                    <div className="flex items-center justify-between gap-2 text-[10.5px] font-bold text-sky-300 drop-shadow-xs">
+                      <span className="truncate">{ch.categoryLabel}</span>
+                      <span className="shrink-0 text-emerald-300">
+                        {Number(ch.price) > 0 ? `${toPersianDigits(Number(ch.price))} تومان` : 'رایگان'}
+                      </span>
                     </div>
 
                     <h4 className="text-sm sm:text-[15px] font-black text-white leading-snug drop-shadow-sm line-clamp-1 m-0">
@@ -137,10 +140,10 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
         </div>
       </section>
 
-      {/* Challenge Day Detail & Workout Suggestion View */}
+      {/* Presentation first; joining opens the day-by-day plan */}
       <AnimatePresence>
         {selectedChallenge && (
-          <ThirtyDayChallengeDetailView
+          <ThirtyDayChallengeFlow
             challenge={selectedChallenge}
             dayNum={1}
             close={() => setSelectedChallenge(null)}

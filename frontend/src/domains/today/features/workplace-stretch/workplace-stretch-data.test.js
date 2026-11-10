@@ -7,6 +7,7 @@ import {
   selectStretchPrograms,
   focusLabelOf,
   getRecommendedProgramId,
+  isStretchCardTime,
 } from './workplace-stretch-data.js'
 import { EXIDX } from '../../../exercises/lib/exercises.js'
 
@@ -288,5 +289,20 @@ describe('buildStretchRoutines', () => {
       const ids = buildStretchRoutines({ hour: 13, dayIndex: d }).map(r => r.id)
       expect(new Set(ids).size).toBe(ids.length)
     }
+  })
+})
+
+describe('isStretchCardTime', () => {
+  it('shows the card only inside the 07:00–21:00 window', () => {
+    for (let h = 0; h < 24; h += 1) {
+      expect(isStretchCardTime(h)).toBe(h >= 7 && h < 21)
+    }
+  })
+
+  it('includes the start edge and excludes the end edge', () => {
+    expect(isStretchCardTime(7)).toBe(true)
+    expect(isStretchCardTime(20)).toBe(true)
+    expect(isStretchCardTime(21)).toBe(false)
+    expect(isStretchCardTime(6)).toBe(false)
   })
 })

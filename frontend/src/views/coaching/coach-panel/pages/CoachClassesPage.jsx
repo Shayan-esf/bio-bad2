@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import GymClassesSection from '@domains/coaching/features/gym-classes/GymClassesSection.jsx'
@@ -10,7 +10,7 @@ import {
   AttendanceSheet,
 } from '@domains/coaching/index.js'
 
-export default function CoachClassesPage({ ct }) {
+export default function CoachClassesPage({ ct, intent, onIntentConsumed }) {
   const {
     activeCoach,
     gymClasses,
@@ -22,8 +22,9 @@ export default function CoachClassesPage({ ct }) {
     handleSaveClassAttendance,
   } = ct
 
-  const [viewMode, setViewMode] = useState('list') // 'list' | 'schedule'
+  const [viewMode, setViewMode] = useState(intent?.view === 'schedule' ? 'schedule' : 'list')
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const handledIntent = useRef(0)
   const openSheet = useUI(s => s.openSheet)
   const toast = useUI(s => s.toast)
 
@@ -91,6 +92,19 @@ export default function CoachClassesPage({ ct }) {
       { kind: 'sheet' }
     )
   }
+
+  useEffect(() => {
+    if (!intent || handledIntent.current === intent.token) return
+    handledIntent.current = intent.token
+    if (intent.view === 'schedule') setViewMode('schedule')
+    if (intent.add) {
+      openAddClass()
+    } else if (intent.classId) {
+      const target = gymClasses.find(c => c.id === intent.classId)
+      if (target) openClassDetails(target)
+    }
+    onIntentConsumed?.()
+  }, [intent?.token])
 
   return (
     <div className="space-y-4">

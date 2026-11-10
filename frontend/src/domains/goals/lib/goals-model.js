@@ -9,7 +9,9 @@
 
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { lastBW } from '../../workout/lib/history/history.js'
+import { lastBW, effectiveRoutines } from '../../workout/lib/history/history.js'
+import { calculateDayTotals } from '../../nutrition/features/calories/calorie-model.js'
+import { calculateDailyWaterGoal } from '../../nutrition/lib/hydration/hydration-model.js'
 
 export const DEFAULT_GOALS = {
   // 1. Primary Macro Goal (North Star)
@@ -23,10 +25,11 @@ export const DEFAULT_GOALS = {
   // 2. Daily & Weekly Process Habits
   habits: {
     workoutDaysPerWeek: 4,
-    dailyWaterMl: 3000,
+    dailyWaterMl: null,
     dailyCalories: null,
     dailyProteinG: null,
     dailySleepHours: 8,
+    custom: [],
   },
 
   // 3. Milestones (4 progressive checkpoints)
@@ -148,9 +151,9 @@ export function generateMilestones(startWeightKg, targetWeightKg, goalType = 'fa
  */
 export function calculateGoalProgress(S) {
   const goals = S?.goals || DEFAULT_GOALS
-  const list = S?.bodyweight || []
-  const latestBw = lastBW(S)
-  const curW = latestBw ? Number(latestBw.w) : null
+  const list = Array.isArray(S?.bodyweight) ? S.bodyweight : []
+  const latestBw = list.length > 0 ? lastBW(S) : null
+  const curW = latestBw ? Number(latestBw.w) : (S?.profile?.weightKg != null ? Number(S.profile.weightKg) : null)
 
   // Resolve target weight from goals or legacy targetW
   const targetW = goals.targetWeightKg != null
@@ -284,61 +287,166 @@ export function calculateMeasurementProgress(currentCm, targetCm, isLossGoal = t
 }
 
 /**
- * Calculate Daily Habits Adherence (Workout, Water, Calories/Nutrition, Sleep)
+ * Calculate Daily Habits Adherence (Workout with smart Rest Day, Dynamic Water, Custom Habits)
  */
 export function calculateDailyHabitsProgress(S, dateISO = todayISO()) {
   const goals = S?.goals || DEFAULT_GOALS
   const habits = goals.habits || DEFAULT_GOALS.habits
+  const fa = v => toPersianDigits(v)
 
-  // 1. Workout Habit
+  // 1. Training session & smart rest day
   const workouts = Array.isArray(S?.workouts) ? S.workouts : []
   const hasWorkoutToday = workouts.some(w => (w?.d === dateISO || w?.date === dateISO))
-  const workoutDone = hasWorkoutToday
+  const hasRoutines = Array.isArray(S?.routines) && S.routines.length > 0
+  let plannedToday = []
+  try {
+    plannedToday = effectiveRoutines(S, dateISO) || []
+  } catch {
+    plannedToday = []
+  }
+  const hasRestDayNote = S?.dayNotes?.[dateISO]?.tag === 'rest'
+  const isRestDay = !hasWorkoutToday && ((hasRoutines && plannedToday.length === 0) || hasRestDayNote)
+  const hasPlannedSession = !isRestDay && plannedToday.some(r => (r?.ex || []).length > 0)
+  const workoutDone = hasWorkoutToday || isRestDay
 
-  // 2. Water Habit
-  const targetWaterMl = habits.dailyWaterMl || 3000
-  let currentWaterMl = 0
+  // 2. Nutrition missions come from the athlete's own calorie/macro plan
   const calState = S?.calories
-  if (calState?.days && calState.days[dateISO]?.waterMl) {
+  const calGoals = calState?.goals || {}
+  const dayTotals = calState?.days?.[dateISO] ? calculateDayTotals(calState.days[dateISO]) : { kcal: 0, protein: 0 }
+  const targetProtein = Number(habits.dailyProteinG) || Number(calGoals.proteinGrams) || Number(S?.nutrition?.targets?.proteinGrams) || 0
+  const targetCalories = Number(habits.dailyCalories) || Number(calGoals.targetKcal) || 0
+  const proteinPct = targetProtein > 0 ? Math.min(100, Math.round((dayTotals.protein / targetProtein) * 100)) : 0
+  const proteinDone = targetProtein > 0 && dayTotals.protein >= targetProtein * 0.9
+  const caloriePct = targetCalories > 0 ? Math.min(100, Math.round((dayTotals.kcal / targetCalories) * 100)) : 0
+  const calorieDone = targetCalories > 0 && dayTotals.kcal >= targetCalories * 0.75 && dayTotals.kcal <= targetCalories * 1.2
+
+  // 3. Water — dynamic target based on weight, activity and today's session
+  let dynamicTarget = 3000
+  try {
+    dynamicTarget = calculateDailyWaterGoal(S, dateISO)
+  } catch {
+    dynamicTarget = 3000
+  }
+  const targetWaterMl = habits.dailyWaterMl || dynamicTarget || 3000
+  let currentWaterMl = 0
+  const hydrationTotal = Number(S?.hydration?.[dateISO]?.total)
+  if (hydrationTotal > 0) {
+    currentWaterMl = hydrationTotal
+  } else if (calState?.waterGlassesByDate?.[dateISO] != null) {
+    currentWaterMl = (Number(calState.waterGlassesByDate[dateISO]) || 0) * 250
+  } else if (calState?.days?.[dateISO]?.waterMl) {
     currentWaterMl = Number(calState.days[dateISO].waterMl) || 0
   }
   const waterDone = currentWaterMl >= targetWaterMl
   const waterPct = Math.min(100, Math.round((currentWaterMl / (targetWaterMl || 1)) * 100))
 
-  // 3. Nutrition / Calorie Habit
-  const targetCalories = habits.dailyCalories || S?.nutrition?.targets?.calories || 2200
-  let currentCalories = 0
-  let calorieLogged = false
-  if (calState?.days && calState.days[dateISO]) {
-    const day = calState.days[dateISO]
-    if (day.totalCalories > 0 || (Array.isArray(day.meals) && day.meals.length > 0)) {
-      currentCalories = Number(day.totalCalories) || 0
-      calorieLogged = true
+  // 4. Sleep — a night only becomes a mission once it is logged
+  const sleepLog = S?.sleep?.[dateISO]
+  const sleepMinutes = Number(sleepLog?.totalMinutes || sleepLog?.mainMinutes) || 0
+  const targetSleepHours = Number(habits.dailySleepHours) || Number(goals.recovery?.targetSleepMinutes) / 60 || 8
+  const sleepHours = Math.round((sleepMinutes / 60) * 10) / 10
+  const sleepPct = sleepMinutes > 0 ? Math.min(100, Math.round((sleepMinutes / (targetSleepHours * 60)) * 100)) : 0
+  const sleepDone = sleepMinutes > 0 && sleepMinutes >= (targetSleepHours - 1) * 60
+
+  // 3. Custom Habits
+  const customList = Array.isArray(habits?.custom) && habits.custom.length > 0
+    ? habits.custom
+    : (Array.isArray(S?.goals?.customHabits) ? S.goals.customHabits : [])
+  const customLogs = S?.goals?.customHabitLogs?.[dateISO] || S?.customHabitsLog?.[dateISO] || {}
+
+  const customPillars = customList.filter(Boolean).map(item => {
+    const isDone = Boolean(
+      customLogs[item.id] ||
+      (Array.isArray(item.doneDates) && item.doneDates.includes(dateISO))
+    )
+    return {
+      id: item.id || `custom_${item.labelFa || item.label}`,
+      labelFa: item.labelFa || item.label || 'عادت شخصی',
+      done: isDone,
+      pct: isDone ? 100 : 0,
+      icon: item.icon || 'sparkles',
+      color: item.color || '#F59E0B',
+      isCustom: true,
+      statusText: isDone ? 'تکمیل شد' : 'در انتظار',
     }
-  }
-  const calorieDone = calorieLogged && currentCalories >= (targetCalories * 0.75) && currentCalories <= (targetCalories * 1.2)
+  })
 
-  // 4. Sleep Habit
-  const targetSleepHours = habits.dailySleepHours || 8
-  let currentSleepMinutes = 0
-  let sleepLogged = false
-  if (S?.sleep && S.sleep[dateISO]) {
-    const sleepDay = S.sleep[dateISO]
-    currentSleepMinutes = Number(sleepDay.totalMinutes || sleepDay.mainMinutes) || 0
-    sleepLogged = currentSleepMinutes > 0
-  }
-  const sleepDone = sleepLogged && (currentSleepMinutes >= (targetSleepHours - 1) * 60)
+  // Today's missions: only what this athlete actually has to do
+  const pillars = []
 
-  // Combined score (4 pillars = 25% each)
-  const pillars = [
-    { id: 'workout', labelFa: 'تمرین روز', done: workoutDone, icon: 'dumbbell', color: '#3B82F6' },
-    { id: 'water', labelFa: 'مصرف آب', done: waterDone, pct: waterPct, icon: 'droplet', color: '#0EA5E9' },
-    { id: 'nutrition', labelFa: 'کالری و پروتئین', done: calorieDone, logged: calorieLogged, icon: 'flame', color: '#10B981' },
-    { id: 'sleep', labelFa: 'خواب و ریکاوری', done: sleepDone, logged: sleepLogged, icon: 'moon', color: '#8B5CF6' },
-  ]
+  if (hasWorkoutToday || isRestDay || hasPlannedSession) {
+    pillars.push({
+      id: 'workout',
+      labelFa: isRestDay ? 'ریکاوری' : 'جلسه باشگاه',
+      done: workoutDone,
+      isRestDay,
+      pct: workoutDone ? 100 : 0,
+      icon: isRestDay ? 'moon' : 'dumbbell',
+      color: isRestDay ? '#8B5CF6' : '#3B82F6',
+      statusText: isRestDay
+        ? 'روز ریکاوری'
+        : (workoutDone ? 'انجام شد' : 'در انتظار تمرین'),
+    })
+  }
+
+  if (targetProtein > 0) {
+    pillars.push({
+      id: 'protein',
+      labelFa: 'پروتئین',
+      done: proteinDone,
+      pct: proteinPct,
+      current: Math.round(dayTotals.protein),
+      target: Math.round(targetProtein),
+      icon: 'utensils',
+      color: '#10B981',
+      statusText: `${fa(Math.round(dayTotals.protein))} از ${fa(Math.round(targetProtein))} گ`,
+    })
+  }
+
+  if (targetCalories > 0) {
+    pillars.push({
+      id: 'calories',
+      labelFa: 'کالری',
+      done: calorieDone,
+      pct: caloriePct,
+      current: dayTotals.kcal,
+      target: targetCalories,
+      icon: 'flame',
+      color: '#F59E0B',
+      statusText: `${fa(dayTotals.kcal)} از ${fa(targetCalories)}`,
+    })
+  }
+
+  pillars.push({
+    id: 'water',
+    labelFa: 'آب',
+    done: waterDone,
+    pct: waterPct,
+    current: currentWaterMl,
+    target: targetWaterMl,
+    icon: 'droplet',
+    color: '#0EA5E9',
+    statusText: `${fa(currentWaterMl)} از ${fa(targetWaterMl)} م‌ل`,
+  })
+
+  if (sleepMinutes > 0) {
+    pillars.push({
+      id: 'sleep',
+      labelFa: 'خواب',
+      done: sleepDone,
+      pct: sleepPct,
+      current: sleepHours,
+      target: targetSleepHours,
+      icon: 'bed',
+      color: '#8B5CF6',
+      statusText: `${fa(sleepHours)} از ${fa(targetSleepHours)} ساعت`,
+    })
+  }
+
+  pillars.push(...customPillars)
 
   const doneCount = pillars.filter(p => p.done).length
-  const totalScorePct = Math.round((doneCount / pillars.length) * 100)
+  const totalScorePct = pillars.length > 0 ? Math.round((doneCount / pillars.length) * 100) : 0
 
   return {
     dateISO,
@@ -346,7 +454,12 @@ export function calculateDailyHabitsProgress(S, dateISO = todayISO()) {
     doneCount,
     totalCount: pillars.length,
     pillars,
-    allCompleted: doneCount === pillars.length,
+    allCompleted: pillars.length > 0 && doneCount === pillars.length,
+    isRestDay,
+    workoutDone,
+    currentWaterMl,
+    targetWaterMl,
+    waterPct,
   }
 }
 

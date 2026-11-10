@@ -10,6 +10,8 @@ import {
 import {
   CoachBioPadAdvantages,
   CoachCaseStudiesCarousel,
+  CoachChallengesCarousel,
+  CoachVideoCoursesCarousel,
   CoachFaq,
   CoachProcessTimeline,
   CoachTuitionMatrix,
@@ -145,6 +147,12 @@ export default function CoachProfileView() {
 
         {/* FAQ */}
         <CoachFaq isFa={isFa} />
+
+        {/* Coach-authored 30-day challenges (only when this coach has published any) */}
+        <CoachChallengesCarousel coach={coach} isFa={isFa} />
+
+        {/* Coach-published video courses (only when this coach has any) */}
+        <CoachVideoCoursesCarousel coach={coach} isFa={isFa} />
 
         {/* Coach Recruitment CTA Banner */}
         <CoachJoinBannerCta onOpenApply={() => setShowApplyModal(true)} isFa={isFa} />

@@ -19,7 +19,13 @@ export default function AdminSidebar({
 }) {
   const isSuper = !adminUser?.adminRole || adminUser.adminRole === 'super_admin'
   const userPerms = Array.isArray(adminUser?.adminPermissions) ? adminUser.adminPermissions : ['*']
-  const hasAccess = itemId => isSuper || userPerms.includes('*') || userPerms.includes(itemId) || itemId === 'overview'
+  // A nav item may inherit a permission key from the tab it was split out of (perm), so an
+  // operator who was granted the old «program_bank» keeps both bank pages.
+  const hasAccess = item => {
+    if (item.id === 'overview') return true
+    if (isSuper || userPerms.includes('*')) return true
+    return [item.id, item.perm].filter(Boolean).some(key => userPerms.includes(key))
+  }
 
   const ROLE_NAMES = {
     super_admin: 'مدیر کل (دسترسی نامحدود)',
@@ -87,7 +93,7 @@ export default function AdminSidebar({
       {/* Navigation List */}
       <nav className="adm-sidebar-nav" role="tablist">
         {NAV_GROUPS.map(group => {
-          const items = ADMIN_NAV_ITEMS.filter(it => it.group === group.id && hasAccess(it.id))
+          const items = ADMIN_NAV_ITEMS.filter(it => it.group === group.id && hasAccess(it))
           if (!items.length) return null
 
           return (
