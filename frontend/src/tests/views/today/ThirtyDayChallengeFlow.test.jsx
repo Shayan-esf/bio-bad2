@@ -2,6 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -35,6 +36,10 @@ vi.mock('../../../domains/today/features/thirty-day-challenges/ThirtyDayChalleng
   ),
 }))
 
+// Only the coach card on the presentation reaches the network; offline keeps the challenge's own snapshot.
+const mocks = vi.hoisted(() => ({ api: vi.fn(() => Promise.resolve({})) }))
+vi.mock('../../../shared/api/api.js', () => ({ api: mocks.api }))
+
 import ThirtyDayChallengeFlow from '../../../domains/today/features/thirty-day-challenges/ThirtyDayChallengeFlow.jsx'
 
 const settle = () => act(async () => { await new Promise(r => setTimeout(r, 400)) })
@@ -43,13 +48,19 @@ describe('ThirtyDayChallengeFlow', () => {
   let host, root, closed
   beforeEach(() => {
     closed = 0
+    mocks.api.mockClear()
+    mocks.api.mockResolvedValue({})
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   })
   afterEach(() => { act(() => root.unmount()); host.remove() })
 
   const mount = async (challenge = CHALLENGE) => {
     await act(async () => {
-      root.render(<ThirtyDayChallengeFlow challenge={challenge} dayNum={1} close={() => { closed += 1 }} />)
+      root.render(
+        <MemoryRouter>
+          <ThirtyDayChallengeFlow challenge={challenge} dayNum={1} close={() => { closed += 1 }} />
+        </MemoryRouter>,
+      )
     })
   }
 
@@ -72,10 +83,25 @@ describe('ThirtyDayChallengeFlow', () => {
     expect(host.textContent).toContain('چشم‌انداز روز ۳۰')
     expect(host.textContent).toContain('چربی‌سوزی عمیق و کات عضلانی')
     expect(host.textContent).toContain('۱۷ جلسه تمرین')
+    expect(host.textContent).toContain('مرحله ۱')
+    expect(host.textContent).toContain('چربی کمتر')
+    expect(host.textContent).toContain('چطور شروع می‌کنی؟')
+    expect(host.textContent).toContain('همین حالا شرکت کن')
+    expect(host.textContent).toContain('قبل از شروع، خوب است بدانی')
     expect(host.querySelector('img').getAttribute('src')).toBe('https://img/cover.jpg')
     expect(host.querySelector('video')).toBeNull()
     expect(host.querySelector('[data-testid="detail"]')).toBeNull()
     expect([...host.querySelectorAll('button')].some(b => b.textContent.includes('شرکت در چالش'))).toBe(true)
+  })
+
+  it('adapts every duration label when the challenge is not 30 days', async () => {
+    await mount({ ...CHALLENGE, durationDays: 45, category: 'general' })
+    expect(host.textContent).toContain('چالش ۴۵ روزه')
+    expect(host.textContent).toContain('مسیر ۴۵ روزه تو')
+    expect(host.textContent).toContain('تقویم ۴۵ روزه')
+    expect(host.textContent).toContain('روز ۴۵ نتیجه را ببین')
+    expect(host.textContent).toContain('چشم‌انداز روز ۴۵')
+    expect(host.textContent).toContain('یک تحول واقعی در ۴۵ روز')
   })
 
   it('plays the intro video above the presentation when the challenge has one', async () => {
@@ -102,6 +128,26 @@ describe('ThirtyDayChallengeFlow', () => {
     expect(host.textContent).toContain('استاد امینی')
     expect(host.textContent).toContain('طراح و مربی این چالش')
     expect(host.textContent).toContain('۹۸٬۰۰۰ تومان')
+  })
+
+  it('turns the coach row into a profile card with the coach’s public details', async () => {
+    mocks.api.mockResolvedValueOnce({
+      coach: {
+        id: 'c_1', name: 'استاد امینی', specialty: 'کات و آماده‌سازی استیج',
+        bio: 'مربی رسمی فدراسیون با هدایت بیش از ۲۰۰ ورزشکار حرفه‌ای',
+        experienceYears: 8, activeTrainees: 24, status: 'verified',
+      },
+    })
+    await mount({ ...CHALLENGE, coachId: 'c_1', coachName: 'استاد امینی' })
+    await settle()
+
+    expect(mocks.api).toHaveBeenCalledWith('/api/coaches/c_1')
+    expect(host.textContent).toContain('کات و آماده‌سازی استیج')
+    expect(host.textContent).toContain('مربی رسمی فدراسیون')
+    expect(host.textContent).toContain('۸ سال سابقه')
+    expect(host.textContent).toContain('۲۴ شاگرد فعال')
+    expect([...host.querySelectorAll('button')].some(b => b.textContent.includes('مشاهده پروفایل'))).toBe(true)
+    expect([...host.querySelectorAll('button')].some(b => b.textContent.includes('چالش‌های دیگر این مربی'))).toBe(true)
   })
 
   it('opens the day plan only after the user joins', async () => {
@@ -134,5 +180,36 @@ describe('ThirtyDayChallengeFlow', () => {
     await mount()
     await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
     expect(closed).toBe(1)
+  })
+
+  it('toggles the pre-start FAQ answers', async () => {
+    await mount()
+    const faqButtons = [...host.querySelectorAll('button[aria-expanded]')]
+    expect(faqButtons).toHaveLength(3)
+    expect(faqButtons[0].getAttribute('aria-expanded')).toBe('true')
+    expect(host.textContent).toContain('چیزی از دست نمی‌رود')
+    await press(faqButtons[1])
+    expect(faqButtons[0].getAttribute('aria-expanded')).toBe('false')
+    expect(faqButtons[1].getAttribute('aria-expanded')).toBe('true')
+    expect(host.textContent).toContain('تجهیزات این چالش: دمبل و وزن بدن')
+    await press(faqButtons[1])
+    expect(faqButtons[1].getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('reveals the sticky mini header with its own join action once the hero scrolls away', async () => {
+    await mount()
+    const dialog = host.querySelector('[role="dialog"]')
+    expect(host.querySelectorAll('button[aria-label="بازگشت"]')).toHaveLength(1)
+    await act(async () => {
+      dialog.scrollTop = 600
+      dialog.dispatchEvent(new Event('scroll', { bubbles: true }))
+    })
+    await settle()
+    expect(host.querySelectorAll('button[aria-label="بازگشت"]')).toHaveLength(2)
+    const joins = [...host.querySelectorAll('button')].filter(b => b.textContent.includes('شرکت در چالش'))
+    expect(joins).toHaveLength(2)
+    const stickyJoin = joins.find(b => !b.closest('footer'))
+    await press(stickyJoin)
+    expect(host.querySelector('[data-testid="detail"]')).toBeTruthy()
   })
 })

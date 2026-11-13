@@ -27,7 +27,7 @@ export default function SubPageHeader({ title, backLabel, onBack, actions, class
         onClick={onBack}
         className="iconbtn sp-back gap-1 px-0 active:scale-95 min-[641px]:w-auto min-[641px]:px-3"
       >
-        <Icon name="chevronLeft" /><span className="truncate text-[15px] font-semibold max-[640px]:sr-only">{backLabel}</span>
+        <Icon name="chevronRight" /><span className="truncate text-[15px] font-semibold max-[640px]:sr-only">{backLabel}</span>
       </button>
     </div>
   )

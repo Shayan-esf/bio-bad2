@@ -37,6 +37,18 @@ const LOCKED = {
   ],
 }
 
+const CHAPTERED = {
+  ...LOCKED,
+  price: 0,
+  access: 'free',
+  purchaseStatus: '',
+  sessions: [
+    { id: 'vs_a', title: 'معرفی فصل', chapter: 'آشنایی', description: '', durationSec: 60, isPreview: false, locked: false, hasVideo: true, videoUrl: 'https://cdn.example.com/a.mp4' },
+    { id: 'vs_b', title: 'نکات متنی', chapter: 'آشنایی', description: '', durationSec: 0, isPreview: false, locked: false, hasText: true, textContent: 'پاراگراف اول متن درس.\n\nپاراگراف دوم با نکته مهم.' },
+    { id: 'vs_c', title: 'تمرین ترکیبی', chapter: 'تمرین', description: '', durationSec: 120, isPreview: false, locked: false, hasVideo: true, hasText: true, videoUrl: 'https://cdn.example.com/c.mp4', textContent: 'متن کنار ویدیو.' },
+  ],
+}
+
 const state = { course: LOCKED, posts: [] }
 vi.mock('../../../shared/api/api.js', () => ({
   api: vi.fn((path, opts) => {
@@ -120,17 +132,75 @@ describe('VideoCourseDetailView', () => {
     return el
   }
 
-  it('renders the presentation: hero stats, channel, description, sessions and FAQ', async () => {
+  it('renders the presentation: hero stats, coach, description, sessions and FAQ', async () => {
     await mount()
     expect(txt(host)).toContain('دوره پیشرفته کات')
     expect(txt(host)).toContain('تعداد جلسات')
     expect(txt(host)).toContain('زمان کل')
-    expect(txt(host)).toContain('کانال دوره')
+    expect(txt(host)).toContain('مربی دوره')
     expect(txt(host)).toContain('مربی آرش')
     expect(txt(host)).toContain('توضیحات دوره')
     expect(txt(host)).toContain('جلسه اول')
     expect(txt(host)).toContain('جلسه دوم')
     expect(txt(host)).toContain('آیا تجهیزات لازم است؟')
+    const profile = host.querySelector('a[href="/coaches/coach_1"]')
+    expect(profile, 'coach card links to the coach profile').toBeTruthy()
+    expect(profile.textContent).toContain('مشاهده پروفایل')
+  })
+
+  it('marks a course without a coach as official BioPad content', async () => {
+    state.course = { ...LOCKED, coachId: '', coachName: '', coachPhoto: '' }
+    await mount()
+    expect(txt(host)).toContain('کانال رسمی بیوپاد')
+    expect(txt(host)).toContain('رسمی')
+    expect(host.querySelector('a[href^="/coaches/"]')).toBeNull()
+  })
+
+  it('flags a self-published course as presented by the instructor themselves', async () => {
+    state.course = { ...LOCKED, source: 'coach' }
+    await mount()
+    expect(txt(host)).toContain('ارائه مستقیم مدرس')
+    expect(txt(host)).toContain('خود مدرس دوره')
+    expect(host.querySelector('a[href="/coaches/coach_1"]')).toBeTruthy()
+  })
+
+  it('attributes an admin-entered coach course to the BioPad team', async () => {
+    await mount()
+    expect(txt(host)).toContain('گردآوری و انتشار توسط تیم بیوپاد')
+  })
+
+  it('groups sessions into chapters and labels each content type', async () => {
+    state.course = { ...CHAPTERED, sessions: CHAPTERED.sessions.map(s => ({ ...s })) }
+    await mount()
+    expect(txt(host)).toContain('آشنایی')
+    expect(txt(host)).toContain('تمرین')
+    expect(txt(host)).toContain('فصل ۱')
+    expect(txt(host)).toContain('ویدیو + متن')
+    expect(txt(host)).toContain('معرفی فصل')
+    expect(txt(host)).toContain('نکات متنی')
+  })
+
+  it('opens a text-only lesson in a reader, not a video player', async () => {
+    state.course = { ...CHAPTERED, sessions: CHAPTERED.sessions.map(s => ({ ...s })) }
+    await mount()
+    await tap(host, 'نکات متنی')
+    const reader = host.querySelector('[role="dialog"][aria-label="نکات متنی"]')
+    expect(reader, 'the text reader overlay is open').toBeTruthy()
+    expect(txt(reader)).toContain('درس متنی')
+    expect(txt(reader)).toContain('پاراگراف اول متن درس.')
+    expect(txt(reader)).toContain('پاراگراف دوم با نکته مهم.')
+    expect(reader.querySelector('video')).toBeNull()
+    expect(reader.querySelector('iframe')).toBeNull()
+  })
+
+  it('opens a mixed lesson with both its video and its text', async () => {
+    state.course = { ...CHAPTERED, sessions: CHAPTERED.sessions.map(s => ({ ...s })) }
+    await mount()
+    await tap(host, 'تمرین ترکیبی')
+    const player = host.querySelector('[role="dialog"][aria-label="تمرین ترکیبی"]')
+    expect(player, 'the mixed player overlay is open').toBeTruthy()
+    expect(player.querySelector('video')?.getAttribute('src')).toBe('https://cdn.example.com/c.mp4')
+    expect(txt(player)).toContain('متن کنار ویدیو.')
   })
 
   it('marks the locked row and offers a free preview on the other one', async () => {

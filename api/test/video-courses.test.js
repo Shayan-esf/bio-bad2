@@ -139,6 +139,31 @@ test('a paid course is redacted for an anonymous caller, preview aside', async (
   assert.ok(!JSON.stringify(r.body).includes(SECRET_VIDEO), 'a locked URL must not appear anywhere in the payload')
 })
 
+test('chapter labels pass through but a locked text lesson is redacted like a video', async () => {
+  const SECRET_TEXT = 'محتوای متنی محرمانه دوره پولی'
+  const h = harness()
+  const saved = await h.call('POST /api/admin/video-courses/save', {
+    title: 'دوره متنی پولی',
+    price: 50000,
+    sessions: [
+      { title: 'پیش‌نمایش متنی', chapter: 'فصل یک', videoUrl: PREVIEW_VIDEO, textContent: 'متن آزاد پیش‌نمایش', isPreview: true },
+      { title: 'درس متنی قفل', chapter: 'فصل یک', textContent: SECRET_TEXT, isPreview: false },
+    ],
+  })
+  const id = saved.body.course.id
+  const r = await h.detail(id)
+  const [preview, locked] = r.body.course.sessions
+  assert.equal(r.body.course.access, 'locked')
+  assert.equal(preview.chapter, 'فصل یک')
+  assert.equal(locked.chapter, 'فصل یک', 'the chapter label is not sensitive')
+  assert.equal(preview.textContent, 'متن آزاد پیش‌نمایش')
+  assert.equal(preview.hasText, true)
+  assert.equal(locked.locked, true)
+  assert.equal(locked.textContent, undefined, 'a locked text body must not leak')
+  assert.equal(locked.hasText, true, 'the row can still show it is a text lesson')
+  assert.ok(!JSON.stringify(r.body).includes(SECRET_TEXT), 'locked text must not appear anywhere in the payload')
+})
+
 test('a basic member stays locked; premium unlocks every session', async () => {
   const basic = await harness({ user: { id: 'usr_basic', name: 'کاربر' } }).detail('vc_paid')
   assert.equal(basic.body.course.access, 'locked')

@@ -191,70 +191,70 @@ export default function ProfileSettingsHub({
     <div className="space-y-4">
       {/* Profile Header & Progress Summary Card */}
       <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-blue-500/10 via-sky-500/5 to-indigo-500/10 border border-blue-500/20 shadow-xs">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <div className="flex items-center gap-3">
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={typeof openAvatarPicker === 'function' ? openAvatarPicker : undefined}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvatarPicker?.() } }}
-              className={`relative shrink-0 ${typeof openAvatarPicker === 'function' ? 'cursor-pointer group' : ''}`}
-              title="تغییر آواتار یا تصویر پروفایل"
-            >
-              <CharacterAvatar
-                id={profile.avatarId || 'gym_titan'}
-                src={profile.photoUrl}
-                size={54}
-                ring={true}
-              />
-              {typeof openAvatarPicker === 'function' && (
-                <div className="absolute -bottom-1 -end-1 w-5.5 h-5.5 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md border-2 border-[var(--surface-card)] group-hover:scale-110 transition-transform">
-                  <Icon name="camera" style={{ fontSize: 10 }} />
-                </div>
-              )}
+        <div className="flex items-center gap-3">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={typeof openAvatarPicker === 'function' ? openAvatarPicker : undefined}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvatarPicker?.() } }}
+            className={`relative shrink-0 ${typeof openAvatarPicker === 'function' ? 'cursor-pointer group' : ''}`}
+            title="تغییر آواتار یا تصویر پروفایل"
+          >
+            <CharacterAvatar
+              id={profile.avatarId || 'gym_titan'}
+              src={profile.photoUrl}
+              size={54}
+              ring={true}
+            />
+            {typeof openAvatarPicker === 'function' && (
+              <div className="absolute -bottom-1 -end-1 w-5.5 h-5.5 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md border-2 border-[var(--surface-card)] group-hover:scale-110 transition-transform">
+                <Icon name="camera" style={{ fontSize: 10 }} />
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[16px] font-black text-[var(--label)] truncate">
+              {user?.name || (profile.gender === 'female' ? 'ورزشکار بیوپاد' : 'قهرمان بیوپاد')}
             </div>
-            <div>
-              <div className="text-[16px] font-black text-[var(--label)]">
-                {user?.name || (profile.gender === 'female' ? 'ورزشکار بیوپاد' : 'قهرمان بیوپاد')}
-              </div>
-              <div className="text-[11.5px] text-[var(--label-2)] mt-0.5 font-medium flex items-center gap-2">
-                <span>همگام با آنبوردینگ و گردولک</span>
-                <span>•</span>
-                <span className="text-blue-600 dark:text-blue-400 font-bold">{toPersianDigits(completionPercent)}٪ تکمیل</span>
-              </div>
+            <div className="text-[11.5px] text-[var(--label-2)] mt-0.5 font-medium flex items-center gap-1.5">
+              <span className="text-blue-600 dark:text-blue-400 font-bold tabular-nums">{toPersianDigits(completionPercent)}٪</span>
+              <span>تکمیل پروفایل</span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+        </div>
+
+        {/* Progress Bar */}
+        <div className="mt-3 w-full bg-black/5 dark:bg-white/10 h-2 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-blue-600 to-sky-400 rounded-full transition-all duration-500"
+            style={{ width: `${completionPercent}%` }}
+          />
+        </div>
+
+        {(typeof openAccountSheet === 'function' || typeof openComprehensiveAnalysisSheet === 'function') && (
+          <div className="mt-3 flex flex-col sm:flex-row gap-2">
             {typeof openAccountSheet === 'function' && (
               <button
                 type="button"
                 onClick={openAccountSheet}
-                className="px-2.5 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 text-[var(--label)] font-bold text-[11px] cursor-pointer transition-all"
-                title="ویرایش اطلاعات حساب"
+                className="flex-1 min-h-[42px] flex items-center justify-center gap-1.5 px-3 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 active:scale-[0.98] text-[var(--label)] font-bold text-[12px] cursor-pointer transition-all"
               >
-                اطلاعات حساب
+                <Icon name="personCircle" style={{ fontSize: 14 }} />
+                <span>اطلاعات حساب</span>
               </button>
             )}
             {typeof openComprehensiveAnalysisSheet === 'function' && (
               <button
                 type="button"
                 onClick={() => openComprehensiveAnalysisSheet(0)}
-                className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-[11px] shadow-xs cursor-pointer flex items-center gap-1 transition-all"
+                className="flex-1 min-h-[42px] flex items-center justify-center gap-1.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold text-[12px] shadow-xs cursor-pointer transition-all"
               >
-                <Icon name="sparkles" style={{ fontSize: 12 }} />
+                <Icon name="sparkles" style={{ fontSize: 13 }} />
                 <span>پرسش‌نامه</span>
               </button>
             )}
           </div>
-        </div>
-
-        {/* Progress Bar */}
-        <div className="w-full bg-black/5 dark:bg-white/10 h-2 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-blue-600 to-sky-400 rounded-full transition-all duration-500"
-            style={{ width: `${completionPercent}%` }}
-          />
-        </div>
+        )}
       </div>
 
       {/* 1. بدن من (My Body) */}

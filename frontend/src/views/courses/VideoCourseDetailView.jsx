@@ -21,10 +21,12 @@ export default function VideoCourseDetailView() {
   if (loading) {
     return (
       <div className="narrow pb-20 text-start" dir="rtl">
-        <div className="h-[248px] w-full animate-pulse bg-[var(--surface-2)]" />
-        <div className="mx-4 -mt-6 h-20 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface)]" />
-        <div className="mt-4 space-y-3">
-          <div className="h-24 animate-pulse rounded-2xl bg-[var(--surface-2)]" />
+        <div className="px-4 pt-3">
+          {/* One block, same footprint as the poster: cover + title + meta band. */}
+          <div className="h-[470px] w-full animate-pulse rounded-3xl bg-[var(--surface-2)]" />
+        </div>
+        <div className="mt-4 space-y-3 px-4">
+          <div className="h-20 animate-pulse rounded-2xl bg-[var(--surface-2)]" />
           <div className="h-40 animate-pulse rounded-2xl bg-[var(--surface-2)]" />
         </div>
       </div>

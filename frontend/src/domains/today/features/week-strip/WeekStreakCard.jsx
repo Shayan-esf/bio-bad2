@@ -48,7 +48,7 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
                 </span>
               ) : null}
             </div>
-            <p className="text-[10.5px] text-[var(--label-3)] font-medium m-0 truncate mt-0.5">
+            <p className="hidden md:block text-[10.5px] text-[var(--label-3)] font-medium m-0 truncate mt-0.5">
               {sessionStreak > 0
                 ? (isFa ? 'جلسات متوالی منظم · مشاهده جزئیات و تقویم' : 'Consistent regular sessions · View details')
                 : (isFa ? 'جلسات را منظم ثبت کنید تا زنجیره شکل بگیرد' : 'Log workouts regularly to build streak')}
@@ -67,7 +67,7 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
             title={isFa ? 'سپر محافظتی فریز استریک این ماه' : 'Monthly streak freeze shield'}
           >
             <Icon name="shield" style={{ fontSize: 11 }} className="text-cyan-500" />
-            <span>
+            <span className=''>
               {freezeShieldActive
                 ? (isFa ? 'سپر فعال ❄️' : 'Protected ❄️')
                 : (isFa ? `${toPersianDigits(freezesRemainingThisMonth)} فریز فعال` : `${freezesRemainingThisMonth} freeze left`)}

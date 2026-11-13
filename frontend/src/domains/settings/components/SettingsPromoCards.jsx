@@ -29,7 +29,7 @@ export function SettingsAccountCard({
         tabIndex={0}
         onClick={() => open('account')}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('account') } }}
-        className="lrow tap sp-acct relative overflow-hidden rounded-3xl p-4.5 bg-gradient-to-br from-white via-white/95 to-sky-50/50 dark:from-[var(--surface-card)] dark:via-[var(--surface-card)] dark:to-sky-950/25 border border-sky-500/15 dark:border-sky-400/15 shadow-sm hover:shadow-md transition-all duration-300 text-start flex flex-col !items-stretch !h-auto cursor-pointer group"
+        className="lrow tap sp-acct relative overflow-hidden rounded-3xl !p-4 sm:!p-5 !gap-0 bg-gradient-to-br from-white via-white/95 to-sky-50/60 dark:from-[var(--surface-card)] dark:via-[var(--surface-card)] dark:to-sky-950/25 border border-sky-500/15 dark:border-sky-400/15 shadow-sm hover:shadow-md active:scale-[0.995] transition-all duration-300 text-start flex flex-col !items-stretch !h-auto cursor-pointer group"
         style={{ minHeight: 'unset' }}
       >
         <div
@@ -39,39 +39,34 @@ export function SettingsAccountCard({
           }}
         />
 
-        <div className="flex items-center justify-between gap-3 w-full relative z-10">
-          <div className="flex items-center min-w-0 flex-1">
-            <div className="relative shrink-0">
-              <div className="rounded-full cursor-pointer hover:scale-105 transition-transform">
-                <CharacterAvatar
-                  id={profile.avatarId || 'gym_titan'}
-                  src={profile.photoUrl}
-                  size={52}
-                  ring={true}
-                />
-              </div>
-            </div>
-
-            <div className="lrow-m min-w-0 flex-1 ps-3.5">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="lrow-t text-[17px] font-black text-[var(--label)] tracking-tight truncate">
-                  {acct.title}
-                </span>
-              </div>
-              <div className="lrow-s text-[11.5px] text-[var(--label-2)] mt-0.5 flex items-center gap-1.5 font-medium truncate">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                    sync && sync.status && sync.status !== 'ok'
-                      ? 'bg-amber-500 animate-pulse'
-                      : user
-                        ? 'bg-emerald-500'
-                        : 'bg-neutral-400'
-                  }`}
-                />
-                <span className="truncate">{acct.sub}</span>
-              </div>
+        <div className="flex items-center gap-3 w-full relative z-10">
+          <CharacterAvatar
+            id={profile.avatarId || 'gym_titan'}
+            src={profile.photoUrl}
+            size={52}
+            ring={true}
+          />
+          <div className="min-w-0 flex-1">
+            <span className="lrow-t text-[17px] font-black text-[var(--label)] tracking-tight truncate block">
+              {acct.title}
+            </span>
+            <div className="lrow-s text-[11.5px] text-[var(--label-2)] mt-0.5 flex items-center gap-1.5 font-medium">
+              <span
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  sync && sync.status && sync.status !== 'ok'
+                    ? 'bg-amber-500 animate-pulse'
+                    : user
+                      ? 'bg-emerald-500'
+                      : 'bg-neutral-400'
+                }`}
+              />
+              <span className="truncate">{acct.sub}</span>
             </div>
           </div>
+          <span className="shrink-0 inline-flex items-center gap-1 text-[10.5px] font-extrabold text-[#0284C7] dark:text-sky-400 whitespace-nowrap">
+            <span>{lang === 'fa' ? 'مشاهده' : 'View profile'}</span>
+            <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 12 }} />
+          </span>
         </div>
 
         {!isQuestionnaireComplete ? (
@@ -91,51 +86,41 @@ export function SettingsAccountCard({
             }}
             className="mt-3 p-3.5 rounded-2xl bg-gradient-to-br from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/25 cursor-pointer hover:bg-sky-500/20 active:scale-[0.99] transition-all text-start shadow-xs group/cta relative z-10"
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-7 h-7 rounded-xl bg-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
-                  <Icon name="sparkles" style={{ fontSize: 13 }} />
-                </span>
-                <span className="text-[12.5px] font-black text-sky-950 dark:text-sky-100 truncate">
-                  {lang === 'fa' ? 'پرسشنامه بیوپاد: بهتر بشناسیمت' : 'BioPad Deep Profile Quiz'}
-                </span>
-              </div>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0 border border-sky-500/25 tabular-nums">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-xl bg-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                <Icon name="sparkles" style={{ fontSize: 13 }} />
+              </span>
+              <span className="text-[12.5px] font-black text-sky-950 dark:text-sky-100 truncate">
+                {lang === 'fa' ? 'پرسش‌نامه بیوپاد' : 'BioPad Deep Profile Quiz'}
+              </span>
+              <span className="ms-auto text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0 border border-sky-500/25 tabular-nums">
                 {lang === 'fa' ? '+۳۰٪ امتیاز' : '+30%'}
               </span>
             </div>
 
-            <p className="text-[11.5px] text-[var(--label-2)] mt-2 leading-relaxed font-medium">
-              {lang === 'fa'
-                ? 'آنالیز ۱۷ مرحله‌ای فیزیولوژی، ریتم خواب، پنجره کافئین و سابقه تمرین'
-                : '17-step physiology, circadian sleep rhythm, caffeine window & training history'}
-            </p>
-
-            {questionnaireStats.completedCount > 0 && (
-              <div className="mt-2.5 space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-bold text-sky-700 dark:text-sky-300">
-                  <span>
-                    {lang === 'fa'
-                      ? `${toPersianDigits(questionnaireStats.completedCount)} از ${toPersianDigits(questionnaireStats.total)} سوال پاسخ داده شده`
-                      : `${questionnaireStats.completedCount} of ${questionnaireStats.total} answered`}
-                  </span>
-                  <span className="tabular-nums">
-                    {lang === 'fa'
-                      ? `${toPersianDigits(questionnaireStats.percent)}٪`
-                      : `${questionnaireStats.percent}%`}
-                  </span>
-                </div>
-                <div className="w-full bg-black/5 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full transition-all duration-300"
-                    style={{ width: `${questionnaireStats.percent}%` }}
-                  />
-                </div>
+            <div className="mt-2.5 space-y-1">
+              <div className="flex items-center justify-between text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                <span>
+                  {lang === 'fa'
+                    ? `${toPersianDigits(questionnaireStats.completedCount)} از ${toPersianDigits(questionnaireStats.total)} سوال پاسخ داده شده`
+                    : `${questionnaireStats.completedCount} of ${questionnaireStats.total} answered`}
+                </span>
+                <span className="tabular-nums">
+                  {lang === 'fa'
+                    ? `${toPersianDigits(questionnaireStats.percent)}٪`
+                    : `${questionnaireStats.percent}%`}
+                </span>
               </div>
-            )}
+              <div className="w-full bg-black/5 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full transition-all duration-300"
+                  style={{ width: `${questionnaireStats.percent}%` }}
+                />
+              </div>
+            </div>
 
             <div className="mt-2.5 pt-2 border-t border-sky-500/15 flex items-center justify-between gap-2">
-              <span className="text-[10.5px] font-medium text-sky-600/85 dark:text-sky-400/85">
+              <span className="text-[10.5px] font-medium text-sky-600/85 dark:text-sky-400/85 truncate">
                 {questionnaireStats.completedCount > 0
                   ? (lang === 'fa'
                       ? `${toPersianDigits(questionnaireStats.remainingCount)} سوال باقی‌مانده (مرحله ${toPersianDigits(questionnaireStats.firstIncompleteStep + 1)} از ${toPersianDigits(questionnaireStats.total)})`
@@ -144,37 +129,22 @@ export function SettingsAccountCard({
                       ? `${toPersianDigits(questionnaireStats.total)} سوال جامع • حدود ۴ دقیقه`
                       : `${questionnaireStats.total} quick questions • ~4 min`)}
               </span>
-              <div className="flex items-center gap-1.5 text-xs font-black px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-xs shrink-0 group-hover/cta:from-sky-500 group-hover/cta:to-blue-500 transition-all">
+              <span className="flex items-center gap-1.5 text-xs font-black px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-xs shrink-0 group-hover/cta:from-sky-500 group-hover/cta:to-blue-500 transition-all">
                 <span>
                   {questionnaireStats.completedCount > 0
-                    ? (lang === 'fa' ? 'ادامه پرسشنامه' : 'Continue')
-                    : (lang === 'fa' ? 'شروع پرسشنامه' : 'Start')}
+                    ? (lang === 'fa' ? 'ادامه پرسش‌نامه' : 'Continue')
+                    : (lang === 'fa' ? 'شروع پرسش‌نامه' : 'Start')}
                 </span>
-                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
-              </div>
+                <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 11 }} />
+              </span>
             </div>
           </div>
         ) : (
-          <div className="mt-3 pt-1 flex items-center justify-between text-[11px] relative z-10">
-            <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
-              <Icon name="checkCircle" style={{ fontSize: 12.5 }} />
-              <span>
-                {lang === 'fa'
-                  ? `پرسشنامه جامع تکمیل شده است (${toPersianDigits(questionnaireStats.total)} از ${toPersianDigits(questionnaireStats.total)})`
-                  : `Deep questionnaire complete (${questionnaireStats.total}/${questionnaireStats.total})`}
-              </span>
+          <div className="mt-3 flex items-center gap-1.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 relative z-10">
+            <Icon name="checkCircle" style={{ fontSize: 14 }} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span className="text-[11.5px] font-bold text-emerald-700 dark:text-emerald-400 truncate">
+              {lang === 'fa' ? 'پرسش‌نامه جامع تکمیل شده است' : 'Deep questionnaire complete'}
             </span>
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation()
-                openComprehensiveAnalysisSheet(0)
-              }}
-              className="text-[#0284C7] dark:text-sky-400 font-extrabold hover:underline cursor-pointer flex items-center gap-1"
-            >
-              <span>{lang === 'fa' ? 'ویرایش پاسخ‌ها' : 'Edit'}</span>
-              <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 9 }} />
-            </button>
           </div>
         )}
       </div>
@@ -250,7 +220,7 @@ export function SettingsAddonsCard({ S, open, lang }) {
             >
               <span>{lang === 'fa' ? 'جزئیات مارکت' : 'Details & Market'}</span>
               <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />
@@ -345,7 +315,7 @@ export function SettingsDedicatedCoachCard({ profile, openDedicatedCoachSheet, l
                   : (lang === 'fa' ? 'درخواست مربی اختصاصی' : 'Request Coach')}
               </span>
               <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />
@@ -452,7 +422,7 @@ export function SettingsTraineesCard({ canSeeCoachCard, ghostCoach, user, profil
                   : (lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub')}
               </span>
               <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />
@@ -559,7 +529,7 @@ export function SettingsSubscriptionCard({ S, open, lang }) {
             >
               <span>{lang === 'fa' ? (sub.tier === 'basic' ? 'خرید اشتراک' : 'مدیریت اشتراک') : (sub.tier === 'basic' ? 'Upgrade' : 'Manage')}</span>
               <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />
@@ -631,7 +601,7 @@ export function SettingsReferralCard({ open, lang }) {
             >
               <span>{lang === 'fa' ? 'مشاهده و کپی لینک' : 'View & Share'}</span>
               <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />

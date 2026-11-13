@@ -1,104 +1,83 @@
 import { Link } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { formatDuration, formatPrice } from '../lib/format.js'
+import { formatPrice } from '../lib/format.js'
+import { BRAND_BLUE } from '../lib/brand.js'
 
-const ACCESS_LABEL = {
-  free: 'رایگان',
-  premium: 'با اشتراک پریمیوم',
-  purchased: 'خریداری‌شده',
-  locked: '',
-}
-
-function PricePill({ course }) {
-  const free = !(Number(course.price) > 0)
-  const unlocked = course.access && course.access !== 'locked'
-  return (
-    <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-black backdrop-blur-md ${
-        free || unlocked ? 'bg-emerald-500/90 text-white' : 'bg-black/55 text-white'
-      }`}
-    >
-      {!free && <Icon name={unlocked ? 'checkCircle' : 'lock'} size={10} />}
-      <span>{free ? 'رایگان' : formatPrice(course.price)}</span>
-    </span>
-  )
+function AccessChip({ course }) {
+  const price = Number(course.price) || 0
+  const base =
+    'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-black backdrop-blur-md'
+  if (course.access === 'purchased') {
+    return (
+      <span className={`${base} bg-emerald-500/90 text-white`}>
+        <Icon name="checkCircle" size={10} />
+        <span>خریداری‌شده</span>
+      </span>
+    )
+  }
+  if (course.access === 'premium') return <span className={`${base} bg-purple-600/85 text-white`}>پریمیوم</span>
+  if (price > 0) {
+    return <span className={`${base} border border-white/10 bg-black/55 text-amber-300`}>{formatPrice(price)}</span>
+  }
+  return <span className={`${base} bg-emerald-500/90 text-white`}>رایگان</span>
 }
 
 export default function VideoCourseCard({ course, className = '' }) {
   const cover = course.coverImage || ''
-  const accent = course.accentColor || '#8b5cf6'
-  const accessNote = ACCESS_LABEL[course.access] || ''
+  // the old seed default was purple; the brand is blue
+  const accent = course.accentColor && course.accentColor !== '#8b5cf6' ? course.accentColor : BRAND_BLUE
 
   return (
     <Link
       to={`/video-courses/${course.id}`}
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs transition-colors hover:border-[var(--label-4)] ${className}`}
+      className={`group relative block h-[195px] shrink-0 snap-start overflow-hidden rounded-2xl border border-black/10 shadow-md transition-shadow hover:shadow-xl dark:border-white/10 ${className}`}
     >
-      <div className="relative h-32 w-full overflow-hidden sm:h-36">
-        {cover ? (
-          <img src={cover} alt={course.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{ backgroundImage: `linear-gradient(150deg, ${accent}3d, transparent 70%)` }}
-          >
-            <Icon name="video" size={26} className="text-[var(--label-3)]" />
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+      {cover ? (
+        <img
+          src={cover}
+          alt={course.title}
+          loading="lazy"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <div
+          className="absolute inset-0 flex items-center justify-center"
+          style={{ backgroundImage: `linear-gradient(150deg, ${accent}66, #0c0a14 78%)` }}
+        >
+          <Icon name="video" size={34} className="text-white/25" />
+        </div>
+      )}
 
-        <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
-          <PricePill course={course} />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/25" />
+      <div
+        className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-40 blur-2xl"
+        style={{ backgroundColor: accent }}
+      />
+
+      <div className="relative z-10 flex h-full flex-col justify-between p-3.5 text-start">
+        <div className="flex items-start justify-between gap-1.5">
+          <AccessChip course={course} />
           {course.badge && (
-            <span className="whitespace-nowrap rounded-full bg-white/20 px-2 py-1 text-[9.5px] font-black text-white backdrop-blur-md">
+            <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-white/15 bg-white/15 px-1.5 py-0.5 text-[9px] font-bold text-white/90 backdrop-blur-md">
               {course.badge}
             </span>
           )}
         </div>
 
-        <span className="absolute inset-0 grid place-items-center">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-white/22 text-white backdrop-blur-md transition-transform group-active:scale-95">
-            <Icon name="play" size={18} />
-          </span>
-        </span>
-
-        {course.level && (
-          <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/50 px-2 py-1 text-[9.5px] font-bold text-white backdrop-blur-md">
-            {course.level}
-          </span>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-2 p-3">
-        <h3 className="m-0 line-clamp-1 text-[12.5px] font-black text-[var(--label)]">{course.title}</h3>
-        {course.subtitle && (
-          <p className="m-0 line-clamp-2 min-h-[2.4em] text-[10.5px] font-bold leading-relaxed text-[var(--label-3)]">
-            {course.subtitle}
-          </p>
-        )}
-
-        <div className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] font-bold text-[var(--label-2)]">
-          <span className="inline-flex items-center gap-1">
-            <Icon name="layers" size={11} />
-            {toPersianDigits(course.sessionCount || 0)} جلسه
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Icon name="clock" size={11} />
-            {formatDuration(course.totalDurationSec)}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 border-t border-[var(--border)] pt-2">
-          {course.coachPhoto ? (
-            <img src={course.coachPhoto} alt="" className="h-4 w-4 rounded-full object-cover" loading="lazy" />
-          ) : (
-            <Icon name="personCircle" size={14} className="text-[var(--label-3)]" />
-          )}
-          <span className="min-w-0 flex-1 truncate text-[10px] font-bold text-[var(--label-3)]">
-            {course.coachName || 'کانال رسمی بیوپاد'}
-          </span>
-          {accessNote && <span className="whitespace-nowrap text-[9.5px] font-black" style={{ color: accent }}>{accessNote}</span>}
+        <div className="space-y-1.5">
+          <h3 className="m-0 line-clamp-1 text-sm font-black leading-snug text-white drop-shadow-sm sm:text-[15px]">
+            {course.title}
+          </h3>
+          <div className="flex items-center gap-2 text-[10.5px] font-bold text-white/85">
+            <span className="flex min-w-0 items-center gap-1">
+              <Icon name="personCircle" size={12} className="shrink-0 text-white/60" />
+              <span className="truncate">{course.coachName || course.categoryLabel || 'دوره ویدیویی'}</span>
+            </span>
+            <span className="shrink-0 whitespace-nowrap text-white/60">
+              {toPersianDigits(course.sessionCount || 0)} جلسه
+            </span>
+          </div>
         </div>
       </div>
     </Link>

@@ -39,9 +39,12 @@ export function adminThirtyDayChallengesRoutes({
         category: text(body.category || 'general').slice(0, 30),
         categoryLabel: text(body.categoryLabel || '').trim().slice(0, 60),
         level: text(body.level || '').trim().slice(0, 60),
-        durationDays: num(body.durationDays, 30),
+        durationDays: Math.min(120, Math.max(7, Math.round(num(body.durationDays, existing?.durationDays || 30)))),
         daysPerWeek: num(body.daysPerWeek, 4),
         sessionMinutes: num(body.sessionMinutes, 30),
+        participantsCount: body.participantsCount !== undefined || !existing
+          ? Math.min(10000000, Math.max(0, Math.round(Number(body.participantsCount) || 0)))
+          : (Number(existing.participantsCount) || 0),
         equipment: text(body.equipment || '').trim().slice(0, 120),
         image: safeUrl(body.image),
         gif: body.gif !== undefined ? safeUrl(body.gif) : (existing?.gif || ''),
@@ -66,7 +69,6 @@ export function adminThirtyDayChallengesRoutes({
         challenge = {
           id: 'ch30_' + crypto.randomBytes(4).toString('hex'),
           ...fields,
-          participantsCount: num(body.participantsCount, 0),
           active: body.active !== false,
           createdAt: now,
         };
@@ -154,7 +156,7 @@ export function adminThirtyDayChallengesRoutes({
         category: submission.category || 'general',
         categoryLabel: submission.categoryLabel || 'چالش ۳۰ روزه مربی',
         level: submission.level || '',
-        durationDays: 30,
+        durationDays: Math.min(120, Math.max(7, Math.round(Number(submission.durationDays) || 30))),
         daysPerWeek: Number(submission.daysPerWeek) || 4,
         sessionMinutes: Number(submission.sessionMinutes) || 30,
         equipment: submission.equipment || '',
@@ -169,7 +171,7 @@ export function adminThirtyDayChallengesRoutes({
         gradient: submission.gradient || '',
         tags: cleanList(submission.tags),
         highlights: cleanList(submission.highlights),
-        participantsCount: 0,
+        participantsCount: Math.max(0, Math.round(Number(submission.participantsCount) || 0)),
         active: true,
         sourceSubmissionId: submission.id,
         createdAt: now,

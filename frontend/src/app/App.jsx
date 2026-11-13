@@ -152,9 +152,11 @@ function Shell() {
   const isGym = loc.pathname.startsWith('/gym-portal') || loc.pathname.startsWith('/gym')
   const isPanel = isAdmin || isCoach || isGym
   const isCompanionOnboarding = loc.pathname === '/companion/onboarding' || loc.pathname === '/character-onboarding'
+  // Video course detail: immersive page with its own fixed StartBar, so the bottom tab bar is hidden.
+  const isVideoCourseDetail = loc.pathname.startsWith('/video-courses/') && loc.pathname !== '/video-courses'
 
   useEffect(() => {
-    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel)
+    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel || isVideoCourseDetail)
     document.body.classList.toggle('hide-tabbar', isCompanionOnboarding || isPanel)
     return () => {
       document.body.classList.remove('no-tabbar')
@@ -173,7 +175,7 @@ function Shell() {
   }, [isCoachPanelRoute])
 
   const authed = user || isGuest
-  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding
+  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail
 
   if (banInfo?.isBanned) {
     return (

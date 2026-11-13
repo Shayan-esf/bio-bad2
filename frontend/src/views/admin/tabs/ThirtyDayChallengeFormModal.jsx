@@ -43,8 +43,10 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
     category: challenge?.category || 'fat_loss',
     categoryLabel: challenge?.categoryLabel || '',
     level: challenge?.level || '',
+    durationDays: challenge?.durationDays ?? 30,
     daysPerWeek: challenge?.daysPerWeek ?? 4,
     sessionMinutes: challenge?.sessionMinutes ?? 35,
+    participantsCount: challenge?.participantsCount ?? 0,
     equipment: challenge?.equipment || '',
     image: challenge?.image || '',
     gif: challenge?.gif || '',
@@ -87,9 +89,10 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
         category: form.category,
         categoryLabel: form.categoryLabel || CATEGORY_OPTIONS.find(c => c.value === form.category)?.label,
         level: form.level,
-        durationDays: 30,
+        durationDays: Math.min(120, Math.max(7, Math.round(Number(form.durationDays) || 30))),
         daysPerWeek: Number(form.daysPerWeek) || 4,
         sessionMinutes: Number(form.sessionMinutes) || 35,
+        participantsCount: Math.max(0, Math.round(Number(form.participantsCount) || 0)),
         equipment: form.equipment,
         image: form.image,
         gif: form.gif,
@@ -247,7 +250,19 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+            <div>
+              <label className="adm-field-label">مدت چالش (روز)</label>
+              <input
+                type="number"
+                dir="ltr"
+                min="7"
+                max="120"
+                value={form.durationDays}
+                onChange={e => set('durationDays', e.target.value)}
+                style={inputStyle}
+              />
+            </div>
             <div>
               <label className="adm-field-label">روز تمرین در هفته</label>
               <input
@@ -271,6 +286,23 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
                 onChange={e => set('sessionMinutes', e.target.value)}
                 style={inputStyle}
               />
+            </div>
+          </div>
+
+          <div>
+            <label className="adm-field-label">تعداد شرکت‌کنندگان (نمایشی)</label>
+            <input
+              type="number"
+              dir="ltr"
+              min="0"
+              step="1"
+              placeholder="0 = بدون نمایش آمار شرکت‌کنندگان"
+              value={form.participantsCount}
+              onChange={e => set('participantsCount', e.target.value)}
+              style={inputStyle}
+            />
+            <div style={{ marginTop: 6, fontSize: 11, color: 'var(--label-3)', lineHeight: 1.7 }}>
+              فقط برای نمایش «X نفر تاکنون شرکت کرده‌اند» در صفحه معرفی؛ صفر یعنی این بخش نمایش داده نشود.
             </div>
           </div>
 

@@ -63,7 +63,7 @@ export function getSwipeDirection(dx, dy, options = {}) {
   if (absDx < minDx) return 0
   if (absDx < absDy * angleRatio) return 0
 
-  return dx < 0 ? 1 : -1
+  return dx < 0 ? -1 : 1
 }
 
 export function shouldIgnoreTarget(target) {

@@ -78,15 +78,17 @@ describe('CoachChallengePackageFormModal fields', () => {
     const host = await mount(<CoachChallengePackageFormModal coach={{ id: 'c1', name: 'مربی' }} onClose={vi.fn()} onSaved={vi.fn()} />)
 
     const numeric = inputs(host).filter(input => input.getAttribute('inputmode') === 'numeric')
-    // order: days/week, minutes, price
-    await change(numeric[0], '9')
-    await change(numeric[1], '3')
-    await change(numeric[2], '350000')
+    // order: duration, participants, days/week, minutes, price
+    await change(numeric[0], '3')
+    await change(numeric[2], '9')
+    await change(numeric[3], '3')
+    await change(numeric[4], '350000')
 
     await act(async () => {
       host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     })
 
+    expect(host.textContent).toContain('عدد بین ۷ تا ۱۲۰ وارد کنید')
     expect(host.textContent).toContain('عدد بین ۱ تا ۷ وارد کنید')
     expect(host.textContent).toContain('عدد بین ۵ تا ۱۸۰ وارد کنید')
     expect(mocks.api).not.toHaveBeenCalled()
@@ -98,7 +100,9 @@ describe('CoachChallengePackageFormModal fields', () => {
     await change(byPlaceholder(host, 'مثال: چالش'), 'چالش ۳۰ روزه تست')
     await change(byPlaceholder(host, 'https://'), '/api/exercise-media/cover.gif')
     const numeric = inputs(host).filter(input => input.getAttribute('inputmode') === 'numeric')
-    await change(numeric[2], '۳۵۰۰۰۰')
+    await change(numeric[0], '۴۵')
+    await change(numeric[1], '۱۲۰۰')
+    await change(numeric[4], '۳۵۰۰۰۰')
 
     await act(async () => {
       host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
@@ -107,6 +111,9 @@ describe('CoachChallengePackageFormModal fields', () => {
     expect(mocks.api).toHaveBeenCalledTimes(1)
     const [url, options] = mocks.api.mock.calls[0]
     expect(url).toBe('/api/coach/thirty-day-challenges/submit')
-    expect(JSON.parse(options.body).price).toBe(350000)
+    const body = JSON.parse(options.body)
+    expect(body.price).toBe(350000)
+    expect(body.durationDays).toBe(45)
+    expect(body.participantsCount).toBe(1200)
   })
 })

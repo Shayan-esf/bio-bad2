@@ -69,7 +69,7 @@ export default function WeightMilestoneRoadmapCard() {
           <CardIcon name="trophy" tone="gold" size="sm" />
           <div>
             <h3 className="text-xs sm:text-sm font-black text-[var(--label)] leading-none">
-              نقشه ایستگاه‌های پیشرفت (Milestones)
+              نقشه ایستگاه‌های پیشرفت
             </h3>
             <p className="text-[10.5px] font-medium text-[var(--label-2)] mt-1 leading-none">
               {isLoss ? 'مسیر کاهش وزن و چربی‌سوزی' : 'مسیر هایپرتروفی و افزایش حجم'} از{' '}
@@ -84,7 +84,7 @@ export default function WeightMilestoneRoadmapCard() {
           className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-all flex items-center gap-1 active:scale-95"
         >
           <Icon name="edit" size={12} />
-          <span>تغییر هدف</span>
+          <span>ویرایش</span>
         </button>
       </div>
 

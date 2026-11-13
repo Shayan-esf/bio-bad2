@@ -223,20 +223,14 @@ export default function TodayView() {
       {/* 1. Header with BioPad Mark & Welcome */}
       <header className="mb-5 mt-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="mb-0.5 flex items-center gap-2.5 flex-wrap">
+          <div className="mb-0.5 flex items-center gap-2">
             <img src="/biopod_mark.svg" alt="" width={28} height={28} className="h-7 w-7 flex-none" />
             <h1 className="truncate text-[22px] font-extrabold leading-tight tracking-tight text-[var(--label)] min-[420px]:text-[26px]">
               {user ? t('Hi {0}', cleanName || user.name) : 'بیو پاد'}
             </h1>
-            {displayBadge && (
-              <UserExclusiveBadge
-                badge={displayBadge}
-                size="md"
-                className="shadow-xs hover:scale-105 active:scale-95 transition-transform"
-              />
-            )}
+            {displayBadge && <UserExclusiveBadge badge={displayBadge} iconOnly size="sm" className="flex-none" />}
           </div>
-          <p className="text-[13px] text-[var(--label-2)]">
+          <p className="whitespace-nowrap text-[13px] text-[var(--label-2)]">
             {today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
@@ -333,9 +327,6 @@ export default function TodayView() {
      {/* 30-Day Challenges Feature (Ready-made Challenge Workout Programs) */}
       <ThirtyDayChallengesSection />
 
-      {/* Video courses: admin and coach lessons, free or single-purchase */}
-      <VideoCoursesCarousel />
-
   
 
  
@@ -400,6 +391,9 @@ export default function TodayView() {
         S={S}
         todayISO={todayISO()}
       />
+
+      {/* Video courses: admin and coach lessons, free or single-purchase (below the mood card) */}
+      <VideoCoursesCarousel />
 
       {/* 12. Workplace & Desk Stretch Feature ("الان چی بهت می‌خوره؟") */}
       <WorkplaceStretchCard />

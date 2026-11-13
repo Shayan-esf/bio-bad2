@@ -270,7 +270,7 @@ export default function CoachVideoStudioPage({ ct }) {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {[0, 1, 2].map(index => (
             <div key={index} className="h-56 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]" />
           ))}
@@ -283,7 +283,7 @@ export default function CoachVideoStudioPage({ ct }) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {visible.map(item => (
             <SubmissionCard key={item.id} item={item} onEdit={() => openEdit(item)} onWithdraw={() => withdraw(item)} />
           ))}

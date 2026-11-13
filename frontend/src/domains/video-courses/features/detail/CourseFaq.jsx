@@ -8,7 +8,7 @@ export default function CourseFaq({ faqs = [] }) {
   return (
     <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
       <h2 className="m-0 mb-3 flex items-center gap-1.5 text-[12.5px] font-black text-[var(--label)]">
-        <Icon name="chat" size={14} className="text-[var(--purple)]" />
+        <Icon name="chat" size={14} className="text-[var(--brand-blue)]" />
         <span>سوالات متداول</span>
       </h2>
 

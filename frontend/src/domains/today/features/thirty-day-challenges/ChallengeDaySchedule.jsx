@@ -1,12 +1,12 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-const DAYS = Array.from({ length: 30 }, (_, i) => i + 1)
-
-export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelect }) {
+export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelect, durationDays = 30 }) {
   const itemRefs = useRef({})
   const week = Math.ceil(selectedDay / 7)
+  const totalDays = Math.min(120, Math.max(1, Number(durationDays) || 30))
+  const days = useMemo(() => Array.from({ length: totalDays }, (_, i) => i + 1), [totalDays])
 
   // Keep the active day in view when the plan opens or the day changes.
   useEffect(() => {
@@ -19,7 +19,7 @@ export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelec
   return (
     <section className="mb-4">
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <h2 className="m-0 text-[11px] font-black text-[var(--label-2)]">برنامه ۳۰ روزه</h2>
+        <h2 className="m-0 text-[11px] font-black text-[var(--label-2)]">برنامه {toPersianDigits(totalDays)} روزه</h2>
         <span
           className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-black ${
             plan.isRestDay
@@ -42,7 +42,7 @@ export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelec
         className="flex snap-x items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5"
         style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
       >
-        {DAYS.map(d => {
+        {days.map(d => {
           const isRest = d % 7 === 0
           const isCurrent = d === selectedDay
           return (

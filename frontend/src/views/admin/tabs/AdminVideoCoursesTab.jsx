@@ -481,7 +481,7 @@ export default function AdminVideoCoursesTab() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {[0, 1, 2].map(index => (
             <div key={index} className="h-56 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]" />
           ))}
@@ -497,7 +497,7 @@ export default function AdminVideoCoursesTab() {
           {filtered.length === 0 ? (
             <EmptyState icon="video" text={courses.length ? 'دوره‌ای با این جستجو پیدا نشد.' : 'هنوز دوره ویدیویی ساخته نشده است.'} />
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {filtered.map(course => (
                 <CourseCard
                   key={course.id}
@@ -514,7 +514,7 @@ export default function AdminVideoCoursesTab() {
         submissions.length === 0 ? (
           <EmptyState icon="hourglass" text="درخواست مربی در انتظار تایید وجود ندارد." />
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {submissions.map(item => (
               <SubmissionCard
                 key={item.id}

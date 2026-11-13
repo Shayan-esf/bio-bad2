@@ -17,8 +17,9 @@ export default function ChallengeHeroSection({
   handleIntensityChange,
 }) {
   const isRestDay = Boolean(plan.isRestDay)
-  const week = Math.min(5, Math.ceil(selectedDay / 7))
   const participants = Number(challenge?.participantsCount) || 0
+  const durationDays = Math.min(120, Math.max(1, Number(challenge?.durationDays) || 30))
+  const week = Math.min(Math.ceil(durationDays / 7), Math.ceil(selectedDay / 7))
 
   return (
     <section className="relative mb-4 overflow-hidden rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
@@ -67,7 +68,7 @@ export default function ChallengeHeroSection({
           <h1 className="mt-2 mb-1 text-[26px] font-black leading-none tracking-tight text-[var(--label)]">
             روز {toPersianDigits(selectedDay)}
             <span className="mr-1 align-baseline text-xs font-bold text-[var(--label-3)]">
-              از ۳۰
+              از {toPersianDigits(durationDays)}
             </span>
           </h1>
 

@@ -16,9 +16,10 @@ import CardIcon from './CardIcon.jsx'
  *    - Share button (onShare / shareTitle)
  *    - Custom actions (actions)
  *
- * In RTL (Persian):
- * - Title, icon squircle, and subtitle are aligned on the RIGHT (start of row).
- * - Action buttons and Back button are aligned on the LEFT (end of row).
+ * Layout:
+ * - The icon squircle, title and subtitle hold the row's start (RIGHT in RTL, LEFT in LTR).
+ * - Custom actions, Info and Share follow them, then the Back button closes the row on its end
+ *   (LEFT in RTL, RIGHT in LTR).
  *
  * @param {object} props
  * @param {React.ReactNode} props.title - Main page title
@@ -38,7 +39,7 @@ import CardIcon from './CardIcon.jsx'
  * @param {() => void} [props.onInfo] - Optional handler for contextual science/metric modal
  * @param {string} [props.infoTitle] - Tooltip/aria-label for info button
  * @param {React.ReactNode} [props.badge] - Optional badge or tag next to title
- * @param {React.ReactNode} [props.actions] - Optional trailing action buttons
+ * @param {React.ReactNode} [props.actions] - Optional action buttons placed beside the back button
  * @param {React.ReactNode} [props.children] - Additional elements
  * @param {string} [props.className=''] - Extra classes for header container
  */
@@ -99,7 +100,7 @@ export default function PageHeader({
 
   const headerContent = (
     <div className={`page-header flex items-center justify-between gap-2 sm:gap-3 w-full my-0 ${className}`}>
-      {/* Title & Icon Group: Aligned at inline-start (RIGHT in RTL) */}
+      {/* Title & Icon Group: at the row's start (RIGHT in RTL) */}
       <div className="page-header-title-group flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         {icon && (
           iconSquircle ? (
@@ -131,20 +132,10 @@ export default function PageHeader({
         </div>
       </div>
 
-      {/* Standard Actions: Share, Info, Custom Actions, and Back Button */}
+      {/* Standard Actions: Custom Actions, Info, and Share — on the row's end (LEFT in RTL) */}
       <div className="page-header-actions flex items-center gap-1 sm:gap-1.5 flex-none shrink-0">
-        {/* 1. Share Button */}
-        {onShare && (
-          <button
-            type="button"
-            className="iconbtn page-header-share-btn"
-            onClick={onShare}
-            aria-label={shareTitle || t('Share') || 'اشتراک‌گذاری'}
-            title={shareTitle || t('Share') || 'اشتراک‌گذاری'}
-          >
-            <Icon name="share" style={{ fontSize: 14 }} />
-          </button>
-        )}
+        {/* 1. Custom page-specific actions (e.g. Sliders, Settings) */}
+        {actions}
 
         {/* 2. Info Button */}
         {onInfo && (
@@ -159,22 +150,32 @@ export default function PageHeader({
           </button>
         )}
 
-        {/* 3. Custom page-specific actions (e.g. Sliders, Settings) */}
-        {actions}
-
-        {/* 4. Back Button */}
-        {showBack && (
+        {/* 3. Share Button */}
+        {onShare && (
           <button
             type="button"
-            className="iconbtn page-header-back-btn"
-            onClick={handleBack}
-            aria-label={backAriaLabel || t('Back')}
-            title={backAriaLabel || t('Back')}
+            className="iconbtn page-header-share-btn"
+            onClick={onShare}
+            aria-label={shareTitle || t('Share') || 'اشتراک‌گذاری'}
+            title={shareTitle || t('Share') || 'اشتراک‌گذاری'}
           >
-            <Icon name="chevronLeft" />
+            <Icon name="share" style={{ fontSize: 14, transform: 'scaleX(-1)' }} />
           </button>
         )}
       </div>
+
+      {/* Back Button: on the row's end (LEFT in RTL, RIGHT in LTR) */}
+      {showBack && (
+        <button
+          type="button"
+          className="iconbtn page-header-back-btn"
+          onClick={handleBack}
+          aria-label={backAriaLabel || t('Back')}
+          title={backAriaLabel || t('Back')}
+        >
+          <Icon name="chevronRight" />
+        </button>
+      )}
 
       {children}
     </div>

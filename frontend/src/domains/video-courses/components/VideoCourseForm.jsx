@@ -35,8 +35,10 @@ function fromInitial(initial) {
     sessions: (initial.sessions || []).map(session => ({
       _key: nextKey(),
       title: session.title || '',
+      chapter: session.chapter || '',
       description: session.description || '',
       videoUrl: session.videoUrl || '',
+      textContent: session.textContent || '',
       minutes: Math.round((Number(session.durationSec) || 0) / 60) || '',
       isPreview: !!session.isPreview,
     })),
@@ -87,9 +89,11 @@ export default function VideoCourseForm({ mode = 'admin', initial = null, onSubm
   const setSessions = updater => setState(prev => ({ ...prev, sessions: updater(prev.sessions) }))
   const setFaqs = updater => setState(prev => ({ ...prev, faqs: updater(prev.faqs) }))
 
+  const chapterOptions = [...new Set(sessions.map(s => s.chapter.trim()).filter(Boolean))]
+
   const addSession = () => setSessions(list => [
     ...list,
-    { _key: nextKey(), title: '', description: '', videoUrl: '', minutes: '', isPreview: false },
+    { _key: nextKey(), title: '', chapter: '', description: '', videoUrl: '', textContent: '', minutes: '', isPreview: false },
   ])
   const updateSession = (key, patch) => setSessions(list => list.map(item => (item._key === key ? { ...item, ...patch } : item)))
   const removeSession = key => setSessions(list => list.filter(item => item._key !== key))
@@ -118,8 +122,10 @@ export default function VideoCourseForm({ mode = 'admin', initial = null, onSubm
       faqs: faqs.filter(faq => faq.q.trim() && faq.a.trim()).map(faq => ({ q: faq.q.trim(), a: faq.a.trim() })),
       sessions: filled.map(session => ({
         title: session.title.trim(),
+        chapter: session.chapter.trim(),
         description: session.description.trim(),
         videoUrl: session.videoUrl.trim(),
+        textContent: session.textContent.trim(),
         durationSec: Math.max(0, Math.round(Number(session.minutes) || 0) * 60),
         isPreview: !!session.isPreview,
       })),
@@ -195,6 +201,10 @@ export default function VideoCourseForm({ mode = 'admin', initial = null, onSubm
           </p>
         )}
 
+        <datalist id="vc-chapter-options">
+          {chapterOptions.map(title => <option key={title} value={title} />)}
+        </datalist>
+
         <div className="space-y-3">
           {sessions.map((session, index) => (
             <div key={session._key} className="space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
@@ -218,6 +228,7 @@ export default function VideoCourseForm({ mode = 'admin', initial = null, onSubm
               </div>
 
               <input value={session.title} onChange={event => updateSession(session._key, { title: event.target.value })} className={inputClass} maxLength={160} placeholder="عنوان جلسه" />
+              <input value={session.chapter} onChange={event => updateSession(session._key, { chapter: event.target.value })} className={inputClass} maxLength={120} list="vc-chapter-options" placeholder="فصل (اختیاری — جلسات هم‌فصل گروه می‌شوند)" />
               <div>
                 <input value={session.videoUrl} onChange={event => updateSession(session._key, { videoUrl: event.target.value })} className={inputClass} maxLength={500} placeholder="لینک ویدیو (mp4، یوتیوب، آپارات…)" dir="ltr" />
                 <SourceHint url={session.videoUrl} />
@@ -230,6 +241,9 @@ export default function VideoCourseForm({ mode = 'admin', initial = null, onSubm
                 </label>
               </div>
               <textarea value={session.description} onChange={event => updateSession(session._key, { description: event.target.value })} rows={2} className={areaClass} maxLength={800} placeholder="توضیح کوتاه جلسه (اختیاری)" />
+              <Field label="محتوای متنی درس" hint="اختیاری — کنار ویدیو یا به‌تنهایی">
+                <textarea value={session.textContent} onChange={event => updateSession(session._key, { textContent: event.target.value })} rows={5} className={areaClass} maxLength={20000} placeholder="متن درس را اینجا بنویس؛ با یک خط خالی بین پاراگراف‌ها جدا کن. این جلسه حتی بدون ویدیو هم قابل مطالعه است." />
+              </Field>
             </div>
           ))}
         </div>

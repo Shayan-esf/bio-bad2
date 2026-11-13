@@ -1,48 +1,150 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CourseHero from './CourseHero.jsx'
+import CourseCoach from './CourseCoach.jsx'
 import CourseSessions from './CourseSessions.jsx'
 import CourseFaq from './CourseFaq.jsx'
 import CoursePurchase from './CoursePurchase.jsx'
 import SessionPlayer from './SessionPlayer.jsx'
+import { BRAND_BLUE } from '../../lib/brand.js'
+import { formatPrice } from '../../lib/format.js'
 
-function ChannelCard({ course }) {
-  const accent = course.accentColor || 'var(--purple)'
+const AVATAR_HUES = ['#f59e0b', '#10b981', '#0ea5e9', '#a855f7']
+
+function Reveal({ children, delay = 0, className = '' }) {
   return (
-    <section className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xs">
-      {course.coachPhoto ? (
-        <img src={course.coachPhoto} alt="" className="h-11 w-11 shrink-0 rounded-2xl object-cover" loading="lazy" />
-      ) : (
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl" style={{ backgroundColor: `${accent}1f`, color: accent }}>
-          <Icon name="video" size={19} />
-        </span>
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="text-[9.5px] font-bold text-[var(--label-3)]">کانال دوره</div>
-        <div className="truncate text-[12px] font-black text-[var(--label)]">{course.coachName || 'کانال رسمی بیوپاد'}</div>
-        <div className="mt-0.5 text-[9.5px] font-bold text-[var(--label-3)]">
-          {course.coachId ? 'دوره‌های اختصاصی این مربی' : 'محتوای تولیدشده توسط تیم بیوپاد'}
-        </div>
-      </div>
-      {course.coachId && (
-        <Link
-          to={`/coaches/${course.coachId}/courses`}
-          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-2 text-[10px] font-black text-[var(--label)]"
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-40px 0px' }}
+      transition={{ duration: 0.45, delay, ease: [0.32, 0.72, 0, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+const BAR_SCRIM = 'linear-gradient(to top, var(--bg) 55%, color-mix(in srgb, var(--bg) 70%, transparent) 78%, transparent)'
+
+function Shimmer() {
+  return (
+    <motion.span
+      aria-hidden="true"
+      initial={{ x: '-160%' }}
+      animate={{ x: '460%' }}
+      transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 2.6, ease: 'easeInOut' }}
+      className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent"
+    />
+  )
+}
+
+/* One adaptive CTA for every access state: watch (free/purchased), watch via subscription
+   (premium), paid purchase, and the pending-approval wait. CoursePurchase owns the sheet but
+   renders no bar of its own, so exactly one fixed footer is ever on screen. */
+function StartBar({ course, pending, onStart, onBuy }) {
+  const nav = useNavigate()
+  const access = course?.access || 'locked'
+  const unlocked = access !== 'locked'
+  const price = Number(course?.price) || 0
+
+  let body
+  if (unlocked) {
+    body = (
+      <div className="pointer-events-auto mx-auto max-w-md">
+        {access === 'premium' && (
+          <div className="mb-2 flex items-center justify-center gap-1.5 text-[10.5px] font-black text-[var(--brand-blue)]">
+            <Icon name="crown" size={13} />
+            <span>با اشتراک پریمیوم باز شده است</span>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={onStart}
+          className="relative flex h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-full text-[13.5px] font-black text-white shadow-xl transition-transform active:scale-[0.98]"
+          style={{ backgroundImage: 'linear-gradient(to left, #60a5fa, #3b82f6 45%, #155dfc)', boxShadow: '0 10px 32px -8px rgba(21,93,252,0.55)' }}
         >
-          <span>همه دوره‌ها</span>
-          <Icon name="chevronLeft" size={11} />
-        </Link>
-      )}
-    </section>
+          <Shimmer />
+          <Icon name="play" size={16} className="relative" />
+          <span className="relative">شروع تماشا</span>
+        </button>
+      </div>
+    )
+  } else if (pending) {
+    body = (
+      <div className="pointer-events-auto mx-auto max-w-md">
+        <button
+          type="button"
+          disabled
+          className="flex h-13 w-full cursor-default items-center justify-center gap-2 rounded-full bg-amber-500/15 text-[13px] font-black text-amber-700 dark:text-amber-400"
+        >
+          <Icon name="hourglass" size={16} />
+          <span>در انتظار تأیید ادمین</span>
+        </button>
+        <p className="m-0 mt-2 text-center text-[10px] font-bold leading-relaxed text-[var(--label-3)]">
+          درخواست خرید شما در حال بررسی است؛ پس از تأیید، دوره باز می‌شود.
+        </p>
+      </div>
+    )
+  } else {
+    body = (
+      <div className="pointer-events-auto mx-auto max-w-md">
+        <div className="mb-2 flex items-center justify-between px-1 text-[10.5px] font-bold">
+          <span className="text-[var(--label-3)]">دسترسی کامل به همه جلسات</span>
+          <span className="whitespace-nowrap rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[10px] font-black text-emerald-700 dark:text-emerald-400">
+            {formatPrice(price)}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onBuy}
+          className="relative flex h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-full text-[13.5px] font-black text-stone-950 shadow-xl transition-transform active:scale-[0.98]"
+          style={{ backgroundImage: 'linear-gradient(to left, #34d399, #10b981 45%, #059669)', boxShadow: '0 10px 32px -8px rgba(16,185,129,0.6)' }}
+        >
+          <Shimmer />
+          <Icon name="lock" size={16} className="relative" />
+          <span className="relative">خرید دوره · {formatPrice(price)}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => nav('/subscription/plans')}
+          className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[12px] font-black text-[var(--label)] shadow-xs transition-transform active:scale-[0.98]"
+        >
+          <Icon name="crown" size={15} className="text-[var(--brand-blue)]" />
+          <span>باز کردن با اشتراک پریمیوم</span>
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <footer
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pt-5"
+      style={{ paddingBottom: 'calc(14px + var(--sab))', backgroundImage: BAR_SCRIM }}
+    >
+      {body}
+    </footer>
   )
 }
 
 export default function VideoCourseDetail({ course, onChanged }) {
   const [playing, setPlaying] = useState(null)
   const [purchaseSignal, setPurchaseSignal] = useState(0)
+  const [purchasePending, setPurchasePending] = useState(course?.purchaseStatus === 'pending')
   const highlights = Array.isArray(course.highlights) ? course.highlights : []
-  const tags = Array.isArray(course.tags) ? course.tags : []
+  const accent = BRAND_BLUE
+  const buyers = Number(course.buyersCount) || 0
+  const firstPlayable = (course.sessions || []).find(s => !s.locked && (s.videoUrl || s.textContent))
+  const access = course?.access || 'locked'
+  const barPad = access !== 'locked' ? 108 : purchasePending ? 128 : 192
+
+  const startWatching = () => {
+    if (firstPlayable) setPlaying(firstPlayable)
+    else if (course.introVideoUrl) setPlaying({ title: 'ویدیو معرفی دوره', videoUrl: course.introVideoUrl, description: course.subtitle })
+  }
 
   return (
     <div className="narrow text-start" dir="rtl">
@@ -51,10 +153,16 @@ export default function VideoCourseDetail({ course, onChanged }) {
         onPlayIntro={() => setPlaying({ title: 'ویدیو معرفی دوره', videoUrl: course.introVideoUrl, description: course.subtitle })}
       />
 
-      <div className="mt-4 space-y-3.5 pb-32">
-        {(tags.length > 0 || highlights.length > 0) && (
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
-            {highlights.length > 0 && (
+      <div className="mt-4 space-y-3.5 mb-14" >
+        <Reveal><CourseCoach course={course} accent={accent} /></Reveal>
+
+        {highlights.length > 0 && (
+          <Reveal>
+            <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xs">
+              <h2 className="m-0 mb-2.5 flex items-center gap-1.5 text-[12.5px] font-black text-[var(--label)]">
+                <Icon name="sparkles" size={14} style={{ color: accent }} />
+                <span>چی یاد می‌گیری؟</span>
+              </h2>
               <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
                 {highlights.map(item => (
                   <li key={item} className="flex items-start gap-1.5 text-[10.5px] font-bold leading-relaxed text-[var(--label-2)]">
@@ -63,41 +171,69 @@ export default function VideoCourseDetail({ course, onChanged }) {
                   </li>
                 ))}
               </ul>
-            )}
-            {tags.length > 0 && (
-              <div className={`flex flex-wrap gap-1.5 ${highlights.length ? 'mt-3 border-t border-[var(--border)] pt-3' : ''}`}>
-                {tags.map(tag => (
-                  <span key={tag} className="rounded-full bg-[var(--surface-2)] px-2 py-1 text-[9.5px] font-bold text-[var(--label-2)]">
-                    #{tag}
+            </section>
+          </Reveal>
+        )}
+
+        <Reveal delay={0.05}>
+          <CourseSessions
+            sessions={course.sessions}
+            accent={accent}
+            onPlay={session => setPlaying(session)}
+            onLocked={() => setPurchaseSignal(n => n + 1)}
+          />
+        </Reveal>
+
+        {course.description && (
+          <Reveal>
+            <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xs">
+              <h2 className="m-0 mb-2 flex items-center gap-1.5 text-[12.5px] font-black text-[var(--label)]">
+                <Icon name="note" size={14} style={{ color: accent }} />
+                <span>توضیحات دوره</span>
+              </h2>
+              <p className="m-0 whitespace-pre-line text-[11px] font-bold leading-7 text-[var(--label-2)]">{course.description}</p>
+            </section>
+          </Reveal>
+        )}
+
+        {buyers > 0 && (
+          <Reveal>
+            <section className="flex items-center gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/8 p-3.5">
+              <div className="flex shrink-0 items-center">
+                {AVATAR_HUES.map((hue, i) => (
+                  <span
+                    key={hue}
+                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--surface)] text-white"
+                    style={{ backgroundColor: hue, marginInlineStart: i ? -10 : 0 }}
+                  >
+                    <Icon name="person" size={12} />
                   </span>
                 ))}
               </div>
-            )}
-          </section>
+              <p className="m-0 text-[11px] font-bold leading-relaxed text-[var(--label-2)]">
+                {toPersianDigits(buyers.toLocaleString('fa-IR'))} نفر این دوره را تهیه کرده‌اند
+                <span className="mt-0.5 block text-[10px] font-medium text-[var(--label-3)]">تو هم می‌توانی نفر بعدی باشی.</span>
+              </p>
+            </section>
+          </Reveal>
         )}
 
-        <ChannelCard course={course} />
-
-        {course.description && (
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
-            <h2 className="m-0 mb-2 flex items-center gap-1.5 text-[12.5px] font-black text-[var(--label)]">
-              <Icon name="note" size={14} className="text-[var(--purple)]" />
-              <span>توضیحات دوره</span>
-            </h2>
-            <p className="m-0 whitespace-pre-line text-[11px] font-bold leading-7 text-[var(--label-2)]">{course.description}</p>
-          </section>
-        )}
-
-        <CourseSessions
-          sessions={course.sessions}
-          onPlay={session => setPlaying(session)}
-          onLocked={() => setPurchaseSignal(n => n + 1)}
-        />
-
-        <CourseFaq faqs={course.faqs} />
+        <Reveal><CourseFaq faqs={course.faqs} /></Reveal>
       </div>
 
-      <CoursePurchase course={course} onChanged={onChanged} openSignal={purchaseSignal} />
+      <CoursePurchase
+        course={course}
+        onChanged={onChanged}
+        openSignal={purchaseSignal}
+        pending={purchasePending}
+        onPendingChange={setPurchasePending}
+      />
+      <StartBar
+        course={course}
+        pending={purchasePending}
+        onStart={startWatching}
+        onBuy={() => setPurchaseSignal(n => n + 1)}
+      />
 
       {playing && (
         <SessionPlayer session={playing} poster={course.coverImage} onClose={() => setPlaying(null)} />

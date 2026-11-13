@@ -2,8 +2,11 @@ import { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
-import StatAction3dWidget, { WIDGET_STATES } from '@shared/ui/StatAction3dWidget.jsx'
+import StatAchievementPanel from '@shared/ui/stat-widgets/StatAchievementPanel.jsx'
+import StatAchievementUgcPanel from '@shared/ui/stat-widgets/StatAchievementUgcPanel.jsx'
+import { tierUi } from '@shared/ui/stat-widgets/widget-tiers.js'
 import { getPlanStatInsight } from '../lib/plan-stats-insights.js'
+import { getPlanAchievement } from '../lib/plan-achievements.js'
 
 const STAT_TABS = [
   { key: 'routines', labelFa: 'روتین‌ها', icon: 'clipboard' },
@@ -11,40 +14,6 @@ const STAT_TABS = [
   { key: 'sets', labelFa: 'ست‌ها', icon: 'repeat' },
   { key: 'duration', labelFa: 'زمان', icon: 'clock' },
 ]
-
-const COLOR_MAP = {
-  blue: {
-    bg: 'from-blue-500/10 via-sky-500/5 to-transparent',
-    border: 'border-blue-500/25 dark:border-blue-400/20',
-    badge: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-    btn: 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/20',
-  },
-  emerald: {
-    bg: 'from-emerald-500/10 via-teal-500/5 to-transparent',
-    border: 'border-emerald-500/25 dark:border-emerald-400/20',
-    badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-    btn: 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20',
-  },
-  amber: {
-    bg: 'from-amber-500/10 via-orange-500/5 to-transparent',
-    border: 'border-amber-500/25 dark:border-amber-400/20',
-    badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    btn: 'bg-amber-600 hover:bg-amber-700 shadow-amber-500/20',
-  },
-  purple: {
-    bg: 'from-purple-500/10 via-violet-500/5 to-transparent',
-    border: 'border-purple-500/25 dark:border-purple-400/20',
-    badge: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
-    btn: 'bg-purple-600 hover:bg-purple-700 shadow-purple-500/20',
-  },
-}
-
-// Map widget states (optimal/moderate/attention) to insight quote states
-const STATE_TO_QUOTE = {
-  optimal: 'energetic',
-  moderate: 'focused',
-  attention: 'recovery',
-}
 
 export default function PlanStatsDetailModal({
   isOpen,
@@ -54,7 +23,7 @@ export default function PlanStatsDetailModal({
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [activeKey, setActiveKey] = useState(initialStatKey)
-  const [widgetState, setWidgetState] = useState('optimal')
+  const [tone, setTone] = useState('energetic')
 
   useEffect(() => {
     if (isOpen && initialStatKey) setActiveKey(initialStatKey)
@@ -79,19 +48,18 @@ export default function PlanStatsDetailModal({
     () => getPlanStatInsight({
       statKey: activeKey,
       stats,
-      mascotState: STATE_TO_QUOTE[widgetState] || 'energetic',
+      mascotState: tone,
       isFa,
     }),
-    [activeKey, stats, widgetState, isFa]
+    [activeKey, stats, tone, isFa]
   )
 
-  const themeStyle = COLOR_MAP[insight.color] || COLOR_MAP.blue
+  const achievement = useMemo(
+    () => getPlanAchievement({ statKey: activeKey, stats, isFa }),
+    [activeKey, stats, isFa]
+  )
 
-  const cycleWidgetState = () => {
-    const idx = WIDGET_STATES.findIndex((s) => s.id === widgetState)
-    const nextIdx = (idx + 1) % WIDGET_STATES.length
-    setWidgetState(WIDGET_STATES[nextIdx].id)
-  }
+  const themeStyle = tierUi(achievement.tierId)
 
   if (!isOpen) return null
 
@@ -165,51 +133,16 @@ export default function PlanStatsDetailModal({
 
           {/* Scrollable Body: 3D Action Widget & Scientific Insight */}
           <div className="flex-1 overflow-y-auto space-y-3.5 pe-1 text-[12px] leading-relaxed">
-            {/* 3D Action Interactive Widget Card */}
-            <div className={`rounded-3xl bg-gradient-to-b ${themeStyle.bg} border ${themeStyle.border} p-4 flex flex-col items-center relative overflow-hidden`}>
-              {/* Insight Guidance Bubble */}
-              <motion.div
-                key={`${activeKey}-${widgetState}`}
-                initial={{ opacity: 0, y: -4, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                className="w-full text-center px-3.5 py-2 rounded-2xl bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200/60 dark:border-white/10 text-[11.5px] font-bold text-slate-800 dark:text-slate-100 shadow-xs mb-1"
-              >
-                {insight.quote}
-              </motion.div>
-
-              {/* Central 3D Procedural Action Device */}
-              <div className="my-1">
-                <StatAction3dWidget
-                  type={activeKey}
-                  state={widgetState}
-                  size={155}
-                  onTap={cycleWidgetState}
-                  interactive={true}
-                />
-              </div>
-
-              {/* Activity / Performance State Pills */}
-              <div className="flex items-center justify-center gap-2 mt-1">
-                {WIDGET_STATES.map((st) => {
-                  const sel = st.id === widgetState
-                  return (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => setWidgetState(st.id)}
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                        sel
-                          ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm scale-103'
-                          : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-700'
-                      }`}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                      <span>{st.labelFa}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
+            {/* Tiered achievement widget: stage ladder, progress ring and unlock burst */}
+            <StatAchievementPanel
+              achievement={achievement}
+              widgetType={activeKey}
+              quote={insight.quote}
+              tone={tone}
+              onToneChange={setTone}
+              isFa={isFa}
+              size={168}
+            />
 
             {/* Metric Insight & Details Card */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-white/5 space-y-2.5">
@@ -240,6 +173,16 @@ export default function PlanStatsDetailModal({
                 ))}
               </div>
             </div>
+
+            {/* User-generated achievement log: note, stamp, photo and a shareable card */}
+            <StatAchievementUgcPanel
+              scope="plan"
+              achievement={achievement}
+              metricLabel={insight.title}
+              valueText={insight.value}
+              unitText={insight.unit}
+              isFa={isFa}
+            />
           </div>
 
           {/* Bottom Action Button */}

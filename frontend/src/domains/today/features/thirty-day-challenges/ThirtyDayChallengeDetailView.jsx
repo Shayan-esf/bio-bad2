@@ -167,6 +167,7 @@ export default function ThirtyDayChallengeDetailView({
           plan={plan}
           selectedDay={selectedDay}
           handleDaySelect={handleDaySelect}
+          durationDays={challenge?.durationDays || 30}
         />
 
         {/* Dynamic Quick Stats Bar (3 Cards) */}

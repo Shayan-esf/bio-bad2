@@ -42,7 +42,9 @@ export function normalizeSessions(raw, makeId) {
       id,
       title,
       description: clip(entry?.description, 800),
+      chapter: clip(entry?.chapter, 120),
       videoUrl: safeUrl(entry?.videoUrl),
+      textContent: clip(entry?.textContent, 20000),
       durationSec: Math.max(0, Math.min(43200, Math.round(Number(entry?.durationSec) || 0))),
       isPreview: !!entry?.isPreview,
     })
@@ -120,6 +122,9 @@ export function toSummary(course, { access, purchaseStatus }) {
     coachId: course.coachId || '',
     coachName: course.coachName || '',
     coachPhoto: course.coachPhoto || '',
+    // Provenance: an approved coach submission was published by the instructor themselves
+    // (e.g. a course they ran outside); anything else was entered by the admin team.
+    source: course.sourceSubmissionId ? 'coach' : 'admin',
     accentColor: course.accentColor || '#8b5cf6',
     tags: Array.isArray(course.tags) ? course.tags : [],
     highlights: Array.isArray(course.highlights) ? course.highlights : [],
@@ -140,11 +145,17 @@ export function toDetail(course, { access, purchaseStatus }) {
       id: session.id,
       title: session.title,
       description: session.description || '',
+      chapter: session.chapter || '',
       durationSec: Number(session.durationSec) || 0,
       isPreview: !!session.isPreview,
       locked: !open,
+      hasVideo: !!session.videoUrl,
+      hasText: !!session.textContent,
     }
-    if (open && session.videoUrl) shaped.videoUrl = session.videoUrl
+    if (open) {
+      if (session.videoUrl) shaped.videoUrl = session.videoUrl
+      if (session.textContent) shaped.textContent = session.textContent
+    }
     return shaped
   })
   return {

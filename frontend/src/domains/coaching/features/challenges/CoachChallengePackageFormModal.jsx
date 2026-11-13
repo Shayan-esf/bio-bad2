@@ -79,8 +79,10 @@ export default function CoachChallengePackageFormModal({
     category: source?.category || 'fat_loss',
     categoryLabel: source?.categoryLabel || 'چربی‌سوزی و کات',
     level: source?.level || 'متوسط',
+    durationDays: source?.durationDays ?? 30,
     daysPerWeek: source?.daysPerWeek ?? 4,
     sessionMinutes: source?.sessionMinutes ?? 35,
+    participantsCount: source?.participantsCount ?? 0,
     equipment: source?.equipment || '',
     price: source?.price ?? '',
     image: source?.image || '',
@@ -123,6 +125,7 @@ export default function CoachChallengePackageFormModal({
     const gif = form.gif.trim()
     const videoUrl = form.videoUrl.trim()
     const days = digitsOnly(form.daysPerWeek)
+    const duration = digitsOnly(form.durationDays)
     const minutes = digitsOnly(form.sessionMinutes)
     const price = digitsOnly(form.price)
 
@@ -137,6 +140,7 @@ export default function CoachChallengePackageFormModal({
     if (badge.length > 40) next.badge = 'برچسب کارت حداکثر ۴۰ کاراکتر است'
 
     if (!days || Number(days) < 1 || Number(days) > 7) next.daysPerWeek = 'عدد بین ۱ تا ۷ وارد کنید'
+    if (!duration || Number(duration) < 7 || Number(duration) > 120) next.durationDays = 'عدد بین ۷ تا ۱۲۰ وارد کنید'
     if (!minutes || Number(minutes) < 5 || Number(minutes) > 180) next.sessionMinutes = 'عدد بین ۵ تا ۱۸۰ وارد کنید'
     if (price && Number(price) > PRICE_MAX) next.price = 'قیمت بیش از حد مجاز است'
 
@@ -219,8 +223,10 @@ export default function CoachChallengePackageFormModal({
           category: form.category,
           categoryLabel: form.categoryLabel.trim() || category?.label || 'چالش ۳۰ روزه',
           level: form.level.trim(),
+          durationDays: Number(digitsOnly(form.durationDays)) || 30,
           daysPerWeek: Number(digitsOnly(form.daysPerWeek)) || 4,
           sessionMinutes: Number(digitsOnly(form.sessionMinutes)) || 30,
+          participantsCount: Math.max(0, Number(digitsOnly(form.participantsCount)) || 0),
           equipment: form.equipment.trim(),
           price: Math.max(0, Math.round(Number(digitsOnly(form.price)) || 0)),
           image: form.image.trim(),
@@ -380,6 +386,41 @@ export default function CoachChallengePackageFormModal({
               className={`${fieldClass} ${errors.equipment ? 'border-rose-500/60' : ''}`}
             />
             <FieldError message={errors.equipment} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">مدت چالش (روز)</label>
+            <input
+              type="text"
+              dir="ltr"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={3}
+              value={form.durationDays}
+              onChange={event => setNumber('durationDays', event.target.value, 3)}
+              aria-invalid={Boolean(errors.durationDays)}
+              className={`${fieldClass} ${errors.durationDays ? 'border-rose-500/60' : ''}`}
+            />
+            <FieldError message={errors.durationDays} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">تعداد شرکت‌کنندگان (نمایشی)</label>
+            <input
+              type="text"
+              dir="ltr"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={8}
+              placeholder="0"
+              value={form.participantsCount}
+              onChange={event => setNumber('participantsCount', event.target.value, 8)}
+              className={fieldClass}
+            />
+            <p className="m-0 mt-1 text-[10px] leading-relaxed text-[var(--label-3)]">
+              برای نمایش «X نفر شرکت کرده‌اند»؛ صفر یعنی نمایش داده نشود.
+            </p>
           </div>
         </div>
 
@@ -597,7 +638,7 @@ export default function CoachChallengePackageFormModal({
             </div>
           </div>
           <span className="rounded-full bg-emerald-500/12 px-2.5 py-1 text-[10.5px] font-black text-emerald-700 dark:text-emerald-300">
-            {toPersianDigits(30)} روزه
+            {toPersianDigits(Number(digitsOnly(form.durationDays)) || 30)} روزه
           </span>
         </div>
 

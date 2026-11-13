@@ -15,12 +15,12 @@ const SORTS = [
   { id: 'fast', label: 'سریع‌ترین' },
 ]
 
-function MetaPill({ icon, children }) {
+function CoverStat({ value, label }) {
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--surface-sunken)] px-2 py-1 text-[10.5px] font-bold text-[var(--label-2)]">
-      {icon && <Icon name={icon} style={{ fontSize: 11 }} />}
-      <span>{children}</span>
-    </span>
+    <div className="min-w-0 flex-1 border-s border-white/15 px-1 text-center first:border-s-0">
+      <span className="block truncate text-[10.5px] font-black leading-none text-white">{value}</span>
+      <span className="mt-0.5 block truncate text-[8.5px] font-bold leading-none text-white/65">{label}</span>
+    </div>
   )
 }
 
@@ -275,15 +275,22 @@ export default function ThirtyDayChallengesView() {
                   </div>
 
                   <div>
-                    <h3 className="text-base font-black text-white leading-snug m-0 line-clamp-2">{ch.title}</h3>
-                    <p className="text-[11.5px] text-white/85 mt-1 mb-0 leading-normal line-clamp-2 font-medium">{ch.subtitle}</p>
+                    <h3 className="text-base font-black text-white leading-snug m-0 line-clamp-1">{ch.title}</h3>
+                    <p className="text-[11px] text-white/80 mt-0.5 mb-0 leading-normal line-clamp-1 font-medium">{ch.subtitle}</p>
+                  </div>
+
+                  {/* The three time-facts that decide the pick, in one breath on the cover */}
+                  <div className="mt-2.5 flex items-stretch overflow-hidden rounded-xl border border-white/15 bg-black/35 py-1.5 backdrop-blur-md">
+                    <CoverStat value={`${toPersianDigits(ch.durationDays || 30)} روز`} label={ch.level || 'همه سطوح'} />
+                    <CoverStat value={`${toPersianDigits(ch.daysPerWeek || 0)} روز/هفته`} label="جلسه" />
+                    <CoverStat value={`~${toPersianDigits(ch.sessionMinutes || 0)} دقیقه`} label="هر جلسه" />
                   </div>
                 </div>
               </div>
 
               {/* Body */}
               <div className="p-4">
-                <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-bold">
+                <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] font-bold">
                   <span className="inline-flex min-w-0 items-center gap-1 text-[var(--label-2)]">
                     <Icon name="person" style={{ fontSize: 12 }} className="shrink-0" />
                     <span className="truncate">{ch.coachName || 'کاتالوگ رسمی'}</span>
@@ -297,13 +304,6 @@ export default function ThirtyDayChallengesView() {
                   </span>
                 </div>
 
-                <div className="mb-3 flex flex-wrap gap-1.5">
-                  <MetaPill icon="calendar">{toPersianDigits(ch.durationDays || 30)} روز</MetaPill>
-                  <MetaPill icon="repeat">{toPersianDigits(ch.daysPerWeek || 0)} روز در هفته</MetaPill>
-                  <MetaPill icon="clock">~{toPersianDigits(ch.sessionMinutes || 0)} دقیقه</MetaPill>
-                  {ch.level && <MetaPill icon="gauge">{ch.level}</MetaPill>}
-                </div>
-
                 {Array.isArray(ch.highlights) && ch.highlights.length > 0 && (
                   <ul className="m-0 mb-3.5 p-0 list-none space-y-1.5">
                     {ch.highlights.slice(0, 3).map((h, i) => (
@@ -315,19 +315,19 @@ export default function ThirtyDayChallengesView() {
                   </ul>
                 )}
 
-                <div className="border-t border-black/5 dark:border-white/5 pt-3">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="border-t border-black/5 dark:border-white/5 pt-2.5">
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5 flex-wrap justify-start">
+                      {(ch.tags || []).slice(0, 2).map(tag => (
+                        <span key={tag} className="max-w-full truncate rounded-full bg-[var(--surface-sunken)] px-2 py-0.5 text-[10px] font-bold text-[var(--label-2)]">
+                          #{tag}
+                        </span>
+                      ))}
                       {ch.equipment && (
-                        <span className="rounded-full bg-[var(--surface-sunken)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--label-2)]">
+                        <span className="max-w-full truncate rounded-full bg-[var(--surface-sunken)] px-2 py-0.5 text-[10px] font-bold text-[var(--label-2)]">
                           {ch.equipment}
                         </span>
                       )}
-                      {(ch.tags || []).slice(0, 2).map(tag => (
-                        <span key={tag} className="rounded-full bg-[var(--surface-sunken)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--label-2)]">
-                          {tag}
-                        </span>
-                      ))}
                     </div>
 
                     {ch.participantsCount > 0 && (

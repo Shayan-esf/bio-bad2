@@ -82,12 +82,12 @@ describe('tab-swipe logic', () => {
   })
 
   describe('getSwipeDirection', () => {
-    it('detects swipe left as +1', () => {
-      expect(getSwipeDirection(-60, 5)).toBe(1)
+    it('detects swipe left as -1', () => {
+      expect(getSwipeDirection(-60, 5)).toBe(-1)
     })
 
-    it('detects swipe right as -1', () => {
-      expect(getSwipeDirection(60, 5)).toBe(-1)
+    it('detects swipe right as +1', () => {
+      expect(getSwipeDirection(60, 5)).toBe(1)
     })
 
     it('ignores distance under threshold', () => {
@@ -144,7 +144,7 @@ describe('tab-swipe logic', () => {
       window.innerWidth = 400
     })
 
-    it('navigates to next tab on swipe left', () => {
+    it('navigates to the tab on the left (next in RTL order) on swipe right', () => {
       const cleanup = installTabSwipe({
         root: mockRoot,
         getPath: () => '/home',
@@ -153,22 +153,21 @@ describe('tab-swipe logic', () => {
 
       const touchStart = new Event('touchstart', { bubbles: true })
       touchStart.touches = [{ identifier: 1, clientX: 200, clientY: 200 }]
-      touchStart.target = mockRoot
       mockRoot.dispatchEvent(touchStart)
 
       const touchMove = new Event('touchmove', { bubbles: true })
-      touchMove.touches = [{ identifier: 1, clientX: 130, clientY: 202 }]
+      touchMove.touches = [{ identifier: 1, clientX: 270, clientY: 202 }]
       mockRoot.dispatchEvent(touchMove)
 
       const touchEnd = new Event('touchend', { bubbles: true })
-      touchEnd.changedTouches = [{ identifier: 1, clientX: 130, clientY: 202 }]
+      touchEnd.changedTouches = [{ identifier: 1, clientX: 270, clientY: 202 }]
       mockRoot.dispatchEvent(touchEnd)
 
       expect(mockNavigate).toHaveBeenCalledWith('plan')
       cleanup()
     })
 
-    it('navigates to previous tab on swipe right', () => {
+    it('navigates to the tab on the right (previous in RTL order) on swipe left', () => {
       const cleanup = installTabSwipe({
         root: mockRoot,
         getPath: () => '/plan',
@@ -180,11 +179,11 @@ describe('tab-swipe logic', () => {
       mockRoot.dispatchEvent(touchStart)
 
       const touchMove = new Event('touchmove', { bubbles: true })
-      touchMove.touches = [{ identifier: 1, clientX: 270, clientY: 200 }]
+      touchMove.touches = [{ identifier: 1, clientX: 130, clientY: 200 }]
       mockRoot.dispatchEvent(touchMove)
 
       const touchEnd = new Event('touchend', { bubbles: true })
-      touchEnd.changedTouches = [{ identifier: 1, clientX: 270, clientY: 200 }]
+      touchEnd.changedTouches = [{ identifier: 1, clientX: 130, clientY: 200 }]
       mockRoot.dispatchEvent(touchEnd)
 
       expect(mockNavigate).toHaveBeenCalledWith('home')

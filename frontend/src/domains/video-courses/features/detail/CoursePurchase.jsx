@@ -35,7 +35,7 @@ function PurchaseSheet({ course, busy, close, onRequest }) {
         onClick={() => { close(); nav('/subscription/plans') }}
         className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[12px] font-black text-[var(--label)] active:scale-[0.99]"
       >
-        <Icon name="crown" size={15} className="text-[var(--purple)]" />
+        <Icon name="crown" size={15} className="text-[var(--brand-blue)]" />
         <span>خرید یا ارتقای اشتراک پریمیوم</span>
       </button>
 
@@ -47,14 +47,17 @@ function PurchaseSheet({ course, busy, close, onRequest }) {
   )
 }
 
-export default function CoursePurchase({ course, onChanged, openSignal = 0 }) {
+/* Headless purchase controller: owns the option sheet, the purchase request and the
+   open-on-locked-tap signal. The visible CTA lives in StartBar, so this renders nothing and the
+   pending flag is lifted to the parent to keep a single source of truth. */
+export default function CoursePurchase({ course, onChanged, openSignal = 0, pending = false, onPendingChange }) {
   const openSheet = useUI(s => s.openSheet)
   const toast = useUI(s => s.toast)
-  const [pending, setPending] = useState(course?.purchaseStatus === 'pending')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    setPending(course?.purchaseStatus === 'pending')
+    onPendingChange?.(course?.purchaseStatus === 'pending')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [course?.purchaseStatus, course?.id])
 
   useEffect(() => {
@@ -72,7 +75,7 @@ export default function CoursePurchase({ course, onChanged, openSignal = 0 }) {
         method: 'POST',
         body: JSON.stringify({ courseId: course.id }),
       })
-      setPending(true)
+      onPendingChange?.(true)
       close?.()
       toast('درخواست خرید ثبت شد؛ بعد از تأیید ادمین دسترسی فعال می‌شود.')
       onChanged?.()
@@ -92,43 +95,5 @@ export default function CoursePurchase({ course, onChanged, openSignal = 0 }) {
     <PurchaseSheet course={course} busy={busy} close={close} onRequest={request} />
   ))
 
-  return (
-    <footer
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pt-5"
-      style={{
-        paddingBottom: 'calc(14px + var(--sab))',
-        backgroundImage:
-          'linear-gradient(to top, var(--bg) 55%, color-mix(in srgb, var(--bg) 70%, transparent) 78%, transparent)',
-      }}
-    >
-      <div className="pointer-events-auto mx-auto max-w-md">
-        <div className="mb-2 flex items-center justify-between px-1 text-[10.5px] font-bold">
-          <span className="text-[var(--label-3)]">
-            {pending ? 'درخواست خرید در بررسی ادمین است' : 'دسترسی کامل به همه جلسات'}
-          </span>
-          <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-black ${
-            pending
-              ? 'bg-amber-500/12 text-amber-700 dark:text-amber-400'
-              : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
-          }`}>
-            {pending ? 'در انتظار تأیید' : formatPrice(course.price)}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={openOptions}
-          disabled={pending}
-          className={`flex h-13 w-full items-center justify-center gap-2 rounded-full text-[13.5px] font-black shadow-xl transition-transform active:scale-[0.98] ${
-            pending
-              ? 'cursor-default bg-[var(--surface-3)] text-[var(--label-2)]'
-              : 'bg-[var(--green)] text-stone-950'
-          }`}
-        >
-          <Icon name={pending ? 'hourglass' : 'lock'} size={16} />
-          <span>{pending ? 'در انتظار تأیید ادمین' : `خرید دوره · ${formatPrice(course.price)}`}</span>
-        </button>
-      </div>
-    </footer>
-  )
+  return null
 }

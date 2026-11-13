@@ -22,6 +22,7 @@ function renderBadgeIcon(iconName, color, size = 15) {
 export default function UserExclusiveBadge({
   badge,
   size = 'md',
+  iconOnly = false,
   interactive = true,
   className = '',
   style = {},
@@ -37,10 +38,10 @@ export default function UserExclusiveBadge({
   const isSm = size === 'sm'
   const isLg = size === 'lg'
 
-  const padding = isSm ? '2px 8px' : isLg ? '7px 16px' : '4px 11px'
+  const padding = iconOnly ? (isSm ? 5 : isLg ? 9 : 7) : isSm ? '2px 8px' : isLg ? '7px 16px' : '4px 11px'
   const fontSize = isSm ? 11 : isLg ? 14 : 12
-  const iconSize = isSm ? 13 : isLg ? 18 : 15
-  const borderRadius = isSm ? 8 : 999
+  const iconSize = iconOnly ? (isSm ? 14 : isLg ? 20 : 16) : isSm ? 13 : isLg ? 18 : 15
+  const borderRadius = isSm && !iconOnly ? 8 : 999
 
   // Effect class based on badge.effect
   const effectClass = `badge-fx-${effect}`
@@ -65,10 +66,11 @@ export default function UserExclusiveBadge({
           }
         }}
         className={`user-exclusive-badge ${effectClass} ${className}`}
+        aria-label={iconOnly ? badge.title : undefined}
         style={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: isSm ? 5 : 7,
+          gap: iconOnly ? 0 : isSm ? 5 : 7,
           padding,
           borderRadius,
           background: bs.background,
@@ -79,7 +81,7 @@ export default function UserExclusiveBadge({
           lineHeight: 1.25,
           cursor: interactive ? 'pointer' : 'default',
           userSelect: 'none',
-          boxShadow: `0 2px 10px ${bs.glowColor}`,
+          boxShadow: iconOnly ? `0 1px 5px ${bs.glowColor}` : `0 2px 10px ${bs.glowColor}`,
           backdropFilter: 'blur(10px)',
           WebkitBackdropFilter: 'blur(10px)',
           position: 'relative',
@@ -91,7 +93,7 @@ export default function UserExclusiveBadge({
         title={badge.description || badge.title}
       >
         {/* Shimmer light sweep line */}
-        {(effect === 'shimmer' || effect === 'hologram') && (
+        {!iconOnly && (effect === 'shimmer' || effect === 'hologram') && (
           <span
             className="badge-shine-beam"
             style={{
@@ -109,7 +111,7 @@ export default function UserExclusiveBadge({
         )}
 
         {/* Ambient flame or pulse glow ring */}
-        {effect === 'flame' && (
+        {!iconOnly && effect === 'flame' && (
           <span
             style={{
               position: 'absolute',
@@ -135,17 +137,19 @@ export default function UserExclusiveBadge({
           {renderBadgeIcon(badge.icon, bs.textColor, iconSize)}
         </span>
 
-        <span
-          style={{
-            whiteSpace: 'nowrap',
-            letterSpacing: '-0.01em',
-            textShadow: `0 1px 6px ${bs.glowColor}`,
-            position: 'relative',
-            zIndex: 1,
-          }}
-        >
-          {badge.title}
-        </span>
+        {!iconOnly && (
+          <span
+            style={{
+              whiteSpace: 'nowrap',
+              letterSpacing: '-0.01em',
+              textShadow: `0 1px 6px ${bs.glowColor}`,
+              position: 'relative',
+              zIndex: 1,
+            }}
+          >
+            {badge.title}
+          </span>
+        )}
       </span>
 
       {/* Detail Modal / Honorary Card */}
