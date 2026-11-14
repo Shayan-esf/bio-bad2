@@ -42,7 +42,7 @@ export default function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWee
           title={t('Previous week')}
           aria-label={t('Previous week')}
         >
-          <Icon name="chevronLeft" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 13 }} />
         </button>
 
         {/* Next Week (Unblocked, allows forward planning) */}
@@ -53,7 +53,7 @@ export default function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWee
           title={t('Next week')}
           aria-label={t('Next week')}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
 
         {/* Monthly Calendar View */}

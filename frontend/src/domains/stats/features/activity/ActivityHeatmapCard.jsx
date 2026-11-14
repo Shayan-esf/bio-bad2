@@ -159,7 +159,7 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
             title={isFa ? 'مشاهده تاریخچه کامل' : t('History')}
           >
             <span className="sr-only">{t('History')}</span>
-            <Icon name="chevronRight" />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
           </button>
         </div>
 

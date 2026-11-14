@@ -83,7 +83,7 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
             title={isFa ? 'تنظیم کارت باشگاه' : 'Set up Pass'}
           >
             <span className="sr-only">{isFa ? 'تنظیم' : 'Setup'}</span>
-            <Icon name="chevronRight" />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
           </button>
         </div>
 
@@ -228,7 +228,7 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
           title={isFa ? 'باز کردن کارت باشگاه' : 'Open Membership'}
         >
           <span className="sr-only">{isFa ? 'باز کردن' : 'Open'}</span>
-          <Icon name="chevronRight" />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
         </button>
       </div>
 

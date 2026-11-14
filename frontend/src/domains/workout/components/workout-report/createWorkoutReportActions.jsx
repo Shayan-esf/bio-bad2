@@ -15,7 +15,7 @@ import { ShareWorkoutImage, saveFitFile, mediaGoesToo } from '../../sheets/detai
    factory rather than a hook. Each of the "leaves this page" actions first flushes the note
    (saveNote) and then re-bases the unmount flush on the saved text (initial.current), so
    closing through the back gesture does not stamp the workout a second time. */
-export function createWorkoutReportActions({ w, st, note, nameOf, update, toast, ui, navigate, saveNote, latest, initial }) {
+export function createWorkoutReportActions({ w, st, note, nameOf, update, toast, ui, navigate, saveNote, latest, initial, onShare }) {
   // Copied with the note as it stands in the box, which may not be saved yet.
   const copyAsText = async () => {
     const rec = { ...(st.workouts.find(x => sameWorkout(x, w)) || w), note: note.trim() }
@@ -31,6 +31,10 @@ export function createWorkoutReportActions({ w, st, note, nameOf, update, toast,
   }
 
   const shareAsImage = () => {
+    if (onShare) {
+      onShare()
+      return
+    }
     const rec = st.workouts.find(x => sameWorkout(x, w)) || w
     ui.openSheet(c2 => <ShareWorkoutImage w={rec} nameOf={nameOf} close={c2} />)
   }

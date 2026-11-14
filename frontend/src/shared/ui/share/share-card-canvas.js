@@ -206,48 +206,91 @@ function text(ctx, layout, str, x, y, { size, weight = 500, color, align, font =
   ctx.fillText(str, x, y)
 }
 
+/**
+ * Draws the official BioPad vector mark into a 2D canvas context.
+ * Matches BioPodLogo.jsx geometry (outer arc, inner smile arc, and top dot).
+ */
+export function drawBioPadLogoMark(ctx, cx, cy, size, {
+  outerColor = '#155DFC',
+  smileColor = '#6796FE',
+  dotColor = '#155DFC',
+} = {}) {
+  ctx.save()
+  ctx.translate(cx, cy)
+  const s = size / 147
+  ctx.scale(s, s)
+  ctx.translate(-100, -100)
+
+  let rendered = false
+  if (typeof Path2D !== 'undefined') {
+    try {
+      const outerPath = new Path2D('M147.93,57.59 A64,64 0 1 1 90.65,36.69')
+      const smilePath = new Path2D('M133.98,101.19 A34,34 0 0 1 66.02,101.19')
+
+      ctx.strokeStyle = outerColor
+      ctx.lineWidth = 19
+      ctx.lineCap = 'round'
+      ctx.stroke(outerPath)
+
+      ctx.strokeStyle = smileColor
+      ctx.lineWidth = 17
+      ctx.lineCap = 'round'
+      ctx.stroke(smilePath)
+
+      ctx.beginPath()
+      ctx.arc(121.89, 39.86, 11, 0, Math.PI * 2)
+      ctx.fillStyle = dotColor
+      ctx.fill()
+      rendered = true
+    } catch {
+      rendered = false
+    }
+  }
+
+  if (!rendered) {
+    const startAngle = Math.atan2(57.59 - 100, 147.93 - 100)
+    const endAngle = Math.atan2(36.69 - 100, 90.65 - 100)
+    ctx.strokeStyle = outerColor
+    ctx.lineWidth = 19
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.arc(100, 100, 64, startAngle, endAngle, false)
+    ctx.stroke()
+
+    const smileStart = Math.atan2(101.19 - 100, 133.98 - 100)
+    const smileEnd = Math.atan2(101.19 - 100, 66.02 - 100)
+    ctx.strokeStyle = smileColor
+    ctx.lineWidth = 17
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.arc(100, 100, 34, smileStart, smileEnd, false)
+    ctx.stroke()
+
+    ctx.beginPath()
+    ctx.arc(121.89, 39.86, 11, 0, Math.PI * 2)
+    ctx.fillStyle = dotColor
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
 function drawHeader(ctx, b, layout) {
   const { card, theme: t, m } = layout
   const rtl = card.isFa
   const edge = rtl ? b.x + b.w : b.x
-  const markX = rtl ? edge - 26 * m : edge + 26 * m
-  const cy = b.y + 30 * m
-  // Brand mark: a hexagon with a pulse line through it.
-  ctx.save()
-  ctx.translate(markX, cy)
-  const r = 24 * m
-  ctx.beginPath()
-  for (let i = 0; i < 6; i += 1) {
-    const a = (Math.PI / 3) * i - Math.PI / 6
-    const px = Math.cos(a) * r
-    const py = Math.sin(a) * r
-    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)
-  }
-  ctx.closePath()
-  const mg = ctx.createLinearGradient(-r, -r, r, r)
-  mg.addColorStop(0, t.accent)
-  mg.addColorStop(1, t.accent2)
-  ctx.fillStyle = mg
-  ctx.fill()
-  ctx.strokeStyle = t.mode === 'dark' ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.2)'
-  ctx.lineWidth = 1.5 * m
-  ctx.stroke()
-  ctx.beginPath()
-  ctx.moveTo(-r * 0.55, 0)
-  ctx.lineTo(-r * 0.2, 0)
-  ctx.lineTo(-r * 0.05, -r * 0.4)
-  ctx.lineTo(r * 0.15, r * 0.35)
-  ctx.lineTo(r * 0.3, 0)
-  ctx.lineTo(r * 0.55, 0)
-  ctx.strokeStyle = t.mode === 'dark' ? '#0B0B0F' : '#FFFFFF'
-  ctx.lineWidth = 2.4 * m
-  ctx.lineJoin = 'round'
-  ctx.stroke()
-  ctx.restore()
+  const logoSize = 42 * m
+  const markX = rtl ? edge - 26 * m - logoSize / 2 : edge + 26 * m + logoSize / 2
+  const cy = b.y + 36 * m
 
-  const tx = rtl ? markX - 38 * m : markX + 38 * m
-  text(ctx, layout, rtl ? 'بیوپاد' : 'BioPad', tx, b.y + 26 * m, { size: 30, weight: 900, color: t.ink })
-  text(ctx, layout, card.eyebrow, tx, b.y + 52 * m, { size: 20, weight: 700, color: t.accent })
+  drawBioPadLogoMark(ctx, markX, cy, logoSize, {
+    outerColor: t.accent,
+    smileColor: t.accent2,
+    dotColor: t.accent3 || t.accent,
+  })
+
+  const tx = rtl ? markX - logoSize / 2 - 14 * m : markX + logoSize / 2 + 14 * m
+  text(ctx, layout, rtl ? 'بیوپاد' : 'BioPad', tx, b.y + 26 * m, { size: 30, weight: 900, color: t.ink, align: rtl ? 'right' : 'left' })
+  text(ctx, layout, card.eyebrow, tx, b.y + 52 * m, { size: 20, weight: 700, color: t.accent, align: rtl ? 'right' : 'left' })
   text(ctx, layout, card.dateText, rtl ? b.x : b.x + b.w, b.y + 26 * m, { size: 19, weight: 500, color: t.muted, align: rtl ? 'left' : 'right' })
   text(ctx, layout, card.handle, rtl ? b.x : b.x + b.w, b.y + 52 * m, { size: 18, weight: 700, color: t.faint, align: rtl ? 'left' : 'right' })
 }
@@ -600,17 +643,73 @@ function drawPhoto(ctx, b, layout, photoImage) {
 function drawFooter(ctx, b, layout) {
   const { card, theme: t, m } = layout
   const rtl = card.isFa
-  ctx.strokeStyle = t.grid
-  ctx.lineWidth = 1.2 * m
+
+  // 1. Subtle glowing separator line
+  const lineGrad = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0)
+  lineGrad.addColorStop(0, 'rgba(255,255,255,0.02)')
+  lineGrad.addColorStop(0.2, t.grid || 'rgba(255,255,255,0.12)')
+  lineGrad.addColorStop(0.5, t.border || t.accent)
+  lineGrad.addColorStop(0.8, t.grid || 'rgba(255,255,255,0.12)')
+  lineGrad.addColorStop(1, 'rgba(255,255,255,0.02)')
+  ctx.strokeStyle = lineGrad
+  ctx.lineWidth = 1.4 * m
   ctx.beginPath()
   ctx.moveTo(b.x, b.y)
   ctx.lineTo(b.x + b.w, b.y)
   ctx.stroke()
-  text(ctx, layout, card.footer, rtl ? b.x + b.w : b.x, b.y + 30 * m, { size: 19, weight: 600, color: t.muted })
-  text(ctx, layout, card.handle, rtl ? b.x : b.x + b.w, b.y + 30 * m, { size: 19, weight: 900, color: t.accent, align: rtl ? 'left' : 'right' })
+
+  const centerY = b.y + 36 * m
+  const logoSize = 44 * m
+
+  // 2. Primary Brand Section (BioPad Vector Logo + Name + Tagline)
+  if (rtl) {
+    const logoCx = b.x + b.w - 24 * m - logoSize / 2
+    drawBioPadLogoMark(ctx, logoCx, centerY, logoSize, {
+      outerColor: t.accent,
+      smileColor: t.accent2,
+      dotColor: t.accent3 || t.accent,
+    })
+    const textX = logoCx - logoSize / 2 - 14 * m
+    text(ctx, layout, 'بیوپاد', textX, centerY - 4 * m, { size: 26, weight: 900, color: t.ink, align: 'right' })
+    text(ctx, layout, card.footer || 'پایش هوشمند عملکرد', textX, centerY + 22 * m, { size: 16, weight: 600, color: t.muted, align: 'right' })
+  } else {
+    const logoCx = b.x + 24 * m + logoSize / 2
+    drawBioPadLogoMark(ctx, logoCx, centerY, logoSize, {
+      outerColor: t.accent,
+      smileColor: t.accent2,
+      dotColor: t.accent3 || t.accent,
+    })
+    const textX = logoCx + logoSize / 2 + 14 * m
+    text(ctx, layout, 'BioPad', textX, centerY - 4 * m, { size: 26, weight: 900, color: t.ink, align: 'left' })
+    text(ctx, layout, card.footer || 'Smart Performance Tracking', textX, centerY + 22 * m, { size: 16, weight: 600, color: t.muted, align: 'left' })
+  }
+
+  // 3. Handle / Tag Pill Badge on opposite side
+  const pillH = 34 * m
+  const pillW = 156 * m
+  const pillY = centerY - pillH / 2
+  const pillX = rtl ? b.x + 10 * m : b.x + b.w - pillW - 10 * m
+
+  roundRect(ctx, pillX, pillY, pillW, pillH, pillH / 2)
+  ctx.fillStyle = t.surfaceAlt
+  ctx.fill()
+  ctx.strokeStyle = t.border
+  ctx.lineWidth = 1 * m
+  ctx.stroke()
+
+  const dotX = rtl ? pillX + pillW - 16 * m : pillX + 16 * m
+  ctx.beginPath()
+  ctx.arc(dotX, centerY, 3.5 * m, 0, Math.PI * 2)
+  ctx.fillStyle = t.accent
+  ctx.fill()
+
+  const handleX = rtl ? pillX + (pillW - 16 * m) / 2 : pillX + 16 * m + (pillW - 16 * m) / 2
+  text(ctx, layout, card.handle || '@biopad.app', handleX, centerY + 6 * m, { size: 16, weight: 800, color: t.ink, align: 'center' })
+
+  // 4. Hashtags row (if enabled)
   if (card.show.hashtags && card.hashtags.length) {
-    const tags = card.hashtags.join('  ')
-    text(ctx, layout, tags, rtl ? b.x + b.w : b.x, b.y + 62 * m, { size: 19, weight: 800, color: t.accent2 })
+    const tags = card.hashtags.join('   ')
+    text(ctx, layout, tags, rtl ? b.x + b.w : b.x, b.y + 78 * m, { size: 17, weight: 800, color: t.accent2, align: rtl ? 'right' : 'left' })
   }
 }
 

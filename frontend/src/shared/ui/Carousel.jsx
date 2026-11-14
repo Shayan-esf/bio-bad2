@@ -150,7 +150,7 @@ export default function Carousel({
             }`}
             aria-label="اسلاید قبلی"
           >
-            <Icon name="chevronLeft" size={16} />
+            <Icon name="chevronRight" size={16} />
           </button>
 
           {/* Left Button (RTL Next): goes to next index */}
@@ -169,7 +169,7 @@ export default function Carousel({
             }`}
             aria-label="اسلاید بعدی"
           >
-            <Icon name="chevronRight" size={16} />
+            <Icon name="chevronLeft" size={16} />
           </button>
         </div>
       )}

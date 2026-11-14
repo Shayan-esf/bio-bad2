@@ -12,6 +12,7 @@ import { isWarmupRow } from './workout-model.js'
 import { MUSCLES, INERT, levelsOf, loadOfWorkouts } from '../../exercises/lib/muscles.js'
 import { fmtDate, fmtDur, fmtNum, fmtVol, capWords } from '@shared/lib/i18n/format.js'
 import { t, exerciseNameClass } from '@shared/lib/i18n/i18n-core.js'
+import { drawBioPadLogoMark } from '@shared/ui/share/share-card-canvas.js'
 
 export const CARD_WIDTH = 1080
 const PAD = 88
@@ -188,7 +189,10 @@ export function layoutWorkoutCard(model, { measure, rtl = false, width = CARD_WI
 
   y += 64
   const height = Math.max(MIN_HEIGHT, Math.round(y + 34 + PAD))
-  items.push({ kind: 'text', text: 'openGym', x: start, y: height - PAD, size: 34, weight: 700, color: 'acc' })
+  const brand = rtl ? 'بیوپاد' : 'BioPad'
+  const logoSize = 36
+  items.push({ kind: 'logo', x: rtl ? start - logoSize / 2 : start + logoSize / 2, y: height - PAD - 12, size: logoSize })
+  items.push({ kind: 'text', text: brand, x: rtl ? start - logoSize - 14 : start + logoSize + 14, y: height - PAD, size: 34, weight: 700, color: 'acc' })
   return { width, height, rtl, items }
 }
 
@@ -293,6 +297,12 @@ export function drawWorkoutCard(ctx, layout, colors, map = null, family = CARD_F
       ctx.lineJoin = 'round'
       for (const d of TROPHY) ctx.stroke(new Path2D(d))
       ctx.restore()
+    } else if (item.kind === 'logo') {
+      drawBioPadLogoMark(ctx, item.x, item.y, item.size, {
+        outerColor: colors.acc,
+        smileColor: colors.acc,
+        dotColor: colors.label,
+      })
     } else {
       ctx.direction = item.anchor === 'left' ? 'ltr' : rtl ? 'rtl' : 'ltr'
       ctx.textAlign = item.anchor === 'left' ? 'left' : 'start'

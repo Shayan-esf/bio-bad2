@@ -101,7 +101,7 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
           title={isFa ? 'مشاهده تحلیل جامع تغذیه' : t('Nutrition analytics')}
         >
           <span className="sr-only">{isFa ? 'تحلیل تغذیه' : 'Nutrition analytics'}</span>
-          <Icon name="chevronRight" />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
         </button>
       </div>
 

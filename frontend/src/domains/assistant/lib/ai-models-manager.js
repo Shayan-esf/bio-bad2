@@ -7,18 +7,19 @@ const STORAGE_ACTIVE_MODEL_KEY = 'biopod_active_ai_model_v1';
 const STORAGE_CUSTOM_KEYS = 'biopod_custom_ai_keys_v1';
 
 export const DEFAULT_API_KEYS = {
-  gemini: 'sk-96937840db2cb11f-lr26wh-c1077fbd',
-  thk: 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY'
+  gonka: 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972',
+  thk: 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY',
+  gemini: 'sk-96937840db2cb11f-lr26wh-c1077fbd'
 };
 
 export const AI_PROVIDERS = {
-  gemini: {
-    id: 'gemini',
-    name: 'Gemini 3.8 Flash',
-    nameFa: 'جمینای ۳.۸ فلش (پیش‌فرض)',
-    icon: 'sparkles',
-    badgeColor: 'blue',
-    baseUrl: 'http://127.0.0.1:30128/v1'
+  gonka: {
+    id: 'gonka',
+    name: 'Gonka AI',
+    nameFa: 'گون‌کا (دیپ‌سیک V4)',
+    icon: 'zap',
+    badgeColor: 'emerald',
+    baseUrl: 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka'
   },
   thk: {
     id: 'thk',
@@ -28,29 +29,52 @@ export const AI_PROVIDERS = {
     badgeColor: 'purple',
     baseUrl: 'https://tokenharbor.ai/v1'
   },
+  gemini: {
+    id: 'gemini',
+    name: 'Gemini 3.8 Flash',
+    nameFa: 'جمینای ۳.۸ فلش (پروکسی)',
+    icon: 'sparkles',
+    badgeColor: 'blue',
+    baseUrl: 'http://127.0.0.1:30128/v1'
+  },
   local: {
     id: 'local',
     name: 'Local Offline Engine',
     nameFa: 'موتور آفلاین دستگاه',
     icon: 'shield',
-    badgeColor: 'emerald',
+    badgeColor: 'zinc',
     baseUrl: ''
   }
 };
 
 export const AI_MODELS_CATALOG = [
-  // --- مدل پیش‌فرض اصلی: جمینای ۳.۸ فلش روی پروکسی لوکال ---
+  // --- مدل پیش‌فرض اصلی: دیپ‌سیک V4 روی سرویس گون‌کا ---
   {
-    id: 'gemini-3.8-flash-low',
-    provider: 'gemini',
-    name: 'Gemini 3.8 Flash Low',
-    nameFa: 'جمینای ۳.۸ فلش (Low - پیش‌فرض)',
+    id: 'deepseek-ai/DeepSeek-V4-Flash-0731',
+    provider: 'gonka',
+    name: 'DeepSeek V4 (Gonka)',
+    nameFa: 'دیپ‌سیک V4 گون‌کا (پیش‌فرض)',
+    displayName: 'دیپ‌سیک V4 (Gonka)',
     tagFa: 'پیش‌فرض و سریع',
-    tagEn: 'Flash 3.8 Low',
-    descriptionFa: 'مدل پرسرعت و بهینه متصل به پروکسی محلی با پاسخ‌دهی بلادرنگ',
-    descriptionEn: 'High-speed local proxy model for real-time coaching',
+    tagEn: 'Gonka DeepSeek V4',
+    descriptionFa: 'مدل قدرتمند و بلادرنگ دیپ‌سیک متصل به سرویس ابری گون‌کا با پاسخ‌دهی آنی',
+    descriptionEn: 'High-speed DeepSeek V4 model via Gonka Edge Service for instant coaching',
     isDefault: true,
-    tone: 'blue'
+    tone: 'emerald'
+  },
+
+  // --- سرویس TokenHarbor AI: دیپ‌سیک V4 فلش رایگان ---
+  {
+    id: 'deepseek-v4-flash:free',
+    provider: 'thk',
+    name: 'DeepSeek V4 Flash',
+    nameFa: 'دیپ‌سیک V4 فلش (TokenHarbor)',
+    displayName: 'دیپ‌سیک V4 (THK)',
+    tagFa: 'سریع و رایگان',
+    tagEn: 'DeepSeek V4 Flash',
+    descriptionFa: 'مدل قدرتمند دیپ‌سیک با پاسخ‌دهی آنی از سرور TokenHarbor',
+    descriptionEn: 'High-speed DeepSeek V4 model via TokenHarbor for instant coaching',
+    tone: 'purple'
   },
 
   // --- سویچر هوشمند خودکار (Smart Router) ---
@@ -59,11 +83,26 @@ export const AI_MODELS_CATALOG = [
     provider: 'auto',
     name: 'Smart Router (Auto)',
     nameFa: 'سویچر هوشمند خودکار',
+    displayName: 'سویچر هوشمند',
     tagFa: 'مسیریابی هوشمند',
     tagEn: 'Adaptive Router',
-    descriptionFa: 'انتخاب خودکار بین جمینای فلش برای پاسخ سریع و دیپ‌سیک برای تحلیل سنگین',
-    descriptionEn: 'Auto-switches to best model: Gemini for speed, DeepSeek for deep analysis',
+    descriptionFa: 'انتخاب خودکار بین دیپ‌سیک برای تحلیل ورزشی و مدل‌های پشتیبان',
+    descriptionEn: 'Auto-switches to best model: DeepSeek for analysis and fast backups',
     tone: 'indigo'
+  },
+
+  // --- جمینای ۳.۸ فلش روی پروکسی لوکال ---
+  {
+    id: 'gemini-3.8-flash-low',
+    provider: 'gemini',
+    name: 'Gemini 3.8 Flash Low',
+    nameFa: 'جمینای ۳.۸ فلش (پروکسی محلی)',
+    displayName: 'جمینای فلش',
+    tagFa: 'پروکسی محلی',
+    tagEn: 'Flash 3.8 Low',
+    descriptionFa: 'مدل متصل به پروکسی محلی (پورت ۳۰۱۲۸)',
+    descriptionEn: 'Local proxy model for real-time coaching',
+    tone: 'blue'
   },
 
   // --- سرویس TokenHarbor AI (https://tokenharbor.ai/v1) ---
@@ -72,6 +111,7 @@ export const AI_MODELS_CATALOG = [
     provider: 'thk',
     name: 'DeepSeek V3',
     nameFa: 'دیپ‌سیک V3 (چت و تحلیل)',
+    displayName: 'دیپ‌سیک V3',
     tagFa: 'تحلیل عمیق و دقیق',
     tagEn: 'DeepSeek V3',
     descriptionFa: 'استدلال عالی در بیومکانیک حرکات، فیزیولوژی و آنالیز سوابق وزنه‌ها',
@@ -83,6 +123,7 @@ export const AI_MODELS_CATALOG = [
     provider: 'thk',
     name: 'DeepSeek R1',
     nameFa: 'دیپ‌سیک R1 (استدلال تفکری)',
+    displayName: 'دیپ‌سیک R1',
     tagFa: 'زنجیره تفکر R1',
     tagEn: 'DeepSeek R1',
     descriptionFa: 'حل مسائل پیچیده طراحی برنامه، دیسلود و مدیریت خستگی عصبی',
@@ -94,6 +135,7 @@ export const AI_MODELS_CATALOG = [
     provider: 'thk',
     name: 'Llama 3.3 70B',
     nameFa: 'متا لاما ۳.۳ (۷۰B Instruct)',
+    displayName: 'لاما ۳.۳',
     tagFa: 'پرچمدار متا',
     tagEn: 'Meta Flagship',
     descriptionFa: 'پاسخ‌های بسیار روان و تسلط بالا به اصطلاحات تخصصی هایپرتروفی',
@@ -105,6 +147,7 @@ export const AI_MODELS_CATALOG = [
     provider: 'thk',
     name: 'Llama 3.1 8B',
     nameFa: 'متا لاما ۳.۱ (۸B سبک)',
+    displayName: 'لاما ۳.۱',
     tagFa: 'سریع و کم‌مصرف',
     tagEn: 'Fast & Lightweight',
     descriptionFa: 'سرعت بالا در پاسخ به سوالات ساده و تعویض حرکات دمبل/سیم‌کش',
@@ -116,6 +159,7 @@ export const AI_MODELS_CATALOG = [
     provider: 'thk',
     name: 'GPT-4o Mini',
     nameFa: 'اوپن‌ای‌آی GPT-4o Mini',
+    displayName: 'GPT-4o Mini',
     tagFa: 'کمپکت OpenAI',
     tagEn: 'OpenAI Compact',
     descriptionFa: 'تعادل سرعت و درک بیومکانیک با فرمت‌بندی مرتب خروجی',
@@ -129,6 +173,7 @@ export const AI_MODELS_CATALOG = [
     provider: 'local',
     name: 'Biopod Local Engine',
     nameFa: 'موتور قوانین داخلی بیوپاد',
+    displayName: 'آفلاین دستگاه',
     tagFa: '۱۰۰٪ آفلاین',
     tagEn: 'Offline Rulebook',
     descriptionFa: 'پاسخ فوری بر اساس قوانین فیزیولوژی بدون نیاز به اتصال اینترنت',
@@ -184,11 +229,17 @@ export function setApiKey(provider, key) {
 }
 
 /**
- * Get active model ID from localStorage (defaults to gemini-flash-latest)
+ * Get active model ID from localStorage (defaults to deepseek-ai/DeepSeek-V4-Flash-0731 on Gonka)
  */
 export function getActiveModelId() {
   try {
     let id = localStorage.getItem(STORAGE_ACTIVE_MODEL_KEY);
+    // Auto-migrate legacy dead proxy model or legacy IDs to Gonka DeepSeek V4
+    if (!id || id === 'gemini-3.8-flash-low' || id === 'gemini-flash-latest' || id === 'deepseek-chat') {
+      id = 'deepseek-ai/DeepSeek-V4-Flash-0731';
+      localStorage.setItem(STORAGE_ACTIVE_MODEL_KEY, id);
+      return id;
+    }
     // Auto-migrate legacy maker-prefix IDs (e.g. meta-llama/llama-3.1-8b-instruct -> llama-3.1-8b-instruct)
     if (id && id.includes('/')) {
       const stripped = id.split('/').pop();
@@ -201,7 +252,7 @@ export function getActiveModelId() {
       return id;
     }
   } catch {}
-  return 'gemini-3.8-flash-low';
+  return 'deepseek-ai/DeepSeek-V4-Flash-0731';
 }
 
 /**

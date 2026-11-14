@@ -1231,6 +1231,24 @@ h4.sec {
   z-index: 1
 }
 
+/* Decorative glows inside a card must stay out of flow: `.card>*` above forces
+   position:relative, so a Tailwind `absolute` class alone gets overridden and
+   the glow becomes a blank block that inflates the card's top padding. */
+.card>.card-decor {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none
+}
+
+/* Decorative glows inside a card must stay out of flow: `.card>*` above forces
+   position:relative, so a Tailwind `absolute` class alone gets overridden and
+   the glow becomes a blank block that inflates the card's padding. */
+.card>.card-decor {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none
+}
+
 .card h2 {
   font-size: 16px;
   font-weight: 700;
@@ -11083,10 +11101,6 @@ button.wl-summary {
 
 /* ----------------------------------------------------------- RTL (Arabic) -- */
 /* Directional icons flip: back chevrons point right, trailing chevrons point left. */
-[dir="rtl"] [data-icon="chevronRight"],
-[dir="rtl"] [data-icon="chevronRight"] {
-  transform: scaleX(-1)
-}
 
 /* Segmented control: flex order reverses, so the sliding indicator moves the other way. */
 [dir="rtl"] .seg-sel {
@@ -15230,6 +15244,11 @@ button.wl-summary {
 
 .card-circle-open-btn:active {
   transform: scale(0.96);
+}
+
+[dir="rtl"] .card-circle-open-btn svg[data-icon="chevronRight"],
+[dir="rtl"] .card-circle-open-btn svg[data-icon="chevron-right"] {
+  transform: scaleX(-1);
 }
 
 /* Metric Row */

@@ -9,7 +9,13 @@ import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
-import { buildActivityShareCard } from '@domains/stats/lib/proud-share-cards.js'
+import {
+  buildActivityShareCard,
+  buildMuscleBalanceShareCard,
+  buildFatBurnShareCard,
+  buildWeightTrendShareCard,
+  buildExerciseProgressShareCard,
+} from '@domains/stats/index.js'
 
 // Sub-features of Stats domain
 import ActivityHeatmapCard from '@domains/stats/features/activity/ActivityHeatmapCard.jsx'
@@ -87,20 +93,35 @@ export default function StatsView() {
 
       {/* 2. Muscle Balance & Body Anatomy Card (Placed above Weight Trend) */}
       {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && (
-        <MuscleBalanceCard S={S} />
+        <MuscleBalanceCard
+          S={S}
+          onShare={data => share.open(buildMuscleBalanceShareCard({ ...data, isFa }))}
+        />
       )}
 
       {/* 3. Fat Burn & Metabolic Energy Zones Card */}
-      <FatBurnStatsCard S={S} nav={nav} />
+      <FatBurnStatsCard
+        S={S}
+        nav={nav}
+        onShare={info => share.open(buildFatBurnShareCard({ ...info, isFa }))}
+      />
 
       {/* 4. Body Weight Trend & Goals Spec Card */}
-      <WeightTrendCard S={S} nav={nav} />
+      <WeightTrendCard
+        S={S}
+        nav={nav}
+        onShare={info => share.open(buildWeightTrendShareCard({ ...info, isFa }))}
+      />
 
       {/* 5. Nutrition & Calorie Analytics Spec Card */}
       <NutritionStatsCard S={S} nav={nav} />
 
       {/* 5. Exercise PRs & Progressive Overload Spec Card */}
-      <ExerciseProgressCard S={S} workouts={workouts} />
+      <ExerciseProgressCard
+        S={S}
+        workouts={workouts}
+        onShare={info => share.open(buildExerciseProgressShareCard({ ...info, isFa }))}
+      />
 
       {/* 5. Structural Balance Spec Card */}
       {isAddonActive(S, 'structural_balance') && <StructuralBalanceCard S={S} nav={nav} />}

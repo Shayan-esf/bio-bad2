@@ -103,7 +103,7 @@ export default function BloodOxygenCard({
           title={isFa ? 'مشاهده جزئیات اکسیژن خون' : 'View SpO2 details'}
           aria-label={isFa ? 'مشاهده جزئیات اکسیژن خون' : 'View SpO2 details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

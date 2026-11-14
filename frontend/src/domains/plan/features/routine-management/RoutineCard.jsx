@@ -255,7 +255,7 @@ export default function RoutineCard({
             ) : (
               <button
                 type="button"
-                className={`card-circle-open-btn transition-transform ${drawerOpen ? 'rotate-90 bg-blue-500/15 text-blue-600 dark:text-blue-400' : ''}`}
+                className={`card-circle-open-btn transition-transform ${drawerOpen ? (isFa ? '-rotate-90' : 'rotate-90') + ' bg-blue-500/15 text-blue-600 dark:text-blue-400' : ''}`}
                 onClick={(e) => {
                   e.stopPropagation()
                   setDrawerOpen(v => !v)
@@ -263,7 +263,7 @@ export default function RoutineCard({
                 aria-label={isFa ? 'نمایش/بستن جزئیات حرکات' : t('Toggle preview')}
                 title={isFa ? 'نمایش/بستن جزئیات حرکات' : t('Toggle preview')}
               >
-                <Icon name="chevronRight" style={{ fontSize: 15 }} />
+                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 15 }} />
               </button>
             )}
           </div>

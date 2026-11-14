@@ -172,8 +172,8 @@ export function adminOperationsRoutes({
       const defaultUserAccessRules = {
         betaMode: true,
         tierProviders: {
-          basic: 'gemini',
-          plus: 'thk',
+          basic: 'gonka',
+          plus: 'gonka',
           premium: 'gonka'
         },
         specialUsers: [

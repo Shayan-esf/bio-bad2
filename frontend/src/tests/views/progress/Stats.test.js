@@ -10,6 +10,7 @@ const read = path => readFileSync(new URL('../../../' + path, import.meta.url), 
 const page = read('views/progress/Stats.jsx')
 const muscleCard = read('domains/stats/features/muscle-balance/MuscleBalanceCard.jsx')
 const progressCard = read('domains/stats/features/exercise-progress/ExerciseProgressCard.jsx')
+const historyRecords = read('domains/stats/lib/history-records.js')
 const exerciseHistory = read('domains/exercises/lib/exercise-history.js')
 const uiSource = read('shared/ui/controls.jsx')
 const cssSource = read('app/styles/index.css')
@@ -37,9 +38,9 @@ describe('Stats mixed-entry metric contract', () => {
     expect(exerciseHistory).toContain('metricRowsForEntry')
     expect(exerciseHistory).toContain('bestWeightForEntry')
     expect(exerciseHistory).toContain('completedRepsOf')
-    expect(progressCard).toContain('bestWeightFor')
-    expect(progressCard).toContain('completedRepsOf')
-    for (const src of [progressCard, exerciseHistory]) {
+    expect(historyRecords).toContain('bestWeightFor')
+    expect(historyRecords).toContain('completedRepsOf')
+    for (const src of [progressCard, historyRecords, exerciseHistory]) {
       expect(src).not.toContain('entryMode(')
       expect(src).not.toContain('(en.topW || 0)')
     }

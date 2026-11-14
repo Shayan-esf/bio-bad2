@@ -21,7 +21,7 @@ export default function CycleDialHeader({
         className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 active:scale-95 transition-transform"
         title={isFa ? 'روز قبل' : 'Previous day'}
       >
-        <Icon name="chevronRight" size={16} />
+        <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} size={16} />
       </button>
 
       <div className="text-center">
@@ -39,7 +39,7 @@ export default function CycleDialHeader({
         className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 active:scale-95 transition-transform"
         title={isFa ? 'روز بعد' : 'Next day'}
       >
-        <Icon name="chevronLeft" size={16} />
+        <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} />
       </button>
     </div>
   )

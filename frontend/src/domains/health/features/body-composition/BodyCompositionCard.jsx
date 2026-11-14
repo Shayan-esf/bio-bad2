@@ -79,7 +79,7 @@ export default function BodyCompositionCard({
           title={isFa ? 'مشاهده جزئیات ترکیب بدنی' : 'View composition details'}
           aria-label={isFa ? 'مشاهده جزئیات ترکیب بدنی' : 'View composition details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

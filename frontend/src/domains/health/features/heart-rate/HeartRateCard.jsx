@@ -108,7 +108,7 @@ export default function HeartRateCard({
           title={isFa ? 'مشاهده جزئیات ضربان قلب' : 'View heart rate details'}
           aria-label={isFa ? 'مشاهده جزئیات ضربان قلب' : 'View heart rate details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { calculateDailyHabitsProgress } from '@domains/goals/lib/goals-model.js'
 import { goalHubSheet, todayGoalDetailSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -12,6 +13,7 @@ const MAIN_PILLAR_IDS = ['workout', 'protein', 'calories', 'water']
 const iconBtn = 'h-9 w-9 rounded-[13px] flex items-center justify-center shrink-0 cursor-pointer border border-black/[0.04] dark:border-white/[0.06] bg-black/[0.045] dark:bg-white/[0.07] text-[var(--label-2)] hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-500/10 active:scale-95 transition-all'
 
 export default function TodayGoalRingCard() {
+  const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const today = todayISO()
 
@@ -86,7 +88,7 @@ export default function TodayGoalRingCard() {
             aria-label="جزئیات تعهد روزانه"
             title="جزئیات"
           >
-            <Icon name="chevronRight" size={16} />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} />
           </button>
         </div>
       </div>

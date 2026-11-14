@@ -70,7 +70,7 @@ export default function EffortCard({ S, nav }) {
             type="button"
           >
             <span className="sr-only">{t('History')}</span>
-            <Icon name="chevronRight" />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
           </button>
         )}
       </div>

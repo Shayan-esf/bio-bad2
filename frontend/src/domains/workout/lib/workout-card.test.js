@@ -98,12 +98,13 @@ describe('layoutWorkoutCard', () => {
   const kinds = (layout, kind) => layout.items.filter(i => i.kind === kind)
   const map = { aspect: 1280 / 727 }
 
-  it('stacks the title, date, stat tiles, records and the openGym footer, top to bottom', () => {
+  it('stacks the title, date, stat tiles, records and the BioPad footer, top to bottom', () => {
     const layout = layoutWorkoutCard(model, { measure })
     expect(layout.width).toBe(CARD_WIDTH)
-    expect(texts(layout)).toEqual(['Push', 'Thu, 3 Sep 2026', 'Duration', '58 min', 'Sets', '5', 'Volume', '1,790 kg', 'New personal records', 'Barbell Bench Press', 'openGym'])
+    expect(texts(layout)).toEqual(['Push', 'Thu, 3 Sep 2026', 'Duration', '58 min', 'Sets', '5', 'Volume', '1,790 kg', 'New personal records', 'Barbell Bench Press', 'BioPad'])
     expect(kinds(layout, 'tile')).toHaveLength(3)
     expect(kinds(layout, 'trophy')).toHaveLength(1)
+    expect(kinds(layout, 'logo')).toHaveLength(1)
     const ys = layout.items.filter(i => i.kind === 'text' && !['Sets', '5', 'Volume', '1,790 kg'].includes(i.text)).map(i => i.y)
     expect([...ys].sort((a, b) => a - b)).toEqual(ys)
     expect(Math.max(...ys)).toBeLessThan(layout.height)

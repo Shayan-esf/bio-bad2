@@ -103,7 +103,7 @@ export default function SkinTemperatureCard({
           title={isFa ? 'مشاهده جزئیات دمای پوست' : 'View temperature details'}
           aria-label={isFa ? 'مشاهده جزئیات دمای پوست' : 'View temperature details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

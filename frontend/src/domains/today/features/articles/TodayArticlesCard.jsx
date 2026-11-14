@@ -79,7 +79,7 @@ export default function TodayArticlesCard() {
           title={isFa ? 'مشاهده همه مقالات و پادکست‌ها' : 'View all articles'}
           aria-label={isFa ? 'مشاهده همه' : 'View all'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 
@@ -178,7 +178,7 @@ export default function TodayArticlesCard() {
                 </div>
               </div>
 
-              <Icon name="chevronRight" size={14} style={{ color: 'var(--label-3)', flexShrink: 0 }} />
+              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} style={{ color: 'var(--label-3)', flexShrink: 0 }} />
             </div>
           )
         })}

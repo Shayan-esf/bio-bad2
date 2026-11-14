@@ -46,6 +46,7 @@ function SpeedometerGauge({
   infoText,
   tableContent = null,
   isFa = true,
+  flat = false,
 }) {
   const [showTable, setShowTable] = useState(false)
   const cx = 110
@@ -64,7 +65,13 @@ function SpeedometerGauge({
   const filterId = `needleGlow_${title.replace(/[^a-zA-Z0-9]/g, '')}`
 
   return (
-    <div className="w-full p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between relative overflow-hidden transition-all hover:shadow-sm">
+    <div
+      className={`w-full p-4 sm:p-5 rounded-3xl border border-[var(--sep)] flex flex-col justify-between relative overflow-hidden ${
+        flat
+          ? 'bg-[var(--surface-2)]'
+          : 'bg-[var(--surface-card)] shadow-xs transition-all hover:shadow-sm'
+      }`}
+    >
       {/* Soft Ambient Radial Light */}
       <div
         className="absolute -top-12 -right-12 w-44 h-44 rounded-full blur-3xl pointer-events-none opacity-20 transition-all duration-700"
@@ -304,6 +311,7 @@ export default function BodyGaugesAndTablesWidget({
   bfp = 18.2,
   gender = 'male',
   isFa = true,
+  flat = false,
 }) {
   const isMale = gender !== 'female'
   const numBmi = Number(bmi) || 24.2
@@ -456,7 +464,7 @@ export default function BodyGaugesAndTablesWidget({
   )
 
   return (
-    <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div className={`w-full grid grid-cols-1 md:grid-cols-2 gap-4 ${flat ? 'mb-0' : 'mb-6'}`}>
       {/* 1. Body Fat Percentage (BFP) Card */}
       <SpeedometerGauge
         title={isFa ? 'درصد چربی بدن (BFP)' : 'Body Fat Percentage (BFP)'}
@@ -474,6 +482,7 @@ export default function BodyGaugesAndTablesWidget({
         }
         tableContent={bfpTableJsx}
         isFa={isFa}
+        flat={flat}
       />
 
       {/* 2. Body Mass Index (BMI) Card */}
@@ -493,6 +502,7 @@ export default function BodyGaugesAndTablesWidget({
         }
         tableContent={bmiTableJsx}
         isFa={isFa}
+        flat={flat}
       />
     </div>
   )

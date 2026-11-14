@@ -129,7 +129,7 @@ export default function ExerciseRecordsList({
                             title={isFa ? 'مشاهده تاریخچه کامل و جزئیات ست‌ها' : 'View full history sheet'}
                           >
                             <span>{isFa ? 'جزئیات' : t('Details')}</span>
-                            <Icon name="chevronRight" />
+                            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
                           </button>
                         </div>
 

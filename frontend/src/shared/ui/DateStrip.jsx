@@ -310,7 +310,7 @@ export default function DateStrip({
             className="w-7 h-14 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center cursor-pointer transition-all active:scale-95 border border-black/5 dark:border-white/5 shrink-0"
             title={isFa ? 'هفته قبل' : t('Previous Week')}
           >
-            <Icon name={isFa ? 'chevronLeft' : 'chevronLeft'} style={{ fontSize: 12 }} />
+            <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
           </button>
 
           {/* 7 Days Grid */}

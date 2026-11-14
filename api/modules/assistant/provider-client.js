@@ -11,11 +11,13 @@ import { dataDir, envValue, reloadEnvFile } from '../../kernel/config.js';
 const DATA = dataDir();
 const rawFetch = typeof globalThis.fetch === 'function' ? globalThis.fetch : undiciFetch;
 
-async function fetchFn(url, options = {}, timeoutMs = 45000) {
+async function fetchFn(url, options = {}, timeoutMs = 25000) {
+  // If calling local proxy (127.0.0.1:30128), fail fast (2.5s) so closed port does not stall chat
+  const effectiveTimeout = url.includes('30128') ? 2500 : timeoutMs;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => {
-    controller.abort(new Error(`API request timed out after ${timeoutMs}ms`));
-  }, timeoutMs);
+    controller.abort(new Error(`API request timed out after ${effectiveTimeout}ms`));
+  }, effectiveTimeout);
 
   try {
     const res = await rawFetch(url, {
@@ -34,6 +36,7 @@ const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash-low';
 
 const DEFAULT_THK_KEY = 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY';
 const DEFAULT_THK_BASE = 'https://tokenharbor.ai/v1';
+const DEFAULT_THK_MODEL = 'deepseek-v4-flash:free';
 
 const DEFAULT_GONKA_KEY = 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972';
 const DEFAULT_GONKA_BASE = 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka';
@@ -57,18 +60,19 @@ function loadEnvIfPresent() {
 
 export function resolveSmartModelForQuery(query = '', requestedModel = null, requestedProvider = null) {
   loadEnvIfPresent();
-  const defaultModel = envValue('AI_MODEL', DEFAULT_GEMINI_MODEL);
+  const defaultProvider = envValue('AI_PROVIDER', 'gonka');
+  const defaultModel = envValue('AI_MODEL', DEFAULT_GONKA_MODEL);
 
   // If user explicitly chose a model or provider
   if ((requestedModel && requestedModel !== 'auto') || requestedProvider) {
-    if (requestedProvider === 'gonka' || requestedModel === 'shayan') {
+    if (requestedProvider === 'gonka' || requestedModel === 'shayan' || requestedModel === DEFAULT_GONKA_MODEL || requestedModel?.includes('0731')) {
       const resolvedModel = (!requestedModel || requestedModel === 'shayan' || requestedModel === 'auto')
         ? DEFAULT_GONKA_MODEL
         : requestedModel;
       return {
         modelId: resolvedModel,
         provider: 'gonka',
-        routerReason: 'مدل و ارائه‌دهنده اختصاصی گون‌کا'
+        routerReason: 'مدل و ارائه‌دهنده اختصاصی گون‌کا (دیپ‌سیک V4)'
       };
     }
 
@@ -79,32 +83,38 @@ export function resolveSmartModelForQuery(query = '', requestedModel = null, req
         requestedModel.startsWith('meta-llama') ||
         requestedModel.startsWith('gpt')
       ));
+    let finalModel = requestedModel || (isThk ? 'deepseek-v4-flash:free' : defaultModel);
+    if (finalModel === 'deepseek-chat' || finalModel === 'deepseek') {
+      finalModel = 'deepseek-v4-flash:free';
+    }
     return {
-      modelId: requestedModel || (isThk ? 'deepseek-chat' : defaultModel),
-      provider: requestedProvider || (isThk ? 'thk' : 'gemini'),
+      modelId: finalModel,
+      provider: requestedProvider || (isThk ? 'thk' : defaultProvider),
       routerReason: 'مدل انتخابی کاربر'
     };
   }
 
-  // Default optimal model: Gemini 3.8 Flash Low on local proxy
+  // Default optimal model: DeepSeek V4 on Gonka Provider
   return {
     modelId: defaultModel,
-    provider: (defaultModel.startsWith('deepseek') || defaultModel.startsWith('llama') || defaultModel.startsWith('meta-llama') || defaultModel.startsWith('gpt')) ? 'thk' : 'gemini',
-    routerReason: 'مدل پیش‌فرض متصل به پروکسی لوکال (Gemini 3.8 Flash Low)'
+    provider: defaultProvider,
+    routerReason: 'مدل پیش‌فرض گون‌کا دیپ‌سیک (DeepSeek V4 Flash)'
   };
 }
 
 export function getAssistantConfig(requestedModel = null, requestedProvider = null) {
   loadEnvIfPresent();
 
-  const defaultModel = envValue('AI_MODEL', DEFAULT_GEMINI_MODEL);
+  const defaultProvider = envValue('AI_PROVIDER', 'gonka');
+  const defaultModel = envValue('AI_MODEL', DEFAULT_GONKA_MODEL);
   let cleanModel = requestedModel;
   if (!cleanModel || cleanModel === 'auto') {
     cleanModel = defaultModel;
   }
+  const cleanProvider = requestedProvider || (cleanModel === DEFAULT_GONKA_MODEL ? 'gonka' : defaultProvider);
 
   // Gonka AI / Supabase Edge Function
-  const isGonka = requestedProvider === 'gonka' || cleanModel === 'shayan';
+  const isGonka = cleanProvider === 'gonka' || cleanModel === 'shayan' || cleanModel === DEFAULT_GONKA_MODEL || cleanModel?.includes('0731');
   if (isGonka) {
     const apiKey = envValue('GONKA_API_KEY', DEFAULT_GONKA_KEY);
     const baseUrl = envValue('GONKA_BASE_URL', DEFAULT_GONKA_BASE);
@@ -128,7 +138,10 @@ export function getAssistantConfig(requestedModel = null, requestedProvider = nu
     const apiKey = envValue('THK_API_KEY', DEFAULT_THK_KEY);
     const baseUrl = envValue('THK_BASE_URL', DEFAULT_THK_BASE);
     // Strip maker prefixes (e.g. meta-llama/ or openai/) for TokenHarbor compatibility
-    const callableModel = cleanModel.includes('/') ? cleanModel.split('/').pop() : cleanModel;
+    let callableModel = cleanModel.includes('/') ? cleanModel.split('/').pop() : cleanModel;
+    if (callableModel === 'deepseek-chat' || callableModel === 'deepseek') {
+      callableModel = 'deepseek-v4-flash:free';
+    }
     return {
       provider: 'thk',
       apiKey,
@@ -170,9 +183,13 @@ export async function callExternalLlm({ config, message, history = [], context =
     completionsUrl = `${cleanBase}/v1/chat/completions`;
   }
 
-  const callableModel = (provider === 'thk' || completionsUrl.includes('tokenharbor.ai')) && (model || '').includes('/')
+  let callableModel = (provider === 'thk' || completionsUrl.includes('tokenharbor.ai')) && (model || '').includes('/')
     ? model.split('/').pop()
-    : (model || 'gpt-4o-mini');
+    : (model || 'deepseek-v4-flash:free');
+
+  if (callableModel === 'deepseek-chat' || callableModel === 'deepseek') {
+    callableModel = 'deepseek-v4-flash:free';
+  }
 
   const requestPayload = {
     method: 'POST',
@@ -222,6 +239,6 @@ export function thkDeepseekConfig() {
     provider: 'thk',
     apiKey: envValue('THK_API_KEY', DEFAULT_THK_KEY),
     baseUrl: envValue('THK_BASE_URL', DEFAULT_THK_BASE),
-    model: 'deepseek-chat'
+    model: envValue('THK_MODEL', 'deepseek-v4-flash:free')
   };
 }

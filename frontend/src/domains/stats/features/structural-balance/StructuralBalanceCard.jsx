@@ -142,7 +142,7 @@ export default function StructuralBalanceCard({ S, nav }) {
           title={isFa ? 'باز کردن صفحه تعادل ساختاری' : t('Open')}
         >
           <span className="sr-only">{t('Open')}</span>
-          <Icon name="chevronRight" />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
         </button>
       </div>
 

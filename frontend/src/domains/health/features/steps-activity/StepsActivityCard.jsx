@@ -83,7 +83,7 @@ export default function StepsActivityCard({
           title={isFa ? 'مشاهده جزئیات تحرک' : 'View mobility details'}
           aria-label={isFa ? 'مشاهده جزئیات تحرک' : 'View mobility details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

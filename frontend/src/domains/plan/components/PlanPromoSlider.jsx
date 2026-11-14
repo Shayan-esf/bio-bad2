@@ -127,9 +127,9 @@ export default function PlanPromoSlider({
     if (Math.abs(delta) > 40) {
       // In RTL: swipe right (delta > 0) goes next, swipe left (delta < 0) goes prev
       if (delta > 0) {
-        prevSlide()
-      } else {
         nextSlide()
+      } else {
+        prevSlide()
       }
     }
   }
@@ -223,24 +223,27 @@ export default function PlanPromoSlider({
               </button>
             )}
 
-            {/* Navigation Arrows (discreet on desktop) */}
+            {/* Navigation Arrows (discreet on desktop).
+                The row keeps the page direction instead of forcing LTR: the reading direction runs
+                right to left, so the first button sits at the right and "previous" points right,
+                while "next" sits at the left and points left. */}
             {activeSlides.length > 1 && (
-              <div className="hidden sm:flex items-center gap-1" dir="ltr">
-                <button
-                  type="button"
-                  onClick={nextSlide}
-                  className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white transition-all backdrop-blur-xs cursor-pointer"
-                  aria-label="بنر بعدی"
-                  title="بنر بعدی"
-                >
-                  <Icon name="chevronRight" size={14} />
-                </button>
+              <div className="hidden sm:flex items-center gap-1">
                 <button
                   type="button"
                   onClick={prevSlide}
                   className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white transition-all backdrop-blur-xs cursor-pointer"
                   aria-label="بنر قبلی"
                   title="بنر قبلی"
+                >
+                  <Icon name="chevronRight" size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={nextSlide}
+                  className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white transition-all backdrop-blur-xs cursor-pointer"
+                  aria-label="بنر بعدی"
+                  title="بنر بعدی"
                 >
                   <Icon name="chevronLeft" size={14} />
                 </button>

@@ -107,7 +107,7 @@ export default function ProgressionChartCard({
                       className="text-blue-600 dark:text-blue-400 font-bold hover:underline cursor-pointer bg-transparent border-0 inline-flex items-center gap-1"
                     >
                       <span>{isFa ? 'مشاهده تاریخچه کامل' : 'Full history'}</span>
-                      <Icon name="chevronRight" style={{ fontSize: 11 }} />
+                      <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
                     </button>
                   </div>
                 </div>

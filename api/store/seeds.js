@@ -755,8 +755,18 @@ const ARTICLE_SEED = [
 ];
 
 const AI_CONFIG_SEED = {
-  activeProvider: 'gemini',
+  activeProvider: 'gonka',
   providers: {
+    gonka: {
+      key: envValue('GONKA_API_KEY', 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972'),
+      baseUrl: envValue('GONKA_BASE_URL', 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka'),
+      model: 'deepseek-ai/DeepSeek-V4-Flash-0731',
+    },
+    thk: {
+      key: envValue('THK_API_KEY', 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY'),
+      baseUrl: 'https://tokenharbor.ai/v1',
+      model: 'deepseek-v4-flash:free',
+    },
     gemini: {
       key: envValue('GEMINI_API_KEY', 'sk-96937840db2cb11f-lr26wh-c1077fbd'),
       baseUrl: envValue('GEMINI_BASE_URL', 'http://127.0.0.1:30128/v1'),
@@ -775,11 +785,6 @@ const AI_CONFIG_SEED = {
     deepseek: {
       key: envValue('DEEPSEEK_API_KEY', ''),
       baseUrl: 'https://api.deepseek.com/v1',
-      model: 'deepseek-chat',
-    },
-    thk: {
-      key: envValue('THK_API_KEY', 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY'),
-      baseUrl: 'https://tokenharbor.ai/v1',
       model: 'deepseek-chat',
     },
     gonka: {
@@ -807,8 +812,8 @@ const AI_CONFIG_SEED = {
   userAccessRules: {
     betaMode: true,
     tierProviders: {
-      basic: 'gemini',
-      plus: 'thk',
+      basic: 'gonka',
+      plus: 'gonka',
       premium: 'gonka'
     },
     specialUsers: [

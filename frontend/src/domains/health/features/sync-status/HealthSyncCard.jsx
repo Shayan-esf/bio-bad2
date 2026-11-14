@@ -135,7 +135,7 @@ export default function HealthSyncCard({
           title={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
           aria-label={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
         >
-          <Icon name="chevronRight" size={13} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
         </button>
       </div>
 

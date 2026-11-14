@@ -270,6 +270,7 @@ export default function BodyMetabolismChartsWidget({
     fiber: { pct: 5, g: 25 },
   },
   isFa = true,
+  flat = false,
 }) {
   const [tooltipCard, setTooltipCard] = useState(null)
 
@@ -291,11 +292,11 @@ export default function BodyMetabolismChartsWidget({
   ]
 
   return (
-    <div className="w-full space-y-4 mb-6">
+    <div className={`w-full space-y-4 ${flat ? 'mb-0' : 'mb-6'}`}>
       {/* 1. Desktop Row 1: Two Circular Donut Cards Side-by-Side (2 per row on desktop) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Card A: ترکیب بدن (LBM) */}
-        <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between relative overflow-hidden transition-all hover:shadow-sm">
+        <div className={flat ? 'p-4 sm:p-5 rounded-3xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between relative overflow-hidden' : 'p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between relative overflow-hidden transition-all hover:shadow-sm'}>
           {/* Header */}
           <div className="flex items-center justify-between mb-2">
             <h4 className="text-[13.5px] font-black text-[var(--label)] m-0 flex items-center gap-2">
@@ -366,7 +367,7 @@ export default function BodyMetabolismChartsWidget({
         </div>
 
         {/* Card B: توزیع ماکروها (بر اساس هدف) */}
-        <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between relative overflow-hidden transition-all hover:shadow-sm">
+        <div className={flat ? 'p-4 sm:p-5 rounded-3xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between relative overflow-hidden' : 'p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs flex flex-col justify-between relative overflow-hidden transition-all hover:shadow-sm'}>
           {/* Header */}
           <div className="flex items-center justify-between mb-2">
             <h4 className="text-[13.5px] font-black text-[var(--label)] m-0 flex items-center gap-2">
@@ -448,7 +449,7 @@ export default function BodyMetabolismChartsWidget({
       </div>
 
       {/* 2. Desktop Row 2: Full-Width Card for Metabolism Bar Chart & Energy Balance */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs relative overflow-hidden transition-all hover:shadow-sm">
+      <div className={flat ? 'p-4 sm:p-5 rounded-3xl bg-[var(--surface-2)] border border-[var(--sep)] relative overflow-hidden' : 'p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs relative overflow-hidden transition-all hover:shadow-sm'}>
         {/* Header */}
         <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-[var(--sep)]">
           <div className="flex items-center gap-2">

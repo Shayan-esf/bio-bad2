@@ -33,7 +33,7 @@ export default function FatBurnAssistantCard({ data }) {
           className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
         >
           <span>{isFa ? 'گفتگو با مربی' : 'Ask Coach'}</span>
-          <Icon name="chevronRight" size={12} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
         </button>
       </div>
 

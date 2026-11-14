@@ -112,7 +112,7 @@ export default function MenstrualCycleCard({
           title={isFa ? 'مشاهده جزئیات چرخه' : 'View cycle details'}
           aria-label={isFa ? 'مشاهده جزئیات چرخه' : 'View cycle details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

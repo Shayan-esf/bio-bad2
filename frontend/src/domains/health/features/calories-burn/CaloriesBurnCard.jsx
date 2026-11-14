@@ -81,7 +81,7 @@ export default function CaloriesBurnCard({
           title={isFa ? 'مشاهده جزئیات مصرف انرژی' : 'View energy details'}
           aria-label={isFa ? 'مشاهده جزئیات مصرف انرژی' : 'View energy details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

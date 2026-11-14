@@ -112,7 +112,7 @@ export default function DietRegimenTodayCard({ S, todayISO }) {
               className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title={isFa ? 'مشاهده جزئیات رژیم' : 'View diet details'}
             >
-              <Icon name="chevronRight" style={{ fontSize: 13 }} />
+              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
             </button>
           </div>
         </div>

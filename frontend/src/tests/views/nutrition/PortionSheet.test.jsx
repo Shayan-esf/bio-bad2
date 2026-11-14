@@ -3,6 +3,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PortionSheet from '@domains/nutrition/flows/PortionSheet.jsx'
+import HIGH_PROTEIN_FOODS from '@domains/nutrition/features/calories/high_protein_foods.json'
 
 const GHEIMEH = {
   id: 'gheimeh',
@@ -80,6 +81,22 @@ describe('PortionSheet', () => {
     const r = await render(GHORMEH_SABZI)
     container = r.container
     expect(container.querySelector('img')).not.toBeNull()
+    r.root.unmount()
+  })
+
+  // The reported bug: this catalogue entry pointed at an Unsplash photo of a barber cutting hair,
+  // and the sheet drew it as a full-width header over the peanuts. A food whose photo nobody has
+  // verified now carries no `image` at all, so the emoji header is what the user sees.
+  it('shows the emoji header for a catalogue food with no verified photo', async () => {
+    const peanuts = HIGH_PROTEIN_FOODS.find(food => food.id === 'hp_peanuts')
+    expect(peanuts).toBeTruthy()
+    expect(peanuts.image).toBeUndefined()
+
+    const r = await render(peanuts)
+    container = r.container
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.textContent).toContain('بادام زمینی بوداده')
+    expect(container.textContent).toContain('🥜')
     r.root.unmount()
   })
 

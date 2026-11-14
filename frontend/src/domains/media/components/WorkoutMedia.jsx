@@ -322,6 +322,7 @@ export function WorkoutMediaViewer({ w, index = 0, close }) {
     setAsking(false)
     if (removed && at >= list.length - 1) setI(Math.max(0, at - 1))
   }
+  const rtl = typeof document !== 'undefined' && document.documentElement?.dir === 'rtl'
   // Tab stays inside the viewer (it covers the whole screen, and the page behind is not there to
   // reach); left and right step through the list — mirrored where the language reads right to
   // left, as the arrows on screen are. A video's own controls keep the arrows while focused.
@@ -337,7 +338,6 @@ export function WorkoutMediaViewer({ w, index = 0, close }) {
     }
     if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || list.length < 2 || asking) return
     if (e.target?.tagName === 'VIDEO' || e.target?.tagName === 'INPUT') return
-    const rtl = document.documentElement.dir === 'rtl'
     e.preventDefault()
     go((e.key === 'ArrowRight') !== rtl ? 1 : -1)
   }
@@ -358,8 +358,8 @@ export function WorkoutMediaViewer({ w, index = 0, close }) {
       </div>
     </div>}
     {list.length > 1 && !asking && <div className="mviewer-nav">
-      <button type="button" className="iconbtn" aria-label={t('Previous')} onClick={() => go(-1)}><Icon name="chevronLeft" /></button>
-      <button type="button" className="iconbtn" aria-label={t('Next')} onClick={() => go(1)}><Icon name="chevronRight" /></button>
+      <button type="button" className="iconbtn" aria-label={t('Previous')} onClick={() => go(-1)}><Icon name={rtl ? 'chevronRight' : 'chevronLeft'} /></button>
+      <button type="button" className="iconbtn" aria-label={t('Next')} onClick={() => go(1)}><Icon name={rtl ? 'chevronLeft' : 'chevronRight'} /></button>
     </div>}
   </div>
 }

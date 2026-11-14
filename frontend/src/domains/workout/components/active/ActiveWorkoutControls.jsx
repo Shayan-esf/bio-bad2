@@ -46,7 +46,7 @@ export default function ActiveWorkoutControls({
           onClick={() => navigateUnit(-1)}
           aria-label={t('Prev')}
         >
-          <Icon name={document.documentElement.dir === 'rtl' ? 'chevronLeft' : 'chevronRight'} />
+          <Icon name={document.documentElement?.dir === 'rtl' ? 'chevronRight' : 'chevronLeft'} />
           <span>{t('Prev')}</span>
         </button>
 
@@ -65,7 +65,7 @@ export default function ActiveWorkoutControls({
           aria-label={t('Next')}
         >
           <span>{t('Next')}</span>
-          <Icon name={document.documentElement.dir === 'rtl' ? 'chevronRight' : 'chevronLeft'} />
+          <Icon name={document.documentElement?.dir === 'rtl' ? 'chevronLeft' : 'chevronRight'} />
         </button>
       </div>
     )}

@@ -104,7 +104,7 @@ export default function HrvRecoveryCard({
           title={isFa ? 'مشاهده جزئیات ریکاوری عصبی' : 'View HRV details'}
           aria-label={isFa ? 'مشاهده جزئیات ریکاوری عصبی' : 'View HRV details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

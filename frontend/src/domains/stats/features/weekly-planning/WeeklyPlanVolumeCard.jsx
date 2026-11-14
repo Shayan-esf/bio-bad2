@@ -96,7 +96,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
           type="button"
         >
           <span className="sr-only">{t('Plan')}</span>
-          <Icon name="chevronRight" />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
         </button>
       </div>
 

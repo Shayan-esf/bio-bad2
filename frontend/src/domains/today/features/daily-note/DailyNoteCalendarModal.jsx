@@ -233,7 +233,7 @@ export default function DailyNoteCalendarModal({
             className="w-8 h-8 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-black/5 dark:border-white/5 flex items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer active:scale-95 transition-all shrink-0"
             title={isFa ? 'ماه قبل' : 'Previous Month'}
           >
-            <Icon name="chevronLeft" style={{ fontSize: 14 }} />
+            <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 14 }} />
           </button>
 
           <span className="text-sm font-black text-[var(--label)] select-none">
@@ -255,7 +255,7 @@ export default function DailyNoteCalendarModal({
               className="w-8 h-8 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-black/5 dark:border-white/5 flex items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer active:scale-95 transition-all shrink-0"
               title={isFa ? 'ماه بعد' : 'Next Month'}
             >
-              <Icon name="chevronRight" style={{ fontSize: 14 }} />
+              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 14 }} />
             </button>
           </div>
         </div>

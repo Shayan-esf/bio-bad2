@@ -54,7 +54,7 @@ export default function CalorieCounterView() {
   } = useCalorieCounter({})
 
   return (
-    <div className="narrow pb-28 select-none" style={{ direction: 'rtl' }}>
+    <div className="narrow px-2 pb-28 select-none" style={{ direction: 'rtl' }}>
       <CalorieCounterHeader
         nav={nav}
         setShowShareDialog={setShowShareDialog}

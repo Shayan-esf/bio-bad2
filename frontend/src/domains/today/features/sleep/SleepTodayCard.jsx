@@ -92,7 +92,7 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
           title={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
           aria-label={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

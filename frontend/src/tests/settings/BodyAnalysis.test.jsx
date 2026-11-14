@@ -101,9 +101,16 @@ describe('Body Analysis Engine, BioTitan Mascot & Reference Widgets', () => {
       expect(container.textContent).toContain('درصد چربی بدن (BFP)')
       expect(container.textContent).toContain('شاخص توده بدنی (BMI)')
 
-      // Dual Tables
-      expect(container.textContent).toContain('جدول دسته‌بندی درصد چربی بدن')
-      expect(container.textContent).toContain('جدول دسته‌بندی شاخص توده بدنی (BMI)')
+      // Reference tables live behind the "جدول رفرنس" toggle
+      expect(container.textContent).not.toContain('دسته‌بندی فیزیولوژیک')
+      const tableButtons = [...container.querySelectorAll('button')].filter(b =>
+        b.textContent.includes('جدول رفرنس')
+      )
+      expect(tableButtons.length).toBe(2)
+      await act(async () => { tableButtons.forEach(b => b.click()) })
+
+      expect(container.textContent).toContain('دسته‌بندی فیزیولوژیک')
+      expect(container.textContent).toContain('دسته‌بندی توده وزنی')
       expect(container.textContent).toContain('ورزشکار')
       expect(container.textContent).toContain('وزن سالم')
 
@@ -132,7 +139,7 @@ describe('Body Analysis Engine, BioTitan Mascot & Reference Widgets', () => {
 
       // 3 Cards
       expect(container.textContent).toContain('ترکیب بدن (LBM)')
-      expect(container.textContent).toContain('متابولیسم (کالری / روز)')
+      expect(container.textContent).toContain('متابولیسم و تراز مصرف انرژی (کالری / روز)')
       expect(container.textContent).toContain('توزیع ماکروها (بر اساس هدف)')
 
       // Metabolism Bar Labels
@@ -145,7 +152,7 @@ describe('Body Analysis Engine, BioTitan Mascot & Reference Widgets', () => {
   })
 
   describe('Full BodyAnalysisReportCard component integration', () => {
-    it('renders header, mascot, dual gauges & tables, metabolism charts and recommendations', async () => {
+    it('keeps the companion, headline numbers and details on one card surface', async () => {
       const root = createRoot(container)
       const fakeS = {
         profile: {
@@ -171,22 +178,33 @@ describe('Body Analysis Engine, BioTitan Mascot & Reference Widgets', () => {
         )
       })
 
-      // Header & Notice
-      expect(container.textContent).toContain('کارنامه آنالیز جامع بدن و متابولیسم')
-      expect(container.textContent).toContain('رایگان')
-      expect(container.textContent).toContain('این آنالیز هر ۳ هفته یک‌بار بر اساس رکوردهای جدید به‌روزرسانی می‌شود')
+      // One card, one header
+      expect(container.querySelectorAll('section.card').length).toBe(1)
+      expect(container.textContent).toContain('کارنامه فیزیولوژی و متابولیسم')
+      expect(container.textContent).toContain('به‌روزرسانی\u200cشده با آخرین وزن')
 
-      // Mascot
+      // The companion is embedded, not a card of its own
       expect(container.textContent).toContain('تایتان بیومتریک')
+      expect(container.querySelectorAll('section[data-state]').length).toBe(1)
+      expect(container.querySelector('section[data-state]').className).not.toContain('border-[var(--sep)]')
 
-      // Widgets 1 & 2
-      expect(container.textContent).toContain('جدول دسته‌بندی درصد چربی بدن')
-      expect(container.textContent).toContain('ترکیب بدن (LBM)')
-      expect(container.textContent).toContain('متابولیسم (کالری / روز)')
-
-      // Personalized Recommendations
-      expect(container.textContent).toContain('توصیه‌های اختصاصی شما')
+      // Headline numbers read as rows on the card, not as nested tiles
+      expect(container.textContent).toContain('کالری هدف روزانه')
+      expect(container.textContent).toContain('جرم بدون چربی (LBM)')
       expect(container.textContent).toContain('آب مورد نیاز روزانه')
+      expect(container.textContent).toContain('پیش‌بینی زمان رسیدن به هدف')
+
+      // Detail widgets stay collapsed until the single disclosure is opened
+      expect(container.textContent).not.toContain('شاخص توده بدنی (BMI)')
+      const toggle = [...container.querySelectorAll('button')].find(b =>
+        b.textContent.includes('مشاهده جزئیات و تحلیل متابولیسم')
+      )
+      expect(toggle).toBeTruthy()
+      await act(async () => { toggle.click() })
+
+      expect(container.textContent).toContain('درصد چربی بدن (BFP)')
+      expect(container.textContent).toContain('ترکیب بدن (LBM)')
+      expect(container.textContent).toContain('متابولیسم و تراز مصرف انرژی (کالری / روز)')
 
       root.unmount()
     })
@@ -207,8 +225,8 @@ describe('Body Analysis Engine, BioTitan Mascot & Reference Widgets', () => {
         )
       })
 
-      expect(container.textContent).toContain('هنوز اطلاعات فیزیکی شما ثبت نشده است')
-      expect(container.textContent).toContain('تکمیل مشخصات و فعال‌سازی')
+      expect(container.textContent).toContain('هنوز اطلاعات فیزیکی شما ثبت\u200cنشده است')
+      expect(container.textContent).toContain('تکمیل مشخصات و فعال\u200cسازی')
       root.unmount()
     })
   })

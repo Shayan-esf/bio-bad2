@@ -77,7 +77,7 @@ export default function DailyNoteCard({ S, todayISO: iso }) {
           title={isFa ? 'مشاهده صفحه اختصاصی یادداشت و تاریخچه' : t('View full page')}
           aria-label={t('View details')}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

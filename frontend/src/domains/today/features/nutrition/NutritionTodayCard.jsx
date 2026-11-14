@@ -52,8 +52,8 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
           onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.99)' }}
           onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
         >
-          {/* Subtle Ambient Glow */}
-          <div className="pointer-events-none absolute -top-8 -end-8 w-28 h-28 bg-amber-500/10 dark:bg-amber-400/10 rounded-full blur-xl" />
+          {/* Subtle ambient glow — `card-decor` keeps it out of flow (see `.card>*` in index.css) */}
+          <div className="card-decor -top-8 -end-8 w-28 h-28 bg-amber-500/10 dark:bg-amber-400/10 rounded-full blur-xl" />
 
           <div className="relative z-10 flex flex-col gap-3">
             {/* Top Header Row */}
@@ -93,7 +93,7 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
                 title={isFa ? 'تنظیم اهداف تغذیه و مکمل‌ها' : t('Configure targets')}
                 aria-label={t('Configure targets')}
               >
-                <Icon name="chevronRight" style={{ fontSize: 13 }} />
+                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
               </button>
             </div>
 
@@ -181,7 +181,7 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
             title={isFa ? 'مشاهده صفحه اختصاصی تغذیه و مکمل‌ها' : t('View details')}
             aria-label={t('View details')}
           >
-            <Icon name="chevronRight" style={{ fontSize: 13 }} />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
           </button>
         </div>
 

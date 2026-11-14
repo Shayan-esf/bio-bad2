@@ -102,7 +102,7 @@ export default function BloodPressureCard({
           title={isFa ? 'مشاهده جزئیات فشار خون' : 'View blood pressure details'}
           aria-label={isFa ? 'مشاهده جزئیات فشار خون' : 'View blood pressure details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

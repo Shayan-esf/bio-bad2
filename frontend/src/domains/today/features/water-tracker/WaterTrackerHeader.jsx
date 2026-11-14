@@ -58,7 +58,7 @@ export default function WaterTrackerHeader({
         title={isFa ? 'مشاهده جزئیات هیدراتاسیون' : 'View hydration details'}
         aria-label="View hydration details"
       >
-        <Icon name={isFa ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 13 }} />
+        <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
       </button>
     </div>
   )

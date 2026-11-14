@@ -258,7 +258,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <p class="api-facts">
     <span>OpenAPI 3.1.0</span>
     <span>openGym v1.4.0</span>
-    <span>285 endpoints</span>
+    <span>316 endpoints</span>
     <span>AGPL-3.0-or-later</span>
   </p>
 
@@ -5759,6 +5759,100 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
 </details>
 
+<details class="ep" id="op-adminThirtyDayChallengeSubmissions">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/thirty-day-challenges/submissions</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach-created 30-day challenge packages awaiting review</span>
+  </summary>
+  <div class="ep-body">
+<p>The queue behind the console's «درخواست‌های مربیان» panel. Coach submissions live in <code>db.thirtyDayChallengeSubmissions</code> until an admin approves them; approval copies the submission into <code>db.thirtyDayChallenges</code>. <code>status</code> defaults to <code>pending</code>; <code>all</code> returns every state (pending, approved, rejected). Needs <code>thirty_day_challenges</code>/<code>view</code>.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">status</span>
+    <span class="p-type">&quot;pending&quot; | &quot;approved&quot; | &quot;rejected&quot; | &quot;all&quot;</span>
+    <span class="p-desc"><code>pending</code> (default), <code>approved</code>, <code>rejected</code>, or <code>all</code>.</span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Submissions in stored order (newest first).<span class="r-sig">{ ok: true, submissions: object[] }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminThirtyDayChallengeReview">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/thirty-day-challenges/submissions/review</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Approve or reject a coach challenge submission</span>
+  </summary>
+  <div class="ep-body">
+<p><code>action: approve</code> publishes the submission as a normal catalog card: the copy keeps the coach's GIF, cover, price and attribution, is active immediately, and appears in the challenge grid on the same tab and in the app. <code>action: reject</code> only records <code>adminNote</code> and changes the status — nothing is published. A submission can be reviewed once; a second call answers 409. Needs <code>thirty_day_challenges</code>/<code>edit</code>.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The <code>chsub_</code> id.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">action<em class="p-req" title="required">required</em></span>
+    <span class="p-type">&quot;approve&quot; | &quot;reject&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">note</span>
+    <span class="p-type">string <span class="p-hint">(&le; 300 chars)</span></span>
+    <span class="p-desc">Optional review note; shown to the coach on rejection.</span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc"><code>{ ok, submission }</code>, plus <code>challenge</code> when approved.<span class="r-sig">{ ok: true, submission: object, challenge: <a href="#schema-ThirtyDayChallenge">ThirtyDayChallenge</a> }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">Missing or unknown <code>action</code> (Persian message).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Unknown submission id (Persian message).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc">Already reviewed (Persian message).</span>
+  </div>
+    </div>
+  </div>
+</details>
+
 <details class="ep" id="op-adminCoachRoster">
   <summary>
     <span class="m get">GET</span>
@@ -6497,6 +6591,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-desc">Trimmed; empty after trimming is the 400.</span>
   </div>
   <div class="prow">
+    <span class="p-name">nameFa</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The Persian name the app shows first.</span>
+  </div>
+  <div class="prow">
     <span class="p-name">nameEn</span>
     <span class="p-type">string</span>
     <span class="p-desc"></span>
@@ -6507,9 +6606,19 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-desc"><code>description</code> is accepted as its other name.</span>
   </div>
   <div class="prow">
+    <span class="p-name">description</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Stored beside <code>about</code></span>
+  </div>
+  <div class="prow">
     <span class="p-name">level</span>
     <span class="p-type">string <span class="p-hint">(default &quot;intermediate&quot;)</span></span>
-    <span class="p-desc">Lowercased as stored.</span>
+    <span class="p-desc">Lowercased as stored; kept on an update when omitted.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">difficulty</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;intermediate&quot;)</span></span>
+    <span class="p-desc">Lowercased; the badge the starter chooser shows. Kept on an update when omitted.</span>
   </div>
   <div class="prow">
     <span class="p-name">goal</span>
@@ -6520,6 +6629,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">days</span>
     <span class="p-type">integer</span>
     <span class="p-desc">Falls back in order: what was sent, the length of <code>schedule</code>, the length of <code>routines</code>, then 3.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">daysPerWeek</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">What was sent, else the stored value, else the session count, else 3.</span>
   </div>
   <div class="prow">
     <span class="p-name">routines</span>
@@ -6544,7 +6658,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow">
     <span class="p-name">routines[].ex</span>
     <span class="p-type">object[]</span>
-    <span class="p-desc">The movements. An entry with no <code>id</code> is dropped, and the numbers are clamped — at least one set, at least one rep, zero weight and 60 seconds rest when they are not numbers.</span>
+    <span class="p-desc">The movements, stored under <code>ex</code> whichever of <code>ex</code>/<code>exercises</code> was sent. An entry with no <code>id</code> is dropped, and the numbers are clamped — at least one set, at least one rep, zero weight and 60 seconds rest when they are not numbers.</span>
   </div>
   <div class="prow">
     <span class="p-name">routines[].ex[].id<em class="p-req" title="required">required</em></span>
@@ -6580,6 +6694,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">tags</span>
     <span class="p-type">string[]</span>
     <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">published</span>
+    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-desc">Whether the plan is on the public list. Omitted keeps the previous value on an update and publishes a new plan; <code>false</code> makes it a private draft only this admin console sees. <code>POST /api/admin/system-routines/status</code> flips it without resending the plan.</span>
   </div>
 </div>
     <p class="ep-h">Responses</p>
@@ -6639,6 +6758,552 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow rrow">
     <span class="r-code s4">403</span>
     <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminSystemRoutineStatus">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/system-routines/status</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Publish or withdraw a system routine</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>routines</code>/<code>edit</code>. Flips the one flag the public list filters on, without resending the plan: <code>published: false</code> withdraws it from <code>GET /api/system-routines</code> (it stays in this console's list as a private draft), anything else publishes it. An unknown id answers 404, unlike delete.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">published</span>
+    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-desc">Omitted counts as publishing.</span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The plan with its new flag.<span class="r-sig">{ ok: true, systemRoutine: <a href="#schema-SystemRoutine">SystemRoutine</a> }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No plan with that id.<span class="r-sig"><code>{&quot;error&quot;:&quot;برنامه یافت نشد&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminProgramBundles">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/program-bundles</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">List the bundles, drafts included</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>bundles</code>/<code>view</code> — and <code>routines</code> in the permission list is accepted as the same thing, so the exercise manager sees this tab too. The whole store, published and draft, newest first.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The whole shelf.<span class="r-sig">{ ok: true, bundles: <a href="#schema-ProgramBundle">ProgramBundle</a>[] }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminProgramBundleSave">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/program-bundles</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Create or update a bundle</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>bundles</code>/<code>edit</code>. A whole-record write: the snapshot is rebuilt from what is sent, <code>createdAt</code> and <code>createdBy</code> survive an update and the update stamps <code>updatedAt</code>. A sent <code>id</code> must already exist (404 otherwise); omitting it creates one as <code>bundle_</code> plus 8 hex characters. <code>published</code> omitted keeps the previous value on an update and publishes a new bundle. The three payloads are the required content — no title, no workout day, no nutrition target and no supplement item each fail with their own 400, in that order.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Omit to create — then <code>bundle_</code> plus 8 hex characters.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">title<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Trimmed</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">subtitle</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">badge</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;پکیج جامع ادمین&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">category</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;hypertrophy&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">level</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;متوسط&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">duration</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;۸ هفته&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">icon</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;rocket&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">color</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;from-blue-600 to-indigo-600&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout<em class="p-req" title="required">required</em></span>
+    <span class="p-type">object</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.splitTitle</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.daysCount</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Defaults to the length of <code>data</code>.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.desc</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc">The copied workout days; an empty array is the 400.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data[].dayId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Defaults to <code>d_</code> plus the index.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data[].title</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;جلسه N&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data[].targetMuscles</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data[].exercises</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition<em class="p-req" title="required">required</em></span>
+    <span class="p-type">object</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.title</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.targetKcal</span>
+    <span class="p-type">number</span>
+    <span class="p-desc">Zero is the 400.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.proteinG</span>
+    <span class="p-type">number</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.carbsG</span>
+    <span class="p-type">number</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.fatG</span>
+    <span class="p-type">number</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.desc</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements<em class="p-req" title="required">required</em></span>
+    <span class="p-type">object</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.title</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc">An empty array is the 400. Nameless entries are dropped.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items[].name</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items[].dosage</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items[].timing</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items[].method</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sourceRoutineId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sourceDietId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sourceStackId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">published</span>
+    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The bundle as stored.<span class="r-sig">{ ok: true, bundle: <a href="#schema-ProgramBundle">ProgramBundle</a> }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">A missing body, title, workout day, nutrition target or supplement item.<span class="r-sig"><code>{&quot;error&quot;:&quot;عنوان پکیج الزامی است&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">The sent id is not on the shelf.<span class="r-sig"><code>{&quot;error&quot;:&quot;پکیج یافت نشد&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminProgramBundleStatus">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/program-bundles/status</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Publish or withdraw a bundle</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>bundles</code>/<code>edit</code>. Flips <code>published</code> without resending the bundle; an unknown id answers 404.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">published</span>
+    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-desc">Omitted counts as publishing.</span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The bundle with its new flag.<span class="r-sig">{ ok: true, bundle: <a href="#schema-ProgramBundle">ProgramBundle</a> }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No bundle with that id.<span class="r-sig"><code>{&quot;error&quot;:&quot;پکیج یافت نشد&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminProgramBundleDelete">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/program-bundles/delete</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Delete a bundle</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>bundles</code>/<code>delete</code>. An id that is not on the shelf removes nothing and still answers ok. Bundles already applied to a trainee are snapshots on that dossier, so a delete does not change anyone's current plan.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The shelf without that id.<span class="r-sig"><a href="#schema-Ok">Ok</a></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">No id, or only spaces (Persian message).<span class="r-sig"><code>{&quot;error&quot;:&quot;شناسه پکیج الزامی است&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminSupplementStacks">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/supplement-stacks</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">List the stacks, drafts included</span>
+  </summary>
+  <div class="ep-body">
+<p>The whole file, published and draft, in stored order. Needs an admin, not a particular section permission — the tab's writes are the gated part.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The whole bank.<span class="r-sig">{ ok: true, stacks: <a href="#schema-SupplementStack">SupplementStack</a>[], totalCount: integer }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s5">500</span>
+    <span class="p-desc">The seeding write or the read threw.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminSupplementStackSave">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/supplement-stacks</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Create or update a supplement stack</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>program_bank</code>/<code>edit</code>. The stack is <code>body.stack</code>, or the whole body when there is no <code>stack</code> key — so anything else at the top level is spread into the stored record verbatim. The store sets <code>id</code> (<code>stack_</code> plus the epoch when not sent), trims <code>name</code> (defaulting to «استک مکمل عمومی جدید»), <code>desc</code> and <code>target</code>, stamps <code>updatedAt</code> and keeps <code>createdAt</code>, and defaults <code>published</code> to true — so an omitted flag publishes, unlike a routine save where omission keeps the old value. Supplement rows are trimmed and nameless ones dropped. A matching id is replaced in place; a new one is unshifted to the head.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">stack</span>
+    <span class="p-type"><a href="#schema-SupplementStack">SupplementStack</a></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">published</span>
+    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">name</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">desc</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">target</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements[].name</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements[].dosage</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements[].timing</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements[].method</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The stack as stored, and the whole bank after the write.<span class="r-sig">{ ok: true, stack: <a href="#schema-SupplementStack">SupplementStack</a>, stacks: <a href="#schema-SupplementStack">SupplementStack</a>[] }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">No body, or a body that is not a JSON object.<span class="r-sig"><code>{&quot;error&quot;:&quot;body required&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s5">500</span>
+    <span class="p-desc">The store refused the record or the write failed; the message is English and reaches the caller.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminSupplementStackDelete">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/supplement-stacks/delete</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Delete a supplement stack</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>program_bank</code>/<code>delete</code>. Removes every record with that id and answers with the bank that remains; an id that matches nothing still answers ok. Deleting the last stack writes an empty list, which the next read turns back into the shipped five — the bank can be replaced but not emptied.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The bank after the filter, whether or not anything matched.<span class="r-sig">{ ok: true, stacks: <a href="#schema-SupplementStack">SupplementStack</a>[] }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">No id (message is English here).<span class="r-sig"><code>{&quot;error&quot;:&quot;id required&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s5">500</span>
+    <span class="p-desc">The write failed.</span>
   </div>
     </div>
   </div>
@@ -7292,6 +7957,97 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
 </details>
 
+<details class="ep" id="op-adminAiCircuitReset">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/ai/circuit-reset</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Reset the assistant circuit breaker</span>
+  </summary>
+  <div class="ep-body">
+<p>Clears the open-circuit state one provider or all of them, so the assistant starts trying that provider again immediately instead of waiting out its cool-down. Nothing is stored — the breaker is in-process state, so a restart clears it too — and the answer is the metrics read back right after the reset.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">provider</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;all&quot;)</span></span>
+    <span class="p-desc">A provider id</span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The breaker metrics after the reset.<span class="r-sig">{ ok: true, provider: string, circuitBreaker: object }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminAiSandbox">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/ai/sandbox</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Run a prompt through the AI pipeline without spending a user's quota</span>
+  </summary>
+  <div class="ep-body">
+<p>The sandbox behind the admin AI tab: one prompt is sent to the configured provider as if a user of <code>simulatedTier</code> had written it, and the guardrail checks run on the way in. A forbidden-substance keyword raises an <code>anti_doping</code> warning and clinical wording a <code>medical_disclaimer</code> notice; both are returned, neither blocks the call. The tier's own limits are reported rather than enforced — <code>tierQuotaRemaining</code> is the cap minus this one message. Nothing is stored and no user quota moves. Every outcome is <code>200</code>: a provider that refuses or a fetch that throws comes back as a simulated reply with the reason inside it, so read <code>reply</code>, not the status.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">prompt<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Trimmed; empty is the 400.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">simulatedTier</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;basic&quot;)</span></span>
+    <span class="p-desc">A key into the stored tier limits.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">provider</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Defaults to the stored active provider</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">temperature</span>
+    <span class="p-type">number</span>
+    <span class="p-desc">Defaults to the stored value</span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The reply, its latency, token estimate and any guardrail alerts.<span class="r-sig">{ ok: true, reply: string, latencyMs: integer, tokens: object, simulatedTier: string, modelUsed: string, guardrailAlerts: object[], tierQuotaRemaining: integer }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">No prompt, or only spaces (Persian message).<span class="r-sig"><code>{&quot;error&quot;:&quot;متن پرامپت نمی‌تواند خالی باشد&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
 <details class="ep" id="op-adminSubscriptionCodes">
   <summary>
     <span class="m get">GET</span>
@@ -7865,7 +8621,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">List the exercise library</span>
   </summary>
   <div class="ep-body">
-<p>The whole <code>db.exercises</code> array plus its length, in stored order — the newest first, because both write paths <code>unshift</code>. Any admin role may read; no section permission is asked for. This is the same array <code>GET /api/exercises</code> hands to every client, so an admin's edit is live for all users immediately, and <code>totalCount</code> is the number the exercise picker shows. A store that has never been written answers <code>{ exercises: [], totalCount: 0 }</code>.</p>
+<p>The whole <code>db.exercises</code> array plus its length, in stored order — the newest first, because both write paths <code>unshift</code>. Any admin role may read; no section permission is asked for. This is the same array <code>GET /api/exercises</code> hands to every client, so an admin's edit is live for all users immediately, and <code>totalCount</code> is the number the exercise picker shows. A store that has never been written answers <code>{ exercises: [], totalCount: 0 }</code>. <code>coachExercises</code> carries the movements coaches created in their own bank (<code>S.trainer.bank</code>, records of kind <code>exercise</code>), gathered from every profile with a state file and normalised to the catalogue's field names. They are listed read-only — the record belongs to the coach's synced document — and <code>coachCatalog</code> is the per-coach count the filter offers. Body-part ids are mapped onto the central catalogue's (<code>arms</code> → <code>upper arms</code>, <code>legs</code> → <code>upper legs</code>, <code>core</code> → <code>waist</code>) so one filter matches both sources.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
 
 
@@ -7873,7 +8629,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <div class="ptab">
   <div class="prow rrow">
     <span class="r-code s2">200</span>
-    <span class="p-desc">The library.<span class="r-sig">{ exercises: <a href="#schema-Exercise">Exercise</a>[], totalCount: integer }</span></span>
+    <span class="p-desc">The library.<span class="r-sig">{ exercises: <a href="#schema-Exercise">Exercise</a>[], totalCount: integer, coachExercises: object[], coachCatalog: object[] }</span></span>
   </div>
   <div class="prow rrow">
     <span class="r-code s4">401</span>
@@ -8955,7 +9711,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">The same template library the app reads</span>
   </summary>
   <div class="ep-body">
-<p>Byte for byte the payload of <code>GET /api/diet/templates</code> — one <code>loadDietTemplates()</code> call, the same defaults, the same lazy seeding, the same <code>totalCount</code>. The only difference is who may ask: this one wants <code>admin</code> true on the record, and because both exist, an admin screen and a member screen can disagree about what failed. A 403 here is a 200 there.</p>
+<p>The library as <code>GET /api/diet/templates</code> would load it — one <code>loadDietTemplates()</code> call, the same defaults, the same lazy seeding — but without its published filter: drafts are here too, which is the one difference the payload has, along with who may ask. This one wants <code>admin</code> true on the record, and because both exist, an admin screen and a member screen can disagree about what failed. A 403 here is a 200 there.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
 
 
@@ -8989,7 +9745,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">Create or replace one shared diet template</span>
   </summary>
   <div class="ep-body">
-<p>The template is <code>body.template</code>, or the whole body when there is no <code>template</code> key — the same fallback the plan route uses, with the same consequence: anything else sitting at the top level of the body becomes a field of the stored record. Five keys are set by the store and the rest are spread through untouched: - <code>id</code> — the trimmed string form of what was sent, or <code>tmpl_</code> plus the epoch in milliseconds when the body gives none. Trimming is where the sharp edge is: an <code>id</code> of only whitespace is truthy, so it becomes the empty string rather than a fresh id. That record is saved, served to every user, and replaced by any later save that also sends a blank id — but it can never be deleted, because the delete route refuses an empty <code>id</code> with a <code>400</code>. - <code>title</code> — trimmed, or «رژیم عمومی جدید» when the body has none. A <code>0</code> or an empty string is falsy, so it gets the default too. - <code>updatedAt</code> — the full ISO timestamp of this call, always rewritten. Unlike a plan's date-only <code>updatedAt</code>, and unlike anything the body asked for. - <code>createdAt</code> — the body's value if it sent one, otherwise the same timestamp. Because this is a replace and not a merge, a save that omits <code>createdAt</code> resets it to now, and the template's real age disappears. - <code>meals</code> — the array as sent, or <code>[]</code> when it is missing or not an array. An array of anything is accepted; nothing inside it is checked.</p>
+<p>The template is <code>body.template</code>, or the whole body when there is no <code>template</code> key — the same fallback the plan route uses, with the same consequence: anything else sitting at the top level of the body becomes a field of the stored record. Five keys are set by the store and the rest are spread through untouched: - <code>id</code> — the trimmed string form of what was sent, or <code>tmpl_</code> plus the epoch in milliseconds when the body gives none. Trimming is where the sharp edge is: an <code>id</code> of only whitespace is truthy, so it becomes the empty string rather than a fresh id. That record is saved, served to every user, and replaced by any later save that also sends a blank id — but it can never be deleted, because the delete route refuses an empty <code>id</code> with a <code>400</code>. - <code>title</code> — trimmed, or «رژیم عمومی جدید» when the body has none. A <code>0</code> or an empty string is falsy, so it gets the default too. - <code>updatedAt</code> — the full ISO timestamp of this call, always rewritten. Unlike a plan's date-only <code>updatedAt</code>, and unlike anything the body asked for. - <code>createdAt</code> — the body's value if it sent one, otherwise the same timestamp. Because this is a replace and not a merge, a save that omits <code>createdAt</code> resets it to now, and the template's real age disappears. - <code>meals</code> — the array as sent, or <code>[]</code> when it is missing or not an array. An array of anything is accepted; nothing inside it is checked. - <code>published</code> — <code>true</code> unless the body sent exactly <code>false</code>. An update that omits it republishes a draft, since this is a replace.</p>
 <p>Everything else — <code>goal</code>, <code>goalLabel</code>, <code>level</code>, <code>targetCalories</code>, the three macro gram targets, <code>waterTargetLiters</code>, <code>generalNotes</code>, <code>author</code>, and any key the sender invents — is stored verbatim with no type check, so a <code>targetCalories</code> of <code>&quot;few&quot;</code> is served to every profile that reads the library. Keys the body omits are removed, since the stored entry is rebuilt from this body alone. Ordering: a save that matches an existing <code>id</code> replaces it in place; a new one is <code>unshift</code>ed to the front of the array, so creating a template moves it to the top of every list — including whatever the app picks as its first suggestion. The whole library is rewritten to <code>diet-templates.json</code> on every call. There is no audit entry, no per-user file involved, and no quota on how large the array grows.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
 
@@ -9183,6 +9939,484 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow rrow">
     <span class="r-code s4">404</span>
     <span class="p-desc">User not found</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminVideoCourseCatalog">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/video-courses</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The full video-course catalog, including hidden rows</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>video_courses</code>/<code>view</code>. Records are returned unredacted — the console edits them.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">All courses.<span class="r-sig">{ ok: true, courses: object[] }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminVideoCourseSave">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/video-courses/save</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Create or update a video course</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>video_courses</code>/<code>edit</code>. A creation publishes immediately (<code>active</code> unless exactly <code>false</code>). <code>sessions</code> is the stored lesson list: up to 60 entries, each needing a title; ids are kept when they match <code>vs_&lt;alnum&gt;</code> and minted otherwise. Session video URLs are stored as typed when they start with <code>http(s)://</code> or <code>/</code>.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Omit to create.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">title<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string <span class="p-hint">(&le; 150 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">subtitle</span>
+    <span class="p-type">string <span class="p-hint">(&le; 300 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">description</span>
+    <span class="p-type">string <span class="p-hint">(&le; 4000 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">badge</span>
+    <span class="p-type">string <span class="p-hint">(&le; 40 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">category</span>
+    <span class="p-type">string <span class="p-hint">(&le; 30 chars, default &quot;general&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">categoryLabel</span>
+    <span class="p-type">string <span class="p-hint">(&le; 60 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">level</span>
+    <span class="p-type">string <span class="p-hint">(&le; 60 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">coverImage</span>
+    <span class="p-type">string <span class="p-hint">(&le; 500 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">introVideoUrl</span>
+    <span class="p-type">string <span class="p-hint">(&le; 500 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">price</span>
+    <span class="p-type">integer <span class="p-hint">(0&ndash;)</span></span>
+    <span class="p-desc">0 means free.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">coachId</span>
+    <span class="p-type">string <span class="p-hint">(&le; 40 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">coachName</span>
+    <span class="p-type">string <span class="p-hint">(&le; 80 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">coachPhoto</span>
+    <span class="p-type">string <span class="p-hint">(&le; 500 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">accentColor</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;#8b5cf6&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">tags</span>
+    <span class="p-type">string[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">highlights</span>
+    <span class="p-type">string[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">faqs</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">faqs[].q</span>
+    <span class="p-type">string <span class="p-hint">(&le; 200 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">faqs[].a</span>
+    <span class="p-type">string <span class="p-hint">(&le; 1000 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sessions</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sessions[].id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sessions[].title</span>
+    <span class="p-type">string <span class="p-hint">(&le; 160 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sessions[].description</span>
+    <span class="p-type">string <span class="p-hint">(&le; 800 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sessions[].videoUrl</span>
+    <span class="p-type">string <span class="p-hint">(&le; 500 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sessions[].durationSec</span>
+    <span class="p-type">integer <span class="p-hint">(0&ndash;43200)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sessions[].isPreview</span>
+    <span class="p-type">boolean <span class="p-hint">(default false)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">active</span>
+    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The course as stored.<span class="r-sig">{ ok: true, course: object }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">No title.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">An <code>id</code> that is not in the catalog.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminVideoCourseStatus">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/video-courses/status</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Publish or hide a video course</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>video_courses</code>/<code>edit</code>. <code>active</code> is taken from the truthiness of the body.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">active</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The updated course.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No course with that id.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminVideoCourseDelete">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/video-courses/delete</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Delete a video course</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>video_courses</code>/<code>delete</code>.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Removed (idempotent).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminVideoCourseSubmissions">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/video-courses/submissions</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach-submitted courses waiting for a decision</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>video_courses</code>/<code>view</code>. <code>status</code> defaults to <code>pending</code>; <code>all</code> returns every row.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">status</span>
+    <span class="p-type">&quot;pending&quot; | &quot;approved&quot; | &quot;rejected&quot; | &quot;all&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Matching submissions.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminVideoCourseReview">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/video-courses/submissions/review</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Approve or reject a coach course</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>video_courses</code>/<code>edit</code>. Approval is the publish step: the submission is copied into <code>db.videoCourses</code> with the coach attribution and <code>sourceSubmissionId</code>, and the submission records <code>courseId</code>, the reviewer and the note. Only a <code>pending</code> row can be reviewed.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">action<em class="p-req" title="required">required</em></span>
+    <span class="p-type">&quot;approve&quot; | &quot;reject&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">note</span>
+    <span class="p-type">string <span class="p-hint">(&le; 300 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The reviewed submission (and the published course on approval).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">Unknown action.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No submission with that id.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc">Already reviewed.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminVideoCoursePurchases">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/video-courses/purchases</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Single-course purchase requests</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>video_courses</code>/<code>view</code>. <code>status</code> defaults to <code>pending</code>.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">status</span>
+    <span class="p-type">&quot;pending&quot; | &quot;approved&quot; | &quot;rejected&quot; | &quot;all&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Matching purchase rows.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminVideoCoursePurchaseReview">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/video-courses/purchases/review</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Approve or reject a course purchase</span>
+  </summary>
+  <div class="ep-body">
+<p>Needs <code>video_courses</code>/<code>edit</code>. Approval is the entitlement: the course detail endpoint then returns every session's URL to that user, and the course's <code>buyersCount</code> goes up by one.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">action<em class="p-req" title="required">required</em></span>
+    <span class="p-type">&quot;approve&quot; | &quot;reject&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">note</span>
+    <span class="p-type">string <span class="p-hint">(&le; 300 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The reviewed purchase.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">Unknown action.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No purchase with that id.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc">Already reviewed.</span>
   </div>
     </div>
   </div>
@@ -9764,6 +10998,36 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <p class="sub">Food search and the diet side of the app: calorie logging against the bundled food catalogue, plus the per-user diet plan and the shared templates the admin maintains.</p>
   <div class="eps">
 
+<details class="ep" id="op-supplementStacksList">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/supplement/stacks</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The published supplement stacks, for the coach app</span>
+  </summary>
+  <div class="ep-body">
+<p>A session is required — or the loopback local admin, so a dev instance works before anyone signs in. Answers only the stacks with <code>published !== false</code>; drafts stay on the admin console. The file is seeded lazily: a missing <code>supplement-stacks.json</code> is written with the five shipped stacks on the first read, and a missing, unparseable or empty list reads back as those defaults. As with the diet library, an emptied file therefore cannot empty the bank.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The published stacks.<span class="r-sig">{ ok: true, stacks: <a href="#schema-SupplementStack">SupplementStack</a>[], totalCount: integer }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session and no local admin.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s5">500</span>
+    <span class="p-desc">The seeding write or the read threw.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
 <details class="ep" id="op-dietPlanGet">
   <summary>
     <span class="m get">GET</span>
@@ -9892,7 +11156,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">The shared template library, as any signed-in user sees it</span>
   </summary>
   <div class="ep-body">
-<p>A session is required; the admin flag is not. Whoever is signed in gets the library the admin maintains — the same array, in the same order, with the same fields, including the notes an author leaves in it. The read is not read-only. <code>diet-templates.json</code> is seeded lazily: when the file does not exist, this call writes the three built-in templates to disk as a side effect of answering a <code>GET</code>. A single unauthenticated crawl of an admin screen is enough to create the file on a fresh instance. The built-ins are also a permanent fallback rather than a first-time fixture. If the file is missing, does not parse, is not an array, or is an <b>empty</b> array, the response is the three defaults again. The last of those is the one an operator notices: <code>POST /api/admin/diet-templates/delete</code> writes whatever is left, so removing the final template writes <code>[]</code> — and the next read of any kind returns all three, with nothing on disk to explain it. The default library can be replaced but never emptied. When the fallback fires, the array returned is the module-level constant itself. <code>POST /api/admin/diet-templates</code> mutates the list it got from the loader in place — replacing a matching index, or <code>unshift</code>ing a new record — so a save while the file is missing or unreadable grows that constant for the rest of the process. The write that follows normally puts a real file on disk, which is why it goes unnoticed; a failed write leaves the in-memory defaults carrying the record, and every subsequent read showing it, while the file on disk says something else.</p>
+<p>A session is required; the admin flag is not. Whoever is signed in gets the library the admin maintains — the same array, in the same order, with the same fields, including the notes an author leaves in it. Only published templates: anything carrying <code>published: false</code> — an admin's private draft — is filtered out here and appears only in the admin list. Built-ins and templates saved before the flag existed have no <code>published</code> key and count as published. The read is not read-only. <code>diet-templates.json</code> is seeded lazily: when the file does not exist, this call writes the three built-in templates to disk as a side effect of answering a <code>GET</code>. A single unauthenticated crawl of an admin screen is enough to create the file on a fresh instance. The built-ins are also a permanent fallback rather than a first-time fixture. If the file is missing, does not parse, is not an array, or is an <b>empty</b> array, the response is the three defaults again. The last of those is the one an operator notices: <code>POST /api/admin/diet-templates/delete</code> writes whatever is left, so removing the final template writes <code>[]</code> — and the next read of any kind returns all three, with nothing on disk to explain it. The default library can be replaced but never emptied. When the fallback fires, the array returned is the module-level constant itself. <code>POST /api/admin/diet-templates</code> mutates the list it got from the loader in place — replacing a matching index, or <code>unshift</code>ing a new record — so a save while the file is missing or unreadable grows that constant for the rest of the process. The write that follows normally puts a real file on disk, which is why it goes unnoticed; a failed write leaves the in-memory defaults carrying the record, and every subsequent read showing it, while the file on disk says something else.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -9944,7 +11208,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">Search the merged food database with macro filters and paging</span>
   </summary>
   <div class="ep-body">
-<p>The whole 15 920-entry database, filtered and paged in memory on every call. Anonymous, and there is no rate limit or minimum interval; the cost of a call is a scan of every row, so the search box on the food screen is a per-keystroke full-table scan. Filters are applied in a fixed order, each narrowing the previous result: category, then high-protein, then the three numeric thresholds, then protein source, then the text query. All are ANDed. <b>Category</b> — an exact match on the food's bucket, except <code>fitness_protein</code>, which is deliberately inflated: it returns everything already in that bucket <b>plus</b> any food with 12 g or more protein per 100 g <b>plus</b> anything flagged high-protein. So the «پروتئین فیتنس» chip shows a large fraction of the database rather than its own rows. Any value that is not one of the eight ids — a typo, a stale id — is not an error; it is an exact match on a bucket nobody has, and the answer is an empty list. <b>Text query</b> — normalised on both sides (<code>normalizePersian</code>): lowercased, ZWNJ and the invisible direction marks turned into spaces, Arabic <code>ي</code>/<code>ك</code> folded to the Persian forms, <code>آ أ إ</code> to <code>ا</code>, <code>ة</code> to <code>ه</code>, the Arabic diacritic range stripped, runs of spaces collapsed. The query is then split on spaces and <b>every token must appear as a substring</b> of the food's <code>nameFa</code> (or, if it has one, its <code>nameEn</code>) — all words required, in any order, partial words allowed. Persian and Arabic <b>digits are not</b> folded to Latin, so a query typed with <code>۱۲</code> will not find a name written <code>12</code>. <b>Thresholds</b> — <code>minProtein</code> and <code>minProteinRatio</code> are parsed with a fallback to zero, so a non-numeric value silently removes that filter; <code>maxFat</code> and <code>maxCarbs</code> are only present when the key is in the query string at all, and a non-numeric value there is dropped by an <code>isNaN</code> guard. <code>minProteinRatio</code> is compared against <code>percentEnergy</code>, which is the fraction (0 to 1) of calories from protein — <code>minProteinRatio=0.5</code>, not <code>50</code>. <b>Protein source</b> — an exact match on the detected value (<code>seafood</code>, <code>dairy</code>, <code>animal</code>, <code>plant_vegan</code>, <code>other</code>), with the same silent-empty result for anything else. <b>Sorting</b> — <code>protein_desc</code>, <code>protein_ratio_desc</code> and <code>kcal_asc</code> are the only three named orders. With no <code>sortBy</code> and a text query, results rank prefix matches first and then anything with a photo. With neither but <code>onlyHighProtein</code> or <code>minProtein</code> in play, protein per 100 g descending becomes the order. Anything else leaves the database's own merge order: high-protein file, curated file, then CSV. Two consequences of that last part are worth knowing before paging. The sort runs on the array the filters produced — and when no filter produced a copy, that array <b>is</b> the process-wide cache, so a sorted search reorders the cached database in place and the next unfiltered, unsorted search comes back in the order this one left it. And paging is a plain <code>slice(offset, offset + limit)</code> over whatever order is current, with no stable tiebreaker: two identical requests with an <code>offset</code> can disagree if a search in between re-sorted. <code>limit</code> is clamped to 1 to 250 and defaults to 100; <code>offset</code> is floored at 0. Both parsers are the trap: a non-numeric value does not fall back to the default, it becomes <code>NaN</code>, which survives the clamps and turns the slice into an empty range — so <code>?limit=abc</code> or <code>?offset=xyz</code> answers <code>count: 0</code> and <code>foods: []</code> while <code>total</code> reports the matches that are there. A client that reads &quot;0 results&quot; from that has been told a lie about its own URL. The items returned are the stored objects, from three different sources, so the key set is not uniform: a CSV row carries <code>rawId</code>, <code>source</code> (by default «کرفس») and a <code>units</code> array with every <code>micronutrients</code> field null; a curated <code>foods.json</code> row has a real <code>image</code> URL and micronutrients but <b>no <code>units</code>, no <code>source</code>, no <code>rawId</code></b>; an athletic row adds <code>dietType</code> and <code>origin</code>. Nothing reconciles them, and the app has to render all three. Searching also memoises the normalised names onto those same live objects as <code>_normFa</code> and <code>_normEn</code>, which are then part of the served records — including on <code>GET /api/calorie/foods/{id}</code>.</p>
+<p>The whole 15 920-entry database, filtered and paged in memory on every call. Anonymous, and there is no rate limit or minimum interval; the cost of a call is a scan of every row, so the search box on the food screen is a per-keystroke full-table scan. Filters are applied in a fixed order, each narrowing the previous result: category, then high-protein, then the three numeric thresholds, then protein source, then the text query. All are ANDed. <b>Category</b> — an exact match on the food's bucket, except <code>fitness_protein</code>, which is deliberately inflated: it returns everything already in that bucket <b>plus</b> any food with 12 g or more protein per 100 g <b>plus</b> anything flagged high-protein. So the «پروتئین فیتنس» chip shows a large fraction of the database rather than its own rows. Any value that is not one of the eight ids — a typo, a stale id — is not an error; it is an exact match on a bucket nobody has, and the answer is an empty list. <b>Text query</b> — normalised on both sides (<code>normalizePersian</code>): lowercased, ZWNJ and the invisible direction marks turned into spaces, Arabic <code>ي</code>/<code>ك</code> folded to the Persian forms, <code>آ أ إ</code> to <code>ا</code>, <code>ة</code> to <code>ه</code>, the Arabic diacritic range stripped, runs of spaces collapsed. The query is then split on spaces and <b>every token must appear as a substring</b> of the food's <code>nameFa</code> (or, if it has one, its <code>nameEn</code>) — all words required, in any order, partial words allowed. Persian and Arabic <b>digits are not</b> folded to Latin, so a query typed with <code>۱۲</code> will not find a name written <code>12</code>. <b>Thresholds</b> — <code>minProtein</code> and <code>minProteinRatio</code> are parsed with a fallback to zero, so a non-numeric value silently removes that filter; <code>maxFat</code> and <code>maxCarbs</code> are only present when the key is in the query string at all, and a non-numeric value there is dropped by an <code>isNaN</code> guard. <code>minProteinRatio</code> is compared against <code>percentEnergy</code>, which is the fraction (0 to 1) of calories from protein — <code>minProteinRatio=0.5</code>, not <code>50</code>. <b>Protein source</b> — an exact match on the detected value (<code>seafood</code>, <code>dairy</code>, <code>animal</code>, <code>plant_vegan</code>, <code>other</code>), with the same silent-empty result for anything else. <b>Sorting</b> — <code>protein_desc</code>, <code>protein_ratio_desc</code> and <code>kcal_asc</code> are the only three named orders. With no <code>sortBy</code> and a text query, results rank prefix matches first and then anything with a photo. With neither but <code>onlyHighProtein</code> or <code>minProtein</code> in play, protein per 100 g descending becomes the order. Anything else leaves the database's own merge order: high-protein file, curated file, then CSV. Two consequences of that last part are worth knowing before paging. The sort runs on the array the filters produced — and when no filter produced a copy, that array <b>is</b> the process-wide cache, so a sorted search reorders the cached database in place and the next unfiltered, unsorted search comes back in the order this one left it. And paging is a plain <code>slice(offset, offset + limit)</code> over whatever order is current, with no stable tiebreaker: two identical requests with an <code>offset</code> can disagree if a search in between re-sorted. <code>limit</code> is clamped to 1 to 250 and defaults to 100; <code>offset</code> is floored at 0. Both parsers are the trap: a non-numeric value does not fall back to the default, it becomes <code>NaN</code>, which survives the clamps and turns the slice into an empty range — so <code>?limit=abc</code> or <code>?offset=xyz</code> answers <code>count: 0</code> and <code>foods: []</code> while <code>total</code> reports the matches that are there. A client that reads &quot;0 results&quot; from that has been told a lie about its own URL. The items returned are the stored objects, from three different sources, so the key set is not uniform: a CSV row carries <code>rawId</code>, <code>source</code> (by default «کرفس») and a <code>units</code> array with every <code>micronutrients</code> field null; a curated <code>foods.json</code> row has micronutrients and, on 27 of its 36 rows, an <code>image</code> URL, but <b>no <code>units</code>, no <code>source</code>, no <code>rawId</code></b>; an athletic row adds <code>dietType</code> and <code>origin</code>, and 9 of its 30 rows carry an <code>image</code>. A row without one is answered without the key — render the <code>icon</code>. Nothing reconciles them, and the app has to render all three. Searching also memoises the normalised names onto those same live objects as <code>_normFa</code> and <code>_normEn</code>, which are then part of the served records — including on <code>GET /api/calorie/foods/{id}</code>.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 <p class="ep-h">Query parameters</p><div class="ptab">
   <div class="prow">
@@ -11296,6 +12560,214 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
 </details>
 
+<details class="ep" id="op-coachThirtyDayChallengeSubmissions">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/coach/thirty-day-challenges</code><span class="ep-chip public">public</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The 30-day challenge packages a coach has submitted</span>
+  </summary>
+  <div class="ep-body">
+<p>Reads <code>db.thirtyDayChallengeSubmissions</code>, filtered by <code>coachId</code> when one is sent. The rows are the coach's own drafts and their review state: <code>pending</code> (waiting for an admin), <code>approved</code> (published into the catalog, with <code>challengeId</code>), or <code>rejected</code> (with the admin's <code>adminNote</code>). A missing <code>coachId</code> returns every coach's submissions. No session is read, matching the rest of this coach surface.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">coachId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc"><code>{ submissions }</code> in stored order (newest first).<span class="r-sig">{ submissions: object[] }</span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachThirtyDayChallengeSubmit">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/coach/thirty-day-challenges/submit</code><span class="ep-chip public">public</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Submit (or resubmit) a 30-day challenge package for admin approval</span>
+  </summary>
+  <div class="ep-body">
+<p>Creates a <code>chsub_</code> row or updates one the same coach still owns while it is <code>pending</code> or <code>rejected</code>; a resubmit resets it to <code>pending</code> and clears the old review note. Titles are trimmed and capped, numbers are clamped (1–7 days a week, 5–180 minutes), <code>price</code> is a non-negative integer, and <code>image</code>/<code>gif</code> only keep absolute <code>http(s)</code> or root-relative URLs. <code>coachName</code> and <code>coachPhoto</code> come from the roster, so the attribution is not the caller's assertion. An approved submission cannot be edited (409) — it is already a catalog card, and further changes belong to the admin console.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Omit to create a new submission.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">coachId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">userId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Alternative lookup when the coach has no id handy.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">title<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string <span class="p-hint">(&le; 150 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">subtitle</span>
+    <span class="p-type">string <span class="p-hint">(&le; 300 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">category</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Free text, e.g. fat_loss, core, hypertrophy, lower_body, calisthenics.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">categoryLabel</span>
+    <span class="p-type">string <span class="p-hint">(&le; 60 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">level</span>
+    <span class="p-type">string <span class="p-hint">(&le; 60 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">daysPerWeek</span>
+    <span class="p-type">integer <span class="p-hint">(1&ndash;7, default 4)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sessionMinutes</span>
+    <span class="p-type">integer <span class="p-hint">(5&ndash;180, default 30)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">equipment</span>
+    <span class="p-type">string <span class="p-hint">(&le; 120 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">price</span>
+    <span class="p-type">integer <span class="p-hint">(0&ndash;, default 0)</span></span>
+    <span class="p-desc">The package price shown on the published card</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">image</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Cover URL; stored only when absolute or root-relative.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">gif</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The coach's own animated GIF; uploaded first through <code>POST /api/coach/media/upload</code>.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">badge</span>
+    <span class="p-type">string <span class="p-hint">(&le; 40 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">badgeTone</span>
+    <span class="p-type">string <span class="p-hint">(&le; 20 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">accentColor</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">#rrggbb; anything else falls back to #f59e0b.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">gradient</span>
+    <span class="p-type">string <span class="p-hint">(&le; 120 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">tags</span>
+    <span class="p-type">string[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">highlights</span>
+    <span class="p-type">string[]</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc"><code>{ ok, submission }</code> — the row as stored, <code>status: pending</code>.<span class="r-sig">{ ok: true, submission: object }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">Missing coach or title (Persian message).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Unknown coach or submission (Persian message).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc">The submission is already approved (Persian message).</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachThirtyDayChallengeWithdraw">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/coach/thirty-day-challenges/withdraw</code><span class="ep-chip public">public</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Withdraw a coach submission that is not published yet</span>
+  </summary>
+  <div class="ep-body">
+<p>Removes the <code>chsub_</code> row from the queue. An approved submission is refused with 409 because it has already become a catalog card; deleting that card is an admin action. When a <code>coachId</code> is sent it must match the stored owner.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">coachId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Optional ownership check.</span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Removed.<span class="r-sig"><a href="#schema-Ok">Ok</a></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">The submission belongs to another coach (Persian message).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Unknown submission (Persian message).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc">Already approved (Persian message).</span>
+  </div>
+    </div>
+  </div>
+</details>
+
 <details class="ep" id="op-coachRoster">
   <summary>
     <span class="m get">GET</span>
@@ -11561,6 +13033,168 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow rrow">
     <span class="r-code s4">403</span>
     <span class="p-desc">One of the three shared gate rejections, all raised before this handler runs and all shaped { error, code }: a browser POST whose Sec-Fetch-Site is not same-origin and whose Origin is not the instance's (<code>cross-origin request refused</code> — a script that sends neither header passes straight through), a state-changing POST made under a Ghost Mode token (Persian body, <code>ghost_mode_read_only</code>), or any request whose cookie or Bearer token resolves to a disabled account (<code>account_disabled</code>).</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachVideoCourseSubmissions">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/coach/video-courses</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach: own video-course submissions</span>
+  </summary>
+  <div class="ep-body">
+<p>Every submission for <code>coachId</code>, or all of them when the query is omitted (the admin console uses that). <code>approved</code> rows are published; <code>pending</code> and <code>rejected</code> are not.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">coachId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Matching submissions.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachVideoCourseSubmit">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/coach/video-courses/submit</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach: create or resubmit a video course</span>
+  </summary>
+  <div class="ep-body">
+<p>Resolves the coach from <code>coachId</code> or <code>userId</code>, then writes a <code>pending</code> submission. An approved submission cannot be edited. The coach id, name and photo come from the coach record, not the body. Sessions follow the admin save shape.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Omit to create; include to resubmit a rejected draft.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">coachId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">userId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">title<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string <span class="p-hint">(&le; 150 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">subtitle</span>
+    <span class="p-type">string <span class="p-hint">(&le; 300 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">description</span>
+    <span class="p-type">string <span class="p-hint">(&le; 4000 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">price</span>
+    <span class="p-type">integer <span class="p-hint">(0&ndash;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">coverImage</span>
+    <span class="p-type">string <span class="p-hint">(&le; 500 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">introVideoUrl</span>
+    <span class="p-type">string <span class="p-hint">(&le; 500 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sessions</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The submission.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">No coach id, or no title.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">The submission belongs to another coach.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Coach or submission not found.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc">The submission was already approved.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachVideoCourseWithdraw">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/coach/video-courses/withdraw</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach: withdraw a submission</span>
+  </summary>
+  <div class="ep-body">
+<p>Removes a pending or rejected submission. An approved course cannot be withdrawn.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">coachId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Removed.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">The submission belongs to another coach.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No submission with that id.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc">Already approved.</span>
   </div>
     </div>
   </div>
@@ -12279,6 +13913,111 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     </div>
   </div>
 </details>
+
+<details class="ep" id="op-videoCourseCatalog">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/video-courses</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The video-course catalog</span>
+  </summary>
+  <div class="ep-body">
+<p>Courses with <code>active: false</code> are omitted. Every course carries its computed <code>access</code> (<code>free</code>, <code>premium</code>, <code>purchased</code> or <code>locked</code>), <code>purchaseStatus</code>, <code>sessionCount</code> and <code>totalDurationSec</code>; session video URLs are never part of a list row. A signed-in caller is read from the session cookie — the client is not asked who it is. <code>coachId</code> narrows the list to one coach's published courses.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">coachId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Only courses attributed to this coach.</span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The catalog.<span class="r-sig">{ ok: true, courses: object[] }</span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-videoCourseDetail">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/video-courses/{id}</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">One video course, with the sessions this caller may play</span>
+  </summary>
+  <div class="ep-body">
+<p>A session's <code>videoUrl</code> is present only when this caller is entitled to it: the course is free, the session is marked <code>isPreview</code>, the caller's subscription tier is <code>premium</code>, or an admin approved a purchase for this course. Locked sessions still carry their title, description and duration, with <code>locked: true</code> and no <code>videoUrl</code>. The intro video is always returned — it is the sales page, not a lesson.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id <span class="p-hint">(path)</span><em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The course.<span class="r-sig">{ ok: true, course: object }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No active course with that id.<span class="r-sig"><code>{&quot;error&quot;:&quot;دوره یافت نشد&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-videoCoursePurchaseRequest">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/video-courses/purchase</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Ask to buy a single course</span>
+  </summary>
+  <div class="ep-body">
+<p>Creates a <code>pending</code> row in <code>db.videoCoursePurchases</code>; nothing is granted until an admin approves it. Requires a signed-in session. A free, premium or already-purchased course is a 409. Repeating the request while one is pending returns that same pending row.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">courseId<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">note</span>
+    <span class="p-type">string <span class="p-hint">(&le; 300 chars)</span></span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The purchase row (existing or new).<span class="r-sig">{ ok: true, purchase: object, alreadyPending: boolean }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">No active course with that id.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">409</span>
+    <span class="p-desc">Free course, or the caller already has access.</span>
+  </div>
+    </div>
+  </div>
+</details>
   </div>
 </section>
 
@@ -12850,9 +14589,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">The admin's ready-made programs, whole</span>
   </summary>
   <div class="ep-body">
-<p>Public read of <code>db.systemRoutines</code> — the plans the Workout hub offers an athlete as a starting point. No session, no origin check (a GET is never checked), no filtering, no paging, no sorting: the array exactly as stored, newest first, because both write paths <code>unshift</code> a new plan at the head and replace an existing id in place.</p>
+<p>Public read of <code>db.systemRoutines</code> — the plans the Workout hub offers an athlete as a starting point. No session, no origin check (a GET is never checked), no paging, no sorting: newest first, because both write paths <code>unshift</code> a new plan at the head and replace an existing id in place.</p>
+<p>Only published plans are answered: anything carrying <code>published: false</code> — the private drafts an admin keeps to themselves — is filtered out here and stays visible solely through <code>GET /api/admin/system-routines</code>. A plan saved before the flag existed has no <code>published</code> key and counts as published.</p>
 <p>Nothing seeds this array at boot. A fresh instance answers <code>{ systemRoutines: [] }</code>, and the app's starter-program chooser simply shows no programs — its own fetch failure is caught and swallowed too, so an instance whose admins have not published a plan looks the same as one whose API is unreachable.</p>
-<p>The field a consumer has to get right is the session's movement list: what is stored under <code>routines</code> carries its exercises in <code>ex</code>, the shape <code>POST /api/admin/system-routines</code> rebuilds on every save. Reading <code>routines[].exercises</code> — which the chooser screen does today — finds no movement in any plan. The mismatch is real and recorded here rather than quietly smoothed over; see that admin route for what a save does to each field.</p>
+<p>The field a consumer has to get right is the session's movement list: what is stored under <code>routines</code> carries its exercises in <code>ex</code>. The save route accepts either <code>ex</code> or <code>exercises</code> on the way in and always writes <code>ex</code>, and the app's readers accept both, so either spelling works client-side and only <code>ex</code> is ever served. See that admin route for what a save does to each field.</p>
 <p>As on <code>GET /api/exercises</code>, the handler answers the whole array with <code>Cache-Control: no-store</code> and no validator, so every open of the chooser re-fetches every plan with every session of every movement.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
 
@@ -12861,11 +14601,37 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <div class="ptab">
   <div class="prow rrow">
     <span class="r-code s2">200</span>
-    <span class="p-desc">Every stored program. Empty on an instance whose admins have not saved one.<span class="r-sig">{ systemRoutines: <a href="#schema-SystemRoutine">SystemRoutine</a>[] }</span></span>
+    <span class="p-desc">Every published program. Empty on an instance whose admins have not saved one, or have saved only drafts.<span class="r-sig">{ systemRoutines: <a href="#schema-SystemRoutine">SystemRoutine</a>[] }</span></span>
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
     <span class="p-desc">The caller's account is disabled — the shared gate, not this route.<span class="r-sig"><code>{&quot;error&quot;:&quot;حساب کاربری شما مسدود شده است&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-listProgramBundles">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/program-bundles</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The published 360° bundles, for the coach app</span>
+  </summary>
+  <div class="ep-body">
+<p>Signed-in users only — a coach session or the local admin. Answers the bundles with <code>published !== false</code> (a bundle saved before the flag existed counts as published), each one a stored snapshot: the workout days, the macros and the supplement items are copied in, so editing the source pack or diet later does not change a bundle already saved. Drafts are filtered out here and read only through <code>GET /api/admin/program-bundles</code>.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The published bundles, newest first.<span class="r-sig">{ ok: true, bundles: <a href="#schema-ProgramBundle">ProgramBundle</a>[], totalCount: integer }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session and no local admin.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
   </div>
     </div>
   </div>
@@ -15929,6 +17695,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-desc"></span>
   </div>
   <div class="prow">
+    <span class="p-name">nameFa</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The Persian name; the app shows it before <code>name</code>.</span>
+  </div>
+  <div class="prow">
     <span class="p-name">nameEn</span>
     <span class="p-type">string</span>
     <span class="p-desc"></span>
@@ -15939,9 +17710,19 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-desc">The plan's own summary line.</span>
   </div>
   <div class="prow">
+    <span class="p-name">description</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Written beside <code>about</code>; the starter chooser reads this spelling.</span>
+  </div>
+  <div class="prow">
     <span class="p-name">level</span>
     <span class="p-type">string</span>
     <span class="p-desc">Lowercased; <code>intermediate</code> when not chosen.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">difficulty</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Lowercased; the badge the starter chooser shows.</span>
   </div>
   <div class="prow">
     <span class="p-name">goal</span>
@@ -15952,6 +17733,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">days</span>
     <span class="p-type">integer</span>
     <span class="p-desc">How many days the plan runs — the session count when nobody says otherwise.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">daysPerWeek</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">The figure the chooser shows; the session count when nobody says otherwise.</span>
   </div>
   <div class="prow">
     <span class="p-name">routines</span>
@@ -16012,6 +17798,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">tags</span>
     <span class="p-type">string[]</span>
     <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">published</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">On the public list unless false. Plans saved before the flag existed carry no key and are published; <code>POST /api/admin/system-routines/status</code> flips it.</span>
   </div>
   <div class="prow">
     <span class="p-name">custom</span>
@@ -16105,6 +17896,214 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">createdAt</span>
     <span class="p-type">string <span class="p-hint">(date-time)</span></span>
     <span class="p-desc">New categories only.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">updatedAt</span>
+    <span class="p-type">string <span class="p-hint">(date-time)</span></span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+  </div>
+</details>
+
+<details class="ep sch" id="schema-ProgramBundle">
+  <summary>
+    <span class="sch-name"><code>ProgramBundle</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">A 360° package: one workout pack, one diet template and one supplement stack copied in, so applying it to a trainee puts all three on the dossier at once.</span>
+  </summary>
+  <div class="ep-body">
+<p>The copies are the point — editing the source packs afterwards leaves the bundle, and any dossier it was applied to, unchanged.</p>
+<div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"><code>bundle_</code> plus 8 hex characters when not given.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">title<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">subtitle</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">badge</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;پکیج جامع ادمین&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">category</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;hypertrophy&quot;)</span></span>
+    <span class="p-desc">The card's colour grouping in the coach app.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">level</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;متوسط&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">duration</span>
+    <span class="p-type">string <span class="p-hint">(default &quot;۸ هفته&quot;)</span></span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">icon</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Icon name the app looks up</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">color</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">A Tailwind gradient pair</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout<em class="p-req" title="required">required</em></span>
+    <span class="p-type">object</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.splitTitle</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.daysCount</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.desc</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc">The copied workouts, in the trainee plan's own day shape.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data[].dayId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data[].title</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data[].targetMuscles</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">workout.data[].exercises</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition<em class="p-req" title="required">required</em></span>
+    <span class="p-type">object</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.title</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.targetKcal</span>
+    <span class="p-type">number</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.proteinG</span>
+    <span class="p-type">number</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.carbsG</span>
+    <span class="p-type">number</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.fatG</span>
+    <span class="p-type">number</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">nutrition.desc</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements<em class="p-req" title="required">required</em></span>
+    <span class="p-type">object</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.title</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items[].name</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items[].dosage</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items[].timing</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements.items[].method</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sourceRoutineId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The system routine it was built from</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sourceDietId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">sourceStackId</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">published</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">On the coach app's list unless false. Flipped by <code>POST /api/admin/program-bundles/status</code>.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">createdBy</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The admin who wrote it</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">createdAt</span>
+    <span class="p-type">string <span class="p-hint">(date-time)</span></span>
+    <span class="p-desc"></span>
   </div>
   <div class="prow">
     <span class="p-name">updatedAt</span>
@@ -18668,6 +20667,94 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-type">string</span>
     <span class="p-desc">Full ISO timestamp of the last save, always rewritten.</span>
   </div>
+  <div class="prow">
+    <span class="p-name">published</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">On the public library unless false — the store defaults an omitted flag to true on every save, so a draft must send <code>published: false</code> each time. Drafts are still returned by the admin list and hidden from <code>GET /api/diet/templates</code>.</span>
+  </div>
+</div>
+  </div>
+</details>
+
+<details class="ep sch" id="schema-SupplementStack">
+  <summary>
+    <span class="sch-name"><code>SupplementStack</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">One shared supplement stack in <code>supplement-stacks.json</code>.</span>
+  </summary>
+  <div class="ep-body">
+<p>The store guarantees <code>id</code>, <code>name</code>, <code>desc</code>, <code>target</code>, <code>published</code>, <code>createdAt</code>, <code>updatedAt</code> and a <code>supplements</code> array; anything else the sender put at the top level of the body is kept verbatim.</p>
+<div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"><code>stack_</code> plus the epoch when the body sends none.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">name<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Trimmed, or «استک مکمل عمومی جدید» when empty.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">desc</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Trimmed.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">target</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The goal line the coach app shows, e.g. «حجم».</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc">Rows are trimmed; a row with no name is dropped. Empty is a valid stack.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements[].name</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements[].dosage</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements[].timing</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">supplements[].method</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">published</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">On the public list unless false. An omitted flag publishes — unlike a routine save.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">author</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">authorRole</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"><code>admin</code> when the route fills it in.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">createdAt</span>
+    <span class="p-type">string <span class="p-hint">(date-time)</span></span>
+    <span class="p-desc">Sent value, or now.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">updatedAt</span>
+    <span class="p-type">string <span class="p-hint">(date-time)</span></span>
+    <span class="p-desc">Always rewritten on save.</span>
+  </div>
 </div>
   </div>
 </details>
@@ -18846,7 +20933,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">One row of the merged database, served as stored — there is no projection anywhere on the read path, and the object handed to the client is the live cache entry, which the search code writes normalised-name fields onto.</span>
   </summary>
   <div class="ep-body">
-<p>Which keys it has depends on which of the three loaders built it: <code>high_protein_foods.json</code> adds <code>dietType</code> and <code>origin</code>; the curated <code>foods.json</code> has a real <code>image</code> and micronutrients but no <code>units</code>, no <code>source</code>, no <code>rawId</code>; a <code>foods.csv</code> row has all three and every micronutrient as null. The description below is the CSV shape, since that is 15 850 of the 15 920 records.</p>
+<p>Which keys it has depends on which of the three loaders built it: <code>high_protein_foods.json</code> adds <code>dietType</code> and <code>origin</code>; the curated <code>foods.json</code> has micronutrients but no <code>units</code>, no <code>source</code>, no <code>rawId</code>; a <code>foods.csv</code> row has all three and every micronutrient as null. <code>image</code> is on 36 of the 66 curated and athletic rows only — the rest lost their photo in the November 2026 subject audit and are served without the key, so a client falls back to <code>icon</code>. The description below is the CSV shape, since that is 15 850 of the 15 920 records.</p>
 <div class="ptab">
   <div class="prow">
     <span class="p-name">id</span>
@@ -18901,7 +20988,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow">
     <span class="p-name">image</span>
     <span class="p-type">string | null</span>
-    <span class="p-desc">A remote photo URL, or null. Null for every CSV row, which is why the relevance sort puts them behind the curated ones.</span>
+    <span class="p-desc">A remote photo URL. Absent, not null, when the row has no verified photo: no CSV row has one, and 30 of the 66 curated and athletic rows lost theirs to the November 2026 subject audit — draw the <code>icon</code> there. Absence is also why the relevance sort ranks those rows behind the ones that kept a photo.</span>
   </div>
   <div class="prow">
     <span class="p-name">defaultUnit</span>

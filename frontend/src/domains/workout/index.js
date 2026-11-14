@@ -56,3 +56,10 @@ export {
   toEnglishDigits,
   getExerciseDisplayName,
 } from './lib/parsers/text-routine-parser.js'
+
+// Workout UGC Share Card
+export {
+  buildWorkoutReportShareCard,
+  WORKOUT_SESSION_LADDER,
+} from './lib/workout-share-card.js'
+

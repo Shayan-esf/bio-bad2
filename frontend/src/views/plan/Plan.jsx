@@ -22,7 +22,8 @@ import PlanExerciseManagerSheet from '@domains/plan/components/PlanExerciseManag
 // Sub-features & Components
 import RoutineManagementSection from '@domains/plan/features/routine-management/RoutineManagementSection.jsx'
 import WeeklyScheduleSection from '@domains/plan/features/weekly-schedule/WeeklyScheduleSection.jsx'
-import PlanRoutineUpdateNudgeCard from '@domains/plan/components/PlanRoutineUpdateNudgeCard.jsx'
+// موقتاً غیرفعال شده (درخواست کاربر) — برای فعال‌سازی، این import را از کامنت خارج کنید
+// import PlanRoutineUpdateNudgeCard from '@domains/plan/components/PlanRoutineUpdateNudgeCard.jsx'
 import { PlanPromoSlider } from '@domains/plan/index.js'
 import { isDevOrAdmin } from '@domains/assistant/lib/ai-models-manager.js'
 import PlanStatsBar from '@domains/plan/components/PlanStatsBar.jsx'
@@ -185,12 +186,13 @@ export default function PlanView() {
       {/* Plan Promotional & Educational Slider (Coaches, Challenges, Starter Programs) */}
       <PlanPromoSlider />
 
-      {/* Routine Update Prompt (empty state CTA, 2-week nudge, and always visible for admin/localhost) */}
+      {/* Routine Update Prompt — موقتاً کامنت شد (درخواست کاربر)؛ برای نمایش دوباره، بلوک زیر را از کامنت خارج کنید
       <PlanRoutineUpdateNudgeCard
         S={S}
         user={user}
         onOpenImport={() => setImportModalOpen(true)}
       />
+      */}
 
   
       {/* Daily Nutrition & Protein Card — moved from Today (gated by addon) */}

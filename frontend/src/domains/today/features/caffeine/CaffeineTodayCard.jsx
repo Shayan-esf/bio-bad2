@@ -137,7 +137,7 @@ export default function CaffeineTodayCard({ S, today = todayISO() }) {
           title={isFa ? 'مشاهده جزئیات پنجرهٔ کافئین' : 'View details'}
           aria-label="View details"
         >
-          <Icon name={isFa ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

@@ -78,7 +78,7 @@ function fatigueLabel(value, isFa = false) {
   return t(state === 'ready' ? 'Ready' : state === 'recovering' ? 'Recovering' : 'Fatigued')
 }
 
-export default function MuscleBalanceCard({ S }) {
+export default function MuscleBalanceCard({ S, onShare }) {
   const [win, setWin] = useState(7)
   const [hard, setHard] = useState(false)
   const [view, setView] = useState('balance')
@@ -216,19 +216,32 @@ export default function MuscleBalanceCard({ S }) {
         { value: 'strength', label: isFa ? 'حفظ قدرت' : t('Strength') },
       ]} />
     {view === 'balance' ? <>
-      <div className="row between" style={{ marginBottom: 8 }}>
+      <div className="row between items-center" style={{ marginBottom: 8 }}>
         <h2 style={{ margin: 0 }}>{isFa ? 'تعادل عضلانی' : t('Muscle balance')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {on ? (isFa ? 'بر مبنای ست‌های پرفشار' : t('by hard sets')) : (isFa ? 'بر مبنای ست‌های انجام‌شده' : t('by sets worked'))}</span></h2>
-        {!weekly && rated && <Button size="sm" icon="gauge" style={on ? { color: 'var(--yellow)' } : undefined}
-          onClick={() => { setHard(h => !h); setSel(null) }}>{on ? (isFa ? 'پرفشار' : t('Hard')) : (isFa ? 'همه' : t('All'))}</Button>}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {onShare && (
+            <button
+              type="button"
+              className="iconbtn sm"
+              onClick={() => onShare({ load, win, totalSets: Object.values(load).reduce((a, b) => a + b, 0) })}
+              title={isFa ? 'اشتراک‌گذاری کارنامه تعادل عضلانی' : 'Share muscle balance report'}
+              aria-label={isFa ? 'اشتراک‌گذاری کارنامه تعادل عضلانی' : 'Share muscle balance report'}
+            >
+              <Icon name="share" size={15} />
+            </button>
+          )}
+          {!weekly && rated && <Button size="sm" icon="gauge" style={on ? { color: 'var(--yellow)' } : undefined}
+            onClick={() => { setHard(h => !h); setSel(null) }}>{on ? (isFa ? 'پرفشار' : t('Hard')) : (isFa ? 'همه' : t('All'))}</Button>}
+        </div>
       </div>
       <Segmented className="seg-range" value={win} onChange={v => { setWin(v); setSel(null); setWeeklyExpanded(false) }}
         options={[{ value: 7, label: t('Week') }, { value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 0, label: t('All') }]} />
       {weekly ? <div data-weekly-volume-comparison data-week={selectedWeek}>
         <div className="row between" style={{ margin: '10px 0 6px' }}>
-          <button className="iconbtn sm" aria-label={t('Previous week')} onClick={() => { setWeekOffset(offset => offset - 1); setSel(null); setWeeklyExpanded(false) }}><Icon name="chevronLeft" /></button>
+          <button className="iconbtn sm" aria-label={t('Previous week')} onClick={() => { setWeekOffset(offset => offset - 1); setSel(null); setWeeklyExpanded(false) }}><Icon name={isFa ? 'chevronRight' : 'chevronLeft'} /></button>
           <span className="small" style={{ fontWeight: 600 }}>{t('Week of {0}', fmtDate(selectedWeek))}</span>
           <button className="iconbtn sm" aria-label={t('Next week')} disabled={weekOffset === 0}
-            onClick={() => { setWeekOffset(offset => Math.min(0, offset + 1)); setSel(null); setWeeklyExpanded(false) }}><Icon name="chevronRight" /></button>
+            onClick={() => { setWeekOffset(offset => Math.min(0, offset + 1)); setSel(null); setWeeklyExpanded(false) }}><Icon name={isFa ? 'chevronLeft' : 'chevronRight'} /></button>
         </div>
         <BodyMap className="tappable" load={load} body={S.body} selected={sel} onMuscle={toggleSel} />
         <BodyMapLegend />

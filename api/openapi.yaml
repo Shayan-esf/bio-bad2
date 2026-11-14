@@ -10676,11 +10676,17 @@ paths:
   # request — the last of those writes a file.
   #
   # The database is three files merged in memory at first use and cached for the life of the process:
-  # `high_protein_foods.json` (30 athletic entries), then the curated `foods.json` (36, with photos), then
+  # `high_protein_foods.json` (30 athletic entries), then the curated `foods.json` (36), then
   # `foods.csv` (about 15 850 rows) plus `food_units.csv` (about 64 800 portion rows). The merge yields 15 920 foods.
   # Those four reads are synchronous and total roughly 4 MB, so the first search any client triggers blocks the
   # event loop while it happens; every later one is a memory scan. Editing a data file does nothing until the
   # process restarts.
+  #
+  # Photos: the two curated files carry an `image` on 36 of their 66 rows, not all of them. The other thirty were
+  # deleted in November 2026 after an audit opened every photo and found it showing something else — a barber for
+  # peanuts, a scuba diver for cuttlefish, a watermelon for honey. A row without the key is not a broken image: the
+  # app draws its `icon` instead. `api/test/food-catalogue-images.test.js` now refuses any photo with no record in
+  # `api/test/fixtures/food-image-credits.json`, so an invented Unsplash id cannot ship again.
   #
   # Two of the eight are the only routes in the API that reach the network or the disk from a read path:
   # `GET /api/calorie/barcode/{code}` calls Open Food Facts and, on success, writes the answer into
@@ -10774,9 +10780,10 @@ paths:
 
         The items returned are the stored objects, from three different sources, so the key set is not uniform: a
         CSV row carries `rawId`, `source` (by default «کرفس») and a `units` array with every `micronutrients` field
-        null; a curated `foods.json` row has a real `image` URL and micronutrients but **no `units`, no `source`, no
-        `rawId`**; an athletic row adds `dietType` and `origin`. Nothing reconciles them, and the app has to render
-        all three. Searching also memoises the normalised names onto those same live objects as `_normFa` and
+        null; a curated `foods.json` row has micronutrients and, on 27 of its 36 rows, an `image` URL, but **no
+        `units`, no `source`, no `rawId`**; an athletic row adds `dietType` and `origin`, and 9 of its 30 rows carry
+        an `image`. A row without one is answered without the key — render the `icon`. Nothing reconciles them, and the app
+        has to render all three. Searching also memoises the normalised names onto those same live objects as `_normFa` and
         `_normEn`, which are then part of the served records — including on `GET /api/calorie/foods/{id}`.
       parameters:
         - { name: q, in: query, schema: { type: string }, description: 'Free text; every space-separated token must match.' }
@@ -18440,9 +18447,11 @@ components:
         One row of the merged database, served as stored — there is no projection anywhere on the read path, and the
         object handed to the client is the live cache entry, which the search code writes normalised-name fields
         onto. Which keys it has depends on which of the three loaders built it:
-        `high_protein_foods.json` adds `dietType` and `origin`; the curated `foods.json` has a real `image` and
-        micronutrients but no `units`, no `source`, no `rawId`; a `foods.csv` row has all three and every
-        micronutrient as null. The description below is the CSV shape, since that is 15 850 of the 15 920 records.
+        `high_protein_foods.json` adds `dietType` and `origin`; the curated `foods.json` has micronutrients but no
+        `units`, no `source`, no `rawId`; a `foods.csv` row has all three and every micronutrient as null. `image`
+        is on 36 of the 66 curated and athletic rows only — the rest lost their photo in the November 2026 subject
+        audit and are served without the key, so a client falls back to `icon`. The description below is the CSV
+        shape, since that is 15 850 of the 15 920 records.
       properties:
         id:
           type: string
@@ -18484,7 +18493,7 @@ components:
         icon: { type: string, description: 'An emoji — the bucket icon for a CSV row, the file''s own value for the curated ones.' }
         image:
           type: [string, 'null']
-          description: 'A remote photo URL, or null. Null for every CSV row, which is why the relevance sort puts them behind the curated ones.'
+          description: 'A remote photo URL. Absent, not null, when the row has no verified photo: no CSV row has one, and 30 of the 66 curated and athletic rows lost theirs to the November 2026 subject audit — draw the `icon` there. Absence is also why the relevance sort ranks those rows behind the ones that kept a photo.'
         defaultUnit:
           type: string
           description: >-

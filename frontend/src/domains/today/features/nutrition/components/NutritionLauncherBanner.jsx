@@ -22,7 +22,7 @@ export default function NutritionLauncherBanner({ onOpenDiet }) {
         className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer shadow-xs transition-all active:scale-95 flex items-center gap-1.5 shrink-0"
       >
         <span>ورود به میز کار رژیم هفتگی</span>
-        <Icon name="chevronRight" style={{ fontSize: 12 }} />
+        <Icon name="chevronLeft" style={{ fontSize: 12 }} />
       </button>
     </div>
   )

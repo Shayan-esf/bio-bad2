@@ -26,8 +26,8 @@ const DEFAULT_GUARDRAILS = {
 const DEFAULT_USER_ACCESS_RULES = {
   betaMode: true,
   tierProviders: {
-    basic: 'gemini',
-    plus: 'thk',
+    basic: 'gonka',
+    plus: 'gonka',
     premium: 'gonka'
   },
   specialUsers: [

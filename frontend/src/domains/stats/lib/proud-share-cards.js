@@ -2,6 +2,7 @@ import { fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { buildWidgetAchievement, shareAchievementOf } from '@shared/ui/stat-widgets/widget-tiers.js'
 import { streakWeeks, workoutAt, workoutDay } from '@domains/workout/lib/history/history.js'
+import { MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
 import { ACTIVITY_LADDERS, getActivityAchievement } from './activity-achievements.js'
 
 // The cards an athlete would actually post: a training track record, a personal record, a body
@@ -22,6 +23,14 @@ export const BALANCE_LADDER = [
   { id: 'b-silver', tier: 'silver', min: 60, epithetFa: 'بدن در حال هم‌ترازی', epithetEn: 'Coming into line' },
   { id: 'b-gold', tier: 'gold', min: 80, epithetFa: 'تقارن قابل اتکا', epithetEn: 'Reliable symmetry' },
   { id: 'b-diamond', tier: 'diamond', min: 100, epithetFa: 'تعادل ساختاری کامل', epithetEn: 'Fully balanced' },
+]
+
+export const WEIGHT_LADDER = [
+  { id: 'w-iron', tier: 'iron', min: 0, epithetFa: 'اولین وزن‌کشی', epithetEn: 'First weigh-in' },
+  { id: 'w-bronze', tier: 'bronze', min: 3, epithetFa: 'شروع پایش وزن', epithetEn: 'Trend started' },
+  { id: 'w-silver', tier: 'silver', min: 10, epithetFa: 'پایش مداوم', epithetEn: 'Consistent tracking' },
+  { id: 'w-gold', tier: 'gold', min: 25, epithetFa: 'تعهد به هدف', epithetEn: 'Target commitment' },
+  { id: 'w-diamond', tier: 'diamond', min: 50, epithetFa: 'تسلط بر ترکیب بدن', epithetEn: 'Mastery of weight' },
 ]
 
 const ladderOf = (stages, value, unitFa, unitEn, isFa, statKey) => shareAchievementOf(
@@ -243,5 +252,282 @@ export function buildBalanceShareCard({
     hashtags: isFa ? ['#بیوپاد', '#تعادل_ساختاری', '#قدرت'] : ['#BioPad', '#StructuralBalance', '#Strength'],
     themeId: 'arctic',
     formatId: 'post',
+  }
+}
+
+export function buildMuscleBalanceShareCard({
+  load = {},
+  isFa = true,
+  win = 7,
+  totalSets = null,
+} = {}) {
+  const num = (n) => (isFa ? toPersianDigits(fmtNum(Number(n))) : fmtNum(Number(n)))
+
+  const worked = Object.entries(load)
+    .filter(([, s]) => Number(s) > 0)
+    .sort((a, b) => b[1] - a[1])
+
+  const calculatedSets = totalSets != null
+    ? totalSets
+    : worked.reduce((acc, [, s]) => acc + (Number(s) || 0), 0)
+
+  const topMuscleNames = worked.slice(0, 3).map(([slug]) => (isFa ? (MUSCLE_NAME[slug] || slug) : slug))
+  const primaryMuscle = topMuscleNames[0] || (isFa ? 'کل بدن' : 'Full body')
+
+  const points = worked.slice(0, 7).map(([slug, s], i) => ({
+    x: i,
+    y: Math.round(Number(s) * 10) / 10,
+    label: isFa ? (MUSCLE_NAME[slug] || slug) : slug,
+  }))
+
+  const chart = points.length >= 2 ? {
+    type: 'bars',
+    points,
+    unit: isFa ? 'ست' : 'sets',
+    caption: isFa ? `توزیع ست‌های کاری در بازهٔ ${win === 7 ? 'هفتگی' : `${win} روزه`}` : `${win}-day muscle set distribution`,
+  } : null
+
+  const achievementRaw = buildWidgetAchievement({
+    statKey: 'sets',
+    value: Math.round(calculatedSets),
+    unitFa: 'ست تمرینی',
+    unitEn: 'work sets',
+    stages: BALANCE_LADDER,
+    isFa,
+  })
+  const achievement = shareAchievementOf(achievementRaw)
+
+  return {
+    kind: 'muscle_balance',
+    scope: 'muscle_balance',
+    statKey: 'sets',
+    isFa,
+    eyebrow: isFa ? 'کارنامهٔ تعادل عضلانی بیوپاد' : 'BioPad Muscle Balance Report',
+    title: isFa ? 'تقارن و تفکیک عضلات من' : 'My Muscle Symmetry & Balance',
+    subtitle: isFa ? `پایش هوشمند در بازهٔ ${win === 7 ? 'هفتگی' : `${win} روزه`}` : `${win}-day smart muscle tracking`,
+    hero: {
+      label: isFa ? 'ست‌های موثر ثبت‌شده' : 'Total Work Sets',
+      value: num(Math.round(calculatedSets)),
+      unit: isFa ? 'ست' : 'sets',
+      caption: isFa ? `تمرکز اصلی روی ${primaryMuscle}` : `Primary focus on ${primaryMuscle}`,
+      trend: calculatedSets >= 12 ? 'up' : 'flat',
+    },
+    metrics: [
+      { label: isFa ? 'عضلهٔ لیدر' : 'Lead Muscle', value: primaryMuscle, tone: 'accent' },
+      { label: isFa ? 'گروه‌های فعال' : 'Active Groups', value: num(worked.length), sub: isFa ? 'گروه عضلانی' : 'muscle groups', tone: 'success' },
+      { label: isFa ? 'توالی تمرین' : 'Secondary', value: topMuscleNames[1] || '—', tone: 'accent2' },
+      { label: isFa ? 'تکمیل برنامه' : 'Target Ratio', value: num(worked.length ? Math.min(100, Math.round((worked.length / 8) * 100)) : 0) + (isFa ? '٪' : '%'), tone: 'info' },
+    ],
+    chart,
+    achievement,
+    quote: isFa
+      ? 'تقارن عضلانی و بالانس ساختاری، ضامن ماندگاری و پیشگیری از آسیب است.'
+      : 'Structural balance and muscular symmetry are the greatest shields against injury.',
+    basis: isFa
+      ? `${num(worked.length)} گروه عضلانی در بیوپاد (BioPad) ثبت شد`
+      : `${worked.length} muscle groups tracked in BioPad`,
+    hashtags: isFa ? ['#بیوپاد', '#تعادل_عضلات', '#تقارن', '#BioPad'] : ['#BioPad', '#MuscleBalance', '#Symmetry'],
+    handle: '@biopad.app',
+    footer: isFa ? 'ثبت‌شده در بیوپاد · پایش هوشمند عملکرد' : 'Logged in BioPad · Smart Performance Tracking',
+    themeId: 'carbon',
+    formatId: 'story',
+  }
+}
+
+export function buildFatBurnShareCard({
+  z2Mins = 0,
+  dailyTargetMins = 45,
+  weekZ2Mins = 0,
+  weeklyTargetMins = 180,
+  todayKcal = 0,
+  isFa = true,
+} = {}) {
+  const num = (n) => (isFa ? toPersianDigits(fmtNum(Number(n))) : fmtNum(Number(n)))
+  const displayMins = z2Mins > 0 ? z2Mins : weekZ2Mins
+  const isWeekly = z2Mins === 0 && weekZ2Mins > 0
+  const target = isWeekly ? weeklyTargetMins : dailyTargetMins
+  const pct = target > 0 ? Math.min(100, Math.round((displayMins / target) * 100)) : 100
+
+  return {
+    kind: 'fat_burn',
+    scope: 'fat_burn',
+    statKey: 'cardio',
+    isFa,
+    eyebrow: isFa ? 'کارنامهٔ چربی‌سوزی هوازی بیوپاد' : 'BioPad Aerobic Fat Burn Report',
+    title: isFa ? 'پایش زون ۲ و مصرف انرژی' : 'Zone 2 & Metabolic Tracking',
+    subtitle: isFa ? (isWeekly ? 'عملکرد چربی‌سوزی این هفته' : 'فعالیت هوازی امروز') : (isWeekly ? 'Weekly Fat Burn' : "Today's Cardio"),
+    hero: {
+      label: isFa ? (isWeekly ? 'دقایق زون ۲ هفته' : 'دقایق زون ۲ امروز') : 'Zone 2 Minutes',
+      value: num(displayMins),
+      unit: isFa ? 'دقیقه' : 'min',
+      caption: isFa ? `${num(pct)}٪ از هدف ${num(target)} دقیقه‌ای محقق شد` : `${pct}% of ${target}m target reached`,
+      trend: pct >= 80 ? 'up' : 'flat',
+    },
+    metrics: [
+      { label: isFa ? 'کالری مصرفی' : 'Calories', value: todayKcal > 0 ? num(todayKcal) : '—', sub: isFa ? 'کیلوکالری' : 'kcal', tone: 'accent' },
+      { label: isFa ? 'تحقق هدف' : 'Target Ratio', value: num(pct) + (isFa ? '٪' : '%'), tone: 'success' },
+      { label: isFa ? 'زون هفتگی' : 'Weekly Total', value: num(weekZ2Mins), sub: isFa ? 'دقیقه' : 'min', tone: 'warn' },
+      { label: isFa ? 'شدت متابولیک' : 'Metabolic Zone', value: isFa ? 'بهینه' : 'Optimal', tone: 'info' },
+    ],
+    quote: isFa
+      ? 'تمرین مداوم در زون ۲ قلب، چگالی میتوکندری و ظرفیت چربی‌سوزی بدن را چند برابر می‌کند.'
+      : 'Consistent Zone 2 training builds mitochondrial density and peak metabolic flexibility.',
+    basis: isFa
+      ? 'پایش ضربان قلب و زمان زون متابولیک در بیوپاد (BioPad)'
+      : 'Heart rate and metabolic zone tracking in BioPad',
+    stamp: '🔥',
+    hashtags: isFa ? ['#بیوپاد', '#چربی_سوزی', '#زون۲', '#BioPad'] : ['#BioPad', '#FatBurn', '#Zone2', '#Cardio'],
+    handle: '@biopad.app',
+    footer: isFa ? 'ثبت‌شده در بیوپاد · پایش هوشمند عملکرد' : 'Logged in BioPad · Smart Performance Tracking',
+    themeId: 'ember',
+    formatId: 'story',
+  }
+}
+
+export function buildExerciseProgressShareCard({
+  exerciseName = '',
+  oneRM = 0,
+  topWeight = 0,
+  unit = 'kg',
+  points = [],
+  isFa = true,
+  gainDelta = 0,
+} = {}) {
+  const num = (n) => (isFa ? toPersianDigits(fmtNum(Number(n))) : fmtNum(Number(n)))
+  const displayVal = oneRM > 0 ? oneRM : topWeight
+
+  return {
+    kind: 'exercise_progress',
+    scope: 'exercise_progress',
+    statKey: 'onerm',
+    isFa,
+    eyebrow: isFa ? 'کارنامهٔ پیشرفت حرکت بیوپاد' : 'BioPad Exercise Progress',
+    title: exerciseName || (isFa ? 'پیشرفت رکورد قدرتی' : 'Strength Progression'),
+    subtitle: isFa ? 'روند تغییرات ۱ تکرار بیشینه (1RM)' : '1RM Strength Progression Curve',
+    hero: {
+      label: isFa ? 'تخمین ۱ تکرار بیشینه (1RM)' : 'Estimated 1RM',
+      value: num(displayVal),
+      unit,
+      caption: gainDelta > 0
+        ? (isFa ? `+${num(gainDelta)} ${unit} رشد از شروع ثبت` : `+${gainDelta} ${unit} since start`)
+        : (isFa ? 'ثبت در سامانه هوشمند بیوپاد' : 'Logged in BioPad'),
+      trend: gainDelta >= 0 ? 'up' : 'flat',
+    },
+    metrics: [
+      { label: isFa ? 'رکورد فعلی' : 'Current 1RM', value: num(displayVal), sub: unit, tone: 'accent' },
+      { label: isFa ? 'رشد وزنه' : 'Weight Gain', value: gainDelta > 0 ? `+${num(gainDelta)}` : '—', sub: unit, tone: 'success' },
+      { label: isFa ? 'تعداد ثبت‌ها' : 'Sessions', value: num(points.length), tone: 'warn' },
+      { label: isFa ? 'سطح قدرت' : 'Strength Level', value: isFa ? 'پیشرفته' : 'Advanced', tone: 'info' },
+    ],
+    chart: points.length >= 2 ? {
+      type: 'area',
+      points,
+      unit,
+      caption: isFa ? 'روند افزایش بیشینه وزنه در طول زمان' : 'Strength progression over time',
+    } : null,
+    quote: isFa
+      ? 'پیشرفت در وزنه اتفاقی نیست؛ نتیجهٔ انضباط در تکرار و ریکاوری هوشمند است.'
+      : 'Progress under the bar is earned through disciplined execution and intelligent recovery.',
+    basis: isFa
+      ? `${exerciseName || 'حرکت'} · ثبت‌شده در بیوپاد (BioPad)`
+      : `${exerciseName || 'Exercise'} · Logged in BioPad`,
+    stamp: '⚡',
+    hashtags: isFa ? ['#بیوپاد', '#رکورد', '#قدرت', '#BioPad'] : ['#BioPad', '#PersonalRecord', '#StrengthProgress'],
+    handle: '@biopad.app',
+    footer: isFa ? 'ثبت‌شده در بیوپاد · پایش هوشمند عملکرد' : 'Logged in BioPad · Smart Performance Tracking',
+    themeId: 'plasma',
+    formatId: 'story',
+  }
+}
+
+export function buildWeightTrendShareCard({
+  list = [],
+  targetW = null,
+  unit = 'kg',
+  isFa = true,
+} = {}) {
+  const num = (n) => (isFa ? toPersianDigits(fmtNum(Number(n))) : fmtNum(Number(n)))
+  const hasData = list && list.length > 0
+  const latest = hasData ? list[list.length - 1] : null
+  const first = hasData ? list[0] : null
+  const prev = list && list.length > 1 ? list[list.length - 2] : null
+
+  const latestW = latest ? Number(latest.w) : 0
+  const deltaTotal = latest && first ? Math.round((latest.w - first.w) * 10) / 10 : null
+  const deltaLast = latest && prev ? Math.round((latest.w - prev.w) * 10) / 10 : null
+  const diffToTarget = targetW != null && latest ? Math.round((latest.w - Number(targetW)) * 10) / 10 : null
+
+  const recentEntries = (list || []).slice(-10)
+  const points = recentEntries.map((entry, i) => ({
+    x: i,
+    y: Math.round(Number(entry.w) * 10) / 10,
+    label: isFa ? toPersianDigits(fmtNum(entry.w)) : fmtNum(entry.w),
+  }))
+
+  const chart = points.length >= 2 ? {
+    type: 'area',
+    points,
+    unit,
+    caption: isFa ? 'نمودار تغییرات وزن در ثبت‌های اخیر' : 'Recent weigh-in trend',
+  } : null
+
+  return {
+    kind: 'weight_trend',
+    scope: 'weight_trend',
+    statKey: 'weight',
+    isFa,
+    eyebrow: isFa ? 'کارنامهٔ پایش وزن بیوپاد' : 'BioPad Weight Tracking',
+    title: isFa ? 'روند تغییرات وزن بدن' : 'Body Weight Trend',
+    subtitle: targetW ? (isFa ? `هدف: ${num(targetW)} ${unit}` : `Goal: ${targetW} ${unit}`) : (isFa ? 'پایش مستمر ترکیب بدنی' : 'Consistent body tracking'),
+    hero: {
+      label: isFa ? 'وزن کنونی' : 'Current Weight',
+      value: latest ? num(latestW) : '—',
+      unit,
+      caption: deltaTotal != null
+        ? (isFa
+          ? `${deltaTotal > 0 ? '+' : ''}${num(deltaTotal)} ${unit} تغییر از اولین ثبت`
+          : `${deltaTotal > 0 ? '+' : ''}${deltaTotal} ${unit} overall change`)
+        : '',
+      trend: deltaTotal == null || deltaTotal === 0 ? 'flat' : deltaTotal < 0 ? 'down' : 'up',
+    },
+    metrics: [
+      deltaLast != null && {
+        label: isFa ? 'تغییر آخرین نوبت' : 'Last change',
+        value: `${deltaLast > 0 ? '+' : ''}${num(deltaLast)}`,
+        sub: unit,
+        tone: deltaLast === 0 ? 'neutral' : deltaLast < 0 ? 'success' : 'warn',
+      },
+      targetW != null && {
+        label: isFa ? 'هدف وزنی' : 'Target Weight',
+        value: num(targetW),
+        sub: unit,
+        tone: 'accent',
+      },
+      diffToTarget != null && {
+        label: isFa ? 'فاصله تا هدف' : 'Distance to goal',
+        value: `${diffToTarget > 0 ? '+' : ''}${num(diffToTarget)}`,
+        sub: unit,
+        tone: 'accent2',
+      },
+      {
+        label: isFa ? 'دفعات ثبت' : 'Weigh-ins',
+        value: num(list.length),
+        sub: isFa ? 'نوبت' : 'logs',
+        tone: 'accent3',
+      },
+    ].filter(Boolean),
+    chart,
+    achievement: ladderOf(WEIGHT_LADDER, list.length, 'ثبت وزن', 'weigh-ins', isFa, 'weight'),
+    quote: isFa
+      ? 'پایش منظم وزن، آینه‌ای از انضباط در تمرین و هوشمندی در تغذیه است.'
+      : 'Regular weigh-ins reflect disciplined training and smart nutrition.',
+    basis: isFa
+      ? `${num(list.length)} نوبت وزن‌کشی در بیوپاد (BioPad)`
+      : `${list.length} weigh-ins logged in BioPad`,
+    hashtags: isFa ? ['#بیوپاد', '#روند_وزن', '#تناسب_اندام', '#BioPad'] : ['#BioPad', '#WeightTrend', '#Fitness'],
+    handle: '@biopad.app',
+    footer: isFa ? 'ثبت‌شده در بیوپاد · پایش هوشمند عملکرد' : 'Logged in BioPad · Smart Performance Tracking',
+    themeId: 'ember',
+    formatId: 'story',
   }
 }

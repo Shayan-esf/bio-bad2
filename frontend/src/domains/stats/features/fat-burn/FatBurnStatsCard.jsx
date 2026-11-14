@@ -1,12 +1,12 @@
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { baseLang, getLang, t } from '@shared/lib/i18n/i18n.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { fetchFatBurnSummary, resolveFatBurnData } from '@domains/health/index.js'
 import Icon from '@shared/ui/Icon.jsx'
 
-export default function FatBurnStatsCard({ S, nav: navProp }) {
+export default function FatBurnStatsCard({ S, nav: navProp, onShare }) {
   const navigate = useNavigate()
   const nav = navProp || navigate
   const isFa = baseLang(getLang()) === 'fa'
@@ -90,8 +90,40 @@ export default function FatBurnStatsCard({ S, nav: navProp }) {
           </div>
         </div>
 
-        <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 shrink-0">
-          <Icon name="chevronRight" size={14} />
+        <div className="flex items-center gap-1.5 shrink-0">
+          {/* {onShare && (
+            <button
+              type="button"
+              className="card-circle-open-btn"
+              onClick={e => {
+                e.stopPropagation()
+                onShare({
+                  z2Mins,
+                  dailyTargetMins,
+                  weekZ2Mins: data.weekFatBurnMinutes || 0,
+                  weeklyTargetMins: 180,
+                  todayKcal: aerobicCalories,
+                })
+              }}
+              aria-label={isFa ? 'اشتراک‌گذاری کارت چربی‌سوزی' : 'Share fat burn card'}
+              title={isFa ? 'اشتراک‌گذاری کارت چربی‌سوزی' : 'Share fat burn card'}
+            >
+              <Icon name="share" className="w-4 h-4" />
+            </button>
+          )} */}
+          <button
+            className="card-circle-open-btn"
+            onClick={e => {
+              e.stopPropagation()
+              nav('/fat-burn')
+            }}
+            aria-label={isFa ? 'مشاهده تحلیل چربی‌سوزی' : t('Fat burn analytics')}
+            type="button"
+            title={isFa ? 'مشاهده تحلیل چربی‌سوزی' : t('Fat burn analytics')}
+          >
+            <span className="sr-only">{isFa ? 'مشاهده تحلیل چربی‌سوزی' : t('Fat burn analytics')}</span>
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
+          </button>
         </div>
       </div>
 

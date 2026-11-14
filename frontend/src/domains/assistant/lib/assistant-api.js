@@ -361,11 +361,31 @@ async function callGeminiDirectly({ message, history = [], context = {}, modelCo
  */
 async function callOpenAiCompletionsDirectly({ message, history = [], context = {}, modelConfig = null, signal = null }) {
   const keys = getApiKeys();
+  const isGonka = modelConfig?.provider === 'gonka' || (modelConfig?.id && modelConfig.id.includes('0731'));
   const isGemini = modelConfig?.provider === 'gemini' || modelConfig?.id === 'gemini-3.8-flash-low';
-  const apiKey = isGemini ? (keys.gemini || 'sk-96937840db2cb11f-lr26wh-c1077fbd') : (keys.thk || DEFAULT_API_KEYS.thk);
-  const baseUrl = isGemini ? (AI_PROVIDERS.gemini?.baseUrl || 'http://127.0.0.1:30128/v1') : AI_PROVIDERS.thk.baseUrl;
-  const rawModel = modelConfig?.id || (isGemini ? 'gemini-3.8-flash-low' : 'deepseek-chat');
-  const modelName = (!isGemini && rawModel.includes('/')) ? rawModel.split('/').pop() : rawModel;
+
+  let apiKey;
+  let baseUrl;
+  let rawModel;
+
+  if (isGonka) {
+    apiKey = keys.gonka || DEFAULT_API_KEYS.gonka;
+    baseUrl = AI_PROVIDERS.gonka?.baseUrl || 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka';
+    rawModel = modelConfig?.id || 'deepseek-ai/DeepSeek-V4-Flash-0731';
+  } else if (isGemini) {
+    apiKey = keys.gemini || 'sk-96937840db2cb11f-lr26wh-c1077fbd';
+    baseUrl = AI_PROVIDERS.gemini?.baseUrl || 'http://127.0.0.1:30128/v1';
+    rawModel = 'gemini-3.8-flash-low';
+  } else {
+    apiKey = keys.thk || DEFAULT_API_KEYS.thk;
+    baseUrl = AI_PROVIDERS.thk?.baseUrl || 'https://tokenharbor.ai/v1';
+    rawModel = modelConfig?.id || 'deepseek-v4-flash:free';
+    if (rawModel === 'deepseek-chat' || rawModel === 'deepseek') {
+      rawModel = 'deepseek-v4-flash:free';
+    }
+  }
+
+  const modelName = (!isGonka && !isGemini && rawModel.includes('/')) ? rawModel.split('/').pop() : rawModel;
 
   const contextStr = formatContextForPrompt(context);
 
@@ -379,7 +399,15 @@ async function callOpenAiCompletionsDirectly({ message, history = [], context = 
   ];
 
   const cleanBase = (baseUrl || '').trim().replace(/\/+$/, '');
-  const completionsUrl = cleanBase.endsWith('/v1') ? `${cleanBase}/chat/completions` : `${cleanBase}/v1/chat/completions`;
+  let completionsUrl;
+  if (cleanBase.endsWith('/chat/completions')) {
+    completionsUrl = cleanBase;
+  } else if (cleanBase.endsWith('/v1') || cleanBase.includes('/functions/v1/')) {
+    completionsUrl = `${cleanBase}/chat/completions`;
+  } else {
+    completionsUrl = `${cleanBase}/v1/chat/completions`;
+  }
+
   const res = await fetchWithTimeout(completionsUrl, {
     method: 'POST',
     headers: {
@@ -536,20 +564,20 @@ export async function sendAssistantMessage({ message, history = [], context = nu
     console.warn(`[assistant-api] Tier 1 (${activeModel.id}) failed:`, err.message);
   }
 
-  // Tier 2 Failover: TokenHarbor DeepSeek V3 (deepseek-chat)
-  if (activeModel.id !== 'deepseek-chat') {
+  // Tier 2 Failover: TokenHarbor DeepSeek V4 (deepseek-v4-flash:free)
+  if (activeModel.id !== 'deepseek-v4-flash:free') {
     try {
-      console.info('[assistant-api] Tier 2 Failover: Switching to TokenHarbor DeepSeek-V3...');
+      console.info('[assistant-api] Tier 2 Failover: Switching to TokenHarbor DeepSeek V4...');
       const deepseekDirect = await callOpenAiCompletionsDirectly({
         message,
         history,
         context: userContext,
-        modelConfig: { id: 'deepseek-chat', provider: 'thk' },
+        modelConfig: { id: 'deepseek-v4-flash:free', provider: 'thk' },
         signal
       });
       return {
         ...deepseekDirect,
-        provider: 'deepseek-chat (TokenHarbor Failover)'
+        provider: 'deepseek-v4-flash:free (TokenHarbor Failover)'
       };
     } catch (dErr) {
       if (signal?.aborted) throw dErr;

@@ -42,7 +42,7 @@ describe('BioTitanMascot states and interaction', () => {
     expect(resolveTitanState(27, 26, true)).toBe('overweight')
     expect(resolveTitanState(32, 30, true)).toBe('obese')
     expect(resolveTitanState(31, 14, true)).toBe('bulking')
-    expect(resolveTitanState(22, 20, false)).toBe('lean_fit')
+    expect(resolveTitanState(22, 18, false)).toBe('lean_fit')
     expect(resolveTitanState(22, 31, false)).toBe('overweight')
   })
 

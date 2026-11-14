@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -7,6 +7,7 @@ import { t, exerciseNameFor, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { WorkoutMediaSection } from '@domains/media/index.js'
 import { Segmented } from '@shared/ui/controls.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { WorkoutProgressionView, WorkoutMusclesView } from '../sheets/detail/progression-views.jsx'
 import WorkoutHeartZonesCard from './WorkoutHeartZonesCard.jsx'
 import { WorkoutReportHeader } from './workout-report/WorkoutReportHeader.jsx'
@@ -19,6 +20,7 @@ import { WorkoutReportActions } from './workout-report/WorkoutReportActions.jsx'
 import { useWorkoutReportNote } from './workout-report/useWorkoutReportNote.js'
 import { computeWorkoutReportStats } from './workout-report/workout-report-stats.js'
 import { createWorkoutReportActions } from './workout-report/createWorkoutReportActions.jsx'
+import { buildWorkoutReportShareCard } from '../lib/workout-share-card.js'
 
 export default function WorkoutReportView() {
   const { id } = useParams()
@@ -46,18 +48,29 @@ export default function WorkoutReportView() {
   const isFa = baseLang(getLang()) === 'fa'
   const nameOf = e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e.id))
 
+  const share = useShareCard()
+  const handleShare = useCallback(() => {
+    if (!w) return
+    const card = buildWorkoutReportShareCard(w, {
+      st,
+      isFa,
+      nameOf,
+    })
+    share.open(card)
+  }, [w, st, isFa, nameOf, share])
+
   // If workout not found
   if (!w) return <WorkoutReportNotFound isFa={isFa} navigate={navigate} />
 
   const { dur, totalSets, routineGlyph, tabOptions, topMuscleTags, weightUp, repsUp, prs, scoreFormatted, groups, grouped } =
     computeWorkoutReportStats({ w, st, isFa })
   const { copyAsText, exportFit, shareAsImage, editWorkout, repeatToday, changeDate, changeDuration, saveAsRoutine, deleteWorkout } =
-    createWorkoutReportActions({ w, st, note, nameOf, update, toast, ui, navigate, saveNote, latest, initial })
+    createWorkoutReportActions({ w, st, note, nameOf, update, toast, ui, navigate, saveNote, latest, initial, onShare: handleShare })
 
   return (
-    <div className="page view-enter p-3 sm:p-4 max-w-2xl mx-auto pb-24 text-start">
+    <div className="page view-enter py-3 sm:py-4 max-w-2xl mx-auto pb-20 text-start">
       {/* 1. Header with Back button and Actions */}
-      <WorkoutReportHeader w={w} st={st} isFa={isFa} navigate={navigate} saveNote={saveNote} onShare={shareAsImage} onCopy={copyAsText} />
+      <WorkoutReportHeader w={w} st={st} isFa={isFa} navigate={navigate} saveNote={saveNote} onShare={handleShare} onCopy={copyAsText} />
 
       {/* 2. Hero Card with Stats */}
       <WorkoutReportHero w={w} st={st} dur={dur} totalSets={totalSets} routineGlyph={routineGlyph} isFa={isFa} scoreFormatted={scoreFormatted} />
@@ -120,11 +133,14 @@ export default function WorkoutReportView() {
         onChangeDate={changeDate}
         onChangeDuration={changeDuration}
         onSaveAsRoutine={saveAsRoutine}
-        onShare={shareAsImage}
+        onShare={handleShare}
         onCopy={copyAsText}
         onExportFit={exportFit}
         onDelete={deleteWorkout}
       />
+
+      {/* Modern High-Aesthetic BioPad UGC Share Studio */}
+      <ShareCardStudio {...share.studioProps} />
     </div>
   )
 }

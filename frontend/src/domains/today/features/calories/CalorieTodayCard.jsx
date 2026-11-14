@@ -106,7 +106,7 @@ export default function CalorieTodayCard({ S, todayISO }) {
           title={isFa ? 'ورود به کالری‌شمار' : 'View Calorie Details'}
           aria-label={isFa ? 'ورود به کالری‌شمار' : 'View Calorie Details'}
         >
-          <Icon name="chevronRight" style={{ fontSize: 13 }} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
       </div>
 

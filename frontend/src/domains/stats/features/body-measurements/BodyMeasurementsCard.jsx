@@ -29,7 +29,7 @@ export default function BodyMeasurementsCard({ S, nav }) {
             type="button"
           >
             <span className="sr-only">{t('Open')}</span>
-            <Icon name="chevronRight" />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
           </button>
         </div>
 
@@ -115,7 +115,7 @@ export default function BodyMeasurementsCard({ S, nav }) {
           type="button"
         >
           <span className="sr-only">{t('Open')}</span>
-          <Icon name="chevronRight" />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
         </button>
       </div>
 

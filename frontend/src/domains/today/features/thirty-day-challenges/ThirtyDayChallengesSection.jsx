@@ -45,9 +45,9 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
           >
             <span>مشاهده</span>
             <Icon
-              name="chevronRight"
+              name="chevronLeft"
               style={{ fontSize: 11 }}
-              className="transition-transform group-hover:translate-x-0.5 opacity-70 group-hover:opacity-100"
+              className="transition-transform group-hover:-translate-x-0.5 opacity-70 group-hover:opacity-100"
             />
           </button>
         </div>
@@ -129,7 +129,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
 
                       <span className="inline-flex items-center gap-1 text-sky-300 font-extrabold text-[10px]">
                         <span>مشاهده</span>
-                        <Icon name="chevronRight" style={{ fontSize: 10 }} />
+                        <Icon name="chevronLeft" style={{ fontSize: 10 }} />
                       </span>
                     </div>
                   </div>

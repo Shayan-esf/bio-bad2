@@ -77,7 +77,7 @@ export default function ReadinessPillarsCard({ pillars, onOpenCheckIn }) {
             className="text-[11.5px] font-extrabold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
           >
             <span>{t('Sleep Tracker')}</span>
-            <Icon name="chevronRight" style={{ fontSize: 11 }} />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
           </button>
         </div>
       </div>
