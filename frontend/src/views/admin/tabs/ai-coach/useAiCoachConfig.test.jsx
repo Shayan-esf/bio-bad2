@@ -246,4 +246,52 @@ describe('useAiCoachConfig hook', () => {
     })
     expect(hookState.userAccessRules.specialUsers.find(u => u.userId === 'reza_coach')).toBeUndefined()
   })
+
+  it('updateBetaMode updates local state and immediately persists to /api/admin/ai/config', async () => {
+    api.mockResolvedValueOnce({
+      config: {
+        activeProvider: 'gemini',
+        providers: {},
+        userAccessRules: {
+          betaMode: false,
+          tierProviders: { basic: 'gemini', plus: 'thk', premium: 'gonka' },
+          specialUsers: []
+        }
+      },
+      planTiers: [],
+      stats: {},
+    })
+
+    const toast = vi.fn()
+    await act(async () => {
+      root.render(<HookProbe toast={toast} />)
+    })
+
+    expect(hookState.userAccessRules.betaMode).toBe(false)
+
+    api.mockResolvedValueOnce({
+      ok: true,
+      config: {
+        userAccessRules: {
+          betaMode: true,
+          tierProviders: { basic: 'gemini', plus: 'thk', premium: 'gonka' },
+          specialUsers: []
+        }
+      }
+    })
+
+    await act(async () => {
+      await hookState.updateBetaMode(true)
+    })
+
+    expect(hookState.userAccessRules.betaMode).toBe(true)
+    expect(api).toHaveBeenCalledWith(
+      '/api/admin/ai/config',
+      expect.objectContaining({
+        method: 'POST',
+        body: expect.stringContaining('"betaMode":true')
+      })
+    )
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('حالت بتا فعال شد'))
+  })
 })

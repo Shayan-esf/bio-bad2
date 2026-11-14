@@ -170,6 +170,7 @@ export function adminOperationsRoutes({
       };
 
       const defaultUserAccessRules = {
+        betaMode: true,
         tierProviders: {
           basic: 'gemini',
           plus: 'thk',
@@ -279,7 +280,7 @@ export function adminOperationsRoutes({
       }
 
       let userAccessRules = db.aiConfig?.userAccessRules || {
-        betaMode: false,
+        betaMode: true,
         tierProviders: { basic: 'gemini', plus: 'thk', premium: 'gonka' },
         specialUsers: [{ userId: 'shayan', provider: 'gonka', dailyMessageCap: 500, maxTokens: 4096, model: 'shayan' }]
       };

@@ -223,11 +223,25 @@ export function useAiCoachConfig({ toast }) {
     }))
   }
 
-  const updateBetaMode = (enabled) => {
-    setUserAccessRules(prev => ({
-      ...prev,
+  const updateBetaMode = async (enabled) => {
+    const updated = {
+      ...(userAccessRules || {}),
       betaMode: !!enabled
-    }))
+    }
+    setUserAccessRules(updated)
+    try {
+      await api('/api/admin/ai/config', {
+        method: 'POST',
+        body: JSON.stringify({
+          config: {
+            userAccessRules: updated
+          }
+        })
+      })
+      toast(enabled ? 'حالت بتا فعال شد (محدود به ادمین و کاربران مجاز) ✅' : 'حالت بتا غیرفعال شد (دسترسی عمومی فعال است) 🌐')
+    } catch (err) {
+      toast(err.message || 'خطا در ذخیره وضعیت بتا')
+    }
   }
 
   const addSpecialUser = ({ userId, provider = 'gonka', dailyMessageCap = 500, maxTokens = 4096, model = 'deepseek-ai/DeepSeek-V4-Flash-0731', note = '' }) => {

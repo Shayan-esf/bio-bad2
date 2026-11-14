@@ -517,7 +517,7 @@ export async function sendAssistantMessage({ message, history = [], context = nu
       }
     }
   } catch (err) {
-    if (signal?.aborted) throw err;
+    if (signal?.aborted || err.betaRestricted) throw err;
     console.info('[assistant-api] Server chat unavailable, attempting direct client API:', err.message);
   }
 
@@ -720,7 +720,7 @@ export async function sendAssistantStreamMessage({ message, history = [], contex
       };
     }
   } catch (err) {
-    if (signal?.aborted) throw err;
+    if (signal?.aborted || err.betaRestricted) throw err;
     console.info('[assistant-stream] Streaming unavailable, falling back to standard chat:', err.message);
   }
 

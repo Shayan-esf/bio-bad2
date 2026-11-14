@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AssistantHeader from '../../domains/assistant/components/AssistantHeader.jsx'
 import AssistantWelcome from '../../domains/assistant/components/AssistantWelcome.jsx'
+import { sendAssistantMessage, sendAssistantStreamMessage } from '../../domains/assistant/lib/assistant-api.js'
 
 describe('AI Assistant Beta Mode UI Components', () => {
   let container, root
@@ -103,5 +104,50 @@ describe('AI Assistant Beta Mode UI Components', () => {
     })
 
     expect(container.textContent).not.toContain('دستیار در فاز آزمایشی خصوصی (بتا) است')
+  })
+
+  it('sendAssistantMessage rethrows error with betaRestricted flag and does not swallow it via fallback', async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({
+        ok: false,
+        betaRestricted: true,
+        error: 'دسترسی محدود به بتا'
+      })
+    })
+
+    try {
+      await expect(
+        sendAssistantMessage({ message: 'سلام' })
+      ).rejects.toMatchObject({ betaRestricted: true })
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  it('sendAssistantStreamMessage rethrows error with betaRestricted flag and does not fallback to standard chat', async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({
+        ok: false,
+        betaRestricted: true,
+        error: 'دسترسی محدود به بتا'
+      })
+    })
+
+    try {
+      await expect(
+        sendAssistantStreamMessage({
+          message: 'برنامه بده',
+          onChunk: vi.fn()
+        })
+      ).rejects.toMatchObject({ betaRestricted: true })
+    } finally {
+      globalThis.fetch = originalFetch
+    }
   })
 })
