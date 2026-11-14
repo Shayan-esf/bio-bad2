@@ -33,6 +33,10 @@ export default function AiAssistantView() {
     setShowComingSoonModal,
     showEngineNotice,
     setShowEngineNotice,
+    assistantStatus,
+    isBetaRestricted,
+    showBetaNoticeModal,
+    setShowBetaNoticeModal,
     engineFeatures,
     librarySearch,
     setLibrarySearch,
@@ -103,6 +107,7 @@ export default function AiAssistantView() {
         setSelectedSessionIds={setSelectedSessionIds}
         setShowHistorySheet={setShowHistorySheet}
         isAdmin={isAdmin}
+        betaMode={assistantStatus?.betaMode}
         modelDropdownRef={modelDropdownRef}
         showModelDropdown={showModelDropdown}
         setShowModelDropdown={setShowModelDropdown}
@@ -152,6 +157,8 @@ export default function AiAssistantView() {
             inputRef={inputRef}
             isLoading={isLoading}
             setShowComingSoonModal={setShowComingSoonModal}
+            isBetaRestricted={isBetaRestricted}
+            setShowBetaNoticeModal={setShowBetaNoticeModal}
           />
         ) : (
           <AssistantMessageList
@@ -364,6 +371,37 @@ export default function AiAssistantView() {
           badgeText="به زودی تکمیل می‌شود • شمارش معکوس انتشار"
           features={engineFeatures}
           onClose={() => setShowEngineNotice(false)}
+        />
+      )}
+
+      {/* 9. AI Engine Beta Mode Notice */}
+      {showBetaNoticeModal && (
+        <ComingSoonView
+          isOverlay
+          title={isFa ? 'دستیار هوشمند بیوپاد (فاز آزمایشی بتا)' : 'BioPad AI Assistant (Private Beta)'}
+          subtitle={
+            isFa
+              ? 'دستیار هوشمند در حال حاضر در فاز آزمایشی خصوصی (Beta) قرار دارد. دسترسی به این قابلیت فعلاً به مدیران سیستم و کاربران آزمایشی منتخب محدود است و به زودی برای تمامی ورزشکاران فعال خواهد شد.'
+              : 'The AI Assistant is currently in private beta testing. Access is restricted to system administrators and designated beta testers.'
+          }
+          badgeText={isFa ? 'فاز آزمایشی خصوصی • Private Beta' : 'Private Beta Testing'}
+          features={[
+            {
+              icon: 'shield',
+              titleFa: 'دسترسی محدود آزمایشی',
+              titleEn: 'Limited Beta Access',
+              descFa: 'این قابلیت در حال ارزیابی کیفیت پاسخ‌ها و سنجش مدل‌های هوش مصنوعی است.',
+              descEn: 'Testing model safety and real-time inference quality.'
+            },
+            {
+              icon: 'users',
+              titleFa: 'درخواست دسترسی بتا',
+              titleEn: 'Request Beta Access',
+              descFa: 'در صورت نیاز به بررسی بتا، با مدیر سیستم جهت افزودن شناسه کاربری‌تان هماهنگ فرمایید.',
+              descEn: 'Contact your administrator to add your user ID to the beta whitelist.'
+            }
+          ]}
+          onClose={() => setShowBetaNoticeModal(false)}
         />
       )}
     </div>

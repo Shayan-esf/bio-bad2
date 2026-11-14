@@ -19,6 +19,8 @@ export default function AssistantWelcome({
   inputRef,
   isLoading,
   setShowComingSoonModal,
+  isBetaRestricted,
+  setShowBetaNoticeModal,
 }) {
   return (
     <div className="flex flex-col items-center justify-center pt-4 pb-6 text-center animate-fade-in">
@@ -38,6 +40,30 @@ export default function AssistantWelcome({
           ? 'آنالیز تخصصی رکوردها، برنامه تمرینی سفارشی، جایگزینی هوشمند حرکات بر اساس آناتومی و راهنمای تغذیه دقیق'
           : 'Personalized routine generator, biomechanical exercise swaps, and recovery analytics.'}
       </p>
+
+      {/* Beta Mode Access Restriction Banner */}
+      {isBetaRestricted && (
+        <div className="mb-4 w-full p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3 text-start">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[12px] font-bold text-amber-900 dark:text-amber-200">
+                {isFa ? 'دستیار در فاز آزمایشی خصوصی (بتا) است' : 'AI Assistant is in Private Beta'}
+              </div>
+              <div className="text-[10.5px] text-amber-700/80 dark:text-amber-300/80 truncate">
+                {isFa ? 'دسترسی فعلاً به مدیران سیستم و کاربران مجاز آزمایشی محدود است' : 'Access limited to admins and authorized testers'}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowBetaNoticeModal && setShowBetaNoticeModal(true)}
+            className="text-[11px] font-bold text-amber-800 dark:text-amber-300 underline shrink-0 cursor-pointer"
+          >
+            {isFa ? 'اطلاعات بیشتر' : 'Details'}
+          </button>
+        </div>
+      )}
 
       {/* Live In-Session Context Capsule */}
       {isLiveWorkout && (

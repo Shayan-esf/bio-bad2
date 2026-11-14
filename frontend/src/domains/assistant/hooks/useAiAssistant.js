@@ -27,9 +27,6 @@ import { uid, todayISO } from '@shared/lib/i18n/format.js'
 import { withDayNote, dayNoteOf } from '@domains/workout/lib/day-notes.js'
 
 const PINNED_ADVICE_KEY = 'biopod_pinned_ai_advice_v1'
-// The streaming engine below is wired but not finished, so a send (from the dock, a quick
-// prompt, the prompt bank or a ?q= link) opens the release notice instead. Flip it to ship.
-const AI_ENGINE_LIVE = false
 
 export function useAiAssistant() {
   const nav = useNavigate()
@@ -58,6 +55,9 @@ export function useAiAssistant() {
   const [showLibrarySheet, setShowLibrarySheet] = useState(false)
   const [showComingSoonModal, setShowComingSoonModal] = useState(false)
   const [showEngineNotice, setShowEngineNotice] = useState(false)
+  const [assistantStatus, setAssistantStatus] = useState(null)
+  const [isBetaRestricted, setIsBetaRestricted] = useState(false)
+  const [showBetaNoticeModal, setShowBetaNoticeModal] = useState(false)
   const [librarySearch, setLibrarySearch] = useState('')
 
   // Archive & History State
@@ -108,6 +108,21 @@ export function useAiAssistant() {
       window.visualViewport?.removeEventListener('scroll', handleViewportResize)
     }
   }, [])
+
+  // Evaluate Beta Mode status & access rights
+  useEffect(() => {
+    let active = true
+    fetchAssistantStatus().then(st => {
+      if (!active) return
+      setAssistantStatus(st)
+      if (st?.betaMode && !st.hasBetaAccess && !isAdmin) {
+        setIsBetaRestricted(true)
+      } else {
+        setIsBetaRestricted(false)
+      }
+    }).catch(() => {})
+    return () => { active = false }
+  }, [isAdmin])
 
   // Auto-scroll on new stream chunk
   useEffect(() => {
@@ -212,12 +227,12 @@ export function useAiAssistant() {
     const text = (overridePrompt || inputText).trim()
     if (!text || isLoading) return
 
-    setInputText('')
-
-    if (!AI_ENGINE_LIVE) {
-      setShowEngineNotice(true)
+    if (isBetaRestricted) {
+      setShowBetaNoticeModal(true)
       return
     }
+
+    setInputText('')
 
     const userMsg = { id: uid(), role: 'user', content: text, timestamp: Date.now() }
     const updatedMessages = [...messages, userMsg]
@@ -303,12 +318,22 @@ export function useAiAssistant() {
         onError: err => {
           setIsLoading(false)
           if (err.name === 'AbortError') return
+          if (err.betaRestricted) {
+            setIsBetaRestricted(true)
+            setShowBetaNoticeModal(true)
+            return
+          }
           toast(err.message || (isFa ? 'خطا در ارتباط با دستیار هوشمند' : 'Error communicating with assistant'))
         }
       })
     } catch (err) {
       setIsLoading(false)
       if (err.name !== 'AbortError') {
+        if (err.betaRestricted) {
+          setIsBetaRestricted(true)
+          setShowBetaNoticeModal(true)
+          return
+        }
         toast(err.message || (isFa ? 'خطا در ارتباط با دستیار' : 'Assistant connection error'))
       }
     }
@@ -491,6 +516,10 @@ export function useAiAssistant() {
     setShowComingSoonModal,
     showEngineNotice,
     setShowEngineNotice,
+    assistantStatus,
+    isBetaRestricted,
+    showBetaNoticeModal,
+    setShowBetaNoticeModal,
     engineFeatures,
     librarySearch,
     setLibrarySearch,

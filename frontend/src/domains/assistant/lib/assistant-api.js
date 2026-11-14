@@ -461,6 +461,18 @@ export async function sendAssistantMessage({ message, history = [], context = nu
       })
     }, 45000, signal);
 
+    if (!res.ok) {
+      let errData = null;
+      try {
+        errData = await res.json();
+      } catch {}
+      if (errData?.betaRestricted) {
+        const err = new Error(errData.error || 'دسترسی در فاز آزمایشی محدود است');
+        err.betaRestricted = true;
+        throw err;
+      }
+    }
+
     if (res.ok) {
       const data = await res.json();
       if (data && data.ok) {
@@ -633,7 +645,15 @@ export async function sendAssistantStreamMessage({ message, history = [], contex
     });
 
     if (!res.ok) {
-      throw new Error(`Stream HTTP ${res.status}`);
+      let errData = null;
+      try {
+        errData = await res.json();
+      } catch {}
+      const errorMsg = errData?.error || `Stream HTTP ${res.status}`;
+      const err = new Error(errorMsg);
+      err.status = res.status;
+      err.betaRestricted = !!errData?.betaRestricted;
+      throw err;
     }
 
     const reader = res.body.getReader();

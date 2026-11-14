@@ -13,6 +13,7 @@ export default function AssistantHeader({
   setSelectedSessionIds,
   setShowHistorySheet,
   isAdmin,
+  betaMode,
   modelDropdownRef,
   showModelDropdown,
   setShowModelDropdown,
@@ -65,6 +66,11 @@ export default function AssistantHeader({
             <h1 className="text-[14px] font-black text-[var(--label)] tracking-tight">
               {isFa ? 'دستیار ورزشی' : 'BioPad Coach'}
             </h1>
+            {betaMode && (
+              <span className="text-[9.5px] px-1.5 py-0.2 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border border-amber-500/30">
+                {isFa ? 'بتا' : 'Beta'}
+              </span>
+            )}
           </div>
 
           {/* Model Selector Pill (Interactive for Admin, Informative for Athlete) */}
