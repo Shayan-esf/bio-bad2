@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function WeightScienceInsightBanner({
   targetW,
@@ -14,17 +15,15 @@ export default function WeightScienceInsightBanner({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: 0.15 }}
-      className="mb-4 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[var(--surface-2)] to-orange-500/5 border border-amber-500/20 flex items-start gap-3 shadow-2xs"
+      className="card card-energy mb-4 !p-4 flex items-start gap-3"
     >
-      <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-none mt-0.5">
-        <span className="text-sm font-black leading-none">✦</span>
-      </div>
+      <CardIcon name="sparkles" tone="amber" size="sm" className="mt-0.5" />
 
-      <div className="text-xs text-[var(--label-2)] leading-relaxed flex-1 space-y-1">
-        <div className="font-extrabold text-[var(--label)] text-[12.5px] flex items-center gap-1.5">
-          <span>تحلیل فیزیولوژیک وزن و متابولیسم</span>
-          <span className="text-[10px] text-amber-600 font-bold bg-amber-500/10 px-1.5 py-0.2 rounded">
-            هوش مصنوعی بیوپاد
+      <div className="text-[11.5px] text-[var(--label-2)] leading-relaxed flex-1 min-w-0 space-y-1.5">
+        <div className="font-extrabold text-[var(--label)] text-[12.5px] flex items-center gap-1.5 flex-wrap">
+          <span>{isFa ? 'تحلیل فیزیولوژیک وزن و متابولیسم' : 'Physiological weight analysis'}</span>
+          <span className="text-[9.5px] text-[var(--brand-blue)] font-extrabold bg-[rgba(21,93,252,0.1)] px-2 py-0.5 rounded-full whitespace-nowrap">
+            {isFa ? 'هوش مصنوعی بیوپاد' : 'BioPad AI'}
           </span>
         </div>
 

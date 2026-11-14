@@ -10,7 +10,6 @@ export { historyRows } from '@domains/stats/lib/history-records.js'
 export default function History() {
   const {
     nav,
-    toast,
     isFa,
     unit,
     displayUnit,
@@ -114,13 +113,13 @@ export default function History() {
       <HistoryDialogs
         showShareDialog={showShareDialog}
         setShowShareDialog={setShowShareDialog}
+        isFa={isFa}
         count={count}
         totalSetsSum={totalSetsSum}
         exerciseRecords={exerciseRecords}
         topLiftRecord={topLiftRecord}
         top1RM={top1RM}
         displayUnit={displayUnit}
-        toast={toast}
         showInfoDialog={showInfoDialog}
         setShowInfoDialog={setShowInfoDialog}
       />

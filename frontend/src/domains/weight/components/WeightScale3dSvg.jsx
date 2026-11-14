@@ -22,29 +22,29 @@ export default function WeightScale3dSvg({
       <defs>
         {/* Soft ground drop shadow */}
         <radialGradient id={`scaleGroundShadow_${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#EA580C" stopOpacity="0.3" />
-          <stop offset="65%" stopColor="#EA580C" stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#EA580C" stopOpacity="0" />
+          <stop offset="0%" stopColor="#F97316" stopOpacity="0.28" />
+          <stop offset="65%" stopColor="#F97316" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#F97316" stopOpacity="0" />
         </radialGradient>
 
         {/* Outer Bevel / Base Metallic Gradient */}
         <linearGradient id={`scaleOuterBevel_${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFF7ED" />
-          <stop offset="40%" stopColor="#FDBA74" />
-          <stop offset="100%" stopColor="#9A3412" />
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="45%" stopColor="#E2E8F0" />
+          <stop offset="100%" stopColor="#94A3B8" />
         </linearGradient>
 
         {/* Tempered Glass Surface Gradient */}
         <linearGradient id={`scaleGlassSurface_${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-          <stop offset="35%" stopColor="#FFEDD5" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="#F97316" stopOpacity="0.2" />
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.97" />
+          <stop offset="40%" stopColor="#F5F7FB" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#F97316" stopOpacity="0.14" />
         </linearGradient>
 
         {/* LED Display Screen Gradient */}
         <linearGradient id={`scaleLedScreen_${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#0F172A" />
-          <stop offset="100%" stopColor="#1E293B" />
+          <stop offset="0%" stopColor="#0B1220" />
+          <stop offset="100%" stopColor="#16233C" />
         </linearGradient>
 
         {/* Electrodes / Bio-impedance ITO pads gradient */}
@@ -154,7 +154,7 @@ export default function WeightScale3dSvg({
         y="30.5"
         textAnchor="middle"
         dominantBaseline="central"
-        fill="#38BDF8"
+        fill="#6EA8FF"
         fontSize="8"
         fontWeight="bold"
         fontFamily="monospace"

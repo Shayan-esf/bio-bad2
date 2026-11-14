@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { buildWidgetAchievement } from './widget-tiers.js'
-import { UGC_STORAGE_KEY, loadUgcEntries } from './stat-ugc-store.js'
+import { UGC_STORAGE_KEY, loadUgcEntries } from '../share/ugc-store.js'
 import StatAchievementUgcPanel from './StatAchievementUgcPanel.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

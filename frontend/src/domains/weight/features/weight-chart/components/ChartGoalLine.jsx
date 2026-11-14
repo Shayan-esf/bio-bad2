@@ -1,7 +1,7 @@
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-// The amber target line with its kg pill pinned to the right edge of the plot.
+// The brand-blue target line with its kg pill pinned to the right edge of the plot.
 export function ChartGoalLine({ targetW, W, P, getY, isFa }) {
   return (
     <g>
@@ -10,9 +10,10 @@ export function ChartGoalLine({ targetW, W, P, getY, isFa }) {
         y1={getY(targetW)}
         x2={W - P.r}
         y2={getY(targetW)}
-        stroke="#F59E0B"
+        stroke="#155DFC"
         strokeWidth="1.8"
         strokeDasharray="6 4"
+        opacity="0.85"
       />
       {/* Target Pill Tag */}
       <rect
@@ -20,10 +21,11 @@ export function ChartGoalLine({ targetW, W, P, getY, isFa }) {
         y={getY(targetW) - 10}
         width="46"
         height="18"
-        rx="6"
-        fill="#F59E0B"
-        fillOpacity="0.16"
-        stroke="#F59E0B"
+        rx="9"
+        fill="#155DFC"
+        fillOpacity="0.14"
+        stroke="#155DFC"
+        strokeOpacity="0.5"
         strokeWidth="1"
       />
       <text
@@ -32,7 +34,10 @@ export function ChartGoalLine({ targetW, W, P, getY, isFa }) {
         textAnchor="middle"
         fontSize="9.5"
         fontWeight="900"
-        fill="#D97706"
+        fill="#155DFC"
+        stroke="var(--surface-card, #fff)"
+        strokeWidth="2.5"
+        paintOrder="stroke"
       >
         {isFa ? `${toPersianDigits(fmtNum(targetW))}` : `${fmtNum(targetW)}`}
       </text>

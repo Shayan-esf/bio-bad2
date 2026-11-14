@@ -15,6 +15,11 @@ data/
 !frontend/src/data/
 !frontend/src/data/**
 
+# The calorie food database (CSV tables + curated JSON) is source data the API image ships;
+# an ignored copy deploys an empty search index. The EDA notebook beside it is scratch.
+!api/modules/calories/data/
+api/modules/calories/data/*.ipynb
+
 # Local config
 .env
 

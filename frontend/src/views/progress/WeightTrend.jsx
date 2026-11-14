@@ -10,7 +10,8 @@ import { weeklyWeights } from '@domains/workout/lib/history/bodyweight.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import { AchievementBadgesCard } from '@domains/badges/index.js'
 import { evaluateWeightBadges } from '@domains/badges/lib/badges-model.js'
-import WeightShareDialog from '@domains/weight/components/WeightShareDialog.jsx'
+import { buildWeightShareCard } from '@domains/weight/lib/weight-share-card.js'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import WeightInfoDialog from '@domains/weight/components/WeightInfoDialog.jsx'
 import { ProgressPhotoUploadModal } from '@domains/stats/index.js'
 import {
@@ -49,11 +50,11 @@ export default function WeightTrendView() {
   const targetW = S?.targetW ? Number(S.targetW) : null
   const today = todayISO()
 
-  const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
   const [showPhotoModal, setShowPhotoModal] = useState(false)
   const [photoModalPose, setPhotoModalPose] = useState('front')
   const [range, setRange] = useState(90)
+  const share = useShareCard()
 
   const { pick, busy: pickerBusy } = useMediaPicker()
 
@@ -189,7 +190,19 @@ export default function WeightTrendView() {
         icon="scale"
         iconColor="peach"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
-        onShare={() => setShowShareDialog(true)}
+        onShare={() => share.open(buildWeightShareCard({
+          isFa,
+          unit: displayUnit,
+          points: chartPoints,
+          latest: latest?.w ?? null,
+          first,
+          targetW,
+          weekDelta,
+          totalDelta,
+          goalDelta,
+          goalProgressPct,
+          weighIns: list.length,
+        }))}
         shareTitle={isFa ? 'اشتراک‌گذاری کارنامه وزن' : 'Share weight trend'}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای علمی وزن و متابولیسم' : 'Weight science guide'}
@@ -205,6 +218,7 @@ export default function WeightTrendView() {
         isLoggedToday={isLoggedToday}
         goalDelta={goalDelta}
         goalProgressPct={goalProgressPct}
+        rateAnalysis={rateAnalysis}
       />
 
       {/* 3. Key Metric Grid with 30-Day Trend */}
@@ -216,12 +230,35 @@ export default function WeightTrendView() {
         weekDelta={weekDelta}
         displayUnit={displayUnit}
         isFa={isFa}
+        targetW={targetW}
       />
 
-      {/* 3.5. Milestones & Progress Roadmap Card */}
+      {/* 4. Interactive Long-Term Curve Chart (90d, 6m, 1y) */}
+      <WeightChartSection
+        chartPoints={chartPoints}
+        targetW={targetW}
+        range={range}
+        setRange={setRange}
+        displayUnit={displayUnit}
+        isFa={isFa}
+        goalProgressPct={goalProgressPct}
+      />
+
+      {/* 5. Scientific Insight Banner */}
+      {hasData && (
+        <WeightScienceInsightBanner
+          targetW={targetW}
+          goalDelta={goalDelta}
+          rateAnalysis={rateAnalysis}
+          displayUnit={displayUnit}
+          isFa={isFa}
+        />
+      )}
+
+      {/* 6. Milestones & Progress Roadmap Card */}
       <WeightMilestoneRoadmapCard />
 
-      {/* 3.8. Visual Progress Photo CTA with Dynamic Recommendation */}
+      {/* 7. Visual Progress Photo CTA with Dynamic Recommendation */}
       <WeightProgressPhotoCtaCard
         S={S}
         isFa={isFa}
@@ -231,7 +268,7 @@ export default function WeightTrendView() {
         }}
       />
 
-      {/* 4. Encouraging CTA Banner for Profile Completion & Exclusive Report */}
+      {/* 8. Encouraging CTA Banner for Profile Completion & Exclusive Report */}
       {!S?.profile?.fullAnalysisDone && (
         <BodyAnalysisCtaBanner
           S={S}
@@ -241,17 +278,18 @@ export default function WeightTrendView() {
         />
       )}
 
-      {/* 5. Comprehensive Body & Physiology Analysis Report */}
+      {/* 9. Comprehensive Body & Physiology Analysis Report */}
       {hasBiometrics && (
         <BodyAnalysisReportCard
           S={S}
           update={update}
           latestWeight={latest}
           isFa={isFa}
+          rateAnalysis={rateAnalysis}
         />
       )}
 
-      {/* 5. Achievement Badges */}
+      {/* 10. Achievement Badges */}
       {weightBadgeScopes.length > 0 && (
         <div className="mb-4">
           <AchievementBadgesCard
@@ -263,46 +301,17 @@ export default function WeightTrendView() {
         </div>
       )}
 
-      {/* 5. Interactive Long-Term Curve Chart (90d, 6m, 1y) */}
-      <WeightChartSection
-        chartPoints={chartPoints}
-        targetW={targetW}
-        range={range}
-        setRange={setRange}
-        displayUnit={displayUnit}
-        isFa={isFa}
-        goalProgressPct={goalProgressPct}
-      />
-
-      {/* 6. Scientific Insight Banner */}
-      {hasData && (
-        <WeightScienceInsightBanner
-          targetW={targetW}
-          goalDelta={goalDelta}
-          rateAnalysis={rateAnalysis}
-          displayUnit={displayUnit}
-          isFa={isFa}
-        />
-      )}
-
-      {/* 7. Weekly Grouped Weigh-ins List */}
+      {/* 11. Weekly Grouped Weigh-ins List */}
       <WeightHistoryList
         weeks={weeks}
         displayUnit={displayUnit}
         isFa={isFa}
         onConfirmDelete={confirmDelete}
+        targetW={targetW}
       />
 
-      {/* Share Dialog */}
-      <WeightShareDialog
-        isOpen={showShareDialog}
-        onClose={() => setShowShareDialog(false)}
-        currentWeight={latest?.w}
-        unit={displayUnit}
-        firstWeight={first?.w}
-        targetWeight={targetW}
-        weekDelta={weekDelta}
-      />
+      {/* Share Studio */}
+      <ShareCardStudio {...share.studioProps} />
 
       {/* Info & Science Dialog */}
       <WeightInfoDialog

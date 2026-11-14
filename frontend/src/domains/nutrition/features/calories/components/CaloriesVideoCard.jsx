@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Carousel, BlogCard, Icon, CardIcon } from '@shared/ui/index.js'
+import { Carousel, BlogCard, BlogSectionHeader, Icon } from '@shared/ui/index.js'
 
 const EDUCATIONAL_POSTS = [
   {
@@ -113,49 +113,18 @@ export default function CaloriesVideoCard() {
 
   return (
     <div className="space-y-3" style={{ direction: 'rtl' }}>
-      {/* Header with Mode Toggle Button */}
-      <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-2.5">
-          <CardIcon name="lightbulb" tone="emerald" size="sm" />
-          <div>
-            <h3 className="text-sm font-black text-[var(--label)] m-0 leading-tight">
-              آموزش و وبلاگ تغذیه
-            </h3>
-            <span className="text-[11px] font-medium text-[var(--label-2)] block mt-0.5">
-              محتوای علمی و تجربیات قهرمانان
-            </span>
-          </div>
-        </div>
-
-        {/* Mode Switcher: Carousel vs Blog Reader */}
-        <div className="p-0.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex items-center gap-0.5 text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setViewMode('carousel')}
-            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
-              viewMode === 'carousel'
-                ? 'bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 font-black shadow-2xs'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="grid" size={13} />
-            <span>کاروسل</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setViewMode('blog')}
-            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
-              viewMode === 'blog'
-                ? 'bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 font-black shadow-2xs'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="note" size={13} />
-            <span>حالت وبلاگی</span>
-          </button>
-        </div>
-      </div>
+{/* Header with Mode Toggle */}
+      <BlogSectionHeader
+        icon="lightbulb"
+        tone="emerald"
+        accent="emerald"
+        title="آموزش و وبلاگ تغذیه"
+        subtitle="محتوای علمی و تجربیات قهرمانان"
+        mode={viewMode}
+        onModeChange={setViewMode}
+        carouselLabel="کاروسل"
+        blogLabel="حالت وبلاگی"
+      />
 
       {/* Carousel View */}
       {viewMode === 'carousel' && (

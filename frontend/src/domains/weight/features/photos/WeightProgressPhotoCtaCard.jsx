@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import { progressPhotosOf, getPhotoMeta, POSE_ANGLES } from '../../../stats/lib/progress-photos-meta.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
@@ -178,48 +179,39 @@ export default function WeightProgressPhotoCtaCard({
   const recommendation = useMemo(() => evaluatePhotoRecommendation(S, isFa), [S, isFa])
 
   return (
-    <motion.div
+    <motion.section
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="w-full rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-emerald-500/[0.08] via-[var(--surface-card)] to-teal-500/[0.04] border border-emerald-500/25 shadow-2xs mb-4 text-start relative overflow-hidden"
+      className="card card-mint mb-4"
     >
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
-        {/* Left: Icon & Recommendation Summary */}
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
-            <Icon name="camera" size={20} />
+      <div className="flex items-start gap-3">
+        <CardIcon name="camera" tone="mint" size="sm" className="mt-0.5" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-[13.5px] font-black text-[var(--label)] m-0 leading-tight">
+              {isFa ? 'پایش تصویری تغییرات بدنی' : 'Visual Progress Photo'}
+            </h3>
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--status-good-bg)] text-[var(--status-good-text)] whitespace-nowrap">
+              <Icon name={recommendation.icon} size={11} />
+              <span>{isFa ? `پیشنهاد: ${recommendation.label}` : `Suggested: ${recommendation.label}`}</span>
+            </span>
           </div>
 
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-[13.5px] sm:text-[14px] font-black text-[var(--label)] m-0 leading-tight">
-                {isFa ? 'پایش تصویری تغییرات بدنی' : 'Visual Progress Photo'}
-              </h3>
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                <Icon name={recommendation.icon} size={11} />
-                <span>{isFa ? `پیشنهاد: ${recommendation.label}` : `Suggested: ${recommendation.label}`}</span>
-              </span>
-            </div>
-
-            <p className="text-[11.5px] text-[var(--label-2)] font-medium leading-relaxed m-0 line-clamp-2">
-              {isFa ? recommendation.reasonFa : recommendation.reasonEn}
-            </p>
-          </div>
-        </div>
-
-        {/* Right: Action CTA Button */}
-        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end pt-1 sm:pt-0 border-t sm:border-t-0 border-[var(--sep)]">
-          <button
-            type="button"
-            onClick={() => onOpenUpload(recommendation.pose)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[12px] shadow-sm cursor-pointer transition-all active:scale-95 whitespace-nowrap"
-          >
-            <Icon name="camera" size={15} />
-            <span>{isFa ? 'افزودن عکس پیشرفت' : 'Add Progress Photo'}</span>
-          </button>
+          <p className="text-[11.5px] text-[var(--label-2)] font-medium leading-relaxed mt-1 mb-0 line-clamp-2">
+            {isFa ? recommendation.reasonFa : recommendation.reasonEn}
+          </p>
         </div>
       </div>
-    </motion.div>
+
+      <button
+        type="button"
+        onClick={() => onOpenUpload(recommendation.pose)}
+        className="mt-3 w-full h-11 rounded-xl bg-[var(--primary-action)] text-[var(--on-primary)] inline-flex items-center justify-center gap-2 font-black text-[12px] cursor-pointer transition-transform active:scale-[0.98] whitespace-nowrap"
+      >
+        <Icon name="camera" size={15} />
+        <span>{isFa ? 'افزودن عکس پیشرفت' : 'Add Progress Photo'}</span>
+      </button>
+    </motion.section>
   )
 }

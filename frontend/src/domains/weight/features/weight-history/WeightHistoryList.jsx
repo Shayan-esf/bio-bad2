@@ -1,84 +1,86 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum, fmtDate } from '@shared/lib/i18n/format.js'
-import { bwDeltaColor } from '@app/sheets.jsx'
+import { bwSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { weightDeltaTone, DELTA_TONE_CLASS } from '../../lib/delta-tone.js'
 
 export default function WeightHistoryList({
   weeks,
   displayUnit,
   isFa,
   onConfirmDelete,
+  targetW = null,
 }) {
+  const faNum = n => (isFa ? toPersianDigits(fmtNum(n)) : fmtNum(n))
+
   return (
-    <motion.div
+    <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: 0.2 }}
-      className="p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs"
+      className="card card-energy"
     >
-      <div className="flex items-center justify-between mb-4 pb-2 border-b border-[var(--sep)]">
-        <div>
-          <h2 className="text-base font-extrabold m-0 text-[var(--label)]">
-            {isFa ? 'تاریخچه ثبت وزن و میانگین هفتگی' : 'Weigh-ins Log History'}
-          </h2>
-          <p className="text-xs text-[var(--label-3)] m-0 mt-0.5">
-            {isFa ? 'دسته‌بندی خودکار به تفکیک هفته‌های تمرینی' : 'Grouped by training weeks'}
-          </p>
+      <div className="flex items-center justify-between gap-2 mb-3.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <CardIcon name="history" tone="peach" size="sm" />
+          <div className="min-w-0">
+            <h2 className="text-[13.5px] font-black m-0 text-[var(--label)] leading-tight">
+              {isFa ? 'تاریخچه ثبت وزن' : 'Weigh-ins Log History'}
+            </h2>
+            <p className="text-[10.5px] text-[var(--label-3)] m-0 mt-0.5">
+              {isFa ? 'دسته‌بندی خودکار به تفکیک هفته' : 'Grouped by training weeks'}
+            </p>
+          </div>
         </div>
-        <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/5 text-[var(--label-2)]">
-          {isFa ? `${toPersianDigits(weeks.length)} هفته پایش‌شده` : `${weeks.length} weeks`}
+        <span className="text-[10.5px] font-bold px-2 py-1 rounded-full bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)] whitespace-nowrap shrink-0">
+          {isFa ? `${toPersianDigits(weeks.length)} هفته` : `${weeks.length} weeks`}
         </span>
       </div>
 
       {weeks.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           {weeks.map((week, idx) => {
             const weekDate = week.key || week.weekStart || (week.entries?.[0]?.d)
-            const avgFormatted = isFa
-              ? toPersianDigits(fmtNum(week.avg))
-              : fmtNum(week.avg)
             const delta = week.delta
-            const deltaColor = delta != null ? bwDeltaColor(delta) : null
+            const deltaTone = delta != null ? weightDeltaTone(delta, targetW, week.avg) : null
 
             return (
               <div
                 key={weekDate || idx}
-                className="rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] overflow-hidden"
+                className="rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] overflow-hidden"
               >
                 {/* Week Header Summary Strip */}
-                <div className="p-2.5 sm:p-3 bg-black/3 dark:bg-white/3 flex flex-wrap items-center justify-between gap-2 text-xs border-b border-[var(--sep)]">
-                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    <span className="font-extrabold text-[var(--label)] text-[11px] sm:text-xs">
+                <div className="px-3 py-2.5 flex items-center justify-between gap-2 text-xs border-b border-[var(--sep)]">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-extrabold text-[var(--label)] text-[11px] truncate">
                       {isFa
-                        ? `هفته: ${weekDate ? fmtDate(weekDate) : '—'}`
+                        ? `هفته ${weekDate ? fmtDate(weekDate) : '—'}`
                         : `Week of ${weekDate ? fmtDate(weekDate) : '—'}`}
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/5 text-[var(--label-3)] font-bold">
+                    <span className="text-[9.5px] px-1.5 py-0.5 rounded-md bg-[var(--surface-3)] text-[var(--label-3)] font-bold whitespace-nowrap shrink-0">
                       {isFa ? `${toPersianDigits(week.entries.length)} ثبت` : `${week.entries.length} logs`}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 ms-auto sm:ms-0">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-[10.5px] text-[var(--label-3)]">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-baseline gap-1 whitespace-nowrap">
+                      <span className="text-[10px] text-[var(--label-3)]">
                         {isFa ? 'میانگین:' : 'Avg:'}
                       </span>
-                      <span className="font-black font-mono text-[var(--label)] text-[11.5px] sm:text-xs">
-                        {avgFormatted} <span className="text-[10px] text-[var(--label-3)] font-normal">{displayUnit}</span>
+                      <span className="font-black tabular-nums text-[var(--label)] text-[11.5px]">
+                        {faNum(week.avg)} <span className="text-[9.5px] text-[var(--label-3)] font-normal">{displayUnit}</span>
                       </span>
                     </div>
 
                     {delta != null && (
                       <span
-                        className="text-[9.5px] font-black font-mono px-1.5 py-0.5 rounded"
-                        style={{
-                          color: deltaColor,
-                          backgroundColor: `${deltaColor}15`,
-                        }}
+                        dir="ltr"
+                        className={`text-[9.5px] font-black tabular-nums px-1.5 py-0.5 rounded-md whitespace-nowrap ${DELTA_TONE_CLASS[deltaTone]}`}
                       >
                         {delta > 0 ? '+' : ''}
-                        {isFa ? toPersianDigits(fmtNum(delta)) : fmtNum(delta)}
+                        {faNum(delta)}
                       </span>
                     )}
                   </div>
@@ -94,28 +96,29 @@ export default function WeightHistoryList({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="px-3 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-xs"
+                        className="ps-3 pe-1.5 py-1 flex items-center justify-between hover:bg-[var(--surface-3)] transition-colors text-xs"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
-                          <span className="font-semibold text-[var(--label)] text-[11.5px] sm:text-xs truncate">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#f97316] shrink-0" />
+                          <span className="font-semibold text-[var(--label)] text-[11.5px] truncate">
                             {fmtDate(entry.d)}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                          <span className="font-mono font-black text-xs sm:text-sm text-[var(--label)]">
-                            {isFa ? toPersianDigits(fmtNum(entry.w)) : fmtNum(entry.w)}{' '}
-                            <span className="text-[10px] text-[var(--label-3)] font-normal">{displayUnit}</span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="font-black tabular-nums text-[13px] text-[var(--label)] whitespace-nowrap">
+                            {faNum(entry.w)}{' '}
+                            <span className="text-[9.5px] text-[var(--label-3)] font-normal">{displayUnit}</span>
                           </span>
 
                           <button
                             type="button"
                             onClick={() => onConfirmDelete(entry.d)}
-                            className="p-1.5 rounded-md text-[var(--label-3)] hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer transition-colors"
+                            className="w-10 h-10 rounded-xl text-[var(--label-3)] hover:text-rose-500 hover:bg-rose-500/10 inline-flex items-center justify-center cursor-pointer transition-colors active:scale-95"
                             title={isFa ? 'حذف این ثبت' : 'Delete log'}
+                            aria-label={isFa ? 'حذف این ثبت' : 'Delete log'}
                           >
-                            <Icon name="trash" size={13} />
+                            <Icon name="trash" size={15} />
                           </button>
                         </div>
                       </motion.div>
@@ -127,10 +130,21 @@ export default function WeightHistoryList({
           })}
         </div>
       ) : (
-        <div className="p-8 text-center text-[var(--label-3)] text-xs">
-          {isFa ? 'هنوز وزنی ثبت نشده است.' : 'No weigh-ins recorded yet.'}
+        <div className="py-8 flex flex-col items-center text-center gap-3">
+          <CardIcon name="scale" tone="peach" size="lg" />
+          <p className="text-[var(--label-3)] text-xs m-0">
+            {isFa ? 'هنوز وزنی ثبت نشده است.' : 'No weigh-ins recorded yet.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => bwSheet()}
+            className="h-11 px-5 rounded-xl bg-[var(--primary-action)] text-[var(--on-primary)] font-black text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          >
+            <Icon name="plus" size={14} />
+            {isFa ? 'ثبت اولین وزن' : 'Log First Weight'}
+          </button>
         </div>
       )}
-    </motion.div>
+    </motion.section>
   )
 }

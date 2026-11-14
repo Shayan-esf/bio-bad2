@@ -1,134 +1,135 @@
-import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState } from 'react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import Cute3dMascotSvg from '@shared/ui/Cute3dMascotSvg.jsx'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 import { useStore } from '@store/core/useStore.js'
+import BioTitanCharacterSvg from './BioTitanCharacterSvg.jsx'
 
-/**
- * Mascot State Configuration
- * 7 Biometrically fine-grained metabolic states:
- * - underweight: low body fat & low BMI, lightweight chassis
- * - lean_fit: low body fat & normal BMI, high muscle definition, shredded
- * - athletic: balanced normal BMI & healthy body fat, 100% metabolic efficiency
- * - bulking: high BMI & lean body fat, heavy muscular density
- * - soft_bulk: high/mid BMI & moderate body fat, solid chassis with soft layer
- * - overweight: high body fat, soft volume, surplus energy reserve
- * - obese: very high BMI & fat, overload on joints, maximum volume
- */
 export const MASCOT_STATES = {
   underweight: {
     id: 'underweight',
-    labelFa: 'لاغر / کم‌وزن',
-    subLabelFa: 'ذخیره انرژی حداقلی',
-    accent: '#0284C7',
-    badgeBg: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
-    femaleSpeech:
-      'سلام دوست قشنگم! شاسی بدنمون خیلی سبک و ظریفه و شارژ ذخیره پایینه. با یکم کالری‌های مقوی، پروتئین خوشمزه و ورزش، بیا انرژی و عضلات قشنگت رو بسازیم!',
-    maleSpeech:
-      'سلام رفیق! باتری انرژیمون پایینه و وزن سبکه؛ برای ساختن یه فرم پرانرژی و عضلانی به کالری مازاد سالم و پروتئین نیاز داریم. بیا بدنت رو تقویت کنیم!',
-    nudgeFa: 'شاسی سبکه؛ با تغذیه مقوی باکیفیت و تمرینات مقاومتی پیوسته، عضله خالص اضافه کن.',
+    labelFa: 'سبک و کم‌انرژی', labelEn: 'Light & low reserve',
+    subLabelFa: 'ذخیره انرژی پایین', subLabelEn: 'Low energy reserve',
+    accent: '#0ea5e9', tone: 'cyan', icon: 'battery',
+    femaleSpeech: 'بدنمون سبک و ظریفه و ذخیره انرژیمون پایینه. با وعده‌های مقوی، پروتئین کافی و تمرین مقاومتی ملایم، کم‌کم عضله و انرژی می‌سازیم.',
+    maleSpeech: 'رفیق، شاسی بدن سبکه و باتری انرژی پایینه. با کالری مازاد سالم، پروتئین کافی و تمرین مقاومتی منظم، پایه عضلانی می‌سازیم.',
+    speechEn: 'Your frame is light and energy reserves are low. Steady, nutrient-dense meals and gentle resistance training will build a stronger base.',
+    nudgeFa: 'یک وعده پروتئین‌دار به روزت اضافه کن و تمرین مقاومتی را با وزنه سبک شروع کن.',
+    nudgeEn: 'Add one protein-rich meal and start light resistance training.',
+    reactionsFa: ['انرژی می‌سازیم!', 'قدم‌های کوچک، پایه قوی.', 'با هم شروع می‌کنیم.'],
+    reactionsEn: ['Building energy!', 'Small steps, strong base.', 'Let’s start together.'],
   },
   lean_fit: {
     id: 'lean_fit',
-    labelFa: 'کات و چابک',
-    subLabelFa: 'تفکیک عضلانی بالا',
-    accent: '#059669',
-    badgeBg: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-    femaleSpeech:
-      'عجب آمادگی و تفکیک بدنی بی‌نظیری! چربی پایینه و فیبر عضلاتت مثل کریستال می‌درخشه. تغذیه باکیفیت و هیدراتاسیون رو بالا نگه دار تا همیشه بدرخشی!',
-    maleSpeech:
-      'کات عضلانی شاهکاره رفیق! درصد چربی پایینه و بدنت در اوج چابکی و تفکیک قرار داره. سوخت تمرینی رو کامل بهش برسون تا این فرم حفظ شه.',
-    nudgeFa: 'درصد چربی بسیار چابک و پایینه؛ مراقب کمبود انرژی نباشی و ریزمغذی‌ها و استراحت کافی رو جدی بگیر.',
+    labelFa: 'کات و چابک', labelEn: 'Lean & agile',
+    subLabelFa: 'تفکیک عضلانی بالا', subLabelEn: 'High definition',
+    accent: '#10b981', tone: 'mint', icon: 'bolt',
+    femaleSpeech: 'تفکیک بدنی عالیه و چربی در محدوده چابک قرار داره. سوخت تمرین، آب کافی و ریکاوری رو حفظ کن تا این فرم پایدار بمونه.',
+    maleSpeech: 'کات عضلانی تمیزه رفیق! درصد چربی پایینه و بدن چابکه. سوخت تمرینی و خواب کافی رو جدی بگیر تا افت انرژی نکنی.',
+    speechEn: 'Great definition and agile body-fat range. Keep training fuel, hydration and recovery consistent to hold this form.',
+    nudgeFa: 'قبل و بعد تمرین کربوهیدرات و پروتئین کافی بخور؛ مراقب کمبود انرژی باش.',
+    nudgeEn: 'Fuel before and after training; watch for low energy availability.',
+    reactionsFa: ['چابک و آماده!', 'این فرم رو حفظ کن.', 'انرژی بالا!'],
+    reactionsEn: ['Agile and ready!', 'Hold this form.', 'High energy!'],
   },
   athletic: {
     id: 'athletic',
-    labelFa: 'فیت و متوازن',
-    subLabelFa: 'راندمان ۱۰۰٪ انرژی',
-    accent: '#0EA5E9',
-    badgeBg: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25',
-    femaleSpeech:
-      'وای فوق‌العاده‌ست! وضعیت فیزیولوژی و انرژیمون در اوج تعادله! متابولیسم مثل ساعت کار می‌کنه و بدنت کاملاً فیت و خوش‌فرمه. بیا همین روند رو پرقدرت ادامه بدیم!',
-    maleSpeech:
-      'ایول رفیق! هماهنگی متابولیک و فیزیک بدن در بهترین حالت کالیبره شده. انرژی بالاست و بدنت در اوج آمادگیه. وقت ثبت رکوردهای تازه در تمرینه!',
-    nudgeFa: 'تعادل متابولیک عالی؛ استمرار در تمرین و خواب باکیفیت، این فرم ایده‌آل رو پایدار نگه می‌داره.',
+    labelFa: 'فیت و متوازن', labelEn: 'Fit & balanced',
+    subLabelFa: 'تعادل متابولیک خوب', subLabelEn: 'Balanced metabolism',
+    accent: '#155dfc', tone: 'blue', icon: 'shield',
+    femaleSpeech: 'وضعیت بدن متعادله و انرژی و ترکیب بدنی هماهنگن. همین روند تمرین، تغذیه و خواب باکیفیت رو ادامه بده.',
+    maleSpeech: 'ایول رفیق! بدن در تعادل خوبیه. استمرار در تمرین و ریکاوری، این فرم رو پایدار نگه می‌داره.',
+    speechEn: 'Your body is in a good balance. Consistent training, nutrition and sleep will keep it there.',
+    nudgeFa: 'برای پایداری، هفته‌ای چند جلسه تمرین متنوع و خواب منظم داشته باش.',
+    nudgeEn: 'Keep varied training sessions and regular sleep each week.',
+    reactionsFa: ['تعادل عالیه!', 'ادامه بده!', 'آماده رکورد تازه!'],
+    reactionsEn: ['Great balance!', 'Keep going!', 'Ready for a new PR!'],
   },
   bulking: {
     id: 'bulking',
-    labelFa: 'عضلانی / تانکی',
-    subLabelFa: 'تراکم و قدرت بالا',
-    accent: '#8B5CF6',
-    badgeBg: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25',
-    femaleSpeech:
-      'فرم عضلانی پرقدرت و پرانرژی! بالاتنه قوی و تراکم بافت عضلانی عالیه. روی حرکات کششی و ریکاوری تمرکز کن تا انعطاف‌پذیری فوق‌العاده بمونه.',
-    maleSpeech:
-      'تراکم عضلانی بالا و قدرت تانکی! بدنت شبیه یه ورزشکار سنگین‌وزن پرقدرته و شاسی آماده جابه‌جا کردن سنگین‌ترین وزنه‌ها در تمرینه.',
-    nudgeFa: 'حجم و فیبر عضلانی بالاست؛ حرکات کششی، موبیلیتی و خواب عمیق رو جدی بگیر تا ریکاوری کامل شه.',
+    labelFa: 'عضلانی و قدرتی', labelEn: 'Muscular & strong',
+    subLabelFa: 'تراکم عضلانی بالا', subLabelEn: 'High muscle density',
+    accent: '#8b5cf6', tone: 'purple', icon: 'dumbbell',
+    femaleSpeech: 'بالاتنه قوی و تراکم عضلانی بالاست. در کنار تمرین قدرتی، موبیلیتی و کشش رو فراموش نکن تا دامنه حرکتی حفظ شه.',
+    maleSpeech: 'تراکم عضلانی بالا و شاسی قدرتمنده! کنار وزنه‌ها، موبیلیتی و ریکاوری رو جدی بگیر تا بدن خشک و آماده بمونه.',
+    speechEn: 'Strong upper body and high muscle density. Pair lifting with mobility and recovery to stay supple.',
+    nudgeFa: 'بعد از تمرین سنگین، ۵ تا ۱۰ دقیقه کشش و موبیلیتی اضافه کن.',
+    nudgeEn: 'Add 5–10 minutes of mobility after heavy sessions.',
+    reactionsFa: ['قدرت بالا!', 'شاسی محکم!', 'آماده وزنه سنگین!'],
+    reactionsEn: ['Strong!', 'Solid frame!', 'Ready to lift!'],
   },
   soft_bulk: {
     id: 'soft_bulk',
-    labelFa: 'درشت و توپر',
-    subLabelFa: 'شاسی قوی با لایه چربی',
-    accent: '#F59E0B',
-    badgeBg: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25',
-    femaleSpeech:
-      'بدنمون شاسی محکم و پرانرژی داره اما یکم چربی و حجم اضافه ذخیره کرده. با کمی تمرینات هیت (HIIT) و تنظیم وعده‌ها، فیت فیت میشیم!',
-    maleSpeech:
-      'پایه عضلانی و اسکلتی خوبی داری، اما یک لایه چربی مازاد روش سوار شده. با یک کسری کالری ملایم و حفظ وزنه‌ها، کات فوق‌العاده‌ای می‌سازی.',
-    nudgeFa: 'پتانسیل عضلانی عالی داری؛ با کاهش تدریجی قند و فست‌فود، شاسی بدنت رو به سمت کات هدایت کن.',
+    labelFa: 'درشت و توپر', labelEn: 'Solid & soft',
+    subLabelFa: 'پایه عضلانی با لایه چربی', subLabelEn: 'Muscle base with soft layer',
+    accent: '#f59e0b', tone: 'amber', icon: 'drop',
+    femaleSpeech: 'پایه بدنی محکمی داری و کمی لایه چربی روی آن نشسته. با تنظیم وعده‌ها و تمرین منظم، می‌تونی فرم رو تمیزتر کنی.',
+    maleSpeech: 'پایه عضلانی خوبی داری و یک لایه چربی مازاد روی آن هست. کسری کالری ملایم و حفظ وزنه‌ها، کات خوبی می‌سازه.',
+    speechEn: 'You have a solid base with a modest fat layer. Gentle calorie control while keeping lifts will sharpen the form.',
+    nudgeFa: 'قند و نوشیدنی شیرین را کم کن؛ پروتئین و تمرین مقاومتی را حفظ کن.',
+    nudgeEn: 'Cut sugary drinks; keep protein and resistance training.',
+    reactionsFa: ['پایه‌ات قویه!', 'تمیزتر می‌شیم.', 'قدم بعدی کوچیکه.'],
+    reactionsEn: ['Solid base!', 'Let’s refine.', 'Next step is small.'],
   },
   overweight: {
     id: 'overweight',
-    labelFa: 'اضافه‌وزن / نرم',
-    subLabelFa: 'انباشت کالری مازاد',
-    accent: '#EA580C',
-    badgeBg: 'bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/25',
-    femaleSpeech:
-      'دوست عزیزم، بدنمون نرم و تپل شده و کالری مازاد انباشته کرده! نگران نباش، با ۳۰ دقیقه پیاده‌روی روزانه و غذای سالم خیلی زود سبکی رو حس می‌کنی.',
-    maleSpeech:
-      'رفیق، موتور بدنمون یکم بار اضافه حمل می‌کنه ولی نگران نباش! با چند تا تغییر ساده در برنامه غذایی و ورزش منظم، چربی‌ها محو و عضلاتت آزاد میشن.',
-    nudgeFa: 'کسری کالری ملایم و تحرک روزانه سریع‌ترین مسیر برای رسیدن به سبکی و تناسب اندامه!',
+    labelFa: 'نیازمند تحرک', labelEn: 'Needs more movement',
+    subLabelFa: 'ذخیره انرژی مازاد', subLabelEn: 'Extra energy reserve',
+    accent: '#f97316', tone: 'peach', icon: 'walk',
+    femaleSpeech: 'بدن کمی ذخیره انرژی اضافه داره. لازم نیست سخت بگذره؛ پیاده‌روی روزانه و وعده‌های ساده‌تر، سبک‌تر شدن رو شروع می‌کنه.',
+    maleSpeech: 'رفیق، موتور بدن کمی بار اضافه داره. با چند تغییر ساده در غذا و تحرک روزانه، مسیر سبک‌تر شدن شروع می‌شه.',
+    speechEn: 'There is some extra energy reserve. Daily walks and simpler meals are enough to start feeling lighter.',
+    nudgeFa: 'از روزی ۲۰ تا ۳۰ دقیقه پیاده‌روی تند شروع کن و نوشیدنی شیرین را حذف کن.',
+    nudgeEn: 'Start with 20–30 minutes of brisk walking and drop sugary drinks.',
+    reactionsFa: ['قدم‌به‌قدم!', 'سبک‌تر می‌شیم.', 'حرکت کوچک، اثر بزرگ.'],
+    reactionsEn: ['Step by step!', 'Getting lighter.', 'Small move, big effect.'],
   },
   obese: {
     id: 'obese',
-    labelFa: 'سنگین‌وزن / اورلود',
-    subLabelFa: 'هشدار بار مازاد مفاصل',
-    accent: '#E11D48',
-    badgeBg: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25',
-    femaleSpeech:
-      'دوست من، فشار زیادی روی مفاصل و پمپ قلبمونه. بیا از همین امروز با چند قدم ساده، نوشیدن آب بیشتر و رژیم ملایم بدنمون رو نجات بدیم!',
-    maleSpeech:
-      'آلارم انرژی! وزن اضافی روی مفاصل زانو و کمره؛ وقت شروع تمرینات هوازی سبک و رژیم کم‌کالریه. قدم‌به‌قدم با هم بدنت رو می‌سازیم!',
-    nudgeFa: 'ورزش‌های کم‌برخورد مثل شنا یا پیاده‌روی روی سطح صاف بهترین گزینه‌ان تا مفاصلت آسیب نبینن.',
+    labelFa: 'مراقبت فعال', labelEn: 'Active care',
+    subLabelFa: 'قدم‌های کوچک و پیوسته', subLabelEn: 'Small, steady steps',
+    accent: '#155dfc', tone: 'blue', icon: 'heart',
+    femaleSpeech: 'بهتره با مراقبت و قدم‌های کوچک شروع کنیم. فعالیت کم‌برخورد، آب کافی و وعده‌های متعادل، بدون فشار ناگهانی، بدن رو همراهی می‌کنه.',
+    maleSpeech: 'رفیق، بیا با مراقبت و قدم‌های کوچک شروع کنیم. پیاده‌روی روی سطح صاف، شنا یا دوچرخه ثابت و تغذیه ملایم، مسیر امن‌تریه.',
+    speechEn: 'Let’s start with care and small steps. Low-impact activity, hydration and balanced meals move you forward safely.',
+    nudgeFa: 'فعالیت کم‌برخورد مثل شنا یا پیاده‌روی صاف را انتخاب کن؛ در صورت درد یا بیماری با پزشک مشورت کن.',
+    nudgeEn: 'Choose low-impact activity; consult a clinician if you have pain or conditions.',
+    reactionsFa: ['من کنارتم.', 'آروم و پیوسته.', 'هر قدم حساب می‌شه.'],
+    reactionsEn: ['I’m with you.', 'Calm and steady.', 'Every step counts.'],
   },
 }
 
 export const TITAN_STATES = MASCOT_STATES
 
-/**
- * Determine Mascot / Titan State from BMI and BFP
- */
 export function resolveTitanState(bmi = 22, bfp = 18, isMale = true) {
-  if (bmi < 18.5) return 'underweight'
-  if (bmi >= 30) return 'obese'
-
-  if (bmi >= 25) {
-    const isLean = isMale ? bfp <= 16 : bfp <= 23
+  const b = Number.isFinite(Number(bmi)) ? Number(bmi) : 22
+  const f = Number.isFinite(Number(bfp)) ? Number(bfp) : 18
+  if (b < 18.5) return 'underweight'
+  const isLean = isMale ? f <= 16 : f <= 23
+  if (b >= 30) return isLean ? 'bulking' : 'obese'
+  if (b >= 25) {
     if (isLean) return 'bulking'
-    const isModerateFat = isMale ? bfp <= 22 : bfp <= 28
-    if (isModerateFat && bmi < 28.5) return 'soft_bulk'
+    const isModerateFat = isMale ? f <= 22 : f <= 28
+    if (isModerateFat && b < 28.5) return 'soft_bulk'
     return 'overweight'
   }
-
-  // BMI 18.5 - 24.9
-  const isCut = isMale ? bfp < 12 : bfp < 19
+  const isCut = isMale ? f < 12 : f < 19
   if (isCut) return 'lean_fit'
-  const isHighFat = isMale ? bfp >= 22 : bfp >= 30
+  const isHighFat = isMale ? f >= 22 : f >= 30
   if (isHighFat) return 'overweight'
   return 'athletic'
 }
 
 export const resolveMascotState = resolveTitanState
+
+const ALL_STATE_KEYS = ['underweight', 'lean_fit', 'athletic', 'bulking', 'soft_bulk', 'overweight', 'obese']
+const TREND_CLASS = {
+  good: 'bg-[var(--status-good-bg)] text-[var(--status-good-text)]',
+  warn: 'bg-[var(--status-medium-bg)] text-[var(--status-medium-text)]',
+  neutral: 'bg-[var(--surface-3)] text-[var(--label-2)]',
+}
 
 export default function BioTitanMascot({
   bmi = 22,
@@ -136,111 +137,102 @@ export default function BioTitanMascot({
   gender = 'female',
   isFa = true,
   rateAnalysis = null,
+  targetW = null,
+  currentW = null,
 }) {
   const isFemale = gender === 'female'
-  const isMale = !isFemale
-  const calculatedKey = resolveTitanState(bmi, bfp, isMale)
-
-  // Admin Check
+  const calculatedKey = resolveTitanState(bmi, bfp, !isFemale)
   const user = useStore(s => s.user)
-  const isAdmin = Boolean(
-    user?.admin ||
-    user?.role === 'admin' ||
-    user?.isAdmin ||
-    user?.is_admin
-  )
-
-  // Preview state strictly for admin testing
+  const isAdmin = Boolean(user?.admin || user?.role === 'admin' || user?.isAdmin || user?.is_admin)
   const [adminPreviewKey, setAdminPreviewKey] = useState(null)
-  const activeKey = (isAdmin && adminPreviewKey) ? adminPreviewKey : calculatedKey
+  const [reactionCount, setReactionCount] = useState(0)
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
+  const reduceMotion = useReducedMotion()
+
+  const activeKey = isAdmin && adminPreviewKey ? adminPreviewKey : calculatedKey
   const current = MASCOT_STATES[activeKey] || MASCOT_STATES.athletic
+  const baseSpeech = isFa ? (isFemale ? current.femaleSpeech : current.maleSpeech) : current.speechEn
+  const metric = v => (isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
 
-  const baseSpeech = isFemale ? current.femaleSpeech : current.maleSpeech
-
-  // Dynamic weekly trend awareness line
-  const trendSpeechSuffix = (() => {
-    if (!rateAnalysis || rateAnalysis.avgWeeklyDelta == null) return ''
-    const delta = rateAnalysis.avgWeeklyDelta
-    if (delta <= -0.3) {
-      return isFa
-        ? ` 🔥 در ۴ هفته اخیر میانگین هفتگیت ${toPersianDigits(Math.abs(delta))} کیلوگرم کاهش داشته؛ عالی پیش میری!`
-        : ` 🔥 Dropping avg ~${Math.abs(delta)}kg/week recently; fantastic rhythm!`
+  const trend = (() => {
+    const delta = rateAnalysis?.avgWeeklyDelta
+    if (delta == null || !Number.isFinite(Number(delta))) return null
+    const d = Number(delta)
+    const abs = metric(Math.abs(d))
+    const unit = isFa ? 'کیلوگرم' : 'kg'
+    if (Math.abs(d) < 0.1) {
+      return { tone: 'neutral', icon: 'minus', text: isFa ? 'میانگین هفتگی باثبات' : 'Stable weekly average' }
     }
-    if (delta >= 0.3) {
-      return isFa
-        ? ` 📈 میانگین وزنت در هفته‌های اخیر حدود ${toPersianDigits(Math.abs(delta))} کیلوگرم رو به رشد بوده.`
-        : ` 📈 Gaining ~${Math.abs(delta)}kg/week on rolling average.`
+    const hasGoal = targetW != null && currentW != null && Number(targetW) !== Number(currentW)
+    const wantsGain = hasGoal && Number(targetW) > Number(currentW)
+    const toward = hasGoal && ((d < 0 && !wantsGain) || (d > 0 && wantsGain))
+    if (hasGoal) {
+      return toward
+        ? { tone: 'good', icon: d > 0 ? 'trendingUp' : 'trendingDown', text: isFa ? `هفته‌ای حدود ${abs} ${unit} به هدف نزدیک‌تر` : `~${abs} ${unit}/week closer to goal` }
+        : { tone: 'warn', icon: d > 0 ? 'trendingUp' : 'trendingDown', text: isFa ? `هفته‌ای حدود ${abs} ${unit} از هدف دورتر` : `~${abs} ${unit}/week away from goal` }
     }
-    return isFa
-      ? ' ⚖️ میانگین وزنت در هفته‌های اخیر کاملاً باثبات بوده.'
-      : ' ⚖️ Weekly weight average has been rock-solid and stable.'
+    return {
+      tone: 'neutral',
+      icon: d > 0 ? 'trendingUp' : 'trendingDown',
+      text: isFa ? `میانگین هفتگی: ${d > 0 ? '+' : '−'}${abs} ${unit}` : `Weekly avg: ${d > 0 ? '+' : '−'}${abs} ${unit}`,
+    }
   })()
 
-  const speechText = `${baseSpeech}${trendSpeechSuffix}`
+  const reactionLine = reactionCount === 0
+    ? (isFa ? 'برای واکنش تایتان ضربه بزن' : 'Tap Titan for a reaction')
+    : (isFa ? current.reactionsFa : current.reactionsEn)[(reactionCount - 1) % 3]
 
-  // All 7 States for Admin Switcher
-  const ALL_STATE_KEYS = [
-    'underweight',
-    'lean_fit',
-    'athletic',
-    'bulking',
-    'soft_bulk',
-    'overweight',
-    'obese',
-  ]
+  const handlePointerMove = e => {
+    if (reduceMotion || e.pointerType !== 'mouse') return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = (e.clientX - rect.left) / rect.width - 0.5
+    const y = (e.clientY - rect.top) / rect.height - 0.5
+    setTilt({ rx: -y * 12, ry: x * 16 })
+  }
 
   return (
-    <div className="w-full rounded-3xl p-4 sm:p-5 mb-5 bg-[var(--surface-card)] border border-[var(--sep)] text-[var(--label)] shadow-xs relative overflow-hidden transition-all duration-300">
-      {/* Dynamic Ambient Glow Keyed to State Accent */}
+    <section
+      className="relative overflow-hidden rounded-[24px] border border-[var(--sep)] bg-[var(--surface-2)] p-3 sm:p-4 mb-4"
+      data-state={activeKey}
+      aria-label={isFa ? 'تایتان بیومتریک' : 'BioTitan companion'}
+    >
       <div
-        className="absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-15 dark:opacity-20 transition-all duration-700"
+        className="pointer-events-none absolute -top-20 -end-20 h-56 w-56 rounded-full blur-3xl opacity-20 transition-colors duration-700"
         style={{ backgroundColor: current.accent }}
         aria-hidden="true"
       />
 
-      {/* Top Header Bar: Clean Title & Biometric Status Chip */}
-      <div className="flex items-center justify-between gap-3 mb-3.5 relative z-10 flex-wrap">
-        <div className="flex items-center gap-2.5">
-          <div
-            className="w-8 h-8 rounded-xl flex items-center justify-center border transition-colors duration-500 shadow-2xs"
-            style={{
-              backgroundColor: `${current.accent}12`,
-              borderColor: `${current.accent}25`,
-            }}
-          >
-            <Icon name="sparkles" style={{ fontSize: 14, color: current.accent }} />
-          </div>
-          <div>
+      <div className="relative z-10 mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CardIcon name="sparkles" tone={current.tone} size="sm" />
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="text-[14px] font-black tracking-tight text-[var(--label)] m-0">
+              <h3 className="m-0 truncate text-[13.5px] font-black text-[var(--label)]">
                 {isFa ? 'تایتان بیومتریک' : 'BioTitan Companion'}
               </h3>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--label-3)] border border-[var(--sep)]/50">
+              <span className="rounded-full border border-[var(--sep)] bg-[var(--surface-card)] px-2 py-0.5 text-[9.5px] font-extrabold text-[var(--label-3)] whitespace-nowrap">
                 {isFemale ? (isFa ? 'دخترانه' : 'Female') : (isFa ? 'پسرانه' : 'Male')}
               </span>
             </div>
-            <p className="text-[11px] text-[var(--label-3)] font-medium m-0 mt-0.5">
-              {isFa
-                ? 'همراه هوشمند سه‌بعدی متناسب با فرم بدنی و متابولیسم شما'
-                : '3D companion dynamically morphing with your metabolism'}
+            <p className="m-0 mt-0.5 text-[10.5px] font-medium text-[var(--label-3)]">
+              {isFa ? 'همراه سه‌بعدی متناسب با فرم بدن و روند تو' : 'A 3D companion tuned to your body and trend'}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className={`inline-flex items-center gap-1.5 text-[11px] font-black px-3 py-1 rounded-full border shadow-2xs ${current.badgeBg}`}>
-            <span
-              className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ backgroundColor: current.accent }}
-            />
-            <span>{current.labelFa}</span>
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-black whitespace-nowrap"
+            style={{ backgroundColor: `${current.accent}14`, borderColor: `${current.accent}35`, color: current.accent }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ backgroundColor: current.accent }} />
+            {isFa ? current.labelFa : current.labelEn}
           </span>
           {isAdmin && adminPreviewKey && adminPreviewKey !== calculatedKey && (
             <button
               type="button"
-              onClick={() => setAdminPreviewKey(null)}
-              className="text-[10.5px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] cursor-pointer transition-all border border-[var(--sep)]"
-              title={isFa ? 'بازگشت به داده واقعی' : 'Reset to Live'}
+              onClick={() => { setAdminPreviewKey(null); setReactionCount(0) }}
+              className="h-8 rounded-lg border border-[var(--sep)] bg-[var(--surface-card)] px-2 text-[10px] font-bold text-[var(--label-2)] cursor-pointer"
             >
               {isFa ? 'داده واقعی' : 'Live'}
             </button>
@@ -248,122 +240,132 @@ export default function BioTitanMascot({
         </div>
       </div>
 
-      {/* Main Content Stage: Mascot Podium & Speech Dialogue */}
-      <div className="flex flex-col sm:flex-row items-center sm:items-stretch gap-3 sm:gap-4 relative z-10">
-        {/* Left: Mascot Podium */}
-        <div className="w-full sm:w-44 shrink-0 flex flex-col items-center justify-center p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--sep)]/60 relative overflow-hidden">
-          <div
-            className="absolute inset-0 bg-radial from-transparent to-transparent opacity-40 pointer-events-none"
-            style={{
-              backgroundImage: `radial-gradient(circle at center, ${current.accent}20 0%, transparent 70%)`,
-            }}
-          />
-          <Cute3dMascotSvg
-            gender={isFemale ? 'female' : 'male'}
-            state={activeKey}
-            size={120}
-            className="filter drop-shadow-[0_6px_14px_rgba(0,0,0,0.1)] relative z-10"
-          />
+      <div className="relative z-10 grid grid-cols-1 gap-3 sm:grid-cols-[190px_minmax(0,1fr)]">
+        <div
+          className="relative mx-auto flex w-full max-w-[240px] flex-col items-center rounded-2xl border border-[var(--sep)] p-3 sm:max-w-none"
+          style={{ background: `radial-gradient(circle at 50% 32%, ${current.accent}1f 0%, var(--surface-card) 72%)` }}
+        >
+          <motion.button
+            type="button"
+            data-testid="titan-character-button"
+            onClick={() => setReactionCount(c => c + 1)}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
+            whileTap={reduceMotion ? undefined : { scale: 0.95 }}
+            className="cursor-pointer rounded-2xl border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-blue)]"
+            style={{ perspective: 700 }}
+            aria-label={isFa ? 'ضربه به تایتان برای واکنش' : 'Tap Titan for a reaction'}
+          >
+            <motion.div
+              animate={reduceMotion ? undefined : { rotateX: tilt.rx, rotateY: tilt.ry }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+              style={{ transformStyle: 'preserve-3d' }}
+            >
+              <BioTitanCharacterSvg
+                key={activeKey}
+                state={activeKey}
+                gender={isFemale ? 'female' : 'male'}
+                size={168}
+                reactionKey={reduceMotion ? 0 : reactionCount}
+              />
+            </motion.div>
+          </motion.button>
 
-          {/* Quick Metrics Badges */}
-          <div className="mt-2 flex items-center justify-center gap-1.5 w-full relative z-10">
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-[var(--surface-card)] text-[var(--label-2)] border border-[var(--sep)]/70 shadow-2xs">
-              BMI: {toPersianDigits(bmi)}
+          <div className="mt-1 flex w-full items-center justify-center gap-1.5">
+            <span className="rounded-lg border border-[var(--sep)] bg-[var(--surface-card)] px-2 py-0.5 text-[9.5px] font-black text-[var(--label-2)] tabular-nums whitespace-nowrap">
+              BMI {metric(bmi)}
             </span>
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-[var(--surface-card)] text-[var(--label-2)] border border-[var(--sep)]/70 shadow-2xs">
-              BFP: {toPersianDigits(bfp)}٪
+            <span className="rounded-lg border border-[var(--sep)] bg-[var(--surface-card)] px-2 py-0.5 text-[9.5px] font-black text-[var(--label-2)] tabular-nums whitespace-nowrap">
+              {isFa ? `چربی ${metric(bfp)}٪` : `BFP ${metric(bfp)}%`}
             </span>
+          </div>
+
+          <div className="mt-2 min-h-[18px] w-full text-center">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={reactionCount}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+                className="m-0 text-[10px] font-extrabold"
+                style={{ color: reactionCount ? current.accent : 'var(--label-3)' }}
+                aria-live="polite"
+              >
+                {reactionLine}
+              </motion.p>
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* Right: Integrated Dialogue Bubble & Biometric Nudge */}
-        <div className="w-full flex-1 flex flex-col justify-between rounded-2xl bg-[var(--surface-2)]/40 border border-[var(--sep)]/60 p-3.5 sm:p-4 text-start">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--sep)] bg-[var(--surface-card)] p-3.5 text-start">
           <div>
-            {/* Dialogue Header */}
-            <div className="flex items-center gap-1.5 mb-1.5">
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: current.accent }} />
-              <span className="text-[11px] font-bold text-[var(--label-2)]">
-                {isFa ? `پیام بایو-تایتان (${current.subLabelFa})` : 'BioTitan Voice'}
+            <div className="mb-1.5 flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: current.accent }} />
+              <span className="text-[10.5px] font-bold text-[var(--label-2)]">
+                {isFa ? `پیام بایو-تایتان · ${current.subLabelFa}` : `BioTitan Voice · ${current.subLabelEn}`}
               </span>
             </div>
-
-            {/* Mascot Speech */}
-            <p className="text-[12.5px] sm:text-[13px] text-[var(--label)] leading-relaxed font-medium m-0">
-              «{speechText}»
+            <p className="m-0 text-[12px] font-medium leading-relaxed text-[var(--label)] sm:text-[12.5px]">
+              «{baseSpeech}»
             </p>
+            {trend && (
+              <span className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black whitespace-nowrap ${TREND_CLASS[trend.tone]}`}>
+                <Icon name={trend.icon} size={12} />
+                {trend.text}
+              </span>
+            )}
           </div>
 
-          {/* Integrated Action Nudge */}
-          <div className="mt-3 pt-2.5 border-t border-[var(--sep)]/60 flex items-start gap-2.5">
-            <div
-              className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5"
-              style={{
-                backgroundColor: `${current.accent}14`,
-                color: current.accent,
-              }}
-            >
-              <Icon name="heart" style={{ fontSize: 11 }} />
-            </div>
-            <div>
-              <div className="text-[10.5px] font-black" style={{ color: current.accent }}>
-                {isFa ? 'تلنگر زیستی و انگیزه برای اقدام:' : 'Biometric Action Nudge:'}
+          <div className="mt-3 flex items-start gap-2.5 border-t border-[var(--sep)] pt-2.5">
+            <CardIcon name={current.icon} tone={current.tone} size="sm" className="!w-7 !h-7 !text-[14px] !rounded-[9px] mt-0.5" />
+            <div className="min-w-0">
+              <div className="text-[10px] font-black text-[var(--label-2)]">
+                {isFa ? 'تلنگر زیستی و انگیزه برای اقدام:' : 'Biometric action nudge:'}
               </div>
-              <p className="text-[11.5px] text-[var(--label-2)] font-normal mt-0.5 leading-relaxed m-0">
-                {current.nudgeFa}
+              <p className="m-0 mt-0.5 text-[11px] leading-relaxed text-[var(--label-2)]">
+                {isFa ? current.nudgeFa : current.nudgeEn}
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Admin-Only: 7-State Morph Preview Bar */}
       {isAdmin && (
-        <div className="mt-4 pt-3 border-t border-black/6 dark:border-white/8 relative z-10">
-          <div className="text-[11px] text-[var(--label-2)] font-bold mb-2 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9.5px] font-black border border-amber-500/25">
-                {isFa ? 'پنل تست ادمین' : 'Admin Test'}
+        <div className="relative z-10 mt-3 border-t border-[var(--sep)] pt-3">
+          <div className="mb-2 flex items-center justify-between gap-2 text-[10.5px] font-bold text-[var(--label-2)]">
+            <span className="flex items-center gap-1.5">
+              <span className="rounded border border-[var(--sep)] bg-[var(--surface-card)] px-1.5 py-0.5 text-[9px] font-black text-[var(--label-3)]">
+                {isFa ? 'پنل تست ادمین' : 'Admin test'}
               </span>
-              <span>{isFa ? 'پیش‌نمایش استیت‌ها و مورف کاراکتر (۷ حالت):' : 'Preview 7 Morph States:'}</span>
-            </div>
-            <span className="text-[10px] text-[var(--label-3)]">
-              {isFa ? '(فقط برای ادمین قابل مشاهده است)' : '(Admin only)'}
+              {isFa ? 'پیش‌نمایش ۷ استیت کاراکتر' : 'Preview 7 character states'}
             </span>
+            <span className="text-[9.5px] text-[var(--label-3)]">{isFa ? 'فقط ادمین' : 'Admin only'}</span>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
             {ALL_STATE_KEYS.map(key => {
               const st = MASCOT_STATES[key]
-              const isSelected = activeKey === st.id
-              const isCalculated = calculatedKey === st.id
+              const selected = activeKey === key
+              const live = calculatedKey === key
               return (
                 <button
-                  key={st.id}
+                  key={key}
                   type="button"
-                  onClick={() => setAdminPreviewKey(st.id)}
-                  className={`p-1.5 rounded-xl text-center border cursor-pointer transition-all ${
-                    isSelected
-                      ? 'bg-black/5 dark:bg-white/10 text-[var(--label)] font-black shadow-2xs'
-                      : 'bg-black/[0.02] dark:bg-white/[0.03] border-black/5 dark:border-white/5 text-[var(--label-3)] hover:text-[var(--label)]'
+                  onClick={() => { setAdminPreviewKey(key); setReactionCount(0) }}
+                  aria-pressed={selected}
+                  className={`min-h-11 rounded-xl border px-2 py-1.5 text-center cursor-pointer transition-colors ${
+                    selected ? 'bg-[var(--surface-card)] font-black text-[var(--label)]' : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-3)] hover:text-[var(--label)]'
                   }`}
-                  style={{
-                    borderColor: isSelected ? st.accent : undefined,
-                  }}
+                  style={selected ? { borderColor: st.accent } : undefined}
                 >
-                  <div className="text-[10.5px] font-bold truncate">
-                    {st.labelFa}
-                  </div>
-                  {isCalculated && (
-                    <span className="text-[8.5px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-bold">
-                      {isFa ? '● واقعی' : '● Live'}
-                    </span>
-                  )}
+                  <span className="block truncate text-[10px] font-bold">{isFa ? st.labelFa : st.labelEn}</span>
+                  {live && <span className="mt-0.5 block text-[8.5px] font-bold text-[var(--status-good-text)]">{isFa ? 'واقعی' : 'Live'}</span>}
                 </button>
               )
             })}
           </div>
         </div>
       )}
-    </div>
+    </section>
   )
 }

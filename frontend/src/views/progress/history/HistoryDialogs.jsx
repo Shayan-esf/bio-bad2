@@ -1,31 +1,42 @@
-import { HistoryShareDialog, HistoryInfoDialog } from '@domains/stats/index.js'
+import { HistoryInfoDialog } from '@domains/stats/index.js'
+import { buildHistoryShareCard } from '@domains/stats/lib/proud-share-cards.js'
+import { ShareCardStudio } from '@shared/ui/share/index.js'
 
 export default function HistoryDialogs({
   showShareDialog,
   setShowShareDialog,
+  isFa,
   count,
   totalSetsSum,
   exerciseRecords,
   topLiftRecord,
   top1RM,
   displayUnit,
-  toast,
   showInfoDialog,
   setShowInfoDialog,
 }) {
+  const prCount = exerciseRecords.filter((r) => r.diffWeight > 0 || r.diffSets > 0 || r.diffReps > 0).length
+  const liftPoints = (topLiftRecord?.sessionHistory || [])
+    .filter((h) => h.maxW > 0)
+    .map((h, i) => ({ x: i, y: h.maxW }))
+
   return (
     <>
-      {/* Share Dialog */}
-      <HistoryShareDialog
+      {/* Share Studio */}
+      <ShareCardStudio
         isOpen={showShareDialog}
         onClose={() => setShowShareDialog(false)}
-        totalSessions={count}
-        totalSets={totalSetsSum}
-        totalVolume={exerciseRecords.reduce((acc, r) => acc + (r.totalVolume || 0), 0)}
-        topExerciseName={topLiftRecord?.name}
-        topExercise1RM={top1RM}
-        unit={displayUnit}
-        onCopySuccess={msg => toast?.(msg)}
+        card={buildHistoryShareCard({
+          isFa,
+          count,
+          totalSets: totalSetsSum,
+          totalVolume: exerciseRecords.reduce((acc, r) => acc + (r.totalVolume || 0), 0),
+          topExerciseName: topLiftRecord?.name,
+          top1RM,
+          unit: displayUnit,
+          prCount,
+          points: liftPoints,
+        })}
       />
 
       {/* Info Science Dialog */}

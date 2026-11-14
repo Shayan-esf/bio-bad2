@@ -1,8 +1,10 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useId } from 'react'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum, fmtDate } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { weightDeltaTone, DELTA_TONE_CLASS } from '../../lib/delta-tone.js'
 
 function coordsToSmoothPath(coords) {
   if (!coords || coords.length === 0) return ''
@@ -35,8 +37,12 @@ export default function WeightMetricGrid({
   weekDelta,
   displayUnit = 'kg',
   isFa = true,
+  targetW = null,
 }) {
   const [activeIdx, setActiveIdx] = useState(null)
+  const uid = useId().replace(/:/g, '_')
+  const faNum = v => (isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
+  const weekTone = weightDeltaTone(weekDelta, targetW, latestWeekAvg ?? latest?.w)
 
   // 30-day recent data points
   const pts = useMemo(() => {
@@ -135,146 +141,104 @@ export default function WeightMetricGrid({
   }
 
   const activeCoord = activeIdx != null && chart?.coords ? chart.coords[activeIdx] : null
+  const delta30Tone = weightDeltaTone(delta30, targetW, latest?.w)
 
   return (
-    <motion.div
+    <motion.section
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 mb-4"
+      className="card card-energy mb-4"
+      aria-label={isFa ? 'شاخص‌های کلیدی وزن' : 'Key weight metrics'}
     >
-      {/* 1. Latest Weigh-In (Gradual Sky / Sapphire Glow) */}
-      <motion.div
-        variants={itemVariants}
-        whileHover={{ y: -2, transition: { duration: 0.15 } }}
-        className="relative p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-sky-500/10 via-blue-500/5 to-indigo-500/10 dark:from-sky-950/40 dark:via-slate-900/80 dark:to-blue-950/30 border border-sky-500/25 dark:border-sky-400/20 shadow-2xs hover:shadow-xs hover:border-sky-500/40 transition-all flex flex-col justify-between overflow-hidden group h-full"
-      >
-        <div className="absolute -top-10 -right-10 w-24 h-24 bg-sky-500/15 dark:bg-sky-400/10 rounded-full blur-2xl pointer-events-none group-hover:bg-sky-500/25 transition-all" />
-
-        <div>
-          {/* Card Top: Icon & Title */}
-          <div className="relative z-10 flex items-center justify-between gap-1.5 mb-2">
+      <div className="grid grid-cols-2 gap-2.5">
+        {/* 1. Latest Weigh-In */}
+        <motion.div
+          variants={itemVariants}
+          className="rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] p-3.5 flex flex-col justify-between gap-2 min-w-0"
+        >
+          <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-xs shadow-sky-500/30 flex items-center justify-center shrink-0">
-                <Icon name="scale" style={{ fontSize: 13 }} />
-              </span>
-              <span className="text-[12px] sm:text-[13px] font-bold text-[var(--label)] truncate">
-                {isFa ? 'آخرین ثبت' : 'Latest Weigh-in'}
+              <CardIcon name="scale" tone="peach" size="sm" className="!w-7 !h-7 !text-[14px] !rounded-[9px]" />
+              <span className="text-[11.5px] font-extrabold text-[var(--label-2)] truncate">
+                {isFa ? 'آخرین ثبت' : 'Latest'}
               </span>
             </div>
-            {isLoggedToday ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            {isLoggedToday && (
+              <span className="inline-flex items-center gap-1 text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full whitespace-nowrap bg-[var(--status-good-bg)] text-[var(--status-good-text)]">
+                <span className="w-1 h-1 rounded-full bg-[var(--green)] animate-pulse" />
                 {isFa ? 'امروز' : 'Today'}
               </span>
-            ) : (
-              latest?.d && (
-                <span className="text-[10px] font-semibold text-[var(--label-3)] shrink-0">
-                  {fmtDate(latest.d)}
-                </span>
-              )
             )}
           </div>
 
-          {/* Card Value & Unit */}
-          <div className="relative z-10 my-1">
+          <div>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl sm:text-3xl font-black font-mono text-slate-900 dark:text-white tracking-tight">
-                {latest ? (isFa ? toPersianDigits(fmtNum(latest.w)) : fmtNum(latest.w)) : '–'}
+              <span className="text-[26px] leading-none font-black tracking-tight text-[var(--label)] tabular-nums">
+                {latest ? faNum(latest.w) : '–'}
               </span>
-              <span className="text-[11px] sm:text-xs font-bold text-[var(--label-2)]">
-                {displayUnit}
-              </span>
+              <span className="text-[11px] font-bold text-[var(--label-3)]">{displayUnit}</span>
             </div>
+            <p className="text-[10.5px] text-[var(--label-3)] font-medium m-0 mt-1.5 truncate">
+              {latest
+                ? (isLoggedToday
+                    ? (isFa ? 'ثبت شده برای امروز' : 'Logged for today')
+                    : fmtDate(latest.d))
+                : (isFa ? 'بدون رکورد' : 'No records')}
+            </p>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Card Subtitle */}
-        <p className="relative z-10 text-[11px] text-[var(--label-3)] m-0 mt-1 leading-snug">
-          {latest
-            ? (isLoggedToday
-                ? (isFa ? 'ثبت شده برای امروز' : 'Logged for today')
-                : (isFa ? `ثبت در ${fmtDate(latest.d)}` : `Recorded ${fmtDate(latest.d)}`))
-            : (isFa ? 'بدون رکورد' : 'No records')}
-        </p>
-      </motion.div>
-
-      {/* 2. 7-Day Rolling Avg (Gradual Emerald / Mint Glow) */}
-      <motion.div
-        variants={itemVariants}
-        whileHover={{ y: -2, transition: { duration: 0.15 } }}
-        className="relative p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-cyan-500/10 dark:from-emerald-950/40 dark:via-slate-900/80 dark:to-teal-950/30 border border-emerald-500/25 dark:border-emerald-400/20 shadow-2xs hover:shadow-xs hover:border-emerald-500/40 transition-all flex flex-col justify-between overflow-hidden group h-full"
-      >
-        <div className="absolute -top-10 -right-10 w-24 h-24 bg-emerald-500/15 dark:bg-emerald-400/10 rounded-full blur-2xl pointer-events-none group-hover:bg-emerald-500/25 transition-all" />
-
-        <div>
-          {/* Card Top: Icon & Title */}
-          <div className="relative z-10 flex items-center justify-between gap-1.5 mb-2">
+        {/* 2. 7-Day Rolling Avg */}
+        <motion.div
+          variants={itemVariants}
+          className="rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] p-3.5 flex flex-col justify-between gap-2 min-w-0"
+        >
+          <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs shadow-emerald-500/30 flex items-center justify-center shrink-0">
-                <Icon name="activity" style={{ fontSize: 13 }} />
-              </span>
-              <span className="text-[12px] sm:text-[13px] font-bold text-[var(--label)] truncate">
-                {isFa ? 'میانگین ۷ روزه' : '7-Day Rolling Avg'}
+              <CardIcon name="chartLine" tone="mint" size="sm" className="!w-7 !h-7 !text-[14px] !rounded-[9px]" />
+              <span className="text-[11.5px] font-extrabold text-[var(--label-2)] truncate">
+                {isFa ? 'میانگین ۷ روزه' : '7-Day Avg'}
               </span>
             </div>
             {weekDelta != null && (
               <span
-                className={`inline-flex items-center gap-0.5 text-[10px] font-black px-1.5 py-0.5 rounded-full border shrink-0 ${
-                  weekDelta < 0
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                    : weekDelta > 0
-                      ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20'
-                      : 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/20'
-                }`}
+                className={`inline-flex items-center gap-0.5 text-[9.5px] font-black px-1.5 py-0.5 rounded-full whitespace-nowrap tabular-nums ${DELTA_TONE_CLASS[weekTone]}`}
+                dir="ltr"
               >
                 <Icon
                   name={weekDelta > 0 ? 'arrowUp' : weekDelta < 0 ? 'arrowDown' : 'minus'}
-                  style={{ fontSize: 9 }}
+                  style={{ fontSize: 8 }}
                 />
-                <span dir="ltr">
-                  {weekDelta > 0 ? '+' : ''}
-                  {isFa ? toPersianDigits(fmtNum(weekDelta)) : fmtNum(weekDelta)}
-                </span>
+                {weekDelta > 0 ? '+' : ''}{faNum(weekDelta)}
               </span>
             )}
           </div>
 
-          {/* Card Value & Unit */}
-          <div className="relative z-10 my-1">
+          <div>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl sm:text-3xl font-black font-mono text-slate-900 dark:text-white tracking-tight">
-                {latestWeekAvg ? (isFa ? toPersianDigits(fmtNum(latestWeekAvg)) : fmtNum(latestWeekAvg)) : '–'}
+              <span className="text-[26px] leading-none font-black tracking-tight text-[var(--label)] tabular-nums">
+                {latestWeekAvg ? faNum(latestWeekAvg) : '–'}
               </span>
-              <span className="text-[11px] sm:text-xs font-bold text-[var(--label-2)]">
-                {displayUnit}
-              </span>
+              <span className="text-[11px] font-bold text-[var(--label-3)]">{displayUnit}</span>
             </div>
+            <p className="text-[10.5px] text-[var(--label-3)] font-medium m-0 mt-1.5 truncate">
+              {isFa ? 'فیلتر نوسان احتباس آب' : 'Smooths water fluctuations'}
+            </p>
           </div>
-        </div>
+        </motion.div>
+      </div>
 
-        {/* Card Subtitle */}
-        <p className="relative z-10 text-[11px] text-[var(--label-3)] m-0 mt-1 leading-snug">
-          {isFa ? 'فیلتر نوسان احتباس آب' : 'Smoothed body water fluctuations'}
-        </p>
-      </motion.div>
-
-      {/* 3. 30-Day Weight Trend Chart (Violet / Purple Glow) */}
+      {/* 3. 30-Day Weight Trend Sparkline */}
       <motion.div
         variants={itemVariants}
-        whileHover={{ y: -2, transition: { duration: 0.15 } }}
-        className="col-span-2 lg:col-span-2 relative p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-purple-500/10 via-indigo-500/5 to-violet-500/10 dark:from-purple-950/40 dark:via-slate-900/80 dark:to-indigo-950/30 border border-purple-500/25 dark:border-purple-400/20 shadow-2xs hover:shadow-xs hover:border-purple-500/40 transition-all flex flex-col justify-between overflow-hidden group h-full"
+        className="mt-2.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] p-3.5 overflow-hidden"
       >
-        <div className="absolute -top-12 -left-12 w-28 h-28 bg-purple-500/15 dark:bg-purple-400/10 rounded-full blur-2xl pointer-events-none group-hover:bg-purple-500/25 transition-all" />
-
-        {/* Header */}
-        <div className="relative z-10 flex items-center justify-between gap-2 mb-1.5">
+        <div className="flex items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-xs shadow-purple-500/30 flex items-center justify-center shrink-0">
-              <Icon name="trendingUp" style={{ fontSize: 13 }} />
-            </span>
-            <div>
-              <div className="text-[12px] sm:text-[13px] font-bold text-[var(--label)] truncate">
+            <CardIcon name="trendingUp" tone="blue" size="sm" className="!w-7 !h-7 !text-[14px] !rounded-[9px]" />
+            <div className="min-w-0">
+              <div className="text-[11.5px] font-extrabold text-[var(--label-2)] truncate">
                 {isFa ? 'روند تغییرات ۳۰ روزه' : '30-Day Trend'}
               </div>
               <div className="text-[10px] text-[var(--label-3)] font-semibold">
@@ -285,68 +249,56 @@ export default function WeightMetricGrid({
             </div>
           </div>
 
-          {/* 30-Day Delta Badge */}
           {delta30 != null && (
             <span
-              className={`inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-full border shrink-0 ${
-                delta30 < 0
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-                  : delta30 > 0
-                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25'
-                    : 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/25'
-              }`}
+              className={`inline-flex items-center gap-1 text-[10.5px] font-black px-2 py-1 rounded-full whitespace-nowrap tabular-nums ${DELTA_TONE_CLASS[delta30Tone]}`}
+              dir="ltr"
             >
               <Icon
                 name={delta30 > 0 ? 'arrowUp' : delta30 < 0 ? 'arrowDown' : 'minus'}
-                style={{ fontSize: 10 }}
+                style={{ fontSize: 9 }}
               />
-              <span dir="ltr">
-                {delta30 > 0 ? '+' : ''}
-                {isFa ? toPersianDigits(fmtNum(delta30)) : fmtNum(delta30)} {displayUnit}
-              </span>
+              {delta30 > 0 ? '+' : ''}{faNum(delta30)} {displayUnit}
             </span>
           )}
         </div>
 
         {/* Sparkline Chart */}
-        <div className="relative z-10 w-full overflow-hidden my-0.5 select-none">
+        <div className="relative w-full overflow-hidden select-none">
           {chart && !chart.isSingle ? (
             <svg
               viewBox={`0 0 ${chart.width} ${chart.height}`}
               className="w-full h-[58px] overflow-visible block"
             >
               <defs>
-                <linearGradient id="w30AreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.32" />
-                  <stop offset="70%" stopColor="#6366F1" stopOpacity="0.08" />
-                  <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.0" />
+                <linearGradient id={`w30Area_${uid}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#F97316" stopOpacity="0.28" />
+                  <stop offset="70%" stopColor="#FF9F0A" stopOpacity="0.07" />
+                  <stop offset="100%" stopColor="#F97316" stopOpacity="0" />
                 </linearGradient>
 
-                <linearGradient id="w30StrokeGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#6366F1" />
-                  <stop offset="50%" stopColor="#8B5CF6" />
-                  <stop offset="100%" stopColor="#EC4899" />
+                <linearGradient id={`w30Stroke_${uid}`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#FF9F0A" />
+                  <stop offset="100%" stopColor="#F97316" />
                 </linearGradient>
 
-                <filter id="w30Glow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feDropShadow dx="0" dy="0" stdDeviation="2.5" floodColor="#8B5CF6" floodOpacity="0.6" />
+                <filter id={`w30Glow_${uid}`} x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="2.5" floodColor="#F97316" floodOpacity="0.5" />
                 </filter>
               </defs>
 
-              {/* Area */}
               <motion.path
                 d={chart.area}
-                fill="url(#w30AreaGrad)"
+                fill={`url(#w30Area_${uid})`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.4 }}
               />
 
-              {/* Spline */}
               <motion.path
                 d={chart.smoothPath}
                 fill="none"
-                stroke="url(#w30StrokeGrad)"
+                stroke={`url(#w30Stroke_${uid})`}
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -386,7 +338,7 @@ export default function WeightMetricGrid({
                     y1={chart.pad.top}
                     x2={activeCoord.x}
                     y2={chart.height - chart.pad.bottom}
-                    stroke="#A855F7"
+                    stroke="var(--label-3)"
                     strokeWidth="1"
                     strokeDasharray="2 2"
                     opacity="0.8"
@@ -395,27 +347,25 @@ export default function WeightMetricGrid({
                     cx={activeCoord.x}
                     cy={activeCoord.y}
                     r="4"
-                    fill="#A855F7"
-                    stroke="#FFFFFF"
+                    fill="#F97316"
+                    stroke="var(--surface-card)"
                     strokeWidth="1.5"
-                    filter="url(#w30Glow)"
+                    filter={`url(#w30Glow_${uid})`}
                   />
                 </g>
               )}
 
               {/* End Point Glow Marker (when not scrubber active) */}
               {!activeCoord && chart.coords.length > 0 && (
-                <g>
-                  <circle
-                    cx={chart.coords[chart.coords.length - 1].x}
-                    cy={chart.coords[chart.coords.length - 1].y}
-                    r="3.2"
-                    fill="#EC4899"
-                    stroke="#FFFFFF"
-                    strokeWidth="1"
-                    filter="url(#w30Glow)"
-                  />
-                </g>
+                <circle
+                  cx={chart.coords[chart.coords.length - 1].x}
+                  cy={chart.coords[chart.coords.length - 1].y}
+                  r="3.2"
+                  fill="#F97316"
+                  stroke="var(--surface-card)"
+                  strokeWidth="1"
+                  filter={`url(#w30Glow_${uid})`}
+                />
               )}
             </svg>
           ) : (
@@ -426,35 +376,34 @@ export default function WeightMetricGrid({
         </div>
 
         {/* Footer info: dynamic scrubber details or date range */}
-        <div className="relative z-10 flex items-center justify-between text-[10px] text-[var(--label-3)] font-semibold mt-1">
+        <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--label-3)] font-semibold mt-1.5">
           {activeCoord ? (
             <>
-              <span className="text-[var(--label)] font-bold">
+              <span className="text-[var(--label)] font-bold whitespace-nowrap">
                 {fmtDate(activeCoord.d)}
               </span>
-              <span className="text-purple-600 dark:text-purple-400 font-extrabold dir-ltr">
-                {isFa ? toPersianDigits(fmtNum(activeCoord.w)) : fmtNum(activeCoord.w)} {displayUnit}
+              <span className="text-[var(--peach)] font-extrabold tabular-nums whitespace-nowrap" dir="ltr">
+                {faNum(activeCoord.w)} {displayUnit}
                 {activeCoord.diffPrev != null && (
                   <span className="ms-1.5 opacity-80">
-                    ({activeCoord.diffPrev > 0 ? '+' : ''}
-                    {isFa ? toPersianDigits(fmtNum(activeCoord.diffPrev)) : fmtNum(activeCoord.diffPrev)})
+                    ({activeCoord.diffPrev > 0 ? '+' : ''}{faNum(activeCoord.diffPrev)})
                   </span>
                 )}
               </span>
             </>
           ) : (
             <>
-              <span>{pts.length > 0 ? fmtDate(pts[0].d) : ''}</span>
-              <span className="opacity-75">
+              <span className="whitespace-nowrap">{pts.length > 0 ? fmtDate(pts[0].d) : ''}</span>
+              <span className="opacity-75 truncate">
                 {pts.length > 1
                   ? (isFa ? 'لمس برای مشاهده جزئیات' : 'Tap curve to scrub')
                   : ''}
               </span>
-              <span>{pts.length > 0 ? fmtDate(pts[pts.length - 1].d) : ''}</span>
+              <span className="whitespace-nowrap">{pts.length > 0 ? fmtDate(pts[pts.length - 1].d) : ''}</span>
             </>
           )}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.section>
   )
 }

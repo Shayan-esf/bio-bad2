@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Carousel, BlogCard, Icon, CardIcon } from '@shared/ui/index'
+import { Carousel, BlogCard, BlogSectionHeader, Icon } from '@shared/ui/index'
 import { useCategoryArticles } from '@domains/articles/index.js'
 
 const SLEEP_EDUCATIONAL_POSTS = [
@@ -153,49 +153,18 @@ export default function SleepBlogCard() {
 
   return (
     <div className="space-y-3 mb-4" style={{ direction: 'rtl' }}>
-      {/* Header with Mode Toggle */}
-      <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-2.5">
-          <CardIcon name="moon" tone="purple" size="sm" />
-          <div>
-            <h3 className="text-sm font-black text-[var(--label)] m-0 leading-tight">
-              آموزش و وبلاگ خواب
-            </h3>
-            <span className="text-[11px] font-medium text-[var(--label-2)] block mt-0.5">
-              علوم اعصاب، امواج دلتا و ریکاوری هورمونی
-            </span>
-          </div>
-        </div>
-
-        {/* Mode Switcher */}
-        <div className="p-0.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex items-center gap-0.5 text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setViewMode('carousel')}
-            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
-              viewMode === 'carousel'
-                ? 'bg-[var(--surface)] text-purple-600 dark:text-purple-400 font-black shadow-2xs'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="grid" size={13} />
-            <span>کاروسل</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setViewMode('blog')}
-            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
-              viewMode === 'blog'
-                ? 'bg-[var(--surface)] text-purple-600 dark:text-purple-400 font-black shadow-2xs'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="note" size={13} />
-            <span>حالت وبلاگی</span>
-          </button>
-        </div>
-      </div>
+{/* Header with Mode Toggle */}
+      <BlogSectionHeader
+        icon="moon"
+        tone="purple"
+        accent="purple"
+        title="آموزش و وبلاگ خواب"
+        subtitle="علوم اعصاب، امواج دلتا و ریکاوری هورمونی"
+        mode={viewMode}
+        onModeChange={setViewMode}
+        carouselLabel="کاروسل"
+        blogLabel="حالت وبلاگی"
+      />
 
       {/* Carousel Mode */}
       {viewMode === 'carousel' && (

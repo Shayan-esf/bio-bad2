@@ -26,6 +26,8 @@ import PlanRoutineUpdateNudgeCard from '@domains/plan/components/PlanRoutineUpda
 import { PlanPromoSlider } from '@domains/plan/index.js'
 import { isDevOrAdmin } from '@domains/assistant/lib/ai-models-manager.js'
 import PlanStatsBar from '@domains/plan/components/PlanStatsBar.jsx'
+import { buildPlanShareCard } from '@domains/plan/lib/plan-share-card.js'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { NutritionTodayCard } from '@domains/today/index.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
@@ -56,6 +58,7 @@ export default function PlanView() {
   const coachMode = useStore(s => s.coachLocal?.mode)
   const user = useStore(s => s.user)
   const fileRef = useRef(null)
+  const share = useShareCard()
   const [importModalOpen, setImportModalOpen] = useState(false)
   const [exportModalOpen, setExportModalOpen] = useState(false)
   const [view, setViewState] = useState(readView)
@@ -151,6 +154,19 @@ export default function PlanView() {
             <button
               type="button"
               className="iconbtn"
+              onClick={() => share.open(buildPlanShareCard({
+                routines: S?.routines || [],
+                isFa,
+                coachName: S?.coach?.name || '',
+              }))}
+              aria-label={isFa ? 'کارت اشتراک‌گذاری برنامه تمرینی' : 'Share program card'}
+              title={isFa ? 'کارت اشتراک‌گذاری برنامه تمرینی' : 'Share program card'}
+            >
+              <Icon name="image" />
+            </button>
+            <button
+              type="button"
+              className="iconbtn"
               onClick={openMenu}
               aria-label="Plan options"
               title={t('Plan options')}
@@ -211,6 +227,8 @@ export default function PlanView() {
       </AnimatePresence>
 
       <PlanImportModal isOpen={importModalOpen} onClose={() => setImportModalOpen(false)} />
+
+      <ShareCardStudio {...share.studioProps} />
 
       {/* Universal Official Plan PDF Export Modal */}
       <PlanExportModal

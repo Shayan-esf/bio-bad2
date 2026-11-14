@@ -187,6 +187,25 @@ export function stateForTier(tierId) {
 const clamp01 = (n) => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0))
 const round1 = (n) => Math.round(n * 10) / 10
 
+/** The same ladder, in the shape the core share card's achievement layer reads. */
+export function shareAchievementOf(a) {
+  if (!a) return null
+  return {
+    tierId: a.tierId,
+    tierName: a.stageLabel,
+    stageLabel: a.stageLabel,
+    epithet: a.epithet,
+    stageIndex: a.stageIndex,
+    stageCount: a.stageCount,
+    stages: a.stages.map((s) => ({ name: s.name, reached: s.reached, current: s.current, color: s.tier.primary })),
+    percent: a.percent,
+    nextHint: a.nextHint,
+    icon: a.tier.icon,
+    color: a.tier.primary,
+    colorLight: a.tier.primaryLight,
+  }
+}
+
 export function formatStageNumber(n, isFa) {
   const text = String(round1(Number.isFinite(n) ? n : 0))
   return isFa ? toPersianDigits(text) : text

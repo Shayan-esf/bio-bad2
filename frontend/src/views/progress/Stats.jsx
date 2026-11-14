@@ -8,6 +8,8 @@ import { hasEffort, hasEstimableEffort } from '@domains/workout/lib/progression/
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
+import { buildActivityShareCard } from '@domains/stats/lib/proud-share-cards.js'
 
 // Sub-features of Stats domain
 import ActivityHeatmapCard from '@domains/stats/features/activity/ActivityHeatmapCard.jsx'
@@ -26,6 +28,7 @@ export default function StatsView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const isFa = baseLang(getLang()) === 'fa'
+  const share = useShareCard()
 
   const workouts = S.workouts || []
   const monthW = workouts.filter(w => workoutDay(w)?.slice(0, 7) === todayISO().slice(0, 7)).length
@@ -42,6 +45,15 @@ export default function StatsView() {
         showBack={false}
         actions={
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              className="iconbtn page-header-share-btn"
+              onClick={() => share.open(buildActivityShareCard({ S, isFa }))}
+              aria-label={isFa ? 'اشتراک‌گذاری کارنامه تمرین' : 'Share training report'}
+              title={isFa ? 'اشتراک‌گذاری کارنامه تمرین' : 'Share training report'}
+            >
+              <Icon name="share" />
+            </button>
             <button
               type="button"
               className="iconbtn"
@@ -104,6 +116,8 @@ export default function StatsView() {
 
       {/* 9. Gym Membership & Loyalty Tenure Spec Card */}
       <GymMembershipStatsCard S={S} nav={nav} />
+
+      <ShareCardStudio {...share.studioProps} />
     </div>
   )
 }

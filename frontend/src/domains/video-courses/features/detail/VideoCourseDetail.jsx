@@ -91,13 +91,8 @@ function StartBar({ course, pending, onStart, onBuy }) {
     )
   } else {
     body = (
-      <div className="pointer-events-auto mx-auto max-w-md">
-        <div className="mb-2 flex items-center justify-between px-1 text-[10.5px] font-bold">
-          <span className="text-[var(--label-3)]">دسترسی کامل به همه جلسات</span>
-          <span className="whitespace-nowrap rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[10px] font-black text-emerald-700 dark:text-emerald-400">
-            {formatPrice(price)}
-          </span>
-        </div>
+      <div className="pointer-events-auto mx-auto max-w-md bg-white-90/20">
+      
         <button
           type="button"
           onClick={onBuy}

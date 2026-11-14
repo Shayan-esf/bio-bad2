@@ -1,6 +1,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import ComprehensiveBodyAnalysisSheet from '../../components/ComprehensiveBodyAnalysisSheet.jsx'
 
@@ -30,34 +31,32 @@ export default function BodyAnalysisCtaBanner({
   }
 
   return (
-    <motion.div
+    <motion.section
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="w-full rounded-2xl p-3 sm:p-3.5 mb-4 bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3 text-start relative overflow-hidden"
+      className="card card-blue mb-4"
     >
-      <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-          <Icon name="sparkles" style={{ fontSize: 16 }} />
-        </div>
-        <div className="min-w-0">
-          <div className="text-[12.5px] font-black text-[var(--label)] truncate">
+      <div className="flex items-start gap-3">
+        <CardIcon name="sparkles" tone="blue" size="sm" className="mt-0.5" />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[13px] font-black text-[var(--label)] m-0 leading-tight">
             {isFa ? 'تکمیل مشخصات و سوالات فیزیولوژی' : 'Complete Biometric Questionnaire'}
-          </div>
-          <div className="text-[11px] text-[var(--label-2)] truncate">
+          </h3>
+          <p className="text-[11px] text-[var(--label-2)] mt-1 mb-0 leading-relaxed">
             {isFa ? 'برای فعال‌سازی کامل کارنامه متابولیک و درصد چربی' : 'To activate body composition and metabolic report'}
-          </div>
+          </p>
         </div>
       </div>
 
       <button
         type="button"
         onClick={() => openSheet()}
-        className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-[11.5px] flex items-center gap-1.5 shrink-0 cursor-pointer transition-all shadow-2xs active:scale-95"
+        className="mt-3 w-full h-11 rounded-xl bg-[var(--primary-action)] text-[var(--on-primary)] font-black text-[12px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
       >
-        <Icon name="edit" style={{ fontSize: 13 }} />
-        <span>{isFa ? 'تکمیل سوالات' : 'Answer'}</span>
+        <Icon name="pencil" size={14} />
+        <span>{isFa ? 'تکمیل سوالات' : 'Answer Questions'}</span>
       </button>
-    </motion.div>
+    </motion.section>
   )
 }

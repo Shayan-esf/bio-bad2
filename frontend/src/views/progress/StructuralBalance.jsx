@@ -15,7 +15,9 @@ import { balanceStatusView } from '@domains/workout/lib/progression/structuralBa
 import { TEMPLATES, TEMPLATE_LIST, DEFAULT_TEMPLATE_ID, EVALUATION_MODES } from '@domains/workout/lib/progression/structuralBalanceTemplates.js'
 import { convertWeight } from '@domains/workout/lib/progression/units.js'
 import { isAddonActive, activateAddon } from '@domains/addons/lib/addon-store.js'
-import { StructuralBalanceShareDialog, StructuralBalanceInfoDialog } from '@domains/stats/index.js'
+import { StructuralBalanceInfoDialog } from '@domains/stats/index.js'
+import { buildBalanceShareCard } from '@domains/stats/lib/proud-share-cards.js'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 
 const STATUS_COLOR = {
   balanced: 'var(--green, #10b981)',
@@ -48,8 +50,8 @@ export default function StructuralBalance() {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
-  const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const share = useShareCard()
   // Own keys only: a synced or imported id such as "constructor" would otherwise find an
   // Object.prototype member and take the screen down.
   const templateId = Object.prototype.hasOwnProperty.call(TEMPLATES, S.balanceTemplate) ? S.balanceTemplate : DEFAULT_TEMPLATE_ID
@@ -93,7 +95,13 @@ export default function StructuralBalance() {
       icon="scale"
       iconColor="blue"
       onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
-      onShare={() => setShowShareDialog(true)}
+      onShare={() => share.open(buildBalanceShareCard({
+        isFa,
+        balanced: summaryCounts.balanced,
+        weak: summaryCounts.weak,
+        borderline: summaryCounts.borderline,
+        anchorName: template?.name || (isFa ? 'پرس سینه دست‌جمع / اسکات' : 'Anchor lift'),
+      }))}
       shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تعادل ساختاری' : 'Share structural balance'}
       onInfo={() => setShowInfoDialog(true)}
       infoTitle={isFa ? 'راهنمای علمی تعادل ساختاری عضلات' : 'Structural balance guide'}
@@ -455,16 +463,8 @@ export default function StructuralBalance() {
       </div>
     </div>
 
-    {/* Share Dialog */}
-    <StructuralBalanceShareDialog
-      isOpen={showShareDialog}
-      onClose={() => setShowShareDialog(false)}
-      balancedCount={summaryCounts.balanced}
-      weakCount={summaryCounts.weak}
-      borderlineCount={summaryCounts.borderline}
-      anchorName={template?.name || (isFa ? 'پرس سینه دست‌جمع / اسکات' : 'Anchor Lift')}
-      onCopySuccess={msg => toast?.(msg)}
-    />
+    {/* Share Studio */}
+    <ShareCardStudio {...share.studioProps} />
 
     {/* Info Science Dialog */}
     <StructuralBalanceInfoDialog

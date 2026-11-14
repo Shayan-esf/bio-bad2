@@ -10,7 +10,7 @@ import {
   removeUgcEntry,
   saveUgcEntries,
   trimUgcEntries,
-} from './stat-ugc-store.js'
+} from './ugc-store.js'
 
 const entry = (id, extra = {}) => ({
   id,

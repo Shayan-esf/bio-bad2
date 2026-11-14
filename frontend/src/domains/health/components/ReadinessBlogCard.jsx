@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Carousel, BlogCard, Icon, CardIcon } from '@shared/ui/index'
+import { Carousel, BlogCard, BlogSectionHeader, Icon } from '@shared/ui/index'
 import { useCategoryArticles } from '@domains/articles/index.js'
 import { t, useLang, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
@@ -156,49 +156,18 @@ export default function ReadinessBlogCard() {
 
   return (
     <div className="space-y-3 mb-4 text-start" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
-      {/* Header with Mode Toggle */}
-      <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-2.5">
-          <CardIcon name="heart" tone="emerald" size="sm" />
-          <div>
-            <h3 className="text-sm font-black text-[var(--label)] m-0 leading-tight">
-              {t('Readiness & Recovery Education')}
-            </h3>
-            <span className="text-[11px] font-medium text-[var(--label-2)] block mt-0.5">
-              {t('Central nervous system, HRV & circadian recovery science')}
-            </span>
-          </div>
-        </div>
-
-        {/* Mode Switcher */}
-        <div className="p-0.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex items-center gap-0.5 text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setViewMode('carousel')}
-            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
-              viewMode === 'carousel'
-                ? 'bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 font-black shadow-2xs'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="grid" size={13} />
-            <span>{t('Carousel')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setViewMode('blog')}
-            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
-              viewMode === 'blog'
-                ? 'bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 font-black shadow-2xs'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="note" size={13} />
-            <span>{t('Blog mode')}</span>
-          </button>
-        </div>
-      </div>
+{/* Header with Mode Toggle */}
+      <BlogSectionHeader
+        icon="heart"
+        tone="emerald"
+        accent="emerald"
+        title={t('Readiness & Recovery Education')}
+        subtitle={t('Central nervous system, HRV & circadian recovery science')}
+        mode={viewMode}
+        onModeChange={setViewMode}
+        carouselLabel={t('Carousel')}
+        blogLabel={t('Blog mode')}
+      />
 
       {/* Carousel Mode */}
       {viewMode === 'carousel' && (

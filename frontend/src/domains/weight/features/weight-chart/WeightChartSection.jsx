@@ -5,6 +5,7 @@ import { Segmented } from '@shared/ui/controls.jsx'
 import WeightInteractiveLineChart from './WeightInteractiveLineChart.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { fmtNum } from '@shared/lib/i18n/format.js'
+import { weightDeltaTone, DELTA_TONE_CLASS } from '../../lib/delta-tone.js'
 
 export default function WeightChartSection({
   chartPoints,
@@ -44,112 +45,109 @@ export default function WeightChartSection({
     return { min, max, avg, delta }
   }, [chartPoints])
 
+  const deltaTone = weightDeltaTone(
+    stats?.delta,
+    targetW,
+    chartPoints?.length ? chartPoints[chartPoints.length - 1].y : null
+  )
+  const faNum = v => (isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
+
   return (
-    <motion.div
+    <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: 0.1 }}
-      className="p-4 sm:p-5 rounded-3xl bg-[var(--surface-card)] border border-[var(--sep)] shadow-xs mb-5 text-start overflow-hidden relative"
+      className="card card-energy mb-4 text-start"
+      aria-label={isFa ? 'منحنی روند وزن' : 'Weight trend curve'}
     >
       {/* Chart Header Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-black m-0 text-[var(--label)]">
-              {isFa ? 'منحنی و روند نوسانات وزنی' : 'Weight Trend Curve'}
-            </h2>
-            {goalProgressPct != null && (
-              <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-                {isFa ? `${toPersianDigits(goalProgressPct)}٪ تحقق هدف` : `${goalProgressPct}% achieved`}
-              </span>
-            )}
+      <div className="flex flex-col gap-3 mb-3.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-[15px] font-black m-0 text-[var(--label)]">
+                {isFa ? 'منحنی و روند نوسانات وزنی' : 'Weight Trend Curve'}
+              </h2>
+              {goalProgressPct != null && (
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full whitespace-nowrap bg-[var(--status-good-bg)] text-[var(--status-good-text)]">
+                  {isFa ? `${toPersianDigits(goalProgressPct)}٪ تحقق هدف` : `${goalProgressPct}% achieved`}
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-[var(--label-3)] font-medium m-0 mt-1">
+              {isFa
+                ? 'اسکرابر لمسی + میانگین متحرک ۷ روزه'
+                : 'Touch scrubber & 7-day rolling trend'}
+            </p>
           </div>
-          <p className="text-xs text-[var(--label-2)] m-0 mt-0.5">
-            {isFa
-              ? 'پایش پیوسته با اسکرابر لمسی و خط میانگین متحرک ۷ روزه'
-              : 'Daily weigh-ins tracking with touch scrubber & 7-day rolling trend'}
-          </p>
         </div>
 
-        {/* Timeframe Range Segmented Control - Single Row, No 2-Floor Wrap */}
-        <div className="flex items-center gap-1.5 flex-nowrap shrink-0 overflow-x-auto whitespace-nowrap self-start sm:self-auto">
-          <Segmented
-            options={[
-              { value: 90, label: isFa ? '۹۰ روز' : '90d' },
-              { value: 180, label: isFa ? '۶ ماه' : '6m' },
-              { value: 365, label: isFa ? '۱ سال' : '1y' },
-            ]}
-            value={range}
-            onChange={handleRangeChange}
-            size="sm"
-          />
-        </div>
+        {/* Timeframe Range Segmented Control */}
+        <Segmented
+          className="w-full"
+          options={[
+            { value: 90, label: isFa ? '۹۰ روز' : '90d' },
+            { value: 180, label: isFa ? '۶ ماه' : '6m' },
+            { value: 365, label: isFa ? '۱ سال' : '1y' },
+          ]}
+          value={range}
+          onChange={handleRangeChange}
+        />
       </div>
 
       {/* Quick Summary Stats Bar */}
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 mb-3.5 pt-1">
-          {/* Average */}
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-[var(--surface-2)]/50 border border-[var(--sep)]/60 flex flex-col justify-between">
-            <span className="text-[10.5px] font-bold text-[var(--label-3)] mb-1">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3.5">
+          <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+            <span className="block text-[10px] font-bold text-[var(--label-3)] mb-1">
               {isFa ? 'میانگین دوره' : 'Period Avg'}
             </span>
             <div className="flex items-baseline gap-1">
-              <span className="text-[15px] sm:text-[16px] font-black font-mono text-[var(--label)] leading-none">
-                {isFa ? toPersianDigits(fmtNum(stats.avg)) : fmtNum(stats.avg)}
+              <span className="text-[15px] font-black text-[var(--label)] leading-none tabular-nums">
+                {faNum(stats.avg)}
               </span>
-              <span className="text-[10.5px] font-bold text-[var(--label-3)]">{displayUnit}</span>
+              <span className="text-[10px] font-bold text-[var(--label-3)]">{displayUnit}</span>
             </div>
           </div>
 
-          {/* Min */}
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-[var(--surface-2)]/50 border border-[var(--sep)]/60 flex flex-col justify-between">
-            <span className="text-[10.5px] font-bold text-[var(--label-3)] mb-1">
+          <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+            <span className="block text-[10px] font-bold text-[var(--label-3)] mb-1">
               {isFa ? 'کمترین وزن' : 'Lowest'}
             </span>
             <div className="flex items-baseline gap-1">
-              <span className="text-[15px] sm:text-[16px] font-black font-mono text-emerald-600 dark:text-emerald-400 leading-none">
-                {isFa ? toPersianDigits(fmtNum(stats.min)) : fmtNum(stats.min)}
+              <span className="text-[15px] font-black text-[var(--label)] leading-none tabular-nums">
+                {faNum(stats.min)}
               </span>
-              <span className="text-[10.5px] font-bold text-[var(--label-3)]">{displayUnit}</span>
+              <span className="text-[10px] font-bold text-[var(--label-3)]">{displayUnit}</span>
             </div>
           </div>
 
-          {/* Max */}
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-[var(--surface-2)]/50 border border-[var(--sep)]/60 flex flex-col justify-between">
-            <span className="text-[10.5px] font-bold text-[var(--label-3)] mb-1">
+          <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+            <span className="block text-[10px] font-bold text-[var(--label-3)] mb-1">
               {isFa ? 'بیشترین وزن' : 'Highest'}
             </span>
             <div className="flex items-baseline gap-1">
-              <span className="text-[15px] sm:text-[16px] font-black font-mono text-[var(--label)] leading-none">
-                {isFa ? toPersianDigits(fmtNum(stats.max)) : fmtNum(stats.max)}
+              <span className="text-[15px] font-black text-[var(--label)] leading-none tabular-nums">
+                {faNum(stats.max)}
               </span>
-              <span className="text-[10.5px] font-bold text-[var(--label-3)]">{displayUnit}</span>
+              <span className="text-[10px] font-bold text-[var(--label-3)]">{displayUnit}</span>
             </div>
           </div>
 
-          {/* Period Delta */}
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-[var(--surface-2)]/50 border border-[var(--sep)]/60 flex flex-col justify-between">
-            <span className="text-[10.5px] font-bold text-[var(--label-3)] mb-1">
+          <div className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)]">
+            <span className="block text-[10px] font-bold text-[var(--label-3)] mb-1">
               {isFa ? 'تغییر کل بازه' : 'Period Change'}
             </span>
             <div className="flex items-baseline gap-1">
               <span
-                className={`text-[15px] sm:text-[16px] font-black font-mono leading-none ${
-                  stats.delta == null
-                    ? 'text-[var(--label-3)]'
-                    : stats.delta < 0
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : stats.delta > 0
-                        ? 'text-rose-500'
-                        : 'text-[var(--label-2)]'
+                className={`text-[15px] font-black leading-none tabular-nums px-1.5 py-0.5 rounded-md ${
+                  stats.delta == null ? 'text-[var(--label-3)]' : DELTA_TONE_CLASS[deltaTone]
                 }`}
+                dir="ltr"
               >
-                {stats.delta != null
-                  ? `${stats.delta > 0 ? '+' : ''}${isFa ? toPersianDigits(fmtNum(stats.delta)) : fmtNum(stats.delta)}`
-                  : '—'}
+                {stats.delta != null ? `${stats.delta > 0 ? '+' : ''}${faNum(stats.delta)}` : '—'}
               </span>
-              <span className="text-[10.5px] font-bold text-[var(--label-3)]">{displayUnit}</span>
+              <span className="text-[10px] font-bold text-[var(--label-3)]">{displayUnit}</span>
             </div>
           </div>
         </div>
@@ -163,7 +161,7 @@ export default function WeightChartSection({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="w-full h-64 sm:h-72"
+          className="w-full h-[260px]"
         >
           <WeightInteractiveLineChart
             points={chartPoints}
@@ -174,18 +172,18 @@ export default function WeightChartSection({
             showMa7={showMa7}
             showGoal={showGoal}
             isLoading={isChangingRange}
-            color="var(--accent)"
-            maColor="#8B5CF6"
+            color="#F97316"
+            maColor="#10B981"
           />
         </motion.div>
       </AnimatePresence>
 
       {/* Interactive Legend & Series Toggles Footer */}
       <div className="flex items-center justify-between text-xs text-[var(--label-3)] mt-3 pt-3 border-t border-[var(--sep)] gap-2 flex-wrap">
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {/* Recorded Weight Indicator */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[var(--surface-2)]/60 text-[11px] font-bold text-[var(--label-2)] border border-[var(--sep)]/50">
-            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[var(--surface-2)] text-[10.5px] font-bold text-[var(--label-2)] border border-[var(--sep)]">
+            <span className="w-2 h-2 rounded-full bg-[#F97316]" />
             <span>{isFa ? 'وزن ثبت‌شده' : 'Recorded'}</span>
           </div>
 
@@ -194,19 +192,17 @@ export default function WeightChartSection({
             <button
               type="button"
               onClick={() => setShowMa7(v => !v)}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+              aria-pressed={showMa7}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[10.5px] font-bold border transition-all cursor-pointer ${
                 showMa7
-                  ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30 shadow-2xs'
-                  : 'bg-[var(--surface-2)]/40 text-[var(--label-3)] border-[var(--sep)]/50 opacity-60 hover:opacity-100'
+                  ? 'bg-[var(--status-good-bg)] text-[var(--status-good-text)] border-transparent'
+                  : 'bg-[var(--surface-2)] text-[var(--label-3)] border-[var(--sep)] opacity-70 hover:opacity-100'
               }`}
             >
               <span
-                className={`w-2.5 h-1 rounded-full ${
-                  showMa7 ? 'bg-purple-500' : 'bg-[var(--label-3)]'
-                }`}
+                className={`w-2.5 h-[3px] rounded-full ${showMa7 ? 'bg-[#10B981]' : 'bg-[var(--label-3)]'}`}
               />
               <span>{isFa ? 'میانگین ۷ روزه' : '7D Avg'}</span>
-              <span className="text-[9px] opacity-75">{showMa7 ? '✓' : ''}</span>
             </button>
           )}
 
@@ -215,30 +211,28 @@ export default function WeightChartSection({
             <button
               type="button"
               onClick={() => setShowGoal(v => !v)}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+              aria-pressed={showGoal}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[10.5px] font-bold border transition-all cursor-pointer ${
                 showGoal
-                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 shadow-2xs'
-                  : 'bg-[var(--surface-2)]/40 text-[var(--label-3)] border-[var(--sep)]/50 opacity-60 hover:opacity-100'
+                  ? 'bg-[rgba(21,93,252,0.1)] text-[var(--brand-blue)] border-transparent'
+                  : 'bg-[var(--surface-2)] text-[var(--label-3)] border-[var(--sep)] opacity-70 hover:opacity-100'
               }`}
             >
               <span
-                className={`w-2.5 h-1 rounded-full ${
-                  showGoal ? 'bg-amber-500' : 'bg-[var(--label-3)]'
-                }`}
+                className={`w-2.5 h-[3px] rounded-full ${showGoal ? 'bg-[var(--brand-blue)]' : 'bg-[var(--label-3)]'}`}
               />
               <span>{isFa ? 'وزن هدف' : 'Target'}</span>
-              <span className="text-[9px] opacity-75">{showGoal ? '✓' : ''}</span>
             </button>
           )}
         </div>
 
         {/* Total Points Badge */}
-        <div className="text-[11px] font-mono font-bold text-[var(--label-3)] px-2.5 py-1 rounded-xl bg-[var(--surface-2)]/60 border border-[var(--sep)]/50">
+        <div className="text-[10.5px] font-bold text-[var(--label-3)] px-2.5 py-1.5 rounded-full bg-[var(--surface-2)] border border-[var(--sep)] tabular-nums whitespace-nowrap">
           {isFa
             ? `${toPersianDigits(chartPoints.length)} رکورد`
             : `${chartPoints.length} points`}
         </div>
       </div>
-    </motion.div>
+    </motion.section>
   )
 }

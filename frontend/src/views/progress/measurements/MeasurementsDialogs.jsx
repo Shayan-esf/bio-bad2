@@ -1,10 +1,11 @@
 import {
-  MeasurementsShareDialog,
   MeasurementsInfoDialog,
   QuickMeasureModal,
-  toastMeasurements as toast,
 } from '@domains/stats/index.js'
 import { targetLatest } from '@domains/stats/lib/measurements-model.js'
+import { buildMeasurementsShareCard } from '@domains/stats/lib/proud-share-cards.js'
+import { measurementValue, toMeasurementDisplay } from '@domains/workout/lib/history/measurements.js'
+import { ShareCardStudio } from '@shared/ui/share/index.js'
 
 export default function MeasurementsDialogs({
   showShareDialog,
@@ -18,18 +19,33 @@ export default function MeasurementsDialogs({
   handleSaveQuickModal,
   isFa,
 }) {
+  const unit = S?.unit === 'lb' ? 'in' : 'cm'
+  const entries = S?.measurements || []
+  const waistPoints = entries
+    .map((entry, i) => ({ x: i, y: measurementValue(entry, 'waist') }))
+    .filter((p) => p.y != null)
+    .map((p) => ({ x: p.x, y: toMeasurementDisplay(p.y, S?.unit) }))
+  const waistDelta = waistPoints.length > 1
+    ? Math.round((waistPoints[waistPoints.length - 1].y - waistPoints[0].y) * 10) / 10
+    : null
+
   return (
     <>
-    {/* Share Dialog */}
-    <MeasurementsShareDialog
+    {/* Share Studio */}
+    <ShareCardStudio
       isOpen={showShareDialog}
       onClose={() => setShowShareDialog(false)}
-      waist={summaryMetrics[0]?.val}
-      arm={summaryMetrics[1]?.val}
-      chest={summaryMetrics[2]?.val}
-      bodyFat={summaryMetrics[3]?.key === 'bodyFat' ? summaryMetrics[3].val : null}
-      unit={S?.unit === 'lb' ? 'in' : 'cm'}
-      onCopySuccess={msg => toast(msg)}
+      card={buildMeasurementsShareCard({
+        isFa,
+        unit,
+        waist: summaryMetrics[0]?.val ?? null,
+        arm: summaryMetrics[1]?.val ?? null,
+        chest: summaryMetrics[2]?.val ?? null,
+        bodyFat: summaryMetrics[3]?.key === 'bodyFat' ? summaryMetrics[3].val : null,
+        count: entries.length,
+        waistDelta,
+        points: waistPoints,
+      })}
     />
 
     {/* Info Science Dialog */}

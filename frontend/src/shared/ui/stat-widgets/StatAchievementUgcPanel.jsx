@@ -12,8 +12,10 @@ import {
   entriesFor,
   loadUgcEntries,
   removeUgcEntry,
-} from './stat-ugc-store.js'
-import { achievementShareText, renderAchievementCardBlob } from './achievement-card-canvas.js'
+} from '../share/ugc-store.js'
+import { achievementShareCard, achievementShareText, renderAchievementCardBlob } from './achievement-share-card.js'
+import ShareCardStudio from '../share/ShareCardStudio.jsx'
+import { useShareCard } from '../share/useShareCard.js'
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 
@@ -40,6 +42,7 @@ export default function StatAchievementUgcPanel({
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState(null)
   const fileRef = useRef(null)
+  const studio = useShareCard()
 
   const mine = useMemo(() => entriesFor(entries, scope, achievement?.statKey), [entries, scope, achievement?.statKey])
   const ui = tierUi(achievement?.tierId)
@@ -59,6 +62,8 @@ export default function StatAchievementUgcPanel({
 
   const card = {
     isFa,
+    scope,
+    statKey: achievement.statKey,
     metricLabel,
     valueText: valueText || achievement.valueText,
     unit: unitText || achievement.unit,
@@ -316,6 +321,16 @@ export default function StatAchievementUgcPanel({
         </button>
       </div>
 
+      <button
+        type="button"
+        onClick={() => studio.open(achievementShareCard(card, { isDark: cardDark }))}
+        className="w-full py-2.5 rounded-xl text-white text-[11.5px] font-black flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.98] transition-all"
+        style={{ background: `linear-gradient(120deg, ${achievement.tier.primary}, ${achievement.tier.secondary})` }}
+      >
+        <Icon name="sparkles" size={14} />
+        <span>{isFa ? 'استودیوی کارت اینستاگرام' : 'Instagram card studio'}</span>
+      </button>
+
       <AnimatePresence>
         {feedback && (
           <motion.div
@@ -380,6 +395,13 @@ export default function StatAchievementUgcPanel({
           })}
         </div>
       )}
+
+      <ShareCardStudio
+        {...studio.studioProps}
+        scope={scope}
+        statKey={achievement.statKey}
+        onSaved={() => setEntries(loadUgcEntries())}
+      />
     </div>
   )
 }
