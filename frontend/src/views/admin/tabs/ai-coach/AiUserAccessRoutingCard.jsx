@@ -15,6 +15,7 @@ const AVAILABLE_PROVIDERS = [
 export default function AiUserAccessRoutingCard({
   planTiers = [],
   userAccessRules = {},
+  updateBetaMode,
   updateTierProvider,
   addSpecialUser,
   removeSpecialUser,
@@ -26,6 +27,8 @@ export default function AiUserAccessRoutingCard({
   const [newMaxTokens, setNewMaxTokens] = useState(4096)
   const [newNote, setNewNote] = useState('')
   const [isFormOpen, setIsFormOpen] = useState(false)
+
+  const isBetaMode = userAccessRules?.betaMode !== undefined ? !!userAccessRules.betaMode : true
 
   const tierProviders = userAccessRules?.tierProviders || {
     basic: 'gemini',
@@ -87,6 +90,61 @@ export default function AiUserAccessRoutingCard({
         >
           <Icon name={isFormOpen ? 'chevron-up' : 'plus'} size={15} />
           <span>{isFormOpen ? 'بستن فرم' : 'افزودن کاربر ویژه'}</span>
+        </button>
+      </div>
+
+      {/* Beta Mode Access Control Banner */}
+      <div
+        data-testid="beta-mode-banner"
+        className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          isBetaMode
+            ? 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200'
+            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+              isBetaMode
+                ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+            }`}
+          >
+            <Icon name={isBetaMode ? 'lock' : 'unlock'} size={18} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 font-bold text-xs sm:text-sm">
+              <span>حالت بتا دستیار هوشمند</span>
+              <span
+                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${
+                  isBetaMode
+                    ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800'
+                    : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
+                }`}
+              >
+                {isBetaMode ? 'دسترسی عمومی محدود (فقط ادمین و لیست سفید)' : 'دسترسی عمومی آزاد (بر اساس سهمیه پلن)'}
+              </span>
+            </div>
+            <p className="text-[11px] opacity-80 mt-0.5">
+              {isBetaMode
+                ? 'در حالت بتا، فقط مدیران سیستم و کاربران مشخص‌شده در جدول زیر امکان ارسال پیام به دستیار را دارند.'
+                : 'دستیار برای تمام کاربران فعال است و بر اساس سهمیه پلن اشتراک آن‌ها عمل می‌کند.'}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-testid="btn-toggle-beta-mode"
+          onClick={() => updateBetaMode && updateBetaMode(!isBetaMode)}
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 shrink-0 ${
+            isBetaMode
+              ? 'bg-amber-600 hover:bg-amber-500 text-white shadow-sm shadow-amber-600/30'
+              : 'bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200'
+          }`}
+        >
+          <Icon name={isBetaMode ? 'shield-check' : 'circle'} size={14} />
+          <span>{isBetaMode ? 'حالت بتا فعال است' : 'فعال‌سازی حالت بتا'}</span>
         </button>
       </div>
 

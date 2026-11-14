@@ -22,7 +22,7 @@ export default function AdminAiCoachTab() {
     showLegacyWizard, setShowLegacyWizard,
     currentKey, setCurrentKey, currentBaseUrl, setCurrentBaseUrl, currentModel, setCurrentModel,
     tierLimits, updateTierLimit, planTiers, stats,
-    userAccessRules, updateTierProvider, addSpecialUser, removeSpecialUser, updateSpecialUser,
+    userAccessRules, updateBetaMode, updateTierProvider, addSpecialUser, removeSpecialUser, updateSpecialUser,
     systemPrompts, setSystemPrompts,
     temperature, setTemperature,
     allowGuestAi, setAllowGuestAi, streamEnabled, setStreamEnabled,
@@ -65,6 +65,7 @@ export default function AdminAiCoachTab() {
       <AiUserAccessRoutingCard
         planTiers={planTiers}
         userAccessRules={userAccessRules}
+        updateBetaMode={updateBetaMode}
         updateTierProvider={updateTierProvider}
         addSpecialUser={addSpecialUser}
         removeSpecialUser={removeSpecialUser}

@@ -24,6 +24,7 @@ const DEFAULT_GUARDRAILS = {
 }
 
 const DEFAULT_USER_ACCESS_RULES = {
+  betaMode: true,
   tierProviders: {
     basic: 'gemini',
     plus: 'thk',
@@ -124,6 +125,7 @@ export function useAiCoachConfig({ toast }) {
         }
         if (res.config.userAccessRules) {
           setUserAccessRules({
+            betaMode: res.config.userAccessRules.betaMode !== undefined ? !!res.config.userAccessRules.betaMode : true,
             tierProviders: {
               ...DEFAULT_USER_ACCESS_RULES.tierProviders,
               ...(res.config.userAccessRules.tierProviders || {})
@@ -218,6 +220,13 @@ export function useAiCoachConfig({ toast }) {
         ...(prev?.tierProviders || {}),
         [tierId]: provider
       }
+    }))
+  }
+
+  const updateBetaMode = (enabled) => {
+    setUserAccessRules(prev => ({
+      ...prev,
+      betaMode: !!enabled
     }))
   }
 
@@ -429,7 +438,7 @@ export function useAiCoachConfig({ toast }) {
     allowGuestAi, setAllowGuestAi, streamEnabled, setStreamEnabled,
     fallbackProvider, setFallbackProvider,
     guardrails, updateGuardrails, addProhibitedKeyword, removeProhibitedKeyword,
-    userAccessRules, setUserAccessRules, updateTierProvider, addSpecialUser, removeSpecialUser, updateSpecialUser,
+    userAccessRules, setUserAccessRules, updateBetaMode, updateTierProvider, addSpecialUser, removeSpecialUser, updateSpecialUser,
     circuitBreaker, resettingCircuit, handleResetCircuitBreaker,
     sandboxLoading, sandboxResult, handleRunSandbox,
     activeMeta, selectedMeta,

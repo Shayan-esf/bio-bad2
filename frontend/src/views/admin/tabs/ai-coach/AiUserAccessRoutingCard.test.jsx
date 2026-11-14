@@ -181,4 +181,37 @@ describe('AiUserAccessRoutingCard component', () => {
 
     expect(onRemoveSpecialUser).toHaveBeenCalledWith('shayan')
   })
+
+  it('renders beta mode status banner and triggers updateBetaMode on click', async () => {
+    const onUpdateBetaMode = vi.fn()
+    const rulesWithBeta = {
+      ...mockUserAccessRules,
+      betaMode: true,
+    }
+
+    await act(async () => {
+      root.render(
+        <AiUserAccessRoutingCard
+          planTiers={mockPlanTiers}
+          userAccessRules={rulesWithBeta}
+          updateTierProvider={vi.fn()}
+          addSpecialUser={vi.fn()}
+          removeSpecialUser={vi.fn()}
+          updateSpecialUser={vi.fn()}
+          updateBetaMode={onUpdateBetaMode}
+        />
+      )
+    })
+
+    const betaToggleBtn = host.querySelector('button[data-testid="btn-toggle-beta-mode"]')
+    expect(betaToggleBtn).not.toBeNull()
+    expect(host.textContent).toContain('حالت بتا')
+    expect(host.textContent).toContain('دسترسی عمومی محدود')
+
+    await act(async () => {
+      betaToggleBtn.click()
+    })
+
+    expect(onUpdateBetaMode).toHaveBeenCalledWith(false)
+  })
 })
