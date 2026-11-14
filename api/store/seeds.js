@@ -805,6 +805,7 @@ const AI_CONFIG_SEED = {
     premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true, allowVoice: true, allowVision: true }
   },
   userAccessRules: {
+    betaMode: true,
     tierProviders: {
       basic: 'gemini',
       plus: 'thk',

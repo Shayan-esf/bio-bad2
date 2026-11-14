@@ -57,6 +57,19 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
     };
 
     const baseTierConfig = tierLimits[userTier] || tierLimits.premium || tierLimits.basic || { dailyMessageCap: 10, maxTokens: 1024 };
+    const betaMode = !!userAccessRules.betaMode;
+    const isSpecialUser = !!specialRule;
+
+    if (betaMode && !isAdminUser && !isSpecialUser) {
+      return {
+        ok: false,
+        status: 403,
+        betaRestricted: true,
+        error: 'دستیار هوشمند در حال حاضر در فاز آزمایشی (بتا) است. دسترسی فقط برای مدیران و کاربران مجاز آزمایشی فعال می‌باشد.',
+        code: 'BETA_ACCESS_RESTRICTED'
+      };
+    }
+
     const tierConfig = specialRule
       ? {
           ...baseTierConfig,
@@ -354,12 +367,31 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
 
     'GET /api/assistant/status': async (req, res) => {
       const cfg = getAssistantConfig();
+      const userAccessRules = db?.aiConfig?.userAccessRules || {};
+      const betaMode = !!userAccessRules.betaMode;
+      const user = readSession ? readSession(req) : null;
+      const adminCaller = callerIsAdmin(req);
+      const specialUsers = Array.isArray(userAccessRules.specialUsers) ? userAccessRules.specialUsers : [];
+      const isSpecialUser = !!specialUsers.find(u =>
+        u.userId && (
+          u.userId === user?.id ||
+          u.userId === user?.username ||
+          (user?.name && u.userId.toLowerCase() === user.name.toLowerCase()) ||
+          (user && (u.userId === 'shayan' || u.userId === 'admin') && (user.id === 'shayan' || user.username === 'shayan' || user.role === 'admin' || adminCaller))
+        )
+      );
+      const hasBetaAccess = adminCaller || isSpecialUser || !betaMode;
+
       json(res, 200, {
         ok: true,
         provider: cfg.provider,
         hasApiKey: cfg.hasApiKey,
         model: cfg.model,
-        providers: ['thk', 'local', 'openai', 'anthropic', 'compatible']
+        providers: ['thk', 'local', 'openai', 'anthropic', 'compatible'],
+        betaMode,
+        hasBetaAccess,
+        isSpecialUser,
+        isAdmin: adminCaller
       });
     },
 

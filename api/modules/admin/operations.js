@@ -279,11 +279,13 @@ export function adminOperationsRoutes({
       }
 
       let userAccessRules = db.aiConfig?.userAccessRules || {
+        betaMode: false,
         tierProviders: { basic: 'gemini', plus: 'thk', premium: 'gonka' },
         specialUsers: [{ userId: 'shayan', provider: 'gonka', dailyMessageCap: 500, maxTokens: 4096, model: 'shayan' }]
       };
       if (cfg.userAccessRules && typeof cfg.userAccessRules === 'object') {
         userAccessRules = {
+          betaMode: cfg.userAccessRules.betaMode !== undefined ? !!cfg.userAccessRules.betaMode : !!userAccessRules.betaMode,
           tierProviders: {
             ...(userAccessRules.tierProviders || {}),
             ...(cfg.userAccessRules.tierProviders || {})
