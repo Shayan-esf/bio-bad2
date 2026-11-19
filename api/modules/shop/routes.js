@@ -1187,12 +1187,22 @@ export function shopRoutes({
           })
         }
 
-        const shipping = normalizeShipping(body.shipping || body.address || user.shopAddress || {})
-        const shipError = shippingError(shipping)
-        if (shipError) return json(res, 400, { ok: false, error: shipError, needAddress: true })
+        const deliveryMethod = body?.deliveryMethod === 'pickup' ? 'pickup' : 'shipping'
+        const rawShipping = body.shipping || body.address || user.shopAddress || {}
+        let shipping = normalizeShipping(rawShipping)
+        if (deliveryMethod === 'pickup') {
+          shipping.fullName = str(rawShipping.fullName || user.name || 'مشتری')
+          shipping.phone = str(rawShipping.phone || user.phone || '')
+          if (!shipping.fullName || !shipping.phone) {
+            return json(res, 400, { ok: false, error: 'نام و شماره تماس تحویل‌گیرنده الزامی است' })
+          }
+        } else {
+          const shipError = shippingError(shipping)
+          if (shipError) return json(res, 400, { ok: false, error: shipError, needAddress: true })
+        }
 
         const itemsTotal = lines.reduce((sum, line) => sum + line.lineTotal, 0)
-        const shippingCost = lines.reduce((max, line) => Math.max(max, line.shippingCost), 0)
+        const shippingCost = deliveryMethod === 'pickup' ? 0 : lines.reduce((max, line) => Math.max(max, line.shippingCost), 0)
 
         let discountAmount = 0
         let appliedCoupon = null
@@ -1227,6 +1237,8 @@ export function shopRoutes({
             coachId: firstLine.sellerId,
             name: firstLine.sellerName
           },
+          deliveryMethod,
+          prescriptionId: str(body?.prescriptionId) || undefined,
           items: lines,
           shipping,
           shippingCost,
@@ -1262,6 +1274,16 @@ export function shopRoutes({
 
         if (body.saveAddress !== false) {
           user.shopAddress = { ...shipping, updatedAt: now }
+        }
+
+        if (body?.prescriptionId) {
+          const pres = (db.shopPrescriptions || []).find(p => p && p.id === str(body.prescriptionId))
+          if (pres) {
+            pres.status = 'ordered'
+            pres.orderId = order.id
+            pres.orderedAt = now
+            pres.updatedAt = now
+          }
         }
 
         db.shopOrders = db.shopOrders || []
@@ -1846,6 +1868,102 @@ export function shopRoutes({
     },
 
 
+
+    // POST /api/coach/shop/prescriptions
+    'POST /api/coach/shop/prescriptions': async (req, res) => {
+      const user = currentUser(req)
+      if (!user || !user.id) return json(res, 401, { ok: false, error: 'برای تجویز کالا ابتدا وارد شوید' })
+      if (!isCoach(user)) return json(res, 403, { ok: false, error: 'این بخش فقط برای مربیان است' })
+
+      try {
+        const body = await readBody(req)
+        const profile = getCoachProfile(user)
+        const traineeId = str(body?.traineeId)
+        if (!traineeId) return json(res, 400, { ok: false, error: 'شناسه شاگرد مشخص نشده است' })
+
+        const rawItems = Array.isArray(body?.items) ? body.items : []
+        if (rawItems.length === 0) {
+          return json(res, 400, { ok: false, error: 'حداقل یک محصول برای تجویز انتخاب کنید' })
+        }
+
+        const items = rawItems.map(item => {
+          const product = (db.shopProducts || []).find(p => p && p.id === str(item.productId))
+          const offer = product && (product.offers || []).find(o => o && o.id === str(item.offerId))
+          return {
+            productId: str(item.productId),
+            offerId: str(item.offerId),
+            qty: Math.max(1, Number(item.qty) || 1),
+            dosage: str(item.dosage).slice(0, 200),
+            instructions: str(item.instructions).slice(0, 300),
+            productTitle: product?.title || '',
+            productImage: product?.image || (product?.images || [])[0] || '',
+            brand: product?.brand || '',
+            price: offer ? money(offer.price) : 0,
+            sellerType: offer ? sellerTypeOf(offer) : 'coach',
+            sellerId: offer?.coachId || PLATFORM_COACH_ID
+          }
+        })
+
+        const now = new Date().toISOString()
+        const prescription = {
+          id: 'pres_' + Math.random().toString(36).slice(2, 9),
+          coachId: profile.coachId,
+          coachName: profile.coachName,
+          coachAvatar: profile.coachAvatar,
+          traineeId,
+          items,
+          note: str(body?.note).slice(0, 500),
+          status: 'active',
+          createdAt: now,
+          updatedAt: now
+        }
+
+        db.shopPrescriptions = db.shopPrescriptions || []
+        db.shopPrescriptions.unshift(prescription)
+        saveDb?.()
+        return json(res, 201, { ok: true, prescription })
+      } catch (err) {
+        log.error('[shopRoutes] POST /api/coach/shop/prescriptions error:', err)
+        return json(res, 500, { ok: false, error: err.message || 'خطا در ثبت تجویز محصول' })
+      }
+    },
+
+    // GET /api/shop/prescriptions/trainee
+    'GET /api/shop/prescriptions/trainee': async (req, res) => {
+      const user = currentUser(req)
+      if (!user || !user.id) return json(res, 401, { ok: false, error: 'ابتدا وارد شوید' })
+
+      try {
+        const traineeRecords = (db.trainees || []).filter(t => t && (t.userId === user.id || t.id === user.id))
+        const traineeIds = new Set([user.id, ...traineeRecords.map(t => t.id)])
+        const prescriptions = (db.shopPrescriptions || []).filter(p => p && traineeIds.has(p.traineeId) && p.status === 'active')
+        return json(res, 200, { ok: true, prescriptions })
+      } catch (err) {
+        log.error('[shopRoutes] GET /api/shop/prescriptions/trainee error:', err)
+        return json(res, 500, { ok: false, error: err.message || 'خطا در دریافت تجویزها' })
+      }
+    },
+
+    // POST /api/shop/prescriptions/dismiss
+    'POST /api/shop/prescriptions/dismiss': async (req, res) => {
+      const user = currentUser(req)
+      if (!user || !user.id) return json(res, 401, { ok: false, error: 'ابتدا وارد شوید' })
+
+      try {
+        const body = await readBody(req)
+        const id = str(body?.id)
+        const pres = (db.shopPrescriptions || []).find(p => p && p.id === id)
+        if (!pres) return json(res, 404, { ok: false, error: 'تجویز یافت نشد' })
+
+        pres.status = 'dismissed'
+        pres.updatedAt = new Date().toISOString()
+        saveDb?.()
+        return json(res, 200, { ok: true, dismissed: true })
+      } catch (err) {
+        log.error('[shopRoutes] POST /api/shop/prescriptions/dismiss error:', err)
+        return json(res, 500, { ok: false, error: err.message || 'خطا در رد تجویز' })
+      }
+    },
     // GET /api/coach/shop/coupons
     'GET /api/coach/shop/coupons': async (req, res) => {
       const user = currentUser(req)

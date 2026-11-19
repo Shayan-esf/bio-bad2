@@ -704,6 +704,106 @@ test('shopRoutes: coach coupon CRUD, coach scoping, and traineeOnly validation',
   assert.equal(db.shopCoupons.length, 0)
 })
 
+test('shopRoutes: trainee product prescriptions and gym pickup order flow', async () => {
+  const db = {
+    shopProducts: JSON.parse(JSON.stringify(DEFAULT_SHOP_PRODUCTS)),
+    shopOrders: [],
+    shopPrescriptions: [],
+    coaches: [{ id: 'c_coach_1', name: 'مربی برتر' }],
+    trainees: [{ id: 'tr_100', userId: 'u_trainee_100', coachId: 'c_coach_1', name: 'علی' }]
+  }
+  let saved = false
+  const json = (res, status, data) => {
+    res.status = status
+    res.body = data
+  }
+  let currentBody = {}
+  let currentUser = { id: 'c_coach_1', name: 'مربی برتر' }
+  const routes = shopRoutes({
+    db,
+    json,
+    readBody: async () => currentBody,
+    sessionOf: () => ({ user: currentUser }),
+    text: s => String(s ?? ''),
+    requireAdmin: () => false,
+    saveDb: () => { saved = true }
+  })
+
+  // 1. Coach prescribes products to trainee
+  currentBody = {
+    traineeId: 'tr_100',
+    note: 'روزانه ۱ پیمانه پروتئین وی بعد از تمرین مصرف شود',
+    items: [
+      {
+        productId: 'prod_whey_gold_2kg',
+        offerId: 'off_whey_1',
+        qty: 1,
+        dosage: '۱ اسکوپ با ۳۰۰ میلی‌لیتر آب'
+      }
+    ]
+  }
+  let res = {}
+  await routes['POST /api/coach/shop/prescriptions']({}, res)
+  assert.equal(res.status, 201)
+  assert.equal(res.body.ok, true)
+  assert.ok(res.body.prescription.id)
+  const prescriptionId = res.body.prescription.id
+  assert.equal(res.body.prescription.status, 'active')
+  assert.equal(res.body.prescription.items[0].dosage, '۱ اسکوپ با ۳۰۰ میلی‌لیتر آب')
+
+  // 2. Trainee fetches prescriptions
+  currentUser = { id: 'u_trainee_100', name: 'علی' }
+  res = {}
+  await routes['GET /api/shop/prescriptions/trainee']({ url: '/api/shop/prescriptions/trainee' }, res)
+  assert.equal(res.status, 200)
+  assert.equal(res.body.ok, true)
+  assert.equal(res.body.prescriptions.length, 1)
+  assert.equal(res.body.prescriptions[0].id, prescriptionId)
+
+  // 3. Trainee orders via gym pickup linked to prescription
+  currentBody = {
+    items: [
+      { productId: 'prod_whey_gold_2kg', offerId: 'off_whey_1', qty: 1 }
+    ],
+    deliveryMethod: 'pickup',
+    prescriptionId,
+    shipping: {
+      fullName: 'علی',
+      phone: '09120000000'
+      // Notice: No 10-digit postal code or street address required for gym pickup!
+    }
+  }
+  res = {}
+  await routes['POST /api/shop/orders']({}, res)
+  assert.equal(res.status, 201)
+  assert.equal(res.body.ok, true)
+  const order = res.body.order
+  assert.equal(order.deliveryMethod, 'pickup')
+  assert.equal(order.shippingCost, 0)
+  assert.equal(order.prescriptionId, prescriptionId)
+
+  // Linked prescription is now 'ordered'
+  assert.equal(db.shopPrescriptions[0].status, 'ordered')
+  assert.equal(db.shopPrescriptions[0].orderId, order.id)
+
+  // 4. Trainee dismisses a second prescription
+  db.shopPrescriptions.push({
+    id: 'pres_dismiss_me',
+    traineeId: 'tr_100',
+    coachId: 'c_coach_1',
+    status: 'active',
+    items: []
+  })
+  currentBody = { id: 'pres_dismiss_me' }
+  res = {}
+  await routes['POST /api/shop/prescriptions/dismiss']({}, res)
+  assert.equal(res.status, 200)
+  assert.equal(res.body.ok, true)
+  const dismissed = db.shopPrescriptions.find(p => p.id === 'pres_dismiss_me')
+  assert.equal(dismissed.status, 'dismissed')
+})
+
+
 
 
 
