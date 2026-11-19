@@ -18,10 +18,12 @@ import { ORDER_STATUSES, orderStatusMeta, paymentMeta, canCancelOrder } from '..
 import CoachProductModal from './CoachProductModal.jsx'
 import CoachShopStats from './CoachShopStats.jsx'
 import CoachShopSettingsSheet from './CoachShopSettingsSheet.jsx'
+import CoachProductShareModal from './CoachProductShareModal.jsx'
 
 const PRODUCT_FILTERS = [
   { id: 'all', label: 'همه کالاها' },
   { id: 'active', label: 'فعال و موجود' },
+  { id: 'low_stock', label: 'کسری موجودی' },
   { id: 'out', label: 'ناموجود' },
   { id: 'inactive', label: 'غیرفعال' }
 ]
@@ -612,6 +614,7 @@ export default function CoachShopConsole({ coachId = '' }) {
   const [shipTarget, setShipTarget] = useState(null)
   const [detailId, setDetailId] = useState(null)
   const [showSettings, setShowSettings] = useState(false)
+  const [shareProduct, setShareProduct] = useState(null)
   const initialized = useRef(false)
 
   const loadAll = useCallback(async (silent = false) => {
@@ -662,10 +665,23 @@ export default function CoachShopConsole({ coachId = '' }) {
   const confirmOrder = order => {
     confirmSheet({
       title: 'تأیید سفارش',
-      message: `سفارش #${order.number} تأیید شود و برای آماده‌سازی ارسال برود؟`,
-      confirmText: 'تأیید سفارش',
-      onConfirm: () => changeStatus(order, 'confirmed', {}, 'سفارش تأیید شد')
+      message: `سفارش #${order.number} تأیید شود و مشخصات حساب بانکی جهت واریز وجه و ارسال فیش به خریدار ابلاغ گردد؟`,
+      confirmText: 'تأیید و ابلاغ پرداخت',
+      onConfirm: () => changeStatus(order, 'awaiting_payment', {}, 'سفارش تأیید شد و به خریدار جهت واریز ابلاغ گردید')
     })
+  }
+
+  const verifyReceipt = order => {
+    confirmSheet({
+      title: `تأیید رسید پرداخت #${order.number}`,
+      message: 'رسید پرداخت بررسی شد و مورد تأیید است؟ سفارش وارد مرحله پردازش و آماده‌سازی می‌شود.',
+      confirmText: 'تأیید فیش و شروع پردازش',
+      onConfirm: () => changeStatus(order, 'processing', {}, 'فیش واریزی تأیید شد و سفارش وارد مرحله پردازش شد')
+    })
+  }
+
+  const rejectReceipt = (order, reason) => {
+    changeStatus(order, 'awaiting_payment', { note: reason }, 'فیش پرداخت رد شد و وضعیت سفارش به در انتظار پرداخت برگشت')
   }
 
   const cancelOrder = order => {
@@ -775,6 +791,7 @@ export default function CoachShopConsole({ coachId = '' }) {
     return products
       .filter(p => {
         if (productFilter === 'active') return !p.deleted && p.isAvailable !== false && Number(p.stock) > 0
+        if (productFilter === 'low_stock') return !p.deleted && p.isAvailable !== false && Number(p.stock) > 0 && Number(p.stock) <= 5
         if (productFilter === 'out') return !p.deleted && Number(p.stock) <= 0
         if (productFilter === 'inactive') return p.deleted || p.isAvailable === false
         return true
@@ -940,6 +957,8 @@ export default function CoachShopConsole({ coachId = '' }) {
                         order={order}
                         compact
                         onConfirm={confirmOrder}
+                        onVerifyReceipt={verifyReceipt}
+                        onRejectReceipt={rejectReceipt}
                         onShip={o => setShipTarget(o)}
                         onDeliver={deliverOrder}
                         onCancel={cancelOrder}
@@ -1044,9 +1063,16 @@ export default function CoachShopConsole({ coachId = '' }) {
                               ) : stock <= 0 ? (
                                 <span className="whitespace-nowrap rounded-md bg-rose-500/10 px-1.5 py-0.5 text-rose-600 dark:text-rose-400">ناموجود</span>
                               ) : (
-                                <span className={`whitespace-nowrap rounded-md px-1.5 py-0.5 ${stock <= 5 ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'}`}>
-                                  موجودی: {toPersianDigits(stock)}
-                                </span>
+                                <>
+                                  <span className={`whitespace-nowrap rounded-md px-1.5 py-0.5 ${stock <= 5 ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'}`}>
+                                    موجودی: {toPersianDigits(stock)}
+                                  </span>
+                                  {stock <= 5 && (
+                                    <span className="whitespace-nowrap rounded-md bg-amber-500/10 px-1.5 py-0.5 font-black text-amber-600 dark:text-amber-400">
+                                      کسری موجودی
+                                    </span>
+                                  )}
+                                </>
                               )}
                               {Number(product.openOrders) > 0 && (
                                 <span className="whitespace-nowrap rounded-md bg-sky-500/10 px-1.5 py-0.5 text-sky-700 dark:text-sky-300">
@@ -1084,6 +1110,14 @@ export default function CoachShopConsole({ coachId = '' }) {
                             >
                               <Icon name={product.deleted ? 'checkCircle' : 'xmark'} size={11} />
                               {product.deleted ? 'فعال‌سازی' : 'پنهان کردن'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShareProduct(product)}
+                              className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[10px] font-black text-indigo-700 dark:text-indigo-300"
+                            >
+                              <Icon name="share" size={11} />
+                              اشتراک
                             </button>
                             <button
                               type="button"
@@ -1144,6 +1178,8 @@ export default function CoachShopConsole({ coachId = '' }) {
           busy={busy}
           onClose={() => setDetailId(null)}
           onConfirm={confirmOrder}
+          onVerifyReceipt={verifyReceipt}
+          onRejectReceipt={rejectReceipt}
           onShip={o => setShipTarget(o)}
           onDeliver={deliverOrder}
           onCancel={cancelOrder}
@@ -1156,6 +1192,14 @@ export default function CoachShopConsole({ coachId = '' }) {
         <CoachShopSettingsSheet
           coachId={coachId}
           onClose={() => setShowSettings(false)}
+        />
+      )}
+
+      {shareProduct && (
+        <CoachProductShareModal
+          product={shareProduct}
+          coachId={coachId}
+          onClose={() => setShareProduct(null)}
         />
       )}
     </div>
