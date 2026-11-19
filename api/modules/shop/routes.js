@@ -232,7 +232,10 @@ function normalizeCoupon(raw) {
   const expiresAt = raw.expiresAt ? str(raw.expiresAt) : null
   const usageLimit = Math.max(0, Number(latinDigits(raw.usageLimit)) || 0)
   const usageCount = Math.max(0, Number(latinDigits(raw.usageCount)) || 0)
+  const coachId = str(raw.coachId) || null
+  const traineeOnly = Boolean(raw.traineeOnly)
   return {
+    id: str(raw.id) || ('cpn_' + Math.random().toString(36).slice(2, 9)),
     code,
     discountType,
     discountValue,
@@ -241,11 +244,13 @@ function normalizeCoupon(raw) {
     active,
     expiresAt,
     usageLimit,
-    usageCount
+    usageCount,
+    coachId,
+    traineeOnly
   }
 }
 
-function calculateCouponDiscount(coupon, total) {
+function calculateCouponDiscount(coupon, total, options = {}) {
   if (!coupon || !coupon.active) return { valid: false, error: 'کد تخفیف فعال نیست' }
   if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now()) {
     return { valid: false, error: 'مهلت استفاده از این کد تخفیف به پایان رسیده است' }
@@ -255,6 +260,21 @@ function calculateCouponDiscount(coupon, total) {
   }
   if (coupon.minOrderAmount > 0 && total < coupon.minOrderAmount) {
     return { valid: false, error: `حداقل مبلغ سفارش برای این کد ${coupon.minOrderAmount.toLocaleString('fa-IR')} تومان است` }
+  }
+  if (coupon.coachId && options.coachId && coupon.coachId !== options.coachId) {
+    return { valid: false, error: 'این کد تخفیف متعلق به این فروشگاه نیست' }
+  }
+  if (coupon.traineeOnly) {
+    const userId = options.userId
+    if (!userId) {
+      return { valid: false, error: 'این کد تخفیف فقط ویژه شاگردان مربی است. لطفاً وارد حساب خود شوید' }
+    }
+    const isTrainee = (options.db?.trainees || []).some(t =>
+      t && (t.userId === userId || t.id === userId) && (!coupon.coachId || t.coachId === coupon.coachId)
+    )
+    if (!isTrainee) {
+      return { valid: false, error: 'این کد تخفیف فقط ویژه شاگردان فعال این مربی است' }
+    }
   }
   let discountAmount = 0
   if (coupon.discountType === 'percent') {
@@ -664,7 +684,7 @@ export function shopRoutes({
   }
 
   function currentUser(req) {
-    return sessionOf(req)?.user || null
+    return (typeof sessionOf === 'function' ? sessionOf(req) : null)?.user || null
   }
 
   // The category + tag taxonomy the admin curates lives in shop settings; the coach's product form
@@ -1333,12 +1353,14 @@ export function shopRoutes({
     'POST /api/shop/coupons/validate': async (req, res) => {
       try {
         const body = await readBody(req)
+        const user = currentUser(req)
         const code = str(body?.code).trim().toUpperCase()
         if (!code) return json(res, 400, { ok: false, valid: false, error: 'کد تخفیف را وارد کنید' })
         const total = Number(latinDigits(body?.total)) || 0
+        const coachId = str(body?.coachId)
         const coupon = (db.shopCoupons || []).find(c => c && c.code && c.code.toUpperCase() === code)
         if (!coupon) return json(res, 404, { ok: false, valid: false, error: 'کد تخفیف یافت نشد' })
-        const result = calculateCouponDiscount(coupon, total)
+        const result = calculateCouponDiscount(coupon, total, { userId: user?.id, coachId, db })
         if (!result.valid) return json(res, 400, { ok: false, valid: false, error: result.error })
         return json(res, 200, {
           ok: true,
@@ -1823,6 +1845,82 @@ export function shopRoutes({
       }
     },
 
+
+    // GET /api/coach/shop/coupons
+    'GET /api/coach/shop/coupons': async (req, res) => {
+      const user = currentUser(req)
+      if (!user || !user.id) return json(res, 401, { ok: false, error: 'برای مشاهده کوپن‌ها ابتدا وارد شوید' })
+      if (!isCoach(user)) return json(res, 403, { ok: false, error: 'این بخش فقط برای مربیان است' })
+
+      try {
+        const profile = getCoachProfile(user)
+        const coupons = (db.shopCoupons || [])
+          .filter(c => c && c.coachId === profile.coachId)
+          .map(normalizeCoupon)
+          .filter(Boolean)
+        return json(res, 200, { ok: true, coupons })
+      } catch (err) {
+        log.error('[shopRoutes] GET /api/coach/shop/coupons error:', err)
+        return json(res, 500, { ok: false, error: err.message || 'خطا در دریافت کدهای تخفیف' })
+      }
+    },
+
+    // POST /api/coach/shop/coupons
+    'POST /api/coach/shop/coupons': async (req, res) => {
+      const user = currentUser(req)
+      if (!user || !user.id) return json(res, 401, { ok: false, error: 'برای ثبت کد تخفیف ابتدا وارد شوید' })
+      if (!isCoach(user)) return json(res, 403, { ok: false, error: 'این بخش فقط برای مربیان است' })
+
+      try {
+        const body = await readBody(req)
+        const profile = getCoachProfile(user)
+        const normalized = normalizeCoupon({ ...body, coachId: profile.coachId })
+        if (!normalized || !normalized.code) {
+          return json(res, 400, { ok: false, error: 'کد تخفیف معتبر نیست' })
+        }
+        if (!normalized.discountValue) {
+          return json(res, 400, { ok: false, error: 'مقدار تخفیف باید بزرگتر از صفر باشد' })
+        }
+        db.shopCoupons = db.shopCoupons || []
+        const existingIdx = db.shopCoupons.findIndex(c => c && c.code && c.code.toUpperCase() === normalized.code)
+        if (existingIdx !== -1 && db.shopCoupons[existingIdx].coachId !== profile.coachId) {
+          return json(res, 400, { ok: false, error: 'این کد تخفیف قبلاً توسط فروشنده دیگری ثبت شده است' })
+        }
+        if (existingIdx !== -1) {
+          db.shopCoupons[existingIdx] = { ...db.shopCoupons[existingIdx], ...normalized }
+        } else {
+          db.shopCoupons.push(normalized)
+        }
+        saveDb?.()
+        return json(res, 201, { ok: true, coupon: normalized })
+      } catch (err) {
+        log.error('[shopRoutes] POST /api/coach/shop/coupons error:', err)
+        return json(res, 500, { ok: false, error: err.message || 'خطا در ذخیره کد تخفیف' })
+      }
+    },
+
+    // DELETE /api/coach/shop/coupons/{code}
+    'DELETE /api/coach/shop/coupons/{code}': async (req, res) => {
+      const user = currentUser(req)
+      if (!user || !user.id) return json(res, 401, { ok: false, error: 'برای حذف کد تخفیف ابتدا وارد شوید' })
+      if (!isCoach(user)) return json(res, 403, { ok: false, error: 'این بخش فقط برای مربیان است' })
+
+      try {
+        const profile = getCoachProfile(user)
+        const code = str(req.code).trim().toUpperCase()
+        db.shopCoupons = db.shopCoupons || []
+        const initialCount = db.shopCoupons.length
+        db.shopCoupons = db.shopCoupons.filter(c => !(c && c.code && c.code.toUpperCase() === code && (isAdminUser(user) || c.coachId === profile.coachId)))
+        if (db.shopCoupons.length === initialCount) {
+          return json(res, 404, { ok: false, error: 'کد تخفیف یافت نشد یا متعلق به شما نیست' })
+        }
+        saveDb?.()
+        return json(res, 200, { ok: true, deleted: code })
+      } catch (err) {
+        log.error('[shopRoutes] DELETE /api/coach/shop/coupons/{code} error:', err)
+        return json(res, 500, { ok: false, error: err.message || 'خطا در حذف کد تخفیف' })
+      }
+    },
     // DELETE /api/coach/shop/products (soft-delete own product)
     'DELETE /api/coach/shop/products': async (req, res) => {
       const user = currentUser(req)

@@ -617,6 +617,94 @@ test('shopRoutes: order approval, buyer receipt upload, rejection, and verificat
   assert.equal(db.shopOrders[0].trackingCode, 'POST-887766')
 })
 
+test('shopRoutes: coach coupon CRUD, coach scoping, and traineeOnly validation', async () => {
+  const db = {
+    shopCoupons: [],
+    coaches: [
+      { id: 'c_coach_1', name: 'مربی اول' },
+      { id: 'c_coach_2', name: 'مربی دوم' }
+    ],
+    trainees: [
+      { id: 'tr_1', userId: 'u_student_1', coachId: 'c_coach_1', name: 'شاگرد اول' }
+    ]
+  }
+  let saved = false
+  const json = (res, status, data) => {
+    res.status = status
+    res.body = data
+  }
+  let currentBody = {}
+  let currentUser = { id: 'c_coach_1', name: 'مربی اول' }
+  const routes = shopRoutes({
+    db,
+    json,
+    readBody: async () => currentBody,
+    sessionOf: () => ({ user: currentUser }),
+    text: s => String(s ?? ''),
+    requireAdmin: () => false,
+    saveDb: () => { saved = true }
+  })
+
+  // 1. Coach creates a trainee-only coupon
+  currentBody = {
+    code: 'VIPSTUDENT',
+    discountType: 'percent',
+    discountValue: 25,
+    minOrderAmount: 200000,
+    maxDiscount: 100000,
+    traineeOnly: true,
+    usageLimit: 50
+  }
+  let res = {}
+  await routes['POST /api/coach/shop/coupons']({}, res)
+  assert.equal(res.status, 201)
+  assert.equal(res.body.ok, true)
+  assert.equal(res.body.coupon.code, 'VIPSTUDENT')
+  assert.equal(res.body.coupon.coachId, 'c_coach_1')
+  assert.equal(res.body.coupon.traineeOnly, true)
+
+  // 2. GET coach coupons
+  res = {}
+  await routes['GET /api/coach/shop/coupons']({}, res)
+  assert.equal(res.status, 200)
+  assert.equal(res.body.ok, true)
+  assert.equal(res.body.coupons.length, 1)
+  assert.equal(res.body.coupons[0].code, 'VIPSTUDENT')
+
+  // 3. Validate coupon: from non-trainee user -> should fail
+  currentUser = { id: 'u_random_buyer', name: 'خریدار عادی' }
+  currentBody = { code: 'VIPSTUDENT', total: 300000, coachId: 'c_coach_1' }
+  res = {}
+  await routes['POST /api/shop/coupons/validate']({}, res)
+  assert.equal(res.status, 400)
+  assert.equal(res.body.valid, false)
+
+  // 4. Validate coupon: from verified trainee user -> should pass
+  currentUser = { id: 'u_student_1', name: 'شاگرد اول' }
+  currentBody = { code: 'VIPSTUDENT', total: 300000, coachId: 'c_coach_1' }
+  res = {}
+  await routes['POST /api/shop/coupons/validate']({}, res)
+  assert.equal(res.status, 200)
+  assert.equal(res.body.valid, true)
+  assert.equal(res.body.discountAmount, 75000)
+
+  // 5. Validate coupon for wrong coach -> should fail
+  currentBody = { code: 'VIPSTUDENT', total: 300000, coachId: 'c_coach_2' }
+  res = {}
+  await routes['POST /api/shop/coupons/validate']({}, res)
+  assert.equal(res.status, 400)
+  assert.equal(res.body.valid, false)
+
+  // 6. Delete coupon
+  currentUser = { id: 'c_coach_1', name: 'مربی اول' }
+  res = {}
+  await routes['DELETE /api/coach/shop/coupons/{code}']({ code: 'VIPSTUDENT' }, res)
+  assert.equal(res.status, 200)
+  assert.equal(res.body.ok, true)
+  assert.equal(db.shopCoupons.length, 0)
+})
+
+
 
 
 
