@@ -47,6 +47,7 @@ export { default as CoachProductModal } from './components/CoachProductModal.jsx
 export { default as CoachProductShareModal } from './components/CoachProductShareModal.jsx'
 export { default as CoachShopConsole } from './components/CoachShopConsole.jsx'
 export { default as CoachShopSettingsSheet } from './components/CoachShopSettingsSheet.jsx'
+export { default as CoachOrderInvoiceSheet } from './components/CoachOrderInvoiceSheet.jsx'
 export { default as AdminProductModal } from './components/AdminProductModal.jsx'
 export { default as AdminShopCouponsPanel } from './components/AdminShopCouponsPanel.jsx'
 export { default as AdminShopTaxonomyPanel } from './components/AdminShopTaxonomyPanel.jsx'

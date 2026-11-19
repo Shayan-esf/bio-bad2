@@ -19,6 +19,7 @@ import CoachProductModal from './CoachProductModal.jsx'
 import CoachShopStats from './CoachShopStats.jsx'
 import CoachShopSettingsSheet from './CoachShopSettingsSheet.jsx'
 import CoachProductShareModal from './CoachProductShareModal.jsx'
+import CoachOrderInvoiceSheet from './CoachOrderInvoiceSheet.jsx'
 
 const PRODUCT_FILTERS = [
   { id: 'all', label: 'همه کالاها' },
@@ -175,7 +176,8 @@ function OrderDetailDrawer({
   onDeliver,
   onCancel,
   onPayment,
-  onSaveNote
+  onSaveNote,
+  onPrintInvoice
 }) {
   const [note, setNote] = useState(order.adminNote || '')
   const [zoomImage, setZoomImage] = useState(null)
@@ -200,9 +202,20 @@ function OrderDetailDrawer({
             <span className="text-[13px] font-black text-[var(--label)]" dir="ltr">#{order.number}</span>
             <StatusChip status={order.status} />
           </div>
-          <button type="button" onClick={onClose} className="rounded-full p-1 text-[var(--label-3)] hover:bg-[var(--surface-2)]">
-            <Icon name="xmark" size={16} />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onPrintInvoice?.(order)}
+              className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-black text-emerald-700 dark:text-emerald-300 transition-colors hover:bg-emerald-500/20"
+              title="چاپ فاکتور و برچسب پستی"
+            >
+              <Icon name="printer" size={12} />
+              چاپ فاکتور
+            </button>
+            <button type="button" onClick={onClose} className="rounded-full p-1 text-[var(--label-3)] hover:bg-[var(--surface-2)]">
+              <Icon name="xmark" size={16} />
+            </button>
+          </div>
         </div>
 
         <div className="mt-3 space-y-3">
@@ -615,6 +628,7 @@ export default function CoachShopConsole({ coachId = '' }) {
   const [detailId, setDetailId] = useState(null)
   const [showSettings, setShowSettings] = useState(false)
   const [shareProduct, setShareProduct] = useState(null)
+  const [invoiceOrder, setInvoiceOrder] = useState(null)
   const initialized = useRef(false)
 
   const loadAll = useCallback(async (silent = false) => {
@@ -1185,6 +1199,7 @@ export default function CoachShopConsole({ coachId = '' }) {
           onCancel={cancelOrder}
           onPayment={setPayment}
           onSaveNote={saveNote}
+          onPrintInvoice={o => setInvoiceOrder(o)}
         />
       )}
 
@@ -1200,6 +1215,13 @@ export default function CoachShopConsole({ coachId = '' }) {
           product={shareProduct}
           coachId={coachId}
           onClose={() => setShareProduct(null)}
+        />
+      )}
+
+      {invoiceOrder && (
+        <CoachOrderInvoiceSheet
+          order={invoiceOrder}
+          onClose={() => setInvoiceOrder(null)}
         />
       )}
     </div>
