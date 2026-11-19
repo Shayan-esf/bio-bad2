@@ -1,5 +1,5 @@
 export { fmtToman, calcDiscount } from './lib/format.js'
-export { exportOrdersCsv, generateOrdersCsv } from './lib/shop-export.js'
+export { exportOrdersCsv, generateOrdersCsv, exportShopAnalyticsCsv } from './lib/shop-export.js'
 export {
   fetchShopProducts,
   fetchShopProduct,
@@ -45,8 +45,10 @@ export { default as SupplementFactsTable } from './components/SupplementFactsTab
 export { default as SupplementDirections } from './components/SupplementDirections.jsx'
 export { default as CoachProductModal } from './components/CoachProductModal.jsx'
 export { default as CoachShopConsole } from './components/CoachShopConsole.jsx'
+export { default as CoachShopSettingsSheet } from './components/CoachShopSettingsSheet.jsx'
 export { default as AdminProductModal } from './components/AdminProductModal.jsx'
 export { default as AdminShopCouponsPanel } from './components/AdminShopCouponsPanel.jsx'
+export { default as AdminShopTaxonomyPanel } from './components/AdminShopTaxonomyPanel.jsx'
 export { default as CheckoutSheet } from './components/CheckoutSheet.jsx'
 export { default as CartSheet } from './components/CartSheet.jsx'
 export { default as InvoiceSheet } from './components/InvoiceSheet.jsx'
