@@ -55,6 +55,8 @@ export {
   MobileReminderCard,
   PushCard,
   WaterReminderSection,
+  CustomRemindersSection,
+  CustomReminderModal,
 } from './components/NotificationsCard.jsx'
 
 export {

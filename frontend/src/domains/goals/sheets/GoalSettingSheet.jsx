@@ -8,6 +8,7 @@ import {
   generateMilestones,
   buildSyncedGoals,
 } from '../lib/goals-model.js'
+import { normalize1RMTargets, to1RMTargetsPayload } from '../lib/onerm-model.js'
 
 import GoalSheetHeader from '../components/GoalSheetHeader.jsx'
 import GoalNavigationTabs from '../components/GoalNavigationTabs.jsx'
@@ -66,11 +67,10 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
   )
   const [sleepHours, setSleepHours] = useState(initialGoals.habits?.dailySleepHours || 8)
 
-  // 1RM Performance Targets
-  const [bench1RM, setBench1RM] = useState(initialGoals.performance?.target1RM?.bench_press?.targetKg || '')
-  const [squat1RM, setSquat1RM] = useState(initialGoals.performance?.target1RM?.squat?.targetKg || '')
-  const [deadlift1RM, setDeadlift1RM] = useState(initialGoals.performance?.target1RM?.deadlift?.targetKg || '')
-  const [ohp1RM, setOhp1RM] = useState(initialGoals.performance?.target1RM?.overhead_press?.targetKg || '')
+  // 1RM Performance Targets — the whole list is editable (add / remove / rename by adding)
+  const [strengthTargets, setStrengthTargets] = useState(() =>
+    normalize1RMTargets(initialGoals.performance?.target1RM)
+  )
 
   // Measurements & BFP Targets: Prefill from profile bodyMeasurements
   const [targetBfp, setTargetBfp] = useState(initialGoals.measurements?.targetBfp || '')
@@ -113,12 +113,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
         dailyProteinG: Math.round(curWeight * Number(proteinPerKg)),
       },
       performance: {
-        target1RM: {
-          bench_press: { labelFa: 'پرس سینه هالتر', targetKg: bench1RM ? Number(bench1RM) : null, exerciseId: '0025' },
-          squat: { labelFa: 'اسکوات پا', targetKg: squat1RM ? Number(squat1RM) : null, exerciseId: '0043' },
-          deadlift: { labelFa: 'ددلیفت رومانیایی/کلاسیک', targetKg: deadlift1RM ? Number(deadlift1RM) : null, exerciseId: '0032' },
-          overhead_press: { labelFa: 'پرس سرشانه هالتر', targetKg: ohp1RM ? Number(ohp1RM) : null, exerciseId: '0041' },
-        },
+        target1RM: to1RMTargetsPayload(strengthTargets),
       },
       measurements: {
         targetBfp: targetBfp ? Number(targetBfp) : null,
@@ -180,9 +175,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
         return (
           <Strength1RMTargetGrid
             currentWeight={curWeight} gender={gender}
-            bench1RM={bench1RM} squat1RM={squat1RM} deadlift1RM={deadlift1RM} ohp1RM={ohp1RM}
-            onBenchChange={setBench1RM} onSquatChange={setSquat1RM}
-            onDeadliftChange={setDeadlift1RM} onOhpChange={setOhp1RM}
+            targets={strengthTargets} onChangeTargets={setStrengthTargets}
           />
         )
       case 'measurements':

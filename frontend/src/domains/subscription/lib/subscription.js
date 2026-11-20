@@ -214,7 +214,8 @@ export function formatToman(amount, isFa = true) {
 
   const formatted = num.toLocaleString('en-US')
   if (isFa) {
-    return `${toPersianDigits(formatted)} تومان`
+    // Persian thousands separator, not the Latin comma: ۹۹٬۰۰۰
+    return `${toPersianDigits(formatted).replace(/,/g, '٬')} تومان`
   }
   return `${formatted} Toman`
 }

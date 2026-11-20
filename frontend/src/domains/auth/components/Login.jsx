@@ -15,8 +15,9 @@ import BrandLoadingScreen from '@shared/ui/BrandLoadingScreen.jsx'
 import { askAddDeviceData } from '@app/sheets.jsx'
 import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from './PasswordAuth.jsx'
 import { openDeviceLinkRedeem } from './Passkeys.jsx'
+import { markAppIntroPending } from '../lib/first-run.js'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
-import { getSavedReferralCode, saveReferralCode } from '@domains/referral/index.js'
+import { getSavedReferralCode, saveReferralCode } from '@domains/referral/lib/referral-model.js'
 
 function RegisterSheet({ close, autoPasskey = false }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -49,6 +50,7 @@ function RegisterSheet({ close, autoPasskey = false }) {
     if (inviteOnly && !code.trim()) { useUI.getState().toast(t('An invite code is required')); return }
     try {
       const u = await passkeyRegister(n, code.trim(), cleanPhone, refCode.trim().toUpperCase())
+      markAppIntroPending(u.id)
       setUser(u); close()
       if (hasData(useStore.getState().S)) { await pushState(); useUI.getState().toast(t('Profile created, and this device’s data moved into it')) }
       else { await pullState(); useUI.getState().toast(t('Welcome, {0}', u.name)) }

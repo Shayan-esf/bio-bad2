@@ -133,20 +133,30 @@ export default function TodayGoalDetailSheet({ close }) {
   const strengthTargets = useMemo(() => {
     const saved = goals.performance?.target1RM || {}
     const formula = formulaOf(safeS)
-    return [
+    const fallback = [
       { id: 'bench_press', label: 'پرس سینه', icon: 'dumbbell', exId: '0025' },
       { id: 'squat', label: 'اسکوات', icon: 'figureStrength', exId: '0043' },
       { id: 'deadlift', label: 'ددلیفت', icon: 'barbell', exId: '0032' },
       { id: 'overhead_press', label: 'پرس سرشانه', icon: 'shield', exId: '0041' },
     ]
+    // The user's own list wins (custom lifts included); the four main lifts are only a prefill.
+    const entries = Object.keys(saved).length
+      ? Object.entries(saved).map(([key, info]) => ({
+          id: key,
+          label: info?.labelFa || key,
+          icon: info?.icon || 'dumbbell',
+          exId: info?.exerciseId || null,
+          targetKg: Number(info?.targetKg) || 0,
+        }))
+      : fallback
+
+    return entries
       .map(item => {
-        const savedItem = saved[item.id] || {}
-        const targetKg = Number(savedItem.targetKg) || 0
-        const currentBest = best1RM(savedItem.exerciseId || item.exId, safeS, formula)
+        const targetKg = Number(item.targetKg) || 0
+        const currentBest = best1RM(safeS, item.exId, formula)
         const currentKg = currentBest?.est ? Math.round(currentBest.est * 10) / 10 : 0
         return {
           ...item,
-          label: savedItem.labelFa || item.label,
           targetKg,
           currentKg,
           progress: calculate1RMProgress(currentKg, targetKg),

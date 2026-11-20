@@ -1,4 +1,5 @@
 export { default as CoachKpiRibbon } from './components/CoachKpiRibbon.jsx'
+export { default as SheetShell } from './components/ui/SheetShell.jsx'
 export { default as CoachBioPadBanner } from './components/CoachBioPadBanner.jsx'
 export { default as CoachSessionQuotaBanner } from './components/CoachSessionQuotaBanner.jsx'
 export { default as GymClassesSection } from './features/gym-classes/GymClassesSection.jsx'
@@ -12,6 +13,7 @@ export { default as CoachNotesLogsSection } from './features/notes-logs/CoachNot
 // cross-domain surface
 export { default as CoachRequestModal } from './components/CoachRequestModal.jsx'
 export { default as CoachChallengeCreatorModal } from './features/challenges/CoachChallengeCreatorModal.jsx'
+export { default as CoachChallengeProgramEditor } from './features/challenges/CoachChallengeProgramEditor.jsx'
 export { default as DedicatedCoachSheet } from './components/DedicatedCoachSheet.jsx'
 export { DEFAULT_COACHES } from './components/CoachBrowsePanel.jsx'
 export {
@@ -26,9 +28,28 @@ export {
   CoachScheduleSection,
   CoachScheduleGrid,
   CoachScheduleFullscreenModal,
+  CoachWeeklyScheduleSheet,
   getCoachSocialsList,
 } from './features/profile/CoachProfileSections.jsx'
 export { normalizeCareerTimeline } from './lib/coach-career.js'
+export {
+  COACH_FEATURES,
+  COACH_FEATURE_IDS,
+  ALWAYS_ALLOWED_PAGES,
+  GYM_PAGE_ID,
+  coachHasFeature,
+  isCoachPageAllowed,
+  filterNavGroupsForCoach
+} from './lib/coach-access.js'
+export {
+  DEFAULT_COACH_PACKAGE_CONFIG,
+  resolveCoachPackageConfig,
+  getFreeTraineeCap,
+  isTraineeCapReached,
+  isPackageFeatureAllowed,
+  isCoachPro,
+  getCoachTier,
+} from './lib/coach-packages.js'
 export { default as DietQualityRadarCard } from './features/nutrition-prescriptions/components/DietQualityRadarCard.jsx'
 export { default as FoodSubstitutesModal } from './features/nutrition-prescriptions/components/FoodSubstitutesModal.jsx'
 export { default as AutoBalanceMealModal } from './features/nutrition-prescriptions/components/AutoBalanceMealModal.jsx'

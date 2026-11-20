@@ -3,6 +3,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 import { SECTION_DEFINITIONS } from '@data/admin/admin-labels.js'
 import { AdminRoleModalSheet } from './AdminRoleModalSheet.jsx'
 
@@ -259,24 +260,37 @@ export default function AdminAdminsTab() {
                 {/* Header row: Avatar, Info, Role Badge & Actions */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 200 }}>
-                    <div
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: 14,
-                        background: `color-mix(in srgb, ${roleColor} 16%, var(--surface-2))`,
-                        color: roleColor,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 800,
-                        fontSize: 16,
-                        flexShrink: 0,
-                        border: `1px solid color-mix(in srgb, ${roleColor} 30%, transparent)`,
-                      }}
-                    >
-                      {admin.name ? admin.name[0] : 'ا'}
-                    </div>
+                    {(() => {
+                      const photo = admin.photoUrl || admin.avatarUrl || admin.photo || (typeof admin.avatar === 'string' && (admin.avatar.startsWith('data:') || admin.avatar.includes('/') || admin.avatar.startsWith('http')) ? admin.avatar : null)
+                      const avatarId = admin.avatarId || (!photo && typeof admin.avatar === 'string' && !admin.avatar.includes('/') ? admin.avatar : null)
+                      return (
+                        <div
+                          style={{
+                            width: 44,
+                            height: 44,
+                            borderRadius: 14,
+                            background: `color-mix(in srgb, ${roleColor} 16%, var(--surface-2))`,
+                            color: roleColor,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: 800,
+                            fontSize: 16,
+                            overflow: 'hidden',
+                            flexShrink: 0,
+                            border: `1px solid color-mix(in srgb, ${roleColor} 30%, transparent)`,
+                          }}
+                        >
+                          {photo ? (
+                            <img src={photo} alt={admin.name || 'Admin'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          ) : avatarId ? (
+                            <CharacterAvatar id={avatarId} size={44} ring={false} />
+                          ) : (
+                            admin.name ? admin.name[0] : 'ا'
+                          )}
+                        </div>
+                      )
+                    })()}
 
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

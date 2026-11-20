@@ -2,6 +2,7 @@ import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtDate } from '@shared/lib/i18n/format.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 import UserBadges from './UserBadges.jsx'
 import { rel } from './userFilters.js'
 
@@ -25,23 +26,36 @@ export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }
     >
       {/* User Info Cell */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
-        <div
-          style={{
-            width: 42,
-            height: 42,
-            borderRadius: 12,
-            background: u.admin ? 'var(--acc-soft)' : 'var(--surface-3)',
-            color: u.admin ? 'var(--acc)' : 'var(--label)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 800,
-            fontSize: 16,
-            flexShrink: 0,
-          }}
-        >
-          {u.name ? u.name[0] : 'U'}
-        </div>
+        {(() => {
+          const photo = u.photoUrl || u.avatarUrl || u.photo || (typeof u.avatar === 'string' && (u.avatar.startsWith('data:') || u.avatar.includes('/') || u.avatar.startsWith('http')) ? u.avatar : null)
+          const avatarId = u.avatarId || (!photo && typeof u.avatar === 'string' && !u.avatar.includes('/') ? u.avatar : null)
+          return (
+            <div
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 12,
+                background: u.admin ? 'var(--acc-soft)' : 'var(--surface-3)',
+                color: u.admin ? 'var(--acc)' : 'var(--label)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 800,
+                fontSize: 16,
+                overflow: 'hidden',
+                flexShrink: 0,
+              }}
+            >
+              {photo ? (
+                <img src={photo} alt={u.name || 'User'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : avatarId ? (
+                <CharacterAvatar id={avatarId} size={42} ring={false} />
+              ) : (
+                u.name ? u.name[0] : 'U'
+              )}
+            </div>
+          )
+        })()}
 
         <div className="grow">
           <UserBadges user={u} />

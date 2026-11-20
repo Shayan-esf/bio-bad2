@@ -23,4 +23,5 @@ export { TodaySmartEventsBanner } from './features/smart-events/TodaySmartEvents
 export { detectTodayEvents } from './features/smart-events/smart-events-detector.js'
 export { default as TodayGoalRingCard } from './features/daily-goals/TodayGoalRingCard.jsx'
 export { default as TodayGoalDetailSheet } from './features/daily-goals/TodayGoalDetailSheet.jsx'
+export { default as ThirtyDayChallengeFlow } from './features/thirty-day-challenges/ThirtyDayChallengeFlow.jsx'
 

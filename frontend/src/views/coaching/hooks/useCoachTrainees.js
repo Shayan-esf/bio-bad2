@@ -14,6 +14,7 @@ import { useUI } from '@store/ui/useUI.js'
 
 import { api } from '@shared/api/api.js'
 
+import { profileOf } from '@shared/lib/profile/profile-model.js'
 import { ensureTrainerState, getGhostCoach, isCoachUser } from '@domains/coaching/lib/trainer/trainer.js'
 
 import { DEFAULT_COACHES } from '@domains/coaching/components/CoachBrowsePanel.jsx'
@@ -21,6 +22,8 @@ import { DEFAULT_COACHES } from '@domains/coaching/components/CoachBrowsePanel.j
 import { EMPTY_LOGS, EMPTY_SUB, INITIAL_CLASSES, INITIAL_TRAINEES } from '@domains/coaching/lib/coach-trainees-data.js'
 
 import { filterTrainees, mergeServerTrainee } from '@domains/coaching/lib/coach-trainees-model.js'
+
+import { DEFAULT_COACH_PACKAGE_CONFIG, getFreeTraineeCap } from '@domains/coaching/lib/coach-packages.js'
 
 import { useCoachPanelNav } from '../coach-panel/useCoachPanelNav.js'
 
@@ -70,27 +73,58 @@ export function useCoachTrainees() {
   // Resolve current active coach profile
   const activeCoach = useMemo(() => {
     if (ghostCoach) return ghostCoach
+    const profile = profileOf(S, user)
     const found = availableCoaches.find(c =>
       (user?.coachId && c.id === user.coachId) ||
       (user?.id && c.userId === user.id) ||
       (user?.phone && c.phone === user.phone)
     )
-    if (found) return found
+    const photoUrl =
+      profile.photoUrl ||
+      user?.photoUrl ||
+      (typeof user?.avatar === 'string' && (user.avatar.startsWith('data:') || user.avatar.includes('/')) ? user.avatar : '') ||
+      found?.photoUrl ||
+      ''
+    const avatarId =
+      profile.avatarId ||
+      user?.avatarId ||
+      found?.avatarId ||
+      'gym_titan'
+    const name = found?.name || profile.fullName || user?.name || 'مربی'
+
+    if (found) {
+      return {
+        ...found,
+        name,
+        photoUrl,
+        avatarId,
+      }
+    }
     if (user?.id) {
       return {
         id: user.coachId || `c_${user.id}`,
         userId: user.id,
-        name: user.name || 'مربی',
-        phone: user.phone || '',
-        email: user.email || '',
-        specialty: 'مربی بدنسازی و فیتنس',
+        name,
+        phone: profile.phone || user.phone || '',
+        email: profile.email || user.email || '',
+        photoUrl,
+        avatarId,
+        specialty: profile.specialty || 'مربی بدنسازی و فیتنس',
         status: 'pending',
         showInDedicatedSheet: false,
         isNewDraft: true,
       }
     }
-    return availableCoaches[0] || null
-  }, [ghostCoach, availableCoaches, user])
+    const fallback = availableCoaches[0] || null
+    if (fallback) {
+      return {
+        ...fallback,
+        photoUrl: profile.photoUrl || fallback.photoUrl,
+        avatarId: profile.avatarId || fallback.avatarId,
+      }
+    }
+    return null
+  }, [ghostCoach, availableCoaches, user, S])
 
   const coachBankApi = useCoachBank({ coachId: activeCoach?.id || null })
 
@@ -132,6 +166,21 @@ export function useCoachTrainees() {
   useEffect(() => {
     loadApprovedTrainees()
   }, [ghostCoach, user])
+
+  // Subscription for the active coach: the tier decides whether the free trainee cap applies.
+  const [packageSub, setPackageSub] = useState(null)
+  useEffect(() => {
+    const coachId = ghostCoach?.id || user?.coachId || ''
+    api(`/api/coach/my-subscription${coachId ? `?coachId=${encodeURIComponent(coachId)}` : ''}`)
+      .then(res => { if (res?.ok) setPackageSub(res) })
+      .catch(() => {})
+  }, [ghostCoach, user])
+
+  const isPro = Boolean(
+    packageSub?.subscription?.tier === 'pro' &&
+    (!packageSub.subscription.expiresAt || new Date(packageSub.subscription.expiresAt).getTime() > Date.now())
+  )
+  const freeTraineeCap = getFreeTraineeCap(packageSub?.config || DEFAULT_COACH_PACKAGE_CONFIG)
 
   const bodyweightLogs = S?.bodyweight || EMPTY_LOGS
   const measurementsLogs = S?.measurements || EMPTY_LOGS
@@ -224,7 +273,7 @@ export function useCoachTrainees() {
   const filteredTrainees = filterTrainees(traineesList, { searchQuery, tierFilter, churnRiskFilter, traineeFilter })
 
   // Handlers
-  const handlerScope = { activeDayIdx, ghostCoach, saveCoachBankItem: coachBankApi.saveCoachBankItem, selectedTrainee, setActiveDayIdx, setActiveMainTab, setDossierSubTab, openDossier, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setIsRoutineBankModalOpen, setSelectedTraineeId, setTraineesList, toast, user }
+  const handlerScope = { activeDayIdx, ghostCoach, saveCoachBankItem: coachBankApi.saveCoachBankItem, selectedTrainee, setActiveDayIdx, setActiveMainTab, setDossierSubTab, openDossier, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setIsRoutineBankModalOpen, setSelectedTraineeId, setTraineesList, toast, user, isPro, freeTraineeCap, traineesList }
 
   const { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition } = useTraineeActionHandlers(handlerScope)
   const { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSaveTemplateToBank, handleSelectCoachBankRoutine, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField } = usePlanCompositionHandlers(handlerScope)
@@ -233,6 +282,8 @@ export function useCoachTrainees() {
     S,
     user,
     isCoach,
+    isPro,
+    freeTraineeCap,
     activeCoach,
     ghostCoach,
     setGhostCoachState,

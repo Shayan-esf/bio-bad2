@@ -259,13 +259,13 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
         />
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
               {stats.isUnlimited
-                ? (isFa ? `${toPersianDigits(stats.attendedCount)} جلسه (نامحدود)` : `${stats.attendedCount} sessions`)
+                ? (isFa ? `${toPersianDigits(stats.attendedCount)} جلسه (نامحدود)` : `${stats.attendedCount} sessions (unlimited)`)
                 : (isFa
-                    ? `${toPersianDigits(stats.attendedCount)} از ${toPersianDigits(stats.totalSessions)} جلسه`
-                    : `${stats.attendedCount} / ${stats.totalSessions} sessions`)}
+                    ? `${toPersianDigits(stats.attendedCount)} رفته · ${toPersianDigits(stats.remainingSessions)} باقی‌مانده (از ${toPersianDigits(stats.totalSessions)})`
+                    : `${stats.attendedCount} attended · ${stats.remainingSessions} left of ${stats.totalSessions}`)}
             </span>
             {!stats.isUnlimited && (
               <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--purple)' }}>

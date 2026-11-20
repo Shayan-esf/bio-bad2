@@ -123,7 +123,7 @@ it('switches to Persian Solar Hijri calendar and labels when language is fa', as
     const persianMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند']
     expect(monthsText.some(m => persianMonths.includes(m))).toBe(true)
     expect(host.querySelector('.hm-inspector')).toBeTruthy()
-    expect(host.querySelector('.hm-summary-bar')).toBeTruthy()
+    expect(host.querySelector('.hm-insp-action')).toBeTruthy()
   } finally {
     await setLang('en')
   }

@@ -47,7 +47,7 @@ export default function HistoryHeader({
           value={activeTab}
           onChange={switchTab}
           options={[
-            { value: 'records', label: isFa ? 'پیشرفت و رکوردها' : t('Progress & PRs'), icon: 'dumbbell' },
+            { value: 'records', label: isFa ? 'رکوردها' : t('PRs'), icon: 'dumbbell' },
             { value: 'sessions', label: isFa ? 'سابقه جلسات' : t('Workouts log'), icon: 'calendar' },
             { value: 'calculator', label: isFa ? 'محاسبه‌گر ۱RM' : '1RM Calculator', icon: 'calculator' },
           ]}

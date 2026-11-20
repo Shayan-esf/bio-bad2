@@ -648,22 +648,49 @@ export async function sendAssistantMessage({ message, history = [], context = nu
 /**
  * Server-Sent Events (SSE) streaming caller for real-time word-by-word streaming
  */
-export async function sendAssistantStreamMessage({ message, history = [], context = null, signal = null, onChunk = null }) {
-  const userContext = context || extractUserBiometricContext();
+export async function sendAssistantStreamMessage({
+  message = null,
+  history = [],
+  messages = null,
+  activeWorkout = null,
+  S = null,
+  context = null,
+  signal = null,
+  onChunk = null,
+  onComplete = null
+}) {
+  let effectiveMessage = message;
+  let effectiveHistory = history;
+
+  if (!effectiveMessage && Array.isArray(messages) && messages.length > 0) {
+    const lastMsg = messages[messages.length - 1];
+    effectiveMessage = lastMsg.text || lastMsg.content || '';
+    effectiveHistory = messages.slice(0, -1).map(m => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      text: m.text || m.content || ''
+    }));
+  }
+
+  const userContext = context || extractUserBiometricContext({ activeWorkout, S });
   const activeModel = getActiveModel();
 
   // If local offline mode is selected, fallback to non-streaming response directly
   if (activeModel.provider === 'local') {
-    return await sendAssistantMessage({ message, history, context: userContext, signal });
+    const localRes = await sendAssistantMessage({ message: effectiveMessage, history: effectiveHistory, context: userContext, signal });
+    if (onChunk && localRes?.reply) onChunk(localRes.reply);
+    if (onComplete) onComplete({ text: localRes?.reply || '', reply: localRes?.reply || '', structured: localRes });
+    return localRes;
   }
+
+  let accumulatedText = '';
 
   try {
     const res = await fetch('/api/assistant/chat-stream', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        message,
-        history,
+        message: effectiveMessage,
+        history: effectiveHistory,
         context: userContext,
         modelId: activeModel.id,
         provider: activeModel.provider,
@@ -705,8 +732,9 @@ export async function sendAssistantStreamMessage({ message, history = [], contex
 
         try {
           const packet = JSON.parse(payload);
-          if (packet.type === 'chunk' && packet.text && onChunk) {
-            onChunk(packet.text);
+          if (packet.type === 'chunk' && packet.text) {
+            accumulatedText += packet.text;
+            if (onChunk) onChunk(packet.text);
           } else if (packet.type === 'done') {
             finalDoneData = packet;
           }
@@ -723,7 +751,10 @@ export async function sendAssistantStreamMessage({ message, history = [], contex
 
       if (isOfflineError) {
         console.warn('[assistant-stream] Stream ended with server error/offline notice, falling back to direct client API...');
-        return await sendAssistantMessage({ message, history, context: userContext, signal });
+        const failoverRes = await sendAssistantMessage({ message: effectiveMessage, history: effectiveHistory, context: userContext, signal });
+        if (onChunk && failoverRes?.reply) onChunk(failoverRes.reply);
+        if (onComplete) onComplete({ text: failoverRes?.reply || '', reply: failoverRes?.reply || '', structured: failoverRes });
+        return failoverRes;
       }
 
       let serverExercises = (finalDoneData.exercises || []).map(e => {
@@ -736,8 +767,9 @@ export async function sendAssistantStreamMessage({ message, history = [], contex
         } : null;
       }).filter(Boolean);
 
-      return {
-        reply: finalDoneData.reply,
+      const structuredResult = {
+        reply: finalDoneData.reply || accumulatedText,
+        text: finalDoneData.reply || accumulatedText,
         metrics: finalDoneData.metrics || [],
         suggestions: finalDoneData.suggestions || [],
         exercises: serverExercises,
@@ -746,6 +778,16 @@ export async function sendAssistantStreamMessage({ message, history = [], contex
         isLiveLlm: !!finalDoneData.isLiveLlm,
         guardrailAlerts: finalDoneData.guardrailAlerts || null
       };
+
+      if (onComplete) {
+        onComplete({
+          text: structuredResult.text,
+          reply: structuredResult.reply,
+          structured: structuredResult
+        });
+      }
+
+      return structuredResult;
     }
   } catch (err) {
     if (signal?.aborted || err.betaRestricted) throw err;
@@ -753,7 +795,18 @@ export async function sendAssistantStreamMessage({ message, history = [], contex
   }
 
   // Fallback to standard request
-  return await sendAssistantMessage({ message, history, context: userContext, signal });
+  const fallbackResult = await sendAssistantMessage({ message: effectiveMessage, history: effectiveHistory, context: userContext, signal });
+  if (onChunk && fallbackResult?.reply) {
+    onChunk(fallbackResult.reply);
+  }
+  if (onComplete) {
+    onComplete({
+      text: fallbackResult?.reply || '',
+      reply: fallbackResult?.reply || '',
+      structured: fallbackResult
+    });
+  }
+  return fallbackResult;
 }
 
 export async function fetchAssistantStatus() {

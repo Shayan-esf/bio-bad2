@@ -72,9 +72,14 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
         <span className="card-icon-squircle mint">
           <Icon name="dumbbell" />
         </span>
-        <h2 className="card-spec-title" style={{ margin: 0 }}>
-          {isFa ? 'پیشرفت تمرینی' : t('Exercise progress')}
-        </h2>
+        <div style={{ minWidth: 0 }}>
+          <h2 className="card-spec-title" style={{ margin: 0 }}>
+            {isFa ? 'پیشرفت تمرینی' : t('Exercise progress')}
+          </h2>
+          <div className="card-spec-sub">
+            {isFa ? 'روند رکوردها و اضافه‌بار تدریجی حرکات' : t('Records and progressive overload curve')}
+          </div>
+        </div>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
      

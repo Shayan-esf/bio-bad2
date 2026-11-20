@@ -123,11 +123,11 @@ export default function SleepShareDialog({
       ctx.direction = 'rtl'
       ctx.textAlign = 'right'
       ctx.fillStyle = isDark ? '#EEF2FF' : '#1E1B4B'
-      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText('بیوپاد • ریتم شبانه‌روزی و خواب پیوسته', width - 26 * scale, 40 * scale)
 
       ctx.fillStyle = isDark ? '#A5B4FC' : '#64748B'
-      ctx.font = `500 ${11 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `500 ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText(dateFormatted, width - 26 * scale, 58 * scale)
 
       // Pill left
@@ -146,7 +146,7 @@ export default function SleepShareDialog({
       ctx.stroke()
 
       ctx.fillStyle = isDark ? '#C7D2FE' : '#4338CA'
-      ctx.font = `bold ${10.5 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `bold ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText(`نظم ریتم: ${toPersianDigits(consistencyPct)}٪ ✦`, pillX + pillW / 2, pillY + 16.5 * scale)
 
       // Hero Duration Card
@@ -165,19 +165,19 @@ export default function SleepShareDialog({
       ctx.direction = 'rtl'
       ctx.textAlign = 'right'
       ctx.fillStyle = isDark ? '#A5B4FC' : '#4F46E5'
-      ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText('مدت خواب ثبت‌شده و پیوستگی استراحت', width - 42 * scale, heroY + 28 * scale)
 
       ctx.fillStyle = isDark ? '#FFFFFF' : '#0F172A'
-      ctx.font = `900 ${34 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `900 ${34 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText(`${toPersianDigits(hours)}h ${toPersianDigits(mins)}m`, width - 42 * scale, heroY + 68 * scale)
 
       ctx.fillStyle = isDark ? '#C7D2FE' : '#4F46E5'
-      ctx.font = `bold ${13 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `bold ${13 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText(`پیوستگی: ${toPersianDigits(continuityPct)}٪`, width - 190 * scale, heroY + 65 * scale)
 
       ctx.fillStyle = isDark ? '#34D399' : '#059669'
-      ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText(
         debtMinutes > 0 ? `${toPersianDigits(debtMinutes)} دقیقه کسری انباشته خواب` : '✓ تراز خواب متعادل و ریکاوری کامل ریتم شبانه‌روزی',
         width - 42 * scale,
@@ -195,7 +195,7 @@ export default function SleepShareDialog({
       ctx.stroke()
 
       ctx.fillStyle = isDark ? '#E0E7FF' : '#3730A3'
-      ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText('شاخص‌های انضباط ریتم شبانه‌روزی و پیوستگی خواب', width - 40 * scale, contY + 22 * scale)
 
       // 3 Progress Bars: Bedtime Adherence, Wake Adherence, Sleep Continuity
@@ -207,13 +207,13 @@ export default function SleepShareDialog({
         ctx.direction = 'rtl'
         ctx.textAlign = 'right'
         ctx.fillStyle = isDark ? '#C7D2FE' : '#3730A3'
-        ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+        ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
         ctx.fillText(name, width - barX - 10 * scale, y + 10 * scale)
 
         ctx.direction = 'ltr'
         ctx.textAlign = 'right'
         ctx.fillStyle = isDark ? '#94A3B8' : '#64748B'
-        ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+        ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
         ctx.fillText(desc, barX + 90 * scale, y + 10 * scale)
 
         // Progress track
@@ -251,15 +251,15 @@ export default function SleepShareDialog({
         ctx.direction = 'rtl'
         ctx.textAlign = 'center'
         ctx.fillStyle = isDark ? '#A5B4FC' : '#4F46E5'
-        ctx.font = `bold ${9.5 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+        ctx.font = `bold ${9.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
         ctx.fillText(label, x + tileW / 2, tilesY + 20 * scale)
 
         ctx.fillStyle = accentColor
-        ctx.font = `900 ${13.5 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+        ctx.font = `900 ${13.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
         ctx.fillText(val, x + tileW / 2, tilesY + 42 * scale)
 
         ctx.fillStyle = isDark ? '#94A3B8' : '#64748B'
-        ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+        ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
         ctx.fillText(sublabel, x + tileW / 2, tilesY + 58 * scale)
       }
 
@@ -277,7 +277,7 @@ export default function SleepShareDialog({
       ctx.direction = 'rtl'
       ctx.textAlign = 'right'
       ctx.fillStyle = isDark ? '#A5B4FC' : '#64748B'
-      ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText('✓ انضباط ریتم سیرکادین و پیوستگی خواب بدون وقفه', width - heroX, height - 18 * scale)
 
       ctx.direction = 'ltr'

@@ -2,6 +2,8 @@
    Today screen. One collection in db.thirtyDayChallenges, edited here and read by
    GET /api/thirty-day-challenges. */
 
+import { normalizeChallengeProgram } from '../../challenge-program.js';
+
 export function adminThirtyDayChallengesRoutes({
   audit, crypto, db, json, readBody, requireAdmin,
   saveDb, seedDefaultThirtyDayChallenges, text
@@ -57,6 +59,19 @@ export function adminThirtyDayChallengesRoutes({
         gradient: text(body.gradient || '').slice(0, 120),
         tags: cleanList(body.tags),
         highlights: cleanList(body.highlights),
+        program: body.program !== undefined
+          ? normalizeChallengeProgram(body.program)
+          : normalizeChallengeProgram(existing?.program),
+        attachments: body.attachments !== undefined
+          ? (Array.isArray(body.attachments) ? body.attachments.slice(0, 20).map(a => ({
+              id: text(a?.id || '').slice(0, 40) || 'att_' + crypto.randomBytes(4).toString('hex'),
+              title: text(a?.title || '').trim().slice(0, 160) || 'فایل ضمیمه',
+              url: safeUrl(a?.url),
+              description: text(a?.description || '').trim().slice(0, 500),
+              type: text(a?.type || 'pdf').slice(0, 30),
+              isPreview: !!a?.isPreview,
+            })).filter(a => a.url) : [])
+          : (Array.isArray(existing?.attachments) ? existing.attachments : []),
       };
 
       const now = new Date().toISOString();
@@ -172,6 +187,8 @@ export function adminThirtyDayChallengesRoutes({
         tags: cleanList(submission.tags),
         highlights: cleanList(submission.highlights),
         participantsCount: Math.max(0, Math.round(Number(submission.participantsCount) || 0)),
+        program: normalizeChallengeProgram(submission.program),
+        attachments: Array.isArray(submission.attachments) ? submission.attachments : [],
         active: true,
         sourceSubmissionId: submission.id,
         createdAt: now,

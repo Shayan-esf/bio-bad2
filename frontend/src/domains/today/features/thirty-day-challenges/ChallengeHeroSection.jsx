@@ -72,6 +72,12 @@ export default function ChallengeHeroSection({
             </span>
           </h1>
 
+          {plan.dayTitle && (
+            <p className="m-0 mt-1 text-[12px] font-black text-[var(--label)]">
+              برنامه امروز: {plan.dayTitle}
+            </p>
+          )}
+
           <p className="m-0 text-[11.5px] font-bold leading-relaxed text-[var(--label-2)]">
             {plan.quote}
           </p>

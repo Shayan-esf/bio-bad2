@@ -29,6 +29,7 @@ import DailyNoteCard from '@domains/today/features/daily-note/DailyNoteCard.jsx'
 import DietRegimenTodayCard from '@domains/today/features/diet-regimen/DietRegimenTodayCard.jsx'
 import CalorieTodayCard from '@domains/today/features/calories/CalorieTodayCard.jsx'
 import FastingTodayCard from '@domains/today/features/fasting/FastingTodayCard.jsx'
+import { fastingEnabled } from '@domains/nutrition/lib/fasting/fasting.js'
 import WaterTrackerCard from '@domains/today/features/water-tracker/WaterTrackerCard.jsx'
 import CaffeineTodayCard from '@domains/today/features/caffeine/CaffeineTodayCard.jsx'
 import SleepTodayCard from '@domains/today/features/sleep/SleepTodayCard.jsx'
@@ -36,6 +37,8 @@ import TodayArticlesCard from '@domains/today/features/articles/TodayArticlesCar
 import { WorkplaceStretchCard } from '@domains/today/features/workplace-stretch/index.js'
 import { detectTodayEvents } from '@domains/today/index.js'
 import TodayDedicatedCoachCard from '@domains/today/features/coach/TodayDedicatedCoachCard.jsx'
+import CoachPanelEntryCard from '@domains/today/features/coach-panel/CoachPanelEntryCard.jsx'
+import TodaySolarSection from '@domains/today/features/solar/TodaySolarSection.jsx'
 import TodayChallengesCard from '@domains/today/features/challenges/TodayChallengesCard.jsx'
 import UserExclusiveBadge from '@shared/ui/UserExclusiveBadge.jsx'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
@@ -256,6 +259,9 @@ export default function TodayView() {
         </div>
       </header>
 
+      {/* The coach's own panel door — only for a coach, a ghost session or an admin */}
+      <CoachPanelEntryCard />
+
       {/* Dedicated Coach Status & Follow-up Banner */}
       <TodayDedicatedCoachCard isDoneToday={Boolean(doneToday)} />
 
@@ -338,13 +344,8 @@ export default function TodayView() {
         />
       )}
 
-      {/* 8. Intermittent Fasting Card (Only when fasting is chosen in user's diet) */}
-      {(user?.dietaryStyle === 'fasting' ||
-        user?.dietStyle === 'fasting' ||
-        S?.profile?.dietaryStyle === 'fasting' ||
-        S?.profile?.dietStyle === 'fasting' ||
-        S?.dietPlan?.dietaryStyle === 'fasting' ||
-        S?.dietPlan?.style === 'fasting') && (
+      {/* 8. Intermittent Fasting Card (addon switched on, or the legacy fasting diet style) */}
+      {fastingEnabled(S, user) && (
         <FastingTodayCard S={S} />
       )}
 
@@ -396,17 +397,20 @@ export default function TodayView() {
       <VideoCoursesCarousel />
 
       {/* 12. Workplace & Desk Stretch Feature ("الان چی بهت می‌خوره؟") */}
-      <WorkplaceStretchCard />
+      {/* <WorkplaceStretchCard /> */}
 
       {/* 13. BioPad Knowledge, Articles & Podcast Card */}
       <TodayArticlesCard />
 
-      {/* 9. Contextual Daily Smart Tip Banner (Last) */}
+      {/* 9. Contextual Daily Smart Tip Banner */}
       <TodaySmartTipBanner
         isActive={Boolean(S?.active)}
         isDoneToday={Boolean(doneToday)}
         hasRoutinesToday={todayRoutines.length > 0}
       />
+
+      {/* 14. Solar sessions, skin trend and reminder (add-on gated) */}
+      <TodaySolarSection />
     </div>
   )
 }

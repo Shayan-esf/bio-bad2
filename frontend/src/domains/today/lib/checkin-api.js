@@ -67,3 +67,21 @@ export async function saveCoachDirective(targetUserId, directiveData) {
   }
 }
 
+export async function saveSolarProgram(targetUserId, programData) {
+  if (!targetUserId) {
+    return { ok: false, error: 'targetUserId required' }
+  }
+  try {
+    return await api('/api/checkins/solar-program', {
+      method: 'POST',
+      body: JSON.stringify({
+        targetUserId,
+        ...programData,
+      }),
+    })
+  } catch (err) {
+    console.warn('[checkin-api] saveSolarProgram failed:', err.message)
+    return { ok: false, error: err.message }
+  }
+}
+

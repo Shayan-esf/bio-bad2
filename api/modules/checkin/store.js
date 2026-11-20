@@ -18,6 +18,7 @@ const store = createDocumentStore({
     uid: String(uid || ''),
     checkins: Array.isArray(value?.checkins) ? value.checkins : [],
     directive: value?.directive || null,
+    solarProgram: value?.solarProgram || null,
     updatedAt: updatedAt || value?.updatedAt || null
   })
 });
@@ -43,6 +44,41 @@ export function saveDirective(uid, directiveData) {
   };
   saveCheckinStore(uid, doc);
   return { ok: true, directive: doc.directive };
+}
+
+const SOLAR_PACKAGE_IDS = ['starter', 'steady', 'pro'];
+
+/* Prices are the coach's own numbers for the trainee's page, so only the three known package
+   keys survive; an empty field means "keep the built-in price", never a zero. */
+function solarPrices(raw) {
+  const prices = {};
+  for (const id of SOLAR_PACKAGE_IDS) {
+    const value = Math.round(Number(raw?.[id]));
+    if (Number.isFinite(value) && value > 0) prices[id] = value;
+  }
+  return prices;
+}
+
+export function saveSolarProgram(uid, programData) {
+  const doc = loadCheckinStore(uid);
+  const previous = doc.solarProgram || {};
+  const pricesProvided = programData.prices && typeof programData.prices === 'object';
+  doc.solarProgram = {
+    sessionsPerWeek: Math.max(0, Number(programData.sessionsPerWeek) || 0),
+    minutesPerSession: Math.max(0, Number(programData.minutesPerSession) || 0),
+    uvMax: Math.max(0, Number(programData.uvMax) || 0),
+    lotionSpf: Math.max(0, Number(programData.lotionSpf) || 0),
+    packageId: SOLAR_PACKAGE_IDS.includes(programData.packageId)
+      ? programData.packageId
+      : previous.packageId || '',
+    prices: pricesProvided ? solarPrices(programData.prices) : previous.prices || {},
+    note: programData.note || '',
+    coachName: programData.coachName || '',
+    coachId: programData.coachId || '',
+    updatedAt: new Date().toISOString()
+  };
+  saveCheckinStore(uid, doc);
+  return { ok: true, solarProgram: doc.solarProgram };
 }
 
 export function addCheckin(uid, checkinData) {

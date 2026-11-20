@@ -26,6 +26,7 @@ beforeEach(() => {
   container = document.createElement('div')
   document.body.appendChild(container)
   document.body.style.overflow = ''
+  localStorage.clear()
   root = createRoot(container)
 })
 
@@ -118,5 +119,46 @@ describe('CoachPanelShell drawer', () => {
 
     expect(drawer()).toBeNull()
     expect(defaultProps.onExit).toHaveBeenCalled()
+  })
+})
+
+describe('CoachPanelShell desktop rail', () => {
+  const shell = () => container.querySelector('.coach-shell')
+  const toggle = () => container.querySelector('.coach-sidebar-toggle-btn')
+
+  it('collapses the rail, swaps the chevron and remembers the choice', () => {
+    render()
+    expect(shell().classList.contains('is-sidebar-collapsed')).toBe(false)
+    expect(toggle().getAttribute('aria-label')).toBe('جمع کردن منوی سایدبار')
+    expect(toggle().getAttribute('aria-expanded')).toBe('true')
+
+    act(() => toggle().click())
+
+    expect(shell().classList.contains('is-sidebar-collapsed')).toBe(true)
+    expect(toggle().getAttribute('aria-label')).toBe('گسترش منوی سایدبار')
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    expect(localStorage.getItem('biopad_coach_sidebar_collapsed')).toBe('true')
+
+    act(() => toggle().click())
+
+    expect(shell().classList.contains('is-sidebar-collapsed')).toBe(false)
+    expect(localStorage.getItem('biopad_coach_sidebar_collapsed')).toBe('false')
+  })
+
+  it('starts collapsed when the stored preference says so', () => {
+    localStorage.setItem('biopad_coach_sidebar_collapsed', 'true')
+    render()
+
+    expect(shell().classList.contains('is-sidebar-collapsed')).toBe(true)
+    expect(container.querySelector('.is-collapsed')).not.toBeNull()
+  })
+
+  it('leaves the phone drawer expanded with no collapse control', () => {
+    localStorage.setItem('biopad_coach_sidebar_collapsed', 'true')
+    render()
+    openDrawer()
+
+    expect(drawer().querySelector('.coach-sidebar-toggle-btn')).toBeNull()
+    expect(drawer().querySelector('.is-collapsed')).toBeNull()
   })
 })

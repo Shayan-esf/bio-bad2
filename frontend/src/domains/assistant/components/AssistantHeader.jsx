@@ -84,7 +84,7 @@ export default function AssistantHeader({
             }`}
             title={isAdmin ? (isFa ? 'تغییر مدل هوش مصنوعی (دسترسی ادمین)' : 'Switch AI Model (Admin)') : undefined}
           >
-            <span>{activeModel.displayName}</span>
+            <span>{activeModel?.displayName || activeModel?.nameFa || activeModel?.name || 'دیپ‌سیک V4'}</span>
             {isAdmin && <Icon name="chevronDown" style={{ fontSize: 9 }} />}
           </button>
 

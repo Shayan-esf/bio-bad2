@@ -16,7 +16,32 @@ export default function AdminSidebar({
   onExitAdmin,
   isOpen = false,
   onClose,
+  isCollapsed: controlledCollapsed,
+  onToggleCollapse: controlledToggleCollapse,
 }) {
+  const [internalCollapsed, setInternalCollapsed] = React.useState(() => {
+    try {
+      return localStorage.getItem('biopad_admin_sidebar_collapsed') === 'true'
+    } catch {
+      return false
+    }
+  })
+  const isCollapsed = controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed
+
+  const toggleCollapse = () => {
+    if (controlledToggleCollapse) {
+      controlledToggleCollapse()
+    } else {
+      setInternalCollapsed(prev => {
+        const next = !prev
+        try {
+          localStorage.setItem('biopad_admin_sidebar_collapsed', String(next))
+        } catch {}
+        return next
+      })
+    }
+  }
+
   const isSuper = !adminUser?.adminRole || adminUser.adminRole === 'super_admin'
   const userPerms = Array.isArray(adminUser?.adminPermissions) ? adminUser.adminPermissions : ['*']
   // A nav item may inherit a permission key from the tab it was split out of (perm), so an
@@ -47,14 +72,15 @@ export default function AdminSidebar({
 
       <aside
         id="admin-sidebar"
-        className={`adm-sidebar ${isOpen ? 'mobile-open' : ''}`}
+        className={`adm-sidebar ${isCollapsed ? 'collapsed' : ''} ${isOpen ? 'mobile-open' : ''}`}
         aria-label="منوی مدیریت سیستم"
         role="navigation"
       >
         {/* Brand Header */}
         <div className="adm-sidebar-brand">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="adm-sidebar-brand-main" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div
+              className="adm-sidebar-brand-icon"
               style={{
                 width: 38,
                 height: 38,
@@ -65,11 +91,12 @@ export default function AdminSidebar({
                 alignItems: 'center',
                 justifyContent: 'center',
                 boxShadow: '0 4px 14px color-mix(in srgb, var(--acc) 30%, transparent)',
+                flexShrink: 0,
               }}
             >
               <Icon name="crown" size={19} />
             </div>
-            <div>
+            <div className="adm-sidebar-brand-text">
               <div style={{ fontWeight: 800, fontSize: 15, letterSpacing: '-0.02em', color: 'var(--label)' }}>
                 کنسول مدیریت سیستم
               </div>
@@ -78,6 +105,17 @@ export default function AdminSidebar({
               </div>
             </div>
           </div>
+
+          {/* Desktop Collapse Toggle Button */}
+          <button
+            type="button"
+            className="adm-sidebar-toggle-btn"
+            onClick={toggleCollapse}
+            aria-label={isCollapsed ? 'گسترش منوی سایدبار' : 'جمع کردن منوی سایدبار'}
+            title={isCollapsed ? 'گسترش منو' : 'جمع کردن منو'}
+          >
+            <Icon name={isCollapsed ? 'chevronLeft' : 'chevronRight'} size={15} />
+          </button>
 
           {/* Close button for mobile drawer */}
           <button
@@ -97,7 +135,7 @@ export default function AdminSidebar({
           if (!items.length) return null
 
           return (
-            <div key={group.id} style={{ marginBottom: 10 }}>
+            <div key={group.id} className="adm-sidebar-group" style={{ marginBottom: 10 }}>
               <div className="adm-sidebar-section-title">{group.title}</div>
               {items.map(item => {
                 const isActive = activeTab === item.id
@@ -114,10 +152,11 @@ export default function AdminSidebar({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => {
-                      onSelectTab(item.id)
+                      onSelectTab?.(item.id)
                       onClose?.()
                     }}
                     className={`adm-sidebar-link ${isActive ? 'active' : ''}`}
+                    title={isCollapsed ? item.label : undefined}
                   >
                     <div className="adm-sidebar-link-inner">
                       <Icon
@@ -144,6 +183,7 @@ export default function AdminSidebar({
       {/* Footer Profile & Exit */}
       <div className="adm-sidebar-footer">
         <div
+          className="adm-sidebar-footer-card"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -173,7 +213,7 @@ export default function AdminSidebar({
             >
               {adminUser?.name ? adminUser.name[0] : 'م'}
             </div>
-            <div style={{ minWidth: 0 }}>
+            <div className="adm-sidebar-footer-user-info" style={{ minWidth: 0 }}>
               <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--label)', truncate: true, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {adminUser?.name || 'مدیر سیستم'}
               </div>
@@ -190,7 +230,8 @@ export default function AdminSidebar({
             onExitAdmin?.()
             onClose?.()
           }}
-          className="btn"
+          className="btn adm-sidebar-exit-btn"
+          title={isCollapsed ? 'بازگشت به اپلیکیشن اصلی' : undefined}
           style={{
             width: '100%',
             display: 'flex',

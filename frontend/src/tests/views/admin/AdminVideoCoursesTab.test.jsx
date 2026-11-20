@@ -189,6 +189,29 @@ describe('AdminVideoCoursesTab', () => {
     expect(saved.body.active).toBe(true)
   })
 
+  it('allows adding attachments and sends them in save payload', async () => {
+    await mount()
+    await tap(host, 'ویرایش')
+    const form = await openLastSheet()
+    await tap(form, 'افزودن فایل ضمیمه / داکیومنت')
+
+    const titleInput = [...form.querySelectorAll('input')].find(input => (input.placeholder || '').includes('عنوان فایل یا جزوه دوره'))
+    expect(titleInput).toBeTruthy()
+    await typeInto(titleInput, 'برنامه تمرینی PDF')
+
+    const urlInput = [...form.querySelectorAll('input')].find(input => (input.placeholder || '').includes('لینک مستقیم دانلود فایل دوره'))
+    expect(urlInput).toBeTruthy()
+    await typeInto(urlInput, 'https://example.com/plan.pdf')
+
+    const submit = [...form.querySelectorAll('button')].find(b => b.textContent.trim() === 'ذخیره تغییرات')
+    await act(async () => { submit.click(); await new Promise(r => setTimeout(r, 0)) })
+
+    const saved = calls.find(c => c.path === '/api/admin/video-courses/save')
+    expect(saved.body.attachments).toEqual([
+      { title: 'برنامه تمرینی PDF', url: 'https://example.com/plan.pdf', description: '', type: 'pdf', isPreview: false }
+    ])
+  })
+
   it('approves a coach submission with the note the reviewer typed', async () => {
     await mount()
     await tap(host, 'در انتظار تایید')

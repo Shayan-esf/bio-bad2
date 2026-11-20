@@ -227,6 +227,26 @@ test('detectTodayEvents detects free tier paywall conversion hook', () => {
   assert.match(paywallEvent.titleFa, /پلاس/i)
 })
 
+test('detectTodayEvents adds the solar session reminder only for an active add-on', () => {
+  const base = {
+    addons: { solar_lotion: 'active' },
+    solar: { packageId: 'steady', visits: [], reminder: { on: true, time: '18:00' } },
+  }
+  const events = detectTodayEvents({ S: base, today: '2026-10-18', currentHour: 19 })
+  const solarEvent = events.find(e => e.id === 'solar_session_reminder')
+  assert.ok(solarEvent)
+  assert.equal(solarEvent.category, 'health')
+  assert.equal(solarEvent.route, '/solar')
+  assert.equal(solarEvent.actionType, 'route')
+
+  const inactive = detectTodayEvents({
+    S: { ...base, addons: { solar_lotion: 'disabled' } },
+    today: '2026-10-18',
+    currentHour: 19,
+  })
+  assert.equal(inactive.find(e => e.id === 'solar_session_reminder'), undefined)
+})
+
 test('detectTodayEvents respects custom rules and disabled state from admin', () => {
   const S = {
     bodyweight: [{ d: '2026-10-01', w: 80 }],

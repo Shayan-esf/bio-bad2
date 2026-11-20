@@ -45,11 +45,11 @@ export function useCoachProfile({}) {
             // renders. An explicitly empty array means the coach/admin cleared it.
             gallery: Array.isArray(res.coach.gallery) ? res.coach.gallery : (def?.gallery || []),
             certificates: Array.isArray(res.coach.certificates) ? res.coach.certificates : (def?.certificates || []),
-            honors: Array.isArray(res.coach.honors) && res.coach.honors.length ? res.coach.honors : (def?.honors || []),
-            careerTimeline: Array.isArray(res.coach.careerTimeline) && res.coach.careerTimeline.length ? res.coach.careerTimeline : (def?.careerTimeline || []),
-            caseStudies: Array.isArray(res.coach.caseStudies) && res.coach.caseStudies.length ? res.coach.caseStudies : (def?.caseStudies || []),
+            honors: Array.isArray(res.coach.honors) ? res.coach.honors : (def?.honors || []),
+            careerTimeline: Array.isArray(res.coach.careerTimeline) ? res.coach.careerTimeline : (def?.careerTimeline || []),
+            caseStudies: Array.isArray(res.coach.caseStudies) ? res.coach.caseStudies : (def?.caseStudies || []),
             aboutStructured: res.coach.aboutStructured || def?.aboutStructured || null,
-            gymClasses: Array.isArray(res.coach.gymClasses) && res.coach.gymClasses.length ? res.coach.gymClasses : (def?.gymClasses || []),
+            gymClasses: Array.isArray(res.coach.gymClasses) ? res.coach.gymClasses : (def?.gymClasses || []),
           })
         } else {
           setCoach(DEFAULT_COACHES.find(d => d.id === id) || null)

@@ -15,37 +15,47 @@ export default function CoachProfileInfoTab({
   aboutStructured,
   bale,
   bio,
+  cardPhotoUrl,
   category,
   certificatesPreview,
   certificatesText,
+  classesCount,
+  experienceYears,
   galleryPreview,
   galleryText,
   instagram,
   location,
   maxCapacity,
   name,
+  onlineTrainees,
   photoUrl,
   servicesText,
   setAboutStructured,
   setBale,
   setBio,
+  setCardPhotoUrl,
   setCategory,
   setCertificatesText,
+  setClassesCount,
+  setExperienceYears,
   setGalleryText,
   setInstagram,
   setLocation,
   setMaxCapacity,
   setName,
+  setOnlineTrainees,
   setPhotoUrl,
   setServicesText,
   setShowInDedicatedSheet,
   setSpecialty,
   setTelegram,
+  setVirtualUsersCount,
   setWhatsapp,
   showInDedicatedSheet,
   specialty,
   telegram,
   toast,
+  virtualUsersCount,
   whatsapp,
 }) {
   const cleanIg = cleanSocialHandle(instagram)
@@ -166,12 +176,122 @@ export default function CoachProfileInfoTab({
         </div>
       </div>
 
-      {/* Sports Portrait Photo with Direct Server Upload */}
+      {/* Profile cover photo — used by the coach's public profile page */}
       <CoachPortraitPhotoUploader
         photoUrl={photoUrl}
         setPhotoUrl={setPhotoUrl}
         toast={toast}
+        title="عکس پروفایل مربی (کاور صفحه)"
+        hint="این تصویر کاور و تصویر اصلی صفحه عمومی پروفایل شماست."
+        uploadName="coach_portrait"
+        uploadLabel="آپلود عکس پروفایل از دستگاه"
+        changeLabel="تغییر عکس پروفایل"
+        successMessage="عکس پروفایل مربی با موفقیت آپلود و ذخیره شد."
+        errorMessage="خطا در بارگذاری عکس پروفایل"
+        removeMessage="عکس پروفایل حذف شد."
+        alt="عکس پروفایل مربی"
+        urlLabel="آدرس اینترنتی مستقیم عکس پروفایل:"
       />
+
+      {/* Card photo — the smaller portrait used on roster/suggestion cards */}
+      <CoachPortraitPhotoUploader
+        photoUrl={cardPhotoUrl}
+        setPhotoUrl={setCardPhotoUrl}
+        crop
+        toast={toast}
+        title="عکس کارت مربی"
+        hint="این تصویر در کارت‌های فهرست مربیان و پیشنهادها استفاده می‌شود و از عکس پروفایل جداست. اگر خالی بماند، عکس پروفایل نمایش داده می‌شود."
+        uploadName="coach_card"
+        uploadLabel="آپلود عکس کارت از دستگاه"
+        changeLabel="تغییر عکس کارت"
+        successMessage="عکس کارت مربی با موفقیت آپلود و ذخیره شد."
+        errorMessage="خطا در بارگذاری عکس کارت"
+        removeMessage="عکس کارت حذف شد."
+        alt="عکس کارت مربی"
+        urlLabel="آدرس اینترنتی مستقیم عکس کارت:"
+      />
+
+      {/* Structured "About Me" & Professional Bio Manager */}
+      <CoachAboutMeSectionManager
+        bio={bio}
+        setBio={setBio}
+        aboutStructured={aboutStructured}
+        setAboutStructured={setAboutStructured}
+        toast={toast}
+      />
+
+      {/* Career history & community numbers shown on the public profile */}
+      <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-3">
+        <div className="flex items-center gap-2">
+          <Icon name="chartBar" size={16} className="text-amber-500" />
+          <h4 className="text-xs font-black text-[var(--label)] m-0">
+            سابقه و آمار حرفه‌ای
+          </h4>
+        </div>
+        <p className="text-[11px] text-[var(--label-3)] m-0 leading-relaxed">
+          این اعداد در بخش آمار صفحه پروفایل شما نمایش داده می‌شوند. هر فیلدی را که خالی بگذارید، از پروفایل عمومی حذف می‌شود.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-bold text-[var(--label-2)] mb-1">
+              سابقه مربیگری (سال)
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={80}
+              value={experienceYears ?? ''}
+              onChange={e => setExperienceYears?.(e.target.value)}
+              placeholder="مثال: ۸"
+              className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-[var(--sep)] focus:outline-none focus:border-amber-500 font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-[var(--label-2)] mb-1">
+              تعداد کلاس‌های حضوری
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={200}
+              value={classesCount ?? ''}
+              onChange={e => setClassesCount?.(e.target.value)}
+              placeholder="مثال: ۳"
+              className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-[var(--sep)] focus:outline-none focus:border-amber-500 font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-[var(--label-2)] mb-1">
+              ورزشکاران غیرحضوری و آنلاین
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={onlineTrainees ?? ''}
+              onChange={e => setOnlineTrainees?.(e.target.value)}
+              placeholder="مثال: ۶۵"
+              className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-[var(--sep)] focus:outline-none focus:border-amber-500 font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-[var(--label-2)] mb-1">
+              کاربران مربی مجازی
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={virtualUsersCount ?? ''}
+              onChange={e => setVirtualUsersCount?.(e.target.value)}
+              placeholder="مثال: ۲۱۰"
+              className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-xs text-[var(--label)] border border-[var(--sep)] focus:outline-none focus:border-amber-500 font-mono"
+            />
+          </div>
+        </div>
+      </div>
 
       {/* Gallery Manager with Direct Multi-Upload & Bento Grid */}
       <CoachGalleryManager
@@ -279,15 +399,6 @@ export default function CoachProfileInfoTab({
           </div>
         </div>
       </div>
-
-      {/* Structured "About Me" & Professional Bio Manager */}
-      <CoachAboutMeSectionManager
-        bio={bio}
-        setBio={setBio}
-        aboutStructured={aboutStructured}
-        setAboutStructured={setAboutStructured}
-        toast={toast}
-      />
 
       {/* Social Media & Messaging Channels */}
       <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-3">

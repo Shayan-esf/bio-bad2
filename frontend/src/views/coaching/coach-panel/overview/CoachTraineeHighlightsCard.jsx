@@ -1,6 +1,7 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 import { isAtRisk, hasPendingCheckin } from '@domains/coaching/lib/trainer/coach-overview.js'
 
 function statusOf(trainee) {
@@ -63,24 +64,36 @@ export default function CoachTraineeHighlightsCard({
             const status = statusOf(trainee)
             return (
               <li key={trainee.id}>
-                <button
-                  type="button"
-                  onClick={() => onOpenTrainee(trainee.id)}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-1.5 py-2 text-start transition-colors hover:bg-[var(--surface-2)]"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[10px] font-black text-[var(--label-2)] ring-1 ring-[var(--sep)]">
-                    {trainee.initials || trainee.name?.slice(0, 2)}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[11.5px] font-extrabold text-[var(--label)]">
-                      {trainee.name}
-                    </span>
-                    <span className={`block truncate text-[10px] font-bold ${status.tone}`}>
-                      {status.text}
-                    </span>
-                  </span>
-                  <Icon name="chevronLeft" size={13} className="shrink-0 text-[var(--label-3)]" />
-                </button>
+                {(() => {
+                  const photo = trainee.photoUrl || trainee.avatarUrl || trainee.photo || (typeof trainee.avatar === 'string' && (trainee.avatar.startsWith('data:') || trainee.avatar.includes('/') || trainee.avatar.startsWith('http')) ? trainee.avatar : null)
+                  const avatarId = trainee.avatarId || (!photo && typeof trainee.avatar === 'string' && !trainee.avatar.includes('/') ? trainee.avatar : null)
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => onOpenTrainee(trainee.id)}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-1.5 py-2 text-start transition-colors hover:bg-[var(--surface-2)]"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[10px] font-black text-[var(--label-2)] ring-1 ring-[var(--sep)] overflow-hidden">
+                        {photo ? (
+                          <img src={photo} alt={trainee.name} className="w-full h-full object-cover" />
+                        ) : avatarId ? (
+                          <CharacterAvatar id={avatarId} size={32} ring={false} />
+                        ) : (
+                          trainee.initials || trainee.name?.slice(0, 2)
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[11.5px] font-extrabold text-[var(--label)]">
+                          {trainee.name}
+                        </span>
+                        <span className={`block truncate text-[10px] font-bold ${status.tone}`}>
+                          {status.text}
+                        </span>
+                      </span>
+                      <Icon name="chevronLeft" size={13} className="shrink-0 text-[var(--label-3)]" />
+                    </button>
+                  )
+                })()}
               </li>
             )
           })}

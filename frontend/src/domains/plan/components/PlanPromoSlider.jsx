@@ -18,6 +18,7 @@ export default function PlanPromoSlider({
   defaults = DEFAULT_PLAN_BANNERS,
   remote = true,
   placement = 'plan',
+  audienceMode = null,
   manageHref,
   label = 'پیشنهادات و برنامه‌های ویژه',
   resolveSlide = null,
@@ -78,6 +79,10 @@ export default function PlanPromoSlider({
   const activeSlides = useMemo(() => {
     return (config.slides || []).filter(s => s.active !== false)
   }, [config.slides])
+
+  // A placement can be limited to one audience segment — the diet page shows this block to
+  // athletes with no plan, a self-built plan or a coach prescription, and the admin ticks which.
+  const audienceAllowed = !audienceMode || !config.audience || config.audience[audienceMode] !== false
 
   // Reset index if slides change
   useEffect(() => {
@@ -155,7 +160,7 @@ export default function PlanPromoSlider({
     }
   }
 
-  if (!config.enabled || activeSlides.length === 0 || !currentSlide) {
+  if (!config.enabled || !audienceAllowed || activeSlides.length === 0 || !currentSlide) {
     return null
   }
 

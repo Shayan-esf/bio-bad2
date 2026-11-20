@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react'
-import { HashRouter, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
+import { HashRouter, useNavigate, useLocation, useNavigationType, Navigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { setWeightDecimals } from '@shared/lib/i18n/format.js'
 import { setLang, useLang, baseLang } from '@shared/lib/i18n/i18n.js'
@@ -28,6 +28,7 @@ import ChangelogModal from '@shared/ui/ChangelogModal.jsx'
 import RestTimer from '@domains/workout/components/RestTimer.jsx'
 import TimerFlash from './components/TimerFlash.jsx'
 import { openDeviceLinkRedeem } from '@domains/auth/components/Passkeys.jsx'
+import { isAppIntroPending } from '@domains/auth/lib/first-run.js'
 import AccountBannedScreen from '@domains/auth/components/AccountBannedScreen.jsx'
 import Login from '@views/auth/Login.jsx'
 import MobileOnboarding from '@views/auth/MobileOnboarding.jsx'
@@ -152,17 +153,25 @@ function Shell() {
   const isGym = loc.pathname.startsWith('/gym-portal') || loc.pathname.startsWith('/gym')
   const isPanel = isAdmin || isCoach || isGym
   const isCompanionOnboarding = loc.pathname === '/companion/onboarding' || loc.pathname === '/character-onboarding'
+  // The first-run tour is a page of its own (`/welcome`), with no tab bar over it; a new account
+  // owes it once, and the marker is cleared when the tour is finished or skipped.
+  const isIntroView = loc.pathname === '/welcome'
+  const introPending = !!user && isAppIntroPending(user.id)
   // Video course detail: immersive page with its own fixed StartBar, so the bottom tab bar is hidden.
   const isVideoCourseDetail = loc.pathname.startsWith('/video-courses/') && loc.pathname !== '/video-courses'
 
   useEffect(() => {
-    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel || isVideoCourseDetail)
-    document.body.classList.toggle('hide-tabbar', isCompanionOnboarding || isPanel)
+    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel || isVideoCourseDetail || isIntroView)
+    document.body.classList.toggle('hide-tabbar', isCompanionOnboarding || isPanel || isIntroView)
+    // The tour is the one page that grows past the phone column on a desktop canvas
+    // (app/styles/index.css). Scoped to the body so the rule cannot leak to other pages.
+    document.body.classList.toggle('is-intro-route', isIntroView)
     return () => {
       document.body.classList.remove('no-tabbar')
       document.body.classList.remove('hide-tabbar')
+      document.body.classList.remove('is-intro-route')
     }
-  }, [inWorkout, isCompanionOnboarding, isPanel])
+  }, [inWorkout, isCompanionOnboarding, isPanel, isVideoCourseDetail, isIntroView])
 
   useEffect(() => {
     document.body.classList.toggle('is-admin-route', isAdmin)
@@ -175,7 +184,7 @@ function Shell() {
   }, [isCoachPanelRoute])
 
   const authed = user || isGuest
-  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail
+  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail || isIntroView
 
   if (banInfo?.isBanned) {
     return (
@@ -196,7 +205,7 @@ function Shell() {
           re-mounts the boundary, so the tab bar is always a way out */}
       <div id="app" className={`vfade ${isAdmin ? 'app-admin-shell' : ''}`} key={loc.pathname}>
         <ErrorBoundary>
-          {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : <AppRoutes />}
+          {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : introPending && !isIntroView ? <Navigate to="/welcome" replace /> : <AppRoutes />}
         </ErrorBoundary>
       </div>
       {/* Outside #app: the view's fade-in animates a transform, and a fixed element inside it

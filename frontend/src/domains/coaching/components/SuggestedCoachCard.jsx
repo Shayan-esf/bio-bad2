@@ -1,6 +1,7 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 
 // One coach, chosen for this user, sitting directly above the search/filter bar. The whole card
 // is the button — it opens the same profile page the catalogue cards open. It carries a face,
@@ -9,6 +10,7 @@ export default function SuggestedCoachCard({ coach, matchPct = null, reasons = [
   if (!coach) return null
 
   const reason = reasons[0]
+  const cardPhoto = coach.cardPhotoUrl || coach.photoUrl
 
   return (
     <button
@@ -20,13 +22,17 @@ export default function SuggestedCoachCard({ coach, matchPct = null, reasons = [
 
       <div className="relative flex min-h-[148px] items-stretch gap-3.5 sm:min-h-[196px] sm:gap-4">
         <div className="relative w-[132px] shrink-0 self-stretch overflow-hidden bg-[var(--surface-2)] sm:w-[188px]">
-          {coach.photoUrl ? (
+          {cardPhoto ? (
             <img
-              src={coach.photoUrl}
+              src={cardPhoto}
               alt={coach.name}
               className="absolute inset-0 h-full w-full object-cover object-[center_22%] transition-transform duration-500 group-hover:scale-[1.06]"
               loading="lazy"
             />
+          ) : coach.avatarId ? (
+            <span className="absolute inset-0 flex items-center justify-center">
+              <CharacterAvatar id={coach.avatarId} size={72} ring={false} />
+            </span>
           ) : (
             <span className="absolute inset-0 flex items-center justify-center text-[var(--label-3)]">
               <Icon name="personCircle" size={42} />

@@ -190,4 +190,24 @@ describe('CoachDossierHeader', () => {
     mount(null)
     expect(container.textContent).toBe('')
   })
+
+  it('renders trainee photo when photoUrl is present', () => {
+    mount({ ...baseTrainee, photoUrl: 'https://example.com/trainee.jpg' })
+    const img = container.querySelector('button[title="تغییر شاگرد"] img')
+    expect(img).toBeTruthy()
+    expect(img.getAttribute('src')).toBe('https://example.com/trainee.jpg')
+  })
+
+  it('renders CharacterAvatar svg when trainee has avatarId and no photoUrl', () => {
+    mount({ ...baseTrainee, photoUrl: '', avatarId: 'iron_power' })
+    const svg = container.querySelector('button[title="تغییر شاگرد"] svg')
+    expect(svg).toBeTruthy()
+    expect(container.querySelector('button[title="تغییر شاگرد"] img')).toBeFalsy()
+  })
+
+  it('renders initials when trainee has neither photo nor avatarId', () => {
+    mount({ ...baseTrainee, photoUrl: '', avatarId: '' })
+    const avatarSpan = container.querySelector('button[title="تغییر شاگرد"] span[aria-hidden="true"]')
+    expect(avatarSpan.textContent.trim()).toBe('س‌م')
+  })
 })

@@ -166,6 +166,8 @@ export function makeTrainee(form) {
     id: `tr_${Date.now()}`,
     name: form.name,
     initials: form.name.slice(0, 2),
+    photoUrl: form.photoUrl || form.photo || '',
+    avatarId: form.avatarId || form.avatar || '',
     age: Number(form.age) || null,
     phone: form.phone || '',
     goal: form.goal || '',

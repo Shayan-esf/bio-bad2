@@ -3,6 +3,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { calculateBMI } from '@shared/lib/profile/profile-metrics.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 import QuickFollowUpModal from '@domains/coaching/features/trainees-directory/components/QuickFollowUpModal.jsx'
 
 const NOT_LOGGED = 'ثبت نشده'
@@ -83,22 +84,36 @@ export default function AdminTraineeDossierModal({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 14,
-                background: 'linear-gradient(135deg, var(--acc), #0284c7)',
-                color: 'var(--on-acc)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 900,
-                fontSize: 16,
-              }}
-            >
-              {trainee?.initials || (trainee?.name || 'شا').slice(0, 2)}
-            </div>
+            {(() => {
+              const photo = trainee?.photoUrl || trainee?.avatarUrl || trainee?.photo || (typeof trainee?.avatar === 'string' && (trainee.avatar.startsWith('data:') || trainee.avatar.includes('/') || trainee.avatar.startsWith('http')) ? trainee.avatar : null)
+              const avatarId = trainee?.avatarId || (!photo && typeof trainee?.avatar === 'string' && !trainee.avatar.includes('/') ? trainee.avatar : null)
+              return (
+                <div
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 14,
+                    background: 'linear-gradient(135deg, var(--acc), #0284c7)',
+                    color: 'var(--on-acc)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 900,
+                    fontSize: 16,
+                    overflow: 'hidden',
+                    flexShrink: 0,
+                  }}
+                >
+                  {photo ? (
+                    <img src={photo} alt={trainee?.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : avatarId ? (
+                    <CharacterAvatar id={avatarId} size={44} ring={false} />
+                  ) : (
+                    trainee?.initials || (trainee?.name || 'شا').slice(0, 2)
+                  )}
+                </div>
+              )
+            })()}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>

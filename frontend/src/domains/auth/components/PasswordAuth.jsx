@@ -17,7 +17,7 @@ import { askAddDeviceData } from '@app/sheets.jsx'
 import { Row, Button } from '@shared/ui/controls.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
 import { checkName, checkPassword, fieldError, isPhone, normalizePhone, PASSWORD_MIN } from '@shared/lib/validation/fields.js'
-import { getSavedReferralCode, saveReferralCode } from '@domains/referral/index.js'
+import { getSavedReferralCode, saveReferralCode } from '@domains/referral/lib/referral-model.js'import { markAppIntroPending } from '../lib/first-run.js'
 
 // The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
 // answered without a round trip. The server still decides.
@@ -223,6 +223,7 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
         ? await passwordRegister(n, pw, code.trim(), mail, cleanPhone, cleanRef)
         : await passwordRegister(n, pw, code.trim(), mail, null, cleanRef)
       const st = useStore.getState()
+      markAppIntroPending(u.id)
       st.setUser(u); close()
       if (hasData(useStore.getState().S)) { await st.pushState(); toast(t('Profile created, and this device’s data moved into it')) }
       else { await st.pullState(); toast(t('Welcome, {0}', u.name)) }

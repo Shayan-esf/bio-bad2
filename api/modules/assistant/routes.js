@@ -226,14 +226,17 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
           abortController.abort();
         });
 
+        const effectiveProvider = body.provider || quotaCheck.tierConfig?.provider || null;
+        const effectiveModel = body.modelId || quotaCheck.tierConfig?.model || null;
+
         let finalResult = null;
         for await (const packet of streamAssistantChat({
           uid: user?.id,
           message,
           history,
           context,
-          modelId: body.modelId,
-          provider: body.provider,
+          modelId: effectiveModel,
+          provider: effectiveProvider,
           isAdmin: callerIsAdmin(req),
           signal: abortController.signal, readHealthStore
         })) {
@@ -387,7 +390,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
         provider: cfg.provider,
         hasApiKey: cfg.hasApiKey,
         model: cfg.model,
-        providers: ['thk', 'local', 'openai', 'anthropic', 'compatible'],
+        providers: ['gonka', 'thk', 'gemini', 'local', 'openai', 'anthropic', 'compatible'],
         betaMode,
         hasBetaAccess,
         isSpecialUser,

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -8,12 +8,13 @@ import Icon from '@shared/ui/Icon.jsx'
 import { confirmSheet } from '@app/sheets.jsx'
 import {
   addonById,
+  addonsInGroup,
   ADDON_ACCESS,
   ADDON_NEEDS,
 } from '@domains/addons/lib/addons-data.js'
+import { sortAddonsForMarket } from '@domains/addons/lib/addons-market.js'
 import {
   addonStatusOf,
-  isAddonActive,
   activateAddon,
   toggleAddon,
   removeAddon,
@@ -26,6 +27,39 @@ import AddonSubscriptionModal from './AddonSubscriptionModal.jsx'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import AddonPreview from './AddonPreview.jsx'
 
+function formatInstalls(value, isFa) {
+  const count = Number(value) || 0
+  if (count >= 1000) {
+    const short = (Math.round((count / 1000) * 10) / 10).toString().replace(/\.0$/, '')
+    return isFa ? `${toPersianDigits(short)} هزار` : `${short}k`
+  }
+  return isFa ? toPersianDigits(count) : String(count)
+}
+
+function Stat({ icon, value, label, accent }) {
+  return (
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-2 py-2.5 text-center">
+      <Icon name={icon} size={12} style={{ color: accent || 'var(--label-3)' }} className="mx-auto" />
+      <div
+        className="mt-1 truncate text-[13px] font-black leading-none"
+        style={{ color: accent || 'var(--label)' }}
+      >
+        {value}
+      </div>
+      <div className="mt-1 truncate text-[9.5px] font-bold text-[var(--label-3)]">{label}</div>
+    </div>
+  )
+}
+
+function SectionHeader({ icon, color, title }) {
+  return (
+    <div className="mb-2.5 flex items-center gap-1.5 px-0.5">
+      <Icon name={icon} size={14} style={{ color }} />
+      <h2 className="text-[13.5px] font-extrabold text-[var(--label)]">{title}</h2>
+    </div>
+  )
+}
+
 export default function AddonDetailView() {
   const { addonId } = useParams()
   const nav = useNavigate()
@@ -37,26 +71,30 @@ export default function AddonDetailView() {
 
   const isAdmin = Boolean(user?.admin || isLocalhost())
   const currentSub = useMemo(() => effectiveSubscription(S?.subscription), [S?.subscription])
-  const [showSubModal, setShowSubModal] = useState(false)
-
-  if (addonId === 'readiness_recovery') {
-    nav('/marketplace', { replace: true })
-    return null
-  }
-
   const addon = useMemo(() => addonById(addonId), [addonId])
-  const status = addonStatusOf(S, addonId)
-  const isActive = status === ADDON_STATUS.active
-  const isDisabled = status === ADDON_STATUS.disabled
-  const isRemoved = status === ADDON_STATUS.removed
 
-  const hasAccess = isAdmin || canAccessAddon(currentSub.tier, addon)
-  const required = getRequiredTierForAddon(addon)
+  const [showSubModal, setShowSubModal] = useState(false)
+  const [selectedPlanIdx, setSelectedPlanIdx] = useState(0)
 
-  const [selectedPlanIdx, setSelectedPlanIdx] = useState(
-    addon?.plans?.length > 1 ? 1 : 0
-  )
-  const [isActivating, setIsActivating] = useState(false)
+  useEffect(() => {
+    setSelectedPlanIdx(addon?.plans?.length > 1 ? 1 : 0)
+  }, [addon])
+
+  useEffect(() => {
+    if (addonId === 'readiness_recovery') nav('/marketplace', { replace: true })
+  }, [addonId, nav])
+
+  const related = useMemo(() => {
+    if (!addon) return []
+    return sortAddonsForMarket(
+      addonsInGroup(addon.group).filter(
+        item => item.id !== addon.id && (isAdmin || item.id !== 'readiness_recovery')
+      ),
+      'priority'
+    ).slice(0, 4)
+  }, [addon, isAdmin])
+
+  if (addonId === 'readiness_recovery') return null
 
   if (!addon) {
     return (
@@ -67,31 +105,35 @@ export default function AddonDetailView() {
         <button
           type="button"
           onClick={() => nav('/marketplace')}
-          className="mt-4 px-4 py-2 rounded-xl bg-[var(--surface-2)] text-[13px] font-bold text-[var(--label)]"
+          className="mt-4 rounded-xl bg-[var(--surface-2)] px-4 py-2 text-[13px] font-bold text-[var(--label)]"
         >
-          {isFa ? 'بازگشت به مارکت‌پلیس' : 'Back to Market'}
+          {isFa ? 'بازگشت به کتابخانه' : 'Back to the library'}
         </button>
       </div>
     )
   }
 
+  const primaryColor = addon.colors?.[0] || '#0284C7'
+  const secondaryColor = addon.colors?.[1] || primaryColor
   const accessMeta = ADDON_ACCESS[addon.access] || ADDON_ACCESS.free
   const needsMeta = ADDON_NEEDS[addon.needs] || ADDON_NEEDS.phone
 
-  // Activation handler with smooth feedback
+  const status = addonStatusOf(S, addonId)
+  const isActive = status === ADDON_STATUS.active
+  const isDisabled = status === ADDON_STATUS.disabled
+  const onAccount = isActive || isDisabled
+
+  const hasAccess = isAdmin || canAccessAddon(currentSub.tier, addon, S)
+  const required = getRequiredTierForAddon(addon, S)
+
   const handleActivate = () => {
     if (!hasAccess) {
       setShowSubModal(true)
       return
     }
-    setIsActivating(true)
-    setTimeout(() => {
-      activateAddon(update, addon.id, toast, isFa)
-      setIsActivating(false)
-    }, 450)
+    activateAddon(update, addon.id, toast, isFa)
   }
 
-  // Toggle active / disabled
   const handleToggle = () => {
     if (!hasAccess && !isActive) {
       setShowSubModal(true)
@@ -100,208 +142,244 @@ export default function AddonDetailView() {
     toggleAddon(update, addon.id, !isActive, toast, isFa)
   }
 
-  // Remove confirm modal
   const handleRemove = () => {
     confirmSheet({
-      title: isFa ? `حذف «${addon.name}»؟` : `Remove "${addon.name}"?`,
+      title: isFa ? `حذف «${addon.name}»؟` : `Remove "${addon.englishName}"?`,
       message: isFa
         ? 'از حسابت برداشته می‌شود و کارت‌هایش دیگر نمایش داده نمی‌شوند. داده‌های ثبت‌شده‌ات پاک نمی‌شوند و هر زمان خواستی می‌توانی دوباره فعالش کنی.'
-        : 'This add-on will be removed from your active profile. Your recorded data is preserved and you can reactivate it anytime.',
+        : 'This add-on is removed from your account. Its cards stop showing, but your recorded data stays and you can reactivate it anytime.',
       confirmText: isFa ? 'حذف از حساب' : 'Remove',
       danger: true,
-      onConfirm: () => {
-        removeAddon(update, addon.id, toast, isFa)
-      },
+      onConfirm: () => removeAddon(update, addon.id, toast, isFa),
     })
   }
 
-  return (
-    <div className="narrow pb-24 animate-in fade-in duration-200">
-      {/* 1. Header Navigation */}
-      <header className="mb-4 mt-2 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => nav(-1)}
-            className="iconbtn"
-            title={isFa ? 'بازگشت' : 'Back'}
-            aria-label="Back"
-          >
-            <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} />
-          </button>
-          <div className="text-[12px] font-bold text-[var(--label-2)]">
-            {isFa ? 'جزئیات افزودنی' : 'Add-on Details'}
-          </div>
-        </div>
+  const primaryAction = () => {
+    if (!hasAccess) {
+      setShowSubModal(true)
+      return
+    }
+    if (isActive) {
+      if (addon.route) nav(addon.route)
+      return
+    }
+    if (isDisabled) {
+      toggleAddon(update, addon.id, true, toast, isFa)
+      return
+    }
+    activateAddon(update, addon.id, toast, isFa)
+  }
 
-        {addon.route && (
-          <button
-            type="button"
-            onClick={() => nav(addon.route)}
-            className="px-3 py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[12px] font-bold text-[var(--label)] flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <span>{isFa ? 'ورود به صفحه' : 'Open Page'}</span>
-            <Icon name={isFa ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 11 }} />
-          </button>
-        )}
+  const primaryLabel = !hasAccess
+    ? (isFa ? `ارتقا به ${required.titleFa}` : `Upgrade to ${required.titleEn}`)
+    : isActive
+      ? (isFa ? 'ورود به قابلیت' : 'Open feature')
+      : isDisabled
+        ? (isFa ? 'فعال‌سازی مجدد' : 'Enable again')
+        : (isFa ? 'فعال‌سازی افزودنی' : 'Activate add-on')
+
+  const primaryIcon = !hasAccess
+    ? 'lock'
+    : isActive
+      ? (isFa ? 'arrowLeft' : 'arrowRight')
+      : isDisabled
+        ? 'play'
+        : 'plus'
+  const primaryBackground = !hasAccess
+    ? `linear-gradient(135deg, ${required.color}, ${required.color}CC)`
+    : isActive || isDisabled
+      ? `linear-gradient(135deg, #0284C7, #0369A1)`
+      : `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`
+
+  return (
+    <div className="narrow pb-24">
+      <header className="mb-3 mt-2 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => nav(-1)}
+          className="iconbtn"
+          title={isFa ? 'بازگشت' : 'Back'}
+          aria-label={isFa ? 'بازگشت' : 'Back'}
+        >
+          <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} />
+        </button>
+        <span className="text-[12px] font-bold text-[var(--label-2)]">
+          {isFa ? 'جزئیات افزودنی' : 'Add-on details'}
+        </span>
+        <span className="h-10 w-10" aria-hidden="true" />
       </header>
 
-      {/* 2. Hero Detail Card with Color Glow */}
-      <div
-        className="rounded-3xl p-5 mb-5 shadow-sm border border-black/5 dark:border-white/5 relative overflow-hidden"
-        style={{
-          background: `linear-gradient(135deg, var(--surface-card) 0%, ${addon.colors[0]}15 100%)`,
-        }}
-      >
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
-            style={{
-              background: `linear-gradient(135deg, ${addon.colors[0]} 0%, ${addon.colors[1]} 100%)`,
-              color: '#FFFFFF',
-            }}
-          >
-            <Icon name={addon.icon || 'sparkles'} style={{ fontSize: 28 }} />
-          </div>
+      <section className="relative mb-4 overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface-card)] shadow-sm">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-32"
+          style={{ background: `linear-gradient(160deg, ${primaryColor}26, transparent 78%)` }}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -end-14 -top-16 h-40 w-40 rounded-full opacity-25 blur-3xl"
+          style={{ background: primaryColor }}
+        />
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <span
-              className="px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1"
-              style={{
-                background: accessMeta.bg,
-                color: accessMeta.color,
-                border: `1px solid ${accessMeta.border}`,
-              }}
+        <div className="relative p-4">
+          <div className="flex items-start gap-3">
+            <div
+              className="grid h-16 w-16 shrink-0 place-items-center rounded-[20px] text-white shadow-lg"
+              style={{ background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}
             >
-              <Icon name={accessMeta.icon} style={{ fontSize: 11 }} />
-              <span>{isFa ? accessMeta.label : accessMeta.labelEn}</span>
-            </span>
+              <Icon name={addon.icon || 'sparkles'} size={30} />
+            </div>
 
-            <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)] flex items-center gap-1">
-              <Icon name={needsMeta.icon} style={{ fontSize: 11 }} />
-              <span>{isFa ? needsMeta.label : needsMeta.labelEn}</span>
-            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[9.5px] font-black"
+                  style={{
+                    background: accessMeta.bg,
+                    color: accessMeta.color,
+                    border: `1px solid ${accessMeta.border}`,
+                  }}
+                >
+                  <Icon name={accessMeta.icon} size={10} />
+                  {isFa ? accessMeta.label : accessMeta.labelEn}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 text-[9.5px] font-bold text-[var(--label-2)]">
+                  <Icon name={needsMeta.icon} size={10} />
+                  {isFa ? needsMeta.label : needsMeta.labelEn}
+                </span>
+                {isActive && (
+                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-500/12 px-2 py-0.5 text-[9.5px] font-black text-emerald-600 dark:text-emerald-400">
+                    <Icon name="checkCircle" size={10} />
+                    {isFa ? 'فعال' : 'Active'}
+                  </span>
+                )}
+                {isDisabled && (
+                  <span className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-3)] px-2 py-0.5 text-[9.5px] font-black text-[var(--label-3)]">
+                    {isFa ? 'خاموش' : 'Off'}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="mt-1.5 text-[20px] font-black leading-tight text-[var(--label)]">
+                {isFa ? addon.name : addon.englishName}
+              </h1>
+              {isFa && (
+                <p className="mt-0.5 truncate text-[11px] font-bold text-[var(--label-3)]">
+                  {addon.englishName}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <p className="mt-3 text-[12.5px] leading-relaxed text-[var(--label-2)]">
+            {addon.tagline}
+          </p>
+
+          <div className="mt-3.5 grid grid-cols-3 gap-2">
+            <Stat
+              icon="download"
+              value={formatInstalls(addon.installs, isFa)}
+              label={isFa ? 'نصب فعال' : 'Installs'}
+            />
+            <Stat
+              icon="starFill"
+              value={toPersianDigits(Number(addon.rating).toFixed(2))}
+              label={isFa ? 'امتیاز کاربران' : 'Rating'}
+              accent="#D97706"
+            />
+            <Stat
+              icon="bolt"
+              value={`${toPersianDigits(addon.retention)}٪`}
+              label={isFa ? 'ماندگاری' : 'Retention'}
+              accent="#10B981"
+            />
           </div>
         </div>
+      </section>
 
-        <h1 className="text-[20px] font-black text-[var(--label)] leading-tight mb-0.5">
-          {isFa ? addon.name : addon.englishName}
-        </h1>
-        <div className="text-[12px] font-bold text-[var(--label-3)] mb-2">
-          {addon.englishName}
+      {isFa && addon.recommendedBecause && (
+        <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-[#0284C7]/20 bg-[#0284C7]/[0.06] p-3">
+          <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#0284C7]/12 text-[#0284C7]">
+            <Icon name="lightbulb" size={12} />
+          </span>
+          <p className="m-0 text-[11.5px] leading-relaxed text-[var(--label-2)]">
+            <span className="font-black text-[var(--label)]">چرا پیشنهاد می‌شود؟ </span>
+            {addon.recommendedBecause}
+          </p>
         </div>
+      )}
 
-        <p className="text-[13px] text-[var(--label-2)] leading-relaxed mb-4">
-          {addon.tagline}
-        </p>
-
-        {/* Stats Row */}
-        <div className="rounded-2xl bg-white/70 dark:bg-black/30 backdrop-blur-md p-3 flex items-center justify-around border border-black/5 dark:border-white/5 text-center">
-          <div className="flex-1">
-            <div className="text-[15px] font-black text-[var(--label)]">
-              {toPersianDigits(addon.installs)}
-            </div>
-            <div className="text-[10px] font-semibold text-[var(--label-3)] mt-0.5">
-              {isFa ? 'نصب فعال' : 'Installs'}
-            </div>
+      <section className="mb-5">
+        <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center gap-1.5">
+            <Icon name="sparkles" size={14} style={{ color: primaryColor }} />
+            <h2 className="text-[13.5px] font-extrabold text-[var(--label)]">
+              {isFa ? 'نمای زنده در برنامه' : 'Live in-app experience'}
+            </h2>
           </div>
-          <div className="w-[1px] h-6 bg-[var(--sep)] opacity-60" />
-          <div className="flex-1">
-            <div className="text-[15px] font-black text-[#F59E0B] flex items-center justify-center gap-1">
-              <span>★</span>
-              <span>{toPersianDigits(addon.rating)}</span>
-            </div>
-            <div className="text-[10px] font-semibold text-[var(--label-3)] mt-0.5">
-              {isFa ? 'امتیاز کاربران' : 'Rating'}
-            </div>
-          </div>
-          <div className="w-[1px] h-6 bg-[var(--sep)] opacity-60" />
-          <div className="flex-1">
-            <div className="text-[15px] font-black text-[#10B981]">
-              {toPersianDigits(addon.retention)}٪
-            </div>
-            <div className="text-[10px] font-semibold text-[var(--label-3)] mt-0.5">
-              {isFa ? 'ماندگاری' : 'Retention'}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Live Interactive Component Preview (Shown when active or previewing) */}
-      <section className="mb-6">
-        <div className="flex items-center justify-between mb-2.5 px-1">
-          <div className="flex items-center gap-2">
-            <Icon name="sparkles" style={{ fontSize: 14, color: addon.colors[0] }} />
-            <h3 className="text-[13.5px] font-extrabold text-[var(--label)]">
-              {isFa ? 'نمای زنده در برنامه' : 'Live In-App Experience'}
-            </h3>
-          </div>
-          <span className="text-[11px] text-[var(--label-3)]">
-            {isFa ? addon.surface : 'Component'}
+          <span className="max-w-[55%] truncate whitespace-nowrap rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[9.5px] font-bold text-[var(--label-3)]">
+            {isFa ? addon.surface : 'Interactive preview'}
           </span>
         </div>
 
-        <div className="rounded-2xl overflow-hidden shadow-sm">
+        <div className="overflow-hidden rounded-3xl border border-[var(--border)] shadow-sm">
           <AddonPreview addon={addon} isFa={isFa} />
         </div>
       </section>
 
-      {/* 4. Jobs To Be Done (لحظه‌های واقعی ارزش فیزیولوژیک) */}
-      {addon.jobs && addon.jobs.length > 0 && (
-        <section className="mb-6">
-          <div className="flex items-center gap-2 mb-3 px-1">
-            <Icon name="target" style={{ fontSize: 14, color: '#0284C7' }} />
-            <h3 className="text-[13.5px] font-extrabold text-[var(--label)]">
-              {isFa ? 'چه زمانی به این قابلیت نیاز داری؟' : 'When Does It Matter?'}
-            </h3>
-          </div>
-
-          <div className="space-y-2.5">
-            {addon.jobs.map((job, idx) => (
+      {isFa && addon.jobs?.length > 0 && (
+        <section className="mb-5">
+          <SectionHeader
+            icon="target"
+            color="#0284C7"
+            title="چه زمانی به دادت می‌رسد؟"
+          />
+          <div className="space-y-2">
+            {addon.jobs.map((job, index) => (
               <div
-                key={idx}
-                className="rounded-2xl p-3.5 bg-[var(--surface-card)] border border-black/5 dark:border-white/5 shadow-sm"
+                key={index}
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] p-3 shadow-xs"
               >
-                <div className="text-[11px] font-extrabold text-[#0284C7] mb-1">
-                  {job.when}
+                <div className="flex items-center gap-1.5 text-[10.5px] font-black text-[#0284C7]">
+                  <Icon name="clock" size={11} />
+                  <span>{job.when}</span>
                 </div>
-                <div className="text-[12.5px] text-[var(--label)] leading-relaxed font-medium">
+                <p className="m-0 mt-1 text-[12px] leading-relaxed text-[var(--label)]">
                   {job.want}
-                </div>
+                </p>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {/* 5. Features & Capabilities Breakdown */}
-      {addon.features && addon.features.length > 0 && (
-        <section className="mb-6">
-          <div className="flex items-center gap-2 mb-3 px-1">
-            <Icon name="list" style={{ fontSize: 14, color: addon.colors[0] }} />
-            <h3 className="text-[13.5px] font-extrabold text-[var(--label)]">
-              {isFa ? 'امکانات و توانایی‌ها' : 'Features & Capabilities'}
-            </h3>
-          </div>
-
-          <div className="rounded-2xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 divide-y divide-[var(--sep)] shadow-sm overflow-hidden">
-            {addon.features.map((feat, idx) => (
-              <div key={idx} className="p-3.5 flex items-start gap-3">
-                <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    background: `${addon.colors[0]}15`,
-                    color: addon.colors[0],
-                  }}
+      {addon.features?.length > 0 && (
+        <section className="mb-5">
+          <SectionHeader
+            icon="list"
+            color={primaryColor}
+            title={isFa ? 'امکانات و توانایی‌ها' : 'Features & capabilities'}
+          />
+          <div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-card)] shadow-xs">
+            {addon.features.map((feature, index) => (
+              <div
+                key={index}
+                className={`flex items-start gap-3 p-3.5 ${
+                  index > 0 ? 'border-t border-[var(--border)]' : ''
+                }`}
+              >
+                <span
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-xl"
+                  style={{ background: `${primaryColor}15`, color: primaryColor }}
                 >
-                  <Icon name={feat.icon || 'check'} style={{ fontSize: 13 }} />
-                </div>
+                  <Icon name={feature.icon || 'check'} size={14} />
+                </span>
                 <div className="min-w-0">
-                  <div className="text-[13px] font-bold text-[var(--label)] leading-snug">
-                    {feat.title}
+                  <div className="text-[12.5px] font-bold leading-snug text-[var(--label)]">
+                    {feature.title}
                   </div>
-                  <div className="text-[11.5px] text-[var(--label-2)] mt-0.5 leading-relaxed">
-                    {feat.detail}
+                  <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--label-2)]">
+                    {feature.detail}
                   </div>
                 </div>
               </div>
@@ -310,156 +388,155 @@ export default function AddonDetailView() {
         </section>
       )}
 
-      {/* 6. Subscription / Pricing Plans (if paid) */}
-      {addon.plans && addon.plans.length > 0 && (
-        <section className="mb-6">
-          <div className="flex items-center gap-2 mb-3 px-1">
-            <Icon name="crown" style={{ fontSize: 14, color: '#D97706' }} />
-            <h3 className="text-[13.5px] font-extrabold text-[var(--label)]">
-              {isFa ? 'طرح‌های اشتراک' : 'Subscription Plans'}
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            {addon.plans.map((p, idx) => {
-              const selected = selectedPlanIdx === idx
+      {addon.plans?.length > 0 && (
+        <section className="mb-5">
+          <SectionHeader
+            icon="crown"
+            color="#D97706"
+            title={isFa ? 'طرح‌های اشتراک' : 'Subscription plans'}
+          />
+          <div className="grid grid-cols-2 gap-2.5">
+            {addon.plans.map((plan, index) => {
+              const selected = selectedPlanIdx === index
               return (
-                <div
-                  key={idx}
-                  onClick={() => setSelectedPlanIdx(idx)}
-                  className={`rounded-2xl p-3.5 border transition-all cursor-pointer relative ${
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => setSelectedPlanIdx(index)}
+                  className={`relative rounded-2xl border p-3 text-start transition-all ${
                     selected
-                      ? 'bg-[var(--surface-card)] border-[#0284C7] ring-2 ring-[#0284C7]/20 shadow-sm'
-                      : 'bg-[var(--surface-2)] border-black/5 dark:border-white/5'
+                      ? 'border-[#0284C7] bg-[#0284C7]/[0.06] ring-2 ring-[#0284C7]/15'
+                      : 'border-[var(--border)] bg-[var(--surface-card)]'
                   }`}
                 >
-                  {p.savingPercent > 0 && (
-                    <span className="absolute top-2.5 end-2.5 text-[9.5px] font-black px-1.5 py-0.5 rounded-md bg-[#10B981]/15 text-[#059669]">
-                      {isFa ? `${toPersianDigits(p.savingPercent)}٪ تخفیف` : `${p.savingPercent}% off`}
+                  {plan.savingPercent > 0 && (
+                    <span className="absolute end-2 top-2 whitespace-nowrap rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-black text-emerald-600 dark:text-emerald-400">
+                      {isFa
+                        ? `${toPersianDigits(plan.savingPercent)}٪ تخفیف`
+                        : `${plan.savingPercent}% off`}
                     </span>
                   )}
-                  <div className="text-[12px] font-bold text-[var(--label-2)]">
-                    {p.label}
-                  </div>
-                  <div className="text-[16px] font-black text-[var(--label)] mt-1">
-                    {toPersianDigits(p.priceToman.toLocaleString())}
-                    <span className="text-[10px] font-medium text-[var(--label-3)] ms-1">
+                  <div className="text-[11px] font-bold text-[var(--label-2)]">{plan.label}</div>
+                  <div className="mt-1 flex flex-wrap items-baseline gap-1">
+                    <span className="text-[16px] font-black text-[var(--label)]">
+                      {toPersianDigits(plan.priceToman.toLocaleString('en-US'))}
+                    </span>
+                    <span className="text-[9.5px] font-bold text-[var(--label-3)]">
                       {isFa ? 'تومان' : 'Toman'}
                     </span>
                   </div>
-                  {p.note && (
-                    <div className="text-[10px] text-[var(--label-3)] mt-1 line-clamp-1">
-                      {p.note}
+                  {plan.note && (
+                    <div className="mt-1 line-clamp-1 text-[9.5px] text-[var(--label-3)]">
+                      {plan.note}
                     </div>
                   )}
-                </div>
+                </button>
               )
             })}
           </div>
         </section>
       )}
 
-      {/* 7. Action Controls Bar (Bottom / In-place) */}
-      <div className="rounded-2xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 p-4 shadow-sm space-y-3">
-        {isRemoved ? (
+      {related.length > 0 && (
+        <section className="mb-5">
+          <SectionHeader
+            icon="layers"
+            color={primaryColor}
+            title={isFa ? 'افزودنی‌های مرتبط' : 'Related add-ons'}
+          />
+          <div className="flex gap-2.5 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
+            {related.map(item => {
+              const meta = ADDON_ACCESS[item.access] || ADDON_ACCESS.free
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => nav(`/addons/${item.id}`)}
+                  className="w-[210px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] p-3 text-start shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-white"
+                      style={{
+                        background: `linear-gradient(135deg, ${item.colors?.[0] || '#0284C7'}, ${item.colors?.[1] || item.colors?.[0] || '#0284C7'})`,
+                      }}
+                    >
+                      <Icon name={item.icon || 'sparkles'} size={15} />
+                    </span>
+                    <span
+                      className="shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-black"
+                      style={{ background: meta.bg, color: meta.color, border: `1px solid ${meta.border}` }}
+                    >
+                      {isFa ? meta.label : meta.labelEn}
+                    </span>
+                  </div>
+                  <div className="mt-2 line-clamp-1 text-[12px] font-black text-[var(--label)]">
+                    {isFa ? item.name : item.englishName}
+                  </div>
+                  <p className="m-0 mt-0.5 line-clamp-2 min-h-[28px] text-[10.5px] leading-relaxed text-[var(--label-2)]">
+                    {item.tagline}
+                  </p>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {onAccount && (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-[var(--border)] px-3.5 py-3">
+          <div className="min-w-0">
+            <div className="text-[11.5px] font-bold text-[var(--label-2)]">
+              {isFa ? 'حذف از حساب کاربری' : 'Remove from account'}
+            </div>
+            <div className="mt-0.5 text-[10px] leading-relaxed text-[var(--label-3)]">
+              {isFa
+                ? 'داده‌های ثبت‌شده پاک نمی‌شوند و هر زمان می‌توانی دوباره فعالش کنی.'
+                : 'Your recorded data stays and you can reactivate anytime.'}
+            </div>
+          </div>
           <button
             type="button"
-            disabled={isActivating}
-            onClick={handleActivate}
-            className={`w-full h-12 rounded-2xl text-white font-extrabold text-[14px] flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer ${
-              !hasAccess
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-purple-500/25'
-                : 'bg-[#0284C7] hover:bg-[#0369A1]'
-            }`}
+            onClick={handleRemove}
+            className="shrink-0 whitespace-nowrap text-[11px] font-black text-[#EF4444]"
           >
-            {isActivating ? (
-              <>
-                <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                <span>{isFa ? 'در حال فعال‌سازی…' : 'Activating…'}</span>
-              </>
-            ) : !hasAccess ? (
-              <>
-                <Icon name="lock" style={{ fontSize: 16 }} />
-                <span>
-                  {isFa
-                    ? `ارتقا به ${required.titleFa} برای فعال‌سازی`
-                    : `Upgrade to ${required.titleEn} to Activate`}
-                </span>
-              </>
-            ) : (
-              <>
-                <Icon name="sparkles" style={{ fontSize: 16 }} />
-                <span>
-                  {isFa
-                    ? accessMeta.isPaid
-                      ? `${accessMeta.action} (${addon.plans[selectedPlanIdx]?.label || 'پلاس'})`
-                      : 'فعال‌سازی این افزودنی'
-                    : accessMeta.action}
-                </span>
-              </>
-            )}
+            {isFa ? 'حذف' : 'Remove'}
           </button>
-        ) : (
-          <>
-            {/* When already on account: Quick launch & status toggle */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`w-2.5 h-2.5 rounded-full ${
-                    isActive ? 'bg-[#10B981]' : 'bg-[#9CA3AF]'
-                  }`}
-                />
-                <span className="text-[13px] font-extrabold text-[var(--label)]">
-                  {isActive
-                    ? (isFa ? 'افزودنی فعال است' : 'Addon is active')
-                    : (isFa ? 'افزودنی موقتاً غیرفعال است' : 'Addon is disabled')}
-                </span>
-              </div>
+        </div>
+      )}
 
-              <button
-                type="button"
-                onClick={handleToggle}
-                className="px-3 py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[12px] font-bold text-[var(--label-2)] border border-[var(--sep)] transition-colors cursor-pointer"
-              >
-                {isActive
-                  ? (isFa ? 'غیرفعال کن' : 'Disable')
-                  : (isFa ? 'فعال کن' : 'Enable')}
-              </button>
-            </div>
+      <div className="sticky bottom-[calc(var(--sab,0px)+76px)] z-30 mt-4">
+        <div className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)]/95 p-2 shadow-[0_14px_34px_-18px_rgba(0,0,0,.45)] backdrop-blur-xl">
+          {isActive && (
+            <button
+              type="button"
+              onClick={handleToggle}
+              aria-label={isFa ? 'غیرفعال کردن افزودنی' : 'Disable add-on'}
+              title={isFa ? 'غیرفعال کردن' : 'Disable'}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:bg-[var(--surface-3)]"
+            >
+              <Icon name="pause" size={16} />
+            </button>
+          )}
 
-            {addon.route && isActive && (
-              <button
-                type="button"
-                onClick={() => nav(addon.route)}
-                className="w-full h-11 rounded-xl bg-[#0284C7] text-white font-extrabold text-[13.5px] flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
-              >
-                <span>{isFa ? 'مشاهده و کار با این قابلیت' : 'Open Feature'}</span>
-                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
-              </button>
-            )}
-
-            <div className="pt-2 border-t border-[var(--sep)] flex items-center justify-between">
-              <span className="text-[11px] text-[var(--label-3)]">
-                {isFa ? 'حذف کامل ماژول از حساب کاربری:' : 'Remove module from account:'}
-              </span>
-              <button
-                type="button"
-                onClick={handleRemove}
-                className="text-[11.5px] font-bold text-[#EF4444] hover:underline cursor-pointer"
-              >
-                {isFa ? 'حذف از حساب' : 'Remove Addon'}
-              </button>
-            </div>
-          </>
-        )}
+          <button
+            type="button"
+            onClick={primaryAction}
+            disabled={isActive && !addon.route}
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-[13px] font-black text-white shadow-sm transition-all active:scale-[0.99] disabled:opacity-70"
+            style={{ background: primaryBackground }}
+          >
+            <Icon name={primaryIcon} size={15} />
+            <span className="truncate">{primaryLabel}</span>
+          </button>
+        </div>
       </div>
 
-      {/* Addon Subscription & Profile Bonus Modal */}
       <AddonSubscriptionModal
         addon={addon}
         isOpen={showSubModal}
-        onClose={() => setShowSubModal(false)}
         isFa={isFa}
+        onClose={() => setShowSubModal(false)}
       />
     </div>
   )

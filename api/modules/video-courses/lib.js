@@ -38,6 +38,7 @@ export function normalizeSessions(raw, makeId) {
     let id = str(entry?.id).trim()
     if (!/^vs_[A-Za-z0-9]+$/.test(id) || seen.has(id)) id = makeId()
     seen.add(id)
+    const attachmentUrl = safeUrl(entry?.attachmentUrl || entry?.attachment?.url)
     list.push({
       id,
       title,
@@ -46,6 +47,34 @@ export function normalizeSessions(raw, makeId) {
       videoUrl: safeUrl(entry?.videoUrl),
       textContent: clip(entry?.textContent, 20000),
       durationSec: Math.max(0, Math.min(43200, Math.round(Number(entry?.durationSec) || 0))),
+      isPreview: !!entry?.isPreview,
+      attachmentUrl,
+      attachmentTitle: attachmentUrl ? clip(entry?.attachmentTitle || entry?.attachment?.title || 'فایل ضمیمه جلسه', 160) : '',
+      attachmentType: attachmentUrl ? clip(entry?.attachmentType || entry?.attachment?.type || 'pdf', 30) : '',
+    })
+  }
+  return list
+}
+
+export function normalizeAttachments(raw, makeId) {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set()
+  const list = []
+  for (const entry of raw.slice(0, 30)) {
+    const title = clip(entry?.title, 160)
+    const url = safeUrl(entry?.url || entry?.downloadUrl)
+    if (!title && !url) continue
+    let id = str(entry?.id).trim()
+    if (!/^att_[A-Za-z0-9]+$/.test(id) || seen.has(id)) {
+      id = typeof makeId === 'function' ? makeId() : 'att_' + Math.random().toString(36).slice(2, 10)
+    }
+    seen.add(id)
+    list.push({
+      id,
+      title: title || 'فایل ضمیمه',
+      url,
+      description: clip(entry?.description, 500),
+      type: clip(entry?.type || 'pdf', 30),
       isPreview: !!entry?.isPreview,
     })
   }
@@ -73,6 +102,7 @@ export function normalizeCourseFields(body = {}, existing = null) {
     tags: body.tags !== undefined ? textList(body.tags) : (Array.isArray(prev.tags) ? prev.tags : []),
     highlights: body.highlights !== undefined ? textList(body.highlights) : (Array.isArray(prev.highlights) ? prev.highlights : []),
     faqs: body.faqs !== undefined ? normalizeFaqs(body.faqs) : (Array.isArray(prev.faqs) ? prev.faqs : []),
+    attachments: body.attachments !== undefined ? normalizeAttachments(body.attachments) : (Array.isArray(prev.attachments) ? prev.attachments : []),
   }
 }
 
@@ -151,11 +181,28 @@ export function toDetail(course, { access, purchaseStatus }) {
       locked: !open,
       hasVideo: !!session.videoUrl,
       hasText: !!session.textContent,
+      hasAttachment: !!session.attachmentUrl,
+      attachmentTitle: session.attachmentTitle || '',
+      attachmentType: session.attachmentType || '',
     }
     if (open) {
       if (session.videoUrl) shaped.videoUrl = session.videoUrl
       if (session.textContent) shaped.textContent = session.textContent
+      if (session.attachmentUrl) shaped.attachmentUrl = session.attachmentUrl
     }
+    return shaped
+  })
+  const attachments = (Array.isArray(course.attachments) ? course.attachments : []).map(att => {
+    const open = unlocked || !!att.isPreview
+    const shaped = {
+      id: att.id,
+      title: att.title,
+      description: att.description || '',
+      type: att.type || 'pdf',
+      isPreview: !!att.isPreview,
+      locked: !open,
+    }
+    if (open && att.url) shaped.url = att.url
     return shaped
   })
   return {
@@ -163,5 +210,6 @@ export function toDetail(course, { access, purchaseStatus }) {
     description: course.description || '',
     faqs: Array.isArray(course.faqs) ? course.faqs : [],
     sessions,
+    attachments,
   }
 }

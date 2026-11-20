@@ -16,31 +16,34 @@ export default function ProgressionChartCard({
   return (
     <>
               {currentChartEx && (
-                <div className="card blue card-spec p-4 sm:p-5 mb-4">
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center shrink-0 shadow-2xs">
-                        <Icon name="dumbbell" style={{ fontSize: 15 }} />
-                      </span>
-                      <div className="min-w-0 text-start">
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-black text-[var(--label)] truncate m-0">
-                            {currentChartEx.name}
-                          </h3>
-                          {currentChartEx.targetMuscle && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)] border border-black/5 dark:border-white/5 font-bold shrink-0">
-                              {t(MUSCLE_NAME[currentChartEx.targetMuscle] || currentChartEx.targetMuscle)}
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[11px] font-semibold text-[var(--label-3)]">
-                          {isFa ? 'نمودار روند پیشرفت در طول جلسات گذشته' : 'Progression curve over sessions'}
+                <div className="card blue card-spec p-3.5 sm:p-5 mb-4">
+                  <div className="flex flex-col gap-2.5 mb-3">
+                    {/* Top row: icon + name + muscle tag */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center shrink-0 shadow-2xs">
+                          <Icon name="dumbbell" style={{ fontSize: 15 }} />
                         </span>
+                        <div className="min-w-0 text-start">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <h3 className="text-sm font-black text-[var(--label)] truncate m-0">
+                              {currentChartEx.name}
+                            </h3>
+                            {currentChartEx.targetMuscle && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)] border border-black/5 dark:border-white/5 font-bold shrink-0">
+                                {t(MUSCLE_NAME[currentChartEx.targetMuscle] || currentChartEx.targetMuscle)}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[10.5px] font-semibold text-[var(--label-3)]">
+                            {isFa ? 'نمودار روند پیشرفت در طول جلسات گذشته' : 'Progression curve over sessions'}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Metric Switcher Tabs */}
-                    <div className="shrink-0 flex items-center gap-1 bg-[var(--surface-2)] p-1 rounded-xl border border-[var(--sep)] text-[11px] font-bold">
+                    {/* Metric Switcher — full width on its own row */}
+                    <div className="flex items-center gap-1 bg-[var(--surface-2)] p-1 rounded-xl border border-[var(--sep)] text-[11px] font-bold self-start">
                       <button
                         type="button"
                         onClick={() => setChartMetric('weight')}

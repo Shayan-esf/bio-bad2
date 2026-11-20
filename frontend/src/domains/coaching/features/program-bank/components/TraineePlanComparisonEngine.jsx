@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits, toJalaliDate } from '@shared/lib/i18n/persian-date.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 
 import {
   classifyMovement,
@@ -433,10 +434,22 @@ export default function TraineePlanComparisonEngine({
               >
                 <span className={`bank-bar absolute inset-x-0 top-0 block h-1 bg-gradient-to-l ${ribbon}`} />
                 <div className="flex items-center gap-2.5 pt-1">
-                  <div className={`relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr text-sm font-black text-white shadow-md ${tile} ${shadow}`}>
-                    <span aria-hidden="true" className="bank-halo absolute inset-0 rounded-2xl border-2 border-white/50" />
-                    {t?.initials || 'ش'}
-                  </div>
+                  {(() => {
+                    const photo = t?.photoUrl || t?.avatarUrl || t?.photo || (typeof t?.avatar === 'string' && (t.avatar.startsWith('data:') || t.avatar.includes('/') || t.avatar.startsWith('http')) ? t.avatar : null)
+                    const avatarId = t?.avatarId || (!photo && typeof t?.avatar === 'string' && !t.avatar.includes('/') ? t.avatar : null)
+                    return (
+                      <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-tr text-sm font-black text-white shadow-md ${tile} ${shadow}`}>
+                        <span aria-hidden="true" className="bank-halo absolute inset-0 rounded-2xl border-2 border-white/50" />
+                        {photo ? (
+                          <img src={photo} alt={t?.name} className="relative z-10 h-full w-full object-cover" />
+                        ) : avatarId ? (
+                          <span className="relative z-10"><CharacterAvatar id={avatarId} size={36} ring={false} /></span>
+                        ) : (
+                          <span className="relative z-10">{t?.initials || 'ش'}</span>
+                        )}
+                      </div>
+                    )
+                  })()}
                   <div className="min-w-0">
                     <h4 className="m-0 truncate text-sm font-black text-[var(--label)]">{t?.name}</h4>
                     <div className="truncate text-[11px] text-[var(--label-3)]">{t?.goal}</div>

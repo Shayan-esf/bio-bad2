@@ -238,6 +238,32 @@ describe('VideoCourseDetailView', () => {
     expect(host.querySelector('[role="dialog"][aria-label="جلسه اول"]')).toBeNull()
   })
 
+  it('renders attachments with download link when unlocked and lock button when locked', async () => {
+    state.course = {
+      ...LOCKED,
+      attachments: [
+        { id: 'att_1', title: 'جزوه رایگان', type: 'pdf', isPreview: true, locked: false, url: 'https://cdn.example.com/free.pdf' },
+        { id: 'att_2', title: 'برنامه کامل اکسل', type: 'doc', isPreview: false, locked: true },
+      ],
+    }
+    await mount()
+    expect(txt(host)).toContain('فایل‌ها و مستندات دوره')
+    expect(txt(host)).toContain('جزوه رایگان')
+    expect(txt(host)).toContain('برنامه کامل اکسل')
+
+    const downloadLink = host.querySelector('a[href="https://cdn.example.com/free.pdf"]')
+    expect(downloadLink).toBeTruthy()
+
+    const lockBtn = button(host, 'قفل دوره')
+    expect(lockBtn).toBeTruthy()
+    await act(async () => {
+      lockBtn.click()
+      await new Promise(r => setTimeout(r, 0))
+    })
+    const sheet = await openLastSheet()
+    expect(txt(sheet)).toContain('خرید دوره')
+  })
+
   it('plays the intro through the id-built YouTube embed, never the pasted link', async () => {
     // Detached: happy-dom would otherwise fetch the iframe's src over the network on connect.
     host.remove()

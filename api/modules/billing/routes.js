@@ -185,5 +185,45 @@ export function billingRoutes({
       json(res, 200, { ok: true, code: coupon.code, usedCount: coupon.usedCount });
     },
 
+    'POST /api/subscription/receipt-request': async (req, res) => {
+      const user = readSession(req);
+      const body = await readBody(req);
+      const refNumber = String(body.refNumber || '').trim();
+      if (!refNumber) return json(res, 400, { error: 'شماره پیگیری واریز الزامی است' });
+
+      db.subscriptionReceipts = db.subscriptionReceipts || [];
+      const newReq = {
+        id: 'srec_' + crypto.randomBytes(4).toString('hex'),
+        userId: user?.id || body.userId || 'guest_user',
+        userName: user?.name || body.userName || 'کاربر بیوپاد',
+        userPhone: user?.phone || body.userPhone || '—',
+        tier: String(body.tier || 'plus').toLowerCase(),
+        cycle: body.cycle || 'monthly',
+        amount: Number(body.amount) || 0,
+        refNumber,
+        senderCardLast4: String(body.senderCardLast4 || '').trim(),
+        note: String(body.note || '').trim(),
+        receiptImage: body.receiptImage || '',
+        couponCode: String(body.couponCode || '').trim().toUpperCase(),
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+      };
+
+      db.subscriptionReceipts.unshift(newReq);
+      saveDb();
+      audit(req, 'subscription.receipt_submitted', { user, msg: `${newReq.tier} (${newReq.cycle}) - ${newReq.amount}T` });
+
+      json(res, 200, { ok: true, request: newReq, message: 'رسید با موفقیت ثبت شد' });
+    },
+
+    'GET /api/subscription/receipt-request/my': async (req, res) => {
+      const user = readSession(req);
+      db.subscriptionReceipts = db.subscriptionReceipts || [];
+      const requests = user?.id
+        ? db.subscriptionReceipts.filter(r => r.userId === user.id)
+        : db.subscriptionReceipts.slice(0, 5);
+      json(res, 200, { ok: true, requests });
+    },
+
   };
 }

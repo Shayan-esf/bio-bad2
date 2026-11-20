@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   DEFAULT_PLAN_BANNERS,
   BANNER_GRADIENTS,
+  mergeBanners,
   mergePlanBanners
 } from './plan-banners-data.js'
 
@@ -34,6 +35,21 @@ describe('plan-banners-data', () => {
     expect(BANNER_GRADIENTS.amber).toBeDefined()
     expect(BANNER_GRADIENTS.emerald).toBeDefined()
     expect(BANNER_GRADIENTS.rose).toBeDefined()
+  })
+
+  it('falls back on the default audience when the stored config has none', () => {
+    const defaults = { slides: [], audience: { noPlan: true, hasPlan: true, coachPrescribed: false } }
+    const merged = mergeBanners(defaults, { slides: [] })
+    expect(merged.audience).toEqual({ noPlan: true, hasPlan: true, coachPrescribed: false })
+  })
+
+  it('keeps every audience flag the admin stored', () => {
+    const defaults = { slides: [], audience: { noPlan: true, hasPlan: true, coachPrescribed: false } }
+    const merged = mergeBanners(defaults, {
+      slides: [],
+      audience: { noPlan: true, hasPlan: false, coachPrescribed: true },
+    })
+    expect(merged.audience).toEqual({ noPlan: true, hasPlan: false, coachPrescribed: true })
   })
 
   it('safely merges null or invalid stored data with defaults', () => {

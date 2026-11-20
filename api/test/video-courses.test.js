@@ -164,6 +164,56 @@ test('chapter labels pass through but a locked text lesson is redacted like a vi
   assert.ok(!JSON.stringify(r.body).includes(SECRET_TEXT), 'locked text must not appear anywhere in the payload')
 })
 
+test('course attachments are redacted for locked callers and unlocked when purchased', async () => {
+  const SECRET_FILE = 'https://cdn.example.com/secret-guide.pdf'
+  const h = harness()
+  const saved = await h.call('POST /api/admin/video-courses/save', {
+    title: 'دوره با فایل پیوست',
+    price: 60000,
+    sessions: [{ title: 'جلسه ۱', videoUrl: PREVIEW_VIDEO }],
+    attachments: [
+      { title: 'برگه پیش‌نمایش آزاد', url: 'https://cdn.example.com/sample.pdf', isPreview: true },
+      { title: 'کتابچه کامل دوره', url: SECRET_FILE, isPreview: false },
+    ],
+  })
+  const id = saved.body.course.id
+  const lockedRes = await h.detail(id)
+  const [sample, lockedAtt] = lockedRes.body.course.attachments
+  assert.equal(sample.locked, false)
+  assert.equal(sample.url, 'https://cdn.example.com/sample.pdf')
+  assert.equal(lockedAtt.locked, true)
+  assert.equal(lockedAtt.url, undefined, 'locked attachment url must not leak')
+  assert.ok(!JSON.stringify(lockedRes.body).includes(SECRET_FILE))
+
+  // Once unlocked via purchase
+  h.db.videoCoursePurchases.push({ userId: 'usr_buyer', courseId: id, status: 'approved' })
+  const buyerRes = await harness({ user: { id: 'usr_buyer' }, db: h.db }).detail(id)
+  const buyerAtt = buyerRes.body.course.attachments.find(a => a.id === lockedAtt.id)
+  assert.equal(buyerAtt.locked, false)
+  assert.equal(buyerAtt.url, SECRET_FILE)
+})
+
+test('per-session attachments are redacted for locked sessions and unlocked when open', async () => {
+  const SESSION_FILE = 'https://cdn.example.com/session-worksheet.pdf'
+  const h = harness()
+  const saved = await h.call('POST /api/admin/video-courses/save', {
+    title: 'دوره با فایل جلسه',
+    price: 45000,
+    sessions: [
+      { title: 'جلسه باز', videoUrl: PREVIEW_VIDEO, isPreview: true, attachmentUrl: 'https://cdn.example.com/free.pdf', attachmentTitle: 'جزوه باز' },
+      { title: 'جلسه قفل', videoUrl: PREVIEW_VIDEO, isPreview: false, attachmentUrl: SESSION_FILE, attachmentTitle: 'جزوه محرمانه' },
+    ],
+  })
+  const id = saved.body.course.id
+  const r = await h.detail(id)
+  const [openSession, lockedSession] = r.body.course.sessions
+  assert.equal(openSession.attachmentUrl, 'https://cdn.example.com/free.pdf')
+  assert.equal(openSession.attachmentTitle, 'جزوه باز')
+  assert.equal(lockedSession.hasAttachment, true)
+  assert.equal(lockedSession.attachmentUrl, undefined)
+  assert.ok(!JSON.stringify(r.body).includes(SESSION_FILE))
+})
+
 test('a basic member stays locked; premium unlocks every session', async () => {
   const basic = await harness({ user: { id: 'usr_basic', name: 'کاربر' } }).detail('vc_paid')
   assert.equal(basic.body.course.access, 'locked')

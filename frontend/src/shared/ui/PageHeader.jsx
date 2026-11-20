@@ -173,7 +173,7 @@ export default function PageHeader({
           aria-label={backAriaLabel || t('Back')}
           title={backAriaLabel || t('Back')}
         >
-          <Icon name="chevronRight" />
+          <Icon name="chevronLeft" />
         </button>
       )}
 

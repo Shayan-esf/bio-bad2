@@ -6,6 +6,7 @@ import { adminRolesRoutes } from './roles.js';
 import { adminAccessRoutes } from './access.js';
 import { adminOperationsRoutes } from './operations.js';
 import { adminCoachesRoutes } from './coaches.js';
+import { adminCoachFeaturePacksRoutes } from './coach-feature-packs.js';
 import { adminGymsRoutes } from './gyms.js';
 import { adminSubscriptionsRoutes } from './subscriptions.js';
 import { adminPromoCodesRoutes } from './promo-codes.js';
@@ -23,6 +24,7 @@ export function adminRoutes(ctx) {
     ...adminAccessRoutes(ctx),
     ...adminOperationsRoutes(ctx),
     ...adminCoachesRoutes(ctx),
+    ...adminCoachFeaturePacksRoutes(ctx),
     ...adminGymsRoutes(ctx),
     ...adminSubscriptionsRoutes(ctx),
     ...adminPromoCodesRoutes(ctx),

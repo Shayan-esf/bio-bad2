@@ -27,7 +27,6 @@ import ProgressPhotosCard from '@domains/stats/features/progress-photos/Progress
 import BodyMeasurementsCard from '@domains/stats/features/body-measurements/BodyMeasurementsCard.jsx'
 import EffortCard from '@domains/stats/features/effort/EffortCard.jsx'
 import GymMembershipStatsCard from '@domains/stats/features/gym-membership/GymMembershipStatsCard.jsx'
-import { NutritionStatsCard } from '@domains/stats/features/nutrition/index.js'
 import { FatBurnStatsCard } from '@domains/stats/features/fat-burn/index.js'
 
 export default function StatsView() {
@@ -112,9 +111,6 @@ export default function StatsView() {
         nav={nav}
         onShare={info => share.open(buildWeightTrendShareCard({ ...info, isFa }))}
       />
-
-      {/* 5. Nutrition & Calorie Analytics Spec Card */}
-      <NutritionStatsCard S={S} nav={nav} />
 
       {/* 5. Exercise PRs & Progressive Overload Spec Card */}
       <ExerciseProgressCard

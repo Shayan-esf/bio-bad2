@@ -156,6 +156,24 @@ export const DEFAULT_PLAN_BANNERS = {
 
 const clean = val => (typeof val === 'string' ? val.trim() : '')
 
+// A placement may gate the whole block on who is looking — the diet page hides it for athletes who
+// built no plan, a self-built plan, or a coach prescription. Placements that declare no audience
+// keep none, so the slider never gates them.
+const AUDIENCE_KEYS = ['noPlan', 'hasPlan', 'coachPrescribed']
+
+function mergeAudience(stored, fallback) {
+  const hasStored = stored && typeof stored === 'object'
+  const hasFallback = fallback && typeof fallback === 'object'
+  if (!hasStored && !hasFallback) return undefined
+  const src = hasStored ? stored : {}
+  const base = hasFallback ? fallback : {}
+  const merged = {}
+  for (const key of AUDIENCE_KEYS) {
+    merged[key] = src[key] === undefined ? base[key] !== false : src[key] !== false
+  }
+  return merged
+}
+
 export function mergeBanners(defaults, stored) {
   const config = defaults || DEFAULT_PLAN_BANNERS
   if (!stored || typeof stored !== 'object') {
@@ -189,6 +207,7 @@ export function mergeBanners(defaults, stored) {
     enabled: stored.enabled !== false,
     autoPlay: stored.autoPlay !== false,
     interval: Number(stored.interval) > 1000 ? Number(stored.interval) : 6500,
+    audience: mergeAudience(stored.audience, config.audience),
     slides: slides.length > 0 ? slides : config.slides,
   }
 }

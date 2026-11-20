@@ -11,6 +11,9 @@ import { dayOverrideSheet, beginWorkout, bwSheet } from '@app/sheets.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { detectTodayEvents } from '@domains/today/index.js'
+import { fetchCheckins } from '@domains/today/lib/checkin-api.js'
+import { isAddonActive } from '@domains/addons/index.js'
+import { solarCoachNotice } from '@domains/solar/index.js'
 import { DEFAULT_CHANGELOG } from '@shared/ui/ChangelogModal.jsx'
 import NotificationSettingsSheet from './components/NotificationSettingsSheet.jsx'
 
@@ -112,6 +115,7 @@ export default function NotificationsView() {
   const [changelog, setChangelog] = useState(DEFAULT_CHANGELOG)
   const [announcements, setAnnouncements] = useState([])
   const [rules, setRules] = useState([])
+  const [solarProgram, setSolarProgram] = useState(null)
   const [loading, setLoading] = useState(true)
 
   // Notification Category Filters (workout, gym, calorie, water, weight, health, announcements, remarketing)
@@ -159,7 +163,8 @@ export default function NotificationsView() {
       api('/api/announcements'),
       api('/api/remarketing/rules'),
       api('/api/changelog'),
-    ]).then(([annRes, rulesRes, chgRes]) => {
+      fetchCheckins(),
+    ]).then(([annRes, rulesRes, chgRes, chkRes]) => {
       if (!alive) return
       if (annRes.status === 'fulfilled' && Array.isArray(annRes.value?.announcements)) {
         setAnnouncements(annRes.value.announcements)
@@ -169,6 +174,9 @@ export default function NotificationsView() {
       }
       if (chgRes.status === 'fulfilled' && chgRes.value?.latest) {
         setChangelog(chgRes.value.latest)
+      }
+      if (chkRes.status === 'fulfilled' && chkRes.value?.ok && chkRes.value?.solarProgram) {
+        setSolarProgram(chkRes.value.solarProgram)
       }
       setLoading(false)
     })
@@ -180,7 +188,7 @@ export default function NotificationsView() {
   // Detect real-time smart events
   const rawSmartEvents = useMemo(() => {
     try {
-      return detectTodayEvents({
+      const events = detectTodayEvents({
         S,
         today: todayIso,
         currentHour: new Date().getHours(),
@@ -189,10 +197,15 @@ export default function NotificationsView() {
         todayName,
         rules,
       })
+      const solarNotice = solarCoachNotice(solarProgram, {
+        active: isAddonActive(S, 'solar_lotion'),
+        isFa,
+      })
+      return solarNotice ? [solarNotice, ...events] : events
     } catch {
       return []
     }
-  }, [S, todayIso, todayRoutines, doneToday, todayName, rules])
+  }, [S, todayIso, todayRoutines, doneToday, todayName, rules, solarProgram, isFa])
 
   // Filter out dismissed AND category-disabled smart events
   const activeSmartEvents = useMemo(() => {

@@ -10,6 +10,7 @@ import MembershipCardHero from './MembershipCardHero.jsx'
 import MembershipMetricsGrid from './MembershipMetricsGrid.jsx'
 import MembershipAllTimeSection from './MembershipAllTimeSection.jsx'
 import MembershipAttendanceSection from './MembershipAttendanceSection.jsx'
+import GymMembershipSessionHistory from './GymMembershipSessionHistory.jsx'
 import MembershipTuitionSection from './MembershipTuitionSection.jsx'
 import TurnstileQrModal from './TurnstileQrModal.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -126,12 +127,12 @@ export default function GymMembershipView() {
         isFa={isFa}
       />
 
-      {/* Attendance Consistency & Frequency Chart */}
-      <MembershipAttendanceSection
-        stats={stats}
+      {/* Detailed Weekly Session History & Deducted Quota Breakdown */}
+      <GymMembershipSessionHistory
         weeklyAttendance={weeklyAttendance}
+        stats={stats}
         isFa={isFa}
-        openAttendanceModal={openAttendanceModal}
+        nav={nav}
       />
 
       {/* Tuition, Subscription & History Management */}

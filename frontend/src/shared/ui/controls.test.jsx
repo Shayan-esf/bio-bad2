@@ -2,7 +2,7 @@
 import React, { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX } from './controls.jsx'
+import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX, Row } from './controls.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -313,3 +313,15 @@ describe('NumberField select on tap', () => {
     expect(mouseup(input).defaultPrevented).toBe(false)
   })
 })
+
+describe('Row', () => {
+  it('renders chevronLeft icon when accessory is chevron', () => {
+    act(() => root.render(<Row title="Test" accessory="chevron" />))
+    const chevronIcon = host.querySelector('.lrow-c')
+    expect(chevronIcon).toBeTruthy()
+    // SVG path for chevronLeft: m14.4 5.6-6.6 6.4 6.6 6.4
+    const path = chevronIcon.querySelector('path')
+    expect(path?.getAttribute('d')).toContain('m14.4 5.6-6.6 6.4 6.6 6.4')
+  })
+})
+

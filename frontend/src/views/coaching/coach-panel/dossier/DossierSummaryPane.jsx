@@ -161,6 +161,19 @@ export default function DossierSummaryPane({
         </SummaryRow>
       </SummaryGroup>
 
+      {(trainee.solar || trainee.solarProgram) && (
+        <SummaryGroup {...fade(0.18)} title="سولار و لوسیون">
+          <SummaryRow label="وضعیت جلسات">
+            {fa(trainee.solar?.visits?.length || 0)} جلسه انجام‌شده
+          </SummaryRow>
+          {trainee.solar?.visits?.slice(-1)[0]?.d && (
+            <SummaryRow label="آخرین جلسه سولار">
+              {trainee.solar.visits.slice(-1)[0].d}
+            </SummaryRow>
+          )}
+        </SummaryGroup>
+      )}
+
       <motion.div {...fade(0.2)} className="dossier-rail" aria-label="میان‌برهای پرونده">
         {SHORTCUTS.map(shortcut => (
           <motion.button

@@ -5,12 +5,13 @@
    coach attribution), and it is the entitlement step for a purchase. Admin-authored courses skip
    the queue entirely and are live on save. */
 
-import { normalizeCourseFields, normalizeSessions } from '../video-courses/lib.js'
+import { normalizeCourseFields, normalizeSessions, normalizeAttachments } from '../video-courses/lib.js'
 
 export function adminVideoCoursesRoutes({
   audit, crypto, db, json, readBody, requireAdmin, saveDb, text
 }) {
   const makeSessionId = () => 'vs_' + crypto.randomBytes(4).toString('hex')
+  const makeAttachmentId = () => 'att_' + crypto.randomBytes(4).toString('hex')
   const nowIso = () => new Date().toISOString()
   const reviewerOf = admin => admin.name || admin.phone || admin.id || 'admin'
 
@@ -35,10 +36,14 @@ export function adminVideoCoursesRoutes({
         ? normalizeSessions(body.sessions, makeSessionId)
         : (Array.isArray(existing?.sessions) ? existing.sessions : [])
 
+      const attachments = body.attachments !== undefined
+        ? normalizeAttachments(body.attachments, makeAttachmentId)
+        : (Array.isArray(existing?.attachments) ? existing.attachments : [])
+
       const now = nowIso()
       let course
       if (existing) {
-        Object.assign(existing, fields, { sessions, updatedAt: now })
+        Object.assign(existing, fields, { sessions, attachments, updatedAt: now })
         if (typeof body.active === 'boolean') existing.active = body.active
         course = existing
       } else {
@@ -46,6 +51,7 @@ export function adminVideoCoursesRoutes({
           id: 'vc_' + crypto.randomBytes(4).toString('hex'),
           ...fields,
           sessions,
+          attachments,
           buyersCount: Math.max(0, Math.round(Number(body.buyersCount) || 0)),
           active: body.active !== false,
           createdAt: now,
@@ -118,6 +124,7 @@ export function adminVideoCoursesRoutes({
         id: 'vc_' + crypto.randomBytes(4).toString('hex'),
         ...normalizeCourseFields(submission),
         sessions: normalizeSessions(submission.sessions, makeSessionId),
+        attachments: normalizeAttachments(submission.attachments, makeAttachmentId),
         buyersCount: 0,
         active: true,
         sourceSubmissionId: submission.id,

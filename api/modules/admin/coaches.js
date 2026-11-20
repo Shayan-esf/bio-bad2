@@ -32,6 +32,106 @@ export function adminCoachesRoutes({
       json(res, 200, { coaches, coachUsers });
     },
 
+    'GET /api/admin/coach-subscriptions/requests': async (req, res) => {
+      if (!requireAdmin(req, res)) return;
+      db.coachSubscriptionRequests = db.coachSubscriptionRequests || [];
+      json(res, 200, { ok: true, requests: db.coachSubscriptionRequests });
+    },
+
+    'POST /api/admin/coach-subscriptions/review': async (req, res) => {
+      const admin = requireAdmin(req, res);
+      if (!admin) return;
+      const body = await readBody(req);
+      const { requestId, action, rejectReason } = body;
+      db.coachSubscriptionRequests = db.coachSubscriptionRequests || [];
+      const request = db.coachSubscriptionRequests.find(r => r.id === requestId);
+      if (!request) return json(res, 404, { ok: false, error: 'درخواست یافت نشد' });
+
+      if (action === 'approve') {
+        const coach = (db.coaches || []).find(c => c.id === request.coachId);
+        if (!coach) return json(res, 404, { ok: false, error: 'مربی یافت نشد' });
+
+        const cycle = request.cycle || 'monthly';
+        const days = cycle === 'halfYear' ? 180 : 30;
+        const now = Date.now();
+        coach.subscription = coach.subscription || {};
+        const baseExpiry = (coach.subscription.expiresAt && new Date(coach.subscription.expiresAt).getTime() > now)
+          ? new Date(coach.subscription.expiresAt).getTime()
+          : now;
+        const newExpiry = new Date(baseExpiry + days * 86400000).toISOString();
+
+        const config = db.coachPackageConfig || {};
+        const proQuotaCfg = config.proQuota || { workoutPlans: 6, dietPlans: 2, supplementPlans: 2, questionnaires: 10, discountPct: 50 };
+        const hadActivePro = coach.subscription.tier === 'pro' && coach.subscription.expiresAt && new Date(coach.subscription.expiresAt).getTime() > now;
+
+        coach.subscription.tier = 'pro';
+        coach.subscription.cycle = cycle;
+        coach.subscription.status = 'active';
+        coach.subscription.expiresAt = newExpiry;
+        coach.subscription.updatedAt = new Date().toISOString();
+        coach.subscription.quota = {
+          workoutPlans: Number(proQuotaCfg.workoutPlans ?? 6),
+          dietPlans: Number(proQuotaCfg.dietPlans ?? 2),
+          supplementPlans: Number(proQuotaCfg.supplementPlans ?? 2),
+          questionnaires: Number(proQuotaCfg.questionnaires ?? 10),
+          discountPct: Number(proQuotaCfg.discountPct ?? 50),
+          freeTraineesUnlimited: true,
+        };
+
+        const invoiceId = 'inv_' + crypto.randomBytes(4).toString('hex');
+        coach.subscription.events = [
+          {
+            id: 'sev_' + crypto.randomBytes(3).toString('hex'),
+            type: hadActivePro ? 'renew' : 'purchase',
+            at: new Date().toISOString(),
+            tier: 'pro',
+            cycle,
+            days,
+            amount: request.amount || 0,
+            by: admin.name || 'مدیر کل',
+            source: 'card_to_card',
+            expiresAt: newExpiry,
+            invoiceId,
+            requestId: request.id,
+            refNumber: request.refNumber || '',
+          },
+          ...(coach.subscription.events || []),
+        ].slice(0, 60);
+
+        request.status = 'approved';
+        request.reviewedAt = new Date().toISOString();
+        request.reviewedBy = admin.name || 'admin';
+        saveDb();
+
+        return json(res, 200, { ok: true, message: 'درخواست تایید و اشتراک PRO فعال شد', request, coach });
+      } else if (action === 'reject') {
+        request.status = 'rejected';
+        request.rejectReason = rejectReason || 'عدم تایید رسید واریزی';
+        request.reviewedAt = new Date().toISOString();
+        request.reviewedBy = admin.name || 'admin';
+        saveDb();
+
+        return json(res, 200, { ok: true, message: 'درخواست رد شد', request });
+      } else {
+        return json(res, 400, { ok: false, error: 'عملیات نامعتبر است' });
+      }
+    },
+
+    'POST /api/admin/coach-packages/bank-info': async (req, res) => {
+      if (!requireAdmin(req, res)) return;
+      const body = await readBody(req);
+      db.coachPackageConfig = db.coachPackageConfig || {};
+      db.coachPackageConfig.bankInfo = {
+        bankName: String(body.bankName || '').trim(),
+        cardNumber: String(body.cardNumber || '').trim(),
+        cardHolder: String(body.cardHolder || '').trim(),
+        shabaNumber: String(body.shabaNumber || '').trim(),
+        updatedAt: new Date().toISOString(),
+      };
+      saveDb();
+      return json(res, 200, { ok: true, bankInfo: db.coachPackageConfig.bankInfo });
+    },
+
     'POST /api/admin/coaches/save': async (req, res) => {
       const admin = requireAdmin(req, res); if (!admin) return;
       const body = await readBody(req);
@@ -46,6 +146,8 @@ export function adminCoachesRoutes({
         monthly_plan: Number(body.monthlyPackagePrice) || existing.monthlyPackagePrice || 1200000,
         vip_coaching: Number(body.vipPackagePrice) || existing.vipPackagePrice || 2400000,
       };
+      const nextSolarEnabled = body.solarEnabled !== undefined ? Boolean(body.solarEnabled) : (existing.solarEnabled || false);
+      const nextSolarPublic = body.solarPublic !== undefined ? Boolean(body.solarPublic) : Boolean(existing.solarPublic);
       const coachRecord = {
         ...existing,
         id,
@@ -55,6 +157,7 @@ export function adminCoachesRoutes({
         phone: text(body.phone || ''),
         email: text(body.email || ''),
         photoUrl: text(body.photoUrl || body.avatarUrl || existing.photoUrl || ''),
+        cardPhotoUrl: body.cardPhotoUrl !== undefined ? text(body.cardPhotoUrl) : (existing.cardPhotoUrl || ''),
         avatarUrl: text(body.photoUrl || body.avatarUrl || existing.photoUrl || ''),
         bio: text(body.bio || existing.bio || 'مربی رسمی و تخصصی بیوپاد'),
         category: body.category || existing.category || 'crossfit',
@@ -64,6 +167,8 @@ export function adminCoachesRoutes({
         whatsapp: body.whatsapp !== undefined ? text(body.whatsapp) : (existing.whatsapp || ''),
         bale: body.bale !== undefined ? text(body.bale) : (existing.bale || ''),
         showInDedicatedSheet: body.showInDedicatedSheet !== undefined ? Boolean(body.showInDedicatedSheet) : (existing.showInDedicatedSheet !== undefined ? existing.showInDedicatedSheet : true),
+        solarEnabled: nextSolarEnabled,
+        solarPublic: nextSolarEnabled && nextSolarPublic,
         sessionPrice: Number(body.sessionPrice) || existing.sessionPrice || 350000,
         monthlyPackagePrice: Number(body.monthlyPackagePrice) || existing.monthlyPackagePrice || 1200000,
         vipPackagePrice: Number(body.vipPackagePrice) || existing.vipPackagePrice || 2400000,
@@ -80,8 +185,37 @@ export function adminCoachesRoutes({
         experienceYears: Number(body.experienceYears) || existing.experienceYears || 5,
         joinDate: body.joinDate || existing.joinDate || new Date().toISOString().slice(0, 10),
         services: Array.isArray(body.services) && body.services.length ? body.services : (existing.services || ['طراحی برنامه تمرینی اختصاصی', 'رژیم غذایی هدفمند', 'آنالیز فرم حرکات', 'پشتیبانی مستقیم']),
+        location: body.location !== undefined ? text(body.location) : (existing.location || ''),
+        tiktok: body.tiktok !== undefined ? text(body.tiktok) : (existing.tiktok || ''),
+        onlineTrainees: body.onlineTrainees !== undefined ? Number(body.onlineTrainees) || 0 : (existing.onlineTrainees || 0),
+        virtualUsersCount: body.virtualUsersCount !== undefined ? Number(body.virtualUsersCount) || 0 : (existing.virtualUsersCount || 0),
+        ...(body.aboutStructured !== undefined
+          ? { aboutStructured: body.aboutStructured && typeof body.aboutStructured === 'object' ? body.aboutStructured : null }
+          : {}),
+        ...(Array.isArray(body.caseStudies) ? { caseStudies: body.caseStudies.slice(0, 24) } : {}),
+        ...(Array.isArray(body.careerTimeline) ? { careerTimeline: body.careerTimeline.slice(0, 24) } : {}),
+        ...(Array.isArray(body.gymClasses) ? { gymClasses: body.gymClasses.slice(0, 24) } : {}),
         honors: Array.isArray(body.honors) ? body.honors : (Array.isArray(existing.honors) ? existing.honors : []),
-        packages: Array.isArray(body.packages) && body.packages.length ? body.packages : (
+        packages: Array.isArray(body.packages) && body.packages.length ? body.packages.map((p, idx) => {
+          // The public tuition matrix reads title/desc while the editor writes name/description.
+          // Store both spellings, as /api/coach/profile does, or a saved package renders blank.
+          const title = text(p.title || p.name || 'پکیج مربیگری');
+          const desc = text(p.desc || p.description || '');
+          return {
+            ...p,
+            id: p.id || `pkg_${idx + 1}_${crypto.randomBytes(3).toString('hex')}`,
+            name: title,
+            title,
+            description: desc,
+            desc,
+            category: p.category || 'workout',
+            price: Number(p.price) || 0,
+            discount: Number(p.discount) || 0,
+            discountActive: Boolean(p.discountActive),
+            active: p.active !== false,
+            period: p.period || 'ماهانه',
+          };
+        }) : (
           Array.isArray(existing.packages) && existing.packages.length
             ? existing.packages.map(p => (pricedPackages[p.id] ? { ...p, price: pricedPackages[p.id] } : p))
             : [
@@ -124,6 +258,56 @@ export function adminCoachesRoutes({
       json(res, 200, { ok: true, coach });
     },
 
+    'POST /api/admin/coaches/toggle-solar': async (req, res) => {
+      const admin = requireAdmin(req, res); if (!admin) return;
+      const body = await readBody(req);
+      const coach = (db.coaches || []).find(c => c.id === body.id);
+      if (!coach) return json(res, 404, { error: 'Coach not found' });
+      if (body.solarEnabled !== undefined) {
+        coach.solarEnabled = Boolean(body.solarEnabled);
+      } else if (body.solarPublic === undefined) {
+        coach.solarEnabled = !coach.solarEnabled;
+      }
+      if (body.solarPublic !== undefined) {
+        coach.solarPublic = Boolean(body.solarPublic);
+      }
+      // A service that is not enabled cannot stay published on the solar shelf.
+      if (!coach.solarEnabled) coach.solarPublic = false;
+      coach.updatedAt = new Date().toISOString();
+      saveDb();
+      audit(req, 'admin.coach.toggleSolar', { user: admin, msg: `${coach.name} -> ${coach.solarEnabled}` });
+      json(res, 200, { ok: true, coach });
+    },
+
+    // Feature access (personal or group): one endpoint covers both. Pass a single id for a
+    // personal change or a group of ids for a bulk apply. `solar` stays synced with the
+    // historical `solarEnabled` flag so the panel, backend guard and public profile agree.
+    'POST /api/admin/coaches/features': async (req, res) => {
+      const admin = requireAdmin(req, res); if (!admin) return;
+      const body = await readBody(req);
+      const ids = Array.isArray(body.ids) ? body.ids : (body.id ? [body.id] : []);
+      const feats = body.features && typeof body.features === 'object' ? body.features : null;
+      if (!ids.length || !feats || !Object.keys(feats).length) {
+        return json(res, 400, { error: 'ids and features are required' });
+      }
+      const updated = [];
+      for (const id of ids) {
+        const coach = (db.coaches || []).find(c => c.id === id);
+        if (!coach) continue;
+        coach.features = { ...(coach.features && typeof coach.features === 'object' ? coach.features : {}) };
+        for (const [key, value] of Object.entries(feats)) {
+          if (typeof value !== 'boolean') continue;
+          coach.features[key] = value;
+          if (key === 'solar') coach.solarEnabled = value;
+        }
+        coach.updatedAt = new Date().toISOString();
+        updated.push(coach);
+      }
+      saveDb();
+      audit(req, 'admin.coach.features', { user: admin, msg: `${updated.length} coach(es) -> ${JSON.stringify(feats)}` });
+      json(res, 200, { ok: true, coaches: updated });
+    },
+
     'POST /api/admin/coaches/status': async (req, res) => {
       const admin = requireAdmin(req, res); if (!admin) return;
       const body = await readBody(req);
@@ -162,9 +346,12 @@ export function adminCoachesRoutes({
       if (!request) return json(res, 404, { error: 'Request not found' });
   
       if (action === 'approve') {
+        const isSolar = request.serviceType === 'solar';
         request.status = 'approved';
         request.reviewedAt = new Date().toISOString();
-        request.reviewNote = text(note || 'درخواست شما توسط مربی تایید گردید و برنامه شما به زودی بارگذاری می‌شود.');
+        request.reviewNote = text(note || (isSolar
+          ? 'درخواست پکیج سولار شما تایید شد؛ جلسات از صفحه سولار قابل پیگیری است.'
+          : 'درخواست شما توسط مربی تایید گردید و برنامه شما به زودی بارگذاری می‌شود.'));
   
         // Assign coach to the user
         const coach = (db.coaches || []).find(c => c.id === request.coachId);
@@ -174,11 +361,20 @@ export function adminCoachesRoutes({
         if (db.users && request.userId) {
           const targetUser = db.users.find(u => u.id === request.userId);
           if (targetUser) {
-            targetUser.dedicatedCoachId = request.coachId;
-            targetUser.dedicatedCoachName = request.coachName;
-            targetUser.dedicatedCoachStatus = 'active';
-            targetUser.dedicatedCoachPackage = request.packageTitle || 'پکیج مربیگری اختصاصی';
-            targetUser.dedicatedCoachApprovedAt = new Date().toISOString();
+            if (isSolar) {
+              // Solar is its own relationship; it must not take over the workout coach card.
+              targetUser.solarCoachId = request.coachId;
+              targetUser.solarCoachName = request.coachName;
+              targetUser.solarPackageId = request.packageId;
+              targetUser.solarPackageTitle = request.packageTitle || 'پکیج سولار';
+              targetUser.solarCoachApprovedAt = new Date().toISOString();
+            } else {
+              targetUser.dedicatedCoachId = request.coachId;
+              targetUser.dedicatedCoachName = request.coachName;
+              targetUser.dedicatedCoachStatus = 'active';
+              targetUser.dedicatedCoachPackage = request.packageTitle || 'پکیج مربیگری اختصاصی';
+              targetUser.dedicatedCoachApprovedAt = new Date().toISOString();
+            }
           }
         }
   
@@ -196,9 +392,9 @@ export function adminCoachesRoutes({
           membershipTier: request.packageId === 'vip_coaching' ? 'private' : 'semi_private',
           planStatus: 'active',
           planExpiryDays: 30,
-          currentPlanName: `دوره اختصاصی ${coach?.name || 'مربی'}`,
-          split: 'Push / Pull / Legs (PPL)',
-          daysPerWeek: 4,
+          currentPlanName: isSolar ? `پکیج سولار ${coach?.name || 'مربی'}` : `دوره اختصاصی ${coach?.name || 'مربی'}`,
+          split: isSolar ? '—' : 'Push / Pull / Legs (PPL)',
+          daysPerWeek: isSolar ? 0 : 4,
           biometrics: request.biometrics || { weightKg: 75, bodyFatPct: 15, bmi: 23 },
           joinedAt: new Date().toISOString(),
         };
@@ -355,7 +551,11 @@ export function adminCoachesRoutes({
           if (ch.location !== undefined) coach.location = ch.location;
           if (ch.maxCapacity !== undefined) coach.maxCapacity = ch.maxCapacity;
           if (ch.experienceYears !== undefined) coach.experienceYears = ch.experienceYears;
+          if (ch.classesCount !== undefined) coach.classesCount = ch.classesCount;
+          if (ch.onlineTrainees !== undefined) coach.onlineTrainees = ch.onlineTrainees;
+          if (ch.virtualUsersCount !== undefined) coach.virtualUsersCount = ch.virtualUsersCount;
           if (ch.photoUrl !== undefined) coach.photoUrl = ch.photoUrl;
+          if (ch.cardPhotoUrl !== undefined) coach.cardPhotoUrl = ch.cardPhotoUrl;
           if (ch.bio !== undefined) coach.bio = ch.bio;
           if (ch.specialty !== undefined) coach.specialty = ch.specialty;
           if (ch.phone !== undefined) coach.phone = ch.phone;
@@ -377,8 +577,13 @@ export function adminCoachesRoutes({
           if (Array.isArray(ch.certificates)) coach.certificates = ch.certificates;
           if (Array.isArray(ch.gallery)) coach.gallery = ch.gallery;
           if (ch.aboutStructured && typeof ch.aboutStructured === 'object') coach.aboutStructured = ch.aboutStructured;
-          if (coach.status === 'pending') coach.status = 'verified';
-          coach.showInDedicatedSheet = true;
+          const wasPending = coach.status === 'pending';
+          if (wasPending) coach.status = 'verified';
+          if (ch.showInDedicatedSheet !== undefined) {
+            coach.showInDedicatedSheet = Boolean(ch.showInDedicatedSheet);
+          } else if (wasPending) {
+            coach.showInDedicatedSheet = true;
+          }
           coach.hasPendingUpdate = false;
           coach.updatedAt = new Date().toISOString();
           if (coach.userId && db.users) { const tu = db.users.find(u => u.id === coach.userId); if (tu) { tu.coachId = coach.id; tu.isCoach = true; if (tu.tier !== 'coach') tu.tier = 'coach'; if (ch.name) tu.name = coach.name; } }
@@ -396,6 +601,105 @@ export function adminCoachesRoutes({
   
       saveDb();
       json(res, 200, { ok: true, request, coach });
+    },
+
+    'GET /api/admin/coach-packages': async (req, res) => {
+      if (!requireAdmin(req, res)) return;
+      json(res, 200, { ok: true, config: db.coachPackageConfig || null });
+    },
+
+    'POST /api/admin/coach-packages/save': async (req, res) => {
+      const admin = requireAdmin(req, res); if (!admin) return;
+      const body = await readBody(req);
+      if (!body.config || typeof body.config !== 'object') {
+        return json(res, 400, { error: 'config object is required' });
+      }
+      db.coachPackageConfig = body.config;
+      saveDb();
+      audit(req, 'admin.coachPackages.save', { user: admin, msg: 'updated coach package tiers, pricing, and feature gating' });
+      json(res, 200, { ok: true, config: db.coachPackageConfig });
+    },
+
+    'POST /api/admin/coach/subscription': async (req, res) => {
+      const admin = requireAdmin(req, res); if (!admin) return;
+      const body = await readBody(req);
+      const coach = (db.coaches || []).find(c => c.id === body.coachId);
+      if (!coach) return json(res, 404, { error: 'Coach not found' });
+
+      const rawTier = (body.tier || 'pay_per_send').toLowerCase();
+      const tier = rawTier === 'pro' ? 'pro' : 'pay_per_send';
+      const days = Number(body.durationDays) || (tier === 'pro' ? 30 : 0);
+      const isPro = tier === 'pro';
+
+      const config = db.coachPackageConfig || {};
+      const proQuotaCfg = config.proQuota || { workoutPlans: 6, dietPlans: 2, supplementPlans: 2, questionnaires: 10, discountPct: 50 };
+
+      const existingSub = coach.subscription || {};
+      const previousEvents = Array.isArray(existingSub.events) ? existingSub.events : [];
+      const previousExpiresAt = existingSub.expiresAt || null;
+      const now = Date.now();
+      // A renewal stacked on a still-running plan starts where that plan ends; a fresh grant starts now.
+      const hadActivePro = existingSub.tier === 'pro' && Boolean(previousExpiresAt && new Date(previousExpiresAt).getTime() > now);
+      const baseExpiry = hadActivePro ? new Date(previousExpiresAt).getTime() : now;
+      const expiresAt = isPro ? new Date(baseExpiry + days * 86400000).toISOString() : null;
+      const cycle = body.cycle || (days >= 180 ? 'halfYear' : 'monthly');
+
+      coach.subscription = {
+        tier,
+        cycle: isPro ? cycle : 'none',
+        status: isPro ? 'active' : 'free',
+        startDate: existingSub.startDate || new Date().toISOString(),
+        periodStartedAt: isPro ? new Date(baseExpiry).toISOString() : (existingSub.periodStartedAt || null),
+        expiresAt,
+        updatedAt: new Date().toISOString(),
+        updatedByAdmin: admin.name,
+        quota: {
+          workoutPlans: { used: 0, max: proQuotaCfg.workoutPlans || 6 },
+          dietPlans: { used: 0, max: proQuotaCfg.dietPlans || 2 },
+          supplementPlans: { used: 0, max: proQuotaCfg.supplementPlans || 2 },
+          questionnaires: { used: 0, max: proQuotaCfg.questionnaires || 10 },
+          resetAt: expiresAt || new Date(now + 30 * 86400000).toISOString(),
+        },
+        invoices: existingSub.invoices || [],
+        sendsHistory: existingSub.sendsHistory || [],
+        events: [],
+      };
+
+      let invoiceId = null;
+      if (body.addInvoice) {
+        invoiceId = 'inv_adm_' + crypto.randomBytes(3).toString('hex');
+        coach.subscription.invoices.unshift({
+          id: invoiceId,
+          title: `تخصیص پلن ${isPro ? 'اشتراک PRO' : 'پرداخت به ازای ارسال'} توسط مدیریت`,
+          amount: 0,
+          date: new Date().toISOString().slice(0, 10),
+          status: 'paid',
+          refId: 'ADMIN-' + admin.name,
+        });
+      }
+
+      // The subscription's own history: grants, stacked renewals and the revoke that ends one.
+      coach.subscription.events = [
+        {
+          id: 'sev_' + crypto.randomBytes(3).toString('hex'),
+          type: isPro ? (hadActivePro ? 'renew' : 'grant') : 'revoke',
+          at: new Date().toISOString(),
+          tier,
+          cycle: coach.subscription.cycle,
+          days: isPro ? days : 0,
+          amount: 0,
+          by: admin.name,
+          source: 'admin',
+          expiresAt,
+          previousExpiresAt: isPro ? null : previousExpiresAt,
+          invoiceId,
+        },
+        ...previousEvents,
+      ].slice(0, 60);
+
+      saveDb();
+      audit(req, 'admin.coach.subscription', { user: admin, target: coach, msg: `tier=${tier}, days=${days}` });
+      json(res, 200, { ok: true, coachId: coach.id, subscription: coach.subscription });
     },
 
   };

@@ -40,7 +40,7 @@ export default function AccountHeaderCard({
         <div className="text-[16px] font-black text-[var(--label)]">
           {fullName || (isFa ? 'ورزشکار بیوپاد' : 'BioPad Athlete')}
         </div>
-        <div className="text-[12px] text-[var(--label-3)] font-mono mt-0.5" dir="ltr">
+        <div className={`text-[12px] mt-0.5 ${phone ? 'text-[var(--label-3)] font-mono' : 'text-[var(--label-3)]'}`} dir={phone ? 'ltr' : undefined}>
           {phone || (isFa ? 'شماره تماس ثبت نشده' : 'No phone set')}
         </div>
       </div>
@@ -76,27 +76,29 @@ export default function AccountHeaderCard({
           >
             <Icon name={isQuestionnaireComplete ? 'check' : 'sparkles'} style={{ fontSize: 13 }} />
           </div>
-          <div className="text-start min-w-0">
-            <div className="text-[12px] font-extrabold text-[var(--label)] leading-snug flex items-center gap-1.5 truncate">
-              <span>{isFa ? 'آنالیز ۱۷ مرحله‌ای فیتنس و فیزیولوژی' : '17-Step Body Analysis'}</span>
+          <div className="text-start min-w-0 flex-1">
+            <div className="text-[12px] font-extrabold text-[var(--label)] leading-snug truncate">
+              {isFa ? 'آنالیز جامع ۱۷ مرحله‌ای' : '17-Step Body Analysis'}
+            </div>
+            <div className="mt-1 flex items-center gap-1.5 min-w-0">
               <span
-                className={`text-[9.5px] font-black px-1.5 py-0.2 rounded-md ${
+                className={`shrink-0 text-[9.5px] font-black px-1.5 py-0.5 rounded-md whitespace-nowrap ${
                   isQuestionnaireComplete
                     ? 'bg-[#10B981]/20 text-emerald-700 dark:text-emerald-300'
                     : 'bg-amber-400 text-stone-950'
                 }`}
               >
                 {isQuestionnaireComplete
-                  ? (isFa ? '۱۰۰٪ تکمیل' : '100% Done')
-                  : (isFa ? `+۳۰٪ (${toPersianDigits(questionnaireStats.completedCount)} از ۱۷)` : `+30% (${questionnaireStats.completedCount}/17)`)}
+                  ? (isFa ? '۱۰۰٪' : '100%')
+                  : (isFa ? `+۳۰٪ · ${toPersianDigits(questionnaireStats.completedCount)}/۱۷` : `+30% · ${questionnaireStats.completedCount}/17`)}
               </span>
-            </div>
-            <div className="text-[10px] text-[var(--label-3)] leading-relaxed truncate">
-              {isQuestionnaireComplete
-                ? (isFa ? 'پرونده بیومتریک، عضلات، چالش‌ها، خواب و ریکاوری ثبت شده' : 'Biometrics, target muscles, sleep & recovery recorded')
-                : questionnaireStats.completedCount > 0
-                ? (isFa ? `${toPersianDigits(questionnaireStats.remainingCount)} سوال باقی‌مانده (ادامه از مرحله ${toPersianDigits(questionnaireStats.firstIncompleteStep + 1)})` : `${questionnaireStats.remainingCount} questions remaining (step ${questionnaireStats.firstIncompleteStep + 1})`)
-                : (isFa ? 'چالش‌ها، عضلات تمرکز، خواب، قد، وزن هدف و تجهیزات' : 'Challenges, muscle focus, sleep, target weight & equipment')}
+              <span className="text-[10px] text-[var(--label-3)] leading-relaxed truncate">
+                {isQuestionnaireComplete
+                  ? (isFa ? 'پرونده بیومتریک، عضلات، چالش‌ها، خواب و ریکاوری ثبت شده' : 'Biometrics, muscles, sleep & recovery recorded')
+                  : questionnaireStats.completedCount > 0
+                  ? (isFa ? `${toPersianDigits(questionnaireStats.remainingCount)} سوال باقی‌مانده (ادامه از مرحله ${toPersianDigits(questionnaireStats.firstIncompleteStep + 1)})` : `${questionnaireStats.remainingCount} questions remaining (step ${questionnaireStats.firstIncompleteStep + 1})`)
+                  : (isFa ? 'چالش‌ها، عضلات تمرکز، خواب، قد، وزن هدف و تجهیزات' : 'Challenges, muscle focus, sleep, target weight & equipment')}
+              </span>
             </div>
           </div>
         </div>

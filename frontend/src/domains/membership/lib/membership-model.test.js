@@ -85,6 +85,38 @@ describe('membership-model', () => {
     expect(formatCurrencyToman(1800000, false)).toContain('1,800,000 Tomans')
   })
 
+  it('generates weekly attendance with attached workouts list and ordinal labels', () => {
+    const S = {
+      workouts: [
+        { id: 'w1', d: '2026-10-02', name: 'تمرین سینه' },
+        { id: 'w2', d: '2026-10-04', name: 'تمرین پا' },
+        { id: 'w3', d: '2026-10-10', name: 'تمرین زیربغل' },
+      ],
+    }
+    const weeks = generateWeeklyAttendance(S, '2026-10-01', '2026-10-31')
+    expect(weeks).toHaveLength(4)
+    expect(weeks[0].ordinalLabel).toBe('هفته اول')
+    expect(weeks[0].count).toBe(2)
+    expect(weeks[0].workouts).toHaveLength(2)
+    expect(weeks[0].workouts[0].name).toBe('تمرین سینه')
+    expect(weeks[1].ordinalLabel).toBe('هفته دوم')
+    expect(weeks[1].count).toBe(1)
+    expect(weeks[1].workouts[0].name).toBe('تمرین زیربغل')
+    expect(weeks[2].count).toBe(0)
+    expect(weeks[2].workouts).toEqual([])
+  })
+
+  it('allows past workouts to count up to today when allowPastToToday is true', () => {
+    const S = {
+      workouts: [
+        { id: 'w-past', d: '2026-10-05' },
+        { id: 'w-today', d: '2026-11-20' },
+      ],
+    }
+    const attended = getAttendedWorkouts(S, '2026-10-01', '2026-11-01', { allowPastToToday: true })
+    expect(attended.map(w => w.id)).toEqual(['w-past', 'w-today'])
+  })
+
   it('calculates all-time membership tenure and stats across history', () => {
     const S = {
       workouts: [

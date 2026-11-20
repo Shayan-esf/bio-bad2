@@ -86,11 +86,11 @@ export async function copyShareSummaryCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#D1FAE5' : '#064E3B'
-    ctx.font = `900 ${16 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('بیوپاد • تراز متابولیک و کالری‌شمار', width - 26 * scale, 40 * scale)
 
     ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-    ctx.font = `500 ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `500 ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(dateFormatted, width - 26 * scale, 58 * scale)
 
     // Pill left
@@ -109,7 +109,7 @@ export async function copyShareSummaryCardImage({
     ctx.stroke()
 
     ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-    ctx.font = `bold ${10.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(`تکمیل: ${toFaNum(pct)}٪ ✦`, pillX + pillW / 2, pillY + 16.5 * scale)
 
     // Hero Calorie Lockup
@@ -128,19 +128,19 @@ export async function copyShareSummaryCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-    ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('انرژی دریافتی در مقابل بودجه متابولیک', width - 42 * scale, heroY + 28 * scale)
 
     ctx.fillStyle = isDark ? '#FFFFFF' : '#0F172A'
-    ctx.font = `900 ${36 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${36 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(`${toFaNum(eatenKcal)}`, width - 42 * scale, heroY + 68 * scale)
 
     ctx.fillStyle = isDark ? '#34D399' : '#059669'
-    ctx.font = `bold ${13 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${13 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(`از سقف ${toFaNum(targetKcal)} kcal`, width - 150 * scale, heroY + 65 * scale)
 
     ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-    ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(
       remaining > 0 ? `✓ ${toFaNum(remaining)} کیلوکالری مانده تا سقف بودجه` : '✓ هدف بودجه کالری با موفقیت تکمیل شد',
       width - 42 * scale,
@@ -159,7 +159,7 @@ export async function copyShareSummaryCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-    ctx.font = `bold ${10 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('✓ پایش هوشمند تراز انرژی و درشت‌مغذی‌ها', width - heroX, height - 18 * scale)
 
     ctx.direction = 'ltr'

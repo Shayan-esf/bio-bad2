@@ -296,7 +296,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
               }}
               title={isFa ? 'نمایش/بستن جزئیات حرکات' : 'Toggle exercise preview'}
             >
-              <Icon name="chevronRight" style={{ fontSize: 12 }} />
+              <Icon name="chevronLeft" style={{ fontSize: 12 }} />
             </span>
           </div>
         </div>

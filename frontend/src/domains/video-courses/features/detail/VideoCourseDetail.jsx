@@ -6,6 +6,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CourseHero from './CourseHero.jsx'
 import CourseCoach from './CourseCoach.jsx'
 import CourseSessions from './CourseSessions.jsx'
+import CourseAttachments from './CourseAttachments.jsx'
 import CourseFaq from './CourseFaq.jsx'
 import CoursePurchase from './CoursePurchase.jsx'
 import SessionPlayer from './SessionPlayer.jsx'
@@ -178,6 +179,16 @@ export default function VideoCourseDetail({ course, onChanged }) {
             onLocked={() => setPurchaseSignal(n => n + 1)}
           />
         </Reveal>
+
+        {Array.isArray(course.attachments) && course.attachments.length > 0 && (
+          <Reveal delay={0.07}>
+            <CourseAttachments
+              attachments={course.attachments}
+              accent={accent}
+              onLocked={() => setPurchaseSignal(n => n + 1)}
+            />
+          </Reveal>
+        )}
 
         {course.description && (
           <Reveal>

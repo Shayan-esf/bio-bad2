@@ -86,11 +86,11 @@ export default function ProgressPhotosShareDialog({
       // Top row
       ctx.direction = 'rtl'
       ctx.fillStyle = isDark ? '#FFFFFF' : '#14532D'
-      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText('بیوپاد • پایش بصری فیزیک بدنی', width - 28 * scale, 46 * scale)
 
       ctx.fillStyle = isDark ? '#86EFAC' : '#16A34A'
-      ctx.font = `500 ${10.5 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `500 ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText(dateFormatted, width - 28 * scale, 64 * scale)
 
       // Hero Center Card

@@ -101,9 +101,43 @@ test('Referral flow: code generation, signup referral, token earning, and redemp
   assert.equal(redeemRes.body.remainingTokens, 0);
   assert.equal(redeemRes.body.addedDays, 7);
 
+  // 4b. Another user registers without code and applies referral code via POST /api/referrals/apply
+  const reg2 = await h.request("/api/register/password", {
+    method: "POST",
+    body: { name: "AthleteTwo", password: "StrongPassword123!" }
+  });
+  assert.equal(reg2.status, 200);
+  const user2Id = reg2.body.user.id;
+
+  // Invalid code returns 404
+  const failApply = await h.request("/api/referrals/apply", {
+    uid: user2Id,
+    method: "POST",
+    body: { referralCode: "NONEXISTENT" }
+  });
+  assert.equal(failApply.status, 404);
+
+  // Valid apply succeeds
+  const okApply = await h.request("/api/referrals/apply", {
+    uid: user2Id,
+    method: "POST",
+    body: { referralCode: "REFTEST1" }
+  });
+  assert.equal(okApply.status, 200);
+  assert.equal(okApply.body.ok, true);
+  assert.equal(okApply.body.referralDiscountAvailable, true);
+
+  // Applying again fails
+  const dupApply = await h.request("/api/referrals/apply", {
+    uid: user2Id,
+    method: "POST",
+    body: { referralCode: "REFTEST1" }
+  });
+  assert.equal(dupApply.status, 400);
+
   // 5. Admin stats and leaderboard
   const adminRes = await h.request('/api/admin/referrals/stats', { uid: ADMIN_ID });
   assert.equal(adminRes.status, 200);
-  assert.equal(adminRes.body.totalReferrals, 1);
-  assert.ok(adminRes.body.topReferrers.some(r => r.userId === REFERRER_ID && r.invitedCount === 1));
+  assert.equal(adminRes.body.totalReferrals, 2);
+  assert.ok(adminRes.body.topReferrers.some(r => r.userId === REFERRER_ID && r.invitedCount === 2));
 });

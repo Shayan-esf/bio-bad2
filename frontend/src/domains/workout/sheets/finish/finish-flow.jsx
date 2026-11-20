@@ -17,6 +17,7 @@ import { backfillEnd, completeBackfill } from '@domains/workout/lib/history/back
 import { rebuildPrHistory } from '@domains/workout/lib/workout-date.js'
 import { stampWorkout } from '@domains/sync/lib/sync-merge.js'
 import { saveWorkoutEdits } from '@domains/workout/sheets/index.js'
+import { membershipOf, calculateMembershipStats } from '@domains/membership/index.js'
 import { FinishSummary } from './FinishSummary.jsx'
 
 const S = () => useStore.getState().S
@@ -274,6 +275,29 @@ export function doFinishWorkout() {
     refillAfter(s, w)
   })
   useStore.getState().autoBackupNow()
+
+  // Auto-deduct & notify if athlete holds an active gym membership with limited sessions
+  try {
+    const currentS = useStore.getState().S
+    const mem = membershipOf(currentS, false) || (currentS?.gymMembership ? membershipOf(currentS) : null)
+    if (mem && Number(mem.totalSessions) > 0) {
+      const memStats = calculateMembershipStats(currentS, mem, w.d || todayISO(), false)
+      if (memStats && !memStats.isUnlimited) {
+        const isFa = baseLang(getLang()) === 'fa'
+        const rem = memStats.remainingSessions
+        setTimeout(() => {
+          ui().toast(
+            isFa
+              ? `۱ جلسه از اشتراک باشگاه کسر شد (${toPersianDigits(rem)} جلسه باقی‌مانده)`
+              : `1 gym session used (${rem} sessions remaining)`
+          )
+        }, 600)
+      }
+    }
+  } catch (err) {
+    console.warn('[finish-flow] membership session check failed:', err)
+  }
+
   useUI.getState().stopRest()
   // A hold still counting (a plank left unchecked, then Finish early) goes with the workout, as
   // on Discard: its bar is app-wide and would chime over the summary, and its callback writes

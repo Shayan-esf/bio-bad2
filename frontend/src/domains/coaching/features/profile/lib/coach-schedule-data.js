@@ -1,3 +1,5 @@
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+
 export const DEFAULT_COACH_VENUES = [
   {
     id: 'main_hall',
@@ -22,20 +24,39 @@ export const DEFAULT_COACH_VENUES = [
   },
 ]
 
-export const TIME_SLOTS = [
-  { id: 't_06_07', start: '06:00', end: '07:00', startFa: '۰۶:۰۰', endFa: '۰۷:۰۰', period: 'morning' },
-  { id: 't_07_08', start: '07:00', end: '08:00', startFa: '۰۷:۰۰', endFa: '۰۸:۰۰', period: 'morning' },
-  { id: 't_08_09', start: '08:00', end: '09:00', startFa: '۰۸:۰۰', endFa: '۰۹:۰۰', period: 'morning' },
-  { id: 't_09_10', start: '09:00', end: '10:00', startFa: '۰۹:۰۰', endFa: '۱۰:۰۰', period: 'morning' },
-  { id: 't_10_11', start: '10:00', end: '11:00', startFa: '۱۰:۰۰', endFa: '۱۱:۰۰', period: 'morning' },
-  { id: 't_16_17', start: '16:00', end: '17:00', startFa: '۱۶:۰۰', endFa: '۱۷:۰۰', period: 'evening' },
-  { id: 't_17_18', start: '17:00', end: '18:00', startFa: '۱۷:۰۰', endFa: '۱۸:۰۰', period: 'evening' },
-  { id: 't_18_19', start: '18:00', end: '19:00', startFa: '۱۸:۰۰', endFa: '۱۹:۰۰', period: 'evening' },
-  { id: 't_19_20', start: '19:00', end: '20:00', startFa: '۱۹:۰۰', endFa: '۲۰:۰۰', period: 'evening' },
-  { id: 't_20_21', start: '20:00', end: '21:00', startFa: '۲۰:۰۰', endFa: '۲۱:۰۰', period: 'night' },
+export const ALL_STANDARD_TIME_SLOTS = [
+  { id: 't_06_07', start: '06:00', end: '07:00', startFa: '۰۶:۰۰', endFa: '۰۷:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_07_08', start: '07:00', end: '08:00', startFa: '۰۷:۰۰', endFa: '۰۸:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_08_09', start: '08:00', end: '09:00', startFa: '۰۸:۰۰', endFa: '۰۹:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_09_10', start: '09:00', end: '10:00', startFa: '۰۹:۰۰', endFa: '۱۰:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_10_11', start: '10:00', end: '11:00', startFa: '۱۰:۰۰', endFa: '۱۱:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_11_12', start: '11:00', end: '12:00', startFa: '۱۱:۰۰', endFa: '۱۲:۰۰', period: 'noon', periodLabel: 'ظهر' },
+  { id: 't_12_13', start: '12:00', end: '13:00', startFa: '۱۲:۰۰', endFa: '۱۳:۰۰', period: 'noon', periodLabel: 'ظهر' },
+  { id: 't_13_14', start: '13:00', end: '14:00', startFa: '۱۳:۰۰', endFa: '۱۴:۰۰', period: 'afternoon', periodLabel: 'عصر' },
+  { id: 't_14_15', start: '14:00', end: '15:00', startFa: '۱۴:۰۰', endFa: '۱۵:۰۰', period: 'afternoon', periodLabel: 'عصر' },
+  { id: 't_15_16', start: '15:00', end: '16:00', startFa: '۱۵:۰۰', endFa: '۱۶:۰۰', period: 'afternoon', periodLabel: 'عصر' },
+  { id: 't_16_17', start: '16:00', end: '17:00', startFa: '۱۶:۰۰', endFa: '۱۷:۰۰', period: 'evening', periodLabel: 'عصر' },
+  { id: 't_17_18', start: '17:00', end: '18:00', startFa: '۱۷:۰۰', endFa: '۱۸:۰۰', period: 'evening', periodLabel: 'عصر' },
+  { id: 't_18_19', start: '18:00', end: '19:00', startFa: '۱۸:۰۰', endFa: '۱۹:۰۰', period: 'evening', periodLabel: 'عصر' },
+  { id: 't_19_20', start: '19:00', end: '20:00', startFa: '۱۹:۰۰', endFa: '۲۰:۰۰', period: 'evening', periodLabel: 'عصر' },
+  { id: 't_20_21', start: '20:00', end: '21:00', startFa: '۲۰:۰۰', endFa: '۲۱:۰۰', period: 'night', periodLabel: 'شب' },
+  { id: 't_21_22', start: '21:00', end: '22:00', startFa: '۲۱:۰۰', endFa: '۲۲:۰۰', period: 'night', periodLabel: 'شب' },
 ]
 
-export const DAY_GROUPS = [
+export const TIME_SLOTS = [
+  { id: 't_06_07', start: '06:00', end: '07:00', startFa: '۰۶:۰۰', endFa: '۰۷:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_07_08', start: '07:00', end: '08:00', startFa: '۰۷:۰۰', endFa: '۰۸:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_08_09', start: '08:00', end: '09:00', startFa: '۰۸:۰۰', endFa: '۰۹:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_09_10', start: '09:00', end: '10:00', startFa: '۰۹:۰۰', endFa: '۱۰:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_10_11', start: '10:00', end: '11:00', startFa: '۱۰:۰۰', endFa: '۱۱:۰۰', period: 'morning', periodLabel: 'صبح' },
+  { id: 't_16_17', start: '16:00', end: '17:00', startFa: '۱۶:۰۰', endFa: '۱۷:۰۰', period: 'evening', periodLabel: 'عصر' },
+  { id: 't_17_18', start: '17:00', end: '18:00', startFa: '۱۷:۰۰', endFa: '۱۸:۰۰', period: 'evening', periodLabel: 'عصر' },
+  { id: 't_18_19', start: '18:00', end: '19:00', startFa: '۱۸:۰۰', endFa: '۱۹:۰۰', period: 'evening', periodLabel: 'عصر' },
+  { id: 't_19_20', start: '19:00', end: '20:00', startFa: '۱۹:۰۰', endFa: '۲۰:۰۰', period: 'evening', periodLabel: 'عصر' },
+  { id: 't_20_21', start: '20:00', end: '21:00', startFa: '۲۰:۰۰', endFa: '۲۱:۰۰', period: 'night', periodLabel: 'شب' },
+]
+
+export const ALL_DAY_GROUPS = [
   {
     id: 'even',
     label: 'روزهای زوج (ش/د/چ)',
@@ -67,13 +88,113 @@ export const DAY_GROUPS = [
     headerText: 'پنج‌شنبه‌ها',
     subHeader: 'ورکشاپ و رکوردگیری',
   },
+  {
+    id: 'fri',
+    label: 'جمعه‌ها',
+    shortLabel: 'جمعه‌ها',
+    daysDesc: 'جمعه (سانس‌های ویژه و استراحت)',
+    badge: 'تعطیلات',
+    colorTone: 'rose',
+    dotClass: 'bg-rose-400',
+    headerText: 'جمعه‌ها',
+    subHeader: 'سانس ویژه و استراحت',
+  },
 ]
+
+export const DAY_GROUPS = ALL_DAY_GROUPS.slice(0, 3)
+
+export const PERSIAN_WEEK_DAYS = [
+  { id: 'sat', name: 'شنبه', group: 'even', groupLabel: 'روزهای زوج' },
+  { id: 'sun', name: 'یکشنبه', group: 'odd', groupLabel: 'روزهای فرد' },
+  { id: 'mon', name: 'دوشنبه', group: 'even', groupLabel: 'روزهای زوج' },
+  { id: 'tue', name: 'سه‌شنبه', group: 'odd', groupLabel: 'روزهای فرد' },
+  { id: 'wed', name: 'چهارشنبه', group: 'even', groupLabel: 'روزهای زوج' },
+  { id: 'thu', name: 'پنج‌شنبه', group: 'thu', groupLabel: 'آخر هفته' },
+  { id: 'fri', name: 'جمعه', group: 'fri', groupLabel: 'تعطیلات' },
+]
+
+export const DEFAULT_DAILY_SCHEDULE = {
+  sat: { active: true, start: '07:00', end: '21:00', hasBreak: true, breakStart: '13:00', breakEnd: '15:00' },
+  sun: { active: true, start: '07:00', end: '21:00', hasBreak: true, breakStart: '13:00', breakEnd: '15:00' },
+  mon: { active: true, start: '07:00', end: '21:00', hasBreak: true, breakStart: '13:00', breakEnd: '15:00' },
+  tue: { active: true, start: '07:00', end: '21:00', hasBreak: true, breakStart: '13:00', breakEnd: '15:00' },
+  wed: { active: true, start: '07:00', end: '21:00', hasBreak: true, breakStart: '13:00', breakEnd: '15:00' },
+  thu: { active: true, start: '08:00', end: '18:00', hasBreak: false, breakStart: '13:00', breakEnd: '14:00' },
+  fri: { active: false, start: '09:00', end: '14:00', hasBreak: false, breakStart: '', breakEnd: '' },
+}
+
+export const DEFAULT_BOOKING_RULES = {
+  minNoticeHours: 12,
+  autoConfirm: true,
+  defaultPublicCapacity: 12,
+  defaultSemiCapacity: 6,
+  publicNote: '',
+}
+
+export const DEFAULT_SCHEDULE_SETTINGS = {
+  startHour: '06:00',
+  endHour: '21:00',
+  shiftPreset: 'all', // 'all' | 'morning' | 'evening' | 'split' | 'custom'
+  activeDayGroupIds: ['even', 'odd', 'thu'],
+  hideEmptySlots: false,
+  dailySchedule: DEFAULT_DAILY_SCHEDULE,
+  bookingRules: DEFAULT_BOOKING_RULES,
+  activeVenueIds: ['main_hall', 'functional_box', 'vip_studio'],
+}
+
+/**
+ * Filter and resolve active time slots based on working hours settings + injected ad-hoc slots
+ */
+export function resolveActiveTimeSlots(settings = DEFAULT_SCHEDULE_SETTINGS, customSlots = []) {
+  const { shiftPreset = 'all', startHour = '06:00', endHour = '21:00' } = settings
+
+  let baseSlots = ALL_STANDARD_TIME_SLOTS
+
+  if (shiftPreset === 'morning') {
+    baseSlots = ALL_STANDARD_TIME_SLOTS.filter(s => s.start >= '06:00' && s.end <= '14:00')
+  } else if (shiftPreset === 'evening') {
+    baseSlots = ALL_STANDARD_TIME_SLOTS.filter(s => s.start >= '15:00' && s.end <= '22:00')
+  } else if (shiftPreset === 'custom') {
+    baseSlots = ALL_STANDARD_TIME_SLOTS.filter(s => s.start >= startHour && s.end <= endHour)
+  } else {
+    // 'all'
+    baseSlots = ALL_STANDARD_TIME_SLOTS.filter(s => s.start >= startHour && s.start <= endHour)
+  }
+
+  // Ensure any custom ad-hoc slots with non-standard hours are dynamically merged into the slot timeline
+  const slotMap = new Map()
+  baseSlots.forEach(s => slotMap.set(s.id, { ...s }))
+
+  if (Array.isArray(customSlots)) {
+    customSlots.forEach(cs => {
+      if (cs.slotId && !slotMap.has(cs.slotId)) {
+        slotMap.set(cs.slotId, {
+          id: cs.slotId,
+          start: cs.start || '12:00',
+          end: cs.end || '13:00',
+          startFa: toPersianDigits(cs.start || '12:00'),
+          endFa: toPersianDigits(cs.end || '13:00'),
+          period: 'adhoc',
+          periodLabel: 'خارج از برنامه',
+          isAdhocSlot: true,
+        })
+      }
+    })
+  }
+
+  return Array.from(slotMap.values()).sort((a, b) => a.start.localeCompare(b.start))
+}
 
 /**
  * Builds schedule matrix exclusively for THIS coach.
  * Every class card belongs to this coach. No other coaches.
  */
-export function buildCoachWeeklySchedule(coach = {}, existingClasses = []) {
+export function buildCoachWeeklySchedule(
+  coach = {},
+  existingClasses = [],
+  customSlots = [],
+  settings = DEFAULT_SCHEDULE_SETTINGS
+) {
   const coachName = coach?.name || 'مربی تخصصی'
   const coachAvatar = coach?.photoUrl || ''
   const category = coach?.category || 'crossfit'
@@ -134,11 +255,15 @@ export function buildCoachWeeklySchedule(coach = {}, existingClasses = []) {
     ['thu', 't_16_17', 'public', 'functional_box', 'B1'],
   ]
 
+  const activeTimeSlots = resolveActiveTimeSlots(settings, customSlots)
+  const activeDayGroupIds = settings.activeDayGroupIds || ['even', 'odd', 'thu']
+  const activeDayGroups = ALL_DAY_GROUPS.filter(dg => activeDayGroupIds.includes(dg.id))
+
   const scheduleByCell = {}
 
   DEFAULT_COACH_VENUES.forEach(venue => {
-    DAY_GROUPS.forEach(dayGroup => {
-      TIME_SLOTS.forEach(slot => {
+    ALL_DAY_GROUPS.forEach(dayGroup => {
+      ALL_STANDARD_TIME_SLOTS.forEach(slot => {
         const cellKey = `${venue.id}_${dayGroup.id}_${slot.id}`
 
         // Find if this coach has a configured class for this slot & day
@@ -198,13 +323,10 @@ export function buildCoachWeeklySchedule(coach = {}, existingClasses = []) {
   // Overlay any real classes passed from gymClasses / inPersonClasses
   if (Array.isArray(existingClasses) && existingClasses.length > 0) {
     existingClasses.forEach(cls => {
-      // If matching days/time can be determined, ensure it's in the schedule
       const title = cls.title || 'کلاس حضوری'
-      const time = cls.time || '۰۸:۰۰ الی ۰۹:۳۰'
       const capacity = Number(cls.capacity) || 10
       const booked = Number(cls.booked) || 0
 
-      // Put into first venue morning slot if needed
       const customKey = `main_hall_even_t_08_09`
       if (scheduleByCell[customKey]) {
         scheduleByCell[customKey][0] = {
@@ -220,10 +342,69 @@ export function buildCoachWeeklySchedule(coach = {}, existingClasses = []) {
     })
   }
 
+  // Merge Ad-Hoc / Custom Slots added by coach
+  if (Array.isArray(customSlots) && customSlots.length > 0) {
+    customSlots.forEach(cs => {
+      const venueId = cs.venueId || 'main_hall'
+      const dayGroupId = cs.dayGroupId || 'even'
+      const slotId = cs.slotId || `t_${cs.start?.replace(':', '_') || 'custom'}`
+      const cellKey = `${venueId}_${dayGroupId}_${slotId}`
+
+      const venueObj = DEFAULT_COACH_VENUES.find(v => v.id === venueId) || DEFAULT_COACH_VENUES[0]
+      const dayObj = ALL_DAY_GROUPS.find(d => d.id === dayGroupId) || ALL_DAY_GROUPS[0]
+
+      const isBreak = cs.type === 'break'
+      const isConsultation = cs.type === 'consultation'
+      const isVip = cs.type === 'vip'
+
+      const customItem = {
+        id: cs.id || `adhoc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title: cs.title || (isBreak ? 'وقت استراحت مربی' : isConsultation ? 'مشاوره و ارزیابی اختصاصی' : 'سانس فوق‌العاده'),
+        discipline: cs.discipline || (isBreak ? 'BREAK' : isConsultation ? 'BIO-ANALYSIS' : isVip ? 'VIP 1-ON-1' : 'SPECIAL'),
+        coachName: coachName,
+        coachAvatar: coachAvatar,
+        isPrimaryCoach: true,
+        type: cs.type || 'adhoc',
+        typeLabel: cs.typeLabel || (isBreak ? 'زمان استراحت' : isConsultation ? 'مشاوره و ارزیابی' : isVip ? 'خصوصی ۱ به ۱' : 'خارج از برنامه'),
+        box: cs.box || (isVip ? 'VIP' : 'B1'),
+        boxLabel: cs.boxLabel || (isVip ? 'سالن VIP' : 'باکس ۱'),
+        capacity: cs.capacity || (isVip || isConsultation ? 1 : 8),
+        booked: cs.booked || (isBreak ? 1 : 1),
+        freeSeats: cs.freeSeats !== undefined ? cs.freeSeats : (isVip || isBreak ? 0 : 4),
+        isFull: cs.isFull !== undefined ? cs.isFull : (isBreak || isVip),
+        price: cs.price || 0,
+        time: (cs.start && cs.end) ? `${cs.start} تا ${cs.end}` : 'سانس خارج از برنامه',
+        days: dayObj.daysDesc,
+        branchName: venueObj.name,
+        notes: cs.notes || '',
+        isAdhoc: true,
+      }
+
+      if (!scheduleByCell[cellKey]) {
+        scheduleByCell[cellKey] = []
+      }
+      // Insert or append
+      scheduleByCell[cellKey] = [customItem, ...scheduleByCell[cellKey].filter(x => x.id !== customItem.id)]
+    })
+  }
+
+  // Filter slots if hideEmptySlots is enabled
+  let finalTimeSlots = activeTimeSlots
+  if (settings.hideEmptySlots) {
+    finalTimeSlots = activeTimeSlots.filter(slot => {
+      return DEFAULT_COACH_VENUES.some(v => {
+        return activeDayGroups.some(d => {
+          const key = `${v.id}_${d.id}_${slot.id}`
+          return (scheduleByCell[key] || []).length > 0
+        })
+      })
+    })
+  }
+
   return {
     branches: DEFAULT_COACH_VENUES,
-    timeSlots: TIME_SLOTS,
-    dayGroups: DAY_GROUPS,
+    timeSlots: finalTimeSlots,
+    dayGroups: activeDayGroups,
     scheduleByCell,
   }
 }

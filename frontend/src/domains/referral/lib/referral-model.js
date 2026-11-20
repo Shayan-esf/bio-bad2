@@ -114,19 +114,30 @@ export function buildShareMessage(referralCode, isFa = true) {
 
 let memoryReferralCode = ''
 
+// The code an invitation link carries, from `?ref=…` (how buildReferralUrl writes it) or from the
+// same query inside the hash router's fragment (`#/welcome?ref=…`), which `location.search` cannot see.
+function refFromLocation() {
+  if (typeof window === 'undefined') return ''
+  const hash = window.location?.hash || ''
+  const parts = [window.location?.search || '', hash.includes('?') ? hash.slice(hash.indexOf('?')) : '']
+  for (const part of parts) {
+    if (!part) continue
+    const params = new URLSearchParams(part)
+    const ref = params.get('ref') || params.get('referral')
+    if (ref && /^[a-zA-Z0-9_-]+$/.test(ref.trim())) return ref.trim().toUpperCase()
+  }
+  return ''
+}
+
 /**
  * Detects referral code from URL search params (?ref=... or ?referral=...) or returns cached code
  */
 export function getSavedReferralCode() {
   try {
-    if (typeof window !== 'undefined' && window.location?.search) {
-      const params = new URLSearchParams(window.location.search)
-      const ref = params.get('ref') || params.get('referral')
-      if (ref && /^[a-zA-Z0-9_-]+$/.test(ref.trim())) {
-        const clean = ref.trim().toUpperCase()
-        saveReferralCode(clean)
-        return clean
-      }
+    const fromUrl = refFromLocation()
+    if (fromUrl) {
+      saveReferralCode(fromUrl)
+      return fromUrl
     }
     if (typeof sessionStorage !== 'undefined') {
       const saved = sessionStorage.getItem('opengym_referral_code')

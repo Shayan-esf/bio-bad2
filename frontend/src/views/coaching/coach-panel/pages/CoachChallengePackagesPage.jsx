@@ -130,6 +130,12 @@ function CoachPackageCard({ item, onEdit, onWithdraw, onDuplicate, onOpenCatalog
             <Icon name="timer" size={11} />
             {fa(item.sessionMinutes || 0)} دقیقه
           </span>
+          {item.program?.days?.length > 0 && (
+            <span className={metaChipClass}>
+              <Icon name="list" size={11} />
+              {fa(item.program.days.length)} روز برنامه
+            </span>
+          )}
           {item.gif && (
             <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-500/12 px-2 py-0.5 text-[10px] font-black text-amber-700 dark:text-amber-300">
               <Icon name="video" size={11} />
@@ -245,6 +251,12 @@ function ReadyPackageCard({ item, onUse, onOpenCatalog }) {
             <Icon name="timer" size={11} />
             {fa(item.sessionMinutes || 0)} دقیقه
           </span>
+          {item.program?.days?.length > 0 && (
+            <span className={metaChipClass}>
+              <Icon name="list" size={11} />
+              {fa(item.program.days.length)} روز برنامه
+            </span>
+          )}
           {item.level && (
             <span className={metaChipClass}>
               <Icon name="target" size={11} />

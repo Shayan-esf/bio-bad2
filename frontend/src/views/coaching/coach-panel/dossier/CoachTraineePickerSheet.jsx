@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import SheetShell from '@domains/coaching/components/ui/SheetShell.jsx'
+import { CharacterAvatar } from '@domains/companion/index.js'
 
 export default function CoachTraineePickerSheet({ trainees = [], selectedId, onSelect, close }) {
   const [query, setQuery] = useState('')
@@ -32,6 +33,8 @@ export default function CoachTraineePickerSheet({ trainees = [], selectedId, onS
       <div className="mt-2 flex flex-col gap-1">
         {filtered.map(trainee => {
           const isActive = trainee.id === selectedId
+          const photo = trainee.photoUrl || trainee.avatarUrl || trainee.photo || (typeof trainee.avatar === 'string' && (trainee.avatar.startsWith('data:') || trainee.avatar.includes('/') || trainee.avatar.startsWith('http')) ? trainee.avatar : null)
+          const avatarId = trainee.avatarId || (!photo && typeof trainee.avatar === 'string' && !trainee.avatar.includes('/') ? trainee.avatar : null)
           return (
             <button
               key={trainee.id}
@@ -42,8 +45,14 @@ export default function CoachTraineePickerSheet({ trainees = [], selectedId, onS
               }}
               className={`dossier-sheet-row${isActive ? ' is-active' : ''}`}
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[11px] font-black text-[var(--label-2)]">
-                {trainee.initials || 'ش'}
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[11px] font-black text-[var(--label-2)] overflow-hidden">
+                {photo ? (
+                  <img src={photo} alt={trainee.name} className="w-full h-full object-cover" />
+                ) : avatarId ? (
+                  <CharacterAvatar id={avatarId} size={32} ring={false} />
+                ) : (
+                  trainee.initials || 'ش'
+                )}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{trainee.name}</span>

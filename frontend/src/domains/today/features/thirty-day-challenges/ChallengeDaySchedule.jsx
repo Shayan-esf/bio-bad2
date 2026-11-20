@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelect, durationDays = 30 }) {
+export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelect, durationDays = 30, restDays = null }) {
   const itemRefs = useRef({})
   const week = Math.ceil(selectedDay / 7)
   const totalDays = Math.min(120, Math.max(1, Number(durationDays) || 30))
@@ -43,7 +43,7 @@ export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelec
         style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
       >
         {days.map(d => {
-          const isRest = d % 7 === 0
+          const isRest = restDays ? restDays.has(d) : d % 7 === 0
           const isCurrent = d === selectedDay
           return (
             <button

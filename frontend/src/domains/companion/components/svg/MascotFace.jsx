@@ -54,7 +54,7 @@ export default function MascotFace({ pose, palette, isFemale, isMonster, isThink
                 <g filter="url(#compCardShadow)">
                   <rect x="96" y="174" width="128" height="70" rx="16" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="2" />
                   <rect x="100" y="178" width="120" height="62" rx="12" fill="#FAFAFA" stroke="#F1F5F9" strokeWidth="1" />
-                  <text x="160" y="216" textAnchor="middle" fill="#0F172A" fontWeight="900" fontSize="26" fontFamily="'IRANYekanX', 'IRANYekan', 'Vazirmatn', Tahoma, sans-serif" direction="rtl">
+                  <text x="160" y="216" textAnchor="middle" fill="#0F172A" fontWeight="900" fontSize="26" fontFamily="'IRANYekanXFaNum', 'IRANYekanX', 'IRANYekan', sans-serif" direction="rtl">
                     {name || 'فندق'}
                   </text>
                 </g>

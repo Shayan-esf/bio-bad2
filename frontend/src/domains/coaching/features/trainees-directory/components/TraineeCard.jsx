@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { Button } from '@shared/ui/controls.jsx'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
+import { CharacterAvatar } from '@domains/companion/index.js'
 
 const fa = toPersianDigits
 
@@ -55,6 +57,10 @@ export default function TraineeCard({
     tierLabel,
   ].filter(Boolean)
 
+  const [photoBroken, setPhotoBroken] = useState(false)
+  const photo = !photoBroken && (trainee.photoUrl || trainee.avatarUrl || trainee.photo || trainee.image || (typeof trainee.avatar === 'string' && (trainee.avatar.startsWith('data:') || trainee.avatar.includes('/') || trainee.avatar.startsWith('http')) ? trainee.avatar : null))
+  const avatarId = trainee.avatarId || (!photo && typeof trainee.avatar === 'string' && !trainee.avatar.includes('/') ? trainee.avatar : null)
+
   return (
     <article
       className="trainee-card group cursor-pointer transition-colors"
@@ -72,8 +78,19 @@ export default function TraineeCard({
       }}
     >
       <div className="trainee-card__top">
-        <div className="trainee-card__avatar" aria-hidden="true">
-          {trainee.initials}
+        <div className="trainee-card__avatar overflow-hidden" aria-hidden="true">
+          {photo ? (
+            <img
+              src={photo}
+              alt={trainee.name}
+              className="w-full h-full object-cover"
+              onError={() => setPhotoBroken(true)}
+            />
+          ) : avatarId ? (
+            <CharacterAvatar id={avatarId} size={40} ring={false} />
+          ) : (
+            trainee.initials
+          )}
         </div>
 
         <div className="trainee-card__identity">

@@ -57,6 +57,31 @@ function classRemaining(cls) {
   return Math.max(total - done, 0)
 }
 
+// The Today door reads the same priorities as the panel dashboard, but only the headline of each:
+// one line per trainee, most pressing kind first, so a coach sees WHO needs them before opening.
+export function coachEntryAlerts(lists = {}, pendingRequestsCount = 0) {
+  const { atRisk = [], pendingCheckins = [], expiringPlans = [] } = lists
+  const seen = new Set()
+  const alerts = []
+  const push = (trainee, kind, detail) => {
+    if (!trainee?.id || seen.has(trainee.id)) return
+    seen.add(trainee.id)
+    alerts.push({ id: `${kind}:${trainee.id}`, kind, name: trainee.name || '', ...detail })
+  }
+  for (const t of atRisk) push(t, 'risk', { days: Number(t.daysSinceLastSession) || 0 })
+  for (const t of pendingCheckins) push(t, 'checkin', {})
+  for (const t of expiringPlans) {
+    push(t, 'expiry', {
+      days: t.planExpiryDays,
+      renewal: t.planStatus === 'needs_renewal',
+      lowSessions: sessionsRemaining(t) <= 2,
+    })
+  }
+  const requests = Number(pendingRequestsCount) || 0
+  if (requests > 0) alerts.push({ id: 'requests', kind: 'requests', count: requests })
+  return alerts
+}
+
 export function summarizeCoachOverview({
   trainees = [],
   classes = [],

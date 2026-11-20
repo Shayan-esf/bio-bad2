@@ -25,6 +25,8 @@ describe('coach panel navigation metadata', () => {
       'students',
       'classes',
       'requests',
+      'gym',
+      'shop',
       'challenge_studio',
       'video_studio',
       'workout_bank',
@@ -32,6 +34,7 @@ describe('coach panel navigation metadata', () => {
       'supplement_bank',
       'bundles_compare',
       'dossier',
+      'solar',
     ])
     expect(PRIMARY_PAGES).toEqual(['overview', 'students', 'classes', 'requests'])
   })

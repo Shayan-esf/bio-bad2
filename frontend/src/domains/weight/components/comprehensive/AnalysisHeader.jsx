@@ -28,20 +28,9 @@ export function AnalysisHeader({
     <header className="shrink-0 pb-2.5 border-b border-black/5 dark:border-white/10 mb-2 space-y-2">
       {/* Top Control Bar */}
       <div className="flex items-center justify-between gap-1.5 sm:gap-2">
-        {/* Chevron Nav on Right (Start in RTL) - Explicit LTR with clean directional arrows */}
-        <div className="flex items-center gap-1" dir="ltr">
-             {/* Right Button (>): always NEXT / مرحله بعد */}
-          <button
-            type="button"
-            disabled={isLastStep}
-            onClick={handleNext}
-            aria-label="مرحله بعد"
-            title="مرحله بعد"
-            className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-3)] active:scale-90 disabled:opacity-25 disabled:pointer-events-none cursor-pointer transition-all shadow-2xs"
-          >
-            <Icon name="chevronRight" className="w-3.5 h-3.5" />
-          </button>
-          {/* Left Button (<): always PREVIOUS / مرحله قبل */}
+        {/* Chevron Nav on Right (Start in RTL): Right arrow (>) = Previous, Left arrow (<) = Next */}
+        <div className="flex items-center gap-1">
+          {/* Previous Button (>): مرحله قبل */}
           <button
             type="button"
             disabled={isFirstStep}
@@ -50,9 +39,19 @@ export function AnalysisHeader({
             title="مرحله قبل"
             className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-3)] active:scale-90 disabled:opacity-25 disabled:pointer-events-none cursor-pointer transition-all shadow-2xs"
           >
+            <Icon name="chevronRight" className="w-3.5 h-3.5" />
+          </button>
+          {/* Next Button (<): مرحله بعد */}
+          <button
+            type="button"
+            disabled={isLastStep}
+            onClick={handleNext}
+            aria-label="مرحله بعد"
+            title="مرحله بعد"
+            className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-3)] active:scale-90 disabled:opacity-25 disabled:pointer-events-none cursor-pointer transition-all shadow-2xs"
+          >
             <Icon name="chevronLeft" className="w-3.5 h-3.5" />
           </button>
-
         </div>
 
         {/* Mode Switcher Pill: سریع (۷ مرحله) vs جامع (۱۷ مرحله) */}
@@ -99,37 +98,19 @@ export function AnalysisHeader({
           </button>
         </div>
 
-        {/* Right Section in RTL: Step Badge & Close */}
-        <div className="flex items-center gap-1 sm:gap-1.5">
-          {/* Step Counter Badge with restart button */}
-          <button
-            type="button"
-            onClick={handleResetToStart}
-            title={currentStepNum > 1 ? 'ویرایش از ابتدا (شروع از مرحله ۱)' : 'مرحله فعلی'}
-            className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-sky-600 to-[#0284C7] hover:from-sky-700 hover:to-blue-600 active:scale-95 text-white font-black text-[12px] shadow-xs tabular-nums tracking-wide flex items-center justify-center gap-1 cursor-pointer transition-all"
-          >
-            <span dir="ltr">
-              {currentStepNum} / {TOTAL_STEPS}
-            </span>
-            {currentStepNum > 1 && (
-              <Icon name="refresh" className="w-2.5 h-2.5 opacity-80" />
-            )}
-          </button>
-
-          {/* Close Button on Left (End in RTL) */}
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="بستن"
-            title="بستن"
-            className="w-8 h-8 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-3)] active:scale-90 flex items-center justify-center cursor-pointer transition-all shadow-2xs"
-          >
-            <Icon name="xmark" className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        {/* Close Button on Left (End in RTL) */}
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="بستن"
+          title="بستن"
+          className="w-8 h-8 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-3)] active:scale-90 flex items-center justify-center cursor-pointer transition-all shadow-2xs"
+        >
+          <Icon name="xmark" className="w-3.5 h-3.5" />
+        </button>
       </div>
 
-      {/* Step Context Banner: Current Step Title, Category & Progress % */}
+      {/* Step Context Banner: Current Step Title, Category & Combined Step/Progress Badge */}
       <div className="flex items-center justify-between gap-2 px-1 py-0.5">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-7 h-7 rounded-xl bg-[#0284C7]/10 dark:bg-sky-500/15 text-[#0284C7] dark:text-sky-400 flex items-center justify-center shrink-0 border border-[#0284C7]/20">
@@ -147,10 +128,17 @@ export function AnalysisHeader({
           </div>
         </div>
 
-        <div className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/10 text-[#0284C7] dark:text-sky-400 text-[11px] font-black tabular-nums">
+        {/* Combined Step Number & Progress % */}
+        <button
+          type="button"
+          onClick={handleResetToStart}
+          title={currentStepNum > 1 ? 'ویرایش از ابتدا (شروع از مرحله ۱)' : 'مرحله فعلی'}
+          className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-500/10 hover:bg-sky-500/15 active:scale-95 text-[#0284C7] dark:text-sky-400 text-[11px] font-black tabular-nums transition-all cursor-pointer"
+        >
+          <span>مرحله {toPersianDigits(currentStepNum)} از {toPersianDigits(TOTAL_STEPS)}</span>
+          <span className="opacity-30">•</span>
           <span>{toPersianDigits(progressPercent)}٪</span>
-          <span className="text-[9.5px] font-normal text-[var(--label-3)]">پیشرفت</span>
-        </div>
+        </button>
       </div>
 
       {/* Interactive Segmented Step Track for Quick Jumping */}

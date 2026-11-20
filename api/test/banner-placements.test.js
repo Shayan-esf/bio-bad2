@@ -52,6 +52,7 @@ test('every page keeps its own banner placement', async t => {
   assert.equal((await h.public('/api/plan-banners')).body.banners, null);
   assert.equal((await h.public('/api/plan-banners?placement=coaches')).body.banners, null);
   assert.equal((await h.public('/api/plan-banners?placement=catalog')).body.banners, null);
+  assert.equal((await h.public('/api/plan-banners?placement=diet')).body.banners, null);
 
   let r = await h.post('/api/admin/plan-banners/save', {
     placement: 'coaches',
@@ -103,4 +104,21 @@ test('every page keeps its own banner placement', async t => {
     (await h.get('/api/admin/plan-banners?placement=coaches')).body.banners.slides.length,
     1
   );
+
+  // The diet page keeps its own placement, and the audience ticks that decide who sees it.
+  r = await h.post('/api/admin/plan-banners/save', {
+    placement: 'diet',
+    audience: { noPlan: true, hasPlan: false, coachPrescribed: true },
+    slides: [{ id: 'diet_1', title: 'رژیم اختصاصی با مربی', ctaAction: 'route', ctaTarget: '/coaches' }]
+  });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.placement, 'diet');
+
+  const diet = (await h.public('/api/plan-banners?placement=diet')).body.banners;
+  assert.equal(diet.slides[0].title, 'رژیم اختصاصی با مربی');
+  assert.deepEqual(diet.audience, { noPlan: true, hasPlan: false, coachPrescribed: true });
+
+  // ...without touching the two pages already saved.
+  assert.equal((await h.public('/api/plan-banners?placement=coaches')).body.banners.slides[0].title, 'مربی رسمی بیوپاد');
+  assert.equal((await h.public('/api/plan-banners')).body.banners.slides[0].title, 'بنر صفحه برنامه');
 });

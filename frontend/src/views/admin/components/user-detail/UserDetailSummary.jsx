@@ -1,6 +1,7 @@
 import React from 'react'
 import { fmtDate } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 
 const rel = ts => {
   if (!ts) return 'never'
@@ -12,9 +13,39 @@ const rel = ts => {
 }
 
 export default function UserDetailSummary({ u, sub, d, workouts }) {
+  const photo = u.photoUrl || u.avatarUrl || u.photo || (typeof u.avatar === 'string' && (u.avatar.startsWith('data:') || u.avatar.includes('/') || u.avatar.startsWith('http')) ? u.avatar : null)
+  const avatarId = u.avatarId || (!photo && typeof u.avatar === 'string' && !u.avatar.includes('/') ? u.avatar : null)
+
   return (
     <>
-      <h3 className="capitalize">{u.name}</h3>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 14,
+            background: u.admin ? 'var(--acc-soft)' : 'var(--surface-3)',
+            color: u.admin ? 'var(--acc)' : 'var(--label)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: 800,
+            fontSize: 18,
+            overflow: 'hidden',
+            flexShrink: 0,
+            border: '1px solid var(--sep)',
+          }}
+        >
+          {photo ? (
+            <img src={photo} alt={u.name || 'User'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          ) : avatarId ? (
+            <CharacterAvatar id={avatarId} size={48} ring={false} />
+          ) : (
+            u.name ? u.name[0] : 'U'
+          )}
+        </div>
+        <h3 className="capitalize" style={{ margin: 0 }}>{u.name}</h3>
+      </div>
       <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '8px 0 12px' }}>
         {u.admin && <span className="adm-pill acc">مدیر سیستم</span>}
         {(u.role === 'coach' || u.isCoach) && (

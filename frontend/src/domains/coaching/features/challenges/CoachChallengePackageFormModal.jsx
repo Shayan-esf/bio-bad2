@@ -4,6 +4,8 @@ import { api } from '@shared/api/api.js'
 import { useUI } from '@store/ui/useUI.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatToman } from '@domains/coaching/lib/format.js'
+import { ThirtyDayChallengeFlow } from '@domains/today/index.js'
+import CoachChallengeProgramEditor from './CoachChallengeProgramEditor.jsx'
 
 const CATEGORIES = [
   { value: 'fat_loss', label: 'چربی‌سوزی و کات', color: '#f59e0b' },
@@ -63,6 +65,43 @@ function splitList(raw, separator = /[,،\n]/) {
     .filter(Boolean)
 }
 
+const PROGRAM_MAX_DAYS = 7
+
+const blankProgramDay = index => ({
+  id: `day_init_${index}`,
+  title: '',
+  targetMuscles: '',
+  rest: false,
+  rounds: 2,
+  exercises: [],
+  note: ''
+})
+
+// A submission keeps its own programme. Duplicating a package or editing a rejected one starts
+// from that saved programme; a blank package starts with one tab per weekly session.
+function normalizeProgram(raw, daysPerWeek) {
+  const saved = Array.isArray(raw?.days) ? raw.days : []
+  if (saved.length > 0) {
+    return {
+      days: saved.map((day, index) => ({
+        id: day?.id || `day_saved_${index + 1}`,
+        title: day?.title || '',
+        targetMuscles: day?.targetMuscles || '',
+        rest: day?.rest === true,
+        rounds: Number(day?.rounds) || 2,
+        exercises: (Array.isArray(day?.exercises) ? day.exercises : []).map(exercise => ({ ...exercise })),
+        note: day?.note || ''
+      })),
+      notes: raw?.notes || ''
+    }
+  }
+  const count = Math.min(PROGRAM_MAX_DAYS, Math.max(1, Number(daysPerWeek) || 4))
+  return {
+    days: Array.from({ length: count }, (_, index) => blankProgramDay(index + 1)),
+    notes: ''
+  }
+}
+
 export default function CoachChallengePackageFormModal({
   coach,
   submission = null,
@@ -95,9 +134,26 @@ export default function CoachChallengePackageFormModal({
     tags: Array.isArray(source?.tags) ? source.tags.join('، ') : '',
     highlights: Array.isArray(source?.highlights) ? source.highlights.join('\n') : '',
   }))
+  const [activeTab, setActiveTab] = useState('all') // 'all' | 'info' | 'program' | 'attachments'
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [attachments, setAttachments] = useState(() => (Array.isArray(source?.attachments) ? source.attachments.map(a => ({ ...a })) : []))
+  const [program, setProgram] = useState(() => normalizeProgram(source?.program, source?.daysPerWeek))
   const [uploading, setUploading] = useState('')
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState({})
+
+  const addAttachment = () => {
+    setAttachments(prev => [
+      ...prev,
+      { id: `att_${Date.now()}`, title: '', url: '', description: '', type: 'pdf', isPreview: false },
+    ])
+  }
+  const updateAttachment = (index, patch) => {
+    setAttachments(prev => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)))
+  }
+  const removeAttachment = index => {
+    setAttachments(prev => prev.filter((_, i) => i !== index))
+  }
 
   const set = (key, value) => {
     setForm(prev => ({ ...prev, [key]: value }))
@@ -164,6 +220,36 @@ export default function CoachChallengePackageFormModal({
     const value = Number(form.price)
     return Number.isFinite(value) && value > 0 ? value : 0
   }, [form.price])
+
+  const previewChallenge = useMemo(() => ({
+    id: submission?.id || 'preview_ch',
+    title: form.title.trim() || 'عنوان چالش',
+    subtitle: form.subtitle.trim(),
+    badge: form.badge.trim(),
+    badgeTone: form.badgeTone || 'cyan',
+    category: form.category,
+    categoryLabel: form.categoryLabel.trim() || CATEGORIES.find(c => c.value === form.category)?.label || 'چالش ۳۰ روزه',
+    level: form.level.trim() || 'متوسط',
+    durationDays: Number(digitsOnly(form.durationDays)) || 30,
+    daysPerWeek: Number(digitsOnly(form.daysPerWeek)) || 4,
+    sessionMinutes: Number(digitsOnly(form.sessionMinutes)) || 30,
+    participantsCount: Math.max(0, Number(digitsOnly(form.participantsCount)) || 0),
+    equipment: form.equipment.trim(),
+    image: form.image.trim() || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+    gif: form.gif.trim(),
+    videoUrl: form.videoUrl.trim(),
+    price: livePrice,
+    coachId: coach?.id,
+    coachName: coach?.name || 'مربی شما',
+    coachPhoto: coach?.photoUrl || coach?.avatarUrl,
+    accentColor: form.accentColor || '#f59e0b',
+    gradient: form.gradient.trim(),
+    tags: splitList(form.tags),
+    highlights: splitList(form.highlights, /\n+/),
+    program: program.days.some(day => day.rest || (day.exercises || []).length > 0) ? program : null,
+    attachments: attachments.filter(a => a.title.trim() || a.url.trim()),
+    active: true,
+  }), [form, livePrice, coach, program, attachments, submission?.id])
 
   const handleUpload = async (file, kind) => {
     if (!file) return
@@ -238,6 +324,8 @@ export default function CoachChallengePackageFormModal({
           gradient: form.gradient.trim(),
           tags: splitList(form.tags),
           highlights: splitList(form.highlights, /\n+/),
+          program: program.days.some(day => day.rest || (day.exercises || []).length > 0) ? program : null,
+          attachments: attachments.filter(a => a.title.trim() || a.url.trim()),
         }),
       })
 
@@ -283,22 +371,99 @@ export default function CoachChallengePackageFormModal({
             </p>
           </div>
         </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10.5px] font-black text-amber-600 dark:text-amber-300 transition-transform active:scale-[0.98]"
+            title="مشاهده صفحه معرفی و دوره همانطور که شاگردان می‌بینند"
+          >
+            <Icon name="eye" size={13} />
+            <span className="hidden sm:inline">پیش‌نمایش صفحه چالش</span>
+            <span className="sm:hidden">پیش‌نمایش</span>
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="بستن"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-3)] text-[var(--label-2)] hover:opacity-80"
+          >
+            <Icon name="xmark" size={16} />
+          </button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex border-b border-[var(--border)] bg-[var(--surface)] px-4 overflow-x-auto">
         <button
           type="button"
-          onClick={onClose}
-          aria-label="بستن"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-3)] text-[var(--label-2)] hover:opacity-80"
+          onClick={() => setActiveTab('all')}
+          className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
+            activeTab === 'all'
+              ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+              : 'border-transparent text-[var(--label-3)] hover:text-[var(--label)]'
+          }`}
         >
-          <Icon name="xmark" size={16} />
+          <Icon name="layers" size={13} />
+          <span>همه بخش‌ها</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('info')}
+          className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
+            activeTab === 'info'
+              ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+              : 'border-transparent text-[var(--label-3)] hover:text-[var(--label)]'
+          }`}
+        >
+          <Icon name="info" size={13} />
+          <span>مشخصات و کاور</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('program')}
+          className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
+            activeTab === 'program'
+              ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+              : 'border-transparent text-[var(--label-3)] hover:text-[var(--label)]'
+          }`}
+        >
+          <Icon name="dumbbell" size={13} />
+          <span>برنامه روزها (صفحه دوره)</span>
+          <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-black text-amber-600 dark:text-amber-400">
+            {toPersianDigits(program.days.length)} روز
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('attachments')}
+          className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
+            activeTab === 'attachments'
+              ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+              : 'border-transparent text-[var(--label-3)] hover:text-[var(--label)]'
+          }`}
+        >
+          <Icon name="fileText" size={13} />
+          <span>فایل‌ها و مستندات</span>
+          {attachments.length > 0 && (
+            <span className="rounded-full bg-blue-500/15 px-1.5 py-0.5 text-[9px] font-black text-blue-600 dark:text-blue-400">
+              {toPersianDigits(attachments.length)}
+            </span>
+          )}
         </button>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="flex-1 space-y-3.5 overflow-y-auto p-4 pb-[calc(16px+env(safe-area-inset-bottom))] sm:pb-4">
-        {seed && !submission && seedKind !== 'duplicate' && (
+        {(activeTab === 'all' || activeTab === 'info') && (
+          <div className="space-y-3.5">
+            {seed && !submission && seedKind !== 'duplicate' && (
           <div className="flex items-start gap-2 rounded-xl border border-indigo-500/25 bg-indigo-500/8 px-3 py-2.5">
             <Icon name="crown" size={14} className="mt-0.5 shrink-0 text-indigo-500" />
             <p className="m-0 text-[10.5px] font-bold leading-relaxed text-[var(--label-2)]">
-              این پکیج از قالب آماده «{seed.title}» شروع شده؛ مشخصات، گیف و قیمت را متناسب با خودت تغییر بده.
+              این پکیج از قالب آماده «{seed.title}» شروع شده؛ برنامه، مشخصات، گیف و قیمت را متناسب با خودت تغییر بده.
             </p>
           </div>
         )}
@@ -627,6 +792,99 @@ export default function CoachChallengePackageFormModal({
           />
           <FieldError message={errors.tags} />
         </div>
+      </div>
+    )}
+
+    {(activeTab === 'all' || activeTab === 'program') && (
+      <div className="space-y-3">
+        <div className="rounded-2xl border border-amber-500/25 bg-amber-500/8 p-3">
+          <CoachChallengeProgramEditor program={program} onChange={setProgram} />
+        </div>
+      </div>
+    )}
+
+    {(activeTab === 'all' || activeTab === 'attachments') && (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="m-0 text-xs font-black text-[var(--label)]">فایل‌ها و مستندات ضمیمه دوره</h3>
+            <p className="m-0 mt-0.5 text-[10.5px] font-medium text-[var(--label-3)]">
+              جزوه PDF، اسلایدها، برنامه غذایی تکمیلی یا لینک فایل‌های دانلود اختصاصی چالش
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={addAttachment}
+            className="flex items-center gap-1 rounded-xl bg-amber-500/15 px-2.5 py-1.5 text-[10.5px] font-black text-amber-600 dark:text-amber-300 active:scale-[0.98]"
+          >
+            <Icon name="plus" size={12} />
+            <span>افزودن فایل</span>
+          </button>
+        </div>
+
+        {attachments.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[var(--border)] p-6 text-center text-xs font-bold text-[var(--label-3)]">
+            هنوز فایلی برای دانلود اضافه نشده است. با دکمه بالا می‌توانید جزوه، برنامه غذایی PDF یا لینک‌های مفید قرار دهید.
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {attachments.map((att, index) => (
+              <div key={att.id || index} className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-black text-[var(--label)]">
+                    فایل {toPersianDigits(index + 1)}: {att.title || 'بدون عنوان'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeAttachment(index)}
+                    className="p-1 text-[var(--label-3)] hover:text-rose-500"
+                  >
+                    <Icon name="xmark" size={13} />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-[1fr_120px] gap-2">
+                  <input
+                    type="text"
+                    value={att.title}
+                    onChange={e => updateAttachment(index, { title: e.target.value })}
+                    placeholder="عنوان فایل (مثال: جزوه راهنمای تغذیه.pdf)"
+                    className={fieldClass}
+                  />
+                  <select
+                    value={att.type || 'pdf'}
+                    onChange={e => updateAttachment(index, { type: e.target.value })}
+                    className={fieldClass}
+                  >
+                    <option value="pdf">PDF (جزوه)</option>
+                    <option value="doc">Word / سند</option>
+                    <option value="zip">ZIP (فشرده)</option>
+                    <option value="link">لینک خارجی</option>
+                  </select>
+                </div>
+
+                <input
+                  type="url"
+                  dir="ltr"
+                  value={att.url}
+                  onChange={e => updateAttachment(index, { url: e.target.value })}
+                  placeholder="https://... لینک مستقیم دانلود فایل"
+                  className={`${fieldClass} font-mono`}
+                />
+
+                <input
+                  type="text"
+                  value={att.description || ''}
+                  onChange={e => updateAttachment(index, { description: e.target.value })}
+                  placeholder="توضیح کوتاه درباره فایل (اختیاری)"
+                  className={fieldClass}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
 
         <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5">
           <div className="min-w-0">
@@ -664,6 +922,13 @@ export default function CoachChallengePackageFormModal({
         </div>
       </form>
       </div>
+
+      {previewOpen && (
+        <ThirtyDayChallengeFlow
+          challenge={previewChallenge}
+          close={() => setPreviewOpen(false)}
+        />
+      )}
     </div>
   )
 }

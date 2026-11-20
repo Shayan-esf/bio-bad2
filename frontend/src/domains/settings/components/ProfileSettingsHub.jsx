@@ -46,7 +46,41 @@ export default function ProfileSettingsHub({
   const openSheet = useUI(s => s.openSheet)
 
   const profile = useMemo(() => getMergedProfile(S, user), [S, user, cStore])
-  const completionPercent = useMemo(() => calculateProfileCompletion(profile), [profile])
+
+  // The merged profile fills every field with app defaults (the ones the
+  // calculators use). The hero must not claim a goal or level the person never
+  // picked, so those two badges and the "complete this" line read raw state.
+  const rawProfile = S?.profile || {}
+  const hasStoredGoal = Boolean(rawProfile.goal || (Array.isArray(rawProfile.goals) && rawProfile.goals.length > 0))
+  const levelLabel = rawProfile.trainingLevel
+    ? (FITNESS_LEVEL_OPTIONS.find(f => f.id === rawProfile.trainingLevel)?.titleFa || null)
+    : null
+  const missingFields = useMemo(() => {
+    const missing = []
+    if (!rawProfile.gender) missing.push('جنسیت')
+    if (!rawProfile.heightCm) missing.push('قد')
+    if (!rawProfile.weightKg) missing.push('وزن')
+    if (!rawProfile.birthDate && !rawProfile.age) missing.push('سن')
+    if (!hasStoredGoal) missing.push('هدف')
+    return missing
+  }, [rawProfile.gender, rawProfile.heightCm, rawProfile.weightKg, rawProfile.birthDate, rawProfile.age, hasStoredGoal])
+
+  // Same reasoning for the score: the merged profile counts store defaults
+  // (male, 176 cm, 78 kg, fat_loss) as answered questions. Score only what the
+  // person actually entered, otherwise the bar contradicts the chips above it.
+  const completionPercent = useMemo(() => calculateProfileCompletion({
+    ...profile,
+    gender: rawProfile.gender || null,
+    birthDate: rawProfile.birthDate || (rawProfile.age ? String(rawProfile.age) : ''),
+    heightCm: rawProfile.heightCm || null,
+    weightKg: rawProfile.weightKg || null,
+    goal: hasStoredGoal ? profile.goal : null,
+  }), [profile, hasStoredGoal, rawProfile.gender, rawProfile.birthDate, rawProfile.age, rawProfile.heightCm, rawProfile.weightKg])
+
+  const rawAge = rawProfile.age || (rawProfile.birthDate ? profile.age : null)
+  const rawHeight = rawProfile.heightCm || null
+  const rawWeight = rawProfile.weightKg || null
+  const rawTargetWeight = rawProfile.targetWeightKg || S?.goals?.targetWeightKg || null
 
   // Helper to format injuries list cleanly e.g. "شانه، آرنج و ۲ مورد دیگر"
   const formattedInjuries = useMemo(() => {
@@ -149,6 +183,15 @@ export default function ProfileSettingsHub({
     ))
   }
 
+  // Each chip in the hero's "complete this" line jumps straight to its editor.
+  const missingEditors = {
+    'جنسیت': () => openEdit('gender', 'جنسیت', 'تعیین جنسیت فیزیولوژیک برای محاسبات سوخت‌وساز', rawProfile.gender, 1),
+    'قد': () => openEdit('height', 'قد و ساختار بدنی', 'استادیومتری و تناسب طولی', rawHeight, 5),
+    'وزن': () => openEdit('weight', 'وزن فعلی بدن', 'شاخص پایه سوخت‌وساز و دوز ماکروها', rawWeight, 6),
+    'سن': () => openEdit('age', 'سن', 'محاسبه محدوده ضربان قلب و ظرفیت ریکاوری', rawAge, 1),
+    'هدف': () => openEdit('goal', 'هدف اصلی تمرین و فیتنس', 'اولویت برنامه‌ریزی هوشمند بیوپاد', rawProfile.goal, 4),
+  }
+
   // Handle Regenerate Workout Plan
   const handleRegenerateWorkout = () => {
     confirmSheet({
@@ -190,54 +233,92 @@ export default function ProfileSettingsHub({
   return (
     <div className="space-y-4">
       {/* Profile Header & Progress Summary Card */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-blue-500/10 via-sky-500/5 to-indigo-500/10 border border-blue-500/20 shadow-xs">
-        <div className="flex items-center gap-3">
+      <div className="relative overflow-hidden rounded-[28px] border border-black/5 dark:border-white/10 bg-[var(--surface-card)] p-4 sm:p-5 shadow-xs">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0284C7]/10 via-[#0284C7]/4 to-transparent" />
+        <div className="relative flex items-center gap-3.5">
           <div
             role="button"
             tabIndex={0}
+            aria-label="تغییر آواتار یا تصویر پروفایل"
             onClick={typeof openAvatarPicker === 'function' ? openAvatarPicker : undefined}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvatarPicker?.() } }}
-            className={`relative shrink-0 ${typeof openAvatarPicker === 'function' ? 'cursor-pointer group' : ''}`}
+            className={`relative shrink-0 rounded-full ${typeof openAvatarPicker === 'function' ? 'cursor-pointer group' : ''}`}
             title="تغییر آواتار یا تصویر پروفایل"
           >
             <CharacterAvatar
               id={profile.avatarId || 'gym_titan'}
               src={profile.photoUrl}
-              size={54}
+              size={66}
               ring={true}
             />
             {typeof openAvatarPicker === 'function' && (
-              <div className="absolute -bottom-1 -end-1 w-5.5 h-5.5 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md border-2 border-[var(--surface-card)] group-hover:scale-110 transition-transform">
-                <Icon name="camera" style={{ fontSize: 10 }} />
-              </div>
+              <span className="absolute -bottom-1 -end-1 w-6 h-6 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-md border-2 border-[var(--surface-card)] group-hover:scale-110 transition-transform">
+                <Icon name="camera" style={{ fontSize: 11 }} />
+              </span>
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[16px] font-black text-[var(--label)] truncate">
-              {user?.name || (profile.gender === 'female' ? 'ورزشکار بیوپاد' : 'قهرمان بیوپاد')}
+            <div className="text-[17px] font-black text-[var(--label)] truncate">
+              {profile.fullName || user?.name || (profile.gender === 'female' ? 'ورزشکار بیوپاد' : 'قهرمان بیوپاد')}
             </div>
-            <div className="text-[11.5px] text-[var(--label-2)] mt-0.5 font-medium flex items-center gap-1.5">
-              <span className="text-blue-600 dark:text-blue-400 font-bold tabular-nums">{toPersianDigits(completionPercent)}٪</span>
-              <span>تکمیل پروفایل</span>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold ${hasStoredGoal ? 'bg-[#0284C7]/10 text-[#0284C7]' : 'bg-amber-400/15 text-amber-700 dark:text-amber-300'}`}>
+                <Icon name="trophy" style={{ fontSize: 10 }} />
+                {hasStoredGoal ? goalLabel : 'هدف تعیین نشده'}
+              </span>
+              {levelLabel && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] text-[10.5px] font-bold">
+                  <Icon name="dumbbell" style={{ fontSize: 10 }} />
+                  {levelLabel}
+                </span>
+              )}
             </div>
           </div>
         </div>
 
         {/* Progress Bar */}
-        <div className="mt-3 w-full bg-black/5 dark:bg-white/10 h-2 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-blue-600 to-sky-400 rounded-full transition-all duration-500"
-            style={{ width: `${completionPercent}%` }}
-          />
+        <div className="relative mt-3.5">
+          <div className="flex items-center justify-between text-[11px] font-extrabold mb-1.5">
+            <span className="text-[var(--label-2)]">تکمیل پروفایل</span>
+            <span className="text-[#0284C7] tabular-nums">{toPersianDigits(completionPercent)}٪</span>
+          </div>
+          <div className="w-full h-2 bg-black/5 dark:bg-white/10 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-l from-[#0284C7] to-[#38BDF8] rounded-full transition-all duration-500"
+              style={{ width: `${completionPercent}%` }}
+            />
+          </div>
+          {missingFields.length > 0 ? (
+            <div className="mt-2.5">
+              <div className="text-[10.5px] text-[var(--label-3)] mb-1.5">برای برنامه دقیق‌تر کامل کن:</div>
+              <div className="flex flex-wrap gap-1.5">
+                {missingFields.map(name => (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={missingEditors[name]}
+                    className="px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-400/25 active:scale-95 transition-all cursor-pointer"
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-2 flex items-center gap-1 text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400">
+              <Icon name="checkCircle" style={{ fontSize: 11 }} />
+              اطلاعات پایه کامل است
+            </div>
+          )}
         </div>
 
         {(typeof openAccountSheet === 'function' || typeof openComprehensiveAnalysisSheet === 'function') && (
-          <div className="mt-3 flex flex-col sm:flex-row gap-2">
+          <div className="relative mt-3 flex flex-col sm:flex-row gap-2">
             {typeof openAccountSheet === 'function' && (
               <button
                 type="button"
                 onClick={openAccountSheet}
-                className="flex-1 min-h-[42px] flex items-center justify-center gap-1.5 px-3 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 active:scale-[0.98] text-[var(--label)] font-bold text-[12px] cursor-pointer transition-all"
+                className="flex-1 min-h-[42px] flex items-center justify-center gap-1.5 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] active:scale-[0.98] text-[var(--label)] font-bold text-[12px] cursor-pointer transition-all"
               >
                 <Icon name="personCircle" style={{ fontSize: 14 }} />
                 <span>اطلاعات حساب</span>
@@ -247,7 +328,7 @@ export default function ProfileSettingsHub({
               <button
                 type="button"
                 onClick={() => openComprehensiveAnalysisSheet(0)}
-                className="flex-1 min-h-[42px] flex items-center justify-center gap-1.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold text-[12px] shadow-xs cursor-pointer transition-all"
+                className="flex-1 min-h-[42px] flex items-center justify-center gap-1.5 px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] active:scale-[0.98] text-white font-extrabold text-[12px] shadow-xs cursor-pointer transition-all"
               >
                 <Icon name="sparkles" style={{ fontSize: 13 }} />
                 <span>پرسش‌نامه</span>
@@ -263,33 +344,33 @@ export default function ProfileSettingsHub({
           icon="person"
           iconTint="var(--blue)"
           title="جنسیت"
-          value={profile.gender === 'female' ? 'دختر' : 'پسر'}
+          value={rawProfile.gender === 'female' ? 'دختر' : rawProfile.gender === 'male' ? 'پسر' : 'تعیین نشده'}
           accessory="chevron"
-          onClick={() => openEdit('gender', 'جنسیت', 'تعیین جنسیت فیزیولوژیک برای محاسبات سوخت‌وساز', profile.gender, 1)}
+          onClick={() => openEdit('gender', 'جنسیت', 'تعیین جنسیت فیزیولوژیک برای محاسبات سوخت‌وساز', rawProfile.gender, 1)}
         />
         <Row
           icon="calendar"
           iconTint="var(--indigo)"
           title="سن"
-          value={profile.age ? `${toPersianDigits(profile.age)} سال` : 'تعیین نشده'}
+          value={rawAge ? `${toPersianDigits(rawAge)} سال` : 'تعیین نشده'}
           accessory="chevron"
-          onClick={() => openEdit('age', 'سن', 'محاسبه محدوده ضربان قلب و ظرفیت ریکاوری', profile.age, 1)}
+          onClick={() => openEdit('age', 'سن', 'محاسبه محدوده ضربان قلب و ظرفیت ریکاوری', rawAge, 1)}
         />
         <Row
           icon="ruler"
           iconTint="var(--teal)"
           title="قد"
-          value={profile.heightCm ? `${toPersianDigits(profile.heightCm)} سانتی‌متر` : 'ثبت نشده'}
+          value={rawHeight ? `${toPersianDigits(rawHeight)} سانتی‌متر` : 'ثبت نشده'}
           accessory="chevron"
-          onClick={() => openEdit('height', 'قد و ساختار بدنی', 'استادیومتری و تناسب طولی', profile.heightCm, 5)}
+          onClick={() => openEdit('height', 'قد و ساختار بدنی', 'استادیومتری و تناسب طولی', rawHeight, 5)}
         />
         <Row
           icon="scale"
           iconTint="var(--green)"
           title="وزن فعلی"
-          value={profile.weightKg ? `${toPersianDigits(profile.weightKg)} کیلوگرم` : 'ثبت نشده'}
+          value={rawWeight ? `${toPersianDigits(rawWeight)} کیلوگرم` : 'ثبت نشده'}
           accessory="chevron"
-          onClick={() => openEdit('weight', 'وزن فعلی بدن', 'شاخص پایه سوخت‌وساز و دوز ماکروها', profile.weightKg, 6)}
+          onClick={() => openEdit('weight', 'وزن فعلی بدن', 'شاخص پایه سوخت‌وساز و دوز ماکروها', rawWeight, 6)}
         />
         <Row
           icon="ruler"
@@ -315,17 +396,17 @@ export default function ProfileSettingsHub({
           icon="trophy"
           iconTint="var(--orange)"
           title="هدف اصلی"
-          value={goalLabel}
+          value={hasStoredGoal ? goalLabel : 'تعیین نشده'}
           accessory="chevron"
-          onClick={() => openEdit('goal', 'هدف اصلی تمرین و فیتنس', 'اولویت برنامه‌ریزی هوشمند بیوپاد', profile.goal, 4)}
+          onClick={() => openEdit('goal', 'هدف اصلی تمرین و فیتنس', 'اولویت برنامه‌ریزی هوشمند بیوپاد', rawProfile.goal, 4)}
         />
         <Row
           icon="scale"
           iconTint="var(--teal)"
           title="وزن هدف"
-          value={profile.targetWeightKg ? `${toPersianDigits(profile.targetWeightKg)} کیلوگرم` : 'تعیین نشده'}
+          value={rawTargetWeight ? `${toPersianDigits(rawTargetWeight)} کیلوگرم` : 'تعیین نشده'}
           accessory="chevron"
-          onClick={() => openEdit('targetWeight', 'وزن هدف دلخواه', 'وزن ایده‌آل مدنظر شما', profile.targetWeightKg, 6)}
+          onClick={() => openEdit('targetWeight', 'وزن هدف دلخواه', 'وزن ایده‌آل مدنظر شما', rawTargetWeight, 6)}
         />
         <Row
           icon="speed"
@@ -343,7 +424,8 @@ export default function ProfileSettingsHub({
           icon="flame"
           iconTint="var(--orange)"
           title="کالری روزانه"
-          value={profile.dailyCalories ? `${toPersianDigits(profile.dailyCalories)} کالری` : '۴٬۱۰۰ کالری'}
+          subtitle="محاسبه خودکار از وزن، قد و هدف"
+          value={profile.dailyCalories ? `${toPersianDigits(profile.dailyCalories)} کالری` : 'تعیین نشده'}
           accessory="chevron"
           onClick={() => openEdit('calories', 'هدف کالری روزانه', 'سقف انرژی دریافتی متناسب با هدف', profile.dailyCalories, 9)}
         />
@@ -351,6 +433,7 @@ export default function ProfileSettingsHub({
           icon="chart"
           iconTint="var(--purple)"
           title="مواد مغذی"
+          subtitle="درصد کربوهیدرات / پروتئین / چربی · برای محاسبه دوباره بزن"
           value={`${toPersianDigits(profile.macros.carbsPercent)}/${toPersianDigits(profile.macros.proteinPercent)}/${toPersianDigits(profile.macros.fatPercent)}٪`}
           accessory="chevron"
           onClick={handleRegenerateNutrition}
@@ -359,7 +442,8 @@ export default function ProfileSettingsHub({
           icon="drop"
           iconTint="var(--blue)"
           title="آب"
-          value={profile.dailyWaterMl ? `${toPersianDigits(profile.dailyWaterMl)} میلی‌لیتر` : '۳٬۵۰۰ میلی‌لیتر'}
+          subtitle="پیشنهاد بر اساس وزن و فعالیت روزانه"
+          value={profile.dailyWaterMl ? `${toPersianDigits(profile.dailyWaterMl)} میلی‌لیتر` : 'تعیین نشده'}
           accessory="chevron"
           onClick={() => openEdit('water', 'هدف هیدراتاسیون و آب روزانه', 'نوشیدن آب برای ریکاوری و دفع سموم', profile.dailyWaterMl)}
         />
@@ -367,7 +451,8 @@ export default function ProfileSettingsHub({
           icon="figureRun"
           iconTint="var(--green)"
           title="قدم روزانه"
-          value={toPersianDigits(profile.dailySteps || 8500)}
+          subtitle="هدف فعالیت هوازی روزمره"
+          value={profile.dailySteps ? toPersianDigits(profile.dailySteps) : 'تعیین نشده'}
           accessory="chevron"
           onClick={() => openEdit('steps', 'هدف گام‌شمار روزانه', 'فعالیت هوازی و NEAT روزانه', profile.dailySteps)}
         />

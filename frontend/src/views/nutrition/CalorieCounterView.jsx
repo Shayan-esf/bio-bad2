@@ -70,7 +70,7 @@ export default function CalorieCounterView() {
       />
 
       {/* Cards Stack */}
-      <div className="space-y-4">
+      <div>
         <CalorieCoachRegimenBadge
           todayRegimenData={todayRegimenData}
           S={S}

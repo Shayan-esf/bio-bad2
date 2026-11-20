@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -7,11 +7,10 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   BIOPOD_ADDONS,
-  ADDON_ACCESS,
-  ADDON_NEEDS,
   ADDON_GROUPS,
-  recommendedAddons,
+  ADDON_ACCESS,
 } from '@domains/addons/lib/addons-data.js'
+import { ADDON_GROUP_ORDER, sortAddonsForMarket } from '@domains/addons/lib/addons-market.js'
 import {
   addonStatusOf,
   isAddonActive,
@@ -22,7 +21,138 @@ import {
 } from '@domains/addons/lib/addon-store.js'
 import { effectiveSubscription } from '@domains/subscription/index.js'
 import AddonSubscriptionModal from './AddonSubscriptionModal.jsx'
+import AddonMarketCard from './AddonMarketCard.jsx'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+
+const SORTS = [
+  { id: 'priority', fa: 'پیشنهاد بیوپاد', en: 'Recommended' },
+  { id: 'popular', fa: 'محبوب‌ترین', en: 'Most installed' },
+  { id: 'rating', fa: 'بالاترین امتیاز', en: 'Top rated' },
+]
+
+const ACCESS_FILTERS = [
+  { id: 'all', fa: 'همه', en: 'All' },
+  { id: 'free', fa: 'رایگان', en: 'Free' },
+  { id: 'plus', fa: 'پلاس', en: 'Plus' },
+  { id: 'pro', fa: 'پریمیوم', en: 'Premium' },
+]
+
+const DEVICE_FILTERS = [
+  { id: 'all', fa: 'همه', en: 'All' },
+  { id: 'phone', fa: 'فقط گوشی', en: 'Phone only' },
+  { id: 'band', fa: 'نیازمند پایشگر', en: 'Needs a band' },
+]
+
+const STATUS_FILTERS = [
+  { id: 'all', fa: 'همه', en: 'All' },
+  { id: 'active', fa: 'فعال‌های من', en: 'My active' },
+  { id: 'available', fa: 'آماده فعال‌سازی', en: 'Not activated' },
+]
+
+function formatInstalls(value, isFa) {
+  const count = Number(value) || 0
+  if (count >= 1000) {
+    const short = (Math.round((count / 1000) * 10) / 10).toString().replace(/\.0$/, '')
+    return isFa ? `${toPersianDigits(short)} هزار` : `${short}k`
+  }
+  return isFa ? toPersianDigits(count) : String(count)
+}
+
+function AccessChip({ addon, isFa }) {
+  const meta = ADDON_ACCESS[addon.access] || ADDON_ACCESS.free
+  return (
+    <span
+      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-black"
+      style={{ background: meta.bg, color: meta.color, border: `1px solid ${meta.border}` }}
+    >
+      {isFa ? meta.label : meta.labelEn}
+    </span>
+  )
+}
+
+function FeaturedAddonCard({ addon, isFa, onOpen }) {
+  const primary = addon.colors?.[0] || '#0284C7'
+  const secondary = addon.colors?.[1] || primary
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group relative w-[250px] shrink-0 snap-start overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface-card)] p-3.5 text-start shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.99]"
+      style={{ backgroundImage: `linear-gradient(150deg, ${primary}16 0%, var(--surface-card) 62%)` }}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -end-8 -top-10 h-28 w-28 rounded-full opacity-20 blur-2xl transition-opacity duration-300 group-hover:opacity-30"
+        style={{ background: primary }}
+      />
+      <div className="relative">
+        <div className="flex items-start justify-between gap-2">
+          <div
+            className="grid h-11 w-11 place-items-center rounded-[14px] text-white shadow-sm"
+            style={{ background: `linear-gradient(135deg, ${primary}, ${secondary})` }}
+          >
+            <Icon name={addon.icon || 'sparkles'} size={20} />
+          </div>
+          <div className="flex flex-col items-end gap-1">
+            <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] font-black text-[#D97706] dark:text-[#F59E0B]">
+              <Icon name="starFill" size={10} />
+              {toPersianDigits(Number(addon.rating).toFixed(1))}
+            </span>
+            <AccessChip addon={addon} isFa={isFa} />
+          </div>
+        </div>
+
+        <h3 className="mt-3 line-clamp-1 text-[13.5px] font-black text-[var(--label)]">
+          {isFa ? addon.name : addon.englishName}
+        </h3>
+        <p className="mt-1 line-clamp-2 min-h-[34px] text-[11px] leading-relaxed text-[var(--label-2)]">
+          {addon.tagline}
+        </p>
+
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <span className="inline-flex min-w-0 items-center gap-1 text-[10px] font-bold text-[var(--label-3)]">
+            <Icon name="download" size={11} />
+            <span className="truncate">
+              {formatInstalls(addon.installs, isFa)} {isFa ? 'نصب' : 'installs'}
+            </span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0284C7] px-2.5 py-1 text-[10px] font-black text-white shadow-sm">
+            {isFa ? 'مشاهده' : 'View'}
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={10} />
+          </span>
+        </div>
+      </div>
+    </button>
+  )
+}
+
+function FilterRow({ label, options, value, onChange, isFa, columns }) {
+  return (
+    <div>
+      <div className="mb-1.5 text-[10.5px] font-black text-[var(--label-3)]">{label}</div>
+      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+        {options.map(option => {
+          const active = value === option.id
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => onChange(option.id)}
+              className={`h-9 rounded-xl border text-[10.5px] font-bold transition-colors ${
+                active
+                  ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]'
+              }`}
+            >
+              {isFa ? option.fa : option.en}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 export default function AddonsMarketplaceView() {
   const nav = useNavigate()
@@ -36,514 +166,555 @@ export default function AddonsMarketplaceView() {
   const currentSub = useMemo(() => effectiveSubscription(S?.subscription), [S?.subscription])
   const [blockedAddon, setBlockedAddon] = useState(null)
 
-  const allAddons = useMemo(() => {
-    return BIOPOD_ADDONS.filter(a => isAdmin || a.id !== 'readiness_recovery')
-  }, [isAdmin])
-
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('all') // 'all' | 'free' | 'paid' | 'phone' | 'band'
+  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [sort, setSort] = useState('priority')
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [accessFilter, setAccessFilter] = useState('all')
+  const [deviceFilter, setDeviceFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState('all')
 
-  const activeCount = useMemo(() => activeAddonsCount(S), [S])
-  const freeCount = useMemo(
-    () => allAddons.filter(a => a.access === 'free').length,
-    [allAddons]
+  const allAddons = useMemo(
+    () => BIOPOD_ADDONS.filter(addon => isAdmin || addon.id !== 'readiness_recovery'),
+    [isAdmin]
   )
+
+  const activeAddonsList = useMemo(
+    () => allAddons.filter(addon => isAddonActive(S, addon.id)),
+    [allAddons, S]
+  )
+
   const totalCount = allAddons.length
+  const activeCount = useMemo(() => activeAddonsCount(S), [S])
+  const freeCount = useMemo(() => allAddons.filter(addon => addon.access === 'free').length, [allAddons])
+  const availableCount = useMemo(
+    () => allAddons.filter(addon => addonStatusOf(S, addon.id) === ADDON_STATUS.removed).length,
+    [allAddons, S]
+  )
+  const progress = totalCount ? Math.min(100, Math.round((activeCount / totalCount) * 100)) : 0
 
-  const recommended = useMemo(() => {
-    return recommendedAddons().filter(a => isAdmin || a.id !== 'readiness_recovery')
-  }, [isAdmin])
+  const query = search.trim().toLowerCase()
+  const isSearching = query.length > 0
+  const activeFilterCount = [
+    accessFilter !== 'all',
+    deviceFilter !== 'all',
+    statusFilter !== 'all',
+  ].filter(Boolean).length
 
-  // Click on Addon card: opens full introduction & presenter page, or sub modal if locked
-  const handleSelectAddon = addon => {
-    if (!isAdmin && !canAccessAddon(currentSub.tier, addon)) {
-      setBlockedAddon(addon)
-      return
-    }
-    nav(`/addons/${addon.id}`)
+  const baseList = useMemo(() => {
+    return allAddons.filter(addon => {
+      if (selectedCategory !== 'all' && addon.group !== selectedCategory) return false
+      if (accessFilter !== 'all' && addon.access !== accessFilter) return false
+      if (deviceFilter === 'phone' && addon.needs !== 'phone') return false
+      if (deviceFilter === 'band' && addon.needs === 'phone') return false
+      if (statusFilter === 'active' && !isAddonActive(S, addon.id)) return false
+      if (statusFilter === 'available' && addonStatusOf(S, addon.id) !== ADDON_STATUS.removed) return false
+      if (!query) return true
+
+      const haystack = [
+        addon.name,
+        addon.englishName,
+        addon.tagline,
+        ADDON_GROUPS[addon.group]?.label,
+        ADDON_GROUPS[addon.group]?.labelEn,
+        ...(addon.features || []).map(feature => feature.title),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(query)
+    })
+  }, [allAddons, selectedCategory, accessFilter, deviceFilter, statusFilter, S, query])
+
+  const sortedList = useMemo(() => sortAddonsForMarket(baseList, sort), [baseList, sort])
+
+  const shelves = useMemo(() => {
+    const groupIds = selectedCategory === 'all' ? ADDON_GROUP_ORDER : [selectedCategory]
+    return groupIds
+      .filter(groupId => ADDON_GROUPS[groupId])
+      .map(groupId => ({
+        id: groupId,
+        group: ADDON_GROUPS[groupId],
+        items: sortAddonsForMarket(
+          baseList.filter(addon => addon.group === groupId),
+          sort
+        ),
+      }))
+      .filter(shelf => shelf.items.length > 0)
+  }, [baseList, selectedCategory, sort])
+
+  const isDefaultView =
+    !isSearching &&
+    selectedCategory === 'all' &&
+    accessFilter === 'all' &&
+    deviceFilter === 'all' &&
+    statusFilter === 'all'
+
+  const featured = useMemo(() => {
+    if (!isDefaultView || sort !== 'priority') return []
+    const candidates = allAddons.filter(
+      addon => addonStatusOf(S, addon.id) === ADDON_STATUS.removed
+    )
+    return sortAddonsForMarket(candidates, 'priority').slice(0, 4)
+  }, [allAddons, S, isDefaultView, sort])
+
+  const resetFilters = () => {
+    setAccessFilter('all')
+    setDeviceFilter('all')
+    setStatusFilter('all')
+    setSelectedCategory('all')
+    setSort('priority')
+    setSearch('')
   }
 
-  // Quick Action Handler
-  const handleQuickActivate = (e, addon) => {
-    e.stopPropagation()
-    const current = addonStatusOf(S, addon.id)
-    if (current === ADDON_STATUS.active) {
-      nav(`/addons/${addon.id}`)
-      return
-    }
-    if (!isAdmin && !canAccessAddon(currentSub.tier, addon)) {
+  const handleSelectAddon = addon => nav(`/addons/${addon.id}`)
+
+  const handleQuickActivate = (event, addon) => {
+    event.stopPropagation()
+    if (!isAdmin && !canAccessAddon(currentSub.tier, addon, S)) {
       setBlockedAddon(addon)
       return
     }
     activateAddon(update, addon.id, toast, isFa)
   }
 
-  // Search Results
-  const searchResults = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return []
-    return allAddons.filter(a =>
-      a.name.toLowerCase().includes(q) ||
-      a.englishName.toLowerCase().includes(q) ||
-      a.tagline.toLowerCase().includes(q)
-    )
-  }, [search, allAddons])
-
-  const isSearching = search.trim().length > 0
-
-  // Filter Matcher
-  const filterMatches = addon => {
-    if (filter === 'free') return addon.access === 'free'
-    if (filter === 'paid') return addon.access !== 'free'
-    if (filter === 'phone') return addon.needs === 'phone'
-    if (filter === 'band') return addon.needs !== 'phone'
-    return true
-  }
-
   return (
     <div className="narrow pb-20">
-      {/* 1. Header Bar */}
-      <header className="mb-4 mt-2 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => nav(-1)}
-            className="iconbtn"
-            title={isFa ? 'بازگشت' : 'Back'}
-            aria-label="Back"
-          >
-            <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} />
-          </button>
-          <div>
-            <h1 className="text-[20px] font-extrabold tracking-tight text-[var(--label)] min-[420px]:text-[24px]">
-              {isFa ? 'افزودنی‌های ویژه' : 'Special Add-ons & Market'}
-            </h1>
-            <p className="text-[12px] text-[var(--label-2)]">
-              {isFa
-                ? 'قابلیت‌های ماژولار و توسعه‌پذیر بیوپاد'
-                : 'Modular capabilities & enhancements'}
-            </p>
+      <header className="mb-4 mt-2 flex items-start justify-between gap-3">
+        <div>
+          <div className="mb-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--label-3)]">
+            <Icon name="layers" size={12} />
+            {isFa ? 'کتابخانه ماژول‌ها' : 'Module library'}
           </div>
+          <h1 className="text-[21px] font-black leading-tight tracking-tight text-[var(--label)]">
+            {isFa ? 'افزودنی‌های بیوپاد' : 'BioPad Add-ons'}
+          </h1>
         </div>
+
+        <button
+          type="button"
+          onClick={() => nav(-1)}
+          aria-label={isFa ? 'بازگشت' : 'Back'}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--label)] shadow-xs transition-all hover:bg-[var(--surface-2)] active:scale-95"
+        >
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} />
+        </button>
       </header>
 
-      {/* 2. Hero Market Intro Card */}
-      <div
-        className="relative overflow-hidden rounded-3xl p-5 mb-5 shadow-sm border border-black/5 dark:border-white/5"
-        style={{
-          background: 'linear-gradient(135deg, rgba(224, 242, 254, 0.85) 0%, rgba(240, 249, 255, 0.7) 50%, rgba(254, 243, 199, 0.4) 100%)',
-        }}
-      >
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-2.5">
-            <div
-              className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
-              style={{ background: '#0284C7', color: '#FFFFFF' }}
-            >
-              <Icon name="sparkles" style={{ fontSize: 22 }} />
-            </div>
-            <div>
-              <h2 className="text-[16px] font-extrabold text-[#0C4A6E] leading-tight">
-                {isFa ? 'بیوپاد را به اندازهٔ خودت بساز' : 'Build BioPad to fit your life'}
-              </h2>
-              <p className="text-[11.5px] text-[#0369A1] mt-0.5 leading-relaxed">
-                {isFa
-                  ? 'هر ماژول دارای صفحه معرفی اختصاصی، پرزنتر زنده و همگام با برنامه است.'
-                  : 'Every module has a dedicated presentation page, live presenter and deep in-app sync.'}
-              </p>
-            </div>
-          </div>
-
-          {/* Intro Stats Panel */}
-          <div className="mt-3.5 rounded-2xl bg-white/90 dark:bg-black/50 backdrop-blur-md p-3 flex items-center justify-around border border-white/60 dark:border-white/10 text-center">
-            <div className="flex-1">
-              <div className="text-[18px] font-black text-[#0284C7]">
-                {toPersianDigits(totalCount)}
-              </div>
-              <div className="text-[10px] font-semibold text-[var(--label-2)] mt-0.5">
-                {isFa ? 'کل افزودنی‌ها' : 'Total Add-ons'}
-              </div>
-            </div>
-            <div className="w-[1px] h-7 bg-[var(--sep)] opacity-60" />
-            <div className="flex-1">
-              <div className="text-[18px] font-black text-[#10B981]">
-                {toPersianDigits(freeCount)}
-              </div>
-              <div className="text-[10px] font-semibold text-[var(--label-2)] mt-0.5">
-                {isFa ? 'رایگان' : 'Free'}
-              </div>
-            </div>
-            <div className="w-[1px] h-7 bg-[var(--sep)] opacity-60" />
-            <div className="flex-1">
-              <div className="text-[18px] font-black text-[#0284C7]">
-                {toPersianDigits(activeCount)}
-              </div>
-              <div className="text-[10px] font-semibold text-[var(--label-2)] mt-0.5">
-                {isFa ? 'فعال روی حسابت' : 'Active'}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Search Bar */}
-      <div className="relative mb-4">
-        <div className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-[var(--label-3)]">
-          <Icon name="search" style={{ fontSize: 16 }} />
-        </div>
-        <input
-          type="text"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          placeholder={
-            isFa
-              ? 'جست‌وجوی افزودنی (کالری، آب، کافئین، خواب، آنالیز...)'
-              : 'Search add-ons (calories, water, caffeine, sleep, analytics...)'
-          }
-          className="w-full h-11 ps-10 pe-9 rounded-2xl bg-[var(--surface-2)] text-[13px] text-[var(--label)] placeholder:text-[var(--label-3)] border border-black/5 dark:border-white/5 focus:outline-none focus:ring-2 focus:ring-[#0284C7]/30 transition-all"
+      <section className="relative mb-4 overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface-card)] p-4 shadow-sm">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -end-16 -top-20 h-44 w-44 rounded-full bg-[#0284C7]/15 blur-3xl"
         />
-        {search && (
-          <button
-            type="button"
-            onClick={() => setSearch('')}
-            className="absolute inset-y-0 end-0 flex items-center pe-3 text-[var(--label-3)] hover:text-[var(--label)]"
-          >
-            <Icon name="xmark" style={{ fontSize: 14 }} />
-          </button>
-        )}
-      </div>
-
-      {/* 4. Search Results Shelf OR Main Marketplace Content */}
-      {isSearching ? (
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-3 px-1">
-            <div className="flex items-center gap-2">
-              <Icon name="search" style={{ fontSize: 15, color: '#0284C7' }} />
-              <h3 className="text-[14px] font-bold text-[var(--label)]">
-                {searchResults.length === 0
-                  ? (isFa ? 'چیزی پیدا نشد' : 'No results found')
-                  : (isFa ? `نتایج جست‌وجو برای «${search}»` : `Results for "${search}"`)}
-              </h3>
-            </div>
-            {searchResults.length > 0 && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)]">
-                {toPersianDigits(searchResults.length)}
-              </span>
-            )}
+        <div className="relative">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-black text-[var(--label-2)]">
+              <span className="h-2 w-2 rounded-full bg-[#0284C7]" />
+              {isFa ? 'کتابخانه افزودنی‌های تو' : 'Your add-on library'}
+            </span>
+            <span className="whitespace-nowrap rounded-full bg-[#0284C7]/10 px-2 py-0.5 text-[10px] font-black text-[#0284C7]">
+              {toPersianDigits(progress)}٪
+            </span>
           </div>
 
-          {searchResults.length === 0 ? (
-            <div className="rounded-2xl bg-[var(--surface-2)] p-6 text-center text-[12px] text-[var(--label-2)]">
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="text-[26px] font-black leading-none text-[var(--label)]">
+              {toPersianDigits(activeCount)}
+            </span>
+            <span className="text-[12px] font-bold text-[var(--label-2)]">
               {isFa
-                ? 'نام فارسی، انگلیسی و توضیحات افزونه‌ها بررسی شد اما موردی یافت نشد.'
-                : 'No matching add-ons found for your query.'}
+                ? `از ${toPersianDigits(totalCount)} ماژول فعال`
+                : `of ${toPersianDigits(totalCount)} modules active`}
+            </span>
+          </div>
+
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-3)]">
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #0284C7, #38BDF8)' }}
+            />
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-bold text-[var(--label-3)]">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+              {isFa
+                ? `${toPersianDigits(freeCount)} رایگان`
+                : `${toPersianDigits(freeCount)} free`}
+            </span>
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+              {isFa
+                ? `${toPersianDigits(availableCount)} آماده فعال‌سازی`
+                : `${toPersianDigits(availableCount)} ready to activate`}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <div className="mb-3 flex items-center gap-2">
+        <label className="relative block flex-1">
+          <Icon
+            name="magnifier"
+            size={15}
+            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--label-3)]"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            placeholder={
+              isFa
+                ? 'جست‌وجو: خواب، کافئین، کالری، HRV…'
+                : 'Search: sleep, caffeine, calories, HRV…'
+            }
+            className="h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] ps-9 pe-9 text-[11.5px] font-bold text-[var(--label)] outline-hidden transition-colors placeholder:text-[var(--label-3)] focus:border-[#0284C7]/60"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label={isFa ? 'پاک کردن جست‌وجو' : 'Clear search'}
+              className="absolute end-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-[var(--label-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--label)]"
+            >
+              <Icon name="xmark" size={11} />
+            </button>
+          )}
+        </label>
+
+        <button
+          type="button"
+          onClick={() => setFiltersOpen(open => !open)}
+          aria-expanded={filtersOpen}
+          aria-label={isFa ? 'فیلترها' : 'Filters'}
+          className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl border transition-colors ${
+            filtersOpen || activeFilterCount > 0
+              ? 'border-[#0284C7] bg-[#0284C7]/10 text-[#0284C7]'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label)] hover:bg-[var(--surface-2)]'
+          }`}
+        >
+          <Icon name="filter" size={16} />
+          {activeFilterCount > 0 && (
+            <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#0284C7] px-1 text-[9px] font-black text-white">
+              {toPersianDigits(activeFilterCount)}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {filtersOpen && (
+        <div className="mb-4 space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] p-3.5 shadow-sm">
+          <FilterRow
+            label={isFa ? 'وضعیت' : 'Status'}
+            options={STATUS_FILTERS}
+            value={statusFilter}
+            onChange={setStatusFilter}
+            isFa={isFa}
+            columns={3}
+          />
+          <FilterRow
+            label={isFa ? 'نوع دسترسی' : 'Access'}
+            options={ACCESS_FILTERS}
+            value={accessFilter}
+            onChange={setAccessFilter}
+            isFa={isFa}
+            columns={4}
+          />
+          <FilterRow
+            label={isFa ? 'سخت‌افزار' : 'Hardware'}
+            options={DEVICE_FILTERS}
+            value={deviceFilter}
+            onChange={setDeviceFilter}
+            isFa={isFa}
+            columns={3}
+          />
+          <div className="flex items-center justify-between border-t border-[var(--border)] pt-2.5">
+            <span className="text-[10.5px] font-bold text-[var(--label-3)]">
+              {toPersianDigits(sortedList.length)} {isFa ? 'ماژول' : 'modules'}
+            </span>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 text-[10.5px] font-black text-[#0284C7]"
+            >
+              <Icon name="arrowPath" size={11} />
+              {isFa ? 'پاک کردن فیلترها' : 'Reset filters'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="mb-3 flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
+        <button
+          type="button"
+          onClick={() => setSelectedCategory('all')}
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors ${
+            selectedCategory === 'all'
+              ? 'border-transparent bg-[var(--label)] text-[var(--surface)] shadow-sm'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]'
+          }`}
+        >
+          <Icon name="grid" size={12} />
+          {isFa ? 'همه' : 'All'}
+          <span className="text-[9.5px] opacity-70">{toPersianDigits(totalCount)}</span>
+        </button>
+
+        {ADDON_GROUP_ORDER.filter(groupId => ADDON_GROUPS[groupId]).map(groupId => {
+          const group = ADDON_GROUPS[groupId]
+          const isSelected = selectedCategory === groupId
+          const count = allAddons.filter(addon => addon.group === groupId).length
+          return (
+            <button
+              key={groupId}
+              type="button"
+              onClick={() => setSelectedCategory(groupId)}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors ${
+                isSelected
+                  ? 'border-transparent bg-[var(--label)] text-[var(--surface)] shadow-sm'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]'
+              }`}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ background: group.color || '#0284C7' }}
+              />
+              {isFa ? group.label : group.labelEn}
+              <span className="text-[9.5px] opacity-70">{toPersianDigits(count)}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="mb-5 flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
+        <span className="shrink-0 whitespace-nowrap text-[10.5px] font-bold text-[var(--label-3)]">
+          {isFa ? 'ترتیب:' : 'Sort:'}
+        </span>
+        {SORTS.map(option => {
+          const isSelected = sort === option.id
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setSort(option.id)}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[10.5px] font-black transition-colors ${
+                isSelected
+                  ? 'bg-[#0284C7] text-white shadow-sm'
+                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
+              }`}
+            >
+              {isFa ? option.fa : option.en}
+            </button>
+          )
+        })}
+      </div>
+
+      {isSearching ? (
+        <section>
+          <div className="mb-3 flex items-center justify-between px-0.5">
+            <h2 className="min-w-0 truncate text-[14px] font-black text-[var(--label)]">
+              {isFa ? `نتایج «${search.trim()}»` : `Results for "${search.trim()}"`}
+            </h2>
+            <span className="shrink-0 whitespace-nowrap text-[10.5px] font-bold text-[var(--label-3)]">
+              {toPersianDigits(sortedList.length)} {isFa ? 'ماژول' : 'modules'}
+            </span>
+          </div>
+
+          {sortedList.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] px-4 py-10 text-center">
+              <Icon name="magnifier" size={22} className="mx-auto mb-2 text-[var(--label-3)]" />
+              <p className="m-0 text-[12px] font-bold text-[var(--label-2)]">
+                {isFa
+                  ? 'افزودنی‌ای با این عبارت پیدا نشد.'
+                  : 'No add-on matches that search.'}
+              </p>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-3 rounded-xl bg-[#0284C7] px-4 py-2 text-[11.5px] font-black text-white"
+              >
+                {isFa ? 'نمایش همه افزودنی‌ها' : 'Show all add-ons'}
+              </button>
             </div>
           ) : (
-            <div className="space-y-3">
-              {searchResults.map(addon => (
+            <div className="space-y-2.5">
+              {sortedList.map(addon => (
                 <AddonMarketCard
                   key={addon.id}
                   addon={addon}
                   S={S}
                   isFa={isFa}
-                  hasAccess={isAdmin || canAccessAddon(currentSub.tier, addon)}
+                  hasAccess={isAdmin || canAccessAddon(currentSub.tier, addon, S)}
                   onSelect={() => handleSelectAddon(addon)}
-                  onQuickActivate={e => handleQuickActivate(e, addon)}
+                  onQuickActivate={event => handleQuickActivate(event, addon)}
                 />
               ))}
             </div>
           )}
-        </div>
+        </section>
       ) : (
         <>
-          {/* 5. Recommended For You Carousel */}
-          {recommended.length > 0 && (
+          {featured.length > 0 && (
             <section className="mb-6">
-              <div className="flex items-center justify-between mb-2.5 px-1">
-                <div className="flex items-center gap-2">
-                  <Icon name="sparkles" style={{ fontSize: 15, color: '#0284C7' }} />
-                  <h3 className="text-[14px] font-extrabold text-[var(--label)]">
-                    {isFa ? 'توصیه‌شده برای شما' : 'Recommended for You'}
-                  </h3>
+              <div className="mb-2.5 flex items-end justify-between gap-2 px-0.5">
+                <div>
+                  <h2 className="flex items-center gap-1.5 text-[14px] font-black text-[var(--label)]">
+                    <Icon name="sparkles" size={14} className="text-[#0284C7]" />
+                    {isFa ? 'پیشنهاد برای شروع' : 'Start here'}
+                  </h2>
+                  <p className="mt-0.5 text-[10.5px] text-[var(--label-3)]">
+                    {isFa
+                      ? 'ماژول‌هایی که سریع‌ترین ارزش را می‌سازند'
+                      : 'Modules that pay off fastest'}
+                  </p>
                 </div>
-                <span className="text-[11px] text-[var(--label-3)]">
-                  {isFa ? 'بر مبنای اهداف تمرین' : 'Based on your training'}
-                </span>
               </div>
 
-              {/* Horizontal Scroll Shelf */}
-              <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-none snap-x">
-                {recommended.map(addon => (
-                  <div
+              <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scrollbar-none -mx-4 px-4 pb-2">
+                {featured.map(addon => (
+                  <FeaturedAddonCard
                     key={addon.id}
-                    onClick={() => handleSelectAddon(addon)}
-                    className="w-[260px] flex-none snap-start rounded-2xl p-4 bg-[var(--surface-card)] border border-black/5 dark:border-white/5 shadow-sm hover:border-[#0284C7]/40 transition-all cursor-pointer flex flex-col justify-between"
-                    style={{
-                      background: `linear-gradient(145deg, var(--surface-card) 0%, ${addon.colors[0]}0D 100%)`,
-                    }}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <div
-                          className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                          style={{
-                            background: `${addon.colors[0]}1F`,
-                            color: addon.colors[0],
-                          }}
-                        >
-                          <Icon name={addon.icon || 'sparkles'} style={{ fontSize: 18 }} />
-                        </div>
-                        {addon.badge && (
-                          <span
-                            className="text-[10px] font-extrabold px-2 py-0.5 rounded-md"
-                            style={{
-                              background: `${addon.colors[0]}1A`,
-                              color: addon.colors[0],
-                            }}
-                          >
-                            {addon.badge}
-                          </span>
-                        )}
-                      </div>
-
-                      <h4 className="text-[14px] font-black text-[var(--label)] line-clamp-1">
-                        {isFa ? addon.name : addon.englishName}
-                      </h4>
-                      <p className="text-[11px] text-[var(--label-2)] mt-1 line-clamp-2 leading-relaxed">
-                        {addon.tagline}
-                      </p>
-                    </div>
-
-                    <div className="mt-3 pt-2.5 border-t border-[var(--sep)] flex items-center justify-between">
-                      <span className="text-[10px] text-[var(--label-3)] font-medium line-clamp-1">
-                        {addon.recommendedBecause || (isFa ? 'پیشنهاد هوشمند' : 'Smart pick')}
-                      </span>
-                      <Icon
-                        name={isFa ? 'chevronLeft' : 'chevronRight'}
-                        style={{ fontSize: 12, color: addon.colors[0] }}
-                      />
-                    </div>
-                  </div>
+                    addon={addon}
+                    isFa={isFa}
+                    onOpen={() => handleSelectAddon(addon)}
+                  />
                 ))}
               </div>
             </section>
           )}
 
-          {/* 6. Filter Chips Bar */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none -mx-4 px-4">
-            {[
-              { id: 'all', label: isFa ? 'همه' : 'All' },
-              { id: 'free', label: isFa ? 'رایگان' : 'Free' },
-              { id: 'paid', label: isFa ? 'اشتراکی' : 'Subscription' },
-              { id: 'phone', label: isFa ? 'فقط گوشی' : 'Phone only' },
-              { id: 'band', label: isFa ? 'نیازمند پایشگر' : 'Requires Band' },
-            ].map(tab => {
-              const active = filter === tab.id
-              return (
+          {isDefaultView && activeAddonsList.length > 0 && (
+            <section className="mb-6">
+              <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
+                <h2 className="flex min-w-0 items-center gap-1.5 text-[13px] font-black text-[var(--label)]">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                  <span className="truncate">
+                    {isFa
+                      ? `فعال روی حساب تو (${toPersianDigits(activeAddonsList.length)})`
+                      : `Active on your account (${toPersianDigits(activeAddonsList.length)})`}
+                  </span>
+                </h2>
                 <button
-                  key={tab.id}
                   type="button"
-                  onClick={() => setFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-xl text-[12px] font-bold shrink-0 transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#0284C7] text-white shadow-sm'
-                      : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
-                  }`}
+                  onClick={() => setStatusFilter('active')}
+                  className="shrink-0 whitespace-nowrap text-[10.5px] font-black text-[#0284C7]"
                 >
-                  {tab.label}
+                  {isFa ? 'مدیریت' : 'Manage'}
                 </button>
-              )
-            })}
-          </div>
+              </div>
 
-          {/* 7. Categorized Shelves */}
-          <div className="space-y-6">
-            {Object.keys(ADDON_GROUPS).map(groupId => {
-              const group = ADDON_GROUPS[groupId]
-              const items = allAddons.filter(
-                a => a.group === groupId && filterMatches(a)
-              )
-
-              if (items.length === 0) return null
-
-              return (
-                <section key={groupId}>
-                  {/* Shelf Header */}
-                  <div className="flex items-center justify-between mb-3 px-1">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-6 h-6 rounded-lg bg-[var(--surface-2)] flex items-center justify-center text-[#0284C7]">
-                        <Icon name={group.icon || 'folder'} style={{ fontSize: 13 }} />
-                      </div>
-                      <div>
-                        <h3 className="text-[14px] font-extrabold text-[var(--label)] leading-tight">
-                          {isFa ? group.label : group.label}
-                        </h3>
-                        <p className="text-[11px] text-[var(--label-3)]">
-                          {isFa ? group.blurb : group.blurb}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)]">
-                      {toPersianDigits(items.length)}
+              <div className="flex gap-2 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
+                {activeAddonsList.map(addon => (
+                  <button
+                    key={addon.id}
+                    type="button"
+                    onClick={() => handleSelectAddon(addon)}
+                    className="group inline-flex shrink-0 items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] px-2.5 py-2 text-start shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95"
+                  >
+                    <span
+                      className="grid h-8 w-8 place-items-center rounded-xl"
+                      style={{
+                        background: `${addon.colors?.[0] || '#0284C7'}1A`,
+                        color: addon.colors?.[0] || '#0284C7',
+                      }}
+                    >
+                      <Icon name={addon.icon || 'sparkles'} size={15} />
                     </span>
-                  </div>
+                    <span className="min-w-0">
+                      <span className="block max-w-[132px] truncate text-[11.5px] font-black text-[var(--label)]">
+                        {isFa ? addon.name : addon.englishName}
+                      </span>
+                      <span className="mt-0.5 flex items-center gap-0.5 text-[9.5px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <Icon name="check" size={9} />
+                        {isFa ? 'فعال و متصل' : 'Active'}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
-                  {/* Shelf Items */}
-                  <div className="space-y-3">
-                    {items.map(addon => (
-                      <AddonMarketCard
-                        key={addon.id}
-                        addon={addon}
-                        S={S}
-                        isFa={isFa}
-                        hasAccess={isAdmin || canAccessAddon(currentSub.tier, addon)}
-                        onSelect={() => handleSelectAddon(addon)}
-                        onQuickActivate={e => handleQuickActivate(e, addon)}
-                      />
-                    ))}
+          <div className="space-y-6">
+            {shelves.map(shelf => (
+              <section key={shelf.id}>
+                <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
+                      style={{
+                        background: `${shelf.group.color || '#0284C7'}18`,
+                        color: shelf.group.color || '#0284C7',
+                      }}
+                    >
+                      <Icon name={shelf.group.icon || 'folder'} size={17} />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="truncate text-[14px] font-black leading-tight text-[var(--label)]">
+                        {isFa ? shelf.group.label : shelf.group.labelEn}
+                      </h2>
+                      {isFa && (
+                        <p className="truncate text-[10.5px] text-[var(--label-3)]">
+                          {shelf.group.blurb}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                </section>
-              )
-            })}
-          </div>
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-black text-[var(--label-2)]">
+                    {toPersianDigits(shelf.items.length)} {isFa ? 'افزودنی' : 'add-ons'}
+                  </span>
+                </div>
 
-          {/* 8. Reassurance Bottom Note */}
-          <div className="mt-8 rounded-2xl bg-[var(--surface-2)] p-4 text-center border border-black/5 dark:border-white/5">
-            <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed">
-              <Icon name="shield" style={{ fontSize: 13, display: 'inline', marginInlineEnd: 6, color: '#10B981' }} />
-              {isFa
-                ? 'همه افزودنی‌ها دارای صفحه معرفی و پرزنتر زنده هستند. هر زمان می‌توانی آن‌ها را فعال یا غیرفعال کنی.'
-                : 'All add-ons feature live interactive presenters and detail pages. You can enable or disable them anytime.'}
-            </p>
+                <div className="space-y-2.5">
+                  {shelf.items.map(addon => (
+                    <AddonMarketCard
+                      key={addon.id}
+                      addon={addon}
+                      S={S}
+                      isFa={isFa}
+                      hasAccess={isAdmin || canAccessAddon(currentSub.tier, addon, S)}
+                      onSelect={() => handleSelectAddon(addon)}
+                      onQuickActivate={event => handleQuickActivate(event, addon)}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+
+            {shelves.length === 0 && (
+              <div className="rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] px-4 py-10 text-center">
+                <Icon name="filter" size={22} className="mx-auto mb-2 text-[var(--label-3)]" />
+                <p className="m-0 text-[12px] font-bold text-[var(--label-2)]">
+                  {isFa ? 'با این فیلترها افزودنی‌ای پیدا نشد.' : 'No add-ons match these filters.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-3 rounded-xl bg-[#0284C7] px-4 py-2 text-[11.5px] font-black text-white"
+                >
+                  {isFa ? 'پاک کردن فیلترها' : 'Reset filters'}
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}
 
-      {/* 9. Addon Subscription & Profile Bonus Modal */}
-      <AddonSubscriptionModal
-        addon={blockedAddon}
-        isOpen={Boolean(blockedAddon)}
-        onClose={() => setBlockedAddon(null)}
-        isFa={isFa}
-      />
-    </div>
-  )
-}
-
-/**
- * Individual Add-on Card in the Shelf
- */
-function AddonMarketCard({ addon, S, isFa, hasAccess = true, onSelect, onQuickActivate }) {
-  const status = addonStatusOf(S, addon.id)
-  const isActive = status === ADDON_STATUS.active
-  const isDisabled = status === ADDON_STATUS.disabled
-  const accessMeta = ADDON_ACCESS[addon.access] || ADDON_ACCESS.free
-  const needsMeta = ADDON_NEEDS[addon.needs] || ADDON_NEEDS.phone
-
-  return (
-    <div
-      onClick={onSelect}
-      className="rounded-2xl p-4 bg-[var(--surface-card)] border border-black/5 dark:border-white/5 hover:border-[#0284C7]/30 transition-all cursor-pointer shadow-sm relative overflow-hidden"
-      style={{
-        borderInlineStart: `4px solid ${addon.colors[0]}`,
-      }}
-    >
-      <div className="flex items-start justify-between gap-3 mb-2.5">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-            style={{
-              background: `${addon.colors[0]}1F`,
-              color: addon.colors[0],
-            }}
-          >
-            <Icon name={addon.icon || 'sparkles'} style={{ fontSize: 20 }} />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h4 className="text-[14.5px] font-extrabold text-[var(--label)] truncate">
-                {isFa ? addon.name : addon.englishName}
-              </h4>
-              {addon.badge && (
-                <span
-                  className="text-[9.5px] font-black px-1.5 py-0.5 rounded-md shrink-0"
-                  style={{
-                    background: `${addon.colors[0]}18`,
-                    color: addon.colors[0],
-                  }}
-                >
-                  {addon.badge}
-                </span>
-              )}
-            </div>
-            <div className="text-[11px] text-[var(--label-3)] truncate mt-0.5 font-medium">
-              {addon.englishName}
-            </div>
-          </div>
-        </div>
-
-        {/* State / Quick Action Button */}
-        <button
-          type="button"
-          onClick={onQuickActivate}
-          className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
-            isActive
-              ? 'bg-[#10B981]/15 text-[#059669] border border-[#10B981]/30 hover:bg-[#10B981]/25'
-              : isDisabled
-              ? 'bg-[var(--surface-3)] text-[var(--label-2)] border border-[var(--sep)]'
-              : !hasAccess
-              ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm hover:from-purple-500 hover:to-indigo-500'
-              : 'bg-[#0284C7] text-white hover:bg-[#0369A1] shadow-sm'
-          }`}
-        >
-          {isActive ? (
-            <>
-              <Icon name="check" style={{ fontSize: 11 }} />
-              <span>{isFa ? 'فعال است' : 'Active'}</span>
-            </>
-          ) : isDisabled ? (
-            <span>{isFa ? 'غیرفعال' : 'Disabled'}</span>
-          ) : !hasAccess ? (
-            <>
-              <Icon name="lock" style={{ fontSize: 10 }} />
-              <span>{isFa ? accessMeta.action : accessMeta.action}</span>
-            </>
-          ) : (
-            <span>{isFa ? accessMeta.action : accessMeta.action}</span>
-          )}
-        </button>
-      </div>
-
-      <p className="text-[12px] text-[var(--label-2)] leading-relaxed mb-3">
-        {addon.tagline}
+      <p className="mt-8 text-center text-[11px] leading-relaxed text-[var(--label-3)]">
+        <Icon name="shield" size={12} className="me-1 inline text-emerald-500" />
+        {isFa
+          ? 'هر افزودنی را هر زمان می‌توانی فعال یا خاموش کنی؛ داده‌هایت حفظ می‌شود.'
+          : 'Enable or disable any add-on anytime. Your data is preserved.'}
       </p>
 
-      {/* Meta Chips Row */}
-      <div className="flex items-center gap-2 flex-wrap text-[10.5px]">
-        {/* Access Chip */}
-        <span
-          className="px-2 py-0.5 rounded-md font-bold flex items-center gap-1"
-          style={{
-            background: accessMeta.bg,
-            color: accessMeta.color,
-            border: `1px solid ${accessMeta.border}`,
-          }}
-        >
-          <Icon name={accessMeta.icon} style={{ fontSize: 10 }} />
-          <span>{isFa ? accessMeta.label : accessMeta.labelEn}</span>
-        </span>
-
-        {/* Needs Chip */}
-        <span className="px-2 py-0.5 rounded-md font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)] flex items-center gap-1">
-          <Icon name={needsMeta.icon} style={{ fontSize: 10 }} />
-          <span>{isFa ? needsMeta.label : needsMeta.labelEn}</span>
-        </span>
-
-        {/* Social Proof Indicator */}
-        <span className="ms-auto text-[10.5px] text-[var(--label-3)] font-medium">
-          {toPersianDigits(addon.installs)} {isFa ? 'نصب' : 'installs'} • ★ {toPersianDigits(addon.rating)}
-        </span>
-      </div>
+      {blockedAddon && (
+        <AddonSubscriptionModal
+          addon={blockedAddon}
+          isOpen={!!blockedAddon}
+          isFa={isFa}
+          onClose={() => setBlockedAddon(null)}
+          onUpgraded={() => setBlockedAddon(null)}
+        />
+      )}
     </div>
   )
 }

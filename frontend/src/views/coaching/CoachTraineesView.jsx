@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Icon from '@shared/ui/Icon.jsx'
 import { clearGhostCoach } from '@domains/coaching/lib/trainer/trainer.js'
+import { isCoachPageAllowed, GYM_PAGE_ID } from '@domains/coaching/lib/coach-access.js'
 import { summarizeCoachOverview } from '@domains/coaching/lib/trainer/coach-overview.js'
 
 import CoachPanelShell from './coach-panel/CoachPanelShell.jsx'
@@ -9,12 +11,15 @@ import CoachOverviewPage from './coach-panel/pages/CoachOverviewPage.jsx'
 import CoachStudentsPage from './coach-panel/pages/CoachStudentsPage.jsx'
 import CoachClassesPage from './coach-panel/pages/CoachClassesPage.jsx'
 import CoachRequestsPage from './coach-panel/pages/CoachRequestsPage.jsx'
+import CoachShopPage from './coach-panel/pages/CoachShopPage.jsx'
 import CoachWorkoutBankPage from './coach-panel/pages/CoachWorkoutBankPage.jsx'
 import CoachDietBankPage from './coach-panel/pages/CoachDietBankPage.jsx'
 import CoachSupplementBankPage from './coach-panel/pages/CoachSupplementBankPage.jsx'
 import CoachBundlesComparePage from './coach-panel/pages/CoachBundlesComparePage.jsx'
 import CoachChallengePackagesPage from './coach-panel/pages/CoachChallengePackagesPage.jsx'
 import CoachVideoStudioPage from './coach-panel/pages/CoachVideoStudioPage.jsx'
+import CoachSolarPage from './coach-panel/pages/CoachSolarPage.jsx'
+import CoachPackagesPage from './coach-panel/pages/CoachPackagesPage.jsx'
 import CoachTraineesDossierSection from './coach-trainees/CoachTraineesDossierSection.jsx'
 import CoachTraineesModals from './coach-trainees/CoachTraineesModals.jsx'
 
@@ -100,10 +105,23 @@ export default function CoachTraineesView() {
     nav('/home')
   }
 
+  // Feature access: the ghost coach (admin impersonation) wins over the matched profile,
+  // so an admin previewing a coach sees exactly what that coach is allowed to see.
+  const gatingCoach = ghostCoach || activeCoach
+  const pageAllowed = isCoachPageAllowed(gatingCoach, page)
+
+  const handleSelectPage = p => {
+    if (p === GYM_PAGE_ID) {
+      nav('/gym-portal')
+      return
+    }
+    openPage(p)
+  }
+
   return (
     <CoachPanelShell
       page={page}
-      onSelect={openPage}
+      onSelect={handleSelectPage}
       badges={badges}
       coach={activeCoach}
       ghostCoach={ghostCoach}
@@ -113,6 +131,25 @@ export default function CoachTraineesView() {
       onOpenChallenge={() => setShowChallengeModal(true)}
       onExit={handleExit}
     >
+      {!pageAllowed ? (
+        <div dir="rtl" className="flex flex-col items-center justify-center gap-2.5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] py-14 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <Icon name="lock" size={22} />
+          </div>
+          <h3 className="text-[13px] font-black text-[var(--label)]">دسترسی به این بخش فعال نیست</h3>
+          <p className="max-w-60 text-[11px] font-medium leading-relaxed text-[var(--label-3)]">
+            این ویژگی برای حساب مربی شما توسط مدیریت بیوپاد فعال نشده است. برای دریافت دسترسی با پشتیبانی هماهنگ کنید.
+          </p>
+          <button
+            type="button"
+            onClick={() => openPage('overview')}
+            className="mt-1 rounded-xl bg-[var(--surface-2)] px-4 py-2 text-[11px] font-black text-[var(--label)]"
+          >
+            بازگشت به داشبورد
+          </button>
+        </div>
+      ) : (
+        <>
       {page === 'overview' && (
         <div className="flex flex-col gap-3.5">
           <CoachStatusBanners
@@ -155,6 +192,7 @@ export default function CoachTraineesView() {
         />
       )}
       {page === 'requests' && <CoachRequestsPage ct={ct} />}
+      {page === 'shop' && <CoachShopPage ct={ct} />}
       {page === 'workout_bank' && <CoachWorkoutBankPage ct={ct} />}
       {page === 'diet_bank' && <CoachDietBankPage ct={ct} />}
       {page === 'supplement_bank' && <CoachSupplementBankPage ct={ct} />}
@@ -162,6 +200,10 @@ export default function CoachTraineesView() {
       {page === 'challenge_studio' && <CoachChallengePackagesPage ct={ct} />}
       {page === 'video_studio' && <CoachVideoStudioPage ct={ct} />}
       {page === 'dossier' && <CoachTraineesDossierSection ct={ct} />}
+      {page === 'solar' && <CoachSolarPage ct={ct} />}
+      {page === 'packages' && <CoachPackagesPage ct={ct} />}
+        </>
+      )}
 
       <CoachTraineesModals ct={ct} />
     </CoachPanelShell>

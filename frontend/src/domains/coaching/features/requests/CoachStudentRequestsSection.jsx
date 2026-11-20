@@ -3,6 +3,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import { api } from '@shared/api/api.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatToman } from '@shared/lib/i18n/format.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 
 export default function CoachStudentRequestsSection({
   coachId,
@@ -57,7 +58,11 @@ export default function CoachStudentRequestsSection({
       })
 
       if (res?.ok) {
-        toast?.(`شاگرد «${request.userName}» تایید و به لیست شاگردان شما اضافه شد.`)
+        toast?.(
+          request.serviceType === 'solar'
+            ? `درخواست پکیج سولار «${request.userName}» تایید شد و در صفحه سولار او فعال می‌شود.`
+            : `شاگرد «${request.userName}» تایید و به لیست شاگردان شما اضافه شد.`
+        )
         await loadRequests()
         onTraineeApproved?.()
       }
@@ -192,9 +197,21 @@ export default function CoachStudentRequestsSection({
                   {/* Card Header */}
                   <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--sep)]">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-black text-sm flex items-center justify-center shrink-0 border border-amber-500/20">
-                        {r.userName?.slice(0, 2) || 'ش‌ج'}
-                      </div>
+                      {(() => {
+                        const photo = r.userPhotoUrl || r.photoUrl || (typeof r.avatar === 'string' && (r.avatar.startsWith('data:') || r.avatar.includes('/') || r.avatar.startsWith('http')) ? r.avatar : null)
+                        const avatarId = r.userAvatarId || r.avatarId || (!photo && typeof r.avatar === 'string' && !r.avatar.includes('/') ? r.avatar : null)
+                        return (
+                          <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-black text-sm flex items-center justify-center shrink-0 border border-amber-500/20 overflow-hidden">
+                            {photo ? (
+                              <img src={photo} alt={r.userName} className="w-full h-full object-cover" />
+                            ) : avatarId ? (
+                              <CharacterAvatar id={avatarId} size={40} ring={false} />
+                            ) : (
+                              r.userName?.slice(0, 2) || 'ش‌ج'
+                            )}
+                          </div>
+                        )
+                      })()}
                       <div className="min-w-0">
                         <div className="text-sm font-black text-[var(--label)] truncate">
                           {r.userName}
@@ -227,11 +244,16 @@ export default function CoachStudentRequestsSection({
                   {/* Package & Pricing Box */}
                   <div className="mt-3 p-2.5 rounded-2xl bg-[var(--surface-2)] flex items-center justify-between gap-2">
                     <div>
-                      <div className="text-[11px] font-black text-[var(--label)]">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-black text-[var(--label)]">
+                        {r.serviceType === 'solar' && (
+                          <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-black text-amber-700 dark:text-amber-300">
+                            سولار
+                          </span>
+                        )}
                         {r.packageTitle || 'پکیج مربیگری اختصاصی'}
                       </div>
                       <div className="text-[10px] text-[var(--label-3)] mt-0.5">
-                        نوع درخواست شاگرد
+                        {r.serviceType === 'solar' ? 'درخواست پکیج سولار' : 'نوع درخواست شاگرد'}
                       </div>
                     </div>
                     <div className="text-end">

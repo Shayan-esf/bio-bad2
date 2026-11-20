@@ -105,7 +105,10 @@ export default function CoachTraineesModals({ ct }) {
             setGhostCoach(updatedCoach)
             setGhostCoachState(updatedCoach)
           }
-          setAvailableCoaches(prev => prev.map(c => c.id === updatedCoach.id ? updatedCoach : c))
+          setAvailableCoaches(prev => {
+            const exists = prev.some(c => c.id === updatedCoach.id)
+            return exists ? prev.map(c => c.id === updatedCoach.id ? updatedCoach : c) : [updatedCoach, ...prev]
+          })
           toast('پروفایل و تعرفه‌های مربی به‌روزرسانی شد.')
         }}
         toast={toast}

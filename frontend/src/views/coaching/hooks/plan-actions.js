@@ -5,7 +5,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
 
 export function usePlanCompositionHandlers(scope) {
-  const { activeDayIdx, ghostCoach, saveCoachBankItem, selectedTrainee, setActiveDayIdx, setIsRoutineBankModalOpen, setTraineesList, toast, user } = scope
+  const { activeDayIdx, ghostCoach, saveCoachBankItem, selectedTrainee, setActiveDayIdx, setIsRoutineBankModalOpen, setTraineesList, toast, user, isPro, freeTraineeCap, traineesList, setActiveMainTab } = scope
 
   const handleOpenAddExercise = () => {
       exercisePicker(pickedEx => {
@@ -290,6 +290,12 @@ export function usePlanCompositionHandlers(scope) {
 
   const handleAddTrainee = form => {
       if (!form.name.trim()) return
+      const cap = typeof freeTraineeCap === 'number' ? freeTraineeCap : Infinity
+      if (!isPro && (traineesList?.length || 0) >= cap) {
+        toast(`سقف ${toPersianDigits(cap)} شاگرد رایگان پر شده است؛ برای افزودن شاگرد بیشتر اشتراک PRO را فعال کنید.`)
+        setActiveMainTab?.('packages')
+        return
+      }
       const newTrainee = makeTrainee(form)
       setTraineesList(prev => [newTrainee, ...prev])
       toast(`شاگرد «${form.name}» ثبت شد.`)

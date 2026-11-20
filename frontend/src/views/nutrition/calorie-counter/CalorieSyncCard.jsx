@@ -13,7 +13,7 @@ export default function CalorieSyncCard({
     <>
       {/* 2. Diet Regimen Sync Toggle Switch Card */}
       <div
-        className="card emerald select-none border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent shadow-2xs !p-3.5 sm:!p-4 !mb-0"
+        className="card emerald select-none border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-[var(--surface)] to-transparent shadow-2xs"
         data-tone="emerald"
       >
         <div className="flex items-center justify-between gap-3">
@@ -53,7 +53,7 @@ export default function CalorieSyncCard({
         </div>
 
         {syncWithRegimen && todayRegimenData?.regimen && (
-          <div className="mt-3 pt-3 flex items-center justify-between border-t border-emerald-500/20 text-[11px] flex-wrap gap-2">
+          <div className="mt-3.5 pt-3.5 flex items-center justify-between border-t border-emerald-500/20 text-[11px] flex-wrap gap-2">
             <div className="flex items-center gap-2.5 text-[var(--label-2)] flex-wrap">
               <span>
                 هدف روز ({todayRegimenData.dayName}):{' '}

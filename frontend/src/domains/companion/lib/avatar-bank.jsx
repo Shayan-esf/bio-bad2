@@ -1,4 +1,7 @@
-import React from 'react'
+import React, { useRef, useState, useEffect, useLayoutEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
+import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 /**
  * Character Avatar Bank (بانک کاراکتری آواتار ورزشی بیوپاد)
@@ -637,23 +640,428 @@ export function CharacterAvatar({
   )
 }
 
+/* ---------- profile photo crop ---------- */
+
+const CROP_MIN_STAGE = 208
+const CROP_MAX_STAGE = 288
+const CROP_MAX_ZOOM = 3
+const CROP_EXPORT_SIZE = 512
+
+// The scale at which a rotated image exactly fills the square stage.
+function cropFillScale(img, rotation, stage) {
+  if (!img) return 1
+  const turned = Math.abs(rotation) % 180 === 90
+  const w = turned ? img.naturalHeight : img.naturalWidth
+  const h = turned ? img.naturalWidth : img.naturalHeight
+  return Math.max(stage / w, stage / h)
+}
+
+/**
+ * Canvas-based photo crop editor shown after upload.
+ * Drag to reposition; pinch, scroll or the slider to zoom; rotate in 90° steps.
+ *
+ * Rendered in a portal on purpose: it opens from inside a `.sheet`, and that
+ * sheet sets `will-change: transform`, which makes it the containing block for
+ * `fixed` children. Rendered in place, the `fixed inset-0` backdrop would cover
+ * only the sheet and the dialog would centre on the sheet instead of the screen.
+ */
+export function PhotoCropModal({ src, onConfirm, onCancel, isFa = true }) {
+  const canvasRef = useRef(null)
+  const imgRef = useRef(null)
+  const stageRef = useRef(CROP_MAX_STAGE)
+  // pan/zoom/rotation live in a ref: pointer moves redraw every frame and must
+  // not wait for a React render (the slider is the only stateful mirror).
+  const viewRef = useRef({ zoom: 1, rotation: 0, x: 0, y: 0 })
+  const pointersRef = useRef(new Map())
+  const gestureRef = useRef(null)
+  const [stage, setStage] = useState(CROP_MAX_STAGE)
+  const [zoom, setZoom] = useState(1)
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState(null)
+
+  const draw = useCallback(() => {
+    const canvas = canvasRef.current
+    const img = imgRef.current
+    if (!canvas || !img) return
+    const size = stageRef.current
+    const dpr = canvas.width / size || 1
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const v = viewRef.current
+    const scale = cropFillScale(img, v.rotation, size) * v.zoom
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, size, size)
+    ctx.save()
+    ctx.translate(size / 2 + v.x, size / 2 + v.y)
+    ctx.rotate((v.rotation * Math.PI) / 180)
+    ctx.scale(scale, scale)
+    ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2)
+    ctx.restore()
+    ctx.save()
+    ctx.globalCompositeOperation = 'destination-in'
+    ctx.beginPath()
+    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }, [])
+
+  const clampPan = useCallback(() => {
+    const img = imgRef.current
+    if (!img) return
+    const size = stageRef.current
+    const v = viewRef.current
+    const scale = cropFillScale(img, v.rotation, size) * v.zoom
+    const turned = Math.abs(v.rotation) % 180 === 90
+    const halfW = ((turned ? img.naturalHeight : img.naturalWidth) * scale) / 2
+    const halfH = ((turned ? img.naturalWidth : img.naturalHeight) * scale) / 2
+    const maxX = Math.max(0, halfW - size / 2)
+    const maxY = Math.max(0, halfH - size / 2)
+    v.x = Math.min(maxX, Math.max(-maxX, v.x))
+    v.y = Math.min(maxY, Math.max(-maxY, v.y))
+  }, [])
+
+  const applyZoom = useCallback((nextZoom) => {
+    const v = viewRef.current
+    v.zoom = Math.min(CROP_MAX_ZOOM, Math.max(1, nextZoom))
+    clampPan()
+    setZoom(v.zoom)
+    draw()
+  }, [clampPan, draw])
+
+  const zoomByRef = useRef(applyZoom)
+  zoomByRef.current = applyZoom
+
+  const resetView = () => {
+    viewRef.current = { zoom: 1, rotation: 0, x: 0, y: 0 }
+    setZoom(1)
+    draw()
+  }
+
+  const rotate = () => {
+    const v = viewRef.current
+    v.rotation = (v.rotation + 90) % 360
+    clampPan()
+    draw()
+  }
+
+  useEffect(() => {
+    setReady(false)
+    setError(null)
+    setZoom(1)
+    viewRef.current = { zoom: 1, rotation: 0, x: 0, y: 0 }
+    imgRef.current = null
+    const img = new Image()
+    img.onload = () => {
+      imgRef.current = img
+      setReady(true)
+    }
+    img.onerror = () => setError(isFa ? 'این فایل تصویری خوانده نشد. عکس دیگری انتخاب کن.' : 'Could not read this image. Try another one.')
+    img.src = src
+    return () => { img.onload = null; img.onerror = null }
+  }, [src, isFa])
+
+  // Fit the stage to the viewport: the dialog is 32px of page padding and
+  // 32px of its own padding per side, and the ring adds 8px.
+  useEffect(() => {
+    const measure = () => {
+      const vw = Math.min(window.innerWidth || CROP_MAX_STAGE, 560)
+      const next = Math.max(CROP_MIN_STAGE, Math.min(CROP_MAX_STAGE, vw - 72))
+      stageRef.current = next
+      setStage(next)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+
+  // A layout effect: the backing store must be sized (and redrawn) before the
+  // browser paints, otherwise resizing flashes an empty 300×150 canvas.
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const dpr = Math.min(3, window.devicePixelRatio || 1)
+    canvas.width = Math.round(stage * dpr)
+    canvas.height = Math.round(stage * dpr)
+    if (imgRef.current) {
+      clampPan()
+      draw()
+    }
+  }, [stage, ready, clampPan, draw])
+
+  // Escape has to win over the sheet stack's own window handler while cropping.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      onCancel?.()
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [onCancel])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const onWheel = (e) => {
+      e.preventDefault()
+      zoomByRef.current(viewRef.current.zoom * (e.deltaY < 0 ? 1.08 : 0.93))
+    }
+    canvas.addEventListener('wheel', onWheel, { passive: false })
+    return () => canvas.removeEventListener('wheel', onWheel)
+  }, [])
+
+  const pointOf = e => ({ x: e.clientX, y: e.clientY })
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
+  const stop = e => e.stopPropagation()
+
+  const onPointerDown = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch {}
+    pointersRef.current.set(e.pointerId, pointOf(e))
+    const pts = [...pointersRef.current.values()]
+    if (pts.length === 1) {
+      gestureRef.current = { mode: 'pan', lastX: pts[0].x, lastY: pts[0].y }
+    } else if (pts.length === 2) {
+      gestureRef.current = { mode: 'pinch', startDist: distance(pts[0], pts[1]) || 1, startZoom: viewRef.current.zoom }
+    }
+  }
+
+  const onPointerMove = (e) => {
+    if (!pointersRef.current.has(e.pointerId)) return
+    e.preventDefault()
+    e.stopPropagation()
+    pointersRef.current.set(e.pointerId, pointOf(e))
+    const pts = [...pointersRef.current.values()]
+    const gesture = gestureRef.current
+    if (pts.length >= 2) {
+      const dist = distance(pts[0], pts[1])
+      if (gesture?.mode !== 'pinch' || !gesture.startDist) {
+        gestureRef.current = { mode: 'pinch', startDist: dist || 1, startZoom: viewRef.current.zoom }
+        return
+      }
+      applyZoom(gesture.startZoom * (dist / gesture.startDist))
+      return
+    }
+    if (gesture?.mode !== 'pan') return
+    const v = viewRef.current
+    v.x += e.clientX - gesture.lastX
+    v.y += e.clientY - gesture.lastY
+    gesture.lastX = e.clientX
+    gesture.lastY = e.clientY
+    clampPan()
+    draw()
+  }
+
+  const onPointerUp = (e) => {
+    e.stopPropagation()
+    pointersRef.current.delete(e.pointerId)
+    const pts = [...pointersRef.current.values()]
+    gestureRef.current = pts.length === 1
+      ? { mode: 'pan', lastX: pts[0].x, lastY: pts[0].y }
+      : null
+  }
+
+  const handleConfirm = () => {
+    const img = imgRef.current
+    if (!img) return
+    // Export the full square frame WITHOUT the circular mask: JPEG has no
+    // alpha, so a baked-in mask renders as black corners in any non-circular
+    // container. The square keeps the chosen scale/offset and every display
+    // site shapes it via CSS object-cover. 512px covers the 80px avatar at 3x
+    // without carrying a multi-megabyte camera file into storage.
+    const out = document.createElement('canvas')
+    out.width = CROP_EXPORT_SIZE
+    out.height = CROP_EXPORT_SIZE
+    const ctx = out.getContext('2d')
+    if (!ctx) return
+    const k = CROP_EXPORT_SIZE / stageRef.current
+    const v = viewRef.current
+    const scale = cropFillScale(img, v.rotation, stageRef.current) * v.zoom
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, CROP_EXPORT_SIZE, CROP_EXPORT_SIZE)
+    ctx.save()
+    ctx.translate(CROP_EXPORT_SIZE / 2 + v.x * k, CROP_EXPORT_SIZE / 2 + v.y * k)
+    ctx.rotate((v.rotation * Math.PI) / 180)
+    ctx.scale(scale * k, scale * k)
+    ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2)
+    ctx.restore()
+    onConfirm(out.toDataURL('image/jpeg', 0.9))
+  }
+
+  const ctlBtn = 'w-9 h-9 shrink-0 rounded-xl bg-(--surface-2) text-(--label-2) flex items-center justify-center hover:bg-(--surface-3) active:scale-95 transition-all cursor-pointer disabled:opacity-40 disabled:pointer-events-none'
+
+  const modal = (
+    <div
+      dir="rtl"
+      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overscroll-contain"
+      onClick={(e) => { if (e.target === e.currentTarget) onCancel?.() }}
+      onPointerDown={stop} onPointerMove={stop} onPointerUp={stop}
+      onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={isFa ? 'تنظیم تصویر پروفایل' : 'Crop profile photo'}
+        className="w-full max-w-[360px] max-h-[calc(100dvh-32px)] overflow-y-auto bg-(--surface-card) rounded-[28px] p-4 shadow-2xl flex flex-col items-center gap-3"
+        onClick={stop}
+      >
+        <div className="w-full flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-[15px] font-black text-(--label) leading-tight">
+              {isFa ? 'تنظیم تصویر پروفایل' : 'Crop Profile Photo'}
+            </h3>
+            <p className="mt-1 text-[10.5px] leading-relaxed text-(--label-3)">
+              {isFa ? 'بکش، زوم کن و بچرخان تا کادر دلخواهت آماده شود.' : 'Drag, zoom and rotate to frame your photo.'}
+            </p>
+          </div>
+          <button type="button" onClick={onCancel} aria-label={isFa ? 'بستن' : 'Close'}
+            className="w-8 h-8 shrink-0 rounded-full bg-(--surface-2) text-(--label-2) flex items-center justify-center hover:bg-(--surface-3) active:scale-95 transition-colors cursor-pointer">
+            <Icon name="xmark" style={{ fontSize: 13 }} />
+          </button>
+        </div>
+
+        <div className="relative rounded-full ring-4 ring-[#0284C7]/25 bg-(--surface-2) shadow-lg"
+          style={{ width: stage, height: stage }}>
+          <div className="absolute inset-0 rounded-full overflow-hidden">
+            <canvas
+              ref={canvasRef}
+              style={{ width: stage, height: stage, touchAction: 'none' }}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              className="block cursor-grab active:cursor-grabbing touch-none"
+            />
+          </div>
+          {!ready && !error && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-(--label-3)">
+              <span className="w-6 h-6 rounded-full border-2 border-[#0284C7]/25 border-t-[#0284C7] animate-spin" />
+              <span className="text-[10.5px]">{isFa ? 'در حال آماده‌سازی…' : 'Preparing…'}</span>
+            </div>
+          )}
+          {error && (
+            <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
+              <span className="text-[11px] font-bold leading-relaxed text-(--label-2)">{error}</span>
+            </div>
+          )}
+        </div>
+
+        <div className={`w-full flex items-center gap-1.5 ${ready && !error ? '' : 'opacity-40 pointer-events-none'}`}>
+          <button type="button" className={ctlBtn} onClick={resetView}
+            title={isFa ? 'بازنشانی' : 'Reset'} aria-label={isFa ? 'بازنشانی' : 'Reset'}>
+            <Icon name="undo" style={{ fontSize: 15 }} />
+          </button>
+          <button type="button" className={ctlBtn} onClick={rotate}
+            title={isFa ? 'چرخش ۹۰ درجه' : 'Rotate 90°'} aria-label={isFa ? 'چرخش ۹۰ درجه' : 'Rotate 90°'}>
+            <Icon name="rotateCcw" style={{ fontSize: 15 }} />
+          </button>
+          <input
+            type="range" min={1} max={CROP_MAX_ZOOM} step={0.01} value={zoom}
+            onChange={e => applyZoom(Number(e.target.value))}
+            aria-label={isFa ? 'زوم' : 'Zoom'}
+            className="flex-1 h-1.5 accent-[#0284C7] cursor-pointer"
+          />
+          <span className="w-9 shrink-0 text-center text-[10.5px] font-bold tabular-nums text-(--label-2)" dir="ltr">
+            {zoom.toFixed(1)}×
+          </span>
+        </div>
+
+        <div className="flex gap-2 w-full pt-0.5">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 py-2.5 rounded-2xl border border-black/10 dark:border-white/10 text-[13px] font-bold text-(--label-2) hover:bg-(--surface-2) active:scale-[0.98] transition-all cursor-pointer"
+          >
+            {isFa ? 'انصراف' : 'Cancel'}
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirm}
+            disabled={!ready || !!error}
+            className="flex-1 py-2.5 rounded-2xl bg-[#0284C7] text-white text-[13px] font-black hover:bg-[#0369A1] active:scale-[0.98] transition-all shadow-sm cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+          >
+            {isFa ? 'تأیید' : 'Confirm'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal
+}
+
 /**
  * Modal Sheet to pick an Avatar Character or upload photo
  */
-export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelectPhoto, close, isFa = true }) {
+const AVATAR_CATEGORY_LABELS = {
+  beast: 'نمادین',
+  strength: 'قدرت',
+  speed: 'سرعت',
+  combat: 'رزمی',
+  mind_body: 'ذهن و بدن',
+}
+
+const AVATAR_MAX_BYTES = 20 * 1024 * 1024
+
+export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelectPhoto, onRemovePhoto, close, isFa = true }) {
+  const [cropSrc, setCropSrc] = useState(null)
+  const [error, setError] = useState('')
+  const [category, setCategory] = useState('all')
+
+  const characters = AVATAR_CHARACTERS
+  const categories = [...new Set(characters.map(c => c.category))]
+  const visible = category === 'all' ? characters : characters.filter(c => c.category === category)
+  const current = characters.find(c => c.id === selectedId)
+
   const handlePhotoUpload = (e) => {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      onSelectPhoto?.(reader.result)
-      if (close) close()
+    if (!file.type.startsWith('image/')) {
+      setError(isFa ? 'فقط فایل تصویری (JPG یا PNG) انتخاب کن.' : 'Choose an image file (JPG or PNG).')
+      return
     }
+    if (file.size > AVATAR_MAX_BYTES) {
+      setError(isFa ? 'حجم عکس باید کمتر از ۲۰ مگابایت باشد.' : 'The photo must be under 20 MB.')
+      return
+    }
+    setError('')
+    const reader = new FileReader()
+    reader.onload = () => setCropSrc(reader.result)
+    reader.onerror = () => setError(isFa ? 'خواندن تصویر ممکن نشد. دوباره تلاش کن.' : 'Could not read that photo. Try again.')
     reader.readAsDataURL(file)
   }
 
+  const handleCropConfirm = (dataUrl) => {
+    setCropSrc(null)
+    onSelectPhoto?.(dataUrl)
+    if (close) close()
+  }
+
+  const removePhoto = () => {
+    if (onRemovePhoto) onRemovePhoto()
+    else onSelectPhoto?.('')
+    setError('')
+  }
+
+  const pickCharacter = (id) => {
+    onSelect(id)
+    if (close) close()
+  }
+
   return (
-    <div className="w-full max-w-[500px] mx-auto p-4 text-start select-none flex flex-col max-h-[85vh]">
+    <>
+      {cropSrc && (
+        <PhotoCropModal
+          src={cropSrc}
+          onConfirm={handleCropConfirm}
+          onCancel={() => setCropSrc(null)}
+          isFa={isFa}
+        />
+      )}
+    <div className="w-full max-w-[500px] mx-auto px-4 pt-3 pb-4 text-start select-none flex flex-col max-h-[85vh]">
       <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10 mb-3">
         <div>
           <h2 className="text-[16px] font-black text-[var(--label)] leading-tight">
@@ -666,74 +1074,123 @@ export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelect
         <button
           type="button"
           onClick={close}
-          className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:bg-[var(--surface-3)] cursor-pointer"
+          aria-label={isFa ? 'بستن' : 'Close'}
+          className="w-8 h-8 shrink-0 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:bg-[var(--surface-3)] cursor-pointer"
         >
           ✕
         </button>
       </div>
 
+      {/* Current avatar + custom-photo removal */}
+      <div className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 mb-3">
+        <CharacterAvatar id={selectedId} src={currentPhoto} size={52} ring />
+        <div className="min-w-0 flex-1">
+          <div className="text-[10.5px] text-[var(--label-3)]">{isFa ? 'آواتار فعلی' : 'Current avatar'}</div>
+          <div className="text-[13px] font-black text-[var(--label)] truncate">
+            {currentPhoto
+              ? (isFa ? 'تصویر شخصی' : 'Custom photo')
+              : (current?.nameFa || (isFa ? 'انتخاب نشده' : 'Not chosen'))}
+          </div>
+        </div>
+        {currentPhoto && (
+          <button
+            type="button"
+            onClick={removePhoto}
+            className="shrink-0 px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold text-[var(--label-2)] bg-[var(--surface-card)] border border-black/5 dark:border-white/10 hover:bg-[var(--surface-3)] active:scale-95 transition-all cursor-pointer"
+          >
+            {isFa ? 'حذف عکس' : 'Remove'}
+          </button>
+        )}
+      </div>
+
       {/* Upload Custom Photo Option */}
-      <label className="p-3 rounded-2xl border-2 border-dashed border-[#0284C7]/40 hover:border-[#0284C7] bg-[#0284C7]/5 hover:bg-[#0284C7]/10 flex items-center justify-between gap-3 cursor-pointer transition-all mb-3.5 shadow-2xs">
+      <label className="p-3 rounded-2xl border-2 border-dashed border-[#0284C7]/40 hover:border-[#0284C7] bg-[#0284C7]/5 hover:bg-[#0284C7]/10 flex items-center gap-3 cursor-pointer transition-all mb-2 shadow-2xs">
         <input
           type="file"
           accept="image/*"
           className="hidden"
           onChange={handlePhotoUpload}
         />
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#0284C7] text-white flex items-center justify-center text-xl shadow-xs">
-            📷
+        <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#0284C7] text-white flex items-center justify-center shadow-xs">
+          <Icon name="camera" size={20} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-[13px] font-black text-[#0284C7]">
+            {currentPhoto
+              ? (isFa ? 'تغییر تصویر شخصی' : 'Change custom photo')
+              : (isFa ? 'بارگذاری تصویر شخصی' : 'Upload custom photo')}
           </div>
-          <div>
-            <div className="text-[13px] font-black text-[#0284C7]">
-              {isFa ? 'بارگذاری تصویر شخصی از دستگاه' : 'Upload Custom Photo'}
-            </div>
-            <div className="text-[11px] text-[var(--label-2)] font-medium mt-0.5">
-              {isFa ? 'انتخاب عکس دلخواه از گالری یا دوربین' : 'Select any photo from gallery or camera'}
-            </div>
+          <div className="text-[10.5px] text-[var(--label-2)] font-medium mt-0.5">
+            {isFa ? 'از گالری یا دوربین · JPG یا PNG تا ۲۰ مگابایت' : 'From gallery or camera · JPG or PNG up to 20 MB'}
           </div>
         </div>
-        <span className="px-3 py-1 rounded-xl bg-[#0284C7] text-white text-[11px] font-black shadow-xs">
-          {isFa ? 'انتخاب عکس' : 'Browse'}
-        </span>
+        <Icon name="chevronLeft" style={{ fontSize: 14 }} className="text-[#0284C7] shrink-0" />
       </label>
 
-      <div className="text-[11px] font-bold text-[var(--label-3)] mb-2 px-1">
-        {isFa ? 'یا یکی از کاراکترهای ورزشی اختصاصی را انتخاب کنید:' : 'Or choose an athletic character:'}
+      {error && (
+        <div className="mb-2 px-1 text-[10.5px] font-bold text-[var(--orange)] leading-relaxed">
+          {error}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-2 mb-1.5 px-1">
+        <span className="text-[11px] font-bold text-[var(--label-3)]">
+          {isFa ? 'یا یکی از کاراکترهای ورزشی:' : 'Or an athletic character:'}
+        </span>
+        <span className="text-[10px] font-bold text-[var(--label-3)] bg-[var(--surface-2)] px-2 py-0.5 rounded-full tabular-nums">
+          {isFa ? `${toPersianDigits(visible.length)} کاراکتر` : `${visible.length} characters`}
+        </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-3 gap-2.5 py-1">
-        {AVATAR_CHARACTERS.map(c => {
-          const isSelected = selectedId === c.id && !currentPhoto
+      <div className="grid grid-cols-3 gap-1.5 pb-1" data-nodrag>
+        {['all', ...categories].map(id => {
+          const active = category === id
           return (
-            <div
-              key={c.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => {
-                onSelect(c.id)
-                if (close) close()
-              }}
-              className={`p-3 rounded-2xl border text-center flex flex-col items-center gap-2 cursor-pointer transition-all ${
-                isSelected
-                  ? 'bg-[#0284C7]/15 border-[#0284C7] ring-2 ring-[#0284C7] shadow-sm'
-                  : 'bg-[var(--surface-card)] hover:bg-[var(--surface-2)] border-black/5 dark:border-white/5'
+            <button
+              key={id}
+              type="button"
+              onClick={() => setCategory(id)}
+              className={`px-2 py-1.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer truncate ${
+                active
+                  ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                  : 'bg-[var(--surface-card)] text-[var(--label-2)] border-black/5 dark:border-white/10 hover:bg-[var(--surface-2)]'
               }`}
             >
-              <CharacterAvatar id={c.id} size={58} ring={isSelected} />
-              <div className="min-w-0 w-full">
-                <div className={`text-[12.5px] font-black truncate ${isSelected ? 'text-[#0284C7]' : 'text-[var(--label)]'}`}>
-                  {c.nameFa}
-                </div>
-                <div className="text-[10px] text-[var(--label-3)] mt-0.5 truncate">
-                  {c.categoryFa}
-                </div>
-              </div>
-            </div>
+              {id === 'all' ? (isFa ? 'همه' : 'All') : (AVATAR_CATEGORY_LABELS[id] || id)}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="flex-1 overflow-y-auto grid grid-cols-3 gap-2 py-1">
+        {visible.map(c => {
+          const isSelected = selectedId === c.id && !currentPhoto
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => pickCharacter(c.id)}
+              className={`relative p-2.5 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer transition-all active:scale-[0.97] ${
+                isSelected
+                  ? 'bg-[#0284C7]/12 border-[#0284C7] ring-2 ring-[#0284C7]/60 shadow-sm'
+                  : 'bg-[var(--surface-card)] hover:bg-[var(--surface-2)] border-black/5 dark:border-white/10'
+              }`}
+            >
+              <CharacterAvatar id={c.id} size={50} ring={false} />
+              <span className={`w-full line-clamp-2 leading-4 min-h-8 text-center text-[10.5px] font-black ${isSelected ? 'text-[#0284C7]' : 'text-[var(--label)]'}`}>
+                {c.nameFa}
+              </span>
+              {isSelected && (
+                <span className="absolute top-1.5 end-1.5 w-4.5 h-4.5 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-sm">
+                  <Icon name="check" style={{ fontSize: 9 }} />
+                </span>
+              )}
+            </button>
           )
         })}
       </div>
     </div>
+    </>
   )
 }
 

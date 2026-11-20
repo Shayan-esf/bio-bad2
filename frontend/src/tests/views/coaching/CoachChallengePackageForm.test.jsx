@@ -115,5 +115,49 @@ describe('CoachChallengePackageFormModal fields', () => {
     expect(body.price).toBe(350000)
     expect(body.durationDays).toBe(45)
     expect(body.participantsCount).toBe(1200)
+    expect(body.program).toBe(null)
+  })
+
+  it('offers a programme builder with one tab per weekly session', async () => {
+    const host = await mount(<CoachChallengePackageFormModal coach={{ id: 'c1', name: 'مربی' }} onClose={vi.fn()} onSaved={vi.fn()} />)
+
+    const text = host.textContent.replace(/\u200c/g, '')
+    expect(text).toContain('برنامه تمرینی چالش')
+    expect(text).toContain('روز ۱')
+    expect(text).toContain('روز ۴')
+    expect(byPlaceholder(host, 'مثال: سینه و پشت')).toBeTruthy()
+    expect(byPlaceholder(host, 'جستجوی حرکت')).toBeTruthy()
+  })
+
+  it('keeps a saved coach programme in the next submission', async () => {
+    const submission = {
+      id: 'sub_1',
+      status: 'rejected',
+      title: 'چالش برنامه‌دار تست',
+      image: '/api/exercise-media/cover.gif',
+      program: {
+        notes: 'آب زیاد',
+        days: [
+          {
+            id: 'd1',
+            title: 'سینه و پشت',
+            rounds: 3,
+            exercises: [{ exId: '0025', name: 'پرس سینه', type: 'reps', reps: 10, timeSec: 30 }]
+          }
+        ]
+      }
+    }
+    const host = await mount(<CoachChallengePackageFormModal coach={{ id: 'c1', name: 'مربی' }} submission={submission} onClose={vi.fn()} onSaved={vi.fn()} />)
+
+    await act(async () => {
+      host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+
+    expect(mocks.api).toHaveBeenCalledTimes(1)
+    const body = JSON.parse(mocks.api.mock.calls[0][1].body)
+    expect(body.id).toBe('sub_1')
+    expect(body.program.notes).toBe('آب زیاد')
+    expect(body.program.days[0].title).toBe('سینه و پشت')
+    expect(body.program.days[0].exercises[0].exId).toBe('0025')
   })
 })

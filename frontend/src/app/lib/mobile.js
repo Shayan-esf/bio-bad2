@@ -9,11 +9,15 @@
 //
 // Like the demo build, MOBILE is replaced at build time, so all of this folds away in
 // web bundles; the Capacitor plugins are only ever imported behind it.
-import { t, tn } from '@shared/lib/i18n/i18n-core.js'
+import { t, tn, getLang, baseLang } from '@shared/lib/i18n/i18n-core.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { isoOf, todayISO } from '@shared/lib/i18n/format.js'
 import { effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
 import { NUDGE_COPY, lineIndex, nudgeFor, nudgeMinute, toneOf } from './nudge.js'
 import { excusedOn } from '@domains/workout/lib/day-notes.js'
+import { fastingWindow, protocolById, normalizeFasting } from '@domains/nutrition/lib/fasting/fasting.js'
+import { isAddonActive } from '@domains/addons/lib/addon-store.js'
+import { solarNextSession, solarReminderOf } from '@domains/solar/lib/solar-model.js'
 
 export const MOBILE = import.meta.env.VITE_MOBILE === '1'
 
@@ -221,6 +225,56 @@ export function buildMorningCheckInNotifications(S, now = new Date()) {
   return notifications
 }
 
+// End of a running fast (lib/nutrition/fasting/fasting.js). A single one-off at the instant the
+// fasting window closes, replaced on every persist — starting, ending or correcting a fast all
+// resync. Only the fasting phase qualifies: once the goal is reached or the eating window is
+// running there is nothing left to announce.
+const FASTING_ID = 4000
+export function buildFastingNotifications(S, now = new Date()) {
+  const f = normalizeFasting(S?.fasting)
+  if (!f.reminder || !f.startTime) return []
+  const w = fastingWindow(f, now.getTime())
+  if (w.status !== 'fasting') return []
+  const protocol = protocolById(f.protocol)
+  const hours = baseLang(getLang()) === 'fa' ? toPersianDigits(protocol.fastHours) : String(protocol.fastHours)
+  return [{
+    id: FASTING_ID,
+    title: t('Fasting ends'),
+    body: t('The {0}-hour fast is over; your eating window is open.', hours),
+    schedule: { at: new Date(w.endMs), allowWhileIdle: true },
+  }]
+}
+
+// Solar add-on session reminder. One native note per day of the coming week, but only on days
+// the week's quota is still open and no session is logged: solarNextSession() reads each date as
+// "today", so a logged day, a met quota, or a switched-off add-on simply drops out of the queue.
+export const SOLAR_WINDOW_DAYS = 7
+const SOLAR_ID_BASE = 5000
+export function buildSolarNotifications(S, now = new Date()) {
+  if (!isAddonActive(S, 'solar_lotion')) return []
+  const r = solarReminderOf(S)
+  if (!r.on) return []
+  const [hour, minute] = (r.time || '18:00').split(':').map(Number)
+  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return []
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12)
+  const notifications = []
+  for (let offset = 0; offset < SOLAR_WINDOW_DAYS; offset++) {
+    const day = new Date(date)
+    day.setDate(date.getDate() + offset)
+    if (solarNextSession(S, isoOf(day)).status !== 'due') continue
+    const at = new Date(day)
+    at.setHours(hour, minute, 0, 0)
+    if (at <= now) continue
+    notifications.push({
+      id: SOLAR_ID_BASE + offset,
+      title: t('Solar session'),
+      body: t('Log today’s solar session and your skin check-in.'),
+      schedule: { at, allowWhileIdle: true },
+    })
+  }
+  return notifications
+}
+
 // (Re)schedule the workout-day reminder: one one-off notification per future calendar date in
 // the bounded window. Cheap enough to run after any state change — the plan or the reminder time
 // may just have been edited. `interactive` gates the OS permission prompt to the Settings toggle;
@@ -233,19 +287,35 @@ export async function syncReminder(S, interactive = false) {
       ...Array.from({ length: REMINDER_WINDOW_DAYS }, (_, d) => ({ id: REMINDER_ID_BASE + d })),
       ...Array.from({ length: NUDGE_WINDOW_DAYS }, (_, d) => ({ id: NUDGE_ID_BASE + d })),
       ...Array.from({ length: CHECKIN_WINDOW_DAYS }, (_, d) => ({ id: CHECKIN_ID_BASE + d })),
+      ...Array.from({ length: SOLAR_WINDOW_DAYS }, (_, d) => ({ id: SOLAR_ID_BASE + d })),
+      { id: FASTING_ID },
     ] }).catch(() => {})
-    const r = S.reminder
-    if (!r?.on) return true
-    let perm = await LocalNotifications.checkPermissions()
-    if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
-    if (perm.display !== 'granted') return false
+    // Each builder gates itself on its own switch: the fasting end-of-fast note belongs to the
+    // fast, not to the workout-day reminder, which may be off.
     const notifications = [
       ...buildReminderNotifications(S),
       ...buildNudgeNotifications(S),
       ...buildMorningCheckInNotifications(S),
+      ...buildSolarNotifications(S),
+      ...buildFastingNotifications(S),
     ]
-    if (notifications.length) await LocalNotifications.schedule({ notifications })
+    if (!notifications.length) return true
+    let perm = await LocalNotifications.checkPermissions()
+    if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
+    if (perm.display !== 'granted') return false
+    await LocalNotifications.schedule({ notifications })
     return true
+  } catch (e) { return false }
+}
+
+// The OS prompt behind a reminder switch. Only ever called from a tap, so `interactive` defaults
+// to on; returns whether notifications will actually be delivered.
+export async function ensureNotifyPermission(interactive = true) {
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications')
+    let perm = await LocalNotifications.checkPermissions()
+    if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
+    return perm.display === 'granted'
   } catch (e) { return false }
 }
 

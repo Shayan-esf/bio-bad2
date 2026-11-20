@@ -283,5 +283,107 @@ export function adminSubscriptionsRoutes({
       });
     },
 
+    'GET /api/admin/subscription-receipts': async (req, res) => {
+      if (!requireAdmin(req, res)) return;
+      db.subscriptionReceipts = db.subscriptionReceipts || [];
+      json(res, 200, { ok: true, receipts: db.subscriptionReceipts });
+    },
+
+    'POST /api/admin/subscription-receipts/review': async (req, res) => {
+      const admin = requireAdmin(req, res);
+      if (!admin) return;
+      const body = await readBody(req);
+      const { receiptId, action, rejectReason } = body;
+      db.subscriptionReceipts = db.subscriptionReceipts || [];
+      const receipt = db.subscriptionReceipts.find(r => r.id === receiptId);
+      if (!receipt) return json(res, 404, { ok: false, error: 'رسید یافت نشد' });
+
+      if (action === 'approve') {
+        const cycle = receipt.cycle || 'monthly';
+        const days = cycle === 'halfYear' ? 180 : 30;
+        const normalizedTier = receipt.tier || 'plus';
+
+        try {
+          const uState = readState(receipt.userId) || { unit: 'kg' };
+          uState.subscription = {
+            ...(uState.subscription || {}),
+            tier: normalizedTier,
+            cycle,
+            daysLeft: (uState.subscription?.daysLeft || 0) + days,
+            periodDays: days,
+            status: 'active',
+            autoRenew: false,
+            updatedByAdmin: admin.name,
+            updatedAt: new Date().toISOString(),
+          };
+
+          const invoice = {
+            id: 'inv_' + Date.now().toString().slice(-4),
+            title: `اشتراک ${normalizedTier === 'premium' ? 'پریمیوم' : 'پلاس'} (${cycle === 'halfYear' ? '۶ ماهه' : 'ماهانه'}) - تایید فیش`,
+            date: new Date().toISOString().slice(0, 10),
+            amount: receipt.amount,
+            status: 'paid',
+            refId: receipt.refNumber,
+          };
+          uState.subscription.invoices = [
+            invoice,
+            ...(uState.subscription.invoices || []).filter(i => i.id !== receipt.id && i.refId !== receipt.refNumber)
+          ];
+          delete uState.subscription.pendingReceipt;
+
+          uState._rev = (uState._rev || 0) + 1;
+          atomicWrite(stateFile(receipt.userId), JSON.stringify(uState));
+        } catch (err) {
+          // If user state file not found or mock, continue
+        }
+
+        receipt.status = 'approved';
+        receipt.reviewedAt = new Date().toISOString();
+        receipt.reviewedBy = admin.name;
+        saveDb();
+
+        audit(req, 'admin.subscription_receipt.approved', {
+          user: admin,
+          targetId: receipt.userId,
+          msg: `receipt=${receipt.id}, tier=${normalizedTier}, days=${days}`
+        });
+
+        return json(res, 200, { ok: true, status: 'approved', receipt });
+      }
+
+      if (action === 'reject') {
+        receipt.status = 'rejected';
+        receipt.rejectReason = String(rejectReason || 'عدم تطابق فیش با مبلغ یا عدم احراز واریز').trim();
+        receipt.reviewedAt = new Date().toISOString();
+        receipt.reviewedBy = admin.name;
+        saveDb();
+
+        try {
+          const uState = readState(receipt.userId);
+          if (uState?.subscription) {
+            if (uState.subscription.invoices) {
+              const inv = uState.subscription.invoices.find(i => i.id === receipt.id || i.refId === receipt.refNumber);
+              if (inv) inv.status = 'rejected';
+            }
+            if (uState.subscription.pendingReceipt?.id === receipt.id) {
+              uState.subscription.pendingReceipt.status = 'rejected';
+            }
+            uState._rev = (uState._rev || 0) + 1;
+            atomicWrite(stateFile(receipt.userId), JSON.stringify(uState));
+          }
+        } catch {}
+
+        audit(req, 'admin.subscription_receipt.rejected', {
+          user: admin,
+          targetId: receipt.userId,
+          msg: `receipt=${receipt.id}, reason=${receipt.rejectReason}`
+        });
+
+        return json(res, 200, { ok: true, status: 'rejected', receipt });
+      }
+
+      return json(res, 400, { ok: false, error: 'عملیات نامعتبر است' });
+    },
+
   };
 }

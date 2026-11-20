@@ -89,7 +89,7 @@ describe('the root', () => {
     expect(host.querySelector('.sp-acct .lrow-t').textContent).toBe('Guest')
     expect(host.querySelector('.sp-acct .lrow-s').textContent).toBe('Your data lives on this device. Sign in to sync.')
     // a guest in a browser has no reminders (no push server) and no Coach page (the server's Coach)
-    expect(titles()).toEqual(['Guest', 'Start a workout', 'Challenges', 'Video courses', 'Workout', 'Timer alerts', 'Plan & schedule', 'Units & language', 'Equipment', 'Partner gyms', 'Look & Home', 'AI Coach', 'Data & backup', 'About & updates', "What's New in this Version"])
+    expect(titles()).toEqual(['Guest', 'Start a workout', 'Challenges', 'Video courses', 'Shop & Supplements', 'Workout', 'Timer alerts', 'Plan & schedule', 'Units & language', 'Equipment', 'Partner gyms', 'Look & Home', 'AI Coach', 'Data & backup', 'About & updates', "What's New in this Version"])
     expect(rowTitled('Workout').querySelector('.lrow-v').textContent).toBe('1:30 rest · Cards')
     expect(rowTitled('Timer alerts').querySelector('.lrow-v').textContent).toBe('Sound · Vibrate')
     expect(rowTitled('Plan & schedule').querySelector('.lrow-v').textContent).toMatch(/^Fixed Week · Mon/)

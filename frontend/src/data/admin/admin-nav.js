@@ -20,6 +20,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'announcements', label: 'اعلانات و وب‌پوش سراسری', icon: 'bell', group: 'content' },
   { id: 'remarketing', label: 'هوشمندسازی و ریمارکتینگ', icon: 'sparkles', group: 'content' },
   { id: 'coupons', label: 'کدهای تخفیف و جشنواره', icon: 'tag', group: 'finance' },
+  { id: 'shop', label: 'فروشگاه و سفارش‌ها', icon: 'shoppingBag', group: 'finance' },
   { id: 'subscriptions', label: 'اشتراک‌ها و مالی', icon: 'star', group: 'finance' },
   { id: 'referrals', label: 'سیستم ریفرال و معرف‌ها', icon: 'gift', group: 'finance' },
   { id: 'admins', label: 'تیم مدیران و سطوح دسترسی', icon: 'shield', group: 'finance' },

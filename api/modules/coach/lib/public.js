@@ -38,10 +38,11 @@ export function createCoachPublic({
       if (!title) continue;
       const issuer = text(raw.issuer).trim().slice(0, 80);
       const year = text(raw.year).trim().slice(0, 20);
+      const url = normalizeCoachUrl(raw.url || raw.link);
       const key = `${title}|${issuer}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ title, ...(issuer ? { issuer } : {}), ...(year ? { year } : {}) });
+      out.push({ title, ...(issuer ? { issuer } : {}), ...(year ? { year } : {}), ...(url ? { url } : {}) });
       if (out.length >= COACH_CERTIFICATES_MAX) break;
     }
     return out;
@@ -57,13 +58,14 @@ export function createCoachPublic({
       phone: c.phone || '',
       email: c.email || '',
       photoUrl: c.photoUrl || c.avatarUrl || '',
+      cardPhotoUrl: c.cardPhotoUrl || '',
       status: c.status || 'verified',
       activeTrainees: c.activeTrainees || 0,
       maxCapacity: c.maxCapacity || 20,
-      classesCount: c.classesCount || 1,
-      experienceYears: c.experienceYears || (c.id === 'c_1' ? 8 : c.id === 'c_2' ? 6 : 5),
+      classesCount: Number(c.classesCount) || 0,
+      experienceYears: Number(c.experienceYears) || 0,
       joinDate: c.joinDate || '',
-      bio: c.bio || (c.id === 'c_1' ? 'مربی رسمی فدراسیون با سابقه قهرمانی کشور و هدایت بیش از ۲۰۰ ورزشکار حرفه‌ای' : c.id === 'c_2' ? 'متخصص حرکات اصلاحی، توانبخشی ستون فقرات و تناسب اندام بانوان' : 'مربی تخصصی کات عضلانی، آماده‌سازی استیج و تغذیه ورزشی پیشرفته'),
+      bio: c.bio || '',
       category: c.category || 'crossfit',
       instagram: c.instagram || '',
       telegram: c.telegram || '',
@@ -74,7 +76,7 @@ export function createCoachPublic({
       sessionPrice: c.sessionPrice || 350000,
       monthlyPackagePrice: c.monthlyPackagePrice || 1200000,
       vipPackagePrice: c.vipPackagePrice || 2400000,
-      services: c.services || ['برنامه تمرینی اختصاصی', 'رژیم غذایی هدفمند', 'آنالیز فرم حرکات', 'پشتیبانی هفتگی'],
+      services: Array.isArray(c.services) ? c.services : [],
       // A missing key means "never set" so the client can fall back to its demo gallery. An
       // explicitly empty array is a coach/admin clearing the gallery, and is honoured as such.
       ...(Array.isArray(c.gallery) ? { gallery: normalizeCoachGallery(c.gallery) } : {}),
@@ -85,6 +87,7 @@ export function createCoachPublic({
       careerTimeline: Array.isArray(c.careerTimeline) ? c.careerTimeline : [],
       gymClasses: Array.isArray(c.gymClasses) ? c.gymClasses : [],
       onlineTrainees: Number(c.onlineTrainees) || 0,
+      virtualUsersCount: Number(c.virtualUsersCount) || 0,
       hasPendingUpdate: Boolean(c.hasPendingUpdate),
       packages: c.packages || [
         { id: 'single_session', title: 'جلسه تمرینی خصوصی (آنلاین/حضوری)', price: c.sessionPrice || 350000, period: 'هر جلسه', desc: 'آنالیز فرم حرکات و اجرای مشترک تمرین زیر نظر مربی' },
@@ -92,6 +95,9 @@ export function createCoachPublic({
         { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: c.vipPackagePrice || 2400000, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم' },
       ],
       showInDedicatedSheet: c.showInDedicatedSheet !== false,
+      solarEnabled: Boolean(c.solarEnabled),
+      solarPublic: Boolean(c.solarPublic),
+      features: c.features && typeof c.features === 'object' ? c.features : {},
     };
   }
 

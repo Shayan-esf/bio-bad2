@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from '@shared/api/api.js'
 import { filterCoaches } from './coach-admin-filters.js'
+import { COACH_FEATURES } from '@domains/coaching/lib/coach-access.js'
 
 export function useCoachesDirectory({ toast }) {
   // Coaches state
@@ -38,6 +39,21 @@ export function useCoachesDirectory({ toast }) {
     }
   }
 
+  // Toggle the admin-gated solar service for a coach
+  const toggleSolar = async (coach) => {
+    const nextVal = coach.solarEnabled === true ? false : true
+    try {
+      await api('/api/admin/coaches/toggle-solar', {
+        method: 'POST',
+        body: JSON.stringify({ id: coach.id, solarEnabled: nextVal }),
+      })
+      toast(nextVal ? `سرویس سولار برای «${coach.name}» فعال شد.` : `سرویس سولار «${coach.name}» غیرفعال شد.`)
+      await loadCoaches()
+    } catch (err) {
+      toast(err.message || 'خطا در تغییر وضعیت سرویس سولار')
+    }
+  }
+
   // Toggle Coach Status
   const toggleVerifyCoach = async (id) => {
     const coach = coaches.find(c => c.id === id)
@@ -70,10 +86,42 @@ export function useCoachesDirectory({ toast }) {
     }
   }
 
+  // Feature access (personal + group): one endpoint covers both — a single id for a personal
+  // change, or a group of ids for a bulk apply.
+  const setCoachFeatures = async (ids, features) => {
+    try {
+      const res = await api('/api/admin/coaches/features', {
+        method: 'POST',
+        body: JSON.stringify({ ids, features }),
+      })
+      if (res && res.ok === false) throw new Error(res.error || 'خطا در به‌روزرسانی دسترسی')
+      await loadCoaches()
+      return true
+    } catch (err) {
+      toast(err.message || 'خطا در به‌روزرسانی دسترسی فیچرها')
+      return false
+    }
+  }
+
+  const setCoachFeature = async (coach, featureId, value) => {
+    const label = COACH_FEATURES.find(f => f.id === featureId)?.label || featureId
+    const ok = await setCoachFeatures([coach.id], { [featureId]: value })
+    if (ok) toast(`«${label}» برای «${coach.name}» ${value ? 'فعال' : 'غیرفعال'} شد.`)
+    return ok
+  }
+
+  const applyFeaturesToCoaches = async (ids, features) => {
+    const count = Object.keys(features).filter(k => features[k] === true).length
+    const ok = await setCoachFeatures(ids, features)
+    if (ok) toast(`دسترسی ${count} فیچر روی ${ids.length} مربی اعمال شد.`)
+    return ok
+  }
+
   const filteredCoaches = filterCoaches(coaches, search, statusFilter)
 
   return {
     coaches, coachUsers, loading, search, setSearch, statusFilter, setStatusFilter,
-    loadCoaches, filteredCoaches, toggleDedicatedSheet, toggleVerifyCoach, deleteCoach,
+    loadCoaches, filteredCoaches, toggleDedicatedSheet, toggleSolar, toggleVerifyCoach, deleteCoach,
+    setCoachFeature, applyFeaturesToCoaches,
   }
 }

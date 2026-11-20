@@ -56,6 +56,14 @@ describe('Addons Catalogue (addons-data)', () => {
     }
   })
 
+  it('ships fasting as an opt-in module', () => {
+    const fasting = addonById('fasting_protocol')
+    expect(fasting).toBeDefined()
+    expect(fasting.group).toBe('nutrition')
+    expect(fasting.enabled).toBe(false)
+    expect(fasting.route).toBe('/diet-plan')
+  })
+
   it('filters addons by group and recommendations', () => {
     const freeSoftwareItems = addonsInGroup('freeSoftware')
     expect(freeSoftwareItems.length).toBeGreaterThanOrEqual(3)
@@ -77,6 +85,7 @@ describe('Addon Store State Machine (addon-store)', () => {
     expect(isAddonActive(S, 'challenges_gamification')).toBe(false)
     expect(isAddonActive(S, 'protein_nutrition')).toBe(true)
     expect(isAddonActive(S, 'structural_balance')).toBe(false)
+    expect(isAddonActive(S, 'fasting_protocol')).toBe(false)
     expect(addonStatusOf(S, 'structural_balance')).toBe(ADDON_STATUS.removed)
   })
 
@@ -132,7 +141,8 @@ describe('Addon Store State Machine (addon-store)', () => {
       },
     }
     const count = activeAddonsCount(S)
-    expect(count).toBe(3)
+    // 3 active explicitly in S.addons + 12 default-enabled addons not overridden = 15
+    expect(count).toBe(15)
   })
 
   describe('canAccessAddon & getRequiredTierForAddon', () => {

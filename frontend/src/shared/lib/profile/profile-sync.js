@@ -117,6 +117,14 @@ export function getMergedProfile(S, user = null) {
   const bodyMeasurements = p.bodyMeasurements || {}
 
   return {
+    // 0. Base Identity & Extras from State Profile
+    ...p,
+    avatarId: p.avatarId || 'gym_titan',
+    photoUrl: p.photoUrl || '',
+    fullName: p.fullName || (user?.name && user.name !== 'Guest' ? user.name : ''),
+    phone: p.phone || '',
+    email: p.email || '',
+
     // 1. My Body
     gender: effectiveGender,
     age: effectiveAge,

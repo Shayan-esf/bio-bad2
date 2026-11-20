@@ -1,6 +1,8 @@
+import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import { sessionsRemaining } from '@domains/coaching/lib/trainer/coach-overview.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 import { useUI } from '@store/ui/useUI.js'
 import CoachKpiDetailSheet from '../overview/CoachKpiDetailSheet.jsx'
 import CoachTraineePickerSheet from './CoachTraineePickerSheet.jsx'
@@ -118,6 +120,9 @@ export default function CoachDossierHeader({
     )
 
   const isPrivate = trainee.membershipTier === 'private'
+  const [photoBroken, setPhotoBroken] = useState(false)
+  const photo = !photoBroken && (trainee.photoUrl || trainee.avatarUrl || trainee.photo || trainee.image || (typeof trainee.avatar === 'string' && (trainee.avatar.startsWith('data:') || trainee.avatar.includes('/') || trainee.avatar.startsWith('http')) ? trainee.avatar : null))
+  const avatarId = trainee.avatarId || (!photo && typeof trainee.avatar === 'string' && !trainee.avatar.includes('/') ? trainee.avatar : null)
 
   return (
     <header className="grid grid-cols-1 gap-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-3 sm:gap-y-2 sm:p-3.5">
@@ -131,9 +136,20 @@ export default function CoachDossierHeader({
         >
           <span
             aria-hidden="true"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] font-black text-[var(--label-2)]"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] font-black text-[var(--label-2)] overflow-hidden"
           >
-            {trainee.initials || 'ش'}
+            {photo ? (
+              <img
+                src={photo}
+                alt={trainee.name}
+                className="w-full h-full object-cover"
+                onError={() => setPhotoBroken(true)}
+              />
+            ) : avatarId ? (
+              <CharacterAvatar id={avatarId} size={40} ring={false} />
+            ) : (
+              trainee.initials || 'ش'
+            )}
           </span>
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-[15px] font-black leading-tight tracking-[-0.02em] text-[var(--label)]">

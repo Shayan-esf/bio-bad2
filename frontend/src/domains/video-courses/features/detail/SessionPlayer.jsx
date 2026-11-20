@@ -94,6 +94,40 @@ export default function SessionPlayer({ session, poster, onClose }) {
       >
         <div className="mx-auto w-full max-w-3xl space-y-3 pb-4">
           {hasVideo && <VideoEmbed url={session.videoUrl} title={session.title} poster={poster} rounded="rounded-xl" />}
+          {session.attachmentUrl && (
+            <div className={`flex items-center justify-between gap-3 rounded-xl p-3 ${
+              dark ? 'bg-white/[.08] ring-1 ring-white/15' : 'border border-[var(--border)] bg-[var(--surface-2)] shadow-xs'
+            }`}>
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${dark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-500/10 text-blue-500'}`}>
+                  <Icon name="fileText" size={15} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className={`truncate text-[11.5px] font-black ${dark ? 'text-white' : 'text-[var(--label)]'}`}>
+                      {session.attachmentTitle || 'فایل ضمیمه جلسه'}
+                    </span>
+                    <span className={`rounded-md px-1.5 py-0.5 text-[9px] font-extrabold uppercase ${dark ? 'bg-white/15 text-white/80' : 'bg-[var(--surface-3)] text-[var(--label-2)]'}`}>
+                      {session.attachmentType || 'فایل'}
+                    </span>
+                  </div>
+                  <span className={`text-[10px] font-medium ${dark ? 'text-white/60' : 'text-[var(--label-3)]'}`}>
+                    فایل تکمیلی و آموزشی این جلسه
+                  </span>
+                </div>
+              </div>
+              <a
+                href={session.attachmentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+                className="flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-500 px-3 py-2 text-[11px] font-black text-white shadow-md active:scale-95"
+              >
+                <Icon name="download" size={12} />
+                <span>دانلود فایل</span>
+              </a>
+            </div>
+          )}
           {hasText && (
             <div className={dark ? 'rounded-xl bg-white/[.06] p-4 ring-1 ring-white/10' : 'rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs'}>
               <Article text={session.textContent} dark={dark} />

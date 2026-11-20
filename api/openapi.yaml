@@ -5510,6 +5510,117 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  # Coach module packs: the shared library behind the coach access panel's one-press apply. A pack
+  # is a named `{ moduleId: boolean }` template; applying one is POST /api/admin/coaches/features.
+  /api/admin/coaches/feature-packs:
+    get:
+      tags: [admin, coaching]
+      operationId: adminCoachFeaturePacks
+      summary: 'Admin: list the saved coach module packs'
+      description: >-
+        The shared library: named sets of coach-panel modules every admin device sees. A fresh
+        store is seeded with a few starter packs; admins may add, rename and delete their own.
+      responses:
+        '200':
+          description: The saved packs (`[]` on a store that carries none).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  packs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        description: { type: string }
+                        features:
+                          type: object
+                          additionalProperties: { type: boolean }
+                        updatedAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/coaches/feature-packs/save:
+    post:
+      tags: [admin, coaching]
+      operationId: adminCoachFeaturePackSave
+      summary: 'Admin: create or update a coach module pack'
+      description: >-
+        An `id` that names an existing pack edits it in place; anything else makes `fp_` plus 8
+        hex and appends a new pack. `features` is a `{ [moduleId]: boolean }` map over the
+        gateable coach-panel modules — non-boolean values are dropped, and a map left empty is a
+        400.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, features]
+              properties:
+                id: { type: string, description: Omit to create a new pack. }
+                name: { type: string }
+                description: { type: string }
+                features:
+                  type: object
+                  additionalProperties: { type: boolean }
+      responses:
+        '200':
+          description: The pack as stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, enum: [true] }
+                  pack:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      name: { type: string }
+                      description: { type: string }
+                      features:
+                        type: object
+                        additionalProperties: { type: boolean }
+                      updatedAt: { type: string, format: date-time }
+        '400':
+          description: A missing name or an empty `features` (English message).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/coaches/feature-packs/delete:
+    post:
+      tags: [admin, coaching]
+      operationId: adminCoachFeaturePackDelete
+      summary: 'Admin: delete a coach module pack'
+      description: >-
+        Removes one pack from the shared library by `id`. An id the library does not hold is a
+        404 — the delete checks first.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [id], properties: { id: { type: string } } }
+      responses:
+        '200':
+          description: The pack is gone.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '404':
+          description: "`Pack not found`."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /api/admin/coach-requests:
     get:
       tags: [admin, coaching]
@@ -11927,14 +12038,12 @@ paths:
         `phone` and `email` — verbatim, to any anonymous caller, for every coach in the roster. On a fresh instance
         the seed carries a real mobile number and a Gmail address per coach, so the unauthenticated roster is a
         contact list. `instagram`, `telegram`, `whatsapp` and `bale` go out with them.
-        Where a stored field is missing, the projection **invents** one rather than leaving it empty: `specialty`
-        becomes «بدنسازی و تناسب اندام», `experienceYears` becomes 8 for the coach whose id is `c_1`, 6 for `c_2`, and
-        **5 for every other coach in the instance**, `bio` becomes one of three canned Persian paragraphs chosen by
-        the same id comparison, prices become 350 000 / 1 200 000 / 2 400 000, `category` becomes `crossfit`,
-        `services` becomes a fixed four-item list and `packages` a fixed three-item list. A coach edited to have no
-        bio therefore displays a stranger's biography, and the numbers shown are defaults, not that coach's prices.
-        `activeTrainees` and `maxCapacity` default to the real count and 20, so a roster card can advertise capacity
-        that was never granted.
+        Where a stored field is missing, the projection still fills the catalogue-shaped ones rather than leaving
+        them empty: `specialty` becomes «بدنسازی و تناسب اندام», `category` becomes `crossfit`, prices become
+        350 000 / 1 200 000 / 2 400 000, `packages` a fixed three-item list, and `maxCapacity` 20 — so a roster card
+        can advertise capacity or a price that was never granted. Profile-owned fields are **no longer invented**:
+        `bio` is empty until the coach writes one, `experienceYears` and `classesCount` are 0 until the coach records
+        them, and `services` is an empty list until the coach adds one.
         Three list fields are normalised, two are not: `gallery` is cut to 8 usable same-origin-or-http(s) URLs with
         captions cut to 120 characters, `certificates` to 6 title-bearing items, and **both keys are omitted
         entirely when the coach record has no array** — which is the client's signal to show its own demo gallery. An
@@ -11942,6 +12051,16 @@ paths:
         as stored: no cap, no field checks, no length limits, whatever the admin or an import put in the record.
         The result is 26 keys per coach on every entry of the list, and the list is served `Cache-Control: no-store`
         like everything else in this API.
+        `?solar=1` switches the shelf: it returns only coaches with `solarEnabled === true` and `solarPublic === true`
+        (and still not suspended/pending), ignoring `showInDedicatedSheet`. That is the list behind the solar
+        directory, so a coach can be published there without being on the dedicated-coach sheet.
+      parameters:
+        - name: solar
+          in: query
+          required: false
+          schema: { type: string, enum: ['1'] }
+          description: >-
+            `1` serves the admin-approved solar directory instead of the dedicated-coach roster.
       responses:
         '200':
           description: >-
@@ -11992,6 +12111,13 @@ paths:
           description: >-
             The coach's stored id, e.g. `c_1`. `my-request` never reaches this route. There is no alias, no slug and
             no numeric fallback: the match is `c.id === id` against the array, in array order.
+        - name: solar
+          in: query
+          required: false
+          schema: { type: string, enum: ['1'] }
+          description: >-
+            `1` gates on the solar publication pair (`solarEnabled` and `solarPublic`) instead of
+            `showInDedicatedSheet`, so a solar directory card can open a coach the dedicated sheet hides.
       responses:
         '200':
           description: '`{ coach }` — the projection, never the stored record.'
@@ -12037,6 +12163,8 @@ paths:
         request is wrong from that moment on.
         No request found is `200 {"request": null}` — not 404, and not distinguishable from a profile that never
         asked for a coach.
+        The solar page calls this route with `?service=solar`, which keeps solar package requests out of the
+        coaching cards and vice versa: the default view excludes records whose `serviceType` is `'solar'`.
       parameters:
         - name: userId
           in: query
@@ -12046,6 +12174,13 @@ paths:
             Whose request to return. Honoured without any check against the caller's session, so this is the
             route's identity mechanism rather than a filter, and omitting it is the only way to ask about
             yourself. An empty value falls back to the session user; with no session it matches nothing.
+        - name: service
+          in: query
+          required: false
+          schema: { type: string, enum: ['solar'] }
+          description: >-
+            `solar` selects the newest solar package request. Without it the route returns the newest
+            non-solar coaching request, so the two flows never shadow each other.
       responses:
         '200':
           description: >-
@@ -12143,6 +12278,9 @@ paths:
       description: >-
         The one route that creates records in `coachRequests`, and the entry point of the whole human-coaching
         workflow: the admin and coach queues below this file are views of what is pushed here.
+        `serviceType: 'solar'` files a solar package request through the same queue: the package id and title are
+        the three solar packages (`starter`, `steady`, `pro`), and approving it assigns the solar relationship
+        (`solarCoachId`, `solarPackageId`) instead of the workout `dedicatedCoachId`.
         **Every field of the record can come from the body.** `userId`, `userName` and `userPhone` are read as
         `body.x || sessionUser?.x || <default>`, so a caller who sends them wins over their own session, and a
         caller with no session at all is not rejected: the id becomes `guest_<6 hex>` — an id that belongs to nobody
@@ -14142,6 +14280,38 @@ paths:
         '401':
           description: Authentication required
 
+  /api/referrals/apply:
+    post:
+      tags: [billing]
+      operationId: applyReferralCode
+      summary: Apply a referral code to the current authenticated user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [referralCode]
+              properties:
+                referralCode: { type: string }
+      responses:
+        '200':
+          description: Referral code successfully applied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  message: { type: string }
+                  referralDiscountAvailable: { type: boolean }
+        '400':
+          description: Missing code, self-referral, or code already applied
+        '401':
+          description: Authentication required
+        '404':
+          description: Referral code not found
+
   /api/referrals/customize-code:
     post:
       tags: [billing]
@@ -15489,6 +15659,228 @@ paths:
         '409':
           description: Already approved.
 
+  /api/shop/products:
+    get:
+      tags: [catalogue]
+      operationId: getShopProducts
+      summary: List the shop catalogue with per-product price range and sellers
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [catalogue]
+      operationId: createShopProduct
+      summary: Admin creates a master product (with platform direct selling)
+      responses:
+        '201':
+          description: OK
+
+  /api/shop/products/{id}:
+    get:
+      tags: [catalogue]
+      operationId: getShopProduct
+      summary: Product detail with platform, coach and co-selling offers
+      responses:
+        '200':
+          description: OK
+    put:
+      tags: [catalogue]
+      operationId: updateShopProduct
+      summary: Admin updates a master product and its direct-selling offer
+      responses:
+        '200':
+          description: OK
+    delete:
+      tags: [catalogue]
+      operationId: deleteShopProduct
+      summary: Admin deletes a master product that has no open orders
+      responses:
+        '200':
+          description: OK
+
+  /api/shop/products/{id}/offers:
+    post:
+      tags: [catalogue]
+      operationId: saveShopOffer
+      summary: Coach or admin lists or updates a selling offer on a product
+      responses:
+        '200':
+          description: OK
+
+  /api/shop/products/{id}/offers/{offerId}:
+    delete:
+      tags: [catalogue]
+      operationId: deleteShopOffer
+      summary: Remove a coach offer or the platform direct offer
+      responses:
+        '200':
+          description: OK
+
+  /api/shop/address:
+    get:
+      tags: [catalogue]
+      operationId: getShopAddress
+      summary: The saved shipping address of the signed-in buyer
+      responses:
+        '200':
+          description: OK
+    put:
+      tags: [catalogue]
+      operationId: saveShopAddress
+      summary: Validate and save the buyer shipping address
+      responses:
+        '200':
+          description: OK
+
+  /api/shop/orders:
+    get:
+      tags: [catalogue]
+      operationId: listShopOrders
+      summary: The signed-in buyer order history and stats
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [catalogue]
+      operationId: createShopOrder
+      summary: Register an offline-payment order and reserve stock
+      responses:
+        '201':
+          description: OK
+
+  /api/shop/orders/cancel:
+    post:
+      tags: [catalogue]
+      operationId: cancelShopOrder
+      summary: Buyer cancels a pending or confirmed order
+      responses:
+        '200':
+          description: OK
+
+  /api/shop/orders/receipt:
+    post:
+      tags: [catalogue]
+      operationId: uploadShopOrderReceipt
+      summary: Buyer uploads a card-to-card payment receipt
+      responses:
+        '200':
+          description: OK
+
+  /api/admin/shop/products:
+    get:
+      tags: [catalogue]
+      operationId: adminShopProducts
+      summary: Admin product management list with catalogue stats
+      responses:
+        '200':
+          description: OK
+
+  /api/admin/shop/orders:
+    get:
+      tags: [catalogue]
+      operationId: adminShopOrders
+      summary: Admin order list with filters and stats
+      responses:
+        '200':
+          description: OK
+
+  /api/admin/shop/orders/status:
+    post:
+      tags: [catalogue]
+      operationId: adminShopOrderStatus
+      summary: Admin advances an order status or records a tracking code
+      responses:
+        '200':
+          description: OK
+
+  /api/admin/shop/settings:
+    get:
+      tags: [catalogue]
+      operationId: adminShopSettings
+      summary: Admin reads the storefront-wide shop settings
+      responses:
+        '200':
+          description: OK
+    put:
+      tags: [catalogue]
+      operationId: adminShopSettingsUpdate
+      summary: Admin updates the storefront-wide shop settings
+      responses:
+        '200':
+          description: OK
+
+  /api/coach/shop/offers:
+    get:
+      tags: [catalogue]
+      operationId: coachShopOffers
+      summary: The signed-in coach offers and pricing position
+      responses:
+        '200':
+          description: OK
+
+  /api/coach/shop/orders:
+    get:
+      tags: [catalogue]
+      operationId: coachShopOrders
+      summary: Orders placed against the signed-in coach offers
+      responses:
+        '200':
+          description: OK
+
+  /api/coach/shop/orders/status:
+    post:
+      tags: [catalogue]
+      operationId: coachShopOrderStatus
+      summary: Coach confirms, ships or delivers an order
+      responses:
+        '200':
+          description: OK
+
+  /api/coach/shop/products:
+    post:
+      tags: [catalogue]
+      operationId: coachShopCreateProduct
+      summary: Coach creates a product of their own with one offer
+      responses:
+        '201':
+          description: OK
+    put:
+      tags: [catalogue]
+      operationId: coachShopUpdateProduct
+      summary: Coach updates their own product and offer
+      responses:
+        '200':
+          description: OK
+    delete:
+      tags: [catalogue]
+      operationId: coachShopDeleteProduct
+      summary: Coach soft-deletes their own product
+      responses:
+        '200':
+          description: OK
+
+  /api/coach/shop/settings:
+    get:
+      tags: [catalogue]
+      operationId: coachShopSettingsGet
+      summary: Coach reads their shop and bank settings
+      responses:
+        '200':
+          description: OK
+    put:
+      tags: [catalogue]
+      operationId: coachShopSettingsUpdate
+      summary: Coach updates their shop and bank settings
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [catalogue]
+      operationId: coachShopSettingsUpdatePost
+      summary: Coach updates their shop and bank settings (POST alias)
+      responses:
+        '200':
+          description: OK
 components:
   securitySchemes:
     cookieAuth:
@@ -19098,25 +19490,24 @@ components:
     PublicCoach:
       type: object
       description: >-
-        What `GET /api/coaches` and `GET /api/coaches/{id}` publish of a coach record — 26 keys always, 28 when the
-        record has a gallery or a certificate list. It is a hand-written allow-list, and it works: `commissionPct`,
-        the gym linkage and the raw stored object never appear. What it allows through is the point. `phone` and
-        `email` are published to any anonymous caller for every coach in the instance, and so are `instagram`,
-        `telegram`, `whatsapp` and `bale` — the roster doubles as a contact directory.
-        Second, the projection never reports a gap. Every missing field is **filled in**, not left empty: `specialty`
-        becomes «بدنسازی و تناسب اندام», `category` becomes `crossfit`, `status` becomes `verified` (so a record with
-        no status at all is presented as an approved coach), the three prices become 350 000, 1 200 000 and
-        2 400 000, `services` becomes a fixed four-item Persian list, `packages` a fixed three-item one, `bio` one of
-        three canned paragraphs and `experienceYears` 8, 6 or **5** — the first two chosen because the record's id is
-        literally `c_1` or `c_2`, and every other coach in the system gets 5. A field here is therefore a claim about
-        the coach only when it came from the record; nothing in the response says which it was.
-        `id` and `name` are the two fields copied with no default, so they can be null or absent on a malformed
-        record. Only `honors` is served unprocessed among the array fields — see its entry.
+        What `GET /api/coaches` and `GET /api/coaches/{id}` publish of a coach record — a fixed allow-list, plus
+        `gallery` and `certificates` when the record stores them. It works: `commissionPct` and the raw stored object
+        never appear. What it allows through is the point. `phone` and `email` are published to any anonymous caller
+        for every coach in the instance, and so are `instagram`, `telegram`, `whatsapp` and `bale` — the roster
+        doubles as a contact directory.
+        Second, the projection fills catalogue-shaped gaps rather than leaving them empty: `specialty` becomes
+        «بدنسازی و تناسب اندام», `category` `crossfit`, `status` `verified` (so a record with no status is presented
+        as approved), the three prices 350 000 / 1 200 000 / 2 400 000 and `packages` a fixed three-item list.
+        Profile-owned fields are served as stored with no invented content: `bio` is `''` until written,
+        `experienceYears` and `classesCount` are 0 until recorded, and `services` is `[]` until added.
+        `id` and `name` are copied with no default, so they can be null or absent on a malformed record. Only
+        `honors` is served unprocessed among the array fields — see its entry.
       required:
         - specialty
         - phone
         - email
         - photoUrl
+        - cardPhotoUrl
         - status
         - activeTrainees
         - maxCapacity
@@ -19158,7 +19549,12 @@ components:
           type: string
           description: >-
             `photoUrl || avatarUrl || ''` — two stored keys collapse into one served one, and a coach with
-            neither has an empty string rather than a null to test against.
+            neither has an empty string rather than a null to test against. This is the profile-page cover.
+        cardPhotoUrl:
+          type: string
+          description: >-
+            The smaller portrait used on roster and suggestion cards, stored separately from `photoUrl`. Empty
+            when the coach never set one; clients fall back to `photoUrl` in that case.
         status:
           type: string
           description: >-
@@ -19166,12 +19562,10 @@ components:
             coach here and makes the profile a 404. A `pending` coach is served in the roster as though approved.
         activeTrainees: { type: integer, description: 'The stored count, or 0. Raised by the approve action, never lowered by cancel or dismiss.' }
         maxCapacity: { type: integer, description: 'Stored, or the invented 20. Nothing on any route compares it to `activeTrainees`.' }
-        classesCount: { type: integer, description: 'Stored, or 1.' }
+        classesCount: { type: integer, description: 'Stored count of in-person classes, or 0 until the coach records one.' }
         experienceYears:
           type: integer
-          description: >-
-            Stored, else 8 for the id `c_1`, 6 for `c_2`, and 5 for every other coach — a hardcoded fact about three
-            demo profiles, now a default for the whole instance.
+          description: 'Stored years of coaching experience, or 0 until the coach records them.'
         joinDate:
           type: string
           description: >-
@@ -19179,9 +19573,7 @@ components:
             `۱۴۰۴/۰۶/۱۰`. No format is enforced anywhere on this path.
         bio:
           type: string
-          description: >-
-            Stored, or one of three canned paragraphs selected by the same `c_1` / `c_2` / anything-else test. A coach
-            whose bio the admin cleared is shown a fabricated biography.
+          description: 'Stored coach-written biography, or an empty string — the projection no longer invents one.'
         category: { type: string, description: 'Stored or `crossfit`. Not checked against any list.' }
         instagram: { type: string, description: 'Stored handle, or empty — and a handle, not a URL: the client builds the link.' }
         telegram: { type: string, description: 'Stored handle, or empty.' }
@@ -19192,7 +19584,7 @@ components:
         vipPackagePrice: { type: number, description: 'Else 2400000.' }
         services:
           type: array
-          description: 'Stored list, or a fixed set of four Persian strings. Passed through with no cap and no per-item limit.'
+          description: 'Stored list, or `[]` when the coach has added none. Passed through with no cap and no per-item limit.'
           items: { type: string }
         gallery:
           type: array
@@ -19233,6 +19625,8 @@ components:
             `c.showInDedicatedSheet !== false`, so a record with no flag is published as `true` — and this key is also
             what the roster filters on, meaning a coach hidden from the sheet is hidden from the public list too, not
             merely from the sheet.
+        solarEnabled: { type: boolean, description: 'Whether the admin enabled the solar desk for this coach.' }
+        solarPublic: { type: boolean, description: 'Whether the admin published this coach in the solar directory; only meaningful together with `solarEnabled`.' }
       additionalProperties: true
 
     PublicCoachGalleryItem:
@@ -19310,6 +19704,7 @@ components:
             `body.userPhone || sessionUser?.phone || ''`. Published back to whoever passes the matching `userId` (or
             the matching phone, for a signed-in caller) — and it is the field the admin queue shows as the applicant's
             number.
+        serviceType: { type: string, enum: ['coach', 'solar'], description: 'New records say which queue they belong to; a missing value is read as a coaching request, so solar requests never shadow the coach cards.' }
         packageId: { type: string, description: 'As sent, else `monthly_plan`. Not checked against the coach''s `packages`.' }
         packageTitle: { type: string, description: 'As sent, else «پکیج ماهانه برنامه تمرینی و تغذیه» — a string the client may set to anything, and which the approve action later copies onto the user as `dedicatedCoachPackage`.' }
         price:

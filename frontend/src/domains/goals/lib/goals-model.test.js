@@ -196,3 +196,33 @@ describe('goals-model tests', () => {
     expect(water.pct).toBe(100)
   })
 })
+
+describe('buildSyncedGoals 1RM list', () => {
+  const state = {
+    bodyweight: [],
+    goals: {
+      ...DEFAULT_GOALS,
+      performance: {
+        ...DEFAULT_GOALS.performance,
+        target1RM: {
+          bench_press: { labelFa: 'پرس سینه هالتر', targetKg: 100 },
+          pull_up: { labelFa: 'بارفیکس', targetKg: 20 },
+        },
+      },
+    },
+  }
+
+  it('replaces the stored list when the editor sends the complete list', () => {
+    const merged = buildSyncedGoals(state, {
+      performance: { target1RM: { squat: { labelFa: 'اسکوات پا', targetKg: 140 } } },
+    })
+
+    // A lift the user removed must not come back on save.
+    expect(Object.keys(merged.performance.target1RM)).toEqual(['squat'])
+  })
+
+  it('keeps the stored list when no 1RM list is sent', () => {
+    const merged = buildSyncedGoals(state, { performance: {} })
+    expect(merged.performance.target1RM.pull_up.targetKg).toBe(20)
+  })
+})

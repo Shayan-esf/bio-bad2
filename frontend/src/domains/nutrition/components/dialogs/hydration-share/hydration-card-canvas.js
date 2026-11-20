@@ -82,11 +82,11 @@ export async function copyHydrationCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#E0F2FE' : '#0F172A'
-    ctx.font = `900 ${16 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('بیوپاد • هیدراتاسیون و تعادل اسمزی', width - 26 * scale, 40 * scale)
 
     ctx.fillStyle = isDark ? '#7DD3FC' : '#64748B'
-    ctx.font = `500 ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `500 ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(dateFormatted, width - 26 * scale, 58 * scale)
 
     // Pill left
@@ -111,7 +111,7 @@ export async function copyHydrationCardImage({
     ctx.fillStyle = isDark
       ? isMet ? '#6EE7B7' : '#7DD3FC'
       : isMet ? '#047857' : '#0284C7'
-    ctx.font = `bold ${10.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(isMet ? 'تکمیل شد ✓' : `${toPersianDigits(clampedPct)}٪ هیدراته`, pillX + pillW / 2, pillY + 16.5 * scale)
 
     // Hero Volume Card
@@ -130,19 +130,19 @@ export async function copyHydrationCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#7DD3FC' : '#0284C7'
-    ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('حجم کل مایعات مصرفی روز', width - 42 * scale, heroY + 28 * scale)
 
     ctx.fillStyle = isDark ? '#FFFFFF' : '#0F172A'
-    ctx.font = `900 ${36 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${36 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(`${toPersianDigits(total)}`, width - 42 * scale, heroY + 68 * scale)
 
     ctx.fillStyle = isDark ? '#38BDF8' : '#0284C7'
-    ctx.font = `bold ${14 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${14 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(` از ${toPersianDigits(target)} ml`, width - 130 * scale, heroY + 65 * scale)
 
     ctx.fillStyle = isMet ? '#059669' : (isDark ? '#38BDF8' : '#0369A1')
-    ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(
       isMet ? '✓ تارگت آبرسانی روزانه به طور کامل تأمین شد' : `${toPersianDigits(remaining)} میلی‌لیتر تا جبران کامل تعریق`,
       width - 42 * scale,
@@ -161,7 +161,7 @@ export async function copyHydrationCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#7DD3FC' : '#64748B'
-    ctx.font = `bold ${10 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('✓ پایش توازن مایعات و تعریق سلولی', width - heroX, height - 18 * scale)
 
     ctx.direction = 'ltr'

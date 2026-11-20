@@ -10,9 +10,6 @@ import {
   PAGES,
   ROOT_GROUPS,
   pageVisible,
-  searchSettings,
-  lastQueryFor,
-  rememberLastQuery,
   SettingsAccountCard,
   SettingsAddonsCard,
   SettingsDedicatedCoachCard,
@@ -26,7 +23,7 @@ import { getGhostCoach, isCoachUser } from '@domains/coaching/lib/trainer/traine
 import { t, tn } from '@shared/lib/i18n/i18n.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { useUI } from '@store/ui/useUI.js'
-import { Section, Row, Segmented, SearchField } from '@shared/ui/controls.jsx'
+import { Section, Row, Segmented } from '@shared/ui/controls.jsx'
 
 export function SettingsRoot({
   S,
@@ -85,11 +82,6 @@ export function SettingsRoot({
   const allTiers = getActivePlanTiers(S)
   const tier = allTiers[sub.tier] || allTiers.basic || PLAN_TIERS.basic
 
-  const [key] = useState(() => window.history.state?.key || null)
-  const [q, setQ] = useState(() => lastQueryFor(key))
-  const set = v => { rememberLastQuery(v, key); setQ(v) }
-  const hits = q.trim() ? searchSettings(q, ctx) : null
-
   const acct = DEMO ? { title: t('Demo'), sub: t('Example data, only in this browser.') }
     : user ? {
       title: user.name || profile.fullName || t('Account'),
@@ -103,43 +95,9 @@ export function SettingsRoot({
       <div className="sp-root-header sp-root-hdr">
         <h1 className="sp-root-title">{t('Settings')}</h1>
         <button className="iconbtn sp-back active:scale-95" onClick={home} aria-label={t('Home')}>
-          <Icon name="chevronRight" /><span className="sr-only">{t('Home')}</span>
+          <Icon name="chevronLeft" /><span className="sr-only">{t('Home')}</span>
         </button>
       </div>
-
-      <div className="sp-search">
-        <SearchField
-          value={q}
-          onChange={e => set(e.target.value)}
-          onClear={() => set('')}
-          placeholder={t('Search…')}
-          aria-label={t('Search settings')}
-          inputMode="search"
-          enterKeyHint="search"
-          autoComplete="off"
-        />
-      </div>
-
-      {hits ? (
-        hits.length ? (
-          <Section title={tn('{0} result', '{0} results', hits.length)}>
-            {hits.slice(0, 40).map(h => (
-              <Row
-                key={h.page + ':' + h.title}
-                icon={h.icon}
-                iconTint={h.tint}
-                title={h.label}
-                subtitle={h.trail}
-                accessory="chevron"
-                onClick={() => go(h)}
-              />
-            ))}
-          </Section>
-        ) : (
-          <div className="sp-empty">{t('No setting matches “{0}”.', q.trim())}</div>
-        )
-      ) : (
-        <>
           {/* Theme Quick Switcher (commented out temporarily) */}
           {/* <div className="card card-sleep" style={{ padding: '16px 18px', marginBottom: 16 }}>
             <div className="row between" style={{ gap: 12, alignItems: 'center' }}>
@@ -203,6 +161,15 @@ export function SettingsRoot({
               subtitle={lang === 'fa' ? 'آموزش‌های ویدیویی بیوپاد و مربی‌ها؛ رایگان یا خرید تک‌دوره' : 'Video lessons from BioPad and coaches, free or single purchase'}
               accessory="chevron"
               onClick={() => nav('/video-courses')}
+              className="sp-root-row"
+            />
+            <Row
+              icon="shoppingBag"
+              iconTint="#10B981"
+              title={lang === 'fa' ? 'فروشگاه و مکمل‌ها' : 'Shop & Supplements'}
+              subtitle={lang === 'fa' ? 'فروش مستقیم بیوپاد و مربیان: مکمل، مراقبت پوست، پوشاک و تجهیزات' : 'Direct from BioPad and coaches: supplements, skin care, gear & apparel'}
+              accessory="chevron"
+              onClick={() => nav('/shop')}
               className="sp-root-row"
             />
           </Section>
@@ -275,6 +242,16 @@ export function SettingsRoot({
                 className="sp-root-row"
               />
               <Row
+                icon="play"
+                iconTint="#10B981"
+                title={lang === 'fa' ? 'معرفی اپلیکیشن و تور امکانات (آنبوردینگ)' : 'App Tour & Intro Onboarding'}
+                subtitle={lang === 'fa' ? 'آشنایی با قابلیت‌های کلیدی، ثبت کد معرف و معرفی بخش‌ها' : 'Explore core features, enter referral code & tour'}
+                accessory="chevron"
+                value={<span className="font-mono" dir="ltr">/welcome</span>}
+                onClick={() => nav('/welcome?replay=1')}
+                className="sp-root-row"
+              />
+              <Row
                 icon="clipboard"
                 iconTint="#F59E0B"
                 title={lang === 'fa' ? 'مشاهده پرسشنامه ۱۷ مرحله‌ای (تست ادمین)' : 'View 17-step questionnaire (Admin test)'}
@@ -299,7 +276,7 @@ export function SettingsRoot({
             <Row
               icon="sparkles"
               iconTint="var(--acc)"
-              title={lang === 'fa' ? 'تغییرات و امکانات نسخه جدید (Changelog)' : t("What's New in this Version")}
+              title={lang === 'fa' ? 'تغییرات و امکانات نسخه جدید' : t("What's New in this Version")}
               subtitle={lang === 'fa' ? 'مشاهده قابلیت‌های اضافه شده و برنامه‌های آینده' : t('See latest updates and upcoming roadmap')}
               accessory="chevron"
               onClick={() => setShowChangelogModal(true)}
@@ -337,8 +314,6 @@ export function SettingsRoot({
               onClose={() => setShowChangelogModal(false)}
             />
           )}
-        </>
-      )}
     </div>
   )
 }

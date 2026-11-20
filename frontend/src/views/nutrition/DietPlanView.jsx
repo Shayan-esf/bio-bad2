@@ -38,6 +38,8 @@ import DietUgcShareModal from '@domains/today/features/diet-regimen/DietUgcShare
 import SportsDietPresetsModal from '@domains/coaching/features/nutrition-prescriptions/components/SportsDietPresetsModal.jsx'
 import PlanExportModal from '@domains/plan/components/PlanExportModal.jsx'
 import FeatureUnlockGate from '@shared/ui/FeatureUnlockGate.jsx'
+import FastingControlCard from '@domains/today/features/fasting/FastingControlCard.jsx'
+import { DietPromoSlider } from './diet/DietPromoSlider.jsx'
 import { DIETARY_STYLE_OPTIONS, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
 import { EmptyDietPlan } from './diet/EmptyDietPlan.jsx'
 import { CoachPrescriptionBanner } from './diet/CoachPrescriptionBanner.jsx'
@@ -75,6 +77,16 @@ export default function DietPlanView() {
   const todayRegimenData = useMemo(() => getTodayRegimen(S, todayISO(), false), [S, S?.dietPlan])
 
   const autoSync = S?.dietPlan?.syncWithCalories ?? true
+
+  // Auto-open presets modal if triggered via query param (?presets=1)
+  useEffect(() => {
+    try {
+      const search = window.location.search
+      if (search && (search.includes('presets=1') || search.includes('presets=true'))) {
+        setIsPresetsModalOpen(true)
+      }
+    } catch {}
+  }, [])
 
   // Initial fetch from backend API
   useEffect(() => {
@@ -397,6 +409,12 @@ export default function DietPlanView() {
           }}
         />
       )}
+
+      {/* Coach package promo: the admin ticks which diet states see it (no plan / self plan / coach plan) */}
+      {editingDayIdx === null && <DietPromoSlider className="mb-3" />}
+
+      {/* Intermittent fasting: enable + configure here, card shows up on Today */}
+      <FastingControlCard S={S} />
 
       {/* 2. Empty State View if no plan exists */}
       {!plan ? (

@@ -31,7 +31,7 @@ export function AnalysisFooter({ step, isLastStep, activeReaction, handleNext, h
             className={`${DEFERRED_STEPS[step] ? 'flex-1' : 'w-full'} h-12 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-[14px] font-black flex items-center justify-center gap-2 shadow-sm hover:brightness-105 active:scale-[0.99] cursor-pointer transition-all`}
           >
             <span>ادامه</span>
-            <Icon name="chevronRight" style={{ fontSize: 13 }} />
+            <Icon name="chevronLeft" style={{ fontSize: 13 }} />
           </button>
         </div>
       ) : (

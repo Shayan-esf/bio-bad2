@@ -50,8 +50,19 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
       <AvatarPickerSheet
         selectedId={state.avatarId}
         currentPhoto={state.photoUrl}
-        onSelect={newId => { handleFieldChange('avatarId', newId); handleFieldChange('photoUrl', '') }}
-        onSelectPhoto={newPhoto => handleFieldChange('photoUrl', newPhoto)}
+        onSelect={newId => {
+          handleFieldChange('avatarId', newId)
+          handleFieldChange('photoUrl', '')
+          syncProfileFields({ avatarId: newId, photoUrl: '' }, update)
+        }}
+        onSelectPhoto={newPhoto => {
+          handleFieldChange('photoUrl', newPhoto)
+          syncProfileFields({ photoUrl: newPhoto }, update)
+        }}
+        onRemovePhoto={() => {
+          handleFieldChange('photoUrl', '')
+          syncProfileFields({ photoUrl: '' }, update)
+        }}
         close={pickerClose}
         isFa={isFa}
       />
@@ -72,7 +83,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
   }
 
   return (
-    <div className="w-full max-w-[500px] mx-auto p-5 text-start select-none flex flex-col max-h-[85vh]">
+    <div className="w-full max-w-[500px] mx-auto py-3  text-start select-none flex flex-col max-h-[85vh]">
       {/* Top Bar */}
       <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10 mb-4">
         <div>
@@ -185,7 +196,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
         <button
           type="button"
           onClick={handleSave}
-          className="px-7 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-[13px] font-extrabold shadow-md transition-all cursor-pointer flex items-center gap-2"
+          className="flex-1 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-[13px] font-extrabold shadow-md transition-all cursor-pointer flex justify-center items-center gap-2"
         >
           <Icon name="check" style={{ fontSize: 13 }} />
           <span>{isFa ? 'ذخیره مشخصات' : 'Save Profile'}</span>

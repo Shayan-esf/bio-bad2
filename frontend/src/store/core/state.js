@@ -8,6 +8,7 @@ import { DEFAULT_TEMPLATE_ID } from '@domains/workout/lib/progression/structural
 import { sanitizeAccent } from '@app/lib/accent.js'
 import { DEFAULT_NUTRITION_TARGETS, DEFAULT_NUTRITION_PRESETS } from '@domains/nutrition/lib/nutrition/nutrition.js'
 import { DEFAULT_CAFFEINE_SETTINGS } from '@domains/nutrition/lib/caffeine/caffeine.js'
+import { DEFAULT_FASTING_STATE, normalizeFasting } from '@domains/nutrition/lib/fasting/fasting.js'
 import { DEFAULT_SUBSCRIPTION } from '@domains/subscription/lib/subscription.js'
 import { DEFAULT_PROFILE } from '@shared/lib/profile/profile-model.js'
 import { DEFAULT_GOALS } from '@domains/goals/lib/goals-model.js'
@@ -161,6 +162,7 @@ export const DEF = {
   // keeps the column it had. See effortOf.
   // nudge/tone: the missed-workout nudge (lib/app/nudge.js), opt-in, rides on the reminder.
   reminder: { on: false, time: '08:00', tz: null, nudge: false, tone: 'friendly', morningCheckIn: true, morningTime: '07:30', waterReminder: false, waterIntervalHours: 2, waterStartTime: '08:00', waterEndTime: '22:00' }, effort: null, autoBackup: false,
+  customReminders: [],
   // Equipment profiles (issue: filter Library/picker/routines by what you actually own —
   // e.g. "Home" vs "Gym" — building on the session-only equipment filter from issue #6).
   equipProfiles: [], activeEquipId: null, equipFilterOn: false,
@@ -216,6 +218,10 @@ export const DEF = {
   gymMembership: null,
   // Weekly diet regimen & macro plan
   dietPlan: null,
+  // Intermittent fasting session (lib/fasting/fasting.js). A saved copy replaces this object
+  // wholesale, so readers always go through normalizeFasting — the first version of the card
+  // wrote only the keys it happened to touch.
+  fasting: { ...DEFAULT_FASTING_STATE },
   // The card the check-in screen last settled on, so it reopens where you left it (handy when
   // you have more than one gym). Holds a gymCards id, or null before any card exists / is chosen;
   // a stale id (card since removed) is simply ignored by the view.
@@ -386,6 +392,7 @@ export function loadState() {
       if (s.calories) s.calories = purgeDummyCalorieData(s.calories)
       sanitizeWorkouts(s.workouts)
       sanitizeWeeklyPlan(s)
+      s.fasting = normalizeFasting(s.fasting)
       return s
     }
   } catch (e) { /* ignore */ }

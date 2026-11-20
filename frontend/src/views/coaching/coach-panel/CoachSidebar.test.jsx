@@ -36,13 +36,14 @@ const render = props => act(() => root.render(<CoachSidebar {...defaultProps} {.
 const navButtons = () => [...container.querySelectorAll('nav[aria-label="ناوبری پنل مربی"] button')]
 
 describe('CoachSidebar', () => {
-  it('renders the eleven grouped destinations with the active one selected', () => {
+  it('renders the twelve grouped destinations with the active one selected', () => {
     render()
 
     const buttons = navButtons()
-    expect(buttons).toHaveLength(11)
+    expect(buttons).toHaveLength(12)
     expect(buttons.map(b => b.textContent)).toEqual(
       expect.arrayContaining([
+        expect.stringContaining('فروشگاه و سفارش‌ها'),
         expect.stringContaining('بانک برنامه تمرینی'),
         expect.stringContaining('بانک رژیم'),
         expect.stringContaining('بانک مکمل'),
@@ -68,6 +69,33 @@ describe('CoachSidebar', () => {
     expect(container.textContent).toContain('سهراب مرادی')
   })
 
+  it('reveals the solar destination only once the coach has the solar service', () => {
+    render()
+    expect(navButtons().some(b => b.textContent.includes('سولار و لوسیون'))).toBe(false)
+
+    render({ coach: { name: 'استاد امینی', specialty: 'بدنسازی', solarEnabled: true } })
+    const buttons = navButtons()
+    expect(buttons).toHaveLength(13)
+    expect(buttons.some(b => b.textContent.includes('سولار و لوسیون'))).toBe(true)
+  })
+
+  it('shows the gym destination only when the coach has the gym feature', () => {
+    render()
+    expect(navButtons().some(b => b.textContent.includes('مدیریت باشگاه'))).toBe(false)
+
+    render({ coach: { name: 'استاد امینی', specialty: 'بدنسازی', features: { gym: true } } })
+    expect(navButtons().some(b => b.textContent.includes('مدیریت باشگاه'))).toBe(true)
+  })
+
+  it('hides a bank page when its feature is switched off, and keeps the core pages', () => {
+    render({ coach: { name: 'استاد امینی', specialty: 'بدنسازی', features: { workout_bank: false } } })
+    const buttons = navButtons()
+    expect(buttons.some(b => b.textContent.includes('بانک برنامه تمرینی'))).toBe(false)
+    for (const core of ['داشبورد', 'شاگردان', 'کلاس‌ها', 'درخواست‌ها', 'پرونده شاگرد']) {
+      expect(buttons.some(b => b.textContent.includes(core))).toBe(true)
+    }
+  })
+
   it('reports selection, profile and exit actions', () => {
     render()
 
@@ -87,5 +115,25 @@ describe('CoachSidebar', () => {
 
     act(() => root.render(<CoachSidebar {...defaultProps} profilePending={false} />))
     expect(container.querySelectorAll('.coach-nav-dot')).toHaveLength(0)
+  })
+
+  it('renders photo image when coach has photoUrl', () => {
+    render({ coach: { ...defaultProps.coach, photoUrl: 'https://example.com/coach.jpg' } })
+    const img = container.querySelector('.coach-avatar img')
+    expect(img).toBeTruthy()
+    expect(img.getAttribute('src')).toBe('https://example.com/coach.jpg')
+  })
+
+  it('renders CharacterAvatar svg when coach has avatarId and no photoUrl', () => {
+    render({ coach: { ...defaultProps.coach, photoUrl: '', avatarId: 'gym_titan' } })
+    const svg = container.querySelector('.coach-avatar svg')
+    expect(svg).toBeTruthy()
+    expect(container.querySelector('.coach-avatar img')).toBeFalsy()
+  })
+
+  it('renders initials when coach has neither photo nor avatarId', () => {
+    render({ coach: { name: 'شایان اصطهباناتی' } })
+    const avatar = container.querySelector('.coach-avatar')
+    expect(avatar.textContent.trim()).toBe('شا')
   })
 })

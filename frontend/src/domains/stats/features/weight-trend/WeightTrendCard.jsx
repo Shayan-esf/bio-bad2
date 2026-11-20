@@ -37,9 +37,14 @@ export default function WeightTrendCard({ S, nav: navProp }) {
         <span className="card-icon-squircle peach">
           <Icon name="scale" />
         </span>
-        <h2 className="card-spec-title" style={{ margin: 0 }}>
-          {isFa ? 'روند و تغییرات وزن بدن' : t('Body weight')}
-        </h2>
+        <div style={{ minWidth: 0 }}>
+          <h2 className="card-spec-title" style={{ margin: 0 }}>
+            {isFa ? 'روند و تغییرات وزن بدن' : t('Body weight')}
+          </h2>
+          <div className="card-spec-sub">
+            {isFa ? 'پایش نوسانات وزنی، میانگین هفتگی و فاصله تا هدف' : t('Weight fluctuations, weekly average, and target gap')}
+          </div>
+        </div>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
         <button

@@ -3,8 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtTomanFa as formatToman } from '@shared/lib/i18n/format.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 import { useUI } from '@store/ui/useUI.js'
 import { clearGhostCoach } from '@domains/coaching/lib/trainer/trainer.js'
+import { coachCompletion } from './coach-editor/coach-profile-completion.js'
+import { getCoachSubscriptionMeta } from './coaches/coach-subscription-helper.js'
 
 export default function CoachesListPanel({
   activeGhost,
@@ -18,6 +21,8 @@ export default function CoachesListPanel({
   setStatusFilter,
   handleToggleGhostMode,
   toggleDedicatedSheet,
+  toggleSolar,
+  onOpenSubscriptionModal,
   toggleVerifyCoach,
   deleteCoach,
   openCoachModal,
@@ -252,6 +257,9 @@ export default function CoachesListPanel({
               filteredCoaches.map(c => {
                 const isVerified = c.status === 'verified'
                 const isShownInSheet = c.showInDedicatedSheet !== false
+                const isSolarEnabled = c.solarEnabled === true
+                const subMeta = getCoachSubscriptionMeta(c)
+                const completion = coachCompletion(c)
 
                 return (
                   <div
@@ -314,6 +322,33 @@ export default function CoachesListPanel({
                             >
                               {isShownInSheet ? '✓ نمایش در اپلیکیشن' : 'مخفی در اپلیکیشن'}
                             </span>
+
+                            {/* Profile completion shortcut */}
+                            <button
+                              type="button"
+                              onClick={() => openCoachModal(c)}
+                              title="میزان تکمیل پروفایل — برای تکمیل کلیک کنید"
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 800,
+                                padding: '2px 8px',
+                                borderRadius: 999,
+                                border: 0,
+                                cursor: 'pointer',
+                                background: completion.percent >= 100
+                                  ? 'color-mix(in srgb, var(--green) 16%, transparent)'
+                                  : completion.percent >= 70
+                                    ? 'color-mix(in srgb, var(--acc) 14%, transparent)'
+                                    : 'color-mix(in srgb, var(--amber) 15%, transparent)',
+                                color: completion.percent >= 100
+                                  ? 'var(--green)'
+                                  : completion.percent >= 70
+                                    ? 'var(--acc)'
+                                    : 'var(--amber)',
+                              }}
+                            >
+                              پروفایل {toPersianDigits(completion.percent)}٪
+                            </button>
 
                             {/* Pending Profile Update Request Badge */}
                             {c.hasPendingUpdate && (
@@ -397,6 +432,42 @@ export default function CoachesListPanel({
                           {isShownInSheet ? 'عدم نمایش در شیت' : 'نمایش در شیت اختصاصی'}
                         </button>
 
+                        {/* Coach Subscription Status Badge Button */}
+                        <button
+                          type="button"
+                          onClick={() => (onOpenSubscriptionModal ? onOpenSubscriptionModal(c) : null)}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: 10,
+                            fontSize: 12,
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                            border: subMeta.isPro
+                              ? '1px solid rgba(16, 185, 129, 0.35)'
+                              : subMeta.isExpired
+                              ? '1px solid rgba(239, 68, 68, 0.35)'
+                              : '1px solid var(--sep)',
+                            background: subMeta.isPro
+                              ? 'color-mix(in srgb, #10B981 12%, transparent)'
+                              : subMeta.isExpired
+                              ? 'color-mix(in srgb, #EF4444 12%, transparent)'
+                              : 'var(--surface-2)',
+                            color: subMeta.isPro
+                              ? '#10B981'
+                              : subMeta.isExpired
+                              ? '#EF4444'
+                              : 'var(--label-2)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            transition: 'all 0.15s ease',
+                          }}
+                          title="مشاهده وضعیت، سابقه اشتراک و خریدهای مربی"
+                        >
+                          <Icon name={subMeta.isPro ? 'sparkles' : 'creditCard'} size={13} />
+                          <span>{subMeta.badgeText}</span>
+                        </button>
+
                         {/* Edit Button */}
                         <button
                           onClick={() => openCoachModal(c)}
@@ -415,7 +486,7 @@ export default function CoachesListPanel({
                           }}
                         >
                           <Icon name="pencil" size={13} />
-                          <span>ویرایش</span>
+                          <span>ویرایش پروفایل</span>
                         </button>
 
                         {/* Suspend / Verify Button */}

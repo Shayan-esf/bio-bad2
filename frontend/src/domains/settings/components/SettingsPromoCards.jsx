@@ -65,7 +65,7 @@ export function SettingsAccountCard({
           </div>
           <span className="shrink-0 inline-flex items-center gap-1 text-[10.5px] font-extrabold text-[#0284C7] dark:text-sky-400 whitespace-nowrap">
             <span>{lang === 'fa' ? 'مشاهده' : 'View profile'}</span>
-            <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 12 }} />
+            <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
           </span>
         </div>
 
@@ -135,7 +135,7 @@ export function SettingsAccountCard({
                     ? (lang === 'fa' ? 'ادامه پرسش‌نامه' : 'Continue')
                     : (lang === 'fa' ? 'شروع پرسش‌نامه' : 'Start')}
                 </span>
-                <Icon name={lang === 'fa' ? 'chevronRight' : 'chevronRight'} style={{ fontSize: 11 }} />
+                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
               </span>
             </div>
           </div>
@@ -220,7 +220,7 @@ export function SettingsAddonsCard({ S, open, lang }) {
             >
               <span>{lang === 'fa' ? 'جزئیات مارکت' : 'Details & Market'}</span>
               <Icon
-                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />
@@ -315,7 +315,7 @@ export function SettingsDedicatedCoachCard({ profile, openDedicatedCoachSheet, l
                   : (lang === 'fa' ? 'درخواست مربی اختصاصی' : 'Request Coach')}
               </span>
               <Icon
-                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />
@@ -422,7 +422,7 @@ export function SettingsTraineesCard({ canSeeCoachCard, ghostCoach, user, profil
                   : (lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub')}
               </span>
               <Icon
-                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />
@@ -529,7 +529,7 @@ export function SettingsSubscriptionCard({ S, open, lang }) {
             >
               <span>{lang === 'fa' ? (sub.tier === 'basic' ? 'خرید اشتراک' : 'مدیریت اشتراک') : (sub.tier === 'basic' ? 'Upgrade' : 'Manage')}</span>
               <Icon
-                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />
@@ -601,7 +601,7 @@ export function SettingsReferralCard({ open, lang }) {
             >
               <span>{lang === 'fa' ? 'مشاهده و کپی لینک' : 'View & Share'}</span>
               <Icon
-                name={lang === 'fa' ? 'chevronRight' : 'chevronRight'}
+                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
                 style={{ fontSize: 12 }}
                 className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
               />

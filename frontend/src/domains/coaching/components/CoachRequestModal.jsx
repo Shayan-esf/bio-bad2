@@ -156,8 +156,8 @@ export default function CoachRequestModal({
         <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-black/5 dark:border-white/10 mb-3 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl overflow-hidden bg-stone-900 border border-amber-500/30 shrink-0">
-              {coach.photoUrl ? (
-                <img src={coach.photoUrl} alt={coach.name} className="w-full h-full object-cover" />
+              {(coach.cardPhotoUrl || coach.photoUrl) ? (
+                <img src={coach.cardPhotoUrl || coach.photoUrl} alt={coach.name} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-amber-500">
                   <Icon name="personCircle" size={22} />

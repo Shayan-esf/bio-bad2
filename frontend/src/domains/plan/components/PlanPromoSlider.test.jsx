@@ -3,17 +3,18 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
+import { api } from '@shared/api/api.js'
 import PlanPromoSlider from './PlanPromoSlider.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 let host, root
 
-async function mount() {
+async function mount(props = {}) {
   await act(async () => {
     root.render(
       <MemoryRouter>
-        <PlanPromoSlider />
+        <PlanPromoSlider {...props} />
       </MemoryRouter>
     )
   })
@@ -103,6 +104,55 @@ describe('PlanPromoSlider', () => {
     // The row follows the page direction instead of forcing LTR, so the first button renders at the
     // right (the start of the reading direction) and steps back; the next arrow follows on its left.
     expect(labels).toEqual(['بنر قبلی', 'بنر بعدی'])
+  })
+
+  it('hides the whole block when the viewer state is not ticked for this placement', async () => {
+    api.mockResolvedValueOnce({
+      banners: {
+        enabled: true,
+        autoPlay: false,
+        audience: { noPlan: false, hasPlan: true },
+        slides: [
+          {
+            id: 'audience_slide',
+            active: true,
+            title: 'رژیم اختصاصی با مربی',
+            ctaAction: 'route',
+            ctaTarget: '/coaches',
+            icon: 'apple',
+            grad: 'emerald',
+          },
+        ],
+      },
+    })
+
+    await mount({ audienceMode: 'noPlan' })
+    expect(host.querySelector('section')).toBeNull()
+  })
+
+  it('shows the block when the viewer state is ticked', async () => {
+    api.mockResolvedValueOnce({
+      banners: {
+        enabled: true,
+        autoPlay: false,
+        audience: { noPlan: false, hasPlan: true },
+        slides: [
+          {
+            id: 'audience_slide',
+            active: true,
+            title: 'رژیم اختصاصی با مربی',
+            ctaAction: 'route',
+            ctaTarget: '/coaches',
+            icon: 'apple',
+            grad: 'emerald',
+          },
+        ],
+      },
+    })
+
+    await mount({ audienceMode: 'hasPlan' })
+    expect(host.querySelector('section')).not.toBeNull()
+    expect(host.textContent).toContain('رژیم اختصاصی با مربی')
   })
 
   it('steps forward from the arrow and from a rightward swipe', async () => {

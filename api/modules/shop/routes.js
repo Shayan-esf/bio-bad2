@@ -787,6 +787,11 @@ export function shopRoutes({
 
         // Category chips stay stable while a category/seller/search filter is applied.
         const categoryMap = new Map()
+        const configuredCategories = normalizeOptionList(db.shopSettings?.categories)
+        const baseCategories = configuredCategories.length > 0 ? configuredCategories : DEFAULT_CATEGORY_OPTIONS
+        for (const c of baseCategories) {
+          categoryMap.set(c.id, { id: c.id, label: c.label, count: 0 })
+        }
         for (const product of (db.shopProducts || []).filter(p => p && p.active !== false)) {
           const id = product.category || 'other'
           const entry = categoryMap.get(id) || {
@@ -799,6 +804,10 @@ export function shopRoutes({
         }
 
         const tagMap = new Map()
+        const configuredTags = normalizeOptionList(db.shopSettings?.tags)
+        for (const t of configuredTags) {
+          tagMap.set(t.id, { id: t.id, label: t.label, count: 0 })
+        }
         for (const product of (db.shopProducts || []).filter(p => p && p.active !== false)) {
           for (const t of product.tags || []) {
             if (!t || !t.id) continue

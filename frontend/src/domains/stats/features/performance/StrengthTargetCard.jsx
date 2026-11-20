@@ -9,6 +9,13 @@ import { goalHubSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
+const TARGET_META = {
+  bench_press: { defaultLabel: 'پرس سینه هالتر', exId: '0025', icon: 'dumbbell', tone: 'blue' },
+  squat: { defaultLabel: 'اسکوات پا', exId: '0043', icon: 'figureStrength', tone: 'gold' },
+  deadlift: { defaultLabel: 'ددلیفت', exId: '0032', icon: 'bolt', tone: 'amber' },
+  overhead_press: { defaultLabel: 'پرس سرشانه', exId: '0041', icon: 'shield', tone: 'mint' },
+}
+
 export default function StrengthTargetCard() {
   const S = useStore(s => s.S)
   const unit = S?.unit || 'kg'
@@ -16,24 +23,31 @@ export default function StrengthTargetCard() {
   const performanceGoals = S?.goals?.performance?.target1RM || {}
 
   const targets = useMemo(() => {
-    const list = [
-      { id: 'bench_press', defaultLabel: 'پرس سینه هالتر', exId: '0025', icon: 'dumbbell', tone: 'blue' },
-      { id: 'squat', defaultLabel: 'اسکوات پا', exId: '0043', icon: 'figureStrength', tone: 'gold' },
-      { id: 'deadlift', defaultLabel: 'ددلیفت', exId: '0032', icon: 'bolt', tone: 'amber' },
-      { id: 'overhead_press', defaultLabel: 'پرس سرشانه', exId: '0041', icon: 'shield', tone: 'mint' },
-    ]
+    // Whatever the user keeps in the goal editor is the list — custom lifts included.
+    const savedKeys = Object.keys(performanceGoals)
+    const entries = savedKeys.length
+      ? savedKeys.map(key => {
+          const saved = performanceGoals[key] || {}
+          const meta = TARGET_META[key] || {}
+          return {
+            id: key,
+            label: saved.labelFa || meta.defaultLabel || key,
+            icon: saved.icon || meta.icon || 'dumbbell',
+            tone: meta.tone || 'amber',
+            exId: saved.exerciseId || meta.exId || null,
+            targetKg: Number(saved.targetKg) || null,
+          }
+        })
+      : Object.entries(TARGET_META).map(([id, meta]) => ({ id, ...meta, label: meta.defaultLabel, targetKg: null }))
 
-    return list.map(item => {
-      const saved = performanceGoals[item.id] || {}
-      const targetKg = saved.targetKg ? Number(saved.targetKg) : null
-      const exId = saved.exerciseId || item.exId
-      const currentBest = best1RM(exId, S, formula)
+    return entries.map(item => {
+      const targetKg = item.targetKg ? Number(item.targetKg) : null
+      const currentBest = best1RM(S, item.exId, formula)
       const currentKg = currentBest?.est ? Math.round(currentBest.est * 10) / 10 : 0
       const progress = calculate1RMProgress(currentKg, targetKg)
 
       return {
         ...item,
-        label: saved.labelFa || item.defaultLabel,
         targetKg,
         currentKg,
         progress,
@@ -54,7 +68,7 @@ export default function StrengthTargetCard() {
           <div className="text-xs">
             <span className="font-bold text-[var(--label)]">اهداف رکوردهای قدرتی (۱RM)</span>
             <p className="text-[10.5px] text-[var(--label-3)] mt-0.5">
-              تارگت ۱RM برای حرکات مادر (اسکوات، پرس سینه، ددلیفت) را برای پایش اضافه بار پیشرونده ست کنید.
+              تارگت ۱RM هر حرکتی که تمرین می‌کنید را برای پایش اضافه بار پیش‌رونده ست کنید.
             </p>
           </div>
         </div>
@@ -77,15 +91,15 @@ export default function StrengthTargetCard() {
       className="rounded-[24px] p-4 bg-gradient-to-br from-amber-500/[0.06] via-[var(--surface)] to-[var(--surface)] border border-amber-500/20 dark:border-amber-400/20 shadow-xs mb-4"
       dir="rtl"
     >
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2 min-w-0">
           <CardIcon name="bolt" tone="amber" size="xs" />
-          <div>
-            <h3 className="text-xs sm:text-sm font-black text-[var(--label)] leading-none">
-              رکوردهای قدرتی و اضافه بار هدف (1RM)
+          <div className="min-w-0">
+            <h3 className="text-xs font-black text-[var(--label)] leading-snug">
+              رکوردهای قدرتی (1RM)
             </h3>
-            <p className="text-[10.5px] text-[var(--label-3)] mt-1 leading-none">
-              سنجش بیشینه یک تکرار بر اساس فرمول‌های بیومکانیک و رکوردهای تمرین
+            <p className="text-[10px] text-[var(--label-3)] mt-0.5 leading-snug">
+              بیشینه یک تکرار بر اساس فرمول‌های بیومکانیک
             </p>
           </div>
         </div>
@@ -93,9 +107,9 @@ export default function StrengthTargetCard() {
         <button
           type="button"
           onClick={() => goalHubSheet({ initialTab: 'strength' })}
-          className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-all flex items-center gap-1 active:scale-95"
+          className="px-2 py-1 rounded-xl text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-all flex items-center gap-1 active:scale-95 shrink-0"
         >
-          <Icon name="edit" size={12} />
+          <Icon name="pencil" size={12} />
           <span>تغییر تارگت‌ها</span>
         </button>
       </div>
@@ -106,13 +120,13 @@ export default function StrengthTargetCard() {
             key={t.id}
             className="p-3 rounded-2xl bg-[var(--surface-sunken)] border border-black/5 dark:border-white/5 flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <CardIcon name={t.icon} tone={t.tone} size="xs" />
-                <span className="text-xs font-black text-[var(--label)]">{t.label}</span>
+                <span className="truncate text-xs font-black text-[var(--label)]">{t.label}</span>
               </div>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
                   t.progress.achieved
                     ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                     : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'

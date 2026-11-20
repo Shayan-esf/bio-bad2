@@ -5,7 +5,6 @@ import { lastBW, streakWeeks, workoutDay, workoutAt } from '../../../workout/lib
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import Icon from '@shared/ui/Icon.jsx'
 import Heatmap from '@shared/ui/charts/Heatmap.jsx'
 import ActivityStatsDetailModal from '../../dialogs/ActivityStatsDetailModal.jsx'
@@ -35,7 +34,7 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
     }
   }, [workouts, S])
 
-  const statCards = useMemo(() => {
+  const statChips = useMemo(() => {
     const num = (n) => (isFa ? toPersianDigits(n) : n)
     const bwDeltaValue = bwDelta30 === null ? null : `${bwDelta30 > 0 ? '+' : ''}${num(fmtNum(bwDelta30))}`
     const bwStyle = bwDelta30 !== null
@@ -55,7 +54,7 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
         key: 'month',
         color: 'green',
         icon: 'calendar',
-        label: isFa ? 'این ماه' : t('This month'),
+        label: isFa ? 'ماه جاری' : t('This month'),
         value: num(monthW),
         unit: isFa ? 'جلسه' : t('Workouts'),
         action: isFa ? 'مشاهده تحلیل جلسات ماه جاری' : 'View this month workouts analysis',
@@ -67,14 +66,14 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
         label: isFa ? 'پیوستگی' : t('Streak'),
         value: num(streak),
         unit: isFa ? 'هفته' : t('Weeks'),
-        sub: isFa ? `${num(adherence.score)}٪` : `${adherence.score}%`,
+        sub: `${num(adherence.score)}٪`,
         action: isFa ? 'مشاهده تحلیل پیوستگی و وفاداری' : 'View adherence analysis',
       },
       {
         key: 'weight',
         color: 'purple',
         icon: 'scale',
-        label: isFa ? 'وزن · ۳۰ روز' : t('Weight 30d'),
+        label: isFa ? 'وزن ۳۰ روز' : t('Weight 30d'),
         value: bwDeltaValue ?? '—',
         unit: bwDeltaValue === null ? null : (S.unit || 'kg'),
         valueStyle: bwStyle,
@@ -85,55 +84,7 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
 
   return (
     <>
-      {/* 4 Summary Stat Tiles */}
-      <div className="home-metrics-grid" style={{ marginBottom: 16 }}>
-        {statCards.map((card) => (
-          <div
-            key={card.key}
-            className={`metric-stat-card plan-stat-card ${card.color} cursor-pointer select-none transition-transform`}
-            onClick={() => setDetailStatKey(card.key)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                setDetailStatKey(card.key)
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            title={card.action}
-            aria-label={card.action}
-          >
-            <div className="plan-stat-head">
-              <div className={`metric-stat-icon-wrap ${card.color}`}>
-                <Icon name={card.icon} />
-              </div>
-              <span className="plan-stat-title">{card.label}</span>
-            </div>
-            <div className="metric-stat-val-row">
-              <span className="metric-stat-num" style={card.valueStyle}>{card.value}</span>
-              {card.unit && <span className="metric-stat-unit">{card.unit}</span>}
-              {card.sub && <span className="metric-stat-sub">{card.sub}</span>}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* 3D Multi-State Character & Activity Stats Insights Modal */}
-      <ActivityStatsDetailModal
-        isOpen={Boolean(detailStatKey)}
-        initialStatKey={detailStatKey || 'total'}
-        workouts={workouts}
-        monthW={monthW}
-        adherence={adherence}
-        streak={streak}
-        bwDelta30={bwDelta30}
-        unit={S.unit || 'kg'}
-        onClose={() => setDetailStatKey(null)}
-        onNavigateHistory={() => nav('/history')}
-        onOpenWeighIns={() => weighInsSheet()}
-      />
-
-      {/* 52-week Activity Heatmap Card */}
+      {/* 52-week Activity Heatmap + compact stat strip */}
       <div className="card card-activity card-spec">
         <div className="card-spec-header">
           <div className="card-spec-header-right">
@@ -142,12 +93,10 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
             </span>
             <div>
               <h2 className="card-spec-title" style={{ margin: 0 }}>
-                {isFa ? 'فعالیت سالانه (۵۲ هفته)' : t('Activity (last 12 months)')}
+                {isFa ? 'فعالیت سالانه' : t('Activity')}
               </h2>
               <div className="card-spec-sub">
-                {isFa
-                  ? `${toPersianDigits(workouts.length)} تمرین ثبت‌شده در ۱۲ ماه اخیر`
-                  : `${workouts.length} workouts completed across last 12 months`}
+                {isFa ? '۵۲ هفته · ۱۲ ماه اخیر' : '52 weeks · last 12 months'}
               </div>
             </div>
           </div>
@@ -163,29 +112,36 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
           </button>
         </div>
 
-        <div className="card-spec-metric-row flex flex-wrap items-center gap-2">
-          <div className="card-spec-metric-val">
-            {isFa ? toPersianDigits(monthW) : monthW}
-            <span className="card-spec-metric-max"> / {isFa ? 'ماه جاری' : 'this month'}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <div className="card-spec-badge green">
-              <span className="card-spec-dot" />
-              <span>
-                {streak > 0
-                  ? (isFa ? `${toPersianDigits(streak)} هفته مداوم` : `${streak} wk streak`)
-                  : (isFa ? 'شروع زنجیره جدید' : 'New streak')}
-              </span>
+        <div className="act-stat-strip">
+          {statChips.map((chip) => (
+            <div
+              key={chip.key}
+              className="act-stat-chip"
+              onClick={() => setDetailStatKey(chip.key)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setDetailStatKey(chip.key)
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              title={chip.action}
+              aria-label={chip.action}
+            >
+              <div className="act-chip-head">
+                <span className={`act-chip-icon metric-stat-icon-wrap ${chip.color}`}>
+                  <Icon name={chip.icon} />
+                </span>
+                <span className="act-chip-label">{chip.label}</span>
+              </div>
+              <div className="act-chip-val-row">
+                <span className="act-chip-val" style={chip.valueStyle}>{chip.value}</span>
+                {chip.unit && <span className="act-chip-unit">{chip.unit}</span>}
+                {chip.sub && <span className="act-chip-sub">{chip.sub}</span>}
+              </div>
             </div>
-            <div className="card-spec-badge blue">
-              <span className="card-spec-dot" style={{ backgroundColor: 'var(--accent, #3b82f6)' }} />
-              <span>
-                {isFa
-                  ? `پایبندی: ${toPersianDigits(adherence.score)}٪ (${toPersianDigits(adherence.done)}/${toPersianDigits(adherence.target)} جلسه)`
-                  : `Adherence: ${adherence.score}% (${adherence.done}/${adherence.target})`}
-              </span>
-            </div>
-          </div>
+          ))}
         </div>
 
         <div className="my-1">
@@ -216,6 +172,21 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
           </span>
         </div>
       </div>
+
+      {/* 4-Stat Detail Modal */}
+      <ActivityStatsDetailModal
+        isOpen={Boolean(detailStatKey)}
+        initialStatKey={detailStatKey || 'total'}
+        workouts={workouts}
+        monthW={monthW}
+        adherence={adherence}
+        streak={streak}
+        bwDelta30={bwDelta30}
+        unit={S.unit || 'kg'}
+        onClose={() => setDetailStatKey(null)}
+        onNavigateHistory={() => nav('/history')}
+        onOpenWeighIns={() => weighInsSheet()}
+      />
     </>
   )
 }

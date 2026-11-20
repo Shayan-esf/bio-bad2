@@ -64,11 +64,11 @@ export function drawDietUgcCard(
 
   // Top Header Badge
   ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-  ctx.font = `bold ${12 * scale}px Vazirmatn, sans-serif`
+  ctx.font = `bold ${12 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
   ctx.fillText(`بیوپاد هلت • برنامه رژیم غذایی ${dayName}`, width - 24 * scale, 40 * scale)
 
   ctx.fillStyle = isDark ? '#6EE7B7' : '#065F46'
-  ctx.font = `${10 * scale}px Vazirmatn, sans-serif`
+  ctx.font = `${10 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
   ctx.fillText(dateFormatted, width - 24 * scale, 58 * scale)
 
   // Target Calorie Banner
@@ -76,15 +76,15 @@ export function drawDietUgcCard(
   ctx.fillRect(24 * scale, 76 * scale, width - 48 * scale, 120 * scale)
 
   ctx.fillStyle = isDark ? '#FFFFFF' : '#064E3B'
-  ctx.font = `900 ${36 * scale}px Vazirmatn, sans-serif`
+  ctx.font = `900 ${36 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
   ctx.fillText(toPersianDigits(targetKcal), width - 40 * scale, 128 * scale)
 
   ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-  ctx.font = `bold ${13 * scale}px Vazirmatn, sans-serif`
+  ctx.font = `bold ${13 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
   ctx.fillText('سقف کالری هدف روزانه (kcal)', width - 40 * scale, 156 * scale)
 
   ctx.fillStyle = isDark ? '#9CA3AF' : '#4B5563'
-  ctx.font = `${10.5 * scale}px Vazirmatn, sans-serif`
+  ctx.font = `${10.5 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
   ctx.fillText(
     isRest ? 'روز استراحت و ریکاوری با کالری بهینه‌شده' : 'روز تمرین و بارگیری انرژی گلیکوژن',
     width - 40 * scale,
@@ -101,15 +101,15 @@ export function drawDietUgcCard(
     ctx.fillRect(x, boxY, boxW, boxH)
 
     ctx.fillStyle = color
-    ctx.font = `900 ${17 * scale}px Vazirmatn, sans-serif`
+    ctx.font = `900 ${17 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
     ctx.fillText(`${toPersianDigits(grams)}g`, x + boxW - 12 * scale, boxY + 32 * scale)
 
     ctx.fillStyle = isDark ? '#E5E7EB' : '#1F2937'
-    ctx.font = `bold ${10 * scale}px Vazirmatn, sans-serif`
+    ctx.font = `bold ${10 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
     ctx.fillText(label, x + boxW - 12 * scale, boxY + 52 * scale)
 
     ctx.fillStyle = isDark ? '#9CA3AF' : '#6B7280'
-    ctx.font = `${9 * scale}px Vazirmatn, sans-serif`
+    ctx.font = `${9 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
     ctx.fillText(`${toPersianDigits(pct)}٪ انرژی`, x + boxW - 12 * scale, boxY + 68 * scale)
   }
 
@@ -123,13 +123,13 @@ export function drawDietUgcCard(
   ctx.fillRect(24 * scale, mealY, width - 48 * scale, 290 * scale)
 
   ctx.fillStyle = isDark ? '#FFFFFF' : '#111827'
-  ctx.font = `900 ${12.5 * scale}px Vazirmatn, sans-serif`
+  ctx.font = `900 ${12.5 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
   ctx.fillText(`وعده‌های غذایی امروز (${toPersianDigits(totalMealsCount)} آیتم)`, width - 38 * scale, mealY + 28 * scale)
 
   let itemY = mealY + 52 * scale
   for (const slot of mealSlots) {
     ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-    ctx.font = `bold ${11 * scale}px Vazirmatn, sans-serif`
+    ctx.font = `bold ${11 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
     ctx.fillText(`${slot.label}:`, width - 38 * scale, itemY)
 
     const foodNames = slot.items.length
@@ -137,7 +137,7 @@ export function drawDietUgcCard(
       : 'برنامه اختصاصی ثبت نشده'
 
     ctx.fillStyle = isDark ? '#D1D5DB' : '#374151'
-    ctx.font = `${10 * scale}px Vazirmatn, sans-serif`
+    ctx.font = `${10 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
 
     // truncate string if exceeds width
     const maxTextW = width - 110 * scale
@@ -155,7 +155,7 @@ export function drawDietUgcCard(
 
   // Footer branding
   ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-  ctx.font = `bold ${10 * scale}px Vazirmatn, sans-serif`
+  ctx.font = `bold ${10 * scale}px IRANYekanXFaNum, IRANYekanX, sans-serif`
   ctx.fillText(`طراحی هوشمند • ${author || 'مربی'}`, width - 24 * scale, 626 * scale)
 
   ctx.restore()

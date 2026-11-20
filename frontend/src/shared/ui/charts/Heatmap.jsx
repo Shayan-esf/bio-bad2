@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { fmtVol, isoOf, todayISO, MONTHS, weekStartOf, weekDayOffset, fmtDate, fmtDur, fmtNum } from '../../lib/i18n/format.js'
+import { fmtVol, isoOf, todayISO, MONTHS, weekStartOf, weekDayOffset, fmtDate, fmtDur } from '../../lib/i18n/format.js'
 import { workoutDay, workoutDuration, workoutVolume } from '@domains/workout/lib/history/history.js'
 import { t, tn } from '../../lib/i18n/i18n.js'
 import { tappable } from '../../hooks/use-sheet-keyboard.js'
@@ -9,7 +9,6 @@ import {
   isFaLang,
   getPersianDate,
   formatPersianDateLong,
-  toPersianDigits,
 } from '../../lib/i18n/persian-date.js'
 import Icon from '../Icon.jsx'
 
@@ -67,10 +66,6 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
     t3 = q(0.75)
   const level = a =>
     !a ? 0 : !a[metricValue] ? 1 : a[metricValue] >= t3 ? 4 : a[metricValue] >= t2 ? 3 : a[metricValue] >= t1 ? 2 : 1
-
-  const activeDays = Object.keys(agg).length
-  const totalMinutes = Object.values(agg).reduce((sum, a) => sum + (a.min || 0), 0)
-  const totalVolume = Object.values(agg).reduce((sum, a) => sum + (a.vol || 0), 0)
 
   // Selected day inspector
   const [selectedDayKey, setSelectedDayKey] = useState(() => todayISO())
@@ -206,23 +201,6 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
         ]}
       />
 
-      <div className="hm-summary-bar">
-        <div className="hm-sum-tile">
-          <div className="hm-sum-val">{isFa ? toPersianDigits(activeDays) : fmtNum(activeDays)}</div>
-          <div className="hm-sum-lbl">{t('Active days')}</div>
-        </div>
-        <div className="hm-sum-tile">
-          <div className="hm-sum-val">{fmtDur(totalMinutes * 60000)}</div>
-          <div className="hm-sum-lbl">{t('Total time')}</div>
-        </div>
-        {totalVolume > 0 && (
-          <div className="hm-sum-tile">
-            <div className="hm-sum-val">{fmtVol(totalVolume, S.unit)}</div>
-            <div className="hm-sum-lbl">{t('Total volume')}</div>
-          </div>
-        )}
-      </div>
-
       <div className="hm-layout">
         <div className="hm-days-col">
           <div className="hm-days-spacer" />
@@ -239,20 +217,18 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
       </div>
 
       <div className="hm-inspector">
-        <div className="hm-insp-header">
-          <div className="hm-insp-date">
-            <span className="hm-insp-date-title">{selDateTitle}</span>
-            {selIsToday && <span className="hm-insp-badge today">{t('Today')}</span>}
-          </div>
-          <button
-            className="hm-insp-action"
-            type="button"
-            onClick={() => onDay?.(selectedDayKey)}
-          >
-            {selAgg ? t('View details') : selNote ? t('Day note') : t('Log')}
-            <Icon name="chevronRight" />
-          </button>
+        <div className="hm-insp-date">
+          <span className="hm-insp-date-title">{selDateTitle}</span>
+          {selIsToday && <span className="hm-insp-badge today">{t('Today')}</span>}
         </div>
+        <button
+          className="hm-insp-action"
+          type="button"
+          onClick={() => onDay?.(selectedDayKey)}
+        >
+          {selAgg ? t('View details') : selNote ? t('Day note') : t('Log')}
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
+        </button>
 
         <div className="hm-insp-body">
           {selAgg ? (

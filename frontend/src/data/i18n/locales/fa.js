@@ -2553,6 +2553,8 @@ export default {
   'Awaiting sleep or mood log to calibrate nervous system battery.': 'در انتظار ثبت خواب یا مود برای محاسبه شارژ باتری عصبی.',
   'Morning Recovery Check-In': 'ثبت وضعیت ریکاوری صبحگاهی',
   'How did you sleep? Check your recovery battery before today’s training.': 'کیفیت خواب و سطح انرژی‌ات چطور بود؟ باتری ریکاوری را بررسی کن.',
+  'Fasting ends': 'پایان ناشتایی',
+  'The {0}-hour fast is over; your eating window is open.': 'فست {0} ساعته تمام شد؛ پنجره غذا باز است.',
   'Morning Check-In • Calibrate Readiness': 'صبح بخیر! آمادگی تمرین امروز را کالیبره کنید',
   'Morning recovery check-in': 'یادآور ریکاوری صبحگاهی',
   'Check-in time': 'زمان ثبت ریکاوری',

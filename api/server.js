@@ -6,8 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as coachConfig from './modules/coach/config.js';
 import { coachRoutes } from './modules/coach/routes.js'; import { assistantRoutes } from './modules/assistant/routes.js'; import { assistantCircuitBreaker } from './modules/assistant/circuit-breaker.js';
-import { calorieRoutes } from './modules/calories/routes.js';
-import { healthRoutes } from './modules/health/routes.js';
+import { calorieRoutes } from './modules/calories/routes.js'; import { healthRoutes } from './modules/health/routes.js';
 import { dietRoutes } from './modules/diet/routes.js'; import { supplementRoutes } from './modules/supplements/routes.js';
 import { checkinRoutes } from './modules/checkin/routes.js';
 import { loadCheckinStore } from './modules/checkin/store.js';
@@ -23,9 +22,8 @@ import { stampPut } from './sync-stamps.js';
 import { createDbStore, atomicWrite } from './store/db.js';
 import { createStateStore, UNREADABLE, forClient } from './store/state.js';
 import { seedStore } from './store/seeds.js';
-import { createArticleSeeds } from './store/article-seeds.js';
-import { createThirtyDayChallengeSeeds } from './store/thirty-day-challenge-seeds.js';
-import { createSampleVideoCourseSeeds } from './store/video-course-seeds.js';
+import { createArticleSeeds } from './store/article-seeds.js'; import { createThirtyDayChallengeSeeds } from './store/thirty-day-challenge-seeds.js';
+import { createSampleVideoCourseSeeds } from './store/video-course-seeds.js'; import { createShopSeeds } from './store/shop-seeds.js';
 import { loadEnvFile, loadConfig, ensureDirs } from './kernel/config.js';
 import { json, readBody as readBodyRaw, HttpError } from './kernel/http.js';
 import { createRouter } from './kernel/router.js';
@@ -57,7 +55,7 @@ import { coachManagementRoutes } from './modules/coach/management.js';
 import { pushRoutes } from './modules/push/routes.js';
 import { mediaApiRoutes } from './modules/media/routes.js';
 import { challengeRoutes } from './modules/challenges/routes.js';
-import { videoCourseRoutes } from './modules/video-courses/routes.js'; import { coachVideoCourseRoutes } from './modules/coach/video-courses.js';
+import { videoCourseRoutes } from './modules/video-courses/routes.js'; import { coachVideoCourseRoutes } from './modules/coach/video-courses.js'; import { shopRoutes } from './modules/shop/routes.js';
 import { syncRoutes } from './modules/sync/routes.js';
 import { contentRoutes } from './modules/content/routes.js';
 import { billingRoutes } from './modules/billing/routes.js';
@@ -164,7 +162,7 @@ const { dataWritable } = createHealthProbe({ DATA, fs, path });
 const { ensureDefaultEducationalArticles, seedDefaultEducationalArticles } = createArticleSeeds({ db, saveDb });
 ensureDefaultEducationalArticles();
 const { ensureSampleVideoCourses } = createSampleVideoCourseSeeds({ db, saveDb });
-ensureSampleVideoCourses();
+ensureSampleVideoCourses(); createShopSeeds({ db, saveDb }).ensureDefaultShopProducts();
 const { seedDefaultThirtyDayChallenges } = createThirtyDayChallengeSeeds({ db, saveDb });
 const {
   COACH_CERTIFICATES_MAX, COACH_GALLERY_MAX, normalizeCoachCertificates, normalizeCoachGallery, publicCoach
@@ -203,13 +201,12 @@ const routeDeps = {
 /* One list, so the boot check and the merge see the same factories, in the order the tables always
    merged: a later key wins, and the two guarded families stay absent — not refusing — when off. */
 const routeFactories = [
-  visionModelRoutes, workoutRoutes, exerciseRoutes, systemRoutes, billingRoutes, videoCourseRoutes,
-  contentRoutes, syncRoutes, challengeRoutes, pushRoutes, coachManagementRoutes, coachVideoCourseRoutes,
-  coachingRoutes, gymRoutes, adminRoutes, accountRoutes, authRoutes, referralRoutes,
+  visionModelRoutes, workoutRoutes, exerciseRoutes, systemRoutes, billingRoutes, videoCourseRoutes, shopRoutes,
+  contentRoutes, syncRoutes, challengeRoutes, pushRoutes, coachManagementRoutes, coachVideoCourseRoutes, coachingRoutes,
+  gymRoutes, adminRoutes, accountRoutes, authRoutes, referralRoutes,
   ...(PASSWORD_LOGIN ? [passwordRoutes] : []),
-  coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes, supplementRoutes,
-  checkinRoutes, membershipRoutes, visionRoutes, telegramSyncRoutes,
-  ...(MEDIA_ON ? [mediaApiRoutes] : [])
+  coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes, supplementRoutes, checkinRoutes,
+  membershipRoutes, visionRoutes, telegramSyncRoutes, ...(MEDIA_ON ? [mediaApiRoutes] : [])
 ];
 
 // A name a factory destructures that the bag does not carry used to answer as a TypeError on the

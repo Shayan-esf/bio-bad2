@@ -258,7 +258,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <p class="api-facts">
     <span>OpenAPI 3.1.0</span>
     <span>openGym v1.4.0</span>
-    <span>316 endpoints</span>
+    <span>347 endpoints</span>
     <span>AGPL-3.0-or-later</span>
   </p>
 
@@ -6188,6 +6188,131 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow rrow">
     <span class="r-code s4">404</span>
     <span class="p-desc"><code>Coach not found</code>.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminCoachFeaturePacks">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/coaches/feature-packs</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">List the saved coach module packs</span>
+  </summary>
+  <div class="ep-body">
+<p>The shared library: named sets of coach-panel modules every admin device sees. A fresh store is seeded with a few starter packs; admins may add, rename and delete their own.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The saved packs (<code>[]</code> on a store that carries none).<span class="r-sig">{ packs: object[] }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminCoachFeaturePackSave">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/coaches/feature-packs/save</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Create or update a coach module pack</span>
+  </summary>
+  <div class="ep-body">
+<p>An <code>id</code> that names an existing pack edits it in place; anything else makes <code>fp_</code> plus 8 hex and appends a new pack. <code>features</code> is a <code>{ [moduleId]: boolean }</code> map over the gateable coach-panel modules — non-boolean values are dropped, and a map left empty is a 400.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Omit to create a new pack.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">name<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">description</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">features<em class="p-req" title="required">required</em></span>
+    <span class="p-type">object</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The pack as stored.<span class="r-sig">{ ok: true, pack: object }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">A missing name or an empty <code>features</code> (English message).</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminCoachFeaturePackDelete">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/coaches/feature-packs/delete</code><span class="ep-chip admin">admin</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Delete a coach module pack</span>
+  </summary>
+  <div class="ep-body">
+<p>Removes one pack from the shared library by <code>id</code>. An id the library does not hold is a 404 — the delete checks first.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">id<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">The pack is gone.<span class="r-sig"><a href="#schema-Ok">Ok</a></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">403</span>
+    <span class="p-desc">Signed in, but not an admin. The attempt is recorded in the audit log.<span class="r-sig"><code>{&quot;error&quot;:&quot;forbidden&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc"><code>Pack not found</code>.</span>
   </div>
     </div>
   </div>
@@ -12776,9 +12901,15 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">The public coach roster — contact details included</span>
   </summary>
   <div class="ep-body">
-<p>The &quot;find a coach&quot; screen. No session, no parameters, no paging, no sorting, no search: the handler filters one array and maps a projection over it, and the response is that list in whatever order <code>db.coaches</code> is kept in. Two exclusions, and only two: <code>status === 'suspended'</code> and <code>showInDedicatedSheet === false</code>. Everything else is published — including a coach whose <code>status</code> is <code>pending</code>, i.e. one the admin has not approved yet, and one whose record is a draft with no photo. The flag is read as <code>!== false</code>, so a record with no <code>showInDedicatedSheet</code> key at all is listed; only an explicit <code>false</code> hides it. The projection (<code>publicCoach</code>, modules/coach/lib/public.js) is the only thing standing between this route and the admin's own record: <code>commissionPct</code> and the raw stored object stay server-side. What it does publish is <code>phone</code> and <code>email</code> — verbatim, to any anonymous caller, for every coach in the roster. On a fresh instance the seed carries a real mobile number and a Gmail address per coach, so the unauthenticated roster is a contact list. <code>instagram</code>, <code>telegram</code>, <code>whatsapp</code> and <code>bale</code> go out with them. Where a stored field is missing, the projection <b>invents</b> one rather than leaving it empty: <code>specialty</code> becomes «بدنسازی و تناسب اندام», <code>experienceYears</code> becomes 8 for the coach whose id is <code>c_1</code>, 6 for <code>c_2</code>, and <b>5 for every other coach in the instance</b>, <code>bio</code> becomes one of three canned Persian paragraphs chosen by the same id comparison, prices become 350 000 / 1 200 000 / 2 400 000, <code>category</code> becomes <code>crossfit</code>, <code>services</code> becomes a fixed four-item list and <code>packages</code> a fixed three-item list. A coach edited to have no bio therefore displays a stranger's biography, and the numbers shown are defaults, not that coach's prices. <code>activeTrainees</code> and <code>maxCapacity</code> default to the real count and 20, so a roster card can advertise capacity that was never granted. Three list fields are normalised, two are not: <code>gallery</code> is cut to 8 usable same-origin-or-http(s) URLs with captions cut to 120 characters, <code>certificates</code> to 6 title-bearing items, and <b>both keys are omitted entirely when the coach record has no array</b> — which is the client's signal to show its own demo gallery. An explicitly empty array is kept, so an admin clearing a gallery really clears it. <code>honors</code> is passed through as stored: no cap, no field checks, no length limits, whatever the admin or an import put in the record. The result is 26 keys per coach on every entry of the list, and the list is served <code>Cache-Control: no-store</code> like everything else in this API.</p>
+<p>The &quot;find a coach&quot; screen. No session, no parameters, no paging, no sorting, no search: the handler filters one array and maps a projection over it, and the response is that list in whatever order <code>db.coaches</code> is kept in. Two exclusions, and only two: <code>status === 'suspended'</code> and <code>showInDedicatedSheet === false</code>. Everything else is published — including a coach whose <code>status</code> is <code>pending</code>, i.e. one the admin has not approved yet, and one whose record is a draft with no photo. The flag is read as <code>!== false</code>, so a record with no <code>showInDedicatedSheet</code> key at all is listed; only an explicit <code>false</code> hides it. The projection (<code>publicCoach</code>, modules/coach/lib/public.js) is the only thing standing between this route and the admin's own record: <code>commissionPct</code> and the raw stored object stay server-side. What it does publish is <code>phone</code> and <code>email</code> — verbatim, to any anonymous caller, for every coach in the roster. On a fresh instance the seed carries a real mobile number and a Gmail address per coach, so the unauthenticated roster is a contact list. <code>instagram</code>, <code>telegram</code>, <code>whatsapp</code> and <code>bale</code> go out with them. Where a stored field is missing, the projection still fills the catalogue-shaped ones rather than leaving them empty: <code>specialty</code> becomes «بدنسازی و تناسب اندام», <code>category</code> becomes <code>crossfit</code>, prices become 350 000 / 1 200 000 / 2 400 000, <code>packages</code> a fixed three-item list, and <code>maxCapacity</code> 20 — so a roster card can advertise capacity or a price that was never granted. Profile-owned fields are <b>no longer invented</b>: <code>bio</code> is empty until the coach writes one, <code>experienceYears</code> and <code>classesCount</code> are 0 until the coach records them, and <code>services</code> is an empty list until the coach adds one. Three list fields are normalised, two are not: <code>gallery</code> is cut to 8 usable same-origin-or-http(s) URLs with captions cut to 120 characters, <code>certificates</code> to 6 title-bearing items, and <b>both keys are omitted entirely when the coach record has no array</b> — which is the client's signal to show its own demo gallery. An explicitly empty array is kept, so an admin clearing a gallery really clears it. <code>honors</code> is passed through as stored: no cap, no field checks, no length limits, whatever the admin or an import put in the record. The result is 26 keys per coach on every entry of the list, and the list is served <code>Cache-Control: no-store</code> like everything else in this API. <code>?solar=1</code> switches the shelf: it returns only coaches with <code>solarEnabled === true</code> and <code>solarPublic === true</code> (and still not suspended/pending), ignoring <code>showInDedicatedSheet</code>. That is the list behind the solar directory, so a coach can be published there without being on the dedicated-coach sheet.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
-
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">solar</span>
+    <span class="p-type">&quot;1&quot;</span>
+    <span class="p-desc"><code>1</code> serves the admin-approved solar directory instead of the dedicated-coach roster.</span>
+  </div>
+</div>
 
     <p class="ep-h">Responses</p>
     <div class="ptab">
@@ -12810,6 +12941,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-type">string</span>
     <span class="p-desc">The coach's stored id, e.g. <code>c_1</code>. <code>my-request</code> never reaches this route. There is no alias, no slug and no numeric fallback: the match is <code>c.id === id</code> against the array, in array order.</span>
   </div>
+  <div class="prow">
+    <span class="p-name">solar</span>
+    <span class="p-type">&quot;1&quot;</span>
+    <span class="p-desc"><code>1</code> gates on the solar publication pair (<code>solarEnabled</code> and <code>solarPublic</code>) instead of <code>showInDedicatedSheet</code>, so a solar directory card can open a coach the dedicated sheet hides.</span>
+  </div>
 </div>
 
     <p class="ep-h">Responses</p>
@@ -12834,13 +12970,18 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">The member's newest coaching request — or anyone's, by passing <code>?userId=</code></span>
   </summary>
   <div class="ep-body">
-<p>The &quot;your request is pending&quot; card. It reads the whole <code>coachRequests</code> array in memory, filters, and takes the last survivor. <b>The identity is a query parameter.</b> <code>?userId=&lt;id&gt;</code> is honoured whenever the caller sends one, whether or not they are signed in and whatever else their session says; only when the parameter is absent does the route fall back to the caller's own <code>user?.id</code>. So an anonymous <code>GET /api/coaches/my-request?userId=u_123</code> returns that member's request — <code>note</code>, <code>goal</code>, <code>userPhone</code>, <code>userName</code>, the coach they picked, the price they agreed — and a signed-in caller can enumerate ids and read all of them. There is no session check to fail and no ownership comparison to make, so nothing here answers 401 or 403. The filter is a conjunction of three things: the request is not <code>dismissed</code>, and either its <code>userId</code> equals the one asked for <b>or</b> its <code>userPhone</code> equals the phone on the caller's own session. The second arm is an OR, so a signed-in caller also receives requests filed against their number by someone else who typed it — and an anonymous caller has no phone, so only the id arm ever matches for them. &quot;Latest&quot; means <b>last in array order</b>, <code>slice(-1)[0]</code> — insert order, not <code>createdAt</code>. Two requests filed the same day, one of them approved and re-synced later, are ordered by the order the pushes happened. The response is the <b>stored record</b>, whole: no projection, so the <code>dismissed</code>, <code>reviewedAt</code>, <code>reviewNote</code> and <code>canceledAt</code> fields a coach or an admin wrote are visible to the member, and a canceled request is still returned — the filter only excludes <code>dismissed</code>, so after <code>POST /api/coaches/cancel-request</code> this route keeps answering, with <code>status: 'canceled'</code> in the body. A client that renders &quot;pending&quot; from the presence of a request is wrong from that moment on. No request found is <code>200 {&quot;request&quot;: null}</code> — not 404, and not distinguishable from a profile that never asked for a coach.</p>
+<p>The &quot;your request is pending&quot; card. It reads the whole <code>coachRequests</code> array in memory, filters, and takes the last survivor. <b>The identity is a query parameter.</b> <code>?userId=&lt;id&gt;</code> is honoured whenever the caller sends one, whether or not they are signed in and whatever else their session says; only when the parameter is absent does the route fall back to the caller's own <code>user?.id</code>. So an anonymous <code>GET /api/coaches/my-request?userId=u_123</code> returns that member's request — <code>note</code>, <code>goal</code>, <code>userPhone</code>, <code>userName</code>, the coach they picked, the price they agreed — and a signed-in caller can enumerate ids and read all of them. There is no session check to fail and no ownership comparison to make, so nothing here answers 401 or 403. The filter is a conjunction of three things: the request is not <code>dismissed</code>, and either its <code>userId</code> equals the one asked for <b>or</b> its <code>userPhone</code> equals the phone on the caller's own session. The second arm is an OR, so a signed-in caller also receives requests filed against their number by someone else who typed it — and an anonymous caller has no phone, so only the id arm ever matches for them. &quot;Latest&quot; means <b>last in array order</b>, <code>slice(-1)[0]</code> — insert order, not <code>createdAt</code>. Two requests filed the same day, one of them approved and re-synced later, are ordered by the order the pushes happened. The response is the <b>stored record</b>, whole: no projection, so the <code>dismissed</code>, <code>reviewedAt</code>, <code>reviewNote</code> and <code>canceledAt</code> fields a coach or an admin wrote are visible to the member, and a canceled request is still returned — the filter only excludes <code>dismissed</code>, so after <code>POST /api/coaches/cancel-request</code> this route keeps answering, with <code>status: 'canceled'</code> in the body. A client that renders &quot;pending&quot; from the presence of a request is wrong from that moment on. No request found is <code>200 {&quot;request&quot;: null}</code> — not 404, and not distinguishable from a profile that never asked for a coach. The solar page calls this route with <code>?service=solar</code>, which keeps solar package requests out of the coaching cards and vice versa: the default view excludes records whose <code>serviceType</code> is <code>'solar'</code>.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 <p class="ep-h">Query parameters</p><div class="ptab">
   <div class="prow">
     <span class="p-name">userId</span>
     <span class="p-type">string</span>
     <span class="p-desc">Whose request to return. Honoured without any check against the caller's session, so this is the route's identity mechanism rather than a filter, and omitting it is the only way to ask about yourself. An empty value falls back to the session user; with no session it matches nothing.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">service</span>
+    <span class="p-type">&quot;solar&quot;</span>
+    <span class="p-desc"><code>solar</code> selects the newest solar package request. Without it the route returns the newest non-solar coaching request, so the two flows never shadow each other.</span>
   </div>
 </div>
 
@@ -12902,7 +13043,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">File a coaching request — attributed to whoever the body says</span>
   </summary>
   <div class="ep-body">
-<p>The one route that creates records in <code>coachRequests</code>, and the entry point of the whole human-coaching workflow: the admin and coach queues below this file are views of what is pushed here. <b>Every field of the record can come from the body.</b> <code>userId</code>, <code>userName</code> and <code>userPhone</code> are read as <code>body.x || sessionUser?.x || &lt;default&gt;</code>, so a caller who sends them wins over their own session, and a caller with no session at all is not rejected: the id becomes <code>guest_&lt;6 hex&gt;</code> — an id that belongs to nobody and can never be looked up again by the person who filed it — and the name becomes the literal «کاربر بیو پاد». Anyone may therefore file a request in another member's name, with another member's phone number, and it lands in the admin queue looking like a real application; nothing is verified against <code>db.users</code> and nothing is audited. The coach is found by id with no status filter, so a request against a <code>suspended</code> coach or one hidden from the sheet is accepted and stored with that coach's name and specialty copied in. <code>coachPhotoUrl</code> is copied as <code>photoUrl || avatarUrl || ''</code> — the snapshot is frozen at filing time, so editing a coach's name or picture later does not change existing requests. Commercial fields are copied the same way, and only where a value is falsy does the coach's own pricing apply: <code>packageId</code> defaults to <code>monthly_plan</code>, <code>packageTitle</code> to «پکیج ماهانه برنامه تمرینی و تغذیه», and <code>price</code> to <code>Number(price) || coach.monthlyPackagePrice || 1200000</code>. That coercion has two edges worth knowing before this number is read as a commercial figure. <code>0</code>, <code>&quot;abc&quot;</code> and <code>NaN</code> all collapse to the coach's monthly price — a client that cannot compute the price sends 0 and silently agrees to 1 400 000. But a <b>negative or fractional number is truthy and is stored exactly as sent</b>: <code>price: -5</code> is filed as -5 and shows in the admin queue as the agreed amount. There is no currency, unit or range check anywhere. <code>note</code> and <code>goal</code> go through the server's <code>text()</code> helper, which keeps a string whole and turns a number into its decimal string (<code>goal: 42</code> is stored as <code>&quot;42&quot;</code>) and an object or array into <code>''</code>. There is no length cap on this path — only the 5 MB body limit upstream — and the text is stored verbatim into the shared document and later rendered in the admin and coach queues. The record's own identity is <code>'cr_'</code> plus four random bytes in hex, so eight characters, with no uniqueness check; a collision is silently filed as a second record with the same id, after which <code>cancel</code>, <code>dismiss</code> and both <code>*/action</code> routes all reach the <b>first</b> match and never the second. <code>createdAt</code> is the server clock in ISO form, <code>status</code> is always <code>pending</code>, and <code>dismissed</code> is absent rather than false. A duplicate submission is not detected: filing the same request twice stores two records, and <code>GET /api/coaches/my-request</code> then shows the newer one while both sit in the queue.</p>
+<p>The one route that creates records in <code>coachRequests</code>, and the entry point of the whole human-coaching workflow: the admin and coach queues below this file are views of what is pushed here. <code>serviceType: 'solar'</code> files a solar package request through the same queue: the package id and title are the three solar packages (<code>starter</code>, <code>steady</code>, <code>pro</code>), and approving it assigns the solar relationship (<code>solarCoachId</code>, <code>solarPackageId</code>) instead of the workout <code>dedicatedCoachId</code>. <b>Every field of the record can come from the body.</b> <code>userId</code>, <code>userName</code> and <code>userPhone</code> are read as <code>body.x || sessionUser?.x || &lt;default&gt;</code>, so a caller who sends them wins over their own session, and a caller with no session at all is not rejected: the id becomes <code>guest_&lt;6 hex&gt;</code> — an id that belongs to nobody and can never be looked up again by the person who filed it — and the name becomes the literal «کاربر بیو پاد». Anyone may therefore file a request in another member's name, with another member's phone number, and it lands in the admin queue looking like a real application; nothing is verified against <code>db.users</code> and nothing is audited. The coach is found by id with no status filter, so a request against a <code>suspended</code> coach or one hidden from the sheet is accepted and stored with that coach's name and specialty copied in. <code>coachPhotoUrl</code> is copied as <code>photoUrl || avatarUrl || ''</code> — the snapshot is frozen at filing time, so editing a coach's name or picture later does not change existing requests. Commercial fields are copied the same way, and only where a value is falsy does the coach's own pricing apply: <code>packageId</code> defaults to <code>monthly_plan</code>, <code>packageTitle</code> to «پکیج ماهانه برنامه تمرینی و تغذیه», and <code>price</code> to <code>Number(price) || coach.monthlyPackagePrice || 1200000</code>. That coercion has two edges worth knowing before this number is read as a commercial figure. <code>0</code>, <code>&quot;abc&quot;</code> and <code>NaN</code> all collapse to the coach's monthly price — a client that cannot compute the price sends 0 and silently agrees to 1 400 000. But a <b>negative or fractional number is truthy and is stored exactly as sent</b>: <code>price: -5</code> is filed as -5 and shows in the admin queue as the agreed amount. There is no currency, unit or range check anywhere. <code>note</code> and <code>goal</code> go through the server's <code>text()</code> helper, which keeps a string whole and turns a number into its decimal string (<code>goal: 42</code> is stored as <code>&quot;42&quot;</code>) and an object or array into <code>''</code>. There is no length cap on this path — only the 5 MB body limit upstream — and the text is stored verbatim into the shared document and later rendered in the admin and coach queues. The record's own identity is <code>'cr_'</code> plus four random bytes in hex, so eight characters, with no uniqueness check; a collision is silently filed as a second record with the same id, after which <code>cancel</code>, <code>dismiss</code> and both <code>*/action</code> routes all reach the <b>first</b> match and never the second. <code>createdAt</code> is the server clock in ISO form, <code>status</code> is always <code>pending</code>, and <code>dismissed</code> is absent rather than false. A duplicate submission is not detected: filing the same request twice stores two records, and <code>GET /api/coaches/my-request</code> then shows the newer one while both sit in the queue.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 <p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
@@ -14477,6 +14618,46 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
 </details>
 
+<details class="ep" id="op-applyReferralCode">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/referrals/apply</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Apply a referral code to the current authenticated user</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">referralCode<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Referral code successfully applied<span class="r-sig">{ ok: boolean, message: string, referralDiscountAvailable: boolean }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">Missing code, self-referral, or code already applied</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">Authentication required</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">404</span>
+    <span class="p-desc">Referral code not found</span>
+  </div>
+    </div>
+  </div>
+</details>
+
 <details class="ep" id="op-customizeReferralCode">
   <summary>
     <span class="m post">POST</span>
@@ -14768,6 +14949,600 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow rrow">
     <span class="r-code s4">429</span>
     <span class="p-desc">Thirty notes a minute per signed-in profile, answered with <code>Retry-After</code>. Per user and not per address, because one household of phones shares an address behind a proxy.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-getShopProducts">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/shop/products</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">List the shop catalogue with per-product price range and sellers</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-createShopProduct">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/shop/products</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Admin creates a master product (with platform direct selling)</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">201</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-getShopProduct">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/shop/products/{id}</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Product detail with platform, coach and co-selling offers</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-updateShopProduct">
+  <summary>
+    <span class="m put">PUT</span>
+    <span class="ep-path"><code>/api/shop/products/{id}</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Admin updates a master product and its direct-selling offer</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-deleteShopProduct">
+  <summary>
+    <span class="m delete">DELETE</span>
+    <span class="ep-path"><code>/api/shop/products/{id}</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Admin deletes a master product that has no open orders</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-saveShopOffer">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/shop/products/{id}/offers</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach or admin lists or updates a selling offer on a product</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-deleteShopOffer">
+  <summary>
+    <span class="m delete">DELETE</span>
+    <span class="ep-path"><code>/api/shop/products/{id}/offers/{offerId}</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Remove a coach offer or the platform direct offer</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-getShopAddress">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/shop/address</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The saved shipping address of the signed-in buyer</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-saveShopAddress">
+  <summary>
+    <span class="m put">PUT</span>
+    <span class="ep-path"><code>/api/shop/address</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Validate and save the buyer shipping address</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-listShopOrders">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/shop/orders</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The signed-in buyer order history and stats</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-createShopOrder">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/shop/orders</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Register an offline-payment order and reserve stock</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">201</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-cancelShopOrder">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/shop/orders/cancel</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Buyer cancels a pending or confirmed order</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-uploadShopOrderReceipt">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/shop/orders/receipt</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Buyer uploads a card-to-card payment receipt</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminShopProducts">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/shop/products</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Admin product management list with catalogue stats</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminShopOrders">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/shop/orders</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Admin order list with filters and stats</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminShopOrderStatus">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/admin/shop/orders/status</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Admin advances an order status or records a tracking code</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminShopSettings">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/admin/shop/settings</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Admin reads the storefront-wide shop settings</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-adminShopSettingsUpdate">
+  <summary>
+    <span class="m put">PUT</span>
+    <span class="ep-path"><code>/api/admin/shop/settings</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Admin updates the storefront-wide shop settings</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachShopOffers">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/coach/shop/offers</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">The signed-in coach offers and pricing position</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachShopOrders">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/coach/shop/orders</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Orders placed against the signed-in coach offers</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachShopOrderStatus">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/coach/shop/orders/status</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach confirms, ships or delivers an order</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachShopCreateProduct">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/coach/shop/products</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach creates a product of their own with one offer</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">201</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachShopUpdateProduct">
+  <summary>
+    <span class="m put">PUT</span>
+    <span class="ep-path"><code>/api/coach/shop/products</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach updates their own product and offer</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachShopDeleteProduct">
+  <summary>
+    <span class="m delete">DELETE</span>
+    <span class="ep-path"><code>/api/coach/shop/products</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach soft-deletes their own product</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachShopSettingsGet">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/coach/shop/settings</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach reads their shop and bank settings</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachShopSettingsUpdate">
+  <summary>
+    <span class="m put">PUT</span>
+    <span class="ep-path"><code>/api/coach/shop/settings</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach updates their shop and bank settings</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachShopSettingsUpdatePost">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/coach/shop/settings</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Coach updates their shop and bank settings (POST alias)</span>
+  </summary>
+  <div class="ep-body">
+
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">OK</span>
   </div>
     </div>
   </div>
@@ -22238,10 +23013,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <summary>
     <span class="sch-name"><code>PublicCoach</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">What <code>GET /api/coaches</code> and <code>GET /api/coaches/{id}</code> publish of a coach record — 26 keys always, 28 when the record has a gallery or a certificate list.</span>
+    <span class="ep-sum">What <code>GET /api/coaches</code> and <code>GET /api/coaches/{id}</code> publish of a coach record — a fixed allow-list, plus <code>gallery</code> and <code>certificates</code> when the record stores them.</span>
   </summary>
   <div class="ep-body">
-<p>It is a hand-written allow-list, and it works: <code>commissionPct</code>, the gym linkage and the raw stored object never appear. What it allows through is the point. <code>phone</code> and <code>email</code> are published to any anonymous caller for every coach in the instance, and so are <code>instagram</code>, <code>telegram</code>, <code>whatsapp</code> and <code>bale</code> — the roster doubles as a contact directory. Second, the projection never reports a gap. Every missing field is <b>filled in</b>, not left empty: <code>specialty</code> becomes «بدنسازی و تناسب اندام», <code>category</code> becomes <code>crossfit</code>, <code>status</code> becomes <code>verified</code> (so a record with no status at all is presented as an approved coach), the three prices become 350 000, 1 200 000 and 2 400 000, <code>services</code> becomes a fixed four-item Persian list, <code>packages</code> a fixed three-item one, <code>bio</code> one of three canned paragraphs and <code>experienceYears</code> 8, 6 or <b>5</b> — the first two chosen because the record's id is literally <code>c_1</code> or <code>c_2</code>, and every other coach in the system gets 5. A field here is therefore a claim about the coach only when it came from the record; nothing in the response says which it was. <code>id</code> and <code>name</code> are the two fields copied with no default, so they can be null or absent on a malformed record. Only <code>honors</code> is served unprocessed among the array fields — see its entry.</p>
+<p>It works: <code>commissionPct</code> and the raw stored object never appear. What it allows through is the point. <code>phone</code> and <code>email</code> are published to any anonymous caller for every coach in the instance, and so are <code>instagram</code>, <code>telegram</code>, <code>whatsapp</code> and <code>bale</code> — the roster doubles as a contact directory. Second, the projection fills catalogue-shaped gaps rather than leaving them empty: <code>specialty</code> becomes «بدنسازی و تناسب اندام», <code>category</code> <code>crossfit</code>, <code>status</code> <code>verified</code> (so a record with no status is presented as approved), the three prices 350 000 / 1 200 000 / 2 400 000 and <code>packages</code> a fixed three-item list. Profile-owned fields are served as stored with no invented content: <code>bio</code> is <code>''</code> until written, <code>experienceYears</code> and <code>classesCount</code> are 0 until recorded, and <code>services</code> is <code>[]</code> until added. <code>id</code> and <code>name</code> are copied with no default, so they can be null or absent on a malformed record. Only <code>honors</code> is served unprocessed among the array fields — see its entry.</p>
 <div class="ptab">
   <div class="prow">
     <span class="p-name">id</span>
@@ -22271,7 +23046,12 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow">
     <span class="p-name">photoUrl<em class="p-req" title="required">required</em></span>
     <span class="p-type">string</span>
-    <span class="p-desc"><code>photoUrl || avatarUrl || ''</code> — two stored keys collapse into one served one, and a coach with neither has an empty string rather than a null to test against.</span>
+    <span class="p-desc"><code>photoUrl || avatarUrl || ''</code> — two stored keys collapse into one served one, and a coach with neither has an empty string rather than a null to test against. This is the profile-page cover.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">cardPhotoUrl<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc">The smaller portrait used on roster and suggestion cards, stored separately from <code>photoUrl</code>. Empty when the coach never set one; clients fall back to <code>photoUrl</code> in that case.</span>
   </div>
   <div class="prow">
     <span class="p-name">status<em class="p-req" title="required">required</em></span>
@@ -22291,12 +23071,12 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow">
     <span class="p-name">classesCount<em class="p-req" title="required">required</em></span>
     <span class="p-type">integer</span>
-    <span class="p-desc">Stored, or 1.</span>
+    <span class="p-desc">Stored count of in-person classes, or 0 until the coach records one.</span>
   </div>
   <div class="prow">
     <span class="p-name">experienceYears<em class="p-req" title="required">required</em></span>
     <span class="p-type">integer</span>
-    <span class="p-desc">Stored, else 8 for the id <code>c_1</code>, 6 for <code>c_2</code>, and 5 for every other coach — a hardcoded fact about three demo profiles, now a default for the whole instance.</span>
+    <span class="p-desc">Stored years of coaching experience, or 0 until the coach records them.</span>
   </div>
   <div class="prow">
     <span class="p-name">joinDate<em class="p-req" title="required">required</em></span>
@@ -22306,7 +23086,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow">
     <span class="p-name">bio<em class="p-req" title="required">required</em></span>
     <span class="p-type">string</span>
-    <span class="p-desc">Stored, or one of three canned paragraphs selected by the same <code>c_1</code> / <code>c_2</code> / anything-else test. A coach whose bio the admin cleared is shown a fabricated biography.</span>
+    <span class="p-desc">Stored coach-written biography, or an empty string — the projection no longer invents one.</span>
   </div>
   <div class="prow">
     <span class="p-name">category<em class="p-req" title="required">required</em></span>
@@ -22351,7 +23131,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow">
     <span class="p-name">services<em class="p-req" title="required">required</em></span>
     <span class="p-type">string[]</span>
-    <span class="p-desc">Stored list, or a fixed set of four Persian strings. Passed through with no cap and no per-item limit.</span>
+    <span class="p-desc">Stored list, or <code>[]</code> when the coach has added none. Passed through with no cap and no per-item limit.</span>
   </div>
   <div class="prow">
     <span class="p-name">gallery</span>
@@ -22382,6 +23162,16 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">showInDedicatedSheet<em class="p-req" title="required">required</em></span>
     <span class="p-type">boolean</span>
     <span class="p-desc"><code>c.showInDedicatedSheet !== false</code>, so a record with no flag is published as <code>true</code> — and this key is also what the roster filters on, meaning a coach hidden from the sheet is hidden from the public list too, not merely from the sheet.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">solarEnabled</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">Whether the admin enabled the solar desk for this coach.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">solarPublic</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">Whether the admin published this coach in the solar directory; only meaningful together with <code>solarEnabled</code>.</span>
   </div>
 </div>
   </div>
@@ -22524,6 +23314,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">userPhone<em class="p-req" title="required">required</em></span>
     <span class="p-type">string</span>
     <span class="p-desc"><code>body.userPhone || sessionUser?.phone || ''</code>. Published back to whoever passes the matching <code>userId</code> (or the matching phone, for a signed-in caller) — and it is the field the admin queue shows as the applicant's number.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">serviceType</span>
+    <span class="p-type">&quot;coach&quot; | &quot;solar&quot;</span>
+    <span class="p-desc">New records say which queue they belong to; a missing value is read as a coaching request, so solar requests never shadow the coach cards.</span>
   </div>
   <div class="prow">
     <span class="p-name">packageId<em class="p-req" title="required">required</em></span>

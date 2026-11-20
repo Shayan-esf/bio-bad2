@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isoOf } from '@shared/lib/i18n/format.js'
-import { buildReminderNotifications } from './mobile.js'
+import { buildReminderNotifications, buildFastingNotifications, buildSolarNotifications } from './mobile.js'
 
 const push = { id: 'push', name: 'Push' }
 const pull = { id: 'pull', name: 'Pull' }
@@ -87,5 +87,72 @@ describe('buildReminderNotifications', () => {
     const waiting = buildReminderNotifications(state({ week: { 2: 'legs' }, queue: { ...queue, startsOn: iso(new Date(2026, 8, 9)) } }), now)
     expect(waiting[0].body).toContain('Legs')            // Tue: weekday plan
     expect(waiting[1].body).toContain('Push')            // Wed: startsOn — the queue takes over
+  })
+})
+
+describe('buildSolarNotifications', () => {
+  const solar = (patch = {}) => ({
+    addons: { solar_lotion: 'active' },
+    solar: { packageId: 'steady', visits: [], reminder: { on: true, time: '18:00' } },
+    ...patch,
+  })
+  const now = new Date(2026, 5, 1, 9, 0) // Monday 09:00, before 18:00
+
+  it('queues a note for every open day of the week at the chosen hour', () => {
+    const notifications = buildSolarNotifications(solar(), now)
+    expect(notifications).toHaveLength(7)
+    expect(notifications[0].id).toBe(5000)
+    expect(notifications.map(n => n.schedule.at.getDate())).toEqual([1, 2, 3, 4, 5, 6, 7])
+    expect(notifications.every(n => n.schedule.at.getHours() === 18)).toBe(true)
+  })
+
+  it('skips a day whose session is already logged and any time that has passed', () => {
+    const logged = buildSolarNotifications(
+      solar({ solar: { packageId: 'steady', visits: [{ id: 'v', d: isoOf(now) }], reminder: { on: true, time: '18:00' } } }),
+      now
+    )
+    expect(logged.some(n => iso(n.schedule.at) === iso(now))).toBe(false)
+    expect(logged).toHaveLength(6)
+
+    const late = buildSolarNotifications(solar(), new Date(2026, 5, 1, 20, 0))
+    expect(late.some(n => iso(n.schedule.at) === iso(now))).toBe(false)
+  })
+
+  it('keeps quiet while the weekly quota is met, and skips a disabled add-on or a switched-off reminder', () => {
+    const met = solar({
+      solar: {
+        packageId: 'steady',
+        visits: [{ id: 'a', d: isoOf(now) }, { id: 'b', d: isoOf(new Date(2026, 5, 0)) }],
+        reminder: { on: true, time: '18:00' },
+      },
+    })
+    // Both visits sit in the rolling 7-day window of June 1–6; only June 7 has rolled past them.
+    expect(buildSolarNotifications(met, now).map(n => n.schedule.at.getDate())).toEqual([7])
+    expect(buildSolarNotifications(solar({ addons: { solar_lotion: 'disabled' } }), now)).toEqual([])
+    expect(
+      buildSolarNotifications(solar({ solar: { packageId: 'steady', visits: [], reminder: { on: false, time: '18:00' } } }), now)
+    ).toEqual([])
+  })
+})
+
+describe('buildFastingNotifications', () => {
+  const fast = (patch = {}) => ({
+    fasting: { protocol: '16_8', isFasting: true, startTime: new Date(2026, 4, 10, 20, 0).getTime(), reminder: true },
+    ...patch,
+  })
+  const now = new Date(2026, 4, 10, 22, 0)
+
+  it('fires once at the instant the fasting window closes', () => {
+    const [n] = buildFastingNotifications(fast(), now)
+    expect(n.id).toBe(4000)
+    expect(n.schedule.at.getTime()).toBe(new Date(2026, 4, 11, 12, 0).getTime())
+    expect(n.body).toContain('16')
+  })
+
+  it('stays quiet without the switch, without a running fast, or once the goal is reached', () => {
+    expect(buildFastingNotifications(fast({ fasting: { ...fast().fasting, reminder: false } }), now)).toEqual([])
+    expect(buildFastingNotifications(fast({ fasting: { ...fast().fasting, startTime: null } }), now)).toEqual([])
+    expect(buildFastingNotifications(fast(), new Date(2026, 4, 11, 13, 0))).toEqual([])   // goal reached
+    expect(buildFastingNotifications(fast({ fasting: { ...fast().fasting, isFasting: false } }), now)).toEqual([])
   })
 })

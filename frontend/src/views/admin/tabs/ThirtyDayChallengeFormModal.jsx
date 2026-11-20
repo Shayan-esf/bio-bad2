@@ -1,7 +1,10 @@
 import Icon from '@shared/ui/Icon.jsx'
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import { api } from '@shared/api/api.js'
 import { useUI } from '@store/ui/useUI.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { CoachChallengeProgramEditor } from '@domains/coaching/index.js'
+import { ThirtyDayChallengeFlow } from '@domains/today/index.js'
 import CustomSelect from '../components/CustomSelect.jsx'
 
 const CATEGORY_OPTIONS = [
@@ -58,6 +61,21 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
     highlights: Array.isArray(challenge?.highlights) ? challenge.highlights.join('\n') : '',
     active: challenge ? challenge.active !== false : true,
   }))
+  const [activeTab, setActiveTab] = useState('all') // 'all' | 'info' | 'program' | 'attachments'
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [program, setProgram] = useState(() => challenge?.program ? JSON.parse(JSON.stringify(challenge.program)) : {
+    days: Array.from({ length: challenge?.daysPerWeek || 4 }, (_, i) => ({
+      id: `day_${i + 1}`,
+      title: '',
+      targetMuscles: '',
+      rest: false,
+      rounds: 2,
+      exercises: [],
+      note: '',
+    })),
+    notes: '',
+  })
+  const [attachments, setAttachments] = useState(() => (Array.isArray(challenge?.attachments) ? challenge.attachments.map(a => ({ ...a })) : []))
   const [saving, setSaving] = useState(false)
 
   const set = (key, val) => setForm(prev => ({ ...prev, [key]: val }))
@@ -66,6 +84,46 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
     .split(/[,،\n]/)
     .map(t => t.trim())
     .filter(Boolean)
+
+  const addAttachment = () => {
+    setAttachments(prev => [
+      ...prev,
+      { id: `att_${Date.now()}`, title: '', url: '', description: '', type: 'pdf', isPreview: false },
+    ])
+  }
+  const updateAttachment = (index, patch) => {
+    setAttachments(prev => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)))
+  }
+  const removeAttachment = index => {
+    setAttachments(prev => prev.filter((_, i) => i !== index))
+  }
+
+  const previewChallenge = useMemo(() => ({
+    id: challenge?.id || 'preview_ch',
+    title: form.title || 'عنوان چالش',
+    subtitle: form.subtitle,
+    badge: form.badge,
+    badgeTone: form.badgeTone || 'amber',
+    category: form.category,
+    categoryLabel: form.categoryLabel || CATEGORY_OPTIONS.find(c => c.value === form.category)?.label,
+    level: form.level,
+    durationDays: Math.min(120, Math.max(7, Math.round(Number(form.durationDays) || 30))),
+    daysPerWeek: Number(form.daysPerWeek) || 4,
+    sessionMinutes: Number(form.sessionMinutes) || 35,
+    participantsCount: Math.max(0, Math.round(Number(form.participantsCount) || 0)),
+    equipment: form.equipment,
+    image: form.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+    gif: form.gif,
+    videoUrl: form.videoUrl.trim(),
+    price: Math.max(0, Math.round(Number(form.price) || 0)),
+    accentColor: form.accentColor,
+    gradient: form.gradient,
+    tags: splitList(form.tags),
+    highlights: form.highlights.split(/\n+/).map(t => t.trim()).filter(Boolean),
+    program: program?.days?.some(d => d.rest || (d.exercises || []).length > 0) ? program : null,
+    attachments: attachments.filter(a => a.title?.trim() || a.url?.trim()),
+    active: form.active,
+  }), [form, challenge?.id, program, attachments])
 
   const handleSubmit = async e => {
     e.preventDefault()
@@ -103,6 +161,8 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
         tags: splitList(form.tags),
         highlights: form.highlights.split(/\n+/).map(t => t.trim()).filter(Boolean),
         active: form.active,
+        program: program?.days?.some(d => d.rest || (d.exercises || []).length > 0) ? program : null,
+        attachments: attachments.filter(a => a.title?.trim() || a.url?.trim()),
       }
 
       await api('/api/admin/thirty-day-challenges/save', {
@@ -163,23 +223,141 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
               </div>
             </div>
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button
+              type="button"
+              onClick={onClose}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--label-3)',
+                cursor: 'pointer',
+                padding: 4,
+                order: 2,
+              }}
+            >
+              <Icon name="xmark" size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 12px',
+                borderRadius: 10,
+                background: 'color-mix(in srgb, var(--acc) 12%, transparent)',
+                color: 'var(--acc)',
+                border: '1px solid color-mix(in srgb, var(--acc) 30%, transparent)',
+                fontSize: 12,
+                fontWeight: 800,
+                cursor: 'pointer',
+                order: 1,
+              }}
+            >
+              <Icon name="eye" size={14} />
+              <span>پیش‌نمایش صفحه چالش</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Tabs Bar */}
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--sep)', background: 'var(--surface)', padding: '0 16px', overflowX: 'auto', gap: 8 }}>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => setActiveTab('all')}
             style={{
-              background: 'transparent',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '10px 12px',
               border: 'none',
-              color: 'var(--label-3)',
+              borderBottom: activeTab === 'all' ? '2px solid var(--acc)' : '2px solid transparent',
+              background: 'transparent',
+              color: activeTab === 'all' ? 'var(--acc)' : 'var(--label-3)',
+              fontSize: 12,
+              fontWeight: 800,
               cursor: 'pointer',
-              padding: 4,
             }}
           >
-            <Icon name="xmark" size={18} />
+            <Icon name="layers" size={13} />
+            <span>همه بخش‌ها</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('info')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '10px 12px',
+              border: 'none',
+              borderBottom: activeTab === 'info' ? '2px solid var(--acc)' : '2px solid transparent',
+              background: 'transparent',
+              color: activeTab === 'info' ? 'var(--acc)' : 'var(--label-3)',
+              fontSize: 12,
+              fontWeight: 800,
+              cursor: 'pointer',
+            }}
+          >
+            <Icon name="info" size={13} />
+            <span>مشخصات و کاور</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('program')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '10px 12px',
+              border: 'none',
+              borderBottom: activeTab === 'program' ? '2px solid var(--acc)' : '2px solid transparent',
+              background: 'transparent',
+              color: activeTab === 'program' ? 'var(--acc)' : 'var(--label-3)',
+              fontSize: 12,
+              fontWeight: 800,
+              cursor: 'pointer',
+            }}
+          >
+            <Icon name="dumbbell" size={13} />
+            <span>برنامه روزها (صفحه دوره)</span>
+            <span style={{ borderRadius: 10, background: 'color-mix(in srgb, var(--acc) 15%, transparent)', padding: '1px 6px', fontSize: 10, fontWeight: 800, color: 'var(--acc)' }}>
+              {toPersianDigits(program.days.length)} روز
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('attachments')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '10px 12px',
+              border: 'none',
+              borderBottom: activeTab === 'attachments' ? '2px solid var(--acc)' : '2px solid transparent',
+              background: 'transparent',
+              color: activeTab === 'attachments' ? 'var(--acc)' : 'var(--label-3)',
+              fontSize: 12,
+              fontWeight: 800,
+              cursor: 'pointer',
+            }}
+          >
+            <Icon name="fileText" size={13} />
+            <span>فایل‌ها و مستندات</span>
+            {attachments.length > 0 && (
+              <span style={{ borderRadius: 10, background: 'color-mix(in srgb, #3b82f6 15%, transparent)', padding: '1px 6px', fontSize: 10, fontWeight: 800, color: '#3b82f6' }}>
+                {toPersianDigits(attachments.length)}
+              </span>
+            )}
           </button>
         </div>
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {(activeTab === 'all' || activeTab === 'info') && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
             <label className="adm-field-label">عنوان چالش *</label>
             <input
@@ -486,6 +664,107 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
               style={{ width: 18, height: 18, cursor: 'pointer', accentColor: 'var(--acc)' }}
             />
           </div>
+        </div>
+      )}
+
+      {(activeTab === 'all' || activeTab === 'program') && (
+        <div style={{ borderRadius: 14, border: '1px solid color-mix(in srgb, var(--acc) 25%, transparent)', background: 'color-mix(in srgb, var(--acc) 6%, transparent)', padding: '14px' }}>
+          <CoachChallengeProgramEditor program={program} onChange={setProgram} />
+        </div>
+      )}
+
+      {(activeTab === 'all' || activeTab === 'attachments') && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>فایل‌ها و مستندات ضمیمه چالش</div>
+              <div style={{ fontSize: 11, color: 'var(--label-3)' }}>جزوه PDF، اسلایدها یا فایل‌های دانلودی اختصاصی</div>
+            </div>
+            <button
+              type="button"
+              onClick={addAttachment}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 12px',
+                borderRadius: 10,
+                background: 'color-mix(in srgb, var(--acc) 15%, transparent)',
+                color: 'var(--acc)',
+                border: 'none',
+                fontSize: 12,
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
+            >
+              <Icon name="plus" size={13} />
+              <span>افزودن فایل</span>
+            </button>
+          </div>
+
+          {attachments.length === 0 ? (
+            <div style={{ padding: '20px', textAlign: 'center', borderRadius: 12, border: '1.5px dashed var(--sep)', color: 'var(--label-3)', fontSize: 12 }}>
+              هنوز فایلی اضافه نشده است. با دکمه بالا می‌توانید جزوه یا لینک اضافه کنید.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {attachments.map((att, index) => (
+                <div key={att.id || index} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--sep)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--label)' }}>
+                      فایل {toPersianDigits(index + 1)}: {att.title || 'بدون عنوان'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeAttachment(index)}
+                      style={{ background: 'transparent', border: 'none', color: 'var(--label-3)', cursor: 'pointer', padding: 4 }}
+                    >
+                      <Icon name="xmark" size={14} />
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 130px', gap: 8 }}>
+                    <input
+                      type="text"
+                      placeholder="عنوان فایل (مثال: جزوه راهنمای چالش.pdf)"
+                      value={att.title}
+                      onChange={e => updateAttachment(index, { title: e.target.value })}
+                      style={inputStyle}
+                    />
+                    <select
+                      value={att.type || 'pdf'}
+                      onChange={e => updateAttachment(index, { type: e.target.value })}
+                      style={inputStyle}
+                    >
+                      <option value="pdf">PDF (جزوه)</option>
+                      <option value="doc">Word / سند</option>
+                      <option value="zip">ZIP (فشرده)</option>
+                      <option value="link">لینک خارجی</option>
+                    </select>
+                  </div>
+
+                  <input
+                    type="url"
+                    dir="ltr"
+                    placeholder="https://... لینک مستقیم دانلود فایل"
+                    value={att.url}
+                    onChange={e => updateAttachment(index, { url: e.target.value })}
+                    style={{ ...inputStyle, fontFamily: 'monospace', fontSize: 12 }}
+                  />
+
+                  <input
+                    type="text"
+                    placeholder="توضیح کوتاه درباره این فایل (اختیاری)"
+                    value={att.description || ''}
+                    onChange={e => updateAttachment(index, { description: e.target.value })}
+                    style={inputStyle}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
           {/* Submit buttons */}
           <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
@@ -530,6 +809,13 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
             </button>
           </div>
         </form>
+
+        {previewOpen && (
+          <ThirtyDayChallengeFlow
+            challenge={previewChallenge}
+            close={() => setPreviewOpen(false)}
+          />
+        )}
     </div>
   )
 }

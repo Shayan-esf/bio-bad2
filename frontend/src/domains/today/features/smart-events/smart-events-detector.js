@@ -4,6 +4,8 @@ import { lastBW } from '../../../workout/lib/history/history.js'
 import { calculateDayTotals } from '../../../nutrition/features/calories/calorie-model.js'
 import { calculateMembershipStats } from '../../../membership/lib/membership-model.js'
 import { hydrationOf } from '../../../nutrition/lib/hydration/hydration-model.js'
+import { isAddonActive } from '../../../addons/lib/addon-store.js'
+import { solarSessionReminder } from '../../../solar/lib/solar-model.js'
 
 /**
  * Helper to get rule override if defined in rules array
@@ -346,7 +348,7 @@ export function detectTodayEvents({
   if (hasWater) {
     try {
       const hyd = hydrationOf(S, today)
-      if (currentHour >= waterHour && hyd.totalMl < Math.min(1000, (hyd.targetMl || 2500) * 0.4)) {
+      if (currentHour >= waterHour && hyd.total < Math.min(1000, (hyd.target || 2500) * 0.4)) {
         events.push({
           id: 'water_low',
           category: 'water',
@@ -355,8 +357,8 @@ export function detectTodayEvents({
           icon: waterRule?.icon || 'drop',
           titleFa: waterRule?.titleFa || 'یادآور مصرف آب',
           titleEn: 'Hydration Intake Alert',
-          descFa: waterRule?.descFa || `تنها ${toPersianDigits(hyd.totalMl)} میلی‌لیتر آب ثبت شده؛ آبرسانی مانع افت توان عضلات است.`,
-          descEn: `Only ${hyd.totalMl} ml of water logged today. Hydration prevents muscle cramping and fatigue.`,
+          descFa: waterRule?.descFa || `تنها ${toPersianDigits(hyd.total)} میلی‌لیتر آب ثبت شده؛ آبرسانی مانع افت توان عضلات است.`,
+          descEn: `Only ${hyd.total} ml of water logged today. Hydration prevents muscle cramping and fatigue.`,
           actionLabelFa: waterRule?.actionLabelFa || 'ثبت سریع آب',
           actionLabelEn: 'Log Water',
           route: waterRule?.route || '/hydration',
@@ -392,6 +394,65 @@ export function detectTodayEvents({
       })
     }
   }
+
+  /* -------------------------------------------------------------
+   * 9. CUSTOM USER REMINDERS (یادآورهای اختصاصی کاربر)
+   * ------------------------------------------------------------- */
+  if (Array.isArray(S?.customReminders) && S.customReminders.length > 0) {
+    const todayDate = new Date(today + 'T12:00:00')
+    const todayDay = todayDate.getDay() // 0=Sun, 6=Sat
+
+    for (const rem of S.customReminders) {
+      if (rem.on === false) continue
+      const days = Array.isArray(rem.days) ? rem.days : [0, 1, 2, 3, 4, 5, 6]
+      if (!days.includes(todayDay)) continue
+
+      const [rHour = 10] = (rem.time || '10:00').split(':').map(Number)
+      if (Math.abs(currentHour - rHour) <= 2 || currentHour === rHour) {
+        const catIcons = {
+          supplement: 'pill',
+          water: 'drop',
+          meal: 'apple',
+          workout: 'bolt',
+          sleep: 'moon',
+          custom: 'bell',
+        }
+        const catTones = {
+          supplement: 'purple',
+          water: 'cyan',
+          meal: 'green',
+          workout: 'amber',
+          sleep: 'indigo',
+          custom: 'blue',
+        }
+
+        events.push({
+          id: `custom_rem_${rem.id}`,
+          category: rem.category || 'health',
+          priority: 3,
+          tone: catTones[rem.category] || 'blue',
+          icon: catIcons[rem.category] || 'bell',
+          titleFa: rem.title,
+          titleEn: rem.title,
+          descFa: rem.note || `یادآور زمان‌بندی‌شده برای ساعت ${toPersianDigits(rem.time || '')}`,
+          descEn: rem.note || `Scheduled reminder for ${rem.time || ''}`,
+          actionLabelFa: 'انجام شد',
+          actionLabelEn: 'Done',
+          actionType: 'dismiss',
+        })
+      }
+    }
+  }
+
+  /* -------------------------------------------------------------
+   * 10. SOLAR SESSION REMINDER (add-on)
+   * ------------------------------------------------------------- */
+  const solarEvent = solarSessionReminder(S, {
+    today,
+    currentHour,
+    active: isAddonActive(S, 'solar_lotion'),
+  })
+  if (solarEvent) events.push(solarEvent)
 
   // Sort by priority ascending (1 = most urgent)
   return events.sort((a, b) => a.priority - b.priority)

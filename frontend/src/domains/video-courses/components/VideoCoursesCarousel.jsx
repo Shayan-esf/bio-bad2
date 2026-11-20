@@ -29,7 +29,7 @@ export default function VideoCoursesCarousel() {
         >
           <span>مشاهده</span>
           <Icon
-            name="chevronRight"
+            name="chevronLeft"
             size={11}
             className="opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100"
           />

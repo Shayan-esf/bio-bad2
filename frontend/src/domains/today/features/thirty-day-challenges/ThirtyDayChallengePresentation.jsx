@@ -494,17 +494,24 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
             className="fixed inset-x-0 top-0 z-40 border-b border-black/5 dark:border-white/10 bg-[color-mix(in_srgb,var(--bg)_86%,transparent)] backdrop-blur-xl"
             style={{ paddingTop: 'env(safe-area-inset-top)' }}
           >
-            <div className="mx-auto flex h-14 max-w-md items-center gap-2.5 px-2.5">
-          
-              <img src={challenge.image} alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
-              <span className="min-w-0 flex-1 truncate text-[12px] font-black text-[var(--label)]">{challenge.title}</span>
-                <button
+            <div className="mx-auto flex h-14 max-w-md items-center gap-2 px-2.5">
+              <button
                 type="button"
                 onClick={close}
                 aria-label="بازگشت"
                 className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
               >
                 <Icon name="chevronRight" style={{ fontSize: 14 }} />
+              </button>
+              <img src={challenge.image} alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
+              <span className="min-w-0 flex-1 truncate text-[12px] font-black text-[var(--label)]">{challenge.title}</span>
+              <button
+                type="button"
+                onClick={onJoin}
+                className="flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl px-3 text-[11px] font-black text-stone-950 shadow-xs transition-transform active:scale-[0.98]"
+                style={{ backgroundImage: `linear-gradient(to left, ${accent}, ${accent}cc)` }}
+              >
+                <span>شرکت در چالش</span>
               </button>
             </div>
           </motion.div>
@@ -614,7 +621,7 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
           </div>
         </div>
 
-        <div className="space-y-4 px-4 pt-4">
+        <div className="space-y-4  pt-4">
           {challenge.subtitle && (
             <Reveal>
               <p className="m-0 text-[12.5px] font-medium leading-relaxed text-[var(--label-2)]">
@@ -757,6 +764,61 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
               </div>
             </section>
           </Reveal>
+
+          {/* Downloadable Attachments & Documents */}
+          {Array.isArray(challenge.attachments) && challenge.attachments.length > 0 && (
+            <Reveal>
+              <section className="rounded-2xl border border-black/5 dark:border-white/5 bg-[var(--surface)] p-4 shadow-2xs">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="m-0 flex items-center gap-1.5 text-[12.5px] font-black text-[var(--label)]">
+                    <Icon name="fileText" style={{ fontSize: 14 }} className="text-amber-500" />
+                    <span>فایل‌ها و مستندات دوره چالش</span>
+                  </h2>
+                  <span className="rounded-full bg-[var(--surface-sunken)] px-2 py-0.5 text-[9.5px] font-extrabold text-[var(--label-2)]">
+                    {toPersianDigits(challenge.attachments.length)} فایل
+                  </span>
+                </div>
+                <ul className="m-0 list-none space-y-2 p-0">
+                  {challenge.attachments.map((att, i) => (
+                    <li
+                      key={att.id || i}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-sunken)] p-2.5"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                          <Icon name="fileText" size={14} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate text-[11px] font-black text-[var(--label)]">{att.title}</span>
+                            <span className="shrink-0 rounded-md bg-[var(--surface)] px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-[var(--label-3)]">
+                              {att.type || 'فایل'}
+                            </span>
+                          </div>
+                          {att.description && (
+                            <p className="m-0 mt-0.5 line-clamp-1 text-[9.5px] font-medium text-[var(--label-3)]">
+                              {att.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <a
+                        href={att.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                        className="flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[10px] font-black text-stone-950 shadow-2xs active:scale-[0.98]"
+                        style={{ backgroundColor: accent }}
+                      >
+                        <Icon name="download" size={11} />
+                        <span>دانلود</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </Reveal>
+          )}
 
           {/* Equipment & tags */}
           {(challenge.equipment || tags.length > 0) && (

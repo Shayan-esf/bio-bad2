@@ -138,7 +138,7 @@ export const SERVICE_PRESETS = [
 export function cleanSocialHandle(val) {
   if (!val) return ''
   let cleaned = String(val).trim()
-  cleaned = cleaned.replace(/^https?:\/\/(www\.)?(instagram\.com|t\.me|telegram\.me|ble\.ir|bale\.ai)\//i, '')
+  cleaned = cleaned.replace(/^https?:\/\/(www\.)?(instagram\.com|t\.me|telegram\.me|ble\.ir|bale\.ai|tiktok\.com)\//i, '')
   cleaned = cleaned.replace(/^@+/, '')
   cleaned = cleaned.split('?')[0].split('/')[0].trim()
   return cleaned

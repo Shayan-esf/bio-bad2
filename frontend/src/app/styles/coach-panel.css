@@ -11,9 +11,15 @@ body.is-coach-panel #app {
   /* The pinned dossier rail tucks a few px under the sticky topbar (z-index 30) rather than
      leaving a gap that scrolled content would show through. */
   --dossier-sticky-top: calc(var(--sat) + 54px);
+  /* Desktop rail width; the collapse toggle swaps it for the 76px icon rail. */
+  --coach-sidebar-w: 264px;
   min-height: 100dvh;
   background: var(--bg);
   color: var(--label);
+}
+
+.coach-shell.is-sidebar-collapsed {
+  --coach-sidebar-w: 76px;
 }
 
 .coach-shell__grid {
@@ -44,7 +50,8 @@ body.is-coach-panel #app {
 @media (min-width: 1024px) {
   .coach-shell__grid {
     display: grid;
-    grid-template-columns: 264px minmax(0, 1fr);
+    grid-template-columns: var(--coach-sidebar-w) minmax(0, 1fr);
+    transition: grid-template-columns 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .coach-content {
@@ -70,8 +77,36 @@ body.is-coach-panel #app {
     background: var(--surface);
     border-inline-end: 1px solid var(--sep);
     overflow-y: auto;
+    overflow-x: hidden;
     z-index: 40;
   }
+}
+
+.coach-sidebar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  border-radius: 8px;
+  border: 1px solid var(--sep);
+  background: var(--surface-2);
+  color: var(--label-2);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.coach-sidebar-toggle-btn:hover {
+  background: var(--surface-3);
+  color: var(--label);
+  border-color: var(--label-3);
+}
+
+.coach-sidebar-toggle-btn:active {
+  transform: scale(0.92);
 }
 
 .coach-drawer-backdrop {
@@ -186,6 +221,7 @@ body.is-coach-panel #app {
   color: var(--label-2);
   font-size: 12px;
   font-weight: 900;
+  overflow: hidden;
 }
 
 .coach-nav-caption {
@@ -294,6 +330,63 @@ body.is-coach-panel #app {
   margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--sep);
+}
+
+/* Collapsed desktop rail — icons only, labels kept for screen readers. */
+.coach-sidebar .is-collapsed .coach-sidebar__identity {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 12px;
+}
+
+.coach-sidebar .is-collapsed .coach-sidebar__identity-text {
+  display: none;
+}
+
+.coach-sidebar .is-collapsed .coach-sidebar-toggle-btn {
+  margin-inline-start: 0;
+}
+
+.coach-sidebar .is-collapsed .coach-nav-caption {
+  display: none;
+}
+
+.coach-sidebar .is-collapsed .coach-nav-item {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0 auto 3px;
+  gap: 0;
+  justify-content: center;
+}
+
+.coach-sidebar .is-collapsed .coach-nav-item__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.coach-sidebar .is-collapsed .coach-nav-badge {
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 9.5px;
+}
+
+.coach-sidebar .is-collapsed .coach-nav-dot {
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 9px;
 }
 
 /* ── Top bar ──────────────────────────────────────────────────── */
@@ -1418,6 +1511,7 @@ body.is-coach-panel #app {
   color: var(--label-2);
   font-size: 12.5px;
   font-weight: 900;
+  overflow: hidden;
 }
 
 .trainee-card__identity {

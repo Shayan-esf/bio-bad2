@@ -86,11 +86,11 @@ export async function copyCaffeineCardImage({
 
     // Biopad title
     ctx.fillStyle = isDark ? '#F5EBE1' : '#1C1917'
-    ctx.font = `900 ${16 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('بیوپاد • پنجره و نیمه‌عمر کافئین', width - 26 * scale, 40 * scale)
 
     ctx.fillStyle = isDark ? '#A8998C' : '#78716C'
-    ctx.font = `500 ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `500 ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(dateFormatted, width - 26 * scale, 58 * scale)
 
     // Cutoff Window Pill (left side)
@@ -115,7 +115,7 @@ export async function copyCaffeineCardImage({
     ctx.fillStyle = isDark
       ? isWindowOpen ? '#FCD34D' : '#D6D3D1'
       : isWindowOpen ? '#92400E' : '#57534E'
-    ctx.font = `bold ${10.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(isWindowOpen ? 'پنجره باز ☕' : 'پایان پنجره 🌙', pillX + pillW / 2, pillY + 16.5 * scale)
 
     // Center Hero Active Caffeine Card
@@ -135,20 +135,20 @@ export async function copyCaffeineCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#A8998C' : '#8C5835'
-    ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('کافئین فعال خون هم‌اکنون (نیمه‌عمر)', width - 42 * scale, heroY + 28 * scale)
 
     ctx.fillStyle = isDark ? '#FFFFFF' : '#1C1917'
-    ctx.font = `900 ${36 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${36 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(`${toPersianDigits(roundedCurrent)}`, width - 42 * scale, heroY + 68 * scale)
 
     ctx.fillStyle = isDark ? '#C48A5D' : '#A77450'
-    ctx.font = `bold ${14 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${14 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(' میلی‌گرم', width - 110 * scale, heroY + 65 * scale)
 
     // Sub-status line
     ctx.fillStyle = isSleepSafe ? '#059669' : '#D97706'
-    ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(
       isSleepSafe ? '✓ زیر آستانه ۵۰mg (ایمن برای امواج خواب عمیق)' : '⚠️ نیازمند زمان برای تصفیه کبد قبل از خواب',
       width - 42 * scale,
@@ -167,7 +167,7 @@ export async function copyCaffeineCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#A8998C' : '#78716C'
-    ctx.font = `bold ${10 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('✓ پایش نیمه‌عمر کافئین و محافظت از خواب عمیق', width - heroX, height - 18 * scale)
 
     ctx.direction = 'ltr'

@@ -6,6 +6,15 @@ import CoachTopBar from './CoachTopBar.jsx'
 import CoachBottomNav from './CoachBottomNav.jsx'
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+const SIDEBAR_COLLAPSE_KEY = 'biopad_coach_sidebar_collapsed'
+
+function readCollapsed() {
+  try {
+    return localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
 
 export default function CoachPanelShell({
   page,
@@ -21,8 +30,19 @@ export default function CoachPanelShell({
   children,
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(readCollapsed)
   const drawerRef = useRef(null)
   const firstPage = useRef(page)
+
+  const toggleCollapse = useCallback(() => {
+    setCollapsed(prev => {
+      const next = !prev
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSE_KEY, String(next))
+      } catch {}
+      return next
+    })
+  }, [])
 
   useEffect(() => {
     setDrawerOpen(false)
@@ -102,10 +122,14 @@ export default function CoachPanelShell({
   }
 
   return (
-    <div className="coach-shell">
+    <div className={`coach-shell${collapsed ? ' is-sidebar-collapsed' : ''}`}>
       <div className="coach-shell__grid">
-        <aside className="coach-sidebar" role="navigation" aria-label="ناوبری پنل مربی">
-          <CoachSidebar {...sidebarProps} />
+        <aside id="coach-sidebar" className="coach-sidebar" role="navigation" aria-label="ناوبری پنل مربی">
+          <CoachSidebar
+            {...sidebarProps}
+            collapsed={collapsed}
+            onToggleCollapse={toggleCollapse}
+          />
         </aside>
 
         <div className="coach-main">

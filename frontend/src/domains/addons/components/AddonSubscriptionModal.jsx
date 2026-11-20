@@ -59,7 +59,7 @@ export default function AddonSubscriptionModal({
       <div
         dir="rtl"
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md animate-in fade-in duration-200"
-        style={{ fontFamily: '"IRANYekanX", "IRANYekan", "Vazirmatn", sans-serif' }}
+        style={{ fontFamily: '"IRANYekanXFaNum", "IRANYekanX", sans-serif' }}
       >
         {/* Backdrop dismiss */}
         <div

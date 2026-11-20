@@ -11,7 +11,9 @@ import {
 } from '@domains/plan/index.js'
 import { DEFAULT_COACH_PROMOS } from '@domains/coaching/lib/coach-promos.js'
 import { DEFAULT_CATALOG_PROMO_BANNERS } from '@domains/exercises/lib/catalog-promo-banners.js'
+import { DEFAULT_DIET_PROMO_BANNERS } from '@domains/nutrition/lib/diet/diet-promo-banners.js'
 import AdminGymsHeroTab from './AdminGymsHeroTab.jsx'
+import BannerAudienceCard from './banner-editor/BannerAudienceCard.jsx'
 
 const AVAILABLE_ICONS = [
   { id: 'dumbbell', label: 'دمبل' },
@@ -26,6 +28,7 @@ const AVAILABLE_ICONS = [
   { id: 'rocket', label: 'موشک' },
   { id: 'activity', label: 'فعالیت' },
   { id: 'video', label: 'ویدیو و آموزش' },
+  { id: 'apple', label: 'رژیم و تغذیه' },
 ]
 
 const PLAN_ACTIONS = [
@@ -41,6 +44,12 @@ const CATALOG_ACTIONS = [
   { label: 'لیست مربیان', action: 'route', target: '/coaches' },
   { label: 'چالش‌های ۳۰ روزه', action: 'route', target: '/thirty-day-challenges' },
   { label: 'فعال‌سازی هوش مصنوعی', action: 'route', target: '/addons/ai_coach' },
+]
+
+const DIET_ACTIONS = [
+  { label: 'لیست مربیان و پکیج‌ها', action: 'route', target: '/coaches' },
+  { label: 'کالری‌شمار', action: 'route', target: '/calories' },
+  { label: 'چالش‌های ۳۰ روزه', action: 'route', target: '/thirty-day-challenges' },
 ]
 
 const PLACEMENTS = [
@@ -66,6 +75,31 @@ const PLACEMENTS = [
       ctaTarget: '/coaches',
       icon: 'sparkles',
       grad: 'indigo',
+    }),
+  },
+  {
+    id: 'diet',
+    label: 'صفحه رژیم',
+    icon: 'apple',
+    defaults: DEFAULT_DIET_PROMO_BANNERS,
+    title: 'مدیریت بنر تبلیغاتی صفحه رژیم',
+    desc: 'بنر معرفی پکیج رژیم و مربیان اختصاصی در بالای صفحه رژیم؛ با تعیین اینکه در کدام وضعیت‌ها (بدون رژیم، رژیم شخصی یا رژیم مربی) دیده شود.',
+    previewLabel: 'پیش‌نمایش زنده در صفحه رژیم',
+    supportsTag: true,
+    supportsBadge: true,
+    supportsCta: true,
+    audience: true,
+    actions: DIET_ACTIONS,
+    newSlide: () => ({
+      tag: 'رژیم اختصاصی با مربی',
+      badge: 'پکیج رژیم + تمرین',
+      title: 'رژیم غذایی‌ات را به مربی رسمی بسپار',
+      subtitle: 'برنامه غذایی متناسب با بدن، سابقه تمرینی و هدفت را از مربی تاییدشده بگیر...',
+      ctaText: 'درخواست پکیج از مربی',
+      ctaAction: 'route',
+      ctaTarget: '/coaches',
+      icon: 'apple',
+      grad: 'emerald',
     }),
   },
   {
@@ -444,6 +478,16 @@ export default function AdminPlanBannersTab({ initialPlacement = 'plan' }) {
           </div>
         </div>
       </div>
+
+      {/* Audience gate: only this placement (the diet page) branches on the viewer's diet state */}
+      {meta.audience && (
+        <BannerAudienceCard
+          audience={banners.audience}
+          onChange={(id, checked) =>
+            setBanners(prev => ({ ...prev, audience: { ...(prev.audience || {}), [id]: checked } }))
+          }
+        />
+      )}
 
       {/* Live Preview Section */}
       <div className="flex flex-col gap-2">

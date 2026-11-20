@@ -512,10 +512,38 @@ body.is-admin-route .conn-bar,
   border-inline-end: 1px solid var(--sep);
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.02);
   z-index: 40;
+  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              min-width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              max-width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .adm-sidebar-close-btn {
   display: none;
+}
+
+.adm-sidebar-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--sep);
+  background: var(--surface-2);
+  color: var(--label-2);
+  cursor: pointer;
+  transition: all 0.16s ease;
+  flex-shrink: 0;
+}
+
+.adm-sidebar-toggle-btn:hover {
+  background: var(--surface-3);
+  color: var(--label);
+  border-color: var(--label-3);
+}
+
+.adm-sidebar-toggle-btn:active {
+  transform: scale(0.92);
 }
 
 .adm-hamburger-btn {
@@ -607,6 +635,116 @@ body.is-admin-route .conn-bar,
   gap: 10px;
 }
 
+@media (min-width: 1025px) {
+  .adm-sidebar.collapsed {
+    width: 68px;
+    min-width: 68px;
+    max-width: 68px;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-brand {
+    padding: 14px 6px;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-brand-main {
+    justify-content: center;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-brand-text {
+    display: none;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-nav {
+    padding: 12px 6px;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-bottom: 1px solid var(--sep);
+    padding-bottom: 6px;
+    margin-bottom: 6px !important;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-group:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0 !important;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-section-title {
+    display: none;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-link {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0 auto 3px;
+    justify-content: center;
+    position: relative;
+    border-radius: 12px;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-link-inner {
+    justify-content: center;
+    gap: 0;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-link-inner span {
+    display: none;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-link-badge {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    font-size: 9.5px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 9999px;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-footer {
+    padding: 12px 6px;
+    align-items: center;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-footer-card {
+    padding: 8px 4px !important;
+    justify-content: center !important;
+    width: 100%;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-footer-card > div {
+    justify-content: center;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-footer-user-info {
+    display: none;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-exit-btn {
+    padding: 9px 0 !important;
+    justify-content: center !important;
+    width: 44px !important;
+    margin: 0 auto;
+  }
+
+  .adm-sidebar.collapsed .adm-sidebar-exit-btn span {
+    display: none;
+  }
+}
+
 /* Main Content Area */
 .adm-main-viewport {
   flex: 1;
@@ -615,6 +753,8 @@ body.is-admin-route .conn-bar,
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
+  /* the ghost strip is fixed over the console; it gets its own room here */
+  padding-top: var(--ghost, 0px);
   overflow-y: auto;
   overflow-x: hidden;
   background: var(--bg);
@@ -622,7 +762,7 @@ body.is-admin-route .conn-bar,
 
 .adm-viewport-header {
   position: sticky;
-  top: 0;
+  top: var(--ghost, 0px);
   z-index: 30;
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(14px);
@@ -732,7 +872,7 @@ body.is-admin-route .conn-bar,
   .adm-sidebar-backdrop {
     display: block;
     position: fixed;
-    inset: 0;
+    inset: var(--ghost, 0px) 0 0 0;
     background: rgba(0, 0, 0, 0.65);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
@@ -749,14 +889,14 @@ body.is-admin-route .conn-bar,
   /* Off-canvas Drawer */
   .adm-sidebar {
     position: fixed;
-    top: 0;
+    top: var(--ghost, 0px);
     bottom: 0;
     right: 0;
     left: auto;
     width: 300px;
     max-width: 86vw;
-    height: 100vh;
-    height: 100dvh;
+    height: calc(100vh - var(--ghost, 0px));
+    height: calc(100dvh - var(--ghost, 0px));
     z-index: 999;
     box-shadow: -8px 0 36px rgba(0, 0, 0, 0.35);
     transform: translateX(100%);

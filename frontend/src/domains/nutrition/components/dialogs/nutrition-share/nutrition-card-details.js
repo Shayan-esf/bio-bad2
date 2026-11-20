@@ -12,7 +12,7 @@ export function drawNutritionCardDetails(ctx, { width, scale, isDark, heroX, her
   ctx.stroke()
 
   ctx.fillStyle = isDark ? '#FEF3C7' : '#92400E'
-  ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+  ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
   ctx.fillText('شاخص‌های آنابولیک و بازسازی بافت عضلانی', width - 40 * scale, mpsY + 22 * scale)
 
   // 3 Progress indicators
@@ -24,13 +24,13 @@ export function drawNutritionCardDetails(ctx, { width, scale, isDark, heroX, her
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#FDE68A' : '#78350F'
-    ctx.font = `bold ${10 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(name, width - barX - 10 * scale, y + 10 * scale)
 
     ctx.direction = 'ltr'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#D97706' : '#B45309'
-    ctx.font = `500 ${8.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(desc, barX + 80 * scale, y + 10 * scale)
 
     const trackY = y + 14 * scale
@@ -67,15 +67,15 @@ export function drawNutritionCardDetails(ctx, { width, scale, isDark, heroX, her
     ctx.direction = 'rtl'
     ctx.textAlign = 'center'
     ctx.fillStyle = isDark ? '#FCD34D' : '#B45309'
-    ctx.font = `bold ${9.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${9.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(label, x + tileW / 2, tilesY + 20 * scale)
 
     ctx.fillStyle = accentColor
-    ctx.font = `900 ${14 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${14 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(val, x + tileW / 2, tilesY + 42 * scale)
 
     ctx.fillStyle = isDark ? '#A8A29E' : '#78716C'
-    ctx.font = `500 ${8.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(sublabel, x + tileW / 2, tilesY + 58 * scale)
   }
 

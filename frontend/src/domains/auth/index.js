@@ -2,4 +2,6 @@ export { DeviceLinkRedeemSheet, DeviceLinkRow, DeviceLinkSheet, EmailRow, EmailS
 export { addDeviceDataMessage, addDeviceSetupMessage, askAddDeviceData } from './sheets/index.js'
 export { default as Login } from './components/Login.jsx'
 export { default as OnboardingQuestionnaireView } from './components/OnboardingQuestionnaireView.jsx'
+export { default as AppIntroOnboardingModal, openAppIntroOnboardingSheet } from './components/AppIntroOnboardingModal.jsx'
+export { markAppIntroPending, isAppIntroPending, markAppIntroSeen, hasSeenAppIntro } from './lib/first-run.js'
 export { default as MobileOnboarding, ConnectSheet, CfAccessSheet, plainHttp } from './components/MobileOnboarding.jsx'

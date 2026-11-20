@@ -2,10 +2,11 @@
    stays out of the member app until an admin approves it, exactly like the coach-authored 30-day
    packages. The coach's own name and photo are taken from the coach record, never from the body. */
 
-import { normalizeCourseFields, normalizeSessions } from '../video-courses/lib.js'
+import { normalizeCourseFields, normalizeSessions, normalizeAttachments } from '../video-courses/lib.js'
 
 export function coachVideoCourseRoutes({ crypto, db, json, readBody, saveDb, text }) {
   const makeSessionId = () => 'vs_' + crypto.randomBytes(4).toString('hex')
+  const makeAttachmentId = () => 'att_' + crypto.randomBytes(4).toString('hex')
   const nowIso = () => new Date().toISOString()
 
   return {
@@ -47,6 +48,10 @@ export function coachVideoCourseRoutes({ crypto, db, json, readBody, saveDb, tex
         ? normalizeSessions(body.sessions, makeSessionId)
         : (Array.isArray(existing?.sessions) ? existing.sessions : [])
 
+      const attachments = body.attachments !== undefined
+        ? normalizeAttachments(body.attachments, makeAttachmentId)
+        : (Array.isArray(existing?.attachments) ? existing.attachments : [])
+
       const now = nowIso()
       const values = {
         ...fields,
@@ -54,6 +59,7 @@ export function coachVideoCourseRoutes({ crypto, db, json, readBody, saveDb, tex
         coachName: coach.name || fields.coachName || 'مربی بیوپاد',
         coachPhoto: coach.photoUrl || coach.avatarUrl || fields.coachPhoto || '',
         sessions,
+        attachments,
         status: 'pending',
         adminNote: '',
         submittedAt: now,

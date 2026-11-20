@@ -31,6 +31,20 @@ export default function ThirtyDayChallengeDetailView({
   const user = useStore(s => s.user)
   const profile = useMemo(() => profileOf(S, user), [S, user])
 
+  // A coach programme can put rest days anywhere in the week, so the calendar must read the same
+  // cycle the day generator uses instead of assuming every seventh day is recovery.
+  const programRestDays = useMemo(() => {
+    const days = Array.isArray(challenge?.program?.days) ? challenge.program.days : []
+    if (days.length === 0) return null
+    const total = Math.max(1, Number(challenge?.durationDays) || 30)
+    const rest = new Set()
+    for (let day = 1; day <= total; day += 1) {
+      const template = days.length === total ? days[day - 1] : days[(day - 1) % days.length]
+      if (template?.rest) rest.add(day)
+    }
+    return rest
+  }, [challenge])
+
   const {
     selectedDay,
     plan,
@@ -168,6 +182,7 @@ export default function ThirtyDayChallengeDetailView({
           selectedDay={selectedDay}
           handleDaySelect={handleDaySelect}
           durationDays={challenge?.durationDays || 30}
+          restDays={programRestDays}
         />
 
         {/* Dynamic Quick Stats Bar (3 Cards) */}

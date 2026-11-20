@@ -6,7 +6,6 @@ import { api } from '@shared/api/api.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
-  PLAN_TIERS,
   getActivePlanTiers,
   calcPlanPrice,
   formatToman,
@@ -18,7 +17,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import SubscriptionHeroSection from './SubscriptionHeroSection.jsx'
 import SubscriptionVoucherCouponSection from './SubscriptionVoucherCouponSection.jsx'
 import SubscriptionPlanCard from './SubscriptionPlanCard.jsx'
-import SubscriptionConfirmModal from './SubscriptionConfirmModal.jsx'
+import SubscriptionReceiptModal from './SubscriptionReceiptModal.jsx'
 
 // Subscription and plans management with voucher & promo coupon redemption
 export default function SubscriptionPlansView() {
@@ -33,8 +32,7 @@ export default function SubscriptionPlansView() {
   const currentSub = effectiveSubscription(S?.subscription)
   const [selectedTier, setSelectedTier] = useState(currentSub.tier && currentSub.tier !== 'basic' ? currentSub.tier : 'plus')
   const [selectedCycle, setSelectedCycle] = useState(currentSub.cycle || 'halfYear')
-  const [isProcessing, setIsProcessing] = useState(false)
-  const [showConfirmModal, setShowConfirmModal] = useState(false)
+  const [receiptOpen, setReceiptOpen] = useState(false)
   const [voucherCode, setVoucherCode] = useState('')
   const [isRedeeming, setIsRedeeming] = useState(false)
   const [couponCode, setCouponCode] = useState('')
@@ -42,8 +40,6 @@ export default function SubscriptionPlansView() {
   const [validatingCoupon, setValidatingCoupon] = useState(false)
 
   const pricing = calcPlanPrice(selectedTier, selectedCycle, null, planTiers)
-  const activePlanObj = planTiers[selectedTier] || planTiers.plus || PLAN_TIERS.plus
-  const isCurrentPlanSelected = selectedTier === currentSub.tier && selectedCycle === currentSub.cycle
   const isReferralDiscount = Boolean(user?.referralDiscountAvailable)
   const referralDiscountAmount = isReferralDiscount ? Math.round(pricing.total * 0.2) : 0
   const couponDiscountAmount = appliedCoupon?.discountAmount || 0
@@ -119,73 +115,11 @@ export default function SubscriptionPlansView() {
     }
   }
 
-  const handleConfirmPurchase = async () => {
-    setIsProcessing(true)
-
-    if (appliedCoupon?.coupon?.code) {
-      try {
-        await api('/api/coupons/redeem', {
-          method: 'POST',
-          body: JSON.stringify({ code: appliedCoupon.coupon.code, amount: pricing.total }),
-        })
-      } catch (err) {
-        console.warn('Coupon redemption logging warning:', err)
-      }
-    }
-
-    setTimeout(() => {
-      update(draft => {
-        if (!draft.subscription) {
-          draft.subscription = { ...DEFAULT_SUBSCRIPTION }
-        }
-        draft.subscription.tier = selectedTier
-        draft.subscription.cycle = selectedCycle
-        draft.subscription.autoRenew = true
-        draft.subscription.isTrial = false
-
-        // In 6-month cycle: 180 days; in monthly: 30 days + bonus days from coupon
-        const bonusDays = appliedCoupon?.durationDays || appliedCoupon?.bonusDays || 0
-        const baseDays = selectedCycle === 'halfYear' ? 180 : 30
-        const addedDays = baseDays + bonusDays
-        draft.subscription.daysLeft = addedDays
-        draft.subscription.periodDays = addedDays
-
-        // Create new invoice record
-        const bonusInvoiceText = bonusDays > 0 ? ` + ${toPersianDigits(bonusDays)} روز هدیه` : ''
-        const newInvoice = {
-          id: `inv_${Date.now().toString().slice(-4)}`,
-          title: `اشتراک ${activePlanObj.titleFa} ${selectedCycle === 'halfYear' ? '۶ ماهه' : 'ماهانه'}${appliedCoupon ? ` (کد تخفیف ${appliedCoupon.coupon.code}${bonusInvoiceText})` : ''}`,
-          date: isFa ? 'هم‌اکنون' : 'Just now',
-          amount: effectiveTotal,
-          status: 'paid',
-          refId: `BP-${Math.floor(1000000 + Math.random() * 9000000)}`,
-        }
-
-        draft.subscription.invoices = [newInvoice, ...(draft.subscription.invoices || [])]
-      })
-
-      if (user?.referralDiscountAvailable) {
-        useStore.getState().setUser({ ...user, referralDiscountAvailable: false })
-      }
-
-      setIsProcessing(false)
-      setShowConfirmModal(false)
-
-      toast(
-        isFa
-          ? `اشتراک ${activePlanObj.titleFa} با موفقیت فعال شد!`
-          : `${activePlanObj.titleEn} plan successfully activated!`
-      )
-
-      nav('/settings/subscription')
-    }, 700)
-  }
-
   return (
     <div
       className="subscription-plans-view narrow"
       style={{
-        paddingBottom: 150,
+        paddingBottom: 'calc(186px + env(safe-area-inset-bottom, 0px))',
         direction: isFa ? 'rtl' : 'ltr',
       }}
     >
@@ -258,135 +192,72 @@ export default function SubscriptionPlansView() {
         ))}
       </div>
 
-      {/* 5. Sticky Floating Bottom Action Bar */}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: 'var(--surface)',
-          borderTop: '1px solid var(--sep)',
-          padding: '12px 18px 24px',
-          boxShadow: '0 -4px 20px rgba(0,0,0,0.1)',
-          zIndex: 100,
-          display: 'flex',
-          justifyContent: 'center',
-        }}
-      >
+      {/* 5. Sticky bottom action: the amount and the one payment path that is open */}
+      <div className="fixed inset-x-0 bottom-0 z-[100] border-t border-[var(--sep)] bg-[var(--surface)]/95 backdrop-blur-xl">
         <div
-          style={{
-            width: '100%',
-            maxWidth: 480,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
-          }}
+          className="mx-auto flex w-full max-w-[480px] flex-col gap-2 px-4 pt-2.5"
+          style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom, 0px))' }}
         >
-          {/* Notification: Payment info */}
+          {/* Notification: payment info */}
           <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 12px',
-              borderRadius: 10,
-              background: isReferralDiscount ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)',
-              border: isReferralDiscount ? '1px solid rgba(16, 185, 129, 0.28)' : '1px solid rgba(245, 158, 11, 0.28)',
-              color: isReferralDiscount ? '#059669' : '#d97706',
-              fontSize: 12,
-              fontWeight: 600,
-              lineHeight: 1.4,
-            }}
+            className={
+              'flex items-start gap-2 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold leading-[1.6] ' +
+              (isReferralDiscount
+                ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                : 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400')
+            }
           >
-            <Icon name={isReferralDiscount ? 'gift' : 'info'} size={15} style={{ flexShrink: 0, color: isReferralDiscount ? '#10b981' : '#f59e0b' }} />
-            <span>
+            <Icon
+              name={isReferralDiscount ? 'gift' : 'info'}
+              className={'mt-[3px] flex-none text-[13px] ' + (isReferralDiscount ? 'text-emerald-500' : 'text-amber-500')}
+            />
+            <span className="min-w-0">
               {isReferralDiscount
                 ? (isFa ? 'تخفیف معرف: ۲۰٪ تخفیف ویژه شما بر روی صورت‌حساب اعمال شده است.' : 'Referral discount: 20% discount applied to your order.')
-                : (isFa ? 'پرداخت در حال حاضر فقط با کد تخفیف موقت امکان‌پذیر است.' : 'Payment is currently only available with temporary discount coupon.')}
+                : (isFa ? 'پرداخت آنلاین غیرفعال است؛ با فیش واریزی کارت‌به‌کارت یا کد گیفت کارت فعال کنید.' : 'Online payment is off. Pay by bank receipt or a gift card code.')}
             </span>
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-            }}
-          >
-            <div>
-              <div className="muted small" style={{ fontSize: 11 }}>
-                {isFa ? 'مبلغ قابل پرداخت:' : 'Total Payable:'}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <div style={{ fontSize: 16, fontWeight: 900, color: discountAmount > 0 ? '#10b981' : 'var(--label)' }}>
-                  {formatToman(effectiveTotal, isFa)}
-                </div>
-                {discountAmount > 0 && (
-                  <div style={{ fontSize: 12, color: 'var(--label-3)', textDecoration: 'line-through' }}>
-                    {formatToman(pricing.total, isFa)}
-                  </div>
-                )}
-              </div>
-            </div>
+          {/* Amount: a struck-through original behind the bold payable figure */}
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="shrink-0 text-[10.5px] font-bold text-[var(--label-2)]">
+              {isFa ? 'مبلغ قابل پرداخت' : 'Total payable'}
+            </span>
 
-            {(() => {
-              const canCheckout = Boolean(appliedCoupon || isReferralDiscount)
-              return (
-                <button
-                  type="button"
-                  disabled={!canCheckout || isCurrentPlanSelected || isProcessing}
-                  onClick={() => {
-                    if (!canCheckout) return
-                    setShowConfirmModal(true)
-                  }}
-                  style={{
-                    padding: '12px 24px',
-                    borderRadius: 14,
-                    border: 'none',
-                    background: (!canCheckout || isCurrentPlanSelected) ? 'var(--surface-3)' : activePlanObj.color,
-                    color: (!canCheckout || isCurrentPlanSelected) ? 'var(--label-3)' : '#ffffff',
-                    fontSize: 14,
-                    fontWeight: 800,
-                    cursor: (!canCheckout || isCurrentPlanSelected) ? 'not-allowed' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    boxShadow: (!canCheckout || isCurrentPlanSelected) ? 'none' : `0 4px 14px ${activePlanObj.color}44`,
-                    transition: 'all 0.15s ease',
-                    opacity: (!canCheckout && !isCurrentPlanSelected) ? 0.75 : 1,
-                  }}
-                >
-                  <Icon name={!canCheckout && !isCurrentPlanSelected ? 'lock' : 'check'} style={{ fontSize: 15 }} />
-                  <span>
-                    {isCurrentPlanSelected
-                      ? (isFa ? 'همین پلن فعال است' : 'Current Plan')
-                      : (isFa ? `فعال‌سازی پلن ${activePlanObj.titleFa}` : `Activate ${activePlanObj.titleEn}`)}
-                  </span>
-                </button>
-              )
-            })()}
+            <span className="flex min-w-0 flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5">
+              {discountAmount > 0 && (
+                <span className="text-[10.5px] font-medium text-[var(--label-3)] line-through">
+                  {formatToman(pricing.total, isFa)}
+                </span>
+              )}
+              <span
+                className={
+                  'text-[18px] font-black leading-tight ' +
+                  (discountAmount > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--label)]')
+                }
+              >
+                {formatToman(effectiveTotal, isFa)}
+              </span>
+            </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setReceiptOpen(true)}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--acc)] text-[13px] font-extrabold text-[var(--on-acc)] shadow-[0_10px_24px_-14px_var(--acc)] transition-transform active:scale-[0.98]"
+          >
+            <Icon name="camera" className="text-[16px]" />
+            <span>{isFa ? 'پرداخت با فیش واریزی کارت‌به‌کارت' : 'Pay by bank transfer receipt'}</span>
+          </button>
         </div>
       </div>
 
-      {/* 6. Purchase Confirmation Modal */}
-      <SubscriptionConfirmModal
-        show={showConfirmModal}
-        onClose={() => setShowConfirmModal(false)}
-        isProcessing={isProcessing}
-        selectedTier={selectedTier}
-        activePlanObj={activePlanObj}
-        selectedCycle={selectedCycle}
-        pricing={pricing}
-        effectiveTotal={effectiveTotal}
-        appliedCoupon={appliedCoupon}
-        discountAmount={discountAmount}
-        isReferralDiscount={isReferralDiscount}
-        referralDiscountAmount={referralDiscountAmount}
-        onConfirm={handleConfirmPurchase}
+      <SubscriptionReceiptModal
+        isOpen={receiptOpen}
+        onClose={() => setReceiptOpen(false)}
         isFa={isFa}
+        initialTier={selectedTier === 'basic' ? 'plus' : selectedTier}
+        initialCycle={selectedCycle}
       />
     </div>
   )

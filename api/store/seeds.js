@@ -54,6 +54,32 @@ const COACH_SEED = [
       { id: 'monthly_plan', title: 'پکیج ماهانه برنامه تمرینی و تغذیه', price: 1400000, period: 'ماهانه', desc: 'برنامه اختصاصی هایپرتروفی بر مبنای تیپ بدنی + رژیم ماکروشمار' },
       { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: 2800000, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم با استاد' },
     ],
+    subscription: {
+      tier: 'pro',
+      status: 'active',
+      cycle: 'monthly',
+      startDate: '2026-11-13T12:00:00.000Z',
+      periodStartedAt: '2026-11-13T12:00:00.000Z',
+      expiresAt: '2026-12-13T12:00:00.000Z',
+      updatedAt: '2026-11-13T12:00:00.000Z',
+      updatedByAdmin: 'مدیر کل',
+      invoices: [
+        {
+          id: 'inv_seed_1',
+          title: 'تمدید اشتراک ماهانه PRO مربیان',
+          date: '۱۴۰۴/۱۱/۲۰',
+          amount: 890000,
+          status: 'paid',
+          refId: 'TRX-789421',
+        },
+      ],
+      quota: {
+        workoutPlans: { used: 4, max: 20 },
+        dietPlans: { used: 2, max: 10 },
+        supplementPlans: { used: 1, max: 10 },
+        questionnaires: { used: 6, max: 30 },
+      },
+    },
   },
   {
     id: 'c_2',
@@ -1008,6 +1034,90 @@ const CHALLENGE_SEED = [
   }
 ];
 
+export const COACH_PACKAGE_CONFIG_SEED = {
+  festival: {
+    active: true,
+    discountPct: 20,
+    endDate: '1405/12/29',
+    title: 'جشنوارهٔ ۲۰٪ تخفیف',
+  },
+  pricing: {
+    sendWorkoutDiet: {
+      base: 99000,
+      festival: 79200,
+      label: 'برنامهٔ تمرینی یا غذایی',
+    },
+    sendSupplementQuiz: {
+      base: 49000,
+      festival: 39200,
+      label: 'برنامهٔ مکمل یا پرسشنامه',
+    },
+    proMonthly: {
+      base: 199000,
+      festival: 159200,
+      label: 'اشتراک PRO ماهانه',
+    },
+    proHalfYear: {
+      baseMonthly: 166500,
+      festivalMonthly: 133200,
+      totalBase: 999000,
+      totalFestival: 799200,
+      label: 'اشتراک PRO ۶ ماهه',
+    },
+  },
+  proQuota: {
+    discountPct: 50,
+    workoutPlans: 6,
+    dietPlans: 2,
+    supplementPlans: 2,
+    questionnaires: 10,
+  },
+  freeQuota: {
+    trainees: 10,
+  },
+  planBullets: {
+    free: [
+      'ساخت و ویرایش پیشنویس رایگان',
+      'PDF پیشنویس رایگان',
+      'ویرایش رایگان تا ۳۰ روز بعد از ارسال',
+    ],
+    pro: [
+      'شاگرد نامحدود بدون سقف',
+      'یک جلسه آموزش آنلاین راهاندازی پنل',
+      'دسترسی به تمام فیچرهای پریمیوم',
+      'بازگشت بدون ریسک به پلن رایگان',
+    ],
+  },
+  packageFeatures: {
+    free: ['workout_bank', 'diet_bank', 'supplement_bank'],
+    pro: [
+      'shop',
+      'workout_bank',
+      'diet_bank',
+      'supplement_bank',
+      'bundles_compare',
+      'challenge_studio',
+      'video_studio',
+      'solar',
+      'gym',
+    ],
+  },
+};
+
+/* The module packs the coach access panel ships with. Every pack spells out all nine gateable
+   modules (true or false), so dropping one on a coach lands a known state rather than a patch.
+   A plain `||` is right: a store that already has a library keeps it, and these appear once. */
+const GATEABLE_MODULES = ['workout_bank', 'diet_bank', 'supplement_bank', 'shop', 'bundles_compare', 'challenge_studio', 'video_studio', 'solar', 'gym'];
+const pack = (id, name, description, on) => ({
+  id, name, description, features: Object.fromEntries(GATEABLE_MODULES.map(k => [k, on.includes(k)])),
+});
+const COACH_FEATURE_PACK_SEED = [
+  pack('fp_starter', 'شروع سریع', 'بانکهای پایهٔ تمرین، رژیم و مکمل برای مربی تازهوارد', ['workout_bank', 'diet_bank', 'supplement_bank']),
+  pack('fp_store', 'فروشگاه و محصولات', 'فروشگاه و سفارشها بهعلاوهٔ سولار برای مربیان فروشنده', ['shop', 'solar']),
+  pack('fp_studio', 'استودیو محتوا', 'دورهٔ ویدیویی، چالش ۳۰ روزه و باندل ۳۶۰ برای تولید محتوا', ['video_studio', 'challenge_studio', 'bundles_compare']),
+  pack('fp_pro', 'کامل (PRO)', 'همهٔ ماژولهای پنل مربی روشن', GATEABLE_MODULES),
+];
+
 export function seedStore(db, { INVITE_ONLY }) {
   db.users = db.users || [];
   db.creds = db.creds || [];
@@ -1016,6 +1126,7 @@ export function seedStore(db, { INVITE_ONLY }) {
   db.deviceLinks = db.deviceLinks || [];   // unused one-time device links, hashed (device-link.js)
   db.coachProfileRequests = db.coachProfileRequests || [];
   db.coaches = db.coaches || COACH_SEED;
+  db.coachFeaturePacks = db.coachFeaturePacks || COACH_FEATURE_PACK_SEED;
 
   // The gym list is seeded, not just defaulted. A store saved before a seed row existed would keep
   // it forever under a plain `|| []`, which is how the two sample facilities and the profile fields
@@ -1113,6 +1224,7 @@ export function seedStore(db, { INVITE_ONLY }) {
   };
 
   db.challenges = db.challenges || CHALLENGE_SEED;
+  db.coachPackageConfig = db.coachPackageConfig || structuredClone(COACH_PACKAGE_CONFIG_SEED);
 
   return { gymSeedChanged };
 }

@@ -90,9 +90,9 @@ export function coachProfileDetail(coach, isFa) {
   const capacityFull = capacity > 0 && freeSeats === 0
   const usedPct = capacity > 0 ? Math.min(100, Math.round((activeTrainees / capacity) * 100)) : 0
 
-  // Remote & virtual coaching users metrics
-  const onlineTrainees = Number(coach.onlineTrainees) || (activeTrainees > 0 ? activeTrainees * 10 + 25 : 185)
-  const virtualUsersCount = Number(coach.virtualUsersCount) || (activeTrainees > 0 ? activeTrainees * 12 + 40 : 210)
+  // Remote & virtual coaching metrics — only what the coach has actually recorded.
+  const onlineTrainees = Number(coach.onlineTrainees) || 0
+  const virtualUsersCount = Number(coach.virtualUsersCount) || 0
 
   // Dedicated remote & online coaching packages
   const onlinePackages = [
@@ -245,28 +245,34 @@ export function coachProfileDetail(coach, isFa) {
   })
   const packages = Array.from(packageMap.values())
 
+  const num = value => Number(value) || 0
   const stats = [
-    {
+    onlineTrainees > 0 && {
       icon: 'sparkles',
       label: isFa ? 'کاربران غیرحضوری و مجازی' : 'Remote & Virtual Users',
       value: `+${toPersianDigits(onlineTrainees)} نفر`,
     },
-    {
+    virtualUsersCount > 0 && {
+      icon: 'personCircle',
+      label: isFa ? 'کاربران مربی مجازی' : 'Virtual Coach Users',
+      value: isFa ? `${toPersianDigits(virtualUsersCount)} نفر` : `${virtualUsersCount} users`,
+    },
+    num(coach.classesCount) > 0 && {
       icon: 'calendar',
       label: isFa ? 'کلاس‌های حضوری' : 'In-Person Classes',
-      value: isFa ? `${toPersianDigits(coach.classesCount || 2)} سانس` : `${coach.classesCount || 2} sessions`,
+      value: isFa ? `${toPersianDigits(num(coach.classesCount))} سانس` : `${num(coach.classesCount)} sessions`,
     },
-    {
+    num(coach.experienceYears) > 0 && {
       icon: 'medal',
       label: isFa ? 'سابقه مربیگری' : 'Experience',
-      value: isFa ? `${toPersianDigits(coach.experienceYears || 0)} سال` : `${coach.experienceYears || 0} yrs`,
+      value: isFa ? `${toPersianDigits(num(coach.experienceYears))} سال` : `${num(coach.experienceYears)} yrs`,
     },
-    {
-      icon: 'star',
-      label: isFa ? 'رضایت از مربی آنلاین' : 'Online Rating',
-      value: isFa ? '۹۹٪ رضایت' : '99% rating',
+    capacity > 0 && {
+      icon: 'users',
+      label: isFa ? 'ظرفیت پذیرش' : 'Intake Capacity',
+      value: isFa ? `${toPersianDigits(capacity)} نفر` : `${capacity} seats`,
     },
-  ]
+  ].filter(Boolean)
 
   return {
     price, services, packages, onlinePackages, inPersonClasses, gallery, certificates, heroPhoto, specialtyChips, category,

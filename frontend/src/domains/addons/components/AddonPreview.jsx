@@ -5,6 +5,7 @@ import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { DEFAULT_DIET_PLAN } from '@domains/nutrition/lib/diet/diet-service.js'
+import { SolarTodayCard, solarDemoState } from '@domains/solar/index.js'
 
 // 1. Lifestyle & Base Today Cards
 import {
@@ -508,6 +509,16 @@ export default function AddonPreview({ addon, isFa }) {
     return (
       <div className="w-full pointer-events-auto" onClick={() => nav('/health')}>
         <StepsActivityCard />
+      </div>
+    )
+  }
+
+  // 23. Solarium & Lotion Care — the demo state only fills in until the athlete logs a session
+  if (addon.id === 'solar_lotion') {
+    const solarS = S?.solar?.visits?.length ? S : solarDemoState(today)
+    return (
+      <div className="w-full pointer-events-auto" onClick={() => nav('/solar')}>
+        <SolarTodayCard S={solarS} isFa={isFa} today={today} />
       </div>
     )
   }

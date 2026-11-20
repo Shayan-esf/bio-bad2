@@ -7,17 +7,31 @@ export function coachingRoutes({
 }) {
   return {
     'GET /api/coaches': async (req, res) => {
+      const url = new URL(req.url, 'http://localhost');
+      const solarOnly = url.searchParams.get('solar') === '1';
       const list = (db.coaches || [])
-        .filter(c => c.status !== 'suspended' && c.status !== 'pending' && c.showInDedicatedSheet !== false)
+        .filter(c => {
+          if (c.status === 'suspended' || c.status === 'pending') return false;
+          // The solar directory is its own shelf: the admin publishes a coach there explicitly,
+          // so its visibility does not depend on the dedicated-coach sheet.
+          if (solarOnly) return c.solarEnabled === true && c.solarPublic === true;
+          return c.showInDedicatedSheet !== false;
+        })
         .map(publicCoach);
       json(res, 200, { coaches: list });
     },
 
     'GET /api/coaches/{id}': async (req, res) => {
+      const url = new URL(req.url, 'http://localhost');
+      const solarOnly = url.searchParams.get('solar') === '1';
       const coach = (db.coaches || []).find(c => c.id === req.coachId);
-      if (!coach || coach.status === 'suspended' || coach.status === 'pending' || coach.showInDedicatedSheet === false) {
-        return json(res, 404, { error: 'Coach not found' });
-      }
+      const hidden = !coach || coach.status === 'suspended' || coach.status === 'pending';
+      // A solar card links here with ?solar=1: the admin's solar-publication flag is then the
+      // gate, so a coach can appear on the solar shelf without the dedicated sheet.
+      const blocked = hidden || (solarOnly
+        ? !(coach.solarEnabled === true && coach.solarPublic === true)
+        : coach.showInDedicatedSheet === false);
+      if (blocked) return json(res, 404, { error: 'Coach not found' });
       json(res, 200, { coach: publicCoach(coach) });
     },
 
@@ -25,11 +39,14 @@ export function coachingRoutes({
       const user = sessionOf(req)?.user;
       const url = new URL(req.url, 'http://localhost');
       const requestedUserId = url.searchParams.get('userId') || user?.id;
+      const solarOnly = url.searchParams.get('service') === 'solar';
       db.coachRequests = db.coachRequests || [];
 
-      // Find latest request by this user
+      // The coaching screens ask for the coach request; the solar page asks for its own. Keeping
+      // the two apart means a pending solar package never blocks the coach profile CTA.
       const userRequest = db.coachRequests
         .filter(r => !r.dismissed && ((requestedUserId && r.userId === requestedUserId) || (user?.phone && r.userPhone === user.phone)))
+        .filter(r => (solarOnly ? r.serviceType === 'solar' : r.serviceType !== 'solar'))
         .slice(-1)[0] || null;
 
       json(res, 200, { request: userRequest });
@@ -55,9 +72,10 @@ export function coachingRoutes({
     'POST /api/coaches/request': async (req, res) => {
       const body = await readBody(req);
       const {
-        coachId, note, goal, packageId, packageTitle, price,
+        coachId, note, goal, packageId, packageTitle, price, serviceType,
         userId, userName, userPhone, fitnessLevel, daysPerWeek, injuries, biometrics
       } = body;
+      const solarRequest = serviceType === 'solar';
       const coach = (db.coaches || []).find(c => c.id === coachId);
       if (!coach) return json(res, 404, { error: 'Coach not found' });
       const sessionUser = sessionOf(req)?.user;
@@ -68,6 +86,7 @@ export function coachingRoutes({
         coachName: coach.name,
         coachSpecialty: coach.specialty,
         coachPhotoUrl: coach.photoUrl || coach.avatarUrl || '',
+        serviceType: solarRequest ? 'solar' : 'coach',
         userId: userId || sessionUser?.id || 'guest_' + crypto.randomBytes(3).toString('hex'),
         userName: userName || sessionUser?.name || 'کاربر بیو پاد',
         userPhone: userPhone || sessionUser?.phone || '',
@@ -76,8 +95,8 @@ export function coachingRoutes({
         price: Number(price) || coach.monthlyPackagePrice || 1200000,
         note: text(note || ''),
         goal: text(goal || ''),
-        fitnessLevel: fitnessLevel || 'متوسط',
-        daysPerWeek: Number(daysPerWeek) || 4,
+        fitnessLevel: fitnessLevel || (solarRequest ? '' : 'متوسط'),
+        daysPerWeek: Number(daysPerWeek) || (solarRequest ? 0 : 4),
         injuries: text(injuries || ''),
         biometrics: biometrics || null,
         createdAt: new Date().toISOString(),

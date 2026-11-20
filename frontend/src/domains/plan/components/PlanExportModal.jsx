@@ -326,7 +326,7 @@ export default function PlanExportModal({
             className={`${densityStyles.padding} ${densityStyles.gap} ${densityStyles.fontSize} w-full max-w-4xl bg-white text-neutral-900 sm:shadow-xl sm:rounded-2xl rounded-none select-text relative pb-16 sm:pb-8 print:p-0 print:m-0 print:bg-white print:text-neutral-900 print:shadow-none print:max-w-none print:rounded-none`}
             dir="rtl"
             style={{
-              fontFamily: 'Vazirmatn, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+              fontFamily: 'IRANYekanXFaNum, IRANYekanX, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
             }}
           >
           {/* Top Luxury Gradient Accent Bar */}

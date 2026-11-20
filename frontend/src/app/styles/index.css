@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'IRANYekanXFaNum', 'IRANYekanX', 'IRANYekan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --default-font-family: var(--font-sans);
+  --font-num: 'IRANYekanXFaNum', 'IRANYekanX', sans-serif;
+}
+
 /* ── Vision Coach keyframes (used via Tailwind arbitrary animate-[...]) ── */
 @keyframes fadeDown {
   from { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
@@ -23,6 +29,26 @@
   0%   { opacity: 0; transform: scale(0.7); }
   70%  { opacity: 1; transform: scale(1.06); }
   100% { opacity: 1; transform: scale(1); }
+}
+/* Today's coach door: it settles in with the page, and a slow sheen keeps the panel entry
+   reading as a live surface rather than another static card. */
+@keyframes coachEntryIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes coachEntrySheen {
+  0%        { transform: translateX(-160%) skewX(-16deg); }
+  55%, 100% { transform: translateX(420%) skewX(-16deg); }
+}
+/* Priority lines slide in one after another so the eye lands on the named trainee first. */
+@keyframes coachAlertIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+/* Only while something truly waits: the CTA breathes a soft halo, never a color alarm. */
+@keyframes coachCtaGlow {
+  0%, 100% { box-shadow: 0 4px 14px -2px var(--tw-shadow-color, rgb(16 185 129 / 0.25)); }
+  50%      { box-shadow: 0 4px 22px 0 var(--tw-shadow-color, rgb(16 185 129 / 0.45)); }
 }
 
 /* The app themes from `data-theme` on <html> (the settings switch), not from the OS.
@@ -48,6 +74,11 @@
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
+  /* typography */
+  --font-family-base: 'IRANYekanXFaNum', 'IRANYekanX', 'IRANYekan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-num: 'IRANYekanXFaNum', 'IRANYekanX', sans-serif;
+  font-family: var(--font-family-base);
+
   /* surfaces — Ever Health Pearl Alabaster Canvas & Pure White Card standard */
   --bg: #f5f7fb;
   /* Pearl Alabaster Canvas */
@@ -156,6 +187,8 @@
   --sab: max(env(safe-area-inset-bottom, 0px), var(--native-sab, 0px));
   --sat: max(env(safe-area-inset-top, 0px), var(--native-sat, 0px));
   --conn: 0px;
+  /* height of the ghost-mode strip, published by GhostModeBanner; same contract as --conn */
+  --ghost: 0px;
 
   /* legacy & alias tokens */
   --acc-rgb: 10, 9, 10;
@@ -370,10 +403,11 @@
 }
 
 /* ---------------------------------------------------------------- fonts -- */
+/* IRANYekanXFaNum (Primary Persian Biometric Typeface) */
 @font-face {
   font-family: 'IRANYekanXFaNum';
   src: url('/fonts/IRANYekanXFaNum-Regular.ttf') format('truetype');
-  font-weight: 400;
+  font-weight: 100 400;
   font-style: normal;
   font-display: swap;
 }
@@ -410,10 +444,11 @@
   font-display: swap;
 }
 
+/* IRANYekanX Alias */
 @font-face {
   font-family: 'IRANYekanX';
   src: url('/fonts/IRANYekanXFaNum-Regular.ttf') format('truetype');
-  font-weight: 400;
+  font-weight: 100 400;
   font-style: normal;
   font-display: swap;
 }
@@ -444,6 +479,88 @@
 
 @font-face {
   font-family: 'IRANYekanX';
+  src: url('/fonts/IRANYekanXFaNum-Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* IRANYekan Alias */
+@font-face {
+  font-family: 'IRANYekan';
+  src: url('/fonts/IRANYekanXFaNum-Regular.ttf') format('truetype');
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANYekan';
+  src: url('/fonts/IRANYekanXFaNum-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANYekan';
+  src: url('/fonts/IRANYekanXFaNum-Bold.ttf') format('truetype');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANYekan';
+  src: url('/fonts/IRANYekanXFaNum-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANYekan';
+  src: url('/fonts/IRANYekanXFaNum-Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Vazirmatn Legacy/Fallback Alias */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/IRANYekanXFaNum-Regular.ttf') format('truetype');
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/IRANYekanXFaNum-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/IRANYekanXFaNum-Bold.ttf') format('truetype');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/IRANYekanXFaNum-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
   src: url('/fonts/IRANYekanXFaNum-Black.ttf') format('truetype');
   font-weight: 900;
   font-style: normal;
@@ -487,15 +604,16 @@ html {
   overscroll-behavior: none;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
+  font-family: var(--font-family-base);
 }
 
 body {
   background: var(--bg);
   color: var(--label);
-  font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, system-ui, sans-serif;
+  font-family: var(--font-family-base);
   font-size: 17px;
   line-height: 1.29;
-  letter-spacing: -.01em;
+  letter-spacing: 0;
   min-height: 100vh;
   min-height: 100dvh;
   overscroll-behavior-y: none;
@@ -514,7 +632,7 @@ html[lang="fa"] select,
 html[lang="fa"] textarea,
 html:lang(fa),
 html:lang(fa) body {
-  font-family: 'IRANYekanXFaNum', 'IRANYekanX', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, system-ui, sans-serif;
+  font-family: var(--font-family-base);
   letter-spacing: 0;
 }
 
@@ -637,9 +755,19 @@ button,
 
 /* ---------------------------------------------------------------- layout -- */
 #app {
-  padding: calc(var(--sat) + var(--conn) + 10px) var(--pad) calc(108px + var(--sab));
+  padding: calc(var(--sat) + var(--conn) + var(--ghost) + 10px) var(--pad) calc(108px + var(--sab));
   max-width: 560px;
   margin: 0 auto;
+}
+
+/* The first-run tour (domains/auth/components/IntroOnboardingView.jsx) is the one page that
+   leaves the phone column: its slide is two columns on a desktop canvas, and 560px would
+   strand it in the middle of the screen. Below 1024px the shell is exactly the phone layout. */
+@media (min-width: 1024px) {
+  body.is-intro-route #app {
+    max-width: 1080px;
+    padding-top: calc(var(--sat) + var(--conn) + var(--ghost) + 20px)
+  }
 }
 
 /* Android 15 with the keyboard up: room to scroll the last field on a page above the keys.
@@ -690,6 +818,17 @@ body.hide-tabbar #tabbar,
 
 #app.vfade {
   animation: viewfade var(--med) var(--ease)
+}
+
+/* The tour's 3D object drifts a few pixels — the one moving thing on an otherwise still page.
+   The global prefers-reduced-motion rule above turns it off with every other animation. */
+@keyframes intro-float {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-6px) }
+}
+
+.intro-float {
+  animation: intro-float 6s ease-in-out infinite
 }
 
 /* Connection indicator (components/SyncBanner.jsx): pinned under the status bar for as long as
@@ -960,7 +1099,7 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronRight"] {
 /* PageHeader standardized sticky shell */
 .page-header-sticky-wrapper {
   position: sticky;
-  top: calc(var(--sat, 0px) + var(--conn, 0px));
+  top: calc(var(--sat, 0px) + var(--conn, 0px) + var(--ghost, 0px));
   z-index: 30;
   margin-inline: 0;
   padding-inline: 0;
@@ -3794,8 +3933,8 @@ html:lang(ar) .seg-sel {
   position: sticky;
   top: 0;
   z-index: 20;
-  margin: calc(-1 * (var(--sat) + var(--conn) + 8px)) calc(-1 * var(--pad)) 6px;
-  padding: calc(var(--sat) + var(--conn) + 8px) var(--pad) 4px;
+  margin: calc(-1 * (var(--sat) + var(--conn) + var(--ghost) + 8px)) calc(-1 * var(--pad)) 6px;
+  padding: calc(var(--sat) + var(--conn) + var(--ghost) + 8px) var(--pad) 4px;
   background: color-mix(in srgb, var(--surface) 90%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(16px);
   backdrop-filter: saturate(180%) blur(16px);
@@ -7541,7 +7680,7 @@ body.no-tabbar.resting.resting-pacer #app {
   display: flex;
   align-items: flex-start;
   position: relative;
-  margin: 14px 0 10px;
+  margin: 12px 0 8px;
   gap: 8px
 }
 
@@ -7685,51 +7824,18 @@ body.no-tabbar.resting.resting-pacer #app {
   box-shadow: inset 0 0 0 1.5px var(--indigo)
 }
 
-/* Heatmap Summary Bar */
-.hm-summary-bar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-  gap: 8px;
-  margin: 12px 0;
-  background: var(--surface-2);
-  border-radius: 12px;
-  padding: 10px 14px;
-}
-
-:root[data-theme="light"] .hm-summary-bar {
-  background: #f3f4f6
-}
-
-.hm-sum-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 2px
-}
-
-.hm-sum-val {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--label-1)
-}
-
-.hm-sum-lbl {
-  font-size: 10.5px;
-  color: var(--label-3);
-  font-weight: 600
-}
-
 /* Heatmap Day Inspector */
 .hm-inspector {
-  margin-top: 12px;
+  margin-top: 0;
   background: var(--surface-2);
   border-radius: 12px;
-  padding: 11px 14px;
+  padding: 8px 11px;
   border: 1px solid rgba(255, 255, 255, .06);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
 }
 
 :root[data-theme="light"] .hm-inspector {
@@ -7737,20 +7843,20 @@ body.no-tabbar.resting.resting-pacer #app {
   border-color: rgba(0, 0, 0, .06)
 }
 
-.hm-insp-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center
-}
-
+/* Three columns so the day's action lands on the middle of the row: the date opens the row on
+   the start side and the day's numbers close it on the end side, both sized 1fr so the button is
+   the true centre rather than wherever the free space happened to fall. */
 .hm-insp-date {
   display: flex;
   align-items: center;
-  gap: 7px
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-self: start;
+  min-width: 0
 }
 
 .hm-insp-date-title {
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--label-1)
 }
@@ -7764,34 +7870,74 @@ body.no-tabbar.resting.resting-pacer #app {
   border-radius: 99px;
 }
 
+/* The day's action is a pill on the centre line of the row. */
 .hm-insp-action {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--acc);
-  background: none;
+  gap: 3px;
+  justify-self: center;
+  flex: none;
+  padding: 5px 12px;
   border: none;
+  border-radius: 999px;
+  background: var(--acc);
+  color: var(--on-acc);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
-  padding: 3px 6px;
-  border-radius: 6px;
+  transition: transform var(--fast), opacity var(--fast)
 }
 
-.hm-insp-action:hover {
-  text-decoration: underline
+.hm-insp-action .icn {
+  width: 12px;
+  height: 12px
+}
+
+.hm-insp-action:active {
+  transform: scale(.97);
+  opacity: .92
 }
 
 .hm-insp-body {
-  font-size: 12px;
+  justify-self: end;
+  min-width: 0;
+  text-align: end;
+  font-size: 11.5px;
   color: var(--label-2)
 }
 
 .hm-insp-stats {
   display: flex;
-  gap: 14px;
+  gap: 10px;
   align-items: center;
-  flex-wrap: wrap
+  flex-wrap: wrap;
+  justify-content: flex-end
+}
+
+/* Under ~520px the date, the button and the day's numbers cannot share one line without all
+   three wrapping, so the numbers stay beside the date and the action drops to its own
+   centred line — still the middle of the tile, still one glance. */
+@media (max-width: 520px) {
+  .hm-inspector {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'date body'
+      'btn btn';
+    row-gap: 6px
+  }
+
+  .hm-insp-date {
+    grid-area: date
+  }
+
+  .hm-insp-body {
+    grid-area: body
+  }
+
+  .hm-insp-action {
+    grid-area: btn
+  }
 }
 
 .hm-insp-stat {
@@ -7804,15 +7950,16 @@ body.no-tabbar.resting.resting-pacer #app {
 .hm-insp-note {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 5px;
   color: var(--indigo)
 }
 
 .hm-caption {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--label-3);
   text-align: center;
-  margin-top: 6px;
+  margin-top: 4px;
   line-height: 1.4
 }
 
@@ -7821,8 +7968,8 @@ body.no-tabbar.resting.resting-pacer #app {
   align-items: center;
   gap: 5px;
   justify-content: center;
-  margin-top: 12px;
-  font-size: 11px;
+  margin-top: 8px;
+  font-size: 10.5px;
   color: var(--label-3);
 }
 
@@ -8843,7 +8990,7 @@ body.no-tabbar.resting #toast {
    measures the header (--whdr-h on .workout-list, safe area included) because it grows when
    the session name wraps; the fallback is the height of a one-line header. */
 .wl-unit {
-  scroll-margin-top: calc(var(--whdr-h, var(--sat) + var(--conn) + 80px) + 16px)
+  scroll-margin-top: calc(var(--whdr-h, var(--sat) + var(--conn) + var(--ghost) + 80px) + 16px)
 }
 
 .wl-unit.cur {
@@ -10018,7 +10165,7 @@ button.wl-summary {
 @media (min-width:1000px) {
   #app {
     max-width: 1080px;
-    padding-top: calc(var(--conn) + 32px);
+    padding-top: calc(var(--conn) + var(--ghost) + 32px);
     padding-bottom: calc(128px + var(--sab))
   }
 
@@ -10614,7 +10761,7 @@ button.wl-summary {
 
 /* Stats: the card Plan links to clears the sticky banners when it is scrolled to */
 #weekly-volume {
-  scroll-margin-top: calc(var(--sat) + var(--conn) + 96px)
+  scroll-margin-top: calc(var(--sat) + var(--conn) + var(--ghost) + 96px)
 }
 
 /* BioPad Athletic Routines Section */
@@ -11184,7 +11331,6 @@ button.wl-summary {
 }
 
 [dir="rtl"] .hm-inspector,
-[dir="rtl"] .hm-summary-bar,
 [dir="rtl"] .hm-legend {
   direction: rtl
 }
@@ -13931,12 +14077,112 @@ button.wl-summary {
   color: var(--label);
 }
 
-/* 4. 2x2 Biometric & Performance Grid */
-.home-metrics-grid {
+/* 4. Compact stat chips for the activity heatmap card (mobile-first, decluttered) */
+.act-stat-strip {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.act-stat-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px;
+  border: var(--card-border);
+  border-radius: var(--r-subcard, 16px);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: transform var(--fast), box-shadow var(--fast);
+  min-width: 0;
+}
+
+.act-stat-chip:active {
+  transform: scale(0.97);
+}
+
+.act-chip-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.act-stat-chip .metric-stat-icon-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.act-stat-chip .metric-stat-icon-wrap .icn {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+  stroke-width: 2.3;
+  --icon-stroke: 2.3;
+}
+
+.act-chip-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--label-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.act-chip-val-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.act-chip-val {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+.act-chip-unit {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--label-3);
+  white-space: nowrap;
+}
+
+.act-chip-sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--label-3);
+  white-space: nowrap;
+}
+
+/* 2-across on very narrow screens keeps the label readable without wrapping */
+@media (max-width: 400px) {
+  .act-stat-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .act-stat-chip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .act-chip-head {
+    flex-direction: row;
+    gap: 6px;
+  }
+  .act-chip-val-row {
+    justify-content: flex-end;
+  }
 }
 
 .metric-stat-card {
@@ -14290,13 +14536,13 @@ button.wl-summary {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: 16px;
+  padding: 12px 12px;
+  border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--border-hairline);
-  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 4px -1px rgba(0, 0, 0, 0.04);
   margin-bottom: 8px;
-  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -14304,8 +14550,8 @@ button.wl-summary {
 @media (min-width: 640px) {
   .workout-card-row {
     gap: 12px;
-    padding: 12px 14px;
-    border-radius: 18px;
+    padding: 13px 14px;
+    border-radius: 20px;
   }
 }
 
@@ -14313,17 +14559,18 @@ button.wl-summary {
   background: var(--surface-2);
   border-color: var(--sep);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 14px -3px rgba(0, 0, 0, 0.07);
 }
 
 .workout-card-row:active {
   transform: scale(0.985);
+  box-shadow: none;
 }
 
 .wrow-squircle {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 12px !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 13px !important;
   font-size: 18px !important;
   flex-shrink: 0;
   display: flex;
@@ -14333,8 +14580,8 @@ button.wl-summary {
 
 @media (min-width: 640px) {
   .wrow-squircle {
-    width: 44px !important;
-    height: 44px !important;
+    width: 46px !important;
+    height: 46px !important;
     border-radius: 14px !important;
     font-size: 20px !important;
   }
@@ -14342,16 +14589,15 @@ button.wl-summary {
 
 .wrow-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
 .wrow-title {
-  font-weight: 700;
+  font-weight: 800;
   font-size: 13.5px;
-  line-height: 1.35;
+  line-height: 1.3;
   color: var(--label);
   min-width: 0;
   overflow: hidden;
@@ -14367,45 +14613,49 @@ button.wl-summary {
 
 .wrow-date {
   font-weight: 500;
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--label-3);
-  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
   white-space: nowrap;
 }
 
 .wrow-metrics {
-  margin-top: 5px;
+  margin-top: 6px;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 4px;
   align-items: center;
 }
 
 .wrow-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2.5px 8px;
+  gap: 3px;
+  padding: 2px 7px;
   border-radius: 99px;
-  background: var(--surface-3);
-  font-size: 11px;
-  font-weight: 500;
+  background: var(--surface-2);
+  border: 1px solid var(--sep);
+  font-size: 10.5px;
+  font-weight: 600;
   color: var(--label-2);
-  line-height: 1.25;
+  line-height: 1.4;
   white-space: nowrap;
 }
 
 .wrow-pill.accent {
-  background: var(--acc-bg);
-  color: var(--acc-ink);
-  font-weight: 600;
+  background: color-mix(in srgb, var(--blue) 12%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--blue) 25%, transparent);
+  color: var(--blue);
+  font-weight: 700;
 }
 
 .wrow-pill.pr-pill {
   background: color-mix(in srgb, var(--yellow) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--yellow) 35%, transparent);
   color: #b45309;
-  font-weight: 700;
-  border: 1px solid color-mix(in srgb, var(--yellow) 30%, transparent);
+  font-weight: 800;
 }
 
 :root[data-theme="dark"] .wrow-pill.pr-pill {
@@ -14414,15 +14664,16 @@ button.wl-summary {
 }
 
 .wrow-pill.wrow-media {
-  background: var(--surface-3);
-  color: var(--label-2);
+  background: var(--surface-2);
+  border-color: var(--sep);
+  color: var(--label-3);
 }
 
 .workout-card-row .chev {
   color: var(--label-4);
   flex-shrink: 0;
-  font-size: 14px;
-  transition: transform 0.16s ease, color 0.16s ease;
+  font-size: 13px;
+  transition: transform 0.15s ease, color 0.15s ease;
   margin-inline-start: 2px;
 }
 
@@ -14868,17 +15119,113 @@ button.wl-summary {
   background: var(--surface);
   border: 1px solid var(--border-hairline);
   border-radius: 18px;
-  padding: 12px 14px;
+  padding: 14px 14px 12px;
   cursor: pointer;
-  transition: transform var(--fast), background var(--fast);
+  transition: transform var(--fast), box-shadow var(--fast);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .wd-quick-highlight-card:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+/* Subtle accent tint per card type */
+.wd-card-progression {
+  background: color-mix(in srgb, var(--blue) 4%, var(--surface));
+  border-color: color-mix(in srgb, var(--blue) 18%, transparent);
+}
+
+.wd-card-muscles {
+  background: color-mix(in srgb, var(--mint, #34d399) 4%, var(--surface));
+  border-color: color-mix(in srgb, var(--mint, #34d399) 18%, transparent);
+}
+
+/* Header row: icon + title + chevron */
+.wd-qc-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wd-qc-title {
+  flex: 1;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--label);
+  line-height: 1.2;
+}
+
+.wd-qc-chev {
+  color: var(--label-3);
+  flex-shrink: 0;
+}
+
+/* Stats row (prs / weightUp / repsUp) */
+.wd-qc-stat-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wd-qc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.wd-qc-stat-val {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wd-qc-stat-val.gold  { color: var(--gold,  #f59e0b); }
+.wd-qc-stat-val.green { color: var(--green, #22c55e); }
+.wd-qc-stat-val.blue  { color: var(--blue,  #3b82f6); }
+
+.wd-qc-stat-lbl {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--label-3);
+  white-space: nowrap;
+}
+
+/* Muscle tags */
+.wd-qc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wd-qc-muscle-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
   background: var(--surface-2);
+  color: var(--label-2);
+  border: 1px solid var(--sep);
+}
+
+.wd-qc-muscle-tag.primary {
+  background: color-mix(in srgb, var(--mint, #34d399) 15%, var(--surface-2));
+  color: var(--label);
+  border-color: color-mix(in srgb, var(--mint, #34d399) 30%, transparent);
+  font-weight: 700;
+}
+
+/* Empty state text */
+.wd-qc-empty {
+  font-size: 11.5px;
+  color: var(--label-3);
+  margin: 0;
+  font-weight: 500;
 }
 
 /* Progression Tab Styles */

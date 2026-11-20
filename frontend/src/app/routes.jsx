@@ -16,6 +16,7 @@ const lazyDefault = p => lazy(() => p())
 const lazyNamed = (name, p) => lazy(() => p().then(m => ({ default: m[name] })))
 
 const OnboardingQuestionnaireView = lazyDefault(() => import('@views/auth/OnboardingQuestionnaireView.jsx'))
+const IntroOnboardingView = lazyDefault(() => import('@views/auth/IntroOnboardingView.jsx'))
 const DailyNotesView = lazyDefault(() => import('@views/today/DailyNotesView.jsx'))
 const CheckIn = lazyDefault(() => import('@views/today/CheckIn.jsx'))
 const RoutineEdit = lazyDefault(() => import('@views/plan/RoutineEdit.jsx'))
@@ -59,6 +60,10 @@ const ThirtyDayChallengesView = lazyDefault(() => import('@views/today/ThirtyDay
 const VideoCoursesView = lazyDefault(() => import('@views/courses/VideoCoursesView.jsx'))
 const VideoCourseDetailView = lazyDefault(() => import('@views/courses/VideoCourseDetailView.jsx'))
 const CoachVideoCoursesView = lazyDefault(() => import('@views/courses/CoachVideoCoursesView.jsx'))
+const ShopListingView = lazyDefault(() => import('@views/shop/ShopListingView.jsx'))
+const ProductDetailView = lazyDefault(() => import('@views/shop/ProductDetailView.jsx'))
+const ShopOrdersView = lazyDefault(() => import('@views/shop/ShopOrdersView.jsx'))
+const CoachShopView = lazyDefault(() => import('@views/shop/CoachShopView.jsx'))
 const CharacterOnboardingView = lazyDefault(() => import('@views/companion/CharacterOnboardingView.jsx'))
 const NutritionView = lazyDefault(() => import('@views/nutrition/NutritionView.jsx'))
 const NutritionAnalyticsView = lazyDefault(() => import('@views/nutrition/NutritionAnalyticsView.jsx'))
@@ -66,6 +71,10 @@ const DietPlanView = lazyDefault(() => import('@views/nutrition/DietPlanView.jsx
 const CalorieCounterView = lazyDefault(() => import('@views/nutrition/CalorieCounterView.jsx'))
 const HydrationView = lazyDefault(() => import('@views/nutrition/HydrationView.jsx'))
 const CaffeineView = lazyDefault(() => import('@views/nutrition/CaffeineView.jsx'))
+const FastingView = lazyDefault(() => import('@views/nutrition/FastingView.jsx'))
+const SolarView = lazyDefault(() => import('@domains/solar/components/SolarView.jsx'))
+const SolarDirectoryView = lazyDefault(() => import('@views/solar/SolarDirectoryView.jsx'))
+const SolarCoachDetailView = lazyDefault(() => import('@views/solar/SolarCoachDetailView.jsx'))
 const NotificationsView = lazyDefault(() => import('@views/notifications/NotificationsView.jsx'))
 
 /** Everything behind the sign-in and onboarding gates: one place for the route table. */
@@ -77,6 +86,7 @@ export default function AppRoutes() {
     <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
+        <Route path="/welcome" element={<IntroOnboardingView />} />
         <Route path="/onboarding" element={<OnboardingQuestionnaireView onComplete={goHome} onSkip={goHome} />} />
         <Route path="/home" element={<Home />} />
         <Route path="/notifications" element={<NotificationsView />} />
@@ -109,6 +119,10 @@ export default function AppRoutes() {
         <Route path="/hydration" element={<HydrationView />} />
         <Route path="/water" element={<Navigate to="/hydration" replace />} />
         <Route path="/caffeine" element={<CaffeineView />} />
+        <Route path="/fasting" element={<FastingView />} />
+        <Route path="/solar" element={<SolarView />} />
+        <Route path="/solar/services" element={<SolarDirectoryView />} />
+        <Route path="/solar/services/:id" element={<SolarCoachDetailView />} />
         <Route path="/sleep" element={<HealthConnectSleepView />} />
         <Route path="/sleep/manual" element={<SleepTrackerView />} />
         <Route path="/sleep/tracker" element={<SleepTrackerView />} />
@@ -141,6 +155,9 @@ export default function AppRoutes() {
         <Route path="/thirty-day-challenges" element={<ThirtyDayChallengesView />} />
         <Route path="/video-courses" element={<VideoCoursesView />} />
         <Route path="/video-courses/:id" element={<VideoCourseDetailView />} />
+        <Route path="/shop" element={<ShopListingView />} />
+        <Route path="/shop/orders" element={<ShopOrdersView />} />
+        <Route path="/shop/:id" element={<ProductDetailView />} />
         <Route path="/assistant" element={<AiAssistantView />} />
         <Route path="/ai" element={<Navigate to="/assistant" replace />} />
         <Route path="/marketplace" element={<AddonsMarketplaceView />} />
@@ -169,6 +186,7 @@ export default function AppRoutes() {
             unconditionally so a deep link from a notification lands somewhere sane
             rather than on the catch-all. */}
         <Route path="/coach/trainees" element={<CoachTraineesView />} />
+        <Route path="/coach/shop" element={<CoachShopView />} />
         <Route path="/trainer" element={<Navigate to="/coach/trainees" replace />} />
         <Route path="/settings/trainees" element={<Navigate to="/coach/trainees" replace />} />
         <Route path="/coach" element={<CoachChat />} />

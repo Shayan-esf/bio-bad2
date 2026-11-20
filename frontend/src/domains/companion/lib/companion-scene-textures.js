@@ -3,7 +3,7 @@
  * contact shadow under the character. Pure DOM/canvas work — no React, no scene graph.
  */
 
-const PLACARD_FONT = '900 68px "IRANYekanX", "IRANYekan", "Vazirmatn", Tahoma, sans-serif'
+const PLACARD_FONT = '900 68px "IRANYekanXFaNum", "IRANYekanX", "IRANYekan", sans-serif'
 
 /**
  * Creates dynamic high-res placard texture with Persian name

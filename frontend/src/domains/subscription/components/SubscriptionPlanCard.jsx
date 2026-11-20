@@ -117,9 +117,6 @@ export default function SubscriptionPlanCard({
       {/* Price Row */}
       <div
         style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          gap: 6,
           padding: '10px 14px',
           borderRadius: 14,
           background: 'var(--surface-3)',
@@ -132,26 +129,30 @@ export default function SubscriptionPlanCard({
           </span>
         ) : (
           <>
-            <span style={{ fontSize: 22, fontWeight: 900, color: tier.color }}>
-              {formatToman(planPrice.monthlyEquivalent, isFa)}
-            </span>
-            <span className="muted small" style={{ fontSize: 11 }}>
-              {isFa ? '/ ماهانه' : '/ month'}
-            </span>
+            {/* The monthly figure and its unit can wrap as a unit on a 320px phone; the
+                six-month total drops to its own line instead of squeezing this one. */}
+            <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 6 }}>
+              <span style={{ fontSize: 22, fontWeight: 900, color: tier.color }}>
+                {formatToman(planPrice.monthlyEquivalent, isFa)}
+              </span>
+              <span className="muted small" style={{ fontSize: 11 }}>
+                {isFa ? '/ ماهانه' : '/ month'}
+              </span>
+            </div>
 
             {selectedCycle === 'halfYear' && (
-              <span
+              <div
                 className="muted small"
                 style={{
-                  marginInlineStart: 'auto',
+                  marginTop: 2,
                   fontSize: 11,
                   fontWeight: 600,
                 }}
               >
                 {isFa
-                  ? `(کل ۶ ماه: ${formatToman(planPrice.total, isFa)})`
-                  : `(Total: ${formatToman(planPrice.total, false)})`}
-              </span>
+                  ? `کل ۶ ماه: ${formatToman(planPrice.total, isFa)}`
+                  : `Total: ${formatToman(planPrice.total, false)}`}
+              </div>
             )}
           </>
         )}

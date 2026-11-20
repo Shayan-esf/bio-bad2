@@ -12,11 +12,11 @@ export default function CoachProfileSettingsHeader({
   careerTimeline = [],
 }) {
   const tabs = [
+    { id: 'profile', label: 'مشخصات و گالری', icon: 'personCircle' },
     { id: 'packages', label: 'پکیج‌ها', icon: 'tag', count: packages.length },
     { id: 'honors', label: 'افتخارات', icon: 'trophy', count: honors.length },
     { id: 'case-studies', label: 'کیس‌استادی‌ها', icon: 'sparkles', count: caseStudies.length },
     { id: 'career', label: 'سوابق باشگاه‌ها', icon: 'briefcase', count: careerTimeline.length },
-    { id: 'profile', label: 'مشخصات و گالری', icon: 'personCircle' },
     { id: 'socials', label: 'شبکه‌های ارتباطی', icon: 'link' },
     { id: 'history', label: 'تاریخچه', icon: 'clock' },
   ]

@@ -118,12 +118,12 @@ export default function ReadinessShareDialog({
       ctx.direction = isFa ? 'rtl' : 'ltr'
       ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#D1FAE5' : '#064E3B'
-      ctx.font = `900 ${16 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       const headerTitle = isFa ? 'بیوپاد • باتری آمادگی و زیست‌انرژی' : 'BioPad • CNS Battery & Readiness'
       ctx.fillText(headerTitle, isFa ? width - 26 * scale : 26 * scale, 40 * scale)
 
       ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-      ctx.font = `500 ${11 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `500 ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       ctx.fillText(dateFormatted, isFa ? width - 26 * scale : 26 * scale, 58 * scale)
 
       // Pill
@@ -142,7 +142,7 @@ export default function ReadinessShareDialog({
       ctx.stroke()
 
       ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-      ctx.font = `bold ${10.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `bold ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       ctx.fillText(`${fmtNum(score)}% ⚡`, pillX + pillW / 2, pillY + 16.5 * scale)
 
       // Hero Bio-Battery Box
@@ -161,16 +161,16 @@ export default function ReadinessShareDialog({
       ctx.direction = isFa ? 'rtl' : 'ltr'
       ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-      ctx.font = `bold ${11 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       const recoveryTitle = isFa ? 'پتانسیل ریکاوری و توان عضلانی-عصبی' : 'Neuromuscular Recovery Potential'
       ctx.fillText(recoveryTitle, isFa ? width - 42 * scale : heroX + 16 * scale, heroY + 28 * scale)
 
       ctx.fillStyle = isDark ? '#FFFFFF' : '#0F172A'
-      ctx.font = `900 ${36 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `900 ${36 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       ctx.fillText(`${fmtNum(score)}%`, isFa ? width - 42 * scale : heroX + 16 * scale, heroY + 68 * scale)
 
       ctx.fillStyle = isDark ? '#34D399' : '#059669'
-      ctx.font = `bold ${13 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `bold ${13 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       ctx.fillText(displayLabel, isFa ? width - 150 * scale : heroX + 130 * scale, heroY + 65 * scale)
 
       // 4-Segment 3D battery glyph
@@ -211,7 +211,7 @@ export default function ReadinessShareDialog({
       ctx.direction = isFa ? 'rtl' : 'ltr'
       ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
-      ctx.font = `500 ${10 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `500 ${10 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       const shortPrescription = prescription.length > 55 ? `${prescription.slice(0, 52)}...` : prescription
       ctx.fillText(`✦ ${shortPrescription}`, isFa ? width - 42 * scale : heroX + 16 * scale, heroY + 92 * scale)
 
@@ -226,7 +226,7 @@ export default function ReadinessShareDialog({
       ctx.stroke()
 
       ctx.fillStyle = isDark ? '#D1FAE5' : '#064E3B'
-      ctx.font = `bold ${11 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       const pillarSectionTitle = isFa ? 'توازن سه‌گانه ارکان آمادگی (Tri-Pillar Balance)' : 'Tri-Pillar Biological Equilibrium'
       ctx.fillText(pillarSectionTitle, isFa ? width - 40 * scale : heroX + 16 * scale, pillarY + 22 * scale)
 
@@ -238,13 +238,13 @@ export default function ReadinessShareDialog({
         ctx.direction = isFa ? 'rtl' : 'ltr'
         ctx.textAlign = isFa ? 'right' : 'left'
         ctx.fillStyle = isDark ? '#A7F3D0' : '#064E3B'
-        ctx.font = `bold ${10 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+        ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
         ctx.fillText(name, isFa ? width - barX - 10 * scale : barX + 10 * scale, y + 10 * scale)
 
         ctx.direction = isFa ? 'ltr' : 'rtl'
         ctx.textAlign = isFa ? 'right' : 'left'
         ctx.fillStyle = isDark ? '#6EE7B7' : '#059669'
-        ctx.font = `500 ${8.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+        ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
         ctx.fillText(desc, isFa ? barX + 80 * scale : width - barX - 80 * scale, y + 10 * scale)
 
         const trackY = y + 14 * scale
@@ -281,15 +281,15 @@ export default function ReadinessShareDialog({
         ctx.direction = isFa ? 'rtl' : 'ltr'
         ctx.textAlign = 'center'
         ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
-        ctx.font = `bold ${9.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+        ctx.font = `bold ${9.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
         ctx.fillText(tileLabel, x + tileW / 2, tilesY + 20 * scale)
 
         ctx.fillStyle = accentColor
-        ctx.font = `900 ${14 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+        ctx.font = `900 ${14 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
         ctx.fillText(val, x + tileW / 2, tilesY + 42 * scale)
 
         ctx.fillStyle = isDark ? '#94A3B8' : '#64748B'
-        ctx.font = `500 ${8.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+        ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
         ctx.fillText(sublabel, x + tileW / 2, tilesY + 58 * scale)
       }
 
@@ -307,14 +307,14 @@ export default function ReadinessShareDialog({
       ctx.direction = isFa ? 'rtl' : 'ltr'
       ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#6EE7B7' : '#059669'
-      ctx.font = `bold ${8.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `bold ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       const footerTag = isFa ? 'سنجش ۳ بعدی توان زیستی • BIOPAD' : '3D Bio-Energy Assessment • BIOPAD'
       ctx.fillText(footerTag, isFa ? width - 26 * scale : 26 * scale, height - 18 * scale)
 
       ctx.direction = isFa ? 'ltr' : 'rtl'
       ctx.textAlign = isFa ? 'left' : 'right'
       ctx.fillStyle = isDark ? '#34D399' : '#047857'
-      ctx.font = `900 ${8.5 * scale}px "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+      ctx.font = `900 ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
       ctx.fillText('BIOPAD HEALTH LAB', isFa ? 26 * scale : width - 26 * scale, height - 18 * scale)
 
       ctx.restore()

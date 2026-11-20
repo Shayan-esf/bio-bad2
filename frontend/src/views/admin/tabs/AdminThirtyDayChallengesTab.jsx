@@ -319,6 +319,12 @@ export default function AdminThirtyDayChallengesTab() {
                           {submission.level}
                         </span>
                       )}
+                      {submission.program?.days?.length > 0 && (
+                        <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 10.5, fontWeight: 700, background: 'rgba(245, 158, 11, 0.14)', color: '#b45309' }}>
+                          برنامه: {toPersianDigits(submission.program.days.length)} روز •{' '}
+                          {toPersianDigits(submission.program.days.reduce((sum, day) => sum + (day.exercises?.length || 0), 0))} حرکت
+                        </span>
+                      )}
                     </div>
 
                     <textarea

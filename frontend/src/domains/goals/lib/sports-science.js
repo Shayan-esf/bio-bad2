@@ -89,10 +89,16 @@ export function getStrength1RMRating(exerciseKey, target1RMKg, bodyweightKg, gen
 
   // Standard multi-tier thresholds for 1RM / BW
   const thresholds = {
-    bench_press: isFemale ? [0.5, 0.75, 1.0, 1.3] : [0.8, 1.1, 1.4, 1.8],
+    bench_press: isFemale ? [0.5, 0.75, 1.0, 1.3] : [0.75, 1.0, 1.3, 1.7],
     squat: isFemale ? [0.8, 1.1, 1.4, 1.8] : [1.1, 1.4, 1.8, 2.3],
     deadlift: isFemale ? [1.0, 1.3, 1.7, 2.2] : [1.3, 1.7, 2.2, 2.8],
-    overhead_press: isFemale ? [0.35, 0.5, 0.7, 0.9] : [0.55, 0.75, 0.95, 1.25],
+    overhead_press: isFemale ? [0.35, 0.5, 0.7, 0.9] : [0.5, 0.7, 0.9, 1.2],
+    barbell_row: isFemale ? [0.45, 0.65, 0.9, 1.15] : [0.65, 0.85, 1.15, 1.45],
+    pull_up: isFemale ? [0.1, 0.25, 0.45, 0.7] : [0.2, 0.4, 0.65, 0.95],
+    leg_press: isFemale ? [1.5, 2.2, 3.0, 4.0] : [2.0, 2.8, 3.8, 5.0],
+    hip_thrust: isFemale ? [1.2, 1.8, 2.4, 3.2] : [1.4, 2.0, 2.7, 3.5],
+    bicep_curl: isFemale ? [0.2, 0.32, 0.45, 0.6] : [0.3, 0.45, 0.65, 0.85],
+    dips: isFemale ? [0.1, 0.25, 0.45, 0.65] : [0.2, 0.4, 0.65, 0.95],
   }
 
   const t = thresholds[exerciseKey] || [0.8, 1.1, 1.4, 1.8]

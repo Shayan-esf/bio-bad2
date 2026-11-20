@@ -141,6 +141,10 @@ export function SettingsAccountPage({
           syncProfileFields({ photoUrl }, update)
           toast(lang === 'fa' ? 'تصویر شخصی ذخیره شد' : 'Custom photo saved')
         }}
+        onRemovePhoto={() => {
+          syncProfileFields({ photoUrl: '' }, update)
+          toast(lang === 'fa' ? 'تصویر شخصی حذف شد' : 'Custom photo removed')
+        }}
         close={close}
       />
     ))

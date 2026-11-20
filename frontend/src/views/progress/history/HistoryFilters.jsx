@@ -41,56 +41,56 @@ export default function HistoryFilters({
                 </div>
 
                 {/* Overload Dimension Quick Filter Chips */}
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                <div className="flex flex-wrap gap-1.5 py-0.5">
                   <button
                     type="button"
                     onClick={() => setProgressionType('all')}
-                    className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       progressionType === 'all'
                         ? 'bg-black text-white dark:bg-white dark:text-black font-extrabold shadow-xs border-0'
                         : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 font-medium'
                     }`}
                   >
-                    {isFa ? `همه حرکات (${toPersianDigits(exerciseRecords.length)})` : `All (${exerciseRecords.length})`}
+                    {isFa ? `همه (${toPersianDigits(exerciseRecords.length)})` : `All (${exerciseRecords.length})`}
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setProgressionType('weight')}
-                    className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                       progressionType === 'weight'
                         ? 'bg-emerald-600 text-white font-extrabold shadow-xs border-0'
                         : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-bold'
                     }`}
                   >
-                    <Icon name="arrowUp" style={{ fontSize: 11 }} />
-                    <span>{isFa ? `افزایش وزنه (${toPersianDigits(weightGainsCount)})` : `Weight Gains (${weightGainsCount})`}</span>
+                    <Icon name="arrowUp" style={{ fontSize: 10 }} />
+                    <span>{isFa ? `وزنه (${toPersianDigits(weightGainsCount)})` : `Weight (${weightGainsCount})`}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setProgressionType('volume')}
-                    className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                       progressionType === 'volume'
                         ? 'bg-blue-600 text-white font-extrabold shadow-xs border-0'
                         : 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 font-bold'
                     }`}
                   >
-                    <Icon name="flame" style={{ fontSize: 11 }} />
-                    <span>{isFa ? `افزایش ست/تکرار (${toPersianDigits(volumeGainsCount)})` : `Sets/Reps Gains (${volumeGainsCount})`}</span>
+                    <Icon name="flame" style={{ fontSize: 10 }} />
+                    <span>{isFa ? `ست/تکرار (${toPersianDigits(volumeGainsCount)})` : `Vol (${volumeGainsCount})`}</span>
                   </button>
 
                   {maintainedCount > 0 && (
                     <button
                       type="button"
                       onClick={() => setProgressionType('maintained')}
-                      className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         progressionType === 'maintained'
                           ? 'bg-[var(--surface-3)] text-[var(--label)] font-extrabold shadow-xs border border-black/10'
                           : 'bg-[var(--surface-2)] text-[var(--label-3)] border border-black/5 dark:border-white/5 font-medium'
                       }`}
                     >
-                      <span>{isFa ? `تثبیت‌شده (${toPersianDigits(maintainedCount)})` : `Maintained (${maintainedCount})`}</span>
+                      {isFa ? `تثبیت (${toPersianDigits(maintainedCount)})` : `Maintained (${maintainedCount})`}
                     </button>
                   )}
                 </div>

@@ -8,11 +8,12 @@ import {
   Section,
 } from '@domains/coaching/features/profile/CoachProfileSections.jsx'
 
-export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 185, capacity, capacityFull, freeSeats, usedPct, stats, gallery, coach, certificates, category, services = [] }) {
+export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 0, capacity, capacityFull, freeSeats, usedPct, stats, gallery, coach, certificates, category, services = [] }) {
   const [servicesExpanded, setServicesExpanded] = useState(false)
   const INITIAL_SERVICES_LIMIT = 3
   const hasMoreServices = services.length > INITIAL_SERVICES_LIMIT
   const visibleServices = servicesExpanded || !hasMoreServices ? services : services.slice(0, INITIAL_SERVICES_LIMIT)
+  const hasRemote = Number(onlineTrainees) > 0
 
   return <>
         {/* Remote & Virtual Trainees Spotlight & Capacity */}
@@ -21,30 +22,40 @@ export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 185, 
             <div className="flex items-start justify-between gap-2.5">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                  <Icon name="sparkles" size={13} className="shrink-0" />
-                  <span>{isFa ? 'استفاده از خدمات غیرحضوری و مربی مجازی' : 'Remote & Virtual Coaching Trainees'}</span>
+                  <Icon name={hasRemote ? 'sparkles' : 'users'} size={13} className="shrink-0" />
+                  <span>
+                    {hasRemote
+                      ? (isFa ? 'استفاده از خدمات غیرحضوری و مربی مجازی' : 'Remote & Virtual Coaching Trainees')
+                      : (isFa ? 'ظرفیت پذیرش مربیگری اختصاصی' : 'Dedicated coaching intake')}
+                  </span>
                 </div>
                 <div className="mt-1 flex items-baseline gap-1.5">
                   <span className="text-2xl sm:text-3xl font-black text-[var(--label)] tabular-nums">
-                    +{toPersianDigits(onlineTrainees)}
+                    {hasRemote ? `+${toPersianDigits(onlineTrainees)}` : toPersianDigits(capacity)}
                   </span>
                   <span className="text-[11px] sm:text-xs font-bold text-[var(--label-3)]">
-                    {isFa ? 'ورزشکار فعال در پلتفرم' : 'active athletes'}
+                    {hasRemote
+                      ? (isFa ? 'ورزشکار فعال در پلتفرم' : 'active athletes')
+                      : (isFa ? 'نفر ظرفیت پذیرش' : 'seats available in total')}
                   </span>
                 </div>
               </div>
 
-              <span className="shrink-0 text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 inline-flex items-center gap-1">
-                <Icon name="checkCircle" size={11} />
-                {isFa ? 'مربی مجازی فعال' : 'AI Coach Ready'}
-              </span>
+              {hasRemote && (
+                <span className="shrink-0 text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 inline-flex items-center gap-1">
+                  <Icon name="checkCircle" size={11} />
+                  {isFa ? 'مربی مجازی فعال' : 'AI Coach Ready'}
+                </span>
+              )}
             </div>
 
-            <p className="mt-1.5 text-[11px] sm:text-xs text-[var(--label-2)] leading-relaxed m-0 font-medium">
-              {isFa
-                ? 'ورزشکارانی که از طراحی برنامه آنلاین، پایش هوشمند بیومتریک و همراهی مربی مجازی بیوپاد با متد اختصاصی این استاد استفاده کرده‌اند.'
-                : 'Athletes trained through remote customized programming, biometric sync, and AI virtual coaching.'}
-            </p>
+            {hasRemote && (
+              <p className="mt-1.5 text-[11px] sm:text-xs text-[var(--label-2)] leading-relaxed m-0 font-medium">
+                {isFa
+                  ? 'ورزشکارانی که از طراحی برنامه آنلاین، پایش هوشمند بیومتریک و همراهی مربی مجازی بیوپاد با متد اختصاصی این استاد استفاده کرده‌اند.'
+                  : 'Athletes trained through remote customized programming, biometric sync, and AI virtual coaching.'}
+              </p>
+            )}
 
             {/* Dedicated Remote Intake progress bar */}
             <div className="mt-3 pt-2.5 border-t border-[var(--sep)]/70">
@@ -73,6 +84,7 @@ export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 185, 
             </div>
           </div>
 
+          {stats.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-[var(--sep)] bg-[var(--surface-2)]/40">
             {stats.map((stat, index) => (
               <div
@@ -91,6 +103,7 @@ export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 185, 
               </div>
             ))}
           </div>
+          )}
         </div>
 
         {/* Bento gallery — the coach's own portrait leads the grid */}

@@ -32,8 +32,8 @@ export default function CoachProfileSettingsModal({
 }) {
   if (!isOpen || !coach) return null
 
-  // Active Tab: 'packages' | 'honors' | 'profile' | 'history'
-  const [activeTab, setActiveTab] = useState('packages')
+  // Active Tab: 'profile' | 'packages' | 'honors' | 'history'
+  const [activeTab, setActiveTab] = useState('profile')
 
   // Pending Request Tracking
   const [pendingRequest, setPendingRequest] = useState(null)
@@ -50,6 +50,11 @@ export default function CoachProfileSettingsModal({
 
   // Profile Fields
   const [photoUrl, setPhotoUrl] = useState(coach.photoUrl || coach.avatarUrl || '')
+  const [cardPhotoUrl, setCardPhotoUrl] = useState(coach.cardPhotoUrl || '')
+  const [experienceYears, setExperienceYears] = useState(coach.experienceYears ?? '')
+  const [classesCount, setClassesCount] = useState(coach.classesCount ?? '')
+  const [onlineTrainees, setOnlineTrainees] = useState(coach.onlineTrainees ?? '')
+  const [virtualUsersCount, setVirtualUsersCount] = useState(coach.virtualUsersCount ?? '')
   const [bio, setBio] = useState(coach.bio || '')
   const [aboutStructured, setAboutStructured] = useState(() => coach.aboutStructured || null)
   const [specialty, setSpecialty] = useState(coach.specialty || '')
@@ -64,7 +69,9 @@ export default function CoachProfileSettingsModal({
   const [telegram, setTelegram] = useState(coach.telegram || '')
   const [whatsapp, setWhatsapp] = useState(coach.whatsapp || '')
   const [bale, setBale] = useState(coach.bale || '')
-  const [showInDedicatedSheet, setShowInDedicatedSheet] = useState(coach.showInDedicatedSheet !== false)
+  const [showInDedicatedSheet, setShowInDedicatedSheet] = useState(
+    coach.showInDedicatedSheet !== false || Boolean(coach.isNewDraft)
+  )
 
   // Honors & Achievements State
   const [honors, setHonors] = useState(() => Array.isArray(coach.honors) ? coach.honors : [])
@@ -591,6 +598,11 @@ export default function CoachProfileSettingsModal({
         email: email.trim(),
         tiktok: tiktok.trim(),
         photoUrl: photoUrl.trim(),
+        cardPhotoUrl: cardPhotoUrl.trim(),
+        experienceYears: experienceYears === '' ? undefined : Number(experienceYears) || 0,
+        classesCount: classesCount === '' ? undefined : Number(classesCount) || 0,
+        onlineTrainees: onlineTrainees === '' ? undefined : Number(onlineTrainees) || 0,
+        virtualUsersCount: virtualUsersCount === '' ? undefined : Number(virtualUsersCount) || 0,
         bio: bio.trim(),
         aboutStructured: aboutStructured || undefined,
         specialty: specialty.trim(),
@@ -641,6 +653,11 @@ export default function CoachProfileSettingsModal({
           bio: bio.trim(),
           specialty: specialty.trim(),
           photoUrl: photoUrl.trim(),
+          cardPhotoUrl: cardPhotoUrl.trim(),
+          experienceYears: experienceYears === '' ? coach.experienceYears : Number(experienceYears) || 0,
+          classesCount: classesCount === '' ? coach.classesCount : Number(classesCount) || 0,
+          onlineTrainees: onlineTrainees === '' ? coach.onlineTrainees : Number(onlineTrainees) || 0,
+          virtualUsersCount: virtualUsersCount === '' ? coach.virtualUsersCount : Number(virtualUsersCount) || 0,
           hasPendingUpdate: true,
         }
         onCoachUpdated?.(updatedCoach)
@@ -820,37 +837,47 @@ export default function CoachProfileSettingsModal({
             aboutStructured={aboutStructured}
             bale={bale}
             bio={bio}
+            cardPhotoUrl={cardPhotoUrl}
             category={category}
             certificatesPreview={certificatesPreview}
             certificatesText={certificatesText}
+            classesCount={classesCount}
+            experienceYears={experienceYears}
             galleryPreview={galleryPreview}
             galleryText={galleryText}
             instagram={instagram}
             location={location}
             maxCapacity={maxCapacity}
             name={name}
+            onlineTrainees={onlineTrainees}
             photoUrl={photoUrl}
             servicesText={servicesText}
             setAboutStructured={setAboutStructured}
             setBale={setBale}
             setBio={setBio}
+            setCardPhotoUrl={setCardPhotoUrl}
             setCategory={setCategory}
             setCertificatesText={setCertificatesText}
+            setClassesCount={setClassesCount}
+            setExperienceYears={setExperienceYears}
             setGalleryText={setGalleryText}
             setInstagram={setInstagram}
             setLocation={setLocation}
             setMaxCapacity={setMaxCapacity}
             setName={setName}
+            setOnlineTrainees={setOnlineTrainees}
             setPhotoUrl={setPhotoUrl}
             setServicesText={setServicesText}
             setShowInDedicatedSheet={setShowInDedicatedSheet}
             setSpecialty={setSpecialty}
             setTelegram={setTelegram}
+            setVirtualUsersCount={setVirtualUsersCount}
             setWhatsapp={setWhatsapp}
             showInDedicatedSheet={showInDedicatedSheet}
             specialty={specialty}
             telegram={telegram}
             toast={toast}
+            virtualUsersCount={virtualUsersCount}
             whatsapp={whatsapp}
           />
         )}

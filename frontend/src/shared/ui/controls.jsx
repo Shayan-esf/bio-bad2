@@ -326,7 +326,7 @@ export function Row({ icon, iconTint, title, subtitle, value, accessory = 'none'
       </span>
       {children}
       {value != null && <span className="lrow-v">{value}</span>}
-      {accessory === 'chevron' && <Icon name="chevronRight" className="lrow-c" />}
+      {accessory === 'chevron' && <Icon name="chevronLeft" className="lrow-c" />}
       {accessory === 'check' && <Icon name="check" className="lrow-k" />}
     </Tag>
   )

@@ -59,12 +59,18 @@ function SessionRow({ session, index, accent, onPlay, onLocked, openId, setOpenI
                   {formatDuration(session.durationSec)}
                 </span>
               )}
+              {(session.hasAttachment || session.attachmentUrl) && (
+                <span className="inline-flex items-center gap-0.5 text-blue-500 font-bold">
+                  <Icon name="fileText" size={10} />
+                  <span>فایل ضمیمه</span>
+                </span>
+              )}
               {session.locked && <span className="text-[var(--label-2)]">عدم دسترسی</span>}
             </span>
           </span>
         </button>
 
-        {session.description && (
+        {(session.description || session.attachmentUrl) && (
           <button
             type="button"
             onClick={() => setOpenId(expanded ? '' : session.id)}
@@ -77,10 +83,34 @@ function SessionRow({ session, index, accent, onPlay, onLocked, openId, setOpenI
         )}
       </div>
 
-      {expanded && session.description && (
-        <p className="m-0 border-t border-[var(--border)] px-3 py-2.5 text-[10.5px] font-bold leading-relaxed text-[var(--label-2)]">
-          {session.description}
-        </p>
+      {expanded && (session.description || session.attachmentUrl) && (
+        <div className="border-t border-[var(--border)] px-3 py-2.5 space-y-2">
+          {session.description && (
+            <p className="m-0 text-[10.5px] font-bold leading-relaxed text-[var(--label-2)]">
+              {session.description}
+            </p>
+          )}
+          {session.attachmentUrl && (
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--surface-3)] p-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Icon name="fileText" size={12} className="text-blue-500 shrink-0" />
+                <span className="truncate text-[10.5px] font-bold text-[var(--label)]">
+                  {session.attachmentTitle || 'فایل ضمیمه'}
+                </span>
+              </div>
+              <a
+                href={session.attachmentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+                className="flex shrink-0 items-center gap-1 rounded-md bg-blue-500 px-2 py-1 text-[9.5px] font-black text-white"
+              >
+                <Icon name="download" size={10} />
+                <span>دانلود</span>
+              </a>
+            </div>
+          )}
+        </div>
       )}
     </li>
   )

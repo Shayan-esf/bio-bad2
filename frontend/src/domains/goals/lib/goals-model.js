@@ -478,10 +478,11 @@ export function buildSyncedGoals(prevS, partialGoals) {
     performance: {
       ...existingGoals.performance,
       ...(partialGoals.performance || {}),
-      target1RM: {
-        ...(existingGoals.performance?.target1RM || {}),
-        ...(partialGoals.performance?.target1RM || {}),
-      },
+      // The editor sends the complete list, so it replaces the stored one — otherwise a
+      // lift the user deleted would come back on every save through the spread above.
+      target1RM: partialGoals.performance?.target1RM
+        ? { ...partialGoals.performance.target1RM }
+        : { ...(existingGoals.performance?.target1RM || {}) },
       weeklyTargetSetsPerMuscle: {
         ...(existingGoals.performance?.weeklyTargetSetsPerMuscle || {}),
         ...(partialGoals.performance?.weeklyTargetSetsPerMuscle || {}),

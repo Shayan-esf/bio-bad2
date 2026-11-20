@@ -1,7 +1,7 @@
 import { FORMAT_BY_ID, getShareTheme, normalizeShareCard } from './share-card-model.js'
 import { loadImage } from './ugc-store.js'
 
-const FONT = 'Vazirmatn, IRANYekanXFaNum, sans-serif'
+const FONT = 'IRANYekanXFaNum, IRANYekanX, sans-serif'
 const DESIGN_W = 1080
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n))

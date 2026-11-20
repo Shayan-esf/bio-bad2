@@ -46,6 +46,15 @@ describe('sports-science tests', () => {
     // 0kg -> unranked
     const unranked = getStrength1RMRating('squat', 0, 75, 'male')
     expect(unranked.tier).toBe('unranked')
+
+    // extended lifts: barbell_row, leg_press, custom fallback
+    const row = getStrength1RMRating('barbell_row', 90, 75, 'male')
+    expect(row.ratio).toBe(1.2)
+    expect(row.tier).toBe('advanced')
+
+    const custom = getStrength1RMRating('custom_curl', 50, 75, 'male')
+    expect(custom.ratio).toBe(0.67)
+    expect(custom.tier).toBe('beginner')
   })
 
   it('classifies body fat percentage according to ACSM norms', () => {

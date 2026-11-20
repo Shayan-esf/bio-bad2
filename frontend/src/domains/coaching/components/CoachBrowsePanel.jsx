@@ -4,6 +4,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { api } from '@shared/api/api.js'
 import { profileOf, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 import { formatToman } from '@domains/coaching/lib/format.js'
 import { suggestCoach } from '@domains/coaching/lib/coach-match.js'
 import SuggestedCoachCard from './SuggestedCoachCard.jsx'
@@ -52,7 +53,8 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
           return {
             ...def,
             ...c,
-            photoUrl: c.photoUrl || def?.photoUrl || '',
+            photoUrl: c.photoUrl || '',
+            cardPhotoUrl: c.cardPhotoUrl || '',
             category: c.category || def?.category || 'crossfit',
             sessionPrice: c.sessionPrice || def?.sessionPrice || 350000,
             monthlyPackagePrice: c.monthlyPackagePrice || def?.monthlyPackagePrice || 1200000,
@@ -504,14 +506,21 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
 
                 {/* Cover — full-bleed, dissolving into the card body */}
                 <div className="relative h-48">
-                  {coach.photoUrl ? (
+                  {(coach.cardPhotoUrl || coach.photoUrl) ? (
                     <img
-                      src={coach.photoUrl}
+                      src={coach.cardPhotoUrl || coach.photoUrl}
                       alt={coach.name}
                       className="absolute inset-0 w-full h-full object-cover object-[center_18%] transition-transform duration-700 hover:scale-[1.06]"
                       style={PHOTO_FADE}
                       loading="lazy"
                     />
+                  ) : coach.avatarId ? (
+                    <div
+                      className="absolute inset-0 bg-gradient-to-br from-amber-600 via-orange-700 to-stone-900 flex items-center justify-center"
+                      style={PHOTO_FADE}
+                    >
+                      <CharacterAvatar id={coach.avatarId} size={70} ring={false} />
+                    </div>
                   ) : (
                     <div
                       className="absolute inset-0 bg-gradient-to-br from-amber-600 via-orange-700 to-stone-900 flex items-center justify-center text-white/20"

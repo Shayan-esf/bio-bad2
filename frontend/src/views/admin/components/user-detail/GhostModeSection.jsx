@@ -33,28 +33,32 @@ export default function GhostModeSection({
             value={ghostReason}
             onChange={e => setGhostReasonState(e.target.value)}
             placeholder="مثال: بررسی باگ ثبت ست‌ها در تمرین..."
-            style={{ width: '100%', padding: '7px 10px', borderRadius: 8, border: '1px solid var(--sep)', background: 'var(--surface)', fontSize: 12 }}
+            style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid var(--sep)', background: 'var(--surface)', fontSize: 16, minHeight: 48, color: 'var(--label)' }}
           />
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {['بررسی باگ کاربر', 'تست برنامه تمرینی', 'مشکل در سینک', 'پشتیبانی فنی'].map(r => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setGhostReasonState(r)}
-                style={{ fontSize: 10, padding: '2px 8px', borderRadius: 6, border: '1px solid var(--sep)', background: 'var(--surface)', cursor: 'pointer', color: 'var(--label-2)' }}
-              >
-                {r}
-              </button>
-            ))}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {['بررسی باگ کاربر', 'تست برنامه تمرینی', 'مشکل در سینک', 'پشتیبانی فنی'].map(r => {
+              const picked = ghostReason === r
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setGhostReasonState(r)}
+                  aria-pressed={picked}
+                  style={{ minHeight: 44, fontSize: 12.5, fontWeight: picked ? 800 : 600, padding: '9px 13px', borderRadius: 10, border: `1px solid ${picked ? '#8b5cf6' : 'var(--sep)'}`, background: picked ? 'color-mix(in srgb, #8b5cf6 16%, var(--surface))' : 'var(--surface)', cursor: 'pointer', color: picked ? '#8b5cf6' : 'var(--label-2)' }}
+                >
+                  {r}
+                </button>
+              )
+            })}
           </div>
 
-          <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+          <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn primary"
               disabled={ghosting}
               onClick={handleStartGhostMode}
-              style={{ flex: 1, fontSize: 12, background: '#8b5cf6', borderColor: '#8b5cf6', padding: '7px 14px' }}
+              style={{ flex: '2 1 170px', minHeight: 48, fontSize: 14, background: '#8b5cf6', borderColor: '#8b5cf6', padding: '12px 16px' }}
             >
               {ghosting ? 'درحال ورود...' : 'تایید و ورود به عنوان کاربر'}
             </button>
@@ -62,7 +66,7 @@ export default function GhostModeSection({
               type="button"
               className="btn"
               onClick={() => setShowGhostSheet(false)}
-              style={{ fontSize: 12, padding: '7px 12px' }}
+              style={{ flex: '1 1 100px', minHeight: 48, fontSize: 14, padding: '12px 14px' }}
             >
               انصراف
             </button>
@@ -73,7 +77,7 @@ export default function GhostModeSection({
           type="button"
           className="btn"
           onClick={() => setShowGhostSheet(true)}
-          style={{ width: '100%', fontSize: 12, fontWeight: 700, border: '1px solid color-mix(in srgb, #8b5cf6 40%, var(--sep))', color: '#8b5cf6' }}
+          style={{ width: '100%', minHeight: 48, fontSize: 14, fontWeight: 700, border: '1px solid color-mix(in srgb, #8b5cf6 40%, var(--sep))', color: '#8b5cf6' }}
         >
           ورود به عنوان این کاربر (فقط‌خواندنی)
         </button>

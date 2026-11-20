@@ -1,6 +1,7 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 import { isPlanExpired, isPlanExpiring, sessionQuotaOf } from './traineeListFilters.js'
 
 const dash = value => (value == null ? '—' : toPersianDigits(value))
@@ -27,23 +28,37 @@ export default function AdminTraineeRow({ trainee: t, onEdit, onCompare, onOpenD
       {/* Trainee Info */}
       <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              background: 'linear-gradient(135deg, var(--surface-3), var(--surface-2))',
-              border: '1px solid var(--sep)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 800,
-              fontSize: 13,
-              color: 'var(--label)',
-            }}
-          >
-            {t.initials || (t.name || 'شا').slice(0, 2)}
-          </div>
+          {(() => {
+            const photo = t.photoUrl || t.avatarUrl || t.photo || (typeof t.avatar === 'string' && (t.avatar.startsWith('data:') || t.avatar.includes('/') || t.avatar.startsWith('http')) ? t.avatar : null)
+            const avatarId = t.avatarId || (!photo && typeof t.avatar === 'string' && !t.avatar.includes('/') ? t.avatar : null)
+            return (
+              <div
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 10,
+                  background: 'linear-gradient(135deg, var(--surface-3), var(--surface-2))',
+                  border: '1px solid var(--sep)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 800,
+                  fontSize: 13,
+                  color: 'var(--label)',
+                  overflow: 'hidden',
+                  flexShrink: 0,
+                }}
+              >
+                {photo ? (
+                  <img src={photo} alt={t.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : avatarId ? (
+                  <CharacterAvatar id={avatarId} size={38} ring={false} />
+                ) : (
+                  t.initials || (t.name || 'شا').slice(0, 2)
+                )}
+              </div>
+            )
+          })()}
           <div>
             <div style={{ fontWeight: 800, fontSize: 13, color: 'var(--label)' }}>
               {t.name}

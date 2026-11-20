@@ -6,7 +6,8 @@ import {
   loadCheckinStore,
   addCheckin,
   reviewCheckin,
-  saveDirective
+  saveDirective,
+  saveSolarProgram
 } from './store.js';
 import { log } from '../../kernel/log.js';
 
@@ -27,6 +28,7 @@ export function checkinRoutes({ json, readBody, readSession }) {
           ok: true,
           checkins: doc.checkins || [],
           directive: doc.directive || null,
+          solarProgram: doc.solarProgram || null,
           updatedAt: doc.updatedAt
         });
       } catch (err) {
@@ -104,6 +106,35 @@ export function checkinRoutes({ json, readBody, readSession }) {
       } catch (err) {
         log.error('[checkin-routes] POST directive error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error saving directive' });
+      }
+    },
+
+    // POST /api/checkins/solar-program: Coach assigns a solarium & lotion programme to a trainee
+    'POST /api/checkins/solar-program': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const body = await readBody(req);
+        if (!body || !body.targetUserId) {
+          return json(res, 400, { ok: false, error: 'targetUserId required' });
+        }
+
+        const result = saveSolarProgram(String(body.targetUserId), {
+          sessionsPerWeek: body.sessionsPerWeek,
+          minutesPerSession: body.minutesPerSession,
+          uvMax: body.uvMax,
+          lotionSpf: body.lotionSpf,
+          packageId: body.packageId,
+          prices: body.prices,
+          note: body.note || '',
+          coachName: body.coachName || user.name || 'مربی',
+          coachId: user.id
+        });
+        return json(res, 200, result);
+      } catch (err) {
+        log.error('[checkin-routes] POST solar-program error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error saving solar programme' });
       }
     }
   };

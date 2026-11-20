@@ -13,7 +13,7 @@ export function drawHydrationCardDetails(ctx, { width, scale, isDark, heroX, her
 
   // Header inside reservoir
   ctx.fillStyle = isDark ? '#E0F2FE' : '#0369A1'
-  ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+  ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
   ctx.fillText('مخزن دینامیک توازن سیالات و الکترولیت', width - 40 * scale, resY + 22 * scale)
 
   // Draw the wave fluid reservoir
@@ -71,7 +71,7 @@ export function drawHydrationCardDetails(ctx, { width, scale, isDark, heroX, her
   ctx.direction = 'rtl'
   ctx.textAlign = 'center'
   ctx.fillStyle = '#FFFFFF'
-  ctx.font = `900 ${16 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+  ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
   ctx.fillText(`${toPersianDigits(clampedPct)}٪ پرشدگی مخزن سلولی`, tankX + tankW / 2, tankY + tankH / 2 + 5 * scale)
 
   // 3 Biometric Tiles
@@ -91,15 +91,15 @@ export function drawHydrationCardDetails(ctx, { width, scale, isDark, heroX, her
     ctx.direction = 'rtl'
     ctx.textAlign = 'center'
     ctx.fillStyle = isDark ? '#7DD3FC' : '#0284C7'
-    ctx.font = `bold ${9.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${9.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(label, x + tileW / 2, tilesY + 20 * scale)
 
     ctx.fillStyle = accentColor
-    ctx.font = `900 ${15 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${15 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(val, x + tileW / 2, tilesY + 42 * scale)
 
     ctx.fillStyle = isDark ? '#94A3B8' : '#64748B'
-    ctx.font = `500 ${8.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(sublabel, x + tileW / 2, tilesY + 58 * scale)
   }
 

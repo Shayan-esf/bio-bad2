@@ -3,7 +3,7 @@
 
 /* The banner editor manages one slider per page. The plan page keeps its original
    db.planBanners document; every other placement lives under db.pageBanners[placement]. */
-const BANNER_PLACEMENTS = new Set(['plan', 'coaches', 'catalog']);
+const BANNER_PLACEMENTS = new Set(['plan', 'coaches', 'catalog', 'diet']);
 
 function bannerPlacement(value) {
   return BANNER_PLACEMENTS.has(value) ? value : 'plan';
@@ -341,6 +341,15 @@ export function adminContentRoutes({
         })) : [],
         updatedAt: new Date().toISOString(),
       };
+      // Only the diet placement gates on the viewer's diet state. A page that sends no audience
+      // stores none, so its slider is never hidden for anybody.
+      if (body.audience && typeof body.audience === 'object') {
+        banners.audience = {
+          noPlan: body.audience.noPlan !== false,
+          hasPlan: body.audience.hasPlan !== false,
+          coachPrescribed: body.audience.coachPrescribed !== false,
+        };
+      }
       if (placement === 'plan') db.planBanners = banners;
       else {
         db.pageBanners = db.pageBanners || {};

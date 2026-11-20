@@ -92,11 +92,11 @@ export default function WeightShareDialog({
       // Top row
       ctx.direction = 'rtl'
       ctx.fillStyle = isDark ? '#FFFFFF' : '#1C1917'
-      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText('بیوپاد • پایش وزن و بادی‌کامپوزیشن', width - 28 * scale, 46 * scale)
 
       ctx.fillStyle = isDark ? '#A8A29E' : '#78716C'
-      ctx.font = `500 ${10.5 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `500 ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText(dateFormatted, width - 28 * scale, 64 * scale)
 
       // Hero Center Pill

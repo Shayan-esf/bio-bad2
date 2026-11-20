@@ -94,11 +94,11 @@ export default function HistoryShareDialog({
       // Top row
       ctx.direction = 'rtl'
       ctx.fillStyle = isDark ? '#FFFFFF' : '#134E4A'
-      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText('بیوپاد • رکوردهای تمرین و اضافه‌بار', width - 28 * scale, 46 * scale)
 
       ctx.fillStyle = isDark ? '#99F6E4' : '#0F766E'
-      ctx.font = `500 ${10.5 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `500 ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText(dateFormatted, width - 28 * scale, 64 * scale)
 
       // Hero Center Card

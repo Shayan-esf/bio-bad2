@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { api } from '@shared/api/api.js'
+import { CharacterAvatar } from '@domains/companion/index.js'
 
 export default function CoachPendingQueuePanel({
   coaches = [],
@@ -80,12 +81,25 @@ export default function CoachPendingQueuePanel({
               <div key={coach.id} className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] flex flex-col justify-between gap-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <img
-                      src={coach.photoUrl || coach.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
-                      alt={coach.name}
-                      className="w-11 h-11 rounded-xl object-cover shrink-0 border border-[var(--sep)]"
-                      onError={e => { e.target.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150' }}
-                    />
+                    {(() => {
+                      const photo = coach.photoUrl || coach.avatarUrl
+                      const avatarId = coach.avatarId
+                      return (
+                        <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-[var(--sep)] bg-[var(--surface-3)] flex items-center justify-center">
+                          {photo ? (
+                            <img
+                              src={photo}
+                              alt={coach.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : avatarId ? (
+                            <CharacterAvatar id={avatarId} size={44} ring={false} />
+                          ) : (
+                            <span className="font-black text-sm text-[var(--label)]">{(coach.name || 'م').slice(0, 2)}</span>
+                          )}
+                        </div>
+                      )
+                    })()}
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-sm font-black text-[var(--label)] truncate">{coach.name}</span>

@@ -9,3 +9,4 @@ export { default as VideoCoursesCarousel } from './components/VideoCoursesCarous
 export { default as VideoCoursesCatalog } from './components/VideoCoursesCatalog.jsx'
 export { default as VideoCourseForm } from './components/VideoCourseForm.jsx'
 export { default as VideoCourseDetail } from './features/detail/VideoCourseDetail.jsx'
+export { default as CourseAttachments } from './features/detail/CourseAttachments.jsx'

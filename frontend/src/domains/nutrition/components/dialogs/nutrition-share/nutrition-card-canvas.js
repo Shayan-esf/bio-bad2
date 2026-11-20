@@ -82,11 +82,11 @@ export async function copyNutritionCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#FEF3C7' : '#78350F'
-    ctx.font = `900 ${16 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('بیوپاد • تغذیه و هایپرتروفی پروتئین', width - 26 * scale, 40 * scale)
 
     ctx.fillStyle = isDark ? '#FCD34D' : '#92400E'
-    ctx.font = `500 ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `500 ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(dateFormatted, width - 26 * scale, 58 * scale)
 
     // Pill left
@@ -105,7 +105,7 @@ export async function copyNutritionCardImage({
     ctx.stroke()
 
     ctx.fillStyle = isDark ? '#FDE68A' : '#92400E'
-    ctx.font = `bold ${10.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(`${toPersianDigits(pct)}٪ پروتئین 🔥`, pillX + pillW / 2, pillY + 16.5 * scale)
 
     // Hero Protein Box
@@ -124,19 +124,19 @@ export async function copyNutritionCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#FDE68A' : '#B45309'
-    ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('تأمین اسیدآمینه‌های ضروری و بارگیری پروتئین', width - 42 * scale, heroY + 28 * scale)
 
     ctx.fillStyle = isDark ? '#FFFFFF' : '#1C1917'
-    ctx.font = `900 ${36 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${36 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(`${toPersianDigits(totalProtein)}g`, width - 42 * scale, heroY + 68 * scale)
 
     ctx.fillStyle = isDark ? '#FBBF24' : '#D97706'
-    ctx.font = `bold ${13 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${13 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(`از سقف ${toPersianDigits(targetProtein)} گرم`, width - 180 * scale, heroY + 65 * scale)
 
     ctx.fillStyle = isDark ? '#34D399' : '#059669'
-    ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(
       isMpsTriggered ? '✓ آستانه لوسین و سنتز پروتئین عضلانی (MPS) فعال' : 'در حال تکمیل ذخایر نیتروژن و اسیدآمینه',
       width - 42 * scale,
@@ -155,7 +155,7 @@ export async function copyNutritionCardImage({
     ctx.direction = 'rtl'
     ctx.textAlign = 'right'
     ctx.fillStyle = isDark ? '#FCD34D' : '#92400E'
-    ctx.font = `bold ${10 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${10 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText('✓ تأمین اسیدهای آمینه شاخه‌دار و تحریک هایپرتروفی', width - heroX, height - 18 * scale)
 
     ctx.direction = 'ltr'

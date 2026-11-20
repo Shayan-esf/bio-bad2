@@ -53,6 +53,30 @@ vi.mock('@shared/api/api.js', () => ({
         }
       })
     }
+    if (url === '/api/admin/plan-banners?placement=diet') {
+      return Promise.resolve({
+        ok: true,
+        banners: {
+          enabled: true,
+          autoPlay: true,
+          interval: 6500,
+          audience: { noPlan: true, hasPlan: false, coachPrescribed: true },
+          slides: [
+            {
+              id: 'diet_slide',
+              title: 'رژیم اختصاصی با مربی',
+              subtitle: 'درخواست پکیج رژیم از مربی',
+              ctaText: 'درخواست پکیج',
+              ctaAction: 'route',
+              ctaTarget: '/coaches',
+              icon: 'apple',
+              grad: 'emerald',
+              active: true,
+            }
+          ]
+        }
+      })
+    }
     return Promise.resolve({ ok: true })
   })
 }))
@@ -87,6 +111,7 @@ describe('AdminPlanBannersTab', () => {
     })
 
     expect(host.textContent).toContain('صفحه برنامه (Plan)')
+    expect(host.textContent).toContain('صفحه رژیم')
     expect(host.textContent).toContain('صفحه مربیان')
     expect(host.textContent).toContain('کاتالوگ حرکات')
     expect(host.textContent).toContain('باشگاه‌های همکار')
@@ -109,5 +134,22 @@ describe('AdminPlanBannersTab', () => {
 
     expect(host.textContent).toContain('نمایش هدر')
     expect(host.textContent).toContain('متن بنرهای چرخشی')
+  })
+
+  it('lets the diet banner be limited to a diet state', async () => {
+    await act(async () => {
+      root.render(<AdminPlanBannersTab initialPlacement="diet" />)
+    })
+
+    expect(host.textContent).toContain('مدیریت بنر تبلیغاتی صفحه رژیم')
+    expect(host.textContent).toContain('شرایط نمایش بنر (مخاطب هدف)')
+    expect(host.textContent).toContain('کاربران بدون رژیم')
+    expect(host.textContent).toContain('کاربران دارای رژیم شخصی')
+    expect(host.textContent).toContain('کاربران دارای رژیم از مربی')
+
+    const [noPlan, hasPlan, coachPrescribed] = host.querySelectorAll('input[type="checkbox"]')
+    expect(noPlan.checked).toBe(true)
+    expect(hasPlan.checked).toBe(false)
+    expect(coachPrescribed.checked).toBe(true)
   })
 })

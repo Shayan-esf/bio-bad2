@@ -102,10 +102,13 @@ export function membershipOf(S, fallback = true) {
 
 /**
  * Returns all logged workouts falling inside the membership period [startDate, endDate].
+ * When options.allowPastToToday is true, workouts up to todayISO() are counted even if endDate is past,
+ * ensuring completed workouts auto-deduct from remaining session allowance.
  */
-export function getAttendedWorkouts(S, startDate, endDate) {
+export function getAttendedWorkouts(S, startDate, endDate, options = {}) {
   if (!startDate) return []
-  const end = endDate || todayISO()
+  const today = todayISO()
+  const end = options.allowPastToToday && endDate && endDate < today ? today : (endDate || today)
   return (S?.workouts || [])
     .filter(w => w?.d && w.d >= startDate && w.d <= end)
     .sort((a, b) => (a.d > b.d ? 1 : a.d < b.d ? -1 : 0))
@@ -139,7 +142,9 @@ export function calculateMembershipStats(S, rawMembership = null, today = todayI
     }
   }
 
-  const attendedWorkouts = getAttendedWorkouts(S, membership.startDate, membership.endDate)
+  const attendedWorkouts = getAttendedWorkouts(S, membership.startDate, membership.endDate, {
+    allowPastToToday: true,
+  })
   const attendedCount = attendedWorkouts.length
   const totalSessions = Number(membership.totalSessions) || 0
   const isUnlimited = totalSessions <= 0
@@ -196,11 +201,13 @@ export function calculateMembershipStats(S, rawMembership = null, today = todayI
 }
 
 /**
- * Breakdown of workouts across 4 weekly intervals within the membership period.
+ * Breakdown of workouts across weekly intervals within the membership period.
+ * Attaches the workouts list to each week object for granular history drilldown.
  */
 export function generateWeeklyAttendance(S, startDate, endDate) {
   const start = new Date((startDate || todayISO()) + 'T12:00:00')
   const weeks = []
+  const PERSIAN_ORDINALS = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم']
 
   for (let i = 0; i < 4; i++) {
     const wStart = new Date(start)
@@ -211,14 +218,20 @@ export function generateWeeklyAttendance(S, startDate, endDate) {
     const wStartIso = wStart.toISOString().slice(0, 10)
     const wEndIso = wEnd.toISOString().slice(0, 10)
 
-    const count = (S?.workouts || []).filter(w => w?.d && w.d >= wStartIso && w.d <= wEndIso).length
+    const weekWorkouts = (S?.workouts || [])
+      .filter(w => w?.d && w.d >= wStartIso && w.d <= wEndIso)
+      .sort((a, b) => (a.d > b.d ? 1 : a.d < b.d ? -1 : 0))
 
     weeks.push({
       weekIndex: i + 1,
       label: `هفته ${toPersianDigits(i + 1)}`,
+      ordinalLabel: `هفته ${PERSIAN_ORDINALS[i] || toPersianDigits(i + 1)}`,
       shortRange: `${formatPersianDateShort(wStartIso)} - ${formatPersianDateShort(wEndIso)}`,
-      count,
+      startDate: wStartIso,
+      endDate: wEndIso,
+      count: weekWorkouts.length,
       goal: 3,
+      workouts: weekWorkouts,
     })
   }
 
@@ -232,7 +245,7 @@ export function formatCurrencyToman(amount, isFa = true) {
   const num = Number(amount) || 0
   const formatted = fmtNum(num)
   if (!isFa) return `${formatted} Tomans`
-  return `${toPersianDigits(formatted)} تومان`
+  return `${toPersianDigits(formatted).replace(/,/g, '٬')} تومان`
 }
 
 /**

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { baseLang, getLang, t } from '@shared/lib/i18n/i18n.js'
 import { calculateDailyHabitsProgress } from '@domains/goals/lib/goals-model.js'
 import { goalHubSheet, todayGoalDetailSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -58,11 +58,18 @@ export default function TodayGoalRingCard() {
 
       {/* Top Header Row */}
       <div className="flex items-center justify-between gap-2 mb-3 relative z-10">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="trophy" tone="amber" size="sm" />
-          <h3 className="text-[13px] sm:text-sm font-black text-[var(--label)] leading-tight truncate">
-            مأموریت‌های امروز
-          </h3>
+          <div className="min-w-0">
+            <h3 className="text-[13px] sm:text-sm font-black text-(--label) leading-tight truncate">
+              {isFa ? 'مأموریت‌های امروز' : t("Today's missions")}
+            </h3>
+            <div className="text-[11px] text-(--label-2) mt-0.5 truncate">
+              {isFa
+                ? (allDone ? 'همه اهداف روزانه تکمیل شدند' : `${toPersianDigits(doneCount)} از ${toPersianDigits(totalCount)} ستون تعهدات روزانه`)
+                : (allDone ? 'All daily missions achieved' : `${doneCount} of ${totalCount} daily pillars completed`)}
+            </div>
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">

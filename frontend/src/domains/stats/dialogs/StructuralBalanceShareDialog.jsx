@@ -92,11 +92,11 @@ export default function StructuralBalanceShareDialog({
       // Top row
       ctx.direction = 'rtl'
       ctx.fillStyle = isDark ? '#FFFFFF' : '#0369A1'
-      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText('بیوپاد • تعادل ساختاری عضلات', width - 28 * scale, 46 * scale)
 
       ctx.fillStyle = isDark ? '#7DD3FC' : '#0284C7'
-      ctx.font = `500 ${10.5 * scale}px "IRANYekanXFaNum", "Vazirmatn", sans-serif`
+      ctx.font = `500 ${10.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
       ctx.fillText(dateFormatted, width - 28 * scale, 64 * scale)
 
       // Hero Center Card

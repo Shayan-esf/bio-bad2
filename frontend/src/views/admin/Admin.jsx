@@ -31,7 +31,9 @@ import AdminProgramBankTab from './tabs/AdminProgramBankTab.jsx'
 import AdminProgramBundlesTab from './tabs/AdminProgramBundlesTab.jsx'
 import AdminThirtyDayChallengesTab from './tabs/AdminThirtyDayChallengesTab.jsx'
 import AdminVideoCoursesTab from './tabs/AdminVideoCoursesTab.jsx'
+import AdminSolarTab from './tabs/AdminSolarTab.jsx'
 import AdminCouponsTab from './tabs/AdminCouponsTab.jsx'
+import AdminShopTab from './tabs/AdminShopTab.jsx'
 import AdminReferralsTab from './tabs/AdminReferralsTab.jsx'
 import AdminInAppCardsTab from './tabs/AdminInAppCardsTab.jsx'
 import AdminAuthMethodsTab from './tabs/AdminAuthMethodsTab.jsx'
@@ -70,6 +72,23 @@ export default function Admin() {
   const bannerPlacement = requestedPlacement || (requestedTab === 'gyms_hero' ? 'gyms' : 'plan')
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('biopad_admin_sidebar_collapsed') === 'true'
+    } catch {
+      return false
+    }
+  })
+
+  const handleToggleSidebarCollapse = () => {
+    setIsSidebarCollapsed(prev => {
+      const next = !prev
+      try {
+        localStorage.setItem('biopad_admin_sidebar_collapsed', String(next))
+      } catch {}
+      return next
+    })
+  }
 
   const handleSelectTab = tabId => {
     setActiveTab(tabId)
@@ -195,6 +214,8 @@ export default function Admin() {
         onExitAdmin={() => nav('/home')}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={handleToggleSidebarCollapse}
       />
 
       {/* 2. Main Viewport */}
@@ -277,6 +298,11 @@ export default function Admin() {
           {/* TAB: Coaches Management */}
           <div style={{ display: activeTab === 'coaches' ? 'block' : 'none' }}>
             <AdminCoachesTab />
+          </div>
+
+          {/* TAB: Solar service activation & oversight */}
+          <div style={{ display: activeTab === 'solar' ? 'block' : 'none' }}>
+            <AdminSolarTab />
           </div>
 
           {/* TAB: Trainees & Program Oversight */}
@@ -373,6 +399,11 @@ export default function Admin() {
           {/* TAB: Promotional Coupons & Discount Campaigns */}
           <div style={{ display: activeTab === 'coupons' ? 'block' : 'none' }}>
             <AdminCouponsTab />
+          </div>
+
+          {/* TAB: Shop Catalogue, Direct Sale & Orders */}
+          <div style={{ display: activeTab === 'shop' ? 'block' : 'none' }}>
+            <AdminShopTab />
           </div>
 
           {/* TAB 5: Subscriptions & Marketplace */}

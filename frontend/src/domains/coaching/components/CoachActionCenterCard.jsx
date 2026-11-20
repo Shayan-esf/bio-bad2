@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { CharacterAvatar } from '@domains/companion/index.js'
 import {
   isAtRisk,
   hasPendingCheckin,
@@ -150,9 +151,21 @@ export default function CoachActionCenterCard({
                   className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-3 cursor-pointer transition-colors hover:border-[var(--sep-strong)]"
                 >
                   <div className="flex items-start gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface)] text-[11px] font-black text-[var(--label-2)] ring-1 ring-[var(--sep)]">
-                      {trainee.initials || trainee.name?.slice(0, 2)}
-                    </div>
+                    {(() => {
+                      const photo = trainee.photoUrl || trainee.avatarUrl || trainee.photo || (typeof trainee.avatar === 'string' && (trainee.avatar.startsWith('data:') || trainee.avatar.includes('/') || trainee.avatar.startsWith('http')) ? trainee.avatar : null)
+                      const avatarId = trainee.avatarId || (!photo && typeof trainee.avatar === 'string' && !trainee.avatar.includes('/') ? trainee.avatar : null)
+                      return (
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface)] text-[11px] font-black text-[var(--label-2)] ring-1 ring-[var(--sep)] overflow-hidden">
+                          {photo ? (
+                            <img src={photo} alt={trainee.name} className="w-full h-full object-cover" />
+                          ) : avatarId ? (
+                            <CharacterAvatar id={avatarId} size={36} ring={false} />
+                          ) : (
+                            trainee.initials || trainee.name?.slice(0, 2)
+                          )}
+                        </div>
+                      )
+                    })()}
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-xs font-extrabold text-[var(--label)]">
                         {trainee.name}

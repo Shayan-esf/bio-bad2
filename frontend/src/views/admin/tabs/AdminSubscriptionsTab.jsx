@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import AdminSubscription from '../AdminSubscription.jsx'
 import AdminSubscriptionCodes from './AdminSubscriptionCodes.jsx'
+import AdminSubscriptionReceiptsPanel from './AdminSubscriptionReceiptsPanel.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { BIOPOD_ADDONS, ADDON_ACCESS, ADDON_GROUPS } from '@domains/addons/lib/addons-data.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -12,6 +13,11 @@ import {
   getActiveModuleTiers,
   saveAdminSubscriptionConfig,
 } from '@domains/subscription/lib/subscription.js'
+import {
+  subscriptionHistoryBucket,
+  subscriptionHistoryStatusLabel,
+  summarizeSubscriptionHistory,
+} from '@domains/subscription/lib/admin-subscription.js'
 import { confirmSheet } from '@app/sheets.jsx'
 
 export default function AdminSubscriptionsTab() {
@@ -19,7 +25,71 @@ export default function AdminSubscriptionsTab() {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
-  const [subTab, setSubTab] = useState('plans') // plans | codes | addons | history
+  const [subTab, setSubTab] = useState('plans') // plans | receipts | codes | addons | history
+
+  // Subscription Receipts State
+  const [receiptsList, setReceiptsList] = useState([])
+  const [loadingReceipts, setLoadingReceipts] = useState(false)
+
+  const loadReceipts = async () => {
+    try {
+      setLoadingReceipts(true)
+      const res = await api('/api/admin/subscription-receipts')
+      if (res?.receipts) {
+        setReceiptsList(res.receipts)
+      }
+    } catch {
+      // Mock fallback if needed
+    } finally {
+      setLoadingReceipts(false)
+    }
+  }
+
+  useEffect(() => {
+    loadReceipts()
+  }, [])
+
+  // Opening the receipts tab always pulls the queue, so a receipt sent while the console
+  // was already open shows up without a page reload.
+  useEffect(() => {
+    if (subTab === 'receipts') loadReceipts()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subTab])
+
+  const handleApproveReceipt = async receipt => {
+    try {
+      await api('/api/admin/subscription-receipts/review', {
+        method: 'POST',
+        body: JSON.stringify({ receiptId: receipt.id, action: 'approve' }),
+      })
+      toast('رسید تایید شد و اشتراک کاربر فعال شد.')
+      loadReceipts()
+    } catch (err) {
+      toast('خطا در تایید رسید: ' + (err.message || 'ناموفق'))
+    }
+  }
+
+  const handleRejectReceipt = async (receipt, rejectReason) => {
+    try {
+      await api('/api/admin/subscription-receipts/review', {
+        method: 'POST',
+        body: JSON.stringify({ receiptId: receipt.id, action: 'reject', rejectReason }),
+      })
+      toast('رسید واریزی رد شد.')
+      loadReceipts()
+    } catch (err) {
+      toast('خطا در رد رسید: ' + (err.message || 'ناموفق'))
+    }
+  }
+
+  const handleSaveBankInfo = newBankInfo => {
+    update(draft => {
+      draft.subscriptionBankInfo = newBankInfo
+    })
+    toast('مشخصات حساب بانکی ادمین ذخیره شد.')
+  }
+
+  const pendingReceiptsCount = receiptsList.filter(r => r.status === 'pending').length
 
   // Module Tier Matrix State
   const [moduleTiers, setModuleTiers] = useState(() => getActiveModuleTiers(S) || {})
@@ -43,7 +113,7 @@ export default function AdminSubscriptionsTab() {
   // Subscription History State
   const [historyList, setHistoryList] = useState([])
   const [loadingHistory, setLoadingHistory] = useState(false)
-  const [historyFilter, setHistoryFilter] = useState('all') // all | active | pending | expired
+  const [historyFilter, setHistoryFilter] = useState('all') // all | active | pending | closed
   const [historySearch, setHistorySearch] = useState('')
 
   const loadHistory = async () => {
@@ -127,12 +197,14 @@ export default function AdminSubscriptionsTab() {
     }
   }, [subTab])
 
+  // The history tab used to read `activeCount` / `totalRevenue` from nowhere, so opening it threw
+  // a ReferenceError and the error boundary replaced the tab. Both now come from one pass over
+  // the loaded rows.
+  const historySummary = summarizeSubscriptionHistory(historyList)
+  const { activeCount, pendingCount, closedCount, totalRevenue } = historySummary
+
   const filteredHistory = historyList.filter(item => {
-    if (historyFilter !== 'all') {
-      if (historyFilter === 'active' && item.status !== 'active' && item.status !== 'approved') return false
-      if (historyFilter === 'pending' && item.status !== 'pending') return false
-      if (historyFilter === 'expired' && item.status !== 'expired' && item.status !== 'canceled') return false
-    }
+    if (historyFilter !== 'all' && subscriptionHistoryBucket(item.status) !== historyFilter) return false
     if (historySearch.trim()) {
       const q = historySearch.toLowerCase()
       const match =
@@ -216,7 +288,7 @@ export default function AdminSubscriptionsTab() {
         }),
       })
       setDirtyAddons(false)
-      toast('ماتریس دسترسی پلن‌های ماژول‌ها در سرور ذخیره شد ✅')
+      toast('ماتریس دسترسی پلن‌های ماژول‌ها در سرور ذخیره شد.')
     } catch (err) {
       toast('خطا در ذخیره ماتریس: ' + (err.message || 'ناموفق'))
     } finally {
@@ -335,6 +407,30 @@ export default function AdminSubscriptionsTab() {
             </button>
             <button
               type="button"
+              className={`chip ${subTab === 'receipts' ? 'on' : ''}`}
+              onClick={() => setSubTab('receipts')}
+              style={{ position: 'relative' }}
+            >
+              <Icon name="camera" size={14} />
+              <span>فیش‌های واریزی</span>
+              {pendingReceiptsCount > 0 && (
+                <span
+                  style={{
+                    background: '#f59e0b',
+                    color: '#000',
+                    fontSize: 10,
+                    fontWeight: 900,
+                    padding: '1px 6px',
+                    borderRadius: 99,
+                    marginInlineStart: 4,
+                  }}
+                >
+                  {toPersianDigits(pendingReceiptsCount)}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
               className={`chip ${subTab === 'history' ? 'on' : ''}`}
               onClick={() => setSubTab('history')}
             >
@@ -363,6 +459,16 @@ export default function AdminSubscriptionsTab() {
 
       {subTab === 'plans' ? (
         <AdminSubscription />
+      ) : subTab === 'receipts' ? (
+        <AdminSubscriptionReceiptsPanel
+          receipts={receiptsList}
+          loading={loadingReceipts}
+          onRefresh={loadReceipts}
+          onApprove={handleApproveReceipt}
+          onReject={handleRejectReceipt}
+          bankInfo={S?.subscriptionBankInfo}
+          onSaveBankInfo={handleSaveBankInfo}
+        />
       ) : subTab === 'codes' ? (
         <AdminSubscriptionCodes />
       ) : subTab === 'history' ? (
@@ -372,7 +478,7 @@ export default function AdminSubscriptionsTab() {
             <div className="card" style={{ margin: 0, padding: '16px 18px' }}>
               <div style={{ fontSize: 12, color: 'var(--label-3)' }}>کل اشتراک‌های ثبت‌شده</div>
               <div style={{ fontSize: 24, fontWeight: 900, color: 'var(--label)', marginTop: 4 }}>
-                {toPersianDigits(historyList.length)} اشتراک
+                {toPersianDigits(historySummary.total)} اشتراک
               </div>
             </div>
 
@@ -386,7 +492,7 @@ export default function AdminSubscriptionsTab() {
             <div className="card" style={{ margin: 0, padding: '16px 18px' }}>
               <div style={{ fontSize: 12, color: 'var(--label-3)' }}>مجموع گردش مالی دوره‌ها</div>
               <div style={{ fontSize: 22, fontWeight: 900, color: '#f59e0b', marginTop: 4 }}>
-                {formatToman(totalRevenue)} تومان
+                {totalRevenue > 0 ? formatToman(totalRevenue) : '۰ تومان'}
               </div>
             </div>
           </div>
@@ -395,10 +501,10 @@ export default function AdminSubscriptionsTab() {
           <div className="card" style={{ margin: 0, padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               {[
-                { id: 'all', label: `همه (${historyList.length})` },
-                { id: 'active', label: `فعال (${activeCount})` },
-                { id: 'pending', label: `در انتظار (${historyList.filter(i => i.status === 'pending').length})` },
-                { id: 'expired', label: `منقضی (${historyList.filter(i => i.status === 'expired' || i.status === 'canceled').length})` },
+                { id: 'all', label: `همه (${toPersianDigits(historySummary.total)})` },
+                { id: 'active', label: `فعال (${toPersianDigits(activeCount)})` },
+                { id: 'pending', label: `در انتظار (${toPersianDigits(pendingCount)})` },
+                { id: 'closed', label: `منقضی یا لغو شده (${toPersianDigits(closedCount)})` },
               ].map(f => (
                 <button
                   key={f.id}
@@ -452,8 +558,9 @@ export default function AdminSubscriptionsTab() {
               <div className="adm-empty">هیچ رکوردی با مشخصات جستجوشده یافت نشد.</div>
             ) : (
               filteredHistory.map((sub, idx) => {
-                const isActive = sub.status === 'active' || sub.status === 'approved'
-                const isPending = sub.status === 'pending'
+                const bucket = subscriptionHistoryBucket(sub.status)
+                const isActive = bucket === 'active'
+                const isPending = bucket === 'pending'
 
                 return (
                   <div
@@ -488,7 +595,7 @@ export default function AdminSubscriptionsTab() {
                               color: isActive ? 'var(--green)' : isPending ? 'var(--yellow)' : 'var(--red)',
                             }}
                           >
-                            {isActive ? '✓ اشتراک فعال' : isPending ? '⏳ در انتظار تایید' : '✕ منقضی شده'}
+                            {subscriptionHistoryStatusLabel(sub.status)}
                           </span>
                         </div>
 
@@ -504,7 +611,7 @@ export default function AdminSubscriptionsTab() {
 
                       <div style={{ textAlign: 'left', direction: 'ltr' }}>
                         <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--green)' }}>
-                          {formatToman(sub.finalPrice || sub.originalPrice)} تومان
+                          {formatToman(sub.finalPrice ?? sub.originalPrice)}
                         </div>
                         {sub.discount > 0 && (
                           <div style={{ fontSize: 11, color: 'var(--label-3)', textDecoration: 'line-through' }}>

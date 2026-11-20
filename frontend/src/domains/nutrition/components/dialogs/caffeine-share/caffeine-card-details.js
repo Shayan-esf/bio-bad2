@@ -13,7 +13,7 @@ export function drawCaffeineCardDetails(ctx, { width, scale, isDark, heroX, hero
 
   // Wave title
   ctx.fillStyle = isDark ? '#D6D3D1' : '#78350F'
-  ctx.font = `bold ${11 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+  ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
   ctx.fillText('منحنی تجزیه فارماکوکینتیک و آستانه خواب', width - 40 * scale, curveY + 22 * scale)
 
   // Draw pharmacokinetic exponential curve inside box
@@ -36,7 +36,7 @@ export function drawCaffeineCardDetails(ctx, { width, scale, isDark, heroX, hero
   ctx.direction = 'ltr'
   ctx.textAlign = 'left'
   ctx.fillStyle = isDark ? '#34D399' : '#059669'
-  ctx.font = `bold ${9 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+  ctx.font = `bold ${9 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
   ctx.fillText('آستانه خواب (۵۰mg)', chartX + 4 * scale, thresholdY - 4 * scale)
 
   // Curve path
@@ -68,7 +68,7 @@ export function drawCaffeineCardDetails(ctx, { width, scale, isDark, heroX, hero
   ctx.direction = 'rtl'
   ctx.textAlign = 'center'
   ctx.fillStyle = isDark ? '#A8998C' : '#8C5835'
-  ctx.font = `bold ${9.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+  ctx.font = `bold ${9.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
   ctx.fillText('۰۸:۰۰', chartX + 16 * scale, chartY + chartH + 14 * scale)
   ctx.fillText(`قطع: ${cutoffTimeStr}`, chartX + chartW * 0.5, chartY + chartH + 14 * scale)
   ctx.fillText('۲۳:۰۰ خواب', chartX + chartW - 20 * scale, chartY + chartH + 14 * scale)
@@ -90,15 +90,15 @@ export function drawCaffeineCardDetails(ctx, { width, scale, isDark, heroX, hero
     ctx.direction = 'rtl'
     ctx.textAlign = 'center'
     ctx.fillStyle = isDark ? '#A8998C' : '#8C5835'
-    ctx.font = `bold ${9.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `bold ${9.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(label, x + tileW / 2, tilesY + 20 * scale)
 
     ctx.fillStyle = accentColor
-    ctx.font = `900 ${15 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `900 ${15 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(val, x + tileW / 2, tilesY + 42 * scale)
 
     ctx.fillStyle = isDark ? '#78716C' : '#A8A29E'
-    ctx.font = `500 ${8.5 * scale}px "Vazirmatn", "IRANYekanXFaNum", sans-serif`
+    ctx.font = `500 ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", sans-serif`
     ctx.fillText(sublabel, x + tileW / 2, tilesY + 58 * scale)
   }
 

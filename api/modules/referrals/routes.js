@@ -148,6 +148,56 @@ export function referralRoutes({
       });
     },
 
+    'POST /api/referrals/apply': async (req, res) => {
+      const sessionUser = resolveUser(req);
+      if (!sessionUser) return json(res, 401, { error: 'Authentication required' });
+
+      const user = db.users.find(u => u.id === sessionUser.id);
+      if (!user) return json(res, 404, { error: 'User not found' });
+
+      const body = await readBody(req);
+      const refCode = String(body.referralCode || body.code || '').trim().toUpperCase();
+      if (!refCode) return json(res, 400, { error: 'کد معرف الزامی است' });
+
+      if (user.referredBy) {
+        return json(res, 400, { error: 'کد معرف قبلاً برای این حساب ثبت شده است' });
+      }
+
+      const referrer = db.users.find(u => u.referralCode && u.referralCode.toUpperCase() === refCode);
+      if (!referrer) {
+        return json(res, 404, { error: 'کد معرف وارد شده معتبر نیست یا یافت نشد' });
+      }
+
+      if (referrer.id === user.id) {
+        return json(res, 400, { error: 'امکان استفاده از کد معرف خودتان وجود ندارد' });
+      }
+
+      user.referredBy = referrer.id;
+      user.referralDiscountAvailable = true;
+      referrer.referralTokens = (referrer.referralTokens || 0) + 1;
+      referrer.totalReferredCount = (referrer.totalReferredCount || 0) + 1;
+
+      db.referrals = db.referrals || [];
+      const refRecord = {
+        id: 'ref_' + crypto.randomBytes(6).toString('hex'),
+        referrerId: referrer.id,
+        referredUserId: user.id,
+        referralCode: refCode,
+        createdAt: new Date().toISOString(),
+        status: 'completed',
+        discountApplied: false
+      };
+      db.referrals.push(refRecord);
+      saveDb();
+      audit(req, 'referrals.apply_code', { userId: user.id, referrerId: referrer.id, referralCode: refCode });
+
+      json(res, 200, {
+        ok: true,
+        message: 'کد معرف با موفقیت ثبت و تخفیف برای شما فعال شد',
+        referralDiscountAvailable: true
+      });
+    },
+
     'POST /api/referrals/customize-code': async (req, res) => {
       const sessionUser = resolveUser(req);
       if (!sessionUser) return json(res, 401, { error: 'Authentication required' });

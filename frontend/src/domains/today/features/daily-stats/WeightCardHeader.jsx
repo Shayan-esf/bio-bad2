@@ -32,9 +32,14 @@ export default function WeightCardHeader({
             className="group-hover:scale-105 transition-transform shrink-0"
           />
 
-          <h2 className="text-sm sm:text-[15px] font-extrabold text-[var(--label)] m-0 leading-tight truncate group-hover:text-amber-500 transition-colors">
-            {isFa ? 'تغییرات وزن بدن' : t('Body weight')}
-          </h2>
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-[15px] font-extrabold text-(--label) m-0 leading-tight truncate group-hover:text-amber-500 transition-colors">
+              {isFa ? 'تغییرات وزن بدن' : t('Body weight')}
+            </h2>
+            <div className="text-[11px] text-(--label-2) mt-0.5 truncate">
+              {isFa ? 'پایش روند تغییرات و هدف وزنی' : t('Daily weight trend & goal tracking')}
+            </div>
+          </div>
         </div>
 
         {/* Action Controls */}
