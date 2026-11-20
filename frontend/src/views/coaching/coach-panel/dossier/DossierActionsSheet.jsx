@@ -5,6 +5,9 @@ export default function DossierActionsSheet({
   onExportPdf,
   onFollowUp,
   onExtendPlan,
+  onSolarProgram,
+  onSolarAppointment,
+  onPrescribeShop,
   onNavigate,
   close,
 }) {
@@ -15,7 +18,10 @@ export default function DossierActionsSheet({
 
   const rows = [
     { key: 'export', icon: 'download', label: 'خروجی PDF پرونده', run: onExportPdf },
+    { key: 'prescribe-shop', icon: 'shoppingBag', label: 'پیشنهاد و تجویز کالا از فروشگاه', run: onPrescribeShop },
     { key: 'follow-up', icon: 'bell', label: 'پیگیری و فالوآپ', run: onFollowUp },
+    { key: 'solar', icon: 'sun', label: 'برنامه سولار و لوسیون', run: onSolarProgram },
+    { key: 'solar-apt', icon: 'calendar', label: 'نوبت‌دهی و وقت سولار', run: onSolarAppointment },
     { key: 'extend', icon: 'repeat', label: 'تمدید دوره (۴ هفته / ۱۲ جلسه)', run: onExtendPlan },
     { key: 'weigh-in', icon: 'scale', label: 'ثبت وزن و اندازه', run: () => onNavigate?.('body_analysis') },
     { key: 'note', icon: 'note', label: 'یادداشت مربی', run: () => onNavigate?.('feedback_chat') },

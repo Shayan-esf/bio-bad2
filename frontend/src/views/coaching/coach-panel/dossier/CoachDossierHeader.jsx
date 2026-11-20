@@ -5,6 +5,9 @@ import { useUI } from '@store/ui/useUI.js'
 import CoachKpiDetailSheet from '../overview/CoachKpiDetailSheet.jsx'
 import CoachTraineePickerSheet from './CoachTraineePickerSheet.jsx'
 import DossierActionsSheet from './DossierActionsSheet.jsx'
+import SolarProgramSheet from './SolarProgramSheet.jsx'
+import { SolarBookAppointmentModal } from '@domains/solar/index.js'
+import { TraineeProductPrescribeSheet } from '@domains/shop/index.js'
 import DossierContextStrip from './DossierContextStrip.jsx'
 import { getDossierSignals } from './dossier-signals.js'
 
@@ -56,9 +59,46 @@ export default function CoachDossierHeader({
         <DossierActionsSheet
           onExportPdf={() => setIsExportModalOpen?.(true)}
           onFollowUp={() => handleOpenFollowUp?.(trainee)}
+          onSolarProgram={() => openSolarProgram()}
+          onSolarAppointment={() => openSolarAppointment()}
           onExtendPlan={() => handleExtendTraineePlan?.(trainee.id)}
+          onPrescribeShop={() => openPrescribeShop()}
           onNavigate={setDossierSubTab}
           close={close}
+        />
+      ),
+      { kind: 'sheet' }
+    )
+
+  const openPrescribeShop = () =>
+    openSheet(
+      close => (
+        <TraineeProductPrescribeSheet
+          traineeId={trainee.id}
+          traineeName={trainee.name || trainee.fullName}
+          coachId={trainee.coachId || ''}
+          onClose={close}
+          onSuccess={() => {
+            useUI.getState().toast?.('تجویز کالا با موفقیت برای شاگرد ثبت شد')
+          }}
+        />
+      ),
+      { kind: 'sheet' }
+    )
+
+  const openSolarProgram = () =>
+    openSheet(close => <SolarProgramSheet trainee={trainee} close={close} />, { kind: 'sheet' })
+
+  const openSolarAppointment = () =>
+    openSheet(
+      close => (
+        <SolarBookAppointmentModal
+          coachId={trainee?.coachId || ''}
+          trainees={traineesList}
+          initialTraineeId={trainee?.id}
+          onBooked={() => {}}
+          onClose={close}
+          toast={useUI.getState().toast}
         />
       ),
       { kind: 'sheet' }
