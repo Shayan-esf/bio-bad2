@@ -26,7 +26,13 @@ export default function CoachShopSettingsSheet({ onClose, coachId = '' }) {
     senderName: '',
     senderPhone: '',
     senderAddress: '',
-    senderPostalCode: ''
+    senderPostalCode: '',
+    bankInfo: {
+      cardNumber: '',
+      cardHolder: '',
+      iban: '',
+      bankName: ''
+    }
   })
 
   // Coupons state
@@ -53,7 +59,11 @@ export default function CoachShopSettingsSheet({ onClose, coachId = '' }) {
         ])
         if (active) {
           if (settingsRes?.settings) {
-            setSettings(prev => ({ ...prev, ...settingsRes.settings }))
+            setSettings(prev => ({
+              ...prev,
+              ...settingsRes.settings,
+              bankInfo: { ...(prev.bankInfo || {}), ...(settingsRes.settings.bankInfo || settingsRes.bankInfo || {}) }
+            }))
           }
           setCoupons(Array.isArray(couponsRes) ? couponsRes : [])
         }
@@ -165,6 +175,15 @@ export default function CoachShopSettingsSheet({ onClose, coachId = '' }) {
             }`}
           >
             ارسال و انبار
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('bank')}
+            className={`flex-1 rounded-lg py-1.5 transition-all ${
+              tab === 'bank' ? 'bg-[var(--surface)] font-black text-[var(--label)] shadow-xs' : 'text-[var(--label-3)]'
+            }`}
+          >
+            حساب بانکی
           </button>
           <button
             type="button"
@@ -300,6 +319,69 @@ export default function CoachShopSettingsSheet({ onClose, coachId = '' }) {
               className="w-full rounded-xl bg-emerald-600 py-2.5 text-[12px] font-black text-white transition-opacity disabled:opacity-50"
             >
               {busy ? 'در حال ذخیره…' : 'ذخیره تنظیمات'}
+            </button>
+          </form>
+        ) : tab === 'bank' ? (
+          <form onSubmit={handleSaveSettings} className="mt-4 space-y-3.5">
+            <div className="rounded-2xl border border-[var(--border)] p-3 space-y-3">
+              <div>
+                <span className="text-[11.5px] font-black text-[var(--label)]">حساب بانکی مربی (کارت‌به‌کارت)</span>
+                <p className="mt-0.5 text-[9.5px] text-[var(--label-3)]">
+                  پس از تأیید سفارش خریدار، این مشخصات جهت پرداخت وجه و بارگذاری فیش به وی نمایش داده می‌شود.
+                </p>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold text-[var(--label-2)]">نام بانک</label>
+                <input
+                  value={settings.bankInfo?.bankName || ''}
+                  onChange={e => setSettings({ ...settings, bankInfo: { ...(settings.bankInfo || {}), bankName: e.target.value } })}
+                  placeholder="مثال: بانک ملت / سامان"
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[11px] font-bold text-[var(--label)] outline-hidden focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold text-[var(--label-2)]">نام و نام خانوادگی صاحب حساب *</label>
+                <input
+                  value={settings.bankInfo?.cardHolder || ''}
+                  onChange={e => setSettings({ ...settings, bankInfo: { ...(settings.bankInfo || {}), cardHolder: e.target.value } })}
+                  placeholder="مثال: علی احمدی"
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[11px] font-bold text-[var(--label)] outline-hidden focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold text-[var(--label-2)]">شماره کارت ۱۶ رقمی *</label>
+                <input
+                  dir="ltr"
+                  maxLength={19}
+                  value={settings.bankInfo?.cardNumber || ''}
+                  onChange={e => setSettings({ ...settings, bankInfo: { ...(settings.bankInfo || {}), cardNumber: e.target.value } })}
+                  placeholder="۶۰۳۷۹۹..."
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[11px] font-mono font-bold text-[var(--label)] outline-hidden focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold text-[var(--label-2)]">شماره شبا (اختیاری)</label>
+                <input
+                  dir="ltr"
+                  maxLength={30}
+                  value={settings.bankInfo?.iban || ''}
+                  onChange={e => setSettings({ ...settings, bankInfo: { ...(settings.bankInfo || {}), iban: e.target.value } })}
+                  placeholder="IR..."
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[11px] font-mono font-bold text-[var(--label)] outline-hidden focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full rounded-xl bg-emerald-600 py-2.5 text-[12px] font-black text-white transition-opacity disabled:opacity-50"
+            >
+              {busy ? 'در حال ذخیره…' : 'ذخیره مشخصات حساب بانکی'}
             </button>
           </form>
         ) : (
