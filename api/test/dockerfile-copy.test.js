@@ -56,3 +56,36 @@ test('every module directory server.js imports is copied by Dockerfile', () => {
   assert.deepEqual(missing, [], `add COPY ${missing.join(' ./')} to api/Dockerfile`);
   for (const d of copiedDirs) assert.ok(fs.existsSync(path.join(API, d)), `${d} is copied but does not exist`);
 });
+/* The walk above follows `./name.js` out of server.js and out of each root module it reaches. A
+   module *inside* a directory reaches the api root the other way — `../../challenge-program.js` —
+   and that specifier never matches `./name.js`, so a root file added for a module stayed invisible
+   to this gate: challenge-program.js (added for coach/management.js and
+   admin/thirty-day-challenges.js) was missing from the COPY line, the image still built, and the
+   container crash-looped on ERR_MODULE_NOT_FOUND. So resolve every relative specifier instead of
+   matching its shape: the only question is which api-root file it lands on. */
+test('every api-root module a directory imports is on the Dockerfile COPY line', () => {
+  const line = read('Dockerfile').split('\n').find(l => /^COPY\s+server\.js\b/.test(l));
+  assert.ok(line, 'the COPY line that carries server.js');
+  const copied = new Set(line.trim().split(/\s+/).slice(1, -1));
+
+  const landed = new Set();
+  for (const file of jsFilesUnder('modules', 'kernel', 'store')) {
+    for (const spec of relativeImports(read(file))) {
+      const target = path.resolve(path.dirname(path.join(API, file)), spec);
+      if (path.dirname(target) !== path.resolve(API)) continue;
+      landed.add(path.basename(target));
+    }
+  }
+  assert.ok(landed.size > 0, 'a module directory imports at least one api-root file');
+  const missing = [...landed].filter(f => !copied.has(f)).sort();
+  assert.deepEqual(missing, [], `add ${missing.join(', ')} to the COPY line in api/Dockerfile`);
+});
+
+// Every .js file under the given api-level directories, as paths relative to the api root.
+const jsFilesUnder = (...dirs) => dirs.flatMap(dir => fs
+  .readdirSync(path.join(API, dir), { withFileTypes: true, recursive: true })
+  .filter(e => e.isFile() && e.name.endsWith('.js'))
+  .map(e => path.relative(API, path.join(e.parentPath ?? e.path, e.name)).split(path.sep).join('/')));
+
+// Every relative specifier ending in .js, from a static import/export or a dynamic import().
+const relativeImports = src => [...src.matchAll(/(?:from\s+|import\s*\(\s*)['"](\.{1,2}\/[^'"]+\.js)['"]/g)].map(m => m[1]);

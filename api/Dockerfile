@@ -51,9 +51,10 @@ COPY package.json package-lock.json* ./
 # build host happened to be.
 RUN npm ci --omit=dev --omit=optional && npm cache clean --force
 
-# Every module server.js imports from the api root has to be named here: the image carries nothing
-# else, and one that is missing only shows at boot, as ERR_MODULE_NOT_FOUND.
-COPY server.js push-messages.js nudge.js nudge-copy.js verify-error.js password.js rate-limit.js passkeys-store.js device-link.js media.js queue.js sync-stamps.js durable.js openapi.yaml* ./
+# Every module imported from the api root has to be named here — server.js's own, and the ones a
+# file under modules/ reaches with `../../name.js`: the image carries nothing else, and one that is
+# missing only shows at boot, as ERR_MODULE_NOT_FOUND.
+COPY server.js push-messages.js nudge.js nudge-copy.js verify-error.js password.js rate-limit.js passkeys-store.js device-link.js media.js queue.js sync-stamps.js challenge-program.js durable.js openapi.yaml* ./
 COPY kernel ./kernel
 COPY store ./store
 COPY modules ./modules
