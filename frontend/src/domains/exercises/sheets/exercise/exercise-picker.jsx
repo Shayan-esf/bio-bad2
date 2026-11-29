@@ -6,7 +6,7 @@ import { EXIDX, BODYPARTS, allExercises, equipmentOf, searchExercises, similarEx
 
 import { activeProfile, exAvailable } from '@domains/exercises/lib/equipment.js'
 
-import { fmtNum, exCount } from '@shared/lib/i18n/format.js'
+import { fmtNum, exCount, uid } from '@shared/lib/i18n/format.js'
 
 import { buildSets, defaultConfig, modeOf, applyIntensifierPlan } from '@domains/workout/lib/history/history.js'
 
@@ -358,8 +358,10 @@ export function swapActiveWorkoutExercise(index, selection = null) {
     || (active.cur ?? 0) !== index))) return false
   const selected = selection && allExercises(S()).find(ex => ex.id === selection.exerciseId)
   if (selection && !selected) return false
+  const originalSnapshot = selection ? JSON.stringify(original) : null
   const selectionIsCurrent = current => !selection || (current?.id === active.id
-    && (current.cur ?? 0) === index && current.entries?.[index] === original)
+    && !current.editingWorkoutId && (current.cur ?? 0) === index
+    && JSON.stringify(current.entries?.[index]) === originalSnapshot)
 
   // The "+" on a picker row commits with the default config, exactly as it does in the add
   // flows; tapping the row still opens the config sheet first.
@@ -392,9 +394,11 @@ export function swapActiveWorkoutExercise(index, selection = null) {
     const built = freestyle
       ? { target: withMeaning(st, cfg, ex.id), plan: null, sets: applyIntensifierPlan(buildSets(historyAs(past, ex.id, dbLoadFor(st, full)), full, { step: (modeOf(full) === 'reps' && ownedWeightsFor(st, full)) || step, preferLast: true }), full, dropGrid(st, full)) }
       : buildPlannedEntry(past, full, slotRoutine, { noProg: builtOutOfProgression(current, slotRoutine) })
+    const logged = (current.sets || []).some(set => set.done === true)
     const replacement = {
       id: ex.id,
       ...built,
+      ...(selection?.onApplied ? { occurrenceId: (!logged && current.occurrenceId) || uid() } : {}),
       ...(current.rid ? { rid: current.rid } : {}),
       // A slot kept out of progression stays out once swapped. Replaced in place the entry keeps
       // it anyway; inserted beside logged sets, the replacement would otherwise count as a
@@ -410,9 +414,39 @@ export function swapActiveWorkoutExercise(index, selection = null) {
       // before the selected occurrence can be replaced or a new entry shifts those indexes.
       ui().stopWork()
       ui().stopRest()
-      update(state => { swapActiveExercise(state.active, index, replacement, options) }, true)
+      let result
+      update(state => { result = swapActiveExercise(state.active, index, replacement, options) }, true)
+      if (!selection?.onApplied || !result || result.needsConfirmation) return
+
+      const appliedWorkout = S().active
+      const appliedEntry = JSON.stringify(appliedWorkout.entries[result.index])
+      let undone = false
+      const canUndo = workout => workout?.id === appliedWorkout.id
+        && !workout.editingWorkoutId
+        && JSON.stringify(workout.entries?.[result.index]) === appliedEntry
+        && (!result.inserted || JSON.stringify(workout.entries?.[index]) === originalSnapshot)
+
+      selection.onApplied({
+        inserted: result.inserted,
+        undo() {
+          if (undone || !canUndo(S().active)) return false
+          ui().stopWork()
+          ui().stopRest()
+          update(state => {
+            const workout = state.active
+            if (result.inserted) {
+              workout.entries.splice(result.index, 1)
+              if (workout.cur === result.index) workout.cur = index
+              else if (workout.cur > result.index) workout.cur--
+            } else {
+              workout.entries[index] = current
+            }
+          }, true)
+          undone = true
+          return true
+        },
+      })
     }
-    const logged = (current.sets || []).some(set => set.done === true)
     if (!logged) { apply(); return }
 
     if (current.sg) {

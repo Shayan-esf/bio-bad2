@@ -9,6 +9,7 @@ import AssistantMessageList from './AssistantMessageList.jsx'
 import AssistantComposer from './AssistantComposer.jsx'
 import AssistantHistorySheet from './AssistantHistorySheet.jsx'
 import AssistantPromptSheet from './AssistantPromptSheet.jsx'
+import QuickSwapPanel from './QuickSwapPanel.jsx'
 
 export default function AiAssistantView() {
   const {
@@ -185,28 +186,12 @@ export default function AiAssistantView() {
         )}
       </main>
 
-      {quickSwap && (
-        <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-wrap items-center gap-2 px-4 pb-2" dir={isFa ? 'rtl' : 'ltr'}>
-          {quickSwap.target && (
-            <button type="button" className="btn primary" onClick={() => resolveQuickSwap(true)}>
-              {isFa ? 'بله، جایگزین پیشنهاد بده' : 'Yes, suggest a replacement'}
-            </button>
-          )}
-          {quickSwap.options.length > 0 && (
-            <select className="max-w-full rounded-lg bg-[var(--surface-2)] p-2 text-sm"
-              aria-label={isFa ? 'حرکت‌های برنامهٔ امروز' : 'Exercises in today’s plan'}
-              value="" onChange={event => pickQuickSwapTarget(quickSwap.options[Number(event.target.value)])}>
-              <option value="" disabled>{isFa ? 'انتخاب حرکت از برنامهٔ امروز' : 'Choose from today’s plan'}</option>
-              {quickSwap.options.map((option, index) => (
-                <option key={index} value={index}>{option.routineName} · {option.name}</option>
-              ))}
-            </select>
-          )}
-          <button type="button" className="btn" onClick={() => resolveQuickSwap(false)}>
-            {isFa ? 'لغو' : 'Cancel'}
-          </button>
-        </div>
-      )}
+      <QuickSwapPanel
+        quickSwap={quickSwap}
+        isFa={isFa}
+        resolveQuickSwap={resolveQuickSwap}
+        pickQuickSwapTarget={pickQuickSwapTarget}
+      />
       {workoutLimit && (
         <div className="relative z-10 mx-auto flex w-full max-w-4xl gap-2 px-4 pb-2" dir={isFa ? 'rtl' : 'ltr'}>
           <button type="button" className="btn primary" onClick={() => resolveWorkoutLimit(true)}>{isFa ? 'تأیید و ذخیره' : 'Confirm and save'}</button>

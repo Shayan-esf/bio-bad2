@@ -797,7 +797,7 @@ body.no-tabbar.resting #app {
 :root[data-native-kb] #app.app-assistant-shell {
   padding-block: calc(var(--conn) + var(--ghost)) 0;
   padding-inline: 0;
-  width: 100%;
+  width: 100vw;
   max-width: none;
   margin-inline: 0;
 }
@@ -10180,6 +10180,15 @@ button.wl-summary {
     max-width: 1080px;
     padding-top: calc(var(--conn) + var(--ghost) + 32px);
     padding-bottom: calc(128px + var(--sab))
+  }
+
+  /* The assistant is a full-screen workspace. The desktop app shell's 1080px
+     content cap is useful for regular pages, but it must not constrain its header. */
+  #app.app-assistant-shell {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
   }
 
   .conn-row {

@@ -23,7 +23,7 @@ import { fmtDate, SATURDAY, uid, todayISO, weekStartOf } from '@shared/lib/i18n/
 import { withDayNote, dayNoteOf } from '@domains/workout/lib/day-notes.js'
 import { extractUserBiometricContext } from '../lib/assistant-engine.js'
 import { activeWorkoutLimit, workoutLimitProposal } from '../lib/workout-decisions.js'
-import { quickSwapAlternative, quickSwapContext } from '../lib/quick-swap.js'
+import { quickSwapAlternatives, quickSwapContext } from '../lib/quick-swap.js'
 
 const PINNED_ADVICE_KEY = 'biopod_pinned_ai_advice_v1'
 
@@ -308,25 +308,33 @@ export function useAiAssistant() {
       return
     }
     const { exercise, name } = quickSwap.target
-    const alternative = quickSwapAlternative(state, exercise)
+    const alternatives = quickSwapAlternatives(state, exercise, 3)
     setQuickSwap(null)
-    const confirmation = isFa ? 'بله، جایگزین پیشنهاد بده' : 'Yes, suggest a replacement'
-    if (!alternative) {
-      postSwapMessage(isFa ? `برای «${name}» در کتابخانه جایگزین نزدیک با تجهیزات بررسی‌شده پیدا نکردم.`
-        : `I couldn’t find a close catalogue match for “${name}” with the equipment checked.`, undefined, confirmation)
+    const confirmation = isFa ? '\u0628\u0644\u0647\u060c \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u067e\u06cc\u0634\u0646\u0647\u0627\u062f \u0628\u062f\u0647' : 'Yes, suggest a replacement'
+    if (alternatives.length === 0) {
+      postSwapMessage(isFa ? `\u0628\u0631\u0627\u06cc \u00ab${name}\u00bb \u0628\u0627 \u062a\u062c\u0647\u06cc\u0632\u0627\u062a \u0645\u0648\u062c\u0648\u062f \u06af\u0632\u06cc\u0646\u0647\u0654 \u0646\u0632\u062f\u06cc\u06a9\u06cc \u067e\u06cc\u062f\u0627 \u0646\u06a9\u0631\u062f\u0645.`
+        : `I could not find a close catalogue match for "${name}" with the equipment checked.`, undefined, confirmation)
       return
     }
-    const alternativeName = exerciseNameFor(alternative) || alternative.n
     const active = state.active
     const index = active?.cur ?? 0
     const entry = active?.entries?.[index]
     const swap = quickSwap.activeKey && active?.id && entry?.id === exercise.id
-      ? { workoutId: active.id, index, sourceId: exercise.id, ...(entry.occurrenceId ? { occurrenceId: entry.occurrenceId } : {}) } : null
-    postSwapMessage(isFa ? `برای «${name}»، «${alternativeName}» یک گزینهٔ هم‌عضله با الگوی حرکتی مشابه است.`
-      : `For “${name}”, “${alternativeName}” targets the same muscle with a similar movement pattern.`, {
-      dataSource: isFa ? 'کتابخانهٔ حرکات BioPad' : 'BioPad exercise catalogue',
+      ? { workoutId: active.id, index, sourceId: exercise.id, sourceName: name, ...(entry.occurrenceId ? { occurrenceId: entry.occurrenceId } : {}) } : null
+    const alternativeNames = alternatives.map(alternative => exerciseNameFor(alternative) || alternative.n)
+    const intro = isFa
+      ? `\u0628\u0631\u0627\u06cc \u00ab${name}\u00bb ${alternatives.length} \u06af\u0632\u06cc\u0646\u0647\u0654 \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u0647\u0645\u200c\u0639\u0636\u0644\u0647 \u0628\u0627 \u0627\u0644\u06af\u0648\u06cc \u062d\u0631\u06a9\u062a\u06cc \u0645\u0634\u0627\u0628\u0647 \u067e\u06cc\u062f\u0627 \u06a9\u0631\u062f\u0645: ${alternativeNames.join('\u060c ')}.`
+      : `Here are ${alternatives.length} options for "${name}" that target the same muscle with a similar movement pattern: ${alternativeNames.join(", ")}.`
+    postSwapMessage(intro, {
+      dataSource: isFa ? '\u0641\u0647\u0631\u0633\u062a \u062a\u0645\u0631\u06cc\u0646 BioPad' : 'BioPad exercise catalogue',
       provider: 'workout-data',
-      exercises: [{ id: alternative.id, name: alternativeName, ex: alternative, swap }],
+      suggestions: [AI_SHORTCUTS.find(shortcut => shortcut.id === 'workout_plan').prompt],
+      exercises: alternatives.map((alternative, optionIndex) => ({
+        id: alternative.id,
+        name: alternativeNames[optionIndex],
+        ex: alternative,
+        swap,
+      })),
     }, confirmation)
   }
 
@@ -337,6 +345,15 @@ export function useAiAssistant() {
     if (retry && (!['failed', 'stopped', 'unavailable'].includes(lastMessage?.status) || question?.role !== 'user')) return
     const text = (retry ? question.content : (overridePrompt ?? inputText)).trim()
     if (!text) return
+
+    if (!retry && text === 'برای یکی از حرکات امروز جایگزین می‌خواهم') {
+      if (overridePrompt === null) {
+        setInputText('')
+        resetTextareaHeight()
+      }
+      startQuickSwap(text)
+      return
+    }
 
     if (isBetaRestricted) {
       setShowBetaNoticeModal(true)

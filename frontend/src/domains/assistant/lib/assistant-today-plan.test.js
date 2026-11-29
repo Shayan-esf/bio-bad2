@@ -54,6 +54,28 @@ describe('today’s saved training plan', () => {
     const unavailable = await sendAssistantStreamMessage({ message, context: {} });
     expect(unavailable.reply).toContain('در دسترسم نیست');
   });
+
+  it('prioritizes the actionable comparison using only earlier completed sets at the planned load', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 29, 12));
+    const result = await sendAssistantStreamMessage({
+      message: 'برنامه تمرینی امروز را تحلیل کن',
+      S: {
+        week: { 0: ['push'] },
+        routines: [{ id: 'push', name: 'Push', ex: [{ id: '0025', name: 'My press', sets: 3, reps: 10, repsMin: 8, weight: 30 }] }],
+        workouts: [{ d: '2026-11-26', routineId: 'push', entries: [{ id: '0025', sets: [
+          { w: 30, r: 8, done: true }, { w: 30, r: 6, done: true },
+          { w: 25, r: 12, done: true }, { w: 30, r: 10, done: false },
+        ] }] }],
+      },
+    });
+    const summary = result.reply.split('\n\n')[0];
+    expect(summary).toContain('My press');
+    expect(summary).toContain('1 از 2 ست');
+    expect(summary).toContain('حداقل 8 تکرار');
+    expect(result.reply).toContain('My press (3 ست');
+    expect(result.suggestions).toContain(AI_SHORTCUTS.find(item => item.id === 'planned_exercise_history').prompt);
+  });
 });
 
 describe('workout shortcuts', () => {
@@ -85,6 +107,11 @@ describe('workout shortcuts', () => {
     const full = await sendAssistantStreamMessage({ message, S });
     expect(full.reply).toContain(fmtNum(1100));
     expect(full.reply).toContain(fmtNum(-650));
+    vi.mocked(fetchHealthSummary).mockClear();
+    const breakdown = await sendAssistantStreamMessage({ message: full.suggestions[0], S });
+    expect(breakdown.reply).toContain(`ناهار: ${fmtNum(450)}`);
+    expect(breakdown.reply).not.toContain(fmtNum(500));
+    expect(fetchHealthSummary).not.toHaveBeenCalled();
   });
 
   it('analyzes scheduled routines and flags missing targets using saved data', async () => {
@@ -101,6 +128,19 @@ describe('workout shortcuts', () => {
     expect(result.reply).toContain('3 ست کاری');
     expect(result.reply).toContain('برای Unset target');
     expect(result.reply).not.toContain('Archived program');
+  });
+
+  it('puts a concrete proposed change before the saved schedule without editing it', async () => {
+    const S = { week: { 1: ['push', 'pull'] }, routines: [
+      { id: 'push', name: 'Push session', ex: [{ id: '0025', name: 'My press', sets: 6 }] },
+      { id: 'pull', name: 'Pull session', ex: [{ id: '0652', name: 'My pull', sets: 2 }] },
+    ] };
+    const result = await sendAssistantStreamMessage({ message: prompt('current_program_analysis'), S });
+    const preview = result.reply.split('\n\n')[0];
+    expect(preview).toContain('«My press» در «Push session» از 6 به 5 ست');
+    expect(preview).toContain('«My pull» در «Pull session» از 2 به 3 ست');
+    expect(result.action.route).toBe('/plan');
+    expect(S.routines.map(routine => routine.ex[0].sets)).toEqual([6, 2]);
   });
 
   it('reads the next trainable date from the calendar and honors rest overrides', async () => {

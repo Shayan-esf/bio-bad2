@@ -1,7 +1,71 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { FormattedAssistantMessage } from './FormattedAssistantMessage.jsx'
 import { AssistantExerciseCard } from './AssistantExerciseCard.jsx'
+import { AssistantProgramAnalysisCard } from './AssistantProgramAnalysisCard.jsx'
+import { AssistantWorkoutAnalysisCard } from './AssistantWorkoutAnalysisCard.jsx'
+
+function WorkoutHistoryCard({ data, isFa }) {
+  const [showAll, setShowAll] = useState(false)
+  const items = data?.items || []
+  const visibleItems = showAll ? items : items.slice(0, 4)
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white/70 dark:border-white/[0.08] dark:bg-white/[0.03]">
+      <header className="flex items-start gap-3 border-b border-black/[0.06] px-3.5 py-3 dark:border-white/[0.08]">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+          <Icon name="chartLine" style={{ fontSize: 15 }} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[13px] font-extrabold leading-5 text-[var(--label)]">{data.title}</h3>
+          <p className="mt-0.5 text-[11px] text-[var(--label-3)]">{data.subtitle}</p>
+        </div>
+      </header>
+
+      <ol className="divide-y divide-black/[0.05] px-3 dark:divide-white/[0.06]">
+        {visibleItems.map((item, index) => (
+          <li key={index} className="py-2.5">
+            <div className="flex items-start gap-2.5">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-black/[0.04] text-[10px] font-bold text-[var(--label-2)] dark:bg-white/[0.06]">
+                {isFa ? new Intl.NumberFormat('fa-IR').format(index + 1) : index + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                  <span className="text-xs font-bold leading-5 text-[var(--label)]">{item.name}</span>
+                  {item.date && <time className="text-[10px] text-[var(--label-3)]">{item.date}</time>}
+                </div>
+                {item.sets.length ? (
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {item.sets.map((set, setIndex) => (
+                      <span key={setIndex} className="rounded-lg bg-blue-500/[0.07] px-2 py-1 text-[10.5px] font-medium text-[var(--label-2)]">{set}</span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-0.5 text-[10.5px] text-[var(--label-3)]">
+                    {isFa ? 'هنوز سابقه‌ای برای این حرکت ثبت نشده' : 'No sets have been logged for this exercise yet.'}
+                  </p>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {items.length > 4 && (
+        <button type="button" onClick={() => setShowAll(value => !value)}
+          className="flex min-h-10 w-full items-center justify-center gap-1 border-t border-black/[0.06] px-3 text-xs font-bold text-blue-700 hover:bg-blue-500/[0.04] dark:border-white/[0.08] dark:text-blue-300">
+          <span>{showAll
+            ? (isFa ? 'نمایش کمتر' : 'Show fewer')
+            : (isFa ? 'نمایش همهٔ حرکات (' + new Intl.NumberFormat('fa-IR').format(items.length) + ')' : 'Show all ' + items.length + ' exercises')}</span>
+          <Icon name={showAll ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 11 }} />
+        </button>
+      )}
+      <footer className="border-t border-black/[0.05] px-3.5 py-2 text-[10px] text-[var(--label-3)] dark:border-white/[0.07]">
+        {data.source}
+      </footer>
+    </section>
+  )
+}
 
 function getReplyPreview(text) {
   const normalized = String(text || '').trim()
@@ -59,7 +123,9 @@ export default function AssistantMessageList({
         const status = messageStatus[msg.status]
         const canRetry = index === messages.length - 1 && ['failed', 'stopped', 'unavailable'].includes(msg.status)
         const { metrics, suggestions, action, guardrailAlerts, provider } = msg.structured || {}
-        const replyPreview = !isUser && isComplete && provider !== 'saved-plan' ? getReplyPreview(msg.content) : null
+        const workoutHistory = msg.structured?.workoutHistory
+        const workoutAnalysis = msg.structured?.workoutAnalysis
+        const replyPreview = !isUser && isComplete && !workoutHistory ? getReplyPreview(msg.content) : null
         const dataSource = msg.structured?.dataSource || msg.structured?.source
         const dataUpdatedAt = formatUpdatedAt(msg.structured?.dataUpdatedAt || msg.structured?.lastUpdated, isFa)
         const dataStatus = msg.structured?.dataStatus
@@ -104,7 +170,13 @@ export default function AssistantMessageList({
                       )}
                     </div>
                   )}
-                  {replyPreview ? (
+                  {isComplete && msg.structured?.analysis ? (
+                    <AssistantProgramAnalysisCard analysis={msg.structured.analysis} isFa={isFa} />
+                  ) : workoutAnalysis ? (
+                    <AssistantWorkoutAnalysisCard analysis={workoutAnalysis} isFa={isFa} />
+                  ) : workoutHistory ? (
+                    <WorkoutHistoryCard data={workoutHistory} isFa={isFa} />
+                  ) : replyPreview ? (
                     <>
                       <FormattedAssistantMessage text={replyPreview} isFa={isFa} />
                       <details className="group border-t border-black/[0.06] pt-2 dark:border-white/[0.08]">

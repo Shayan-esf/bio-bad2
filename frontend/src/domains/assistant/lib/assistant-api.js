@@ -486,7 +486,6 @@ export async function sendAssistantMessage({ message, history = [], context = nu
   signal?.throwIfAborted();
   const shield = checkSafetyAndDomain(message, history);
   if (shield.blocked) return assistantScopeReply(shield);
-  history = scopedAssistantHistory(history);
   const calorieReport = await answerCalorieReport(message, useStore.getState().S, signal);
   if (calorieReport) return calorieReport;
   const userContext = context || extractUserBiometricContext();
@@ -494,6 +493,7 @@ export async function sendAssistantMessage({ message, history = [], context = nu
   if (savedPlan) return savedPlan;
   const workoutReply = answerWorkoutShortcut(message, useStore.getState().S, undefined, history);
   if (workoutReply) return workoutReply;
+  history = scopedAssistantHistory(history);
   const activeModel = getActiveModel();
 
   // Tier 0: If user explicitly chose offline local engine, skip all network calls
@@ -697,7 +697,6 @@ export async function sendAssistantStreamMessage({
     onComplete?.({ text: result.reply, reply: result.reply, structured: result });
     return result;
   }
-  effectiveHistory = scopedAssistantHistory(effectiveHistory);
   const userContext = context || extractUserBiometricContext({ activeWorkout, S });
   const state = S ?? useStore.getState().S;
   const savedPlan = await answerCalorieReport(effectiveMessage, state, signal)
@@ -708,6 +707,7 @@ export async function sendAssistantStreamMessage({
     onComplete?.({ text: savedPlan.reply, reply: savedPlan.reply, structured: savedPlan });
     return savedPlan;
   }
+  effectiveHistory = scopedAssistantHistory(effectiveHistory);
   const activeModel = getActiveModel();
 
   const fallback = async () => {

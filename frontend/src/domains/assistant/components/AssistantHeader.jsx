@@ -18,6 +18,20 @@ export default function AssistantHeader({
   activeModel,
   handleSelectModel,
 }) {
+  const handleBack = () => {
+    const historyIndex = typeof window !== 'undefined'
+      ? window.history.state?.idx
+      : undefined
+
+    if (typeof historyIndex === 'number' && historyIndex > 0) {
+      nav(-1)
+      return
+    }
+
+    // Direct links and fresh app launches may not have an in-app page to return to.
+    nav('/assistant', { replace: true })
+  }
+
   return (
     <header
       className="relative z-30 w-full shrink-0 border-b border-black/[0.04] dark:border-white/[0.06] backdrop-blur-md bg-white/90 dark:bg-[#09090b]/90 shadow-2xs"
@@ -117,11 +131,11 @@ export default function AssistantHeader({
         {/* Back navigation */}
         <button
           type="button"
-          onClick={() => nav(-1)}
+          onClick={handleBack}
           className="w-9 h-9 shrink-0 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] flex items-center justify-center text-[var(--label)] transition-all cursor-pointer active:scale-95"
           title={isFa ? 'بازگشت' : 'Back'}
         >
-          <Icon name="xmark" style={{ fontSize: 17 }} />
+          <Icon name={messages.length > 0 ? (isFa ? 'arrowLeft' : 'arrowRight') : 'xmark'} style={{ fontSize: 17 }} />
         </button>
       </div>
     </header>

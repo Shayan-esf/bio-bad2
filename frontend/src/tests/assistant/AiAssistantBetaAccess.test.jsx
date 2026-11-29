@@ -157,7 +157,7 @@ describe('AI Assistant Beta Mode UI Components', () => {
 
     try {
       await expect(
-        sendAssistantMessage({ message: 'سلام' })
+        sendAssistantMessage({ message: 'چطور تمرین را شروع کنم؟' })
       ).rejects.toMatchObject({ betaRestricted: true })
     } finally {
       globalThis.fetch = originalFetch
@@ -179,7 +179,7 @@ describe('AI Assistant Beta Mode UI Components', () => {
     try {
       await expect(
         sendAssistantStreamMessage({
-          message: 'برنامه بده',
+          message: 'برای شروع تمرین چه پیشنهادی داری؟',
           onChunk: vi.fn()
         })
       ).rejects.toMatchObject({ betaRestricted: true })
@@ -239,7 +239,7 @@ describe('assistant reply delivery', () => {
     const container = document.createElement('div')
     document.body.appendChild(container)
     const root = createRoot(container)
-    const followUp = 'How long should I rest?'
+    const followUp = 'How long should I rest between workout sets?'
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async url => {
       if (url === '/api/assistant/status') return Response.json({ ok: true })
       if (fetch.mock.calls.filter(([path]) => path === '/api/assistant/chat-stream').length === 1) {
@@ -257,7 +257,7 @@ describe('assistant reply delivery', () => {
 
     try {
       await act(async () => {
-        root.render(<MemoryRouter initialEntries={['/assistant?q=How%20should%20I%20start%3F']}>
+        root.render(<MemoryRouter initialEntries={['/assistant?q=How%20should%20I%20start%20strength%20training%3F']}>
           <AiAssistantView />
         </MemoryRouter>)
       })

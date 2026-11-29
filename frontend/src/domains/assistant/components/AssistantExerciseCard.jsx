@@ -25,6 +25,7 @@ export function AssistantExerciseCard({ item, isFa }) {
   const [showSwaps, setShowSwaps] = useState(false)
   const [swaps, setSwaps] = useState([])
   const [added, setAdded] = useState(false)
+  const [swapReceipt, setSwapReceipt] = useState(null)
 
   const name = exerciseNameFor(ex) || ex.n || item.name
   const muscleKey = ex.tg || ex.bp
@@ -43,7 +44,7 @@ export function AssistantExerciseCard({ item, isFa }) {
 
   const handleAddToRoutine = () => {
     if (item.swap) {
-      if (!swapActiveWorkoutExercise(item.swap.index, { ...item.swap, exerciseId: ex.id })) {
+      if (!swapActiveWorkoutExercise(item.swap.index, { ...item.swap, exerciseId: ex.id, onApplied: setSwapReceipt })) {
         toast(isFa ? 'حرکت فعال تغییر کرده است. دوباره جایگزین بگیر.' : 'The active exercise changed. Request a new swap.')
       }
       return
@@ -120,7 +121,7 @@ export function AssistantExerciseCard({ item, isFa }) {
             <span>{isFa ? 'جایگزین' : 'Swaps'}</span>
           </button>
 
-          <button
+          {!item.swap && <button
             type="button"
             onClick={handleAddToRoutine}
             disabled={added}
@@ -132,9 +133,37 @@ export function AssistantExerciseCard({ item, isFa }) {
             title={item.swap ? (isFa ? 'استفاده در جلسهٔ فعلی' : 'Use in current workout') : (isFa ? 'افزودن به برنامه تمرینی' : 'Add to routine')}
           >
             <Icon name={added ? 'check' : 'plus'} style={{ fontSize: 13 }} />
-          </button>
+          </button>}
         </div>
       </div>
+
+      {item.swap && (
+        <div className="mt-3 space-y-2 border-t border-[var(--sep)] pt-2.5">
+          <p className="text-xs text-[var(--label-2)]">
+            {isFa ? `«${item.swap.sourceName || item.swap.sourceId}» ← «${name}» · فقط همین جلسه`
+              : `${item.swap.sourceName || item.swap.sourceId} → ${name} · This workout only`}
+          </p>
+          {swapReceipt && (
+            <p role="status" className="text-xs text-[var(--label)]">
+              {swapReceipt.inserted
+                ? (isFa ? 'حرکت جایگزین اضافه شد و ست‌های قبلی حفظ شدند.' : 'Replacement added. Your logged sets were kept.')
+                : (isFa ? 'حرکت جایگزین شد.' : 'Exercise replaced.')}
+            </p>
+          )}
+          <button type="button" className="rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white"
+            onClick={swapReceipt ? () => {
+              if (!swapReceipt.undo()) {
+                toast(isFa ? 'جلسه یا حرکت تغییر کرده و امکان برگرداندن تعویض وجود ندارد.' : 'The workout or exercise changed. This swap can no longer be undone.')
+                return
+              }
+              setSwapReceipt(null)
+              toast(isFa ? 'تعویض برگردانده شد.' : 'Swap undone.')
+            } : handleAddToRoutine}
+          >
+            {swapReceipt ? (isFa ? 'برگرداندن تعویض' : 'Undo swap') : (isFa ? 'بررسی و اعمال' : 'Review and apply')}
+          </button>
+        </div>
+      )}
 
       {/* Personal Past Performance / PR Banner */}
       {personalStats?.hasHistory && (

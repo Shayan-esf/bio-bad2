@@ -1,5 +1,5 @@
 import { allExercises, normalizeStr } from '@domains/exercises/lib/exercises.js'
-import { loadOfRoutine, MUSCLE_NAME, rankOf } from '@domains/exercises/lib/muscles.js'
+import { canonicalMuscle, MUSCLE_NAME, rankOf } from '@domains/exercises/lib/muscles.js'
 import { queueOf } from '@domains/sync/lib/queue.js'
 import { effectiveRoutines, lastEntryFor, nextTrainingDay, setLabel, workoutDay } from '@domains/workout/lib/history/history.js'
 import { isWarmupRow } from '@domains/workout/lib/workout-model.js'
@@ -17,6 +17,16 @@ const nameOf = exercise => exerciseNameFor(exercise) || exercise.n || exercise.i
 const askSwap = 'اسم حرکت یا دستگاهی که می‌خواهی عوض کنی چیست؟'
 const askEstimate = 'برای کدام حرکت می‌خواهی 1RM را از روی رکوردهای ثبت‌شده حساب کنم؟'
 const shortcuts = Object.fromEntries(AI_SHORTCUTS.map(item => [item.id, item.prompt]))
+const programGoals = {
+  volume: 'اولویتم افزایش حجم عضله است',
+  strength: 'اولویتم افزایش قدرت است',
+  shorter: 'می‌خوام زمان جلسه‌های تمرینم کمتر بشه',
+}
+const programGoalLabels = {
+  volume: 'افزایش حجم عضله',
+  strength: 'افزایش قدرت',
+  shorter: 'کوتاه‌تر شدن جلسه‌ها',
+}
 const words = text => normalizeStr(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 function analyzeCurrentProgram(state, today) {
@@ -36,15 +46,20 @@ function analyzeCurrentProgram(state, today) {
   const load = {}
   const lines = []
   const improvements = []
+  const plannedMoves = []
   for (const routine of routines) {
     const label = routine.name || routine.id
     const prescribed = routine.ex.filter(movement => Number(movement.sets) > 0)
+    for (const movement of prescribed) {
+      const muscle = canonicalMuscle(catalogue[movement.id]?.tg)
+      if (muscle) {
+        plannedMoves.push({ movement, muscle, label })
+        load[muscle] = (load[muscle] || 0) + Number(movement.sets)
+      }
+    }
     const setCount = prescribed.reduce((sum, movement) => sum + Number(movement.sets), 0)
     const logged = routine.ex.filter(movement => lastEntryFor(plan, movement.id, routine.id)?.rid === routine.id)
     lines.push(`• ${label} · ${routine.ex.length} حرکت · ${setCount} ست کاریِ تعیین‌شده · ${logged.length} حرکت با سابقه در همین جلسه`)
-    for (const [muscle, sets] of Object.entries(loadOfRoutine({ ex: prescribed }, catalogue))) {
-      load[muscle] = (load[muscle] || 0) + sets
-    }
     const unspecified = routine.ex.filter(movement => !(Number(movement.sets) > 0))
     if (unspecified.length) improvements.push(`برای ${unspecified.map(name).join('، ')} در «${label}» تعداد ست کاری تعیین کن.`)
     const unlogged = routine.ex.find(movement => !logged.includes(movement))
@@ -52,17 +67,65 @@ function analyzeCurrentProgram(state, today) {
   }
 
   const worked = rankOf(load).worked
+  let priority
   if (worked.length > 1) {
     const [most] = worked
     const least = worked.at(-1)
     if (load[most] >= 2 * load[least]) {
-      improvements.push(`بیشترین سهم ست‌های برنامه برای ${t(MUSCLE_NAME[most] || most)} و کمترین سهم بین عضلات تمرین‌داده‌شده برای ${t(MUSCLE_NAME[least] || least)} است. اگر رشد این دو برایت اولویت یکسانی دارد، توزیع ست‌ها را مرور کن.`)
+      const donor = plannedMoves.filter(item => item.muscle === most && Number(item.movement.sets) >= 2)
+        .sort((a, b) => Number(b.movement.sets) - Number(a.movement.sets))[0]
+      const recipient = plannedMoves.find(item => item.muscle === least)
+      if (donor && recipient) {
+        const from = Number(donor.movement.sets)
+        const to = Number(recipient.movement.sets)
+        priority = `اگر رشد ${t(MUSCLE_NAME[most] || most)} و ${t(MUSCLE_NAME[least] || least)} برایت اولویت یکسانی دارد، یک جابه‌جایی پیشنهادی این است: «${name(donor.movement)}» در «${donor.label}» از ${from} به ${from - 1} ست و «${name(recipient.movement)}» در «${recipient.label}» از ${to} به ${to + 1} ست. مجموع ست‌های برنامه ثابت می‌ماند.`
+      }
     }
   }
-  if (!improvements.length) {
-    improvements.push('برای تصمیم دربارهٔ افزایش وزنه، ست‌های دو اجرای بعدی همین جلسه‌ها را با اهداف تکرار برنامه مقایسه کن.')
+  priority ??= improvements.shift()
+  if (!priority) {
+    const routine = routines[0]
+    priority = `در اجرای بعدی «${routine.name || routine.id}»، تکرارهای واقعی «${name(routine.ex[0])}» را کنار هدف ثبت‌شده‌اش بررسی کن تا برای تغییر وزنه مبنا داشته باشی.`
   }
-  return `تحلیل برنامهٔ فعلی بر اساس برنامه و تاریخچهٔ بیوپاد\n\n${lines.join('\n')}\n\n**پیشنهاد برای بهبود**\n${improvements.map(item => `• ${item}`).join('\n')}`
+  const followUp = improvements.length ? `\n\n**پیشنهادهای تکمیلی**\n${improvements.map(item => `• ${item}`).join('\n')}` : ''
+  return `**پیشنهاد اول برای برنامهٔ فعلی**\n${priority}\n\n**برنامه و سابقهٔ ثبت‌شده در بیوپاد**\n${lines.join('\n')}${followUp}`
+}
+
+function currentProgramAnalysisDetails(state, today, reply) {
+  const saved = state?.routines || []
+  const plan = { ...state, routines: saved }
+  const queue = queueOf(plan)
+  const ids = new Set([
+    ...Object.values(plan.week || {}).flatMap(day => [].concat(day || [])),
+    ...(queue?.ids || []),
+    ...effectiveRoutines(plan, today).map(routine => routine.id),
+  ])
+  const routines = saved.filter(routine => ids.has(routine.id) && routine.ex?.length)
+  const catalogue = Object.fromEntries(allExercises(plan).map(exercise => [exercise.id, exercise]))
+  const movements = routines.flatMap(routine => routine.ex || [])
+  const prescribed = movements.filter(movement => Number(movement.sets) > 0)
+  const muscleSets = {}
+  for (const routine of routines) {
+    for (const movement of routine.ex || []) {
+      const muscle = canonicalMuscle(catalogue[movement.id]?.tg)
+      if (muscle && Number(movement.sets) > 0) muscleSets[muscle] = (muscleSets[muscle] || 0) + Number(movement.sets)
+    }
+  }
+  const firstSection = String(reply || '').match(/\*\*[^\n]+\*\*\s*\n([\s\S]*?)(?:\n\s*\n\*\*|$)/)
+
+  return {
+    routineCount: routines.length,
+    movementCount: movements.length,
+    plannedSets: prescribed.reduce((total, movement) => total + Number(movement.sets), 0),
+    prescriptionScore: movements.length ? Math.round(prescribed.length / movements.length * 100) : null,
+    recommendation: firstSection?.[1]?.trim() || '',
+    detailsText: reply,
+    muscleBalance: rankOf(muscleSets).worked.slice(0, 6).map(key => ({
+      key,
+      label: t(MUSCLE_NAME[key] || key),
+      sets: muscleSets[key],
+    })),
+  }
 }
 
 function namedExercise(text, catalogue) {
@@ -86,8 +149,34 @@ export function answerWorkoutShortcut(message, state, active = state?.active, hi
   const index = active?.cur ?? 0
   const entry = entries[index]
 
+  const selectedGoal = Object.keys(programGoals).find(goal => text === programGoals[goal])
+  if (selectedGoal) {
+    const currentPlanSummary = analyzeCurrentProgram(state, todayISO())
+      .split(/\n\s*\n/)
+      .slice(0, 2)
+      .join('\n\n')
+    const goalGuidance = {
+      volume: 'برای افزایش حجم، توزیع ست‌های هفتگی و ثبت جلسه‌های اخیر را بررسی کن. پیشنهاد توزیع ست‌ها بر اساس داده‌های موجود است؛ برای تنظیم دقیق‌تر، وزن و تکرار‌های ثبت‌شده هم لازم است.',
+      strength: 'برای افزایش قدرت، روند وزن‌ها و پیشرفت ثبت‌شده در حرکت‌ها مهم است. از گزینه «دفعه‌قبل چقدر زدم؟» استفاده کن تا لاگ‌های وزن و تکرار را مرور کنی.',
+      shorter: 'برای کوتاه‌تر شدن جلسه، تعداد حرکت‌ها و ست‌های هر برنامه را در صفحه برنامه مرور کن. مدت واقعی جلسه فقط با ثبت زمان تمرین قابل ارزیابی است.',
+    }
+    return {
+      ...result,
+      reply: 'هدف انتخاب‌شده: ' + programGoalLabels[selectedGoal] + '.\n\n' + goalGuidance[selectedGoal] + '\n\n' + currentPlanSummary,
+      suggestions: [shortcuts.workout_plan, shortcuts.next_training_day, shortcuts.planned_exercise_history],
+      action: { label: 'باز کردن برنامه برای بازبینی', route: '/plan' },
+    }
+  }
+
   if (text === shortcuts.current_program_analysis) {
-    return { ...result, reply: analyzeCurrentProgram(state, todayISO()) }
+    const reply = analyzeCurrentProgram(state, todayISO())
+    return {
+      ...result,
+      reply,
+      analysis: currentProgramAnalysisDetails(state, todayISO(), reply),
+      suggestions: Object.values(programGoals),
+      action: { label: 'باز کردن برنامه برای بازبینی', route: '/plan' },
+    }
   }
 
   if (text === shortcuts.next_training_day || text === shortcuts.planned_exercise_history) {
@@ -112,14 +201,32 @@ export function answerWorkoutShortcut(message, state, active = state?.active, hi
       : effectiveRoutines(savedState, today).flatMap(routine =>
         (routine.ex || []).map(exercise => ({ exercise, routineId: routine.id })))
     if (!planned.length) return { ...result, reply: 'در برنامهٔ امروز حرکتی ثبت نشده است.' }
-    const lines = planned.map(({ exercise, routineId }) => {
+    const historyItems = planned.map(({ exercise, routineId }) => {
       const name = exerciseName(exercise)
       const last = lastEntryFor(savedState, exercise.id, routineId)
-      if (!last) return `• ${name} · ست کاری ثبت‌شده‌ای در سابقه پیدا نشد.`
-      const sets = last.sets.map(set => setLabel(exercise.id, set, last.target, speedUnitOf(savedState)))
-      return `• ${name}${last.d ? ` (${fmtDate(last.d, true, true)})` : ''} · ${sets.join('، ')}`
+      return {
+        id: exercise.id,
+        name,
+        date: last?.d ? fmtDate(last.d, true, true) : null,
+        sets: last?.sets?.map(set => setLabel(exercise.id, set, last.target, speedUnitOf(savedState))) || [],
+      }
     })
-    return { ...result, reply: `آخرین ست‌های کاری حرکات ${entries.length ? 'جلسهٔ فعال' : 'برنامهٔ امروز'} از تاریخچهٔ بیوپاد (واحد وزنه: ${savedState.unit || 'kg'})\n\n${lines.join('\n')}` }
+    const loggedCount = historyItems.filter(item => item.sets.length > 0).length
+    return {
+      ...result,
+      reply: 'آخرین ست‌های کاری حرکات برنامهٔ امروز',
+      metrics: [
+        { label: 'حرکت‌های برنامه', value: String(historyItems.length) },
+        { label: 'دارای سابقه', value: String(loggedCount) },
+      ],
+      workoutHistory: {
+        title: 'آخرین ست‌های کاری برنامهٔ امروز',
+        subtitle: 'تاریخچهٔ بیوپاد · واحد وزنه: ' + (savedState.unit || 'kg'),
+        source: 'منبع: داده‌های ثبت‌شده در BioPad',
+        items: historyItems,
+        loggedCount,
+      },
+    }
   }
 
   const lastAssistant = history.at(-1)

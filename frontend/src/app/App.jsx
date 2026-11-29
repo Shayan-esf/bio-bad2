@@ -48,6 +48,7 @@ function Shell() {
   const loc = useLocation()
   const navType = useNavigationType()
   const { S, user, ready, banInfo } = useStore()
+  const isAssistantRoute = loc.pathname.replace(/\/+$/, '') === '/assistant'
   // iOS: whether timer sounds get past the ring/silent switch (Settings → Sounds). Page-level,
   // so it is applied here on load and on change rather than at each beep.
   useEffect(() => { setPlayOnSilent(!!S.soundOnSilent) }, [S.soundOnSilent])
@@ -184,7 +185,7 @@ function Shell() {
   }, [isCoachPanelRoute])
 
   const authed = user || isGuest
-  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail || isIntroView || loc.pathname === '/assistant'
+  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail || isIntroView || isAssistantRoute
 
   if (banInfo?.isBanned) {
     return (
@@ -203,7 +204,7 @@ function Shell() {
     <>
       {/* keyed on the route: a view that throws is contained, and switching tabs
           re-mounts the boundary, so the tab bar is always a way out */}
-      <div id="app" className={`vfade ${isAdmin ? 'app-admin-shell' : ''} ${loc.pathname === '/assistant' && authed && !needsMobileOnboarding && !introPending ? 'app-assistant-shell' : ''}`} key={loc.pathname}>
+      <div id="app" className={`vfade ${isAdmin ? 'app-admin-shell' : ''} ${isAssistantRoute && authed && !needsMobileOnboarding && !introPending ? 'app-assistant-shell' : ''}`} key={loc.pathname}>
         <ErrorBoundary>
           {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : introPending && !isIntroView ? <Navigate to="/welcome" replace /> : <AppRoutes />}
         </ErrorBoundary>

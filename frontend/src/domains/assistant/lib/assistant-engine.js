@@ -7,7 +7,7 @@ import { useStore } from '@store/core/useStore.js';
 import { calculateComprehensiveReadiness } from '../../health/lib/readiness/readiness-model.js';
 import { sleepOf } from '../../health/lib/sleep/sleep-model.js';
 import { todayISO } from '@shared/lib/i18n/format.js';
-import { effectiveRoutines, nextTrainingDay } from '../../workout/lib/history/history.js';
+import { effectiveRoutines, lastEntryFor, modeOf, nextTrainingDay, workoutDay } from '../../workout/lib/history/history.js';
 import { loadOfWeeklyPlan, rankOf } from '../../exercises/lib/muscles.js';
 import { EXIDX, CATALOGUE, allExercises, canonicalExId, normalizeStr } from '../../exercises/lib/exercises.js';
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js';
@@ -110,18 +110,31 @@ export function extractUserBiometricContext({ S: snapshot, activeWorkout: workou
     let todayRoutines = null;
     try {
       if (Array.isArray(S?.routines)) {
+        const prior = { ...S, workouts: (S.workouts || []).filter(workout => workoutDay(workout) < iso) };
         todayRoutines = effectiveRoutines(S, iso).map(routine => ({
           id: routine.id,
           name: routine.name,
           exercises: (routine.ex || []).map(exercise => {
             const catalogue = EXIDX[canonicalExId(exercise.id)];
             const reps = exercise.reps ?? exercise.targetReps;
+            const previous = lastEntryFor(prior, exercise.id, routine.id);
+            const target = Number(exercise.repsMin || reps);
+            const comparable = previous?.rid === routine.id && modeOf(exercise) === 'reps'
+              && target > 0 && Number(exercise.weight) > 0
+              ? previous.sets.filter(set => !set.sides && Number(set.w) === Number(exercise.weight) && Number(set.r) > 0)
+              : [];
             return {
               id: exercise.id,
               name: exercise.name || (catalogue && exerciseNameFor(catalogue)),
               sets: exercise.setsMax > exercise.sets ? `${exercise.sets}–${exercise.setsMax}` : exercise.sets,
               reps: exercise.repsMin > 0 && exercise.repsMin < reps ? `${exercise.repsMin}–${reps}` : reps,
               weight: exercise.weight,
+              comparison: comparable.length ? {
+                date: previous.d,
+                target,
+                sets: comparable.length,
+                met: comparable.filter(set => Number(set.r) >= target).length,
+              } : null,
               min: exercise.min,
               sec: exercise.sec,
               rir: exercise.rir,

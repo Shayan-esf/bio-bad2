@@ -48,6 +48,22 @@ beforeEach(() => {
 })
 
 describe('active exercise swap sheet flow', () => {
+  it('confirms an assistant replacement and restores only its selected occurrence', () => {
+    const before = clone(useStore.getState().S.active.entries)
+    const onApplied = vi.fn()
+    expect(swapActiveWorkoutExercise(1, {
+      workoutId: 'swap-test', sourceId: ids[0], exerciseId: ids[2], onApplied,
+    })).toBe(true)
+    expect(useStore.getState().S.active.entries).toEqual(before)
+    const sheet = useUI.getState().sheets.at(-1)
+    act(() => sheet.render(sheet.close).props.onSave({ mode: 'reps', sets: 1, reps: 8 }))
+    const [receipt] = onApplied.mock.calls[0]
+    expect(useStore.getState().S.active.entries.map(value => value.id)).toEqual([ids[0], ids[2], ids[1]])
+    expect(receipt.undo()).toBe(true)
+    expect(useStore.getState().S.active.entries).toEqual(before)
+    expect(receipt.undo()).toBe(false)
+  })
+
   it('invalidates a timed callback and replaces only the selected duplicate', () => {
     const callback = vi.fn()
     useUI.getState().startWork(5, 'Hold', callback)
