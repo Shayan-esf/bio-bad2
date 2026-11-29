@@ -35,7 +35,7 @@ test('1. Strict Catalogue ID Grounding & Anti-Hallucination', () => {
 
   // Persian keyword: Hack squat
   const faHack = resolveToCatalogueId('هاک اسکوات دستگاه');
-  assert.equal(faHack.id, '0444');
+  assert.equal(faHack.id, '0743');
   assert.equal(faHack.valid, true);
 
   // English full name
@@ -47,13 +47,18 @@ test('1. Strict Catalogue ID Grounding & Anti-Hallucination', () => {
   const hallucinated = resolveToCatalogueId('unknown_alien_movement_9999');
   assert.ok(/^[0-9]{4}$/.test(hallucinated.id));
   assert.ok(libraryHas(hallucinated.id));
+  assert.equal(hallucinated.valid, false);
+  assert.deepEqual(applyOutputGuardrails({
+    rawReply: 'Unknown movement',
+    parsedExercises: [{ id: 'unknown_alien_movement_9999' }],
+  }).exercises, []);
 });
 
 test('2. Biomechanical Joint-Safety & Injury Contraindications', () => {
   // Lower back injury: Deadlift (0032) must be intercepted and swapped
   const backCheck = checkInjuryContraindication('0032', ['lower_back']);
   assert.equal(backCheck.safe, false);
-  assert.equal(backCheck.substituteId, '0380'); // Dumbbell RDL
+  assert.equal(backCheck.substituteId, '1459'); // Dumbbell RDL
   assert.ok(libraryHas(backCheck.substituteId));
   assert.ok(backCheck.reason.includes('کاهش بار محوری'));
 
@@ -62,9 +67,9 @@ test('2. Biomechanical Joint-Safety & Injury Contraindications', () => {
   assert.equal(benchBackCheck.safe, true);
 
   // Knee injury: Heavy leg extension (0584) must be intercepted
-  const kneeCheck = checkInjuryContraindication('0584', ['knee']);
+  const kneeCheck = checkInjuryContraindication('0585', ['knee']);
   assert.equal(kneeCheck.safe, false);
-  assert.equal(kneeCheck.substituteId, '0810'); // Bulgarian Split Squat
+  assert.equal(kneeCheck.substituteId, '2290'); // Bulgarian Split Squat
   assert.ok(libraryHas(kneeCheck.substituteId));
 
   // Shoulder injury: Behind-the-neck press (0086) intercepted
@@ -105,7 +110,7 @@ test('3. Full Output Guardrails (ID Sanitization & Strictly 3 Suggestions)', () 
   }
 
   // 0032 replaced with 0380
-  assert.equal(guarded.exercises[0].id, '0380');
+  assert.equal(guarded.exercises[0].id, '1459');
   assert.ok(guarded.guardrailAlerts && guarded.guardrailAlerts.length > 0);
 
   // Strictly 3 suggestions

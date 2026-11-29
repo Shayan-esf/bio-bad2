@@ -8,6 +8,7 @@ import { getRestingHeartRateTrend } from '../../lib/heart/heart-helper.js'
 export default function RestingHeartRateCard({
   baselineBpm = 58,
   telemetryRecords = null,
+  sample = true,
   hasData = true,
   onInsightTap,
 }) {
@@ -17,20 +18,22 @@ export default function RestingHeartRateCard({
 
   const items = useMemo(() => {
     if (!hasData) return []
-    if (Array.isArray(telemetryRecords) && telemetryRecords.length >= 3 && range === 'week') {
-      return telemetryRecords.slice(-7).map((r, idx) => {
-        const val = Math.round(r.bpm || 58)
-        return {
+    if (Array.isArray(telemetryRecords) && telemetryRecords.length && (!sample || (telemetryRecords.length >= 3 && range === 'week'))) {
+      return telemetryRecords.slice(-({ week: 7, month: 30, sixMonths: 180 }[range])).flatMap((r, idx) => {
+        const val = Number(r.bpm ?? r.restingHeartRate)
+        if (!(val > 0)) return []
+        return [{
           id: `tel-rhr-${idx}`,
           label: r.date ? r.date.slice(5) : `روز ${idx + 1}`,
           bpm: val,
           baselineBpm,
           diff: val - baselineBpm,
-        }
+        }]
       })
     }
+    if (!sample) return []
     return getRestingHeartRateTrend(range, baselineBpm)
-  }, [range, baselineBpm, telemetryRecords])
+  }, [range, baselineBpm, telemetryRecords, hasData, sample])
 
   const selectedPoint = useMemo(() => {
     return items.find(p => p.id === selectedPointId) || items[items.length - 1]

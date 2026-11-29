@@ -11,13 +11,12 @@ import {
 import { dropDeviceLinks } from '../../device-link.js';
 
 export function passwordRoutes({
-  db, json, readBody, audit, saveDb, sessionVersion, sessionCookie, publicUser, isAdmin, requireAdmin,
+  db, json, readBody, audit, saveDb, sessionVersion, sessionCookie, makeSession, publicUser, isAdmin, requireAdmin,
   WRONG, passwordAttempt, loginTarget, hasPassword, setPassword, nameTaken, policyError,
   ACCOUNT_FAILS, acctKey, INVITE_ONLY, text, addressPaused, strikeAddress, EMAIL_ERRORS,
   emailTaken, phoneTaken, claimFirstAdmin, pairings, presence
 }) {
-  return {
-    'POST /api/login/password': async (req, res) => {
+  const passwordSignIn = async (req, res, mobile = false) => {
       const body = await readBody(req);
       const target = loginTarget(body);
       const pw = typeof body.password === 'string' ? body.password : '';
@@ -30,11 +29,6 @@ export function passwordRoutes({
         check.failed(user, 'bad-password', target.email ? 'unknown-email' : 'unknown-name');
         return json(res, 401, WRONG);
       }
-      // Right for the password read before the await — which a change, an admin reset or a removal
-      // may have replaced since (each puts a new record in user.pw or none; only a rehash edits it
-      // in place). A session signed now would carry the account's *new* session version and outlive
-      // the "signed out everywhere" that came with it, so the old password gets nothing; it is not
-      // counted as a wrong one either.
       const still = () => hasPassword(user) && user.pw === rec && target.resolve() === user;
       if (!still()) {
         check.void();
@@ -55,18 +49,22 @@ export function passwordRoutes({
         });
       }
       check.ok();
-      // A hash made with older parameters is replaced now, while the password is at hand.
       if (needsRehash(rec.h)) {
         try {
           const h = await hashPassword(pw);
           if (still()) { rec.h = h; saveDb(); }
         } catch (e) { if (!(e instanceof BusyError)) throw e; }
-        // The same question again: the password may have changed while the new hash was made.
         if (!still()) return json(res, 401, WRONG);
       }
-      audit(req, 'auth.password.ok', { user });
+      audit(req, 'auth.password.ok', { user, ...(mobile ? { msg: 'mobile' } : {}) });
+      if (mobile) return json(res, 200, { token: makeSession(user), user: publicUser(user) });
       json(res, 200, { user: publicUser(user) }, { 'Set-Cookie': sessionCookie(user) });
-    },
+  };
+  return {
+    'POST /api/login/password': (req, res) => passwordSignIn(req, res),
+    // A native shell has no access to the web session cookie jar. Authenticate with the same
+    // password, then return the regular signed session token for Authorization: Bearer.
+    'POST /api/login/password/mobile': (req, res) => passwordSignIn(req, res, true),
 
     // For browsers that cannot make a passkey at all: plain http on a LAN address, some Firefox
     // setups. Same invite rules as /api/register/*, checked again and burned after the hash.

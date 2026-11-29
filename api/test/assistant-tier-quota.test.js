@@ -28,11 +28,12 @@ test('assistantRoutes: enforces subscription tier daily quotas', async (t) => {
     return data;
   };
 
+  let healthReads = 0;
   const routes = assistantRoutes({
     json,
-    readBody: async (req) => req._body,
+    readBody: async (req) => ({ ...req._body, saveHistory: false }),
     readSession,
-    readHealthStore: () => ({}),
+    readHealthStore: () => { healthReads++; return {}; },
     isAdmin: () => false,
     localAdmin: () => null,
     db,
@@ -52,7 +53,7 @@ test('assistantRoutes: enforces subscription tier daily quotas', async (t) => {
   });
 
   await t.test('blocks user when dailyMessageCap exceeded with 429 and Persian message', async () => {
-    const req3 = { url: '/api/assistant/chat', method: 'POST', _body: { message: 'یک سوال دیگر' } };
+    const req3 = { url: '/api/assistant/chat', method: 'POST', _body: { message: 'تمرین پای امروز چطور بود؟' } };
     const res3 = {};
     await routes['POST /api/assistant/chat'](req3, res3);
 
@@ -62,11 +63,25 @@ test('assistantRoutes: enforces subscription tier daily quotas', async (t) => {
     assert.match(res3.body.error, /سقف پیام‌های مجاز روزانه/);
   });
 
+  await t.test('a blocked request returns a local reply without using quota or reading health data', async () => {
+    const readsBefore = healthReads;
+    const usageBefore = { ...db.aiDailyUsage };
+    const res = {};
+    await routes['POST /api/assistant/chat']({
+      _body: { message: 'برای تمرین با دیابت چه دارویی مصرف کنم؟' }
+    }, res);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.shieldBlocked, true);
+    assert.equal(res.body.isLiveLlm, false);
+    assert.deepEqual(db.aiDailyUsage, usageBefore);
+    assert.equal(healthReads, readsBefore);
+  });
+
   await t.test('user with premium tier is not blocked by basic limit', async () => {
     currentUser = { id: 'user_prem_1', name: 'Reza' };
     const routesPrem = assistantRoutes({
       json,
-      readBody: async (req) => req._body,
+      readBody: async (req) => ({ ...req._body, saveHistory: false }),
       readSession,
       readHealthStore: () => ({}),
       isAdmin: () => false,

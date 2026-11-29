@@ -1,15 +1,19 @@
+import { ASSISTANT_SCOPE_INSTRUCTION, assistantScopeReply, checkSafetyAndDomain, scopedAssistantHistory } from '../../../../../api/modules/assistant/harness/shield.js';
 /* API client service for the AI Assistant.
  * Seamlessly interfaces with the backend `/api/assistant/chat` endpoint,
  * with resilient offline fallback to the client-side reasoning engine.
  */
 
 import {
+  answerTodayPlan,
   extractUserBiometricContext,
   generateClientAssistantResponse,
   resolveExerciseFromCatalogue
 } from './assistant-engine.js';
-import { extractAllExercisesFromText } from './assistant-exercise-matcher.js';
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js';
+import { useStore } from '@store/core/useStore.js';
+import { answerWorkoutShortcut } from './assistant-workout-replies.js';
+import { answerCalorieReport } from './assistant-calorie-report.js';
 import {
   getActiveModel,
   getApiKeys,
@@ -19,6 +23,13 @@ import {
 } from './ai-models-manager.js';
 
 const STORAGE_KEY = 'biopod_assistant_chats_v1';
+const RESPONSE_GUIDELINES = `${ASSISTANT_SCOPE_INSTRUCTION}
+
+Answer style and data rules:
+- Start with a short, plain-language answer. Put useful detail in later paragraphs so the first paragraph works as a quick summary.
+- Ask one brief clarification question only when the request is materially ambiguous; otherwise answer directly.
+- Use personal health data only when it is present in the supplied context and relevant to the question. Never invent measurements, sources, date ranges, or sync times. If data is missing or its freshness is unknown, say so clearly.
+- Do not claim a diagnosis.`;
 
 /**
  * Resilient fetch with timeout and user abort signal support
@@ -194,13 +205,12 @@ function parseLlmTextAndSuggestions(text) {
     replyText = replyText.replace(exMatch[0], '').trim();
     const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
     for (const line of lines) {
-      const cleaned = line.replace(/^[-*•\d.)\]\s]+/, '').trim();
+      const cleaned = line.replace(/^(?:[-*•]\s+|[\d۰-۹٠-٩]+[.)]\s+)/, '').trim();
       if (!cleaned) continue;
-      const colonIdx = cleaned.indexOf(':');
-      let idOrName = colonIdx > -1 ? cleaned.slice(0, colonIdx).trim() : cleaned;
-      let note = colonIdx > -1 ? cleaned.slice(colonIdx + 1).trim() : '';
-
-      idOrName = idOrName.replace(/^\[(?:id:\s*)?|\]$/gi, '').trim();
+      const [, reference, detail = ''] = cleaned.match(/^(\[[^\]]+\]|[^:]+)(?:\s*:\s*(.*))?$/) || [];
+      if (!reference) continue;
+      const idOrName = reference.replace(/^\[(?:(?:id|ex|exercise):\s*)?|\]$/gi, '').trim();
+      const note = detail.trim();
       const resolved = resolveExerciseFromCatalogue(idOrName);
       if (resolved && !seenExIds.has(resolved.id)) {
         seenExIds.add(resolved.id);
@@ -233,17 +243,6 @@ function parseLlmTextAndSuggestions(text) {
   }
   replyText = replyText.replace(inlineRegex, '$1');
 
-  // 2.5 Fallback: If no explicit [EXERCISES] block was emitted, scan text for known catalogue movements
-  if (exercises.length === 0) {
-    const autoDetected = extractAllExercisesFromText(replyText);
-    for (const item of autoDetected) {
-      if (!seenExIds.has(item.id)) {
-        seenExIds.add(item.id);
-        exercises.push(item);
-      }
-    }
-  }
-
   // 3. Match [SUGGESTIONS] block
   const match = replyText.match(/(?:---\s*)?(?:\[SUGGESTIONS\]|SUGGESTIONS:|پیشنهادهای بعدی:|شورت‌کات‌ها:|پیشنهادات:)\s*([\s\S]*?)$/i);
   if (match) {
@@ -251,7 +250,7 @@ function parseLlmTextAndSuggestions(text) {
     replyText = replyText.replace(match[0], '').trim();
     const lines = block
       .split('\n')
-      .map(l => l.replace(/^[-*•\d.)\]\s]+/, '').trim())
+      .map(l => l.replace(/^(?:[-*•]\s+|[\d۰-۹٠-٩]+[.)]\s+)/, '').trim())
       .filter(l => l.length > 0 && !l.startsWith('[') && !l.startsWith('{'));
     if (lines.length > 0) suggestions = lines.slice(0, 3);
   }
@@ -307,14 +306,14 @@ async function callGeminiDirectly({ message, history = [], context = {}, modelCo
 
   // Prepend system prompt to first user turn
   if (contents.length > 0 && contents[0].role === 'user') {
-    contents[0].parts[0].text = `${SYSTEM_PROMPT}\n${contextStr}\n\n${contents[0].parts[0].text}`;
+    contents[0].parts[0].text = `${SYSTEM_PROMPT}\n${RESPONSE_GUIDELINES}\n${contextStr}\n\n${contents[0].parts[0].text}`;
   }
 
   // Append current user message
   if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
     contents[contents.length - 1].parts[0].text += '\n\n' + message;
   } else {
-    const prefix = contents.length === 0 ? `${SYSTEM_PROMPT}\n${contextStr}\n\n` : '';
+    const prefix = contents.length === 0 ? `${SYSTEM_PROMPT}\n${RESPONSE_GUIDELINES}\n${contextStr}\n\n` : '';
     contents.push({
       role: 'user',
       parts: [{ text: `${prefix}[پرسش ورزشکار]:\n${message}` }]
@@ -390,7 +389,10 @@ async function callOpenAiCompletionsDirectly({ message, history = [], context = 
   const contextStr = formatContextForPrompt(context);
 
   const messages = [
-    { role: 'system', content: SYSTEM_PROMPT + contextStr },
+    {
+      role: 'system',
+      content: `${SYSTEM_PROMPT}\n\n${RESPONSE_GUIDELINES}\n${contextStr}`
+    },
     ...history.slice(-6).map(h => ({
       role: h.role === 'user' ? 'user' : 'assistant',
       content: h.text || h.content || ''
@@ -458,8 +460,40 @@ async function callSelectedModelDirectly({ message, history, context, modelConfi
   return await callOpenAiCompletionsDirectly({ message, history, context, modelConfig, signal });
 }
 
+async function readAssistantError(response) {
+  let data;
+  try { data = await response.json(); } catch {}
+  return Object.assign(new Error(data?.error || `Assistant HTTP ${response.status}`), {
+    status: response.status,
+    code: data?.code,
+    betaRestricted: !!data?.betaRestricted,
+  });
+}
+
+function resolveServerExercises(exercises) {
+  return (exercises || []).flatMap(exercise => {
+    const resolved = resolveExerciseFromCatalogue(exercise.id || exercise.name);
+    return resolved ? [{
+      id: resolved.id,
+      name: exerciseNameFor(resolved) || resolved.n,
+      note: exercise.note || null,
+      ex: resolved,
+    }] : [];
+  });
+}
+
 export async function sendAssistantMessage({ message, history = [], context = null, signal = null }) {
+  signal?.throwIfAborted();
+  const shield = checkSafetyAndDomain(message, history);
+  if (shield.blocked) return assistantScopeReply(shield);
+  history = scopedAssistantHistory(history);
+  const calorieReport = await answerCalorieReport(message, useStore.getState().S, signal);
+  if (calorieReport) return calorieReport;
   const userContext = context || extractUserBiometricContext();
+  const savedPlan = answerTodayPlan(message, userContext);
+  if (savedPlan) return savedPlan;
+  const workoutReply = answerWorkoutShortcut(message, useStore.getState().S, undefined, history);
+  if (workoutReply) return workoutReply;
   const activeModel = getActiveModel();
 
   // Tier 0: If user explicitly chose offline local engine, skip all network calls
@@ -489,17 +523,7 @@ export async function sendAssistantMessage({ message, history = [], context = nu
       })
     }, 45000, signal);
 
-    if (!res.ok) {
-      let errData = null;
-      try {
-        errData = await res.json();
-      } catch {}
-      if (errData?.betaRestricted) {
-        const err = new Error(errData.error || 'دسترسی در فاز آزمایشی محدود است');
-        err.betaRestricted = true;
-        throw err;
-      }
-    }
+    if (!res.ok) throw await readAssistantError(res);
 
     if (res.ok) {
       const data = await res.json();
@@ -513,15 +537,7 @@ export async function sendAssistantMessage({ message, history = [], context = nu
         if (isOfflineServerFallback) {
           console.warn('[assistant-api] Server returned offline fallback, attempting direct client live LLM failover...');
         } else {
-          let serverExercises = (data.exercises || []).map(e => {
-            const resolved = resolveExerciseFromCatalogue(e.id || e.name);
-            return resolved ? {
-              id: resolved.id,
-              name: exerciseNameFor(resolved) || resolved.n,
-              note: e.note || null,
-              ex: resolved
-            } : null;
-          }).filter(Boolean);
+          let serverExercises = resolveServerExercises(data.exercises);
 
           let parsedReply = data.reply;
           let parsedSuggestions = data.suggestions || [];
@@ -539,13 +555,15 @@ export async function sendAssistantMessage({ message, history = [], context = nu
             exercises: serverExercises,
             action: data.action || null,
             provider: data.provider || activeModel.id,
-            isLiveLlm: !!data.isLiveLlm
+            isLiveLlm: !!data.isLiveLlm,
+            shieldBlocked: !!data.shieldBlocked,
+            guardrailAlerts: data.guardrailAlerts || null
           };
         }
       }
     }
   } catch (err) {
-    if (signal?.aborted || err.betaRestricted) throw err;
+    if (signal?.aborted || err.betaRestricted || [401, 403, 429].includes(err.status)) throw err;
     console.info('[assistant-api] Server chat unavailable, attempting direct client API:', err.message);
   }
 
@@ -671,142 +689,124 @@ export async function sendAssistantStreamMessage({
     }));
   }
 
+  signal?.throwIfAborted();
+  const shield = checkSafetyAndDomain(effectiveMessage, effectiveHistory);
+  if (shield.blocked) {
+    const result = assistantScopeReply(shield);
+    onChunk?.(result.reply);
+    onComplete?.({ text: result.reply, reply: result.reply, structured: result });
+    return result;
+  }
+  effectiveHistory = scopedAssistantHistory(effectiveHistory);
   const userContext = context || extractUserBiometricContext({ activeWorkout, S });
+  const state = S ?? useStore.getState().S;
+  const savedPlan = await answerCalorieReport(effectiveMessage, state, signal)
+    || answerTodayPlan(effectiveMessage, userContext)
+    || answerWorkoutShortcut(effectiveMessage, state, activeWorkout ?? state?.active, effectiveHistory);
+  if (savedPlan) {
+    onChunk?.(savedPlan.reply);
+    onComplete?.({ text: savedPlan.reply, reply: savedPlan.reply, structured: savedPlan });
+    return savedPlan;
+  }
   const activeModel = getActiveModel();
 
-  // If local offline mode is selected, fallback to non-streaming response directly
-  if (activeModel.provider === 'local') {
-    const localRes = await sendAssistantMessage({ message: effectiveMessage, history: effectiveHistory, context: userContext, signal });
-    if (onChunk && localRes?.reply) onChunk(localRes.reply);
-    if (onComplete) onComplete({ text: localRes?.reply || '', reply: localRes?.reply || '', structured: localRes });
-    return localRes;
-  }
+  const fallback = async () => {
+    const result = await sendAssistantMessage({ message: effectiveMessage, history: effectiveHistory, context: userContext, signal });
+    if (result?.reply) onChunk?.(result.reply);
+    onComplete?.({ text: result?.reply || '', reply: result?.reply || '', structured: result });
+    return result;
+  };
 
-  let accumulatedText = '';
+  if (activeModel.provider === 'local') return fallback();
+
+  const controller = new AbortController();
+  const abort = () => controller.abort(signal?.reason);
+  if (signal?.aborted) abort();
+  signal?.addEventListener('abort', abort, { once: true });
+  const timeout = setTimeout(() => controller.abort(new Error('Assistant reply timed out')), 60000);
 
   try {
-    const res = await fetch('/api/assistant/chat-stream', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        message: effectiveMessage,
-        history: effectiveHistory,
-        context: userContext,
-        modelId: activeModel.id,
-        provider: activeModel.provider,
-        isAdmin: isDevOrAdmin()
-      }),
-      signal
-    });
-
-    if (!res.ok) {
-      let errData = null;
-      try {
-        errData = await res.json();
-      } catch {}
-      const errorMsg = errData?.error || `Stream HTTP ${res.status}`;
-      const err = new Error(errorMsg);
-      err.status = res.status;
-      err.betaRestricted = !!errData?.betaRestricted;
-      throw err;
+    let res;
+    try {
+      res = await fetch('/api/assistant/chat-stream', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          message: effectiveMessage,
+          history: effectiveHistory,
+          context: userContext,
+          modelId: activeModel.id,
+          provider: activeModel.provider,
+          isAdmin: isDevOrAdmin()
+        }),
+        signal: controller.signal
+      });
+    } catch (err) {
+      if (controller.signal.aborted) throw err;
+      return fallback();
     }
+
+    if ([404, 405, 501].includes(res.status)) return fallback();
+    if (!res.ok) throw await readAssistantError(res);
+    if (!res.headers?.get('content-type')?.includes('text/event-stream')) return fallback();
+    if (!res.body) throw new Error('Assistant stream has no body');
 
     const reader = res.body.getReader();
-    const decoder = new TextDecoder('utf-8');
+    const decoder = new TextDecoder();
     let buffer = '';
-    let finalDoneData = null;
+    let accumulatedText = '';
+    let finalPacket;
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n\n');
-      buffer = lines.pop() || '';
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed.startsWith('data:')) continue;
-        const payload = trimmed.slice(5).trim();
-        if (payload === '[DONE]') continue;
-
-        try {
-          const packet = JSON.parse(payload);
-          if (packet.type === 'chunk' && packet.text) {
-            accumulatedText += packet.text;
-            if (onChunk) onChunk(packet.text);
-          } else if (packet.type === 'done') {
-            finalDoneData = packet;
-          }
-        } catch {}
+    const readPacket = event => {
+      const payload = event.split(/\r?\n/)
+        .filter(line => line.startsWith('data:'))
+        .map(line => line.slice(5).trimStart())
+        .join('\n').trim();
+      if (!payload || payload === '[DONE]') return;
+      const packet = JSON.parse(payload);
+      if (packet.type === 'error') throw new Error('Assistant stream failed');
+      if (packet.type === 'chunk' && typeof packet.text === 'string' && packet.text) {
+        accumulatedText += packet.text;
+        onChunk?.(packet.text);
       }
+      if (packet.type === 'done') finalPacket = packet;
+    };
+
+    try {
+      while (!finalPacket) {
+        const { done, value } = await reader.read();
+        buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() || '';
+        for (const event of events) {
+          readPacket(event);
+          if (finalPacket) break;
+        }
+        if (done) {
+          if (!finalPacket && buffer.trim()) readPacket(buffer);
+          break;
+        }
+      }
+    } finally {
+      reader.cancel().catch(() => {});
+      reader.releaseLock();
     }
 
-    if (finalDoneData) {
-      // If server returned an error or offline notice during streaming while user wanted live LLM,
-      // fallback to client failover chain instead of rendering the error box
-      const isOfflineError = finalDoneData.provider === 'system-error-admin' ||
-        finalDoneData.provider === 'service-unavailable-user' ||
-        (finalDoneData.provider === 'local-rule' && activeModel.provider !== 'local');
-
-      if (isOfflineError) {
-        console.warn('[assistant-stream] Stream ended with server error/offline notice, falling back to direct client API...');
-        const failoverRes = await sendAssistantMessage({ message: effectiveMessage, history: effectiveHistory, context: userContext, signal });
-        if (onChunk && failoverRes?.reply) onChunk(failoverRes.reply);
-        if (onComplete) onComplete({ text: failoverRes?.reply || '', reply: failoverRes?.reply || '', structured: failoverRes });
-        return failoverRes;
-      }
-
-      let serverExercises = (finalDoneData.exercises || []).map(e => {
-        const resolved = resolveExerciseFromCatalogue(e.id || e.name);
-        return resolved ? {
-          id: resolved.id,
-          name: exerciseNameFor(resolved) || resolved.n,
-          note: e.note || null,
-          ex: resolved
-        } : null;
-      }).filter(Boolean);
-
-      const structuredResult = {
-        reply: finalDoneData.reply || accumulatedText,
-        text: finalDoneData.reply || accumulatedText,
-        metrics: finalDoneData.metrics || [],
-        suggestions: finalDoneData.suggestions || [],
-        exercises: serverExercises,
-        action: finalDoneData.action || null,
-        provider: finalDoneData.provider || activeModel.id,
-        isLiveLlm: !!finalDoneData.isLiveLlm,
-        guardrailAlerts: finalDoneData.guardrailAlerts || null
-      };
-
-      if (onComplete) {
-        onComplete({
-          text: structuredResult.text,
-          reply: structuredResult.reply,
-          structured: structuredResult
-        });
-      }
-
-      return structuredResult;
-    }
-  } catch (err) {
-    if (signal?.aborted || err.betaRestricted) throw err;
-    console.info('[assistant-stream] Streaming unavailable, falling back to standard chat:', err.message);
+    if (!finalPacket) throw new Error('Assistant reply ended before completion');
+    const reply = finalPacket.reply || accumulatedText;
+    const result = {
+      ...finalPacket,
+      reply,
+      text: reply,
+      exercises: resolveServerExercises(finalPacket.exercises),
+    };
+    onComplete?.({ text: reply, reply, structured: result });
+    return result;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', abort);
   }
 
-  // Fallback to standard request
-  const fallbackResult = await sendAssistantMessage({ message: effectiveMessage, history: effectiveHistory, context: userContext, signal });
-  if (onChunk && fallbackResult?.reply) {
-    onChunk(fallbackResult.reply);
-  }
-  if (onComplete) {
-    onComplete({
-      text: fallbackResult?.reply || '',
-      reply: fallbackResult?.reply || '',
-      structured: fallbackResult
-    });
-  }
-  return fallbackResult;
 }
 
 export async function fetchAssistantStatus() {
@@ -847,7 +847,7 @@ export function loadSavedChatSessions() {
 
 export function saveChatSessions(sessions) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions.slice(-20)));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions.length > 20 ? sessions.slice(0, 20) : sessions));
   } catch {}
 }
 

@@ -1,10 +1,11 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+import { MOBILE } from '@app/lib/mobile.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
@@ -19,13 +20,15 @@ import {
   TemperatureShareModal,
   TemperatureInfoModal
 } from '../features/temperature-details/index.js'
-import { resolveTemperatureData } from '../lib/temperature/temperature-helper.js'
-import { fetchHealthLatest, fetchHealthRecords } from '../platform/health-api.js'
+import { getTemperatureStatus, resolveTemperatureData } from '../lib/temperature/temperature-helper.js'
+import { recordTime } from '../model/provider-records.js'
+import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_TEMPERATURE_DETAIL } from '../lib/health-dev-samples.js'
 import { getSampleClockWindow } from '../lib/sample-clock-window.js'
 
 export default function SkinTemperatureDetailsView() {
   const nav = useNavigate()
+  const { state: routeState } = useLocation()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
@@ -48,16 +51,15 @@ export default function SkinTemperatureDetailsView() {
     } catch {}
   }
 
-  const effectiveMode = isDevAdmin ? devMode : 'live'
+  const effectiveMode = !MOBILE && isDevAdmin ? devMode : 'live'
 
-  const [currentIso, setCurrentIso] = useState(todayISO())
+  const [currentIso, setCurrentIso] = useState(() => routeState?.healthDate || todayISO())
   const [showShareModal, setShowShareModal] = useState(false)
   const [showInfoModal, setShowInfoModal] = useState(false)
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState(false)
   const [reloadCounter, setReloadCounter] = useState(0)
 
-  const [backendData, setBackendData] = useState(null)
   const [recordsData, setRecordsData] = useState(null)
   const [liveDelta, setLiveDelta] = useState(null)
 
@@ -67,21 +69,17 @@ export default function SkinTemperatureDetailsView() {
     setLoading(true)
     setFetchError(false)
 
-    const dayStart = new Date(`${currentIso}T00:00:00`).getTime()
-    const dayEnd = new Date(`${currentIso}T23:59:59.999`).getTime()
 
     Promise.all([
-      fetchHealthLatest({ timeout: 1500 }).catch(() => null),
-      fetchHealthRecords({ type: 'skin_temperature', fromTime: dayStart, toTime: dayEnd, limit: 300, timeout: 1500 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'skin_temperature', limit: 300 }).catch(() => null),
     ])
-      .then(([latestRes, recsRes]) => {
+      .then(([recsRes]) => {
         if (!mounted) return
-        if (!latestRes && !recsRes) {
+        if (!recsRes?.ok) {
           setFetchError(true)
           return
         }
-        if (latestRes?.ok) setBackendData(latestRes)
-        if (recsRes?.ok) setRecordsData(recsRes)
+        setRecordsData(recsRes?.ok ? recsRes : null)
       })
       .catch(() => {
         if (mounted) setFetchError(true)
@@ -97,7 +95,7 @@ export default function SkinTemperatureDetailsView() {
 
   const retryFetch = () => setReloadCounter(c => c + 1)
 
-  // Resolve telemetry data across multi-states (sample, empty, live server)
+  // Resolve telemetry data across multi-states (sample, empty, Health Connect)
   const temperatureData = useMemo(() => {
     if (effectiveMode === 'sample') {
       const sample = resolveTemperatureData({
@@ -133,13 +131,17 @@ export default function SkinTemperatureDetailsView() {
       }
     }
 
-    // Direct Live Server Data
-    const isToday = currentIso === todayISO()
+    // Health Connect records
     const records = recordsData?.records || []
-    const validTemps = records.map(r => Number(r.deltaCelsius ?? r.temperatureDelta ?? r.value)).filter(v => !isNaN(v))
+    const dailySeries = records.map(record => {
+      const measurement = new Date(recordTime(record))
+      const hour = measurement.getHours() + measurement.getMinutes() / 60
+      const time = measurement.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      return { hour, time, delta: Number(record.delta ?? record.deltaCelsius ?? record.temperatureDelta ?? record.value) }
+    }).filter(point => Number.isFinite(point.delta))
+    const validTemps = dailySeries.map(point => point.delta)
     const hasRecords = validTemps.length > 0
-    const hasLatest = isToday && backendData?.latestVitals?.skinTemperature != null
-    const hasData = hasRecords || hasLatest || (isToday && liveDelta != null)
+    const hasData = hasRecords
 
     if (!hasData) {
       return {
@@ -153,41 +155,18 @@ export default function SkinTemperatureDetailsView() {
       }
     }
 
-    const cur = liveDelta != null
-      ? liveDelta
-      : hasRecords
-      ? validTemps[validTemps.length - 1]
-      : Number(backendData.latestVitals.skinTemperature)
-
-    const rawData = resolveTemperatureData({
-      telemetry: {
-        skinTemperature: {
-          hasData: true,
-          deltaCelsius: cur,
-          baselineCelsius: 36.6
-        }
-      },
-      currentIso
-    })
-
-    if (hasRecords) {
-      const nightTemps = validTemps.slice(0, Math.floor(validTemps.length / 3))
-      const dayTemps = validTemps.slice(Math.floor(validTemps.length / 3))
-      if (nightTemps.length > 0) {
-        rawData.nightAvg = Number((nightTemps.reduce((a, b) => a + b, 0) / nightTemps.length).toFixed(2))
-      }
-      if (dayTemps.length > 0) {
-        rawData.dayAvg = Number((dayTemps.reduce((a, b) => a + b, 0) / dayTemps.length).toFixed(2))
-      }
-      rawData.baselineDiff = Number((validTemps.reduce((a, b) => a + b, 0) / validTemps.length).toFixed(2))
-    }
+    const cur = validTemps.at(-1)
 
     return {
-      ...rawData,
       hasData: true,
       deltaCelsius: cur,
+      nightAvg: null,
+      dayAvg: null,
+      baselineDiff: hasRecords ? Number((validTemps.reduce((a, b) => a + b, 0) / validTemps.length).toFixed(2)) : null,
+      dailySeries,
+      status: getTemperatureStatus(cur),
     }
-  }, [effectiveMode, backendData, recordsData, currentIso, liveDelta])
+  }, [effectiveMode, recordsData, currentIso, liveDelta])
 
   const handleDeltaMeasured = (newDelta) => {
     setLiveDelta(newDelta)
@@ -240,7 +219,7 @@ export default function SkinTemperatureDetailsView() {
         />
 
         {/* 3. Dev Mode Controller (Visible on localhost & admin) */}
-        {isDevAdmin && (
+        {!MOBILE && isDevAdmin && (
           <HealthDevModeBar
             mode={devMode}
             onModeChange={handleDevModeChange}
@@ -254,7 +233,7 @@ export default function SkinTemperatureDetailsView() {
               <Icon name="alert" className="text-rose-600 dark:text-rose-400 shrink-0" size={18} />
               <div className="min-w-0">
                 <div className="text-[12px] font-bold text-rose-700 dark:text-rose-300 truncate">
-                  {isFa ? 'خطا در ارتباط با سرور دمای پوست' : 'Failed to connect to skin temp server'}
+                  {isFa ? 'خطا در خواندن داده از Health Connect' : 'Failed to read from Health Connect'}
                 </div>
                 <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
                   {isFa ? 'امکان بارگذاری سوابق زیستی دما میسر نشد' : 'Could not retrieve temperature telemetry records'}
@@ -298,10 +277,11 @@ export default function SkinTemperatureDetailsView() {
           />
 
           {/* Live Calibration Card */}
-          <TemperatureLiveMeasurementCard
+          {effectiveMode === 'sample' && (
+            <TemperatureLiveMeasurementCard
             initialDelta={temperatureData.deltaCelsius != null ? temperatureData.deltaCelsius : 0.2}
             onDeltaMeasured={handleDeltaMeasured}
-          />
+          />)}
 
           {/* Mini 3-Metric Row */}
           <TemperatureMiniMetricsRow
@@ -315,11 +295,12 @@ export default function SkinTemperatureDetailsView() {
             dailySeries={temperatureData.dailySeries}
             currentDelta={temperatureData.deltaCelsius != null ? temperatureData.deltaCelsius : 0.2}
             clockWindow={temperatureData.clockWindow}
+            sample={effectiveMode === 'sample'}
             hasData={temperatureData.hasData}
           />
 
           {/* Weekly Variation Card */}
-          <TemperatureWeeklyChartCard hasData={temperatureData.hasData} />
+          {effectiveMode === 'sample' && <TemperatureWeeklyChartCard hasData={temperatureData.hasData} />}
 
           {/* Educational Card */}
           <TemperatureEducationalCard />

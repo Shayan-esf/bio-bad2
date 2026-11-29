@@ -13,6 +13,7 @@ import { generatePeriodOxygenData } from '../../lib/oxygen/oxygen-helper.js'
 export default function OxygenVariationCard({
   lastCalculatedTime = '۱۲:۴۵',
   backendSummaries = null,
+  sample = true,
   hasData = true,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -34,22 +35,13 @@ export default function OxygenVariationCard({
   // Derive series: prioritize real backend summaries if enough exist, else realistic biometric variation
   const chartData = useMemo(() => {
     if (!hasData) return []
-    if (Array.isArray(backendSummaries) && backendSummaries.length >= 7) {
-      if (intervalKey === 'weekly') {
-        const last7 = backendSummaries.slice(-7)
-        const dayNames = ['شنبه', '۱ش', '۲ش', '۳ش', '۴ش', '۵ش', 'جمعه']
-        return last7.map((s, idx) => {
-          const raw = Number(s.oxygenSaturation || s.spo2 || 96)
-          const val = isNightMode ? Math.max(88, raw - 1.2) : raw
-          return {
-            label: dayNames[idx % 7],
-            value: Number(val.toFixed(1))
-          }
-        })
-      }
-    }
-    return generatePeriodOxygenData(intervalKey, isNightMode)
-  }, [backendSummaries, intervalKey, isNightMode])
+    if (sample) return generatePeriodOxygenData(intervalKey, isNightMode)
+    const days = { weekly: 7, monthly: 30, sixMonths: 180 }[intervalKey]
+    return (backendSummaries ?? []).slice(-days).flatMap(summary => {
+      const value = isNightMode ? summary.minNightSpo2 : summary.oxygenSaturation ?? summary.spo2
+      return value > 0 && value <= 100 && summary.date ? [{ label: summary.date.slice(5), value: Number(value) }] : []
+    })
+  }, [backendSummaries, intervalKey, isNightMode, hasData, sample])
 
   const averageSubtitle = useMemo(() => {
     if (isNightMode) {

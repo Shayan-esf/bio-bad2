@@ -417,12 +417,8 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
   let freezesUsedThisMonth = monthlyFreezesUsed.get(currentMonthKey) || 0
   let freezesRemainingThisMonth = Math.max(0, 2 - freezesUsedThisMonth)
 
-  // Monthly Reset & Freeze Availability:
-  // If streak has not started or broken (sessionStreak === 0), freezes are full 2 for this month
-  if (sessionStreak === 0 && !freezeShieldActive) {
-    freezesRemainingThisMonth = 2
-    freezesUsedThisMonth = 0
-  }
+  // Keep this month's consumed freezes after the streak breaks. Unused freezes
+  // remain available for a new streak, and the monthly map resets naturally.
 
   // When freezes (2 chances / فرصت) are exhausted:
   // If user has exhausted all monthly freezes (0 remaining) and currently has an overdue session:

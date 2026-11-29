@@ -18,6 +18,7 @@ import { openDeviceLinkRedeem } from './Passkeys.jsx'
 import { markAppIntroPending } from '../lib/first-run.js'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
 import { getSavedReferralCode, saveReferralCode } from '@domains/referral/lib/referral-model.js'
+import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
 
 function RegisterSheet({ close, autoPasskey = false }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -188,6 +189,20 @@ export default function Login() {
       <div className="dim small" style={{ marginTop: 22, lineHeight: 1.6 }}>
         <a href={REPO} target="_blank" rel="noopener">{t('Self-host it in a minute →')}</a>
       </div>
+    </div>
+  )
+
+  // In the pinned BioPad APK, WebAuthn belongs to the website's origin and cannot complete in
+  // the app WebView. Use the same server account with its password; no pairing/device code.
+  if (MOBILE && SERVER_URL) return (
+    <div className="narrow" style={wrap}>
+      {head}
+      <div className="muted" style={{ marginBottom: 12 }}>{t('Sign in to BioPad')}</div>
+      <div dir="ltr" className="small" style={{ marginBottom: 24, fontWeight: 600 }}>{new URL(SERVER_URL).host}</div>
+      <Button variant="primary" icon="key" onClick={() => openPasswordSignIn()}>{t('Sign in with password')}</Button>
+      {!pwOn && <div className="card small muted" role="status" style={{ textAlign: 'start', marginTop: 12 }}>
+        {t('Password sign-in is not enabled on this BioPad server. Ask the administrator to enable it, then sign in with the same account you use on the website.')}
+      </div>}
     </div>
   )
 

@@ -1,10 +1,11 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+import { MOBILE } from '@app/lib/mobile.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
@@ -18,12 +19,15 @@ import {
   OxygenInfoModal
 } from '../features/oxygen-details/index.js'
 import { resolveOxygenData, MOCK_OXYGEN_DROPS } from '../lib/oxygen/oxygen-helper.js'
-import { fetchHealthLatest, fetchHealthRecords, fetchHealthSummary } from '../platform/health-api.js'
+import { recordTime } from '../model/provider-records.js'
+import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
+import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_OXYGEN_DETAIL } from '../lib/health-dev-samples.js'
 import { getSampleClockWindow } from '../lib/sample-clock-window.js'
 
 export default function BloodOxygenDetailView() {
   const nav = useNavigate()
+  const { state: routeState } = useLocation()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
@@ -46,20 +50,16 @@ export default function BloodOxygenDetailView() {
     } catch {}
   }
 
-  const effectiveMode = isDevAdmin ? devMode : 'live'
+  const effectiveMode = !MOBILE && isDevAdmin ? devMode : 'live'
 
-  const [currentIso, setCurrentIso] = useState(todayISO())
+  const [currentIso, setCurrentIso] = useState(() => routeState?.healthDate || todayISO())
   const [showShareModal, setShowShareModal] = useState(false)
   const [showInfoModal, setShowInfoModal] = useState(false)
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState(false)
   const [reloadCounter, setReloadCounter] = useState(0)
 
-  const [backendData, setBackendData] = useState(null)
   const [recordsData, setRecordsData] = useState(null)
-  const [summariesData, setSummariesData] = useState(null)
-  const [dropsData, setDropsData] = useState(null)
-  const [liveSpo2, setLiveSpo2] = useState(null)
 
   // Fetch telemetry records whenever selected date or reload changes
   useEffect(() => {
@@ -67,26 +67,17 @@ export default function BloodOxygenDetailView() {
     setLoading(true)
     setFetchError(false)
 
-    const dayStart = new Date(`${currentIso}T00:00:00`).getTime()
-    const dayEnd = new Date(`${currentIso}T23:59:59.999`).getTime()
-    const thirtyDaysAgo = dayEnd - 30 * 24 * 60 * 60 * 1000
 
     Promise.all([
-      fetchHealthLatest().catch(() => null),
-      fetchHealthRecords({ type: 'blood_oxygen', fromTime: dayStart, toTime: dayEnd, limit: 300 }).catch(() => null),
-      fetchHealthSummary({ limit: 30 }).catch(() => null),
-      fetchHealthRecords({ type: 'blood_oxygen_drops', fromTime: thirtyDaysAgo, toTime: dayEnd, limit: 500 }).catch(() => null)
+      fetchHealthDetailRecords({ date: currentIso, type: 'blood_oxygen', historyDays: 30 }).catch(() => null),
     ])
-      .then(([latestRes, recsRes, summaryRes, dropsRes]) => {
+      .then(([recsRes]) => {
         if (!mounted) return
-        if (!latestRes && !recsRes && !summaryRes && !dropsRes) {
+        if (!recsRes?.ok) {
           setFetchError(true)
           return
         }
-        if (latestRes?.ok) setBackendData(latestRes)
-        if (recsRes?.ok) setRecordsData(recsRes)
-        if (summaryRes?.ok) setSummariesData(summaryRes)
-        if (dropsRes?.ok) setDropsData(dropsRes)
+        setRecordsData(recsRes?.ok ? recsRes : null)
       })
       .catch(() => {
         if (mounted) setFetchError(true)
@@ -102,14 +93,14 @@ export default function BloodOxygenDetailView() {
 
   const retryFetch = () => setReloadCounter(c => c + 1)
 
-  // Resolve telemetry data across multi-states (sample, empty, live server)
+  // Resolve telemetry data across multi-states (sample, empty, Health Connect)
   const oxygenData = useMemo(() => {
     if (effectiveMode === 'sample') {
       const sample = resolveOxygenData({
         telemetry: {
           bloodOxygen: {
             hasData: true,
-            spo2: liveSpo2 ?? HEALTH_SAMPLE_OXYGEN_DETAIL.spo2,
+            spo2: HEALTH_SAMPLE_OXYGEN_DETAIL.spo2,
             minNightSpo2: HEALTH_SAMPLE_OXYGEN_DETAIL.minNightSpo2
           }
         },
@@ -119,7 +110,7 @@ export default function BloodOxygenDetailView() {
       return {
         ...sample,
         hasData: true,
-        spo2: liveSpo2 ?? HEALTH_SAMPLE_OXYGEN_DETAIL.spo2,
+        spo2: HEALTH_SAMPLE_OXYGEN_DETAIL.spo2,
         minToday: HEALTH_SAMPLE_OXYGEN_DETAIL.minToday,
         maxToday: HEALTH_SAMPLE_OXYGEN_DETAIL.maxToday,
         avgToday: HEALTH_SAMPLE_OXYGEN_DETAIL.avgToday,
@@ -131,7 +122,7 @@ export default function BloodOxygenDetailView() {
     if (effectiveMode === 'empty') {
       return {
         hasData: false,
-        spo2: liveSpo2 ?? null,
+        spo2: null,
         minToday: null,
         maxToday: null,
         avgToday: null,
@@ -142,13 +133,17 @@ export default function BloodOxygenDetailView() {
       }
     }
 
-    // Direct Live Server Data
-    const isToday = currentIso === todayISO()
+    // Health Connect records
     const records = recordsData?.records || []
-    const validSpo2s = records.map(r => Number(r.percentage || r.spo2 || r.value)).filter(v => !isNaN(v) && v > 0)
+    const dailySeries = records.map(record => {
+      const measurement = new Date(recordTime(record))
+      const hour = measurement.getHours() + measurement.getMinutes() / 60
+      const time = measurement.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      return { value: Number(record.percentage ?? record.spo2 ?? record.value), time, hour }
+    }).filter(point => point.value > 0 && point.value <= 100)
+    const validSpo2s = dailySeries.map(point => point.value)
     const hasRecords = validSpo2s.length > 0
-    const hasLatest = isToday && backendData?.latestVitals?.oxygenSaturation != null
-    const hasData = hasRecords || hasLatest || (isToday && liveSpo2 != null)
+    const hasData = hasRecords
 
     if (!hasData) {
       return {
@@ -164,47 +159,20 @@ export default function BloodOxygenDetailView() {
       }
     }
 
-    const cur = liveSpo2 != null
-      ? liveSpo2
-      : hasRecords
-      ? validSpo2s[validSpo2s.length - 1]
-      : Number(backendData.latestVitals.oxygenSaturation)
-
-    const rawData = resolveOxygenData({
-      telemetry: {
-        bloodOxygen: {
-          hasData: true,
-          spo2: cur,
-          minNightSpo2: 94
-        }
-      },
-      currentIso
-    })
-
-    if (hasRecords) {
-      rawData.minToday = Math.min(...validSpo2s)
-      rawData.maxToday = Math.max(...validSpo2s)
-      rawData.avgToday = Math.round(validSpo2s.reduce((a, b) => a + b, 0) / validSpo2s.length)
-      const lowCount = validSpo2s.filter(v => v < 90).length
-      rawData.durationUnder90Minutes = lowCount * 15
-      rawData.dropsCount = lowCount > 0 ? Math.ceil(lowCount / 2) : 0
-    }
+    const cur = validSpo2s.at(-1)
 
     return {
-      ...rawData,
       hasData: true,
       spo2: cur,
+      dailySeries,
+      minToday: hasRecords ? Math.min(...validSpo2s) : null,
+      maxToday: hasRecords ? Math.max(...validSpo2s) : null,
+      avgToday: hasRecords ? Math.round(validSpo2s.reduce((a, b) => a + b, 0) / validSpo2s.length) : null,
+      durationUnder90Minutes: null,
+      dropsCount: null,
+      dropsEvents: [],
     }
-  }, [effectiveMode, backendData, recordsData, currentIso, liveSpo2])
-
-  const handleRateMeasured = (newRate) => {
-    setLiveSpo2(newRate)
-    toast(
-      isFa
-        ? `سنجش جدید ثبت شد: ${newRate}٪ اشباع اکسیژن`
-        : `New reading recorded: ${newRate}% SpO2`
-    )
-  }
+  }, [effectiveMode, recordsData, currentIso])
 
   return (
     <div className="narrow pb-24 select-none text-start relative min-h-screen">
@@ -248,7 +216,7 @@ export default function BloodOxygenDetailView() {
         />
 
         {/* 3. Dev Mode Controller (Visible on localhost & admin) */}
-        {isDevAdmin && (
+        {!MOBILE && isDevAdmin && (
           <HealthDevModeBar
             mode={devMode}
             onModeChange={handleDevModeChange}
@@ -262,7 +230,7 @@ export default function BloodOxygenDetailView() {
               <Icon name="alert" className="text-rose-600 dark:text-rose-400 shrink-0" size={18} />
               <div className="min-w-0">
                 <div className="text-[12px] font-bold text-rose-700 dark:text-rose-300 truncate">
-                  {isFa ? 'خطا در ارتباط با سرور اکسیژن' : 'Failed to connect to oxygen server'}
+                  {isFa ? 'خطا در خواندن داده از Health Connect' : 'Failed to read from Health Connect'}
                 </div>
                 <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
                   {isFa ? 'امکان بارگذاری سوابق اشباع اکسیژن میسر نشد' : 'Could not retrieve SpO2 telemetry records'}
@@ -306,34 +274,52 @@ export default function BloodOxygenDetailView() {
           />
 
           {/* Today Timeline Trend Card */}
-          <OxygenTodayCard
+          {effectiveMode === 'sample' ? <OxygenTodayCard
             dailySeries={oxygenData.dailySeries}
             currentSpo2={oxygenData.spo2}
             clockWindow={oxygenData.clockWindow}
             hasData={oxygenData.hasData}
-          />
+          /> : (
+            <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface-1)] p-4">
+              <h3 className="mb-3 font-semibold">{isFa ? 'اندازه‌گیری‌های اکسیژن خون' : 'Blood oxygen readings'}</h3>
+              <p className="text-2xl font-bold">{oxygenData.spo2 == null ? '—' : `${oxygenData.spo2}%`}</p>
+              {oxygenData.dailySeries.length > 0 && <BiometricTimelineChart
+                data={oxygenData.dailySeries}
+                xDomain={{ start: 0, end: 24 }}
+                xTicks={['00:00', '06:00', '12:00', '18:00', '24:00']}
+                minVal={Math.min(85, oxygenData.minToday)}
+                maxVal={100}
+                showDots
+                scrollable={false}
+                lineColor="#0891b2"
+                unit="%"
+                height={155}
+              />}
+            </section>
+          )}
 
           {/* Multi-Period Variation Trend Card */}
           <OxygenVariationCard
-            backendSummaries={summariesData?.summaries || null}
+            backendSummaries={recordsData?.summaries || null}
+            sample={effectiveMode === 'sample'}
             hasData={oxygenData.hasData}
           />
 
           {/* Desaturation Drops (<90%) Card */}
-          <OxygenDropsCard
-            drops={dropsData?.drops && dropsData.drops.length > 0 ? dropsData.drops : (oxygenData.dropsEvents || [])}
-            totalMinutes={dropsData?.stats?.durationUnder90Minutes ?? summariesData?.stats?.totalDurationUnder90Minutes ?? (oxygenData.hasData ? oxygenData.durationUnder90Minutes : null)}
-            nightsCount={dropsData?.stats?.dropsNightsCount ?? summariesData?.stats?.dropsNightsCount ?? (oxygenData.hasData ? oxygenData.dropsCount : null)}
+          {effectiveMode === 'sample' && <OxygenDropsCard
+            drops={oxygenData.dropsEvents}
+            totalMinutes={oxygenData.durationUnder90Minutes}
+            nightsCount={oxygenData.dropsCount}
             hasData={oxygenData.hasData}
-          />
+          />}
         </div>
 
       {/* 7. Modals */}
       <OxygenShareModal
         isOpen={showShareModal}
         onClose={() => setShowShareModal(false)}
-        spo2={oxygenData.spo2 || 98}
-        minNightSpo2={oxygenData.minNightSpo2 || oxygenData.minToday || 94}
+        spo2={oxygenData.spo2}
+        minNightSpo2={oxygenData.minNightSpo2 ?? null}
         avgToday={oxygenData.avgToday || 98}
         durationUnder90={oxygenData.durationUnder90Minutes || 0}
         dropsCount={oxygenData.dropsCount || 0}

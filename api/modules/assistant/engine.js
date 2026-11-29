@@ -8,10 +8,10 @@ import { applyOutputGuardrails, resolveToCatalogueId } from './rag/guardrails.js
 import { assistantCircuitBreaker } from './circuit-breaker.js';
 import { ASSISTANT_TOOL_SCHEMAS, executeTool } from './tools.js';
 import { assistantCache } from './harness/cache.js';
-import { checkSafetyAndDomain } from './harness/shield.js';
-import { detectQueryTopic, pruneAugmentedContext } from './harness/pruner.js';
+import { assistantScopeReply, checkSafetyAndDomain, scopedAssistantHistory } from './harness/shield.js';
 import { assistantTelemetry } from './harness/telemetry.js';
 import { generateLocalAssistantResponse } from './local/replies.js';
+import { answerTodayPlan } from './today-plan.js';
 import { getAssistantConfig, resolveSmartModelForQuery } from './provider-client.js';
 import { runProviderTurn, runThkFailoverTurn } from './provider-turn.js';
 import { log } from '../../kernel/log.js';
@@ -21,40 +21,52 @@ import { log } from '../../kernel/log.js';
  */
 export async function processAssistantChat({ uid, message, history = [], context = {}, modelId = null, provider = null, isAdmin = false, readHealthStore = null }) {
   const startTime = Date.now();
-
-  // Smart Query Switcher: dynamically route to best specialized model/API based on query intent
-  const smartRoute = resolveSmartModelForQuery(message, modelId, provider);
-  const effectiveModel = smartRoute.modelId;
-  const effectiveProvider = smartRoute.provider;
-  const config = getAssistantConfig(effectiveModel, effectiveProvider);
-  const contextSig = `${context.currentWeightKg || ''}:${(context.userProfile?.injuries || []).join(',')}`;
-
-  // 1. Off-Topic & Safety Shield Barrier
-  const shield = checkSafetyAndDomain(message);
+  const shield = checkSafetyAndDomain(message, history);
   if (shield.blocked) {
     assistantTelemetry.record({
       provider: 'safety-shield',
-      modelId: config.model,
+      modelId: 'local',
       totalLatencyMs: Date.now() - startTime,
       promptLength: message.length,
       replyLength: shield.reply.length,
       shieldBlocked: true,
-      success: true
+      success: true,
     });
-    return {
-      reply: shield.reply,
-      metrics: shield.metrics || [],
-      suggestions: shield.suggestions || [],
-      exercises: shield.exercises || [],
-      action: null,
-      provider: 'safety-shield',
-      isLiveLlm: false,
-      shieldBlocked: true
-    };
+    return assistantScopeReply(shield);
   }
 
-  // 2. Exact & Semantic Query Cache Check
-  const cached = assistantCache.get(message, modelId || config.model, contextSig);
+  history = scopedAssistantHistory(history);
+  const savedPlan = answerTodayPlan(message, context);
+  if (savedPlan) return savedPlan;
+
+  const smartRoute = resolveSmartModelForQuery(message, modelId, provider);
+  const config = getAssistantConfig(smartRoute.modelId, smartRoute.provider);
+
+  // Run RAG pipeline to pull personal logs and exercise knowledge
+  let ragResult = null;
+  try {
+    ragResult = buildRagPrompt({ uid, message, clientContext: context, readHealthStore });
+  } catch (err) {
+    log.warn('[assistant-rag] RAG builder error:', err.message);
+  }
+
+  const ragContext = ragResult?.augmentedContext || '';
+
+  const enrichedContext = {
+    ...context,
+    ...(ragResult?.userProfile || {}),
+    ragKnowledge: ragContext
+  };
+
+  const userProfile = {
+    ...(context.userProfile || {}),
+    ...(ragResult?.userProfile || {})
+  };
+
+  // Only reuse standalone answers with the same user and prompt inputs.
+  const contextSig = history.length ? null
+    : JSON.stringify([uid ?? null, config.provider, message, context, ragContext, userProfile]);
+  const cached = contextSig === null ? null : assistantCache.get(message, modelId || config.model, contextSig);
   if (cached) {
     assistantTelemetry.record({
       provider: cached.provider || config.model,
@@ -68,35 +80,13 @@ export async function processAssistantChat({ uid, message, history = [], context
     return cached;
   }
 
-  // 3. Dynamic Intent & Context Pruning
-  const topic = detectQueryTopic(message);
-
-  // Run RAG pipeline to pull personal logs and exercise knowledge
-  let ragResult = null;
-  try {
-    ragResult = buildRagPrompt({ uid, message, clientContext: context, readHealthStore });
-  } catch (err) {
-    log.warn('[assistant-rag] RAG builder error:', err.message);
-  }
-
-  const rawRagContext = ragResult?.augmentedContext || '';
-  const ragContext = pruneAugmentedContext(rawRagContext, topic);
-
-  const enrichedContext = {
-    ...context,
-    ...(ragResult?.userProfile || {}),
-    ragKnowledge: ragContext
-  };
-
-  const userProfile = {
-    ...(context.userProfile || {}),
-    ...(ragResult?.userProfile || {})
-  };
-
   if (config.hasApiKey && assistantCircuitBreaker.canExecute(config.provider)) {
     try {
       // Awaited inside the try: a provider failure has to reach the failover below, not the caller.
-      return await runProviderTurn({ startTime, config, message, history, context, ragContext, userProfile, modelId, contextSig });
+      return await runProviderTurn({
+        startTime, config, message, history, context, ragContext, userProfile, modelId, contextSig,
+        hasPersonalData: Boolean(uid || ragResult?.hasPersonalData || Object.keys(context).length),
+      });
     } catch (err) {
       assistantCircuitBreaker.recordFailure(config.provider, err);
       log.warn(`[assistant] Primary LLM (${config.model}) error:`, err.message);
@@ -236,13 +226,13 @@ export async function* streamAssistantChat({ uid, message, history = [], context
   const fullResult = await processAssistantChat({ uid, message, history, context, modelId, provider, isAdmin, readHealthStore });
 
   const text = fullResult.reply || '';
-  const words = text.split(/(\s+)/);
+  const words = fullResult.shieldBlocked ? [text] : text.split(/(\s+)/);
   let buffer = '';
   let firstChunkYielded = false;
   let ttftMs = null;
 
   for (let i = 0; i < words.length; i++) {
-    if (signal?.aborted) break;
+    if (signal?.aborted) return;
     buffer += words[i];
     if (i % 2 === 1 || i === words.length - 1) {
       if (!firstChunkYielded) {
@@ -251,10 +241,11 @@ export async function* streamAssistantChat({ uid, message, history = [], context
       }
       yield { type: 'chunk', text: buffer };
       buffer = '';
-      await new Promise(r => setTimeout(r, 15));
+      if (!fullResult.shieldBlocked) await new Promise(r => setTimeout(r, 15));
     }
   }
 
+  if (signal?.aborted) return;
   yield {
     type: 'done',
     reply: fullResult.reply,
@@ -262,11 +253,13 @@ export async function* streamAssistantChat({ uid, message, history = [], context
     exercises: fullResult.exercises,
     metrics: fullResult.metrics || [],
     action: fullResult.action || null,
+    isUnhandled: !!fullResult.isUnhandled,
     provider: fullResult.provider,
     isLiveLlm: fullResult.isLiveLlm,
     guardrailAlerts: fullResult.guardrailAlerts || null,
     latencyMs: fullResult.latencyMs || (Date.now() - streamStart),
     ttftMs: ttftMs || 25,
+    shieldBlocked: !!fullResult.shieldBlocked,
     isCached: !!fullResult.isCached
   };
 }

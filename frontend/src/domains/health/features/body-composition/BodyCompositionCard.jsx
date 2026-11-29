@@ -14,6 +14,7 @@ export default function BodyCompositionCard({
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const isAvailable = hasData && weightKg != null
+  const displayWeight = isAvailable && unit === 'lb' ? Math.round(weightKg * 2.2046226218 * 10) / 10 : weightKg
   const unitLabel = isFa ? (unit === 'lb' ? 'پوند' : 'کیلوگرم') : unit
 
   const insightText = !isAvailable
@@ -104,7 +105,7 @@ export default function BodyCompositionCard({
                 lineHeight: 1.1,
               }}
             >
-              {isAvailable ? toPersianDigits(weightKg) : '--'}
+              {isAvailable ? toPersianDigits(displayWeight) : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               {isAvailable ? unitLabel : ''}

@@ -18,6 +18,7 @@ export default function SleepTelemetryCard({
   provider = 'health_connect',
   onConnect,
   onSync,
+  onAnalyze,
   onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -31,9 +32,11 @@ export default function SleepTelemetryCard({
     ? (isConnected
         ? (isFa ? 'سرویس متصل است؛ داده‌های خواب پس از بیدار شدن ثبت و تحلیل می‌شوند' : 'Connected to wearable; sleep stages will appear after waking up')
         : (isFa ? `جهت دریافت خودکار فازهای خواب، به ${providerName} متصل شوید` : `Connect to ${providerName} for automatic sleep polysomnography`))
-    : score != null && score >= 85
+    : score == null
+    ? (isFa ? 'مدت خواب ثبت شده است. امتیاز خواب در دسترس نیست.' : 'Sleep duration recorded. Sleep score unavailable.')
+    : score >= 85
     ? (isFa ? 'کیفیت خواب عالی؛ ترشح هورمون رشد و ترمیم فیبرهای عضلانی' : 'Optimal sleep quality; peak muscle tissue repair')
-    : score != null && score >= 70
+    : score >= 70
     ? (isFa ? 'خواب پایدار؛ ریکاوری عضلانی مناسب و تجدید قوا' : 'Solid restorative sleep and recovery achieved')
     : (isFa ? 'کسری خواب ثبت شده؛ نیاز به استراحت و ریکاوری' : 'Sleep debt detected; extra rest recommended')
 
@@ -49,6 +52,12 @@ export default function SleepTelemetryCard({
         cursor: 'pointer',
       }}
     >
+      {isAvailable && onAnalyze && (
+        <button type="button" className="btn mb-3" onClick={event => {
+          event.stopPropagation()
+          onAnalyze()
+        }}>{isFa ? 'تحلیل خواب با دستیار' : 'Analyze sleep with BioPad'}</button>
+      )}
       {/* 1. Header Row */}
       <div
         style={{
@@ -219,21 +228,21 @@ export default function SleepTelemetryCard({
               style={{
                 backgroundColor: '#4F46E5',
                 borderRadius: '999px 0 0 999px',
-                width: `${((deepMinutes || 0) / durationMinutes) * 100}%`,
+                width: `${((deepMinutes ?? 0) / (durationMinutes + (awakeMinutes ?? 0))) * 100}%`,
               }}
               title={isFa ? 'خواب عمیق' : 'Deep'}
             />
             <div
               style={{
                 backgroundColor: '#0284C7',
-                width: `${((remMinutes || 0) / durationMinutes) * 100}%`,
+                width: `${((remMinutes ?? 0) / (durationMinutes + (awakeMinutes ?? 0))) * 100}%`,
               }}
               title="REM"
             />
             <div
               style={{
                 backgroundColor: '#38BDF8',
-                width: `${((lightMinutes || 0) / durationMinutes) * 100}%`,
+                width: `${((lightMinutes ?? 0) / (durationMinutes + (awakeMinutes ?? 0))) * 100}%`,
               }}
               title={isFa ? 'خواب سبک' : 'Light'}
             />
@@ -241,7 +250,7 @@ export default function SleepTelemetryCard({
               style={{
                 backgroundColor: '#F59E0B',
                 borderRadius: '0 999px 999px 0',
-                width: `${((awakeMinutes || 0) / durationMinutes) * 100}%`,
+                width: `${((awakeMinutes ?? 0) / (durationMinutes + (awakeMinutes ?? 0))) * 100}%`,
               }}
               title={isFa ? 'بیداری' : 'Awake'}
             />

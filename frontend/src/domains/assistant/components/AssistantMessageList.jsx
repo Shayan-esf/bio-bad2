@@ -3,6 +3,34 @@ import Icon from '@shared/ui/Icon.jsx'
 import { FormattedAssistantMessage } from './FormattedAssistantMessage.jsx'
 import { AssistantExerciseCard } from './AssistantExerciseCard.jsx'
 
+function getReplyPreview(text) {
+  const normalized = String(text || '').trim()
+  if (normalized.length <= 320) return null
+  const firstParagraph = normalized.split(/\n\s*\n/)[0]?.trim()
+  if (firstParagraph && firstParagraph.length >= 35 && firstParagraph.length < normalized.length) return firstParagraph
+  const boundary = normalized.lastIndexOf(' ', 280)
+  return normalized.slice(0, boundary > 180 ? boundary : 280).trim()
+}
+
+function formatUpdatedAt(value, isFa) {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return new Intl.DateTimeFormat(isFa ? 'fa-IR' : undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date)
+}
+
+const messageStatus = {
+  failed: ['دریافت پاسخ کامل نشد.', 'The reply could not be completed.'],
+  stopped: ['دریافت پاسخ متوقف شد.', 'Reply stopped.'],
+  unavailable: ['دستیار فعلاً نمی‌تواند به این سؤال پاسخ دهد.', 'The assistant cannot answer this question right now.'],
+  quota: ['سهمیه پیام‌های امروز تمام شده است.', 'You’ve reached today’s message limit.'],
+  signin: ['برای استفاده از دستیار وارد حساب خود شوید.', 'Sign in to use the assistant.'],
+  restricted: ['دسترسی به دستیار در مرحله بتای خصوصی محدود است.', 'Access is limited during the private beta.'],
+}
+
 export default function AssistantMessageList({
   messages,
   isFa,
@@ -10,7 +38,6 @@ export default function AssistantMessageList({
   handleSaveAsRoutine,
   savedRoutineIndices,
   nav,
-  toast,
   handleTogglePinAdvice,
   pinnedAdvice,
   handleSaveToDayNote,
@@ -21,47 +48,112 @@ export default function AssistantMessageList({
   feedbackState,
   handleSend,
   isLoading,
-  scrollEndRef,
+  onRetry,
 }) {
   return (
     <div className="flex flex-col gap-4">
       {messages.map((msg, index) => {
         const isUser = msg.role === 'user'
+        const messageId = msg.id || index
+        const isComplete = !isUser && (!msg.status || msg.status === 'complete')
+        const status = messageStatus[msg.status]
+        const canRetry = index === messages.length - 1 && ['failed', 'stopped', 'unavailable'].includes(msg.status)
+        const { metrics, suggestions, action, guardrailAlerts, provider } = msg.structured || {}
+        const replyPreview = !isUser && isComplete && provider !== 'saved-plan' ? getReplyPreview(msg.content) : null
+        const dataSource = msg.structured?.dataSource || msg.structured?.source
+        const dataUpdatedAt = formatUpdatedAt(msg.structured?.dataUpdatedAt || msg.structured?.lastUpdated, isFa)
+        const dataStatus = msg.structured?.dataStatus
+        const showLocal = typeof provider === 'string' && provider.startsWith('local-')
+        const hasAction = typeof action?.label === 'string' && /^\/[a-z0-9][a-z0-9/-]*$/i.test(action.route)
+
 
         return (
           <div
             key={msg.id || index}
-            className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} max-w-[94%] sm:max-w-[85%] ${
+            className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} min-w-0 max-w-[92%] sm:max-w-[84%] ${
               isUser ? 'ms-auto' : 'me-auto'
             } animate-fade-in`}
           >
             {/* Message Bubble Container */}
             <div
-              className={`relative p-3.5 sm:p-4 rounded-[22px] text-start shadow-xs transition-all ${
+              className={`relative min-w-0 max-w-full wrap-anywhere p-3.5 sm:p-4 rounded-[22px] text-start shadow-xs transition-all ${
                 isUser
                   ? 'bg-blue-600 text-white rounded-ee-sm shadow-blue-600/20'
                   : 'bg-white/95 dark:bg-[#151621]/95 text-[var(--label)] border border-black/[0.06] dark:border-white/[0.08] rounded-es-sm backdrop-blur-md shadow-sm'
               }`}
             >
               {isUser ? (
-                <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap font-medium">
+                <p dir="auto" className="text-sm leading-relaxed whitespace-pre-wrap font-medium">
                   {msg.content}
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {/* Rich Formatted Assistant Markdown Body */}
-                  <FormattedAssistantMessage
-                    text={msg.content}
-                    exercises={msg.structured?.exercises}
-                    isFa={isFa}
-                  />
+                  {isComplete && showLocal && (
+                    <p className="text-xs text-[var(--label-2)]">{isFa ? 'پاسخ از راهنمای داخلی' : 'Answer from the built-in guide'}</p>
+                  )}
+                  {msg.status === 'streaming' && (
+                    <p className="text-xs text-[var(--label-2)]">{isFa ? 'در حال دریافت پاسخ…' : 'Receiving reply…'}</p>
+                  )}
+                  {status && (
+                    <div role={canRetry ? 'status' : undefined} className="space-y-2 text-sm">
+                      <p className="font-semibold">{status[isFa ? 0 : 1]}</p>
+                      {canRetry && (
+                        <button type="button" onClick={onRetry} className="min-h-9 rounded-lg bg-blue-500/10 px-3 font-semibold text-blue-700 dark:text-blue-300">
+                          {isFa ? 'تلاش دوباره' : 'Try again'}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {replyPreview ? (
+                    <>
+                      <FormattedAssistantMessage text={replyPreview} isFa={isFa} />
+                      <details className="group border-t border-black/[0.06] pt-2 dark:border-white/[0.08]">
+                        <summary className="min-h-9 cursor-pointer list-none text-xs font-semibold text-blue-700 marker:hidden dark:text-blue-300">
+                          <span className="group-open:hidden">{isFa ? 'جزئیات بیشتر' : 'More details'}</span>
+                          <span className="hidden group-open:inline">{isFa ? 'بستن جزئیات' : 'Hide details'}</span>
+                        </summary>
+                        <div className="pt-2">
+                          <FormattedAssistantMessage text={msg.content.slice(replyPreview.length).trim()} isFa={isFa} />
+                        </div>
+                      </details>
+                    </>
+                  ) : (
+                    <FormattedAssistantMessage text={msg.content} isFa={isFa} />
+                  )}
 
-                  {/* Structured Matched Exercises interactive cards carousel */}
-                  {Array.isArray(msg.structured?.exercises) && msg.structured.exercises.length > 0 && (
+                  {isComplete && (dataSource || dataUpdatedAt || ['missing', 'incomplete', 'stale', 'disconnected', 'freshness-unknown'].includes(dataStatus)) && (
+                    <p className="border-t border-black/[0.05] pt-2 text-[11px] leading-relaxed text-[var(--label-2)] dark:border-white/[0.07]">
+                      {dataSource && <span>{isFa ? `منبع: ${dataSource}` : `Source: ${dataSource}`}</span>}
+                      {dataSource && dataUpdatedAt && <span aria-hidden="true"> · </span>}
+                      {dataUpdatedAt && <span>{isFa ? `آخرین به‌روزرسانی: ${dataUpdatedAt}` : `Last updated: ${dataUpdatedAt}`}</span>}
+                      {dataStatus === 'freshness-unknown' && <span>{dataSource ? ' · ' : ''}{isFa ? 'زمان همگام‌سازی ثبت نشده' : 'Sync time is unavailable'}</span>}
+                      {['missing', 'incomplete', 'stale', 'disconnected'].includes(dataStatus) && <span>{dataSource || dataUpdatedAt ? ' · ' : ''}{isFa ? ({ missing: 'داده شخصی مرتبط در دسترس نیست', incomplete: 'داده‌های مرتبط ناقص‌اند', stale: 'این داده‌ها قدیمی‌اند', disconnected: 'اتصال داده سلامت برقرار نیست' }[dataStatus]) : ({ missing: 'Relevant personal data is unavailable', incomplete: 'Some relevant data is missing', stale: 'This data may be outdated', disconnected: 'Health data is not connected' }[dataStatus])}</span>}
+                    </p>
+                  )}
+
+                  {isComplete && Array.isArray(guardrailAlerts) && guardrailAlerts.length > 0 && (
+                    <aside className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed">
+                      <p className="font-bold">{isFa ? 'ملاحظات ایمنی تمرین' : 'Exercise safety notes'}</p>
+                      <ul className="mt-1 list-disc space-y-1 ps-4">
+                        {guardrailAlerts.map((alert, index) => <li dir="auto" key={index}>{alert}</li>)}
+                      </ul>
+                    </aside>
+                  )}
+                  {isComplete && Array.isArray(metrics) && metrics.length > 0 && (
+                    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2">
+                      {metrics.map((metric, index) => (
+                        <div key={index} className="rounded-xl bg-black/[0.04] px-3 py-2 dark:bg-white/[0.06]">
+                          <dt dir="auto" className="text-xs text-[var(--label-2)]">{metric.label}</dt>
+                          <dd dir="auto" className="text-sm font-semibold">{metric.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {isComplete && Array.isArray(msg.structured?.exercises) && msg.structured.exercises.length > 0 && (
                     <div className="pt-2 border-t border-black/[0.04] dark:border-white/[0.06] space-y-1.5">
                       <div className="text-[11px] font-black text-blue-600 dark:text-blue-400 flex items-center gap-1">
                         <Icon name="dumbbell" style={{ fontSize: 11 }} />
-                        <span>{isFa ? 'حرکات تشخیص‌داده‌شده در پاسخ:' : 'Detected Exercises:'}</span>
+                        <span>{provider === 'workout-data' ? (isFa ? 'گزینه‌های جایگزین' : 'Swap options') : (isFa ? 'حرکات تشخیص‌داده‌شده در پاسخ:' : 'Related exercises')}</span>
                       </div>
                       <div className="flex flex-col gap-1.5">
                         {msg.structured.exercises.map((item, exIdx) => (
@@ -72,26 +164,27 @@ export default function AssistantMessageList({
                   )}
 
                   {/* Workout Routine Generation Action Ribbon */}
-                  {Array.isArray(msg.structured?.exercises) && msg.structured.exercises.length >= 2 && (
+                  {isComplete && provider !== 'workout-data' && Array.isArray(msg.structured?.exercises) && msg.structured.exercises.length >= 2 && (
                     <div className="pt-2 flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => handleSaveAsRoutine(msg.structured.exercises, index)}
+                        disabled={savedRoutineIndices.includes(messageId)}
+                        onClick={() => handleSaveAsRoutine(msg.structured.exercises, messageId)}
                         className={`px-3 py-1.5 rounded-xl text-[11.5px] font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-xs ${
-                          savedRoutineIndices.includes(index)
+                          savedRoutineIndices.includes(messageId)
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                             : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 text-white active:scale-95'
                         }`}
                       >
-                        <Icon name={savedRoutineIndices.includes(index) ? 'check' : 'plus'} style={{ fontSize: 12 }} />
+                        <Icon name={savedRoutineIndices.includes(messageId) ? 'check' : 'plus'} style={{ fontSize: 12 }} />
                         <span>
-                          {savedRoutineIndices.includes(index)
+                          {savedRoutineIndices.includes(messageId)
                             ? (isFa ? 'برنامه به روتین‌ها اضافه شد' : 'Added to Routines')
-                            : (isFa ? 'ذخیره کل حرکات به‌عنوان روتین تمرینی' : 'Save all as Workout Routine')}
+                            : (isFa ? 'ذخیره حرکات (۳ ست ۱۰ تکراری)' : 'Save movements (3 × 10 each)')}
                         </span>
                       </button>
 
-                      {savedRoutineIndices.includes(index) && (
+                      {savedRoutineIndices.includes(messageId) && (
                         <button
                           type="button"
                           onClick={() => nav('/plan')}
@@ -102,18 +195,32 @@ export default function AssistantMessageList({
                       )}
                     </div>
                   )}
+                  {isComplete && hasAction && (
+                    <button type="button" onClick={() => nav(action.route)} className="min-h-9 rounded-lg bg-blue-500/10 px-3 text-sm font-semibold text-blue-700 dark:text-blue-300">
+                      {action.label}
+                    </button>
+                  )}
                 </div>
               )}
             </div>
+            {isComplete && index === messages.length - 1 && Array.isArray(suggestions) && suggestions.length > 0 && (
+              <div className="mt-2 flex max-w-full flex-wrap gap-2" aria-label={isFa ? 'پیشنهاد برای ادامه گفتگو' : 'Suggested follow-up questions'}>
+                {[...new Set(suggestions)].filter(suggestion => typeof suggestion === 'string' && suggestion.trim()).slice(0, 3).map(suggestion => (
+                  <button type="button" dir="auto" key={suggestion} onClick={() => handleSend(suggestion)} className="min-h-9 max-w-full wrap-anywhere rounded-xl border border-blue-500/25 bg-blue-500/5 px-3 py-1.5 text-start text-xs font-semibold text-blue-700 hover:bg-blue-500/10 dark:text-blue-300">
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Micro Action Bar under Assistant Messages */}
-            {!isUser && (
-              <div className="flex items-center gap-1 mt-1 px-1 text-[11px] text-[var(--label-3)]">
+            {isComplete && (
+              <div className="flex flex-wrap items-center gap-1 mt-1 px-1 text-[11px] text-[var(--label-3)]">
                 {/* Pin Tip / Advice Action */}
                 <button
                   type="button"
                   onClick={() => handleTogglePinAdvice(msg.content)}
-                  className={`p-1 rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer ${
+                  className={`grid min-h-8 min-w-8 place-items-center rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer ${
                     pinnedAdvice?.text === msg.content ? 'text-amber-500' : 'text-[var(--label-3)] hover:text-[var(--label)]'
                   }`}
                   title={isFa ? 'پین کردن نکته به بالای صفحه' : 'Pin advice to top'}
@@ -124,8 +231,9 @@ export default function AssistantMessageList({
                 {/* Save to Daily Notes */}
                 <button
                   type="button"
+                  disabled={isMessageSavedInNote(msg.content)}
                   onClick={() => handleSaveToDayNote(msg.content)}
-                  className="p-1 rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
+                  className="grid min-h-8 min-w-8 place-items-center rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
                   title={isFa ? 'افزودن به یادداشت روزانه امروز' : 'Save to today note'}
                 >
                   <Icon name={isMessageSavedInNote(msg.content) ? 'check' : 'calendar'} style={{ fontSize: 11 }} />
@@ -134,20 +242,22 @@ export default function AssistantMessageList({
                 {/* Copy Text */}
                 <button
                   type="button"
-                  onClick={() => copyToClipboard(msg.content, index)}
-                  className="p-1 rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
+                  onClick={() => copyToClipboard(msg.content, messageId)}
+                  className="grid min-h-8 min-w-8 place-items-center rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
                   title={isFa ? 'کپی متن پاسخ' : 'Copy answer'}
                 >
-                  <Icon name={copiedIndex === index ? 'check' : 'copy'} style={{ fontSize: 11 }} />
+                  <Icon name={copiedIndex === messageId ? 'check' : 'copy'} style={{ fontSize: 11 }} />
                 </button>
 
                 {/* Helpful Feedback thumbs up / down */}
                 <div className="flex items-center gap-0.5 ms-1 border-s border-black/[0.06] dark:border-white/[0.08] ps-1">
                   <button
                     type="button"
-                    onClick={() => toggleFeedback(index, 'up')}
-                    className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                      feedbackState[index] === 'up'
+                    onClick={() => toggleFeedback(messageId, 'up')}
+                    aria-label={isFa ? 'پاسخ مفید بود' : 'Helpful answer'}
+                    aria-pressed={feedbackState[messageId] === 'up'}
+                    className={`grid min-h-8 min-w-8 place-items-center rounded-lg transition-colors cursor-pointer ${
+                      feedbackState[messageId] === 'up'
                         ? 'text-emerald-500 bg-emerald-500/10'
                         : 'text-[var(--label-3)] hover:text-[var(--label)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                     }`}
@@ -156,9 +266,11 @@ export default function AssistantMessageList({
                   </button>
                   <button
                     type="button"
-                    onClick={() => toggleFeedback(index, 'down')}
-                    className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                      feedbackState[index] === 'down'
+                    onClick={() => toggleFeedback(messageId, 'down')}
+                    aria-label={isFa ? 'پاسخ مفید نبود' : 'Unhelpful answer'}
+                    aria-pressed={feedbackState[messageId] === 'down'}
+                    className={`grid min-h-8 min-w-8 place-items-center rounded-lg transition-colors cursor-pointer ${
+                      feedbackState[messageId] === 'down'
                         ? 'text-rose-500 bg-rose-500/10'
                         : 'text-[var(--label-3)] hover:text-[var(--label)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                     }`}
@@ -173,20 +285,19 @@ export default function AssistantMessageList({
       })}
 
       {/* Real-time Streaming Pulse Indicator */}
-      {isLoading && (
-        <div className="flex items-center gap-2 p-3 rounded-2xl bg-white/95 dark:bg-[#151621]/95 border border-black/[0.06] dark:border-white/[0.08] w-fit shadow-xs animate-pulse">
+      {isLoading && messages.at(-1)?.status !== 'streaming' && (
+        <div role="status" className="flex items-center gap-2 p-3 rounded-2xl bg-white/95 dark:bg-[#151621]/95 border border-black/[0.06] dark:border-white/[0.08] w-fit shadow-xs animate-pulse">
           <div className="flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-bounce" style={{ animationDelay: '0ms' }} />
             <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-bounce" style={{ animationDelay: '150ms' }} />
             <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-bounce" style={{ animationDelay: '300ms' }} />
           </div>
           <span className="text-[11.5px] font-bold text-purple-600 dark:text-purple-400">
-            {isFa ? 'مربی در حال تحلیل و پاسخ‌گویی...' : 'Coach is analyzing...'}
+            {isFa ? 'در حال آماده‌کردن پاسخ…' : 'Preparing a reply…'}
           </span>
         </div>
       )}
 
-      <div ref={scrollEndRef} className="h-2" />
     </div>
   )
 }

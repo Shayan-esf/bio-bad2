@@ -46,6 +46,7 @@ const StepsDetailsView = lazyDefault(() => import('@views/health/StepsDetailsVie
 const HeartRateDetailsView = lazyDefault(() => import('@views/health/HeartRateDetailsView.jsx'))
 const BloodOxygenDetailView = lazyDefault(() => import('@views/health/BloodOxygenDetailView.jsx'))
 const SkinTemperatureDetailsView = lazyDefault(() => import('@views/health/SkinTemperatureDetailsView.jsx'))
+const HealthRecordsDetailView = lazyDefault(() => import('@views/health/HealthRecordsDetailView.jsx'))
 const FatBurnAnalyticsView = lazyDefault(() => import('@views/health/FatBurnAnalyticsView.jsx'))
 const WomensHealthDetailView = lazyDefault(() => import('@views/health/WomensHealthDetailView.jsx'))
 const WorkoutReportView = lazyDefault(() => import('@views/workout/WorkoutReportView.jsx'))
@@ -114,6 +115,7 @@ export default function AppRoutes() {
         <Route path="/diet-plan" element={<DietPlanView />} />
         <Route path="/diet" element={<Navigate to="/diet-plan" replace />} />
         <Route path="/health" element={<HealthView />} />
+        <Route path="/health/records/:metric" element={<HealthRecordsDetailView />} />
         <Route path="/calories" element={<CalorieCounterView />} />
         <Route path="/nutrition-analytics" element={<NutritionAnalyticsView />} />
         <Route path="/hydration" element={<HydrationView />} />

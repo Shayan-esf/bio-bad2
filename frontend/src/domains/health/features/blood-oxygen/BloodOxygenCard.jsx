@@ -150,7 +150,7 @@ export default function BloodOxygenCard({
           </div>
         </div>
 
-        <OxygenDroplet3dSvg spo2={isAvailable ? (minNightSpo2 || spo2) : null} label={isFa ? 'کمینه شب' : 'Night Min'} size={86} />
+        <OxygenDroplet3dSvg spo2={isAvailable ? minNightSpo2 : null} label={isFa ? 'کمینه شب' : 'Night Min'} size={86} />
       </div>
 
       {/* 3. Sub-metrics Row */}

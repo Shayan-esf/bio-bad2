@@ -12,6 +12,7 @@
  */
 
 import {
+  answerTodayPlan,
   extractUserBiometricContext,
   generateClientAssistantResponse,
   resolveExerciseFromCatalogue
@@ -502,6 +503,8 @@ export async function routeAssistantMessage({
   }
 
   const userContext = context || extractUserBiometricContext();
+  const savedPlan = answerTodayPlan(text, userContext);
+  if (savedPlan) return { ...savedPlan, route: 'offline' };
   const intent = classifyIntent(text);
   const profile = profileForIntent(intent.latency);
   const config = getRouterConfig();
@@ -637,6 +640,11 @@ export async function streamAssistantRoute({
   }
 
   const userContext = context || extractUserBiometricContext();
+  const savedPlan = answerTodayPlan(text, userContext);
+  if (savedPlan) {
+    onChunk?.(savedPlan.reply);
+    return { ...savedPlan, route: 'offline' };
+  }
   const intent = classifyIntent(text);
   const profile = profileForIntent(intent.latency);
 

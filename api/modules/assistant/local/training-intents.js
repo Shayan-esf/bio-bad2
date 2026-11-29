@@ -6,57 +6,34 @@
  * turn: this file is tried in the order the engine lists its families, so a block stays exactly
  * where it was found by the keyword scan that put it here.
  */
+import { resolveToCatalogueId } from '../rag/guardrails.js';
+import { getSmartSubstitutions } from '../rag/knowledge-retriever.js';
+import { summarizeRecordedWorkout } from '../today-plan.js';
+
 export function trainingIntents(query, { battery, sleepHours, sleepDebt, caffeineMg, hr, hrv }, context) {
-  // 1. Exercise Substitution / Smart Swap
-  if (query.includes('تعویض') || query.includes('جایگزین') || query.includes('اشغال') || query.includes('دستگاه') || query.includes('swap')) {
+  if (/(?:دستگاه.*(?:پر|اشغال|شلوغ)|تعویض|جایگزین (?:حرکت|تمرین)|\bswap\b)/i.test(query)) {
+    const named = resolveToCatalogueId(query);
+    const current = context.activeWorkout?.currentExercise;
+    const source = named.valid ? named : resolveToCatalogueId(current?.id);
+    const exercises = source.valid ? getSmartSubstitutions(source.name)
+      .filter(item => item.id !== source.id)
+      .map(item => ({ id: item.id, name: item.name })) : [];
+    const reply = exercises.length
+      ? `گزینه‌های جایگزین برای «${source.name}»\n\n${exercises.map(item => `• ${item.name}`).join('\n')}`
+      : source.valid ? `برای «${source.name}» جایگزین مشخصی پیدا نشد. چه تجهیزاتی در دسترس داری؟`
+        : 'اسم حرکت یا دستگاهی که می‌خواهی عوض کنی چیست؟';
     return {
-      reply: `• **جایگزین پرس سینه:** دمبل بالاسینه (دامنه امن شانه) یا دیپ مایل به جلو.\n` +
-        `• **جایگزین اسکوات:** هاک‌اسکوات یا پرس‌پا (تنش چهارسر بدون فشار محوری مهره‌ها).\n` +
-        `• **جایگزین لت:** بارفیکس مچ‌برعکس یا زیربغل دمبل تک‌خم (انقباض قله‌ای لت).\n\n` +
-        `برای مشاهده ویدیو، نحوه اجرا و عضلات درگیر، کارت هر حرکت را در زیر لمس کنید:`,
-      exercises: [
-        { id: '0314', name: 'Incline Dumbbell Bench Press', note: 'جایگزین پرس سینه (کاهش استرس مفصل شانه)' },
-        { id: '0444', name: 'Hack Squat', note: 'جایگزین اسکوات (ایزوله چهارسر بدون بار محوری ستون فقرات)' },
-        { id: '0652', name: 'Pull-up', note: 'جایگزین لت (انقباض قله‌ای عضلات پشتی)' }
-      ],
-      metrics: [
-        { label: 'الگوی حرکتی', value: 'تطبیق بیومکانیک' },
-        { label: 'کاهش ریسک مفصل', value: 'بهینه‌سازی' }
-      ],
-      suggestions: [
-        'جایگزین ددلیفت با دمبل',
-        'حرکات بخش بالایی سینه',
-        'بانک حرکات باشگاه'
-      ],
-      action: { label: 'بانک حرکات و عضلات', route: '/library' }
+      reply, exercises, metrics: [], suggestions: [], action: null
     };
   }
 
-  // 1.2 Post-Workout Review & Session Breakdown
-  if (query.includes('تحلیل تمرین') || query.includes('بررسی تمرین') || query.includes('جلسه امروز چطور') || query.includes('review')) {
-    const rw = context.recentWorkouts?.[0];
-    const topEx = (rw?.topExercises || []).slice(0, 3).map(e => `${e.name} (${e.sets} ست${e.bestWeight ? ` با ${e.bestWeight}kg` : ''})`).join('، ');
-    return {
-      reply: `• **حجم و تناژ:** جلسه «${rw?.name || 'تمرین بدنسازی'}» در تاریخ ${rw?.date || 'اخیر'} با موفقیت تکمیل شد.\n` +
-        `• **سنگین‌ترین ست‌ها:** ${topEx || 'ست‌های کاری با اضافه بار مطلوب ثبت شدند.'}\n` +
-        `• **توصیه ریکاوری:** مصرف ۳۰g پروتئین تا ۹۰ دقیقه پس از تمرین، حداقل ۷ ساعت خواب و هیدراتاسیون کامل.`,
-      exercises: (rw?.topExercises || []).slice(0, 3).map(e => ({
-        id: e.id || '0025',
-        name: e.name || 'حرکت تمرینی',
-        note: `${e.sets || 3} ست کاری ثبت‌شده`
-      })),
-      metrics: [
-        { label: 'جلسه تمرین', value: rw?.name || 'تمرین بدنسازی' },
-        { label: 'کیفیت بار کاری', value: 'بهینه' }
-      ],
-      suggestions: [
-        'نیاز به دیسلود دارم؟',
-        'پروتئین و مکمل امروز',
-        'برنامه جلسه بعد'
-      ],
-      action: { label: 'مشاهده تاریخچه و سوابق تمرینات', route: '/history' }
-    };
+
+  if (query.includes('تحلیل تمرین') || query.includes('بررسی تمرین') || query.includes('جلسه امروز چطور')) {
+    const sessions = context.recentWorkouts || [];
+    const workout = query.includes('امروز') ? sessions.find(item => item.date === context.date) : sessions[0];
+    return summarizeRecordedWorkout(workout, context.weightUnit);
   }
+
 
   // 2. Progressive Overload & Weight Progression
   if (query.includes('اورلود') || query.includes('وزنه') || query.includes('اضافه‌بار') || query.includes('استپ') || query.includes('rir') || query.includes('rpe')) {

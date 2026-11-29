@@ -15,10 +15,10 @@ import {
   writtenIds,
   mapSleepRecordToDomain,
   mapVitalsToDomain,
-  downsampleHeartRate,
-  mergeOverlappingSleep
+  downsampleHeartRate
 } from './health-connect.js'
 import { syncHealthTelemetry } from './health-api.js'
+import { byMeasurementTime, healthDayRange, healthRecordDate, recordTime, sleepSessionMetrics } from '../model/provider-records.js'
 import { exerciseNameFor } from '@shared/lib/i18n/i18n-core.js'
 import { EXIDX } from '@domains/exercises/lib/exercises.js'
 import { speedUnitOf } from '@domains/workout/lib/progression/speed.js'
@@ -91,7 +91,7 @@ export function syncHealth(S) {
   if (!MOBILE) return Promise.resolve(null)
   // Not read yet: initHealthSync reads it at launch and syncs then, which covers a save made
   // before that; the save path itself never waits on the file.
-  if (!cached || !cached.on) return Promise.resolve(cached)
+  if (!cached || !cached.on || cached.writeGranted === false) return Promise.resolve(cached)
   if (running) { again = S; return running }
   again = null
   running = (async () => {
@@ -161,11 +161,13 @@ export async function enableHealth(S) {
   if (!p) return { ok: false, reason: 'unsupported' }
   const st = await p.HC.status().catch(() => ({ status: 'unsupported' }))
   if (st.status !== 'available') return { ok: false, reason: st.status }
-  const granted = st.granted || (await p.HC.requestPermissions().catch(() => ({ granted: false }))).granted
-  if (!granted) return { ok: false, reason: 'denied' }
+  const permissions = (st.granted || st.readGranted) && st.readGranted !== false
+    ? st
+    : await p.HC.requestPermissions().catch(() => st)
+  if (!permissions.granted && !permissions.readGranted) return { ok: false, reason: 'denied' }
   const h = await loadHealth()
-  await saveHealth({ ...h, on: true, error: null })
-  const after = await syncHealth(S)
+  await saveHealth({ ...h, on: true, ...(permissions.readGranted != null ? { writeGranted: !!permissions.granted } : {}), error: null })
+  const after = permissions.granted ? await syncHealth(S) : await loadHealth()
   return { ok: !after?.error, reason: after?.error || null, health: after }
 }
 
@@ -213,7 +215,7 @@ export function initHealthSync(getState) {
 /**
  * Reads detailed biometric records (sleep, resting HR, HRV) from Health Connect.
  */
-export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, endTime = Date.now() } = {}) {
+export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, endTime = Date.now(), fields } = {}) {
   const p = await plugin()
   if (!p) return {
     sleep: [], heartRate: [], restingHeartRate: [], hrv: [],
@@ -222,7 +224,7 @@ export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, 
     vo2Max: [], respiratoryRate: [], bloodGlucose: [], menstruation: []
   }
   try {
-    return await p.HC.readRecords({ start: startTime, end: endTime })
+    return await p.HC.readRecords({ start: startTime, end: endTime, ...(fields ? { fields } : {}) })
   } catch (err) {
     console.warn('[health-sync] read records failed:', err.message)
     return {
@@ -237,14 +239,17 @@ export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, 
 /**
  * Reads daily aggregates (steps, active calories) from Health Connect.
  */
-export async function readHealthAggregates({ startTime = Date.now() - 86400000, endTime = Date.now() } = {}) {
+export async function readHealthAggregates({ startTime, endTime, includeHourlySteps = false } = {}) {
+  const today = healthDayRange()
+  startTime ??= today.startTime
+  endTime ??= today.endTime
   const p = await plugin()
-  if (!p) return { steps: 0, activeCalories: 0, totalCalories: 0 }
+  if (!p || endTime <= startTime) return {}
   try {
-    return await p.HC.readAggregates({ start: startTime, end: endTime })
+    return await p.HC.readAggregates({ start: startTime, end: endTime, includeHourlySteps })
   } catch (err) {
     console.warn('[health-sync] read aggregates failed:', err.message)
-    return { steps: 0, activeCalories: 0, totalCalories: 0 }
+    return {}
   }
 }
 
@@ -279,7 +284,7 @@ export async function syncHealthVitalsToBackend(opts = {}) {
   if (!p) return { ok: false, reason: 'unsupported' }
 
   const status = await healthStatus()
-  if (status.status !== 'available' || !status.granted) {
+  if (status.status !== 'available' || !(status.readGranted ?? status.granted) || !(await loadHealth()).on) {
     return { ok: false, reason: 'not_granted' }
   }
 
@@ -288,7 +293,7 @@ export async function syncHealthVitalsToBackend(opts = {}) {
   try {
     const [vitals, aggregates] = await Promise.all([
       readHealthVitals({ startTime: sevenDaysAgo, endTime: now }),
-      readHealthAggregates({ startTime: now - 86400000, endTime: now })
+      readHealthAggregates(healthDayRange())
     ])
 
     const deviceOffset = aggregates.zoneOffsetSeconds != null
@@ -297,104 +302,67 @@ export async function syncHealthVitalsToBackend(opts = {}) {
     const deviceLocalMs = now + (deviceOffset * 1000)
     const deviceDateISO = new Date(deviceLocalMs).toISOString().slice(0, 10)
 
-    // Extract all biometric domains from vitals
-    const latestSpo2 = Array.isArray(vitals.oxygenSaturation) && vitals.oxygenSaturation.length > 0
-      ? (vitals.oxygenSaturation[vitals.oxygenSaturation.length - 1]?.percentage || vitals.oxygenSaturation[vitals.oxygenSaturation.length - 1]?.spo2)
-      : (aggregates.spo2 || undefined)
-
-    const latestBp = Array.isArray(vitals.bloodPressure) && vitals.bloodPressure.length > 0
-      ? vitals.bloodPressure[0]
-      : null
-
-    const latestTemp = vitals.skinTemperature
-      ? (typeof vitals.skinTemperature === 'object' ? vitals.skinTemperature.delta : vitals.skinTemperature)
-      : undefined
-
-    const weightKg = vitals.weightKg != null ? Number(vitals.weightKg) : (opts.weightKg != null ? Number(opts.weightKg) : undefined)
-    const bodyFatPercent = vitals.bodyFatPercent != null ? Number(vitals.bodyFatPercent) : (opts.bodyFatPercent != null ? Number(opts.bodyFatPercent) : undefined)
-
+    const temperatures = byMeasurementTime(vitals.skinTemperature).filter(record => record.delta != null)
     const dailySummaries = [
       {
         date: deviceDateISO,
         zoneOffsetSeconds: deviceOffset,
-        steps: aggregates.steps || 0,
-        activeCalories: aggregates.activeCalories || 0,
-        totalCalories: aggregates.totalCalories || 0,
+        steps: aggregates.steps,
+        activeCalories: aggregates.activeCalories,
+        totalCalories: aggregates.totalCalories,
         distanceMeters: aggregates.distanceMeters || undefined,
         activeMinutes: aggregates.activeMinutes || undefined,
-        restingHeartRate: vitals.restingHeartRate?.[0]?.bpm || undefined,
-        hrvRmssd: vitals.hrv?.[0]?.rmssd || undefined,
-        weightKg,
-        bodyFatPercent,
-        oxygenSaturation: latestSpo2 != null ? Number(latestSpo2) : undefined,
-        bloodPressureSystolic: latestBp?.systolic != null ? Number(latestBp.systolic) : undefined,
-        bloodPressureDiastolic: latestBp?.diastolic != null ? Number(latestBp.diastolic) : undefined,
-        skinTemperature: latestTemp != null ? Number(latestTemp) : undefined,
-        vo2Max: vitals.vo2Max?.[0]?.vo2 != null ? Number(vitals.vo2Max[0].vo2) : undefined,
-        respiratoryRate: vitals.respiratoryRate?.[0]?.rate != null ? Number(vitals.respiratoryRate[0].rate) : undefined,
-        bloodGlucose: vitals.bloodGlucose?.[0]?.mgDl != null ? Number(vitals.bloodGlucose[0].mgDl) : undefined
+        weightKg: opts.weightKg,
+        bodyFatPercent: opts.bodyFatPercent,
+        oxygenSaturation: aggregates.spo2
       }
     ]
-
-    const rawSleep = (vitals.sleep || []).map(s => {
-      let deepMinutes = 0
-      let remMinutes = 0
-      let lightMinutes = 0
-      let awakeMinutes = 0
-      if (Array.isArray(s.stages)) {
-        for (const st of s.stages) {
-          const sStart = Number(st.start || st.startTime || 0)
-          const sEnd = Number(st.end || st.endTime || 0)
-          const dur = st.durationMinutes != null
-            ? Math.max(0, Math.round(Number(st.durationMinutes)))
-            : (sEnd > sStart ? Math.max(0, Math.round((sEnd - sStart) / 60000)) : 0)
-          const stageType = String(st.stage || st.type || '').toLowerCase()
-          if (stageType.includes('deep')) deepMinutes += dur
-          else if (stageType.includes('rem')) remMinutes += dur
-          else if (stageType.includes('awake') || stageType.includes('out_of_bed')) awakeMinutes += dur
-          else if (stageType.includes('light') || stageType.includes('sleeping') || stageType.includes('core')) lightMinutes += dur
-        }
+    const days = new Map([[deviceDateISO, dailySummaries[0]]])
+    for (const [samples, fields] of [
+      [vitals.restingHeartRate, { restingHeartRate: 'bpm' }],
+      [vitals.hrv, { hrvRmssd: 'rmssd' }],
+      [vitals.weight, { weightKg: 'kg' }],
+      [vitals.bodyFat, { bodyFatPercent: 'percentage' }],
+      [vitals.oxygenSaturation, { oxygenSaturation: 'percentage' }],
+      [vitals.bloodPressure, { bloodPressureSystolic: 'systolic', bloodPressureDiastolic: 'diastolic' }],
+      [temperatures, { skinTemperature: 'delta' }],
+      [vitals.vo2Max, { vo2Max: 'vo2' }],
+      [vitals.respiratoryRate, { respiratoryRate: 'rate' }],
+      [vitals.bloodGlucose, { bloodGlucose: 'mgDl' }],
+    ]) {
+      for (const record of byMeasurementTime(samples)) {
+        const date = healthRecordDate(recordTime(record), record.zoneOffsetSeconds)
+        if (!date) continue
+        const values = Object.fromEntries(Object.entries(fields)
+          .filter(([, field]) => Number.isFinite(record[field]))
+          .map(([key, field]) => [key, record[field]]))
+        if (Object.keys(values).length) days.set(date, Object.assign(days.get(date) || { date }, values))
       }
-      return {
-        id: s.id || `sleep_${s.start}`,
-        start: Number(s.start),
-        end: Number(s.end),
-        startZoneOffsetSeconds: s.startZoneOffsetSeconds,
-        endZoneOffsetSeconds: s.endZoneOffsetSeconds,
-        title: s.title || 'Sleep Session',
-        deepMinutes: deepMinutes || undefined,
-        remMinutes: remMinutes || undefined,
-        lightMinutes: lightMinutes || undefined,
-        awakeMinutes: awakeMinutes || undefined,
-        stages: s.stages || []
-      }
-    })
-    const sleepSessions = mergeOverlappingSleep(rawSleep)
+    }
 
-    if (sleepSessions.length > 0) {
-      const latestSession = sleepSessions[0]
-      const dur = Math.max(0, Math.round((Number(latestSession.end) - Number(latestSession.start)) / 60000))
-      dailySummaries[0].sleepMinutes = aggregates.sleepMinutes || dur
-      if (latestSession.deepMinutes) dailySummaries[0].deepSleepMinutes = latestSession.deepMinutes
-      if (latestSession.remMinutes) dailySummaries[0].remSleepMinutes = latestSession.remMinutes
-      if (latestSession.lightMinutes) dailySummaries[0].lightSleepMinutes = latestSession.lightMinutes
-      if (latestSession.awakeMinutes) dailySummaries[0].awakeMinutes = latestSession.awakeMinutes
+    const sleepSessions = byMeasurementTime(vitals.sleep).map(sleepSessionMetrics).filter(Boolean)
+      .map(session => ({ ...session, id: session.id || `sleep_${session.start}` }))
+    const latestSession = sleepSessions.filter(session => session.date === deviceDateISO)
+      .sort((a, b) => b.durationMinutes - a.durationMinutes || b.end - a.end)[0]
+    if (latestSession) {
+      dailySummaries[0].sleepMinutes = latestSession.durationMinutes
+      dailySummaries[0].deepSleepMinutes = latestSession.deepMinutes
+      dailySummaries[0].remSleepMinutes = latestSession.remMinutes
+      dailySummaries[0].lightSleepMinutes = latestSession.lightMinutes
+      dailySummaries[0].awakeMinutes = latestSession.awakeMinutes
+      dailySummaries[0].sleepEfficiency = latestSession.sleepEfficiency
     }
     const heartRateSamples = downsampleHeartRate(vitals.heartRate || [], 1)
 
     const records = {}
-    if (weightKg != null) {
-      records.weight = [{ time: now, kg: weightKg, fat: bodyFatPercent }]
-    }
+    if (vitals.weight?.length) records.weight = vitals.weight
     if (Array.isArray(vitals.bloodPressure) && vitals.bloodPressure.length > 0) {
       records.blood_pressure = vitals.bloodPressure
     }
     if (Array.isArray(vitals.oxygenSaturation) && vitals.oxygenSaturation.length > 0) {
       records.oxygen_saturation = vitals.oxygenSaturation
     }
-    if (vitals.skinTemperature) {
-      records.skin_temperature = [typeof vitals.skinTemperature === 'object' ? vitals.skinTemperature : { time: now, delta: vitals.skinTemperature }]
-    }
+    if (temperatures.length) records.skin_temperature = temperatures
     if (Array.isArray(vitals.vo2Max) && vitals.vo2Max.length > 0) {
       records.vo2_max = vitals.vo2Max
     }
@@ -406,7 +374,7 @@ export async function syncHealthVitalsToBackend(opts = {}) {
     }
 
     const batch = {
-      dailySummaries,
+      dailySummaries: [...days.values()],
       sleepSessions,
       heartRateSamples,
       records,
@@ -538,8 +506,8 @@ export async function syncBiometricsToStore(update) {
   try {
     const vitals = await readHealthVitals({ startTime: sevenDaysAgo, endTime: now })
     const sleepList = vitals?.sleep || []
-    const rhrList = vitals?.restingHeartRate || []
-    const hrvList = vitals?.hrv || []
+    const rhrList = byMeasurementTime(vitals?.restingHeartRate)
+    const hrvList = byMeasurementTime(vitals?.hrv)
 
     let updatedCount = 0
 
@@ -565,8 +533,8 @@ export async function syncBiometricsToStore(update) {
       const localMs = now + zoneOffsetSeconds * 1000
       const todayIso = new Date(localMs).toISOString().slice(0, 10)
 
-      const latestRhr = rhrList.length > 0 ? (rhrList[0]?.bpm || rhrList[0]?.value) : null
-      const latestHrv = hrvList.length > 0 ? (hrvList[0]?.rmssd || hrvList[0]?.value) : null
+      const latestRhr = rhrList.length > 0 ? (rhrList.at(-1)?.bpm || rhrList.at(-1)?.value) : null
+      const latestHrv = hrvList.length > 0 ? (hrvList.at(-1)?.rmssd || hrvList.at(-1)?.value) : null
 
       if (latestRhr != null || latestHrv != null) {
         const currentReadiness = nextReadiness[todayIso] || {}

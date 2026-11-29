@@ -2,7 +2,6 @@ import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function AssistantComposer({
-  keyboardOffset,
   isFa,
   setShowLibrarySheet,
   inputRef,
@@ -14,10 +13,7 @@ export default function AssistantComposer({
 }) {
   return (
     <footer
-      className="fixed left-0 right-0 z-40 max-w-2xl mx-auto px-4 pb-2 pt-2 pointer-events-none bg-gradient-to-t from-[#f5f7fb] via-[#f5f7fb]/95 to-transparent dark:from-[#09090b] dark:via-[#09090b]/95 transition-[bottom] duration-150 ease-out"
-      style={{
-        bottom: keyboardOffset > 0 ? `${keyboardOffset}px` : 'calc(68px + var(--sab, 0px))',
-      }}
+      className="relative z-20 mx-auto w-full max-w-4xl shrink-0 px-4 pb-5 pt-2"
     >
       <div className="pointer-events-auto">
         <div
@@ -39,13 +35,14 @@ export default function AssistantComposer({
             value={inputText}
             onChange={handleTextareaChange}
             onKeyDown={e => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                 e.preventDefault()
                 handleSend()
               }
             }}
+            aria-label={isFa ? 'پیام شما' : 'Your message'}
             placeholder={isFa ? 'پیام خود را بنویسید...' : 'Type your question...'}
-            className="flex-1 max-h-32 py-2 px-1 text-[13.5px] bg-transparent text-[var(--label)] placeholder:text-[var(--label-3)] border-0 focus:outline-none resize-none leading-relaxed font-medium"
+            className="min-w-0 flex-1 max-h-32 py-2 px-1 text-[13.5px] bg-transparent text-[var(--label)] placeholder:text-[var(--label-3)] border-0 focus:outline-none resize-none leading-relaxed font-medium"
             dir={isFa ? 'rtl' : 'ltr'}
           />
 
@@ -62,6 +59,7 @@ export default function AssistantComposer({
             <button
               type="button"
               onClick={() => handleSend()}
+              aria-label={isFa ? 'ارسال پیام' : 'Send message'}
               disabled={!inputText.trim()}
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer active:scale-90 ${
                 inputText.trim()

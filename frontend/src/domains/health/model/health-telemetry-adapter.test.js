@@ -71,6 +71,18 @@ describe('health-telemetry-adapter', () => {
   })
 
   describe('resolveHealthTelemetry master resolver', () => {
+    it('ignores synced readings and logged weight in device-only mode', () => {
+      const telemetry = resolveHealthTelemetry({
+        deviceOnly: true,
+        isConnected: true,
+        backendData: { latestVitals: { steps: 4200, oxygenSaturation: 98, weightKg: 82 } },
+        S: { bodyweight: [{ w: 80, fat: 15 }] },
+      })
+      expect(telemetry.steps.steps).toBeNull()
+      expect(telemetry.bloodOxygen.spo2).toBeNull()
+      expect(telemetry.bodyComposition.weightKg).toBeNull()
+      expect(telemetry.bodyComposition.bodyFatPercent).toBeNull()
+    })
     it('returns sanitized default fallback props when telemetry is empty or disconnected', () => {
       const telemetry = resolveHealthTelemetry()
 
@@ -115,7 +127,11 @@ describe('health-telemetry-adapter', () => {
           restingHeartRate: [{ bpm: 54 }],
           heartRate: [{ bpm: 52 }, { bpm: 78 }, { bpm: 155 }, { bpm: 82 }],
           hrv: [{ rmssd: 72 }],
-          oxygenSaturation: [{ percentage: 97 }, { percentage: 94 }, { percentage: 98 }],
+          oxygenSaturation: [
+            { time: 1700028900000, percentage: 98 },
+            { time: 1700006000000, percentage: 94 },
+            { time: 1699999900000, percentage: 91 },
+          ],
           bloodPressure: [{ systolic: 115, diastolic: 74, pulse: 62 }],
           sleep: [
             {
@@ -154,7 +170,7 @@ describe('health-telemetry-adapter', () => {
       expect(telemetry.heartRate.minBpm).toBe(52)
       expect(telemetry.heartRate.maxBpm).toBe(155)
       expect(telemetry.hrv.hrvMs).toBe(72)
-      expect(telemetry.sleep.durationMinutes).toBe(480)
+      expect(telemetry.sleep.durationMinutes).toBe(460)
       expect(telemetry.sleep.deepMinutes).toBe(100)
       expect(telemetry.sleep.remMinutes).toBe(100)
       expect(telemetry.calories.activeCalories).toBe(740)

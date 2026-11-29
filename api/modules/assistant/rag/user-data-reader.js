@@ -9,21 +9,24 @@
  */
 import {
   loadUserState, summarizeBodyweight, summarizeCaffeine, summarizeLiftProgression,
-  summarizeMuscleVolumeLoad, summarizeNutrition, summarizeRoutines, summarizeWorkouts,
+  summarizeMuscleVolumeLoad, summarizeRoutines, summarizeWorkouts,
 } from './reader-state.js';
 import {
-  summarizeCircadianAndSleep, summarizeHealthVitals, summarizeInjuriesAndSafety,
+  summarizeCircadianAndSleep, summarizeInjuriesAndSafety,
   summarizeSubjectiveFeedback,
 } from './reader-body.js';
+import { summarizeConnectedHealth, summarizeDailyLogs } from './analysis-data.js';
 
 /**
  * Builds the comprehensive structured user context block for RAG prompt augmentation
  */
-export function extractFullUserRagProfile(uid, clientContext = null, { readHealthStore } = {}) {
+export function extractFullUserRagProfile(uid, clientContext = null, { readHealthStore, message = '' } = {}) {
   const state = loadUserState(uid, clientContext);
-  const today = new Date().toISOString().slice(0, 10);
+  const healthVitalsSummary = summarizeConnectedHealth(uid && readHealthStore ? readHealthStore(uid) : null, message);
+  const today = /^\d{4}-\d{2}-\d{2}$/.test(clientContext?.date)
+    ? clientContext.date : new Date().toISOString().slice(0, 10);
 
-  if (!state) {
+  if (!state && !healthVitalsSummary) {
     return {
       hasData: false,
       textChunk: 'کاربر هنوز لاگین نکرده یا سوابقی در اپلیکیشن ثبت نکرده است. بر اساس اصول علمی تمرین و بدون حدس و گمان پاسخ دهید.',
@@ -31,7 +34,7 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
     };
   }
 
-  const profile = state.profile || {};
+  const profile = state?.profile || {};
   const clientUp = clientContext?.userProfile || {};
 
   // Age calculation
@@ -61,11 +64,11 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
   };
   const userGoal = goalMap[clientUp.goal || profile.goal] || clientUp.goal || profile.goal || 'هایپرتروفی و عضله‌سازی';
   const userLevel = levelMap[clientUp.trainingLevel || profile.trainingLevel] || 'متوسط (۱ تا ۳ سال)';
-  const userGender = (clientUp.gender || state.body || profile.gender) === 'female' ? 'زن' : 'مرد';
+  const userGender = clientUp.gender || profile.gender || state?.body || 'unrecorded';
 
   // Weight & Target Weight
   const bwArr = Array.isArray(state?.bodyweight) ? state.bodyweight : [];
-  const latestWeight = clientUp.currentWeightKg || (bwArr.length > 0 ? bwArr[bwArr.length - 1]?.w : (profile.weightKg || 76));
+  const latestWeight = clientUp.currentWeightKg || (bwArr.length > 0 ? bwArr[bwArr.length - 1]?.w : (profile.weightKg ?? null));
   const targetWeight = clientUp.targetWeightKg || state?.targetW || null;
 
   const hasBattery = clientContext?.battery !== undefined && clientContext?.battery !== null;
@@ -77,41 +80,43 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
     ? `${clientContext.sleepDebtMinutes} دقیقه`
     : 'نامشخص';
 
-  const workoutSummary = summarizeWorkouts(state);
+  const workoutSummary = summarizeWorkouts(state, message);
   const routinesSummary = summarizeRoutines(state);
   const bwSummary = summarizeBodyweight(state);
-  const nutritionSummary = summarizeNutrition(state, today);
   const caffeineSummary = summarizeCaffeine(state, today);
   const safetySummary = summarizeInjuriesAndSafety(profile, clientUp);
   const biofeedbackSummary = summarizeSubjectiveFeedback(state, clientContext);
   const circadianSummary = summarizeCircadianAndSleep(profile, clientContext, state);
-  const healthVitalsSummary = summarizeHealthVitals(uid, readHealthStore);
+  const dailyLogsSummary = summarizeDailyLogs(state, message);
   const volumeLoadSummary = summarizeMuscleVolumeLoad(state, clientContext);
   const liftProgressionSummary = summarizeLiftProgression(state);
 
   // Client context workout plan if provided
-  const todayRoutine = clientContext?.todayRoutine || clientContext?.workoutPlan?.todayRoutine;
-  let todayPlanStr = '';
-  if (todayRoutine) {
-    const tr = todayRoutine;
-    const exStr = (tr.exercises || []).map(e => `${e.name} (${e.sets || 3} ست × ${e.reps || '8-12'} تکرار)`).join('، ');
-    todayPlanStr = `\n• برنامه تمرینی تعیین‌شده برای امروز: روتین «${tr.name || 'امروز'}» شامل: ${exStr || 'بدون حرکت'}`;
-  }
+  const workoutPlan = clientContext?.workoutPlan;
+  const todayRoutine = clientContext?.todayRoutine || workoutPlan?.todayRoutine;
+  const todayRoutines = Array.isArray(workoutPlan?.todayRoutines) ? workoutPlan.todayRoutines : todayRoutine ? [todayRoutine] : [];
+  const todayPlanStr = todayRoutines.filter(Boolean).map(routine => {
+    const exStr = (Array.isArray(routine.exercises) ? routine.exercises : []).filter(Boolean).map(exercise => {
+      const targets = [exercise.sets && `${exercise.sets} ست`, exercise.reps && `${exercise.reps} تکرار`].filter(Boolean).join(' × ');
+      return `${exercise.name || exercise.id || 'حرکت'}${targets ? ` (${targets})` : ''}`;
+    }).join('، ');
+    return `\n• برنامه تمرینی تعیین‌شده برای امروز: روتین «${routine.name || 'امروز'}» شامل: ${exStr || 'بدون حرکت'}`;
+  }).join('');
 
   const sections = [
     `[مشخصات فیزیولوژیک، آنتروپومتریک و هدف ورزشکار]:`,
-    `• سن: ${ageDisplay} | جنسیت: ${userGender} | وزن فعلی: ${latestWeight}kg${targetWeight ? ` (هدف وزنی: ${targetWeight}kg)` : ''}`,
+    `• سن: ${ageDisplay} | جنسیت: ${userGender} | وزن فعلی: ${latestWeight == null ? "unrecorded" : latestWeight + " " + (state?.unit || "kg")}${targetWeight ? ` (هدف وزنی: ${targetWeight}kg)` : ''}`,
     `• هدف اصلی تمرین: ${userGoal} | سطح سابقه تمرین: ${userLevel}`,
     `• شاخص‌های امروز: باتری ریکاوری: ${readiness} | خواب دیشب: ${sleepHours} (کسری خواب: ${sleepDebt})${todayPlanStr}`,
     safetySummary,
     biofeedbackSummary,
     circadianSummary,
     healthVitalsSummary,
+    dailyLogsSummary,
     volumeLoadSummary,
     liftProgressionSummary,
     `• برنامه‌ها و روتین‌های تمرینی کاربر (از صفحه برنامه):\n${routinesSummary}`,
     `• سابقه وزن: ${bwSummary}`,
-    `• وضعیت تغذیه و مکمل‌ها:\n${nutritionSummary}`,
     `• وضعیت کافئین:\n${caffeineSummary}`,
     `• سوابق و رکوردهای تمرینی اخیر (۱۴ روز اخیر):\n${workoutSummary}`
   ].filter(Boolean);
@@ -124,9 +129,10 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
     raw: {
       battery: clientContext?.battery ?? null,
       sleepHours: clientContext?.sleepHours ?? null,
-      sleepDebt: clientContext?.sleepDebtMinutes ?? null,
-      workoutsCount: (state.workouts || []).length,
-      routinesCount: (state.routines || []).length
+      sleepDebtMinutes: clientContext?.sleepDebtMinutes ?? null,
+      restingHr: clientContext?.restingHr ?? null,
+      workoutsCount: (state?.workouts || []).length,
+      routinesCount: (state?.routines || []).length
     }
   };
 }

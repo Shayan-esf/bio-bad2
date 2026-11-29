@@ -6,7 +6,7 @@ import { registerCustom, healCustomEx } from '@domains/exercises/lib/exercises.j
 import { DEMO, DEMO_SEEDED } from '@app/lib/demo.js'
 import { rememberDefaultLang } from '@shared/lib/i18n/default-lang.js'
 import { guestAllowed } from '@app/lib/guest.js'
-import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, syncReminder, writeAutoBackup, writeJsonFile } from '@app/lib/mobile.js'
+import { MOBILE, SERVER_URL, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, saveRemoteFile, syncReminder, writeAutoBackup, writeJsonFile } from '@app/lib/mobile.js'
 import { initHealthSync, syncHealth } from '@domains/health/platform/health-sync.js'
 import { refillIfComplete } from '@domains/workout/lib/rotation.js'
 import { liftLegacy } from '@domains/sync/lib/sync-legacy.js'
@@ -19,7 +19,7 @@ import { countChanges, syncFingerprint } from '@domains/sync/lib/sync-changes.js
 import { saveWorkoutEdit, deleteEditedWorkout } from '@domains/workout/lib/session-edit.js'
 import { appBase } from '@shared/api/app-base.js'
 import { linkTokenFromSearch, stripLinkFromUrl } from '@shared/api/device-link.js'
-import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, renewToken } from '@domains/sync/lib/remote.js'
+import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, renewToken, saveRemoteLogin } from '@domains/sync/lib/remote.js'
 import { loadCfAccess } from '@shared/api/cf-access.js'
 import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '@domains/coaching/lib/coach/coach-device.js'
 import { sanitizeAccent } from '@app/lib/accent.js'
@@ -1592,6 +1592,27 @@ export const useStore = create((set, get) => {
       await nativePersist(true)   // the file holds this account's copy before anything else can happen
       set({ needsMobileOnboarding: false })
     },
+    // Direct password sign-in for the fixed-server APK: same account adoption and durable token
+    // as pairing, without asking the user to create or enter a pairing code.
+    async signInToFixedServer(user, token, ask) {
+      if (!SERVER_URL) throw new Error('This build has no fixed BioPad server')
+      await saveRemoteLogin(user, token)
+      get().setUser(user, { adopt: true })
+      if (keeping) { await keeping; keeping = null }
+      pairedBase = SERVER_URL
+      setSync({ server: pairedBase })
+      await get().refreshConfig()
+      await get().adoptProfile(ask)
+      await nativePersist(true)
+      set({ needsMobileOnboarding: false })
+    },
+    async requireFixedServerLogin() {
+      if (!SERVER_URL) return
+      await saveRemoteFile({ mode: 'local' })
+      setRemoteAuth(SERVER_URL, null)
+      markOwed(true)
+      get().setUser(null)
+    },
     // Leaves remote mode and drops back to local-only, the way signOut does: never with changes
     // the server has not seen, unless `force` keeps them aside first. Same result as signOut;
     // the phone stays paired when that comes back owed and not stashed.
@@ -1636,14 +1657,12 @@ export const useStore = create((set, get) => {
 
     // Boot: ask the server who we are, then pull.
     async boot() {
-      // Mobile build: no backend by default — restore from the file mirror (the durable copy;
-      // localStorage may have been evicted since the last run) and go straight in. Unless this
-      // device was paired to a server ("connect to my server" mode, lib/sync/remote.js), in which
-      // case it behaves exactly like the signed-in web flow below, straight from here.
+      // Mobile restores its durable file mirror first. A pinned BioPad build then shows the
+      // ordinary server login; a saved bearer session follows the same pull/sync flow as web.
       if (MOBILE) {
         const remote = await loadRemote()
         // Before the first request: a server behind Cloudflare Access answers nothing without it.
-        await loadCfAccess({ pairedBase: remote?.mode === 'remote' ? remote.base : '' })
+        await loadCfAccess({ pairedBase: remote?.mode === 'remote' ? remote.base : SERVER_URL })
         set({ coachLocal: coachDeviceSettings(await loadCoachDevice()) })
         if (remote?.mode === 'remote') {
           setRemoteAuth(remote.base, remote.token)
@@ -1689,8 +1708,17 @@ export const useStore = create((set, get) => {
             // the account: every change after that "synced" into the app's own files (see
             // shared/api/api.js) and was gone on the next Disconnect. Now the screens say the server
             // refuses this phone, and pairing it again merges what it kept.
-            get().setUser(remote.user || get().user)
-            failed(e, { pending: owes() })
+            if (SERVER_URL && e?.status === 401) {
+              // Expired/revoked bearer: keep the local copy, clear only the session, and return to
+              // the ordinary BioPad login screen. The next password sign-in adopts this copy.
+              await saveRemoteFile({ mode: 'local' })
+              setRemoteAuth(SERVER_URL, null)
+              markOwed(true)
+              get().setUser(null)
+            } else {
+              get().setUser(remote.user || get().user)
+              failed(e, { pending: owes() })
+            }
           }
           syncReminder(get().S)
           finishBoot()
@@ -1704,6 +1732,12 @@ export const useStore = create((set, get) => {
           nativePersist(true)   // first run after an update from a file-less version: seed the mirror
         }
         if (get().user) {
+          if (SERVER_URL) {
+            // A previous unpinned build may have left a local user without a token for this fixed
+            // server. Keep its state and owner marker for adoption after the normal login.
+            markOwed(true)
+            get().setUser(null)
+          } else {
           // A phone that lost its pairing to a refused token under an earlier version: that boot
           // dropped the pairing file — address and token with it — but not the account, and every
           // push since "landed" on the WebView's own asset server. No other path leaves an
@@ -1712,12 +1746,15 @@ export const useStore = create((set, get) => {
           // again; the address is gone, so pairing asks for it.
           markOwed(true)
           failed({ status: 0, code: 'not-paired' }, { pending: true })
-        } else get().setGuest(true)
+          }
+        } else if (!SERVER_URL) get().setGuest(true)
+        if (SERVER_URL) get().setGuest(false)
         syncReminder(get().S)
         // Only a genuinely first launch — nothing chosen yet and nothing to lose either — offers
         // the choice. Picking local (even with no data yet) persists that choice below and this
         // never asks again.
-        finishBoot({ needsMobileOnboarding: !remote && !hasData(get().S) })
+        if (SERVER_URL) await get().loadConfig()
+        finishBoot({ needsMobileOnboarding: !SERVER_URL && !remote && !hasData(get().S) })
         return
       }
       // Demo build (GitHub Pages): no backend at all — seed once, stay in guest mode.

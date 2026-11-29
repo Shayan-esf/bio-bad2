@@ -14,7 +14,7 @@ export function buildRagPrompt({ uid, message, clientContext = null, readHealthS
   const q = (message || '').trim();
 
   // 1. Extract Live User Data (workouts, sleep, caffeine, nutrition)
-  const userRag = extractFullUserRagProfile(uid, clientContext, { readHealthStore });
+  const userRag = extractFullUserRagProfile(uid, clientContext, { readHealthStore, message: q });
 
   // 2. Retrieve Relevant Catalogue Exercises
   const matchedExercises = searchExercises(q, { limit: 5 });

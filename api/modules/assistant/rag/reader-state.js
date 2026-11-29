@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { dataDir } from '../../../kernel/config.js';
 import { log } from '../../../kernel/log.js';
+import { selectDays } from './analysis-data.js';
 
 const DATA = dataDir();
 
@@ -22,10 +23,7 @@ export function stateFileFor(uid) {
  * Loads user state from disk if user id is present, or returns provided state.
  */
 export function loadUserState(uid, fallbackState = null) {
-  if (fallbackState && typeof fallbackState === 'object' && Object.keys(fallbackState).length > 0) {
-    return fallbackState;
-  }
-  if (!uid) return null;
+  if (!uid) return fallbackState;
   try {
     const file = stateFileFor(uid);
     if (file && fs.existsSync(file)) {
@@ -34,13 +32,13 @@ export function loadUserState(uid, fallbackState = null) {
   } catch (err) {
     log.warn(`[rag-reader] Failed to read state file for ${uid}:`, err.message);
   }
-  return null;
+  return fallbackState;
 }
 
 /**
  * Summarizes workout history (last 14 days, max 10 sessions)
  */
-export function summarizeWorkouts(state) {
+export function summarizeWorkouts(state, message) {
   const workouts = Array.isArray(state?.workouts) ? state.workouts : [];
   if (workouts.length === 0) {
     return 'هیچ سابقه تمرینی ثبت‌شده‌ای در سیستم یافت نشد.';
@@ -48,7 +46,9 @@ export function summarizeWorkouts(state) {
 
   // Sort descending by date
   const sorted = [...workouts].sort((a, b) => new Date(b.d || b.date || 0) - new Date(a.d || a.date || 0));
-  const recent = sorted.slice(0, 10);
+  const workoutDay = workout => String(workout.d || workout.date || '').slice(0, 10);
+  const days = new Set(selectDays(sorted.map(workoutDay), message, 10));
+  const recent = sorted.filter(workout => days.has(workoutDay(workout))).slice(0, 10);
 
   const lines = [];
   lines.push(`تعداد جلسات تمرینی اخیر: ${recent.length} جلسه`);
@@ -143,42 +143,6 @@ export function summarizeBodyweight(state) {
     str += ` | تغییر نسبت به ثبت قبلی: ${diff > 0 ? '+' : ''}${diff}kg`;
   }
   return str;
-}
-
-/**
- * Summarizes daily sports nutrition, macros & supplements
- */
-export function summarizeNutrition(state, todayISO) {
-  const nutrition = state?.nutrition;
-  const calories = state?.calories;
-  const today = todayISO || new Date().toISOString().slice(0, 10);
-
-  const targets = nutrition?.targets || { protein: 160, calories: 2400, creatine: 5 };
-  const todayLogs = nutrition?.logs?.[today] || [];
-
-  let proteinLogged = 0;
-  let creatineLogged = 0;
-
-  todayLogs.forEach(entry => {
-    if (entry.type === 'protein') proteinLogged += (Number(entry.amount) || 0);
-    if (entry.type === 'creatine') creatineLogged += (Number(entry.amount) || 0);
-  });
-
-  // Check calories state if present
-  let calLogged = 0;
-  if (calories?.days?.[today]) {
-    const dayData = calories.days[today];
-    calLogged = dayData.totalCalories || 0;
-    if (dayData.totalProtein) proteinLogged = Math.max(proteinLogged, dayData.totalProtein);
-  }
-
-  const lines = [
-    `• هدف پروتئین: ${targets.protein}g | مصرف ثبت‌شده امروز: ${proteinLogged}g (${Math.round((proteinLogged / (targets.protein || 1)) * 100)}%)`,
-    `• هدف کراتین: ${targets.creatine || 5}g | مصرف ثبت‌شده امروز: ${creatineLogged}g`,
-    `• کالری دریافتی امروز: ${calLogged || 'ثبت‌نشده'} کالری (هدف روزانه: ${targets.calories || 2400})`
-  ];
-
-  return lines.join('\n');
 }
 
 /**

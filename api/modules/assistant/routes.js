@@ -1,3 +1,4 @@
+import { checkSafetyAndDomain } from './harness/shield.js';
 /* HTTP routes for the AI Assistant (Chat, Status, and Conversation History).
  * Factory taking server.js's helpers (json, readBody, readSession).
  */
@@ -36,7 +37,7 @@ function saveHistory(uid, history) {
 }
 
 export function assistantRoutes({ json, readBody, readSession, readHealthStore, isAdmin, localAdmin, db, readState }) {
-  function checkAndIncrementTierQuota(req, user, isAdminUser) {
+  function checkAndIncrementTierQuota(req, user, isAdminUser, skipUsage = false) {
     const userAccessRules = db?.aiConfig?.userAccessRules || {};
     const specialUsers = Array.isArray(userAccessRules.specialUsers) ? userAccessRules.specialUsers : [];
     const specialRule = specialUsers.find(u =>
@@ -98,6 +99,8 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
       };
     }
 
+    if (skipUsage) return { ok: true, tier: userTier, maxTokens: tierConfig.maxTokens, tierConfig };
+
     const todayDate = new Date().toISOString().slice(0, 10);
     const trackingId = user?.id || `anon_${req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'guest'}`;
     const usageKey = `${todayDate}:${trackingId}`;
@@ -151,7 +154,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
         const context = body.context && typeof body.context === 'object' ? body.context : {};
         const user = readSession ? readSession(req) : null;
         const adminCaller = callerIsAdmin(req);
-        const quotaCheck = checkAndIncrementTierQuota(req, user, adminCaller);
+        const quotaCheck = checkAndIncrementTierQuota(req, user, adminCaller, checkSafetyAndDomain(message, history).blocked);
         if (!quotaCheck.ok) {
           return json(res, quotaCheck.status || 429, { ok: false, error: quotaCheck.error, code: quotaCheck.code, ...quotaCheck });
         }
@@ -208,7 +211,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
         const context = body.context && typeof body.context === 'object' ? body.context : {};
         const user = readSession ? readSession(req) : null;
         const adminCaller = callerIsAdmin(req);
-        const quotaCheck = checkAndIncrementTierQuota(req, user, adminCaller);
+        const quotaCheck = checkAndIncrementTierQuota(req, user, adminCaller, checkSafetyAndDomain(message, history).blocked);
         if (!quotaCheck.ok) {
           return json(res, quotaCheck.status || 429, { ok: false, error: quotaCheck.error, code: quotaCheck.code, ...quotaCheck });
         }
@@ -222,7 +225,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
         });
 
         const abortController = new AbortController();
-        req.on('close', () => {
+        res.once('close', () => {
           abortController.abort();
         });
 
@@ -240,7 +243,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
           isAdmin: callerIsAdmin(req),
           signal: abortController.signal, readHealthStore
         })) {
-          if (res.writableEnded) break;
+          if (res.destroyed || res.writableEnded) break;
           res.write(`data: ${JSON.stringify(packet)}\n\n`);
           if (packet.type === 'done') {
             finalResult = packet;
@@ -263,12 +266,13 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
           saveHistory(user.id, userHistory);
         }
 
-        if (!res.writableEnded) {
+        if (!res.destroyed && !res.writableEnded) {
           res.write('data: [DONE]\n\n');
           res.end();
         }
       } catch (err) {
         log.error('[assistant] Stream error:', err);
+        if (res.destroyed) return;
         if (!res.headersSent) {
           json(res, 500, { ok: false, error: err.message || 'خطای سرور در پخش زنده' });
         } else if (!res.writableEnded) {

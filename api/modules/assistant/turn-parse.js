@@ -26,13 +26,12 @@ export function parseReplyAndSuggestions(rawReply, fallbackSuggestions = []) {
     text = text.replace(exMatch[0], '').trim();
     const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
     for (const line of lines) {
-      const cleaned = line.replace(/^[-*•\d.)\]\s]+/, '').trim();
+      const cleaned = line.replace(/^(?:[-*•]\s+|[\d۰-۹٠-٩]+[.)]\s+)/, '').trim();
       if (!cleaned) continue;
-      const colonIdx = cleaned.indexOf(':');
-      let idOrName = colonIdx > -1 ? cleaned.slice(0, colonIdx).trim() : cleaned;
-      let note = colonIdx > -1 ? cleaned.slice(colonIdx + 1).trim() : '';
-
-      idOrName = idOrName.replace(/^\[(?:id:\s*)?|\]$/gi, '').trim();
+      const [, reference, detail = ''] = cleaned.match(/^(\[[^\]]+\]|[^:]+)(?:\s*:\s*(.*))?$/) || [];
+      if (!reference) continue;
+      const idOrName = reference.replace(/^\[(?:(?:id|ex|exercise):\s*)?|\]$/gi, '').trim();
+      const note = detail.trim();
       if (idOrName && !seenExIds.has(idOrName.toLowerCase())) {
         seenExIds.add(idOrName.toLowerCase());
         exercises.push({
@@ -68,7 +67,7 @@ export function parseReplyAndSuggestions(rawReply, fallbackSuggestions = []) {
     text = text.replace(match[0], '').trim();
     const lines = block
       .split('\n')
-      .map(l => l.replace(/^[-*•\d.)\]\s]+/, '').trim())
+      .map(l => l.replace(/^(?:[-*•]\s+|[\d۰-۹٠-٩]+[.)]\s+)/, '').trim())
       .filter(l => l.length > 0 && !l.startsWith('[') && !l.startsWith('{'));
 
     if (lines.length > 0) {

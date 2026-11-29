@@ -93,6 +93,7 @@ export async function executeTool(name, args = {}, context = {}) {
 
     case 'find_smart_substitution': {
       const resolved = resolveToCatalogueId(String(args.exerciseId || ''));
+      if (!resolved.valid) return { originalExercise: null, substitutions: [] };
       const id = resolved.id;
       const injury = args.injury || null;
 

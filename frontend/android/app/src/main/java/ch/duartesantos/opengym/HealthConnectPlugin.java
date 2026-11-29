@@ -18,6 +18,7 @@ import androidx.health.connect.client.records.StepsRecord;
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord;
 import androidx.health.connect.client.records.NutritionRecord;
 import androidx.health.connect.client.records.HydrationRecord;
+import androidx.health.connect.client.records.MealType;
 import androidx.health.connect.client.records.OxygenSaturationRecord;
 import androidx.health.connect.client.records.BloodPressureRecord;
 import androidx.health.connect.client.records.SkinTemperatureRecord;
@@ -32,8 +33,15 @@ import androidx.health.connect.client.records.DistanceRecord;
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord;
 import androidx.health.connect.client.records.MenstruationPeriodRecord;
 import androidx.health.connect.client.request.ReadRecordsRequest;
+import androidx.health.connect.client.request.AggregateRequest;
+import androidx.health.connect.client.request.AggregateGroupByDurationRequest;
+import androidx.health.connect.client.aggregate.AggregateMetric;
+import androidx.health.connect.client.aggregate.AggregationResult;
+import androidx.health.connect.client.aggregate.AggregationResultGroupedByDuration;
 import androidx.health.connect.client.request.ChangesTokenRequest;
 import androidx.health.connect.client.response.ChangesResponse;
+import androidx.health.connect.client.response.ReadRecordsResponse;
+import androidx.health.connect.client.changes.Change;
 import androidx.health.connect.client.changes.UpsertionChange;
 import androidx.health.connect.client.changes.DeletionChange;
 import androidx.health.connect.client.time.TimeRangeFilter;
@@ -49,6 +57,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.time.Instant;
+import java.time.Duration;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -167,6 +176,11 @@ public class HealthConnectPlugin extends Plugin {
         return p;
     }
 
+    private static boolean hasReadPermission(Set<String> granted) {
+        return granted.stream().anyMatch(permission ->
+            permission.startsWith("android.permission.health.READ_"));
+    }
+
     private String sdkStatus() {
         if (!supported()) return "unsupported";
         int s = HealthConnectClient.Companion.getSdkStatus(getContext(), PROVIDER);
@@ -203,7 +217,7 @@ public class HealthConnectPlugin extends Plugin {
                 JSObject r = new JSObject();
                 r.put("status", status);
                 r.put("granted", g.contains(WRITE_EXERCISE) && g.contains(WRITE_WEIGHT));
-                r.put("readGranted", g.contains(READ_SLEEP) || g.contains(READ_HEART_RATE) || g.contains(READ_STEPS));
+                r.put("readGranted", hasReadPermission(g));
                 JSArray list = new JSArray();
                 for (String p : g) list.put(p);
                 r.put("grantedPermissions", list);
@@ -235,7 +249,10 @@ public class HealthConnectPlugin extends Plugin {
         worker.execute(() -> {
             try {
                 JSObject r = new JSObject();
-                r.put("granted", (got != null && got.containsAll(permissions())) || granted().containsAll(permissions()));
+                Set<String> permissions = new HashSet<>(granted());
+                if (got != null) permissions.addAll(got);
+                r.put("granted", permissions.contains(WRITE_EXERCISE) && permissions.contains(WRITE_WEIGHT));
+                r.put("readGranted", hasReadPermission(permissions));
                 call.resolve(r);
             } catch (Exception e) {
                 call.reject(e.getMessage(), "failed");
@@ -312,15 +329,21 @@ public class HealthConnectPlugin extends Plugin {
         worker.execute(() -> {
             try {
                 JSObject result = new JSObject();
+                Set<String> permissions = granted();
+                Set<String> fields = new HashSet<>();
+                JSArray requestedFields = call.getArray("fields");
+                if (requestedFields != null) {
+                    for (int i = 0; i < requestedFields.length(); i++) fields.add(requestedFields.optString(i));
+                }
+                HealthConnectClient healthClient = client();
 
                 // 1. Sleep Sessions
                 JSArray sleepArr = new JSArray();
-                try {
+                if (canRead(fields, "sleep", permissions, READ_SLEEP)) try {
                     ReadRecordsRequest<SleepSessionRecord> sleepReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(SleepSessionRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<SleepSessionRecord> sleepList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(sleepReq, cont)).getRecords();
+                    List<SleepSessionRecord> sleepList = readHealthRecords(healthClient, sleepReq);
                     for (SleepSessionRecord s : sleepList) {
                         JSObject obj = new JSObject();
                         obj.put("id", s.getMetadata().getId());
@@ -343,9 +366,10 @@ public class HealthConnectPlugin extends Plugin {
                                     st.put("start", stage.getStartTime().toEpochMilli());
                                     st.put("end", stage.getEndTime().toEpochMilli());
                                     int stageTypeInt = stage.getStage();
-                                    String stageTypeStr = "sleeping";
+                                    String stageTypeStr;
                                     switch (stageTypeInt) {
                                         case SleepSessionRecord.STAGE_TYPE_AWAKE:
+                                        case SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED:
                                         case SleepSessionRecord.STAGE_TYPE_OUT_OF_BED:
                                             stageTypeStr = "awake";
                                             break;
@@ -358,8 +382,11 @@ public class HealthConnectPlugin extends Plugin {
                                         case SleepSessionRecord.STAGE_TYPE_REM:
                                             stageTypeStr = "rem";
                                             break;
-                                        default:
+                                        case SleepSessionRecord.STAGE_TYPE_SLEEPING:
                                             stageTypeStr = "sleeping";
+                                            break;
+                                        default:
+                                            stageTypeStr = "unknown";
                                             break;
                                     }
                                     st.put("stage", stageTypeStr);
@@ -376,12 +403,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 2. Resting Heart Rate
                 JSArray rhrArr = new JSArray();
-                try {
+                if (canRead(fields, "restingHeartRate", permissions, READ_RESTING_HEART_RATE)) try {
                     ReadRecordsRequest<RestingHeartRateRecord> rhrReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(RestingHeartRateRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<RestingHeartRateRecord> rhrList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(rhrReq, cont)).getRecords();
+                    List<RestingHeartRateRecord> rhrList = readHealthRecords(healthClient, rhrReq);
                     for (RestingHeartRateRecord r : rhrList) {
                         JSObject obj = new JSObject();
                         obj.put("time", r.getTime().toEpochMilli());
@@ -396,12 +422,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 3. Heart Rate Variability (HRV RMSSD)
                 JSArray hrvArr = new JSArray();
-                try {
+                if (canRead(fields, "hrv", permissions, READ_HEART_RATE_VARIABILITY)) try {
                     ReadRecordsRequest<HeartRateVariabilityRmssdRecord> hrvReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(HeartRateVariabilityRmssdRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<HeartRateVariabilityRmssdRecord> hrvList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(hrvReq, cont)).getRecords();
+                    List<HeartRateVariabilityRmssdRecord> hrvList = readHealthRecords(healthClient, hrvReq);
                     for (HeartRateVariabilityRmssdRecord h : hrvList) {
                         JSObject obj = new JSObject();
                         obj.put("time", h.getTime().toEpochMilli());
@@ -416,12 +441,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 4. Heart Rate samples
                 JSArray hrArr = new JSArray();
-                try {
+                if (canRead(fields, "heartRate", permissions, READ_HEART_RATE)) try {
                     ReadRecordsRequest<HeartRateRecord> hrReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(HeartRateRecord.class),
                         filter, Collections.emptySet(), true, 500, null);
-                    List<HeartRateRecord> hrList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(hrReq, cont)).getRecords();
+                    List<HeartRateRecord> hrList = readHealthRecords(healthClient, hrReq);
                     for (HeartRateRecord hr : hrList) {
                         for (HeartRateRecord.Sample s : hr.getSamples()) {
                             JSObject obj = new JSObject();
@@ -435,12 +459,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 5. Oxygen Saturation (SpO2)
                 JSArray spo2Arr = new JSArray();
-                try {
+                if (canRead(fields, "oxygenSaturation", permissions, READ_OXYGEN_SATURATION)) try {
                     ReadRecordsRequest<OxygenSaturationRecord> spo2Req = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(OxygenSaturationRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<OxygenSaturationRecord> spo2List = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(spo2Req, cont)).getRecords();
+                    List<OxygenSaturationRecord> spo2List = readHealthRecords(healthClient, spo2Req);
                     for (OxygenSaturationRecord o : spo2List) {
                         JSObject obj = new JSObject();
                         obj.put("time", o.getTime().toEpochMilli());
@@ -455,12 +478,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 6. Blood Pressure
                 JSArray bpArr = new JSArray();
-                try {
+                if (canRead(fields, "bloodPressure", permissions, READ_BLOOD_PRESSURE)) try {
                     ReadRecordsRequest<BloodPressureRecord> bpReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(BloodPressureRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<BloodPressureRecord> bpList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(bpReq, cont)).getRecords();
+                    List<BloodPressureRecord> bpList = readHealthRecords(healthClient, bpReq);
                     for (BloodPressureRecord bp : bpList) {
                         JSObject obj = new JSObject();
                         obj.put("time", bp.getTime().toEpochMilli());
@@ -476,28 +498,29 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 7. Skin & Body Temperature
                 JSArray skinTempArr = new JSArray();
-                try {
+                if (canRead(fields, "skinTemperature", permissions, READ_SKIN_TEMPERATURE)) try {
                     ReadRecordsRequest<SkinTemperatureRecord> stReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(SkinTemperatureRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<SkinTemperatureRecord> stList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(stReq, cont)).getRecords();
+                    List<SkinTemperatureRecord> stList = readHealthRecords(healthClient, stReq);
                     for (SkinTemperatureRecord st : stList) {
                         for (SkinTemperatureRecord.Delta delta : st.getDeltas()) {
                             JSObject obj = new JSObject();
                             obj.put("time", delta.getTime().toEpochMilli());
                             obj.put("delta", delta.getDelta().getCelsius());
+                            if (st.getBaseline() != null) {
+                                obj.put("baselineCelsius", st.getBaseline().getCelsius());
+                            }
                             skinTempArr.put(obj);
                         }
                     }
                 } catch (Exception ignored) {}
-                if (skinTempArr.length() == 0) {
+                if (skinTempArr.length() == 0 && canRead(fields, "skinTemperature", permissions, READ_BODY_TEMPERATURE)) {
                     try {
                         ReadRecordsRequest<BodyTemperatureRecord> btReq = new ReadRecordsRequest<>(
                             JvmClassMappingKt.getKotlinClass(BodyTemperatureRecord.class),
                             filter, Collections.emptySet(), true, 100, null);
-                        List<BodyTemperatureRecord> btList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                            (scope, cont) -> client().readRecords(btReq, cont)).getRecords();
+                        List<BodyTemperatureRecord> btList = readHealthRecords(healthClient, btReq);
                         for (BodyTemperatureRecord bt : btList) {
                             JSObject obj = new JSObject();
                             obj.put("time", bt.getTime().toEpochMilli());
@@ -510,12 +533,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 8. Weight
                 JSArray weightArr = new JSArray();
-                try {
+                if (canRead(fields, "weight", permissions, READ_WEIGHT)) try {
                     ReadRecordsRequest<WeightRecord> weightReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(WeightRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<WeightRecord> weightList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(weightReq, cont)).getRecords();
+                    List<WeightRecord> weightList = readHealthRecords(healthClient, weightReq);
                     for (WeightRecord w : weightList) {
                         JSObject obj = new JSObject();
                         obj.put("time", w.getTime().toEpochMilli());
@@ -530,12 +552,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 9. Body Fat
                 JSArray fatArr = new JSArray();
-                try {
+                if (canRead(fields, "bodyFat", permissions, READ_BODY_FAT)) try {
                     ReadRecordsRequest<BodyFatRecord> fatReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(BodyFatRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<BodyFatRecord> fatList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(fatReq, cont)).getRecords();
+                    List<BodyFatRecord> fatList = readHealthRecords(healthClient, fatReq);
                     for (BodyFatRecord bf : fatList) {
                         JSObject obj = new JSObject();
                         obj.put("time", bf.getTime().toEpochMilli());
@@ -550,12 +571,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 10. Bone Mass
                 JSArray boneArr = new JSArray();
-                try {
+                if (canRead(fields, "boneMass", permissions, READ_BONE_MASS)) try {
                     ReadRecordsRequest<BoneMassRecord> boneReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(BoneMassRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<BoneMassRecord> boneList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(boneReq, cont)).getRecords();
+                    List<BoneMassRecord> boneList = readHealthRecords(healthClient, boneReq);
                     for (BoneMassRecord bm : boneList) {
                         JSObject obj = new JSObject();
                         obj.put("time", bm.getTime().toEpochMilli());
@@ -567,12 +587,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 11. Lean Body Mass
                 JSArray leanArr = new JSArray();
-                try {
+                if (canRead(fields, "leanBodyMass", permissions, READ_LEAN_BODY_MASS)) try {
                     ReadRecordsRequest<LeanBodyMassRecord> leanReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(LeanBodyMassRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<LeanBodyMassRecord> leanList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(leanReq, cont)).getRecords();
+                    List<LeanBodyMassRecord> leanList = readHealthRecords(healthClient, leanReq);
                     for (LeanBodyMassRecord lm : leanList) {
                         JSObject obj = new JSObject();
                         obj.put("time", lm.getTime().toEpochMilli());
@@ -584,12 +603,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 12. Cardio Fitness (VO2 Max)
                 JSArray vo2Arr = new JSArray();
-                try {
+                if (canRead(fields, "vo2Max", permissions, READ_VO2_MAX)) try {
                     ReadRecordsRequest<Vo2MaxRecord> vo2Req = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(Vo2MaxRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<Vo2MaxRecord> vo2List = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(vo2Req, cont)).getRecords();
+                    List<Vo2MaxRecord> vo2List = readHealthRecords(healthClient, vo2Req);
                     for (Vo2MaxRecord v : vo2List) {
                         JSObject obj = new JSObject();
                         obj.put("time", v.getTime().toEpochMilli());
@@ -604,12 +622,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 13. Respiratory Rate
                 JSArray rrArr = new JSArray();
-                try {
+                if (canRead(fields, "respiratoryRate", permissions, READ_RESPIRATORY_RATE)) try {
                     ReadRecordsRequest<RespiratoryRateRecord> rrReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(RespiratoryRateRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<RespiratoryRateRecord> rrList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(rrReq, cont)).getRecords();
+                    List<RespiratoryRateRecord> rrList = readHealthRecords(healthClient, rrReq);
                     for (RespiratoryRateRecord rr : rrList) {
                         JSObject obj = new JSObject();
                         obj.put("time", rr.getTime().toEpochMilli());
@@ -621,12 +638,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 14. Blood Glucose
                 JSArray glucoseArr = new JSArray();
-                try {
+                if (canRead(fields, "bloodGlucose", permissions, READ_BLOOD_GLUCOSE)) try {
                     ReadRecordsRequest<BloodGlucoseRecord> bgReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(BloodGlucoseRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<BloodGlucoseRecord> bgList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(bgReq, cont)).getRecords();
+                    List<BloodGlucoseRecord> bgList = readHealthRecords(healthClient, bgReq);
                     for (BloodGlucoseRecord bg : bgList) {
                         JSObject obj = new JSObject();
                         obj.put("time", bg.getTime().toEpochMilli());
@@ -640,12 +656,11 @@ public class HealthConnectPlugin extends Plugin {
 
                 // 15. Menstruation Period
                 JSArray mensArr = new JSArray();
-                try {
+                if (canRead(fields, "menstruation", permissions, READ_MENSTRUATION)) try {
                     ReadRecordsRequest<MenstruationPeriodRecord> mensReq = new ReadRecordsRequest<>(
                         JvmClassMappingKt.getKotlinClass(MenstruationPeriodRecord.class),
                         filter, Collections.emptySet(), true, 100, null);
-                    List<MenstruationPeriodRecord> mensList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(mensReq, cont)).getRecords();
+                    List<MenstruationPeriodRecord> mensList = readHealthRecords(healthClient, mensReq);
                     for (MenstruationPeriodRecord m : mensList) {
                         JSObject obj = new JSObject();
                         obj.put("start", m.getStartTime().toEpochMilli());
@@ -662,6 +677,10 @@ public class HealthConnectPlugin extends Plugin {
         });
     }
 
+    private static boolean canRead(Set<String> fields, String field, Set<String> permissions, String permission) {
+        return (fields.isEmpty() || fields.contains(field)) && permissions.contains(permission);
+    }
+
     @PluginMethod
     public void readAggregates(PluginCall call) {
         if (!"available".equals(sdkStatus())) {
@@ -674,52 +693,47 @@ public class HealthConnectPlugin extends Plugin {
 
         worker.execute(() -> {
             try {
-                long totalSteps = 0;
-                double activeCalories = 0.0;
-                double totalCalories = 0.0;
-                double distanceMeters = 0.0;
-
-                try {
-                    ReadRecordsRequest<StepsRecord> stepsReq = new ReadRecordsRequest<>(
-                        JvmClassMappingKt.getKotlinClass(StepsRecord.class),
-                        filter, Collections.emptySet(), true, 500, null);
-                    List<StepsRecord> stepsList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(stepsReq, cont)).getRecords();
-                    for (StepsRecord s : stepsList) totalSteps += s.getCount();
-                } catch (Exception ignored) {}
-
-                try {
-                    ReadRecordsRequest<ActiveCaloriesBurnedRecord> calReq = new ReadRecordsRequest<>(
-                        JvmClassMappingKt.getKotlinClass(ActiveCaloriesBurnedRecord.class),
-                        filter, Collections.emptySet(), true, 500, null);
-                    List<ActiveCaloriesBurnedRecord> calList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(calReq, cont)).getRecords();
-                    for (ActiveCaloriesBurnedRecord c : calList) activeCalories += c.getEnergy().getKilocalories();
-                } catch (Exception ignored) {}
-
-                try {
-                    ReadRecordsRequest<TotalCaloriesBurnedRecord> totCalReq = new ReadRecordsRequest<>(
-                        JvmClassMappingKt.getKotlinClass(TotalCaloriesBurnedRecord.class),
-                        filter, Collections.emptySet(), true, 500, null);
-                    List<TotalCaloriesBurnedRecord> totCalList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(totCalReq, cont)).getRecords();
-                    for (TotalCaloriesBurnedRecord tc : totCalList) totalCalories += tc.getEnergy().getKilocalories();
-                } catch (Exception ignored) {}
-
-                try {
-                    ReadRecordsRequest<DistanceRecord> distReq = new ReadRecordsRequest<>(
-                        JvmClassMappingKt.getKotlinClass(DistanceRecord.class),
-                        filter, Collections.emptySet(), true, 500, null);
-                    List<DistanceRecord> distList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                        (scope, cont) -> client().readRecords(distReq, cont)).getRecords();
-                    for (DistanceRecord d : distList) distanceMeters += d.getDistance().getMeters();
-                } catch (Exception ignored) {}
-
                 JSObject res = new JSObject();
-                res.put("steps", totalSteps);
-                res.put("activeCalories", Math.round(activeCalories));
-                res.put("totalCalories", Math.round(totalCalories > 0 ? totalCalories : activeCalories));
-                res.put("distanceMeters", Math.round(distanceMeters));
+                Set<String> permissions = granted();
+                Set<AggregateMetric<?>> metrics = new HashSet<>();
+                if (permissions.contains(READ_STEPS)) metrics.add(StepsRecord.COUNT_TOTAL);
+                if (permissions.contains(READ_ACTIVE_CALORIES_BURNED)) metrics.add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL);
+                if (permissions.contains(READ_TOTAL_CALORIES_BURNED)) metrics.add(TotalCaloriesBurnedRecord.ENERGY_TOTAL);
+                if (permissions.contains(READ_DISTANCE)) metrics.add(DistanceRecord.DISTANCE_TOTAL);
+                if (!metrics.isEmpty()) {
+                    HealthConnectClient healthClient = client();
+                    AggregateRequest request = new AggregateRequest(metrics, filter, Collections.emptySet());
+                    AggregationResult totals = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                        (scope, continuation) -> healthClient.aggregate(request, continuation));
+                    Long steps = totals.get(StepsRecord.COUNT_TOTAL);
+                    Energy activeCalories = totals.get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL);
+                    Energy totalCalories = totals.get(TotalCaloriesBurnedRecord.ENERGY_TOTAL);
+                    var distance = totals.get(DistanceRecord.DISTANCE_TOTAL);
+                    if (steps != null) res.put("steps", steps);
+                    if (activeCalories != null) res.put("activeCalories", Math.round(activeCalories.getKilocalories()));
+                    if (totalCalories != null) res.put("totalCalories", Math.round(totalCalories.getKilocalories()));
+                    if (distance != null) res.put("distanceMeters", Math.round(distance.getMeters()));
+                    if (steps != null && Boolean.TRUE.equals(call.getBoolean("includeHourlySteps"))) {
+                        try {
+                            AggregateGroupByDurationRequest hourlyRequest = new AggregateGroupByDurationRequest(
+                                Collections.singleton(StepsRecord.COUNT_TOTAL), filter, Duration.ofHours(1), Collections.emptySet());
+                            List<AggregationResultGroupedByDuration> buckets = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                                (scope, continuation) -> healthClient.aggregateGroupByDuration(hourlyRequest, continuation));
+                            JSArray hourly = new JSArray();
+                            for (AggregationResultGroupedByDuration bucket : buckets) {
+                                Long count = bucket.getResult().get(StepsRecord.COUNT_TOTAL);
+                                if (count == null) continue;
+                                JSObject point = new JSObject();
+                                point.put("time", bucket.getStartTime().toEpochMilli());
+                                point.put("steps", count);
+                                hourly.put(point);
+                            }
+                            res.put("hourlySteps", hourly);
+                        } catch (Exception ignored) {
+                            // Keep the daily total if hourly aggregation is unavailable.
+                        }
+                    }
+                }
                 res.put("zoneOffsetSeconds", ZoneId.systemDefault().getRules().getOffset(Instant.now()).getTotalSeconds());
                 call.resolve(res);
             } catch (Exception e) {
@@ -783,11 +797,19 @@ public class HealthConnectPlugin extends Plugin {
 
                 JSObject res = new JSObject();
                 res.put("nextChangesToken", resp.getNextChangesToken());
-                res.put("hasMore", resp.getHasMore());
+                res.put("hasMore", resp.hasMore());
                 res.put("tokenExpired", resp.getChangesTokenExpired());
 
                 JSArray upsertions = new JSArray();
-                for (UpsertionChange uc : resp.getUpsertionChanges()) {
+                JSArray deletions = new JSArray();
+                for (Change change : resp.getChanges()) {
+                    if (change instanceof DeletionChange deletion) {
+                        JSObject del = new JSObject();
+                        del.put("id", deletion.getRecordId());
+                        deletions.put(del);
+                        continue;
+                    }
+                    if (!(change instanceof UpsertionChange uc)) continue;
                     Record r = uc.getRecord();
                     String clientId = r.getMetadata().getClientRecordId();
                     if (clientId != null && clientId.startsWith("opengym-")) {
@@ -844,13 +866,6 @@ public class HealthConnectPlugin extends Plugin {
                     upsertions.put(item);
                 }
                 res.put("upsertions", upsertions);
-
-                JSArray deletions = new JSArray();
-                for (DeletionChange dc : resp.getDeletionChanges()) {
-                    JSObject del = new JSObject();
-                    del.put("id", dc.getRecordId());
-                    deletions.put(del);
-                }
                 res.put("deletions", deletions);
 
                 call.resolve(res);
@@ -953,6 +968,22 @@ public class HealthConnectPlugin extends Plugin {
                 Metadata.manualEntry(w.getString("id"), version));
     }
 
+    static <T extends Record> List<T> readHealthRecords(
+            HealthConnectClient client, ReadRecordsRequest<T> request) throws InterruptedException {
+        List<T> records = new ArrayList<>();
+        String pageToken = request.getPageToken();
+        do {
+            ReadRecordsRequest<T> page = new ReadRecordsRequest<>(request.getRecordType(),
+                request.getTimeRangeFilter(), request.getDataOriginFilter(), request.getAscendingOrder(),
+                request.getPageSize(), pageToken, request.getDeduplicateStrategy());
+            ReadRecordsResponse<T> response = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                (scope, continuation) -> client.readRecords(page, continuation));
+            records.addAll(response.getRecords());
+            pageToken = response.getPageToken();
+        } while (pageToken != null && !pageToken.isEmpty());
+        return records;
+    }
+
     private static NutritionRecord nutrition(JSONObject n, long version) throws JSONException {
         Instant start = Instant.ofEpochMilli(n.getLong("start"));
         Instant end = Instant.ofEpochMilli(n.optLong("end", n.getLong("start") + 60000L));
@@ -962,19 +993,22 @@ public class HealthConnectPlugin extends Plugin {
         Double fat = n.has("fat") ? n.getDouble("fat") : null;
         String name = n.optString("name", "Meal");
 
-        NutritionRecord.Builder builder = new NutritionRecord.Builder(
-            Metadata.manualEntry(n.getString("id"), version),
-            start,
-            end
-        );
-        if (kcal != null) builder.setEnergy(Energy.kilocalories(kcal));
-        if (protein != null) builder.setProtein(Mass.grams(protein));
-        if (carbs != null) builder.setTotalCarbohydrate(Mass.grams(carbs));
-        if (fat != null) builder.setTotalFat(Mass.grams(fat));
-        if (!name.isEmpty()) builder.setName(name);
-        builder.setStartZoneOffset(offsetAt(start));
-        builder.setEndZoneOffset(offsetAt(end));
-        return builder.build();
+        return new NutritionRecord(start, offsetAt(start), end, offsetAt(end),
+                Metadata.manualEntry(n.getString("id"), version),
+                null, null, null, // Biotin, caffeine, calcium
+                kcal == null ? null : Energy.kilocalories(kcal),
+                null, // Energy from fat
+                null, null, null, null, // Chloride through copper
+                null, null, null, null, null, // Dietary fiber through iron
+                null, null, null, null, null, // Magnesium through niacin
+                null, null, null, null, // Pantothenic acid through potassium
+                protein == null ? null : Mass.grams(protein),
+                null, null, null, null, null, null, // Riboflavin through thiamin
+                carbs == null ? null : Mass.grams(carbs),
+                fat == null ? null : Mass.grams(fat),
+                null, null, // Trans fat and unsaturated fat
+                null, null, null, null, null, null, null, null, // Vitamin A through zinc
+                name.isEmpty() ? null : name, MealType.MEAL_TYPE_UNKNOWN);
     }
 
     private static HydrationRecord hydration(JSONObject h, long version) throws JSONException {
@@ -982,15 +1016,8 @@ public class HealthConnectPlugin extends Plugin {
         Instant end = Instant.ofEpochMilli(h.optLong("end", h.getLong("start") + 60000L));
         double liters = h.getDouble("liters");
 
-        HydrationRecord.Builder builder = new HydrationRecord.Builder(
-            Metadata.manualEntry(h.getString("id"), version),
-            start,
-            end,
-            Volume.liters(liters)
-        );
-        builder.setStartZoneOffset(offsetAt(start));
-        builder.setEndZoneOffset(offsetAt(end));
-        return builder.build();
+        return new HydrationRecord(start, offsetAt(start), end, offsetAt(end), Volume.liters(liters),
+                Metadata.manualEntry(h.getString("id"), version));
     }
 
     // The names lib/health-connect.js uses (SESSION_TYPES); anything else is "other".

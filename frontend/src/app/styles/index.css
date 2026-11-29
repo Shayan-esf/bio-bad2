@@ -793,6 +793,19 @@ body.no-tabbar.resting #app {
   padding-bottom: calc(100px + var(--sab))
 }
 
+#app.app-assistant-shell,
+:root[data-native-kb] #app.app-assistant-shell {
+  padding-block: calc(var(--conn) + var(--ghost)) 0;
+  padding-inline: 0;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+#app.app-assistant-shell .assistant-viewport {
+  height: calc(100dvh - var(--conn) - var(--ghost));
+}
+
 /* Modals / sheets that request hiding the navigation tab bar */
 body.hide-tabbar #tabbar,
 .hide-tabbar #tabbar {

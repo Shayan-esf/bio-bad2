@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits, getPersianDate, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
-import { fetchHealthSyncHistory } from '../platform/health-api.js'
 
 function formatTime(timestamp, isFa) {
   if (!timestamp) return isFa ? 'نامشخص' : 'Unknown'
@@ -37,34 +35,10 @@ export default function HealthSyncHistoryModalSheet({
   syncing = false,
   isFa = true,
   lastSyncAt = 0,
+  history = [],
 }) {
-  const [loading, setLoading] = useState(true)
-  const [history, setHistory] = useState([])
-  const [totalSyncs, setTotalSyncs] = useState(0)
-
-  const loadHistory = async () => {
-    setLoading(true)
-    const res = await fetchHealthSyncHistory({ limit: 30 })
-    if (res?.ok && Array.isArray(res.history)) {
-      setHistory(res.history)
-      setTotalSyncs(res.totalSyncs || res.history.length)
-    } else {
-      setHistory([])
-      setTotalSyncs(0)
-    }
-    setLoading(false)
-  }
-
-  useEffect(() => {
-    loadHistory()
-  }, [])
-
-  const handleSyncClick = async () => {
-    if (typeof onManualSync === 'function') {
-      await onManualSync()
-      await loadHistory()
-    }
-  }
+  const totalSyncs = history.length
+  const handleSyncClick = () => onManualSync?.()
 
   return (
     <div
@@ -121,7 +95,7 @@ export default function HealthSyncHistoryModalSheet({
               <p className="m-0 text-[12px] text-[var(--label-2)] mt-0.5">
                 {isFa
                   ? 'گزارش تبادل داده و رکوردهای ثبت‌شده در بک‌اند'
-                  : 'Backend telemetry synchronization logs'}
+                  : 'Read activity from Health Connect'}
               </p>
             </div>
           </div>
@@ -165,7 +139,7 @@ export default function HealthSyncHistoryModalSheet({
         </div>
 
         {/* Content Section */}
-        {loading ? (
+        {syncing ? (
           <div className="space-y-2.5 py-4">
             {[1, 2, 3].map(i => (
               <div
@@ -200,7 +174,7 @@ export default function HealthSyncHistoryModalSheet({
         ) : (
           <div className="space-y-2.5">
             <div className="text-[11.5px] font-extrabold text-[var(--label-3)] px-1 mb-1">
-              {isFa ? 'گزارش رویدادهای اخیر (سمت سرور)' : 'Recent Sync Events (Server-side)'}
+              {isFa ? 'گزارش رویدادهای اخیر (سمت سرور)' : 'Recent device reads'}
             </div>
 
             {history.map((item, idx) => (

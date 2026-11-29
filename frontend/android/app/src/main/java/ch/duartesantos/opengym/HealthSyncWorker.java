@@ -85,8 +85,7 @@ public class HealthSyncWorker extends Worker {
                 ReadRecordsRequest<SleepSessionRecord> sleepReq = new ReadRecordsRequest<>(
                     JvmClassMappingKt.getKotlinClass(SleepSessionRecord.class),
                     filter, Collections.emptySet(), true, 10, null);
-                List<SleepSessionRecord> sleepList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                    (scope, cont) -> client.readRecords(sleepReq, cont)).getRecords();
+                List<SleepSessionRecord> sleepList = HealthConnectPlugin.readHealthRecords(client, sleepReq);
                 if (!sleepList.isEmpty()) {
                     SleepSessionRecord latest = sleepList.get(sleepList.size() - 1);
                     long durationMins = (latest.getEndTime().toEpochMilli() - latest.getStartTime().toEpochMilli()) / 60000L;
@@ -99,8 +98,7 @@ public class HealthSyncWorker extends Worker {
                 ReadRecordsRequest<RestingHeartRateRecord> rhrReq = new ReadRecordsRequest<>(
                     JvmClassMappingKt.getKotlinClass(RestingHeartRateRecord.class),
                     filter, Collections.emptySet(), true, 10, null);
-                List<RestingHeartRateRecord> rhrList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                    (scope, cont) -> client.readRecords(rhrReq, cont)).getRecords();
+                List<RestingHeartRateRecord> rhrList = HealthConnectPlugin.readHealthRecords(client, rhrReq);
                 if (!rhrList.isEmpty()) {
                     payload.put("restingHeartRate", rhrList.get(rhrList.size() - 1).getBeatsPerMinute());
                 }
@@ -111,8 +109,7 @@ public class HealthSyncWorker extends Worker {
                 ReadRecordsRequest<HeartRateVariabilityRmssdRecord> hrvReq = new ReadRecordsRequest<>(
                     JvmClassMappingKt.getKotlinClass(HeartRateVariabilityRmssdRecord.class),
                     filter, Collections.emptySet(), true, 10, null);
-                List<HeartRateVariabilityRmssdRecord> hrvList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                    (scope, cont) -> client.readRecords(hrvReq, cont)).getRecords();
+                List<HeartRateVariabilityRmssdRecord> hrvList = HealthConnectPlugin.readHealthRecords(client, hrvReq);
                 if (!hrvList.isEmpty()) {
                     payload.put("hrvRmssd", Math.round(hrvList.get(hrvList.size() - 1).getHeartRateVariabilityMillis()));
                 }
@@ -123,8 +120,7 @@ public class HealthSyncWorker extends Worker {
                 ReadRecordsRequest<OxygenSaturationRecord> spo2Req = new ReadRecordsRequest<>(
                     JvmClassMappingKt.getKotlinClass(OxygenSaturationRecord.class),
                     filter, Collections.emptySet(), true, 10, null);
-                List<OxygenSaturationRecord> spo2List = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                    (scope, cont) -> client.readRecords(spo2Req, cont)).getRecords();
+                List<OxygenSaturationRecord> spo2List = HealthConnectPlugin.readHealthRecords(client, spo2Req);
                 if (!spo2List.isEmpty()) {
                     payload.put("oxygenSaturation", spo2List.get(spo2List.size() - 1).getPercentage().getValue());
                 }
@@ -135,8 +131,7 @@ public class HealthSyncWorker extends Worker {
                 ReadRecordsRequest<BloodPressureRecord> bpReq = new ReadRecordsRequest<>(
                     JvmClassMappingKt.getKotlinClass(BloodPressureRecord.class),
                     filter, Collections.emptySet(), true, 10, null);
-                List<BloodPressureRecord> bpList = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
-                    (scope, cont) -> client.readRecords(bpReq, cont)).getRecords();
+                List<BloodPressureRecord> bpList = HealthConnectPlugin.readHealthRecords(client, bpReq);
                 if (!bpList.isEmpty()) {
                     BloodPressureRecord latestBp = bpList.get(bpList.size() - 1);
                     payload.put("bloodPressureSystolic", Math.round(latestBp.getSystolic().getMillimetersOfMercury()));

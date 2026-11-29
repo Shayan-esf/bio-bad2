@@ -5,8 +5,6 @@ import { AI_MODELS_CATALOG } from '../lib/ai-models-manager.js'
 export default function AssistantHeader({
   nav,
   isFa,
-  formatDigits,
-  chatSessions,
   messages,
   startNewChat,
   setIsSelectionMode,
@@ -22,11 +20,11 @@ export default function AssistantHeader({
 }) {
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-30 w-full border-b border-black/[0.04] dark:border-white/[0.06] backdrop-blur-md bg-white/90 dark:bg-[#09090b]/90 shadow-2xs"
+      className="relative z-30 w-full shrink-0 border-b border-black/[0.04] dark:border-white/[0.06] backdrop-blur-md bg-white/90 dark:bg-[#09090b]/90 shadow-2xs"
       style={{ paddingTop: 'var(--sat, 0px)' }}
     >
-      <div className="max-w-2xl mx-auto px-4 pt-3 pb-2.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="w-full px-3 sm:px-5 lg:px-6 pt-2.5 pb-2 flex items-center justify-between gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* History / Archive Button */}
           <button
             type="button"
@@ -35,15 +33,10 @@ export default function AssistantHeader({
               setSelectedSessionIds([])
               setShowHistorySheet(true)
             }}
-            className="relative w-9 h-9 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] flex items-center justify-center text-[var(--label)] transition-all cursor-pointer active:scale-95"
+            className="relative w-9 h-9 shrink-0 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] flex items-center justify-center text-[var(--label)] transition-all cursor-pointer active:scale-95"
             title={isFa ? 'تاریخچه گفتگوها' : 'Chat history'}
           >
-            <Icon name="history" style={{ fontSize: 16 }} />
-            {chatSessions.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white font-mono text-[9px] font-black flex items-center justify-center border-2 border-white dark:border-[#09090b]">
-                {formatDigits(chatSessions.length)}
-              </span>
-            )}
+            <Icon name="history" style={{ fontSize: 21 }} />
           </button>
 
           {/* New Chat Button */}
@@ -51,23 +44,23 @@ export default function AssistantHeader({
             <button
               type="button"
               onClick={startNewChat}
-              className="px-2.5 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 font-extrabold text-[11.5px] flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="w-9 h-9 shrink-0 rounded-xl border border-blue-500/20 bg-blue-500/[0.06] hover:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center transition-all cursor-pointer active:scale-95"
+              aria-label="New chat"
             >
-              <Icon name="plus" style={{ fontSize: 12 }} />
-              <span>{isFa ? 'گفتگوی جدید' : 'New chat'}</span>
+              <Icon name="plus" style={{ fontSize: 16 }} />
             </button>
           )}
         </div>
 
         {/* Center: Branding & Active Model Switcher */}
-        <div className="relative flex items-center gap-1.5" ref={modelDropdownRef}>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <h1 className="text-[14px] font-black text-[var(--label)] tracking-tight">
-              {isFa ? 'دستیار ورزشی' : 'BioPad Coach'}
+        <div className="relative min-w-0 flex-1 flex items-center justify-center gap-1.5 sm:gap-2" ref={modelDropdownRef}>
+          <div className="min-w-0 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <h1 className="truncate text-[13px] sm:text-[14px] font-black text-[var(--label)] tracking-tight">
+              {isFa ? 'دستیار هوشمند' : 'BioPad Assistant'}
             </h1>
             {betaMode && (
-              <span className="text-[9.5px] px-1.5 py-0.2 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border border-amber-500/30">
+              <span className="shrink-0 text-[9px] sm:text-[9.5px] px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border border-amber-500/30">
                 {isFa ? 'بتا' : 'Beta'}
               </span>
             )}
@@ -77,10 +70,10 @@ export default function AssistantHeader({
           <button
             type="button"
             onClick={() => isAdmin && setShowModelDropdown(v => !v)}
-            className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-mono font-bold transition-all ${
+            className={`max-w-[112px] sm:max-w-none shrink-0 flex items-center gap-1 px-1.5 sm:px-2 py-1 sm:py-0.5 rounded-full text-[9px] sm:text-[10.5px] font-mono font-bold transition-all ${
               isAdmin
                 ? 'bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 cursor-pointer shadow-2xs'
-                : 'bg-black/[0.04] dark:bg-white/[0.06] text-[var(--label-2)] cursor-default'
+              : 'hidden'
             }`}
             title={isAdmin ? (isFa ? 'تغییر مدل هوش مصنوعی (دسترسی ادمین)' : 'Switch AI Model (Admin)') : undefined}
           >
@@ -125,7 +118,7 @@ export default function AssistantHeader({
         <button
           type="button"
           onClick={() => nav(-1)}
-          className="w-9 h-9 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] flex items-center justify-center text-[var(--label)] transition-all cursor-pointer active:scale-95"
+          className="w-9 h-9 shrink-0 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] flex items-center justify-center text-[var(--label)] transition-all cursor-pointer active:scale-95"
           title={isFa ? 'بازگشت' : 'Back'}
         >
           <Icon name="xmark" style={{ fontSize: 17 }} />

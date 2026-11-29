@@ -21,6 +21,8 @@ RUN npm ci --ignore-scripts
 # The backend cleanup moved these under api/modules/; the frontend's @server alias points at
 # ../api/, so the repository's api/modules/… position must be reproduced under /app/api.
 COPY api/modules/coach/core/ /app/api/modules/coach/core/
+COPY api/modules/assistant/harness/shield.js /app/api/modules/assistant/harness/shield.js
+COPY api/modules/assistant/today-plan.js /app/api/modules/assistant/today-plan.js
 # coach/core imports the exercise library (../../exercises/library.js), which is bundled into
 # the phone build through the same @server alias.
 COPY api/modules/exercises/library.js api/modules/exercises/library-data.js /app/api/modules/exercises/

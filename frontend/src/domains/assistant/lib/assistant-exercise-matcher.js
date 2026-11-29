@@ -13,39 +13,43 @@ export const EXERCISE_KEYWORD_MAP = [
   { keywords: ['بالاسینه دمبل', 'پرس بالاسینه با دمبل', 'پرس بالاسینه دمبل', 'پرس بالاسینه', 'incline dumbbell bench press', 'incline bench press', 'incline dumbbell press'], id: '0314' },
   { keywords: ['دیپ', 'پارالل', 'dips', 'chest dip'], id: '0251' },
   { keywords: ['شنا سوئدی', 'شنا', 'push-up', 'pushup'], id: '0662' },
-  { keywords: ['فلای سینه', 'قفسه سینه', 'pec deck', 'chest fly', 'dumbbell fly'], id: '0308' },
+  { keywords: ['فلای سینه', 'قفسه سینه', 'chest fly', 'dumbbell fly'], id: '0308' },
+  { keywords: ['فلای دستگاه', 'pec deck'], id: '1030' },
   { keywords: ['پرس سینه دمبل', 'دمبل سینه', 'dumbbell bench press'], id: '0289' },
 
   // Back / زیربغل و پشت
   { keywords: ['بارفیکس', 'بارفیکس مچ‌برعکس', 'بارفیکس دست موازی', 'pull-up', 'pull up', 'chin-up'], id: '0652' },
-  { keywords: ['لت سیم‌کش', 'لت سیمکش', 'لت دست باز', 'زیربغل سیم‌کش', 'زیربغل سیمکش', 'لت', 'lat pulldown', 'pulldown'], id: '0446' },
+  { keywords: ['لت سیم‌کش', 'لت سیمکش', 'لت دست باز', 'زیربغل سیم‌کش', 'زیربغل سیمکش', 'لت', 'lat pulldown', 'pulldown'], id: '0198' },
   { keywords: ['زیربغل دمبل تک‌خم', 'زیربغل دمبل تک خم', 'زیربغل دمبل', 'single-arm dumbbell row', 'dumbbell row'], id: '0293' },
   { keywords: ['زیربغل هالتر خم', 'هالتر خم', 'barbell bent over row', 'bent over row'], id: '0027' },
-  { keywords: ['زیربغل قایقی', 'قایقی سیم‌کش', 'قایقی', 'seated cable row', 'cable row'], id: '0198' },
+  { keywords: ['زیربغل قایقی', 'قایقی سیم‌کش', 'قایقی', 'seated cable row', 'cable row'], id: '0861' },
   { keywords: ['ددلیفت هالتر', 'ددلیفت با هالتر', 'ددلیفت', 'deadlift', 'barbell deadlift'], id: '0032' },
-  { keywords: ['ددلیفت رومانیایی', 'رومانیایی دمبل', 'رومانیایی', 'rdl', 'romanian deadlift'], id: '0380' },
+  { keywords: ['ددلیفت رومانیایی با دمبل', 'رومانیایی دمبل', 'dumbbell romanian deadlift'], id: '1459' },
+  { keywords: ['ددلیفت رومانیایی', 'رومانیایی', 'rdl', 'romanian deadlift'], id: '0085' },
 
   // Legs / پا و پایین‌تنه
   { keywords: ['اسکوات هالتر', 'اسکوات با هالتر', 'اسکوات کامل', 'اسکوات', 'اسکات هالتر', 'اسکات', 'squat', 'barbell squat', 'barbell full squat'], id: '0043' },
-  { keywords: ['هاک اسکوات', 'هاک اسکات', 'hack squat'], id: '0444' },
-  { keywords: ['پرس پا ۴۵ درجه', 'پرس پا', 'پرس‌پا', 'leg press'], id: '0736' },
-  { keywords: ['اسپلیت اسکوات بلغاری', 'اسپلیت اسکوات', 'اسکوات بلغاری', 'بلغاری', 'bulgarian split squat'], id: '0810' },
-  { keywords: ['جلو پا دستگاه', 'جلو پا', 'جلوپا', 'leg extension'], id: '0584' },
-  { keywords: ['پشت پا دستگاه', 'پشت پا خوابیده', 'پشت پا', 'leg curl'], id: '0585' },
-  { keywords: ['هیپ تراست', 'هیپ‌تراست', 'hip thrust'], id: '0047' },
-  { keywords: ['ساق پا ایستاده', 'ساق پا', 'ساق', 'calf raise'], id: '0725' },
+  { keywords: ['هاک اسکوات', 'هاک اسکات', 'hack squat'], id: '0743' },
+  { keywords: ['پرس پا ۴۵ درجه', 'پرس پا', 'پرس‌پا', 'leg press'], id: '0739' },
+  { keywords: ['اسپلیت اسکوات بلغاری', 'اسپلیت اسکوات', 'اسکوات بلغاری', 'بلغاری', 'bulgarian split squat'], id: '2290' },
+  { keywords: ['جلو پا دستگاه', 'جلو پا', 'جلوپا', 'leg extension'], id: '0585' },
+  { keywords: ['پشت پا دستگاه', 'پشت پا خوابیده', 'پشت پا', 'leg curl'], id: '0586' },
+  { keywords: ['هیپ تراست', 'هیپ‌تراست', 'hip thrust'], id: '1060' },
+  { keywords: ['ساق پا ایستاده', 'ساق پا', 'ساق', 'calf raise'], id: '1373' },
 
   // Shoulders / سرشانه
-  { keywords: ['پرس سرشانه هالتر', 'پرس سرشانه', 'overhead press', 'military press'], id: '0086' },
+  { keywords: ['پرس سرشانه هالتر', 'پرس سرشانه', 'overhead press', 'military press'], id: '1162' },
+  { keywords: ['پرس سرشانه پشت گردن', 'behind the neck press', 'behind head military press'], id: '0086' },
   { keywords: ['پرس سرشانه دمبل', 'سرشانه دمبل', 'dumbbell shoulder press'], id: '0405' },
   { keywords: ['نشر جانب', 'نشر از جانب', 'lateral raise'], id: '0334' },
-  { keywords: ['فیس پول', 'نشر خم', 'face pull'], id: '0861' },
+  { keywords: ['فیس پول', 'face pull'], id: '5656' },
+  { keywords: ['نشر خم', 'rear lateral raise'], id: '0380' },
 
   // Arms / بازو
-  { keywords: ['جلو بازو هالتر', 'جلوبازو هالتر', 'جلو بازو', 'جلوبازو', 'barbell curl'], id: '0048' },
+  { keywords: ['جلو بازو هالتر', 'جلوبازو هالتر', 'جلو بازو', 'جلوبازو', 'barbell curl'], id: '0031' },
   { keywords: ['جلو بازو دمبل', 'جلوبازو دمبل', 'dumbbell curl'], id: '0294' },
   { keywords: ['پشت بازو سیم‌کش', 'پشت بازو سیمکش', 'پشت بازو طناب', 'پشت بازو', 'triceps pushdown'], id: '0201' },
-  { keywords: ['پشت بازو هالتر', 'پشت بازو فرانسوی', 'skull crusher', 'french press'], id: '0055' },
+  { keywords: ['پشت بازو هالتر', 'پشت بازو فرانسوی', 'skull crusher', 'french press'], id: '0060' },
 
   // Abdominals & Core / شکم و میان‌تنه
   { keywords: ['پلانک', 'plank'], id: '2135' },
@@ -68,15 +72,15 @@ export function findExerciseInText(text) {
     return EXIDX[idMatch[1]];
   }
 
-  // 2. Exact keyword mapping match
+  let bestMatch = null;
   for (const item of EXERCISE_KEYWORD_MAP) {
-    for (const kw of item.keywords) {
-      if (raw.includes(kw.toLowerCase())) {
-        const found = EXIDX[item.id] || resolveExerciseFromCatalogue(item.id);
-        if (found) return found;
+    for (const keyword of item.keywords) {
+      if (raw.includes(keyword) && keyword.length > (bestMatch?.length || 0) && EXIDX[item.id]) {
+        bestMatch = { exercise: EXIDX[item.id], length: keyword.length };
       }
     }
   }
+  if (bestMatch) return bestMatch.exercise;
 
   // 3. Fallback resolve
   return resolveExerciseFromCatalogue(text);

@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+import { MOBILE } from '@app/lib/mobile.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -19,12 +20,14 @@ import {
   HeartShareModal,
   HeartInfoModal,
 } from '../features/heart-details/index.js'
-import { fetchHealthLatest, fetchHealthRecords } from '../platform/health-api.js'
+import { healthRecordDate, recordTime } from '../model/provider-records.js'
+import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_HEART_DETAIL } from '../lib/health-dev-samples.js'
 import { getSampleClockWindow } from '../lib/sample-clock-window.js'
 
 export default function HeartRateDetailsView() {
   const nav = useNavigate()
+  const { state: routeState } = useLocation()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
@@ -47,9 +50,9 @@ export default function HeartRateDetailsView() {
     } catch {}
   }
 
-  const effectiveMode = isDevAdmin ? devMode : 'live'
+  const effectiveMode = !MOBILE && isDevAdmin ? devMode : 'live'
 
-  const [currentIso, setCurrentIso] = useState(todayISO())
+  const [currentIso, setCurrentIso] = useState(() => routeState?.healthDate || todayISO())
   const [showShareModal, setShowShareModal] = useState(false)
   const [showInfoModal, setShowInfoModal] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -57,11 +60,9 @@ export default function HeartRateDetailsView() {
   const [reloadCounter, setReloadCounter] = useState(0)
 
   // Telemetry backend responses
-  const [latestData, setLatestData] = useState(null)
   const [hrData, setHrData] = useState(null)
   const [rhrData, setRhrData] = useState(null)
   const [hrvData, setHrvData] = useState(null)
-  const [liveBpm, setLiveBpm] = useState(null)
 
   // Fetch telemetry whenever selected date or component mounts
   useEffect(() => {
@@ -69,25 +70,21 @@ export default function HeartRateDetailsView() {
     setLoading(true)
     setFetchError(false)
 
-    const dayStart = new Date(`${currentIso}T00:00:00`).getTime()
-    const dayEnd = new Date(`${currentIso}T23:59:59.999`).getTime()
 
     Promise.all([
-      fetchHealthLatest().catch(() => null),
-      fetchHealthRecords({ type: 'heart_rate', fromTime: dayStart, toTime: dayEnd, limit: 300 }).catch(() => null),
-      fetchHealthRecords({ type: 'resting_heart_rate', limit: 30 }).catch(() => null),
-      fetchHealthRecords({ type: 'hrv', limit: 30 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'heart_rate', limit: 300 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'resting_heart_rate', limit: 60, historyDays: 7 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'hrv', limit: 60, historyDays: 7 }).catch(() => null),
     ])
-      .then(([latestRes, hrRes, rhrRes, hrvRes]) => {
+      .then(([hrRes, rhrRes, hrvRes]) => {
         if (!mounted) return
-        if (!latestRes && !hrRes && !rhrRes && !hrvRes) {
+        if (!hrRes?.ok && !rhrRes?.ok && !hrvRes?.ok) {
           setFetchError(true)
           return
         }
-        if (latestRes?.ok) setLatestData(latestRes)
-        if (hrRes?.ok) setHrData(hrRes)
-        if (rhrRes?.ok) setRhrData(rhrRes)
-        if (hrvRes?.ok) setHrvData(hrvRes)
+        setHrData(hrRes?.ok ? hrRes : null)
+        setRhrData(rhrRes?.ok ? rhrRes : null)
+        setHrvData(hrvRes?.ok ? hrvRes : null)
       })
       .catch(() => {
         if (mounted) setFetchError(true)
@@ -114,7 +111,7 @@ export default function HeartRateDetailsView() {
         minBpm: HEALTH_SAMPLE_HEART_DETAIL.minBpm,
         maxBpm: HEALTH_SAMPLE_HEART_DETAIL.maxBpm,
         avgBpm: HEALTH_SAMPLE_HEART_DETAIL.avgBpm,
-        currentBpm: liveBpm ?? HEALTH_SAMPLE_HEART_DETAIL.currentBpm,
+        currentBpm: HEALTH_SAMPLE_HEART_DETAIL.currentBpm,
         telemetrySamples: HEALTH_SAMPLE_HEART_DETAIL.telemetrySamples,
         rhrRecords: HEALTH_SAMPLE_HEART_DETAIL.rhrRecords,
         hrvRecords: HEALTH_SAMPLE_HEART_DETAIL.hrvRecords,
@@ -131,31 +128,21 @@ export default function HeartRateDetailsView() {
         minBpm: null,
         maxBpm: null,
         avgBpm: null,
-        currentBpm: liveBpm ?? null,
+        currentBpm: null,
         telemetrySamples: [],
         rhrRecords: [],
         hrvRecords: [],
       }
     }
 
-    // Direct Live Server Data
+    // Health Connect records
     const isToday = currentIso === todayISO()
     const records = hrData?.records || []
     const validBpms = records.map(r => Number(r.bpm)).filter(b => !isNaN(b) && b > 0)
     const hasRecords = validBpms.length > 0
-    const hasLatestVitals = isToday && (latestData?.latestHeartRate?.bpm != null || latestData?.latestVitals?.heartRate != null)
-    const hasData = hasRecords || hasLatestVitals || (isToday && liveBpm != null)
 
-    let cur = null
-    if (isToday && liveBpm != null) {
-      cur = liveBpm
-    } else if (validBpms.length > 0) {
-      cur = validBpms[validBpms.length - 1]
-    } else if (isToday && latestData?.latestHeartRate?.bpm != null) {
-      cur = Math.round(Number(latestData.latestHeartRate.bpm))
-    } else if (isToday && latestData?.latestVitals?.heartRate != null) {
-      cur = Math.round(Number(latestData.latestVitals.heartRate))
-    }
+
+    const cur = validBpms.at(-1) ?? null
 
     const minBpm = hasRecords ? (hrData?.stats?.minBpm ?? Math.min(...validBpms)) : null
     const maxBpm = hasRecords ? (hrData?.stats?.maxBpm ?? Math.max(...validBpms)) : null
@@ -163,24 +150,21 @@ export default function HeartRateDetailsView() {
       ? (hrData?.stats?.avgBpm ?? Math.round(validBpms.reduce((a, b) => a + b, 0) / validBpms.length))
       : (isToday ? cur : null)
 
-    const restingBpm = rhrData?.stats?.latestRestingHeartRate != null && isToday
-      ? Math.round(rhrData.stats.latestRestingHeartRate)
-      : (isToday && latestData?.latestVitals?.restingHeartRate != null ? Math.round(Number(latestData.latestVitals.restingHeartRate)) : null)
+    const readingForDay = record => (record.date ?? healthRecordDate(recordTime(record))) === currentIso
+    const resting = rhrData?.records?.filter(readingForDay).at(-1)
+    const hrv = hrvData?.records?.filter(readingForDay).at(-1)
+    const restingBpm = resting?.bpm ?? resting?.restingHeartRate ?? null
+    const baselineHrv = hrvData?.stats?.baselineHrvRmssd ?? null
+    const hrvMs = hrv?.rmssd ?? hrv?.hrvRmssd ?? null
+    const hasData = cur != null || restingBpm != null || hrvMs != null
 
-    const baselineHrv = hrvData?.stats?.baselineHrvRmssd != null
-      ? Math.round(hrvData.stats.baselineHrvRmssd)
-      : (latestData?.latestVitals?.hrvRmssd != null ? Math.round(Number(latestData.latestVitals.hrvRmssd)) : null)
-
-    const hrvMs = hasRecords
-      ? (hrvData?.stats?.latestHrvRmssd != null ? Math.round(hrvData.stats.latestHrvRmssd) : null)
-      : (isToday && latestData?.latestVitals?.hrvRmssd != null ? Math.round(Number(latestData.latestVitals.hrvRmssd)) : null)
-
-    let computedSamples = null
-    if (records.length >= 4) {
+    let computedSamples = []
+    if (validBpms.length > 0) {
       const buckets = {}
       for (const r of records) {
-        const t = Number(r.t || r.timestamp || 0)
+        const t = Number(r.t ?? r.time ?? r.timestamp ?? 0)
         const date = new Date(t)
+        if (!t || !(Number(r.bpm) > 0)) continue
         const hourVal = date.getHours() + date.getMinutes() / 60
         const hourSlot = Math.floor(hourVal)
         if (!buckets[hourSlot]) {
@@ -214,7 +198,7 @@ export default function HeartRateDetailsView() {
       rhrRecords: rhrData?.records || [],
       hrvRecords: hrvData?.records || [],
     }
-  }, [effectiveMode, hrData, latestData, rhrData, hrvData, liveBpm])
+  }, [effectiveMode, hrData, rhrData, hrvData, currentIso])
 
   const {
     hasData,
@@ -257,7 +241,7 @@ export default function HeartRateDetailsView() {
       />
 
       {/* 3. Dev Mode Controller (Visible on localhost & admin) */}
-      {isDevAdmin && (
+      {!MOBILE && isDevAdmin && (
         <HealthDevModeBar
           mode={devMode}
           onModeChange={handleDevModeChange}
@@ -271,10 +255,10 @@ export default function HeartRateDetailsView() {
             <Icon name="alert" className="text-rose-600 dark:text-rose-400 shrink-0" size={18} />
             <div className="min-w-0">
               <div className="text-[12px] font-bold text-rose-700 dark:text-rose-300 truncate">
-                {isFa ? 'خطا در ارتباط با سرور تله‌متری' : 'Failed to connect to telemetry server'}
+                {isFa ? 'خطا در خواندن داده از Health Connect' : 'Failed to read from Health Connect'}
               </div>
               <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
-                {isFa ? 'امکان بارگذاری سوابق زیستی از سرور میسر نشد' : 'Could not retrieve biometric records'}
+                {isFa ? 'خواندن داده از Health Connect ممکن نشد' : 'Could not retrieve biometric records'}
               </div>
             </div>
           </div>
@@ -326,6 +310,7 @@ export default function HeartRateDetailsView() {
           currentBpm={currentBpm}
           restingBpm={restingBpm}
           telemetrySamples={telemetrySamples}
+          sample={effectiveMode === 'sample'}
           clockWindow={biometrics.clockWindow}
           hasData={hasData}
           onInsightTap={() => nav('/assistant')}
@@ -335,6 +320,7 @@ export default function HeartRateDetailsView() {
         <HrvTrendCard
           baselineMs={baselineHrv || 58}
           telemetryRecords={hrvRecords}
+          sample={effectiveMode === 'sample'}
           hasData={hasData}
           onInsightTap={() => nav('/assistant')}
         />
@@ -343,6 +329,7 @@ export default function HeartRateDetailsView() {
         <RestingHeartRateCard
           baselineBpm={restingBpm || 58}
           telemetryRecords={rhrRecords}
+          sample={effectiveMode === 'sample'}
           hasData={hasData}
           onInsightTap={() => nav('/assistant')}
         />

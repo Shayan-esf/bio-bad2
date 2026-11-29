@@ -810,6 +810,44 @@ paths:
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '503': { $ref: '#/components/responses/Busy' }
 
+  /api/login/password/mobile:
+    post:
+      tags: [password]
+      operationId: loginPasswordMobile
+      summary: Sign in to the native app with a profile name or e-mail and password
+      description: |
+        Uses the same password checks and throttling as `/api/login/password`, but returns a
+        signed bearer session instead of setting a cookie because a native WebView cannot share
+        the web cookie jar. Available only while password login is enabled. CSRF-exempt; the
+        response carries no browser session cookie and the bearer token is only issued after the
+        account password is verified.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                name: { type: string, description: A profile name or the sign-in e-mail. }
+                password: { type: string, maxLength: 256 }
+            example: { name: "Ada", password: "correct horse battery staple" }
+      responses:
+        '200':
+          description: Signed in with a bearer session.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string, description: Signed session token for Authorization: Bearer. }
+                  user: { $ref: '#/components/schemas/SessionUser' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Busy' }
+
   /api/register/password:
     post:
       tags: [password]

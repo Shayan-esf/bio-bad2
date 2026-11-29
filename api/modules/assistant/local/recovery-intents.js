@@ -53,7 +53,7 @@ export function recoveryIntents(query, { battery, sleepHours, sleepDebt, caffein
         `• **پروتکل دیسلود سبک امروز:** در صورت ادامه، وزنه‌ها را ۳۰٪ سبک‌تر کنید، تکرارها را روی RPE 5-6 (۳ تا ۴ تکرار ذخیره تا ناتوانی) نگه دارید و حجم کل را نصف کنید.`,
       exercises: [
         { id: '0662', name: 'Push-up', note: 'فعال‌سازی سیستم عصبی بدون وزنه محوری ستون فقرات' },
-        { id: '0810', name: 'Bodyweight Split Squat', note: 'تحریک جریان خون پاها و مفاصل بدون فشار دیسک' }
+        { id: '4442', name: 'Assisted Bulgarian Split Squat', note: 'تحریک جریان خون پاها و مفاصل بدون فشار دیسک' }
       ],
       metrics: [
         { label: 'وضعیت سیستم عصبی', value: 'نیاز به ریکاوری', status: 'warning' },

@@ -24,7 +24,7 @@ const DYNAMIC_TEMPORAL_PATTERNS = [
 // Persian stop words to normalize query
 const STOP_WORDS = new Set([
   'لطفا', 'لطفاً', 'میشه', 'میتونی', 'بگو', 'چطوری', 'چطور', 'چیه', 'چیست',
-  'برای', 'در', 'به', 'با', 'از', 'رو', 'را', 'که', 'یک', 'یه', 'های', 'هایپر'
+  'برای', 'من', 'در', 'به', 'با', 'از', 'رو', 'را', 'که', 'یک', 'یه', 'های', 'هایپر'
 ]);
 
 export function normalizeQuery(query) {

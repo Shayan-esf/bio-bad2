@@ -29,6 +29,7 @@ describe('safe active exercise swap', () => {
     expect(active.entries[2]).toBe(unrelated)
     expect(active.entries[1]).toEqual({
       ...next,
+      replaced: true,
       occurrenceId: 'bench#2',
       provenance: { routineIndex: 4 },
       sg: 'pair'

@@ -10,14 +10,14 @@
  * challenge id, a one-shot pairing code), none of them acts on the caller's existing session, and
  * they have to keep working from the mobile WebView, whose origin is never ORIGIN.
  *
- * The password routes are deliberately NOT here. A name and a password are a credential too,
- * but one a hostile page can know — its own — so an exempt POST /api/login/password would let
- * any site sign a visitor into the attacker's account and collect what they log (login CSRF).
+ * The web password route is deliberately NOT here. The separate mobile password route returns a
+ * bearer token instead of setting a cookie, so it has no ambient session for a hostile page to
+ * switch; it still requires the account password and is used by the pinned native app.
  */
 const CSRF_EXEMPT = new Set([
   'POST /api/register/options', 'POST /api/register/verify',
   'POST /api/login/options', 'POST /api/login/verify',
-  'POST /api/pair/redeem',
+  'POST /api/pair/redeem', 'POST /api/login/password/mobile',
 ])
 
 const originsMatch = (a, b) => a.replace(/\/+$/, '') === b.replace(/\/+$/, '')

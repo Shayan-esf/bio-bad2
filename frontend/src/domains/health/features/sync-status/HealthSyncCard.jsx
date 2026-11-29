@@ -19,6 +19,7 @@ export default function HealthSyncCard({
   const isFa = baseLang(getLang()) === 'fa'
   const isChecking = cardState === 'checking' || loading || statusInfo?.status === 'checking'
   const isPermissionRequired = cardState === 'permission_required' || statusInfo?.status === 'permission_required'
+    || Boolean(healthConfig?.on && statusInfo?.status === 'available' && statusInfo.readGranted === false)
   const isConfiguredOn = Boolean(healthConfig?.on) && (statusInfo?.status === 'available' || statusInfo?.granted)
   const isConnected = !isChecking && !isPermissionRequired && (
     cardState === 'sample' ||

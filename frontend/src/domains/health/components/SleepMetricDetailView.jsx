@@ -15,6 +15,7 @@ import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO, isoOf } from '@shared/lib/i18n/format.js'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+import { MOBILE } from '@app/lib/mobile.js'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
@@ -22,7 +23,7 @@ import HealthDevModeBar from './HealthDevModeBar.jsx'
 import HealthEducationalCard from './HealthEducationalCard.jsx'
 import SleepShareDialog from './SleepShareDialog.jsx'
 import SleepInfoDialog from './SleepInfoDialog.jsx'
-import { fetchHealthLatest, fetchHealthRecords } from '../platform/health-api.js'
+import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_SLEEP_DETAIL } from '../lib/health-dev-samples.js'
 
 // Calibrated Historical Trend Series for all 6 metrics
@@ -324,7 +325,7 @@ export default function SleepMetricDetailView() {
     } catch {}
   }
 
-  const effectiveMode = isDevAdmin ? devMode : 'live'
+  const effectiveMode = !MOBILE && isDevAdmin ? devMode : 'live'
 
   // Resolve metric ID from params or URL path
   const metricId = useMemo(() => {
@@ -337,11 +338,10 @@ export default function SleepMetricDetailView() {
     return 'duration'
   }, [pathMetricId, location.pathname])
 
-  const [currentIso, setCurrentIso] = useState(todayISO())
+  const [currentIso, setCurrentIso] = useState(() => location.state?.healthDate || todayISO())
   const [selectedPeriod, setSelectedPeriod] = useState('week') // 'week' | 'month' | 'sixMonths'
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
-  const [backendData, setBackendData] = useState(null)
   const [recordsData, setRecordsData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState(false)
@@ -352,21 +352,17 @@ export default function SleepMetricDetailView() {
     setLoading(true)
     setFetchError(false)
 
-    const dayStart = new Date(`${currentIso}T00:00:00`).getTime()
-    const dayEnd = new Date(`${currentIso}T23:59:59.999`).getTime()
 
     Promise.all([
-      fetchHealthLatest({ timeout: 1500 }).catch(() => null),
-      fetchHealthRecords({ type: 'sleep', fromTime: dayStart, toTime: dayEnd, limit: 10, timeout: 1500 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'sleep', limit: 70, historyDays: 7 }).catch(() => null),
     ])
-      .then(([latestRes, recsRes]) => {
+      .then(([recsRes]) => {
         if (!mounted) return
-        if (!latestRes && !recsRes) {
+        if (!recsRes?.ok) {
           setFetchError(true)
           return
         }
-        if (latestRes?.ok) setBackendData(latestRes)
-        if (recsRes?.ok) setRecordsData(recsRes)
+        setRecordsData(recsRes?.ok ? recsRes : null)
       })
       .catch(() => {
         if (mounted) setFetchError(true)
@@ -414,21 +410,16 @@ export default function SleepMetricDetailView() {
       }
     }
 
-    const isToday = currentIso === todayISO()
-    const records = recordsData?.records || []
-    const dayRecord = records.length > 0 ? records[0] : null
-    const latestSleep = backendData?.latestSleep || {}
-    const hasRecord = dayRecord != null && Boolean(dayRecord.durationMinutes || dayRecord.sleepMinutes)
-    const hasLatest = isToday && Boolean(latestSleep.durationMinutes || latestSleep.sleepMinutes)
-    const hasData = hasRecord || hasLatest
+    const rec = recordsData?.records?.[0]
+    const hasData = rec?.durationMinutes != null
 
     if (!hasData) {
       return {
         hasData: false,
         durationMinutes: null,
         sleepEfficiency: null,
-        restingBpm: isToday ? (backendData?.latestVitals?.restingHeartRate || null) : null,
-        hrvMs: isToday ? (backendData?.latestVitals?.hrvRmssd || null) : null,
+        restingBpm: null,
+        hrvMs: null,
         deepMinutes: null,
         remMinutes: null,
         lightMinutes: null,
@@ -437,21 +428,22 @@ export default function SleepMetricDetailView() {
       }
     }
 
-    const rec = hasRecord ? dayRecord : latestSleep
 
     return {
       hasData: true,
       durationMinutes: rec.durationMinutes || rec.sleepMinutes || 0,
-      sleepEfficiency: rec.efficiency || rec.sleepEfficiency || 0,
-      restingBpm: isToday ? (backendData?.latestVitals?.restingHeartRate || null) : null,
-      hrvMs: isToday ? (backendData?.latestVitals?.hrvRmssd || null) : null,
-      deepMinutes: rec.deepMinutes || rec.deepSleepMinutes || 0,
-      remMinutes: rec.remMinutes || rec.remSleepMinutes || 0,
-      lightMinutes: rec.lightMinutes || rec.lightSleepMinutes || 0,
-      awakeMinutes: rec.awakeMinutes != null ? rec.awakeMinutes : 0,
-      score: rec.score || rec.sleepScore || null,
+      sleepEfficiency: rec.efficiency ?? rec.sleepEfficiency ?? null,
+      restingBpm: rec.restingBpm ?? null,
+      hrvMs: rec.hrvMs ?? null,
+      deepMinutes: rec.deepMinutes ?? rec.deepSleepMinutes ?? null,
+      remMinutes: rec.remMinutes ?? rec.remSleepMinutes ?? null,
+      lightMinutes: rec.lightMinutes ?? rec.lightSleepMinutes ?? null,
+      awakeMinutes: rec.awakeMinutes ?? null,
+      score: rec.score ?? rec.sleepScore ?? null,
+      bedTime: rec.bedTime,
+      wakeTime: rec.wakeTime,
     }
-  }, [effectiveMode, backendData, recordsData, currentIso])
+  }, [effectiveMode, recordsData, currentIso])
 
   const {
     hasData,
@@ -742,8 +734,39 @@ export default function SleepMetricDetailView() {
     },
   }
 
-  const currentCfg = metricConfigs[metricId] || metricConfigs.duration
-  const trendSeries = METRIC_TREND_DATA[metricId]?.[selectedPeriod] || METRIC_TREND_DATA.duration.week
+  const currentCfg = { ...(metricConfigs[metricId] || metricConfigs.duration) }
+  const sample = effectiveMode === 'sample'
+  const historyFields = {
+    duration: 'durationMinutes', continuity: 'sleepEfficiency', deep: 'deepMinutes',
+    rem: 'remMinutes', light: 'lightMinutes', awake: 'awakeMinutes',
+  }
+  if (!sample) {
+    if (metricId === 'timing') {
+      currentCfg.scoreText = '—'
+      currentCfg.heroReading = metricState.bedTime && metricState.wakeTime
+        ? `${metricState.bedTime} → ${metricState.wakeTime}`
+        : '—'
+      currentCfg.heroSub = ''
+      currentCfg.statusLabel = ''
+    } else if (metricId === 'duration') {
+      currentCfg.heroSub = isFa ? 'هدف خواب: ۸ ساعت' : 'Sleep goal: 8 hours'
+      currentCfg.statusLabel = ''
+    } else if (metricId === 'continuity') {
+      currentCfg.heroSub = awakeMinutes == null ? '' : (isFa ? `${toPersianDigits(awakeMinutes)} دقیقه بیداری` : `${awakeMinutes} min awake`)
+      currentCfg.statusLabel = ''
+    } else if (!historyFields[metricId]) {
+      currentCfg.heroReading = '—'
+      currentCfg.scoreText = '—'
+      currentCfg.heroSub = ''
+      currentCfg.statusLabel = ''
+    }
+  }
+  const trendSeries = sample
+    ? METRIC_TREND_DATA[metricId]?.[selectedPeriod] ?? METRIC_TREND_DATA.duration.week
+    : Object.entries(recordsData?.history ?? {}).sort(([a], [b]) => a.localeCompare(b)).flatMap(([date, record]) => {
+      const value = record[historyFields[metricId]]
+      return value == null || selectedPeriod !== 'week' ? [] : [{ label: date.slice(5), value }]
+    })
 
   return (
     <div className="narrow pb-24 select-none text-start transition-all duration-300">
@@ -772,7 +795,7 @@ export default function SleepMetricDetailView() {
       />
 
       {/* 2. Dev Mode Controller (Visible on localhost & admin) */}
-      {isDevAdmin && (
+      {!MOBILE && isDevAdmin && (
         <HealthDevModeBar
           mode={devMode}
           onModeChange={handleDevModeChange}
@@ -789,7 +812,7 @@ export default function SleepMetricDetailView() {
                 {isFa ? 'خطا در دریافت تله‌متری خواب' : 'Failed to fetch sleep telemetry'}
               </div>
               <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
-                {isFa ? 'امکان بارگذاری داده از سرور میسر نشد' : 'Could not retrieve data from server'}
+                {isFa ? 'خواندن داده از Health Connect ممکن نشد' : 'Could not read data from Health Connect'}
               </div>
             </div>
           </div>
@@ -889,7 +912,7 @@ export default function SleepMetricDetailView() {
 
         {/* Recharts Area Canvas */}
         <div className="h-44 w-full pt-2" dir="ltr">
-          {!hasData ? (
+          {!hasData || trendSeries.length === 0 ? (
             <div className="h-full w-full rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
               <span className="text-[11px] font-bold text-slate-900 dark:text-white">
                 {isFa ? 'داده‌ای برای روند تاریخی ثبت نشده است' : 'No historical data recorded for this metric'}
@@ -915,7 +938,7 @@ export default function SleepMetricDetailView() {
                   tick={{ fontSize: 10, fill: 'var(--label-2)' }}
                 />
                 <YAxis
-                  domain={[50, 100]}
+                  domain={sample ? [50, 100] : [0, 'auto']}
                   tickLine={false}
                   axisLine={false}
                   tick={{ fontSize: 9.5, fill: 'var(--label-2)' }}
@@ -938,7 +961,7 @@ export default function SleepMetricDetailView() {
       </div>
 
       {/* 5. AI Clinical & Athletic Assistant Insight Card */}
-      <div className="card p-5 mb-4 rounded-3xl bg-purple-500/[0.06] dark:bg-purple-500/10 border border-purple-500/15 space-y-2.5">
+      {sample && <div className="card p-5 mb-4 rounded-3xl bg-purple-500/[0.06] dark:bg-purple-500/10 border border-purple-500/15 space-y-2.5">
         <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400">
           <Icon name="sparkles" style={{ fontSize: 17 }} />
           <h4 className="m-0 text-[14px] font-black text-[var(--label)]">
@@ -960,7 +983,7 @@ export default function SleepMetricDetailView() {
             </button>
           </div>
         )}
-      </div>
+      </div>}
 
       {/* 6. Physiological & Educational Science Card */}
       <HealthEducationalCard
@@ -985,11 +1008,11 @@ export default function SleepMetricDetailView() {
         onClose={() => setShowShareDialog(false)}
         totalMinutes={durationMinutes}
         needMinutes={targetMinutes}
-        sleepScore={88}
+        sleepScore={score ?? 0}
         qualityLabel={currentCfg.statusLabel}
-        bedTime={toPersianDigits('23:30')}
-        wakeTime={toPersianDigits('07:15')}
-        debtMinutes={15}
+        bedTime={toPersianDigits(metricState.bedTime ?? (sample ? '23:30' : '--:--'))}
+        wakeTime={toPersianDigits(metricState.wakeTime ?? (sample ? '07:15' : '--:--'))}
+        debtMinutes={Math.max(0, targetMinutes - (durationMinutes ?? targetMinutes))}
         consistency={{ score: consistencyScore }}
         onCopySuccess={msg => toast?.(msg)}
       />

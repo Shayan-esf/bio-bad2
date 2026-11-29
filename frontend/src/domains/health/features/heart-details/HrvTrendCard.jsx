@@ -12,6 +12,7 @@ import {
 export default function HrvTrendCard({
   baselineMs = 58,
   telemetryRecords = null,
+  sample = true,
   hasData = true,
   onInsightTap,
 }) {
@@ -23,25 +24,27 @@ export default function HrvTrendCard({
   // Fallback demo data from helper or real backend telemetry records
   const points = useMemo(() => {
     if (!hasData) return []
-    if (Array.isArray(telemetryRecords) && telemetryRecords.length >= 3 && range === 'week') {
-      return telemetryRecords.slice(-7).map((r, idx) => {
-        const val = Math.round(r.rmssd || r.value || 58)
-        return {
+    if (Array.isArray(telemetryRecords) && telemetryRecords.length && (!sample || (telemetryRecords.length >= 3 && range === 'week'))) {
+      return telemetryRecords.slice(-({ week: 7, month: 30, sixMonths: 180 }[range])).flatMap((r, idx) => {
+        const val = Number(r.rmssd ?? r.hrvRmssd ?? r.value)
+        if (!(val > 0)) return []
+        return [{
           id: `tel-hrv-${idx}`,
           label: r.date ? r.date.slice(5) : `روز ${idx + 1}`,
           hrvMs: val,
           usualValue: baselineMs,
           baselineMs,
           diff: val - baselineMs,
-        }
+        }]
       })
     }
+    if (!sample) return []
     const raw = getHrvTrendData(range, mode, baselineMs)
     return raw.map(p => ({
       ...p,
       usualValue: baselineMs,
     }))
-  }, [range, mode, baselineMs, telemetryRecords])
+  }, [range, mode, baselineMs, telemetryRecords, hasData, sample])
 
   const selectedPoint = useMemo(() => {
     return points.find(p => p.id === selectedPointId) || points[points.length - 1]

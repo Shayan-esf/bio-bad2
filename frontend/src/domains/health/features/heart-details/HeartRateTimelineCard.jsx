@@ -19,6 +19,7 @@ export default function HeartRateTimelineCard({
   restingBpm = 58,
   telemetrySamples = null,
   clockWindow = null,
+  sample = true,
   hasData = true,
   onInsightTap,
 }) {
@@ -33,6 +34,7 @@ export default function HeartRateTimelineCard({
   // Use telemetry samples if provided from backend, else fall back to Delband reference dataset
   const activeSamples = useMemo(() => {
     if (!hasData) return []
+    if (!sample) return range === 'day' ? telemetrySamples ?? [] : []
     if (range === 'day') {
       if (Array.isArray(telemetrySamples) && telemetrySamples.length >= 4) {
         // Group telemetry samples into hour segments
@@ -82,7 +84,7 @@ export default function HeartRateTimelineCard({
         label: `هـ${toPersianDigits(i + 1)}`,
       }
     })
-  }, [range, telemetrySamples, demoData.samples])
+  }, [range, telemetrySamples, demoData.samples, hasData, sample])
 
   // Phone-clock sample windows squeeze the 6h sample clock into the 3h data span
   const chartSamples = useMemo(() => {
@@ -92,9 +94,9 @@ export default function HeartRateTimelineCard({
   }, [activeSamples, clockWindow, range])
 
   const events = useMemo(() => {
-    const list = (hasData && chartSamples.length > 0) ? demoData.events : []
+    const list = (sample && hasData && chartSamples.length > 0) ? demoData.events : []
     return rebaseWindowEvents(list, clockWindow)
-  }, [hasData, chartSamples.length, demoData.events, clockWindow])
+  }, [hasData, chartSamples.length, demoData.events, clockWindow, sample])
 
   // Currently selected event
   const activeEvent = useMemo(() => {
@@ -115,7 +117,7 @@ export default function HeartRateTimelineCard({
     ? null
     : selectedSample
     ? Math.round(selectedSample.averageBpm)
-    : (range === 'day' ? (currentBpm || demoData.currentBpm) : demoData.currentBpm)
+    : (sample ? (range === 'day' ? currentBpm ?? demoData.currentBpm : demoData.currentBpm) : currentBpm)
 
   const displayTimeRange = !hasData
     ? (isFa ? 'داده‌ای ثبت نشده است' : 'No recorded telemetry')
@@ -123,7 +125,7 @@ export default function HeartRateTimelineCard({
     ? (clockWindow
         ? formatClockHour(clockWindow.startHour + selectedSample.hour)
         : `${toPersianDigits(Math.floor(selectedSample.hour))}:۰۰ - ${toPersianDigits(Math.floor(selectedSample.hour) + 1)}:۰۰`)
-    : (activeEvent ? activeEvent.timeRangeLabel : demoData.timeRangeLabel)
+    : (activeEvent?.timeRangeLabel ?? (sample ? demoData.timeRangeLabel : ''))
 
   const chartData = useMemo(() => {
     return chartSamples.map(sample => ({

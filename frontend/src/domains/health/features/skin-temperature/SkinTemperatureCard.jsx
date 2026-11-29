@@ -16,7 +16,7 @@ export default function SkinTemperatureCard({
   const isElevated = isAvailable && deltaCelsius > 0.5
   const isDrop = isAvailable && deltaCelsius < -0.5
   const sign = isAvailable && deltaCelsius > 0 ? '+' : ''
-  const nightTemp = isAvailable ? baselineCelsius + deltaCelsius : null
+  const nightTemp = isAvailable && baselineCelsius != null ? baselineCelsius + deltaCelsius : null
 
   const statusConfig = isElevated
     ? {
@@ -169,7 +169,7 @@ export default function SkinTemperatureCard({
             {isFa ? 'دمای پایه خواب' : 'Baseline'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(baselineCelsius)}°C
+            {baselineCelsius != null ? `${toPersianDigits(baselineCelsius)}°C` : '—'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>

@@ -15,6 +15,7 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
     freezeShieldActive = false,
     recentSessionChain = [],
   } = streak || {}
+  const hasStartedStreak = sessionStreak > 0 || freezeShieldActive
 
   return (
     <>
@@ -32,7 +33,7 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
               <span className="text-xs sm:text-sm font-black text-[var(--label)] leading-snug truncate">
                 {sessionStreak > 0
                   ? (isFa ? `${toPersianDigits(sessionStreak)} جلسه پیوسته منظم` : `${sessionStreak} Session Streak`)
-                  : (isFa ? 'پیوستگی و تعهد تمرینی' : 'Consistency Streak')}
+                  : (isFa ? 'پیوستگی را شروع نکرده‌اید' : 'Streak not started')}
               </span>
               {sessionStreak > 0 && streakMonths > 0 ? (
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
@@ -42,23 +43,19 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
                   {isFa ? `${toPersianDigits(streakWeeks)} هفته` : `${streakWeeks}w`}
                 </span>
-              ) : sessionStreak === 0 ? (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-neutral-500/10 text-[var(--label-2)] border border-neutral-500/20">
-                  {isFa ? 'شروع نشده' : 'Not started'}
-                </span>
               ) : null}
             </div>
             <p className="hidden md:block text-[10.5px] text-[var(--label-3)] font-medium m-0 truncate mt-0.5">
               {sessionStreak > 0
                 ? (isFa ? 'جلسات متوالی منظم · مشاهده جزئیات و تقویم' : 'Consistent regular sessions · View details')
-                : (isFa ? 'جلسات را منظم ثبت کنید تا زنجیره شکل بگیرد' : 'Log workouts regularly to build streak')}
+                : (isFa ? 'با انجام یک جلسه، پیوستگی ورزشی‌تان را شروع کنید' : 'Complete a workout to start your streak')}
             </p>
           </div>
         </div>
 
         {/* Right: Functional Streak Freeze Shield Badge & Accordion Toggle */}
         <div className="flex items-center gap-1.5 shrink-0">
-          <span
+          {hasStartedStreak && <span
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10.5px] font-black border transition-all ${
               freezeShieldActive
                 ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/40 shadow-[0_0_8px_rgba(6,182,212,0.35)] animate-pulse'
@@ -72,7 +69,7 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
                 ? (isFa ? 'سپر فعال ❄️' : 'Protected ❄️')
                 : (isFa ? `${toPersianDigits(freezesRemainingThisMonth)} فریز فعال` : `${freezesRemainingThisMonth} freeze left`)}
             </span>
-          </span>
+          </span>}
 
           <span className="w-6 h-6 rounded-lg bg-[var(--surface-3)]/60 text-[var(--label-3)] group-hover:text-[var(--label)] flex items-center justify-center transition-colors">
             <Icon
@@ -99,7 +96,7 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
           >
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-amber-500/20 flex flex-col gap-2.5 select-none shadow-2xs">
               {/* 1. Quick Stats Grid */}
-              <div className="grid grid-cols-3 gap-2 text-center text-xs">
+              {hasStartedStreak && <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="p-2.5 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5">
                   <span className="text-[10px] text-[var(--label-3)] font-semibold block mb-0.5">
                     {isFa ? 'پیوستگی جلسات' : 'Sessions'}
@@ -141,10 +138,17 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
                     {isFa ? 'از ۲ سهمیه ماهانه' : 'of 2 monthly'}
                   </span>
                 </div>
-              </div>
+              </div>}
 
               {/* 2. Freeze Status Banner */}
-              {freezeShieldActive ? (
+              {!hasStartedStreak ? (
+                <div className="p-2.5 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 flex items-center gap-2 text-[10.5px] text-[var(--label-2)]">
+                  <Icon name="flame" style={{ fontSize: 12 }} className="text-amber-500 shrink-0" />
+                  <span className="leading-snug">
+                    {isFa ? 'برای فعال شدن فریز، ابتدا یک جلسه تمرین را شروع کنید.' : 'Start a workout to make streak freezes available.'}
+                  </span>
+                </div>
+              ) : freezeShieldActive ? (
                 <div className="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/25 flex items-center gap-2 text-[11px] text-cyan-800 dark:text-cyan-200">
                   <Icon name="shield" style={{ fontSize: 13 }} className="text-cyan-500 shrink-0" />
                   <span className="leading-snug">

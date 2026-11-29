@@ -1,5 +1,9 @@
 import { useRef } from 'react'
-import { t } from '@shared/lib/i18n/i18n.js'
+import { closeThenNav } from '@app/lib/nav.js'
+import { exerciseNameFor, t } from '@shared/lib/i18n/i18n.js'
+import { EXIDX } from '@domains/exercises/lib/exercises.js'
+import { finishCompare } from '@domains/workout/lib/finish-compare.js'
+import { workoutDay } from '@domains/workout/lib/history/history.js'
 import { WorkoutMediaSection } from '@domains/media/index.js'
 import { WorkoutVisionSummaryCard } from './celebration.jsx'
 import { LastAndNext, CardioDone } from './progression-cards.jsx'
@@ -40,6 +44,20 @@ export function FinishSummary({ w, prs, e1prs = [], close }) {
     topMuscles,
   } = useFinishSummaryStats({ w, prs, e1prs })
   const { feel, selectFeel, FEEL_ITEMS } = useFinishFeel({ w, isFa })
+  const comparisons = finishCompare(st, w).filter(row => row.last?.length)
+  const comparable = comparisons.find(row => row.today.length === row.last.length
+    && row.today.every((set, index) => set.w === row.last[index].w))
+  const repChange = comparable?.today.reduce((delta, set, index) => delta + set.r - comparable.last[index].r, 0)
+
+  function analyze() {
+    const sets = list => list.map(set => `${set.r}×${set.w}`).join(', ')
+    const evidence = comparisons.slice(0, 5).map(row =>
+      `${exerciseNameFor(EXIDX[row.id]) || row.id}: ${sets(row.last)} → ${sets(row.today)}`).join('\n')
+    const assistantQuestion = isFa
+      ? `تمرین ${workoutDay(w)} را مرور کن و حرکت‌های قابل‌مقایسه را با جلسهٔ قبلی مقایسه کن. قالب ردیف‌ها تکرار×وزنه است و واحد وزنه ${st.unit} است.\n${evidence}`
+      : `Review my ${workoutDay(w)} workout against my previous comparable sets. Rows use reps×weight in ${st.unit}.\n${evidence}`
+    closeThenNav(close, '/assistant', { state: { assistantQuestion } })
+  }
 
   return (
     <div className="workout-finish-modal" role="dialog" aria-modal="true" aria-label={t('Workout complete!')}>
@@ -77,6 +95,12 @@ export function FinishSummary({ w, prs, e1prs = [], close }) {
         <FinishExercisesList isFa={isFa} w={w} prs={prs} st={st} />
 
         <LastAndNext st={st} w={w} />
+        <div className="finish-card space-y-2">
+          {comparable && <p>{exerciseNameFor(EXIDX[comparable.id]) || comparable.id} · {repChange >= 0 ? '+' : ''}{repChange} {isFa ? 'تکرار با وزنه‌های یکسان' : 'reps at matching weights'}</p>}
+          <button type="button" className="btn" onClick={analyze}>
+            {isFa ? 'تحلیل این جلسه با دستیار' : 'Analyze this workout'}
+          </button>
+        </div>
 
         <CardioDone st={st} w={w} />
 

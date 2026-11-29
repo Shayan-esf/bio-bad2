@@ -16,7 +16,7 @@ import { generateLocalAssistantResponse } from './local/replies.js';
 import { callExternalLlm, thkDeepseekConfig } from './provider-client.js';
 import { log } from '../../kernel/log.js';
 
-export async function runProviderTurn({ startTime, config, message, history, context, ragContext, userProfile, modelId, contextSig }) {
+export async function runProviderTurn({ startTime, config, message, history, context, ragContext, userProfile, modelId, contextSig, hasPersonalData }) {
   const result = await callExternalLlm({
     config,
     message,
@@ -82,7 +82,7 @@ export async function runProviderTurn({ startTime, config, message, history, con
   };
 
   // 5. Save to Cache
-  assistantCache.set(message, finalResult, modelId || config.model, contextSig);
+  if (contextSig !== null) assistantCache.set(message, finalResult, modelId || config.model, contextSig);
 
   // 6. Record Telemetry
   assistantTelemetry.record({
@@ -96,7 +96,7 @@ export async function runProviderTurn({ startTime, config, message, history, con
   });
 
   // 7. Background Shadow Routing (Fire-and-forget, zero latency cost)
-  if (assistantShadowRouter.shouldSample() && config.model !== 'deepseek-chat') {
+  if (!hasPersonalData && !history.length && assistantShadowRouter.shouldSample() && config.model !== 'deepseek-chat') {
     const shadowConfig = thkDeepseekConfig();
     assistantShadowRouter.runShadowEvaluation({
       primaryModel: config.model,

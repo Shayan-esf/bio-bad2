@@ -18,6 +18,7 @@ import { Row, Button } from '@shared/ui/controls.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
 import { checkName, checkPassword, fieldError, isPhone, normalizePhone, PASSWORD_MIN } from '@shared/lib/validation/fields.js'
 import { getSavedReferralCode, saveReferralCode } from '@domains/referral/lib/referral-model.js'import { markAppIntroPending } from '../lib/first-run.js'
+import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
 
 // The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
 // answered without a round trip. The server still decides.
@@ -76,11 +77,14 @@ const dismissed = e => e?.name === 'NotAllowedError' || e?.name === 'AbortError'
 
 // Signed in: the same steps as a passkey sign-in (Login.jsx) — and the same account coming back
 // merges what this device kept for it (adoptProfile).
-async function signedIn(u, close) {
+async function signedIn(u, close, token = null) {
   const st = useStore.getState()
-  st.setUser(u, { adopt: true })
+  if (MOBILE && SERVER_URL) await st.signInToFixedServer(u, token, askAddDeviceData)
+  else {
+    st.setUser(u, { adopt: true })
+    await st.adoptProfile(askAddDeviceData)
+  }
   close()
-  await st.adoptProfile(askAddDeviceData)
   toast(t('Welcome back, {0}', u.name))
 }
 
@@ -116,7 +120,11 @@ export function PasswordSignInSheet({ close, onPasskey }) {
       : null
     if (bad) { setErr(bad); return }
     setBusy(true); setErr(null)
-    try { await signedIn(reset ? await passwordResetRedeem(n, code.trim(), next) : await passwordLogin(n, pw), close) }
+    try {
+      const result = reset ? await passwordResetRedeem(n, code.trim(), next) : await passwordLogin(n, pw)
+      if (MOBILE && SERVER_URL) await signedIn(result.user, close, result.token)
+      else await signedIn(result, close)
+    }
     catch (e) {
       if (e?.status === 403 && (e?.data?.code === 'account_disabled' || e?.data?.banned)) {
         useStore.getState().setBanInfo({
@@ -163,8 +171,9 @@ export function PasswordSignInSheet({ close, onPasskey }) {
       <Button type="submit" variant="primary" disabled={busy}>{reset ? t('Set password & sign in') : t('Sign in')}</Button>
     </form>
     <div style={{ height: 8 }} />
-    <Button type="button" variant="ghost" className="dim" onClick={() => { setErr(null); setMode(reset ? 'signin' : 'reset') }}>
+    {!(MOBILE && SERVER_URL) && <Button type="button" variant="ghost" className="dim" onClick={() => { setErr(null); setMode(reset ? 'signin' : 'reset') }}>
       {reset ? t('Sign in with password') : t('Have a reset code from your admin?')}</Button>
+    }
     {onPasskey && !reset && webauthnOK() && <>
       <div style={{ height: 8 }} />
       <Button type="button" icon="fingerprint" onClick={() => { close(); onPasskey() }}>{t('Sign in with passkey')}</Button>

@@ -1,13 +1,12 @@
-// Mobile build only: "connect to my server" mode (see mobile.js's header comment for why the
-// mobile flavor has no backend at all by default). This is the alternative — pairing the app to
-// an already self-hosted openGym server instead of keeping data device-local.
+// Mobile auth and sync sessions. Production APKs use the server URL pinned into the build; pairing
+// remains only for unpinned/dev builds. Password auth issues the same bearer session directly.
 //
 // Passkeys can't be used from inside the app's own WebView (its origin never matches the
 // server's RP_ID), so auth here is a short one-time code redeemed from an already signed-in
 // browser tab (Settings → "Pair the mobile app") for a bearer token — see api/server.js's
 // /api/pair/create + /api/pair/redeem.
 import { pairRedeem, setRemoteAuth } from '@shared/api/api.js'
-import { loadRemoteFile, saveRemoteFile } from '@app/lib/mobile.js'
+import { loadRemoteFile, saveRemoteFile, MOBILE, SERVER_URL } from '@app/lib/mobile.js'
 import { clearCfAccess } from '@shared/api/cf-access.js'
 
 // Accepts what someone actually types: bare host, no scheme, trailing slash, stray whitespace.
@@ -20,12 +19,18 @@ export function normalizeServerUrl(raw) {
   try {
     const u = new URL(withScheme)
     if (!u.hostname) return null
-    return u.origin
+    const origin = u.origin
+    if (MOBILE && SERVER_URL && origin !== SERVER_URL) return null
+    return origin
   } catch (e) { return null }
 }
 
 export async function loadRemote() {
-  return loadRemoteFile()
+  const saved = await loadRemoteFile()
+  // Ignore an old local/other-server choice in a pinned build. The onboarding then asks for a
+  // pairing code for the configured server, while leaving the phone's mirrored data intact.
+  if (MOBILE && SERVER_URL && (saved?.mode !== 'remote' || normalizeServerUrl(saved.base) !== SERVER_URL)) return null
+  return saved
 }
 
 export async function chooseLocal() {
@@ -48,8 +53,14 @@ export async function renewToken(remote, token) {
   await saveRemoteFile({ ...remote, token })
 }
 
-// Redeems the pairing code, wires api.js at the resolved base, and persists the connection so
-// boot() can restore it on the next launch.
+// Store a direct mobile password login as the same signed remote session used after pairing.
+export async function saveRemoteLogin(user, token) {
+  if (!MOBILE || !SERVER_URL || !token) throw new Error('This build cannot save a mobile server login')
+  setRemoteAuth(SERVER_URL, token)
+  await saveRemoteFile({ mode: 'remote', base: SERVER_URL, token, user })
+}
+
+// Pairing is retained for unpinned/dev builds. Production BioPad uses saveRemoteLogin after password sign-in.
 export async function connect(rawUrl, code) {
   const base = normalizeServerUrl(rawUrl)
   if (!base) throw new Error('Enter a valid server address')

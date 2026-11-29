@@ -10,15 +10,10 @@ export default function AssistantWelcome({
   liveWorkoutShortcuts,
   primaryShortcuts,
   handleSend,
+  handleShortcut,
   setShowLibrarySheet,
   totalSpecialistPromptsCount,
   formatDigits,
-  inputText,
-  handleTextareaChange,
-  resetTextareaHeight,
-  inputRef,
-  isLoading,
-  setShowComingSoonModal,
   isBetaRestricted,
   setShowBetaNoticeModal,
 }) {
@@ -117,7 +112,9 @@ export default function AssistantWelcome({
               <button
                 key={preset.id}
                 type="button"
-                onClick={() => handleSend(promptToSend)}
+                aria-label={['exercise_swap', 'swaps_now'].includes(preset.id)
+                  ? (isFa ? 'تعویض درجا' : 'Quick exercise swap') : undefined}
+                onClick={() => handleShortcut ? handleShortcut(preset) : handleSend(promptToSend)}
                 className="group relative flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white via-white to-blue-50/50 dark:from-[#141522] dark:via-[#141522] dark:to-blue-950/25 border border-black/[0.06] dark:border-white/[0.08] hover:border-blue-400/60 dark:hover:border-blue-500/50 shadow-xs hover:shadow-md hover:shadow-blue-500/10 transition-all cursor-pointer active:scale-[0.98] text-start min-h-[112px] sm:min-h-[120px] overflow-hidden"
               >
                 {/* Ambient Radial Accent */}
@@ -184,69 +181,6 @@ export default function AssistantWelcome({
         )}
       </div>
 
-      {/* Primary Input Composer on Welcome Screen */}
-      <div className="w-full">
-        <div
-          dir={isFa ? 'rtl' : 'ltr'}
-          className="relative flex items-end gap-2 p-1.5 px-2 rounded-[22px] border border-black/[0.08] dark:border-white/[0.12] bg-white/95 dark:bg-[#181924]/95 backdrop-blur-xl shadow-lg shadow-black/[0.04] dark:shadow-black/40 focus-within:border-blue-500/50 transition-all"
-        >
-          <button
-            type="button"
-            onClick={() => setShowLibrarySheet(true)}
-            className="w-9 h-9 rounded-xl text-[var(--label-3)] hover:text-blue-600 hover:bg-blue-500/10 transition-all flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
-            title={isFa ? 'بانک پرامپت‌های تخصصی' : 'Prompt library'}
-          >
-            <Icon name="sparkles" style={{ fontSize: 16 }} />
-          </button>
-
-          <textarea
-            ref={inputRef}
-            rows={1}
-            value={inputText}
-            onChange={handleTextareaChange}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                handleSend()
-                resetTextareaHeight()
-              }
-            }}
-            placeholder={isFa ? 'سوال ورزشی، رژیم غذایی یا درخواست برنامه...' : 'Ask about exercises, workouts, or diet...'}
-            className="flex-1 max-h-36 py-2 px-1 text-[13.5px] bg-transparent text-[var(--label)] placeholder:text-[var(--label-3)] border-0 focus:outline-none resize-none leading-relaxed font-medium"
-            dir={isFa ? 'rtl' : 'ltr'}
-          />
-
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowComingSoonModal(true)}
-              className="w-9 h-9 rounded-xl text-[var(--label-3)] hover:text-blue-600 hover:bg-blue-500/10 transition-all flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
-              title={isFa ? 'ورودی صوتی و مربی تعاملی (به‌زودی)' : 'Voice input (Coming soon)'}
-            >
-              <Icon name="mic" style={{ fontSize: 16 }} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (inputText.trim()) {
-                  handleSend()
-                  resetTextareaHeight()
-                }
-              }}
-              disabled={!inputText.trim() || isLoading}
-              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all ${
-                inputText.trim()
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/30 cursor-pointer active:scale-90'
-                  : 'bg-black/[0.04] dark:bg-white/[0.06] text-[var(--label-3)] opacity-40 cursor-default'
-              }`}
-              title={isFa ? 'ارسال پیام' : 'Send message'}
-            >
-              <Icon name="arrowUp" style={{ fontSize: 16 }} />
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

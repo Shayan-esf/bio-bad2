@@ -9,7 +9,6 @@ import {
   fetchAssistantStatus,
   loadSavedChatSessions,
   saveChatSessions,
-  clearSavedChatSessions,
 } from '../lib/assistant-api.js'
 import { AI_SHORTCUTS, PROMPT_SPECIALISTS } from '../lib/assistant-prompt-bank.js'
 import {
@@ -18,13 +17,13 @@ import {
   setActiveModelId,
 } from '../lib/ai-models-manager.js'
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
-import { resolveExerciseFromCatalogue } from '../lib/assistant-engine.js'
-import {
-  findExerciseInText,
-  getPersonalizedExerciseStats,
-} from '../lib/assistant-exercise-matcher.js'
-import { uid, todayISO } from '@shared/lib/i18n/format.js'
+import { allExercises, normalizeStr } from '@domains/exercises/lib/exercises.js'
+import { defaultConfig } from '@domains/workout/lib/history/history.js'
+import { fmtDate, SATURDAY, uid, todayISO, weekStartOf } from '@shared/lib/i18n/format.js'
 import { withDayNote, dayNoteOf } from '@domains/workout/lib/day-notes.js'
+import { extractUserBiometricContext } from '../lib/assistant-engine.js'
+import { activeWorkoutLimit, workoutLimitProposal } from '../lib/workout-decisions.js'
+import { quickSwapAlternative, quickSwapContext } from '../lib/quick-swap.js'
 
 const PINNED_ADVICE_KEY = 'biopod_pinned_ai_advice_v1'
 
@@ -42,14 +41,16 @@ export function useAiAssistant() {
   const pauseRest = useUI(s => s.pauseRest)
   const resumeRest = useUI(s => s.resumeRest)
 
-  const activeWorkout = useStore(s => s.activeWorkout)
   const S = useStore(s => s.S)
+  const activeWorkout = S?.active
   const update = useStore(s => s.update)
   const user = useStore(s => s.user)
 
   // Chat State
   const [messages, setMessages] = useState([])
   const [inputText, setInputText] = useState('')
+  const [quickSwap, setQuickSwap] = useState(null)
+  const [workoutLimit, setWorkoutLimit] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [showHistorySheet, setShowHistorySheet] = useState(false)
   const [showLibrarySheet, setShowLibrarySheet] = useState(false)
@@ -68,7 +69,6 @@ export function useAiAssistant() {
   const [isSelectionMode, setIsSelectionMode] = useState(false)
   const [selectedSessionIds, setSelectedSessionIds] = useState([])
   const [savedRoutineIndices, setSavedRoutineIndices] = useState([])
-  const [pinnedNoteIndices, setPinnedNoteIndices] = useState([])
 
   // Pinned Advice Card at Top of View
   const [pinnedAdvice, setPinnedAdvice] = useState(() => {
@@ -87,9 +87,10 @@ export function useAiAssistant() {
   const modelDropdownRef = useRef(null)
 
   const scrollRef = useRef(null)
-  const scrollEndRef = useRef(null)
   const inputRef = useRef(null)
-  const abortCtrlRef = useRef(null)
+  const activeTurnRef = useRef(null)
+  const followMessagesRef = useRef(true)
+  const openedQueryRef = useRef(null)
 
   // Keyboard offset tracking for iOS/Mobile virtual keyboards
   const [keyboardOffset, setKeyboardOffset] = useState(0)
@@ -124,10 +125,25 @@ export function useAiAssistant() {
     return () => { active = false }
   }, [isAdmin])
 
-  // Auto-scroll on new stream chunk
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    saveChatSessions(chatSessions)
+  }, [chatSessions])
+
+  useEffect(() => () => {
+    activeTurnRef.current?.controller.abort()
+    activeTurnRef.current = null
+    openedQueryRef.current = null
+  }, [])
+
+  const handleChatScroll = event => {
+    const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
+    followMessagesRef.current = scrollHeight - scrollTop - clientHeight < 64
+  }
+
+  useEffect(() => {
+    const scroller = scrollRef.current
+    if (scroller && followMessagesRef.current) {
+      scroller.scrollTop = scroller.scrollHeight
     }
   }, [messages, isLoading])
 
@@ -141,15 +157,6 @@ export function useAiAssistant() {
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
-
-  // If query parameter "?q=" was passed from another screen (e.g. exercise view), prefill and send
-  useEffect(() => {
-    const params = new URLSearchParams(loc.search)
-    const initialQuery = params.get('q')
-    if (initialQuery && messages.length === 0) {
-      handleSend(initialQuery)
-    }
-  }, [loc.search])
 
   const formatDigits = val => (isFa ? toPersianDigits(val) : val)
 
@@ -169,11 +176,11 @@ export function useAiAssistant() {
   // Save full advice directly to Today's Daily Notes
   const handleSaveToDayNote = text => {
     const today = todayISO()
-    const existing = dayNoteOf(S, today) || ''
     const appendText = `\n\n📌 نکته دستیار هوش مصنوعی (${new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}):\n${text}`
-    const nextText = existing ? `${existing.trim()}${appendText}` : appendText.trim()
-
     update(s => {
+      const existing = dayNoteOf(s, today) || ''
+      if (existing.includes(text)) return
+      const nextText = existing ? existing.trim() + appendText : appendText.trim()
       const updatedS = withDayNote(s, today, nextText)
       Object.assign(s, updatedS)
     })
@@ -183,12 +190,12 @@ export function useAiAssistant() {
   const isMessageSavedInNote = text => {
     const today = todayISO()
     const note = dayNoteOf(S, today) || ''
-    return note.includes(text.slice(0, 30))
+    return !!text && note.includes(text)
   }
 
   // Save generated routine into routines bank
-  const handleSaveAsRoutine = (exerciseList, msgIdx) => {
-    if (!Array.isArray(exerciseList) || exerciseList.length === 0) return
+  const handleSaveAsRoutine = (exerciseList, messageId) => {
+    if (!Array.isArray(exerciseList) || exerciseList.length === 0 || savedRoutineIndices.includes(messageId)) return
     update(s => {
       if (!Array.isArray(s.routines)) s.routines = []
       const routineName = isFa ? `برنامه هوشمند (${toPersianDigits(s.routines.length + 1)})` : `AI Routine ${s.routines.length + 1}`
@@ -196,15 +203,11 @@ export function useAiAssistant() {
         id: uid(),
         name: routineName,
         created: todayISO(),
-        exercises: exerciseList.map(e => ({
-          id: e.id || e.ex?.id,
-          sets: 3,
-          reps: 10
-        }))
+          ex: exerciseList.map(e => e.id || e.ex?.id).filter(Boolean).map(id => ({ ...defaultConfig(id), id }))
       }
       s.routines.unshift(newRoutine)
     })
-    setSavedRoutineIndices(prev => [...prev, msgIdx])
+    setSavedRoutineIndices(prev => [...prev, messageId])
     toast(isFa ? 'برنامه پیشنهادی با موفقیت در روتین‌ها ذخیره شد' : 'Saved to routines')
   }
 
@@ -215,141 +218,262 @@ export function useAiAssistant() {
     toast(isFa ? `مدل هوش مصنوعی تغییر کرد` : `Model switched`)
   }
 
-  const handleStop = () => {
-    if (abortCtrlRef.current) {
-      abortCtrlRef.current.abort()
-      setIsLoading(false)
-      toast(isFa ? 'پاسخ متوقف شد' : 'Stopped')
+  const finishTurn = (turn, status, content = turn.content, structured = null) => {
+    if (activeTurnRef.current !== turn) return
+    activeTurnRef.current = null
+    const finalMessages = [...turn.history, { ...turn.answer, status, content, structured }]
+    setMessages(finalMessages)
+    setIsLoading(false)
+    const firstQuestion = finalMessages.find(message => message.role === 'user').content
+    const title = firstQuestion.length > 36 ? firstQuestion.slice(0, 36) + '…' : firstQuestion
+    setChatSessions(sessions => [
+      { id: turn.sessionId, title, date: todayISO(), messages: finalMessages },
+      ...sessions.filter(session => session.id !== turn.sessionId),
+    ].slice(0, 20))
+  }
+
+  const attachDataContext = (result, question) => {
+    if (!result || typeof result !== 'object') return result
+    if (result.shieldBlocked || ['saved-plan', 'workout-data'].includes(result.provider)) return result
+    const q = String(question || '').toLowerCase()
+    const context = extractUserBiometricContext()
+    const requested = [
+      { terms: ['خواب', 'sleep'], available: context.sleepHours != null },
+      { terms: ['ضربان', 'قلب', 'hrv', 'heart'], available: context.restingHr != null || context.hrv != null },
+      { terms: ['آمادگی', 'ریکاوری', 'readiness', 'recovery'], available: context.battery != null },
+      { terms: ['تمرین', 'ورزش', 'workout', 'training'], available: !!(context.activeWorkout || context.recentWorkouts?.length) },
+    ].find(item => item.terms.some(term => q.includes(term)))
+    if (!requested) return result
+    if (!requested.available) {
+      return { ...result, dataStatus: 'missing' }
+    }
+    return {
+      ...result,
+      dataSource: result.dataSource || 'داده‌های ثبت‌شده در BioPad',
+      dataStatus: result.dataUpdatedAt || result.lastUpdated ? 'current' : 'freshness-unknown',
     }
   }
 
-  const handleSend = async (overridePrompt = null) => {
-    const text = (overridePrompt || inputText).trim()
-    if (!text || isLoading) return
+  const handleStop = () => {
+    const turn = activeTurnRef.current
+    if (!turn) return
+    turn.controller.abort()
+    finishTurn(turn, 'stopped')
+  }
+
+  function postSwapMessage(content, structured, userText) {
+    followMessagesRef.current = true
+    setMessages(previous => [
+      ...previous,
+      ...(userText ? [{ id: uid(), role: 'user', content: userText, timestamp: Date.now() }] : []),
+      { id: uid(), role: 'assistant', content, timestamp: Date.now(), status: 'complete', structured },
+    ])
+  }
+
+  function confirmSwapTarget(target, activeKey, userText) {
+    setQuickSwap({ target, activeKey, options: [] })
+    const program = target.routineName ? (isFa ? ` از «${target.routineName}»` : ` from “${target.routineName}”`) : ''
+    postSwapMessage(isFa ? `برای «${target.name}»${program} جایگزین می‌خوای؟`
+      : `Find an alternative for “${target.name}”${program}?`, undefined, userText)
+  }
+
+  function startQuickSwap(userText = isFa ? 'تعویض درجا' : 'Quick exercise swap') {
+    if (activeTurnRef.current) return
+    if (isBetaRestricted) {
+      setShowBetaNoticeModal(true)
+      return
+    }
+    setWorkoutLimit(null)
+    const { current, options, activeKey } = quickSwapContext(useStore.getState().S, todayISO())
+    if (current) {
+      confirmSwapTarget(current, activeKey, userText)
+      return
+    }
+    setQuickSwap({ target: null, options, activeKey })
+    postSwapMessage(options.length
+      ? (isFa ? 'تمرین فعالی نداریم. کدوم حرکت از برنامهٔ امروز رو می‌خوای عوض کنی؟' : 'Which exercise from today’s plan do you want to swap?')
+      : (isFa ? 'حرکت فعلی مشخص نیست. اسم دقیق حرکتی که می‌خوای عوض کنی رو بفرست.' : 'Enter the exact name of the exercise you want to swap.'),
+    undefined, userText)
+  }
+
+  function resolveQuickSwap(confirmed) {
+    if (!confirmed) {
+      setQuickSwap(null)
+      return
+    }
+    if (!quickSwap?.target) return
+    const state = useStore.getState().S
+    if (quickSwap.activeKey && quickSwap.activeKey !== quickSwapContext(state, todayISO()).activeKey) {
+      startQuickSwap(isFa ? 'بررسی دوبارهٔ حرکت فعلی' : 'Check the current exercise again')
+      return
+    }
+    const { exercise, name } = quickSwap.target
+    const alternative = quickSwapAlternative(state, exercise)
+    setQuickSwap(null)
+    const confirmation = isFa ? 'بله، جایگزین پیشنهاد بده' : 'Yes, suggest a replacement'
+    if (!alternative) {
+      postSwapMessage(isFa ? `برای «${name}» در کتابخانه جایگزین نزدیک با تجهیزات بررسی‌شده پیدا نکردم.`
+        : `I couldn’t find a close catalogue match for “${name}” with the equipment checked.`, undefined, confirmation)
+      return
+    }
+    const alternativeName = exerciseNameFor(alternative) || alternative.n
+    const active = state.active
+    const index = active?.cur ?? 0
+    const entry = active?.entries?.[index]
+    const swap = quickSwap.activeKey && active?.id && entry?.id === exercise.id
+      ? { workoutId: active.id, index, sourceId: exercise.id, ...(entry.occurrenceId ? { occurrenceId: entry.occurrenceId } : {}) } : null
+    postSwapMessage(isFa ? `برای «${name}»، «${alternativeName}» یک گزینهٔ هم‌عضله با الگوی حرکتی مشابه است.`
+      : `For “${name}”, “${alternativeName}” targets the same muscle with a similar movement pattern.`, {
+      dataSource: isFa ? 'کتابخانهٔ حرکات BioPad' : 'BioPad exercise catalogue',
+      provider: 'workout-data',
+      exercises: [{ id: alternative.id, name: alternativeName, ex: alternative, swap }],
+    }, confirmation)
+  }
+
+  const handleSend = async (overridePrompt = null, retry = false) => {
+    if (activeTurnRef.current) return
+    const lastMessage = messages.at(-1)
+    const question = retry ? messages.at(-2) : null
+    if (retry && (!['failed', 'stopped', 'unavailable'].includes(lastMessage?.status) || question?.role !== 'user')) return
+    const text = (retry ? question.content : (overridePrompt ?? inputText)).trim()
+    if (!text) return
 
     if (isBetaRestricted) {
       setShowBetaNoticeModal(true)
       return
     }
 
-    setInputText('')
+    if (!retry && quickSwap && overridePrompt === null) {
+      setInputText('')
+      resetTextareaHeight()
+      if (/^(بله|آره|اره|تأیید|تایید|yes|confirm)(?:[،,]?\s+(?:جایگزین\s+)?(?:پیشنهاد بده|بگو|please))?[.!؟]?$/i.test(text) && quickSwap.target) {
+        resolveQuickSwap(true)
+      } else if (/^(نه|خیر|لغو|no|cancel)[.!؟]?$/i.test(text)) {
+        resolveQuickSwap(false)
+      } else {
+        const exact = normalizeStr(text)
+        const matches = allExercises(useStore.getState().S).filter(ex =>
+          ex.id === text || [ex.n, exerciseNameFor(ex)].some(name => name && normalizeStr(name) === exact))
+        if (matches.length === 1) confirmSwapTarget({
+          exercise: matches[0], name: exerciseNameFor(matches[0]) || matches[0].n,
+        }, null, text)
+        else postSwapMessage(isFa ? 'اسم دقیق حرکت یا شناسهٔ آن را بفرست، یا از گزینه‌های پایین استفاده کن.'
+          : 'Enter the exact exercise name or ID, or use the options below.', undefined, text)
+      }
+      return
+    }
 
-    const userMsg = { id: uid(), role: 'user', content: text, timestamp: Date.now() }
-    const updatedMessages = [...messages, userMsg]
-    setMessages(updatedMessages)
+    if (quickSwap) setQuickSwap(null)
+    if (!retry && overridePrompt === null) {
+      setInputText('')
+      resetTextareaHeight()
+    }
+
+    const history = retry
+      ? messages.slice(0, -1)
+      : [...messages, { id: uid(), role: 'user', content: text, timestamp: Date.now() }]
+    const proposal = !retry && workoutLimitProposal(text, todayISO(), isFa && S?.weekStart !== 0 ? SATURDAY : weekStartOf(S))
+    if (proposal) {
+      setWorkoutLimit(proposal)
+      setMessages([...history, { id: uid(), role: 'assistant', timestamp: Date.now(), status: 'complete',
+        content: isFa
+          ? `سقف ${proposal.minutes} دقیقه تا ${fmtDate(proposal.until)} را تأیید کن تا در پیشنهاد تمرین در نظر بگیرم.`
+          : `Confirm a ${proposal.minutes}-minute limit through ${fmtDate(proposal.until)} for your workout suggestions.`,
+      }])
+      return
+    }
+    setWorkoutLimit(null)
+    const turn = {
+      sessionId: currentSessionId,
+      controller: new AbortController(),
+      history,
+      answer: { id: uid(), role: 'assistant', timestamp: Date.now() },
+      content: '',
+    }
+    activeTurnRef.current = turn
+    followMessagesRef.current = true
+    setMessages(history)
     setIsLoading(true)
 
-    const assistantMsgId = uid()
-    let currentAssistantContent = ''
-
-    abortCtrlRef.current = new AbortController()
-
     try {
-      await sendAssistantStreamMessage({
-        messages: updatedMessages,
+      const result = await sendAssistantStreamMessage({
+        messages: history.filter(message => message.role === 'user' || !message.status || message.status === 'complete'),
         activeWorkout,
         S,
-        signal: abortCtrlRef.current.signal,
+        signal: turn.controller.signal,
         onChunk: chunk => {
-          currentAssistantContent += chunk
-          setMessages(prev => {
-            const hasTemp = prev.some(m => m.id === assistantMsgId)
-            if (hasTemp) {
-              return prev.map(m =>
-                m.id === assistantMsgId ? { ...m, content: currentAssistantContent } : m
-              )
-            }
-            return [...prev, { id: assistantMsgId, role: 'assistant', content: currentAssistantContent, timestamp: Date.now() }]
-          })
+          if (activeTurnRef.current !== turn) return
+          turn.content += chunk
+          setMessages([...history, { ...turn.answer, content: turn.content, status: 'streaming' }])
         },
-        onComplete: fullStructuredResponse => {
-          setIsLoading(false)
-          setMessages(prev =>
-            prev.map(m =>
-              m.id === assistantMsgId
-                ? {
-                    ...m,
-                    content: fullStructuredResponse.text || currentAssistantContent,
-                    structured: fullStructuredResponse.structured
-                  }
-                : m
-            )
-          )
-
-          // Persist current session state
-          const updatedFinalMessages = [
-            ...updatedMessages,
-            {
-              id: assistantMsgId,
-              role: 'assistant',
-              content: fullStructuredResponse.text || currentAssistantContent,
-              structured: fullStructuredResponse.structured,
-              timestamp: Date.now()
-            }
-          ]
-
-          setChatSessions(prevSessions => {
-            const existingIdx = prevSessions.findIndex(s => s.id === currentSessionId)
-            const firstUserMsg = updatedFinalMessages.find(m => m.role === 'user')?.content || 'گفتگوی بیوپاد'
-            const sessionTitle = firstUserMsg.length > 36 ? `${firstUserMsg.slice(0, 36)}...` : firstUserMsg
-
-            let nextSessions
-            if (existingIdx >= 0) {
-              nextSessions = prevSessions.map((s, idx) =>
-                idx === existingIdx
-                  ? { ...s, messages: updatedFinalMessages, title: sessionTitle, date: todayISO() }
-                  : s
-              )
-            } else {
-              nextSessions = [
-                {
-                  id: currentSessionId,
-                  title: sessionTitle,
-                  date: todayISO(),
-                  messages: updatedFinalMessages
-                },
-                ...prevSessions
-              ]
-            }
-            saveChatSessions(nextSessions)
-            return nextSessions
-          })
-        },
-        onError: err => {
-          setIsLoading(false)
-          if (err.name === 'AbortError') return
-          if (err.betaRestricted) {
-            setIsBetaRestricted(true)
-            setShowBetaNoticeModal(true)
-            return
-          }
-          toast(err.message || (isFa ? 'خطا در ارتباط با دستیار هوشمند' : 'Error communicating with assistant'))
-        }
       })
-    } catch (err) {
-      setIsLoading(false)
-      if (err.name !== 'AbortError') {
-        if (err.betaRestricted) {
-          setIsBetaRestricted(true)
-          setShowBetaNoticeModal(true)
-          return
-        }
-        toast(err.message || (isFa ? 'خطا در ارتباط با دستیار' : 'Assistant connection error'))
+      const content = (result?.reply || '').trim()
+      if (['system-error-admin', 'service-unavailable-user', 'offline-error-admin', 'offline-user-notice'].includes(result?.provider) || result?.isUnhandled) {
+        finishTurn(turn, 'unavailable', '')
+      } else if (content) {
+        finishTurn(turn, 'complete', content, attachDataContext(result, text))
+      } else {
+        finishTurn(turn, 'failed')
       }
+    } catch (err) {
+      if (activeTurnRef.current !== turn) return
+      if (err.betaRestricted) {
+        setIsBetaRestricted(true)
+        setShowBetaNoticeModal(true)
+      }
+      const status = err.betaRestricted ? 'restricted'
+        : err.code === 'GUEST_AI_DISABLED' ? 'signin'
+        : err.status === 429 ? 'quota' : 'failed'
+      finishTurn(turn, status)
     }
   }
 
+  useEffect(() => {
+    const contextualQuestion = loc.state?.assistantQuestion
+    const initialQuery = contextualQuestion || new URLSearchParams(loc.search).get('q')
+    if (!initialQuery) {
+      openedQueryRef.current = null
+      return
+    }
+    if (openedQueryRef.current === loc.key) return
+    if (messages.length > 0) {
+      if (contextualQuestion) setInputText(contextualQuestion)
+      return
+    }
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      openedQueryRef.current = loc.key
+      handleSend(initialQuery)
+    })
+    return () => { cancelled = true }
+    // This entry point runs on navigation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loc.key, loc.search])
+
   const startNewChat = () => {
+    setQuickSwap(null)
+    setWorkoutLimit(null)
+    handleStop()
+    followMessagesRef.current = true
     setMessages([])
     setCurrentSessionId(uid())
     setShowHistorySheet(false)
     setInputText('')
+    resetTextareaHeight()
   }
 
   const selectSession = session => {
+    setShowHistorySheet(false)
+    if (session.id === currentSessionId) return
+    setQuickSwap(null)
+    setWorkoutLimit(null)
+    handleStop()
+    followMessagesRef.current = true
     setCurrentSessionId(session.id)
     setMessages(session.messages || [])
-    setShowHistorySheet(false)
+    setInputText('')
+    resetTextareaHeight()
   }
 
   const toggleSelectSession = id => {
@@ -369,22 +493,21 @@ export function useAiAssistant() {
   const handleDeleteSelected = () => {
     if (selectedSessionIds.length === 0) return
     const remaining = chatSessions.filter(s => !selectedSessionIds.includes(s.id))
+    if (selectedSessionIds.includes(currentSessionId)) startNewChat()
     setChatSessions(remaining)
-    saveChatSessions(remaining)
-    if (selectedSessionIds.includes(currentSessionId)) {
-      startNewChat()
-    }
     setSelectedSessionIds([])
     setIsSelectionMode(false)
     toast(isFa ? 'جلسات انتخابی پاک شدند' : 'Selected chats deleted')
   }
 
-  const copyToClipboard = (text, idx) => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text)
-      setCopiedIndex(idx)
-      setTimeout(() => setCopiedIndex(null), 2000)
-      toast(isFa ? 'متن پاسخ کپی شد' : 'Copied to clipboard')
+  const copyToClipboard = async (text, messageId) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedIndex(messageId)
+      setTimeout(() => setCopiedIndex(current => current === messageId ? null : current), 2000)
+      toast(isFa ? 'پاسخ کپی شد.' : 'Answer copied.')
+    } catch {
+      toast(isFa ? 'کپی انجام نشد. می‌توانید متن را انتخاب و کپی کنید.' : 'Could not copy. You can select and copy the text.')
     }
   }
 
@@ -393,7 +516,6 @@ export function useAiAssistant() {
       ...prev,
       [idx]: prev[idx] === type ? null : type
     }))
-    toast(isFa ? 'از بازخورد شما متشکریم' : 'Thank you for your feedback')
   }
 
   const handleTextareaChange = e => {
@@ -423,8 +545,10 @@ export function useAiAssistant() {
   const totalSpecialistPromptsCount = PROMPT_SPECIALISTS.reduce((acc, cat) => acc + cat.prompts.length, 0)
 
   // Current In-Gym Exercise Context
-  const isLiveWorkout = !!activeWorkout
-  const currentEx = activeWorkout?.exercises?.[activeWorkout.exerciseIndex || 0]
+  const sessionWorkout = activeWorkout
+  const isLiveWorkout = !!sessionWorkout && !sessionWorkout.editingWorkoutId
+  const currentEntry = isLiveWorkout ? sessionWorkout.entries?.[sessionWorkout.cur ?? 0] : null
+  const currentEx = currentEntry && allExercises(S).find(ex => ex.id === currentEntry.id)
   const currentExName = currentEx ? exerciseNameFor(currentEx) : null
 
   // Fast In-Gym Contextual Suggestions
@@ -463,12 +587,15 @@ export function useAiAssistant() {
     }
   ]
 
-  const primaryShortcuts = AI_SHORTCUTS.slice(0, 4).map(sc => ({
-    ...sc,
-    titleFa: sc.label,
-    descFa: sc.desc,
-    promptFa: sc.prompt,
-  }))
+  const primaryShortcuts = ['exercise_swap', 'workout_plan', 'calorie_report', 'current_program_analysis'].map(id => {
+    const sc = AI_SHORTCUTS.find(shortcut => shortcut.id === id)
+    return {
+      ...sc,
+      titleFa: sc.label,
+      descFa: sc.desc,
+      promptFa: sc.prompt,
+    }
+  })
 
   // The release notice shown in place of a reply while the engine isn't finished.
   const engineFeatures = [
@@ -507,6 +634,22 @@ export function useAiAssistant() {
     activeWorkout,
     messages,
     inputText,
+    quickSwap,
+    resolveQuickSwap,
+    pickQuickSwapTarget: target => confirmSwapTarget(target, quickSwap?.activeKey),
+    handleShortcut: preset => ['exercise_swap', 'swaps_now'].includes(preset.id)
+      ? startQuickSwap() : handleSend(preset.promptFa || preset.prompt),
+    workoutLimit,
+    resolveWorkoutLimit: confirmed => {
+      if (confirmed && workoutLimit?.until >= todayISO()) {
+        update(state => {
+          const existing = activeWorkoutLimit(state, todayISO())
+          state.assistantWorkoutLimit = { ...workoutLimit, from: existing?.from || workoutLimit.from }
+        })
+        toast(isFa ? 'سقف زمانی تمرین ذخیره شد' : 'Workout time limit saved')
+      }
+      setWorkoutLimit(null)
+    },
     isLoading,
     showHistorySheet,
     setShowHistorySheet,
@@ -532,7 +675,6 @@ export function useAiAssistant() {
     selectedSessionIds,
     setSelectedSessionIds,
     savedRoutineIndices,
-    pinnedNoteIndices,
     pinnedAdvice,
     setPinnedAdvice,
     handleTogglePinAdvice,
@@ -542,7 +684,7 @@ export function useAiAssistant() {
     setShowModelDropdown,
     modelDropdownRef,
     scrollRef,
-    scrollEndRef,
+    handleChatScroll,
     inputRef,
     keyboardOffset,
     formatDigits,
@@ -560,7 +702,6 @@ export function useAiAssistant() {
     copyToClipboard,
     toggleFeedback,
     handleTextareaChange,
-    resetTextareaHeight,
     filteredSpecialists,
     totalSpecialistPromptsCount,
     isLiveWorkout,

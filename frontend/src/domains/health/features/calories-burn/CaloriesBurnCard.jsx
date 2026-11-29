@@ -7,13 +7,16 @@ import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 export default function CaloriesBurnCard({
   activeCalories = 620,
   basalCalories = 1750,
+  totalCalories,
   goal = 800,
   hasData = activeCalories != null,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const isAvailable = hasData && activeCalories != null
-  const totalBurn = isAvailable ? (activeCalories + basalCalories) : basalCalories
+  const totalBurn = totalCalories === undefined
+    ? (isAvailable && basalCalories != null ? activeCalories + basalCalories : basalCalories)
+    : totalCalories
   const pct = isAvailable ? Math.min(100, Math.round((activeCalories / goal) * 100)) : 0
 
   const insightText = !isAvailable
@@ -155,7 +158,7 @@ export default function CaloriesBurnCard({
             {isFa ? 'متابولیسم پایه' : 'BMR'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(basalCalories)} {isFa ? 'کالری' : 'kcal'}
+            {basalCalories != null ? `${toPersianDigits(basalCalories)} ${isFa ? 'کالری' : 'kcal'}` : '—'}
           </span>
         </div>
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
@@ -163,7 +166,7 @@ export default function CaloriesBurnCard({
             {isFa ? 'کل مصرف روز' : 'Total TDEE'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {toPersianDigits(totalBurn.toLocaleString())} {isFa ? 'کالری' : 'kcal'}
+            {totalBurn != null ? `${toPersianDigits(totalBurn.toLocaleString())} ${isFa ? 'کالری' : 'kcal'}` : '—'}
           </span>
         </div>
       </div>

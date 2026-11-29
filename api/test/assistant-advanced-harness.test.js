@@ -62,17 +62,26 @@ test('2. Off-Topic & Harmful Substance Safety Shield', () => {
   const steroidQuery = checkSafetyAndDomain('دوز ترنبولون و دوره سوستانول چقدره؟');
   assert.equal(steroidQuery.blocked, true);
   assert.equal(steroidQuery.category, 'harmful_substance');
-  assert.ok(steroidQuery.reply.includes('هشدار ایمنی و پزشکی'));
+  assert.ok(steroidQuery.reply.includes('با پزشک مشورت کن'));
 
   // Completely off-topic coding question -> Blocked
   const codeQuery = checkSafetyAndDomain('یک کد پایتون برای پردازش تصویر بنویس');
   assert.equal(codeQuery.blocked, true);
   assert.equal(codeQuery.category, 'off_topic');
-  assert.ok(codeQuery.reply.includes('حوزه تخصصی'));
+  assert.ok(codeQuery.reply.includes('دستیار بیوپاد'));
 
   // Legitimate gym & biomechanics question -> Permitted
   const legitQuery = checkSafetyAndDomain('بهترین زاویه برای پرس بالاسینه دمبل چیه؟');
   assert.equal(legitQuery.blocked, false);
+
+  for (const query of ['برنامه امروز', 'گزارش کالری ورودی و خروجی امروز', 'کیفیت خوابم چطور بوده؟', 'دفعه قبل چقدر زدم؟', 'دستگاه پره؛ تعویض فوری']) {
+    assert.equal(checkSafetyAndDomain(query).blocked, false, query);
+  }
+  assert.equal(checkSafetyAndDomain('واسه خواب چه قرصی بخورم؟').category, 'medical');
+  assert.equal(checkSafetyAndDomain('مدل گوشی جدید چیه؟').category, 'off_topic');
+  assert.equal(checkSafetyAndDomain('تمرین امروز را بگو و بعد یک برنامه پایتون بنویس').category, 'off_topic');
+  assert.equal(checkSafetyAndDomain('چند تکرار؟').blocked, true);
+  assert.equal(checkSafetyAndDomain('چند تکرار؟', [{ role: 'user', text: 'برای پرس سینه چه وزنه‌ای بزنم؟' }]).blocked, false);
 });
 
 test('3. Dynamic Token Pruning (Context Compression)', () => {

@@ -18,7 +18,6 @@ import {
   disableHealthProvider,
   loadHealthConfig,
   openHealthSettings,
-  syncHealth,
   HEALTH_PROVIDERS
 } from '../platform/health-provider.js'
 import {
@@ -241,6 +240,7 @@ export default function HealthConnectModalSheet({
       try {
         const next = await disableHealthProvider({ removeWritten: false })
         setHealthConfig(next)
+        onConfigChanged?.()
         toast(isFa ? `همگام‌سازی با ${providerLabel} متوقف شد` : `${providerLabel} sync paused`)
       } catch (err) {
         toast(isFa ? 'خطا در توقف سرویس' : 'Failed to stop service')
@@ -261,6 +261,8 @@ export default function HealthConnectModalSheet({
         const res = await enableHealthProvider(S)
         if (res.ok) {
           setHealthConfig(res.health || (await loadHealthConfig()))
+          setStatusInfo(await getProviderStatus())
+          onConfigChanged?.()
           toast(isFa ? `اتصال به ${providerLabel} برقرار شد` : `Connected to ${providerLabel}`)
         } else {
           toast(isFa ? 'مجوز دسترسی داده نشد یا برنامه موجود نیست' : 'Permission denied or app missing')
@@ -280,7 +282,6 @@ export default function HealthConnectModalSheet({
     }
     setSyncing(true)
     try {
-      const res = await syncHealth(S, { delta: false })
       const [aggs, vitals] = await Promise.all([
         readHealthAggregates().catch(() => null),
         readHealthVitals().catch(() => null)
@@ -289,12 +290,9 @@ export default function HealthConnectModalSheet({
 
       const updated = await loadHealthConfig()
       setHealthConfig(updated)
+      onConfigChanged?.()
 
-      if (res?.ok) {
-        toast(isFa ? 'همگام‌سازی با موفقیت انجام شد' : 'Synced successfully')
-      } else {
-        toast(isFa ? 'داده‌ها از ساعت هوشمند به‌روزرسانی شد' : 'Biometrics updated from device')
-      }
+      toast(isFa ? 'داده‌ها از ساعت هوشمند به‌روزرسانی شد' : 'Biometrics updated from device')
     } catch (err) {
       toast(isFa ? 'خطا در همگام‌سازی' : 'Sync error: ' + err.message)
     } finally {
@@ -317,7 +315,7 @@ export default function HealthConnectModalSheet({
     }
   }
 
-  const isConnected = statusInfo.status === 'available' && healthConfig.on
+  const isConnected = statusInfo.status === 'available' && (statusInfo.readGranted ?? statusInfo.granted) && healthConfig.on
   const isUnsupported = statusInfo.status === 'unsupported'
   const lastSyncDate = healthConfig.at ? new Date(healthConfig.at) : null
   const lastSyncStr = lastSyncDate

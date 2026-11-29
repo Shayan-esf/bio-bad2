@@ -1,6 +1,6 @@
 // Backend + WebAuthn helpers (ported from the vanilla app).
 import { t } from '../lib/i18n/i18n-core.js'
-import { MOBILE } from '@app/lib/mobile.js'
+import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
 import { appBase } from './app-base.js'
 import { nativeFetch } from './capacitor-fetch.js'
 
@@ -19,11 +19,23 @@ export const vault = () => (IS_APPLE ? t('iCloud Keychain') : IS_ANDROID ? t('Go
 // only after the user chooses a passkey action and surface any genuine browser error there.
 export const webauthnOK = () => typeof window.PublicKeyCredential !== 'undefined'
 
-// The paired mobile app (lib/sync/remote.js) is the only caller of these — everywhere else stays on
-// same-origin cookies, so remoteBase/remoteToken stay empty and api() behaves exactly as before.
-let remoteBase = ''
+// The mobile app uses a bearer session because its WebView cannot share the website's cookie jar.
+// Web builds keep same-origin cookies and leave remoteBase/remoteToken empty.
+// Fixed-server mobile builds can reach public auth/config routes before a user has signed in.
+let remoteBase = MOBILE ? SERVER_URL : ''
 let remoteToken = null
-export function setRemoteAuth(base, token) { remoteBase = base || ''; remoteToken = token || null }
+export function setRemoteAuth(base, token) {
+  if (MOBILE && SERVER_URL) {
+    // A packaged app cannot be redirected to a different API host, even by stale pairing data.
+    let origin = ''
+    try { origin = new URL(base).origin } catch { /* no usable server */ }
+    remoteBase = SERVER_URL
+    remoteToken = origin === SERVER_URL ? (token || null) : null
+    return
+  }
+  remoteBase = base || ''
+  remoteToken = token || null
+}
 // A Cloudflare Access service token (shared/api/cf-access.js): sent only to the origin it was entered
 // for, never on a same-origin request, where the browser's own Access session cookie already
 // does the job, and never to a server that merely happens to be paired or typed in.
@@ -312,6 +324,11 @@ export function looksLocal(hostname) {
 // Access token goes along when it was entered for that server: without it Access never lets
 // the code through, and to any other server it would be handed to a stranger.
 export async function pairRedeem(serverBase, code, { probeMs = PROBE_MS } = {}) {
+  if (MOBILE && SERVER_URL) {
+    let origin = ''
+    try { origin = new URL(serverBase).origin } catch { /* refused below */ }
+    if (origin !== SERVER_URL) throw failure(t('This BioPad build is connected to a fixed server.'), 'server-pinned')
+  }
   let data
   try {
     data = await request(serverBase + '/api/pair/redeem', {
@@ -413,7 +430,8 @@ const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(bo
 // the server matches against the profile's sign-in e-mail when it holds an "@" and against the
 // name otherwise — so the app and a server a version apart still understand each other.
 export async function passwordLogin(name, password) {
-  return (await post('/api/login/password', { name, password })).user
+  const result = await post(MOBILE && SERVER_URL ? '/api/login/password/mobile' : '/api/login/password', { name, password })
+  return MOBILE && SERVER_URL ? result : result.user
 }
 // `email`, `phone`, and `referralCode` are optional, and sent only when there is one: a server from before the field would
 // otherwise ignore it without a word, which is the same thing.

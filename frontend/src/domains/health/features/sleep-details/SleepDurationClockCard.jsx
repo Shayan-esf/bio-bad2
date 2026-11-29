@@ -17,7 +17,7 @@ export default function SleepDurationClockCard({
   const isFa = baseLang(getLang()) === 'fa'
 
   const bedM = parseTimeToMinutes(bedTime)
-  const durM = durationMinutes || 465
+  const durM = durationMinutes ?? 0
 
   // 12-hour clock face mapping (720 minutes = 360 deg -> 1 min = 0.5 deg)
   // 12:00 / 00:00 is top (-90 deg)
@@ -70,7 +70,7 @@ export default function SleepDurationClockCard({
           {/* 1. Score display */}
           <div className="flex items-baseline gap-1">
             <span className="text-[34px] sm:text-[40px] font-black text-slate-900 dark:text-white tracking-tight leading-none">
-              {toPersianDigits(score)}
+              {score == null ? '—' : toPersianDigits(score)}
             </span>
             <span className="text-[16px] sm:text-[18px] font-bold text-slate-400 dark:text-slate-500">
               {isFa ? '/ ۱۰۰' : '/ 100'}

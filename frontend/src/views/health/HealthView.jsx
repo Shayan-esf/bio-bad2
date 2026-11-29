@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
@@ -9,22 +10,22 @@ import Icon from '@shared/ui/Icon.jsx'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { effectiveSubscription } from '@domains/subscription/index.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+import { MOBILE } from '@app/lib/mobile.js'
 import HealthConnectModalSheet from '@domains/health/components/HealthConnectModalSheet.jsx'
 import HealthSyncHistoryModalSheet from '@domains/health/components/HealthSyncHistoryModalSheet.jsx'
-import HealthComingSoonModalSheet from '@domains/health/components/HealthComingSoonModalSheet.jsx'
 import HealthTrackerGuideModal from '@domains/health/components/HealthTrackerGuideModal.jsx'
-import { fetchHealthLatest } from '@domains/health/platform/health-api.js'
 import {
   getProviderStatus,
   loadHealthConfig,
   readProviderAggregates,
   readProviderVitals,
-  syncProviderVitalsToBackend,
+  HEALTH_PROVIDERS,
 } from '@domains/health/platform/health-provider.js'
 
 // Sub-components & Features
 import HealthSyncBanner from '@domains/health/components/HealthSyncBanner.jsx'
 import HealthMetricTile from '@domains/health/components/HealthMetricTile.jsx'
+import { fetchHealthDetailRecords } from '@domains/health/platform/health-detail-data.js'
 import { resolveHealthTelemetry } from '@domains/health/model/health-telemetry-adapter.js'
 import {
   HealthDevModeBar,
@@ -40,7 +41,6 @@ import { BloodOxygenCard } from '@domains/health/features/blood-oxygen/index.js'
 import { BloodPressureCard } from '@domains/health/features/blood-pressure/index.js'
 import { BodyCompositionCard } from '@domains/health/features/body-composition/index.js'
 import { SkinTemperatureCard } from '@domains/health/features/skin-temperature/index.js'
-import { MenstrualCycleCard } from '@domains/health/features/menstrual-cycle/index.js'
 
 export default function HealthView() {
   const nav = useNavigate()
@@ -99,13 +99,21 @@ export default function HealthView() {
   const [loading, setLoading] = useState(true)
   const [statusInfo, setStatusInfo] = useState({ status: 'checking', granted: false })
   const [healthConfig, setHealthConfig] = useState({ on: false, written: {}, at: 0 })
-  const [syncing, setSyncing] = useState(false)
   const [showSettingsSheet, setShowSettingsSheet] = useState(false)
   const [showHistorySheet, setShowHistorySheet] = useState(false)
   const [showGuideModal, setShowGuideModal] = useState(false)
-  const [comingSoonFeature, setComingSoonFeature] = useState(null)
   const [vitals, setVitals] = useState(null)
-  const [backendData, setBackendData] = useState(null)
+  const [readHistory, setReadHistory] = useState([])
+  const [latestPeriod, setLatestPeriod] = useState(null)
+  const [refreshCount, setRefreshCount] = useState(0)
+
+  useEffect(() => {
+    const refreshOnReturn = () => {
+      if (document.visibilityState === 'visible') setRefreshCount(count => count + 1)
+    }
+    document.addEventListener('visibilitychange', refreshOnReturn)
+    return () => document.removeEventListener('visibilitychange', refreshOnReturn)
+  }, [])
 
   useEffect(() => {
     let mounted = true
@@ -113,15 +121,17 @@ export default function HealthView() {
     Promise.all([
       getProviderStatus().catch(() => ({ status: 'unsupported', granted: false })),
       loadHealthConfig().catch(() => ({ on: false, written: {}, at: 0 })),
-      readProviderAggregates().catch(() => null),
-      readProviderVitals().catch(() => null),
-      fetchHealthLatest().catch(() => null),
-    ]).then(([st, cfg, aggs, vit, backendLatest]) => {
+    ]).then(async ([st, cfg]) => {
+      const [aggs, vit, periods] = st?.provider === HEALTH_PROVIDERS.HEALTH_CONNECT && st.status === 'available' && (st.readGranted ?? st.granted) && cfg?.on
+        ? await Promise.all([readProviderAggregates().catch(() => null), readProviderVitals().catch(() => null),
+          shouldShowWomensCard ? fetchHealthDetailRecords({ date: todayISO(), type: 'menstruation', historyDays: 30 }).catch(() => null) : null])
+        : [null, null, null]
       if (!mounted) return
       setStatusInfo(st || { status: 'unsupported', granted: false })
       setHealthConfig(cfg || { on: false, written: {}, at: 0 })
-      setBackendData(backendLatest?.ok ? backendLatest : null)
       setVitals({ aggs, vit })
+      setLatestPeriod(periods?.records?.at(-1) ?? null)
+      if (aggs || vit) setReadHistory(history => [{ timestamp: Date.now(), sleepSessionsCount: vit?.sleep?.length, heartRateSamplesCount: vit?.heartRate?.length }, ...history].slice(0, 30))
       setLoading(false)
     }).catch(() => {
       if (!mounted) return
@@ -129,76 +139,40 @@ export default function HealthView() {
     })
 
     return () => { mounted = false }
-  }, [isFa, toast])
+  }, [refreshCount, shouldShowWomensCard])
 
-  const handleManualSync = async () => {
+  const syncing = loading && refreshCount > 0
+  const handleManualSync = () => {
     if (loading) return
-    const isAvailable = (statusInfo?.status === 'available' && healthConfig?.on) || backendData?.hasData
-    if (!isAvailable && statusInfo?.status === 'available') {
+    if (!isConnected) {
       setShowSettingsSheet(true)
       return
     }
-    setSyncing(true)
-    try {
-      const lastWeightEntry = Array.isArray(S?.bodyweight) && S.bodyweight.length > 0
-        ? S.bodyweight[S.bodyweight.length - 1]
-        : null
-
-      const res = await syncProviderVitalsToBackend({
-        weightKg: lastWeightEntry?.w,
-        bodyFatPercent: lastWeightEntry?.fat
-      })
-
-      const [aggs, vit, backendLatest] = await Promise.all([
-        readProviderAggregates().catch(() => null),
-        readProviderVitals().catch(() => null),
-        fetchHealthLatest().catch(() => null),
-      ])
-      setVitals({ aggs, vit })
-      if (backendLatest?.ok) setBackendData(backendLatest)
-      const updatedCfg = await loadHealthConfig()
-      setHealthConfig(updatedCfg)
-
-      if (res?.ok) {
-        toast(isFa ? 'همگام‌سازی سلامت با سرور با موفقیت انجام شد' : 'Health data synchronized to server successfully')
-      } else {
-        toast(isFa ? 'داده‌های تله‌متری به‌روزرسانی شد' : 'Telemetry data updated')
-      }
-    } catch (err) {
-      toast(isFa ? 'خطا در همگام‌سازی' : 'Sync error: ' + err.message)
-    } finally {
-      setSyncing(false)
-    }
+    setRefreshCount(count => count + 1)
   }
 
   // Derive live or mock fallback metrics via telemetry adapter
-  const isConnected = !loading && (
-    (statusInfo?.status === 'available' && healthConfig?.on) ||
-    Boolean(backendData?.hasData)
-  )
+  const isConnected = !loading && statusInfo?.provider === HEALTH_PROVIDERS.HEALTH_CONNECT && statusInfo.status === 'available'
+    && (statusInfo.readGranted ?? statusInfo.granted) && healthConfig?.on
   const liveTelemetry = resolveHealthTelemetry({
     vitals,
     aggregates: vitals?.aggs,
-    backendData,
     S,
+    deviceOnly: true,
     isConnected,
     syncing,
     statusInfo,
-    healthConfig,
+    healthConfig: { ...healthConfig, at: readHistory[0]?.timestamp ?? 0 },
   })
 
   // Simulated telemetry in Dev Mode (Localhost / Admin)
-  const telemetry = isDevAdmin && devMode !== 'live'
+  const telemetry = !MOBILE && isDevAdmin && devMode !== 'live'
     ? resolveDevHealthTelemetry(devMode, liveTelemetry)
     : liveTelemetry
 
   const handleCardClick = (cardConfig) => {
     if (loading) return
-    if (cardConfig?.route) {
-      nav(cardConfig.route)
-      return
-    }
-    setComingSoonFeature(cardConfig)
+    nav(cardConfig.route, { state: { healthDate: cardConfig.healthDate } })
   }
 
   return (
@@ -208,7 +182,7 @@ export default function HealthView() {
         <PageHeader
           showBack={false}
           title={isFa ? 'داشبورد سلامت' : 'Health Hub'}
-          subtitle={isFa ? 'پایش جامع شاخص‌های زیستی، Health Connect و Apple Health' : 'Connected Biometrics & Wearable Telemetry'}
+          subtitle={isFa ? 'پایش جامع شاخص‌های زیستی، Health Connect' : 'Health Connect readings'}
           actions={
             <div className="flex items-center gap-1.5">
               <button
@@ -312,14 +286,14 @@ export default function HealthView() {
       <div className="space-y-4">
         {/* Sync Device Hub */}
         <HealthSyncCard
-          loading={devMode === 'checking' ? true : loading}
+          loading={(!MOBILE && isDevAdmin && devMode === 'checking') || loading}
           statusInfo={telemetry.syncStatus.statusInfo}
           healthConfig={telemetry.syncStatus.healthConfig}
           onManualSync={handleManualSync}
           onOpenSettings={() => setShowSettingsSheet(true)}
           syncing={telemetry.syncStatus.syncing || syncing}
           hasData={telemetry.syncStatus.hasData}
-          cardState={isDevAdmin && devMode !== 'live' ? devMode : null}
+          cardState={!MOBILE && isDevAdmin && devMode !== 'live' ? devMode : null}
           onClick={() => setShowSettingsSheet(true)}
         />
 
@@ -367,9 +341,20 @@ export default function HealthView() {
           provider={statusInfo?.provider || 'health_connect'}
           onConnect={() => setShowSettingsSheet(true)}
           onSync={handleManualSync}
+          onAnalyze={telemetry.sleep.date ? () => {
+            const { date, durationMinutes, deepMinutes, remMinutes } = telemetry.sleep
+            const source = statusInfo?.provider === 'healthkit' ? 'Apple Health' : 'Health Connect'
+            const stages = [[isFa ? 'خواب عمیق' : 'Deep', deepMinutes], ['REM', remMinutes]]
+              .filter(([, value]) => value != null).map(([label, value]) => `${label}: ${value}`).join(' · ')
+            const assistantQuestion = isFa
+              ? `خواب ${date} را در کنار خواب‌های اخیر و برنامهٔ تمرینم تحلیل کن. کارت ${source}: ${durationMinutes} دقیقه خواب${stages ? `، مراحل به دقیقه: ${stages}` : ''}.`
+              : `Analyze sleep on ${date} alongside recent sleep and my training plan. ${source} card: ${durationMinutes} minutes of sleep${stages ? `; stages in minutes: ${stages}` : ''}.`
+            nav('/assistant', { state: { assistantQuestion } })
+          } : undefined}
           onClick={() =>
             handleCardClick({
               route: '/sleep',
+              healthDate: telemetry.sleep.date,
               label: isFa ? 'پایش خواب' : 'Sleep Telemetry',
               icon: 'moon',
               tone: 'blue',
@@ -399,6 +384,7 @@ export default function HealthView() {
             onClick={() =>
               handleCardClick({
                 route: '/heart',
+                healthDate: telemetry.heartRate.date,
                 label: isFa ? 'ضربان قلب و سلامت عروق' : 'Heart Rate & Cardio Vitals',
                 icon: 'heart',
                 tone: 'pink',
@@ -425,6 +411,7 @@ export default function HealthView() {
             onClick={() =>
               handleCardClick({
                 route: '/blood-oxygen',
+                healthDate: telemetry.bloodOxygen.date,
                 label: isFa ? 'سطح اکسیژن خون (SpO2)' : 'Blood Oxygen (SpO2)',
                 icon: 'drop',
                 tone: 'cyan',
@@ -451,6 +438,7 @@ export default function HealthView() {
             onClick={() =>
               handleCardClick({
                 route: '/skin-temperature',
+                healthDate: telemetry.skinTemperature.date,
                 label: isFa ? 'دمای شبانه پوست' : 'Nightly Skin Temperature',
                 icon: 'thermometer',
                 tone: 'peach',
@@ -469,26 +457,14 @@ export default function HealthView() {
 
         {/* 6. Women's Health & Menstrual Cycle (بانوان) */}
         {shouldShowWomensCard && (
-          <MenstrualCycleCard
-            currentDay={telemetry.menstrualCycle.currentDay}
-            cycleLength={telemetry.menstrualCycle.cycleLength}
-            phase={telemetry.menstrualCycle.phase}
-            hasData={telemetry.menstrualCycle.hasData}
-            onClick={() =>
-              handleCardClick({
-                route: '/womens',
-                label: isFa ? 'سلامت زنان و چرخه فیزیولوژیک' : "Women's Health & Cycle",
-                icon: 'flower',
-                tone: 'pink',
-                metricValue: telemetry.menstrualCycle.hasData && telemetry.menstrualCycle.currentDay != null
-                  ? (isFa
-                      ? `روز ${toPersianDigits(telemetry.menstrualCycle.currentDay)} از ${toPersianDigits(telemetry.menstrualCycle.cycleLength)}`
-                      : `Day ${telemetry.menstrualCycle.currentDay} of ${telemetry.menstrualCycle.cycleLength}`)
-                  : null,
-                metricSub: isFa ? 'چرخه هورمونی' : 'Cycle Phase',
-              })
-            }
-          />
+          <button type="button" className="card w-full p-4 text-start" onClick={() => handleCardClick({ route: '/health/records/menstruation' })}>
+            <span className="block font-semibold">{isFa ? 'دوره‌های ثبت‌شده' : 'Recorded periods'}</span>
+            <span className="muted small">
+              {isConnected && latestPeriod
+                ? new Date(latestPeriod.start).toLocaleDateString(isFa ? 'fa-IR' : 'en')
+                : (isFa ? 'داده‌ای در Health Connect ثبت نشده است.' : 'No Health Connect record.')}
+            </span>
+          </button>
         )}
 
         {/* Energy Burn & Active Calories (Gated by Addon) */}
@@ -496,11 +472,12 @@ export default function HealthView() {
           <CaloriesBurnCard
             activeCalories={telemetry.calories.activeCalories}
             basalCalories={telemetry.calories.basalCalories}
+            totalCalories={telemetry.calories.totalCalories}
             goal={telemetry.calories.goal}
             hasData={telemetry.calories.hasData}
             onClick={() =>
               handleCardClick({
-                route: '/calories',
+                route: '/health/records/energy',
                 label: isFa ? 'کالری‌شمار و انرژی' : 'Calories & Energy',
                 icon: 'flame',
                 tone: 'orange',
@@ -523,7 +500,8 @@ export default function HealthView() {
             hasData={telemetry.bloodPressure.hasData}
             onClick={() =>
               handleCardClick({
-                route: null,
+                route: '/health/records/blood-pressure',
+                healthDate: telemetry.bloodPressure.date,
                 label: isFa ? 'فشار خون و سلامت عروق' : 'Blood Pressure Telemetry',
                 icon: 'activity',
                 tone: 'indigo',
@@ -550,7 +528,8 @@ export default function HealthView() {
             hasData={telemetry.bodyComposition.hasData}
             onClick={() =>
               handleCardClick({
-                route: '/measurements',
+                route: '/health/records/body-composition',
+                healthDate: telemetry.bodyComposition.date,
                 label: isFa ? 'ترکیب بدنی و آنتروپومتری' : 'Body Composition',
                 icon: 'scale',
                 tone: 'mint',
@@ -570,7 +549,10 @@ export default function HealthView() {
           S={S}
           update={update}
           toast={toast}
-          close={() => setShowSettingsSheet(false)}
+          close={() => {
+            setShowSettingsSheet(false)
+            setRefreshCount(count => count + 1)
+          }}
           isFa={isFa}
         />
       )}
@@ -582,16 +564,8 @@ export default function HealthView() {
           onManualSync={handleManualSync}
           syncing={syncing}
           isFa={isFa}
-          lastSyncAt={healthConfig?.at}
-        />
-      )}
-
-      {/* 7. Health Coming Soon Modal Sheet */}
-      {comingSoonFeature && (
-        <HealthComingSoonModalSheet
-          feature={comingSoonFeature}
-          close={() => setComingSoonFeature(null)}
-          isFa={isFa}
+          lastSyncAt={readHistory[0]?.timestamp}
+          history={readHistory}
         />
       )}
 

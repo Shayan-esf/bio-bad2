@@ -152,37 +152,3 @@ export function summarizeCircadianAndSleep(profile, clientContext, state) {
 
   return `• ریتم شبانه‌روزی (Circadian Rhythm) و زمان‌بندی بیولوژیک:\n  - ساعت بیداری: ${wakeTime} | ساعت خواب هدف: ${sleepTime} | حساسیت کافئین: ${sensLabels[sensitivity] || sensitivity}\n  - زمان ممنوعیت کافئین (Caffeine Cutoff): ساعت ${cutoffStr} به بعد (جهت جلوگیری از بلوکه شدن گیرنده‌های آدنوزین و اختلال در خواب عمیق SWS)`;
 }
-
-/**
- * Summarizes connected Health Connect biometric telemetry (RHR, HRV, sleep, steps)
- */
-export function summarizeHealthVitals(uid, readHealthStore) {
-  if (!uid) return '';
-  const store = readHealthStore ? readHealthStore(uid) : null;
-  if (!store || !store.dailySummaries || Object.keys(store.dailySummaries).length === 0) return '';
-
-  const dates = Object.keys(store.dailySummaries).sort();
-  const recentDates = dates.slice(-7);
-  if (recentDates.length === 0) return '';
-
-  const latestDate = recentDates[recentDates.length - 1];
-  const latest = store.dailySummaries[latestDate] || {};
-
-  const lines = [];
-  if (latest.sleepMinutes) {
-    const hrs = (latest.sleepMinutes / 60).toFixed(1);
-    lines.push(`خواب آخرین روز ثبت‌شده (${latestDate}): ${hrs} ساعت (کیفیت/امتیاز: ${latest.sleepScore || 'نرمال'}٪)`);
-  }
-  if (latest.restingHeartRate) {
-    lines.push(`ضربان قلب استراحت (RHR): ${latest.restingHeartRate} bpm`);
-  }
-  if (latest.hrvRmssd) {
-    lines.push(`شاخص نوسان ضربان (HRV RMSSD): ${latest.hrvRmssd} ms (آمادگی سیستم عصبی خودمختار)`);
-  }
-  if (latest.steps) {
-    lines.push(`گام‌های روزانه: ${latest.steps.toLocaleString('fa-IR')} گام${latest.activeCalories ? ` | کالری فعال: ${latest.activeCalories} kcal` : ''}`);
-  }
-
-  if (lines.length === 0) return '';
-  return `• داده‌های بیومتریک و پایش سلامت متصل (Health Connect):\n  ${lines.join('\n  ')}`;
-}

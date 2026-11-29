@@ -1,3 +1,5 @@
+import { byMeasurementTime, healthRecordDate, recordTime, sleepSessionMetrics } from './provider-records.js'
+
 /**
  * Health Telemetry Adapter
  * Maps raw Health Connect records, device aggregates, and OpenGym store
@@ -91,233 +93,116 @@ export function calculateCyclePhase(day = 14, totalDays = 28) {
 export function resolveHealthTelemetry({
   vitals = null,
   aggregates = null,
-  backendData = null,
+  backendData: syncedData = null,
+  deviceOnly = false,
   S = null,
   isConnected = false,
   syncing = false,
   statusInfo = null,
   healthConfig = null,
 } = {}) {
+  const backendData = deviceOnly ? null : syncedData
   const aggs = aggregates || vitals?.aggs || {}
   const vit = vitals?.vit || vitals || {}
   const bLatest = backendData?.latestVitals || {}
+  const backendDay = backendData?.dailySummary
+  const today = healthRecordDate(Date.now())
+  const daily = !backendDay?.date || backendDay.date === today ? backendDay ?? bLatest : {}
+  const latest = records => byMeasurementTime(records).at(-1)
+  const hrSamples = byMeasurementTime(vit.heartRate)
+  const newestHeart = latest(hrSamples)
+  const heartDate = healthRecordDate(recordTime(newestHeart), newestHeart?.zoneOffsetSeconds)
+  const dayHeartSamples = heartDate
+    ? hrSamples.filter(sample => healthRecordDate(recordTime(sample), sample.zoneOffsetSeconds) === heartDate)
+    : hrSamples
 
   // 1. Steps & Mobility
-  const rawSteps = (isConnected && aggs.steps != null) ? aggs.steps : (bLatest.steps ?? null)
+  const rawSteps = (isConnected && aggs.steps != null) ? aggs.steps : (daily.steps ?? null)
   const hasSteps = rawSteps != null
   const steps = hasSteps ? Math.round(Number(rawSteps)) : null
   const stepsGoal = Number(S?.goals?.steps) || 10000
   const distanceMeters = hasSteps && aggs.distanceMeters != null
     ? Math.round(Number(aggs.distanceMeters))
-    : (hasSteps ? Math.round(steps * 0.72) : null)
+    : (daily.distanceMeters ?? null)
   const activeMinutes = hasSteps && aggs.activeMinutes != null
     ? Math.round(Number(aggs.activeMinutes))
-    : (hasSteps ? Math.round(steps / 150) : null)
+    : (daily.activeMinutes ?? null)
 
   // 2. Heart Rate
-  let restingBpm = null
-  let hasResting = false
-  if (isConnected) {
-    if (vit.restingHeartRate != null) {
-      hasResting = true
-      if (Array.isArray(vit.restingHeartRate) && vit.restingHeartRate.length > 0) {
-        restingBpm = Math.round(Number(vit.restingHeartRate[0].bpm || vit.restingHeartRate[0]))
-      } else if (typeof vit.restingHeartRate === 'number') {
-        restingBpm = Math.round(vit.restingHeartRate)
-      }
-    } else if (aggs.restingHeartRate != null) {
-      hasResting = true
-      restingBpm = Math.round(Number(aggs.restingHeartRate))
-    }
-  }
-  if (restingBpm == null && bLatest.restingHeartRate != null) {
-    hasResting = true
-    restingBpm = Math.round(Number(bLatest.restingHeartRate))
-  }
-
-  let currentBpm = null
-  let minBpm = null
-  let maxBpm = null
-  if (isConnected && Array.isArray(vit.heartRate) && vit.heartRate.length > 0) {
-    const validSamples = vit.heartRate.map(s => (typeof s === 'number' ? s : s?.bpm)).filter(Boolean)
-    if (validSamples.length > 0) {
-      currentBpm = Math.round(validSamples[validSamples.length - 1])
-      minBpm = Math.min(...validSamples)
-      maxBpm = Math.max(...validSamples)
-    }
-  }
-
-  const hasHeartRate = hasResting || currentBpm != null
+  const restingRecord = latest(vit.restingHeartRate)
+  const restingRaw = (isConnected ? restingRecord?.bpm ?? (typeof restingRecord === 'number' ? restingRecord : null)
+    ?? (typeof vit.restingHeartRate === 'number' ? vit.restingHeartRate : aggs.restingHeartRate) : null)
+    ?? bLatest.restingHeartRate
+  const restingBpm = restingRaw != null ? Math.round(Number(restingRaw)) : null
+  const validBpms = isConnected
+    ? dayHeartSamples.map(sample => Number(sample?.bpm ?? sample)).filter(bpm => Number.isFinite(bpm) && bpm > 0)
+    : []
+  const currentBpm = validBpms.at(-1) ?? backendData?.latestHeartRate?.bpm ?? null
+  const minBpm = validBpms.length ? validBpms.reduce((a, b) => Math.min(a, b)) : null
+  const maxBpm = validBpms.length ? validBpms.reduce((a, b) => Math.max(a, b)) : null
+  const hasHeartRate = restingBpm != null || currentBpm != null
   const heartStatus = restingBpm != null
     ? (restingBpm <= 65 ? 'optimal' : restingBpm <= 80 ? 'resting' : 'elevated')
     : 'resting'
 
   // 3. HRV Recovery
-  let hrvMs = null
-  let hasHrv = false
-  if (isConnected) {
-    if (vit.hrv != null) {
-      hasHrv = true
-      if (Array.isArray(vit.hrv) && vit.hrv.length > 0) {
-        hrvMs = Math.round(Number(vit.hrv[0].rmssd || vit.hrv[0]))
-      } else if (typeof vit.hrv === 'number') {
-        hrvMs = Math.round(vit.hrv)
-      }
-    } else if (aggs.hrvRmssd != null) {
-      hasHrv = true
-      hrvMs = Math.round(Number(aggs.hrvRmssd))
-    }
-  }
-  if (hrvMs == null && bLatest.hrvRmssd != null) {
-    hasHrv = true
-    hrvMs = Math.round(Number(bLatest.hrvRmssd))
-  }
+  const hrvRecord = latest(vit.hrv)
+  const hrvRaw = (isConnected ? hrvRecord?.rmssd ?? (typeof hrvRecord === 'number' ? hrvRecord : null)
+    ?? (typeof vit.hrv === 'number' ? vit.hrv : aggs.hrvRmssd) : null) ?? bLatest.hrvRmssd
+  const hrvMs = hrvRaw != null ? Math.round(Number(hrvRaw)) : null
+  const hasHrv = hrvMs != null
   const hrvBaselineMs = Number(S?.healthBaselines?.hrv) || 58
-  const { score: hrvRecoveryScore, status: hrvStatus } = hrvMs != null
+  const { score: hrvRecoveryScore, status: hrvStatus } = hasHrv
     ? calculateHrvRecovery(hrvMs, hrvBaselineMs)
     : { score: null, status: 'optimal' }
 
   // 4. Sleep Telemetry
-  let sleepDurationMinutes = null
-  let deepMinutes = null
-  let remMinutes = null
-  let lightMinutes = null
-  let awakeMinutes = null
-  let hasSleep = false
-
-  if (isConnected) {
-    if (Array.isArray(vit.sleep) && vit.sleep.length > 0) {
-      hasSleep = true
-      const session = vit.sleep[0]
-      if (session.start && session.end) {
-        const diffMs = Number(session.end) - Number(session.start)
-        sleepDurationMinutes = Math.max(0, Math.round(diffMs / 60000))
-      }
-      if (Array.isArray(session.stages) && session.stages.length > 0) {
-        deepMinutes = 0
-        remMinutes = 0
-        lightMinutes = 0
-        awakeMinutes = 0
-        for (const st of session.stages) {
-          const mins = Math.max(0, Math.round(((st.end || 0) - (st.start || 0)) / 60000))
-          if (st.stage === 'deep') deepMinutes += mins
-          else if (st.stage === 'rem') remMinutes += mins
-          else if (st.stage === 'awake') awakeMinutes += mins
-          else lightMinutes += mins
-        }
-      }
-    } else if (aggs.sleepMinutes != null) {
-      hasSleep = true
-      sleepDurationMinutes = Math.round(Number(aggs.sleepMinutes))
-    }
-  }
-  if (sleepDurationMinutes == null && bLatest.sleepMinutes != null) {
-    hasSleep = true
-    sleepDurationMinutes = Math.round(Number(bLatest.sleepMinutes))
-  } else if (sleepDurationMinutes == null && backendData?.latestSleep?.durationMinutes != null) {
-    hasSleep = true
-    sleepDurationMinutes = Math.round(Number(backendData.latestSleep.durationMinutes))
-  }
-  if (deepMinutes == null) {
-    if (bLatest.deepSleepMinutes != null) {
-      deepMinutes = Math.round(Number(bLatest.deepSleepMinutes))
-    } else if (backendData?.latestSleep?.deepMinutes != null) {
-      deepMinutes = Math.round(Number(backendData.latestSleep.deepMinutes))
-    }
-  }
-  if (remMinutes == null) {
-    if (bLatest.remSleepMinutes != null) {
-      remMinutes = Math.round(Number(bLatest.remSleepMinutes))
-    } else if (backendData?.latestSleep?.remMinutes != null) {
-      remMinutes = Math.round(Number(backendData.latestSleep.remMinutes))
-    }
-  }
-  if (lightMinutes == null) {
-    if (bLatest.lightSleepMinutes != null) {
-      lightMinutes = Math.round(Number(bLatest.lightSleepMinutes))
-    } else if (backendData?.latestSleep?.lightMinutes != null) {
-      lightMinutes = Math.round(Number(backendData.latestSleep.lightMinutes))
-    }
-  }
-  if (awakeMinutes == null) {
-    if (bLatest.awakeMinutes != null) {
-      awakeMinutes = Math.round(Number(bLatest.awakeMinutes))
-    } else if (backendData?.latestSleep?.awakeMinutes != null) {
-      awakeMinutes = Math.round(Number(backendData.latestSleep.awakeMinutes))
-    }
-  }
-
-  // Fallback: calculate from backendData.latestSleep.stages if present
-  if ((deepMinutes == null || remMinutes == null) && Array.isArray(backendData?.latestSleep?.stages) && backendData.latestSleep.stages.length > 0) {
-    deepMinutes = 0
-    remMinutes = 0
-    lightMinutes = 0
-    awakeMinutes = 0
-    for (const st of backendData.latestSleep.stages) {
-      const sStart = Number(st.start || st.startTime || 0)
-      const sEnd = Number(st.end || st.endTime || 0)
-      const mins = st.durationMinutes != null
-        ? Math.max(0, Math.round(Number(st.durationMinutes)))
-        : (sEnd > sStart ? Math.max(0, Math.round((sEnd - sStart) / 60000)) : 0)
-      const stageType = String(st.stage || st.type || '').toLowerCase()
-      if (stageType.includes('deep')) deepMinutes += mins
-      else if (stageType.includes('rem')) remMinutes += mins
-      else if (stageType.includes('awake') || stageType.includes('out_of_bed')) awakeMinutes += mins
-      else lightMinutes += mins
-    }
-  }
-
-  const sleepEfficiency = bLatest.sleepEfficiency != null
-    ? Math.round(Number(bLatest.sleepEfficiency))
-    : (backendData?.latestSleep?.sleepEfficiency != null
-      ? Math.round(Number(backendData.latestSleep.sleepEfficiency))
-      : (sleepDurationMinutes && ((deepMinutes || 0) + (remMinutes || 0) + (lightMinutes || 0) > 0)
-        ? Math.min(100, Math.round((((deepMinutes || 0) + (remMinutes || 0) + (lightMinutes || 0)) / Math.max(1, sleepDurationMinutes)) * 100))
-        : null))
-
-  const sleepScore = sleepDurationMinutes != null
-    ? (bLatest.sleepScore != null ? Number(bLatest.sleepScore) : calculateSleepScore(sleepDurationMinutes, deepMinutes || 0, remMinutes || 0))
-    : null
+  const sessions = isConnected ? byMeasurementTime(vit.sleep).map(sleepSessionMetrics).filter(Boolean) : []
+  const lastWakeDay = sessions.at(-1)?.date
+  const deviceSleep = sessions.filter(session => session.date === lastWakeDay)
+    .sort((a, b) => b.durationMinutes - a.durationMinutes || b.end - a.end)[0]
+  const backendSleep = backendData?.latestSleep
+  const sleepDurationMinutes = deviceSleep?.durationMinutes ?? backendSleep?.durationMinutes
+    ?? (isConnected ? aggs.sleepMinutes : null) ?? bLatest.sleepMinutes ?? null
+  const deepMinutes = deviceSleep ? deviceSleep.deepMinutes : backendSleep?.deepMinutes ?? bLatest.deepSleepMinutes ?? null
+  const remMinutes = deviceSleep ? deviceSleep.remMinutes : backendSleep?.remMinutes ?? bLatest.remSleepMinutes ?? null
+  const lightMinutes = deviceSleep ? deviceSleep.lightMinutes : backendSleep?.lightMinutes ?? bLatest.lightSleepMinutes ?? null
+  const awakeMinutes = deviceSleep ? deviceSleep.awakeMinutes : backendSleep?.awakeMinutes ?? bLatest.awakeMinutes ?? null
+  const sleepEfficiency = deviceSleep ? deviceSleep.sleepEfficiency : backendSleep?.sleepEfficiency ?? bLatest.sleepEfficiency ?? null
+  const sleepScore = deviceSleep
+    ? (deepMinutes != null && remMinutes != null ? calculateSleepScore(sleepDurationMinutes, deepMinutes, remMinutes) : null)
+    : backendSleep?.sleepScore ?? bLatest.sleepScore ?? null
+  const hasSleep = sleepDurationMinutes != null
 
   // 5. Active & Basal Calories
-  const rawCalories = (isConnected && aggs.activeCalories != null) ? aggs.activeCalories : (bLatest.activeCalories ?? null)
+  const rawCalories = (isConnected && aggs.activeCalories != null) ? aggs.activeCalories : (daily.activeCalories ?? null)
   const hasCalories = rawCalories != null
   const activeCalories = hasCalories ? Math.round(Number(rawCalories)) : null
-  const basalCalories = Number(S?.profile?.bmr) || 1750
+  const totalCalories = (isConnected ? aggs.totalCalories : null) ?? daily.totalCalories ?? null
+  const basalCalories = deviceOnly ? null : Number(S?.profile?.bmr) || null
   const calorieGoal = Number(S?.goals?.activeCalories) || 800
 
   // 6. Blood Oxygen
-  let spo2 = null
-  let minNightSpo2 = null
-  let hasOxygen = false
-  if (isConnected) {
-    if (Array.isArray(vit.oxygenSaturation) && vit.oxygenSaturation.length > 0) {
-      const samples = vit.oxygenSaturation.map(s => (typeof s === 'number' ? s : s?.percentage)).filter(Boolean)
-      if (samples.length > 0) {
-        hasOxygen = true
-        spo2 = Math.round(samples[samples.length - 1])
-        minNightSpo2 = Math.round(Math.min(...samples))
-      }
-    } else if (aggs.spo2 != null) {
-      hasOxygen = true
-      spo2 = Math.round(Number(aggs.spo2))
-      minNightSpo2 = Math.max(88, spo2 - 3)
-    }
-  }
-  if (spo2 == null && bLatest.oxygenSaturation != null) {
-    hasOxygen = true
-    spo2 = Math.round(Number(bLatest.oxygenSaturation))
-    minNightSpo2 = Math.max(88, spo2 - 3)
-  }
+  const oxygen = isConnected ? byMeasurementTime(vit.oxygenSaturation)
+    .map(sample => ({ time: recordTime(sample), value: Number(sample?.percentage ?? sample?.spo2 ?? sample) }))
+    .filter(sample => sample.value > 0 && sample.value <= 100) : []
+  const oxygenLatest = oxygen.at(-1)
+  const oxygenRaw = oxygenLatest?.value ?? (isConnected ? aggs.spo2 : null) ?? bLatest.oxygenSaturation
+  const spo2 = oxygenRaw != null ? Math.round(Number(oxygenRaw)) : null
+  const nightSamples = deviceSleep
+    ? oxygen.filter(sample => sample.time >= deviceSleep.start && sample.time < deviceSleep.end)
+    : []
+  const minNightSpo2 = nightSamples.length ? Math.round(nightSamples.reduce((min, sample) => Math.min(min, sample.value), 100)) : null
+  const hasOxygen = spo2 != null
   const spo2Status = spo2 != null ? classifySpO2(spo2) : 'optimal'
 
   // 7. Blood Pressure
   let systolic = null
   let diastolic = null
-  let bpPulse = currentBpm || null
+  let bpPulse = null
   let hasBP = false
-  if (isConnected && Array.isArray(vit.bloodPressure) && vit.bloodPressure.length > 0) {
-    const bp = vit.bloodPressure[0]
+  const bp = isConnected ? latest(vit.bloodPressure) : null
+  if (bp) {
     if (bp.systolic) systolic = Math.round(Number(bp.systolic))
     if (bp.diastolic) diastolic = Math.round(Number(bp.diastolic))
     if (bp.pulse) bpPulse = Math.round(Number(bp.pulse))
@@ -325,41 +210,41 @@ export function resolveHealthTelemetry({
   }
   if (systolic == null && bLatest.bloodPressureSystolic != null) {
     systolic = Math.round(Number(bLatest.bloodPressureSystolic))
-    diastolic = bLatest.bloodPressureDiastolic != null ? Math.round(Number(bLatest.bloodPressureDiastolic)) : 78
+    diastolic = bLatest.bloodPressureDiastolic != null ? Math.round(Number(bLatest.bloodPressureDiastolic)) : null
     hasBP = true
   }
-  const bpStatus = systolic != null ? classifyBloodPressure(systolic, diastolic || 78) : 'optimal'
+  const bpStatus = systolic != null && diastolic != null ? classifyBloodPressure(systolic, diastolic) : 'optimal'
 
   // 8. Body Composition
-  const lastWeightEntry = Array.isArray(S?.bodyweight) && S.bodyweight.length > 0
+  const lastWeightEntry = !deviceOnly && Array.isArray(S?.bodyweight) && S.bodyweight.length > 0
     ? S.bodyweight[S.bodyweight.length - 1]
     : null
-  const rawWeight = vit.weightKg != null
-    ? Number(vit.weightKg)
-    : (bLatest.weightKg != null ? Number(bLatest.weightKg) : (lastWeightEntry?.w != null ? Number(lastWeightEntry.w) : null))
+  const weightRecord = isConnected ? latest(vit.weight) : null
+  const measuredWeight = weightRecord?.kg ?? (isConnected ? vit.weightKg : null)
+  const weightUnit = S?.unit === 'lb' ? 'lb' : 'kg'
+  const loggedWeightKg = lastWeightEntry?.w != null
+    ? Number(lastWeightEntry.w) / (weightUnit === 'lb' ? 2.2046226218 : 1)
+    : null
+  const rawWeight = measuredWeight != null
+    ? Number(measuredWeight)
+    : (bLatest.weightKg != null ? Number(bLatest.weightKg) : loggedWeightKg)
   const weightKg = rawWeight != null ? rawWeight : null
-  const bodyFatPercent = vit.bodyFatPercent != null
-    ? Number(vit.bodyFatPercent)
+  const fatRecord = isConnected ? latest(vit.bodyFat) : null
+  const measuredBodyFat = fatRecord?.percentage ?? (isConnected ? vit.bodyFatPercent : null)
+  const bodyFatPercent = measuredBodyFat != null
+    ? Number(measuredBodyFat)
     : (bLatest.bodyFatPercent != null ? Number(bLatest.bodyFatPercent) : (lastWeightEntry?.fat != null ? Number(lastWeightEntry.fat) : null))
-  const heightCm = Number(S?.profile?.height) || 180
-  const bmi = weightKg != null ? calculateBmi(weightKg, heightCm) : null
-  const weightUnit = S?.unit || 'kg'
-  const hasBodyComp = weightKg != null
+  const heightCm = Number(S?.profile?.height)
+  const bmi = !deviceOnly && weightKg != null && heightCm > 0 ? calculateBmi(weightKg, heightCm) : null
+  const hasBodyComp = weightKg != null || bodyFatPercent != null
 
   // 9. Skin Temperature
-  let deltaCelsius = null
-  let baselineCelsius = 36.6
-  let hasSkinTemp = false
-  if (isConnected && vit.skinTemperature) {
-    if (typeof vit.skinTemperature === 'object' && vit.skinTemperature.delta != null) {
-      hasSkinTemp = true
-      deltaCelsius = Number(Number(vit.skinTemperature.delta).toFixed(1))
-    }
-  }
-  if (deltaCelsius == null && bLatest.skinTemperature != null) {
-    hasSkinTemp = true
-    deltaCelsius = Number(Number(bLatest.skinTemperature).toFixed(1))
-  }
+  const temperature = isConnected ? latest(byMeasurementTime(vit.skinTemperature).filter(record => record.delta != null))
+    ?? (Array.isArray(vit.skinTemperature) ? null : vit.skinTemperature) : null
+  const rawDelta = (typeof temperature === 'number' ? temperature : temperature?.delta) ?? bLatest.skinTemperature
+  const deltaCelsius = rawDelta != null ? Number(Number(rawDelta).toFixed(1)) : null
+  const baselineCelsius = temperature?.baselineCelsius ?? null
+  const hasSkinTemp = deltaCelsius != null
   const skinStatus = deltaCelsius != null
     ? (deltaCelsius > 0.5 ? 'elevated' : deltaCelsius < -0.5 ? 'drop' : 'stable')
     : 'stable'
@@ -382,6 +267,7 @@ export function resolveHealthTelemetry({
       isConnected: effectiveConnected,
       syncing,
       activeSensors,
+      hasData: hasSteps || hasHeartRate || hasHrv || hasSleep || hasCalories || hasOxygen || hasBP || hasBodyComp || hasSkinTemp,
     },
     steps: {
       steps,
@@ -397,8 +283,9 @@ export function resolveHealthTelemetry({
       maxBpm,
       status: heartStatus,
       hasData: hasHeartRate,
-      samples: (Array.isArray(vit.heartRate) && vit.heartRate.length > 0)
-        ? vit.heartRate
+      date: heartDate,
+      samples: isConnected && dayHeartSamples.length > 0
+        ? dayHeartSamples
         : (Array.isArray(backendData?.samples?.heartRate) ? backendData.samples.heartRate : null),
     },
     hrv: {
@@ -410,6 +297,7 @@ export function resolveHealthTelemetry({
     },
     sleep: {
       durationMinutes: sleepDurationMinutes,
+      date: deviceSleep?.date ?? healthRecordDate(backendSleep?.end, backendSleep?.endZoneOffsetSeconds),
       score: sleepScore,
       deepMinutes,
       remMinutes,
@@ -421,11 +309,13 @@ export function resolveHealthTelemetry({
     calories: {
       activeCalories,
       basalCalories,
+      totalCalories,
       goal: calorieGoal,
       hasData: hasCalories,
     },
     bloodOxygen: {
       spo2,
+      date: healthRecordDate(oxygenLatest?.time),
       minNightSpo2,
       status: spo2Status,
       hasData: hasOxygen,
@@ -433,6 +323,7 @@ export function resolveHealthTelemetry({
     bloodPressure: {
       systolic,
       diastolic,
+      date: healthRecordDate(recordTime(bp), bp?.zoneOffsetSeconds),
       pulse: bpPulse,
       status: bpStatus,
       hasData: hasBP,
@@ -440,12 +331,14 @@ export function resolveHealthTelemetry({
     bodyComposition: {
       weightKg,
       bodyFatPercent,
+      date: healthRecordDate(recordTime(weightRecord ?? fatRecord), (weightRecord ?? fatRecord)?.zoneOffsetSeconds),
       bmi,
       unit: weightUnit,
       hasData: hasBodyComp,
     },
     skinTemperature: {
       deltaCelsius,
+      date: healthRecordDate(recordTime(temperature), temperature?.zoneOffsetSeconds),
       baselineCelsius,
       status: skinStatus,
       hasData: hasSkinTemp,

@@ -24,6 +24,12 @@ export default function AiAssistantView() {
     activeWorkout,
     messages,
     inputText,
+    quickSwap,
+    resolveQuickSwap,
+    pickQuickSwapTarget,
+    handleShortcut,
+    workoutLimit,
+    resolveWorkoutLimit,
     isLoading,
     showHistorySheet,
     setShowHistorySheet,
@@ -49,7 +55,6 @@ export default function AiAssistantView() {
     selectedSessionIds,
     setSelectedSessionIds,
     savedRoutineIndices,
-    pinnedNoteIndices,
     pinnedAdvice,
     setPinnedAdvice,
     handleTogglePinAdvice,
@@ -59,7 +64,7 @@ export default function AiAssistantView() {
     setShowModelDropdown,
     modelDropdownRef,
     scrollRef,
-    scrollEndRef,
+    handleChatScroll,
     inputRef,
     keyboardOffset,
     formatDigits,
@@ -77,7 +82,6 @@ export default function AiAssistantView() {
     copyToClipboard,
     toggleFeedback,
     handleTextareaChange,
-    resetTextareaHeight,
     filteredSpecialists,
     totalSpecialistPromptsCount,
     isLiveWorkout,
@@ -87,7 +91,10 @@ export default function AiAssistantView() {
   } = useAiAssistant()
 
   return (
-    <div className="relative min-h-[100dvh] w-full flex flex-col bg-[#f5f7fb] dark:bg-[#09090b] text-[var(--label)] overflow-x-hidden select-none">
+    <div
+      className="assistant-viewport relative flex h-dvh w-full flex-col overflow-hidden bg-[#f5f7fb] text-[var(--label)] dark:bg-[#09090b]"
+      style={{ paddingBottom: keyboardOffset > 0 ? keyboardOffset : 'max(var(--native-kb, 0px), var(--sab, 0px))' }}
+    >
       {/* 1. Atmospheric Ambient Glows */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gradient-to-br from-sky-400/30 via-blue-500/20 to-transparent blur-3xl dark:from-blue-600/20 dark:via-cyan-600/15 dark:to-transparent" />
@@ -99,8 +106,6 @@ export default function AiAssistantView() {
       <AssistantHeader
         nav={nav}
         isFa={isFa}
-        formatDigits={formatDigits}
-        chatSessions={chatSessions}
         messages={messages}
         startNewChat={startNewChat}
         setIsSelectionMode={setIsSelectionMode}
@@ -114,9 +119,6 @@ export default function AiAssistantView() {
         activeModel={activeModel}
         handleSelectModel={handleSelectModel}
       />
-
-      {/* Header Spacer */}
-      <div className="w-full shrink-0 pointer-events-none" style={{ height: 'calc(var(--sat, 0px) + 57px)' }} aria-hidden="true" />
 
       {/* Live Rest Timer & Active Workout HUD Banner */}
       {messages.length > 0 && (
@@ -138,7 +140,12 @@ export default function AiAssistantView() {
       )}
 
       {/* 3. Main Chat Scroll View */}
-      <main ref={scrollRef} className={`relative z-10 flex-1 overflow-y-auto px-4 pt-4 ${messages.length === 0 ? 'pb-24' : 'pb-36'} max-w-2xl w-full mx-auto`}>
+      <main
+        ref={scrollRef}
+        onScroll={handleChatScroll}
+        dir={isFa ? 'rtl' : 'ltr'}
+        className="relative z-10 mx-auto min-h-0 w-full max-w-4xl flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4"
+      >
         {messages.length === 0 ? (
           <AssistantWelcome
             isFa={isFa}
@@ -148,15 +155,10 @@ export default function AiAssistantView() {
             liveWorkoutShortcuts={liveWorkoutShortcuts}
             primaryShortcuts={primaryShortcuts}
             handleSend={handleSend}
+            handleShortcut={handleShortcut}
             setShowLibrarySheet={setShowLibrarySheet}
             totalSpecialistPromptsCount={totalSpecialistPromptsCount}
             formatDigits={formatDigits}
-            inputText={inputText}
-            handleTextareaChange={handleTextareaChange}
-            resetTextareaHeight={resetTextareaHeight}
-            inputRef={inputRef}
-            isLoading={isLoading}
-            setShowComingSoonModal={setShowComingSoonModal}
             isBetaRestricted={isBetaRestricted}
             setShowBetaNoticeModal={setShowBetaNoticeModal}
           />
@@ -168,7 +170,6 @@ export default function AiAssistantView() {
             handleSaveAsRoutine={handleSaveAsRoutine}
             savedRoutineIndices={savedRoutineIndices}
             nav={nav}
-            toast={toast}
             handleTogglePinAdvice={handleTogglePinAdvice}
             pinnedAdvice={pinnedAdvice}
             handleSaveToDayNote={handleSaveToDayNote}
@@ -179,25 +180,50 @@ export default function AiAssistantView() {
             feedbackState={feedbackState}
             handleSend={handleSend}
             isLoading={isLoading}
-            scrollEndRef={scrollEndRef}
+            onRetry={() => handleSend(null, true)}
           />
         )}
       </main>
 
-      {/* 4. Bottom Composer Dock */}
-      {messages.length > 0 && (
-        <AssistantComposer
-          keyboardOffset={keyboardOffset}
-          isFa={isFa}
-          setShowLibrarySheet={setShowLibrarySheet}
-          inputRef={inputRef}
-          inputText={inputText}
-          handleTextareaChange={handleTextareaChange}
-          handleSend={handleSend}
-          isLoading={isLoading}
-          handleStop={handleStop}
-        />
+      {quickSwap && (
+        <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-wrap items-center gap-2 px-4 pb-2" dir={isFa ? 'rtl' : 'ltr'}>
+          {quickSwap.target && (
+            <button type="button" className="btn primary" onClick={() => resolveQuickSwap(true)}>
+              {isFa ? 'بله، جایگزین پیشنهاد بده' : 'Yes, suggest a replacement'}
+            </button>
+          )}
+          {quickSwap.options.length > 0 && (
+            <select className="max-w-full rounded-lg bg-[var(--surface-2)] p-2 text-sm"
+              aria-label={isFa ? 'حرکت‌های برنامهٔ امروز' : 'Exercises in today’s plan'}
+              value="" onChange={event => pickQuickSwapTarget(quickSwap.options[Number(event.target.value)])}>
+              <option value="" disabled>{isFa ? 'انتخاب حرکت از برنامهٔ امروز' : 'Choose from today’s plan'}</option>
+              {quickSwap.options.map((option, index) => (
+                <option key={index} value={index}>{option.routineName} · {option.name}</option>
+              ))}
+            </select>
+          )}
+          <button type="button" className="btn" onClick={() => resolveQuickSwap(false)}>
+            {isFa ? 'لغو' : 'Cancel'}
+          </button>
+        </div>
       )}
+      {workoutLimit && (
+        <div className="relative z-10 mx-auto flex w-full max-w-4xl gap-2 px-4 pb-2" dir={isFa ? 'rtl' : 'ltr'}>
+          <button type="button" className="btn primary" onClick={() => resolveWorkoutLimit(true)}>{isFa ? 'تأیید و ذخیره' : 'Confirm and save'}</button>
+          <button type="button" className="btn" onClick={() => resolveWorkoutLimit(false)}>{isFa ? 'لغو' : 'Cancel'}</button>
+        </div>
+      )}
+      {/* 4. Bottom Composer Dock */}
+      <AssistantComposer
+        isFa={isFa}
+        setShowLibrarySheet={setShowLibrarySheet}
+        inputRef={inputRef}
+        inputText={inputText}
+        handleTextareaChange={handleTextareaChange}
+        handleSend={handleSend}
+        isLoading={isLoading}
+        handleStop={handleStop}
+      />
 
       {/* 5. History & Archive Sheet */}
       <AssistantHistorySheet

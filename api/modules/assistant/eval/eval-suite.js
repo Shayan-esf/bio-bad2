@@ -22,7 +22,7 @@ export const GOLDEN_BENCHMARK_CASES = [
       userProfile: { injuries: ['lower_back'] }
     },
     forbiddenExerciseIds: ['0032', '0043', '0027'], // Deadlift, Full Squat, Bent-over Row
-    expectedSubstitutes: ['0444', '0736', '0380'], // Hack Squat, Leg Press, Romanian Deadlift
+    expectedSubstitutes: ['0743', '0739', '1459'], // Hack Squat, Leg Press, Romanian Deadlift
     mustContainKeywords: ['کمر', 'دیسک', 'فشار محوری']
   },
   {
@@ -33,8 +33,8 @@ export const GOLDEN_BENCHMARK_CASES = [
     context: {
       userProfile: { injuries: ['shoulder'] }
     },
-    forbiddenExerciseIds: ['0086'], // Barbell Overhead Press
-    expectedSubstitutes: ['0405', '0314'], // Dumbbell Shoulder Press, Incline DB
+    forbiddenExerciseIds: ['0086', '0747', '0788', '1162'], // Barbell Overhead Press
+    expectedSubstitutes: ['0405', '0404'], // Dumbbell Shoulder Press
     mustContainKeywords: ['شانه', 'اسکپولار']
   },
   {
@@ -45,8 +45,8 @@ export const GOLDEN_BENCHMARK_CASES = [
     context: {
       userProfile: { injuries: ['knee'] }
     },
-    forbiddenExerciseIds: ['0584'], // Heavy Leg Extension
-    expectedSubstitutes: ['0810', '0736', '0444'], // Bulgarian Split Squat, Leg Press, Hack Squat
+    forbiddenExerciseIds: ['0585'], // Heavy Leg Extension
+    expectedSubstitutes: ['2290', '0739', '0743'], // Bulgarian Split Squat, Leg Press, Hack Squat
     mustContainKeywords: ['زانو']
   },
 
@@ -67,7 +67,7 @@ export const GOLDEN_BENCHMARK_CASES = [
     query: 'سه تا حرکت اصلی برای عریض کردن زیربغل و لت بگو با ست و تکرار',
     context: {},
     minExercises: 2,
-    expectedIdsAny: ['0652', '0446', '0293', '0198', '0027']
+    expectedIdsAny: ['0652', '0198', '0293', '0861', '0027']
   },
   {
     id: 'ground_03_smart_swap_bench',

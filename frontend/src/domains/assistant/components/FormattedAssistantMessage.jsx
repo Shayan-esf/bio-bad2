@@ -1,22 +1,16 @@
-import Icon from '@shared/ui/Icon.jsx'
-import { AssistantStructuredCardDispatcher } from './AssistantUiBank.jsx'
-import { MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
-import { Thumb } from '@domains/media/index.js'
-import { exerciseDetailSheet } from '@app/sheets.jsx'
-import { exerciseNameFor, t } from '@shared/lib/i18n/i18n.js'
-import { findExerciseInText } from '../lib/assistant-exercise-matcher.js'
 import { renderInlineSpans } from './renderInlineSpans.jsx'
 
-export function FormattedAssistantMessage({ text, exercises = [], isFa = true }) {
+export function FormattedAssistantMessage({ text, isFa = true }) {
   if (!text) return null
   const lines = text.split('\n')
   const blocks = []
   let currentList = []
+  let listType = null
 
   const flushList = () => {
     if (currentList.length > 0) {
       blocks.push({
-        type: 'list',
+        type: listType,
         items: [...currentList]
       })
       currentList = []
@@ -53,9 +47,12 @@ export function FormattedAssistantMessage({ text, exercises = [], isFa = true })
     }
 
     // List item: - item or * item or 1. item
-    if (/^[-*•]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
-      const itemContent = trimmed.replace(/^[-*•]\s+/, '').replace(/^\d+\.\s+/, '')
-      currentList.push(itemContent)
+    const item = trimmed.match(/^([-*•]|[\d۰-۹٠-٩]+[.)])\s+(.+)/)
+    if (item) {
+      const type = /[.)]$/.test(item[1]) ? 'ol' : 'ul'
+      if (listType !== type) flushList()
+      listType = type
+      currentList.push(item[2])
       continue
     }
 
@@ -90,28 +87,23 @@ export function FormattedAssistantMessage({ text, exercises = [], isFa = true })
           )
         }
 
-        if (block.type === 'list') {
+        if (block.type === 'ul' || block.type === 'ol') {
+          const List = block.type
           return (
-            <ul key={idx} className="space-y-1.5 my-1.5 ps-1">
+            <List key={idx} className={`space-y-1.5 ps-5 text-sm ${block.type === 'ol' ? 'list-decimal' : 'list-disc'}`}>
               {block.items.map((item, itemIdx) => (
-                <li key={itemIdx} className="flex items-start gap-2 text-[12.5px] text-[var(--label)] leading-relaxed">
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500/70 mt-1.5 shrink-0" />
-                  <span className="min-w-0 flex-1">{renderInlineSpans(item, isFa)}</span>
-                </li>
+                <li key={itemIdx}>{renderInlineSpans(item, isFa)}</li>
               ))}
-            </ul>
+            </List>
           )
         }
 
         return (
-          <p key={idx} className="text-[13px] text-[var(--label)] leading-relaxed font-normal">
+          <p key={idx} dir="auto" className="text-sm text-[var(--label)] leading-relaxed font-normal">
             {renderInlineSpans(block.content, isFa)}
           </p>
         )
       })}
-
-      {/* Render Structured Embedded Cards (Dispatcher) */}
-      <AssistantStructuredCardDispatcher text={text} isFa={isFa} />
     </div>
   )
 }

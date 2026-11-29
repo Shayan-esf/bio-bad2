@@ -16,6 +16,7 @@ export default function TemperatureTrendChartCard({
   dailySeries = [],
   currentDelta = 0.2,
   clockWindow = null,
+  sample = true,
   hasData = true
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -42,8 +43,8 @@ export default function TemperatureTrendChartCard({
   }, [rawSeries])
 
   const dayEvents = useMemo(
-    () => rebaseWindowEvents(TEMPERATURE_DAY_EVENTS, clockWindow),
-    [clockWindow]
+    () => sample ? rebaseWindowEvents(TEMPERATURE_DAY_EVENTS, clockWindow) : [],
+    [clockWindow, sample]
   )
 
   const selectedEvent = useMemo(() => {
@@ -178,7 +179,7 @@ export default function TemperatureTrendChartCard({
             unit=" °C"
             scrollable={true}
             minWidth={580}
-            xDomain={clockWindow ? { start: 0, end: clockWindow.spanHours } : null}
+            xDomain={{ start: 0, end: clockWindow?.spanHours ?? 24 }}
             focusRange={selectedEvent ? {
               startPct: windowPct(selectedEvent.startHour, clockWindow),
               endPct: windowPct(selectedEvent.endHour, clockWindow)

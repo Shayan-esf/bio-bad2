@@ -12,39 +12,43 @@ export const EXERCISE_KEYWORD_MAP = [
   { keywords: ['بالاسینه دمبل', 'پرس بالاسینه با دمبل', 'پرس بالاسینه دمبل', 'پرس بالاسینه', 'incline dumbbell bench press', 'incline bench press', 'incline dumbbell press'], id: '0314' },
   { keywords: ['دیپ', 'پارالل', 'dips', 'chest dip'], id: '0251' },
   { keywords: ['شنا سوئدی', 'شنا', 'push-up', 'pushup'], id: '0662' },
-  { keywords: ['فلای سینه', 'قفسه سینه', 'pec deck', 'chest fly', 'dumbbell fly'], id: '0308' },
+  { keywords: ['فلای سینه', 'قفسه سینه', 'chest fly', 'dumbbell fly'], id: '0308' },
+  { keywords: ['فلای دستگاه', 'pec deck'], id: '1030' },
   { keywords: ['پرس سینه دمبل', 'دمبل سینه', 'dumbbell bench press'], id: '0289' },
 
   // Back / زیربغل و پشت
   { keywords: ['بارفیکس', 'بارفیکس مچ‌برعکس', 'بارفیکس دست موازی', 'pull-up', 'pull up', 'chin-up'], id: '0652' },
-  { keywords: ['لت سیم‌کش', 'لت سیمکش', 'لت دست باز', 'زیربغل سیم‌کش', 'زیربغل سیمکش', 'لت', 'lat pulldown', 'pulldown'], id: '0446' },
+  { keywords: ['لت سیم‌کش', 'لت سیمکش', 'لت دست باز', 'زیربغل سیم‌کش', 'زیربغل سیمکش', 'لت', 'lat pulldown', 'pulldown'], id: '0198' },
   { keywords: ['زیربغل دمبل تک‌خم', 'زیربغل دمبل تک خم', 'زیربغل دمبل', 'single-arm dumbbell row', 'dumbbell row'], id: '0293' },
   { keywords: ['زیربغل هالتر خم', 'هالتر خم', 'barbell bent over row', 'bent over row'], id: '0027' },
-  { keywords: ['زیربغل قایقی', 'قایقی سیم‌کش', 'قایقی', 'seated cable row', 'cable row'], id: '0198' },
+  { keywords: ['زیربغل قایقی', 'قایقی سیم‌کش', 'قایقی', 'seated cable row', 'cable row'], id: '0861' },
   { keywords: ['ددلیفت هالتر', 'ددلیفت با هالتر', 'ددلیفت', 'deadlift', 'barbell deadlift'], id: '0032' },
-  { keywords: ['ددلیفت رومانیایی', 'رومانیایی دمبل', 'رومانیایی', 'rdl', 'romanian deadlift'], id: '0380' },
+  { keywords: ['ددلیفت رومانیایی با دمبل', 'رومانیایی دمبل', 'dumbbell romanian deadlift'], id: '1459' },
+  { keywords: ['ددلیفت رومانیایی', 'رومانیایی', 'rdl', 'romanian deadlift'], id: '0085' },
 
   // Legs / پا و پایین‌تنه
   { keywords: ['اسکوات هالتر', 'اسکوات با هالتر', 'اسکوات کامل', 'اسکوات', 'اسکات هالتر', 'اسکات', 'squat', 'barbell squat', 'barbell full squat'], id: '0043' },
-  { keywords: ['هاک اسکوات', 'هاک اسکات', 'hack squat'], id: '0444' },
-  { keywords: ['پرس پا ۴۵ درجه', 'پرس پا', 'پرس‌پا', 'leg press'], id: '0736' },
-  { keywords: ['اسپلیت اسکوات بلغاری', 'اسپلیت اسکوات', 'اسکوات بلغاری', 'بلغاری', 'bulgarian split squat'], id: '0810' },
-  { keywords: ['جلو پا دستگاه', 'جلو پا', 'جلوپا', 'leg extension'], id: '0584' },
-  { keywords: ['پشت پا دستگاه', 'پشت پا خوابیده', 'پشت پا', 'leg curl'], id: '0585' },
-  { keywords: ['هیپ تراست', 'هیپ‌تراست', 'hip thrust'], id: '0047' },
-  { keywords: ['ساق پا ایستاده', 'ساق پا', 'ساق', 'calf raise'], id: '0725' },
+  { keywords: ['هاک اسکوات', 'هاک اسکات', 'hack squat'], id: '0743' },
+  { keywords: ['پرس پا ۴۵ درجه', 'پرس پا', 'پرس‌پا', 'leg press'], id: '0739' },
+  { keywords: ['اسپلیت اسکوات بلغاری', 'اسپلیت اسکوات', 'اسکوات بلغاری', 'بلغاری', 'bulgarian split squat'], id: '2290' },
+  { keywords: ['جلو پا دستگاه', 'جلو پا', 'جلوپا', 'leg extension'], id: '0585' },
+  { keywords: ['پشت پا دستگاه', 'پشت پا خوابیده', 'پشت پا', 'leg curl'], id: '0586' },
+  { keywords: ['هیپ تراست', 'هیپ‌تراست', 'hip thrust'], id: '1060' },
+  { keywords: ['ساق پا ایستاده', 'ساق پا', 'ساق', 'calf raise'], id: '1373' },
 
   // Shoulders / سرشانه
-  { keywords: ['پرس سرشانه هالتر', 'پرس سرشانه', 'overhead press', 'military press'], id: '0086' },
+  { keywords: ['پرس سرشانه هالتر', 'پرس سرشانه', 'overhead press', 'military press'], id: '1162' },
+  { keywords: ['پرس سرشانه پشت گردن', 'behind the neck press', 'behind head military press'], id: '0086' },
   { keywords: ['پرس سرشانه دمبل', 'سرشانه دمبل', 'dumbbell shoulder press'], id: '0405' },
   { keywords: ['نشر جانب', 'نشر از جانب', 'lateral raise'], id: '0334' },
-  { keywords: ['فیس پول', 'نشر خم', 'face pull'], id: '0861' },
+  { keywords: ['فیس پول', 'face pull'], id: '5656' },
+  { keywords: ['نشر خم', 'rear lateral raise'], id: '0380' },
 
   // Arms / بازو
-  { keywords: ['جلو بازو هالتر', 'جلوبازو هالتر', 'جلو بازو', 'جلوبازو', 'barbell curl'], id: '0048' },
+  { keywords: ['جلو بازو هالتر', 'جلوبازو هالتر', 'جلو بازو', 'جلوبازو', 'barbell curl'], id: '0031' },
   { keywords: ['جلو بازو دمبل', 'جلوبازو دمبل', 'dumbbell curl'], id: '0294' },
   { keywords: ['پشت بازو سیم‌کش', 'پشت بازو سیمکش', 'پشت بازو طناب', 'پشت بازو', 'triceps pushdown'], id: '0201' },
-  { keywords: ['پشت بازو هالتر', 'پشت بازو فرانسوی', 'skull crusher', 'french press'], id: '0055' }
+  { keywords: ['پشت بازو هالتر', 'پشت بازو فرانسوی', 'skull crusher', 'french press'], id: '0060' }
 ];
 
 // Injury contraindication mapping: high-risk movements & biomechanically safe catalogue substitutes
@@ -54,35 +58,35 @@ export const CONTRAINDICATION_RULES = {
     // Heavy axial spinal loading or severe lumbar flexion
     restrictedIds: ['0032', '0043', '0027'], // Deadlift, Full Squat, Bent-over Row
     substitutes: {
-      '0032': { id: '0380', reason: 'ددلیفت رومانیایی دمبل (کاهش بار محوری ستون فقرات)' },
-      '0043': { id: '0444', reason: 'هاک اسکوات با تکیه‌گاه کمر (حذف فشار محوری بر مهره‌ها)' },
-      '0027': { id: '0198', reason: 'زیربغل قایقی با سینه مهارشده (ایمن برای دیسک کمری)' }
+      '0032': { id: '1459', reason: 'ددلیفت رومانیایی دمبل (کاهش بار محوری ستون فقرات)' },
+      '0043': { id: '0743', reason: 'هاک اسکوات دستگاه با تکیه‌گاه' },
+      '0027': { id: '9698', reason: 'زیربغل دمبل با تکیه‌گاه سینه' }
     },
-    defaultSubstitute: { id: '0736', reason: 'پرس پا ۴۵ درجه (کاهش بار ستون فقرات)' }
+    defaultSubstitute: { id: '0739', reason: 'پرس پا ۴۵ درجه (کاهش بار ستون فقرات)' }
   },
   knee: {
     label: 'مفصل زانو',
     // High patellofemoral shear force in extreme lockout or high-impact jumping
-    restrictedIds: ['0584'], // Leg Extension heavy lockout
+    restrictedIds: ['0585'], // Leg Extension heavy lockout
     substitutes: {
-      '0584': { id: '0810', reason: 'اسپلیت اسکوات بلغاری با زاویه عمود ساق (کاهش تنش کشکک زانو)' }
+      '0585': { id: '2290', reason: 'اسپلیت اسکوات بلغاری با زاویه عمود ساق (کاهش تنش کشکک زانو)' }
     },
-    defaultSubstitute: { id: '0736', reason: 'پرس پا با دامنه زاویه ۹۰ درجه زانو' }
+    defaultSubstitute: { id: '0739', reason: 'پرس پا با دامنه زاویه ۹۰ درجه زانو' }
   },
   shoulder: {
     label: 'شانه و روتاتور کاف',
     // Extreme shoulder extension / internal impingement
-    restrictedIds: ['0086'], // Behind-the-neck or heavy straight barbell OHP
+    restrictedIds: ['0086', '0747', '0788', '1162'], // Behind-the-neck or heavy straight barbell OHP
     substitutes: {
       '0086': { id: '0405', reason: 'پرس سرشانه دمبل در صفحه اسکپولار (زاویه ۳۰ درجه رو به جلو)' }
     },
-    defaultSubstitute: { id: '0314', reason: 'پرس بالاسینه دمبل با گریپ خنثی' }
+    defaultSubstitute: { id: '0404', reason: 'پرس سرشانه دمبل نشسته با گریپ خنثی' }
   },
   wrist: {
     label: 'مچ دست و آرنج',
-    restrictedIds: ['0048'], // Rigid straight barbell curl
+    restrictedIds: ['0031'], // Rigid straight barbell curl
     substitutes: {
-      '0048': { id: '0294', reason: 'جلو بازو دمبل چرخان یا با میله EZ (کاهش گشتاور پیچشی مچ)' }
+      '0031': { id: '0294', reason: 'جلو بازو دمبل چرخان یا با میله EZ (کاهش گشتاور پیچشی مچ)' }
     },
     defaultSubstitute: { id: '0294', reason: 'جلو بازو دمبل چکشی' }
   }
@@ -112,14 +116,19 @@ export function resolveToCatalogueId(input) {
 
   // 2. Keyword mapping check (Persian & English phrases)
   const lower = clean.toLowerCase();
+  const exact = LIBRARY.find(exercise => exercise.n.toLowerCase() === lower);
+  if (exact) return { id: exact.id, name: exact.n, valid: true, original: clean };
+
+  let keywordMatch = null;
   for (const item of EXERCISE_KEYWORD_MAP) {
-    for (const kw of item.keywords) {
-      if (lower.includes(kw.toLowerCase())) {
-        if (libraryHas(item.id)) {
-          return { id: item.id, name: libraryName(item.id), valid: true, original: clean };
-        }
+    for (const keyword of item.keywords) {
+      if (lower.includes(keyword) && keyword.length > (keywordMatch?.length || 0) && libraryHas(item.id)) {
+        keywordMatch = { id: item.id, length: keyword.length };
       }
     }
+  }
+  if (keywordMatch) {
+    return { id: keywordMatch.id, name: libraryName(keywordMatch.id), valid: true, original: clean };
   }
 
   // 3. Search LIBRARY English name by word overlap / substring
@@ -128,9 +137,6 @@ export function resolveToCatalogueId(input) {
 
   for (const ex of LIBRARY) {
     const exNameLower = ex.n.toLowerCase();
-    if (exNameLower === lower) {
-      return { id: ex.id, name: ex.n, valid: true, original: clean };
-    }
     if (lower.includes(exNameLower) || exNameLower.includes(lower)) {
       const score = exNameLower.length;
       if (score > highestScore) {
@@ -193,6 +199,7 @@ export function applyOutputGuardrails({ rawReply, parsedExercises = [], parsedSu
   // 1. Process and ground all parsed exercises
   for (const item of parsedExercises) {
     const resolved = resolveToCatalogueId(item.id || item.name);
+    if (!resolved.valid) continue;
     let targetId = resolved.id;
     let note = item.note || '';
 
@@ -200,8 +207,8 @@ export function applyOutputGuardrails({ rawReply, parsedExercises = [], parsedSu
     const contra = checkInjuryContraindication(targetId, injuries);
     if (!contra.safe) {
       targetId = contra.substituteId;
-      note = `${contra.reason} [جایگزین ایمن به علت ${contra.injury}]`;
-      guardrailAlerts.push(`حرکت ${resolved.id} (${resolved.name}) به دلیل ریسک برای ${contra.injury} به حرکت ایمن کاتالوگ ${targetId} تعویض شد.`);
+      note = `${contra.reason} [جایگزین پیشنهادی به علت ${contra.injury}]`;
+      guardrailAlerts.push(`حرکت ${resolved.id} (${resolved.name}) به دلیل ریسک برای ${contra.injury} با حرکت جایگزین کاتالوگ ${targetId} تعویض شد.`);
     }
 
     if (!seenIds.has(targetId)) {
@@ -219,42 +226,8 @@ export function applyOutputGuardrails({ rawReply, parsedExercises = [], parsedSu
     if (processedExercises.length >= 4) break;
   }
 
-  // 2. If no exercises parsed from block, scan raw text for keywords
-  let replyText = String(rawReply || '').trim();
-  if (processedExercises.length === 0) {
-    const lower = replyText.toLowerCase();
-    for (const item of EXERCISE_KEYWORD_MAP) {
-      for (const kw of item.keywords) {
-        if (lower.includes(kw.toLowerCase())) {
-          let targetId = item.id;
-          let note = 'پیشنهاد متناسب با موضوع گفتگو';
-
-          const contra = checkInjuryContraindication(targetId, injuries);
-          if (!contra.safe) {
-            targetId = contra.substituteId;
-            note = `${contra.reason} [جایگزین ایمن]`;
-          }
-
-          if (!seenIds.has(targetId)) {
-            seenIds.add(targetId);
-            const exMeta = LIB_BY_ID.get(targetId);
-            processedExercises.push({
-              id: targetId,
-              name: exMeta?.n || libraryName(targetId),
-              note,
-              bodyPart: exMeta?.bp || null,
-              equipment: exMeta?.eq || null
-            });
-          }
-          break;
-        }
-      }
-      if (processedExercises.length >= 3) break;
-    }
-  }
-
-  // 3. Clean up [EXERCISES] and [SUGGESTIONS] blocks from visible reply text
-  replyText = replyText
+  // Keep only exercises explicitly supplied with the answer.
+  const replyText = String(rawReply || '').trim()
     .replace(/(?:---\s*)?\[EXERCISES\][\s\S]*?(?:\[\/EXERCISES\]|(?=\[SUGGESTIONS\]|$))/gi, '')
     .replace(/(?:---\s*)?(?:\[SUGGESTIONS\]|SUGGESTIONS:|پیشنهادهای بعدی:|شورت‌کات‌ها:|پیشنهادات:)[\s\S]*?$/gi, '')
     .trim();
@@ -265,13 +238,7 @@ export function applyOutputGuardrails({ rawReply, parsedExercises = [], parsedSu
     .filter(s => s.length > 0 && s.length < 50 && !s.startsWith('['));
 
   const defaultFallbacks = ['برنامه تمرینی امروز من', 'تعویض هوشمند حرکت', 'تحلیل ریکاوری و خواب'];
-  while (cleanSuggestions.length < 3) {
-    const nextFallback = defaultFallbacks[cleanSuggestions.length] || 'بانک حرکات اپلیکیشن';
-    if (!cleanSuggestions.includes(nextFallback)) {
-      cleanSuggestions.push(nextFallback);
-    }
-  }
-  const finalSuggestions = cleanSuggestions.slice(0, 3);
+  const finalSuggestions = [...new Set([...cleanSuggestions, ...defaultFallbacks])].slice(0, 3);
 
   return {
     reply: replyText,

@@ -78,6 +78,7 @@ export const DEF = {
   // A note per day off (#261): { [iso]: { tag, text, _ts } } (lib/workout/day-notes.js). A noted day is
   // excused from the missed-day nudge; each day merges on its own stamp (lib/sync/sync-merge.js).
   dayNotes: {},
+  assistantWorkoutLimit: null,
   // Readiness & CNS biological recovery tracking: { [iso]: { stress, mood, energy, soreness, hrvRmssd, restingHeartRate, recorded, _ts } }
   readiness: {},
   // Sleep & Circadian recovery logs: { [iso]: { bedTime, wakeTime, mainMinutes, napMinutes, totalMinutes, quality, factors, notes, recorded, _ts } }

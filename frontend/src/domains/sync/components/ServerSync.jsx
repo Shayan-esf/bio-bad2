@@ -8,7 +8,7 @@ import { useUI } from '@store/ui/useUI.js'
 import { t, tn } from '@shared/lib/i18n/i18n.js'
 import { fmtAgo, changeCount } from '@shared/lib/i18n/format.js'
 import { passkeyLogin, passkeyError, webauthnOK } from '@shared/api/api.js'
-import { MOBILE, shareExport } from '@app/lib/mobile.js'
+import { MOBILE, SERVER_URL, shareExport } from '@app/lib/mobile.js'
 import { syncMedia } from '../../media/lib/media-sync.js'
 import { DEMO } from '@app/lib/demo.js'
 import { askAddDeviceData, menuSheet } from '@app/sheets.jsx'
@@ -116,6 +116,10 @@ export async function syncNowWithToast() {
 // A phone whose server refuses it, or that an earlier version unpaired: the connect sheet, with
 // the address it had where it still has one. The same account merges what the phone kept.
 export function pairAgain() {
+  if (MOBILE && SERVER_URL) {
+    useStore.getState().requireFixedServerLogin().catch(() => toast(t('Could not sign out. Try again.')))
+    return
+  }
   const server = useStore.getState().sync?.server || ''
   ui().openSheet(close => <ConnectSheet close={close} initialUrl={server} again />)
 }
@@ -273,7 +277,7 @@ export function ServerSyncSection({ children }) {
     {MOBILE && <Row icon="key" iconTint="var(--orange)" title={t('Cloudflare Access')} accessory="chevron"
       onClick={() => ui().openSheet(close => <CfAccessSheet close={close} server={sync.server || ''} />)} />}
     {sync.status === 'auth' && (MOBILE
-      ? <Row icon="qr" iconTint="var(--indigo)" title={t('Pair again')} subtitle={t('Your changes are kept here, and merged into your account once it is paired again.')} accessory="chevron" onClick={pairAgain} />
+      ? <Row icon={SERVER_URL ? 'key' : 'qr'} iconTint="var(--indigo)" title={SERVER_URL ? t('Sign in again') : t('Pair again')} subtitle={SERVER_URL ? t('Your changes are kept here until you sign in to this BioPad server again.') : t('Your changes are kept here, and merged into your account once it is paired again.')} accessory="chevron" onClick={pairAgain} />
       : canSignIn() && <Row icon={pwOn() ? 'person' : 'fingerprint'} iconTint="var(--blue)" title={pwOn() ? t('Sign in') : t('Sign in with passkey')} subtitle={t('Your changes are kept here, and merged into your account once you are signed in again.')} accessory="chevron" onClick={signInAgain} />)}
     {/* another account's, kept when this one signed in over a copy that still owed them */}
     <KeptChangesRows />

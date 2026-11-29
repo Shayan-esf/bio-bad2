@@ -9,8 +9,11 @@ import { sleepOf } from '../../health/lib/sleep/sleep-model.js';
 import { todayISO } from '@shared/lib/i18n/format.js';
 import { effectiveRoutines, nextTrainingDay } from '../../workout/lib/history/history.js';
 import { loadOfWeeklyPlan, rankOf } from '../../exercises/lib/muscles.js';
-import { EXIDX, CATALOGUE, canonicalExId, normalizeStr } from '../../exercises/lib/exercises.js';
+import { EXIDX, CATALOGUE, allExercises, canonicalExId, normalizeStr } from '../../exercises/lib/exercises.js';
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js';
+import { activeWorkoutLimit } from './workout-decisions.js';
+import { answerTodayPlan, summarizeRecordedWorkout } from '../../../../../api/modules/assistant/today-plan.js';
+export { answerTodayPlan };
 
 /**
  * Resolves an exercise by catalogue ID, English name, or localized Persian name
@@ -55,9 +58,9 @@ export function resolveExerciseFromCatalogue(idOrName) {
 /**
  * Extracts live user biometric and workout context from store
  */
-export function extractUserBiometricContext() {
+export function extractUserBiometricContext({ S: snapshot, activeWorkout: workout } = {}) {
   try {
-    const S = useStore.getState().S;
+    const S = snapshot ?? useStore.getState().S;
     const iso = todayISO();
 
     // Readiness
@@ -73,11 +76,18 @@ export function extractUserBiometricContext() {
     } catch {}
 
     // Active workout
-    const active = S?.active;
+    const active = workout ?? S?.active;
+    const current = active?.entries?.[active.cur ?? 0];
+    const currentExercise = current && allExercises(S).find(ex => ex.id === current.id);
     const activeWorkout = active ? {
       name: active.name || 'تمرین جاری',
       elapsedSeconds: active.start ? Math.floor((Date.now() - active.start) / 1000) : 0,
-      exerciseCount: active.entries ? active.entries.length : 0
+      exerciseCount: active.entries ? active.entries.length : 0,
+      currentExercise: current ? {
+        id: current.id,
+        name: current.name || (currentExercise && exerciseNameFor(currentExercise)) || current.id,
+        target: current.target ?? null,
+      } : null
     } : null;
 
     // Routines & Workout Program (from Plan page)
@@ -89,31 +99,35 @@ export function extractUserBiometricContext() {
       exercises: (r.ex || []).slice(0, 10).map(e => ({
         id: e.id,
         name: e.name || e.id,
-        sets: e.sets || 3,
-        reps: e.reps || e.targetReps || '8-12',
-        weight: e.weight || null,
+        sets: e.sets ?? null,
+        reps: e.reps ?? e.targetReps ?? null,
+        weight: e.weight ?? null,
         rir: e.rir ?? null
       }))
     }));
 
     // Today's scheduled routine
-    let todayRoutine = null;
+    let todayRoutines = null;
     try {
-      const eff = effectiveRoutines(S, iso);
-      if (eff && eff.length > 0) {
-        const r = eff[0];
-        todayRoutine = {
-          id: r.id,
-          name: r.name || 'برنامه امروز',
-          exercises: (r.ex || []).map(e => ({
-            id: e.id,
-            name: e.name || e.id,
-            sets: e.sets || 3,
-            reps: e.reps || e.targetReps || '8-12',
-            weight: e.weight || null,
-            rir: e.rir ?? null
-          }))
-        };
+      if (Array.isArray(S?.routines)) {
+        todayRoutines = effectiveRoutines(S, iso).map(routine => ({
+          id: routine.id,
+          name: routine.name,
+          exercises: (routine.ex || []).map(exercise => {
+            const catalogue = EXIDX[canonicalExId(exercise.id)];
+            const reps = exercise.reps ?? exercise.targetReps;
+            return {
+              id: exercise.id,
+              name: exercise.name || (catalogue && exerciseNameFor(catalogue)),
+              sets: exercise.setsMax > exercise.sets ? `${exercise.sets}–${exercise.setsMax}` : exercise.sets,
+              reps: exercise.repsMin > 0 && exercise.repsMin < reps ? `${exercise.repsMin}–${reps}` : reps,
+              weight: exercise.weight,
+              min: exercise.min,
+              sec: exercise.sec,
+              rir: exercise.rir,
+            };
+          }),
+        }));
       }
     } catch {}
 
@@ -177,10 +191,10 @@ export function extractUserBiometricContext() {
     }
 
     const userProfile = {
-      age: calculatedAge || 28,
+      age: calculatedAge,
       gender: prof.gender || S?.body || 'male',
-      heightCm: prof.heightCm || 178,
-      currentWeightKg: latestBw || 76,
+      heightCm: prof.heightCm ?? null,
+      currentWeightKg: latestBw,
       targetWeightKg: S?.targetW || null,
       goal: prof.goal || 'hypertrophy',
       trainingLevel: prof.trainingLevel || 'intermediate',
@@ -193,20 +207,25 @@ export function extractUserBiometricContext() {
     };
 
     return {
+      date: iso,
+      workoutTimePreference: activeWorkoutLimit(S, iso),
+      weightUnit: S?.unit || 'kg',
       battery: readiness?.score ?? null,
       readinessStatus: readiness?.status?.label ?? null,
       restingHr: readiness?.pillars?.hrv?.rhr ?? null,
       hrv: readiness?.pillars?.hrv?.value ?? null,
       sleepHours: sp && sp.totalMinutes > 0 ? +(sp.totalMinutes / 60).toFixed(1) : null,
       sleepDebtMinutes: sp?.debtMinutes ?? null,
-      caffeineMg: S?.caffeineLogs?.length ? S.caffeineLogs.reduce((acc, log) => acc + (log.amount || 0), 0) : 0,
-      hydrationMl: S?.hydrationLogs?.length ? S.hydrationLogs.reduce((acc, log) => acc + (log.amount || 0), 0) : 0,
+      caffeineMg: S?.caffeine?.logs?.[iso]?.length
+        ? S.caffeine.logs[iso].reduce((sum, log) => sum + (Number(log.amount) || 0), 0) : null,
+      hydrationMl: S?.calories?.days?.[iso]?.waterMl ?? null,
       dayNotes: S?.dayNotes || {},
       activeWorkout,
       userProfile,
       workoutPlan: {
         routines,
-        todayRoutine,
+        todayRoutines,
+        todayRoutine: todayRoutines?.[0] ?? null,
         nextDay,
         weeklyMuscleSummary
       },
@@ -230,6 +249,8 @@ export function extractUserBiometricContext() {
  * Client-side fallback reasoning engine (same logic as server engine)
  */
 export function generateClientAssistantResponse(message, context = {}) {
+  const savedPlan = answerTodayPlan(message, context);
+  if (savedPlan) return savedPlan;
   const query = (message || '').trim().toLowerCase();
   const battery = context.battery ?? null;
   const sleepHours = context.sleepHours ?? null;
@@ -238,101 +259,20 @@ export function generateClientAssistantResponse(message, context = {}) {
   const hr = context.restingHr ?? null;
   const hrv = context.hrv ?? null;
 
-  // 1. Exercise Substitution / Smart Swap
-  if (query.includes('تعویض') || query.includes('جایگزین') || query.includes('اشغال') || query.includes('دستگاه') || query.includes('swap')) {
-    const ex1 = resolveExerciseFromCatalogue('0314') || resolveExerciseFromCatalogue('incline dumbbell bench press');
-    const ex2 = resolveExerciseFromCatalogue('0444') || resolveExerciseFromCatalogue('hack squat');
-    const ex3 = resolveExerciseFromCatalogue('0652') || resolveExerciseFromCatalogue('pull-up');
-    const exercises = [
-      ex1 ? { id: ex1.id, name: exerciseNameFor(ex1) || ex1.n, note: 'جایگزین پرس سینه (دامنه امن شانه)', ex: ex1 } : null,
-      ex2 ? { id: ex2.id, name: exerciseNameFor(ex2) || ex2.n, note: 'جایگزین اسکوات (تنش چهارسر بدون فشار مهره‌ها)', ex: ex2 } : null,
-      ex3 ? { id: ex3.id, name: exerciseNameFor(ex3) || ex3.n, note: 'جایگزین لت (انقباض قله‌ای عضلات پشتی)', ex: ex3 } : null
-    ].filter(Boolean);
-
+  if (/(?:دستگاه.*(?:پر|اشغال|شلوغ)|تعویض (?:فوری|حرکت)|جایگزین (?:حرکت|تمرین)|\bswap\b)/i.test(query)) {
     return {
-      reply: `• **جایگزین پرس سینه:** دمبل بالاسینه (دامنه امن شانه) یا دیپ مایل به جلو.\n` +
-        `• **جایگزین اسکوات:** هاک‌اسکوات یا پرس‌پا (تنش چهارسر بدون فشار محوری مهره‌ها).\n` +
-        `• **جایگزین لت:** بارفیکس مچ‌برعکس یا زیربغل دمبل تک‌خم (انقباض قله‌ای لت).\n\n` +
-        `برای مشاهده ویدیو، نحوه اجرا و عضلات درگیر، روی کارت هر حرکت ضربه بزنید:`,
-      exercises,
-      metrics: [
-        { label: 'الگوی حرکتی', value: 'تطبیق بیومکانیک' },
-        { label: 'کاهش ریسک مفصل', value: 'بهینه‌سازی' }
-      ],
-      suggestions: [
-        'جایگزین ددلیفت با دمبل',
-        'حرکات بخش بالایی سینه',
-        'بانک حرکات باشگاه'
-      ],
-      action: { label: 'بانک حرکات و عضلات', route: '/library' }
+      reply: 'اسم حرکت یا دستگاهی که می‌خواهی عوض کنی چیست؟',
+      exercises: [], metrics: [], suggestions: [], action: null
     };
   }
 
-  // 1.4 Post-Workout Review & Session Breakdown
-  if (query.includes('تحلیل تمرین') || query.includes('بررسی تمرین') || query.includes('جلسه امروز چطور') || query.includes('review')) {
-    const rw = context.recentWorkouts?.[0];
-    const topEx = (rw?.topExercises || []).slice(0, 3).map(e => `${e.name} (${e.sets} ست${e.bestWeight ? ` با ${e.bestWeight}kg` : ''})`).join('، ');
-    const exercises = (rw?.topExercises || []).slice(0, 3).map(e => {
-      const resolved = resolveExerciseFromCatalogue(e.id || e.name);
-      return resolved ? {
-        id: resolved.id,
-        name: exerciseNameFor(resolved) || resolved.n,
-        note: `${e.sets} ست ثبت‌شده در آخرین جلسه`,
-        ex: resolved
-      } : null;
-    }).filter(Boolean);
 
-    return {
-      reply: `• **حجم و تناژ:** جلسه «${rw?.name || 'تمرین بدنسازی'}» در تاریخ ${rw?.date || 'اخیر'} با موفقیت تکمیل شد.\n` +
-        `• **سنگین‌ترین ست‌ها:** ${topEx || 'ست‌های کاری با اضافه بار مطلوب ثبت شدند.'}\n` +
-        `• **توصیه ریکاوری:** مصرف ۳۰g پروتئین تا ۹۰ دقیقه پس از تمرین، حداقل ۷ ساعت خواب و هیدراتاسیون کامل.`,
-      exercises,
-      metrics: [
-        { label: 'جلسه تمرین', value: rw?.name || 'تمرین بدنسازی' },
-        { label: 'کیفیت بار کاری', value: 'بهینه' }
-      ],
-      suggestions: [
-        'نیاز به دیسلود دارم؟',
-        'پروتئین و مکمل امروز',
-        'برنامه جلسه بعد'
-      ],
-      action: { label: 'مشاهده تاریخچه و سوابق تمرینات', route: '/history' }
-    };
+  if (query.includes('تحلیل تمرین') || query.includes('بررسی تمرین') || query.includes('جلسه امروز چطور')) {
+    const sessions = context.recentWorkouts || [];
+    const workout = query.includes('امروز') ? sessions.find(item => item.date === context.date) : sessions[0];
+    return summarizeRecordedWorkout(workout, context.weightUnit);
   }
 
-  // 1.5 Today's Scheduled Routine
-  if (query.includes('برنامه امروز') || query.includes('امروز چه') || query.includes('روتین امروز') || query.includes('تمرین امروز')) {
-    const todayRoutine = context.workoutPlan?.todayRoutine;
-    if (todayRoutine && todayRoutine.exercises && todayRoutine.exercises.length > 0) {
-      const exercises = todayRoutine.exercises.slice(0, 4).map(e => {
-        const resolved = resolveExerciseFromCatalogue(e.id || e.name);
-        return resolved ? {
-          id: resolved.id,
-          name: exerciseNameFor(resolved) || resolved.n,
-          note: `${e.sets || 3} ست × ${e.reps || '8-12'}${e.weight ? ` | ${e.weight}kg` : ''}`,
-          ex: resolved
-        } : null;
-      }).filter(Boolean);
-
-      const exNames = todayRoutine.exercises.map(e => `${e.name} (${e.sets} ست × ${e.reps})`).join('، ');
-      return {
-        reply: `• **برنامه امروز:** روتین «${todayRoutine.name}»\n` +
-          `• **حرکات جلسه:** ${exNames}\n\n` +
-          `برای مشاهده جزئیات، فیلم و سوابق وزنه، کارت‌های زیر را لمس کنید:`,
-        exercises,
-        metrics: [
-          ...(battery !== null ? [{ label: 'آمادگی تمرین', value: `${battery}٪` }] : []),
-          { label: 'تعداد حرکات', value: `${todayRoutine.exercises.length} حرکت` }
-        ],
-        suggestions: [
-          'گرم‌کردن اختصاصی امروز',
-          'شروع ثبت تمرین',
-          'تعویض حرکت در برنامه'
-        ],
-        action: { label: 'شروع تمرین در باشگاه', route: '/workout' }
-      };
-    }
-  }
 
   // 2. Progressive Overload & Weight Progression
   if (query.includes('اورلود') || query.includes('وزنه') || query.includes('اضافه‌بار') || query.includes('استپ') || query.includes('rir') || query.includes('rpe')) {
@@ -431,8 +371,8 @@ export function generateClientAssistantResponse(message, context = {}) {
   // 4.5 Intensity Techniques
   if (query.includes('شدت') || query.includes('سوپرست') || query.includes('دراپ') || query.includes('رست‌پاز')) {
     const ex1 = resolveExerciseFromCatalogue('0314'); // Incline DB Press
-    const ex2 = resolveExerciseFromCatalogue('0446'); // Lat pulldown
-    const ex3 = resolveExerciseFromCatalogue('0736'); // Leg Press
+    const ex2 = resolveExerciseFromCatalogue('0198'); // Lat pulldown
+    const ex3 = resolveExerciseFromCatalogue('0739'); // Leg Press
     const exercises = [
       ex1 ? { id: ex1.id, name: exerciseNameFor(ex1) || ex1.n, note: 'مناسب دراپ‌ست با کاهش ۲۰٪ وزنه', ex: ex1 } : null,
       ex2 ? { id: ex2.id, name: exerciseNameFor(ex2) || ex2.n, note: 'مناسب رست‌پاز (۱۵ ثانیه استراحت کوتاه)', ex: ex2 } : null,
@@ -467,7 +407,7 @@ export function generateClientAssistantResponse(message, context = {}) {
 
   if (isClientFatigue) {
     const ex1 = resolveExerciseFromCatalogue('0662');
-    const ex2 = resolveExerciseFromCatalogue('0810');
+    const ex2 = resolveExerciseFromCatalogue('4442');
     const exercises = [
       ex1 ? { id: ex1.id, name: exerciseNameFor(ex1) || ex1.n, note: 'فعال‌سازی سیستم عصبی بدون وزنه محوری', ex: ex1 } : null,
       ex2 ? { id: ex2.id, name: exerciseNameFor(ex2) || ex2.n, note: 'تحریک گردش خون پاها بدون فشار دیسک', ex: ex2 } : null

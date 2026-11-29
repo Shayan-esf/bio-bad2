@@ -50,6 +50,7 @@ const SIX_MONTH_REFERENCE_DATA = [
 
 export default function SleepWeeklyStagesChart({
   S = null,
+  history = null,
   currentIso = todayISO(),
   onSelectDay,
   hasData = true,
@@ -61,7 +62,7 @@ export default function SleepWeeklyStagesChart({
   // Build 7-day rolling data synced with store logs or calibrated fallbacks
   const weeklyDays = useMemo(() => {
     const list = []
-    const now = new Date()
+    const now = history ? new Date(`${currentIso}T12:00:00`) : new Date()
     const sleepLogs = S?.sleep?.logs || []
 
     for (let i = 6; i >= 0; i--) {
@@ -73,21 +74,21 @@ export default function SleepWeeklyStagesChart({
       const weekdayLabel = isFa ? WEEKDAYS_FA[faDayIdx] : WEEKDAYS_EN[faDayIdx]
 
       // Check for real data in store
-      const entry = sleepLogs.find(l => (l.date || l.dateKey) === iso)
-      const fallback = WEEKLY_REFERENCE_DATA[6 - i] || WEEKLY_REFERENCE_DATA[0]
+      const entry = history ? history[iso] : sleepLogs.find(l => (l.date || l.dateKey) === iso)
+      const fallback = history ? {} : WEEKLY_REFERENCE_DATA[6 - i]
 
-      const durMins = entry?.durationMinutes || entry?.sleepMinutes || fallback.durMins
-      const deepM = entry?.deepMinutes || fallback.deepM
-      const remM = entry?.remMinutes || fallback.remM
-      const lightM = entry?.lightMinutes || fallback.lightM
-      const awakeM = entry?.awakeMinutes || fallback.awakeM
+      const durMins = entry?.durationMinutes ?? entry?.sleepMinutes ?? fallback.durMins ?? 0
+      const deepM = entry?.deepMinutes ?? fallback.deepM ?? 0
+      const remM = entry?.remMinutes ?? fallback.remM ?? 0
+      const lightM = entry?.lightMinutes ?? fallback.lightM ?? 0
+      const awakeM = entry?.awakeMinutes ?? fallback.awakeM ?? 0
 
       // Normalize to 100% stack heights
       const sum = Math.max(1, deepM + remM + lightM + awakeM)
       const deepPct = Math.round((deepM / sum) * 100)
       const remPct = Math.round((remM / sum) * 100)
       const lightPct = Math.round((lightM / sum) * 100)
-      const awakePct = Math.max(4, 100 - (deepPct + remPct + lightPct))
+      const awakePct = Math.round((awakeM / sum) * 100)
 
       list.push({
         iso,
@@ -105,9 +106,10 @@ export default function SleepWeeklyStagesChart({
       })
     }
     return list
-  }, [S, isFa])
+  }, [S, history, currentIso, isFa])
 
   const chartColumns = useMemo(() => {
+    if (history && period !== 'week') return []
     if (period === 'month') {
       return MONTH_REFERENCE_DATA.map(m => ({
         label: isFa ? m.labelFa : m.labelEn,
@@ -137,7 +139,7 @@ export default function SleepWeeklyStagesChart({
       }))
     }
     return weeklyDays
-  }, [period, isFa, weeklyDays])
+  }, [period, isFa, weeklyDays, history])
 
   const safeIndex = Math.min(selectedIndex, chartColumns.length - 1)
   const activeColumn = chartColumns[safeIndex] || chartColumns[chartColumns.length - 1]
@@ -145,8 +147,8 @@ export default function SleepWeeklyStagesChart({
   // Average duration
   const avgMins = useMemo(() => {
     const sum = chartColumns.reduce((acc, c) => acc + (c.durMins || 0), 0)
-    return Math.round(sum / Math.max(1, chartColumns.length))
-  }, [chartColumns])
+    return Math.round(sum / Math.max(1, history ? chartColumns.filter(column => column.durMins > 0).length : chartColumns.length))
+  }, [chartColumns, history])
 
   return (
     <div className="card card-sleep p-5 mb-4 rounded-3xl bg-[var(--surface)] border border-black/[0.06] dark:border-white/[0.08] shadow-xs select-none">
@@ -185,6 +187,7 @@ export default function SleepWeeklyStagesChart({
           </button>
           <button
             type="button"
+            disabled={history != null}
             onClick={() => { setPeriod('month'); setSelectedIndex(MONTH_REFERENCE_DATA.length - 1) }}
             className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition-all ${
               period === 'month'
@@ -196,6 +199,7 @@ export default function SleepWeeklyStagesChart({
           </button>
           <button
             type="button"
+            disabled={history != null}
             onClick={() => { setPeriod('sixMonths'); setSelectedIndex(SIX_MONTH_REFERENCE_DATA.length - 1) }}
             className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition-all ${
               period === 'sixMonths'

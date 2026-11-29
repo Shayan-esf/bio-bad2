@@ -1,7 +1,7 @@
 import Icon from '@shared/ui/Icon.jsx'
 import { MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
 import { Thumb } from '@domains/media/index.js'
-import { exerciseDetailSheet } from '@app/sheets.jsx'
+import { exerciseDetailSheet, swapActiveWorkoutExercise } from '@app/sheets.jsx'
 import { exerciseNameFor, exerciseNameClass, t } from '@shared/lib/i18n/i18n.js'
 import { findExerciseInText, getSmartExerciseSwaps, getPersonalizedExerciseStats } from '../lib/assistant-exercise-matcher.js'
 import { resolveExerciseFromCatalogue } from '../lib/assistant-engine.js'
@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
+import { defaultConfig } from '@domains/workout/lib/history/history.js'
 
 export function AssistantExerciseCard({ item, isFa }) {
   const ex = item?.ex || resolveExerciseFromCatalogue(item?.id || item?.name) || findExerciseInText(item?.name || item?.id)
@@ -30,7 +31,7 @@ export function AssistantExerciseCard({ item, isFa }) {
   const muscleName = t(MUSCLE_NAME[muscleKey] || muscleKey)
 
   // Smart Personal Stats & Historical PRs for this exercise
-  const personalStats = getPersonalizedExerciseStats(ex, S)
+  const personalStats = getPersonalizedExerciseStats(S, ex.id)
 
   const handleToggleSwaps = () => {
     if (!showSwaps && swaps.length === 0) {
@@ -41,18 +42,25 @@ export function AssistantExerciseCard({ item, isFa }) {
   }
 
   const handleAddToRoutine = () => {
+    if (item.swap) {
+      if (!swapActiveWorkoutExercise(item.swap.index, { ...item.swap, exerciseId: ex.id })) {
+        toast(isFa ? 'حرکت فعال تغییر کرده است. دوباره جایگزین بگیر.' : 'The active exercise changed. Request a new swap.')
+      }
+      return
+    }
+    const config = { ...defaultConfig(ex.id), id: ex.id }
     update(s => {
       if (!Array.isArray(s.routines) || s.routines.length === 0) {
         s.routines = [{
           id: uid(),
           name: isFa ? 'برنامه پیشنهادی دستیار هوش مصنوعی' : 'AI Suggested Routine',
           created: todayISO(),
-          exercises: [{ id: ex.id, sets: 3, reps: 10 }]
+          ex: [config]
         }]
       } else {
         const target = s.routines[0]
-        if (!Array.isArray(target.exercises)) target.exercises = []
-        target.exercises.push({ id: ex.id, sets: 3, reps: 10 })
+        if (!Array.isArray(target.ex)) target.ex = []
+        target.ex.push(config)
       }
     })
     setAdded(true)
@@ -121,7 +129,7 @@ export function AssistantExerciseCard({ item, isFa }) {
                 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 cursor-default'
                 : 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs active:scale-90'
             }`}
-            title={isFa ? 'افزودن به برنامه تمرینی' : 'Add to routine'}
+            title={item.swap ? (isFa ? 'استفاده در جلسهٔ فعلی' : 'Use in current workout') : (isFa ? 'افزودن به برنامه تمرینی' : 'Add to routine')}
           >
             <Icon name={added ? 'check' : 'plus'} style={{ fontSize: 13 }} />
           </button>
@@ -129,14 +137,14 @@ export function AssistantExerciseCard({ item, isFa }) {
       </div>
 
       {/* Personal Past Performance / PR Banner */}
-      {personalStats.hasHistory && (
+      {personalStats?.hasHistory && (
         <div className="mt-2.5 pt-2 border-t border-black/[0.04] dark:border-white/[0.06] flex items-center justify-between text-[11px]">
           <span className="text-[var(--label-3)] font-medium flex items-center gap-1">
             <Icon name="trophy" style={{ fontSize: 11 }} className="text-amber-500" />
             <span>{isFa ? 'بهترین رکورد شما:' : 'Personal Record:'}</span>
           </span>
           <span className="font-bold text-[var(--label)] font-mono">
-            {toPersianDigits(personalStats.maxWeight)} kg × {toPersianDigits(personalStats.maxReps)} reps
+            {toPersianDigits(personalStats.bestWeight)} {S.unit || 'kg'}
           </span>
         </div>
       )}

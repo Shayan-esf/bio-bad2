@@ -5,6 +5,7 @@ import { useUI } from '@store/ui/useUI.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+import { MOBILE } from '@app/lib/mobile.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -27,13 +28,9 @@ import {
   STEPS_DAILY_BADGES,
   STEPS_MONTHLY_BADGES,
   STEPS_DEFAULT_LOG,
-  generateSyntheticHourlySteps,
-  stepsDistanceFor,
-  stepsCaloriesFor,
-  stepsActiveMinutesFor,
 } from '../lib/steps/steps-helper.js'
 import { evaluateStepsBadges } from '@domains/badges/index.js'
-import { fetchHealthLatest, fetchHealthRecords } from '../platform/health-api.js'
+import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_STEPS_DETAIL } from '../lib/health-dev-samples.js'
 
 export default function StepsDetailsView() {
@@ -57,7 +54,7 @@ export default function StepsDetailsView() {
     }
   })
 
-  const effectiveMode = isDevAdmin ? devMode : 'live'
+  const effectiveMode = !MOBILE && isDevAdmin ? devMode : 'live'
 
   const [currentIso, setCurrentIso] = useState(todayISO())
   const [showShareModal, setShowShareModal] = useState(false)
@@ -75,9 +72,8 @@ export default function StepsDetailsView() {
   })
 
   // Telemetry backend responses
-  const [latestData, setLatestData] = useState(null)
   const [stepsRecords, setStepsRecords] = useState(null)
-  const [userLogs, setUserLogs] = useState(STEPS_DEFAULT_LOG)
+  const userLogs = effectiveMode === 'sample' ? STEPS_DEFAULT_LOG : []
 
   useEffect(() => {
     let mounted = true
@@ -85,13 +81,12 @@ export default function StepsDetailsView() {
     setFetchError(false)
 
     Promise.all([
-      fetchHealthLatest().catch(() => null),
-      fetchHealthRecords({ type: 'steps', limit: 30 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'steps', limit: 30 }).catch(() => null),
     ])
-      .then(([latestRes, stepsRes]) => {
+      .then(([stepsRes]) => {
         if (!mounted) return
-        if (latestRes?.ok) setLatestData(latestRes)
-        if (stepsRes?.ok) setStepsRecords(stepsRes)
+        if (!stepsRes?.ok) setFetchError(true)
+        setStepsRecords(stepsRes?.ok ? stepsRes : null)
       })
       .catch(() => {
         if (mounted) setFetchError(true)
@@ -148,60 +143,26 @@ export default function StepsDetailsView() {
     }
 
     // Direct Live Server Data / Health Connect
-    const isToday = currentIso === todayISO()
-    const records = stepsRecords?.records || []
-    const todayRec = records.find((r) => r.date === currentIso)
-    const latestDaily = latestData?.dailySummary
-    const rawSteps = todayRec?.steps ?? (isToday ? (latestDaily?.steps ?? latestData?.latestVitals?.steps) : null)
-    const hasData = rawSteps != null && rawSteps > 0
-
-    const todaySteps = hasData ? Number(rawSteps) : 0
-    const distanceKm = todayRec?.distanceMeters != null
-      ? Number((todayRec.distanceMeters / 1000).toFixed(1))
-      : stepsDistanceFor(todaySteps)
-    const calories = todayRec?.activeCalories != null
-      ? Number(todayRec.activeCalories)
-      : stepsCaloriesFor(todaySteps)
-    const activeMinutes = stepsActiveMinutesFor(todaySteps)
-
-    const hourly = generateSyntheticHourlySteps(todaySteps)
-    const cadence = STEPS_CADENCE_DEMO.map((spm) =>
-      todaySteps > 0 ? Math.round(spm * (todaySteps / 8400)) : 0
-    )
-
-    // Build week bars from last 7 records or fallback
-    const emptyWeekBars = [
-      { label: 'ش', steps: 0 },
-      { label: 'ی', steps: 0 },
-      { label: 'د', steps: 0 },
-      { label: 'س', steps: 0 },
-      { label: 'چ', steps: 0 },
-      { label: 'پ', steps: 0 },
-      { label: 'ج', steps: 0 },
-    ]
-    const weekBars = records.length >= 7
-      ? records.slice(-7).map((r) => ({
-          label: r.date.slice(8),
-          steps: r.steps,
-        }))
-      : (hasData ? HEALTH_SAMPLE_STEPS_DETAIL.weekBars : emptyWeekBars)
-
+    const records = (stepsRecords?.records || []).filter(record => record.date <= currentIso && record.steps != null)
+    const dayRecord = records.find(record => record.date === currentIso)
+    const trends = list => list.map(record => ({ label: record.date.slice(5), date: record.date, steps: record.steps }))
+    const weekBars = trends(records.filter(record => {
+      const start = new Date(`${currentIso}T00:00:00`)
+      start.setDate(start.getDate() - 6)
+      return new Date(`${record.date}T00:00:00`) >= start
+    }))
     return {
-      hasData,
-      todaySteps,
-      distanceKm,
-      calories,
-      activeMinutes,
-      hourly,
-      cadence,
+      hasData: dayRecord?.steps != null,
+      todaySteps: Number(dayRecord?.steps ?? 0),
+      distanceKm: dayRecord?.distanceMeters != null ? dayRecord.distanceMeters / 1000 : null,
+      calories: dayRecord?.activeCalories ?? null,
+      activeMinutes: dayRecord?.activeMinutes ?? null,
+      hourly: (dayRecord?.hourlySteps ?? []).map(record => ({ hour: new Date(record.time).getHours(), steps: record.steps })),
+      cadence: [],
       weekBars,
-      trendSeries: {
-        week: hasData ? weekBars : [],
-        month: hasData ? HEALTH_SAMPLE_STEPS_DETAIL.monthBars : [],
-        sixMonths: hasData ? HEALTH_SAMPLE_STEPS_DETAIL.sixMonthsBars : [],
-      },
+      trendSeries: { week: weekBars, month: trends(records.slice(-30)), sixMonths: [] },
     }
-  }, [effectiveMode, latestData, stepsRecords, currentIso])
+  }, [effectiveMode, stepsRecords, currentIso])
 
   // Consecutive days meeting steps goal
   const streak = useMemo(() => {
@@ -283,7 +244,7 @@ export default function StepsDetailsView() {
       />
 
       {/* 3. Dev Mode Simulation Bar (Localhost / Admin) */}
-      {isDevAdmin && (
+      {!MOBILE && isDevAdmin && (
         <HealthDevModeBar
           mode={devMode}
           onModeChange={(m) => {
@@ -332,10 +293,7 @@ export default function StepsDetailsView() {
         />
 
         {/* Card 2: Hourly and Cumulative Distribution */}
-        <StepsHourlyCard
-          hoursData={biometrics.hourly}
-          dailyGoal={goals.steps}
-        />
+        {biometrics.hourly.length > 0 && <StepsHourlyCard hoursData={biometrics.hourly} dailyGoal={goals.steps} />}
 
         {/* Card 3: Activity Achievement Badges */}
         <StepsBadgesCard
@@ -360,11 +318,11 @@ export default function StepsDetailsView() {
         <StepsStreakCard
           weekBars={biometrics.weekBars}
           dailyGoal={goals.steps}
-          lastWeekTotal={58200}
+          lastWeekTotal={effectiveMode === 'sample' ? 58200 : null}
         />
 
         {/* Card 6: Walking Cadence & Brisk Zone */}
-        <StepsPaceCard cadenceData={biometrics.cadence} />
+        {effectiveMode === 'sample' && <StepsPaceCard cadenceData={biometrics.cadence} />}
 
         {/* Card 7: Educational Deep Dive */}
         <StepsEducationalCard />

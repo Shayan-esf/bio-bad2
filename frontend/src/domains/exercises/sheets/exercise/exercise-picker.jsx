@@ -350,22 +350,33 @@ export function ExercisePicker({ onPick, title, close, like }) {
 
 export const exercisePicker = (onPick, { title, like } = {}) => ui().openSheet(close => <ExercisePicker onPick={onPick} title={title} like={like} close={close} />)
 
-export function swapActiveWorkoutExercise(index) {
+export function swapActiveWorkoutExercise(index, selection = null) {
   const active = S().active
-  if (!active?.entries?.[index]) return
+  const original = active?.entries?.[index]
+  if (!original || (selection && (active.editingWorkoutId || selection.workoutId !== active.id
+    || selection.sourceId !== original.id || selection.occurrenceId !== original.occurrenceId
+    || (active.cur ?? 0) !== index))) return false
+  const selected = selection && allExercises(S()).find(ex => ex.id === selection.exerciseId)
+  if (selection && !selected) return false
+  const selectionIsCurrent = current => !selection || (current?.id === active.id
+    && (current.cur ?? 0) === index && current.entries?.[index] === original)
 
   // The "+" on a picker row commits with the default config, exactly as it does in the add
   // flows; tapping the row still opens the config sheet first.
   // Worded for the session, not the routine: a swap changes today's workout only.
-  const picker = exercisePicker((ex, quick) => quick ? swapTo(ex, defaultConfig(ex.id)) : exConfigSheet(ex, null, cfg => swapTo(ex, cfg), null, null, null, null, t('Use in this workout')), { title: t('Swap exercise'), like: active.entries[index].id })
+  const configure = ex => exConfigSheet(ex, null, cfg => swapTo(ex, cfg), null, null, null, null, t('Use in this workout'))
+  const picker = selected ? null : exercisePicker((ex, quick) => quick ? swapTo(ex, defaultConfig(ex.id)) : configure(ex), { title: t('Swap exercise'), like: original.id })
+  if (selected) configure(selected)
+  return true
+
   function swapTo(ex, cfg) {
     // The picker is a chooser here, not a stack you keep adding from: one swap, then back to
     // the workout. (The add flow deliberately leaves it open.)
-    picker.close()
+    picker?.close()
     const full = { ...cfg, id: ex.id }
     const st = S()
     const current = st.active?.entries?.[index]
-    if (!current) return
+    if (!current || !selectionIsCurrent(st.active)) return
     // A swap is an in-place substitution — routine identity is unchanged, so the replacement
     // keeps the slot's own `rid` and reads its prescription from that routine (not a
     // session-wide one). A slot with no `rid` is freestyle.
@@ -394,6 +405,7 @@ export function swapActiveWorkoutExercise(index) {
     }
 
     const apply = options => {
+      if (!selectionIsCurrent(S().active)) return
       // A timed callback closes over entry/set indexes. Invalidate it, and the current rest,
       // before the selected occurrence can be replaced or a new entry shifts those indexes.
       ui().stopWork()

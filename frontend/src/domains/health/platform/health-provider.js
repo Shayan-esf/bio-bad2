@@ -38,7 +38,8 @@ export async function getProviderStatus() {
     return {
       provider: HEALTH_PROVIDERS.HEALTH_CONNECT,
       status: s.status,
-      granted: !!s.granted
+      granted: !!s.granted,
+      ...(s.readGranted != null ? { readGranted: s.readGranted } : {})
     }
   }
 

@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+import { MOBILE } from '@app/lib/mobile.js'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
@@ -22,11 +23,12 @@ import {
   SleepMetricGrid,
   SleepWeekCalendarStrip,
 } from '../features/sleep-details/index.js'
-import { fetchHealthLatest, fetchHealthRecords } from '../platform/health-api.js'
+import { calculateSleepScore } from '../model/health-telemetry-adapter.js'
+import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import {
   getProviderStatus,
   loadHealthConfig,
-  syncProviderVitalsToBackend,
+  HEALTH_PROVIDERS,
 } from '../platform/health-provider.js'
 import { HEALTH_SAMPLE_SLEEP_DETAIL } from '../lib/health-dev-samples.js'
 import HealthConnectModalSheet from './HealthConnectModalSheet.jsx'
@@ -40,6 +42,7 @@ import SleepInfoDialog from './SleepInfoDialog.jsx'
  */
 export default function HealthConnectSleepView() {
   const nav = useNavigate()
+  const { state: routeState } = useLocation()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
@@ -63,13 +66,13 @@ export default function HealthConnectSleepView() {
     } catch {}
   }
 
-  const effectiveMode = isDevAdmin ? devMode : 'live'
+  const effectiveMode = !MOBILE && isDevAdmin ? devMode : 'live'
 
-  const [currentIso, setCurrentIso] = useState(todayISO())
+  const [currentIso, setCurrentIso] = useState(() => routeState?.healthDate || todayISO())
   const [loading, setLoading] = useState(true)
-  const [syncing, setSyncing] = useState(false)
+  const [reloadCounter, setReloadCounter] = useState(0)
+  const syncing = loading && reloadCounter > 0
   const [fetchError, setFetchError] = useState(false)
-  const [backendData, setBackendData] = useState(null)
   const [recordsData, setRecordsData] = useState(null)
   const [providerStatus, setProviderStatus] = useState({ status: 'checking', granted: false })
   const [healthConfig, setHealthConfig] = useState({ on: false, written: {}, at: 0 })
@@ -77,53 +80,31 @@ export default function HealthConnectSleepView() {
   const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   // 1. Fetch provider status & backend latest sleep telemetry
-  const loadData = async () => {
+  useEffect(() => {
+    let mounted = true
     setLoading(true)
     setFetchError(false)
-    const dayStart = new Date(`${currentIso}T00:00:00`).getTime()
-    const dayEnd = new Date(`${currentIso}T23:59:59.999`).getTime()
 
-    try {
-      const [st, cfg, latest, recs] = await Promise.all([
-        getProviderStatus().catch(() => ({ status: 'unsupported', granted: false })),
-        loadHealthConfig().catch(() => ({ on: false, written: {}, at: 0 })),
-        fetchHealthLatest().catch(() => null),
-        fetchHealthRecords({ type: 'sleep', fromTime: dayStart, toTime: dayEnd, limit: 10 }).catch(() => null),
-      ])
+    Promise.all([
+      getProviderStatus().catch(() => ({ status: 'unsupported', granted: false })),
+      loadHealthConfig().catch(() => ({ on: false, written: {}, at: 0 })),
+      fetchHealthDetailRecords({ date: currentIso, type: 'sleep', limit: 70, historyDays: 7 }).catch(() => null),
+    ]).then(([st, cfg, recs]) => {
+      if (!mounted) return
       setProviderStatus(st || { status: 'unsupported', granted: false })
       setHealthConfig(cfg || { on: false, written: {}, at: 0 })
-      if (latest?.ok) setBackendData(latest)
-      if (recs?.ok) setRecordsData(recs)
-      if (!latest && !recs) setFetchError(true)
-    } catch {
-      setFetchError(true)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    loadData()
-  }, [currentIso])
+      setRecordsData(recs?.ok ? recs : null)
+      if (!recs?.ok) setFetchError(true)
+    }).catch(() => {
+      if (mounted) setFetchError(true)
+    }).finally(() => {
+      if (mounted) setLoading(false)
+    })
+    return () => { mounted = false }
+  }, [currentIso, reloadCounter])
 
   // 2. Health Connect Manual Sync
-  const handleManualSync = async () => {
-    setSyncing(true)
-    try {
-      const res = await syncProviderVitalsToBackend()
-      await loadData()
-
-      if (res?.ok) {
-        toast(isFa ? 'داده‌های خواب با ساعت هوشمند همگام شد' : 'Sleep stages synchronized with wearable')
-      } else {
-        toast(isFa ? 'همگام‌سازی خواب انجام شد' : 'Sleep sync completed')
-      }
-    } catch (err) {
-      toast(isFa ? 'خطا در اتصال به سنسور: ' + err.message : 'Sensor sync error: ' + err.message)
-    } finally {
-      setSyncing(false)
-    }
-  }
+  const handleManualSync = () => setReloadCounter(count => count + 1)
 
   // 3. Open Health Connect Permission Settings Modal
   const handleOpenSettings = () => {
@@ -131,16 +112,15 @@ export default function HealthConnectSleepView() {
       <HealthConnectModalSheet
         close={close}
         onConfigChanged={() => {
-          loadData()
+          setReloadCounter(count => count + 1)
         }}
       />
     ))
   }
 
   // 4. Derive live telemetry or fallback estimates
-  const isConnected = (providerStatus?.status === 'available' || providerStatus?.granted) && healthConfig?.on
-  const isApple = providerStatus?.provider === 'healthkit'
-  const providerName = isApple ? 'Apple Health' : 'Health Connect'
+  const isConnected = providerStatus?.provider === HEALTH_PROVIDERS.HEALTH_CONNECT && providerStatus.status === 'available' && (providerStatus.readGranted ?? providerStatus.granted) && healthConfig?.on
+  const providerName = 'Health Connect'
 
   // Multi-state Sleep Data Resolution
   const sleepData = useMemo(() => {
@@ -182,14 +162,9 @@ export default function HealthConnectSleepView() {
       }
     }
 
-    // Direct Live Server Data
-    const isToday = currentIso === todayISO()
-    const records = recordsData?.records || []
-    const dayRecord = records.length > 0 ? records[0] : null
-    const latestSleep = backendData?.latestSleep || {}
-    const hasRecord = dayRecord != null && Boolean(dayRecord.durationMinutes || dayRecord.sleepMinutes)
-    const hasLatest = isToday && Boolean(latestSleep.durationMinutes || latestSleep.sleepMinutes)
-    const hasData = hasRecord || hasLatest
+    // Health Connect records
+    const rec = recordsData?.records?.[0]
+    const hasData = rec?.durationMinutes != null
 
     if (!hasData) {
       return {
@@ -203,32 +178,31 @@ export default function HealthConnectSleepView() {
         awakeMinutes: null,
         bedTime: '--:--',
         wakeTime: '--:--',
-        restingBpm: isToday ? (backendData?.latestVitals?.restingHeartRate || null) : null,
-        hrvMs: isToday ? (backendData?.latestVitals?.hrvRmssd || null) : null,
-        spo2: isToday ? (backendData?.latestVitals?.oxygenSaturation || null) : null,
+        restingBpm: null,
+        hrvMs: null,
+        spo2: null,
         stages: null,
       }
     }
 
-    const rec = hasRecord ? dayRecord : latestSleep
     const duration = rec.durationMinutes || rec.sleepMinutes || 0
     return {
       hasData: true,
       durationMinutes: duration,
-      sleepScore: rec.score || rec.sleepScore || null,
+      sleepScore: rec.score ?? rec.sleepScore ?? (rec.deepMinutes != null && rec.remMinutes != null ? calculateSleepScore(duration, rec.deepMinutes, rec.remMinutes) : null),
       sleepEfficiency: rec.efficiency || rec.sleepEfficiency || null,
-      deepMinutes: rec.deepMinutes || rec.deepSleepMinutes || 0,
-      remMinutes: rec.remMinutes || rec.remSleepMinutes || 0,
-      lightMinutes: rec.lightMinutes || rec.lightSleepMinutes || 0,
-      awakeMinutes: rec.awakeMinutes != null ? rec.awakeMinutes : 0,
+      deepMinutes: rec.deepMinutes ?? rec.deepSleepMinutes ?? null,
+      remMinutes: rec.remMinutes ?? rec.remSleepMinutes ?? null,
+      lightMinutes: rec.lightMinutes ?? rec.lightSleepMinutes ?? null,
+      awakeMinutes: rec.awakeMinutes ?? null,
       bedTime: rec.bedTime || '--:--',
       wakeTime: rec.wakeTime || '--:--',
-      restingBpm: isToday ? (backendData?.latestVitals?.restingHeartRate || null) : null,
-      hrvMs: isToday ? (backendData?.latestVitals?.hrvRmssd || null) : null,
-      spo2: isToday ? (backendData?.latestVitals?.oxygenSaturation || null) : null,
+      restingBpm: rec.restingBpm ?? null,
+      hrvMs: rec.hrvMs ?? null,
+      spo2: rec.spo2 ?? null,
       stages: rec.stages || null,
     }
-  }, [effectiveMode, backendData, recordsData, currentIso])
+  }, [effectiveMode, recordsData, currentIso])
 
   const {
     hasData,
@@ -294,7 +268,7 @@ export default function HealthConnectSleepView() {
       />
 
       {/* 2. Dev Mode Controller (Visible on localhost & admin) */}
-      {isDevAdmin && (
+      {!MOBILE && isDevAdmin && (
         <HealthDevModeBar
           mode={devMode}
           onModeChange={handleDevModeChange}
@@ -308,7 +282,7 @@ export default function HealthConnectSleepView() {
             <Icon name="alert" className="text-rose-600 dark:text-rose-400 shrink-0" size={18} />
             <div className="min-w-0">
               <div className="text-[12px] font-bold text-rose-700 dark:text-rose-300 truncate">
-                {isFa ? 'خطا در ارتباط با سرور خواب' : 'Failed to connect to sleep server'}
+                {isFa ? 'خطا در خواندن داده از Health Connect' : 'Failed to read from Health Connect'}
               </div>
               <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
                 {isFa ? 'امکان بارگذاری داده‌های پلی‌سومنوگرافی میسر نشد' : 'Could not retrieve sleep telemetry records'}
@@ -383,57 +357,69 @@ export default function HealthConnectSleepView() {
       </div>
 
       {/* 6. Circadian 24-Hour Radial Clock Dial with Bed/Wake Twin Cards */}
-      <SleepDurationClockCard
+      {hasData && <SleepDurationClockCard
         bedTime={bedTime}
         wakeTime={wakeTime}
-        durationMinutes={durationMinutes || 465}
-        score={sleepScore || 0}
-        efficiency={sleepEfficiency || 0}
+        durationMinutes={durationMinutes ?? 0}
+        score={sleepScore}
+        efficiency={sleepEfficiency}
         onOpenLog={handleManualSync}
-      />
+      />}
 
       {/* 7. 4-Track Polysomnography Hypnogram Timeline */}
       <SleepStagesTimelineChart
         bedTime={bedTime}
         wakeTime={wakeTime}
-        rawStages={hasData ? stages : []}
-        totalDurationMinutes={durationMinutes || (hasData ? 465 : 0)}
+        rawStages={effectiveMode === 'sample' ? null : stages ?? []}
+        totalDurationMinutes={durationMinutes ?? 0}
+        deepMinutes={deepMinutes}
+        remMinutes={remMinutes}
+        lightMinutes={lightMinutes}
+        awakeMinutes={awakeMinutes}
+        hasData={hasData && (effectiveMode === 'sample' || Boolean(stages?.some(stage => ['deep', 'light', 'rem', 'awake'].includes(stage.stage))))}
+      />
+
+      {/* 10. 6 Core Polysomnography Sleep Hub Metrics */}
+      <SleepMetricGrid
+        durationMinutes={durationMinutes ?? 0}
+        targetMinutes={480}
+        efficiency={sleepEfficiency || 0}
         deepMinutes={deepMinutes}
         remMinutes={remMinutes}
         lightMinutes={lightMinutes}
         awakeMinutes={awakeMinutes}
         hasData={hasData}
-        onSegmentClick={handleManualSync}
-      />
-
-      {/* 10. 6 Core Polysomnography Sleep Hub Metrics */}
-      <SleepMetricGrid
-        durationMinutes={durationMinutes || 0}
-        targetMinutes={480}
-        efficiency={sleepEfficiency || 0}
-        deepMinutes={deepMinutes || 0}
-        remMinutes={remMinutes || 0}
-        lightMinutes={lightMinutes || 0}
-        awakeMinutes={awakeMinutes || 0}
-        hasData={hasData}
+        onSelectMetric={metric => nav(`/sleep/metric/${metric}`, { state: { healthDate: currentIso } })}
       />
 
       {/* 11. Night Body Signals (HRV, Sleep Heart Rate, SpO2) */}
-      <NightBodySignalsCard
+      {effectiveMode === 'sample' && <NightBodySignalsCard
         bedTime={bedTime}
         wakeTime={wakeTime}
         restingBpm={restingBpm || 56}
         hrvMs={hrvMs || 68}
         spo2={spo2 || 98}
         hasData={hasData}
-      />
+      />}
+
+      {effectiveMode === 'live' && hasData && (restingBpm != null || hrvMs != null || spo2 != null) && (
+        <section className="card space-y-2 p-4">
+          <h3 className="font-semibold">{isFa ? 'اندازه‌گیری‌ها در زمان خواب' : 'Readings during sleep'}</h3>
+          <dl className="space-y-1">
+            {restingBpm != null && <div className="flex justify-between"><dt>{isFa ? 'ضربان استراحت' : 'Resting heart rate'}</dt><dd>{restingBpm} bpm</dd></div>}
+            {hrvMs != null && <div className="flex justify-between"><dt>HRV</dt><dd>{hrvMs} ms</dd></div>}
+            {spo2 != null && <div className="flex justify-between"><dt>SpO₂</dt><dd>{spo2}%</dd></div>}
+          </dl>
+        </section>
+      )}
 
       {/* 12. 7-Day Sleep Stage Stacked Trends Chart */}
       <SleepWeeklyStagesChart
         S={S}
         currentIso={currentIso}
         onSelectDay={setCurrentIso}
-        hasData={hasData}
+        history={effectiveMode === 'sample' ? null : recordsData?.history ?? {}}
+        hasData={effectiveMode === 'sample' || Object.keys(recordsData?.history ?? {}).length > 0}
       />
 
       {/* 13. Achievement Badges Card */}
@@ -458,8 +444,8 @@ export default function HealthConnectSleepView() {
         qualityLabel={hasData ? (isFa ? 'مطلوب و ترمیمی' : 'Optimal Restorative') : (isFa ? 'بدون داده' : 'No Data')}
         bedTime={toPersianDigits(bedTime)}
         wakeTime={toPersianDigits(wakeTime)}
-        debtMinutes={15}
-        consistency={{ score: hasData ? 94 : 0 }}
+        debtMinutes={effectiveMode === 'sample' ? 15 : 0}
+        consistency={{ score: effectiveMode === 'sample' ? 94 : 0 }}
         onCopySuccess={msg => toast?.(msg)}
       />
 

@@ -140,24 +140,28 @@ export function DayNoteRow({ iso, note }) {
   </div>
 }
 
-export function startFlow(routineIds) {
+export function startFlow(routineIds, selectEntries) {
   // The weigh-in is a setting (Settings → During a workout, issue #137): off goes straight
   // into the session with no body weight on it, same as "Start without weighing in".
-  if (S().weighIn === false) { beginWorkout(routineIds, null); return }
-  bwSheet({ required: true, onDone: bw => beginWorkout(routineIds, bw) })
+  if (S().weighIn === false) { beginWorkout(routineIds, null, selectEntries); return }
+  bwSheet({ required: true, onDone: bw => beginWorkout(routineIds, bw, selectEntries) })
 }
 
-export function beginWorkout(routineIds, bw) {
+export function beginWorkout(routineIds, bw, selectEntries) {
   const st = S()
+  if (selectEntries && st.active) { toast(t('Finish the current workout first.')); return }
   const { entries, routineIds: rids, routines } = buildCombinedEntries(st, routineIds)
+  const sessionEntries = selectEntries ? selectEntries(entries, st) : entries
+  if (selectEntries && !sessionEntries.length) return
+  const startedIds = selectEntries ? rids.filter(id => sessionEntries.some(entry => entry.rid === id)) : rids
   update(s => {
     s.active = {
       id: uid(), d: todayISO(), start: Date.now(),
       // A session tracks its routines as a list; per-entry `rid` carries which one each
       // exercise came from. No top-level `excludeFromProgression` — per-entry `noProg` does it.
-      routineIds: rids,
-      name: routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle'),
-      bw: bw || null, cur: 0, entries,
+      routineIds: startedIds,
+      name: deriveSessionName(routines.filter(r => startedIds.includes(r.id)).map(r => r.name)) || t('Freestyle'),
+      bw: bw || null, cur: 0, entries: sessionEntries,
       // Snapshot the layout at start so the header ⋮ can change it for this session only —
       // changing the saved default (Settings → Workout view) mid-session leaves it alone.
       workoutView: st.workoutView || 'cards',

@@ -1,11 +1,8 @@
 // Mobile build (VITE_MOBILE=1) — the standalone app-store version (Capacitor native shell).
 //
-// There is no backend: nothing to sign in to, everything lives on the phone. Unlike guest
-// mode in a browser, this is the user's only copy of their training log, so it can't depend
-// on WebView localStorage alone (iOS evicts that under storage pressure). Every persist()
-// therefore also lands in a JSON file in the app's private data directory, and boot()
-// restores from it. The workout reminder uses native local notifications scheduled per future
-// calendar date — no server involved, unlike Web Push in the self-hosted version.
+// The standalone app stores a durable local mirror because WebView localStorage can be evicted.
+// A pinned BioPad build also syncs its account data to SERVER_URL; an unpinned development build
+// can remain local. Workout reminders use native local notifications in either case.
 //
 // Like the demo build, MOBILE is replaced at build time, so all of this folds away in
 // web bundles; the Capacitor plugins are only ever imported behind it.
@@ -20,6 +17,21 @@ import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { solarNextSession, solarReminderOf } from '@domains/solar/lib/solar-model.js'
 
 export const MOBILE = import.meta.env.VITE_MOBILE === '1'
+
+// Native BioPad builds are pinned to one backend at build time. The URL is deliberately an
+// origin (the web app's # route is client-side); account data and sync requests use its /api/*.
+// Web builds keep their same-origin behavior and never use this setting.
+const DEFAULT_SERVER_URL = 'https://bio.delbandcare.com:9443'
+function serverOrigin(raw) {
+  try {
+    const url = new URL(String(raw || ''))
+    if (url.protocol !== 'https:') return ''
+    return url.origin
+  } catch { return '' }
+}
+export const SERVER_URL = MOBILE
+  ? (serverOrigin(import.meta.env.VITE_SERVER_URL) || (import.meta.env.PROD ? DEFAULT_SERVER_URL : ''))
+  : ''
 
 // Some features only make sense on Android. The in-app updater downloads an .apk and hands it
 // to the system package installer — there is no equivalent on iOS (App Store only) or on the
