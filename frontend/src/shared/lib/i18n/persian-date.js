@@ -102,3 +102,86 @@ export function toJalaliDate(input) {
   return `${toPersianDigits(p.day)} ${p.monthName} ${toPersianDigits(p.year)}`
 }
 
+/**
+ * Astronomical Jalali leap year check
+ */
+export function isJalaliLeapYear(jy) {
+  const breaks = [
+    -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097,
+    2192, 2262, 2324, 2394, 2456, 3178,
+  ]
+  const bl = breaks.length
+  let jp = breaks[0]
+  let jm = 0
+  let jump = 0
+  for (let i = 1; i < bl; i += 1) {
+    jm = breaks[i]
+    jump = jm - jp
+    if (jy < jm) break
+    jp = jm
+  }
+  let n = jy - jp
+  if (jump - n < 6) n = n - jump + ((jump + 4) / 33 | 0) * 33
+  let leap = (((n + 1) % 33) - 1) % 4
+  if (leap === -1) leap = 4
+  return leap === 0
+}
+
+/**
+ * Number of days in a specific Jalali month
+ */
+export function getDaysInJalaliMonth(year, month) {
+  const m = Number(month)
+  const y = Number(year)
+  if (m >= 1 && m <= 6) return 31
+  if (m >= 7 && m <= 11) return 30
+  if (m === 12) return isJalaliLeapYear(y) ? 30 : 29
+  return 30
+}
+
+/**
+ * Calculates exact age from Jalali birth date components
+ */
+export function calculateAgeFromJalali(year, month, day, today = null) {
+  const now = today || getPersianDate(new Date())
+  const y = Number(year)
+  const m = Number(month)
+  const d = Number(day)
+
+  if (!y || isNaN(y)) return 0
+
+  let age = now.year - y
+  if (now.month < m || (now.month === m && now.day < d)) {
+    age -= 1
+  }
+  return Math.max(0, age)
+}
+
+/**
+ * Parses Jalali date string into numeric { year, month, day }
+ */
+export function parseJalaliDate(input) {
+  if (!input || typeof input !== 'string') return null
+  const ascii = toAsciiDigits(input).trim()
+  const match = ascii.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/)
+  if (!match) return null
+
+  const year = parseInt(match[1], 10)
+  const month = parseInt(match[2], 10)
+  const day = parseInt(match[3], 10)
+
+  if (month < 1 || month > 12) return null
+  const maxDays = getDaysInJalaliMonth(year, month)
+  if (day < 1 || day > maxDays) return null
+
+  return { year, month, day }
+}
+
+/**
+ * Formats Jalali numeric date parts: YYYY/MM/DD
+ */
+export function formatJalaliDateParts(year, month, day) {
+  return `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`
+}
+
+
