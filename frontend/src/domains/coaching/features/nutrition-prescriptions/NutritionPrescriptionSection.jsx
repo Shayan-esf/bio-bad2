@@ -4,10 +4,15 @@ import Icon from '@shared/ui/Icon.jsx'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
 import { useUI } from '@store/ui/useUI.js'
+import { useStore } from '@store/core/useStore.js'
+import { DietUTurnCard } from '@domains/nutrition/index.js'
 import SportsDietPresetsModal from './components/SportsDietPresetsModal.jsx'
 import FoodSubstitutesModal from './components/FoodSubstitutesModal.jsx'
 import AutoBalanceMealModal from './components/AutoBalanceMealModal.jsx'
 import TraineeAdherenceCard from './components/TraineeAdherenceCard.jsx'
+import TraineeNutritionMonitoringCenter from './components/TraineeNutritionMonitoringCenter.jsx'
+import CoachCustomRecipeModal from './components/CoachCustomRecipeModal.jsx'
+import CoachRecipePickerModal from './components/CoachRecipePickerModal.jsx'
 import DietaryRestrictionsPicker from './components/DietaryRestrictionsPicker.jsx'
 import CopyMealModal from './components/CopyMealModal.jsx'
 import MetabolicCalculatorDrawer from './components/MetabolicCalculatorDrawer.jsx'
@@ -64,6 +69,33 @@ export default function NutritionPrescriptionSection({
   const [copyMealSourceKey, setCopyMealSourceKey] = useState('breakfast')
   const [isPresetsModalOpen, setIsPresetsModalOpen] = useState(false)
   const [isDietBankModalOpen, setIsDietBankModalOpen] = useState(false)
+
+  const updateStore = useStore(s => s.update)
+  const currentTrainee = useStore(s =>
+    s.trainer?.trainees?.find(t => t.id === selectedTrainee?.id)
+  )
+  const uTurnLogs = currentTrainee?.uTurnLogs || selectedTrainee?.uTurnLogs || []
+
+  const handleAddUTurnLog = newLog => {
+    updateStore(draft => {
+      const t = draft.trainer?.trainees?.find(tr => tr.id === selectedTrainee?.id)
+      if (t) {
+        if (!t.uTurnLogs) t.uTurnLogs = []
+        t.uTurnLogs.unshift(newLog)
+      }
+    })
+    toast?.('ثبت دور برگردان با موفقیت انجام شد')
+  }
+
+  const handleDeleteUTurnLog = logId => {
+    updateStore(draft => {
+      const t = draft.trainer?.trainees?.find(tr => tr.id === selectedTrainee?.id)
+      if (t && Array.isArray(t.uTurnLogs)) {
+        t.uTurnLogs = t.uTurnLogs.filter(item => item.id !== logId)
+      }
+    })
+    toast?.('مورد حذف شد')
+  }
 
   const plan = usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpdateNutrition, toast })
   const {
@@ -137,6 +169,17 @@ export default function NutritionPrescriptionSection({
     isCopiedWhatsApp,
     handleExportWhatsApp,
     handleSendAndSyncWithTrainee,
+    coachCustomRecipes,
+    isCustomRecipeModalOpen,
+    setIsCustomRecipeModalOpen,
+    isRecipePickerModalOpen,
+    setIsRecipePickerModalOpen,
+    recipePickerTargetMealKey,
+    handleOpenRecipePicker,
+    handleAddRecipeToMeal,
+    handleSaveCustomRecipe,
+    handleUpdateDailyAdvice,
+    handleSendNudge,
   } = plan
 
   const {
@@ -253,6 +296,15 @@ export default function NutritionPrescriptionSection({
             >
               <Icon name="folder" size={14} />
               <span className="whitespace-nowrap">از بانک رژیم من</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsCustomRecipeModalOpen(true)}
+              className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[12px] font-extrabold text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-[0.98] min-[520px]:flex-none"
+            >
+              <Icon name="plus" size={14} />
+              <span className="whitespace-nowrap">دستور پخت اختصاصی</span>
             </button>
 
             <button
@@ -411,12 +463,26 @@ export default function NutritionPrescriptionSection({
         onWaterChange={handleWaterChange}
       />
 
-      <TraineeAdherenceCard
+      <TraineeNutritionMonitoringCenter
         trainee={selectedTrainee}
         prescribedKcal={Number(caloriesInput) || null}
         prescribedProtein={Number(proteinInput) || null}
         prescribedCarbs={Number(carbsInput) || null}
         prescribedFat={Number(fatsInput) || null}
+        weeklyDays={weeklyDays}
+        onUpdateDailyAdvice={handleUpdateDailyAdvice}
+        onSendNudge={handleSendNudge}
+        onOpenCustomRecipeModal={() => setIsCustomRecipeModalOpen(true)}
+        onOpenRecipePicker={() => handleOpenRecipePicker('lunch')}
+        coachRecipes={coachCustomRecipes}
+      />
+
+      {/* دور برگردان (Diet U-Turn) */}
+      <DietUTurnCard
+        logs={uTurnLogs}
+        onAddLog={handleAddUTurnLog}
+        onDeleteLog={handleDeleteUTurnLog}
+        traineeName={selectedTrainee?.name}
       />
 
       {/* 2. 7-Day Meal Plan Inspection & Daily Schedule (متصل به بانک غذا) */}

@@ -39,6 +39,7 @@ import SportsDietPresetsModal from '@domains/coaching/features/nutrition-prescri
 import PlanExportModal from '@domains/plan/components/PlanExportModal.jsx'
 import FeatureUnlockGate from '@shared/ui/FeatureUnlockGate.jsx'
 import FastingControlCard from '@domains/today/features/fasting/FastingControlCard.jsx'
+import { DietAssessmentCta, DietUTurnCard } from '@domains/nutrition/index.js'
 import { DietPromoSlider } from './diet/DietPromoSlider.jsx'
 import { DIETARY_STYLE_OPTIONS, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
 import { EmptyDietPlan } from './diet/EmptyDietPlan.jsx'
@@ -240,6 +241,34 @@ export default function DietPlanView() {
     toast(isFa ? `برنامه به ${WEEK_DAYS_FA[toIdx].name} کپی شد` : 'Copied to target day')
   }
 
+  // Diet U-Turn (دور برگردان) Logs
+  const uTurnLogs = S?.dietPlan?.uTurnLogs || []
+
+  const handleAddUserUTurnLog = newLog => {
+    let savedTarget = null
+    update(draft => {
+      const targetPlan = ensureActiveDietPlan(draft)
+      if (!targetPlan.uTurnLogs) targetPlan.uTurnLogs = []
+      targetPlan.uTurnLogs.unshift(newLog)
+      savedTarget = JSON.parse(JSON.stringify(targetPlan))
+    })
+    if (savedTarget) syncToBackend(savedTarget)
+    toast(isFa ? 'ثبت دور برگردان با موفقیت انجام شد' : 'Diet U-Turn logged')
+  }
+
+  const handleDeleteUserUTurnLog = logId => {
+    let savedTarget = null
+    update(draft => {
+      const targetPlan = ensureActiveDietPlan(draft)
+      if (Array.isArray(targetPlan.uTurnLogs)) {
+        targetPlan.uTurnLogs = targetPlan.uTurnLogs.filter(item => item.id !== logId)
+      }
+      savedTarget = JSON.parse(JSON.stringify(targetPlan))
+    })
+    if (savedTarget) syncToBackend(savedTarget)
+    toast(isFa ? 'مورد حذف شد' : 'Item removed')
+  }
+
   // Load coach template from backend or fallback
   const handleLoadCoachTemplate = async () => {
     setIsSyncing(true)
@@ -410,11 +439,24 @@ export default function DietPlanView() {
         />
       )}
 
+      {/* Diet Assessment & Well-Being CTA */}
+      {editingDayIdx === null && <DietAssessmentCta className="mb-3.5" />}
+
       {/* Coach package promo: the admin ticks which diet states see it (no plan / self plan / coach plan) */}
       {editingDayIdx === null && <DietPromoSlider className="mb-3" />}
 
       {/* Intermittent fasting: enable + configure here, card shows up on Today */}
       <FastingControlCard S={S} />
+
+      {/* Diet U-Turn (دور برگردان) */}
+      {editingDayIdx === null && (
+        <DietUTurnCard
+          logs={uTurnLogs}
+          onAddLog={handleAddUserUTurnLog}
+          onDeleteLog={handleDeleteUserUTurnLog}
+          className="mb-3.5"
+        />
+      )}
 
       {/* 2. Empty State View if no plan exists */}
       {!plan ? (
