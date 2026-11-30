@@ -3,6 +3,8 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import HeightStadiometerRuler from '@shared/ui/pickers/HeightStadiometerRuler.jsx'
 import TactileWeightScaleDial from '@shared/ui/pickers/TactileWeightScaleDial.jsx'
+import PersianDatePickerWheel from '@shared/ui/pickers/PersianDatePickerWheel.jsx'
+import MotivationLevelSlider from '@shared/ui/pickers/MotivationLevelSlider.jsx'
 import { PACE_OPTIONS, ALL_GOAL_OPTIONS } from './profile-field-options.js'
 
 export default function ProfileBiometricFields({
@@ -42,36 +44,17 @@ export default function ProfileBiometricFields({
         </div>
       )}
 
-      {/* 2. Age */}
+      {/* 2. Age & Birth Date */}
       {fieldKey === 'age' && (
-        <div className="space-y-4 text-center">
-          <div className="text-[42px] font-black tabular-nums text-[var(--label)]">
-            {toPersianDigits(val || 25)} <span className="text-[16px] font-bold text-[var(--label-2)]">سال</span>
-          </div>
-          <input
-            type="range"
-            min={12}
-            max={85}
-            value={val || 25}
-            onChange={e => setVal(Number(e.target.value))}
-            className="w-full accent-blue-600"
+        <div className="py-1">
+          <PersianDatePickerWheel
+            initialDate={profile?.birthDate}
+            initialAge={typeof val === 'number' ? val : (profile?.age || 25)}
+            onConfirm={result => {
+              setVal(result)
+              handleSaveAndClose(result)
+            }}
           />
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setVal(v => Math.max(12, (v || 25) - 1))}
-              className="w-12 h-12 rounded-2xl bg-[var(--surface-2)] font-black text-[20px] cursor-pointer"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              onClick={() => setVal(v => Math.min(85, (v || 25) + 1))}
-              className="w-12 h-12 rounded-2xl bg-[var(--surface-2)] font-black text-[20px] cursor-pointer"
-            >
-              +
-            </button>
-          </div>
         </div>
       )}
 
@@ -136,38 +119,58 @@ export default function ProfileBiometricFields({
       )}
 
       {/* 6. Main Goal */}
-      {fieldKey === 'goal' && (
-        <div className="space-y-2.5">
-          {ALL_GOAL_OPTIONS.map(g => {
-            const active = val === g.id
-            return (
-              <div
-                key={g.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  setVal(g.id)
-                  handleSaveAndClose(g.id)
-                }}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
-                  active ? 'bg-blue-500/10 border-blue-500/40' : 'bg-[var(--surface-2)] border-black/5 dark:border-white/5 hover:border-black/10'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-                    <Icon name={g.icon} style={{ fontSize: 18 }} />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[14px] font-black text-[var(--label)] truncate">{g.labelFa}</div>
-                    <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate">{g.desc}</div>
+      {fieldKey === 'goal' && (() => {
+        const goalId = typeof val === 'object' && val !== null ? val.goal : (val || profile?.goal || 'fitness')
+        const motivation = typeof val === 'object' && val !== null ? val.motivationLevel : (profile?.motivationLevel ?? 5)
+
+        const handleSelectGoal = (newGoalId) => {
+          setVal({ goal: newGoalId, motivationLevel: motivation })
+        }
+
+        const handleMotivationChange = (newMotivation) => {
+          setVal({ goal: goalId, motivationLevel: newMotivation })
+        }
+
+        return (
+          <div className="space-y-5">
+            <div className="space-y-2.5">
+              {ALL_GOAL_OPTIONS.map(g => {
+                const active = goalId === g.id
+                return (
+                  <div
+                    key={g.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSelectGoal(g.id)}
+                    className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                      active ? 'bg-blue-500/10 border-blue-500/40 shadow-xs' : 'bg-[var(--surface-2)] border-black/5 dark:border-white/5 hover:border-black/10'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+                        <Icon name={g.icon} style={{ fontSize: 18 }} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-black text-[var(--label)] truncate">{g.labelFa}</div>
+                        <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate">{g.desc}</div>
+                      </div>
+                    </div>
+                    {active && <Icon name="check" className="text-blue-600 shrink-0" style={{ fontSize: 16 }} />}
                   </div>
-                </div>
-                {active && <Icon name="check" className="text-blue-600 shrink-0" style={{ fontSize: 16 }} />}
-              </div>
-            )
-          })}
-        </div>
-      )}
+                )
+              })}
+            </div>
+
+            {/* Motivation Level Slider */}
+            <div className="pt-2">
+              <MotivationLevelSlider
+                value={motivation}
+                onChange={handleMotivationChange}
+              />
+            </div>
+          </div>
+        )
+      })()}
 
       {/* 7. Target Weight */}
       {fieldKey === 'targetWeight' && (

@@ -29,6 +29,14 @@ import {
 import { INJURY_ZONES, CharacterAvatar, useCompanionStore } from '@domains/companion/index.js'
 import { starterPlanSheet, confirmSheet } from '@app/sheets.jsx'
 import NotificationsCard from './NotificationsCard.jsx'
+import {
+  EatingAssessmentSheet,
+  EatingAssessmentReportModal,
+  calculateEatingPatternScore,
+  calculateEatingSafetyScore,
+  calculateWellbeingScore,
+  isAssessmentComplete,
+} from '@domains/nutrition/index.js'
 
 export default function ProfileSettingsHub({
   openComprehensiveAnalysisSheet = null,
@@ -170,7 +178,19 @@ export default function ProfileSettingsHub({
         initialValue={initialVal}
         profile={profile}
         onSave={newVal => {
-          syncProfileFields({ [SYNC_KEY_ALIASES[fieldKey] || fieldKey]: newVal }, update)
+          if (fieldKey === 'goal' && typeof newVal === 'object' && newVal !== null) {
+            syncProfileFields({
+              goal: newVal.goal,
+              ...(newVal.motivationLevel !== undefined ? { motivationLevel: newVal.motivationLevel } : {}),
+            }, update)
+          } else if (fieldKey === 'age' && typeof newVal === 'object' && newVal !== null) {
+            syncProfileFields({
+              age: newVal.age,
+              birthDate: newVal.birthDate,
+            }, update)
+          } else {
+            syncProfileFields({ [SYNC_KEY_ALIASES[fieldKey] || fieldKey]: newVal }, update)
+          }
           toast('تغییرات با موفقیت ذخیره شد')
         }}
         close={close}
@@ -183,12 +203,26 @@ export default function ProfileSettingsHub({
     ))
   }
 
+  const eatingAssessment = profile.eatingAssessment
+  const patternScore = useMemo(() => eatingAssessment?.pattern ? calculateEatingPatternScore(eatingAssessment.pattern) : null, [eatingAssessment])
+  const safetyScore = useMemo(() => eatingAssessment?.safety ? calculateEatingSafetyScore(eatingAssessment.safety) : null, [eatingAssessment])
+  const wellbeingScore = useMemo(() => eatingAssessment?.wellbeing ? calculateWellbeingScore(eatingAssessment.wellbeing) : null, [eatingAssessment])
+
+  const openEatingAssessment = (initialTab = 'pattern') => {
+    openSheet(close => (
+      <EatingAssessmentSheet
+        initialTab={initialTab}
+        close={close}
+      />
+    ))
+  }
+
   // Each chip in the hero's "complete this" line jumps straight to its editor.
   const missingEditors = {
     'جنسیت': () => openEdit('gender', 'جنسیت', 'تعیین جنسیت فیزیولوژیک برای محاسبات سوخت‌وساز', rawProfile.gender, 1),
     'قد': () => openEdit('height', 'قد و ساختار بدنی', 'استادیومتری و تناسب طولی', rawHeight, 5),
     'وزن': () => openEdit('weight', 'وزن فعلی بدن', 'شاخص پایه سوخت‌وساز و دوز ماکروها', rawWeight, 6),
-    'سن': () => openEdit('age', 'سن', 'محاسبه محدوده ضربان قلب و ظرفیت ریکاوری', rawAge, 1),
+    'سن': () => openEdit('age', 'تاریخ تولد و سن', 'محاسبه خودکار سن و محدوده ضربان قلب', rawAge, 1),
     'هدف': () => openEdit('goal', 'هدف اصلی تمرین و فیتنس', 'اولویت برنامه‌ریزی هوشمند بیوپاد', rawProfile.goal, 4),
   }
 
@@ -351,10 +385,14 @@ export default function ProfileSettingsHub({
         <Row
           icon="calendar"
           iconTint="var(--indigo)"
-          title="سن"
-          value={rawAge ? `${toPersianDigits(rawAge)} سال` : 'تعیین نشده'}
+          title="سن و تاریخ تولد"
+          value={
+            rawAge
+              ? `${toPersianDigits(rawAge)} سال${rawProfile.birthDate ? ` (${toPersianDigits(rawProfile.birthDate)})` : ''}`
+              : 'تعیین نشده'
+          }
           accessory="chevron"
-          onClick={() => openEdit('age', 'سن', 'محاسبه محدوده ضربان قلب و ظرفیت ریکاوری', rawAge, 1)}
+          onClick={() => openEdit('age', 'تاریخ تولد و سن', 'محاسبه خودکار سن و محدوده ضربان قلب', rawAge, 1)}
         />
         <Row
           icon="ruler"
@@ -627,6 +665,33 @@ export default function ProfileSettingsHub({
           value={`${toPersianDigits(profile.householdSize || 2)} نفر`}
           accessory="chevron"
           onClick={() => openEdit('householdSize', 'تعداد افراد خانواده', 'محاسبه حجم آشپزی و سهم‌بندی', profile.householdSize)}
+        />
+        <Row
+          icon="flame"
+          iconTint="var(--orange)"
+          title="الگوی غذا خوردن و کنترل پرخوری"
+          subtitle="سنجش مقاومت در برابر پرخوری هیجانی و موقعیتی"
+          value={patternScore ? `${toPersianDigits(patternScore.percentage)}٪ (${patternScore.labelFa})` : 'ارزیابی نشده'}
+          accessory="chevron"
+          onClick={() => openEatingAssessment('pattern')}
+        />
+        <Row
+          icon="shield"
+          iconTint="var(--red)"
+          title="ایمنی غذا خوردن"
+          subtitle="غربالگری رفتارهای پرخطر و وسواس وزنی"
+          value={safetyScore ? safetyScore.labelFa : 'ارزیابی نشده'}
+          accessory="chevron"
+          onClick={() => openEatingAssessment('safety')}
+        />
+        <Row
+          icon="sun"
+          iconTint="var(--teal)"
+          title="شاخص بهزیستی"
+          subtitle="نشاط روحی، کیفیت خواب و آرامش در دو هفته اخیر"
+          value={wellbeingScore ? `${toPersianDigits(wellbeingScore.percentage)}٪` : 'ارزیابی نشده'}
+          accessory="chevron"
+          onClick={() => openEatingAssessment('wellbeing')}
         />
         <Row
           icon="refresh"

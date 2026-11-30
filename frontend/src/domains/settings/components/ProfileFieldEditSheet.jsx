@@ -5,6 +5,8 @@ import { vibrate } from '@app/lib/sound.js'
 import ProfileBiometricFields from './profile-edit/ProfileBiometricFields.jsx'
 import ProfileFitnessFields from './profile-edit/ProfileFitnessFields.jsx'
 import ProfileNutritionFields from './profile-edit/ProfileNutritionFields.jsx'
+import HealthConditionsSelector from './profile-edit/HealthConditionsSelector.jsx'
+import MedicationsSelector from './profile-edit/MedicationsSelector.jsx'
 
 // Re-export all options & constants for backward compatibility
 export {
@@ -50,6 +52,11 @@ const FITNESS_KEYS = new Set([
   'inWorkoutCues',
 ])
 
+const HEALTH_KEYS = new Set([
+  'medicalConditions',
+  'medications',
+])
+
 export default function ProfileFieldEditSheet({
   fieldKey,
   title,
@@ -60,10 +67,33 @@ export default function ProfileFieldEditSheet({
   close,
   onJumpToQuestionnaire,
 }) {
-  const [val, setVal] = useState(initialValue)
+  const [val, setVal] = useState(() => {
+    if (HEALTH_KEYS.has(fieldKey)) {
+      if (Array.isArray(initialValue?.list)) return initialValue.list
+      if (Array.isArray(initialValue)) return initialValue
+      if (fieldKey === 'medicalConditions') return profile?.medicalConditions || []
+      if (fieldKey === 'medications') return profile?.medications || []
+      return []
+    }
+    return initialValue
+  })
+
+  const [healthOtherText, setHealthOtherText] = useState(() => {
+    if (fieldKey === 'medicalConditions') return initialValue?.otherText ?? profile?.medicalConditionsOther ?? ''
+    if (fieldKey === 'medications') return initialValue?.otherText ?? profile?.medicationsOther ?? ''
+    return ''
+  })
 
   const handleSaveAndClose = (overrideVal = null) => {
-    const toSave = overrideVal !== null ? overrideVal : val
+    let toSave = overrideVal !== null ? overrideVal : val
+    if (fieldKey === 'goal') {
+      const goal = typeof toSave === 'object' && toSave !== null ? toSave.goal : (toSave || profile?.goal || 'fitness')
+      const motivationLevel = typeof toSave === 'object' && toSave !== null ? toSave.motivationLevel : (profile?.motivationLevel ?? 5)
+      toSave = { goal, motivationLevel }
+    } else if (HEALTH_KEYS.has(fieldKey)) {
+      const list = Array.isArray(toSave?.list) ? toSave.list : (Array.isArray(toSave) ? toSave : [])
+      toSave = { list, otherText: healthOtherText }
+    }
     vibrate(10)
     onSave(toSave)
     close()
@@ -109,7 +139,25 @@ export default function ProfileFieldEditSheet({
           />
         )}
 
-        {!BIOMETRIC_KEYS.has(fieldKey) && !FITNESS_KEYS.has(fieldKey) && (
+        {fieldKey === 'medicalConditions' && (
+          <HealthConditionsSelector
+            selected={val}
+            onChange={setVal}
+            otherText={healthOtherText}
+            onOtherTextChange={setHealthOtherText}
+          />
+        )}
+
+        {fieldKey === 'medications' && (
+          <MedicationsSelector
+            selected={val}
+            onChange={setVal}
+            otherText={healthOtherText}
+            onOtherTextChange={setHealthOtherText}
+          />
+        )}
+
+        {!BIOMETRIC_KEYS.has(fieldKey) && !FITNESS_KEYS.has(fieldKey) && !HEALTH_KEYS.has(fieldKey) && (
           <ProfileNutritionFields
             fieldKey={fieldKey}
             val={val}
@@ -120,28 +168,30 @@ export default function ProfileFieldEditSheet({
       </div>
 
       {/* Footer Save Button */}
-      <div className="mt-5 pt-3 border-t border-black/5 dark:border-white/10 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => handleSaveAndClose()}
-          className="flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-black text-[14px] shadow-sm cursor-pointer transition-all text-center"
-        >
-          ذخیره تغییرات
-        </button>
-        {typeof onJumpToQuestionnaire === 'function' && (
+      {fieldKey !== 'age' && (
+        <div className="mt-5 pt-3 border-t border-black/5 dark:border-white/10 flex items-center gap-2">
           <button
             type="button"
-            onClick={() => {
-              close()
-              onJumpToQuestionnaire()
-            }}
-            title="مشاهده در پرسش‌نامه جامع"
-            className="px-3.5 py-3.5 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] font-bold text-[12px] cursor-pointer"
+            onClick={() => handleSaveAndClose()}
+            className="flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-black text-[14px] shadow-sm cursor-pointer transition-all text-center"
           >
-            <Icon name="sparkles" style={{ fontSize: 15 }} />
+            ذخیره تغییرات
           </button>
-        )}
-      </div>
+          {typeof onJumpToQuestionnaire === 'function' && (
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                onJumpToQuestionnaire()
+              }}
+              title="مشاهده در پرسش‌نامه جامع"
+              className="px-3.5 py-3.5 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] font-bold text-[12px] cursor-pointer"
+            >
+              <Icon name="sparkles" style={{ fontSize: 15 }} />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }
